@@ -9,6 +9,7 @@ test.describe("home page", () => {
   test("offers exactly one Learn button that opens what comes next", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("The mean of a list");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("The mean of a list");
     await expect(page.getByText("Today: one sample question in the Lab, about 10 min")).toBeVisible();
 
     const main = page.getByRole("main");
@@ -44,13 +45,23 @@ test.describe("home page", () => {
     expect((await label.boundingBox())!.width).toBeGreaterThan(20);
   });
 
-  test("shows the headline fully formed with reduced motion", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
+  test("names a few pages in the header from tablet width up, as Axiom does", async ({ page }) => {
+    test.skip(test.info().project.name === "mobile", "Phones use the menu");
     await page.goto("/");
-    const word = page.locator(".reveal-word > span").first();
-    expect(await word.evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
-    expect(await page.locator(".line-grid").evaluate((element) => getComputedStyle(element).animationName)).toBe(
-      "none",
-    );
+    const pages = page.getByRole("navigation", { name: "Pages" });
+    for (const label of ["Graph", "Progress", "Settings"]) {
+      await expect(pages.getByRole("link", { name: label })).toBeVisible();
+    }
+  });
+
+  test("burns the headline in, and shows it fully formed with reduced motion", async ({ page }) => {
+    await page.goto("/");
+    const char = page.locator(".burn-char").first();
+    expect(await char.evaluate((element) => getComputedStyle(element).animationName)).toContain("burn-sweep");
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    expect(await char.evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
+    expect(await page.locator(".follow-in").first().evaluate((element) => getComputedStyle(element).opacity)).toBe("1");
   });
 });

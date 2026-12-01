@@ -7,7 +7,7 @@ export type NextStep = {
   /** The title of what comes next, shown as the home page headline. */
   title: string;
   href: string;
-  /** Why this, in one line; shown in mono capitals under the button. */
+  /** Why this, in one quiet line under the button. */
   reason: string;
 };
 

@@ -90,7 +90,7 @@ export function OutputPane({
   }
 
   return (
-    <section aria-label="Output" className="flex h-full min-h-0 flex-col bg-canvas">
+    <section aria-label="Output" className="dark flex h-full min-h-0 flex-col bg-canvas text-ink">
       {toolbar}
       <div
         role="tablist"
@@ -283,7 +283,7 @@ function ConsoleView({ output, onClear }: { output: ConsoleState; onClear: () =>
         <button
           type="button"
           onClick={jumpToEnd}
-          className="absolute bottom-3 left-1/2 flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-control border border-input bg-raised px-3 text-small text-ink transition-colors hover:border-gray-500 motion-safe:animate-fade-in"
+          className="absolute bottom-3 left-1/2 flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-control border border-input bg-raised px-3 text-small text-ink transition-colors hover:border-control-hover motion-safe:animate-fade-in"
         >
           <ChevronDownIcon size={14} />
           New output
@@ -429,7 +429,7 @@ function LineButton({ line, onGoToLine }: { line: number; onGoToLine: (line: num
       type="button"
       onClick={() => onGoToLine(line)}
       aria-label={`Go to line ${line} in main.py`}
-      className="inline-flex h-7 w-fit items-center gap-1.5 rounded-control border border-input px-2 font-mono text-mono-label text-ink-secondary uppercase transition-colors hover:border-gray-500 hover:text-ink"
+      className="inline-flex h-7 w-fit items-center gap-1.5 rounded-control border border-input px-2 font-mono text-mono-label text-ink-secondary uppercase transition-colors hover:border-control-hover hover:text-ink"
     >
       Line {line}
     </button>
@@ -457,7 +457,7 @@ function ErrorsView({
         <button
           type="button"
           onClick={onRetry}
-          className="h-8 rounded-control border border-input px-3 text-small text-ink transition-colors hover:border-gray-500"
+          className="h-8 rounded-control border border-input px-3 text-small text-ink transition-colors hover:border-control-hover"
         >
           Try again
         </button>

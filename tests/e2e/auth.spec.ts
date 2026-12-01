@@ -30,7 +30,7 @@ test.describe("signed out", () => {
       if (path !== "/") {
         expect(new URL(page.url()).searchParams.get("next")).toBe(path);
       }
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome back");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome back.");
     });
   }
 

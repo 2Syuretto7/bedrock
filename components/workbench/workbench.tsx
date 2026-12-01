@@ -207,8 +207,9 @@ export function Workbench({ id, lesson, starterCode, tests, fileName = "main.py"
     </div>
   );
 
+  // The code and output panes stay dark in the light theme, like code blocks in Axiom.
   const editorPane = (
-    <section aria-label="Code" className="flex h-full min-h-0 flex-col bg-code-bg">
+    <section aria-label="Code" className="dark flex h-full min-h-0 flex-col bg-code-bg text-ink">
       {toolbar}
       <div className="min-h-0 flex-1">
         <CodeEditor

@@ -14,7 +14,7 @@ const SOURCE_DIRS = ["app", "components", "lib", "engine", "db"];
 const EXTENSIONS = /\.(tsx?|css|mjs)$/;
 
 // Files allowed to hold raw colour values.
-const COLOUR_ALLOWLIST = new Set(["app/globals.css", "app/layout.tsx", "app/manifest.ts"]);
+const COLOUR_ALLOWLIST = new Set(["app/globals.css", "app/layout.tsx", "app/manifest.ts", "lib/theme.ts"]);
 
 function sourceFiles(): string[] {
   const files: string[] = [];

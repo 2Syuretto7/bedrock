@@ -27,7 +27,8 @@ export function Wordmark() {
       className="flex items-center gap-2.5 text-ink transition-colors hover:text-ink-secondary"
     >
       <Mark />
-      <span className="text-body font-medium tracking-[-0.01em]">Bedrock</span>
+      {/* Mono and uppercase, as Axiom sets its name. */}
+      <span className="font-mono text-mono-section uppercase">Bedrock</span>
     </Link>
   );
 }

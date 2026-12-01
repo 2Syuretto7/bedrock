@@ -56,17 +56,6 @@
   --color-burn-ember: #f08a5d;
   --color-burn-warm: #f6c9a8;
 
-  /* Status: always paired with an icon and a word, never colour alone. */
-  --color-success: #45c98f;
-  --color-success-fill: #003924;
-  --color-success-ink: #b8ffd7;
-  --color-error: #ff6b70;
-  --color-error-fill: #4a0f14;
-  --color-warning: #ecd60e;
-  --color-warning-fill: #3d3300;
-  --color-idle: #c4c1bb;
-  --color-idle-fill: #3b3a37; /* darkened from the spec for AA contrast */
-
   /* Dims the page behind menus (overlay) and drawers or dialogs (scrim). */
   --color-overlay: #0c0c0c29;
   --color-scrim: #000000a3;
@@ -232,9 +221,24 @@
   --disabled: var(--color-gray-400);
   --burn-start: var(--color-accent-600);
   --burn-end: var(--color-gray-900);
+  /* Status, light values: always paired with an icon and a word. */
+  --success: #0b7d55;
+  --success-fill: #e3f5ec;
+  --success-ink: #075e40;
+  --error: #b8323b;
+  --error-fill: #fdecec;
+  --warning: #7a5d00;
+  --warning-fill: #fbf4d4;
+  --idle: #5f5d58;
+  --idle-fill: #ecebe8;
+  --muted-fill: var(--color-gray-100);
+  --muted-ink: var(--color-gray-600);
+  --control-hover: var(--color-gray-400);
+  color-scheme: light;
 }
 
-:root.dark {
+:root.dark,
+.dark {
   --canvas: var(--color-gray-900);
   --raised: var(--color-gray-800);
   --hairline: var(--color-gray-700);
@@ -255,6 +259,20 @@
   --disabled: var(--color-gray-400);
   --burn-start: var(--color-accent-300);
   --burn-end: var(--color-white);
+  /* Status, dark values from the specification. */
+  --success: #45c98f;
+  --success-fill: #003924;
+  --success-ink: #b8ffd7;
+  --error: #ff6b70;
+  --error-fill: #4a0f14;
+  --warning: #ecd60e;
+  --warning-fill: #3d3300;
+  --idle: #c4c1bb;
+  --idle-fill: #3b3a37; /* darkened from the spec for AA contrast */
+  --muted-fill: var(--color-gray-700);
+  --muted-ink: var(--color-gray-300);
+  --control-hover: var(--color-gray-500);
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -276,6 +294,18 @@
   --color-button-ink: var(--button-ink);
   --color-button-wipe: var(--button-wipe);
   --color-disabled: var(--disabled);
+  --color-success: var(--success);
+  --color-success-fill: var(--success-fill);
+  --color-success-ink: var(--success-ink);
+  --color-error: var(--error);
+  --color-error-fill: var(--error-fill);
+  --color-warning: var(--warning);
+  --color-warning-fill: var(--warning-fill);
+  --color-idle: var(--idle);
+  --color-idle-fill: var(--idle-fill);
+  --color-muted-fill: var(--muted-fill);
+  --color-muted-ink: var(--muted-ink);
+  --color-control-hover: var(--control-hover);
   --color-code-bg: #141414;
   --color-code-ink: #eeeeee;
   --color-code-line: #303030;
@@ -283,7 +313,6 @@
 
 @layer base {
   html {
-    color-scheme: dark;
     background-color: var(--canvas);
     /* The top bar is fixed, so anchors must land below it. */
     scroll-padding-top: var(--spacing-topbar);
@@ -509,65 +538,90 @@
 }
 
 /*
- * Home page hero. The headline reveals word by word, each rising out of
- * its own clipped line; the hairline grid behind it draws down once.
- * With reduced motion the headline appears fully formed and the grid
- * stays still.
+ * Headline burn, as in Axiom. Each character sweeps through a band of the
+ * accent, ember and warm light, sharpens from a blur, lifts and fades in,
+ * about 20 ms after the one before. What follows the headline rises in
+ * after it (.follow-in, delayed by --delay). With reduced motion the page
+ * is simply there.
  */
-@layer components {
-  .reveal-word {
-    display: inline-block;
-    overflow: hidden;
-    vertical-align: top;
-    /* Room for descenders inside the clip. */
-    padding-bottom: 0.1em;
-    margin-bottom: -0.1em;
+@keyframes burn-sweep {
+  from {
+    background-position: 50% 0%;
+  }
+  to {
+    background-position: 50% 100%;
+  }
+}
+
+@keyframes burn-focus {
+  from {
+    filter: blur(6px);
+  }
+  to {
+    filter: blur(0);
+  }
+}
+
+@keyframes burn-lift {
+  from {
+    transform: translateY(0.32em);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes burn-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes follow-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.burn-char {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .burn-char {
+    color: transparent;
+    background-image: linear-gradient(
+      180deg,
+      transparent 0%,
+      transparent 16%,
+      var(--burn-start) 34%,
+      var(--color-burn-ember) 52%,
+      var(--color-burn-warm) 64%,
+      var(--burn-end) 76%,
+      var(--burn-end) 100%
+    );
+    background-size: 100% 420%;
+    background-position: 50% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation:
+      burn-sweep 900ms var(--ease-out-expo) both,
+      burn-focus 900ms var(--ease-out-expo) both,
+      burn-lift 900ms var(--ease-out-expo) both,
+      burn-fade 900ms var(--ease-out-expo) both;
+    animation-delay: calc(200ms + var(--i, 0) * 20ms);
   }
 
-  .reveal-word > span {
-    display: inline-block;
-  }
-
-  .line-grid {
-    --columns: 4;
-    background-image: linear-gradient(to right, var(--hairline) 1px, transparent 1px);
-    background-size: calc(100% / var(--columns)) 100%;
-    /* The grid fades out towards the bottom of the page. */
-    mask-image: linear-gradient(to bottom, var(--color-white) 0%, transparent 85%);
-  }
-
-  @media (min-width: 768px) {
-    .line-grid {
-      --columns: 8;
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .line-grid {
-      --columns: 12;
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal-word > span {
-      animation: reveal-up 900ms var(--ease-out-expo) both;
-      animation-delay: calc(120ms + var(--i, 0) * 80ms);
-    }
-
-    .line-grid {
-      animation: grid-draw 1600ms var(--ease-out-expo) both;
-    }
-  }
-
-  @keyframes reveal-up {
-    from {
-      transform: translateY(110%);
-    }
-  }
-
-  @keyframes grid-draw {
-    from {
-      clip-path: inset(0 0 100% 0);
-    }
+  .follow-in {
+    animation: follow-in 700ms var(--ease-out-expo) both;
+    animation-delay: var(--delay, 420ms);
   }
 }

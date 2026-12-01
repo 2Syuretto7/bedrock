@@ -26,7 +26,7 @@ export function CopyButton({ value, label = "Copy" }: { value: string; label?: s
     <button
       type="button"
       onClick={copy}
-      className="inline-flex h-8 items-center gap-1.5 border border-hairline px-2 text-small text-ink-secondary transition-colors hover:border-gray-500 hover:text-ink"
+      className="inline-flex h-8 items-center gap-1.5 border border-hairline px-2 text-small text-ink-secondary transition-colors hover:border-control-hover hover:text-ink"
     >
       {copied ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
       <span aria-live="polite">{copied ? "Copied" : label}</span>

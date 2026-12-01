@@ -39,7 +39,7 @@ export function ClaimForm() {
     return (
       <p className="text-body text-ink-secondary">
         Open the claim link you were sent. It carries a one-time code that lets you create your
-        passphrase. Already have one? <Link href="/sign-in" className="text-link underline-offset-4 hover:underline">Sign in</Link>.
+        passphrase. Already have one? <Link href="/sign-in" className="text-link underline underline-offset-4">Sign in</Link>.
       </p>
     );
   }
@@ -56,7 +56,7 @@ export function ClaimForm() {
         <p role="alert" className="text-small text-error">
           {state.error}{" "}
           {state.claimed ? (
-            <Link href="/sign-in" className="text-link underline-offset-4 hover:underline">
+            <Link href="/sign-in" className="text-link underline underline-offset-4">
               Go to sign in
             </Link>
           ) : null}

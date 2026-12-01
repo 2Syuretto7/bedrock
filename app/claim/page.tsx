@@ -6,7 +6,11 @@ export const metadata: Metadata = { title: "Claim Bedrock", robots: { index: fal
 
 export default function ClaimPage() {
   return (
-    <AuthHero eyebrow="Claim Bedrock" title="Create your passphrase">
+    <AuthHero
+      eyebrow="Claim Bedrock"
+      title="Create your passphrase."
+      lead="This happens once. Use the passphrase Bedrock suggests, or your own of 8 characters or more."
+    >
       <ClaimForm />
     </AuthHero>
   );
