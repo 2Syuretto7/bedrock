@@ -131,14 +131,17 @@ test.describe("refusals", () => {
     await expect(page.getByRole("alert").filter({ hasText: "This claim link is not valid." })).toBeVisible();
   });
 
-  test("your own passphrase must be strong enough", async ({ page }) => {
+  test("your own passphrase needs only 8 characters", async ({ page }) => {
     await page.goto(`/claim#${CLAIM_CODE}`);
     await page.getByRole("button", { name: "Type my own" }).click();
     const field = page.getByLabel("Your own passphrase");
+    const rule = page.getByTestId("passphrase-rule");
     await field.fill("hunter2");
-    await expect(page.getByText(/Not strong enough: about \d+ of 90 bits/)).toBeVisible();
+    await expect(rule).toHaveText("1 more character needed");
+    await field.fill("hunter22");
+    await expect(rule).toHaveText("Ready to use");
     await field.fill("Monsoon 1987: we cycled to Kodaikanal with 3 friends & one map!");
-    await expect(page.getByText(/Strong enough: about \d+ of 90 bits/)).toBeVisible();
-    await expect(page.getByRole("meter", { name: "Passphrase strength" })).toHaveAttribute("aria-valuenow", "90");
+    await expect(rule).toHaveText("Ready to use");
+    await expect(page.getByRole("meter", { name: "Passphrase strength guide" })).toHaveAttribute("aria-valuenow", "90");
   });
 });

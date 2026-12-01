@@ -42,10 +42,17 @@ test("changing the passphrase signs out other devices, and only the new one work
   const other = await signInElsewhere(browser, passphrase);
 
   await page.goto("/settings");
+  // Your own passphrase can be anything of 8 characters or more; the server checks that too.
+  await page.getByRole("button", { name: "Type my own" }).click();
   await page.getByLabel("Current passphrase").fill(passphrase);
-  const shown = page.getByTestId("generated-passphrase");
-  await expect(shown).toHaveText(/ /);
-  const next = (await shown.textContent())!;
+  await page.getByLabel("Your own passphrase").fill("chai 26");
+  await page.getByLabel("I have saved this passphrase").check();
+  await page.getByRole("button", { name: "Change passphrase" }).click();
+  await expect(page.getByText("Use at least 8 characters.")).toBeVisible();
+
+  const next = "chai 2026";
+  await page.getByLabel("Current passphrase").fill(passphrase);
+  await page.getByLabel("Your own passphrase").fill(next);
   await page.getByLabel("I have saved this passphrase").check();
   await page.getByRole("button", { name: "Change passphrase" }).click();
   await expect(page.getByText("Passphrase changed. Every other device is now signed out.")).toBeVisible();

@@ -6,11 +6,12 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { CheckIcon, CloseIcon } from "@/components/ui/icons";
 import { Field, Input } from "@/components/ui/input";
 import {
-  BITS_PER_WORD,
   checkPassphrase,
   generatePassphrase,
-  GENERATED_WORDS,
-  MIN_STRENGTH_BITS,
+  MIN_PASSPHRASE_LENGTH,
+  normalisePassphrase,
+  passphraseLength,
+  SUGGESTED_STRENGTH_BITS,
 } from "@/engine/auth/passphrase";
 
 /*
@@ -40,32 +41,48 @@ function regenerate() {
   listeners.forEach((listener) => listener());
 }
 
-function StrengthMeter({ value }: { value: string }) {
+/**
+ * Says whether a passphrase of your own can be used (the only rule is its
+ * length) and, as a guide only, roughly how strong it is next to the
+ * suggested one.
+ */
+function StrengthGuide({ value }: { value: string }) {
   const verdict = checkPassphrase(value);
   const bits = Math.floor(verdict.bits);
-  const share = Math.min(1, verdict.bits / MIN_STRENGTH_BITS);
+  const share = Math.min(1, verdict.bits / SUGGESTED_STRENGTH_BITS);
+  const missing = MIN_PASSPHRASE_LENGTH - passphraseLength(normalisePassphrase(value));
   return (
     <div className="flex flex-col gap-2">
+      <p
+        data-testid="passphrase-rule"
+        className="flex items-center gap-1.5 font-mono text-mono-label text-ink-secondary uppercase"
+      >
+        {verdict.ok ? <CheckIcon size={14} /> : <CloseIcon size={14} />}
+        <span>
+          {verdict.ok
+            ? "Ready to use"
+            : missing > 0
+              ? `${missing} more ${missing === 1 ? "character" : "characters"} needed`
+              : verdict.reason}
+        </span>
+      </p>
       <div
         role="meter"
-        aria-label="Passphrase strength"
+        aria-label="Passphrase strength guide"
         aria-valuemin={0}
-        aria-valuemax={MIN_STRENGTH_BITS}
-        aria-valuenow={Math.min(bits, MIN_STRENGTH_BITS)}
-        aria-valuetext={`About ${bits} bits of ${MIN_STRENGTH_BITS} needed`}
+        aria-valuemax={SUGGESTED_STRENGTH_BITS}
+        aria-valuenow={Math.min(bits, SUGGESTED_STRENGTH_BITS)}
+        aria-valuetext={`About ${bits} bits; the suggested passphrase has about ${SUGGESTED_STRENGTH_BITS}`}
         className="h-1 w-full bg-gray-700"
       >
         <div
-          className="h-full bg-ink transition-[width] duration-150 ease-standard"
+          className="h-full bg-ink-faint transition-[width] duration-150 ease-standard"
           style={{ width: `${share * 100}%` }}
         />
       </div>
-      <p className="flex items-center gap-1.5 font-mono text-mono-label text-ink-secondary uppercase">
-        {verdict.ok ? <CheckIcon size={14} /> : <CloseIcon size={14} />}
-        <span>
-          {verdict.ok ? "Strong enough" : "Not strong enough"}: about {bits} of {MIN_STRENGTH_BITS}{" "}
-          bits
-        </span>
+      <p className="text-small text-ink-faint">
+        Strength guide: about {bits} bits. The suggested passphrase has about {SUGGESTED_STRENGTH_BITS}.
+        Longer is stronger, but the choice is yours.
       </p>
     </div>
   );
@@ -73,7 +90,7 @@ function StrengthMeter({ value }: { value: string }) {
 
 /**
  * Offers a generated seven-word passphrase, with Copy and "Another one",
- * or a field for your own with a strength meter. Submits its choice as
+ * or a field for your own (8 characters or more) with a strength guide. Submits its choice as
  * `passphrase`, with a required "I have saved it" box as `saved`.
  */
 export function PassphraseChooser({ legend }: { legend: string }) {
@@ -92,7 +109,7 @@ export function PassphraseChooser({ legend }: { legend: string }) {
           <Field
             label="Your own passphrase"
             htmlFor={ownId}
-            hint={`At least as strong as ${GENERATED_WORDS} random words: about ${Math.round(GENERATED_WORDS * BITS_PER_WORD)} bits.`}
+            hint={`Anything you like, ${MIN_PASSPHRASE_LENGTH} characters or more.`}
           >
             <Input
               id={ownId}
@@ -107,7 +124,7 @@ export function PassphraseChooser({ legend }: { legend: string }) {
               required
             />
           </Field>
-          <StrengthMeter value={own} />
+          <StrengthGuide value={own} />
           <div>
             <Button variant="tertiary" size="sm" onClick={() => setOwn(null)}>
               Use the one Bedrock made
