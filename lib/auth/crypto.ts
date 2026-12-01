@@ -49,6 +49,20 @@ export async function verifyPassphrase(
   }
 }
 
+/**
+ * Proves the native Argon2 module loads and runs in this deployment, with
+ * tiny parameters so the public health check stays cheap.
+ */
+export async function hashingWorks(): Promise<void> {
+  const probe = await hash("bedrock health", {
+    algorithm: ARGON2ID,
+    memoryCost: 1024,
+    timeCost: 1,
+    parallelism: 1,
+  });
+  if (!(await verify(probe, "bedrock health"))) throw new Error("hashing failed");
+}
+
 export function sha256Hex(value: string): string {
   return createHash("sha256").update(value).digest("hex");
 }

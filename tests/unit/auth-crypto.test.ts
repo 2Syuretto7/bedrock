@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   claimCodeMatches,
+  hashingWorks,
   hashPassphrase,
   hashSessionToken,
   isWellFormedToken,
@@ -35,6 +36,10 @@ describe("passphrase hashing", () => {
 
   it("treats a damaged hash as a mismatch, not an error", async () => {
     await expect(verifyPassphrase("not a hash", "anything", PEPPER)).resolves.toBe(false);
+  });
+
+  it("has a cheap self-test for the health check", async () => {
+    await expect(hashingWorks()).resolves.toBeUndefined();
   });
 
   it("will not hash without a pepper", async () => {

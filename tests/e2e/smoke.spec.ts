@@ -56,7 +56,7 @@ test.describe("health check", () => {
 
     const body = await response.json();
     expect(Object.keys(body).sort()).toEqual(
-      ["commit", "config", "database", "environment", "ok", "schema"].sort(),
+      ["commit", "config", "database", "environment", "hashing", "ok", "schema"].sort(),
     );
     for (const value of Object.values(body.config)) {
       expect(typeof value).toBe("boolean");
@@ -69,6 +69,7 @@ test.describe("health check", () => {
       expect(body.ok).toBe(true);
       expect(body.database).toBe(true);
       expect(body.schema).toBe(true);
+      expect(body.hashing).toBe(true);
     }
   });
 });

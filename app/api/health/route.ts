@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { hashingWorks } from "@/lib/auth/crypto";
 import { sql } from "@/lib/db";
 import { buildHealthReport } from "@/lib/health";
 import { LATEST_MIGRATION_AT } from "@/lib/migrations";
@@ -20,6 +21,7 @@ export async function GET() {
     env: process.env,
     probeDatabase: () => sql()`select 1 as ok`,
     probeSchema: schemaIsCurrent,
+    probeHashing: hashingWorks,
   });
 
   return Response.json(report, {
