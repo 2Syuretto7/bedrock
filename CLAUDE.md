@@ -1,0 +1,53 @@
+@AGENTS.md
+
+# Bedrock: rules for every change
+
+Bedrock is a personal university for one learner, Arnav. It teaches everything needed to work at a frontier AI lab, from school mathematics and a first program upwards. The full plan lives in the "Bedrock: the plan" Claude Doc.
+
+## Who does what
+
+- Claude does the work: writes code, opens pull requests, and merges them.
+- Arnav never merges and should never have to do setup work that Claude can do.
+- Keys live only in Vercel environment variables. Never print, log, commit or return a secret, including in error messages and health checks.
+
+## Merge policy
+
+A pull request merges only when all of these hold for its head commit:
+
+1. CI is green: `Lint, types and unit tests` and `Build and end-to-end`.
+2. The Vercel preview for that commit is READY.
+3. The preview's `/api/health` returns `ok: true` (checked through the Vercel connector, because the sandbox cannot reach `*.vercel.app`).
+
+Run `node scripts/merge-gate.mjs <pr>` to see the gates, and `node scripts/merge-gate.mjs <pr> --merge --preview-healthy <sha>` to squash-merge once they pass. Never skip, disable or weaken a test to get green. After merging, confirm the production deployment is READY and healthy.
+
+## Commands
+
+- `npm run dev`: local development server.
+- `npm run check`: lint, typecheck and unit tests.
+- `npm run build && npm run test:e2e`: production build and Playwright at 375, 1024 and 1440 px. Locally, set `PW_CHANNEL=chrome` to use the installed Chrome.
+
+## Design rules
+
+Follow the UI/UX specification. In short:
+
+- Dark first. Canvas `#0D0D0D`, raised surfaces `#141414`, never pure black.
+- Build against semantic tokens in `app/globals.css`: `bg-canvas`, `bg-raised`, `border-hairline`, `border-input`, `text-ink`, `text-ink-secondary`, `text-ink-faint`, `text-link`, `outline-focus`. No raw hex in components.
+- Monochrome with one cobalt accent. Green means healthy or live and nothing else.
+- Square: radius 0 on app surfaces, 2 px (`rounded-control`) on controls. Only status dots, avatars and the tutor launcher are round.
+- Hairlines (1 px) draw the layout. No shadows except dropdown panels (`shadow-menu`).
+- Type: Geist and Geist Mono. Headings weight 500, never bold. Use the named sizes (`text-display`, `text-h3`, `text-body`, `text-small`, `text-mono-label` and so on). Mono, uppercase, small and tracked for system information.
+- Motion: 150 ms `ease-standard` for state changes, `ease-out-expo` for reveals. Wrap decorative motion in `motion-safe:`. Nothing bounces.
+- Status is never colour alone: always an icon and a word (`components/status-tag.tsx`).
+- Every page works at 375 px with no sideways scroll, and every control is keyboard operable with a visible focus ring.
+
+## Writing rules
+
+- Indian English spelling and usage (colour, organise, centre, programme for a course of study).
+- No emojis anywhere in the product or the repository.
+- Sentence case for headings and buttons.
+
+## Teaching rules
+
+- Never include explain-back or teach-back questions. Questions are code reading, code writing with automatic tests, numeric or symbolic answers, and rubric-graded proofs.
+- The tutor gives hints only, never a solution, until the learner has solved the question.
+- A lesson builds only on mastered concepts.
