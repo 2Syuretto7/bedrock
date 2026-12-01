@@ -2,7 +2,7 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { Command } from "cmdk";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -17,7 +17,7 @@ import {
 import { BookIcon, SearchIcon, SidebarIcon } from "@/components/ui/icons";
 import { Kbd } from "@/components/ui/status-tag";
 import { isSidebarCollapsed, setSidebarCollapsed } from "@/lib/sidebar-state";
-import { NAV_ITEMS } from "./nav";
+import { NAV_ITEMS, shellFor, type Shell } from "./nav";
 
 type PaletteContext = { open: () => void };
 
@@ -79,12 +79,27 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/** The search starts where the top bar does: right of the sidebar, if the page has one. */
+const PALETTE_LEFT: Record<Shell, string> = {
+  none: "",
+  lesson: "lg:left-sidebar-collapsed",
+  app: "lg:left-sidebar lg:sidebar-collapsed:left-sidebar-collapsed",
+};
+
+/* As in Axiom: rows as wide as the bar, the label on the left and a mono detail on the right. */
+const gutter = "px-4 sm:px-6 lg:px-10";
+
 const itemClass =
-  "flex h-10 cursor-pointer items-center gap-3 px-2 text-small text-ink-secondary " +
+  `group/item flex cursor-pointer items-center gap-3 py-2.5 ${gutter} text-body text-ink ` +
   "data-[selected=true]:bg-active-fill data-[selected=true]:text-active-ink";
 
+const detailClass =
+  "ml-auto hidden shrink-0 truncate font-mono text-mono-label text-ink-faint uppercase sm:block " +
+  "group-data-[selected=true]/item:text-active-ink";
+
 const groupClass =
-  "[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-2 " +
+  "[&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:px-4 " +
+  "sm:[&_[cmdk-group-heading]]:px-6 lg:[&_[cmdk-group-heading]]:px-10 " +
   "[&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-mono-label " +
   "[&_[cmdk-group-heading]]:text-ink-faint [&_[cmdk-group-heading]]:uppercase";
 
@@ -98,6 +113,7 @@ function CommandPalette({
   onCloseAutoFocus: (event: Event) => void;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
 
   const run = useCallback(
     (action: () => void) => {
@@ -110,31 +126,33 @@ function CommandPalette({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim motion-safe:data-[state=open]:animate-fade-in" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-canvas/70 motion-safe:data-[state=open]:animate-fade-in" />
         <Dialog.Content
           aria-describedby={undefined}
           onCloseAutoFocus={onCloseAutoFocus}
-          className="fixed top-[12vh] left-1/2 z-50 w-[min(640px,calc(100vw-32px))] -translate-x-1/2 border border-hairline bg-raised shadow-menu focus:outline-none"
+          className={`fixed inset-x-0 top-0 z-50 focus:outline-none ${PALETTE_LEFT[shellFor(pathname)]}`}
         >
           <Dialog.Title className="sr-only">Search Bedrock</Dialog.Title>
+          {/* As in Axiom, the top bar turns into the search field and the results drop down beneath it. */}
           <Command label="Search Bedrock" loop>
-            <div className="flex h-12 items-center gap-3 border-b border-hairline px-3">
+            <div className="flex h-topbar items-center gap-3 border-b border-hairline bg-canvas pr-2 pl-4 sm:pl-6 lg:pl-10">
               <SearchIcon size={16} className="shrink-0 text-ink-faint" />
               <Command.Input
                 autoFocus
-                placeholder="Search pages and actions"
+                placeholder="Search for a page or an action"
                 className="h-full min-w-0 flex-1 bg-transparent text-body text-ink placeholder:text-ink-faint focus:outline-none"
               />
-              <Dialog.Close className="flex shrink-0 items-center gap-2 text-small text-ink-faint transition-colors hover:text-ink">
+              <Dialog.Close className="flex h-10 shrink-0 items-center gap-2 px-2 text-small text-ink-secondary transition-colors hover:text-ink focus-visible:-outline-offset-2">
                 <span className="hidden sm:inline">Close search</span>
+                <span className="sm:hidden">Close</span>
                 <Kbd>Esc</Kbd>
               </Dialog.Close>
             </div>
-            <Command.List className="max-h-[min(400px,60vh)] overflow-y-auto p-2">
-              <Command.Empty className="px-2 py-8 text-center text-small text-ink-faint">
-                Nothing matches that yet.
+            <Command.List className="max-h-[min(70dvh,560px)] overflow-y-auto border-b border-hairline bg-raised py-2 shadow-menu">
+              <Command.Empty className={`py-6 ${gutter} text-small text-ink-secondary`}>
+                Nothing matches that. Try a shorter word.
               </Command.Empty>
-              <Command.Group heading="Go to" className={groupClass}>
+              <Command.Group heading="Pages" className={groupClass}>
                 {NAV_ITEMS.map((item) => (
                   <Command.Item
                     key={item.href}
@@ -143,8 +161,8 @@ function CommandPalette({
                     className={itemClass}
                   >
                     <item.icon size={16} className="shrink-0" />
-                    <span className="text-ink">{item.label}</span>
-                    <span className="truncate text-ink-faint">{item.description}</span>
+                    <span className="min-w-0 truncate">{item.label}</span>
+                    <span className={detailClass}>{item.description}</span>
                   </Command.Item>
                 ))}
               </Command.Group>
@@ -155,7 +173,7 @@ function CommandPalette({
                   className={itemClass}
                 >
                   <SidebarIcon size={16} className="shrink-0" />
-                  <span className="text-ink">Collapse or expand the sidebar</span>
+                  <span className="min-w-0 truncate">Collapse or expand the sidebar</span>
                 </Command.Item>
                 <Command.Item
                   value="Design kit components tokens"
@@ -163,8 +181,8 @@ function CommandPalette({
                   className={itemClass}
                 >
                   <BookIcon size={16} className="shrink-0" />
-                  <span className="text-ink">Design kit</span>
-                  <span className="truncate text-ink-faint">Every component and token</span>
+                  <span className="min-w-0 truncate">Design kit</span>
+                  <span className={detailClass}>Every component and token</span>
                 </Command.Item>
               </Command.Group>
             </Command.List>
@@ -185,7 +203,7 @@ export function useIsApple() {
   );
 }
 
-/** Looks like an input; opens the command palette. */
+/** Search in the top bar, as in Axiom: a quiet button set off by a hairline, with its shortcut. */
 export function SearchButton() {
   const { open } = usePalette();
   const isApple = useIsApple();
@@ -194,13 +212,12 @@ export function SearchButton() {
       type="button"
       onClick={open}
       aria-keyshortcuts={isApple ? "Meta+K" : "Control+K"}
-      className="flex h-9 items-center gap-2 border border-input px-2 text-small text-ink-faint transition-colors hover:border-gray-500 hover:text-ink-secondary sm:w-56 sm:px-3"
+      className="flex h-10 shrink-0 items-center gap-2 border-l border-hairline pr-2 pl-3 text-small text-ink-secondary transition-colors hover:text-ink focus-visible:-outline-offset-2"
     >
       <SearchIcon size={16} className="shrink-0" />
-      <span className="sr-only flex-1 text-left sm:not-sr-only">Search</span>
-      <span aria-hidden="true" className="hidden items-center gap-1 sm:flex">
-        <Kbd>{isApple ? "\u2318" : "Ctrl"}</Kbd>
-        <Kbd>K</Kbd>
+      <span>Search</span>
+      <span aria-hidden="true" className="hidden sm:inline-flex">
+        <Kbd>{isApple ? "\u2318K" : "Ctrl K"}</Kbd>
       </span>
     </button>
   );

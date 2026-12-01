@@ -51,13 +51,13 @@ function PauseBars() {
 
 const config: Record<Status, { word: string; style: string; icon: ReactNode }> = {
   live: { word: "Live", style: "bg-success-fill text-success-ink", icon: <CheckIcon size={14} /> },
-  building: { word: "Building", style: "bg-gray-700 text-white", icon: <Spinner /> },
+  building: { word: "Building", style: "bg-muted-fill text-ink", icon: <Spinner /> },
   failed: { word: "Failed", style: "bg-error-fill text-error", icon: <CloseIcon size={14} /> },
   idle: { word: "Idle", style: "bg-idle-fill text-idle", icon: <PauseBars /> },
   mastered: { word: "Mastered", style: "bg-success-fill text-success-ink", icon: <CheckIcon size={14} /> },
   learning: { word: "Learning", style: "bg-badge-fill text-badge", icon: <HalfCircle /> },
   due: { word: "Due", style: "bg-warning-fill text-warning", icon: <ClockIcon size={14} /> },
-  locked: { word: "Locked", style: "bg-gray-700 text-gray-300", icon: <LockIcon size={14} /> },
+  locked: { word: "Locked", style: "bg-muted-fill text-muted-ink", icon: <LockIcon size={14} /> },
 };
 
 export function StatusTag({ status, label }: { status: Status; label?: string }) {
@@ -86,7 +86,7 @@ export function Tag({ children }: { children: ReactNode }) {
 
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="inline-flex h-5 min-w-5 items-center justify-center border border-hairline px-1 font-mono text-mono-label text-ink-faint">
+    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-control border border-hairline px-1.5 font-mono text-mono-label text-ink-faint">
       {children}
     </kbd>
   );

@@ -1,41 +1,36 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { SignedOutTopBar } from "@/components/shell/top-bar";
+import { Eyebrow } from "@/components/ui/eyebrow";
 
 /**
- * The signed-out pages share the home page's hero: an eyebrow, a headline
- * that reveals word by word over the hairline grid, and one form.
+ * The signed-out pages, as in Axiom: a quiet column with an eyebrow, the
+ * headline, one line on what to do, and the form.
  */
 export function AuthHero({
   eyebrow,
   title,
+  lead,
   children,
 }: {
   eyebrow: string;
   title: string;
+  lead?: string;
   children: ReactNode;
 }) {
-  const words = title.split(" ");
   return (
     <div className="flex min-h-full flex-1 flex-col pt-topbar">
       <SignedOutTopBar />
-      <main id="main" className="relative flex flex-1 flex-col overflow-hidden">
-        <div aria-hidden="true" className="line-grid pointer-events-none absolute inset-0" />
-        <section
-          aria-labelledby="auth-title"
-          className="relative mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-4 py-16 md:px-8 md:py-24"
-        >
-          <p className="font-mono text-eyebrow text-ink-faint uppercase">{eyebrow}</p>
-          <h1 id="auth-title" className="mt-6 max-w-[14ch] text-h2-sm md:text-display">
-            {words.map((word, index) => (
-              <span key={`${word}-${index}`}>
-                <span className="reveal-word">
-                  <span style={{ "--i": index } as CSSProperties}>{word}</span>
-                </span>
-                {index < words.length - 1 ? " " : null}
-              </span>
-            ))}
+      <main
+        id="main"
+        className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-4 py-16 sm:px-8"
+      >
+        <section aria-labelledby="auth-title" className="w-full max-w-[560px]">
+          <Eyebrow>{eyebrow}</Eyebrow>
+          <h1 id="auth-title" className="mt-3 text-h3 sm:text-h3-lg">
+            {title}
           </h1>
-          <div className="mt-10 w-full max-w-[560px]">{children}</div>
+          {lead ? <p className="mt-4 text-body text-ink-secondary">{lead}</p> : null}
+          <div className="mt-10">{children}</div>
         </section>
       </main>
     </div>

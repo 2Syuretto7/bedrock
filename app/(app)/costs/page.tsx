@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Costs" };
 export default function CostsPage() {
   return (
     <>
-      <PageHeader title="Costs" description="AI and cloud spend against the monthly caps." />
+      <PageHeader eyebrow="You" title="Costs" description="AI and cloud spend against the monthly caps." />
       <EmptyState label="Arrives in phase 4" title="Spending appears once the tutor and cloud runs are live">
         The cloud cap is US$10 a month and the AI budget is US$20. Both will be shown here as they are used.
       </EmptyState>

@@ -1,21 +1,24 @@
 import type { ReactNode } from "react";
+import { Eyebrow } from "./eyebrow";
 
+/** A page's heading, as in Axiom: a mono eyebrow saying where it sits, then the title. */
 export function PageHeader({
+  eyebrow,
   title,
   description,
   actions,
 }: {
+  eyebrow?: string;
   title: string;
   description?: string;
   actions?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-4 border-b border-hairline pb-6 md:flex-row md:items-end md:justify-between">
+    <div className="flex flex-col gap-4 pb-8 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
+        {eyebrow ? <Eyebrow className="mb-3">{eyebrow}</Eyebrow> : null}
         <h1 className="text-page-title">{title}</h1>
-        {description ? (
-          <p className="mt-2 max-w-[540px] text-small text-ink-faint">{description}</p>
-        ) : null}
+        {description ? <p className="mt-3 max-w-measure text-body text-ink-secondary">{description}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 gap-3">{actions}</div> : null}
     </div>
@@ -33,7 +36,7 @@ export function EmptyState({
   children?: ReactNode;
 }) {
   return (
-    <div className="mt-8 border border-dashed border-gray-600 px-6 py-12 text-center">
+    <div className="mt-8 border border-dashed border-input px-6 py-12 text-center">
       <p className="font-mono text-mono-label text-ink-faint uppercase">{label}</p>
       <p className="mt-3 text-h5">{title}</p>
       {children ? (

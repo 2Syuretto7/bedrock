@@ -2,16 +2,18 @@ import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import { ChangePassphraseForm } from "@/components/settings/change-passphrase-form";
 import { Devices, DevicesFallback } from "@/components/settings/devices";
+import { ThemeSwitch } from "@/components/settings/theme-switch";
 import { PageHeader, SectionTitle } from "@/components/ui/page";
 
 export const metadata: Metadata = { title: "Settings" };
 
-function Section({ id, title, description, children }: { id: string; title: string; description: string; children: ReactNode }) {
+/** A settings section, as in Axiom: a hairline above, a mono label, then the controls. */
+function Section({ id, title, description, children }: { id: string; title: string; description?: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="border-b border-hairline py-10">
+    <section aria-labelledby={id} className="max-w-[720px] border-t border-hairline py-10">
       <SectionTitle id={id}>{title}</SectionTitle>
-      <p className="mt-2 max-w-[540px] text-small text-ink-faint">{description}</p>
-      <div className="mt-6">{children}</div>
+      {description ? <p className="mt-3 max-w-measure text-body text-ink-secondary">{description}</p> : null}
+      <div className="mt-5">{children}</div>
     </section>
   );
 }
@@ -19,7 +21,10 @@ function Section({ id, title, description, children }: { id: string; title: stri
 export default function SettingsPage() {
   return (
     <>
-      <PageHeader title="Settings" description="Your passphrase and signed-in devices." />
+      <PageHeader eyebrow="Account" title="Settings" />
+      <Section id="appearance" title="Appearance">
+        <ThemeSwitch />
+      </Section>
       <Section
         id="devices"
         title="Signed-in devices"

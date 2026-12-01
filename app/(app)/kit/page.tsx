@@ -55,6 +55,7 @@ export default function KitPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Reference"
         title="Design kit"
         description="Every token and component Bedrock is built from, in one place."
       />

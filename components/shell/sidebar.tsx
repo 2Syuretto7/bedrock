@@ -7,38 +7,52 @@ import { useState, useSyncExternalStore } from "react";
 import { CloseIcon, MenuIcon, SidebarIcon } from "@/components/ui/icons";
 import { Wordmark, Mark } from "@/components/wordmark";
 import { isSidebarCollapsed, setSidebarCollapsed } from "@/lib/sidebar-state";
-import { NAV_ITEMS, isActive } from "./nav";
+import { NAV_GROUPS, isActive } from "./nav";
 
 /**
- * The primary links. In the sidebar they shrink to icons when it is
- * collapsed; in the drawer they always show their labels.
+ * The primary links, in Axiom's groups with mono labels. In the sidebar
+ * they shrink to icons when it is collapsed; in the drawer they always show
+ * their labels.
  */
 function NavLinks({ onNavigate, inDrawer = false }: { onNavigate?: () => void; inDrawer?: boolean }) {
   const pathname = usePathname();
   const iconOnly = inDrawer ? "" : "sidebar-collapsed:justify-center sidebar-collapsed:px-0";
   const labelHidden = inDrawer ? "" : "sidebar-collapsed:sr-only";
   return (
-    <ul className="flex flex-col gap-0.5">
-      {NAV_ITEMS.map((item) => {
-        const active = isActive(pathname, item.href);
-        return (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              onClick={onNavigate}
-              aria-current={active ? "page" : undefined}
-              title={item.label}
-              className={`flex h-9 items-center gap-2.5 px-2.5 py-1.5 text-body transition-colors ${iconOnly} ${
-                active ? "bg-active-fill text-active-ink" : "text-ink-secondary hover:bg-raised hover:text-ink"
-              }`}
-            >
-              <item.icon size={16} className="shrink-0" />
-              <span className={`truncate ${labelHidden}`}>{item.label}</span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="flex flex-col gap-6">
+      {NAV_GROUPS.map(({ group, items }) => (
+        <div key={group}>
+          <p
+            className={`mb-2 px-2.5 font-mono text-mono-label text-ink-faint uppercase ${
+              inDrawer ? "" : "sidebar-collapsed:hidden"
+            }`}
+          >
+            {group}
+          </p>
+          <ul className="flex flex-col gap-0.5">
+            {items.map((item) => {
+              const active = isActive(pathname, item.href);
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={onNavigate}
+                    aria-current={active ? "page" : undefined}
+                    title={item.label}
+                    className={`flex h-9 items-center gap-3 px-2.5 py-1.5 text-body transition-colors focus-visible:-outline-offset-2 ${iconOnly} ${
+                      active ? "bg-active-fill text-active-ink" : "text-ink-secondary hover:bg-raised hover:text-ink"
+                    }`}
+                  >
+                    <item.icon size={16} className="shrink-0" />
+                    <span className={`truncate ${labelHidden}`}>{item.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -67,19 +81,22 @@ export function Sidebar({ collapsible = true }: { collapsible?: boolean }) {
           <Mark />
         </Link>
       </div>
-      <nav aria-label="Main" className="flex-1 overflow-y-auto px-2 py-3">
+      <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-4 sidebar-collapsed:px-2">
         <NavLinks />
       </nav>
       {collapsible ? (
-        <div className="border-t border-hairline p-2">
+        <div className="border-t border-hairline p-3 sidebar-collapsed:p-2">
           <button
             type="button"
             onClick={() => setSidebarCollapsed(!collapsed)}
             aria-pressed={collapsed}
-            className="flex h-9 w-full items-center gap-2.5 px-2.5 text-small text-ink-faint transition-colors hover:bg-raised hover:text-ink sidebar-collapsed:justify-center sidebar-collapsed:px-0"
+            aria-label={collapsed ? "Expand the sidebar" : "Collapse the sidebar"}
+            className="flex h-9 w-full items-center gap-3 px-2.5 text-small text-ink-secondary transition-colors hover:bg-raised hover:text-ink focus-visible:-outline-offset-2 sidebar-collapsed:justify-center sidebar-collapsed:px-0"
           >
             <SidebarIcon size={16} className="shrink-0" />
-            <span className="sidebar-collapsed:sr-only">{collapsed ? "Expand" : "Collapse"}</span>
+            <span aria-hidden="true" className="sidebar-collapsed:hidden">
+              Collapse
+            </span>
           </button>
         </div>
       ) : null}
@@ -124,7 +141,7 @@ export function MobileNav({ always = false }: { always?: boolean }) {
               <CloseIcon />
             </Dialog.Close>
           </div>
-          <nav aria-label="Main" className="flex-1 overflow-y-auto px-2 py-3">
+          <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-4">
             <NavLinks inDrawer onNavigate={() => setOpen(false)} />
           </nav>
         </Dialog.Content>

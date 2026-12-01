@@ -73,7 +73,7 @@ function StrengthGuide({ value }: { value: string }) {
         aria-valuemax={SUGGESTED_STRENGTH_BITS}
         aria-valuenow={Math.min(bits, SUGGESTED_STRENGTH_BITS)}
         aria-valuetext={`About ${bits} bits; the suggested passphrase has about ${SUGGESTED_STRENGTH_BITS}`}
-        className="h-1 w-full bg-gray-700"
+        className="h-1 w-full bg-muted-fill"
       >
         <div
           className="h-full bg-ink-faint transition-[width] duration-150 ease-standard"
