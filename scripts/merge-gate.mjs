@@ -99,8 +99,11 @@ function main() {
 
   const { statuses } = gh(`repos/${repo}/commits/${sha}/status`);
   const vercelStatus = statuses.find((status) => /^vercel/i.test(status.context));
+  // "Vercel Preview Comments" passes before the deployment is built, so
+  // only a deployment check counts.
   const vercelRunOk = vercelRuns.some(
-    (run) => run.status === "completed" && run.conclusion === "success",
+    (run) =>
+      !/comments/i.test(run.name) && run.status === "completed" && run.conclusion === "success",
   );
   gate(
     "Vercel preview deployed",
