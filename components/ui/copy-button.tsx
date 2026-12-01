@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckIcon, CopyIcon } from "./icons";
+import { Button } from "./button";
 
-/** Copies a value and confirms with "Copied" for a moment. */
+/** A secondary button that copies a value and says "Copied" for a moment. */
 export function CopyButton({ value, label = "Copy" }: { value: string; label?: string }) {
   const [copied, setCopied] = useState(false);
 
@@ -23,13 +23,13 @@ export function CopyButton({ value, label = "Copy" }: { value: string; label?: s
   }
 
   return (
-    <button
-      type="button"
-      onClick={copy}
-      className="inline-flex h-8 items-center gap-1.5 border border-hairline px-2 text-small text-ink-secondary transition-colors hover:border-control-hover hover:text-ink"
-    >
-      {copied ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
-      <span aria-live="polite">{copied ? "Copied" : label}</span>
-    </button>
+    <>
+      <Button variant="secondary" size="sm" onClick={copy} disabled={!value}>
+        {copied ? "Copied" : label}
+      </Button>
+      <span aria-live="polite" className="sr-only">
+        {copied ? "Copied" : ""}
+      </span>
+    </>
   );
 }

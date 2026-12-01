@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 /**
  * The home page: the title of what comes next, one Learn button and the
- * reason in one line. Everything else is behind the menu and search.
+ * reason in one line. Everything else is in the top bar.
  */
 
 test.describe("home page", () => {
@@ -21,37 +21,9 @@ test.describe("home page", () => {
     await expect(page.getByTestId("workbench")).toBeVisible();
   });
 
-  test("keeps everything else behind the menu, at every width", async ({ page }) => {
+  test("ends with a footer line of where you stand, as Axiom does", async ({ page }) => {
     await page.goto("/");
-    const menu = page.getByRole("button", { name: "Open menu" });
-    await expect(menu).toBeVisible();
-    await menu.click();
-    const drawer = page.getByRole("dialog");
-    for (const label of ["Lab", "Graph", "Progress", "Career", "Costs", "Settings"]) {
-      await expect(drawer.getByRole("link", { name: label })).toBeVisible();
-    }
-    await page.keyboard.press("Escape");
-    await expect(drawer).toBeHidden();
-    await expect(menu).toBeFocused();
-  });
-
-  test("menu links keep their labels even when the laptop sidebar is collapsed", async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem("bedrock:sidebar", "collapsed"));
-    await page.goto("/");
-    await page.getByRole("button", { name: "Open menu" }).click();
-    const link = page.getByRole("dialog").getByRole("link", { name: "Progress" });
-    const label = link.getByText("Progress");
-    await expect(label).toBeVisible();
-    expect((await label.boundingBox())!.width).toBeGreaterThan(20);
-  });
-
-  test("names a few pages in the header from tablet width up, as Axiom does", async ({ page }) => {
-    test.skip(test.info().project.name === "mobile", "Phones use the menu");
-    await page.goto("/");
-    const pages = page.getByRole("navigation", { name: "Pages" });
-    for (const label of ["Graph", "Progress", "Settings"]) {
-      await expect(pages.getByRole("link", { name: label })).toBeVisible();
-    }
+    await expect(page.getByRole("contentinfo")).toHaveText(/1 lesson · 0 mastered/i);
   });
 
   test("burns the headline in, and shows it fully formed with reduced motion", async ({ page }) => {

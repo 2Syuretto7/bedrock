@@ -3,19 +3,13 @@ import { Suspense, type ReactNode } from "react";
 import { ChangePassphraseForm } from "@/components/settings/change-passphrase-form";
 import { Devices, DevicesFallback } from "@/components/settings/devices";
 import { ThemeSwitch } from "@/components/settings/theme-switch";
-import { PageHeader, SectionTitle } from "@/components/ui/page";
+import { PageHeader, PageSection } from "@/components/ui/page";
 
 export const metadata: Metadata = { title: "Settings" };
 
-/** A settings section, as in Axiom: a hairline above, a mono label, then the controls. */
-function Section({ id, title, description, children }: { id: string; title: string; description?: string; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="max-w-[720px] border-t border-hairline py-10">
-      <SectionTitle id={id}>{title}</SectionTitle>
-      {description ? <p className="mt-3 max-w-measure text-body text-ink-secondary">{description}</p> : null}
-      <div className="mt-5">{children}</div>
-    </section>
-  );
+/** A settings section: the shared page section, kept to a readable width. */
+function Section(props: { id: string; title: string; description?: string; children: ReactNode }) {
+  return <PageSection {...props} className="max-w-[720px]" />;
 }
 
 export default function SettingsPage() {

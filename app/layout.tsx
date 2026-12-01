@@ -3,7 +3,6 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { PaletteProvider } from "@/components/shell/palette";
 import { ThemeSync } from "@/components/shell/theme-sync";
-import { SIDEBAR_SCRIPT } from "@/lib/sidebar-state";
 import { THEME_COLOR, THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -34,8 +33,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        {/* Applies the saved theme and sidebar state before first paint. */}
-        <script dangerouslySetInnerHTML={{ __html: `${THEME_SCRIPT};${SIDEBAR_SCRIPT}` }} />
+        {/* Applies the saved theme before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
         <PaletteProvider>{children}</PaletteProvider>

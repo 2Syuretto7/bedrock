@@ -10,7 +10,7 @@ export function SignOutOthers({ others }: { others: number }) {
   const [state, formAction, pending] = useActionState(signOutOtherDevices, initial);
   return (
     <form action={formAction} className="flex flex-col items-start gap-3">
-      <Button type="submit" variant="ghost" disabled={pending || others === 0}>
+      <Button type="submit" variant="secondary" disabled={pending || others === 0}>
         Sign out other devices
       </Button>
       <p aria-live="polite" className="text-small text-ink-secondary empty:hidden">

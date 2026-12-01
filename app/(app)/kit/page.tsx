@@ -1,26 +1,15 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import { ArrowLink } from "@/components/ui/arrow-link";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { PlayIcon, SettingsIcon } from "@/components/ui/icons";
 import { Field, Input } from "@/components/ui/input";
 import { Tex, TexBlock } from "@/components/maths/tex";
-import { PageHeader, SectionTitle } from "@/components/ui/page";
+import { PageHeader, PageSection } from "@/components/ui/page";
 import { Kbd, StatusTag, Tag, type Status } from "@/components/ui/status-tag";
 import { MathsFieldDemo } from "./maths-demo";
 
 export const metadata: Metadata = { title: "Design kit" };
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  const id = title.toLowerCase().replace(/\s+/g, "-");
-  return (
-    <section aria-labelledby={id} className="border-b border-hairline py-10">
-      <SectionTitle id={id}>{title}</SectionTitle>
-      <div className="mt-6">{children}</div>
-    </section>
-  );
-}
 
 const typeScale = [
   ["text-display", "Display", "md:text-display text-h3-lg"],
@@ -60,7 +49,7 @@ export default function KitPage() {
         description="Every token and component Bedrock is built from, in one place."
       />
 
-      <Section title="Type">
+      <PageSection title="Type">
         <ul className="flex flex-col gap-5">
           {typeScale.map(([token, sample, classes]) => (
             <li key={token} className="flex flex-col gap-1 md:flex-row md:items-baseline md:gap-8">
@@ -69,9 +58,9 @@ export default function KitPage() {
             </li>
           ))}
         </ul>
-      </Section>
+      </PageSection>
 
-      <Section title="Colour">
+      <PageSection title="Colour">
         <ul className="grid grid-cols-2 gap-px border border-hairline bg-hairline sm:grid-cols-4 lg:grid-cols-7">
           {swatches.map(([name, classes]) => (
             <li key={name} className="flex flex-col bg-canvas">
@@ -80,9 +69,9 @@ export default function KitPage() {
             </li>
           ))}
         </ul>
-      </Section>
+      </PageSection>
 
-      <Section title="Buttons">
+      <PageSection title="Buttons">
         <div className="flex flex-wrap items-center gap-4">
           <Button>Learn</Button>
           <Button variant="secondary">Secondary</Button>
@@ -98,13 +87,13 @@ export default function KitPage() {
             Open the graph
           </ButtonLink>
         </div>
-      </Section>
+      </PageSection>
 
-      <Section title="Links">
+      <PageSection title="Links">
         <ArrowLink href="/progress">See your progress</ArrowLink>
-      </Section>
+      </PageSection>
 
-      <Section title="Inputs">
+      <PageSection title="Inputs">
         <div className="grid max-w-[480px] gap-6">
           <Field label="Passphrase" htmlFor="kit-passphrase" hint="Seven words, separated by spaces.">
             <Input id="kit-passphrase" placeholder="correct horse battery staple" autoComplete="off" />
@@ -113,9 +102,9 @@ export default function KitPage() {
             <Input id="kit-error" aria-invalid="true" aria-describedby="kit-error-error" defaultValue="wrong words" />
           </Field>
         </div>
-      </Section>
+      </PageSection>
 
-      <Section title="Maths">
+      <PageSection title="Maths">
         <div className="flex max-w-[680px] flex-col gap-4 text-body text-ink-secondary">
           <p>
             Inline maths sits in a sentence, such as <Tex>{"e^{i\\pi} + 1 = 0"}</Tex> or the derivative{" "}
@@ -127,9 +116,9 @@ export default function KitPage() {
         <div className="mt-8">
           <MathsFieldDemo />
         </div>
-      </Section>
+      </PageSection>
 
-      <Section title="Status">
+      <PageSection title="Status">
         <div className="flex flex-wrap gap-3">
           {statuses.map((status) => (
             <StatusTag key={status} status={status} />
@@ -142,9 +131,9 @@ export default function KitPage() {
           <Kbd>K</Kbd>
           <CopyButton value="b3b88b5dc14d" label="Copy commit" />
         </div>
-      </Section>
+      </PageSection>
 
-      <Section title="Surfaces">
+      <PageSection title="Surfaces">
         <div className="grid gap-4 md:grid-cols-2">
           <div className="border border-hairline p-6">
             <p className="text-h5">Hairline panel</p>
@@ -171,7 +160,7 @@ export default function KitPage() {
             {")"}
           </code>
         </pre>
-      </Section>
+      </PageSection>
     </>
   );
 }

@@ -38,13 +38,15 @@ Follow the UI/UX specification. In short:
 - Dark first. Canvas `#0D0D0D`, raised surfaces `#141414`, never pure black.
 - Build against semantic tokens in `app/globals.css`: `bg-canvas`, `bg-raised`, `border-hairline`, `border-input`, `text-ink`, `text-ink-secondary`, `text-ink-faint`, `text-link`, `outline-focus`, `bg-active-fill`, `text-active-ink`, `bg-button`, `text-button-ink`. No raw hex in components.
 - Monochrome with one cyan accent (OKLCH hue 212; Axiom, the sister app, uses cobalt, so Bedrock must not). Green means healthy or live and nothing else.
-- Mirror Axiom (github.com/2Syuretto7/axiom) in look, feel and behaviour wherever it applies: its buttons, lesson blocks, eyebrows and shell. The newest instruction from Arnav wins over the original UI/UX PDF.
+- Mirror Axiom (github.com/2Syuretto7/axiom) in look, feel and behaviour wherever it applies: its buttons, lesson blocks, eyebrows, top bar and footer line. The newest instruction from Arnav wins over the original UI/UX PDF.
 - Square: radius 0 on app surfaces, 2 px (`rounded-control`) on controls. Only status dots, avatars and the tutor launcher are round.
 - Hairlines (1 px) draw the layout. No shadows except dropdown panels (`shadow-menu`).
 - Type: Geist and Geist Mono. Headings weight 500, never bold. Use the named sizes (`text-display`, `text-h3`, `text-body`, `text-small`, `text-mono-label` and so on). Mono, uppercase, small and tracked for system information.
 - Motion: 150 ms `ease-standard` for state changes, `ease-out-expo` for reveals. Wrap decorative motion in `motion-safe:`. Nothing bounces.
 - Status is never colour alone: always an icon and a word (`components/status-tag.tsx`).
+- Everything is on the top bar; nothing is on a sidebar. The bar is the wordmark, then evenly spaced text links in one style, then Search. Phones show Search and a Menu that drops down from the bar, never a side drawer. Never add a sidebar.
 - The top bar is fixed: it never moves when the page scrolls. Pages pad their content with `pt-topbar`. `tests/e2e/shell.spec.ts` checks this at every size.
+- Keep elements consistent: every page sits in `Frame` so its left edge lines up with the wordmark, and uses `PageHeader` (its eyebrow is the page's `short` word from `components/shell/nav.ts`), `PageSection` and `EmptyState` from `components/ui/page.tsx`. Actions on a page are `secondary` buttons, with one `primary` for the main action; `ghost` is only for toolbars.
 - Every page works at 375 px with no sideways scroll, and every control is keyboard operable with a visible focus ring.
 - Every page passes axe (WCAG 2.1 AA) in the end-to-end suite. `tests/unit/design-guard.test.ts` rejects raw colours outside the token layer, radius beyond the tokens, bold weights, emojis and anything from the reference brand.
 

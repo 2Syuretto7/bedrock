@@ -77,12 +77,6 @@ export const SearchIcon = (p: IconProps) => (
   </Icon>
 );
 
-export const MenuIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="M3 5.5h14M3 10h14M3 14.5h14" />
-  </Icon>
-);
-
 export const CloseIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M5 5l10 10M15 5L5 15" />
@@ -110,13 +104,6 @@ export const ArrowRightIcon = (p: IconProps) => (
 export const CheckIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M4 10.5l4 4 8-9" />
-  </Icon>
-);
-
-export const CopyIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <rect x="6.75" y="6.75" width="10.5" height="10.5" />
-    <path d="M13.25 6.75v-4h-10.5v10.5h4" />
   </Icon>
 );
 
@@ -148,13 +135,6 @@ export const DownloadIcon = (p: IconProps) => (
 export const StopIcon = (p: IconProps) => (
   <Icon {...p}>
     <rect x="5" y="5" width="10" height="10" />
-  </Icon>
-);
-
-export const SidebarIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <rect x="2.75" y="3.75" width="14.5" height="12.5" />
-    <path d="M7.75 3.75v12.5" />
   </Icon>
 );
 
