@@ -55,13 +55,6 @@ export const CareerIcon = (p: IconProps) => (
   </Icon>
 );
 
-export const CostsIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <circle cx="10" cy="10" r="7.25" />
-    <path d="M12.5 7.25h-3.75a1.5 1.5 0 0 0 0 3h2.5a1.5 1.5 0 0 1 0 3H7.5M10 5.5v1.75M10 13.25V15" />
-  </Icon>
-);
-
 export const SettingsIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M3 5.5h8M15 5.5h2M3 14.5h2M9 14.5h8" />

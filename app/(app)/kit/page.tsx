@@ -141,7 +141,7 @@ export default function KitPage() {
           </div>
           <div className="border border-hairline bg-raised p-6">
             <p className="text-h5">Raised surface</p>
-            <p className="mt-2 text-small text-ink-faint">Used for code, menus and the command palette.</p>
+            <p className="mt-2 text-small text-ink-faint">Used for code and menus.</p>
           </div>
         </div>
         <pre className="mt-4 overflow-x-auto border border-code-line bg-code-bg p-4 font-mono text-log text-code-ink">

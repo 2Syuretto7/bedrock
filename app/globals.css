@@ -141,6 +141,7 @@
   /* Measures */
   --container-page: 1440px;
   --container-measure: 540px;
+  --container-measure-md: 480px;
   --container-reading: 680px;
 
   /* Fixed chrome */

@@ -23,7 +23,7 @@ export function AuthHero({
       <SignedOutTopBar />
       <main id="main" className="flex flex-1 flex-col">
         <Frame className="flex flex-1 flex-col justify-center py-16">
-          <section aria-labelledby="auth-title" className="w-full max-w-[560px]">
+          <section aria-labelledby="auth-title" className="w-full max-w-measure-md">
             <Eyebrow>{eyebrow}</Eyebrow>
             <h1 id="auth-title" className="mt-3 text-h3 sm:text-h3-lg">
               {title}

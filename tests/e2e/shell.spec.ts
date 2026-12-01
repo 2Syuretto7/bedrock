@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const APP_PAGES = ["/lab", "/graph", "/progress", "/career", "/costs", "/settings", "/kit"];
+const APP_PAGES = ["/lab", "/graph", "/progress", "/career", "/settings", "/kit"];
 const ALL_PAGES = ["/", ...APP_PAGES];
 
 async function scrollToBottom(page: Page) {
@@ -63,7 +63,7 @@ test.describe("every page", () => {
   }
 });
 
-const PAGE_LINKS = ["Lab", "Graph", "Progress", "Career", "Costs", "Settings"];
+const PAGE_LINKS = ["Lab", "Graph", "Progress", "Career", "Settings"];
 
 test.describe("consistent pages", () => {
   for (const path of ALL_PAGES) {
@@ -89,7 +89,6 @@ test.describe("consistent pages", () => {
       "/graph": "Concepts",
       "/progress": "Mastery",
       "/career": "Jobs",
-      "/costs": "Spend",
       "/settings": "Account",
     };
     for (const [path, word] of Object.entries(eyebrows)) {
@@ -112,13 +111,14 @@ test.describe("navigation lives in the top bar only", () => {
 test.describe("top bar links on tablets and laptops", () => {
   test.skip(({ viewport }) => (viewport?.width ?? 0) < 768, "Phones use Menu");
 
-  test("lists every page and Search, marks the current page and navigates", async ({ page }) => {
+  test("lists every page, marks the current one and navigates", async ({ page }) => {
     await page.goto("/graph");
     const bar = page.getByTestId("top-bar");
     for (const label of PAGE_LINKS) {
       await expect(bar.getByRole("link", { name: label, exact: true })).toBeVisible();
     }
-    await expect(bar.getByRole("button", { name: "Search" })).toBeVisible();
+    await expect(bar.getByRole("link")).toHaveCount(PAGE_LINKS.length + 1);
+    await expect(bar.getByRole("button")).toHaveCount(0);
     await expect(bar.getByRole("link", { name: "Graph", exact: true })).toHaveAttribute("aria-current", "page");
 
     await bar.getByRole("link", { name: "Progress", exact: true }).click();
@@ -132,7 +132,7 @@ test.describe("top bar links on tablets and laptops", () => {
   test("spaces every link evenly, in one style", async ({ page }) => {
     await page.goto("/kit");
     const nav = page.getByTestId("top-bar").getByRole("navigation", { name: "Main" });
-    const items = nav.locator(":scope > a, :scope > button");
+    const items = nav.locator(":scope > a");
     const boxes = await items.evaluateAll((elements) =>
       elements.map((element) => {
         const box = element.getBoundingClientRect();
@@ -140,7 +140,7 @@ test.describe("top bar links on tablets and laptops", () => {
         return { left: box.left, right: box.right, size: style.fontSize, colour: style.color };
       }),
     );
-    expect(boxes.length).toBe(PAGE_LINKS.length + 1);
+    expect(boxes.length).toBe(PAGE_LINKS.length);
     const gaps = boxes.slice(1).map((box, index) => Math.round(box.left - boxes[index].right));
     expect(new Set(gaps).size).toBe(1);
     expect(new Set(boxes.map((box) => box.size)).size).toBe(1);
@@ -156,7 +156,7 @@ test.describe("menu on phones", () => {
     const menuButton = page.getByTestId("top-bar").getByRole("button", { name: "Menu" });
     await menuButton.click();
     const menu = page.getByRole("dialog", { name: "Menu" });
-    await expect(menu.getByRole("link", { name: /Costs/ })).toBeVisible();
+    for (const label of PAGE_LINKS) await expect(menu.getByRole("link", { name: new RegExp(label) })).toBeVisible();
 
     // From the top, full width: not a drawer from the side.
     const box = (await menu.boundingBox())!;
@@ -172,41 +172,26 @@ test.describe("menu on phones", () => {
   test("navigates and closes the menu", async ({ page }) => {
     await page.goto("/graph");
     await page.getByTestId("top-bar").getByRole("button", { name: "Menu" }).click();
-    await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: /Costs/ }).click();
-    await expect(page).toHaveURL(/\/costs$/);
+    await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: /Career/ }).click();
+    await expect(page).toHaveURL(/\/career$/);
     await expect(page.getByRole("dialog")).toBeHidden();
   });
 });
 
-test.describe("command palette", () => {
-  test("opens with Ctrl+K and goes to a page", async ({ page }) => {
-    await page.goto("/");
+test.describe("no search", () => {
+  test("Ctrl+K does nothing and nothing offers search", async ({ page }) => {
+    await page.goto("/kit");
     await page.keyboard.press("Control+K");
-    const palette = page.getByRole("dialog", { name: "Search Bedrock" });
-    await expect(palette).toBeVisible();
-    await expect(palette.getByRole("combobox")).toBeFocused();
-
-    await page.keyboard.type("costs");
-    await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/costs$/);
-    await expect(palette).toBeHidden();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /search/i })).toHaveCount(0);
+    await expect(page.getByRole("searchbox")).toHaveCount(0);
   });
 
-  test("opens from the search button and closes with Escape", async ({ page }) => {
-    await page.goto("/kit");
-    const search = page.getByRole("button", { name: "Search" });
-    await search.click();
-    const palette = page.getByRole("dialog", { name: "Search Bedrock" });
-    await expect(palette).toBeVisible();
-
-    const results = await new AxeBuilder({ page })
-      .include('[role="dialog"]')
-      .withTags(["wcag2a", "wcag2aa"])
-      .analyze();
-    expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
-
-    await page.keyboard.press("Escape");
-    await expect(palette).toBeHidden();
-    await expect(search).toBeFocused();
+  test("the old costs address opens the spending caps in Settings", async ({ page }) => {
+    await page.goto("/costs");
+    await expect(page).toHaveURL(/\/settings#spending$/);
+    const spending = page.getByRole("region", { name: "Spending" });
+    await expect(spending).toContainText("US$20 a month");
+    await expect(spending).toContainText("US$10 a month");
   });
 });

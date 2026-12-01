@@ -32,7 +32,7 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Variant, Record<Size, string>> = {
-  primary: { md: "h-10 px-5 text-body font-medium", sm: "h-9 px-3 text-small font-medium" },
+  primary: { md: "h-10 pl-5 pr-4 text-body font-medium", sm: "h-9 px-3 text-small font-medium" },
   secondary: { md: "h-10 px-5 text-body font-medium", sm: "h-9 px-3 text-small font-medium" },
   tertiary: { md: "h-10 py-2 pr-4 pl-1 text-body", sm: "h-9 py-2 pr-3 pl-1 text-small" },
   ghost: { md: "h-10 px-3 text-small", sm: "h-8 px-2 text-small" },
@@ -89,7 +89,7 @@ export function Button({
     >
       {icon}
       <Label roll={variant === "primary" || variant === "secondary"}>{children}</Label>
-      {showChevron ? <ChevronRightIcon size={16} className="-mr-1" /> : null}
+      {showChevron ? <ChevronRightIcon size={16} className="-mr-0.5 shrink-0" /> : null}
     </button>
   );
 }
@@ -108,7 +108,7 @@ export function ButtonLink({
     <Link className={buttonClasses({ variant, size, className })} {...props}>
       {icon}
       <Label roll={variant === "primary" || variant === "secondary"}>{children}</Label>
-      {showChevron ? <ChevronRightIcon size={16} className="-mr-1" /> : null}
+      {showChevron ? <ChevronRightIcon size={16} className="-mr-0.5 shrink-0" /> : null}
     </Link>
   );
 }

@@ -10,6 +10,7 @@ export function Input({ className = "", ...props }: ComponentProps<"input">) {
   );
 }
 
+/** A field: a mono uppercase label, as in Axiom, the control, then a hint or an error. */
 export function Field({
   label,
   htmlFor,
@@ -25,7 +26,7 @@ export function Field({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={htmlFor} className="text-small font-medium text-ink-secondary">
+      <label htmlFor={htmlFor} className="block font-mono text-mono-label text-ink-faint uppercase">
         {label}
       </label>
       {children}

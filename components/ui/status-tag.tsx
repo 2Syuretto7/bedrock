@@ -11,6 +11,8 @@ export type Status =
   | "building"
   | "failed"
   | "idle"
+  // Answers and tests
+  | "passed"
   // Concept states
   | "mastered"
   | "learning"
@@ -49,28 +51,32 @@ function PauseBars() {
   );
 }
 
+/*
+ * As in Axiom: a 24 px bordered tag in dense text. Only success has a fill;
+ * the other states colour the icon and word.
+ */
 const config: Record<Status, { word: string; style: string; icon: ReactNode }> = {
   live: { word: "Live", style: "bg-success-fill text-success-ink", icon: <CheckIcon size={14} /> },
-  building: { word: "Building", style: "bg-muted-fill text-ink", icon: <Spinner /> },
-  failed: { word: "Failed", style: "bg-error-fill text-error", icon: <CloseIcon size={14} /> },
-  idle: { word: "Idle", style: "bg-idle-fill text-idle", icon: <PauseBars /> },
+  building: { word: "Building", style: "text-ink-secondary", icon: <Spinner /> },
+  failed: { word: "Failed", style: "text-error", icon: <CloseIcon size={14} /> },
+  idle: { word: "Idle", style: "text-ink-faint", icon: <PauseBars /> },
+  passed: { word: "Passed", style: "bg-success-fill text-success-ink", icon: <CheckIcon size={14} /> },
   mastered: { word: "Mastered", style: "bg-success-fill text-success-ink", icon: <CheckIcon size={14} /> },
-  learning: { word: "Learning", style: "bg-badge-fill text-badge", icon: <HalfCircle /> },
-  due: { word: "Due", style: "bg-warning-fill text-warning", icon: <ClockIcon size={14} /> },
-  locked: { word: "Locked", style: "bg-muted-fill text-muted-ink", icon: <LockIcon size={14} /> },
+  learning: { word: "Learning", style: "text-ink-secondary", icon: <HalfCircle /> },
+  due: { word: "Due", style: "text-warning", icon: <ClockIcon size={14} /> },
+  locked: { word: "Locked", style: "text-ink-faint", icon: <LockIcon size={14} /> },
 };
 
-export function StatusTag({ status, label }: { status: Status; label?: string }) {
+/** An icon and a word for a state. `children` replaces the word, as in "Under the cap". */
+export function StatusTag({ status, children }: { status: Status; children?: ReactNode }) {
   const { word, style, icon } = config[status];
   return (
     <span
-      className={`inline-flex h-7 shrink-0 items-center gap-1.5 px-2 text-small font-medium ${style}`}
+      data-part="status-tag"
+      className={`inline-flex h-6 shrink-0 items-center gap-1.5 border border-tag px-2 text-dense font-medium ${style}`}
     >
       {icon}
-      <span>{word}</span>
-      {label ? (
-        <span className="font-mono text-mono-label uppercase opacity-80">{label}</span>
-      ) : null}
+      <span>{children ?? word}</span>
     </span>
   );
 }

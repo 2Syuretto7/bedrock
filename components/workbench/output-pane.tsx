@@ -2,6 +2,7 @@
 
 import { useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { CheckIcon, ChevronDownIcon, CloseIcon, DownloadIcon, StopIcon } from "@/components/ui/icons";
+import { StatusTag, type Status } from "@/components/ui/status-tag";
 import type { RunnerState } from "@/runners/python/client";
 import { PYODIDE_VERSION } from "@/runners/python/client";
 import type { PythonError, RunReport, TestResult } from "@/runners/python/protocol";
@@ -323,10 +324,10 @@ function ConsoleRow({ line }: { line: ConsoleLine }) {
 
 /* Tests */
 
-const TEST_STATUS: Record<TestResult["status"], { word: string; icon: ReactNode; style: string }> = {
-  passed: { word: "Passed", icon: <CheckIcon size={14} />, style: "bg-success-fill text-success-ink" },
-  failed: { word: "Failed", icon: <CloseIcon size={14} />, style: "bg-error-fill text-error" },
-  error: { word: "Error", icon: <CloseIcon size={14} />, style: "bg-error-fill text-error" },
+const TEST_STATUS: Record<TestResult["status"], { word: string; status: Status }> = {
+  passed: { word: "Passed", status: "passed" },
+  failed: { word: "Failed", status: "failed" },
+  error: { word: "Error", status: "failed" },
 };
 
 function Empty({ title, children }: { title: string; children?: ReactNode }) {
@@ -379,14 +380,9 @@ function TestsView({
   return (
     <Scroll label="Test results">
       <div className="flex items-center gap-2 border-b border-hairline px-4 py-3">
-        <span
-          className={`inline-flex h-7 items-center gap-1.5 px-2 text-small font-medium ${
-            summary.all ? "bg-success-fill text-success-ink" : "bg-error-fill text-error"
-          }`}
-        >
-          {summary.all ? <CheckIcon size={14} /> : <CloseIcon size={14} />}
+        <StatusTag status={summary.all ? "passed" : "failed"}>
           {summary.all ? `All ${summary.total} tests passed` : `${summary.passed} of ${summary.total} tests passed`}
-        </span>
+        </StatusTag>
         <span className="font-mono text-mono-label text-ink-faint uppercase">{formatDuration(report.ms)}</span>
       </div>
       <ol className="flex flex-col">
@@ -395,10 +391,7 @@ function TestsView({
           return (
             <li key={test.name} className="flex flex-col gap-2 border-b border-hairline px-4 py-3">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className={`inline-flex h-6 items-center gap-1 px-1.5 text-small font-medium ${status.style}`}>
-                  {status.icon}
-                  {status.word}
-                </span>
+                <StatusTag status={status.status}>{status.word}</StatusTag>
                 <code className="font-mono text-small text-ink">{test.name}</code>
               </div>
               {test.message ? <p className="text-small text-ink-secondary">{test.message}</p> : null}
@@ -473,10 +466,7 @@ function ErrorsView({
         {errors.map(({ title, error }, index) => (
           <li key={`${title}-${index}`} className="flex flex-col gap-2 border-b border-hairline px-4 py-3">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <span className="inline-flex h-6 items-center gap-1 bg-error-fill px-1.5 text-small font-medium text-error">
-                <CloseIcon size={14} />
-                {error.type}
-              </span>
+              <StatusTag status="failed">{error.type}</StatusTag>
               <span className="font-mono text-mono-label text-ink-faint uppercase">{title}</span>
               {error.line ? <LineButton line={error.line} onGoToLine={onGoToLine} /> : null}
             </div>

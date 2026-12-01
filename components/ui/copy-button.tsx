@@ -24,7 +24,7 @@ export function CopyButton({ value, label = "Copy" }: { value: string; label?: s
 
   return (
     <>
-      <Button variant="secondary" size="sm" onClick={copy} disabled={!value}>
+      <Button variant="secondary" onClick={copy} disabled={!value}>
         {copied ? "Copied" : label}
       </Button>
       <span aria-live="polite" className="sr-only">
