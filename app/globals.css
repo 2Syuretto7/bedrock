@@ -13,8 +13,6 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Set before paint by the inline script in app/layout.tsx. */
-@custom-variant sidebar-collapsed (&:where([data-sidebar="collapsed"] *));
 
 @theme {
   /* Reset Tailwind's defaults so only Bedrock tokens exist. */
@@ -141,13 +139,12 @@
   --text-log--line-height: 1rem;
 
   /* Measures */
+  --container-page: 1440px;
   --container-measure: 540px;
   --container-reading: 680px;
 
   /* Fixed chrome */
   --spacing-topbar: 56px;
-  --spacing-sidebar: 294px;
-  --spacing-sidebar-collapsed: 56px;
 
   /* Square and engineered: 0 on app surfaces, 2 px on controls. */
   --radius-app: 0px;

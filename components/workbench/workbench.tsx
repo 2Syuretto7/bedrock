@@ -245,7 +245,8 @@ export function Workbench({ id, lesson, starterCode, tests, fileName = "main.py"
   const lessonPane = (
     <section aria-label="Lesson" className="flex h-full min-h-0 flex-col bg-canvas">
       <div tabIndex={0} className="min-h-0 flex-1 overflow-y-auto focus-visible:outline-offset-[-2px]">
-        <div className="mx-auto max-w-reading px-5 py-8 md:px-8 md:py-10 xl:px-10">
+        {/* Left-aligned in the page gutter, so the lesson starts under the wordmark. */}
+        <div className="max-w-reading px-4 py-8 sm:px-8 md:py-10">
           {lesson}
           {layout === "phone" ? (
             <div className="mt-8 border-t border-hairline pt-6">

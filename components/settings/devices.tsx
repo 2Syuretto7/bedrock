@@ -1,6 +1,5 @@
 import { connection } from "next/server";
 import { Button } from "@/components/ui/button";
-import { SignOutIcon } from "@/components/ui/icons";
 import { signOut, signOutEverywhere } from "@/lib/auth/actions";
 import { requireSession } from "@/lib/auth/session";
 import { listSessions } from "@/lib/auth/store";
@@ -45,12 +44,12 @@ export async function Devices() {
       <div className="flex flex-wrap items-start gap-3">
         <SignOutOthers others={others} />
         <form action={signOut}>
-          <Button type="submit" variant="ghost" icon={<SignOutIcon size={16} />}>
+          <Button type="submit" variant="secondary">
             Sign out of this device
           </Button>
         </form>
         <form action={signOutEverywhere}>
-          <Button type="submit" variant="ghost">
+          <Button type="submit" variant="secondary">
             Sign out everywhere
           </Button>
         </form>

@@ -25,7 +25,10 @@ export function PageHeader({
   );
 }
 
-/** A dashed tile that says what will appear here and when. */
+/**
+ * What will appear here and when, as Axiom says it: plain, left-aligned
+ * text under a hairline, never a boxed or centred tile.
+ */
 export function EmptyState({
   label,
   title,
@@ -36,13 +39,38 @@ export function EmptyState({
   children?: ReactNode;
 }) {
   return (
-    <div className="mt-8 border border-dashed border-input px-6 py-12 text-center">
-      <p className="font-mono text-mono-label text-ink-faint uppercase">{label}</p>
-      <p className="mt-3 text-h5">{title}</p>
-      {children ? (
-        <div className="mx-auto mt-2 max-w-[480px] text-small text-ink-faint">{children}</div>
-      ) : null}
+    <div className="max-w-measure border-t border-hairline pt-8" data-testid="empty-state">
+      <Eyebrow>{label}</Eyebrow>
+      <p className="mt-3 text-h5 text-ink">{title}</p>
+      {children ? <div className="mt-2 text-body text-ink-secondary">{children}</div> : null}
     </div>
+  );
+}
+
+/**
+ * A section of a page, the same everywhere: a hairline above, a mono label,
+ * an optional line saying what it is for, then its content.
+ */
+export function PageSection({
+  id,
+  title,
+  description,
+  className = "",
+  children,
+}: {
+  id?: string;
+  title: string;
+  description?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  const headingId = id ?? title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  return (
+    <section aria-labelledby={headingId} className={`border-t border-hairline py-10 ${className}`.trim()}>
+      <SectionTitle id={headingId}>{title}</SectionTitle>
+      {description ? <p className="mt-3 max-w-measure text-body text-ink-secondary">{description}</p> : null}
+      <div className="mt-6">{children}</div>
+    </section>
   );
 }
 

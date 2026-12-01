@@ -18,3 +18,14 @@ export function nextStep(): NextStep {
     reason: "Today: one sample question in the Lab, about 10 min",
   };
 }
+
+export type StudyStats = { lessons: number; mastered: number };
+
+/**
+ * The home page's footer line, as in Axiom ("26 concepts · 0 mastered").
+ * Until the concept graph and mastery model arrive in Phase 2 there is one
+ * lesson, the Lab's sample question, and nothing is mastered yet.
+ */
+export function studyStats(): StudyStats {
+  return { lessons: 1, mastered: 0 };
+}

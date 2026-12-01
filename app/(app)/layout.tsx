@@ -1,20 +1,16 @@
-import { Sidebar } from "@/components/shell/sidebar";
-import { AppTopBar } from "@/components/shell/top-bar";
+import { Frame } from "@/components/shell/frame";
+import { TopBar } from "@/components/shell/top-bar";
 
 /**
- * The app shell: a fixed sidebar on laptops (a drawer on phones), a fixed
- * top bar, and the page content padded clear of both.
+ * Every app page: the fixed top bar, which holds all the navigation, and
+ * the page in the same column, padded clear of the bar.
  */
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <Sidebar />
-      <AppTopBar />
-      <main
-        id="main"
-        className="flex min-h-dvh flex-1 flex-col pt-topbar transition-[padding] duration-200 ease-in-out lg:pl-sidebar lg:sidebar-collapsed:pl-sidebar-collapsed"
-      >
-        <div className="w-full max-w-[1200px] flex-1 px-4 py-8 md:px-10 md:py-10">{children}</div>
+      <TopBar />
+      <main id="main" className="flex min-h-dvh flex-1 flex-col pt-topbar">
+        <Frame className="flex-1 pt-10 pb-20 sm:pt-12">{children}</Frame>
       </main>
     </>
   );

@@ -63,60 +63,116 @@ test.describe("every page", () => {
   }
 });
 
-test.describe("sidebar on laptop and tablet", () => {
-  test.skip(({ viewport }) => (viewport?.width ?? 0) < 1024, "The sidebar is a drawer on phones");
+const PAGE_LINKS = ["Lab", "Graph", "Progress", "Career", "Costs", "Settings"];
 
-  test("marks the current page and navigates", async ({ page }) => {
-    await page.goto("/graph");
-    const sidebar = page.getByRole("complementary", { name: "Primary" });
-    await expect(sidebar).toBeVisible();
-    await expect(sidebar.getByRole("link", { name: "Graph" })).toHaveAttribute("aria-current", "page");
+test.describe("consistent pages", () => {
+  for (const path of ALL_PAGES) {
+    test(`${path} starts under the wordmark`, async ({ page }) => {
+      await page.goto(path);
+      const mark = await page.getByTestId("top-bar").getByRole("link", { name: "Bedrock", exact: true }).boundingBox();
+      const heading = await page.getByRole("heading", { level: 1 }).boundingBox();
+      expect(Math.abs(heading!.x - mark!.x)).toBeLessThanOrEqual(1);
+    });
+  }
 
-    await sidebar.getByRole("link", { name: "Progress" }).click();
-    await expect(page).toHaveURL(/\/progress$/);
-    await expect(sidebar.getByRole("link", { name: "Progress" })).toHaveAttribute("aria-current", "page");
+  test("the lab lines up with the wordmark on a wide screen too", async ({ page, viewport }) => {
+    test.skip((viewport?.width ?? 0) < 1440, "Laptops and wider");
+    await page.setViewportSize({ width: 1920, height: 1000 });
+    await page.goto("/lab");
+    const mark = await page.getByTestId("top-bar").getByRole("link", { name: "Bedrock", exact: true }).boundingBox();
+    const heading = await page.getByRole("heading", { level: 1 }).boundingBox();
+    expect(Math.abs(heading!.x - mark!.x)).toBeLessThanOrEqual(1);
   });
 
-  test("collapses to icons and remembers it after a reload", async ({ page }) => {
+  test("every page header names its page as the menu does", async ({ page }) => {
+    const eyebrows: Record<string, string> = {
+      "/graph": "Concepts",
+      "/progress": "Mastery",
+      "/career": "Jobs",
+      "/costs": "Spend",
+      "/settings": "Account",
+    };
+    for (const [path, word] of Object.entries(eyebrows)) {
+      await page.goto(path);
+      await expect(page.getByRole("main").getByText(word, { exact: true }).first()).toBeVisible();
+    }
+  });
+});
+
+test.describe("navigation lives in the top bar only", () => {
+  for (const path of ALL_PAGES) {
+    test(`${path} has no sidebar and no side drawer`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole("complementary")).toHaveCount(0);
+      await expect(page.getByRole("button", { name: /open menu/i })).toHaveCount(0);
+    });
+  }
+});
+
+test.describe("top bar links on tablets and laptops", () => {
+  test.skip(({ viewport }) => (viewport?.width ?? 0) < 768, "Phones use Menu");
+
+  test("lists every page and Search, marks the current page and navigates", async ({ page }) => {
     await page.goto("/graph");
-    const sidebar = page.getByRole("complementary", { name: "Primary" });
     const bar = page.getByTestId("top-bar");
+    for (const label of PAGE_LINKS) {
+      await expect(bar.getByRole("link", { name: label, exact: true })).toBeVisible();
+    }
+    await expect(bar.getByRole("button", { name: "Search" })).toBeVisible();
+    await expect(bar.getByRole("link", { name: "Graph", exact: true })).toHaveAttribute("aria-current", "page");
 
-    expect((await sidebar.boundingBox())!.width).toBe(294);
-    await sidebar.getByRole("button", { name: "Collapse" }).click();
-    await expect.poll(async () => (await sidebar.boundingBox())!.width).toBe(56);
-    await expect.poll(async () => (await bar.boundingBox())!.x).toBe(56);
+    await bar.getByRole("link", { name: "Progress", exact: true }).click();
+    await expect(page).toHaveURL(/\/progress$/);
+    await expect(bar.getByRole("link", { name: "Progress", exact: true })).toHaveAttribute("aria-current", "page");
 
-    await page.reload();
-    await expect(page.locator("html")).toHaveAttribute("data-sidebar", "collapsed");
-    expect((await sidebar.boundingBox())!.width).toBe(56);
+    await bar.getByRole("link", { name: "Bedrock", exact: true }).click();
+    await expect(page).toHaveURL(/\/$/);
+  });
 
-    await sidebar.getByRole("button", { name: "Expand" }).click();
-    await expect.poll(async () => (await sidebar.boundingBox())!.width).toBe(294);
+  test("spaces every link evenly, in one style", async ({ page }) => {
+    await page.goto("/kit");
+    const nav = page.getByTestId("top-bar").getByRole("navigation", { name: "Main" });
+    const items = nav.locator(":scope > a, :scope > button");
+    const boxes = await items.evaluateAll((elements) =>
+      elements.map((element) => {
+        const box = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return { left: box.left, right: box.right, size: style.fontSize, colour: style.color };
+      }),
+    );
+    expect(boxes.length).toBe(PAGE_LINKS.length + 1);
+    const gaps = boxes.slice(1).map((box, index) => Math.round(box.left - boxes[index].right));
+    expect(new Set(gaps).size).toBe(1);
+    expect(new Set(boxes.map((box) => box.size)).size).toBe(1);
+    expect(new Set(boxes.map((box) => box.colour)).size).toBe(1);
   });
 });
 
 test.describe("menu on phones", () => {
-  test.skip(({ viewport }) => (viewport?.width ?? 0) >= 1024, "Laptops show the sidebar");
+  test.skip(({ viewport }) => (viewport?.width ?? 0) >= 768, "Wider screens show every link");
 
-  test("opens a drawer, closes with Escape and returns focus", async ({ page }) => {
+  test("drops the pages down from the top bar, closes with Escape and returns focus", async ({ page }) => {
     await page.goto("/graph");
-    await expect(page.getByRole("complementary", { name: "Primary" })).toBeHidden();
-
-    const menuButton = page.getByRole("button", { name: "Open menu" });
+    const menuButton = page.getByTestId("top-bar").getByRole("button", { name: "Menu" });
     await menuButton.click();
-    const drawer = page.getByRole("dialog");
-    await expect(drawer.getByRole("link", { name: "Costs" })).toBeVisible();
+    const menu = page.getByRole("dialog", { name: "Menu" });
+    await expect(menu.getByRole("link", { name: /Costs/ })).toBeVisible();
+
+    // From the top, full width: not a drawer from the side.
+    const box = (await menu.boundingBox())!;
+    expect(box.x).toBe(0);
+    expect(box.y).toBe(0);
+    expect(Math.round(box.width)).toBe(page.viewportSize()!.width);
 
     await page.keyboard.press("Escape");
-    await expect(drawer).toBeHidden();
+    await expect(menu).toBeHidden();
     await expect(menuButton).toBeFocused();
   });
 
-  test("navigates and closes the drawer", async ({ page }) => {
+  test("navigates and closes the menu", async ({ page }) => {
     await page.goto("/graph");
-    await page.getByRole("button", { name: "Open menu" }).click();
-    await page.getByRole("dialog").getByRole("link", { name: "Costs" }).click();
+    await page.getByTestId("top-bar").getByRole("button", { name: "Menu" }).click();
+    await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: /Costs/ }).click();
     await expect(page).toHaveURL(/\/costs$/);
     await expect(page.getByRole("dialog")).toBeHidden();
   });
