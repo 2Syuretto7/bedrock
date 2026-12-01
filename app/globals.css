@@ -11,6 +11,9 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Set before paint by the inline script in app/layout.tsx. */
+@custom-variant sidebar-collapsed (&:where([data-sidebar="collapsed"] *));
+
 @theme {
   /* Reset Tailwind's defaults so only Bedrock tokens exist. */
   --color-*: initial;
@@ -53,7 +56,11 @@
   --color-warning: #ecd60e;
   --color-warning-fill: #3d3300;
   --color-idle: #c4c1bb;
-  --color-idle-fill: #55534f;
+  --color-idle-fill: #3b3a37; /* darkened from the spec for AA contrast */
+
+  /* Dims the page behind menus (overlay) and drawers or dialogs (scrim). */
+  --color-overlay: #0c0c0c29;
+  --color-scrim: #000000a3;
 
   /* Code colours */
   --color-code-keyword: #8faeff;
@@ -131,6 +138,11 @@
   --text-log: 0.75rem;
   --text-log--line-height: 1rem;
 
+  /* Fixed chrome */
+  --spacing-topbar: 56px;
+  --spacing-sidebar: 294px;
+  --spacing-sidebar-collapsed: 56px;
+
   /* Square and engineered: 0 on app surfaces, 2 px on controls. */
   --radius-app: 0px;
   --radius-control: 2px;
@@ -148,10 +160,24 @@
 
   --animate-spin-status: spin 900ms linear infinite;
   --animate-fade-up: fade-up 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-fade-in: fade-in 150ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  --animate-slide-in-left: slide-in-left 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
 
   @keyframes spin {
     to {
       transform: rotate(360deg);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes slide-in-left {
+    from {
+      transform: translateX(-100%);
     }
   }
 
@@ -217,6 +243,8 @@
   html {
     color-scheme: dark;
     background-color: var(--canvas);
+    /* The top bar is fixed, so anchors must land below it. */
+    scroll-padding-top: var(--spacing-topbar);
   }
 
   body {
@@ -245,5 +273,57 @@
   ::selection {
     background-color: var(--color-accent-800);
     color: var(--color-white);
+  }
+}
+
+@layer components {
+  /*
+   * Primary button hover: a second background layer in the accent wipes
+   * across from the left. 150 ms is a state change, so it stays under
+   * reduced motion.
+   */
+  .wipe {
+    background-image: linear-gradient(var(--wipe), var(--wipe));
+    background-repeat: no-repeat;
+    background-position: left center;
+    background-size: 0% 100%;
+    transition-property: background-size, color, border-color;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-standard);
+  }
+
+  .wipe:where(:hover, :focus-visible):not(:disabled, [aria-disabled="true"]) {
+    background-size: 100% 100%;
+  }
+
+  /*
+   * Text roll: the label is rendered twice; on hover the first slides up
+   * and out while the copy slides in. Decorative, so motion-safe only.
+   */
+  .roll {
+    display: inline-grid;
+    overflow: hidden;
+  }
+
+  .roll > * {
+    grid-area: 1 / 1;
+  }
+
+  .roll > :last-child {
+    transform: translateY(110%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .roll > * {
+      transition: transform 300ms var(--ease-out-expo);
+    }
+
+    :where(.group):where(:hover, :focus-visible):not(:disabled, [aria-disabled="true"]) .roll > :first-child {
+      transform: translateY(-110%);
+    }
+
+    :where(.group):where(:hover, :focus-visible):not(:disabled, [aria-disabled="true"]) .roll > :last-child {
+      transform: translateY(0);
+    }
   }
 }

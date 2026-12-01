@@ -12,7 +12,7 @@ test.describe("home page", () => {
 
     await expect(page).toHaveTitle("Bedrock");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Bedrock" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Bedrock", exact: true })).toBeVisible();
     expect(errors).toEqual([]);
   });
 
