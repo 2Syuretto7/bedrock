@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Tex, TexBlock } from "@/components/maths/tex";
 import { Workbench } from "@/components/workbench/workbench";
 import { MEAN_QUESTION } from "@/content/lab/mean";
 
@@ -26,8 +27,12 @@ function Lesson() {
         <h1 className="text-h3-lg text-ink">The mean of a list</h1>
       </header>
       <p>
-        The mean of a list of numbers is their sum divided by how many numbers there are. The mean of 2, 4 and 9
-        is 15 divided by 3, which is 5.
+        The mean of a list of numbers is their sum divided by how many numbers there are. For numbers{" "}
+        <Tex>{"x_1, x_2, \\ldots, x_n"}</Tex>:
+      </p>
+      <TexBlock>{"\\bar{x} = \\frac{1}{n} \\sum_{i=1}^{n} x_i"}</TexBlock>
+      <p>
+        So the mean of 2, 4 and 9 is <Tex>{"\\frac{2 + 4 + 9}{3} = 5"}</Tex>.
       </p>
       <section aria-labelledby="task" className="flex flex-col gap-3">
         <h2 id="task" className="text-h5 text-ink">
