@@ -149,7 +149,7 @@ export function useRunner() {
   }, [append]);
 
   const execute = useCallback(
-    async (mode: RunMode, code: string, tests: string | null) => {
+    async (mode: RunMode, code: string, tests: string | null, file = "main.py") => {
       const instance = runner.current;
       if (!instance) return null;
       const number = ++runCount.current;
@@ -162,7 +162,7 @@ export function useRunner() {
         label: mode === "test" ? `Run ${number} with tests` : `Run ${number}`,
       });
       try {
-        const report = await instance.run(code, mode === "test" ? tests : null);
+        const report = await instance.run(code, mode === "test" ? tests : null, { file });
         const at = Date.now();
         // Show the traceback in the console too, as Python would.
         if (report.error) {

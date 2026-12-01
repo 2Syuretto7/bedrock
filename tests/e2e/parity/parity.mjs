@@ -134,6 +134,15 @@ export const ELEMENTS = [
   { id: "lesson title", page: "lesson", axiom: "article h1", bedrock: "article h1", props: [...TYPE, ...INK] },
   { id: "lesson dek", page: "lesson", axiom: "article header p.text-lead", bedrock: "article header [data-part=lead]", props: [...TYPE, ...INK] },
   { id: "lesson text", page: "lesson", axiom: ".lesson-body > p >> nth=0", bedrock: ".lesson-body p:not([data-part]):visible >> nth=0", props: [...TYPE, ...INK] },
+  { id: "lesson heading", page: "lesson", axiom: ".lesson-body > h2 >> nth=0", bedrock: ".lesson-body > h2 >> nth=0", props: [...TYPE, ...INK, "marginTop"] },
+  {
+    id: "question frame",
+    page: "lesson",
+    axiom: ".lesson-frame >> nth=0",
+    bedrock: ".lesson-frame[data-question] >> nth=0",
+    props: ["paddingTop", "paddingBottom", "paddingLeft", "borderTopWidth", "borderTopStyle", "borderLeftWidth", ...FILL],
+  },
+  { id: "question label", page: "lesson", axiom: ".lesson-frame > p.font-mono >> nth=0", bedrock: ".lesson-frame[data-question] h3 >> nth=0", props: [...TYPE, ...INK] },
 ];
 
 /** Vertical gaps between neighbours, in pixels: the spacing scale in use. */

@@ -23,16 +23,23 @@ export default function Home() {
     <div className="flex min-h-dvh flex-1 flex-col pt-topbar">
       <TopBar />
       <main id="main" className="flex flex-1 flex-col">
-        <Frame className="flex flex-1 flex-col justify-center py-16 sm:py-24">
+        {/* One screen, as in Axiom: centred between the bar and the footer,
+            with only a little padding of its own, so it never needs a
+            scrollbar (tests/e2e/home.spec.ts). */}
+        <Frame className="flex flex-1 flex-col justify-center py-8 short:py-4">
           <Eyebrow>{next.module}</Eyebrow>
           <BurnHeadline
             text="From first code to the frontier."
             className="mt-4 max-w-[12em] text-h3-lg sm:text-h2-sm lg:text-display"
           />
-          <p data-part="lead" className="follow-in mt-6 max-w-measure text-lead text-ink-secondary" style={delay(420)}>
+          <p
+            data-part="lead"
+            className="follow-in mt-6 max-w-measure text-lead text-ink-secondary short:mt-4 short:text-body"
+            style={delay(420)}
+          >
             Mathematics, code and machine learning, taught from first principles up to the work of a frontier AI lab.
           </p>
-          <div className="follow-in mt-10" style={delay(520)}>
+          <div className="follow-in mt-10 short:mt-6" style={delay(520)}>
             <ButtonLink href={next.href} data-testid="learn">
               Learn
             </ButtonLink>

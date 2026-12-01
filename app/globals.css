@@ -13,6 +13,9 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* A short screen: a small phone with its toolbars showing, or a laptop at a large zoom. */
+@custom-variant short (@media (max-height: 40rem));
+
 
 @theme {
   /* Reset Tailwind's defaults so only Bedrock tokens exist. */
@@ -232,6 +235,9 @@
   --muted-fill: var(--color-gray-100);
   --muted-ink: var(--color-gray-600);
   --control-hover: var(--color-gray-400);
+  /* Scrollbar thumbs keep 3:1 against the page, as controls must. */
+  --scrollbar-thumb: var(--color-gray-400);
+  --scrollbar-thumb-hover: var(--color-gray-600);
   color-scheme: light;
 }
 
@@ -270,6 +276,8 @@
   --muted-fill: var(--color-gray-700);
   --muted-ink: var(--color-gray-300);
   --control-hover: var(--color-gray-500);
+  --scrollbar-thumb: var(--color-gray-500);
+  --scrollbar-thumb-hover: var(--color-gray-300);
   color-scheme: dark;
 }
 
@@ -314,6 +322,12 @@
     background-color: var(--canvas);
     /* The top bar is fixed, so anchors must land below it. */
     scroll-padding-top: var(--spacing-topbar);
+    /* The page's scrollbar is always there, empty when the page fits the
+       screen, so a page never shifts sideways when moving to one that scrolls.
+       (scrollbar-gutter: stable says this more directly, but not every
+       browser honours it on the page itself.) Where scrollbars float over the
+       page and take no room, as on phones, this changes nothing. As in Axiom. */
+    overflow-y: scroll;
   }
 
   body {
@@ -342,6 +356,46 @@
   ::selection {
     background-color: var(--active-fill);
     color: var(--active-ink);
+  }
+
+  /*
+   * Scrollbars, on every scrolling area, as in Axiom: 8px, square, a quiet
+   * grey thumb on no track that brightens under the pointer, in both themes
+   * and in the dark code panes. Chrome, Edge and Safari style them through
+   * the ::-webkit-scrollbar parts, which allow the hover state. Firefox has no
+   * such parts and takes the standard properties instead; they are set only
+   * there, because Chrome would drop the parts if both were given. Touch
+   * screens keep their own thin scrollbars that fade away, so all of this is
+   * for a mouse or trackpad.
+   */
+  @media (hover: hover) and (pointer: fine) {
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+      background-color: transparent;
+    }
+
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background-color: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background-color: var(--scrollbar-thumb);
+      border-radius: 0;
+    }
+
+    ::-webkit-scrollbar-thumb:hover,
+    ::-webkit-scrollbar-thumb:active {
+      background-color: var(--scrollbar-thumb-hover);
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+      * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--scrollbar-thumb) transparent;
+      }
+    }
   }
 
   a,
@@ -416,12 +470,17 @@
     margin-top: 1.25rem;
   }
 
-  .lesson-body > :is(h2, h3) {
+  /* Section headings, as Axiom's: 56 px clear of what comes before, 20 px above what they introduce. */
+  .lesson-body > h2 {
+    margin-top: 3.5rem;
+  }
+
+  .lesson-body > h3 {
     margin-top: 2.5rem;
   }
 
   .lesson-body > :is(h2, h3) + * {
-    margin-top: 0.75rem;
+    margin-top: 1.25rem;
   }
 
   .lesson-frame {
@@ -435,7 +494,7 @@
   }
 
   .lesson-body > :is(h2, h3) + .lesson-frame {
-    margin-top: 0.75rem;
+    margin-top: 1.25rem;
   }
 }
 

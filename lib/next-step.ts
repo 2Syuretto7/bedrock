@@ -18,7 +18,7 @@ export function nextStep(): NextStep {
     module: "Foundations 1",
     title: "The mean of a list",
     href: "/lab",
-    reason: "where it all starts, about 10 min",
+    reason: "where it all starts, about 15 min",
   };
 }
 

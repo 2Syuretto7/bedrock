@@ -13,7 +13,7 @@ export type TestResult = {
 export type PythonError = {
   type: string;
   message: string;
-  /** Line in the learner's code (main.py), when the error points there. */
+  /** Line in the learner's code, when the error points there. */
   line: number | null;
   traceback: string;
 };
@@ -41,7 +41,7 @@ export type ToWorker =
       /** Python source that defines bedrock_run. */
       harness: string;
     }
-  | { type: "run"; id: number; code: string; tests: string | null };
+  | { type: "run"; id: number; code: string; tests: string | null; file: string };
 
 export type FromWorker =
   | { type: "ready"; version: string; python: string }

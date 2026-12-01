@@ -48,6 +48,7 @@ export function OutputPane({
   loadError,
   onRetry,
   onGoToLine,
+  fileName = "main.py",
   toolbar,
 }: {
   tab: OutputTab;
@@ -61,6 +62,8 @@ export function OutputPane({
   loadError: string | null;
   onRetry: () => void;
   onGoToLine: (line: number) => void;
+  /** The learner's file, named on the buttons that jump to a line. */
+  fileName?: string;
   /** Extra controls, such as Run on phones, shown above the tabs. */
   toolbar?: ReactNode;
 }) {
@@ -134,9 +137,9 @@ export function OutputPane({
         className="@container relative min-h-0 flex-1"
       >
         {tab === "console" ? <ConsoleView output={output} onClear={onClear} /> : null}
-        {tab === "tests" ? <TestsView last={last} onGoToLine={onGoToLine} onShowErrors={() => onTabChange("errors")} /> : null}
+        {tab === "tests" ? <TestsView last={last} onGoToLine={onGoToLine} fileName={fileName} onShowErrors={() => onTabChange("errors")} /> : null}
         {tab === "errors" ? (
-          <ErrorsView last={last} loadError={loadError} onRetry={onRetry} onGoToLine={onGoToLine} />
+          <ErrorsView last={last} loadError={loadError} onRetry={onRetry} onGoToLine={onGoToLine} fileName={fileName} />
         ) : null}
         {tab === "plots" ? <PlotsView last={last} /> : null}
         {tab === "run" ? <RunView last={last} state={state} python={python} isolated={isolated} /> : null}
@@ -350,10 +353,12 @@ function Scroll({ children, label }: { children: ReactNode; label: string }) {
 function TestsView({
   last,
   onGoToLine,
+  fileName,
   onShowErrors,
 }: {
   last: RunRecord | null;
   onGoToLine: (line: number) => void;
+  fileName: string;
   onShowErrors: () => void;
 }) {
   if (!last || last.mode !== "test") {
@@ -407,7 +412,7 @@ function TestsView({
                   </div>
                 </dl>
               ) : null}
-              {test.error?.line ? <LineButton line={test.error.line} onGoToLine={onGoToLine} /> : null}
+              {test.error?.line ? <LineButton line={test.error.line} fileName={fileName} onGoToLine={onGoToLine} /> : null}
             </li>
           );
         })}
@@ -416,12 +421,20 @@ function TestsView({
   );
 }
 
-function LineButton({ line, onGoToLine }: { line: number; onGoToLine: (line: number) => void }) {
+function LineButton({
+  line,
+  fileName,
+  onGoToLine,
+}: {
+  line: number;
+  fileName: string;
+  onGoToLine: (line: number) => void;
+}) {
   return (
     <button
       type="button"
       onClick={() => onGoToLine(line)}
-      aria-label={`Go to line ${line} in main.py`}
+      aria-label={`Go to line ${line} in ${fileName}`}
       className="inline-flex h-7 w-fit items-center gap-1.5 rounded-control border border-input px-2 font-mono text-mono-label text-ink-secondary uppercase transition-colors hover:border-control-hover hover:text-ink"
     >
       Line {line}
@@ -436,11 +449,13 @@ function ErrorsView({
   loadError,
   onRetry,
   onGoToLine,
+  fileName,
 }: {
   last: RunRecord | null;
   loadError: string | null;
   onRetry: () => void;
   onGoToLine: (line: number) => void;
+  fileName: string;
 }) {
   const errors = errorsOf(last?.report);
   if (loadError) {
@@ -468,7 +483,7 @@ function ErrorsView({
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <StatusTag status="failed">{error.type}</StatusTag>
               <span className="font-mono text-mono-label text-ink-faint uppercase">{title}</span>
-              {error.line ? <LineButton line={error.line} onGoToLine={onGoToLine} /> : null}
+              {error.line ? <LineButton line={error.line} fileName={fileName} onGoToLine={onGoToLine} /> : null}
             </div>
             <p className="text-small break-words text-ink">{error.message}</p>
             <pre className="border border-hairline bg-raised px-3 py-2 font-mono text-log break-words whitespace-pre-wrap text-ink-secondary">

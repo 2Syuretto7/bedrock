@@ -4,8 +4,10 @@ import { expect, test, type Page, type TestInfo } from "@playwright/test";
 /**
  * The lesson workbench at /lab: Python runs in the browser, tests report
  * expected and actual values, Stop ends an endless loop, and the layout
- * fits phones, tablets and laptops. Only the standard library is used,
- * so no package downloads are needed.
+ * fits phones, tablets and laptops. From tablet width up the editor sits
+ * beside the lesson; on phones it opens inside the code question, so the
+ * lesson stays one page. Only the standard library is used, so no package
+ * downloads are needed.
  */
 
 const SOLUTION = `def mean(xs):
@@ -15,6 +17,15 @@ const SOLUTION = `def mean(xs):
 
 
 print("mean is", mean([2, 4, 9]))
+`;
+
+const RUNNING_SOLUTION = `def running_mean(xs):
+    out = []
+    total = 0
+    for i, x in enumerate(xs):
+        total += x
+        out.append(total / (i + 1))
+    return out
 `;
 
 const isPhone = (info: TestInfo) => info.project.name === "mobile";
@@ -28,12 +39,7 @@ async function openLab(page: Page) {
   return workbench;
 }
 
-async function showPane(page: Page, info: TestInfo, name: "Lesson" | "Code" | "Output") {
-  if (isPhone(info)) await page.getByRole("tab", { name: new RegExp(`^${name}`) }).click();
-}
-
-async function setCode(page: Page, info: TestInfo, code: string) {
-  await showPane(page, info, "Code");
+async function setCode(page: Page, code: string) {
   const editor = page.getByRole("textbox", { name: /Code editor/ });
   await editor.click();
   await page.keyboard.press("ControlOrMeta+A");
@@ -50,20 +56,19 @@ test.describe("workbench", () => {
     expect(await page.evaluate(() => crossOriginIsolated)).toBe(true);
   });
 
-  test("runs code and shows what it prints", async ({ page }, info) => {
+  test("runs code and shows what it prints", async ({ page }) => {
     await openLab(page);
-    await setCode(page, info, SOLUTION);
+    await setCode(page, SOLUTION);
     await runButton(page).click();
 
-    // Phones switch to the output on their own.
+    // On phones the output sits under the editor and scrolls into view.
     await expect(consoleLog(page)).toBeVisible();
     await expect(consoleLog(page)).toContainText("mean is 5.0");
     await expect(consoleLog(page)).toContainText(/Finished in/);
   });
 
-  test("shows expected and actual values for failing tests", async ({ page }, info) => {
+  test("shows expected and actual values for failing tests", async ({ page }) => {
     await openLab(page);
-    await showPane(page, info, "Code");
     await page.getByRole("button", { name: "Run tests" }).click();
 
     const results = page.getByRole("region", { name: "Test results" });
@@ -73,26 +78,27 @@ test.describe("workbench", () => {
     await expect(first.getByRole("definition").first()).toHaveText("2");
     await expect(first.getByRole("definition").nth(1)).toHaveText("0");
 
-    if (isPhone(info)) {
-      await expect(page.getByTestId("output-badge")).toHaveText("1 of 5 passed");
-    }
-
     const axe = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
       .analyze();
     expect(axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
   });
 
-  test("passes every test with a correct answer", async ({ page }, info) => {
+  test("passes every test with a correct answer, and marks the question done", async ({ page }) => {
     await openLab(page);
-    await setCode(page, info, SOLUTION);
+    await setCode(page, SOLUTION);
     await page.getByRole("button", { name: "Run tests" }).click();
     await expect(page.getByRole("region", { name: "Test results" })).toContainText("All 5 tests passed");
+
+    const question = page.locator("#question-lab-mean");
+    await expect(question).toHaveAttribute("data-done", "true");
+    await expect(question.getByText("Every test passes")).toBeVisible();
+    await expect(page.getByTestId("practice-note")).toContainText("One of eight questions done");
   });
 
-  test("Stop ends an endless loop within two seconds and Python stays ready", async ({ page }, info) => {
+  test("Stop ends an endless loop within two seconds and Python stays ready", async ({ page }) => {
     await openLab(page);
-    await setCode(page, info, "count = 0\nwhile True:\n    count += 1\n");
+    await setCode(page, "count = 0\nwhile True:\n    count += 1\n");
     await runButton(page).click();
 
     const workbench = page.getByTestId("workbench");
@@ -106,22 +112,23 @@ test.describe("workbench", () => {
     await expect(consoleLog(page)).toContainText("Stopped");
 
     // The interpreter survives the interrupt, so the next run starts at once.
-    await setCode(page, info, 'print("still here")\n');
+    await setCode(page, 'print("still here")\n');
     await runButton(page).click();
     await expect(consoleLog(page)).toContainText("still here");
   });
 
-  test("points to the line of an error and jumps there", async ({ page }, info) => {
+  test("points to the line of an error and jumps there", async ({ page }) => {
     await openLab(page);
-    await setCode(page, info, "x = 1\ny = 0\nprint(x / y)\n");
+    await setCode(page, "x = 1\ny = 0\nprint(x / y)\n");
     await runButton(page).click();
     await expect(consoleLog(page)).toContainText("ZeroDivisionError");
+    // The traceback names the question's own file, as the editor does.
+    await expect(consoleLog(page)).toContainText('File "mean.py", line 3');
 
-    await showPane(page, info, "Output");
     await page.getByRole("tab", { name: /^Errors/ }).click();
     const errors = page.getByRole("region", { name: "Errors" });
     await expect(errors).toContainText("division by zero");
-    await errors.getByRole("button", { name: "Go to line 3 in main.py" }).click();
+    await errors.getByRole("button", { name: "Go to line 3 in mean.py" }).click();
 
     const editor = page.getByRole("textbox", { name: /Code editor/ });
     await expect(editor).toBeVisible();
@@ -130,22 +137,71 @@ test.describe("workbench", () => {
     expect(selected).toBe("print(x / y)");
   });
 
-  test("keeps the code after a reload", async ({ page }, info) => {
+  test("keeps the code after a reload", async ({ page }) => {
     await openLab(page);
-    await setCode(page, info, 'print("kept")\n');
+    await setCode(page, 'print("kept")\n');
     await page.waitForTimeout(600);
     await page.reload();
-    await showPane(page, info, "Code");
     await expect(page.getByRole("textbox", { name: /Code editor/ })).toContainText('print("kept")');
+  });
+});
+
+test.describe("code questions in the lesson", () => {
+  test("each code question takes the editor in turn, and keeps its own code", async ({ page }, info) => {
+    const workbench = await openLab(page);
+    const first = page.locator("#question-lab-mean");
+    const second = page.locator("#question-lab-running-mean");
+    const label = page.getByTestId("editor-label");
+    const editor = page.getByRole("textbox", { name: /Code editor/ });
+
+    // The first code question holds the editor when the lesson opens.
+    await expect(workbench).toHaveAttribute("data-active-question", "lab-mean");
+    await expect(label).toContainText("mean.py");
+    await setCode(page, 'print("first")\n');
+
+    const turnTo = isPhone(info) ? "Write the code here" : "Open in the editor";
+    await second.getByRole("button", { name: turnTo }).click();
+    await expect(workbench).toHaveAttribute("data-active-question", "lab-running-mean");
+    await expect(label).toContainText("running_mean.py");
+    await expect(editor).toBeFocused();
+    await expect(editor).toContainText("def running_mean(xs):");
+    await expect(first.getByRole("button", { name: turnTo })).toBeVisible();
+    if (isPhone(info)) {
+      // On phones the editor and output move into the question itself.
+      await expect(second.getByTestId("inline-work")).toBeVisible();
+      await expect(first.getByTestId("inline-work")).toHaveCount(0);
+    } else {
+      await expect(second.getByTestId("in-editor")).toBeVisible();
+    }
+
+    // Back to the first: its code is as the learner left it.
+    await first.getByRole("button", { name: turnTo }).click();
+    await expect(workbench).toHaveAttribute("data-active-question", "lab-mean");
+    await expect(editor).toContainText('print("first")');
+  });
+
+  test("the running mean passes its tests with a correct answer", async ({ page }, info) => {
+    await openLab(page);
+    const question = page.locator("#question-lab-running-mean");
+    await question.getByRole("button", { name: isPhone(info) ? "Write the code here" : "Open in the editor" }).click();
+    await expect(page.getByTestId("editor-label")).toContainText("running_mean.py");
+
+    await page.getByRole("button", { name: "Run tests" }).click();
+    await expect(page.getByRole("region", { name: "Test results" })).toContainText(/of 5 tests passed/);
+
+    await setCode(page, RUNNING_SOLUTION);
+    await page.getByRole("button", { name: "Run tests" }).click();
+    await expect(page.getByRole("region", { name: "Test results" })).toContainText("All 5 tests passed");
+    await expect(question).toHaveAttribute("data-done", "true");
   });
 });
 
 test.describe("workbench shortcuts", () => {
   test.skip(({ isMobile }) => isMobile, "Phones have no keyboard shortcuts");
 
-  test("runs with Ctrl+Enter and stops with Ctrl+.", async ({ page }, info) => {
+  test("runs with Ctrl+Enter and stops with Ctrl+.", async ({ page }) => {
     await openLab(page);
-    await setCode(page, info, "while True:\n    pass\n");
+    await setCode(page, "while True:\n    pass\n");
     await page.keyboard.press("ControlOrMeta+Enter");
     await expect(page.getByTestId("workbench")).toHaveAttribute("data-runtime", "running");
 
@@ -176,7 +232,7 @@ function expectSplit(lesson: Box, code: Box, output: Box, whole: Box) {
 
 test.describe("workbench layout", () => {
   test("lesson on the left half, code top right two thirds, output bottom right third", async ({ page }) => {
-    test.skip(test.info().project.name === "mobile", "Phones show one pane at a time");
+    test.skip(test.info().project.name === "mobile", "Phones keep the editor inside the lesson");
     const workbench = await openLab(page);
     await expect(workbench).toHaveAttribute("data-layout", "desktop");
 
@@ -202,22 +258,25 @@ test.describe("workbench layout", () => {
     expect(Math.abs(restored - wider)).toBeLessThan(2);
   });
 
-  test("phones show one pane at a time with a tab bar", async ({ page }) => {
+  test("phones keep the lesson as one page, with the editor inside the code question", async ({ page }) => {
     test.skip(test.info().project.name !== "mobile", "Phone layout");
     const workbench = await openLab(page);
     await expect(workbench).toHaveAttribute("data-layout", "phone");
 
+    // No tabs or separate screens: the editor and output open in the question.
+    await expect(page.getByRole("tablist", { name: "Output views" })).toHaveCount(1);
+    await expect(page.getByRole("tab", { name: /^(Lesson|Code)$/ })).toHaveCount(0);
+    const lesson = page.getByRole("region", { name: "Lesson", exact: true });
+    const question = page.locator("#question-lab-mean");
+    await expect(question.getByRole("region", { name: "Code", exact: true })).toHaveCount(1);
+    await expect(question.getByRole("region", { name: "Output", exact: true })).toHaveCount(1);
+    await expect(lesson.locator("#question-lab-mean")).toHaveCount(1);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Code", exact: true })).toBeHidden();
-
-    await page.getByRole("tab", { name: /^Code/ }).click();
-    await expect(page.getByRole("region", { name: "Code", exact: true })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Lesson", exact: true })).toBeHidden();
-    await expect(page.getByRole("toolbar", { name: "Extra keys" })).toBeVisible();
 
     // The extra keys type into the editor without closing the keyboard.
     const editor = page.getByRole("textbox", { name: /Code editor/ });
     await editor.click();
+    await expect(page.getByRole("toolbar", { name: "Extra keys" })).toBeVisible();
     await page.keyboard.press("ControlOrMeta+A");
     await page.keyboard.insertText("x = ");
     await page.getByRole("button", { name: "Open square bracket" }).click();

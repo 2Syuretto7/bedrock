@@ -110,7 +110,11 @@ export class PythonRunner {
   }
 
   /** Runs code, then the tests if given. Resolves with the run report. */
-  async run(code: string, tests: string | null = null, { timeoutMs = 30_000 } = {}): Promise<RunReport> {
+  async run(
+    code: string,
+    tests: string | null = null,
+    { timeoutMs = 30_000, file = "main.py" }: { timeoutMs?: number; file?: string } = {},
+  ): Promise<RunReport> {
     if (this.pending || this.cancelWaiting) this.stop();
     const ticket = ++this.ticket;
     const requested = performance.now();
@@ -134,7 +138,7 @@ export class PythonRunner {
     return new Promise<RunReport>((resolve) => {
       this.pending = { id, resolve, started: performance.now() };
       this.pending.timer = setTimeout(() => this.halt("timeout"), timeoutMs);
-      const message: ToWorker = { type: "run", id, code, tests };
+      const message: ToWorker = { type: "run", id, code, tests, file };
       this.worker!.postMessage(message);
     });
   }
