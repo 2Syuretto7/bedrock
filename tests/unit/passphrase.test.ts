@@ -6,7 +6,8 @@ import {
   estimateStrengthBits,
   generatePassphrase,
   GENERATED_WORDS,
-  MIN_STRENGTH_BITS,
+  MIN_PASSPHRASE_LENGTH,
+  SUGGESTED_STRENGTH_BITS,
   normalisePassphrase,
   secureRandomIndex,
   WORD_LIST,
@@ -23,7 +24,7 @@ describe("the word list", () => {
   });
 
   it("makes seven words worth at least 90 bits", () => {
-    expect(GENERATED_WORDS * BITS_PER_WORD).toBeGreaterThanOrEqual(MIN_STRENGTH_BITS);
+    expect(GENERATED_WORDS * BITS_PER_WORD).toBeGreaterThanOrEqual(SUGGESTED_STRENGTH_BITS);
   });
 });
 
@@ -133,10 +134,42 @@ describe("estimateStrengthBits", () => {
     );
   });
 
-  it("rejects short or repetitive passphrases", () => {
-    for (const weak of ["", "password", "correct horse battery staple", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "Tr0ub4dor&3"]) {
-      expect(checkPassphrase(weak).ok).toBe(false);
+  it("still rates repetitive or common passphrases low", () => {
+    for (const weak of ["password", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "Tr0ub4dor&3"]) {
+      expect(estimateStrengthBits(weak)).toBeLessThan(SUGGESTED_STRENGTH_BITS);
     }
+  });
+});
+
+describe("checkPassphrase", () => {
+  it("accepts any passphrase of 8 characters or more, however weak the guide rates it", () => {
+    for (const chosen of ["password", "hunter22", "aaaaaaaa", "Tr0ub4dor&3", "correct horse battery staple", "कमल का फूल"]) {
+      expect(checkPassphrase(chosen)).toMatchObject({ ok: true });
+    }
+  });
+
+  it("accepts every string of at least the minimum length", () => {
+    fc.assert(
+      fc.property(fc.string({ unit: "grapheme", minLength: 1, maxLength: 60 }), (input) => {
+        const normalised = normalisePassphrase(input);
+        const length = Array.from(normalised).length;
+        if (length >= MIN_PASSPHRASE_LENGTH && normalised.length <= 256) {
+          expect(checkPassphrase(input).ok).toBe(true);
+        } else {
+          expect(checkPassphrase(input).ok).toBe(false);
+        }
+      }),
+    );
+  });
+
+  it("refuses an empty or too short passphrase with a plain reason", () => {
+    expect(checkPassphrase("   ")).toMatchObject({ ok: false, reason: "Enter a passphrase." });
+    expect(checkPassphrase("hunter2")).toMatchObject({ ok: false, reason: "Use at least 8 characters." });
+  });
+
+  it("counts characters as a person does, not UTF-16 units", () => {
+    // Seven characters, ten UTF-16 units: still too short.
+    expect(checkPassphrase("ab𝒳𝒴𝒵cd").ok).toBe(false);
   });
 
   it("accepts a long passphrase of your own", () => {

@@ -4,8 +4,10 @@
  *
  * A generated passphrase is seven words drawn uniformly from the EFF long
  * word list (7,776 words), so it carries 7 x log2(7776), about 90.5 bits.
- * A passphrase of your own is accepted only if a lower-bound estimate of its
- * strength reaches the same 90 bits.
+ * Using it is optional. Any passphrase of your own with at least
+ * MIN_PASSPHRASE_LENGTH characters is accepted; the strength estimate is a
+ * guide shown beside the field, never a gate. Argon2id hashing and the
+ * sign-in throttle (engine/auth/throttle.ts) slow down guessing.
  *
  * Runs in the browser and on the server: no Node-only APIs.
  *
@@ -19,7 +21,10 @@ export const WORD_SET: ReadonlySet<string> = new Set(WORDS);
 
 export const GENERATED_WORDS = 7;
 export const BITS_PER_WORD = Math.log2(WORDS.length);
-export const MIN_STRENGTH_BITS = 90;
+/** What the generated passphrase carries; the strength guide's full mark. */
+export const SUGGESTED_STRENGTH_BITS = 90;
+/** The only rule for a passphrase of your own: at least this many characters. */
+export const MIN_PASSPHRASE_LENGTH = 8;
 /** Long enough for any sensible passphrase; bounds the work of hashing. */
 export const MAX_PASSPHRASE_LENGTH = 256;
 
@@ -102,19 +107,26 @@ export type StrengthVerdict =
   | { ok: true; bits: number }
   | { ok: false; bits: number; reason: string };
 
+/** Characters as a person counts them: "é" or "ॐ" is one, not two UTF-16 units. */
+export function passphraseLength(normalised: string): number {
+  return Array.from(normalised).length;
+}
+
+/**
+ * Whether a passphrase can be used. The only rules are a floor of
+ * MIN_PASSPHRASE_LENGTH characters and the hashing bound; `bits` is the
+ * strength guide, reported but never enforced.
+ */
 export function checkPassphrase(passphrase: string): StrengthVerdict {
   const normalised = normalisePassphrase(passphrase);
   const bits = estimateStrengthBits(normalised);
+  const length = passphraseLength(normalised);
   if (!normalised) return { ok: false, bits, reason: "Enter a passphrase." };
+  if (length < MIN_PASSPHRASE_LENGTH) {
+    return { ok: false, bits, reason: `Use at least ${MIN_PASSPHRASE_LENGTH} characters.` };
+  }
   if (normalised.length > MAX_PASSPHRASE_LENGTH) {
     return { ok: false, bits, reason: `Keep it under ${MAX_PASSPHRASE_LENGTH} characters.` };
-  }
-  if (bits < MIN_STRENGTH_BITS) {
-    return {
-      ok: false,
-      bits,
-      reason: "Not strong enough yet. Add more words, or use the one Bedrock made for you.",
-    };
   }
   return { ok: true, bits };
 }
