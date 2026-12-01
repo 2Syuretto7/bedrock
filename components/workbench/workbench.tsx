@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  createContext,
   useCallback,
+  useContext,
   useEffect,
   useRef,
   useState,
@@ -11,14 +13,15 @@ import {
 import { Group, Panel, Separator, useDefaultLayout } from "react-resizable-panels";
 import { useIsApple } from "@/lib/client/use-is-apple";
 import { Button } from "@/components/ui/button";
-import { BookIcon, CloseIcon, CodeIcon, PlayIcon, StopIcon, TerminalIcon } from "@/components/ui/icons";
+import { CloseIcon, PlayIcon, StopIcon } from "@/components/ui/icons";
+import { markDone } from "@/components/lesson/progress";
+import type { CodeQuestionSpec } from "@/content/lab/mean";
 import type { RunnerState } from "@/runners/python/client";
 import { CodeEditor, PhoneKeys, type CodeEditorHandle } from "./code-editor";
 import { OutputPane, testSummary, type OutputTab } from "./output-pane";
 import { useIsolated, useRunner, type RunMode, type RunRecord } from "./use-runner";
 
-type Layout = "phone" | "tablet" | "desktop";
-type PhoneTab = "lesson" | "code" | "output";
+export type Layout = "phone" | "tablet" | "desktop";
 
 const DESKTOP = "(min-width: 1024px)";
 const TABLET = "(min-width: 768px)";
@@ -63,45 +66,71 @@ function announce(record: RunRecord) {
   }
 }
 
-export type WorkbenchProps = {
-  /** Identifies the question; the learner's code is kept on this device under it. */
-  id: string;
-  lesson: ReactNode;
-  starterCode: string;
-  /** Python test functions for the question, or null for free practice. */
-  tests: string | null;
-  fileName?: string;
+export type WorkbenchQuestion = CodeQuestionSpec & {
+  /** Its place among all the lesson's questions, for the editor's label. */
+  number: number;
 };
 
+export type WorkbenchProps = {
+  /** The lesson: one page, with its questions among its sections. */
+  lesson: ReactNode;
+  /** The lesson's code questions, in order; the editor shows one at a time. */
+  questions: WorkbenchQuestion[];
+};
+
+type WorkbenchContextValue = {
+  layout: Layout | null;
+  activeId: string;
+  /** Puts a code question in the editor; `focus` moves the keyboard there too. */
+  activate: (id: string, focus?: boolean) => void;
+  /** On phones, the editor and output, shown inside the active code question. */
+  inlineWork: ReactNode;
+};
+
+const WorkbenchContext = createContext<WorkbenchContextValue | null>(null);
+
+/** For a code question in the lesson: whether it is in the editor, and how to put it there. */
+export function useWorkbench() {
+  const value = useContext(WorkbenchContext);
+  if (!value) throw new Error("useWorkbench is for code questions inside a Workbench");
+  return value;
+}
+
 /**
- * The lesson workbench: lesson, code editor and output.
- * From tablet width up, the lesson takes the left half, the code editor the
- * top two thirds of the right half and the output the bottom third, with
- * resizable dividers. Phones show one pane at a time with a tab bar at the
- * bottom.
+ * The lesson workbench. The lesson is one page, theory and questions in one
+ * flow. From tablet width up it takes the left half, and the code editor
+ * the top two thirds of the right half with the output below, resizable;
+ * the editor holds whichever code question the learner last turned to. On
+ * phones the lesson is the whole page, and the editor and output open
+ * inside the code question itself, so nothing moves to another screen.
  */
-export function Workbench({ id, lesson, starterCode, tests, fileName = "main.py" }: WorkbenchProps) {
+export function Workbench({ lesson, questions }: WorkbenchProps) {
   const layout = useLayout();
   const runner = useRunner();
-  const { execute, stop } = runner;
+  const { execute, stop, clear } = runner;
   const isolated = useIsolated();
   const isApple = useIsApple();
   const editor = useRef<CodeEditorHandle>(null);
+  const output = useRef<HTMLDivElement>(null);
+  const [activeId, setActiveId] = useState(questions[0]?.id ?? "");
+  const active = questions.find((question) => question.id === activeId) ?? questions[0];
+  const { id, starterCode, tests, fileName } = active;
   const storageKey = `bedrock:code:${id}`;
-  const code = useRef<string | null>(null);
+  // The learner's code for each question, as last typed on this page.
+  const codes = useRef(new Map<string, string>());
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [outputTab, setOutputTab] = useState<OutputTab>("console");
-  const [phoneTab, setPhoneTab] = useState<PhoneTab>("lesson");
   const [announcement, setAnnouncement] = useState("");
+  const pendingFocus = useRef(false);
 
   const currentCode = useCallback(() => {
-    if (code.current === null) code.current = readStoredCode(storageKey) ?? starterCode;
-    return code.current;
-  }, [storageKey, starterCode]);
+    if (!codes.current.has(id)) codes.current.set(id, readStoredCode(storageKey) ?? starterCode);
+    return codes.current.get(id)!;
+  }, [id, storageKey, starterCode]);
 
   const onChange = useCallback(
     (value: string) => {
-      code.current = value;
+      codes.current.set(id, value);
       if (saveTimer.current) clearTimeout(saveTimer.current);
       saveTimer.current = setTimeout(() => {
         try {
@@ -112,7 +141,7 @@ export function Workbench({ id, lesson, starterCode, tests, fileName = "main.py"
         }
       }, 400);
     },
-    [storageKey, starterCode],
+    [id, storageKey, starterCode],
   );
 
   useEffect(
@@ -126,13 +155,43 @@ export function Workbench({ id, lesson, starterCode, tests, fileName = "main.py"
     async (mode: RunMode) => {
       if (mode === "test" && !tests) return;
       setOutputTab(mode === "test" ? "tests" : "console");
-      setPhoneTab("output");
+      // On phones the output sits under the editor: bring it into view.
+      if (layout === "phone") output.current?.scrollIntoView({ block: "nearest" });
       setAnnouncement(mode === "test" ? "Running the tests" : "Running");
-      const record = await execute(mode, currentCode(), tests);
-      if (record) setAnnouncement(announce(record));
+      const record = await execute(mode, currentCode(), tests, fileName);
+      if (!record) return;
+      setAnnouncement(announce(record));
+      const summary = testSummary(record);
+      if (mode === "test" && summary?.all) markDone(id);
     },
-    [execute, currentCode, tests],
+    [execute, currentCode, tests, fileName, layout, id],
   );
+
+  const activate = useCallback(
+    (next: string, focus = false) => {
+      if (focus) pendingFocus.current = true;
+      if (next === activeId) {
+        if (focus) {
+          pendingFocus.current = false;
+          editor.current?.focus();
+        }
+        return;
+      }
+      // The output belongs to the question that made it.
+      stop();
+      clear();
+      setOutputTab("console");
+      setActiveId(next);
+    },
+    [activeId, stop, clear],
+  );
+
+  // After a switch, the new question's editor takes the keyboard if asked.
+  useEffect(() => {
+    if (!pendingFocus.current) return;
+    pendingFocus.current = false;
+    requestAnimationFrame(() => editor.current?.focus());
+  }, [activeId]);
 
   const reset = useCallback(() => {
     // Undo (Ctrl+Z) brings the learner's code back.
@@ -141,8 +200,6 @@ export function Workbench({ id, lesson, starterCode, tests, fileName = "main.py"
   }, [starterCode]);
 
   const goToLine = useCallback((line: number) => {
-    setPhoneTab("code");
-    // Wait a frame so the editor is visible before it scrolls.
     requestAnimationFrame(() => editor.current?.goToLine(line));
   }, []);
 
@@ -173,7 +230,10 @@ export function Workbench({ id, lesson, starterCode, tests, fileName = "main.py"
 
   const toolbar = (
     <div className="flex h-12 shrink-0 items-center gap-2 border-b border-hairline bg-canvas pr-2 pl-3">
-      <span className="hidden font-mono text-small text-ink-secondary sm:inline">{fileName}</span>
+      <span data-testid="editor-label" className="min-w-0 truncate font-mono text-small text-ink-secondary">
+        <span className="hidden sm:inline">Question {active.number} · </span>
+        {fileName}
+      </span>
       <RuntimeStatus state={runner.state} loadError={runner.loadError} onRetry={runner.retry} />
       <div className="ml-auto flex items-center gap-1.5">
         <Button variant="ghost" size="sm" onClick={reset} disabled={running}>
@@ -207,12 +267,19 @@ export function Workbench({ id, lesson, starterCode, tests, fileName = "main.py"
     </div>
   );
 
+  const phone = layout === "phone";
+
   // The code and output panes stay dark in the light theme, like code blocks in Axiom.
   const editorPane = (
-    <section aria-label="Code" className="dark flex h-full min-h-0 flex-col bg-code-bg text-ink">
+    <section
+      aria-label="Code"
+      className={`dark flex min-h-0 flex-col bg-code-bg text-ink ${phone ? "h-[60svh] min-h-80" : "h-full"}`}
+    >
       {toolbar}
       <div className="min-h-0 flex-1">
         <CodeEditor
+          // Each question has its own document and undo history.
+          key={id}
           ref={editor}
           initialValue={currentCode}
           onChange={onChange}
@@ -221,7 +288,7 @@ export function Workbench({ id, lesson, starterCode, tests, fileName = "main.py"
           label={`Code editor, ${fileName}`}
         />
       </div>
-      {layout === "phone" ? <PhoneKeys editor={editor} /> : null}
+      {phone ? <PhoneKeys editor={editor} /> : null}
     </section>
   );
 
@@ -238,52 +305,48 @@ export function Workbench({ id, lesson, starterCode, tests, fileName = "main.py"
       loadError={runner.loadError}
       onRetry={runner.retry}
       onGoToLine={goToLine}
-      toolbar={layout === "phone" ? toolbar : undefined}
+      fileName={fileName}
     />
   );
+
+  // Phones: the editor and output open inside the code question, one under the other.
+  const inlineWork = phone ? (
+    <div data-testid="inline-work" className="-mx-4 flex flex-col border-y border-hairline sm:-mx-8">
+      {editorPane}
+      <div ref={output} className="dark h-[45svh] min-h-64 scroll-mb-4 border-t border-hairline">
+        {outputPane}
+      </div>
+    </div>
+  ) : null;
 
   const lessonPane = (
     <section aria-label="Lesson" className="flex h-full min-h-0 flex-col bg-canvas">
       <div tabIndex={0} className="min-h-0 flex-1 overflow-y-auto focus-visible:outline-offset-[-2px]">
         {/* Left-aligned in the page gutter, so the lesson starts under the wordmark. */}
-        <div className="max-w-reading px-4 py-8 sm:px-8 md:py-10">
-          {lesson}
-          {layout === "phone" ? (
-            <div className="mt-8 border-t border-hairline pt-6">
-              <Button variant="primary" onClick={() => setPhoneTab("code")} className="w-full">
-                Write the code
-              </Button>
-            </div>
-          ) : null}
-        </div>
+        <div className="max-w-reading px-4 py-8 sm:px-8 md:py-10">{lesson}</div>
       </div>
     </section>
   );
 
   return (
-    <div
-      data-testid="workbench"
-      data-layout={layout}
-      data-runtime={runner.state}
-      className="h-full min-h-0"
-    >
-      <p role="status" className="sr-only">
-        {announcement}
-      </p>
-      {layout === "phone" ? (
-        <PhoneLayout
-          tab={phoneTab}
-          onTabChange={setPhoneTab}
-          last={runner.last}
-          busy={runner.busy}
-          lesson={lessonPane}
-          editor={editorPane}
-          output={outputPane}
-        />
-      ) : (
-        <SplitLayout key={layout} layout={layout} lesson={lessonPane} editor={editorPane} output={outputPane} />
-      )}
-    </div>
+    <WorkbenchContext.Provider value={{ layout, activeId: id, activate, inlineWork }}>
+      <div
+        data-testid="workbench"
+        data-layout={layout}
+        data-runtime={runner.state}
+        data-active-question={id}
+        className="h-full min-h-0"
+      >
+        <p role="status" className="sr-only">
+          {announcement}
+        </p>
+        {phone ? (
+          lessonPane
+        ) : (
+          <SplitLayout key={layout} layout={layout} lesson={lessonPane} editor={editorPane} output={outputPane} />
+        )}
+      </div>
+    </WorkbenchContext.Provider>
   );
 }
 
@@ -387,96 +450,5 @@ function SplitLayout({
         </Group>
       </Panel>
     </Group>
-  );
-}
-
-/* Phones */
-
-const PHONE_TABS: { id: PhoneTab; label: string; icon: ReactNode }[] = [
-  { id: "lesson", label: "Lesson", icon: <BookIcon size={18} /> },
-  { id: "code", label: "Code", icon: <CodeIcon size={18} /> },
-  { id: "output", label: "Output", icon: <TerminalIcon size={18} /> },
-];
-
-function outputBadge(last: RunRecord | null, busy: boolean) {
-  if (busy) return "Running";
-  const summary = testSummary(last);
-  if (summary) return `${summary.passed} of ${summary.total} passed`;
-  if (last?.report.status === "error") return "Error";
-  return null;
-}
-
-function PhoneLayout({
-  tab,
-  onTabChange,
-  last,
-  busy,
-  lesson,
-  editor,
-  output,
-}: {
-  tab: PhoneTab;
-  onTabChange: (tab: PhoneTab) => void;
-  last: RunRecord | null;
-  busy: boolean;
-  lesson: ReactNode;
-  editor: ReactNode;
-  output: ReactNode;
-}) {
-  const panes: Record<PhoneTab, ReactNode> = { lesson, code: editor, output };
-  const badge = outputBadge(last, busy);
-
-  return (
-    <div className="flex h-full flex-col">
-      <div className="relative min-h-0 flex-1">
-        {PHONE_TABS.map((item) => (
-          // Every pane stays mounted, so the editor keeps its undo history.
-          <div
-            key={item.id}
-            role="tabpanel"
-            id={`phone-panel-${item.id}`}
-            aria-labelledby={`phone-tab-${item.id}`}
-            hidden={tab !== item.id}
-            className="h-full"
-          >
-            {panes[item.id]}
-          </div>
-        ))}
-      </div>
-      <div
-        role="tablist"
-        aria-label="Workbench"
-        className="grid shrink-0 grid-cols-3 border-t border-hairline bg-canvas pb-[env(safe-area-inset-bottom)]"
-      >
-        {PHONE_TABS.map((item) => {
-          const selected = tab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              id={`phone-tab-${item.id}`}
-              aria-controls={`phone-panel-${item.id}`}
-              aria-selected={selected}
-              onClick={() => onTabChange(item.id)}
-              className={`relative flex h-14 flex-col items-center justify-center gap-0.5 text-caption transition-colors duration-150 ease-standard ${
-                selected ? "text-ink" : "text-ink-secondary"
-              }`}
-            >
-              {selected ? <span aria-hidden="true" className="absolute inset-x-4 top-0 h-0.5 bg-ink" /> : null}
-              <span className="flex items-center gap-1.5">
-                {item.icon}
-                {item.label}
-              </span>
-              {item.id === "output" && badge ? (
-                <span data-testid="output-badge" className="font-mono text-mono-label text-ink-secondary">
-                  {badge}
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
-      </div>
-    </div>
   );
 }

@@ -11,7 +11,7 @@ test.describe("home page", () => {
     const main = page.getByRole("main");
     await expect(main.getByText("Foundations 1", { exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("From first code to the frontier.");
-    await expect(page.getByTestId("learn-line")).toHaveText("The mean of a list: where it all starts, about 10 min");
+    await expect(page.getByTestId("learn-line")).toHaveText("The mean of a list: where it all starts, about 15 min");
 
     await expect(main.getByRole("link")).toHaveCount(1);
     await expect(main.getByRole("button")).toHaveCount(0);

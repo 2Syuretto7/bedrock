@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { MEAN_QUESTION } from "@/content/lab/mean";
+import { MEAN_QUESTION, RUNNING_MEAN_QUESTION } from "@/content/lab/mean";
 import type { RunReport } from "@/runners/python/protocol";
 import { HARNESS_SOURCE } from "@/runners/python/harness";
 
@@ -16,16 +16,16 @@ import json, sys
 data = json.load(sys.stdin)
 namespace = {}
 exec(data["harness"], namespace)
-report = namespace["bedrock_run"](data["code"], data["tests"])
+report = namespace["bedrock_run"](data["code"], data["tests"], *data["file"])
 sys.stdout.flush()
 sys.__stdout__.write("${MARKER}" + report)
 `;
 
 const hasPython = spawnSync("python3", ["--version"]).status === 0;
 
-function run(code: string, tests: string | null = null) {
+function run(code: string, tests: string | null = null, file?: string) {
   const result = spawnSync("python3", ["-I", "-c", DRIVER], {
-    input: JSON.stringify({ harness: HARNESS_SOURCE, code, tests }),
+    input: JSON.stringify({ harness: HARNESS_SOURCE, code, tests, file: file ? [file] : [] }),
     encoding: "utf8",
   });
   if (result.status !== 0) throw new Error(result.stderr);
@@ -37,6 +37,15 @@ const SOLUTION = `def mean(xs):
     if not xs:
         raise ValueError("empty")
     return sum(xs) / len(xs)
+`;
+
+const RUNNING_SOLUTION = `def running_mean(xs):
+    out = []
+    total = 0
+    for i, x in enumerate(xs):
+        total += x
+        out.append(total / (i + 1))
+    return out
 `;
 
 describe.skipIf(!hasPython)("Python harness", () => {
@@ -56,6 +65,14 @@ describe.skipIf(!hasPython)("Python harness", () => {
       ["test_negative_numbers", "passed"],
       ["test_empty_list_raises_value_error", "passed"],
     ]);
+  });
+
+  it("passes every running-mean test for a correct answer, and fails the starter", () => {
+    const { report } = run(RUNNING_SOLUTION, RUNNING_MEAN_QUESTION.tests);
+    expect(report.tests?.length).toBeGreaterThan(0);
+    expect(report.tests?.every((test) => test.status === "passed")).toBe(true);
+    const starter = run(RUNNING_MEAN_QUESTION.starterCode, RUNNING_MEAN_QUESTION.tests).report;
+    expect(starter.tests?.some((test) => test.status !== "passed")).toBe(true);
   });
 
   it("reports expected and actual values for failing tests", () => {
@@ -82,6 +99,14 @@ describe.skipIf(!hasPython)("Python harness", () => {
     expect(report.error?.traceback).toContain('File "main.py", line 3');
     expect(report.error?.traceback).not.toContain("_run");
     expect(report.error?.traceback).not.toContain("<string>");
+  });
+
+  it("names the question's own file in tracebacks", () => {
+    const { report } = run("a = 1\nb = 0\nprint(a / b)\n", null, "mean.py");
+    expect(report.error).toMatchObject({ type: "ZeroDivisionError", line: 3 });
+    expect(report.error?.traceback).toContain('File "mean.py", line 3');
+    const syntax = run("x = 1\nif x\n    print(x)\n", null, "mean.py").report;
+    expect(syntax.error).toMatchObject({ type: "SyntaxError", line: 2 });
   });
 
   it("points a syntax error at its line", () => {

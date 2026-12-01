@@ -94,8 +94,8 @@ async function run(message: Extract<ToWorker, { type: "run" }>) {
   try {
     // Fetch any packages the code imports (NumPy, SymPy and so on) first.
     await pyodide.loadPackagesFromImports(`${message.code}\n${message.tests ?? ""}`);
-    const runner = pyodide.globals.get("bedrock_run") as (code: string, tests: string | null) => string;
-    const report = JSON.parse(runner(message.code, message.tests)) as Omit<RunReport, "ms">;
+    const runner = pyodide.globals.get("bedrock_run") as (code: string, tests: string | null, file: string) => string;
+    const report = JSON.parse(runner(message.code, message.tests, message.file)) as Omit<RunReport, "ms">;
     finish(report);
   } catch (error) {
     const text = error instanceof Error ? error.message : String(error);

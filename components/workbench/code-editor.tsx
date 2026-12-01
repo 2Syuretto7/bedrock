@@ -207,7 +207,7 @@ export function CodeEditor({
 /** Keys a phone keyboard hides, shown in a row above it. */
 export function PhoneKeys({ editor }: { editor: React.RefObject<CodeEditorHandle | null> }) {
   const keys: { label: string; name: string; press: () => void }[] = [
-    { label: "Tab", name: "Indent", press: () => editor.current?.indent() },
+    { label: "Tab", name: "Tab to indent", press: () => editor.current?.indent() },
     { label: "(", name: "Open bracket", press: () => editor.current?.insert("(") },
     { label: ")", name: "Close bracket", press: () => editor.current?.insert(")") },
     { label: "[", name: "Open square bracket", press: () => editor.current?.insert("[") },

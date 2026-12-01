@@ -1,6 +1,7 @@
 /**
  * The Python side of the runner. Loaded once per worker, then called for
- * every run. It executes the learner's code as main.py in a fresh
+ * every run. It executes the learner's code under its file name (main.py
+ * unless the question names another) in a fresh
  * namespace, then runs each top-level test_* function from the question's
  * tests in definition order, and returns a JSON report.
  *
@@ -66,21 +67,21 @@ def expect_raises(kind, message=None):
     return _Raises(kind, message)
 
 
-_LEARNER_FILES = ("main.py", "tests.py")
+_file = "main.py"
 
 
 def _user_frames(tb):
-    return [f for f in _traceback.extract_tb(tb) if f.filename in _LEARNER_FILES]
+    return [f for f in _traceback.extract_tb(tb) if f.filename in (_file, "tests.py")]
 
 
 def _format_error(error):
     frames = _user_frames(error.__traceback__)
     line = None
     for frame in reversed(frames):
-        if frame.filename == "main.py":
+        if frame.filename == _file:
             line = frame.lineno
             break
-    if line is None and isinstance(error, SyntaxError) and error.filename == "main.py":
+    if line is None and isinstance(error, SyntaxError) and error.filename == _file:
         line = error.lineno
     lines = ["Traceback (most recent call last):\n"]
     lines += _traceback.format_list(frames)
@@ -157,7 +158,9 @@ def _collect_plots():
     return images
 
 
-def bedrock_run(code, test_code):
+def bedrock_run(code, test_code, file_name="main.py"):
+    global _file
+    _file = file_name
     report = _run(code, test_code)
     report["plots"] = _collect_plots()
     return _json.dumps(report)
@@ -167,7 +170,7 @@ def _run(code, test_code):
     report = {"status": "ok", "error": None, "tests": None}
     namespace = {"__name__": "__main__", "__builtins__": __builtins__}
     try:
-        exec(compile(code, "main.py", "exec"), namespace)
+        exec(compile(code, _file, "exec"), namespace)
     except KeyboardInterrupt:
         report["status"] = "interrupted"
         return report

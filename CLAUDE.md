@@ -62,3 +62,4 @@ Follow the UI/UX specification. In short:
 - Never include explain-back or teach-back questions. Questions are code reading, code writing with automatic tests, numeric or symbolic answers, and rubric-graded proofs.
 - The tutor gives hints only, never a solution, until the learner has solved the question.
 - A lesson builds only on mastered concepts.
+- A lesson is one page in one flow, as in Axiom: an idea, then a question on it just after, then the next idea. No tabs, steps or separate practice pages. Quick questions are marked on the server (`app/(lesson)/lab/actions.ts`), so answer keys and explanations never reach the browser before the learner solves the question. Code questions sit in the flow too: from tablet width up they turn the editor beside the lesson to themselves, and on phones the editor opens inside the question.

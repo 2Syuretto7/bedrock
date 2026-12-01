@@ -93,17 +93,29 @@ export function Aside({ label, children }: { label: string; children: ReactNode 
 }
 
 /**
- * The lesson's heading, as in Axiom: a mono eyebrow, the title, and a lead
- * line saying what the lesson gives you. The first block's rule closes it.
+ * The lesson's heading, as in Axiom: a mono eyebrow, the title, a lead line
+ * saying what the lesson gives you, then anything else that belongs above
+ * the text (such as how many questions it holds), closed by a hairline.
  */
-export function LessonHeader({ eyebrow, title, dek }: { eyebrow: ReactNode; title: string; dek: ReactNode }) {
+export function LessonHeader({
+  eyebrow,
+  title,
+  dek,
+  children,
+}: {
+  eyebrow: ReactNode;
+  title: string;
+  dek: ReactNode;
+  children?: ReactNode;
+}) {
   return (
-    <header>
+    <header className="border-b border-hairline pb-10">
       <Eyebrow>{eyebrow}</Eyebrow>
       <h1 className="mt-4 text-h3 text-ink sm:text-h3-lg">{title}</h1>
       <p data-part="lead" className="mt-4 text-lead text-ink-secondary">
         {dek}
       </p>
+      {children}
     </header>
   );
 }

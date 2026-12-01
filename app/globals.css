@@ -416,12 +416,17 @@
     margin-top: 1.25rem;
   }
 
-  .lesson-body > :is(h2, h3) {
+  /* Section headings, as Axiom's: 56 px clear of what comes before, 20 px above what they introduce. */
+  .lesson-body > h2 {
+    margin-top: 3.5rem;
+  }
+
+  .lesson-body > h3 {
     margin-top: 2.5rem;
   }
 
   .lesson-body > :is(h2, h3) + * {
-    margin-top: 0.75rem;
+    margin-top: 1.25rem;
   }
 
   .lesson-frame {
@@ -435,7 +440,7 @@
   }
 
   .lesson-body > :is(h2, h3) + .lesson-frame {
-    margin-top: 0.75rem;
+    margin-top: 1.25rem;
   }
 }
 
