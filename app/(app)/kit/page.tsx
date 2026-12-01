@@ -5,8 +5,10 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { PlayIcon, SettingsIcon } from "@/components/ui/icons";
 import { Field, Input } from "@/components/ui/input";
+import { Tex, TexBlock } from "@/components/maths/tex";
 import { PageHeader, SectionTitle } from "@/components/ui/page";
 import { Kbd, StatusTag, Tag, type Status } from "@/components/ui/status-tag";
+import { MathsFieldDemo } from "./maths-demo";
 
 export const metadata: Metadata = { title: "Design kit" };
 
@@ -109,6 +111,20 @@ export default function KitPage() {
           <Field label="With an error" htmlFor="kit-error" error="That passphrase does not match.">
             <Input id="kit-error" aria-invalid="true" aria-describedby="kit-error-error" defaultValue="wrong words" />
           </Field>
+        </div>
+      </Section>
+
+      <Section title="Maths">
+        <div className="flex max-w-[680px] flex-col gap-4 text-body text-ink-secondary">
+          <p>
+            Inline maths sits in a sentence, such as <Tex>{"e^{i\\pi} + 1 = 0"}</Tex> or the derivative{" "}
+            <Tex>{"\\tfrac{d}{dx} x^n = n x^{n-1}"}</Tex>.
+          </p>
+          <TexBlock>{"\\mathbf{A}\\mathbf{v} = \\lambda \\mathbf{v}, \\qquad \\operatorname{softmax}(z)_i = \\frac{e^{z_i}}{\\sum_{j} e^{z_j}}"}</TexBlock>
+          <TexBlock>{"\\int_0^1 x^2 \\, dx = \\left[ \\frac{x^3}{3} \\right]_0^1 = \\frac{1}{3}"}</TexBlock>
+        </div>
+        <div className="mt-8">
+          <MathsFieldDemo />
         </div>
       </Section>
 

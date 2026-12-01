@@ -327,3 +327,99 @@
     }
   }
 }
+
+/*
+ * Maths. KaTeX formulas take the text colour around them. The MathLive
+ * answer field and its keyboard are drawn from the same tokens as inputs
+ * and controls: square, hairline borders, the accent for focus only.
+ */
+@layer components {
+  .tex-block .katex-display {
+    margin: 0;
+  }
+
+  .maths-field {
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--input);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: 1.25rem;
+    transition: border-color 150ms var(--ease-standard);
+    --caret-color: var(--color-white);
+    --primary-color: var(--color-accent-300);
+    --selection-background-color: var(--color-accent-800);
+    --selection-color: var(--color-white);
+    --contains-highlight-background-color: color-mix(in srgb, var(--color-white) 6%, transparent);
+    --smart-fence-color: var(--ink-faint);
+    --placeholder-color: var(--ink-faint);
+    --latex-color: var(--color-code-string);
+    --text-font-family: var(--font-sans);
+  }
+
+  .maths-field:hover {
+    border-color: var(--color-gray-500);
+  }
+
+  .maths-field:focus-within {
+    border-color: var(--focus);
+    outline: 2px solid var(--focus);
+    outline-offset: 0;
+  }
+
+  .maths-field[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* The field's own menu duplicates the keyboard and LaTeX typing. */
+  .maths-field::part(menu-toggle) {
+    display: none;
+  }
+
+  .maths-field::part(virtual-keyboard-toggle) {
+    color: var(--ink-secondary);
+    border-radius: var(--radius-control);
+  }
+}
+
+/* The maths keyboard MathLive slides up from the bottom of the screen. */
+:root {
+  --keyboard-zindex: 60;
+  --keyboard-background: var(--color-gray-800);
+  --keyboard-border: var(--color-gray-700);
+  --keyboard-accent-color: var(--color-accent-500);
+  --keyboard-toolbar-text: var(--color-gray-200);
+  --keyboard-toolbar-text-active: var(--color-white);
+  --keyboard-toolbar-background: transparent;
+  --keyboard-toolbar-background-hover: var(--color-gray-700);
+  --keyboard-toolbar-background-selected: transparent;
+  --keyboard-horizontal-rule: 1px solid var(--color-gray-700);
+  --keycap-background: var(--color-gray-700);
+  --keycap-background-hover: var(--color-gray-600);
+  --keycap-background-active: var(--color-accent-600);
+  --keycap-background-pressed: var(--color-accent-600);
+  --keycap-border: transparent;
+  --keycap-border-bottom: transparent;
+  --keycap-text: var(--color-white);
+  --keycap-text-active: var(--color-white);
+  --keycap-text-hover: var(--color-white);
+  --keycap-text-pressed: var(--color-white);
+  --keycap-shift-text: var(--color-gray-300);
+  --keycap-primary-background: var(--color-white);
+  --keycap-primary-text: var(--color-gray-900);
+  --keycap-primary-background-hover: var(--color-gray-100);
+  --keycap-secondary-background: var(--color-gray-800);
+  --keycap-secondary-background-hover: var(--color-gray-700);
+  --keycap-secondary-text: var(--color-gray-100);
+  --keycap-secondary-border: var(--color-gray-700);
+  --keycap-secondary-border-bottom: var(--color-gray-700);
+}
+
+/* Keys are controls: 2 px corners, like every other control. */
+.ML__keyboard * {
+  border-radius: var(--radius-control) !important;
+}
