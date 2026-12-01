@@ -29,7 +29,7 @@ function NavLinks({ onNavigate, inDrawer = false }: { onNavigate?: () => void; i
               aria-current={active ? "page" : undefined}
               title={item.label}
               className={`flex h-9 items-center gap-2.5 px-2.5 py-1.5 text-body transition-colors ${iconOnly} ${
-                active ? "bg-accent-800 text-accent-100" : "text-ink-secondary hover:bg-raised hover:text-ink"
+                active ? "bg-active-fill text-active-ink" : "text-ink-secondary hover:bg-raised hover:text-ink"
               }`}
             >
               <item.icon size={16} className="shrink-0" />

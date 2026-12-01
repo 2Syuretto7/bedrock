@@ -36,8 +36,9 @@ Run `node scripts/merge-gate.mjs <pr>` to see the gates, and `node scripts/merge
 Follow the UI/UX specification. In short:
 
 - Dark first. Canvas `#0D0D0D`, raised surfaces `#141414`, never pure black.
-- Build against semantic tokens in `app/globals.css`: `bg-canvas`, `bg-raised`, `border-hairline`, `border-input`, `text-ink`, `text-ink-secondary`, `text-ink-faint`, `text-link`, `outline-focus`. No raw hex in components.
-- Monochrome with one cobalt accent. Green means healthy or live and nothing else.
+- Build against semantic tokens in `app/globals.css`: `bg-canvas`, `bg-raised`, `border-hairline`, `border-input`, `text-ink`, `text-ink-secondary`, `text-ink-faint`, `text-link`, `outline-focus`, `bg-active-fill`, `text-active-ink`, `bg-button`, `text-button-ink`. No raw hex in components.
+- Monochrome with one cyan accent (OKLCH hue 212; Axiom, the sister app, uses cobalt, so Bedrock must not). Green means healthy or live and nothing else.
+- Mirror Axiom (github.com/2Syuretto7/axiom) in look, feel and behaviour wherever it applies: its buttons, lesson blocks, eyebrows and shell. The newest instruction from Arnav wins over the original UI/UX PDF.
 - Square: radius 0 on app surfaces, 2 px (`rounded-control`) on controls. Only status dots, avatars and the tutor launcher are round.
 - Hairlines (1 px) draw the layout. No shadows except dropdown panels (`shadow-menu`).
 - Type: Geist and Geist Mono. Headings weight 500, never bold. Use the named sizes (`text-display`, `text-h3`, `text-body`, `text-small`, `text-mono-label` and so on). Mono, uppercase, small and tracked for system information.

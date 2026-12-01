@@ -55,7 +55,7 @@ const config: Record<Status, { word: string; style: string; icon: ReactNode }> =
   failed: { word: "Failed", style: "bg-error-fill text-error", icon: <CloseIcon size={14} /> },
   idle: { word: "Idle", style: "bg-idle-fill text-idle", icon: <PauseBars /> },
   mastered: { word: "Mastered", style: "bg-success-fill text-success-ink", icon: <CheckIcon size={14} /> },
-  learning: { word: "Learning", style: "bg-accent-800 text-accent-100", icon: <HalfCircle /> },
+  learning: { word: "Learning", style: "bg-badge-fill text-badge", icon: <HalfCircle /> },
   due: { word: "Due", style: "bg-warning-fill text-warning", icon: <ClockIcon size={14} /> },
   locked: { word: "Locked", style: "bg-gray-700 text-gray-300", icon: <LockIcon size={14} /> },
 };

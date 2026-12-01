@@ -75,9 +75,10 @@ export type WorkbenchProps = {
 
 /**
  * The lesson workbench: lesson, code editor and output.
- * Laptops (and tablets in landscape) get three resizable panes; tablets in
- * portrait put the lesson on top; phones show one pane at a time with a
- * tab bar at the bottom.
+ * From tablet width up, the lesson takes the left half, the code editor the
+ * top two thirds of the right half and the output the bottom third, with
+ * resizable dividers. Phones show one pane at a time with a tab bar at the
+ * bottom.
  */
 export function Workbench({ id, lesson, starterCode, tests, fileName = "main.py" }: WorkbenchProps) {
   const layout = useLayout();
@@ -243,7 +244,7 @@ export function Workbench({ id, lesson, starterCode, tests, fileName = "main.py"
   const lessonPane = (
     <section aria-label="Lesson" className="flex h-full min-h-0 flex-col bg-canvas">
       <div tabIndex={0} className="min-h-0 flex-1 overflow-y-auto focus-visible:outline-offset-[-2px]">
-        <div className="mx-auto max-w-[680px] px-5 py-6 md:px-8 md:py-8">
+        <div className="mx-auto max-w-reading px-5 py-8 md:px-8 md:py-10 xl:px-10">
           {lesson}
           {layout === "phone" ? (
             <div className="mt-8 border-t border-hairline pt-6">
@@ -326,11 +327,14 @@ function RuntimeStatus({
   return null;
 }
 
-/* Laptop, tablet landscape and tablet portrait */
+/* Tablets and laptops */
 
 const separatorBase =
   "shrink-0 bg-hairline transition-colors duration-150 ease-standard " +
   "data-[separator=hover]:bg-accent-500 data-[separator=active]:bg-accent-500 data-[separator=focus]:bg-focus";
+
+/** Default sizes: the lesson takes half the width; code takes two thirds of the right half's height. */
+export const WORKBENCH_SPLIT = { lesson: 50, editor: 200 / 3 } as const;
 
 function SplitLayout({
   layout,
@@ -344,46 +348,38 @@ function SplitLayout({
   output: ReactNode;
 }) {
   const desktop = layout === "desktop";
-  // Sizes are remembered per device, separately for each layout.
-  const outer = useDefaultLayout({ id: `bedrock:workbench:${layout}:outer`, onlySaveAfterUserInteractions: true });
-  const inner = useDefaultLayout({ id: `bedrock:workbench:${layout}:inner`, onlySaveAfterUserInteractions: true });
+  // Sizes are remembered per device, separately for tablets and laptops.
+  const outer = useDefaultLayout({ id: `bedrock:workbench:v2:${layout}:outer`, onlySaveAfterUserInteractions: true });
+  const inner = useDefaultLayout({ id: `bedrock:workbench:v2:${layout}:inner`, onlySaveAfterUserInteractions: true });
   const touchTargets = { coarse: 37, fine: 10 };
 
   return (
     <Group
       id={`workbench-${layout}`}
-      orientation={desktop ? "horizontal" : "vertical"}
+      orientation="horizontal"
       defaultLayout={outer.defaultLayout}
       onLayoutChanged={outer.onLayoutChanged}
       resizeTargetMinimumSize={touchTargets}
       className="h-full"
     >
-      <Panel id="lesson" defaultSize={desktop ? "40%" : "40%"} minSize={desktop ? 280 : 140} className="h-full">
+      <Panel id="lesson" defaultSize={`${WORKBENCH_SPLIT.lesson}%`} minSize={desktop ? 280 : 240} className="h-full">
         {lesson}
       </Panel>
-      <Separator
-        id="lesson-separator"
-        aria-label="Resize lesson"
-        className={`${separatorBase} ${desktop ? "w-px" : "h-px"}`}
-      />
-      <Panel id="work" minSize={desktop ? 360 : 240} className="h-full">
+      <Separator id="lesson-separator" aria-label="Resize lesson" className={`${separatorBase} w-px`} />
+      <Panel id="work" minSize={desktop ? 360 : 300} className="h-full">
         <Group
           id={`workbench-${layout}-work`}
-          orientation={desktop ? "vertical" : "horizontal"}
+          orientation="vertical"
           defaultLayout={inner.defaultLayout}
           onLayoutChanged={inner.onLayoutChanged}
           resizeTargetMinimumSize={touchTargets}
           className="h-full"
         >
-          <Panel id="editor" defaultSize={desktop ? "60%" : "55%"} minSize={desktop ? 120 : 260} className="h-full">
+          <Panel id="editor" defaultSize={`${WORKBENCH_SPLIT.editor}%`} minSize={120} className="h-full">
             {editor}
           </Panel>
-          <Separator
-            id="output-separator"
-            aria-label="Resize output"
-            className={`${separatorBase} ${desktop ? "h-px" : "w-px"}`}
-          />
-          <Panel id="output" minSize={desktop ? 120 : 220} className="h-full">
+          <Separator id="output-separator" aria-label="Resize output" className={`${separatorBase} h-px`} />
+          <Panel id="output" minSize={96} className="h-full">
             {output}
           </Panel>
         </Group>
