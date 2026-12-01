@@ -7,22 +7,28 @@ type Size = "md" | "sm";
 
 const base =
   "group relative inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap select-none " +
-  "disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50";
+  "disabled:cursor-not-allowed aria-disabled:cursor-not-allowed";
 
+/*
+ * As in Axiom: the primary button is an inverse fill (white in the dark
+ * theme) that the accent wipes across on hover while the label rolls; the
+ * secondary is the canvas with a 1 px border in the text colour. Disabled
+ * buttons turn to the hairline colour rather than fading.
+ */
 const variants: Record<Variant, string> = {
-  // White fill, near-black text; the accent wipes across on hover.
   primary:
-    "wipe rounded-control bg-white text-gray-900 [--wipe:var(--color-accent-600)] " +
-    "hover:text-white focus-visible:text-white",
-  // Near-black fill with a 1 px white border.
+    "wipe rounded-control bg-button text-button-ink [--wipe:var(--button-wipe)] " +
+    "disabled:bg-hairline disabled:text-disabled aria-disabled:bg-hairline aria-disabled:text-disabled",
   secondary:
-    "wipe rounded-control border border-white bg-canvas text-ink [--wipe:var(--color-gray-700)]",
+    "rounded-control border border-ink bg-canvas text-ink hover:bg-raised " +
+    "disabled:border-hairline disabled:text-disabled disabled:hover:bg-canvas " +
+    "aria-disabled:border-hairline aria-disabled:text-disabled",
   // Icon and text, no fill, square.
-  tertiary:
-    "text-gray-200 transition-colors hover:text-ink",
+  tertiary: "text-ink-secondary hover:text-ink disabled:text-disabled",
   // Quiet square control for toolbars.
   ghost:
-    "border border-transparent text-ink-secondary transition-colors hover:border-hairline hover:bg-raised hover:text-ink",
+    "border border-transparent text-ink-secondary hover:border-hairline hover:bg-raised hover:text-ink " +
+    "disabled:text-disabled disabled:hover:border-transparent disabled:hover:bg-transparent",
 };
 
 const sizes: Record<Variant, Record<Size, string>> = {

@@ -184,3 +184,10 @@ export const SignOutIcon = (p: IconProps) => (
     <path d="M8 3.75H3.75v12.5H8M12 6.5l3.5 3.5-3.5 3.5M15.5 10H7.5" />
   </Icon>
 );
+
+export const AlertIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M10 3.5L17 16H3z" strokeLinejoin="miter" />
+    <path d="M10 8.5v3.5M10 13.75v.25" />
+  </Icon>
+);

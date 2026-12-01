@@ -81,7 +81,7 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
 
 const itemClass =
   "flex h-10 cursor-pointer items-center gap-3 px-2 text-small text-ink-secondary " +
-  "data-[selected=true]:bg-accent-800 data-[selected=true]:text-accent-100";
+  "data-[selected=true]:bg-active-fill data-[selected=true]:text-active-ink";
 
 const groupClass =
   "[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-2 " +

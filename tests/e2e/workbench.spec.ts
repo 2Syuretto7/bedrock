@@ -157,8 +157,25 @@ test.describe("workbench shortcuts", () => {
   });
 });
 
+type Box = { x: number; y: number; width: number; height: number };
+
+/** Lesson on the left half; code over output on the right, two thirds to one third. */
+function expectSplit(lesson: Box, code: Box, output: Box, whole: Box) {
+  // Side by side: code and output start where the lesson ends (after the 1 px divider).
+  expect(code.x).toBeGreaterThan(lesson.x + lesson.width - 2);
+  expect(Math.abs(output.x - code.x)).toBeLessThan(2);
+  expect(output.y).toBeGreaterThan(code.y + code.height - 2);
+  // Half and half, within the divider and rounding.
+  expect(Math.abs(lesson.width - whole.width / 2)).toBeLessThan(2);
+  expect(Math.abs(code.width - whole.width / 2)).toBeLessThan(2);
+  // Two thirds and one third of the right half's height.
+  const right = code.height + output.height;
+  expect(Math.abs(code.height - (right * 2) / 3)).toBeLessThan(2);
+  expect(Math.abs(output.height - right / 3)).toBeLessThan(2);
+}
+
 test.describe("workbench layout", () => {
-  test("laptops show lesson, code and output together with resizable dividers", async ({ page }) => {
+  test("lesson on the left half, code top right two thirds, output bottom right third", async ({ page }) => {
     test.skip(test.info().project.name === "mobile", "Phones show one pane at a time");
     const workbench = await openLab(page);
     await expect(workbench).toHaveAttribute("data-layout", "desktop");
@@ -166,9 +183,8 @@ test.describe("workbench layout", () => {
     const lesson = (await page.getByRole("region", { name: "Lesson", exact: true }).boundingBox())!;
     const code = (await page.getByRole("region", { name: "Code", exact: true }).boundingBox())!;
     const output = (await page.getByRole("region", { name: "Output", exact: true }).boundingBox())!;
-    expect(code.x).toBeGreaterThan(lesson.x + lesson.width - 2);
-    expect(output.y).toBeGreaterThan(code.y + code.height - 2);
-    expect(Math.abs(output.x - code.x)).toBeLessThan(2);
+    const whole = (await workbench.boundingBox())!;
+    expectSplit(lesson, code, output, whole);
     // The workbench fills the screen below the fixed top bar.
     expect(lesson.y).toBe(56);
     expect(Math.round(output.y + output.height)).toBe(page.viewportSize()!.height);
@@ -215,7 +231,7 @@ test.describe("workbench layout", () => {
   test.describe("tablet in portrait", () => {
     test.use({ viewport: { width: 820, height: 1180 } });
 
-    test("puts the lesson on top, with code and output side by side below", async ({ page }) => {
+    test("keeps the lesson on the left half, with code over output on the right", async ({ page }) => {
       test.skip(test.info().project.name !== "tablet", "Runs once, at tablet size");
       const workbench = await openLab(page);
       await expect(workbench).toHaveAttribute("data-layout", "tablet");
@@ -223,9 +239,10 @@ test.describe("workbench layout", () => {
       const lesson = (await page.getByRole("region", { name: "Lesson", exact: true }).boundingBox())!;
       const code = (await page.getByRole("region", { name: "Code", exact: true }).boundingBox())!;
       const output = (await page.getByRole("region", { name: "Output", exact: true }).boundingBox())!;
-      expect(code.y).toBeGreaterThan(lesson.y + lesson.height - 2);
-      expect(output.x).toBeGreaterThan(code.x + code.width - 2);
-      expect(Math.abs(output.y - code.y)).toBeLessThan(2);
+      expectSplit(lesson, code, output, (await workbench.boundingBox())!);
+
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
 
       const axe = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

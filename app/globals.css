@@ -3,9 +3,11 @@
 /*
  * Bedrock design tokens.
  *
- * The palette, type scale and motion follow the UI/UX specification, with a
- * cobalt accent in place of the reference violet. Build against the semantic
- * tokens (canvas, raised, hairline, ink, link, focus) and never against raw
+ * The palette, type scale and motion follow the UI/UX specification and
+ * Axiom, Bedrock's sister app, with Bedrock's own cyan accent (OKLCH hue
+ * 212, at the specification's lightness steps) in place of Axiom's cobalt
+ * and the reference violet. Build against the semantic tokens (canvas,
+ * raised, hairline, ink, link, focus, active, button) and never against raw
  * hex values in components.
  */
 
@@ -37,15 +39,22 @@
   --color-gray-800: #141414;
   --color-gray-900: #0d0d0d;
 
-  /* Cobalt accent: marks the current location, links and brand moments. */
-  --color-accent-50: #eef3ff;
-  --color-accent-100: #dce6ff;
-  --color-accent-200: #b8ccff;
-  --color-accent-300: #8faeff;
-  --color-accent-500: #3d6bff;
-  --color-accent-600: #0047ab;
-  --color-accent-700: #00307a;
-  --color-accent-800: #0a1a40;
+  /* Cyan accent (OKLCH hue 212): marks the current location, links and brand moments. */
+  --color-accent-25: #f3fafc;
+  --color-accent-50: #e8f6f8;
+  --color-accent-100: #c4e8ef;
+  --color-accent-200: #88d2e1;
+  --color-accent-300: #50c2d7;
+  --color-accent-400: #00a8bf;
+  --color-accent-500: #008ea2;
+  --color-accent-600: #007484;
+  --color-accent-700: #003b45;
+  --color-accent-800: #002127;
+  --color-accent-900: #00151a;
+
+  /* Headline burn: accent, ember, warm, then the text colour. */
+  --color-burn-ember: #f08a5d;
+  --color-burn-warm: #f6c9a8;
 
   /* Status: always paired with an icon and a word, never colour alone. */
   --color-success: #45c98f;
@@ -63,7 +72,7 @@
   --color-scrim: #000000a3;
 
   /* Code colours */
-  --color-code-keyword: #8faeff;
+  --color-code-keyword: #50c2d7;
   --color-code-string: #eabe95;
   --color-code-number: #faf1a3;
   --color-code-success: #5cffb8;
@@ -105,6 +114,10 @@
   --text-lead: 1.125rem;
   --text-lead--line-height: 1.625rem;
   --text-lead--letter-spacing: 0.005em;
+  /* Lesson prose, as in Axiom: 18 px on a 30 px line. */
+  --text-reading: 1.125rem;
+  --text-reading--line-height: 1.875rem;
+  --text-reading--letter-spacing: 0.005em;
   --text-body: 1rem;
   --text-body--line-height: 1.5rem;
   --text-body--letter-spacing: 0.01em;
@@ -137,6 +150,10 @@
   --text-mono-section--letter-spacing: 0.05em;
   --text-log: 0.75rem;
   --text-log--line-height: 1rem;
+
+  /* Measures */
+  --container-measure: 540px;
+  --container-reading: 680px;
 
   /* Fixed chrome */
   --spacing-topbar: 56px;
@@ -205,7 +222,16 @@
   --link: var(--color-accent-600);
   --focus: var(--color-accent-600);
   --badge: var(--color-accent-700);
+  --badge-fill: var(--color-accent-50);
   --tag: #0d0d0d24;
+  --active-fill: var(--color-accent-50);
+  --active-ink: var(--color-accent-700);
+  --button: var(--color-gray-900);
+  --button-ink: var(--color-white);
+  --button-wipe: var(--color-accent-600);
+  --disabled: var(--color-gray-400);
+  --burn-start: var(--color-accent-600);
+  --burn-end: var(--color-gray-900);
 }
 
 :root.dark {
@@ -219,7 +245,16 @@
   --link: var(--color-accent-200);
   --focus: var(--color-accent-300);
   --badge: var(--color-accent-300);
+  --badge-fill: var(--color-accent-800);
   --tag: #ffffff29;
+  --active-fill: var(--color-accent-800);
+  --active-ink: var(--color-accent-100);
+  --button: var(--color-white);
+  --button-ink: var(--color-gray-900);
+  --button-wipe: var(--color-accent-200);
+  --disabled: var(--color-gray-400);
+  --burn-start: var(--color-accent-300);
+  --burn-end: var(--color-white);
 }
 
 @theme inline {
@@ -233,7 +268,14 @@
   --color-link: var(--link);
   --color-focus: var(--focus);
   --color-badge: var(--badge);
+  --color-badge-fill: var(--badge-fill);
   --color-tag: var(--tag);
+  --color-active-fill: var(--active-fill);
+  --color-active-ink: var(--active-ink);
+  --color-button: var(--button);
+  --color-button-ink: var(--button-ink);
+  --color-button-wipe: var(--button-wipe);
+  --color-disabled: var(--disabled);
   --color-code-bg: #141414;
   --color-code-ink: #eeeeee;
   --color-code-line: #303030;
@@ -271,8 +313,15 @@
   }
 
   ::selection {
-    background-color: var(--color-accent-800);
-    color: var(--color-white);
+    background-color: var(--active-fill);
+    color: var(--active-ink);
+  }
+
+  a,
+  button {
+    transition-property: color, background-color, border-color;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-standard);
   }
 }
 
@@ -325,6 +374,41 @@
     :where(.group):where(:hover, :focus-visible):not(:disabled, [aria-disabled="true"]) .roll > :last-child {
       transform: translateY(0);
     }
+  }
+}
+
+/*
+ * The rhythm of a lesson, as in Axiom. Text follows text one step (20 px)
+ * apart. A block (a definition, an example, the task) is framed by hairline
+ * rules above and below, a step inside each rule and two steps clear of the
+ * prose around it. Blocks in a row share one rule, and a heading keeps its
+ * own short gap to the block it introduces.
+ */
+@layer components {
+  .lesson-body > * + * {
+    margin-top: 1.25rem;
+  }
+
+  .lesson-body > :is(h2, h3) {
+    margin-top: 2.5rem;
+  }
+
+  .lesson-body > :is(h2, h3) + * {
+    margin-top: 0.75rem;
+  }
+
+  .lesson-frame {
+    margin-block: 2.5rem;
+    border-block: 1px solid var(--hairline);
+    padding-block: 1.25rem;
+  }
+
+  .lesson-body > .lesson-frame + .lesson-frame {
+    margin-top: calc(-2.5rem - 1px);
+  }
+
+  .lesson-body > :is(h2, h3) + .lesson-frame {
+    margin-top: 0.75rem;
   }
 }
 
