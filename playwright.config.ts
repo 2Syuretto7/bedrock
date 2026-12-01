@@ -1,4 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
+// The setup project claims Bedrock once and saves the owner's session;
+// every page test then runs signed in.
+import { OWNER_STATE } from "./tests/e2e/support/owner";
 
 const port = Number(process.env.E2E_PORT ?? 3100);
 const baseURL = process.env.E2E_BASE_URL ?? `http://127.0.0.1:${port}`;
@@ -20,22 +23,53 @@ export default defineConfig({
   },
   projects: [
     {
+      name: "setup",
+      testMatch: /auth\.setup\.ts/,
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
+    },
+    {
       name: "mobile",
+      dependencies: ["setup"],
+      testIgnore: /final\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 375, height: 812 },
         isMobile: true,
         hasTouch: true,
         deviceScaleFactor: 3,
+        storageState: OWNER_STATE,
       },
     },
     {
       name: "tablet",
-      use: { ...devices["Desktop Chrome"], viewport: { width: 1024, height: 768 } },
+      dependencies: ["setup"],
+      testIgnore: /final\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1024, height: 768 },
+        storageState: OWNER_STATE,
+      },
     },
     {
       name: "desktop",
-      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
+      dependencies: ["setup"],
+      testIgnore: /final\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1440, height: 900 },
+        storageState: OWNER_STATE,
+      },
+    },
+    {
+      // Signs devices out and changes the passphrase, so it runs last.
+      name: "final",
+      dependencies: ["mobile", "tablet", "desktop"],
+      testMatch: /final\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1440, height: 900 },
+        storageState: OWNER_STATE,
+      },
     },
   ],
   // Tests run against a production build: `npm run build` first.

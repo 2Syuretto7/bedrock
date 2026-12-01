@@ -81,3 +81,12 @@ export function HomeTopBar({ children }: { children?: ReactNode }) {
     </header>
   );
 }
+
+/** Top bar for signing in and claiming: the wordmark and nothing else. */
+export function SignedOutTopBar() {
+  return (
+    <header data-testid="top-bar" className={barClass}>
+      <Wordmark />
+    </header>
+  );
+}

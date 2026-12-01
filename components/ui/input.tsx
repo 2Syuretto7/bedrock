@@ -30,7 +30,7 @@ export function Field({
       </label>
       {children}
       {error ? (
-        <p id={`${htmlFor}-error`} className="text-small text-error">
+        <p id={`${htmlFor}-error`} role="alert" className="text-small text-error">
           {error}
         </p>
       ) : hint ? (
