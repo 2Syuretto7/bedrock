@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
-import { PaletteProvider } from "@/components/shell/palette";
 import { ThemeSync } from "@/components/shell/theme-sync";
 import { THEME_COLOR, THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
@@ -37,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
-        <PaletteProvider>{children}</PaletteProvider>
+        {children}
         <ThemeSync />
       </body>
     </html>

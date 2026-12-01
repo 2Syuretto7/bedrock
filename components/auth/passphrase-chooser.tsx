@@ -126,7 +126,7 @@ export function PassphraseChooser({ legend }: { legend: string }) {
           </Field>
           <StrengthGuide value={own} />
           <div>
-            <Button variant="secondary" size="sm" onClick={() => setOwn(null)}>
+            <Button variant="secondary" onClick={() => setOwn(null)}>
               Use the one Bedrock made
             </Button>
           </div>
@@ -143,10 +143,10 @@ export function PassphraseChooser({ legend }: { legend: string }) {
           <input type="hidden" name="passphrase" value={passphrase ?? ""} />
           <div className="flex flex-wrap items-center gap-3">
             <CopyButton value={passphrase ?? ""} />
-            <Button variant="secondary" size="sm" onClick={regenerate} disabled={!passphrase}>
+            <Button variant="secondary" onClick={regenerate} disabled={!passphrase}>
               Another one
             </Button>
-            <Button variant="secondary" size="sm" onClick={() => setOwn("")}>
+            <Button variant="secondary" onClick={() => setOwn("")}>
               Type my own
             </Button>
           </div>

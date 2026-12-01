@@ -28,7 +28,7 @@ function Lesson() {
         title="The mean of a list"
         dek="The most common summary of a list of numbers, and your first function with tests."
       />
-      <div className="lesson-body text-reading text-ink-secondary">
+      <div className="lesson-body text-reading text-ink">
         <Definition term="Mean">
           <p>
             The mean of a list of numbers is their sum divided by how many numbers there are. For numbers{" "}

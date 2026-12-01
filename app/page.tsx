@@ -11,9 +11,9 @@ const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /**
- * The home page, as in Axiom: what comes next as a burning headline, one
- * line on Bedrock, one Learn button and a quiet line saying why, with a
- * footer line of where you stand.
+ * The home page, as in Axiom: the module you are in, Bedrock's line as a
+ * burning headline, one sentence on it, one Learn button and a quiet line
+ * naming the lesson it opens, with a footer line of where you stand.
  */
 export default function Home() {
   const next = nextStep();
@@ -24,30 +24,29 @@ export default function Home() {
       <TopBar />
       <main id="main" className="flex flex-1 flex-col">
         <Frame className="flex flex-1 flex-col justify-center py-16 sm:py-24">
-          <Eyebrow>Up next</Eyebrow>
+          <Eyebrow>{next.module}</Eyebrow>
           <BurnHeadline
-            id="next-title"
-            text={next.title}
+            text="From first code to the frontier."
             className="mt-4 max-w-[12em] text-h3-lg sm:text-h2-sm lg:text-display"
           />
-          <p className="follow-in mt-6 max-w-measure text-lead text-ink-secondary" style={delay(420)}>
-            Everything a frontier AI lab expects, from school mathematics and a first program upwards.
+          <p data-part="lead" className="follow-in mt-6 max-w-measure text-lead text-ink-secondary" style={delay(420)}>
+            Mathematics, code and machine learning, taught from first principles up to the work of a frontier AI lab.
           </p>
           <div className="follow-in mt-10" style={delay(520)}>
             <ButtonLink href={next.href} data-testid="learn">
               Learn
             </ButtonLink>
           </div>
-          <p className="follow-in mt-4 text-small text-ink-faint" style={delay(620)}>
-            {next.reason}
+          <p data-testid="learn-line" className="follow-in mt-4 text-small text-ink-faint" style={delay(620)}>
+            {next.title}: {next.reason}
           </p>
         </Frame>
       </main>
       <footer>
         <Frame>
-          <div className="flex h-14 items-center border-t border-hairline">
+          <div data-part="footer" className="flex h-14 items-center border-t border-hairline">
             <Eyebrow as="span">
-              {count(stats.lessons, "lesson", "lessons")} · {stats.mastered} mastered
+              {count(stats.concepts, "concept", "concepts")} · {stats.mastered} mastered
             </Eyebrow>
           </div>
         </Frame>

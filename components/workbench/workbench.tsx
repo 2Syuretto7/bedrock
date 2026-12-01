@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { Group, Panel, Separator, useDefaultLayout } from "react-resizable-panels";
-import { useIsApple } from "@/components/shell/palette";
+import { useIsApple } from "@/lib/client/use-is-apple";
 import { Button } from "@/components/ui/button";
 import { BookIcon, CloseIcon, CodeIcon, PlayIcon, StopIcon, TerminalIcon } from "@/components/ui/icons";
 import type { RunnerState } from "@/runners/python/client";

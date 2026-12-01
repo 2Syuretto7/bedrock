@@ -7,7 +7,6 @@ import { useState } from "react";
 import { Wordmark } from "@/components/wordmark";
 import { Frame } from "./frame";
 import { NAV_ITEMS, isActive } from "./nav";
-import { SearchButton } from "./palette";
 
 /**
  * The top bar, the only navigation in Bedrock. As in Axiom: the name on the
@@ -16,23 +15,28 @@ import { SearchButton } from "./palette";
  * scrolls, and pages pad their content by `pt-topbar` to clear it.
  */
 
-/** A text link or button in the top bar. Every one looks the same; the current page is in the text colour. */
+/**
+ * A text link in the top bar, as Axiom sets its own: small text in the link
+ * colour, underlined on hover. The current page is in the text colour.
+ */
 export const barLinkClass =
-  "text-small underline-offset-4 hover:underline aria-[current=page]:text-ink aria-[current=page]:no-underline text-link";
+  "text-small text-link underline-offset-4 hover:underline aria-[current=page]:text-ink aria-[current=page]:no-underline";
 
 function BarShell({ children, wide = false }: { children: React.ReactNode; wide?: boolean }) {
   return (
     <header data-testid="top-bar" className="fixed inset-x-0 top-0 z-30 bg-canvas print:hidden">
       <Frame wide={wide}>
-        <div className="flex h-topbar items-center justify-between gap-6 border-b border-hairline">{children}</div>
+        <div data-part="bar" className="flex h-topbar items-center justify-between gap-6 border-b border-hairline">
+          {children}
+        </div>
       </Frame>
     </header>
   );
 }
 
 /**
- * Every page, and Search, from tablet width up; Search and Menu on phones.
- * `wide` is for the lab, whose panes run edge to edge.
+ * Every page from tablet width up; Menu on phones, where five links do not
+ * fit beside the name. `wide` is for the lab, whose panes run edge to edge.
  */
 export function TopBar({ wide = false }: { wide?: boolean }) {
   const pathname = usePathname();
@@ -47,15 +51,14 @@ export function TopBar({ wide = false }: { wide?: boolean }) {
             key={item.href}
             href={item.href}
             aria-current={isActive(pathname, item.href) ? "page" : undefined}
+            data-part="bar-link"
             className={barLinkClass}
           >
             {item.label}
           </Link>
         ))}
-        <SearchButton />
       </nav>
-      <div className="flex items-center gap-6 md:hidden">
-        <SearchButton />
+      <div className="flex items-center md:hidden">
         <PhoneMenu />
       </div>
     </BarShell>
@@ -72,15 +75,17 @@ export function SignedOutTopBar() {
 }
 
 /**
- * Phones: Menu, in the top bar, drops the list of pages down from it, the
- * way search does. No drawer from the side.
+ * Phones: Menu, in the top bar, drops the list of pages down from it. No
+ * drawer from the side.
  */
 function PhoneMenu() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger className={barLinkClass}>Menu</Dialog.Trigger>
+      <Dialog.Trigger data-part="bar-link" className={barLinkClass}>
+        Menu
+      </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-canvas/70 motion-safe:data-[state=open]:animate-fade-in" />
         <Dialog.Content aria-describedby={undefined} className="fixed inset-x-0 top-0 z-50 focus:outline-none">

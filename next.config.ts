@@ -28,6 +28,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    // Spending moved into Settings, where the caps are.
+    return [{ source: "/costs", destination: "/settings#spending", permanent: true }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: [...isolationHeaders, ...securityHeaders] },

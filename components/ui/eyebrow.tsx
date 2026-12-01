@@ -10,5 +10,9 @@ export function Eyebrow({
   className?: string;
   as?: "p" | "span" | "div";
 }) {
-  return <Tag className={`font-mono text-mono-label text-ink-faint uppercase ${className}`.trim()}>{children}</Tag>;
+  return (
+    <Tag data-part="eyebrow" className={`font-mono text-mono-label text-ink-faint uppercase ${className}`.trim()}>
+      {children}
+    </Tag>
+  );
 }

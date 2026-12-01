@@ -34,6 +34,7 @@ function Block({
     <section aria-labelledby={labelledBy} className={`lesson-frame ${toneRule[tone]}`.trim()}>
       <p
         id={labelledBy}
+        data-part="block-label"
         className={`flex items-center gap-2 font-mono text-mono-label uppercase ${
           tone === "warning" ? "text-warning" : "text-ink-faint"
         }`}
@@ -99,8 +100,10 @@ export function LessonHeader({ eyebrow, title, dek }: { eyebrow: ReactNode; titl
   return (
     <header>
       <Eyebrow>{eyebrow}</Eyebrow>
-      <h1 className="mt-4 text-h3 text-ink">{title}</h1>
-      <p className="mt-4 text-lead text-ink-secondary">{dek}</p>
+      <h1 className="mt-4 text-h3 text-ink sm:text-h3-lg">{title}</h1>
+      <p data-part="lead" className="mt-4 text-lead text-ink-secondary">
+        {dek}
+      </p>
     </header>
   );
 }

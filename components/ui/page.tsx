@@ -14,7 +14,7 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-4 pb-8 md:flex-row md:items-end md:justify-between">
+    <div className="flex flex-col gap-4 pb-10 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
         {eyebrow ? <Eyebrow className="mb-3">{eyebrow}</Eyebrow> : null}
         <h1 className="text-page-title">{title}</h1>
@@ -69,7 +69,7 @@ export function PageSection({
     <section aria-labelledby={headingId} className={`border-t border-hairline py-10 ${className}`.trim()}>
       <SectionTitle id={headingId}>{title}</SectionTitle>
       {description ? <p className="mt-3 max-w-measure text-body text-ink-secondary">{description}</p> : null}
-      <div className="mt-6">{children}</div>
+      <div className="mt-5">{children}</div>
     </section>
   );
 }
