@@ -423,3 +423,67 @@
 .ML__keyboard * {
   border-radius: var(--radius-control) !important;
 }
+
+/*
+ * Home page hero. The headline reveals word by word, each rising out of
+ * its own clipped line; the hairline grid behind it draws down once.
+ * With reduced motion the headline appears fully formed and the grid
+ * stays still.
+ */
+@layer components {
+  .reveal-word {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    /* Room for descenders inside the clip. */
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
+  }
+
+  .reveal-word > span {
+    display: inline-block;
+  }
+
+  .line-grid {
+    --columns: 4;
+    background-image: linear-gradient(to right, var(--hairline) 1px, transparent 1px);
+    background-size: calc(100% / var(--columns)) 100%;
+    /* The grid fades out towards the bottom of the page. */
+    mask-image: linear-gradient(to bottom, var(--color-white) 0%, transparent 85%);
+  }
+
+  @media (min-width: 768px) {
+    .line-grid {
+      --columns: 8;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .line-grid {
+      --columns: 12;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal-word > span {
+      animation: reveal-up 900ms var(--ease-out-expo) both;
+      animation-delay: calc(120ms + var(--i, 0) * 80ms);
+    }
+
+    .line-grid {
+      animation: grid-draw 1600ms var(--ease-out-expo) both;
+    }
+  }
+
+  @keyframes reveal-up {
+    from {
+      transform: translateY(110%);
+    }
+  }
+
+  @keyframes grid-draw {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+}

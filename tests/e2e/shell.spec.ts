@@ -5,6 +5,11 @@ const APP_PAGES = ["/lab", "/graph", "/progress", "/career", "/costs", "/setting
 const ALL_PAGES = ["/", ...APP_PAGES];
 
 async function scrollToBottom(page: Page) {
+  // Make the page taller than the screen whatever its content, so the
+  // check holds for short pages such as home too.
+  await page.evaluate(() => {
+    document.body.style.paddingBottom = "200vh";
+  });
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await page.waitForFunction(() => window.scrollY > 0);
 }
