@@ -21,14 +21,13 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
               href={item.href}
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
-              className={`flex h-9 items-center gap-2.5 px-2.5 py-1.5 text-body transition-colors sidebar-collapsed:justify-center sidebar-collapsed:px-0 ${
-                active
-                  ? "bg-accent-800 text-accent-100"
-                  : "text-ink-secondary hover:bg-raised hover:text-ink"
+              title={item.label}
+              className={`flex h-9 items-center gap-2.5 px-2.5 py-1.5 text-body transition-colors lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:px-0 ${
+                active ? "bg-accent-800 text-accent-100" : "text-ink-secondary hover:bg-raised hover:text-ink"
               }`}
             >
               <item.icon size={16} className="shrink-0" />
-              <span className="truncate sidebar-collapsed:sr-only">{item.label}</span>
+              <span className="truncate lg:sidebar-collapsed:sr-only">{item.label}</span>
             </Link>
           </li>
         );
@@ -42,8 +41,11 @@ function subscribeSidebar(callback: () => void) {
   return () => window.removeEventListener("bedrock:sidebar", callback);
 }
 
-/** Laptop and wider: a fixed sidebar that collapses to icons. */
-export function Sidebar() {
+/**
+ * Laptop and wider: a fixed sidebar that collapses to icons. Lesson pages
+ * keep it as icons (`collapsible={false}`) to leave room for the workbench.
+ */
+export function Sidebar({ collapsible = true }: { collapsible?: boolean }) {
   const collapsed = useSyncExternalStore(subscribeSidebar, isSidebarCollapsed, () => false);
 
   return (
@@ -55,28 +57,26 @@ export function Sidebar() {
         <span className="sidebar-collapsed:hidden">
           <Wordmark />
         </span>
-        <Link
-          href="/"
-          aria-label="Bedrock home"
-          className="hidden text-ink sidebar-collapsed:block"
-        >
+        <Link href="/" aria-label="Bedrock home" className="hidden text-ink sidebar-collapsed:block">
           <Mark />
         </Link>
       </div>
       <nav aria-label="Main" className="flex-1 overflow-y-auto px-2 py-3">
         <NavLinks />
       </nav>
-      <div className="border-t border-hairline p-2">
-        <button
-          type="button"
-          onClick={() => setSidebarCollapsed(!collapsed)}
-          aria-pressed={collapsed}
-          className="flex h-9 w-full items-center gap-2.5 px-2.5 text-small text-ink-faint transition-colors hover:bg-raised hover:text-ink sidebar-collapsed:justify-center sidebar-collapsed:px-0"
-        >
-          <SidebarIcon size={16} className="shrink-0" />
-          <span className="sidebar-collapsed:sr-only">{collapsed ? "Expand" : "Collapse"}</span>
-        </button>
-      </div>
+      {collapsible ? (
+        <div className="border-t border-hairline p-2">
+          <button
+            type="button"
+            onClick={() => setSidebarCollapsed(!collapsed)}
+            aria-pressed={collapsed}
+            className="flex h-9 w-full items-center gap-2.5 px-2.5 text-small text-ink-faint transition-colors hover:bg-raised hover:text-ink sidebar-collapsed:justify-center sidebar-collapsed:px-0"
+          >
+            <SidebarIcon size={16} className="shrink-0" />
+            <span className="sidebar-collapsed:sr-only">{collapsed ? "Expand" : "Collapse"}</span>
+          </button>
+        </div>
+      ) : null}
     </aside>
   );
 }

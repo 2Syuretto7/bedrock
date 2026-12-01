@@ -177,7 +177,7 @@ function CommandPalette({
 
 const subscribeNever = () => () => {};
 
-function useIsApple() {
+export function useIsApple() {
   return useSyncExternalStore(
     subscribeNever,
     () => /Mac|iPhone|iPad/.test(navigator.platform),

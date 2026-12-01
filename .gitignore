@@ -45,3 +45,7 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# pyodide runtime and the Python worker, prepared at build time
+/public/pyodide/
+/public/workers/

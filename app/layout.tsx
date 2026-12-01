@@ -19,6 +19,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: "#0d0d0d",
   colorScheme: "dark",
+  // Phones shrink the page when the keyboard opens, so the extra keys row
+  // and the editor stay above it.
+  interactiveWidget: "resizes-content",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

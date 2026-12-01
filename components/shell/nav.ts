@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import {
   CareerIcon,
+  CodeIcon,
   CostsIcon,
   GraphIcon,
   HomeIcon,
@@ -18,6 +19,7 @@ export type NavItem = {
 /** Primary destinations, shared by the sidebar, the phone menu and the command palette. */
 export const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Home", description: "The Learn button and today's plan", icon: HomeIcon },
+  { href: "/lab", label: "Lab", description: "Write and run Python in the workbench", icon: CodeIcon },
   { href: "/graph", label: "Graph", description: "Every concept and how they connect", icon: GraphIcon },
   { href: "/progress", label: "Progress", description: "Mastery, reviews and streaks", icon: ProgressIcon },
   { href: "/career", label: "Career", description: "Job readiness and your resume", icon: CareerIcon },
