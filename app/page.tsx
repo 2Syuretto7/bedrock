@@ -1,5 +1,5 @@
-import { Wordmark } from "@/components/wordmark";
-import { StatusTag } from "@/components/status-tag";
+import { HomeTopBar } from "@/components/shell/top-bar";
+import { StatusTag } from "@/components/ui/status-tag";
 
 const tracks = [
   "Foundations",
@@ -16,11 +16,10 @@ const tracks = [
 
 export default function Home() {
   return (
-    <div className="flex min-h-full flex-1 flex-col">
-      <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-input bg-canvas px-4 md:px-8">
-        <Wordmark />
-        <StatusTag status="building" label="Phase 0" />
-      </header>
+    <div className="flex min-h-full flex-1 flex-col pt-topbar">
+      <HomeTopBar>
+        <StatusTag status="building" label="Phase 1" />
+      </HomeTopBar>
 
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col">
         <section className="border-b border-hairline px-4 py-16 md:px-8 md:py-32">
@@ -39,10 +38,7 @@ export default function Home() {
           </p>
         </section>
 
-        <section
-          aria-labelledby="tracks-heading"
-          className="px-4 py-16 md:px-8"
-        >
+        <section aria-labelledby="tracks-heading" className="px-4 py-16 md:px-8">
           <h2
             id="tracks-heading"
             className="font-mono text-mono-section text-ink-faint uppercase"

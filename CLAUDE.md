@@ -4,10 +4,13 @@
 
 Bedrock is a personal university for one learner, Arnav. It teaches everything needed to work at a frontier AI lab, from school mathematics and a first program upwards. The full plan lives in the "Bedrock: the plan" Claude Doc.
 
+Production: https://bedrock.arnavraja.in (primary) and https://bedrock-rouge.vercel.app (secondary).
+
 ## Who does what
 
 - Claude does the work: writes code, opens pull requests, and merges them.
-- Arnav never merges and should never have to do setup work that Claude can do.
+- Arnav never merges. Claude always merges, once the merge policy below is met.
+- Arnav should never have to do setup work that Claude can do.
 - Keys live only in Vercel environment variables. Never print, log, commit or return a secret, including in error messages and health checks.
 
 ## Merge policy
@@ -38,7 +41,9 @@ Follow the UI/UX specification. In short:
 - Type: Geist and Geist Mono. Headings weight 500, never bold. Use the named sizes (`text-display`, `text-h3`, `text-body`, `text-small`, `text-mono-label` and so on). Mono, uppercase, small and tracked for system information.
 - Motion: 150 ms `ease-standard` for state changes, `ease-out-expo` for reveals. Wrap decorative motion in `motion-safe:`. Nothing bounces.
 - Status is never colour alone: always an icon and a word (`components/status-tag.tsx`).
+- The top bar is fixed: it never moves when the page scrolls. Pages pad their content with `pt-topbar`. `tests/e2e/shell.spec.ts` checks this at every size.
 - Every page works at 375 px with no sideways scroll, and every control is keyboard operable with a visible focus ring.
+- Every page passes axe (WCAG 2.1 AA) in the end-to-end suite. `tests/unit/design-guard.test.ts` rejects raw colours outside the token layer, radius beyond the tokens, bold weights, emojis and anything from the reference brand.
 
 ## Writing rules
 

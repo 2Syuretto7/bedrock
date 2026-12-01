@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
+import { PaletteProvider } from "@/components/shell/palette";
+import { SIDEBAR_SCRIPT } from "@/lib/sidebar-state";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://bedrock.arnavraja.in"),
   title: {
     default: "Bedrock",
     template: "%s · Bedrock",
@@ -23,8 +26,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en-IN"
       className={`dark ${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <head>
+        {/* Applies the saved sidebar state before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: SIDEBAR_SCRIPT }} />
+      </head>
+      <body className="flex min-h-full flex-col">
+        <PaletteProvider>{children}</PaletteProvider>
+      </body>
     </html>
   );
 }
