@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const APP_PAGES = ["/graph", "/progress", "/career", "/costs", "/settings", "/kit"];
+const APP_PAGES = ["/lab", "/graph", "/progress", "/career", "/costs", "/settings", "/kit"];
 const ALL_PAGES = ["/", ...APP_PAGES];
 
 async function scrollToBottom(page: Page) {

@@ -15,6 +15,9 @@ const eslintConfig = defineConfig([
     // Test output
     "playwright-report/**",
     "test-results/**",
+    // Pyodide runtime and the compiled Python worker, prepared at build time
+    "public/pyodide/**",
+    "public/workers/**",
   ]),
 ]);
 

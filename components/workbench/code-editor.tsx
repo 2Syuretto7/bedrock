@@ -1,0 +1,244 @@
+"use client";
+
+import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
+import { defaultKeymap, history, historyKeymap, indentWithTab, redo, undo } from "@codemirror/commands";
+import { python } from "@codemirror/lang-python";
+import {
+  bracketMatching,
+  HighlightStyle,
+  indentOnInput,
+  indentUnit,
+  syntaxHighlighting,
+} from "@codemirror/language";
+import { EditorSelection, EditorState } from "@codemirror/state";
+import {
+  drawSelection,
+  EditorView,
+  highlightActiveLine,
+  highlightActiveLineGutter,
+  keymap,
+  lineNumbers,
+} from "@codemirror/view";
+import { tags as t } from "@lezer/highlight";
+import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
+
+export type CodeEditorHandle = {
+  focus: () => void;
+  /** Moves the cursor to a line and highlights it, e.g. from a traceback. */
+  goToLine: (line: number) => void;
+  /** Types text at the cursor, as the phone key row does. */
+  insert: (text: string) => void;
+  undo: () => void;
+  redo: () => void;
+  moveCursor: (by: number) => void;
+  indent: () => void;
+  setValue: (value: string) => void;
+};
+
+// Colours come from the design tokens, never raw values.
+const theme = EditorView.theme(
+  {
+    "&": {
+      height: "100%",
+      backgroundColor: "var(--color-code-bg)",
+      color: "var(--color-code-ink)",
+      fontSize: "13px",
+    },
+    ".cm-scroller": {
+      fontFamily: "var(--font-mono)",
+      lineHeight: "20px",
+    },
+    ".cm-content": { padding: "12px 0", caretColor: "var(--color-white)" },
+    ".cm-line": { padding: "0 16px 0 8px" },
+    ".cm-gutters": {
+      backgroundColor: "var(--color-code-bg)",
+      color: "var(--color-gray-500)",
+      borderRight: "1px solid var(--color-code-line)",
+    },
+    ".cm-activeLine": { backgroundColor: "color-mix(in srgb, var(--color-white) 4%, transparent)" },
+    ".cm-activeLineGutter": { backgroundColor: "transparent", color: "var(--color-gray-200)" },
+    "&.cm-focused": { outline: "none" },
+    "&.cm-focused .cm-cursor": { borderLeftColor: "var(--color-white)", borderLeftWidth: "2px" },
+    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": {
+      backgroundColor: "var(--color-accent-800) !important",
+    },
+    ".cm-matchingBracket": {
+      backgroundColor: "transparent",
+      outline: "1px solid var(--color-accent-300)",
+    },
+    ".cm-flash-line": { backgroundColor: "var(--color-error-fill)" },
+  },
+  { dark: true },
+);
+
+const highlight = HighlightStyle.define([
+  { tag: [t.keyword, t.controlKeyword, t.operatorKeyword, t.definitionKeyword, t.moduleKeyword], color: "var(--color-code-keyword)" },
+  { tag: [t.string, t.special(t.string)], color: "var(--color-code-string)" },
+  { tag: [t.number, t.bool, t.null], color: "var(--color-code-number)" },
+  { tag: [t.comment, t.lineComment], color: "var(--color-code-muted)", fontStyle: "italic" },
+  { tag: [t.function(t.definition(t.variableName)), t.definition(t.className)], color: "var(--color-white)" },
+  { tag: [t.self], color: "var(--color-code-keyword)" },
+  { tag: [t.invalid], color: "var(--color-error)" },
+]);
+
+export function CodeEditor({
+  initialValue,
+  onChange,
+  onRun,
+  onTest,
+  label = "Code editor",
+  ref,
+}: {
+  /** The starting document, read once when the editor mounts. */
+  initialValue: string | (() => string);
+  onChange?: (value: string) => void;
+  onRun?: () => void;
+  onTest?: () => void;
+  label?: string;
+  ref?: Ref<CodeEditorHandle>;
+}) {
+  const host = useRef<HTMLDivElement>(null);
+  const view = useRef<EditorView | null>(null);
+  // Keep the latest callbacks without rebuilding the editor.
+  const callbacks = useRef({ onChange, onRun, onTest });
+  useEffect(() => {
+    callbacks.current = { onChange, onRun, onTest };
+  });
+
+  useEffect(() => {
+    if (!host.current) return;
+    const runKeys = keymap.of([
+      { key: "Mod-Enter", run: () => (callbacks.current.onRun?.(), true) },
+      { key: "Shift-Mod-Enter", run: () => (callbacks.current.onTest?.(), true) },
+    ]);
+    const editor = new EditorView({
+      parent: host.current,
+      state: EditorState.create({
+        doc: typeof initialValue === "function" ? initialValue() : initialValue,
+        extensions: [
+          lineNumbers(),
+          highlightActiveLineGutter(),
+          highlightActiveLine(),
+          drawSelection(),
+          history(),
+          indentOnInput(),
+          bracketMatching(),
+          closeBrackets(),
+          indentUnit.of("    "),
+          EditorState.tabSize.of(4),
+          python(),
+          syntaxHighlighting(highlight),
+          theme,
+          runKeys,
+          keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
+          EditorView.contentAttributes.of({
+            "aria-label": label,
+            // Already focusable as contenteditable; the explicit tab stop lets
+            // accessibility checkers see the scrolling editor is reachable.
+            tabindex: "0",
+            autocapitalize: "off",
+            autocorrect: "off",
+            spellcheck: "false",
+          }),
+          EditorView.updateListener.of((update) => {
+            if (update.docChanged) callbacks.current.onChange?.(update.state.doc.toString());
+          }),
+        ],
+      }),
+    });
+    view.current = editor;
+    return () => {
+      editor.destroy();
+      view.current = null;
+    };
+    // The editor owns its document after mount; initialValue seeds it once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useImperativeHandle(ref, () => ({
+    focus: () => view.current?.focus(),
+    goToLine: (line: number) => {
+      const editor = view.current;
+      if (!editor) return;
+      const target = editor.state.doc.line(Math.min(Math.max(line, 1), editor.state.doc.lines));
+      editor.dispatch({
+        selection: EditorSelection.range(target.from, target.to),
+        scrollIntoView: true,
+      });
+      editor.focus();
+    },
+    insert: (text: string) => {
+      const editor = view.current;
+      if (!editor) return;
+      editor.dispatch(editor.state.replaceSelection(text));
+      editor.focus();
+    },
+    undo: () => {
+      if (view.current) undo(view.current);
+      view.current?.focus();
+    },
+    redo: () => {
+      if (view.current) redo(view.current);
+      view.current?.focus();
+    },
+    moveCursor: (by: number) => {
+      const editor = view.current;
+      if (!editor) return;
+      const head = Math.min(Math.max(editor.state.selection.main.head + by, 0), editor.state.doc.length);
+      editor.dispatch({ selection: EditorSelection.cursor(head), scrollIntoView: true });
+      editor.focus();
+    },
+    indent: () => {
+      const editor = view.current;
+      if (!editor) return;
+      editor.dispatch(editor.state.replaceSelection("    "));
+      editor.focus();
+    },
+    setValue: (value: string) => {
+      const editor = view.current;
+      if (!editor) return;
+      editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: value } });
+    },
+  }));
+
+  return <div ref={host} data-testid="code-editor" className="h-full min-h-0 overflow-hidden" />;
+}
+
+/** Keys a phone keyboard hides, shown in a row above it. */
+export function PhoneKeys({ editor }: { editor: React.RefObject<CodeEditorHandle | null> }) {
+  const keys: { label: string; name: string; press: () => void }[] = [
+    { label: "Tab", name: "Indent", press: () => editor.current?.indent() },
+    { label: "(", name: "Open bracket", press: () => editor.current?.insert("(") },
+    { label: ")", name: "Close bracket", press: () => editor.current?.insert(")") },
+    { label: "[", name: "Open square bracket", press: () => editor.current?.insert("[") },
+    { label: "]", name: "Close square bracket", press: () => editor.current?.insert("]") },
+    { label: ":", name: "Colon", press: () => editor.current?.insert(":") },
+    { label: "\"", name: "Double quote", press: () => editor.current?.insert("\"") },
+    { label: "'", name: "Single quote", press: () => editor.current?.insert("'") },
+    { label: "=", name: "Equals", press: () => editor.current?.insert("=") },
+    { label: "←", name: "Cursor left", press: () => editor.current?.moveCursor(-1) },
+    { label: "→", name: "Cursor right", press: () => editor.current?.moveCursor(1) },
+    { label: "Undo", name: "Undo", press: () => editor.current?.undo() },
+  ];
+  return (
+    <div
+      role="toolbar"
+      aria-label="Extra keys"
+      className="flex shrink-0 gap-px overflow-x-auto border-t border-hairline bg-hairline"
+    >
+      {keys.map((key) => (
+        <button
+          key={key.name}
+          type="button"
+          aria-label={key.name}
+          // Keep focus (and the phone keyboard) in the editor.
+          onPointerDown={(event) => event.preventDefault()}
+          onClick={key.press}
+          className="h-10 min-w-10 shrink-0 bg-raised px-3 font-mono text-small text-ink-secondary active:bg-gray-700"
+        >
+          {key.label}
+        </button>
+      ))}
+    </div>
+  );
+}

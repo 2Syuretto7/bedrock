@@ -1,0 +1,187 @@
+/**
+ * The Python side of the runner. Loaded once per worker, then called for
+ * every run. It executes the learner's code as main.py in a fresh
+ * namespace, then runs each top-level test_* function from the question's
+ * tests in definition order, and returns a JSON report.
+ *
+ * Tests use expect_equal / expect_close / expect_raises so the report can
+ * show expected and actual values side by side. A plain assert works too.
+ */
+export const HARNESS_SOURCE = String.raw`
+import ast as _ast
+import json as _json
+import math as _math
+import os as _os
+import sys as _sys
+import time as _time
+import traceback as _traceback
+import warnings as _warnings
+
+# Draw Matplotlib figures off screen; the Plots tab shows them after the run.
+_os.environ.setdefault("MPLBACKEND", "agg")
+_warnings.filterwarnings("ignore", message=".*non-interactive, and thus cannot be shown")
+
+
+class ExpectationFailed(AssertionError):
+    def __init__(self, message, expected, actual):
+        super().__init__(message)
+        self.expected = expected
+        self.actual = actual
+
+
+def expect_equal(actual, expected, message=None):
+    if actual != expected:
+        raise ExpectationFailed(message or "Values are not equal", repr(expected), repr(actual))
+
+
+def expect_close(actual, expected, tol=1e-9, message=None):
+    ok = isinstance(actual, (int, float)) and _math.isclose(actual, expected, rel_tol=tol, abs_tol=tol)
+    if not ok:
+        raise ExpectationFailed(
+            message or f"Values differ by more than {tol}", repr(expected), repr(actual)
+        )
+
+
+class _Raises:
+    def __init__(self, kind, message):
+        self.kind = kind
+        self.message = message
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, kind, value, tb):
+        if kind is None:
+            raise ExpectationFailed(
+                self.message or f"Expected {self.kind.__name__} to be raised",
+                self.kind.__name__,
+                "no exception",
+            )
+        if issubclass(kind, self.kind):
+            return True
+        return False
+
+
+def expect_raises(kind, message=None):
+    return _Raises(kind, message)
+
+
+_LEARNER_FILES = ("main.py", "tests.py")
+
+
+def _user_frames(tb):
+    return [f for f in _traceback.extract_tb(tb) if f.filename in _LEARNER_FILES]
+
+
+def _format_error(error):
+    frames = _user_frames(error.__traceback__)
+    line = None
+    for frame in reversed(frames):
+        if frame.filename == "main.py":
+            line = frame.lineno
+            break
+    if line is None and isinstance(error, SyntaxError) and error.filename == "main.py":
+        line = error.lineno
+    lines = ["Traceback (most recent call last):\n"]
+    lines += _traceback.format_list(frames)
+    lines += _traceback.format_exception_only(type(error), error)
+    return {
+        "type": type(error).__name__,
+        "message": str(error),
+        "line": line,
+        "traceback": "".join(lines),
+    }
+
+
+def _test_names(test_code):
+    tree = _ast.parse(test_code, "tests.py")
+    return [
+        node.name
+        for node in tree.body
+        if isinstance(node, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and node.name.startswith("test_")
+    ]
+
+
+def _run_tests(namespace, test_code):
+    helpers = {
+        "expect_equal": expect_equal,
+        "expect_close": expect_close,
+        "expect_raises": expect_raises,
+        "ExpectationFailed": ExpectationFailed,
+    }
+    test_namespace = {**namespace, **helpers, "__name__": "tests"}
+    exec(compile(test_code, "tests.py", "exec"), test_namespace)
+    results = []
+    for name in _test_names(test_code):
+        started = _time.perf_counter()
+        entry = {"name": name, "status": "passed", "message": None, "expected": None, "actual": None}
+        try:
+            test_namespace[name]()
+        except KeyboardInterrupt:
+            raise
+        except ExpectationFailed as failure:
+            entry.update(status="failed", message=str(failure), expected=failure.expected, actual=failure.actual)
+        except AssertionError as failure:
+            entry.update(status="failed", message=str(failure) or "Assertion failed")
+        except BaseException as error:
+            entry.update(status="error", message=f"{type(error).__name__}: {error}")
+            entry["error"] = _format_error(error)
+        entry["ms"] = round((_time.perf_counter() - started) * 1000, 2)
+        results.append(entry)
+    return results
+
+
+_MAX_PLOTS = 8
+
+
+def _collect_plots():
+    pyplot = _sys.modules.get("matplotlib.pyplot")
+    if pyplot is None:
+        return []
+    images = []
+    try:
+        import base64 as _base64
+        import io as _io
+
+        for number in pyplot.get_fignums()[:_MAX_PLOTS]:
+            buffer = _io.BytesIO()
+            pyplot.figure(number).savefig(buffer, format="png", dpi=110, bbox_inches="tight")
+            images.append(_base64.b64encode(buffer.getvalue()).decode("ascii"))
+    except Exception:
+        pass
+    finally:
+        try:
+            pyplot.close("all")
+        except Exception:
+            pass
+    return images
+
+
+def bedrock_run(code, test_code):
+    report = _run(code, test_code)
+    report["plots"] = _collect_plots()
+    return _json.dumps(report)
+
+
+def _run(code, test_code):
+    report = {"status": "ok", "error": None, "tests": None}
+    namespace = {"__name__": "__main__", "__builtins__": __builtins__}
+    try:
+        exec(compile(code, "main.py", "exec"), namespace)
+    except KeyboardInterrupt:
+        report["status"] = "interrupted"
+        return report
+    except BaseException as error:
+        report["status"] = "error"
+        report["error"] = _format_error(error)
+        return report
+    if test_code:
+        try:
+            report["tests"] = _run_tests(namespace, test_code)
+        except KeyboardInterrupt:
+            report["status"] = "interrupted"
+        except BaseException as error:
+            report["status"] = "error"
+            report["error"] = _format_error(error)
+    return report
+`;

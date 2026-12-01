@@ -126,6 +126,25 @@ export const PlayIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const CodeIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M7 5.5L2.5 10 7 14.5M13 5.5l4.5 4.5-4.5 4.5" />
+  </Icon>
+);
+
+export const TerminalIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="2.75" y="3.75" width="14.5" height="12.5" />
+    <path d="M6 8l2.5 2L6 12M10.5 12.5H14" />
+  </Icon>
+);
+
+export const DownloadIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M10 3.5v9M6 9l4 4 4-4M3.75 16.25h12.5" />
+  </Icon>
+);
+
 export const StopIcon = (p: IconProps) => (
   <Icon {...p}>
     <rect x="5" y="5" width="10" height="10" />
