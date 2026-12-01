@@ -9,8 +9,14 @@ import { Wordmark, Mark } from "@/components/wordmark";
 import { isSidebarCollapsed, setSidebarCollapsed } from "@/lib/sidebar-state";
 import { NAV_ITEMS, isActive } from "./nav";
 
-function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+/**
+ * The primary links. In the sidebar they shrink to icons when it is
+ * collapsed; in the drawer they always show their labels.
+ */
+function NavLinks({ onNavigate, inDrawer = false }: { onNavigate?: () => void; inDrawer?: boolean }) {
   const pathname = usePathname();
+  const iconOnly = inDrawer ? "" : "sidebar-collapsed:justify-center sidebar-collapsed:px-0";
+  const labelHidden = inDrawer ? "" : "sidebar-collapsed:sr-only";
   return (
     <ul className="flex flex-col gap-0.5">
       {NAV_ITEMS.map((item) => {
@@ -22,12 +28,12 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
               title={item.label}
-              className={`flex h-9 items-center gap-2.5 px-2.5 py-1.5 text-body transition-colors lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:px-0 ${
+              className={`flex h-9 items-center gap-2.5 px-2.5 py-1.5 text-body transition-colors ${iconOnly} ${
                 active ? "bg-accent-800 text-accent-100" : "text-ink-secondary hover:bg-raised hover:text-ink"
               }`}
             >
               <item.icon size={16} className="shrink-0" />
-              <span className="truncate lg:sidebar-collapsed:sr-only">{item.label}</span>
+              <span className={`truncate ${labelHidden}`}>{item.label}</span>
             </Link>
           </li>
         );
@@ -81,22 +87,29 @@ export function Sidebar({ collapsible = true }: { collapsible?: boolean }) {
   );
 }
 
-/** Below laptop width: a menu button that opens the same links in a drawer. */
-export function MobileNav() {
+/**
+ * A menu button that opens the same links in a drawer. Below laptop width
+ * it stands in for the sidebar; the home page, which has no sidebar, shows
+ * it at every width (`always`).
+ */
+export function MobileNav({ always = false }: { always?: boolean }) {
+  const narrowOnly = always ? "" : "lg:hidden";
   const [open, setOpen] = useState(false);
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger
         aria-label="Open menu"
-        className="-ml-2 flex size-10 items-center justify-center text-ink-secondary transition-colors hover:text-ink lg:hidden"
+        className={`-ml-2 flex size-10 items-center justify-center text-ink-secondary transition-colors hover:text-ink ${narrowOnly}`}
       >
         <MenuIcon />
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim motion-safe:data-[state=open]:animate-fade-in lg:hidden" />
+        <Dialog.Overlay
+          className={`fixed inset-0 z-50 bg-scrim motion-safe:data-[state=open]:animate-fade-in ${narrowOnly}`}
+        />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed inset-y-0 left-0 z-50 flex w-[min(294px,85vw)] flex-col border-r border-hairline bg-canvas focus:outline-none motion-safe:data-[state=open]:animate-slide-in-left lg:hidden"
+          className={`fixed inset-y-0 left-0 z-50 flex w-[min(294px,85vw)] flex-col border-r border-hairline bg-canvas focus:outline-none motion-safe:data-[state=open]:animate-slide-in-left ${narrowOnly}`}
         >
           <div className="flex h-topbar shrink-0 items-center justify-between border-b border-input px-4">
             <Dialog.Title asChild>
@@ -112,7 +125,7 @@ export function MobileNav() {
             </Dialog.Close>
           </div>
           <nav aria-label="Main" className="flex-1 overflow-y-auto px-2 py-3">
-            <NavLinks onNavigate={() => setOpen(false)} />
+            <NavLinks inDrawer onNavigate={() => setOpen(false)} />
           </nav>
         </Dialog.Content>
       </Dialog.Portal>

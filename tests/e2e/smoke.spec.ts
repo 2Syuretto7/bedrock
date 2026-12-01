@@ -34,9 +34,11 @@ test.describe("home page", () => {
   });
 
   test("shows status with an icon and a word", async ({ page }) => {
-    await page.goto("/");
-    const tag = page.locator("header").getByText("Building");
-    await expect(tag).toBeVisible();
+    // The home page carries no status; the design kit shows every tag.
+    await page.goto("/kit");
+    const word = page.getByText("Building", { exact: true });
+    await expect(word).toBeVisible();
+    await expect(word.locator("xpath=..").locator("svg")).toHaveCount(1);
   });
 
   test("serves the favicon and manifest", async ({ request }) => {

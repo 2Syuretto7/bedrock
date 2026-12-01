@@ -63,11 +63,17 @@ export function AppTopBar() {
   );
 }
 
-/** Top bar for the home and sign-in pages, which have no sidebar. */
+/**
+ * Top bar for the home and sign-in pages, which have no sidebar: the menu,
+ * the wordmark and search.
+ */
 export function HomeTopBar({ children }: { children?: ReactNode }) {
   return (
     <header data-testid="top-bar" className={`${barClass} justify-between`}>
-      <Wordmark />
+      <div className="flex items-center gap-3">
+        <MobileNav always />
+        <Wordmark />
+      </div>
       <div className="flex items-center gap-3">
         {children}
         <SearchButton />
