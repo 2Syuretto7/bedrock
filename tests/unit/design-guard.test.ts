@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
  */
 
 const ROOT = join(__dirname, "..", "..");
-const SOURCE_DIRS = ["app", "components", "lib"];
+const SOURCE_DIRS = ["app", "components", "lib", "engine", "db"];
 const EXTENSIONS = /\.(tsx?|css|mjs)$/;
 
 // Files allowed to hold raw colour values.

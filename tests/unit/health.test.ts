@@ -57,10 +57,14 @@ describe("buildHealthReport", () => {
     const report = await buildHealthReport({
       env: { ...fullEnv, VERCEL_ENV: "preview", VERCEL_GIT_COMMIT_SHA: "abcdef1234567890" },
       probeDatabase: async () => [{ ok: 1 }],
+      probeSchema: async () => true,
+      probeHashing: async () => true,
     });
     expect(report).toEqual({
       ok: true,
       database: true,
+      schema: true,
+      hashing: true,
       config: { database: true, anthropic: true, modal: true, auth: true, cron: true },
       environment: "preview",
       commit: "abcdef123456",
@@ -74,6 +78,10 @@ describe("buildHealthReport", () => {
       probeDatabase: async () => {
         probed = true;
       },
+      probeSchema: async () => {
+        probed = true;
+      },
+      probeHashing: async () => true,
     });
     expect(probed).toBe(false);
     expect(report.ok).toBe(false);
@@ -86,10 +94,39 @@ describe("buildHealthReport", () => {
       probeDatabase: async () => {
         throw new Error("password authentication failed for secret");
       },
+      probeSchema: async () => true,
+      probeHashing: async () => true,
     });
     const text = JSON.stringify(report);
     expect(text).not.toContain("secret");
     expect(text).not.toContain("present");
+    expect(report.ok).toBe(false);
+  });
+
+  it("is unhealthy while the schema is behind this build", async () => {
+    const report = await buildHealthReport({
+      env: fullEnv,
+      probeDatabase: async () => [{ ok: 1 }],
+      probeSchema: async () => {
+        throw new Error("behind");
+      },
+      probeHashing: async () => true,
+    });
+    expect(report.database).toBe(true);
+    expect(report.schema).toBe(false);
+    expect(report.ok).toBe(false);
+  });
+
+  it("is unhealthy when passphrase hashing does not work here", async () => {
+    const report = await buildHealthReport({
+      env: fullEnv,
+      probeDatabase: async () => [{ ok: 1 }],
+      probeSchema: async () => true,
+      probeHashing: async () => {
+        throw new Error("native module missing");
+      },
+    });
+    expect(report.hashing).toBe(false);
     expect(report.ok).toBe(false);
   });
 });

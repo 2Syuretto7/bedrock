@@ -49,3 +49,6 @@ next-env.d.ts
 # pyodide runtime and the Python worker, prepared at build time
 /public/pyodide/
 /public/workers/
+
+# end-to-end sign-in state, written by tests/e2e/auth.setup.ts
+/tests/e2e/.auth/

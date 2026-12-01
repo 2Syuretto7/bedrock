@@ -21,6 +21,10 @@ export type Env = Readonly<Record<string, string | undefined>>;
 export type HealthReport = {
   ok: boolean;
   database: boolean;
+  /** Every migration this build ships has been applied. */
+  schema: boolean;
+  /** The passphrase hashing library loads and runs in this deployment. */
+  hashing: boolean;
   config: Record<ConfigKey, boolean>;
   environment: string;
   commit: string | null;
@@ -62,22 +66,32 @@ export async function probeWithin(
 export async function buildHealthReport({
   env,
   probeDatabase,
+  probeSchema,
+  probeHashing,
   timeoutMs = 5000,
 }: {
   env: Env;
   probeDatabase: () => Promise<unknown>;
+  /** Resolves when the schema is current; rejects when it is behind. */
+  probeSchema: () => Promise<unknown>;
+  /** Resolves when the passphrase hashing library works here. */
+  probeHashing: () => Promise<unknown>;
   timeoutMs?: number;
 }): Promise<HealthReport> {
   const config = configPresence(env);
   const database = config.database
     ? await probeWithin(probeDatabase, timeoutMs)
     : false;
-  const ok = database && Object.values(config).every(Boolean);
+  const schema = database ? await probeWithin(probeSchema, timeoutMs) : false;
+  const hashing = await probeWithin(probeHashing, timeoutMs);
+  const ok = database && schema && hashing && Object.values(config).every(Boolean);
   const sha = env.VERCEL_GIT_COMMIT_SHA ?? env.GITHUB_SHA;
 
   return {
     ok,
     database,
+    schema,
+    hashing,
     config,
     environment: env.VERCEL_ENV ?? "local",
     commit: sha ? sha.slice(0, 12) : null,

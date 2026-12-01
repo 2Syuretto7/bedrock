@@ -27,6 +27,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      # The schema and the committed SQL migrations must agree.
+      - run: npm run db:check
 
   e2e:
     name: Build and end-to-end
@@ -54,6 +56,9 @@ jobs:
       MODAL_TOKEN_SECRET: ci-placeholder
       AUTH_PEPPER: ci-placeholder
       CRON_SECRET: ci-placeholder
+      # SHA-256 of the throwaway claim code the end-to-end tests use.
+      CLAIM_TOKEN_HASH: 2fd09247278d1a4ffb3d5c341fdb00b0000da6b12341dff98bf175070cc56265
+      E2E_CLAIM_CODE: ci-claim-code
       E2E_EXPECT_HEALTHY: "1"
     steps:
       - uses: actions/checkout@v6

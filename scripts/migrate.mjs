@@ -10,6 +10,9 @@
  * The script never prints a connection string, host or error detail that
  * could hold one.
  */
+import { fileURLToPath } from "node:url";
+import { drizzle } from "drizzle-orm/postgres-js";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import {
   decideMigration,
@@ -21,6 +24,7 @@ import {
 const databaseUrl = process.env.DATABASE_URL?.trim() || undefined;
 const directUrl = process.env.DATABASE_URL_UNPOOLED?.trim() || databaseUrl;
 const vercelEnv = process.env.VERCEL_ENV?.trim() || undefined;
+const migrationsFolder = fileURLToPath(new URL("../db/migrations", import.meta.url));
 
 function log(message) {
   console.log(`[migrate] ${message}`);
@@ -87,7 +91,9 @@ async function main() {
       log("Recorded the production database fingerprint.");
     }
     if (decision.migrate) {
-      log("No migrations to apply yet.");
+      await migrate(drizzle(sql), { migrationsFolder });
+      const [{ count }] = await sql`select count(*)::int as count from drizzle.__drizzle_migrations`;
+      log(`Database is up to date (${count} migration${count === 1 ? "" : "s"} applied).`);
     }
   } finally {
     await sql.end({ timeout: 5 });
