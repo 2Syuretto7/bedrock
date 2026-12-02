@@ -23,19 +23,47 @@ export const PAGES = {
   home: { axiom: "/", bedrock: "/", signedIn: true },
   signIn: { axiom: "/sign-in", bedrock: "/sign-in", signedIn: false },
   settings: { axiom: "/settings", bedrock: "/settings", signedIn: true },
-  map: { axiom: "/map", bedrock: "/map", signedIn: true },
+  // What the Map and an idea's page show depends on where the learner stands, so these two are
+  // measured before anything is learnt (tests/e2e/fresh.spec.ts), as Axiom's baseline is.
+  map: { axiom: "/map", bedrock: "/map", signedIn: true, fresh: true },
   // The first idea of each, ready to learn, building on nothing.
-  concept: { axiom: "/map/f1.counting", bedrock: "/map/py.program", signedIn: true },
+  concept: { axiom: "/map/f1.counting", bedrock: "/map/py.program", signedIn: true, fresh: true },
   portfolio: { axiom: "/portfolio", bedrock: "/portfolio", signedIn: true },
-  lesson: { axiom: "/lessons/f1.counting", bedrock: "/lab/mean-of-a-list", signedIn: true },
+  // The first lesson of each, with its questions in the flow: the fresh project leaves Bedrock's open.
+  lesson: { axiom: "/lessons/f1.counting", bedrock: "/lab/py-first-program", signedIn: true },
   // The tutor on a lesson, open as it stays between pages.
   tutor: {
     axiom: "/lessons/f1.counting",
-    bedrock: "/lab/mean-of-a-list",
+    bedrock: "/lab/py-first-program",
     signedIn: true,
     session: { axiom: { "axiom.tutor.open": "1" }, bedrock: { "bedrock.tutor.open": "1" } },
   },
 };
+
+/** Pixel values may differ by rounding only. */
+function same(a, b) {
+  if (a === b) return true;
+  const px = /^(-?[\d.]+)px$/;
+  const [ma, mb] = [a.match(px), b.match(px)];
+  return Boolean(ma && mb && Math.abs(Number(ma[1]) - Number(mb[1])) <= 0.05);
+}
+
+/** Every element and style in which Bedrock differs from Axiom's baseline, in words. */
+export function differences(expected, actual) {
+  const out = [];
+  for (const [id, styles] of Object.entries(expected)) {
+    if (!styles) continue;
+    const mine = actual[id];
+    if (!mine) {
+      out.push(`${id}: not found in Bedrock`);
+      continue;
+    }
+    for (const [prop, value] of Object.entries(styles)) {
+      if (!same(mine[prop] ?? "", value)) out.push(`${id} ${prop}: Axiom ${value}, Bedrock ${mine[prop]}`);
+    }
+  }
+  return out;
+}
 
 /** Sets a page's session storage before it loads, for a page that opens with the tutor open. */
 export function openSession(values) {

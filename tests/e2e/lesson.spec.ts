@@ -1,197 +1,182 @@
+import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { LESSONS } from "@/content/lessons";
+import {
+  answer,
+  laneFor,
+  openPractice,
+  question,
+  questions,
+  rightNumber,
+  startQuestions,
+  typeable,
+  type Served,
+} from "./support/practice";
 
 /**
- * A lesson is one page, as in Axiom: each idea, then a question
- * on it, then the next idea. Quick questions are marked on the server,
- * give hints on request and never the answer, and explain themselves only
- * once solved. Code questions are covered by tests/e2e/workbench.spec.ts.
+ * A lesson is one page, as in Axiom: each idea, then a question on it, then
+ * the next idea. Its questions are a set served from the lesson's bank, each
+ * just after the part it asks about. Quick questions are marked on the
+ * server, give hints on request and never the answer, and show their
+ * solution only once solved. Code questions are covered by
+ * tests/e2e/workbench.spec.ts, and the review at the top by
+ * tests/e2e/review.spec.ts.
  */
 
-const ORDER = [
-  "mean-share",
-  "mean-formula",
-  "mean-missing",
-  "mean-print",
-  "mean-outlier",
-  "mean-empty",
-  "lab-mean",
-  "lab-running-mean",
-];
+test.describe.configure({ mode: "serial" });
 
-async function openLesson(page: Page) {
-  await page.goto("/lab/mean-of-a-list");
+let lesson: string;
+/** The set this file works on: started once, then answered test by test. */
+let served: Served[];
+
+const KINDS = ["number", "choice", "expression"] as const;
+const fits = (s: Served, kind: (typeof KINDS)[number]) => (kind === "expression" ? typeable(s) : s.item.key?.kind === kind);
+const own = () => served.filter((s) => s.slot !== null);
+const ofKind = (kind: (typeof KINDS)[number]) => own().find((s) => fits(s, kind))!;
+const COUNT = "(\\d+|[a-z]+)";
+
+/** The lesson's slots in the order its body places them. */
+const slotOrder = (id: string) => [...readFileSync(`content/lessons/${id}/body.tsx`, "utf8").matchAll(/<Slot id="([^"]+)"/g)].map((m) => m[1]);
+
+/** The longest stretch of plain words in a text: what would show if the text reached the page. */
+const plainRun = (text: string) => (text.match(/[A-Za-z][A-Za-z ,.]{29,}/g) ?? []).sort((a, b) => b.length - a.length)[0];
+
+test.beforeAll(({}, info) => {
+  lesson = laneFor("lesson", info);
+});
+
+test("Start the questions puts a set among the lesson's parts, each just after its part", async ({ page }) => {
+  served = await startQuestions(page, lesson, (mine) => KINDS.every((kind) => mine.some((s) => fits(s, kind))));
   await expect(page.getByTestId("workbench")).toHaveAttribute("data-layout", /phone|tablet|desktop/);
-  return page.getByRole("region", { name: "Lesson", exact: true });
-}
+  const region = page.getByRole("region", { name: "Lesson", exact: true });
 
-const question = (page: Page, id: string) => page.locator(`#question-${id}`);
-const result = (q: Locator) => q.getByTestId("result");
+  // The lesson's own questions, after the three reviews, in the order of the parts they follow.
+  const slots = slotOrder(lesson);
+  const expected = [...own()].sort((a, b) => slots.indexOf(a.slot!) - slots.indexOf(b.slot!));
+  expect(expected.every((s) => slots.includes(s.slot!))).toBe(true);
+  const shown = region.locator("[data-question]:not([data-review])");
+  await expect(shown).toHaveCount(expected.length);
+  expect(await shown.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-question")))).toEqual(
+    expected.map((s) => s.instanceId),
+  );
+  const labels = await shown.evaluateAll((nodes) => nodes.map((node) => node.querySelector("h3")?.textContent));
+  expect(labels).toEqual(expected.map((_, n) => `Question ${n + 1} of ${expected.length}`));
 
-async function check(q: Locator) {
+  // No tabs, steps or pages to move between: only the output's own views.
+  await expect(page.getByRole("tablist")).toHaveCount(1);
+  await expect(page.getByRole("tablist", { name: "Output views" })).toHaveCount(1);
+  await expect(page.getByTestId("lesson-end")).toContainText(new RegExp(`No of ${COUNT} questions done\\. Go to review 1$`));
+});
+
+test("a number question says not yet, gives hints, then shows its solution once right", async ({ page }) => {
+  await openPractice(page, lesson);
+  const s = ofKind("number");
+  const q = question(page, s);
+  const box = q.getByLabel("Your answer");
+
+  await answer(page, s, false);
+  await expect(box).toHaveAttribute("aria-invalid", "true");
+  await expect(q.getByTestId("solution")).toHaveCount(0);
+
+  // Hints come one at a time, as many as the question has.
+  const total = s.item.hints.length;
+  await q.getByRole("button", { name: "Hint", exact: true }).click();
+  const hints = q.getByRole("list", { name: "Hints" });
+  await expect(hints.getByRole("listitem")).toHaveCount(1);
+  for (let n = 2; n <= total; n++) {
+    await q.getByRole("button", { name: `Another hint (${n} of ${total})` }).click();
+    await expect(hints.getByRole("listitem")).toHaveCount(n);
+  }
+  await expect(q.getByRole("button", { name: /hint/i })).toHaveCount(0);
+
+  // Editing the answer clears the old mark.
+  await box.fill(rightNumber(s));
+  await expect(q.getByTestId("result")).not.toContainText("Not yet");
   await q.getByRole("button", { name: "Check", exact: true }).click();
-}
+  await expect(q.getByTestId("result")).toContainText("Correct");
+  await expect(q.getByTestId("solution")).toBeVisible();
+  await expect(q.getByRole("button", { name: "Check", exact: true })).toHaveCount(0);
+  await expect(q).toHaveAttribute("data-done", "true");
+  await expect(page.getByTestId("practice-note")).toContainText(new RegExp(`^One of ${COUNT} questions done\\. Go to `));
 
-test.describe("lesson flow", () => {
-  test("theory and questions run in one flow, each question just after its part", async ({ page }) => {
-    const lesson = await openLesson(page);
+  // Solved stays solved after a reload.
+  await page.reload();
+  await expect(question(page, s).getByTestId("result")).toContainText("Correct");
+  await expect(question(page, s).getByTestId("solution")).toBeVisible();
+  await expect(question(page, s).getByLabel("Your answer")).toHaveValue(rightNumber(s));
+});
 
-    const questions = lesson.locator("[data-question]");
-    await expect(questions).toHaveCount(ORDER.length);
-    expect(await questions.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-question")))).toEqual(ORDER);
-    for (const [index, id] of ORDER.entries()) {
-      await expect(question(page, id).getByRole("heading", { level: 3 })).toHaveText(`Question ${index + 1} of 8`);
-    }
+test("a choice question marks the option chosen", async ({ page }) => {
+  await openPractice(page, lesson);
+  const s = ofKind("choice");
+  await answer(page, s, false);
+  await answer(page, s, true);
+  await expect(question(page, s).getByTestId("solution")).toBeVisible();
+  await expect(question(page, s).getByRole("radio").first()).toBeDisabled();
+});
 
-    // Each question follows the section it asks about, before the next heading.
-    const placement = await lesson.evaluate((root) => {
-      const out: Record<string, string> = {};
-      let heading = "Introduction";
-      for (const node of Array.from(root.querySelectorAll("h2, [data-question]"))) {
-        if (node.tagName === "H2") heading = node.textContent ?? "";
-        else out[node.getAttribute("data-question") ?? ""] = heading;
-      }
-      return out;
-    });
-    expect(placement).toEqual({
-      "mean-share": "Fair shares",
-      "mean-formula": "The definition",
-      "mean-missing": "Worked examples",
-      "mean-print": "The mean in Python",
-      "mean-outlier": "Where it breaks",
-      "mean-empty": "Where it breaks",
-      "lab-mean": "Write it",
-      "lab-running-mean": "Write it",
-    });
+test("a maths question takes typed maths, turned into a formula as it is typed", async ({ page }) => {
+  await openPractice(page, lesson);
+  const s = ofKind("expression");
+  await answer(page, s, false);
+  await answer(page, s, true);
+  await expect(question(page, s).getByTestId("solution")).toBeVisible();
+});
 
-    // No tabs, steps or pages to move between: only the output's own views.
-    await expect(page.getByRole("tablist")).toHaveCount(1);
-    await expect(page.getByRole("tablist", { name: "Output views" })).toHaveCount(1);
-    await expect(page.getByTestId("practice-note")).toHaveText(
-      "Eight questions sit in this lesson, each just after the part it asks about.",
-    );
-    await expect(page.getByTestId("lesson-end")).toContainText("None of the eight questions is done yet. Go to question 1");
+test("Go to question jumps to the next one left to do", async ({ page }) => {
+  await openPractice(page, lesson);
+  const link = page.getByTestId("practice-note").getByRole("link", { name: /^Go to (review|question) \d+$/ });
+  const href = (await link.getAttribute("href"))!;
+  expect(href).toMatch(/^#question-\d+$/);
+  await expect(page.locator(href)).not.toHaveAttribute("data-done", "true");
+  await link.click();
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+  await expect(page.locator(href).getByRole("heading", { level: 3 })).toBeInViewport();
+});
+
+test("a right answer shows on the Map as an idea being learnt", async ({ page }) => {
+  const s = ofKind("number");
+  expect(LESSONS[lesson].teaches.map((c) => c.id)).toContain(s.concept);
+  await page.goto("/map");
+  await expect(page.getByTestId("map").locator(`[data-concept="${s.concept}"]`)).toContainText(/Learning|Mastered/);
+});
+
+test("the solutions never reach the browser before the question is done", async ({ page }) => {
+  const sources: Promise<string>[] = [];
+  page.on("response", (response) => {
+    const type = response.headers()["content-type"] ?? "";
+    if (/javascript|html|x-component/.test(type)) sources.push(response.text().catch(() => ""));
   });
+  await openPractice(page, lesson);
+  await page.waitForLoadState("networkidle");
+  const everything = (await Promise.all(sources)).join("\n");
+  expect(everything.length).toBeGreaterThan(1000);
 
-  test("a number question says not yet, gives hints, then explains once right", async ({ page }) => {
-    await openLesson(page);
-    const q = question(page, "mean-share");
-    const answer = q.getByLabel("Your answer");
+  const done = new Set(
+    await questions(page).evaluateAll((nodes) => nodes.filter((n) => n.hasAttribute("data-done")).map((n) => n.getAttribute("data-question"))),
+  );
+  // What only the answer key holds: each open question's worked solution.
+  const open = served.filter((s) => !done.has(s.instanceId)).map((s) => plainRun(s.item.explanation ?? "")).filter(Boolean);
+  expect(open.length).toBeGreaterThan(0);
+  for (const words of open) expect(everything).not.toContain(words);
+  // A done question's solution is there, so the check above can see one.
+  const shown = served.filter((s) => done.has(s.instanceId)).map((s) => plainRun(s.item.explanation ?? "")).find(Boolean);
+  if (shown) expect(everything).toContain(shown);
+});
 
-    await answer.fill("5");
-    await check(q);
-    await expect(result(q)).toContainText("Not yet");
-    await expect(answer).toHaveAttribute("aria-invalid", "true");
-    await expect(q.getByTestId("explanation")).toHaveCount(0);
+test("passes axe with marks, hints and solutions showing", async ({ page }) => {
+  await openPractice(page, lesson);
+  const done = new Set(KINDS.map((kind) => ofKind(kind).instanceId));
+  const open = own().find((s) => !done.has(s.instanceId) && (s.item.key?.kind === "number" || s.item.key?.kind === "choice"));
+  if (open) {
+    await answer(page, open, false);
+    await question(page, open).getByRole("button", { name: "Hint", exact: true }).click();
+    await expect(question(page, open).getByRole("list", { name: "Hints" })).toBeVisible();
+  }
+  const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
 
-    // Hints come one at a time, and none gives the answer away.
-    await q.getByRole("button", { name: "Hint", exact: true }).click();
-    const hints = q.getByRole("list", { name: "Hints" });
-    await expect(hints.getByRole("listitem")).toHaveCount(1);
-    await q.getByRole("button", { name: "Another hint (2 of 2)" }).click();
-    await expect(hints.getByRole("listitem")).toHaveCount(2);
-    await expect(q.getByRole("button", { name: /hint/i })).toHaveCount(0);
-    await expect(hints).not.toContainText("6");
-
-    // Editing the answer clears the old mark.
-    await answer.fill("6");
-    await expect(result(q)).not.toContainText("Not yet");
-    await check(q);
-    await expect(result(q)).toContainText("Correct");
-    await expect(q.getByTestId("explanation")).toBeVisible();
-    await expect(q.getByRole("button", { name: "Check", exact: true })).toHaveCount(0);
-    await expect(q).toHaveAttribute("data-done", "true");
-    await expect(page.getByTestId("practice-note")).toHaveText("One of eight questions done. Go to question 2");
-
-    // Solved stays solved after a reload.
-    await page.reload();
-    await expect(result(q)).toContainText("Correct");
-    await expect(q.getByTestId("explanation")).toBeVisible();
-    await expect(q.getByLabel("Your answer")).toHaveValue("6");
-  });
-
-  test("a choice question marks the option chosen", async ({ page }) => {
-    await openLesson(page);
-    const q = question(page, "mean-print");
-
-    await q.getByRole("radio", { name: "15" }).check();
-    await check(q);
-    await expect(result(q)).toContainText("Not yet");
-
-    await q.getByRole("radio", { name: "5.0" }).check();
-    await check(q);
-    await expect(result(q)).toContainText("Correct");
-    await expect(q.getByTestId("explanation")).toBeVisible();
-    await expect(q.getByRole("radio", { name: "5.0" })).toBeDisabled();
-  });
-
-  test("a formula question accepts any equivalent form", async ({ page }) => {
-    await openLesson(page);
-    const q = question(page, "mean-formula");
-    await expect(q.getByTestId("maths-field")).toHaveAttribute("data-status", "ready");
-    const field = q.locator("math-field");
-
-    await field.click();
-    await expect(field).toBeFocused();
-    await page.keyboard.type("a+b+c");
-    await check(q);
-    await expect(result(q)).toContainText("Not yet");
-
-    await field.click();
-    await expect(field).toBeFocused();
-    await page.keyboard.press("ControlOrMeta+a");
-    await page.keyboard.press("Backspace");
-    // A third of the sum, written differently from the key.
-    await page.keyboard.type("1/3");
-    await page.keyboard.press("ArrowRight");
-    await page.keyboard.type("(a+b+c)");
-    await check(q);
-    await expect(result(q)).toContainText("Correct");
-  });
-
-  test("Go to question jumps to the next one left to do", async ({ page }) => {
-    await openLesson(page);
-    const first = question(page, "mean-share");
-    await first.getByLabel("Your answer").fill("6");
-    await check(first);
-    await expect(result(first)).toContainText("Correct");
-
-    await page.getByTestId("practice-note").getByRole("link", { name: "Go to question 2" }).click();
-    await expect(page).toHaveURL(/#question-mean-formula$/);
-    await expect(question(page, "mean-formula").getByRole("heading", { level: 3 })).toBeInViewport();
-  });
-
-  test("the answers and explanations never reach the browser before solving", async ({ page }) => {
-    const sources: Promise<string>[] = [];
-    page.on("response", (response) => {
-      const type = response.headers()["content-type"] ?? "";
-      if (/javascript|html|x-component/.test(type)) sources.push(response.text().catch(() => ""));
-    });
-    await openLesson(page);
-    await page.waitForLoadState("networkidle");
-    const everything = (await Promise.all(sources)).join("\n");
-    expect(everything.length).toBeGreaterThan(1000);
-    // Words that only the answer key holds.
-    expect(everything).not.toContain("Three of the four numbers are below 4");
-    expect(everything).not.toContain("frac{a+b+c}{3}");
-  });
-
-  test("passes axe with marks and hints showing", async ({ page }) => {
-    await openLesson(page);
-    const q = question(page, "mean-share");
-    await q.getByLabel("Your answer").fill("5");
-    await check(q);
-    await expect(result(q)).toContainText("Not yet");
-    await q.getByRole("button", { name: "Hint", exact: true }).click();
-    const solved = question(page, "mean-missing");
-    await solved.getByLabel("Your answer").fill("6");
-    await check(solved);
-    await expect(solved.getByTestId("explanation")).toBeVisible();
-
-    const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
-    expect(axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
-
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
 });

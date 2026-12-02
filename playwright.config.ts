@@ -30,9 +30,21 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
     {
-      name: "mobile",
+      // A learner who has done nothing yet: what Learn, the Map and the first
+      // lesson offer then. It runs before the practice in the other projects.
+      name: "fresh",
       dependencies: ["setup"],
-      testIgnore: /final\.spec\.ts/,
+      testMatch: /fresh\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1440, height: 900 },
+        storageState: OWNER_STATE,
+      },
+    },
+    {
+      name: "mobile",
+      dependencies: ["fresh"],
+      testIgnore: /(final|fresh)\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 375, height: 812 },
@@ -44,8 +56,8 @@ export default defineConfig({
     },
     {
       name: "tablet",
-      dependencies: ["setup"],
-      testIgnore: /final\.spec\.ts/,
+      dependencies: ["fresh"],
+      testIgnore: /(final|fresh)\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1024, height: 768 },
@@ -54,8 +66,8 @@ export default defineConfig({
     },
     {
       name: "desktop",
-      dependencies: ["setup"],
-      testIgnore: /final\.spec\.ts/,
+      dependencies: ["fresh"],
+      testIgnore: /(final|fresh)\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1440, height: 900 },

@@ -21,7 +21,8 @@ const LINK = "text-link underline-offset-4 hover:underline";
 
 function GoTo({ next }: { next: { instanceId: string; label: string } }) {
   return (
-    <a href={`#question-${next.instanceId}`} className={LINK}>
+    // Underlined, as a link in a line of text must be: colour alone does not mark it.
+    <a href={`#question-${next.instanceId}`} className="text-link underline underline-offset-4">
       Go to {next.label.replace(/ of \d+$/, "").toLowerCase()}
     </a>
   );

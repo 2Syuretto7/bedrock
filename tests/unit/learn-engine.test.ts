@@ -300,6 +300,9 @@ describe("the Learn engine", () => {
       kind: "practice",
       setId: "set-1",
     });
+    // A lesson's set is named by its lesson, which keeps the home page's line short.
+    const line = decide(g, snapshot({ openSet })).line;
+    expect(line).toBe(`${g.lessons.find((l) => l.id === "l-a")!.title}: finish your practice`);
     const lessons = new Map([
       ["l-a", { status: "started" as const, startedAt: T0, completedAt: null }],
     ]);

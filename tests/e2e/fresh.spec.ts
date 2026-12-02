@@ -1,0 +1,94 @@
+import { expect, test } from "@playwright/test";
+import { SEQUENCE } from "@/content/curriculum";
+import { LESSONS } from "@/content/lessons";
+import baseline from "./parity/axiom-baseline.json" with { type: "json" };
+import { differences, measure, PAGES, SIZES } from "./parity/parity.mjs";
+import { OWNER_STATE } from "./support/owner";
+import { answer, questions, servedIn } from "./support/practice";
+
+/**
+ * A learner who has done nothing yet, as Axiom meets one: the Map has the
+ * first lesson's ideas ready and the rest locked, and it and an idea's page
+ * match Axiom's baseline, which was measured on a new account too. The home
+ * page offers the first lesson, and Learn opens it with its questions among
+ * its parts and no spaced review, since nothing has been learnt to review. This runs in
+ * its own project, before every other page test, which then find the first
+ * lesson under way and one of its ideas being learnt, so every other
+ * lesson's questions open with three review questions.
+ */
+
+test.describe.configure({ mode: "serial" });
+
+const first = LESSONS[SEQUENCE[0]];
+
+test("the Map has the first lesson's ideas ready and the next lesson's locked", async ({ page }) => {
+  await page.goto("/map");
+  const map = page.getByTestId("map");
+  await expect(map.getByTestId("map-totals")).toContainText(/0 of \d+ mastered/);
+  // A row says it in a word, as Axiom's do.
+  await expect(map.locator(`[data-concept="${first.teaches[0].id}"]`)).toContainText("Ready");
+  await expect(map.locator(`[data-concept="${LESSONS[SEQUENCE[1]].teaches[0].id}"]`)).toContainText("Locked");
+});
+
+test("the Map and an idea's page match Axiom's at every size, before anything is learnt, as its baseline was", async ({ browser, baseURL }) => {
+  type Measured = Record<string, Record<string, string> | null>;
+  const fresh = Object.entries(PAGES).filter(([, paths]) => "fresh" in paths);
+  expect(fresh.map(([name]) => name)).toEqual(["map", "concept"]);
+  const found: string[] = [];
+  for (const [size, options] of Object.entries(SIZES)) {
+    const context = await browser.newContext({ ...options, baseURL, reducedMotion: "reduce", storageState: OWNER_STATE });
+    const page = await context.newPage();
+    for (const [name, paths] of fresh) {
+      await page.goto(paths.bedrock);
+      await page.waitForLoadState("networkidle");
+      const expected = (baseline[size as keyof typeof baseline] as Record<string, Measured>)[name];
+      const actual = (await measure(page, name, "bedrock")) as Measured;
+      found.push(...differences(expected, actual).map((d: string) => `${size} ${name}: ${d}`));
+    }
+    await context.close();
+  }
+  expect(found).toEqual([]);
+});
+
+test("the home page offers the first lesson, with nothing mastered", async ({ page }) => {
+  await page.goto("/");
+  const main = page.getByRole("main");
+  await expect(main.getByText("Python 1", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("From first code to the frontier.");
+  await expect(page.getByTestId("learn-line")).toHaveText(new RegExp(`^${first.title}: where it all starts`));
+  await expect(page.getByRole("contentinfo")).toHaveText(/^\d+ concepts · 0 mastered$/i);
+});
+
+test("Learn opens the first lesson with its questions, and no review before anything is learnt", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("main").getByRole("button", { name: "Learn" }).click();
+  await expect(page).toHaveURL(new RegExp(`/lab/${first.id}$`));
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(first.title);
+
+  // Learn starts the questions: they sit among the lesson's parts, with no spaced review at the top.
+  await expect(questions(page).first()).toBeAttached();
+  const served = await servedIn(first.id);
+  expect(served.length).toBeGreaterThan(0);
+  expect(served.filter((s) => s.slot === null)).toEqual([]);
+  await expect(questions(page)).toHaveCount(served.length);
+  await expect(page.locator("[data-review]")).toHaveCount(0);
+  await expect(page.getByTestId("spaced-review")).toHaveCount(0);
+  await expect(page.getByTestId("practice-note")).toHaveText(
+    /^(\d+|[A-Z][a-z]+) questions sit in this lesson, each just after the part it asks about\. Only your first answer to each one counts\.$/,
+  );
+});
+
+test("the Lab picks the lesson up, and a right answer is the first thing learnt", async ({ page }) => {
+  await page.goto("/lab");
+  await expect(page).toHaveURL(new RegExp(`/lab/${first.id}$`));
+  await expect(questions(page).first()).toBeAttached();
+
+  const served = await servedIn(first.id);
+  const quick = served.find((s) => s.item.key && s.item.key.kind !== "expression");
+  expect(quick, "a question with a typed or chosen answer").toBeDefined();
+  await answer(page, quick!, true);
+  await expect(page.getByTestId("practice-note")).toContainText(/^One of (\d+|[a-z]+) questions done\./);
+
+  await page.goto("/map");
+  await expect(page.getByTestId("map").locator(`[data-concept="${quick!.concept}"]`)).toContainText(/Learning|Mastered/);
+});

@@ -254,12 +254,14 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
   // 1. Finish what is open.
   if (s.openSet) {
     const names = listTitles(s.openSet.conceptIds.map((c) => title(graph, c)));
+    // A lesson's set is named by its lesson: its ideas' titles together run too long for one line.
+    const lesson = graph.lessons.find((l) => l.id === s.openSet!.lessonId);
     return {
       action: "resume",
       kind: "practice",
       setId: s.openSet.id,
       reason: `An open practice set on ${names}.`,
-      line: `${names}: finish your practice`,
+      line: `${lesson && s.openSet.context === "lesson" ? lesson.title : names}: finish your practice`,
     };
   }
   for (const lesson of graph.lessons) {

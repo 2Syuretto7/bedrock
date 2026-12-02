@@ -4,24 +4,17 @@ import { allModules, SEQUENCE } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
 
 /**
- * The curriculum as the learner meets it: the Lab opens the next lesson,
- * the Map lists every idea module by module, as Axiom's does, and every written
- * lesson renders whole, in order, with its maths typeset, at every size,
- * with no accessibility violations. The content itself is checked in tests/unit/content.test.ts.
- * The one answer given here is in the mean lesson, outside the sequence,
- * so the Learn button still opens the first lesson and the first ideas
- * stay ready to learn.
+ * The curriculum as the learner meets it: the Map lists every idea module by
+ * module, as Axiom's does, and every written lesson renders whole, in order,
+ * with its maths typeset and its practice in place, at every size, with no
+ * accessibility violations. What a new learner meets is in
+ * tests/e2e/fresh.spec.ts, and the content itself is checked in
+ * tests/unit/content.test.ts.
  */
 
 const WRITTEN = Object.keys(LESSONS);
 
 test.describe("the curriculum", () => {
-  test("the Lab opens the first lesson for a new learner", async ({ page }) => {
-    await page.goto("/lab");
-    await expect(page).toHaveURL(new RegExp(`/lab/${SEQUENCE[0]}$`));
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(LESSONS[SEQUENCE[0]].title);
-  });
-
   test("an unknown lesson says it is not found", async ({ page }) => {
     await page.goto("/lab/no-such-lesson");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing here.");
@@ -40,12 +33,6 @@ test.describe("the curriculum", () => {
         await expect(map.locator(`[data-concept="${concept.id}"]`)).toHaveAttribute("href", `/map/${concept.id}`);
       }
     }
-    // Nothing in the sequence is answered here, so the first lesson's ideas are ready and the next one's wait.
-    const first = LESSONS[SEQUENCE[0]].teaches[0].id;
-    const second = LESSONS[SEQUENCE[1]].teaches[0].id;
-    // A row says it in a word, as Axiom's do.
-    await expect(map.locator(`[data-concept="${first}"]`)).toContainText("Ready");
-    await expect(map.locator(`[data-concept="${second}"]`)).toContainText("Locked");
     // Only modules with written lessons, each with its count of ideas and what it covers; nothing still to come.
     const written = allModules().filter((entry) => entry.lessons.some((id) => Object.hasOwn(LESSONS, id)));
     await expect(map.locator("section[data-module]")).toHaveCount(written.length);
@@ -92,18 +79,6 @@ test.describe("the curriculum", () => {
     await expect(page.getByTestId("top-bar")).toHaveCount(1);
   });
 
-  test("a right answer is recorded, and the Map shows its ideas being learnt", async ({ page }) => {
-    // The mean lesson is outside the sequence, so this leaves the Learn button alone.
-    await page.goto("/lab/mean-of-a-list");
-    const q = page.locator("#question-mean-share");
-    await q.getByLabel("Your answer").fill("6");
-    await q.getByRole("button", { name: "Check", exact: true }).click();
-    await expect(q.getByTestId("result")).toContainText("Correct");
-    await page.goto("/map");
-    const idea = LESSONS["mean-of-a-list"].teaches[0].id;
-    await expect(page.getByTestId("map").locator(`[data-concept="${idea}"]`)).toContainText(/Learning|Mastered/);
-  });
-
   for (const id of WRITTEN) {
     test(`${id} renders whole, in order, and passes axe`, async ({ page }) => {
       const lesson = LESSONS[id];
@@ -113,8 +88,11 @@ test.describe("the curriculum", () => {
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(lesson.title);
 
       const region = page.getByRole("region", { name: "Lesson", exact: true });
-      // Every lesson opens with exactly three review questions on earlier ideas.
-      await expect(region.locator("[data-review]")).toHaveCount(3);
+      // A lesson in the sequence has practice: questions among its parts, or the way to start them.
+      // Other tests practise in some lessons, so either may show.
+      const practice = region.locator('[data-question], [data-testid="start-questions"]');
+      if (SEQUENCE.includes(id)) await expect(practice.first()).toBeVisible();
+      else await expect(practice).toHaveCount(0);
       await expect(region.locator("[data-try]")).toHaveCount(lesson.tries?.length ?? 0);
       await expect(page.locator(".katex-error")).toHaveCount(0);
 

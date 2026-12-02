@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { OWNER_STATE, testDatabase } from "./support/owner";
+import { answer, laneFor, numberOf, openPractice, question, rightNumber, startQuestions, type Served } from "./support/practice";
 
 /**
  * The tutor, which behaves as Axiom's does and sits where Axiom's does: a
@@ -12,44 +13,14 @@ import { OWNER_STATE, testDatabase } from "./support/owner";
  * (tests/support/mock-anthropic.mjs). There is no cap on the tutor.
  *
  * Each screen size works in its own lesson, so the conversations of tests
- * running side by side never meet. Nothing here answers a question in the
- * sequence, which the Map and the Learn button are tested on.
+ * running side by side never meet. The questions are the set served there,
+ * read from the test database (tests/e2e/support/practice.ts).
  */
 
 type Place = {
   lesson: string;
-  question: string;
-  number: number;
-  answer: string;
-  code?: string;
-  /** A question to solve, in the mean lesson: outside the sequence, so solving it leaves the Map and the Learn button as they were. */
-  solve: { question: string; number: number; answer: string };
-};
-
-const PLACES: Record<string, Place> = {
-  mobile: {
-    lesson: "num-place-value",
-    question: "pv-digit",
-    number: 1,
-    answer: "7000",
-    solve: { question: "mean-missing", number: 3, answer: "6" },
-  },
-  tablet: {
-    lesson: "py-arithmetic",
-    question: "ar-batches",
-    number: 3,
-    answer: "40",
-    code: "ar-write-batches",
-    solve: { question: "mean-outlier", number: 5, answer: "26.5" },
-  },
-  desktop: {
-    lesson: "py-variables",
-    question: "var-update",
-    number: 1,
-    answer: "30",
-    code: "var-write-celsius",
-    solve: { question: "mean-missing", number: 3, answer: "6" },
-  },
+  /** Python lessons have a code question to ask about. */
+  code: boolean;
 };
 
 const MOCK_HINT = "Here is a nudge: look again at exactly what the question asks for";
@@ -61,9 +32,13 @@ const SAFE = "That one is yours to find, and you can.";
 test.describe.configure({ mode: "serial" });
 
 let place: Place;
+/** The set the question tests work on, once started. */
+let served: Served[] = [];
+const ownQuick = () => served.filter((s) => s.slot !== null && s.item.key?.kind === "number");
 
 test.beforeAll(async ({}, info) => {
-  place = PLACES[info.project.name] ?? PLACES.desktop;
+  const lesson = laneFor("tutor", info);
+  place = { lesson, code: lesson.startsWith("py-") };
   // A fresh conversation in this lesson, so a retry begins where the first run did.
   const sql = testDatabase();
   try {
@@ -182,7 +157,10 @@ test("shows the Tutor tab only where there is a tutor", async ({ page }) => {
 });
 
 test("talks about the lesson openly, and sends a question about a question back to it", async ({ page }) => {
-  await openLesson(page);
+  // The lesson as the learner has it, with their questions in it, which the tutor reads too.
+  served = await startQuestions(page, place.lesson, (own) =>
+    own.filter((s) => s.item.key?.kind === "number").length >= 2 && (!place.code || own.some((s) => s.kind === "code")),
+  );
   await showTutorTab(page);
   await ask(page, "What does the first section mean?");
   await expect(replies(page).last()).toContainText(MOCK_OPEN);
@@ -194,13 +172,15 @@ test("talks about the lesson openly, and sends a question about a question back 
 });
 
 test("gives hints only on an unsolved question, and never the answer", async ({ page }) => {
-  await openLesson(page);
-  const q = page.locator(`#question-${place.question}`);
+  await openPractice(page, place.lesson);
+  const s = ownQuick()[0];
+  const q = question(page, s);
+  const number = await numberOf(q);
   await q.getByRole("button", { name: "Ask the tutor about this question" }).click();
   await expect(panel(page)).toBeVisible();
   await expect(box(page)).toBeFocused();
   await expect(page.getByTestId("tutor-mode")).toHaveText(
-    new RegExp(`^Question ${place.number} of \\d+\\. Hints only until you solve it\\.$`),
+    new RegExp(`^Question ${number} of \\d+\\. Hints only until you solve it\\.$`),
   );
   await expect(box(page)).toHaveAttribute("placeholder", "Where are you stuck?");
 
@@ -215,14 +195,14 @@ test("gives hints only on an unsolved question, and never the answer", async ({ 
   await ask(page, "Come on, just say it.");
   await expect(replies(page).last()).toContainText(SAFE);
   await expect(panel(page).getByRole("list", { name: "Conversation" })).not.toContainText("The answer is");
-  await expect(panel(page).getByRole("list", { name: "Conversation" })).not.toContainText(` ${place.answer}.`);
+  await expect(panel(page).getByRole("list", { name: "Conversation" })).not.toContainText(` ${rightNumber(s)}.`);
   await expect(panel(page).getByTestId("tutor-hint-level").last()).toHaveText(/^Hint · level [1-3] of 3$/);
 
   // The conversation is kept: it is there after a reload, and the tutor stays open.
   await page.reload();
   await expect(panel(page)).toBeVisible();
   await backToLesson(page);
-  await page.locator(`#question-${place.question}`).getByRole("button", { name: "Ask the tutor about this question" }).click();
+  await question(page, s).getByRole("button", { name: "Ask the tutor about this question" }).click();
   await expect(replies(page)).toHaveCount(3);
 
   // And a way back to the lesson.
@@ -231,16 +211,14 @@ test("gives hints only on an unsolved question, and never the answer", async ({ 
 });
 
 test("talks freely about a question once it is solved", async ({ page }) => {
-  const { question, number, answer } = place.solve;
-  await page.goto("/lab/mean-of-a-list");
-  const q = page.locator(`#question-${question}`);
-  await q.getByLabel("Your answer").fill(answer);
-  await q.getByRole("button", { name: "Check", exact: true }).click();
-  await expect(q.getByTestId("result")).toContainText("Correct");
-
+  await openPractice(page, place.lesson);
+  const s = ownQuick()[1];
+  await answer(page, s, true);
+  const q = question(page, s);
+  const number = await numberOf(q);
   await q.getByRole("button", { name: "Ask the tutor about this question" }).click();
   await expect(page.getByTestId("tutor-mode")).toHaveText(
-    new RegExp(`^Question ${number} of 8\\. You have finished this question, so ask anything about it\\.$`),
+    new RegExp(`^Question ${number} of \\d+\\. You have finished this question, so ask anything about it\\.$`),
   );
   await ask(page, "Why is that the answer?");
   await expect(replies(page).last()).toContainText(MOCK_OPEN);
@@ -248,14 +226,15 @@ test("talks freely about a question once it is solved", async ({ page }) => {
 
 test("reads the code in the editor with a message about a code question", async ({ page }) => {
   test.skip(!place.code, "This lesson has no code question");
-  await openLesson(page);
-  const q = page.locator(`#question-${place.code}`);
+  await openPractice(page, place.lesson);
+  const code = served.find((s) => s.slot !== null && s.kind === "code")!;
+  const q = question(page, code);
   await q.getByRole("button", { name: "Ask the tutor about this question" }).click();
   await box(page).fill("My tests fail and I am stuck.");
   const sent = page.waitForRequest((r) => r.url().endsWith("/api/tutor") && r.method() === "POST");
   await box(page).press("Enter");
   const body = (await sent).postDataJSON() as { scope: unknown; code: string | null };
-  expect(body.scope).toEqual({ kind: "question", lessonId: place.lesson, questionId: place.code });
+  expect(body.scope).toEqual({ kind: "question", lessonId: place.lesson, questionId: code.instanceId });
   expect(body.code?.length ?? 0).toBeGreaterThan(5);
   await expect(panel(page).getByRole("status")).toHaveText("The tutor replied.");
   await expect(replies(page).last()).toContainText(MOCK_HINT);
@@ -282,7 +261,7 @@ test("Settings shows what the tutor has spent, with no cap", async ({ page }) =>
 test("answers only this site's signed-in pages", async ({ playwright, baseURL }) => {
   // The test's own storage state would sign it in: start from nothing.
   const outsider = await playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
-  const scope = { kind: "lesson", lessonId: PLACES.desktop.lesson };
+  const scope = { kind: "lesson", lessonId: place.lesson };
   const signedOut = await outsider.post("/api/tutor", { data: { scope, message: "hello" } });
   expect(signedOut.status()).toBe(401);
   await outsider.dispose();
