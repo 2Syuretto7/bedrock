@@ -85,6 +85,8 @@ export type WorkbenchProps = {
   lesson: ReactNode;
   /** What the editor can hold, in the lesson's order; it shows one at a time. */
   questions: WorkbenchItem[];
+  /** The tutor, at the bottom right of the lesson so it never sits on the editor. */
+  tutor?: ReactNode;
 };
 
 /** For a lesson with no code of its own: an empty file to try things in. */
@@ -102,6 +104,8 @@ type WorkbenchContextValue = {
   activate: (id: string, focus?: boolean) => void;
   /** On phones, the editor and output, shown inside the active code question. */
   inlineWork: ReactNode;
+  /** A code question's code as the learner has it now, for the tutor; null for anything else. */
+  codeOf: (id: string) => string | null;
 };
 
 const WorkbenchContext = createContext<WorkbenchContextValue | null>(null);
@@ -121,7 +125,7 @@ export function useWorkbench() {
  * phones the lesson is the whole page, and the editor and output open
  * inside the code question itself, so nothing moves to another screen.
  */
-export function Workbench({ lessonId, lesson, questions: given }: WorkbenchProps) {
+export function Workbench({ lessonId, lesson, questions: given, tutor }: WorkbenchProps) {
   const questions = given.length > 0 ? given : [SCRATCH];
   const layout = useLayout();
   const runner = useRunner();
@@ -145,6 +149,15 @@ export function Workbench({ lessonId, lesson, questions: given }: WorkbenchProps
     if (!codes.current.has(id)) codes.current.set(id, readStoredCode(storageKey) ?? starterCode);
     return codes.current.get(id)!;
   }, [id, storageKey, starterCode]);
+
+  const codeOf = useCallback(
+    (questionId: string) => {
+      const item = given.find((question) => question.id === questionId && question.number !== undefined);
+      if (!item) return null;
+      return codes.current.get(questionId) ?? readStoredCode(`bedrock:code:${questionId}`) ?? item.starterCode;
+    },
+    [given],
+  );
 
   const onChange = useCallback(
     (value: string) => {
@@ -342,16 +355,19 @@ export function Workbench({ lessonId, lesson, questions: given }: WorkbenchProps
   ) : null;
 
   const lessonPane = (
-    <section aria-label="Lesson" className="flex h-full min-h-0 flex-col bg-canvas">
+    <section aria-label="Lesson" className="relative flex h-full min-h-0 flex-col bg-canvas">
       <div tabIndex={0} className="min-h-0 flex-1 overflow-y-auto focus-visible:outline-offset-[-2px]">
         {/* Left-aligned in the page gutter, so the lesson starts under the wordmark. */}
         <div className="max-w-reading px-4 py-8 sm:px-8 md:py-10">{lesson}</div>
+        {/* Room at the end of the lesson, so the tutor's launcher never covers the last line. */}
+        {tutor ? <div aria-hidden="true" className="h-16" /> : null}
       </div>
+      {tutor}
     </section>
   );
 
   return (
-    <WorkbenchContext.Provider value={{ layout, activeId: id, activate, inlineWork }}>
+    <WorkbenchContext.Provider value={{ layout, activeId: id, activate, inlineWork, codeOf }}>
       <div
         data-testid="workbench"
         data-layout={layout}

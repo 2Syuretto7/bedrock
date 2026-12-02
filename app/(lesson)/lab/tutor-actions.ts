@@ -1,0 +1,48 @@
+"use server";
+
+/**
+ * The tutor's conversation so far, as in Axiom's loadTutorThread: read when
+ * the panel opens, typeset on the server.
+ */
+import { z } from "zod";
+import { lessonSpec } from "@/content/lessons";
+import { requireSession } from "@/lib/auth/session";
+import { renderMarkdown } from "@/lib/markdown";
+import { tutorAvailable, UNCONFIGURED } from "@/lib/tutor/app";
+import { loadThread } from "@/lib/tutor/store";
+
+export type ThreadMessage = {
+  id: string;
+  role: "learner" | "tutor";
+  /** Typeset on the server; raw HTML in the source is escaped. */
+  html: string;
+  /** The hint level a tutor reply reached, when it was a hint. */
+  hintLevel: number | null;
+};
+
+const id = z.string().min(1).max(200);
+const scopeSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("question"), lessonId: id, questionId: id }),
+  z.object({ kind: z.literal("lesson"), lessonId: id }),
+]);
+
+export type LoadedThread =
+  | { ok: true; messages: ThreadMessage[]; notice: string | null }
+  | { ok: false; message: string };
+
+export async function loadTutorThread(raw: unknown): Promise<LoadedThread> {
+  await requireSession();
+  const scope = scopeSchema.safeParse(raw);
+  const lesson = scope.success ? lessonSpec(scope.data.lessonId) : undefined;
+  if (!scope.success || !lesson) return { ok: false, message: "No such conversation." };
+  if (scope.data.kind === "question") {
+    const questionId = scope.data.questionId;
+    if (!lesson.questions.some((q) => q.id === questionId)) return { ok: false, message: "No such conversation." };
+  }
+  const messages = await loadThread(scope.data);
+  return {
+    ok: true,
+    messages: messages.map((m) => ({ id: m.id, role: m.role, html: renderMarkdown(m.content), hintLevel: m.hintLevel })),
+    notice: tutorAvailable() ? null : UNCONFIGURED,
+  };
+}

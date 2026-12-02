@@ -59,12 +59,14 @@ describe("buildHealthReport", () => {
       probeDatabase: async () => [{ ok: 1 }],
       probeSchema: async () => true,
       probeHashing: async () => true,
+      probeAi: async () => true,
     });
     expect(report).toEqual({
       ok: true,
       database: true,
       schema: true,
       hashing: true,
+      ai: true,
       config: { database: true, anthropic: true, modal: true, auth: true, cron: true },
       environment: "preview",
       commit: "abcdef123456",
@@ -82,6 +84,7 @@ describe("buildHealthReport", () => {
         probed = true;
       },
       probeHashing: async () => true,
+      probeAi: async () => true,
     });
     expect(probed).toBe(false);
     expect(report.ok).toBe(false);
@@ -96,6 +99,7 @@ describe("buildHealthReport", () => {
       },
       probeSchema: async () => true,
       probeHashing: async () => true,
+      probeAi: async () => true,
     });
     const text = JSON.stringify(report);
     expect(text).not.toContain("secret");
@@ -111,6 +115,7 @@ describe("buildHealthReport", () => {
         throw new Error("behind");
       },
       probeHashing: async () => true,
+      probeAi: async () => true,
     });
     expect(report.database).toBe(true);
     expect(report.schema).toBe(false);
@@ -125,8 +130,40 @@ describe("buildHealthReport", () => {
       probeHashing: async () => {
         throw new Error("native module missing");
       },
+      probeAi: async () => true,
     });
     expect(report.hashing).toBe(false);
+    expect(report.ok).toBe(false);
+  });
+
+  it("is unhealthy when the tutor's key does not work", async () => {
+    const report = await buildHealthReport({
+      env: fullEnv,
+      probeDatabase: async () => [{ ok: 1 }],
+      probeSchema: async () => true,
+      probeHashing: async () => true,
+      probeAi: async () => {
+        throw new Error("401 invalid x-api-key");
+      },
+    });
+    expect(report.ai).toBe(false);
+    expect(report.ok).toBe(false);
+    expect(JSON.stringify(report)).not.toContain("x-api-key");
+  });
+
+  it("skips the AI probe when the key is missing", async () => {
+    let probed = false;
+    const report = await buildHealthReport({
+      env: without(fullEnv, "ANTHROPIC_API_KEY"),
+      probeDatabase: async () => [{ ok: 1 }],
+      probeSchema: async () => true,
+      probeHashing: async () => true,
+      probeAi: async () => {
+        probed = true;
+      },
+    });
+    expect(probed).toBe(false);
+    expect(report.ai).toBe(false);
     expect(report.ok).toBe(false);
   });
 });

@@ -1,0 +1,24 @@
+/**
+ * Renders Markdown with $...$ and $$...$$ formulas to HTML, as Axiom does,
+ * for the tutor's replies and the learner's messages. Raw HTML in the source
+ * is escaped, never passed through, and KaTeX runs without trust, so the
+ * output is safe to set as inner HTML. A formula that does not parse is
+ * shown in the error colour instead of breaking the message.
+ */
+import { micromark } from "micromark";
+import { math, mathHtml } from "micromark-extension-math";
+
+export function renderMarkdown(source: string): string {
+  return micromark(source, {
+    extensions: [math()],
+    htmlExtensions: [
+      mathHtml({
+        throwOnError: false,
+        errorColor: "var(--color-error)",
+        strict: "ignore",
+        trust: false,
+        output: "htmlAndMathml",
+      }),
+    ],
+  });
+}

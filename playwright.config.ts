@@ -4,6 +4,8 @@ import { defineConfig, devices } from "@playwright/test";
 import { OWNER_STATE } from "./tests/e2e/support/owner";
 
 const port = Number(process.env.E2E_PORT ?? 3100);
+// The tutor talks to a stand-in for the Anthropic API (tests/support/mock-anthropic.mjs).
+const mockAiPort = Number(process.env.MOCK_ANTHROPIC_PORT ?? 4010);
 const baseURL = process.env.E2E_BASE_URL ?? `http://127.0.0.1:${port}`;
 
 // Locally, PW_CHANNEL=chrome uses an installed Chrome instead of the
@@ -75,10 +77,23 @@ export default defineConfig({
   // Tests run against a production build: `npm run build` first.
   webServer: process.env.E2E_BASE_URL
     ? undefined
-    : {
-        command: `npm run start -- --port ${port}`,
-        url: `${baseURL}/`,
-        reuseExistingServer: !process.env.CI,
-        timeout: 60_000,
-      },
+    : [
+        {
+          command: "node tests/support/mock-anthropic.mjs",
+          url: `http://127.0.0.1:${mockAiPort}/health`,
+          env: { MOCK_ANTHROPIC_PORT: String(mockAiPort) },
+          reuseExistingServer: !process.env.CI,
+          timeout: 10_000,
+        },
+        {
+          command: `npm run start -- --port ${port}`,
+          url: `${baseURL}/`,
+          env: {
+            ANTHROPIC_BASE_URL: `http://127.0.0.1:${mockAiPort}`,
+            ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY || "mock-key-for-browser-tests",
+          },
+          reuseExistingServer: !process.env.CI,
+          timeout: 60_000,
+        },
+      ],
 });

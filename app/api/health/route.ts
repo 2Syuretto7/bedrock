@@ -1,4 +1,6 @@
 import { connection } from "next/server";
+import { aiClient } from "@/lib/ai/client";
+import { MODELS } from "@/lib/ai/models";
 import { hashingWorks } from "@/lib/auth/crypto";
 import { sql } from "@/lib/db";
 import { buildHealthReport } from "@/lib/health";
@@ -13,6 +15,17 @@ async function schemaIsCurrent() {
   }
 }
 
+/** Until when the last successful AI probe stands, so a burst of health checks asks once. */
+let aiCheckedUntil = 0;
+
+/** The tutor's key works and both its models answer to it. Looking a model up costs nothing. */
+async function aiAnswers() {
+  if (Date.now() < aiCheckedUntil) return;
+  const client = aiClient();
+  await Promise.all(Object.values(MODELS).map((model) => client.models.retrieve(model, null, { maxRetries: 0 })));
+  aiCheckedUntil = Date.now() + 60_000;
+}
+
 export async function GET() {
   // Health must reflect this request, never a build-time prerender.
   await connection();
@@ -22,6 +35,7 @@ export async function GET() {
     probeDatabase: () => sql()`select 1 as ok`,
     probeSchema: schemaIsCurrent,
     probeHashing: hashingWorks,
+    probeAi: aiAnswers,
   });
 
   return Response.json(report, {

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { LessonHeader } from "@/components/lesson/blocks";
 import { LessonProvider } from "@/components/lesson/lesson-context";
 import { LessonEnd, PracticeNote } from "@/components/lesson/lesson-progress";
+import { PageTutor } from "@/components/tutor/page-tutor";
 import { Workbench, type WorkbenchItem } from "@/components/workbench/workbench";
 import { moduleOf, SEQUENCE } from "@/content/curriculum";
 import { LESSONS, lessonSpec } from "@/content/lessons";
@@ -66,6 +67,7 @@ export default async function LessonPage({ params }: PageProps<"/lab/[lesson]">)
       <Workbench
         lessonId={lesson.id}
         questions={editorItems(lesson)}
+        tutor={<PageTutor lessonId={lesson.id} />}
         lesson={
           <article>
             <LessonHeader eyebrow={eyebrow} title={lesson.title} dek={lesson.dek}>
