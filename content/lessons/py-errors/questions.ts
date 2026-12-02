@@ -191,7 +191,10 @@ celsius = 25
 fahrenheit = celsius * 9 / 5 + 32
 print(f"{celsius} C is {fahrenheit} F")
 `,
-    hints: [],
+    hints: [
+      "The traceback points to the line that uses celsius; where was celsius made?",
+      "Is celsius a number or text?",
+    ],
   }),
   written({
     id: "err-fix-average",
@@ -223,7 +226,10 @@ count = 3
 average = total / count
 print(f"Average: {average:.1f}")
 `,
-    hints: [],
+    hints: [
+      "Read the last line of the traceback: which name has no value?",
+      "Capitals count.",
+    ],
   }),
   written({
     id: "err-fix-receipt",
@@ -259,7 +265,10 @@ quantity = 4
 total = float(price) * quantity
 print(f"Total: {total:.2f}")
 `,
-    hints: [],
+    hints: [
+      "Can int read text with a point in it?",
+      "float reads any number written as text.",
+    ],
   }),
   written({
     id: "err-fix-minutes",
@@ -291,6 +300,9 @@ minutes = seconds // 60
 rest = seconds % 60
 print(f"{minutes} min {rest} s")
 `,
-    hints: [],
+    hints: [
+      "Which operator gives whole minutes, and which the seconds left over?",
+      "Trace it by hand: what do minutes and rest come out as?",
+    ],
   }),
 ];
