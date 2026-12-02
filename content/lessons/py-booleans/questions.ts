@@ -250,7 +250,10 @@ age = 18
 can_vote = age >= 18
 print(can_vote)
 `,
-    hints: [],
+    hints: [
+      "Is 18 greater than 18?",
+      "Which comparison also allows the two sides to be equal?",
+    ],
   }),
   written({
     id: "bo-write-leap",
@@ -295,7 +298,11 @@ year = 1900
 is_leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
 print(f"{year} is a leap year: {is_leap}")
 `,
-    hints: [],
+    hints: [
+      "A leap year must divide by 4, and then pass one of the other two questions.",
+      "and is done before or, so put brackets round the or.",
+      "Print the line with an f-string.",
+    ],
   }),
   written({
     id: "bo-write-ready",
@@ -333,6 +340,10 @@ steps = 12000
 ready = accuracy >= 0.9 and loss < 0.5 and steps >= 10000
 print(f"Ready: {ready}")
 `,
-    hints: [],
+    hints: [
+      "Write one comparison for each condition.",
+      "All three must hold, so join them with and.",
+      "At least means >=, and below means <.",
+    ],
   }),
 ];
