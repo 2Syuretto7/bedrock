@@ -40,7 +40,7 @@ export const mod = (a: number, b: number) => a - b * Math.floor(a / b);
 
 export type Operator = "+" | "-" | "*" | "/" | "//" | "%" | "**";
 
-/** a op b on two ints, as Python works it out, or the error it stops with. */
+/** a op b on two ints, as Python works it out, or the error it stops with, in the words of the Python Bedrock runs (3.14). */
 export function arithmetic(
   a: number,
   op: Operator,
@@ -57,17 +57,17 @@ export function arithmetic(
       return b === 0 ? { ok: false, error: "ZeroDivisionError: division by zero" } : { ok: true, result: float(a / b) };
     case "//":
       return b === 0
-        ? { ok: false, error: "ZeroDivisionError: integer division or modulo by zero" }
+        ? { ok: false, error: "ZeroDivisionError: division by zero" }
         : { ok: true, result: int(floorDiv(a, b)) };
     case "%":
       return b === 0
-        ? { ok: false, error: "ZeroDivisionError: integer modulo by zero" }
+        ? { ok: false, error: "ZeroDivisionError: division by zero" }
         : { ok: true, result: int(mod(a, b)) };
     case "**":
       if (b >= 0) return { ok: true, result: int(a ** b) };
       // Python works out a ** -n as a float; 1 / a ** n rounds once, as Python's pow does, where JavaScript's ** can be a bit out.
       return a === 0
-        ? { ok: false, error: "ZeroDivisionError: 0.0 cannot be raised to a negative power" }
+        ? { ok: false, error: "ZeroDivisionError: zero to a negative power" }
         : { ok: true, result: float(1 / a ** -b) };
   }
 }
