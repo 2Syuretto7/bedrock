@@ -37,12 +37,6 @@ function AreaModel() {
 export default function Body() {
   return (
     <>
-      <p>Last time, the lowest common multiple lined fractions up for comparing. Find one more:</p>
-      <Question id="fa-recall" hints={["Factorise 15 and 20 into primes.", "Take each prime at its highest power."]}>
-        <p>
-          What is <Tex>{"\\operatorname{lcm}(15, 20)"}</Tex>?
-        </p>
-      </Question>
       <p>
         Probabilities are fractions, and working with them means adding them, multiplying them and dividing one by
         another. Each of the four operations has a short rule. The rules are easy to remember and easy to mix up, so

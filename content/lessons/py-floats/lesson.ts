@@ -29,11 +29,6 @@ export const lesson = defineLesson({
   ],
   questions: [
     {
-      id: "fl-recall",
-      kind: "output",
-      code: "x = 7\nprint(not x > 3 or x == 7.0)\nprint(x % 2 == 1 and x < 5)\n",
-    },
-    {
       id: "fl-sum",
       kind: "choice",
       options: ["`True`", "`False`"],

@@ -29,7 +29,6 @@ export const lesson = defineLesson({
     "py.builtins",
   ],
   questions: [
-    { id: "est-recall", kind: "number" },
     { id: "est-sigfig", kind: "number" },
     { id: "est-exponent", kind: "number" },
     { id: "est-product", kind: "number" },

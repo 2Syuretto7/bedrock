@@ -13,7 +13,6 @@ export const lesson = defineLesson({
   requires: ["num.gcd", "num.division-algorithm", "num.prime-factorisation"],
   revisits: ["num.scientific-notation", "num.estimation", "num.number-line", "num.divisibility", "py.comparisons"],
   questions: [
-    { id: "fr-recall", kind: "number" },
     { id: "fr-share", kind: "expression" },
     { id: "fr-improper", kind: "choice", options: ["3 and 2/5", "2 and 3/5", "3 and 1/5", "5 and 2/3"] },
     { id: "fr-missing", kind: "number" },

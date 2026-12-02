@@ -20,6 +20,7 @@ import {
   smallint,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -142,4 +143,44 @@ export const aiUsage = pgTable(
     createdAt: timestamptz("created_at").notNull().defaultNow(),
   },
   (table) => [index("ai_usage_time_idx").on(table.createdAt)],
+);
+
+/**
+ * Spaced-repetition review: the three questions at the top of each lesson.
+ * Each row is one generated question, kept by the template and seed that
+ * made it, so the server can make it again to mark it and the browser never
+ * holds its answer. A lesson's review is a numbered round of three slots; a
+ * new round starts once the last one is answered and has had time to settle.
+ * The fingerprint stops the same question from being asked twice.
+ */
+export const reviewItems = pgTable(
+  "review_items",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    userId: smallint("user_id")
+      .notNull()
+      .default(1)
+      .references(() => users.id, { onDelete: "cascade" }),
+    lessonId: text("lesson_id").notNull(),
+    round: integer("round").notNull(),
+    slot: smallint("slot").notNull(),
+    concept: text("concept").notNull(),
+    templateId: text("template_id").notNull(),
+    templateVersion: text("template_version").notNull(),
+    seed: integer("seed").notNull(),
+    fingerprint: text("fingerprint").notNull(),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+    /** The first answer: whether it was right, and when, for the memory model. */
+    firstCorrect: boolean("first_correct"),
+    answeredAt: timestamptz("answered_at"),
+    tries: smallint("tries").notNull().default(0),
+    hintsUsed: smallint("hints_used").notNull().default(0),
+    /** The answer that was marked right, shown again on reload. */
+    answer: jsonb("answer"),
+    solvedAt: timestamptz("solved_at"),
+  },
+  (table) => [
+    uniqueIndex("review_items_lesson_round_slot_idx").on(table.lessonId, table.round, table.slot),
+    index("review_items_concept_idx").on(table.concept),
+  ],
 );

@@ -8,10 +8,6 @@ import { Tex } from "@/components/maths/tex";
 export default function Body() {
   return (
     <>
-      <p>Last time, you combined comparisons with and, or and not. Read this one carefully:</p>
-      <Question id="fl-recall" hints={["not is done after the comparisons, and before or.", "and needs both sides to be True."]}>
-        <p>What does this program print?</p>
-      </Question>
       <p>
         In your first Python module, <Code>0.1 + 0.2</Code> came out as <Code>0.30000000000000004</Code>, and you were
         told never to expect floats to be exactly equal. Now you know comparisons, it is time to see why, what to do

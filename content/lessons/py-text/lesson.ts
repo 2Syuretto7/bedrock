@@ -24,11 +24,6 @@ export const lesson = defineLesson({
   ],
   questions: [
     {
-      id: "tx-recall",
-      kind: "output",
-      code: "x = 4\ny = x\nx += 3\nprint(x, y)\n",
-    },
-    {
       id: "tx-escape",
       kind: "output",
       code: 'print("first\\nsecond")\nprint("It\'s 9 o\'clock")\n',

@@ -35,13 +35,6 @@ export default function Body() {
   return (
     <>
       <p>
-        The last two lessons gave you numbers, positive and negative, and the operators that combine them. A quick check
-        before going on:
-      </p>
-      <Question id="var-recall" hints={["// rounds down, towards the left of the number line.", "% is what is left after taking away whole 3s."]}>
-        <p>What does this print?</p>
-      </Question>
-      <p>
         Every program so far has forgotten each answer the moment it printed it. Real programs need memory. Training a
         model, for instance, keeps millions of numbers called weights and changes each of them a little, thousands of
         times. The heart of it is a line like this:

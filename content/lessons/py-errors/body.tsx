@@ -17,10 +17,6 @@ function ErrorRow({ name, means, example }: { name: string; means: string; examp
 export default function Body() {
   return (
     <>
-      <p>Last time, f-strings put values inside text. One to warm up:</p>
-      <Question id="err-recall" hints={["Inside the braces, the expression is worked out first.", "Outside braces, a string prints exactly as written."]}>
-        <p>What does this program print?</p>
-      </Question>
       <p>
         Every programmer&apos;s code crashes, many times a day. What separates an experienced programmer from a
         beginner is not how often it happens but what they do next. A beginner sees a block of error text and starts

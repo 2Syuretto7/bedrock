@@ -9,10 +9,6 @@ const WORD = ["p", "y", "t", "h", "o", "n"];
 export default function Body() {
   return (
     <>
-      <p>Last time, you met floats as they really are, and exact fractions. Once more:</p>
-      <Question id="ix-recall" hints={["6/8 simplifies to 3/4.", "Is 1000.5 a sum of halves?"]}>
-        <p>What does this program print?</p>
-      </Question>
       <p>
         So far you have treated a string as one whole: printed it, joined it, measured its length. But a file name has
         an extension at the end, a date has a year at the front, and a model reads text as a row of small pieces.

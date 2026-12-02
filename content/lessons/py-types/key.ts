@@ -2,11 +2,6 @@ import "server-only";
 import { defineKey } from "@/content/types";
 
 export const key = defineKey({
-  "ty-recall": {
-    key: { kind: "output", expected: "learning_rate\nFalse True" },
-    explanation:
-      "strip removes the spaces at the ends, lower makes Learning Rate small, and replace swaps the middle space for an underscore. in is exact about case: s holds Rate with a capital, so rate is not in it.",
-  },
   "ty-types": {
     key: { kind: "output", expected: "<class 'int'> <class 'float'>\n<class 'str'> <class 'bool'>\n<class 'fractions.Fraction'>" },
     explanation:

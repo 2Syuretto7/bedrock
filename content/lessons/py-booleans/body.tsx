@@ -7,12 +7,6 @@ import { Question } from "@/components/lesson/question";
 export default function Body() {
   return (
     <>
-      <p>Last time, you opened Python&apos;s toolbox. Work this one out without running it:</p>
-      <Question id="bo-recall" hints={['int("101", 2) reads the text as binary.', "abs(−7) is worked out before max chooses."]}>
-        <p>
-          What is the value of <Code>total</Code> after this runs?
-        </p>
-      </Question>
       <p>
         Every program so far has worked something out and printed it. Real programs also have to decide: is the loss
         still falling, is the password long enough, has the batch run out of examples? Each decision rests on a
