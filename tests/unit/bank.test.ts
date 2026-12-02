@@ -151,6 +151,10 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
               expect(report.status, `${id}\n${code}`).toBe("error");
               expect(report.error?.type, `${id}\n${code}`).toBe(option);
             }
+          } else if (run === "lines") {
+            expect(report.status, `${id}\n${code}`).toBe("ok");
+            const count = printed === "" ? 0 : printed.replace(/\n$/, "").split("\n").length;
+            if (item.key.kind === "number") expect(count, `${id}\n${code}`).toBe(item.key.value);
           } else if (run === "line") {
             expect(report.status, `${id}\n${code}`).toBe("error");
             if (item.key.kind === "number") expect(report.error?.line, `${id}\n${code}`).toBe(item.key.value);

@@ -184,7 +184,10 @@ def test_all_three_lines():
 print("Lesson 1")
 print("Ready")
 `,
-    hints: [],
+    hints: [
+      "Each print shows one line, then moves to the next.",
+      "Put each line of text in quotes, in its own print.",
+    ],
   }),
   written({
     id: "fp-write-seconds",
@@ -208,7 +211,10 @@ def test_seconds_in_a_day():
     },
     solution: `print(60 * 60 * 24)
 `,
-    hints: [],
+    hints: [
+      "Multiply the seconds in a minute, the minutes in an hour and the hours in a day.",
+      "Leave the quotes off, so Python works the product out.",
+    ],
   }),
   written({
     id: "fp-fix",
@@ -242,6 +248,9 @@ def test_whole_list():
 print("eggs")
 print("Items:", 3)
 `,
-    hints: [],
+    hints: [
+      "Run it, fix the line the error points to, and run it again.",
+      "Text needs quotes at both ends, and values in one print need a comma between them.",
+    ],
   }),
 ];
