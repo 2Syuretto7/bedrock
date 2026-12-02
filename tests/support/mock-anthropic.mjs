@@ -16,6 +16,8 @@
  * fails anything else at its second line. A proof with "borderline" in it is
  * graded right but unsure the first time and wrong the second, so the two
  * gradings disagree; an appeal whose note asks to "look again" passes.
+ * A capstone's part takes it a few seconds, as the real grader takes
+ * minutes, so that the page shows the grading under way before the grade.
  */
 import { createServer } from "node:http";
 
@@ -87,6 +89,9 @@ const linesOf = (text) =>
     .split(/\r?\n/)
     .map((l) => l.replace(/\s+/g, " ").trim())
     .filter(Boolean);
+
+/** How long a capstone's part takes to grade: capstones are graded at the highest effort. */
+const CAPSTONE_GRADING_MS = 4000;
 
 /** Gradings of each answer so far, so a borderline one can come out differently the second time. */
 const gradedBefore = new Map();
@@ -188,7 +193,10 @@ createServer((req, res) => {
     res.writeHead(200, { "content-type": "text/event-stream", "request-id": "req_mock" });
     if ("intent" in schema) res.end(stream(model, JSON.stringify(intent(body))));
     else if ("gives_answer" in schema) res.end(stream(model, JSON.stringify(leakCheck(body))));
-    else if (grader) res.end(stream(model, JSON.stringify(grade(body))));
+    else if (grader) {
+      const reply = stream(model, JSON.stringify(grade(body)));
+      setTimeout(() => res.end(reply), body.output_config?.effort === "max" ? CAPSTONE_GRADING_MS : 0);
+    }
     else if (tutor) res.end(stream(model, tutorReply(body), 6));
     else res.end(stream(model, "{}"));
   });
