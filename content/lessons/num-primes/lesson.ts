@@ -27,7 +27,6 @@ export const lesson = defineLesson({
     "py.operators",
   ],
   questions: [
-    { id: "pr-recall", kind: "number" },
     { id: "pr-which-prime", kind: "choice", options: ["51", "57", "61", "91"] },
     { id: "pr-test-limit", kind: "number" },
     { id: "pr-largest-factor", kind: "number" },

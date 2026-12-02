@@ -2,10 +2,6 @@ import "server-only";
 import { defineKey } from "@/content/types";
 
 export const key = defineKey({
-  "div-recall": {
-    key: { kind: "number", value: 300 },
-    explanation: "12 × 25 = 3 × (4 × 25) = 3 × 100 = 300, regrouping with the associative law.",
-  },
   "div-remainder": {
     key: { kind: "number", value: 2 },
     explanation: "14 × 7 = 98 is the largest multiple of 7 that fits in 100, so 100 = 14 × 7 + 2 and the remainder is 2.",

@@ -36,11 +36,6 @@ export const lesson = defineLesson({
   ],
   questions: [
     {
-      id: "err-recall",
-      kind: "output",
-      code: 'print(f"{2 / 3:.2f}")\nprint("2 / 3")\n',
-    },
-    {
       id: "err-traceback-line",
       kind: "number",
       code: 'Traceback (most recent call last):\n  File "train.py", line 7, in <module>\n    print("Epoch " + epoch)\nTypeError: can only concatenate str (not "int") to str\n',

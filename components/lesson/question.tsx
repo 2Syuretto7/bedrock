@@ -18,9 +18,10 @@ import { Input } from "@/components/ui/input";
 import { StatusTag } from "@/components/ui/status-tag";
 import type { QuickQuestionSpec } from "@/content/types";
 import type { Answer } from "@/engine/assess/answers";
+import type { ReviewQuestion } from "@/engine/review/types";
 import { Code, CodeBlock } from "./code-block";
 import { useQuestion } from "./lesson-context";
-import { markDone, useDone } from "./progress";
+import { markDone, useDone, type DoneRecord } from "./progress";
 
 /*
  * A question inside the lesson, just after the part it asks about, as in
@@ -36,7 +37,10 @@ import { markDone, useDone } from "./progress";
 
 type Kind = QuickQuestionSpec["kind"];
 
-function modeOf(spec: QuickQuestionSpec): string {
+/** A quick question's shape, whether from a lesson's spec or a generated review. */
+export type QuickShape = ReviewQuestion;
+
+function modeOf(spec: QuickShape): string {
   switch (spec.kind) {
     case "number":
       return spec.code ? "Read the code" : "Quick · a number";
@@ -65,16 +69,22 @@ export function QuestionFrame({
   id,
   number,
   total,
+  heading,
   mode,
   done,
+  review = false,
   children,
   onPointerDownCapture,
 }: {
   id: string;
   number: number;
   total: number;
+  /** The label at the top; "Question n of N" unless given. */
+  heading?: string;
   mode: string;
   done: boolean;
+  /** A review question from earlier lessons, outside the lesson's own count. */
+  review?: boolean;
   children: ReactNode;
   onPointerDownCapture?: (event: PointerEvent) => void;
 }) {
@@ -82,14 +92,15 @@ export function QuestionFrame({
     <section
       id={`question-${id}`}
       aria-labelledby={`${id}-heading`}
-      data-question={id}
+      data-question={review ? undefined : id}
+      data-review={review ? id : undefined}
       data-done={done ? "true" : undefined}
       className="lesson-frame flex scroll-mt-6 flex-col gap-6 border-t-accent-500"
       onPointerDownCapture={onPointerDownCapture}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h3 id={`${id}-heading`} tabIndex={-1} className="font-mono text-mono-label font-normal text-ink-faint uppercase outline-none">
-          Question {number} of {total}
+          {heading ?? `Question ${number} of ${total}`}
         </h3>
         <Eyebrow as="span" className="text-ink-secondary">
           {mode}
@@ -121,9 +132,55 @@ export function Question({
   children: ReactNode;
 }) {
   const { lessonId, spec, number, total } = useQuestion<Kind>(id, ["number", "expression", "choice", "output"]);
+  const done = useDone(id);
+  return (
+    <QuickQuestion
+      id={id}
+      spec={spec}
+      number={number}
+      total={total}
+      hints={hints}
+      done={done}
+      mark={(answer, shown) => markAnswer(lessonId, id, answer, shown)}
+      onSolved={(record) => markDone(id, record)}
+    >
+      {children}
+    </QuickQuestion>
+  );
+}
+
+/**
+ * A quick question as the learner sees it: the prompt, an answer box,
+ * Check and hints. Who marks it, and where a solved answer is kept, is up
+ * to the caller: a lesson's own questions or the review at its top.
+ */
+export function QuickQuestion({
+  id,
+  spec,
+  number,
+  total,
+  heading,
+  review = false,
+  hints,
+  done,
+  mark,
+  onSolved,
+  children,
+}: {
+  id: string;
+  spec: QuickShape;
+  number: number;
+  total: number;
+  heading?: string;
+  review?: boolean;
+  hints: string[];
+  done: DoneRecord | null;
+  mark: (answer: Answer, hintsShown: number) => Promise<MarkResult>;
+  onSolved: (record: DoneRecord) => void;
+  children: ReactNode;
+}) {
   const kind = spec.kind;
   const formId = useId();
-  const done = useDone(id);
   const [draft, setDraft] = useState<Answer | null>(null);
   const [result, setResult] = useState<MarkResult | null>(null);
   const [shown, setShown] = useState(0);
@@ -142,9 +199,9 @@ export function Question({
     if (locked) return;
     startTransition(async () => {
       try {
-        const marked = await markAnswer(lessonId, id, current, shown);
+        const marked = await mark(current, shown);
         setResult(marked);
-        if (marked.correct) markDone(id, { answer: current, explanation: marked.explanation });
+        if (marked.correct) onSolved({ answer: current, explanation: marked.explanation });
       } catch {
         setResult({ correct: false, message: "The answer could not be checked just now. Try again in a moment." });
       }
@@ -168,7 +225,15 @@ export function Question({
   const explanation = done?.explanation ?? (result?.correct ? result.explanation : undefined);
 
   return (
-    <QuestionFrame id={id} number={number} total={total} mode={modeOf(spec)} done={locked}>
+    <QuestionFrame
+      id={id}
+      number={number}
+      total={total}
+      heading={heading}
+      review={review}
+      mode={modeOf(spec)}
+      done={locked}
+    >
       <form onSubmit={submit} aria-describedby={resultId} className="flex flex-col gap-5">
         <div className="flex flex-col gap-3 text-body text-ink [&_pre]:my-3">{children}</div>
         {code ? <CodeBlock>{code}</CodeBlock> : null}

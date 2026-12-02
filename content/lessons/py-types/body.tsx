@@ -7,10 +7,6 @@ import { Question } from "@/components/lesson/question";
 export default function Body() {
   return (
     <>
-      <p>Last time, you cleaned text with methods. Once more:</p>
-      <Question id="ty-recall" hints={["Apply the methods left to right.", "Is in exact about capitals?"]}>
-        <p>What does this program print?</p>
-      </Question>
       <p>
         This module has been about values: numbers that are exact or nearly so, text you can take apart, and the
         answers True and False. Each kind of value is a <em>type</em>, and the type decides everything a value can do:

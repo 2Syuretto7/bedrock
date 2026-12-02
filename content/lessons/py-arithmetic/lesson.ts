@@ -23,7 +23,6 @@ export const lesson = defineLesson({
     },
   ],
   questions: [
-    { id: "ar-recall", kind: "output", code: 'print("3 + 4 =", 3 + 4)\n' },
     {
       id: "ar-division",
       kind: "output",

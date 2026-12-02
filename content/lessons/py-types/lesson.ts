@@ -30,11 +30,6 @@ export const lesson = defineLesson({
   ],
   questions: [
     {
-      id: "ty-recall",
-      kind: "output",
-      code: 's = "  Learning Rate  "\nprint(s.strip().lower().replace(" ", "_"))\nprint("rate" in s, "Rate" in s)\n',
-    },
-    {
       id: "ty-types",
       kind: "output",
       code: 'from fractions import Fraction\n\nprint(type(7), type(7.0))\nprint(type("7"), type(7 > 2))\nprint(type(Fraction(7, 2)))\n',

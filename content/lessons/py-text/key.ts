@@ -2,10 +2,6 @@ import "server-only";
 import { defineKey } from "@/content/types";
 
 export const key = defineKey({
-  "tx-recall": {
-    key: { kind: "output", expected: "7 4" },
-    explanation: "`y = x` gives y the value 4. Then `x += 3` makes x refer to 7, and y keeps its 4.",
-  },
   "tx-join": {
     key: { kind: "output", expected: "abcd ababab\n8" },
     explanation: "+ joins strings end to end, and * repeats one, so a * 3 is ababab. a + b has 4 characters, and 4 × 2 = 8.",

@@ -24,7 +24,6 @@ export const lesson = defineLesson({
     "py.variables",
   ],
   questions: [
-    { id: "div-recall", kind: "number" },
     { id: "div-remainder", kind: "number" },
     { id: "div-negative", kind: "number" },
     {

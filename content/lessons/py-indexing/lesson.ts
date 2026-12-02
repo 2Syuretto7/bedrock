@@ -30,11 +30,6 @@ export const lesson = defineLesson({
   ],
   questions: [
     {
-      id: "ix-recall",
-      kind: "output",
-      code: "from fractions import Fraction\n\nprint(Fraction(6, 8) + Fraction(1, 4))\nprint(1e3 + 0.5)\n",
-    },
-    {
       id: "ix-index",
       kind: "output",
       code: 'word = "python"\nprint(word[0], word[3], word[-1])\nprint(len(word), word[len(word) - 1])\n',

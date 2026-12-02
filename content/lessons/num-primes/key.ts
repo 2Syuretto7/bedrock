@@ -2,10 +2,6 @@ import "server-only";
 import { defineKey } from "@/content/types";
 
 export const key = defineKey({
-  "pr-recall": {
-    key: { kind: "number", value: 8 },
-    explanation: "The digit sum of 2,024 is 2 + 0 + 2 + 4 = 8, and a number leaves the same remainder on division by 9 as its digit sum.",
-  },
   "pr-which-prime": {
     key: { kind: "choice", correct: 2, options: 4 },
     explanation: "51 = 3 × 17, 57 = 3 × 19 and 91 = 7 × 13. 61 is not divisible by 2, 3, 5 or 7, and 8 × 8 = 64 is already past it, so 61 is prime.",

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { LessonHeader } from "@/components/lesson/blocks";
 import { LessonProvider } from "@/components/lesson/lesson-context";
 import { LessonEnd, PracticeNote } from "@/components/lesson/lesson-progress";
+import { LessonReview } from "@/components/lesson/review";
 import { Workbench, type WorkbenchItem } from "@/components/workbench/workbench";
 import { moduleOf, SEQUENCE } from "@/content/curriculum";
 import { LESSONS, lessonSpec } from "@/content/lessons";
@@ -13,7 +14,8 @@ import type { LessonSpec } from "@/content/types";
  * A lesson: one page in one flow, as in Axiom, with the editor beside it.
  * Lessons are content, written ahead of time, so each page is built once.
  * Answers stay on the server (content/lessons/keys.ts) and are marked by
- * the actions in ../actions.ts.
+ * the actions in ../actions.ts. The page opens with three review questions
+ * on earlier lessons, chosen for this learner on each visit.
  */
 
 export function generateStaticParams() {
@@ -72,6 +74,7 @@ export default async function LessonPage({ params }: PageProps<"/lab/[lesson]">)
               <PracticeNote />
             </LessonHeader>
             <div className="lesson-body pt-5 text-reading text-ink">
+              <LessonReview lessonId={lesson.id} />
               <Body />
             </div>
             <LessonEnd next={following ? { href: `/lab/${following.id}`, title: following.title } : null} />

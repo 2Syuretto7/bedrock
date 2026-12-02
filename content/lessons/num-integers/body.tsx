@@ -9,15 +9,6 @@ export default function Body() {
   return (
     <>
       <p>
-        Last time, digits took their meaning from their places, in base ten and in base two. One question first, to
-        bring it back.
-      </p>
-      <Question id="int-recall" hints={["Write the place values 8, 4, 2, 1 above the bits.", "Add the places that hold a 1."]}>
-        <p>
-          What is <Tex>{"1011_2"}</Tex> in decimal?
-        </p>
-      </Question>
-      <p>
         Every number so far has counted something: sticks, seconds, bit patterns. Today&apos;s numbers do not count
         anything. A temperature of minus five degrees is not a pile of minus five things, and yet you know exactly what
         it means. Here is the puzzle that runs through the lesson: everyone learns that a minus times a minus is a plus,

@@ -20,7 +20,6 @@ export const lesson = defineLesson({
     "py.float-representation",
   ],
   questions: [
-    { id: "de-recall", kind: "expression" },
     { id: "de-to-decimal", kind: "number" },
     { id: "de-to-fraction", kind: "expression" },
     { id: "de-round", kind: "number" },

@@ -20,13 +20,6 @@ export default function Body() {
   return (
     <>
       <p>
-        Last time, Python worked out <Code>60 * 60 * 24</Code> for you and printed the answer. Then the maths lesson
-        showed what the digits of that answer mean. First, a quick check that the first lesson has stuck.
-      </p>
-      <Question id="ar-recall" hints={["Text in quotes is printed as written.", "print puts one space between values."]}>
-        <p>What does this print?</p>
-      </Question>
-      <p>
         Here is today&apos;s puzzle. You have 1,000 training examples and you feed them to a model 64 at a time, in{" "}
         <em>batches</em>. How many full batches can you make, and how many examples are left over at the end? You can
         do it on paper, but Python has an operator for each half of the answer.

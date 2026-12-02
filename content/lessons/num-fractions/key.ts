@@ -2,11 +2,6 @@ import "server-only";
 import { defineKey } from "@/content/types";
 
 export const key = defineKey({
-  "fr-recall": {
-    key: { kind: "number", value: 8 },
-    explanation:
-      "Multiply the front numbers and add the powers: 3.2 × 2.5 = 8, and 10⁶ × 10³ = 10⁹. So about 8 × 10⁹ bytes, which is 8 billion bytes, or 8 GB.",
-  },
   "fr-share": {
     key: { kind: "expression", expected: "\\frac{3}{4}", form: "fraction" },
     explanation:

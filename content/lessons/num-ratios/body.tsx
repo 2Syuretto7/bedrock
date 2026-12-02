@@ -6,12 +6,6 @@ import { Tex, TexBlock } from "@/components/maths/tex";
 export default function Body() {
   return (
     <>
-      <p>Last time, you turned recurring decimals back into fractions. Once more:</p>
-      <Question id="ra-recall" hints={["The block 45 has 2 digits, so multiply by 100.", "Subtract, then simplify."]}>
-        <p>
-          Write <Tex>{"0.\\overline{45} = 0.4545\\ldots"}</Tex> as a fraction in simplest form.
-        </p>
-      </Question>
       <p>
         A dataset is split 80 per cent for training, 10 for validation and 10 for testing. A screen is 16 by 9. A
         recipe needs two cups of rice for every three of water. Each of these compares amounts with one another rather

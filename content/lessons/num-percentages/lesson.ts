@@ -21,7 +21,6 @@ export const lesson = defineLesson({
     "py.float-representation",
   ],
   questions: [
-    { id: "pc-recall", kind: "number" },
     { id: "pc-to-fraction", kind: "expression" },
     { id: "pc-left", kind: "number" },
     { id: "pc-sixth", kind: "number" },

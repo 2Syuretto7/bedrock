@@ -7,10 +7,6 @@ import { Question } from "@/components/lesson/question";
 export default function Body() {
   return (
     <>
-      <p>Last time, you took strings apart with indexes and slices. Once more:</p>
-      <Question id="me-recall" hints={["s[-4:] is the last four characters.", "Reverse the whole word first, then take three characters."]}>
-        <p>What does this program print?</p>
-      </Question>
       <p>
         Cleaning up text is a huge part of real work. Names arrive with stray spaces, file names in the wrong case,
         datasets with a mess of punctuation; before a model sees any text, a program has tidied it. Python&apos;s

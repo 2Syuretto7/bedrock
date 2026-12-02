@@ -43,13 +43,6 @@ function FractionBars() {
 export default function Body() {
   return (
     <>
-      <p>Last time, you estimated with powers of ten. Once more, in your head:</p>
-      <Question id="fr-recall" hints={["Multiply 3.2 by 2.5.", "Add the powers of ten: 10⁶ × 10³."]}>
-        <p>
-          A dataset has <Tex>{"3.2 \\times 10^{6}"}</Tex> rows, and each row takes <Tex>{"2.5 \\times 10^{3}"}</Tex>{" "}
-          bytes. How many billion bytes is that?
-        </p>
-      </Question>
       <p>
         Whole numbers count things. Most quantities in the world are not whole, though: half a litre, a quarter of an
         hour, a 0.1 chance of rain. Every probability you will meet in machine learning is a fraction of certainty,

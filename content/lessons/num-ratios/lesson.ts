@@ -13,7 +13,6 @@ export const lesson = defineLesson({
   requires: ["num.fractions", "num.equivalent-fractions", "num.fraction-multiply"],
   revisits: ["num.recurring-to-fraction", "num.gcd", "num.fraction-divide", "num.fraction-decimal"],
   questions: [
-    { id: "ra-recall", kind: "expression" },
     { id: "ra-simplify", kind: "choice", options: ["3 : 4", "9 : 12", "4 : 3", "6 : 8"] },
     { id: "ra-part-whole", kind: "expression" },
     { id: "ra-share", kind: "number" },
