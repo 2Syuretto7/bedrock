@@ -21,7 +21,7 @@ import type { QuickQuestionSpec } from "@/content/types";
 import type { Answer } from "@/engine/assess/answers";
 import type { ReviewQuestion } from "@/engine/review/types";
 import { activateQuestion, forgetQuestion, reportQuestion } from "@/components/tutor/active-question";
-import { openTutor } from "@/components/tutor/tutor-dock";
+import { showTutor } from "@/components/tutor/tutor-state";
 import { Code, CodeBlock } from "./code-block";
 import { useQuestion } from "./lesson-context";
 import { markDone, useDone, type DoneRecord } from "./progress";
@@ -112,7 +112,7 @@ export function QuestionFrame({
 
   const askTutor = () => {
     activateQuestion(id);
-    openTutor();
+    showTutor(true);
   };
 
   return (
