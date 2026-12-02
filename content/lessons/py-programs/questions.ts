@@ -184,7 +184,10 @@ import math
 
 print(f"{math.sqrt(2):.4f}")
 `,
-    hints: [],
+    hints: [
+      "Read the last line of the traceback: which name has no value?",
+      "sqrt lives in the math module: import it at the top, then reach it as math.sqrt.",
+    ],
   }),
   written({
     id: "pp-write-ratio",
@@ -222,7 +225,10 @@ a = width // g
 b = height // g
 print(f"{a}:{b}")
 `,
-    hints: [],
+    hints: [
+      "math.gcd(width, height) is the largest number dividing both.",
+      "Divide each side by it, then print the two with a colon between.",
+    ],
   }),
   written({
     id: "pp-write-circle",
@@ -255,7 +261,10 @@ radius = 3
 area = math.pi * radius ** 2
 print(f"Area: {area:.2f}")
 `,
-    hints: [],
+    hints: [
+      "math.pi is pi; radius ** 2 is the radius squared.",
+      ":.2f keeps two places after the point.",
+    ],
   }),
   written({
     id: "pp-write-finish",
@@ -290,6 +299,9 @@ finish_hour = finish // 60
 finish_minute = finish % 60
 print(f"Finishes at {finish_hour:02d}:{finish_minute:02d}")
 `,
-    hints: [],
+    hints: [
+      "Minutes after midnight: start_hour * 60 + start_minute, plus the run.",
+      "% (24 * 60) wraps past midnight; then // 60 and % 60 give the hour and minute.",
+    ],
   }),
 ];
