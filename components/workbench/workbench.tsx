@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useRef,
   useState,
   useSyncExternalStore,
@@ -13,7 +14,8 @@ import {
 import { Group, Panel, Separator, useDefaultLayout } from "react-resizable-panels";
 import { useIsApple } from "@/lib/client/use-is-apple";
 import { Button } from "@/components/ui/button";
-import { CloseIcon, PlayIcon, StopIcon } from "@/components/ui/icons";
+import { ChevronDownIcon, CloseIcon, PlayIcon, StopIcon } from "@/components/ui/icons";
+import { hideTutor, showTutor, useTutorOpen } from "@/components/tutor/tutor-state";
 import { markDone } from "@/components/lesson/progress";
 import { recordCodeRun } from "@/app/(lesson)/lab/actions";
 import type { RunnerState } from "@/runners/python/client";
@@ -119,11 +121,12 @@ export function useWorkbench() {
 
 /**
  * The lesson workbench. The lesson is one page, theory and questions in one
- * flow. From tablet width up it takes the left half, and the code editor
- * the top two thirds of the right half with the output below, resizable;
- * the editor holds whichever code question the learner last turned to. On
- * phones the lesson is the whole page, and the editor and output open
- * inside the code question itself, so nothing moves to another screen.
+ * flow. From tablet width up it takes the left half, the code editor the
+ * top half of the right side and the output the bottom half, resizable; the
+ * editor holds whichever code question the learner last turned to, and the
+ * tutor is the output's first tab. On phones the lesson is the whole page,
+ * and the editor and output open inside the code question itself, so
+ * nothing moves to another screen; the tutor's tab sits along the bottom.
  */
 export function Workbench({ lessonId, lesson, questions: given, tutor }: WorkbenchProps) {
   const questions = given.length > 0 ? given : [SCRATCH];
@@ -142,6 +145,7 @@ export function Workbench({ lessonId, lesson, questions: given, tutor }: Workben
   const codes = useRef(new Map<string, string>());
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [outputTab, setOutputTab] = useState<OutputTab>("console");
+  const tutorOpen = useTutorOpen();
   const [announcement, setAnnouncement] = useState("");
   const pendingFocus = useRef(false);
 
@@ -186,6 +190,8 @@ export function Workbench({ lessonId, lesson, questions: given, tutor }: Workben
     async (mode: RunMode) => {
       if (mode === "test" && !tests) return;
       setOutputTab(mode === "test" ? "tests" : "console");
+      // Beside the lesson, the run's output takes over the tab the tutor was in.
+      if (layout !== "phone") hideTutor();
       // On phones the output sits under the editor: bring it into view.
       if (layout === "phone") output.current?.scrollIntoView({ block: "nearest" });
       setAnnouncement(mode === "test" ? "Running the tests" : "Running");
@@ -327,10 +333,20 @@ export function Workbench({ lessonId, lesson, questions: given, tutor }: Workben
     </section>
   );
 
+  // From tablet width up, the tutor is the first tab of the output, under the editor. On
+  // phones the output opens inside a code question, so the tutor has a tab of its own.
+  const shownTab: OutputTab = tutor && !phone && tutorOpen ? "tutor" : outputTab;
+  const onTabChange = (tab: OutputTab) => {
+    if (tab === "tutor") return showTutor();
+    hideTutor();
+    setOutputTab(tab);
+  };
+
   const outputPane = (
     <OutputPane
-      tab={outputTab}
-      onTabChange={setOutputTab}
+      tab={shownTab}
+      onTabChange={onTabChange}
+      tutor={phone ? undefined : tutor}
       output={runner.output}
       onClear={runner.clear}
       last={runner.last}
@@ -355,14 +371,11 @@ export function Workbench({ lessonId, lesson, questions: given, tutor }: Workben
   ) : null;
 
   const lessonPane = (
-    <section aria-label="Lesson" className="relative flex h-full min-h-0 flex-col bg-canvas">
-      <div tabIndex={0} className="min-h-0 flex-1 overflow-y-auto focus-visible:outline-offset-[-2px]">
+    <section aria-label="Lesson" className="flex h-full min-h-0 flex-col bg-canvas">
+      <div tabIndex={0} className="min-h-0 flex-1 overflow-y-auto">
         {/* Left-aligned in the page gutter, so the lesson starts under the wordmark. */}
         <div className="max-w-reading px-4 py-8 sm:px-8 md:py-10">{lesson}</div>
-        {/* Room at the end of the lesson, so the tutor's launcher never covers the last line. */}
-        {tutor ? <div aria-hidden="true" className="h-16" /> : null}
       </div>
-      {tutor}
     </section>
   );
 
@@ -379,7 +392,10 @@ export function Workbench({ lessonId, lesson, questions: given, tutor }: Workben
           {announcement}
         </p>
         {phone ? (
-          lessonPane
+          <div className="flex h-full min-h-0 flex-col">
+            <div className="min-h-0 flex-1">{lessonPane}</div>
+            {tutor ? <PhoneTutor open={tutorOpen}>{tutor}</PhoneTutor> : null}
+          </div>
         ) : (
           <SplitLayout key={layout} layout={layout} lesson={lessonPane} editor={editorPane} output={outputPane} />
         )}
@@ -430,14 +446,58 @@ function RuntimeStatus({
   return null;
 }
 
+/* Phones */
+
+/**
+ * The tutor's tab on a phone, along the bottom of the lesson. The output
+ * opens inside a code question there, so the tutor cannot share its tabs.
+ * Shown, the tutor takes the lower part of the screen and the lesson
+ * scrolls above it, as the output sits under the editor on a laptop.
+ */
+function PhoneTutor({ open, children }: { open: boolean; children: ReactNode }) {
+  const id = useId();
+  const tab = useRef<HTMLButtonElement>(null);
+  return (
+    <div
+      data-testid="phone-tutor"
+      className={`flex shrink-0 flex-col border-t border-hairline bg-canvas ${open ? "h-[60%]" : ""}`}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !open) return;
+        hideTutor();
+        tab.current?.focus();
+      }}
+    >
+      <button
+        ref={tab}
+        type="button"
+        aria-expanded={open}
+        aria-controls={`${id}-tutor`}
+        onClick={() => (open ? hideTutor() : showTutor(true))}
+        className="flex h-10 shrink-0 items-stretch justify-between px-4 text-small text-ink"
+      >
+        <span className="relative flex items-center">
+          Tutor
+          {open ? <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 bg-ink" /> : null}
+        </span>
+        <span className="flex items-center text-ink-secondary">
+          <ChevronDownIcon size={16} className={open ? undefined : "rotate-180"} />
+        </span>
+      </button>
+      <section id={`${id}-tutor`} aria-label="Tutor" hidden={!open} className="min-h-0 flex-1 border-t border-hairline">
+        {children}
+      </section>
+    </div>
+  );
+}
+
 /* Tablets and laptops */
 
 const separatorBase =
   "shrink-0 bg-hairline transition-colors duration-150 ease-standard " +
   "data-[separator=hover]:bg-accent-500 data-[separator=active]:bg-accent-500 data-[separator=focus]:bg-focus";
 
-/** Default sizes: the lesson takes half the width; code takes two thirds of the right half's height. */
-export const WORKBENCH_SPLIT = { lesson: 50, editor: 200 / 3 } as const;
+/** Default sizes: the lesson takes half the width; code takes the top half of the right side, output the bottom half. */
+export const WORKBENCH_SPLIT = { lesson: 50, editor: 50 } as const;
 
 function SplitLayout({
   layout,
@@ -452,8 +512,9 @@ function SplitLayout({
 }) {
   const desktop = layout === "desktop";
   // Sizes are remembered per device, separately for tablets and laptops.
-  const outer = useDefaultLayout({ id: `bedrock:workbench:v2:${layout}:outer`, onlySaveAfterUserInteractions: true });
-  const inner = useDefaultLayout({ id: `bedrock:workbench:v2:${layout}:inner`, onlySaveAfterUserInteractions: true });
+  // v3: the editor and output became half and half, so sizes saved for the old split start afresh.
+  const outer = useDefaultLayout({ id: `bedrock:workbench:v3:${layout}:outer`, onlySaveAfterUserInteractions: true });
+  const inner = useDefaultLayout({ id: `bedrock:workbench:v3:${layout}:inner`, onlySaveAfterUserInteractions: true });
   const touchTargets = { coarse: 37, fine: 10 };
 
   return (

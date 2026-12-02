@@ -21,7 +21,7 @@ import type { QuickQuestionSpec } from "@/content/types";
 import type { Answer } from "@/engine/assess/answers";
 import type { ReviewQuestion } from "@/engine/review/types";
 import { activateQuestion, forgetQuestion, reportQuestion } from "@/components/tutor/active-question";
-import { openTutor } from "@/components/tutor/tutor-dock";
+import { showTutor } from "@/components/tutor/tutor-state";
 import { Code, CodeBlock } from "./code-block";
 import { useQuestion } from "./lesson-context";
 import { markDone, useDone, type DoneRecord } from "./progress";
@@ -112,7 +112,7 @@ export function QuestionFrame({
 
   const askTutor = () => {
     activateQuestion(id);
-    openTutor();
+    showTutor(true);
   };
 
   return (
@@ -312,7 +312,7 @@ export function QuickQuestion({
               aria-describedby={resultId}
               onKeyDown={onOutputKey}
               onChange={(event) => edit({ kind: "output", text: event.target.value })}
-              className="min-h-24 w-full resize-y border border-input bg-transparent px-3 py-2.5 font-mono text-log text-ink transition-colors placeholder:text-ink-faint hover:border-control-hover focus-visible:border-focus focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus aria-invalid:border-error"
+              className="min-h-24 w-full resize-y border border-input bg-transparent px-3 py-2.5 font-mono text-log text-ink transition-colors placeholder:text-ink-faint hover:border-control-hover aria-invalid:border-error"
             />
             <p className="text-small text-ink-faint">One line for each line it prints.</p>
           </div>

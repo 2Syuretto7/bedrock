@@ -39,11 +39,12 @@ Follow the UI/UX specification. In short:
 - Build against semantic tokens in `app/globals.css`: `bg-canvas`, `bg-raised`, `border-hairline`, `border-input`, `text-ink`, `text-ink-secondary`, `text-ink-faint`, `text-link`, `bg-active-fill`, `text-active-ink`, `bg-button`, `text-button-ink`. No raw hex in components.
 - Monochrome with one cyan accent (OKLCH hue 212; Axiom, the sister app, uses cobalt, so Bedrock must not). Green means correct, mastered, healthy or live and nothing else.
 - Mirror Axiom (github.com/2Syuretto7/axiom) in look, feel and behaviour wherever it applies: its buttons, lesson blocks, eyebrows, top bar and footer line. The newest instruction from Arnav wins over the original UI/UX PDF.
-- Square: radius 0 on app surfaces, 2 px (`rounded-control`) on controls. Only status dots, avatars and the tutor launcher are round.
+- Square: radius 0 on app surfaces, 2 px (`rounded-control`) on controls. Only status dots and avatars are round.
 - Hairlines (1 px) draw the layout. No shadows except dropdown panels (`shadow-menu`).
 - Type: Geist and Geist Mono. Headings weight 500, never bold. Use the named sizes (`text-display`, `text-h3`, `text-body`, `text-small`, `text-mono-label` and so on). Mono, uppercase, small and tracked for system information.
 - Motion: 150 ms `ease-standard` for state changes, `ease-out-expo` for reveals. Wrap decorative motion in `motion-safe:`. Nothing bounces.
 - Status is never colour alone: always an icon and a word (`components/status-tag.tsx`).
+- The tutor is a tab, never a floating button: from tablet width up it is the first tab of the output under the code editor, and on phones its tab sits along the bottom of the lesson.
 - Everything is on the top bar; nothing is on a sidebar. The bar is the wordmark, then Lab, Map, Progress, Portfolio, Career and Settings as evenly spaced text links in one style. There is no search and no Costs page: spending and its caps live in Settings. Phones show a Menu that drops down from the bar, never a side drawer. Never add a sidebar.
 - The top bar is fixed: it never moves when the page scrolls. Pages pad their content with `pt-topbar`. `tests/e2e/shell.spec.ts` checks this at every size.
 - Keep elements consistent: every page sits in `Frame` so its left edge lines up with the wordmark, and uses `PageHeader` (its eyebrow is the one Axiom's matching page uses, such as "Your progress" on the Map, and otherwise the page's `short` word from `components/shell/nav.ts`), `PageSection` and `EmptyState` from `components/ui/page.tsx`. Actions on a page are `secondary` buttons, with one `primary` for the main action; `ghost` is only for toolbars.
