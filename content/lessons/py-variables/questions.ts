@@ -130,7 +130,10 @@ def test_prints_it():
 fahrenheit = celsius * 9 / 5 + 32
 print(fahrenheit)
 `,
-    hints: [],
+    hints: [
+      "Use the name celsius on the right side, not the number 37.",
+      "The formula is celsius times 9, divided by 5, plus 32.",
+    ],
   }),
   written({
     id: "var-write-swap",
@@ -164,7 +167,10 @@ a = b
 b = old_a
 print(a, b)
 `,
-    hints: [],
+    hints: [
+      "Once a is given b's value, a's old value is gone unless another name refers to it.",
+      "Keep a's value under a new name first.",
+    ],
   }),
   written({
     id: "var-write-steps",
@@ -203,7 +209,10 @@ print(w)
 w = w - lr * grad
 print(w)
 `,
-    hints: [],
+    hints: [
+      "Each step is the same line: w = w - lr * grad.",
+      "Print w after each step, not only at the end.",
+    ],
   }),
   written({
     id: "var-write-digits",
@@ -245,6 +254,9 @@ hundreds = n // 100 % 10
 thousands = n // 1000 % 10
 print(thousands, hundreds, tens, ones)
 `,
-    hints: [],
+    hints: [
+      "n % 10 is the last digit of n.",
+      "n // 10 drops the last digit; then % 10 gives the tens digit.",
+    ],
   }),
 ];
