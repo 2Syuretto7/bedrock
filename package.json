@@ -18,6 +18,7 @@
     "db:check": "drizzle-kit check && drizzle-kit generate && git diff --exit-code --quiet -- db/migrations && test -z \"$(git status --porcelain -- db/migrations)\""
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "@codemirror/autocomplete": "^6.20.4",
     "@codemirror/commands": "^6.11.2",
     "@codemirror/lang-python": "^6.2.1",
@@ -33,13 +34,16 @@
     "geist": "^1.9.2",
     "katex": "^0.19.1",
     "mathlive": "^0.111.4",
+    "micromark": "^4.0.3",
+    "micromark-extension-math": "^3.1.0",
     "next": "16.4.6",
     "postgres": "^4.2.0",
     "pyodide": "^314.0.8",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-resizable-panels": "^4.27.0",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -58,5 +62,8 @@
   },
   "engines": {
     "node": "22.x"
+  },
+  "overrides": {
+    "katex": "$katex"
   }
 }

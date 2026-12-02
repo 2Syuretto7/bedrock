@@ -187,11 +187,12 @@ test.describe("no search", () => {
     await expect(page.getByRole("searchbox")).toHaveCount(0);
   });
 
-  test("the old costs address opens the spending caps in Settings", async ({ page }) => {
+  test("the old costs address opens spending in Settings, with no cap on the tutor", async ({ page }) => {
     await page.goto("/costs");
     await expect(page).toHaveURL(/\/settings#spending$/);
     const spending = page.getByRole("region", { name: "Spending" });
-    await expect(spending).toContainText("US$20 a month");
+    await expect(spending.getByRole("listitem").filter({ hasText: "AI: the tutor" })).toContainText("No cap");
     await expect(spending).toContainText("US$10 a month");
+    await expect(spending).not.toContainText("US$20");
   });
 });

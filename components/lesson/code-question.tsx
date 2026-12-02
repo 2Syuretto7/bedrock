@@ -33,6 +33,7 @@ export function CodeQuestion({ id, children }: { id: string; /** The task. */ ch
       total={total}
       mode="Write the code"
       done={done}
+      code
       onPointerDownCapture={onPointerDownCapture}
     >
       <div className="text-body text-ink">{children}</div>

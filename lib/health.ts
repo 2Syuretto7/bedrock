@@ -25,6 +25,8 @@ export type HealthReport = {
   schema: boolean;
   /** The passphrase hashing library loads and runs in this deployment. */
   hashing: boolean;
+  /** The tutor's key works: the Anthropic API knows every model the tutor uses. */
+  ai: boolean;
   config: Record<ConfigKey, boolean>;
   environment: string;
   commit: string | null;
@@ -68,6 +70,7 @@ export async function buildHealthReport({
   probeDatabase,
   probeSchema,
   probeHashing,
+  probeAi,
   timeoutMs = 5000,
 }: {
   env: Env;
@@ -76,6 +79,8 @@ export async function buildHealthReport({
   probeSchema: () => Promise<unknown>;
   /** Resolves when the passphrase hashing library works here. */
   probeHashing: () => Promise<unknown>;
+  /** Resolves when the Anthropic API accepts the key and knows the tutor's models. */
+  probeAi: () => Promise<unknown>;
   timeoutMs?: number;
 }): Promise<HealthReport> {
   const config = configPresence(env);
@@ -84,7 +89,8 @@ export async function buildHealthReport({
     : false;
   const schema = database ? await probeWithin(probeSchema, timeoutMs) : false;
   const hashing = await probeWithin(probeHashing, timeoutMs);
-  const ok = database && schema && hashing && Object.values(config).every(Boolean);
+  const ai = config.anthropic ? await probeWithin(probeAi, timeoutMs) : false;
+  const ok = database && schema && hashing && ai && Object.values(config).every(Boolean);
   const sha = env.VERCEL_GIT_COMMIT_SHA ?? env.GITHUB_SHA;
 
   return {
@@ -92,6 +98,7 @@ export async function buildHealthReport({
     database,
     schema,
     hashing,
+    ai,
     config,
     environment: env.VERCEL_ENV ?? "local",
     commit: sha ? sha.slice(0, 12) : null,

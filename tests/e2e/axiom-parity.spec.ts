@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import baseline from "./parity/axiom-baseline.json" with { type: "json" };
-import { measure, PAGES } from "./parity/parity.mjs";
+import { measure, openSession, PAGES } from "./parity/parity.mjs";
 
 /*
  * Every kind of element looks exactly as it does in Axiom: the same type,
@@ -49,6 +49,7 @@ for (const [name, paths] of Object.entries(PAGES)) {
       const size = SIZE_OF_PROJECT[info.project.name];
       test.skip(!size, "Measured at the phone, tablet and laptop sizes");
       await page.emulateMedia({ reducedMotion: "reduce" });
+      if ("session" in paths) await page.addInitScript(openSession, paths.session.bedrock);
       await page.goto(paths.bedrock);
       await page.waitForLoadState("networkidle");
       const expected = (baseline[size] as Record<string, Measured>)[name];

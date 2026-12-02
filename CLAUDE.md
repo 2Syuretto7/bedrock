@@ -28,7 +28,7 @@ Run `node scripts/merge-gate.mjs <pr>` to see the gates, and `node scripts/merge
 - `npm run dev`: local development server.
 - `npm run check`: lint, typecheck and unit tests.
 - `npm run build && npm run test:e2e`: production build and Playwright at 375, 1024 and 1440 px. Locally, set `PW_CHANNEL=chrome` to use the installed Chrome.
-- `npm run db:generate`: write a SQL migration after changing `db/schema.ts`. Builds apply migrations (`scripts/migrate.mjs`); previews migrate only their own Neon branch, never production. `npm run db:check` fails if the schema and migrations disagree.
+- `npm run db:generate`: write a SQL migration after changing `db/schema.ts`. Builds apply migrations (`scripts/migrate.mjs`); previews migrate only their own Neon branch, never production. A preview or local database that recorded a branch's migration before it was renumbered after main's catches up first (`db/catch-up.mjs`), so regenerate a migration after merging main rather than editing the old one. `npm run db:check` fails if the schema and migrations disagree.
 - End-to-end tests claim Bedrock afresh in a local database (`tests/e2e/auth.setup.ts`) and run signed in. The server needs `CLAIM_TOKEN_HASH` set to the SHA-256 of `E2E_CLAIM_CODE` (CI sets both).
 
 ## Design rules

@@ -33,6 +33,8 @@ test.describe("the review at the top of each lesson", () => {
       for (const n of [1, 2, 3]) {
         await expect(reviews.nth(n - 1).getByRole("heading", { level: 3 })).toHaveText(`Review ${n} of 3`);
       }
+      // The tutor knows the lesson's own questions only; reviews carry their own hints.
+      await expect(reviews.getByRole("button", { name: "Ask the tutor about this question" })).toHaveCount(0);
       // All three come before the lesson's own first question.
       const order = await region.evaluate((root) =>
         Array.from(root.querySelectorAll("[data-review], [data-question]")).map((node) =>

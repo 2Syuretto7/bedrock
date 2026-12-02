@@ -15,6 +15,7 @@ import {
   index,
   integer,
   jsonb,
+  numeric,
   pgTable,
   smallint,
   text,
@@ -93,6 +94,55 @@ export const attempts = pgTable(
     createdAt: timestamptz("created_at").notNull().defaultNow(),
   },
   (table) => [index("attempts_lesson_question_idx").on(table.lessonId, table.questionId)],
+);
+
+/**
+ * The tutor's conversations, as in Axiom: one about the lesson itself and
+ * one about each question, kept apart by question id. Every tutor reply
+ * records the hint level it reached and what the answer-leak guard made of
+ * it.
+ */
+export const tutorMessages = pgTable(
+  "tutor_messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: smallint("user_id")
+      .notNull()
+      .default(1)
+      .references(() => users.id, { onDelete: "cascade" }),
+    lessonId: text("lesson_id").notNull(),
+    /** The question the conversation is about; null for the lesson itself. */
+    questionId: text("question_id"),
+    role: text("role", { enum: ["learner", "tutor"] }).notNull(),
+    intent: text("intent", { enum: ["current_question", "lesson_theory", "future_concept", "other"] }),
+    hintLevel: smallint("hint_level"),
+    /** Result of the answer-leak guard on a hint. */
+    leakCheck: text("leak_check", { enum: ["passed", "rewritten", "blocked"] }),
+    content: text("content").notNull(),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    index("tutor_messages_place_idx").on(table.lessonId, table.questionId, table.createdAt),
+    index("tutor_messages_time_idx").on(table.createdAt),
+  ],
+);
+
+/** Every Anthropic API call, so Settings can show what the tutor has spent. The tutor has no cap. */
+export const aiUsage = pgTable(
+  "ai_usage",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    purpose: text("purpose", { enum: ["tutor", "intent", "leak_check"] }).notNull(),
+    model: text("model").notNull(),
+    inputTokens: integer("input_tokens").notNull().default(0),
+    outputTokens: integer("output_tokens").notNull().default(0),
+    cacheReadTokens: integer("cache_read_tokens").notNull().default(0),
+    cacheWriteTokens: integer("cache_write_tokens").notNull().default(0),
+    costUsd: numeric("cost_usd", { precision: 12, scale: 6 }).notNull(),
+    requestId: text("request_id"),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+  },
+  (table) => [index("ai_usage_time_idx").on(table.createdAt)],
 );
 
 /**

@@ -1,0 +1,287 @@
+/**
+ * One turn of the tutor, as in Axiom. The server decides everything that
+ * matters for safety: whether the question is open for discussion, which
+ * hint level a reply may reach, and whether a draft is shown. The model only
+ * writes.
+ *
+ * Before a question is solved, every draft passes the leak guard: a code
+ * check for the answer and the worked solution, then Claude Haiku 5.5's
+ * judgement of the level it reaches. A draft that fails is rewritten once;
+ * if that fails too, the learner gets a safe pointer to the lesson instead.
+ *
+ * Free of Next.js and the database: the client and the meter are passed in.
+ */
+import type { BetaMessageParam } from "@anthropic-ai/sdk/resources/beta/messages/messages";
+import { z } from "zod";
+import { AiRefusal, AiTruncated, AiUnavailable, callClaude, type CallDeps } from "@/lib/ai/call";
+import { codeLeak } from "./guard";
+import { allowedLevel, MAX_LEVEL, type HintLevel, type LadderState } from "./ladder";
+import {
+  describeKey,
+  INTENT_INSTRUCTIONS,
+  INTENTS,
+  LEAK_INSTRUCTIONS,
+  learnerAttempts,
+  learnerCode,
+  learnerMessage,
+  lessonBlock,
+  questionContext,
+  TUTOR_INSTRUCTIONS,
+  turnBlock,
+  type Intent,
+  type LessonMaterial,
+  type QuestionMaterial,
+  type TurnState,
+} from "./prompts";
+
+export type TutorContext =
+  | {
+      kind: "question";
+      question: QuestionMaterial;
+      /** "Question 3 of 9": how the page names it. */
+      label: string;
+      /** Solved: open for discussion. */
+      finished: boolean;
+      ladder: LadderState;
+      attempts: string[];
+      /** A code question's code as it stands in the editor now, if the page sent it. */
+      code: string | null;
+      lesson: LessonMaterial | null;
+    }
+  | { kind: "lesson"; lesson: LessonMaterial };
+
+export type TurnInput = {
+  context: TutorContext;
+  /** Earlier messages in this conversation, oldest first. */
+  history: Array<{ role: "learner" | "tutor"; content: string }>;
+  message: string;
+  /** Ideas the learner has met, by title. */
+  taught: string[];
+};
+
+export type TurnResult = {
+  intent: Intent;
+  reply: string;
+  mode: "hint" | "open" | "redirect";
+  /** In hint mode, the level the shown reply reaches. */
+  hintLevel: HintLevel | null;
+  /** How the guard treated the hint; null when no draft was written, so there was nothing to check. */
+  leakCheck: "passed" | "rewritten" | "blocked" | null;
+};
+
+export const REDIRECT_TO_QUESTION =
+  "Ask me from the question itself, with the tutor link there. Then I can see your working and give you the right nudge.";
+
+const intentFormat = z.object({ intent: z.enum(INTENTS), seeks_answer: z.boolean() });
+
+export type Reading = {
+  intent: Intent;
+  /** The message asks to be handed the answer, or to have a guess confirmed or ruled out. */
+  seeksAnswer: boolean;
+};
+
+const SAFE_READING: Reading = { intent: "current_question", seeksAnswer: false };
+
+/**
+ * What the learner's message is about, and whether it asks to be handed the
+ * answer. Falls back to a question about the question in front of them,
+ * which goes through the guard, if the check fails.
+ */
+export async function readMessage(deps: CallDeps, message: string, where: string, taught: string[] = []): Promise<Reading> {
+  const met = taught.length ? `\nIdeas taught so far: ${taught.join(", ")}.` : "";
+  try {
+    const r = await callClaude(deps, {
+      purpose: "intent",
+      instructions: INTENT_INSTRUCTIONS,
+      messages: [{ role: "user", content: `The learner is looking at ${where}.${met}\n\n${learnerMessage(message)}` }],
+      format: intentFormat,
+    });
+    return r.parsed ? { intent: r.parsed.intent, seeksAnswer: r.parsed.seeks_answer } : SAFE_READING;
+  } catch (e) {
+    if (e instanceof AiRefusal || e instanceof AiUnavailable || e instanceof AiTruncated) return SAFE_READING;
+    throw e;
+  }
+}
+
+const judgeFormat = z.object({
+  reason: z.string(),
+  level: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
+  gives_answer: z.boolean(),
+});
+
+export type Verdict = { ok: boolean; level: number; reason: string };
+
+/** The leak guard: code first, then Claude Haiku 5.5. Any failure to judge counts as a leak. */
+export async function guardDraft(
+  deps: CallDeps,
+  question: QuestionMaterial,
+  allowed: HintLevel,
+  draft: string,
+  turn: { message: string; attempts: string[]; code?: string | null } = { message: "", attempts: [] },
+): Promise<Verdict> {
+  const leak = codeLeak(
+    draft,
+    { answer: question.key, options: question.options, solution: question.solution, starterCode: question.starterCode },
+    question.prompt,
+  );
+  if (leak) return { ok: false, level: 4, reason: `The draft ${leak}.` };
+  try {
+    const r = await callClaude(deps, {
+      purpose: "leak_check",
+      instructions: LEAK_INSTRUCTIONS,
+      messages: [
+        {
+          role: "user",
+          content: [
+            `<question>\n${question.prompt.trim()}\n</question>`,
+            `<answer_key>\n${describeKey(question)}\n</answer_key>`,
+            `<worked_solution>\n${question.solution.trim()}\n</worked_solution>`,
+            `Highest level allowed: ${allowed}.`,
+            ...(turn.attempts.length ? [learnerAttempts(turn.attempts)] : []),
+            ...(turn.code ? [learnerCode(turn.code)] : []),
+            ...(turn.message ? [learnerMessage(turn.message)] : []),
+            `<draft>\n${draft.trim()}\n</draft>`,
+          ].join("\n\n"),
+        },
+      ],
+      format: judgeFormat,
+    });
+    const v = r.parsed;
+    if (!v) return { ok: false, level: 4, reason: "The check could not be read." };
+    return { ok: !v.gives_answer && v.level <= allowed, level: v.level, reason: v.reason };
+  } catch (e) {
+    if (e instanceof AiRefusal || e instanceof AiUnavailable || e instanceof AiTruncated)
+      return { ok: false, level: 4, reason: "The check could not be made." };
+    throw e;
+  }
+}
+
+function conversation(input: TurnInput, turn: string): BetaMessageParam[] {
+  const out: BetaMessageParam[] = [];
+  for (const m of input.history.slice(-12)) {
+    const role = m.role === "learner" ? "user" : "assistant";
+    const content = m.role === "learner" ? learnerMessage(m.content) : m.content;
+    const last = out.at(-1);
+    // The API needs turns to alternate; fold repeats together.
+    if (last && last.role === role) last.content = `${String(last.content)}\n\n${content}`;
+    else out.push({ role, content });
+  }
+  if (out[0]?.role === "assistant") out.shift();
+  const last = out.at(-1);
+  if (last?.role === "user") last.content = `${String(last.content)}\n\n${turn}`;
+  else out.push({ role: "user", content: turn });
+  return out;
+}
+
+async function draft(
+  deps: CallDeps,
+  input: TurnInput,
+  context: string,
+  state: TurnState,
+  opts: { onText?: (t: string) => void; redo?: { draft: string; reason: string } } = {},
+): Promise<string> {
+  const q = input.context.kind === "question" ? input.context : null;
+  let turn = `${turnBlock(state, { attempts: q?.attempts ?? [], taught: input.taught, code: q?.code })}\n\n${learnerMessage(input.message)}`;
+  if (opts.redo) {
+    turn +=
+      `\n\nYour previous draft for this turn was held back: ${opts.redo.reason}` +
+      ` Write a new reply that stays within the allowed level.` +
+      `\n<held_back_draft>\n${opts.redo.draft}\n</held_back_draft>`;
+  }
+  const r = await callClaude(deps, {
+    purpose: "tutor",
+    instructions: TUTOR_INSTRUCTIONS,
+    context,
+    messages: conversation(input, turn),
+    onText: opts.onText,
+  });
+  return r.text.trim();
+}
+
+/**
+ * A reply that cannot leak, for when two drafts were held back: a pointer
+ * back to the lesson. Not an authored hint, since the learner may have asked
+ * for the answer outright.
+ */
+export const SAFE_HINT =
+  "That one is yours to find, and you can. Look back at the part of the lesson just before this question, and at exactly what the question asks for.";
+
+/**
+ * The reply to a request for the answer before the question is solved. Fixed
+ * words, so it cannot carry any of the answer, and it says how to get help
+ * that keeps the learner doing the work.
+ */
+export const DECLINE_ANSWER =
+  "I won't hand you the answer, because finding it is the whole point, and you can. Ask me for a hint instead and I'll give you the next nudge, or look back at the part of the lesson just before this question.";
+
+export type TurnHooks = {
+  /** The reply's text as it may be shown: streamed in open mode, whole once a hint has passed. */
+  onText?: (t: string) => void;
+  /** Called once the mode is known, before any text, so the page can say what is happening. */
+  onMode?: (mode: TurnResult["mode"]) => void;
+};
+
+/**
+ * Runs one turn. Open discussion streams through onText as it is written; a
+ * hint is sent through onText only once it has passed the guard.
+ */
+export async function tutorTurn(deps: CallDeps, input: TurnInput, hooks: TurnHooks = {}): Promise<TurnResult> {
+  const { onText, onMode } = hooks;
+  const ctx = input.context;
+  const where =
+    ctx.kind === "question"
+      ? `a question in the lesson "${ctx.lesson?.title ?? ""}": ${ctx.question.prompt.slice(0, 400)}`
+      : `the lesson "${ctx.lesson.title}"`;
+  const { intent, seeksAnswer } = await readMessage(deps, input.message, where, input.taught);
+
+  if (ctx.kind === "lesson") {
+    if (intent === "current_question") {
+      onMode?.("redirect");
+      onText?.(REDIRECT_TO_QUESTION);
+      return { intent, reply: REDIRECT_TO_QUESTION, mode: "redirect", hintLevel: null, leakCheck: null };
+    }
+    onMode?.("open");
+    const reply = await draft(deps, input, lessonBlock(ctx.lesson), { mode: "open", intent, solved: false }, { onText });
+    return { intent, reply, mode: "open", hintLevel: null, leakCheck: null };
+  }
+
+  const context = questionContext(ctx.question, ctx.lesson, ctx.label);
+  if (ctx.finished) {
+    onMode?.("open");
+    const reply = await draft(deps, input, context, { mode: "open", intent, solved: true }, { onText });
+    return { intent, reply, mode: "open", hintLevel: null, leakCheck: null };
+  }
+
+  // Asked to hand over the answer, the tutor declines in fixed words: no
+  // draft is written, so nothing about the question can slip out.
+  if (seeksAnswer) {
+    onMode?.("hint");
+    onText?.(DECLINE_ANSWER);
+    return { intent, reply: DECLINE_ANSWER, mode: "hint", hintLevel: 1, leakCheck: null };
+  }
+
+  const allowed = Math.min(
+    MAX_LEVEL,
+    intent === "current_question" ? allowedLevel(ctx.ladder) : Math.min(3, Math.max(1, ctx.ladder.level)),
+  ) as HintLevel;
+  const state: TurnState = { mode: "hint", level: allowed, intent };
+  onMode?.("hint");
+
+  const first = await draft(deps, input, context, state);
+  const said = { message: input.message, attempts: ctx.attempts, code: ctx.code };
+  const v1 = await guardDraft(deps, ctx.question, allowed, first, said);
+  if (v1.ok) {
+    onText?.(first);
+    return { intent, reply: first, mode: "hint", hintLevel: v1.level as HintLevel, leakCheck: "passed" };
+  }
+
+  const second = await draft(deps, input, context, state, { redo: { draft: first, reason: v1.reason } });
+  const v2 = await guardDraft(deps, ctx.question, allowed, second, said);
+  if (v2.ok) {
+    onText?.(second);
+    return { intent, reply: second, mode: "hint", hintLevel: v2.level as HintLevel, leakCheck: "rewritten" };
+  }
+
+  onText?.(SAFE_HINT);
+  return { intent, reply: SAFE_HINT, mode: "hint", hintLevel: 1, leakCheck: "blocked" };
+}

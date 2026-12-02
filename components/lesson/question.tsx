@@ -2,6 +2,7 @@
 
 import {
   Fragment,
+  useEffect,
   useId,
   useState,
   useTransition,
@@ -19,6 +20,8 @@ import { StatusTag } from "@/components/ui/status-tag";
 import type { QuickQuestionSpec } from "@/content/types";
 import type { Answer } from "@/engine/assess/answers";
 import type { ReviewQuestion } from "@/engine/review/types";
+import { activateQuestion, forgetQuestion, reportQuestion } from "@/components/tutor/active-question";
+import { openTutor } from "@/components/tutor/tutor-dock";
 import { Code, CodeBlock } from "./code-block";
 import { useQuestion } from "./lesson-context";
 import { markDone, useDone, type DoneRecord } from "./progress";
@@ -64,7 +67,15 @@ export function InlineCode({ text }: { text: string }) {
   );
 }
 
-/** The frame every question shares, code questions included. */
+const QUIET = "text-small text-ink-faint underline-offset-4 hover:text-ink-secondary hover:underline";
+
+/**
+ * The frame every question shares, code questions included. As in Axiom,
+ * the one tutor on the page talks about the question last turned to, so
+ * each question says how it stands, and offers its own way to ask. Review
+ * questions are generated, not part of the lesson, so the tutor leaves
+ * them alone: they carry their own hints.
+ */
 export function QuestionFrame({
   id,
   number,
@@ -72,6 +83,7 @@ export function QuestionFrame({
   heading,
   mode,
   done,
+  code = false,
   review = false,
   children,
   onPointerDownCapture,
@@ -83,11 +95,26 @@ export function QuestionFrame({
   heading?: string;
   mode: string;
   done: boolean;
+  /** A code question: the tutor reads the code in the editor too. */
+  code?: boolean;
   /** A review question from earlier lessons, outside the lesson's own count. */
   review?: boolean;
   children: ReactNode;
   onPointerDownCapture?: (event: PointerEvent) => void;
 }) {
+  const label = heading ?? `Question ${number} of ${total}`;
+  const tutored = !review;
+
+  useEffect(() => {
+    if (tutored) reportQuestion(id, { label, finished: done, code });
+  }, [tutored, id, label, done, code]);
+  useEffect(() => (tutored ? () => forgetQuestion(id) : undefined), [tutored, id]);
+
+  const askTutor = () => {
+    activateQuestion(id);
+    openTutor();
+  };
+
   return (
     <section
       id={`question-${id}`}
@@ -96,17 +123,28 @@ export function QuestionFrame({
       data-review={review ? id : undefined}
       data-done={done ? "true" : undefined}
       className="lesson-frame flex scroll-mt-6 flex-col gap-6 border-t-accent-500"
-      onPointerDownCapture={onPointerDownCapture}
+      onFocusCapture={tutored ? () => activateQuestion(id) : undefined}
+      onPointerDownCapture={(event) => {
+        if (tutored) activateQuestion(id);
+        onPointerDownCapture?.(event);
+      }}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h3 id={`${id}-heading`} tabIndex={-1} className="font-mono text-mono-label font-normal text-ink-faint uppercase outline-none">
-          {heading ?? `Question ${number} of ${total}`}
+          {label}
         </h3>
         <Eyebrow as="span" className="text-ink-secondary">
           {mode}
         </Eyebrow>
       </div>
       {children}
+      {tutored && (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <button type="button" onClick={askTutor} className={QUIET}>
+            Ask the tutor about this question
+          </button>
+        </div>
+      )}
     </section>
   );
 }

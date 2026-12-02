@@ -164,3 +164,10 @@ export const AlertIcon = (p: IconProps) => (
     <path d="M10 8.5v3.5M10 13.75v.25" />
   </Icon>
 );
+
+/** A speech bubble: the tutor. Axiom's, on Bedrock's 20 px grid. */
+export const SpeechIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3.125 3.75h13.75v9.375h-7.5L5.625 16.25v-3.125h-2.5z" />
+  </Icon>
+);
