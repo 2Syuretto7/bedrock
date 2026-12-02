@@ -222,7 +222,10 @@ last = "Lovelace"
 initials = first[0] + "." + last[0] + "."
 print(initials)
 `,
-    hints: [],
+    hints: [
+      "first[0] is the first letter of first.",
+      "Join the letters and the full stops with +.",
+    ],
   }),
   written({
     id: "ix-write-date",
@@ -256,7 +259,11 @@ month = int(date[5:7])
 day = int(date[8:10])
 print(f"Day {day} of month {month}, {year}")
 `,
-    hints: [],
+    hints: [
+      "The year is the first four characters, indexes 0 to 3.",
+      "Count the indexes of the month and the day, past each dash.",
+      "int turns each slice into a number.",
+    ],
   }),
   written({
     id: "ix-write-mask",
@@ -288,6 +295,10 @@ card = "4111222233334444"
 masked = "*" * (len(card) - 4) + card[-4:]
 print(masked)
 `,
-    hints: [],
+    hints: [
+      "card[-4:] is the last four characters.",
+      "A string times a number repeats it: \"*\" * 3 is \"***\".",
+      "How many stars are needed? Use len.",
+    ],
   }),
 ];
