@@ -660,6 +660,32 @@ const more: Generator[] = [
     },
   }),
   slow({
+    id: "num.identities.undo",
+    concept: "num.identities",
+    slot: "laws-which-law",
+    make(rng) {
+      const [x, a, b] = [nz(rng, -40, 40), rng.int(2, 60), rng.pick([2, 3, 4, 5, -2, -3])];
+      return number(`Start with a number. Add ${a}, multiply by 1, add $-${a}$, multiply by $${b}$, then add 0. The result is $${x * b}$. What was the number you started with?`, x, {
+        explanation: `Adding ${a} and then −${a} adds 0 overall, and multiplying by 1 or adding 0 changes nothing. So the only real step is multiplying by ${b}, and ${x * b} ÷ ${b} = ${x}.`,
+        hints: ["Cross out every step that changes nothing.", "Which step is left, and how do you undo it?"],
+        check: `${x * b} / ${br(b)}`,
+      });
+    },
+  }),
+  slow({
+    id: "num.sign-proof.bracket-value",
+    concept: "num.sign-proof",
+    slot: "laws-which-law",
+    make(rng) {
+      const [a, b, c] = [rng.int(2, 9), rng.int(1, 20), rng.int(1, 20)];
+      return number(`The distributive law turns $(-${a}) \\times (${b} - ${c})$ into $(-${a}) \\times ${b} + (-${a}) \\times (-${c})$. Work out the value.`, -a * (b - c), {
+        explanation: `(−${a}) × ${b} = −${a * b}, and (−${a}) × (−${c}) = ${a * c}, since a minus times a minus is a plus. So the value is −${a * b} + ${a * c} = ${signed(-a * (b - c))}, the same as (−${a}) × ${signed(b - c)}.`,
+        hints: ["Work out each product separately.", "What sign does a minus times a minus give?"],
+        check: `(-${a}) * ${b} + (-${a}) * (-${c})`,
+      });
+    },
+  }),
+  slow({
     id: "num.sign-proof.what-if",
     concept: "num.sign-proof",
     slot: "laws-which-law",
