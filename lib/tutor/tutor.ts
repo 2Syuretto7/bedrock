@@ -121,7 +121,13 @@ export async function guardDraft(
 ): Promise<Verdict> {
   const leak = codeLeak(
     draft,
-    { answer: question.key, options: question.options, solution: question.solution, starterCode: question.starterCode },
+    {
+      answer: question.key,
+      options: question.options,
+      solution: question.solution,
+      starterCode: question.starterCode,
+      proof: question.kind === "written",
+    },
     question.prompt,
   );
   if (leak) return { ok: false, level: 4, reason: `The draft ${leak}.` };

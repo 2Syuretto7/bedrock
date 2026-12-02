@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { BANKS } from "@/content/bank";
 import { LESSONS } from "@/content/lessons";
 import { BODIES } from "@/content/lessons/bodies";
-import { isCode } from "@/engine/learn/items";
+import { isCode, isWritten } from "@/engine/learn/items";
 import { seeded } from "@/engine/review/random";
 import { lessonText } from "@/lib/tutor/lesson-text";
 
@@ -30,6 +30,13 @@ describe.each(Object.values(LESSONS))("the tutor's text of $id", (lesson) => {
   it("never carries an explanation or a model program", () => {
     for (const template of BANKS[lesson.id]) {
       const item = template.make(seeded(1));
+      if (isWritten(item)) {
+        // No line of a model proof, beyond what any proof of the claim would say.
+        for (const line of item.solution.split("\n").filter((l) => l.trim().length >= 40)) {
+          expect(text.body, `${template.id}: ${line}`).not.toContain(line.trim());
+        }
+        continue;
+      }
       if (!isCode(item)) {
         expect(text.body, template.id).not.toContain(item.explanation);
         continue;

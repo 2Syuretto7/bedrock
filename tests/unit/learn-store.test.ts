@@ -14,7 +14,8 @@ import { LESSONS } from "@/content/lessons";
 import { conceptState, itemInstances, lessonProgress, practiceSets, problemReports } from "@/db/schema";
 import type { Answer, AnswerKey } from "@/engine/assess/answers";
 import { decide } from "@/engine/learn/engine";
-import { isCode, type BankItem } from "@/engine/learn/items";
+import { isCode, isWritten, type BankItem, type WrittenItem } from "@/engine/learn/items";
+import { storedGrading, type Grade } from "@/lib/assess/grade";
 import { REVIEWS_PER_LESSON } from "@/engine/learn/review";
 import { setShape } from "@/engine/learn/select";
 import { STARTING_MARGIN } from "@/engine/learn/mastery";
@@ -32,6 +33,7 @@ import {
   peekItem,
   readSet,
   recordDecision,
+  recordAppeal,
   reportProblem,
   revealHint,
   revealSolution,
@@ -85,10 +87,39 @@ function wrongAnswer(key: AnswerKey): Answer {
   }
 }
 
-/** Answers a question right: the key for a quick one, a full test run for code. */
+/** A grading of a proof, as the grader would give it: every criterion at one score, and perhaps a failing line. */
+function gradeOf(item: WrittenItem, score: 0 | 1 | 2, failsAt: number | null = null): Grade {
+  const criteria = item.rubric.map((r) => ({ id: r.criterion, label: r.criterion, score, reason: "Because." }));
+  const correct = score === 2 && failsAt === null;
+  return {
+    criteria,
+    failure: failsAt === null ? null : { line: failsAt, kind: "unjustified-step", why: "No reason is given." },
+    confidence: "high",
+    summary: correct ? "Complete." : "There is a gap.",
+    score: score / 2,
+    correct,
+    model: "test",
+    costUsd: 0,
+  };
+}
+
+/** A proof's grading as the action hands it to the store. */
+function marked(item: WrittenItem, grade: Grade) {
+  return {
+    ...marking,
+    marked: {
+      correct: grade.correct,
+      message: grade.correct ? "Correct." : "Not yet.",
+      feedback: storedGrading(item, { shown: grade, gradings: [grade], flagged: false }),
+    },
+  };
+}
+
+/** Answers a question right: the key for a quick one, a full test run for code, a passing grade for a proof. */
 async function solve(item: SetItemState, durationMs = 5_000) {
   const bank = item.item as BankItem;
   if (isCode(bank)) return submitCodeRun(db, item.instanceId, { passed: 3, total: 3, code: bank.solution }, marking);
+  if (isWritten(bank)) return submitAnswer(db, item.instanceId, { kind: "written", text: bank.solution }, durationMs, marked(bank, gradeOf(bank, 2)));
   return submitAnswer(db, item.instanceId, rightAnswer(bank.key), durationMs, marking);
 }
 
@@ -193,6 +224,7 @@ describe("the first lesson", () => {
     await expect(revealSolution(db, toReveal.instanceId, marking)).rejects.toBeInstanceOf(NotAllowed);
     const bank = toReveal.item as BankItem;
     if (isCode(bank)) await submitCodeRun(db, toReveal.instanceId, { passed: 0, total: 3, code: "pass" }, marking);
+    else if (isWritten(bank)) await submitAnswer(db, toReveal.instanceId, { kind: "written", text: "No." }, 4_000, marked(bank, gradeOf(bank, 0, 1)));
     else await submitAnswer(db, toReveal.instanceId, wrongAnswer(bank.key), 4_000, marking);
     const shown = await revealSolution(db, toReveal.instanceId, marking);
     expect(shown.item).toEqual(bank);
@@ -271,6 +303,81 @@ describe("the next lesson", () => {
     const [old] = await db.select().from(practiceSets).where(eq(practiceSets.id, Number(before)));
     expect(old.completedAt).not.toBeNull();
     expect(await latestLessonSetId(db, second)).toBe(again);
+  });
+});
+
+describe("a proof", () => {
+  const later = new Date("2026-12-05T09:00:00Z");
+  const withProofs = graph.lessons.find((l) => BANK.some((t) => t.proof && LESSONS[l.id].teaches.some((c) => c.id === t.concept)))!;
+  const teaches = LESSONS[withProofs.id].teaches.map((c) => c.id);
+  let setOf: string;
+
+  /** Practise again on a lesson with proofs: every set with slow questions carries one. */
+  async function freshProof() {
+    setOf = (await createPracticeSet(db, { context: "review", purpose: "deepen", lessonId: withProofs.id, conceptIds: teaches, reviewsBesides: teaches }, deps, later))!;
+    const proofs = (await readSet(db, setOf))!.items.filter((i) => isWritten(i.item as BankItem));
+    expect(proofs).toHaveLength(1);
+    return proofs[0];
+  }
+
+  const proof = (i: SetItemState) => i.item as WrittenItem;
+  /** Reasoning ability on the idea, or where it starts before any attempt. */
+  const ability = async (concept: string) =>
+    (await loadProgress(db)).get(concept)?.reasoningTheta ?? graph.typical.get(concept)!.reasoning + STARTING_MARGIN;
+  let p: SetItemState;
+
+  it("is served once in a set, and answered only through its grader", async () => {
+    p = await freshProof();
+    await expect(submitAnswer(db, p.instanceId, { kind: "written", text: "Because." }, 60_000, marking)).rejects.toBeInstanceOf(NotAllowed);
+    // A quick question is not graded.
+    const quick = (await readSet(db, setOf))!.items.find((i) => !isWritten(i.item as BankItem) && !isCode(i.item as BankItem))!;
+    await expect(
+      submitAnswer(db, quick.instanceId, rightAnswer((quick.item as Exclude<BankItem, { solution: string }>).key), 4_000, marked(proof(p), gradeOf(proof(p), 2))),
+    ).rejects.toBeInstanceOf(NotAllowed);
+  });
+
+  it("keeps the grading, and a gap in a first proof lowers ability", async () => {
+    const before = await ability(p.concept);
+    const r = await submitAnswer(db, p.instanceId, { kind: "written", text: "A step.\nAnother." }, 60_000, marked(proof(p), gradeOf(proof(p), 1, 2)), later);
+    expect(r).toMatchObject({ first: true, solved: false });
+    expect(r.result.score).toBeCloseTo(0.5);
+    expect((await loadProgress(db)).get(p.concept)!.reasoningTheta).toBeLessThan(before);
+    const peek = await peekItem(db, p.instanceId);
+    expect(peek).toMatchObject({ open: true, appealed: false });
+    expect(peek.attempts).toHaveLength(1);
+    expect(peek.attempts[0].grading).toMatchObject({ correct: false, rawScore: 0.5, shown: { failure: { line: 2 } } });
+  });
+
+  it("raises the mark on a fresh grading that finds the proof right, and corrects the first answer", async () => {
+    const { attempts } = await peekItem(db, p.instanceId);
+    const before = await ability(p.concept);
+    const outcome = await recordAppeal(db, p.instanceId, attempts[0].id, { note: "Line 2 names its law.", grade: gradeOf(proof(p), 2) }, marking, later);
+    expect(outcome).toMatchObject({ raised: true, solved: true, shown: { correct: true, appeal: { outcome: "raised", note: "Line 2 names its law." } } });
+    expect(outcome.credited).toBeGreaterThan(0.5);
+    expect((await loadProgress(db)).get(p.concept)!.reasoningTheta).toBeGreaterThan(before);
+    expect(await peekItem(db, p.instanceId)).toMatchObject({ solved: true, appealed: true });
+    // Once is all: the question is solved now, and a second appeal is refused.
+    await expect(recordAppeal(db, p.instanceId, attempts[0].id, { note: "", grade: gradeOf(proof(p), 2) }, marking)).rejects.toBeInstanceOf(NotAllowed);
+  });
+
+  it("keeps the mark when the fresh grading agrees, and allows no second", async () => {
+    const q = await freshProof();
+    await submitAnswer(db, q.instanceId, { kind: "written", text: "No." }, 60_000, marked(proof(q), gradeOf(proof(q), 0, 1)), later);
+    const { attempts } = await peekItem(db, q.instanceId);
+    const outcome = await recordAppeal(db, q.instanceId, attempts[0].id, { note: "", grade: gradeOf(proof(q), 0, 1) }, marking, later);
+    expect(outcome).toMatchObject({ raised: false, solved: false, shown: { appeal: { outcome: "upheld" } } });
+    expect(await peekItem(db, q.instanceId)).toMatchObject({ solved: false, appealed: true });
+    await expect(recordAppeal(db, q.instanceId, attempts[0].id, { note: "", grade: gradeOf(proof(q), 2) }, marking)).rejects.toBeInstanceOf(NotAllowed);
+    await expect(recordAppeal(db, q.instanceId, "999999", { note: "", grade: gradeOf(proof(q), 2) }, marking)).rejects.toBeInstanceOf(NotFound);
+  });
+
+  it("shows its solution unanswered only when it cannot be graded", async () => {
+    const q = await freshProof();
+    const quick = (await readSet(db, setOf))!.items.find((i) => !isWritten(i.item as BankItem) && !isCode(i.item as BankItem))!;
+    await expect(revealSolution(db, quick.instanceId, { ...marking, allowUnanswered: true })).rejects.toBeInstanceOf(NotAllowed);
+    await expect(revealSolution(db, q.instanceId, marking)).rejects.toBeInstanceOf(NotAllowed);
+    const shown = await revealSolution(db, q.instanceId, { ...marking, allowUnanswered: true });
+    expect(shown.item).toEqual(q.item);
   });
 });
 

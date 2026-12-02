@@ -1,4 +1,5 @@
 import "server-only";
+import { proof } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 /** The questions written for Division with remainders, each served as written. */
@@ -125,5 +126,126 @@ print(divmod(100, 7))
       "The last digit is the remainder mod 10.",
       "Work out the last digits of 7, 7², 7³, 7⁴, … using only last digits, and look for a cycle.",
     ],
+  }),
+  written({
+    id: "div-proof-sum",
+    concept: "num.divisibility",
+    mode: "reasoning",
+    difficulty: 0.6,
+    slot: "div-digit-sum",
+    ...proof("Prove that for whole numbers $d$, $a$ and $b$, if $d \\mid a$ and $d \\mid b$, then $d \\mid (a + b)$.", {
+      rubric: [
+        {
+          criterion: "definitions",
+          guide: "Uses the definition exactly: $d \\mid a$ means $a = qd$ for some integer $q$, with a different letter for the multiplier of $b$.",
+        },
+        {
+          criterion: "justified",
+          guide: "Adds the two equations and takes out the factor $d$ with the distributive law, saying so.",
+        },
+        {
+          criterion: "conclusion",
+          guide: "Notes that the multiplier $q + p$ is an integer, so $a + b$ is a multiple of $d$, and concludes $d \\mid (a + b)$.",
+        },
+      ],
+      solution: [
+        "Since $d \\mid a$, there is an integer $q$ with $a = qd$.",
+        "Since $d \\mid b$, there is an integer $p$ with $b = pd$.",
+        "Adding, $a + b = qd + pd = (q + p)d$, by the distributive law.",
+        "$q + p$ is an integer, since a sum of integers is an integer.",
+        "So $a + b$ is an integer multiple of $d$, which means $d \\mid (a + b)$.",
+      ].join("\n"),
+      anchors: [
+        {
+          label: "complete",
+          answer: "Write $a = qd$ and $b = pd$ for integers $q$ and $p$.\nThen $a + b = (q + p)d$ by the distributive law.\n$q + p$ is an integer, so $d \\mid (a + b)$.",
+          scores: { definitions: 2, justified: 2, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "one letter for both multipliers",
+          answer: "Write $a = qd$ and $b = qd$.\nThen $a + b = 2qd$, so $d \\mid (a + b)$.",
+          scores: { definitions: 0, justified: 1, conclusion: 1 },
+          failsAt: 1,
+          failure: "equivocation",
+        },
+        {
+          label: "one example",
+          answer: "$3 \\mid 6$ and $3 \\mid 9$, and $3 \\mid 15$.\nSo it is always true.",
+          scores: { definitions: 0, justified: 0, conclusion: 0 },
+          failsAt: 2,
+          failure: "quantifier-slip",
+        },
+      ],
+      hints: [
+        "Write what d divides a means as an equation.",
+        "Use a different letter for the multiplier of b.",
+        "Add the two equations and look for a common factor.",
+      ],
+    }),
+  }),
+  written({
+    id: "div-proof-squares",
+    concept: "num.modular",
+    mode: "reasoning",
+    difficulty: 1.2,
+    slot: "div-last-digit",
+    ...proof("Prove that the square of every whole number leaves remainder 0 or 1 when divided by 4.", {
+      rubric: [
+        {
+          criterion: "cases",
+          guide: "Covers every whole number, usually by splitting into even, $n = 2k$, and odd, $n = 2k + 1$, and handles both cases.",
+        },
+        {
+          criterion: "justified",
+          guide: "Squares each form correctly and writes the result as 4 times a whole number, plus 0 or plus 1.",
+        },
+        {
+          criterion: "conclusion",
+          guide: "Reads off the remainder by the division theorem in each case, since $0 \\le r < 4$, and concludes it is 0 or 1.",
+        },
+      ],
+      solution: [
+        "Every whole number $n$ is even or odd: $n = 2k$ or $n = 2k + 1$ for a whole number $k$.",
+        "If $n = 2k$, then $n^2 = 4k^2 = 4 \\times k^2 + 0$.",
+        "Since $0 \\le 0 < 4$, the division theorem says the remainder on division by 4 is 0.",
+        "If $n = 2k + 1$, then $n^2 = 4k^2 + 4k + 1 = 4(k^2 + k) + 1$.",
+        "Since $0 \\le 1 < 4$, the remainder is 1.",
+        "In both cases the remainder is 0 or 1.",
+      ].join("\n"),
+      alternatives: ["Split by the remainder of $n$ on division by 4, $n = 4k + r$ with $r = 0, 1, 2$ or $3$, and square each case."],
+      anchors: [
+        {
+          label: "complete",
+          answer: [
+            "Each whole number is $2k$ or $2k + 1$.",
+            "$(2k)^2 = 4k^2$, which leaves remainder 0 on division by 4.",
+            "$(2k + 1)^2 = 4k^2 + 4k + 1 = 4(k^2 + k) + 1$, which leaves remainder 1.",
+            "So every square leaves remainder 0 or 1.",
+          ].join("\n"),
+          scores: { cases: 2, justified: 2, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "even numbers only",
+          answer: "Let $n = 2k$.\nThen $n^2 = 4k^2$, a multiple of 4, so the remainder is 0.",
+          scores: { cases: 0, justified: 2, conclusion: 0 },
+          failsAt: 2,
+          failure: "missing-case",
+        },
+        {
+          label: "a few examples",
+          answer: "$1^2 = 1$, $2^2 = 4$, $3^2 = 9 = 2 \\times 4 + 1$ and $4^2 = 16$.\nThe remainders are 1, 0, 1 and 0, so it is always 0 or 1.",
+          scores: { cases: 0, justified: 1, conclusion: 0 },
+          failsAt: 2,
+          failure: "quantifier-slip",
+        },
+      ],
+      hints: [
+        "Every whole number is even or odd. Write each kind with a letter.",
+        "Square 2k + 1 and group the terms that have a factor of 4.",
+        "What does the division theorem say the remainder is when a number is 4 times something, plus 1?",
+      ],
+    }),
   }),
 ];

@@ -3,12 +3,14 @@
  * practice sets, answers and the Learn decisions. It takes the database as
  * an argument and is free of Next.js, so it is tested against PGlite.
  *
- * Only the first answer to a quick question moves the ability estimate:
- * a learner who answers again after seeing what was wrong is no longer
- * telling us what they knew. A code question is written and run until its
- * tests pass, so it counts once, when it is solved or its solution shown.
+ * Only the first answer to a quick question or a proof moves the ability
+ * estimate: a learner who answers again after seeing what was wrong is no
+ * longer telling us what they knew. A code question is written and run
+ * until its tests pass, so it counts once, when it is solved or its
+ * solution shown. A proof is graded before it reaches this file, which
+ * keeps the grading with the answer, and its one appeal.
  */
-import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import {
   conceptState,
@@ -24,9 +26,11 @@ import {
 import type * as schema from "@/db/schema";
 import { checkAnswer, type Answer, type CheckResult } from "@/engine/assess/answers";
 import type { Decision, LearnerSnapshot, LessonState } from "@/engine/learn/engine";
-import { isCode, type BankItem, type BankTemplate, type Mode } from "@/engine/learn/items";
+import { isCode, isWritten, type BankItem, type BankTemplate, type Mode, type QuickItem } from "@/engine/learn/items";
+import { isStoredGrading, type Grade, type StoredGrading } from "@/lib/assess/grade";
 import {
   applyAttempt,
+  applyCorrection,
   applyReview,
   creditedScore,
   dueAt,
@@ -362,8 +366,14 @@ export type SetItemState = {
   attempts: number;
   /** The credited score of the first answer, once there is one. */
   firstScore: number | null;
+  /** Whether the first answer was right, once there is one: a proof is right at less than full marks. */
+  firstCorrect: boolean | null;
   /** The latest answer, as sent, so a finished question can show it again. */
   lastAnswer: unknown;
+  /** A proof's latest grading, so the page can show it again. */
+  lastGrading: StoredGrading | null;
+  /** A proof has had its one fresh grading. */
+  appealed: boolean;
   solved: boolean;
   revealed: boolean;
   voided: boolean;
@@ -408,7 +418,13 @@ export async function readSet(db: AppDb, setId: string): Promise<SetState | null
     .orderBy(asc(itemInstances.position));
   const attempts = instances.length
     ? await db
-        .select({ instanceId: itemAttempts.instanceId, score: itemAttempts.score, answer: itemAttempts.answer })
+        .select({
+          instanceId: itemAttempts.instanceId,
+          score: itemAttempts.score,
+          answer: itemAttempts.answer,
+          correct: itemAttempts.correct,
+          feedback: itemAttempts.feedback,
+        })
         .from(itemAttempts)
         .where(
           inArray(
@@ -441,7 +457,10 @@ export async function readSet(db: AppDb, setId: string): Promise<SetState | null
         hintsShown: i.hintsShown,
         attempts: mine.length,
         firstScore: isCode(item) ? null : (mine[0]?.score ?? null),
+        firstCorrect: isCode(item) ? null : (mine[0]?.correct ?? null),
         lastAnswer: mine.at(-1)?.answer ?? null,
+        lastGrading: isStoredGrading(mine.at(-1)?.feedback) ? (mine.at(-1)!.feedback as StoredGrading) : null,
+        appealed: mine.some((a) => isStoredGrading(a.feedback) && a.feedback.appeal !== undefined),
         solved: i.solvedAt !== null,
         revealed: i.revealedAt !== null,
         voided: i.voidedAt !== null,
@@ -481,12 +500,16 @@ export type ItemPeek = {
   hintsShown: number;
   tutorHintLevel: number;
   finished: boolean;
+  /** Its set is still open, so it can still be answered. */
+  open: boolean;
   solved: boolean;
   /** Its worked solution has been shown. */
   revealed: boolean;
   /** Its place in the set, as the page names it: "Question 3 of 9" or "Review 2 of 3". */
   label: string;
-  attempts: { answer: unknown; correct: boolean; score: number }[];
+  attempts: { id: string; answer: unknown; correct: boolean; score: number; grading: StoredGrading | null }[];
+  /** A proof has had its one fresh grading. */
+  appealed: boolean;
 };
 
 /** Reads a question as it stands, without locking it, for the tutor and for the page. */
@@ -494,7 +517,7 @@ export async function peekItem(db: AppDb, instanceId: string): Promise<ItemPeek>
   const id = asId(instanceId);
   if (id === null) throw new NotFound("No such question");
   const [row] = await db
-    .select({ instance: itemInstances, lessonId: practiceSets.lessonId })
+    .select({ instance: itemInstances, lessonId: practiceSets.lessonId, setCompletedAt: practiceSets.completedAt })
     .from(itemInstances)
     .innerJoin(practiceSets, eq(itemInstances.setId, practiceSets.id))
     .where(eq(itemInstances.id, id));
@@ -502,7 +525,13 @@ export async function peekItem(db: AppDb, instanceId: string): Promise<ItemPeek>
   const i = row.instance;
   const [attempts, siblings] = await Promise.all([
     db
-      .select({ answer: itemAttempts.answer, correct: itemAttempts.correct, score: itemAttempts.score })
+      .select({
+        id: itemAttempts.id,
+        answer: itemAttempts.answer,
+        correct: itemAttempts.correct,
+        score: itemAttempts.score,
+        feedback: itemAttempts.feedback,
+      })
       .from(itemAttempts)
       .where(eq(itemAttempts.instanceId, id))
       .orderBy(asc(itemAttempts.submittedAt), asc(itemAttempts.id)),
@@ -525,10 +554,18 @@ export async function peekItem(db: AppDb, instanceId: string): Promise<ItemPeek>
     hintsShown: i.hintsShown,
     tutorHintLevel: i.tutorHintLevel,
     finished: isFinished(i),
+    open: row.setCompletedAt === null,
     solved: i.solvedAt !== null,
     revealed: i.revealedAt !== null,
     label,
-    attempts,
+    attempts: attempts.map((a) => ({
+      id: String(a.id),
+      answer: a.answer,
+      correct: a.correct,
+      score: a.score,
+      grading: isStoredGrading(a.feedback) ? a.feedback : null,
+    })),
+    appealed: attempts.some((a) => isStoredGrading(a.feedback) && a.feedback.appeal !== undefined),
   };
 }
 
@@ -579,13 +616,22 @@ async function applyFirst(tx: Tx, instance: InstanceRow, score: number, hintLeve
   await saveProgress(tx, instance.concept, next, now);
 }
 
-/** Marks an answer to a quick question, on the server, and records it. */
+/**
+ * A proof's grading, made before the answer is recorded (lib/assess/grade.ts):
+ * the shown grade's verdict and mark, and everything kept about it.
+ */
+export type Marked = { correct: boolean; message: string; feedback: StoredGrading };
+
+/**
+ * Marks an answer, on the server, and records it: a quick question against
+ * its key, a proof by the grading it was given.
+ */
 export async function submitAnswer(
   db: AppDb,
   instanceId: string,
   answer: Answer,
   durationMs: number | null,
-  deps: { typical: Map<string, TypicalDifficulty> },
+  deps: { typical: Map<string, TypicalDifficulty>; marked?: Marked },
   now = new Date(),
 ): Promise<Submission> {
   return db.transaction(async (tx) => {
@@ -593,8 +639,12 @@ export async function submitAnswer(
     const item = instance.item as BankItem;
     if (isFinished(instance)) throw new NotAllowed("This question is finished");
     if (isCode(item)) throw new NotAllowed("A code question is answered by its tests");
+    if (isWritten(item) !== Boolean(deps.marked)) throw new NotAllowed("A proof is answered through its grader");
 
-    const result = checkAnswer(item.key, answer);
+    const result: CheckResult = deps.marked
+      ? { correct: deps.marked.correct, message: deps.marked.message }
+      : checkAnswer((item as QuickItem).key, answer);
+    const raw = deps.marked ? deps.marked.feedback.rawScore : result.correct ? 1 : 0;
     const hintLevel = hintLevelOf(instance);
     const [{ n: before }] = await tx
       .select({ n: count() })
@@ -604,7 +654,7 @@ export async function submitAnswer(
     const duration =
       durationMs !== null && Number.isFinite(durationMs) ? Math.round(Math.max(0, Math.min(MAX_DURATION_MS, durationMs))) : null;
     const score = creditedScore({
-      score: result.correct ? 1 : 0,
+      score: raw,
       hintLevel,
       mode: instance.mode,
       durationMs: duration,
@@ -618,9 +668,11 @@ export async function submitAnswer(
       correct: result.correct,
       hintLevel,
       durationMs: duration,
+      feedback: deps.marked?.feedback ?? null,
       submittedAt: now,
     });
     if (first) await applyFirst(tx, instance, score, hintLevel, deps.typical, now);
+    if (deps.marked) await reviewWeakConcepts(tx, deps.marked.feedback.weakConcepts, instance.concept, now);
 
     let setFinished = false;
     if (result.correct) {
@@ -628,6 +680,123 @@ export async function submitAnswer(
       setFinished = await finishIfDone(tx, instance.setId, now);
     }
     return { result: { ...result, score }, first, solved: result.correct, setFinished };
+  });
+}
+
+/** Mastered ideas a proof's rubric found missing come back for review soon, as in Axiom. */
+async function reviewWeakConcepts(tx: Tx, concepts: string[], practised: string, now: Date) {
+  for (const conceptId of concepts) {
+    if (conceptId === practised) continue;
+    const row = await lockProgress(tx, conceptId);
+    if (!row?.masteredAt) continue;
+    await saveProgress(tx, conceptId, applyReview(toProgress(row), 0, now), now);
+  }
+}
+
+export type AppealOutcome = {
+  /** The fresh grading raised the mark. */
+  raised: boolean;
+  /** The appealed answer's credited score now. */
+  credited: number;
+  solved: boolean;
+  setFinished: boolean;
+  /** The grading the learner now sees. */
+  shown: StoredGrading;
+};
+
+/**
+ * "I think this is right": a proof's latest answer, graded afresh at higher
+ * effort with the learner's note, once per question, as in Axiom. A higher
+ * mark replaces the old one; if the appealed answer was the first, ability
+ * moves by the difference. Right now means solved.
+ */
+export async function recordAppeal(
+  db: AppDb,
+  instanceId: string,
+  attemptId: string,
+  appeal: { note: string; grade: Grade },
+  deps: { typical: Map<string, TypicalDifficulty> },
+  now = new Date(),
+): Promise<AppealOutcome> {
+  return db.transaction(async (tx) => {
+    const instance = await lockOpenItem(tx, instanceId);
+    if (!isWritten(instance.item as BankItem)) throw new NotAllowed("Only a proof can be graded afresh");
+    if (isFinished(instance)) throw new NotAllowed("This question is finished");
+
+    const attempts = await tx
+      .select()
+      .from(itemAttempts)
+      .where(eq(itemAttempts.instanceId, instance.id))
+      .orderBy(asc(itemAttempts.submittedAt), asc(itemAttempts.id));
+    const target = attempts.find((a) => String(a.id) === attemptId);
+    if (!target || !isStoredGrading(target.feedback)) throw new NotFound("No such grading");
+    if (attempts.some((a) => isStoredGrading(a.feedback) && a.feedback.appeal)) {
+      throw new NotAllowed("This question has had its fresh grading");
+    }
+    const stored = target.feedback;
+    if (stored.correct) throw new NotAllowed("This answer is already right");
+
+    const raised = appeal.grade.correct !== stored.correct ? appeal.grade.correct : appeal.grade.score > stored.rawScore;
+    const record = { note: appeal.note, grade: appeal.grade, outcome: raised ? ("raised" as const) : ("upheld" as const), at: now.toISOString() };
+
+    if (!raised) {
+      const kept: StoredGrading = { ...stored, appeal: record };
+      await tx.update(itemAttempts).set({ feedback: kept }).where(eq(itemAttempts.id, target.id));
+      return { raised, credited: target.score, solved: false, setFinished: false, shown: kept };
+    }
+
+    const credited = creditedScore({
+      score: appeal.grade.score,
+      hintLevel: target.hintLevel,
+      mode: instance.mode,
+      durationMs: target.durationMs,
+      targetSeconds: instance.seconds,
+    });
+    const feedback: StoredGrading = {
+      ...stored,
+      rawScore: appeal.grade.score,
+      correct: appeal.grade.correct,
+      shown: appeal.grade,
+      appeal: record,
+    };
+    await tx
+      .update(itemAttempts)
+      .set({ score: credited, correct: appeal.grade.correct, feedback })
+      .where(eq(itemAttempts.id, target.id));
+
+    // Only the first answer moved ability, so only its correction does.
+    if (attempts[0]?.id === target.id) {
+      const row = await lockProgress(tx, instance.concept);
+      if (row) {
+        const [{ n: before }] = await tx
+          .select({ n: sql<number>`count(distinct ${itemInstances.id})::int` })
+          .from(itemInstances)
+          .innerJoin(itemAttempts, eq(itemAttempts.instanceId, itemInstances.id))
+          .where(
+            and(
+              eq(itemInstances.concept, instance.concept),
+              eq(itemInstances.mode, instance.mode),
+              // Through the column, so the time reaches the driver as the column stores it.
+              lt(itemAttempts.submittedAt, target.submittedAt),
+            ),
+          );
+        const typical = deps.typical.get(instance.concept) ?? { fluency: 0, reasoning: 0 };
+        const next = applyCorrection(
+          toProgress(row),
+          { mode: instance.mode, delta: credited - target.score, attemptsBefore: Number(before) },
+          typical,
+          now,
+        );
+        await saveProgress(tx, instance.concept, next, now);
+      }
+    }
+
+    let setFinished = false;
+    if (appeal.grade.correct) {
+      await tx.update(itemInstances).set({ solvedAt: now }).where(eq(itemInstances.id, instance.id));
+      setFinished = await finishIfDone(tx, instance.setId, now);
+    }
+    return { raised, credited, solved: appeal.grade.correct, setFinished, shown: feedback };
   });
 }
 
@@ -674,7 +843,11 @@ export async function submitCodeRun(
 export async function revealSolution(
   db: AppDb,
   instanceId: string,
-  deps: { typical: Map<string, TypicalDifficulty> },
+  deps: {
+    typical: Map<string, TypicalDifficulty>;
+    /** A proof that cannot be graded just now may show its solution unanswered, as in Axiom. */
+    allowUnanswered?: boolean;
+  },
   now = new Date(),
 ): Promise<{ item: BankItem; setFinished: boolean }> {
   return db.transaction(async (tx) => {
@@ -682,7 +855,7 @@ export async function revealSolution(
     const item = instance.item as BankItem;
     if (isFinished(instance)) return { item, setFinished: false };
     const [{ n }] = await tx.select({ n: count() }).from(itemAttempts).where(eq(itemAttempts.instanceId, instance.id));
-    if (n === 0) throw new NotAllowed("Answer once before seeing the solution");
+    if (n === 0 && !(deps.allowUnanswered && isWritten(item))) throw new NotAllowed("Answer once before seeing the solution");
     if (isCode(item)) await applyFirst(tx, instance, 0, hintLevelOf(instance), deps.typical, now);
     await tx.update(itemInstances).set({ revealedAt: now }).where(eq(itemInstances.id, instance.id));
     return { item, setFinished: await finishIfDone(tx, instance.setId, now) };

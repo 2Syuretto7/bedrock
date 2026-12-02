@@ -1,4 +1,5 @@
 import "server-only";
+import { proof } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 /** The questions written for Ratios and proportion, each served as written. */
@@ -141,5 +142,123 @@ export const questions = [
     key: { kind: "number", value: 1.6 },
     explanation: "Each centimetre on the map is 50,000 cm on the ground, so 3.2 cm is 3.2 × 50,000 = 160,000 cm. That is 1,600 m, or 1.6 km.",
     hints: ["Multiply the map length by 50,000.", "100 cm make a metre and 1,000 m make a kilometre."],
+  }),
+  written({
+    id: "ra-proof-part-whole",
+    concept: "num.ratios",
+    mode: "reasoning",
+    difficulty: 0.7,
+    slot: "ra-part-whole",
+    ...proof("Cats and dogs are in the ratio $a : b$, with $a$ and $b$ positive. Prove that the cats make up $\\frac{a}{a + b}$ of the animals.", {
+      rubric: [
+        {
+          criterion: "definitions",
+          guide: "Uses what the ratio means: the numbers of cats and dogs are $ka$ and $kb$ for one positive number $k$, not $a$ and $b$ themselves.",
+        },
+        {
+          criterion: "justified",
+          guide: "Writes the cats' share as the part over the whole, $\\frac{ka}{ka + kb}$, and takes out $k$ with the distributive law.",
+        },
+        {
+          criterion: "conclusion",
+          guide: "Cancels $k$ by equivalent fractions, saying it is not 0, to reach $\\frac{a}{a + b}$.",
+        },
+      ],
+      solution: [
+        "A ratio keeps its meaning when both parts are multiplied by the same number, so if there are $C$ cats and $D$ dogs with $C : D = a : b$, then $C = ka$ and $D = kb$ for one positive number $k$.",
+        "The cats make up $\\frac{C}{C + D}$ of the animals: the part over the whole.",
+        "$\\frac{C}{C + D} = \\frac{ka}{ka + kb} = \\frac{ka}{k(a + b)}$, by the distributive law.",
+        "Since $k$ is not 0, dividing top and bottom by $k$ gives an equivalent fraction: $\\frac{ka}{k(a + b)} = \\frac{a}{a + b}$.",
+        "So the cats make up $\\frac{a}{a + b}$ of the animals.",
+      ].join("\n"),
+      anchors: [
+        {
+          label: "complete",
+          answer: [
+            "If cats : dogs $= a : b$, there are $ka$ cats and $kb$ dogs for some $k > 0$.",
+            "The cats' share is $\\frac{ka}{ka + kb} = \\frac{ka}{k(a + b)}$.",
+            "Cancel $k \\ne 0$: the share is $\\frac{a}{a + b}$.",
+          ].join("\n"),
+          scores: { definitions: 2, justified: 2, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "treats the ratio as the fraction",
+          answer: "The ratio is $a : b$, so the cats are $\\frac{a}{b}$ of the animals.",
+          scores: { definitions: 0, justified: 0, conclusion: 0 },
+          failsAt: 1,
+          failure: "equivocation",
+        },
+        {
+          label: "assumes exactly a cats and b dogs",
+          answer: "Say there are $a$ cats and $b$ dogs.\nThen there are $a + b$ animals, so the cats are $\\frac{a}{a + b}$ of them.",
+          scores: { definitions: 1, justified: 1, conclusion: 1 },
+          failsAt: 1,
+          failure: "missing-case",
+        },
+      ],
+      hints: [
+        "If the ratio is a : b, how can the actual numbers of cats and dogs be written?",
+        "A fraction of the animals is a part over the whole.",
+        "Look for a common factor on the top and the bottom.",
+      ],
+    }),
+  }),
+  written({
+    id: "ra-proof-proportion",
+    concept: "num.proportion",
+    mode: "reasoning",
+    difficulty: 0.6,
+    slot: "ra-rate",
+    ...proof("Suppose $y$ is directly proportional to $x$. Prove that multiplying $x$ by any number $m$ multiplies $y$ by $m$ too.", {
+      rubric: [
+        {
+          criterion: "definitions",
+          guide: "Uses the definition: $y = kx$ for a fixed number $k$ that does not change when $x$ does.",
+        },
+        {
+          criterion: "justified",
+          guide: "Works out the new $y$ as $k(mx)$ and rearranges it to $m(kx)$, naming the associative and commutative laws.",
+        },
+        {
+          criterion: "conclusion",
+          guide: "Concludes that the new $y$ is $m$ times the old one, for every number $m$.",
+        },
+      ],
+      solution: [
+        "Since $y$ is directly proportional to $x$, $y = kx$ for a fixed number $k$.",
+        "When $x$ becomes $mx$, $k$ stays the same, so the new $y$ is $k \\times (mx)$.",
+        "$k \\times (mx) = (k \\times m) \\times x = (m \\times k) \\times x = m \\times (kx)$, by the associative and commutative laws.",
+        "And $kx$ is the old $y$, so the new $y$ is $m$ times the old $y$.",
+        "Nothing here depended on which number $m$ is, so it holds for every $m$.",
+      ].join("\n"),
+      anchors: [
+        {
+          label: "complete",
+          answer: "$y = kx$ with $k$ fixed.\nThe new $y$ is $k(mx) = m(kx)$, by the associative and commutative laws.\nThat is $m$ times the old $y$, whatever $m$ is.",
+          scores: { definitions: 2, justified: 2, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "doubling only",
+          answer: "If $x$ doubles, $y = k \\times 2x = 2kx$, so $y$ doubles.\nSo multiplying $x$ by anything multiplies $y$ by it.",
+          scores: { definitions: 2, justified: 1, conclusion: 0 },
+          failsAt: 2,
+          failure: "quantifier-slip",
+        },
+        {
+          label: "asserts it from the ratio",
+          answer: "$y = kx$, so $\\frac{y}{x} = k$.\nIf $x$ is multiplied by $m$, so is $y$, because the ratio stays the same.",
+          scores: { definitions: 1, justified: 0, conclusion: 1 },
+          failsAt: 2,
+          failure: "unjustified-step",
+        },
+      ],
+      hints: [
+        "Write what directly proportional means as an equation.",
+        "Put mx in place of x. What stays the same?",
+        "Rearrange k × (mx) so that kx appears.",
+      ],
+    }),
   }),
 ];

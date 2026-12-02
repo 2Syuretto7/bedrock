@@ -10,7 +10,8 @@ import { AiRefusal, AiTruncated, AiUnavailable } from "@/lib/ai/call";
 import { hasAi } from "@/lib/ai/client";
 import { LESSONS, lessonSpec } from "@/content/lessons";
 import { isSolid } from "@/engine/learn/mastery";
-import { isCode, type BankItem } from "@/engine/learn/items";
+import { CRITERIA } from "@/engine/assess/rubric";
+import { isCode, isWritten, type BankItem } from "@/engine/learn/items";
 import { db } from "@/lib/db";
 import { latestLessonSetId, lessonStates, loadProgress, NotFound, peekItem, readSet, type AppDb } from "@/lib/learn/store";
 import { inLessonOrder } from "@/lib/learn/view";
@@ -46,6 +47,17 @@ function questionMaterial(item: BankItem): QuestionMaterial {
   if (isCode(item)) {
     return { prompt: shownPrompt(item), kind: "code", key: null, solution: item.solution, starterCode: item.question.starterCode, hints: item.hints };
   }
+  if (isWritten(item)) {
+    const criteria = CRITERIA[item.question.genre];
+    return {
+      prompt: shownPrompt(item),
+      kind: "written",
+      key: null,
+      solution: item.solution,
+      rubric: item.rubric.map((r) => `${criteria[r.criterion]?.label ?? r.criterion}: ${r.guide}`),
+      hints: item.hints,
+    };
+  }
   return {
     prompt: shownPrompt(item),
     kind: item.question.kind,
@@ -62,6 +74,7 @@ const KIND_LABEL: Record<string, string> = {
   choice: "choose one",
   output: "what it prints",
   code: "write the code",
+  written: "write a proof",
 };
 
 const asked = (attrs: string, item: BankItem) =>

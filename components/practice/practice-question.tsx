@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import {
   Fragment,
@@ -16,6 +17,7 @@ import {
 } from "react";
 import {
   answerPracticeItem,
+  appealPracticeItem,
   recordPracticeCodeRun,
   reportPracticeProblem,
   showPracticeHint,
@@ -33,9 +35,15 @@ import { StatusTag } from "@/components/ui/status-tag";
 import { useWorkbench, type TestRun } from "@/components/workbench/workbench";
 import { editorIdOf } from "./practice-store";
 import type { Answer } from "@/engine/assess/answers";
-import type { CodeTask } from "@/engine/learn/items";
+import type { CodeTask, WrittenTask } from "@/engine/learn/items";
 import type { ReviewQuestion } from "@/engine/review/types";
-import type { QuestionView, SolutionView } from "@/lib/learn/view-types";
+import type { GradedView, QuestionView, SolutionView } from "@/lib/learn/view-types";
+
+// A proof's editor and its grading are typeset with KaTeX in the browser, so they load on demand, as in Axiom.
+const WrittenEditor = dynamic(() => import("./written-editor").then((m) => m.WrittenEditor), {
+  loading: () => <div className="min-h-40 border border-input" aria-hidden="true" />,
+});
+const WrittenFeedback = dynamic(() => import("./written-feedback").then((m) => m.WrittenFeedback));
 
 /*
  * One practice question in the flow of a lesson, as Axiom's: a mono label,
@@ -44,7 +52,9 @@ import type { QuestionView, SolutionView } from "@/lib/learn/view-types";
  * server and cost a little credit; after a first answer the worked solution
  * can be shown; a faulty question can be reported and set aside. Only the
  * first answer to a quick question counts. A code question is written in
- * the editor and counts once, when every test passes.
+ * the editor and counts once, when every test passes. A proof is written in
+ * words and maths and graded against its rubric, with a second opinion when
+ * the grade is close, and one fresh grading on appeal.
  */
 
 /** Plain text with `code` between backticks. */
@@ -105,6 +115,7 @@ function useTimeOnScreen(ref: RefObject<HTMLElement | null>, active: boolean) {
 
 function modeLine(view: QuestionView): string {
   if (view.question.kind === "code") return "Slow · write the code";
+  if (view.question.kind === "written") return "Slow · write a proof";
   return view.mode === "fluency" ? `Quick · about ${view.seconds ?? 30} s` : "Slow · take your time";
 }
 
@@ -117,6 +128,8 @@ function useQuestionState(view: QuestionView) {
   const [solved, setSolved] = useState(view.solved);
   const [voided, setVoided] = useState(view.voided);
   const [notice, setNotice] = useState<string | null>(null);
+  /** A proof that cannot be graded, here or any more: its solution is the way on. */
+  const [canReveal, setCanReveal] = useState(false);
   const [pending, startTransition] = useTransition();
   // Finished before the page was drawn: say how it went, since the result is not on show.
   const [earlier] = useState(view.solved || view.revealed || view.voided);
@@ -125,8 +138,8 @@ function useQuestionState(view: QuestionView) {
 
   // The tutor talks about the question last turned to, so it needs to know how each stands.
   useEffect(() => {
-    reportQuestion(view.instanceId, { label: view.label, finished: done, code: view.question.kind === "code" });
-  }, [view.instanceId, view.label, done, view.question.kind]);
+    reportQuestion(view.instanceId, { label: view.label, finished: done, code: view.question.kind === "code", attempts });
+  }, [view.instanceId, view.label, done, view.question.kind, attempts]);
   useEffect(() => () => forgetQuestion(view.instanceId), [view.instanceId]);
 
   /** Finishing a question moves the page on: the count and, at the end, the summary. */
@@ -168,6 +181,8 @@ function useQuestionState(view: QuestionView) {
     voided,
     notice,
     setNotice,
+    canReveal,
+    setCanReveal,
     pending,
     earlier,
     done,
@@ -276,6 +291,8 @@ function Frame({
                 <InlineCode text={solution.explanation} />
               </p>
             </>
+          ) : solution.kind === "written" ? (
+            <Html html={solution.html} className="flex flex-col gap-3 text-body text-ink [&_.katex-display]:overflow-x-auto [&_p]:my-0" />
           ) : (
             <CodeBlock>{solution.code}</CodeBlock>
           )}
@@ -345,7 +362,7 @@ function HelpButtons({ state, attempted, total }: { state: State; attempted: boo
           {state.hints.length === 0 ? "Hint" : `Another hint (${state.hints.length + 1} of ${total})`}
         </Button>
       ) : null}
-      {attempted ? (
+      {attempted || state.canReveal ? (
         <Button type="button" variant="secondary" onClick={state.reveal} disabled={state.pending}>
           Show solution
         </Button>
@@ -522,6 +539,110 @@ function QuickQuestion({ view, question }: { view: QuestionView; question: Revie
   );
 }
 
+function WrittenQuestion({ view, question }: { view: QuestionView; question: WrittenTask }) {
+  const state = useQuestionState(view);
+  const frame = useRef<HTMLElement>(null);
+  const formId = useId();
+  const [text, setText] = useState(view.answer?.kind === "written" ? view.answer.text : "");
+  const [graded, setGraded] = useState<GradedView | null>(view.grading);
+  const [checking, startChecking] = useTransition();
+  const locked = state.over;
+  const resultId = `${formId}-result`;
+  const { setAttempts, setSolved, setSolution, finished, setNotice, setCanReveal } = state;
+
+  const settle = (r: Awaited<ReturnType<typeof answerPracticeItem>>, counted: boolean) => {
+    if (!r.ok) {
+      setNotice(r.message);
+      if (r.canReveal) setCanReveal(true);
+      return;
+    }
+    setNotice(null);
+    if (counted) setAttempts((n) => n + 1);
+    if (r.result.rubric) setGraded({ correct: r.result.correct, message: r.result.message, rubric: r.result.rubric });
+    if (r.solved) {
+      setSolved(true);
+      setSolution(r.solution);
+      finished();
+    }
+  };
+
+  const check = () => {
+    if (locked || checking) return;
+    if (text.trim() === "") {
+      setNotice("Write your proof first.");
+      return;
+    }
+    startChecking(async () => {
+      try {
+        settle(await answerPracticeItem(view.instanceId, { kind: "written", text }, null), true);
+      } catch {
+        setNotice("The grader could not be reached. Try again.");
+      }
+    });
+  };
+
+  const appeal = async (note: string) => {
+    try {
+      settle(await appealPracticeItem(view.instanceId, note), false);
+    } catch {
+      setNotice("The fresh grading could not be made. Try again.");
+    }
+  };
+
+  return (
+    <Frame view={view} state={state} frame={frame}>
+      <form
+        aria-describedby={resultId}
+        className="flex flex-col gap-5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          check();
+        }}
+      >
+        <Html html={view.promptHtml} className="flex flex-col gap-3 text-body text-ink [&_.katex-display]:overflow-x-auto [&_p]:my-0 [&_pre]:my-3" />
+        <p className="text-small text-ink-secondary">Marked on: {question.criteria.join(" · ")}.</p>
+        <WrittenEditor
+          id={`${formId}-proof`}
+          value={text}
+          readOnly={locked}
+          invalid={graded?.correct === false}
+          describedBy={resultId}
+          onSubmit={check}
+          onChange={(next) => {
+            setText(next);
+            setNotice(null);
+          }}
+        />
+
+        <div className="flex flex-wrap items-center gap-4">
+          {locked ? null : (
+            <Button type="submit" disabled={checking}>
+              {checking ? "Grading" : "Check"}
+            </Button>
+          )}
+          <HelpButtons state={state} attempted={state.attempts > 0} total={view.hintsTotal} />
+          <div id={resultId} role="status" aria-live="polite" data-testid="result" className="flex flex-wrap items-center gap-3">
+            {checking ? (
+              <p className="text-small text-ink-secondary">Grading takes up to a minute.</p>
+            ) : graded ? (
+              <>
+                <StatusTag status={graded.correct ? "passed" : "failed"}>{graded.correct ? "Correct" : "Not yet"}</StatusTag>
+                <p className="text-small text-ink-secondary">{graded.message.replace(/^(Correct|Not yet)\.\s*/, "")}</p>
+              </>
+            ) : state.solved ? (
+              <StatusTag status="passed">Correct</StatusTag>
+            ) : null}
+          </div>
+        </div>
+
+        {graded ? (
+          <WrittenFeedback feedback={graded.rubric} correct={graded.correct} onAppeal={locked ? undefined : appeal} />
+        ) : null}
+      </form>
+    </Frame>
+  );
+}
+
 function CodeQuestion({ view, question }: { view: QuestionView; question: CodeTask }) {
   const state = useQuestionState(view);
   const frame = useRef<HTMLElement>(null);
@@ -599,8 +720,10 @@ function CodeQuestion({ view, question }: { view: QuestionView; question: CodeTa
   );
 }
 
-/** A practice question, quick or code, as the set served it. */
+/** A practice question, quick, code or proof, as the set served it. */
 export function PracticeQuestion({ view }: { lessonId: string; view: QuestionView }) {
   const question = view.question;
-  return question.kind === "code" ? <CodeQuestion view={view} question={question} /> : <QuickQuestion view={view} question={question} />;
+  if (question.kind === "code") return <CodeQuestion view={view} question={question} />;
+  if (question.kind === "written") return <WrittenQuestion view={view} question={question} />;
+  return <QuickQuestion view={view} question={question} />;
 }

@@ -3,7 +3,8 @@
  *
  * Marking happens on the server, against keys the browser never sees, and
  * the message never gives the answer away. Code questions are marked by
- * their tests in the browser instead. There are no explain-back questions.
+ * their tests in the browser instead, and proofs by the rubric grader
+ * (lib/assess/grade.ts). There are no explain-back questions.
  */
 import { checkExpression, type Form } from "./expression";
 
@@ -15,7 +16,9 @@ export type Answer =
   /** One option of several, counted from 0: what a piece of code prints, for example. */
   | { kind: "choice"; selected: number }
   /** What a piece of code prints, typed out. */
-  | { kind: "output"; text: string };
+  | { kind: "output"; text: string }
+  /** A proof in words and maths, graded against its rubric by the AI grader. */
+  | { kind: "written"; text: string };
 
 export type AnswerKey =
   | { kind: "number"; value: number; tolerance?: number }
@@ -28,6 +31,8 @@ export type CheckResult = { correct: boolean; message: string };
 
 const MAX_TEXT = 500;
 const MAX_OUTPUT = 4000;
+/** A proof's longest answer, as in Axiom. */
+export const MAX_WRITTEN = 20_000;
 
 /** The answer as the browser sent it, if it has the right shape; null otherwise. */
 export function parseAnswer(value: unknown): Answer | null {
@@ -47,6 +52,10 @@ export function parseAnswer(value: unknown): Answer | null {
     case "output":
       return typeof answer.text === "string" && answer.text.length <= MAX_OUTPUT
         ? { kind: "output", text: answer.text }
+        : null;
+    case "written":
+      return typeof answer.text === "string" && answer.text.length <= MAX_WRITTEN
+        ? { kind: "written", text: answer.text }
         : null;
     default:
       return null;

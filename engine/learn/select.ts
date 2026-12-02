@@ -4,14 +4,26 @@
  *
  * A set mixes quick fluency items (System One) with slow reasoning items
  * (System Two), interleaved. Items the learner has seen least come first;
- * among those, the ones nearest the right difficulty.
+ * among those, the ones nearest the right difficulty. A set with room for
+ * slow questions carries one proof when its ideas have any, as in Axiom,
+ * and never more, since each takes a while to write and to grade.
  */
 import { STARTING_MARGIN, type ConceptProgress, type TypicalDifficulty } from "./mastery";
 
 export type SetPurpose = "lesson" | "recall" | "mastery" | "deepen";
 
 /** What choosing needs to know of a bank template. */
-export type ItemInfo = { id: string; concept: string; mode: "fluency" | "reasoning"; difficulty: number };
+export type ItemInfo = {
+  id: string;
+  concept: string;
+  mode: "fluency" | "reasoning";
+  difficulty: number;
+  /** A proof, graded against a rubric. */
+  proof?: boolean;
+};
+
+/** Proofs a set carries: one where there is room for slow questions, none in a short recall set. */
+const PROOFS: Record<SetPurpose, number> = { lesson: 1, mastery: 1, deepen: 1, recall: 0 };
 
 /** Items per concept in each mode. A lesson set is five quick and four slow. */
 export function setShape(
@@ -74,9 +86,10 @@ export function chooseItems<T extends ItemInfo>({
   random?: () => number;
 }): T[] {
   const shape = setShape(purpose, conceptIds.length);
-  const byMode: Record<"fluency" | "reasoning", T[][]> = { fluency: [], reasoning: [] };
+  const ranked: Record<"fluency" | "reasoning", T[][]> = { fluency: [], reasoning: [] };
+  const proofs: Array<{ item: T; concept: number; target: number; order: number }> = [];
 
-  for (const c of conceptIds) {
+  conceptIds.forEach((c, index) => {
     const items = itemsByConcept.get(c) ?? [];
     const t = typical.get(c) ?? { fluency: 0, reasoning: 0 };
     const p = progress.get(c);
@@ -88,8 +101,10 @@ export function chooseItems<T extends ItemInfo>({
         purpose === "lesson" || purpose === "recall" || attempts === 0
           ? t[mode]
           : theta - STARTING_MARGIN;
-      const picks: Pick<T>[] = items
-        .filter((i) => i.mode === mode)
+      const ofMode = items.filter((i) => i.mode === mode);
+      for (const item of ofMode) if (item.proof) proofs.push({ item, concept: index, target, order: random() });
+      const picks: Pick<T>[] = ofMode
+        .filter((i) => !i.proof)
         .map((item) => ({ item, order: random() }))
         .sort(
           (a, b) =>
@@ -97,15 +112,27 @@ export function chooseItems<T extends ItemInfo>({
             Math.abs(a.item.difficulty - target) - Math.abs(b.item.difficulty - target) ||
             a.order - b.order,
         );
-      // Within a set, easier items come first.
-      byMode[mode].push(
-        picks
-          .slice(0, shape[mode])
-          .map((p) => p.item)
-          .sort((a, b) => a.difficulty - b.difficulty),
-      );
+      ranked[mode].push(picks.slice(0, shape[mode]).map((p) => p.item));
     }
+  });
+
+  // The proof seen least, nearest its idea's target, takes the place of that idea's last slow pick.
+  const proof = proofs.sort(
+    (a, b) =>
+      (served.get(a.item.id) ?? 0) - (served.get(b.item.id) ?? 0) ||
+      Math.abs(a.item.difficulty - a.target) - Math.abs(b.item.difficulty - b.target) ||
+      a.order - b.order,
+  )[0];
+  if (proof && PROOFS[purpose] > 0 && shape.reasoning > 0) {
+    const slow = ranked.reasoning[proof.concept];
+    ranked.reasoning[proof.concept] = [...slow.slice(0, shape.reasoning - 1), proof.item];
   }
+
+  // Within a set, easier items come first.
+  const byMode = {
+    fluency: ranked.fluency.map((l) => [...l].sort((a, b) => a.difficulty - b.difficulty)),
+    reasoning: ranked.reasoning.map((l) => [...l].sort((a, b) => a.difficulty - b.difficulty)),
+  };
 
   return interleave(roundRobin(byMode.fluency), roundRobin(byMode.reasoning));
 }

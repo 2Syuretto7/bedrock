@@ -1,4 +1,5 @@
 import "server-only";
+import { proof } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 /** The questions written for Adding, multiplying and dividing fractions, each served as written. */
@@ -149,5 +150,134 @@ print(2 / 3 + 3 / 4)
     },
     explanation: "Fractions give the exact answers you found by hand. With floats, 2/3 and 3/4 become decimals first, and 2/3 is rounded, so the sum is a float near 1.41666..., with its last digit off.",
     hints: ["The first two lines are the sums you worked out by hand.", "The last line works with floats."],
+  }),
+  written({
+    id: "fa-proof-add",
+    concept: "num.fraction-add",
+    mode: "reasoning",
+    difficulty: 0.8,
+    slot: "fa-wrong",
+    ...proof(
+      "Prove that $\\frac{a}{b} + \\frac{c}{d} = \\frac{ad + cb}{bd}$ for whole numbers $a$ and $c$ and positive whole numbers $b$ and $d$.",
+      {
+        rubric: [
+          {
+            criterion: "strategy",
+            guide: "Renames both fractions over the common denominator $bd$ before adding them.",
+          },
+          {
+            criterion: "justified",
+            guide: "Justifies each renaming by equivalent fractions, multiplying top and bottom by the same number that is not 0, and the sum by the rule for fractions with the same denominator.",
+          },
+          {
+            criterion: "conclusion",
+            guide: "Arrives at $\\frac{ad + cb}{bd}$, the claim.",
+          },
+        ],
+        solution: [
+          "Since $b$ and $d$ are not 0, $bd$ is not 0, so it can serve as a common denominator.",
+          "Multiplying top and bottom by $d$, $\\frac{a}{b} = \\frac{ad}{bd}$, by equivalent fractions.",
+          "Multiplying top and bottom by $b$, $\\frac{c}{d} = \\frac{cb}{db} = \\frac{cb}{bd}$, by equivalent fractions and the commutative law.",
+          "Fractions with the same denominator add by adding their numerators: $\\frac{ad}{bd} + \\frac{cb}{bd} = \\frac{ad + cb}{bd}$.",
+          "So $\\frac{a}{b} + \\frac{c}{d} = \\frac{ad + cb}{bd}$.",
+        ].join("\n"),
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "By equivalent fractions, $\\frac{a}{b} = \\frac{ad}{bd}$, multiplying top and bottom by $d \\ne 0$.",
+              "Likewise $\\frac{c}{d} = \\frac{cb}{bd}$, multiplying top and bottom by $b \\ne 0$.",
+              "Same denominator, so add the numerators: the sum is $\\frac{ad + cb}{bd}$.",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "adds tops and bottoms",
+            answer: "$\\frac{a}{b} + \\frac{c}{d} = \\frac{a + c}{b + d}$.\nThen multiply out to get the answer.",
+            scores: { strategy: 0, justified: 0, conclusion: 0 },
+            failsAt: 1,
+            failure: "non-sequitur",
+          },
+          {
+            label: "right steps, no reasons",
+            answer: "$\\frac{a}{b} + \\frac{c}{d} = \\frac{ad}{bd} + \\frac{cb}{bd} = \\frac{ad + cb}{bd}$.",
+            scores: { strategy: 2, justified: 1, conclusion: 2 },
+            failsAt: 1,
+            failure: "unjustified-step",
+          },
+        ],
+        hints: [
+          "Find a denominator that both b and d divide.",
+          "Use equivalent fractions to rename each fraction over that denominator.",
+          "Once the denominators match, how do fractions add?",
+        ],
+      },
+    ),
+  }),
+  written({
+    id: "fa-proof-divide",
+    concept: "num.fraction-divide",
+    mode: "reasoning",
+    difficulty: 1,
+    slot: "fa-how-many",
+    ...proof(
+      "Let $x$ be a positive number, and let $c$ and $d$ be positive whole numbers with $c < d$. Prove that $x \\div \\frac{c}{d}$ is bigger than $x$.",
+      {
+        rubric: [
+          {
+            criterion: "strategy",
+            guide: "Turns the division into multiplying by the reciprocal, $x \\times \\frac{d}{c}$.",
+          },
+          {
+            criterion: "justified",
+            guide: "Shows that $\\frac{d}{c}$ is more than 1 because $d > c$, and that multiplying a positive number by more than 1 makes it bigger, for example by writing $x \\times \\frac{d}{c} = x + x \\times \\frac{d - c}{c}$.",
+          },
+          {
+            criterion: "conclusion",
+            guide: "Concludes that $x \\div \\frac{c}{d} > x$.",
+          },
+        ],
+        solution: [
+          "To divide by a fraction, multiply by its reciprocal: $x \\div \\frac{c}{d} = x \\times \\frac{d}{c}$.",
+          "Since $d > c$, write $d = c + (d - c)$, where $d - c > 0$.",
+          "Then $\\frac{d}{c} = \\frac{c}{c} + \\frac{d - c}{c} = 1 + \\frac{d - c}{c}$, adding fractions with the same denominator.",
+          "So $x \\times \\frac{d}{c} = x + x \\times \\frac{d - c}{c}$, by the distributive law.",
+          "$x$, $d - c$ and $c$ are all positive, so $x \\times \\frac{d - c}{c}$ is positive.",
+          "So $x \\div \\frac{c}{d}$ is $x$ plus a positive number, which is bigger than $x$.",
+        ].join("\n"),
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "$x \\div \\frac{c}{d} = x \\times \\frac{d}{c}$, multiplying by the reciprocal.",
+              "$\\frac{d}{c} = 1 + \\frac{d - c}{c}$, and $\\frac{d - c}{c} > 0$ since $d > c$.",
+              "So $x \\times \\frac{d}{c} = x + x \\times \\frac{d - c}{c} > x$, as $x > 0$.",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "one example",
+            answer: "$6 \\div \\frac{1}{2} = 12$, which is bigger than 6.\nSo dividing by a fraction less than 1 makes a number bigger.",
+            scores: { strategy: 0, justified: 0, conclusion: 0 },
+            failsAt: 2,
+            failure: "quantifier-slip",
+          },
+          {
+            label: "multiplying always makes bigger",
+            answer: "$x \\div \\frac{c}{d} = x \\times \\frac{d}{c}$.\nMultiplying makes numbers bigger, so this is bigger than $x$.",
+            scores: { strategy: 2, justified: 0, conclusion: 1 },
+            failsAt: 2,
+            failure: "non-sequitur",
+          },
+        ],
+        hints: [
+          "Turn the division into a multiplication.",
+          "Is d/c bigger or smaller than 1, and why?",
+          "Write d/c as 1 plus something, then multiply out.",
+        ],
+      },
+    ),
   }),
 ];

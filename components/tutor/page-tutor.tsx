@@ -8,7 +8,8 @@ import { TutorPanel } from "./tutor-panel";
 /**
  * The one tutor on a lesson page, shown in the Tutor tab. As in Axiom, it
  * talks about the question the learner last turned to, with hints only
- * until that question is solved; before any question is touched, it talks
+ * until that question is solved, and a worked example of a question like it
+ * after three different attempts; before any question is touched, it talks
  * about the lesson. On a code question, each message carries the code in
  * the editor.
  */
@@ -22,6 +23,7 @@ export function PageTutor({ lessonId }: { lessonId: string }) {
         scope={{ kind: "question", lessonId, questionId: question.id }}
         finished={question.finished}
         questionLabel={question.label}
+        attempts={question.attempts}
         codeOf={question.code ? () => codeOf(editorIdOf(question.id)) : undefined}
         aside={
           <button

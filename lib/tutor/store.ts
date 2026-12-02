@@ -4,11 +4,18 @@ import "server-only";
  * question, the conversation so far, and the record of each turn.
  */
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
-import { tutorMessages } from "@/db/schema";
+import { itemInstances, practiceSets, tutorMessages } from "@/db/schema";
+import { bankByConcept } from "@/content/bank";
+import { seeded } from "@/engine/review/random";
 import type { Answer } from "@/engine/assess/answers";
+import { FAILURE_LABELS } from "@/engine/assess/rubric";
+import type { StoredGrading } from "@/lib/assess/grade";
 import { db } from "@/lib/db";
 import type { TutorScope } from "./events";
-import type { HintLevel } from "./ladder";
+import { NotAllowed, NotFound, peekItem, type AppDb } from "@/lib/learn/store";
+import { answerMarkdown } from "@/lib/learn/view";
+import { WORKED_EXAMPLE_AFTER, type HintLevel } from "./ladder";
+import { genuineAttempts, pickSibling, workedExampleText } from "./worked-example";
 import { describeAnswer, type CodeAttempt, type Intent } from "./prompts";
 
 /** Attempts the tutor reads: the latest few, so a long run of test runs stays a short read. */
@@ -32,7 +39,7 @@ export type QuestionRecord = {
 export async function questionRecord(
   lessonId: string,
   instanceId: string,
-  tries: { answer: unknown; correct: boolean; score: number }[],
+  tries: { answer: unknown; correct: boolean; score: number; grading?: StoredGrading | null }[],
   options?: string[],
 ): Promise<QuestionRecord> {
   const [asked] = await db()
@@ -49,6 +56,7 @@ export async function questionRecord(
   return {
     attempts: tries.slice(-ATTEMPTS_SHOWN).map((t) => {
       const words = describe(t.answer);
+      if (t.grading) return `${words}${graded(t.grading)}`;
       return t.correct ? `${words} (right)` : words;
     }),
     scores: tries.map((t) => t.score),
@@ -56,9 +64,16 @@ export async function questionRecord(
   };
 }
 
+/** What the grader told the learner about a proof, as they saw it on the page. */
+function graded(g: StoredGrading): string {
+  const failure = g.shown.failure ? ` The grader marked line ${g.shown.failure.line}: ${FAILURE_LABELS[g.shown.failure.kind]}.` : "";
+  return `(graded ${g.correct ? "right" : "not yet"}.${failure} ${g.shown.summary})`;
+}
+
 export type StoredMessage = {
   id: string;
   role: "learner" | "tutor";
+  kind: "message" | "worked_example";
   content: string;
   intent: Intent | null;
   hintLevel: number | null;
@@ -81,6 +96,7 @@ export async function loadThread(scope: TutorScope, limit = 40): Promise<StoredM
   return rows.reverse().map((r) => ({
     id: r.id,
     role: r.role,
+    kind: r.kind,
     content: r.content,
     intent: r.intent,
     hintLevel: r.hintLevel,
@@ -113,4 +129,93 @@ export async function saveTurn(
       .returning({ id: tutorMessages.id });
     return saved;
   });
+}
+
+/** The kind of answer each template in the bank asks for, worked out once. */
+let kinds: Map<string, string> | null = null;
+function kindOf(templateId: string): string {
+  if (!kinds) {
+    kinds = new Map();
+    for (const templates of bankByConcept().values()) {
+      for (const t of templates) kinds.set(t.id, t.make(seeded(1)).question.kind);
+    }
+  }
+  return kinds.get(templateId) ?? "";
+}
+
+export type WorkedExample = { id: string; content: string; createdAt: Date };
+
+/**
+ * After three different attempts at a question, as in Axiom: the full
+ * solution to a question like it, on the same idea, written in the
+ * conversation. Once per question; asked again, the same one comes back.
+ */
+export async function workedExample(instanceId: string, now = new Date(), random = Math.random): Promise<WorkedExample> {
+  const store = db() as unknown as AppDb;
+  const peek = await peekItem(store, instanceId);
+  if (peek.finished || !peek.open) throw new NotAllowed("This question is finished, so ask the tutor anything about it.");
+
+  const [shown] = await db()
+    .select()
+    .from(tutorMessages)
+    .where(
+      and(
+        eq(tutorMessages.lessonId, peek.lessonId),
+        eq(tutorMessages.questionId, peek.instanceId),
+        eq(tutorMessages.kind, "worked_example"),
+      ),
+    )
+    .limit(1);
+  if (shown) return { id: shown.id, content: shown.content, createdAt: shown.createdAt };
+
+  if (genuineAttempts(peek.attempts.map((a) => a.answer)) < WORKED_EXAMPLE_AFTER) {
+    throw new NotAllowed(`A worked example opens after ${WORKED_EXAMPLE_AFTER} different attempts at the question.`);
+  }
+
+  // What the learner has been served: how often, and which are open now, whose solution would give them away.
+  const mine = await db()
+    .select({
+      templateId: itemInstances.templateId,
+      solvedAt: itemInstances.solvedAt,
+      revealedAt: itemInstances.revealedAt,
+      voidedAt: itemInstances.voidedAt,
+      setCompletedAt: practiceSets.completedAt,
+    })
+    .from(itemInstances)
+    .innerJoin(practiceSets, eq(itemInstances.setId, practiceSets.id));
+  const served = new Map<string, number>();
+  const open = new Set<string>();
+  for (const m of mine) {
+    served.set(m.templateId, (served.get(m.templateId) ?? 0) + 1);
+    if (!m.solvedAt && !m.revealedAt && !m.voidedAt && !m.setCompletedAt) open.add(m.templateId);
+  }
+  const templates = bankByConcept().get(peek.concept) ?? [];
+  const sibling = pickSibling(
+    templates.map((t) => ({ id: t.id, mode: t.mode, difficulty: t.difficulty, kind: kindOf(t.id), template: t })),
+    {
+      templateId: peek.templateId,
+      mode: peek.mode,
+      kind: peek.item.question.kind,
+      difficulty: templates.find((t) => t.id === peek.templateId)?.difficulty ?? 0,
+      open,
+      served,
+    },
+  );
+  if (!sibling) throw new NotFound("There is no question like this one to work through yet.");
+
+  const item = sibling.template.make(seeded(sibling.template.fixed ? 0 : Math.floor(random() * 2 ** 31)));
+  const content = workedExampleText(item, answerMarkdown(item));
+  const [row] = await db()
+    .insert(tutorMessages)
+    .values({
+      lessonId: peek.lessonId,
+      questionId: peek.instanceId,
+      role: "tutor",
+      kind: "worked_example",
+      intent: "current_question",
+      content,
+      createdAt: now,
+    })
+    .returning({ id: tutorMessages.id, createdAt: tutorMessages.createdAt });
+  return { id: row.id, content, createdAt: row.createdAt };
 }

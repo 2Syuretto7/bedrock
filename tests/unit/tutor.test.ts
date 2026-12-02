@@ -210,6 +210,19 @@ describe("the code half of the leak guard", () => {
     expect(SOLUTION_LINE).toBeGreaterThan(5);
   });
 
+  it("catches any line of a proof's reference proof the question does not state", () => {
+    const solution = ["Suppose $n = 2k + 1$.", "Then $n^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1$.", "So $n^2$ is odd."].join("\n");
+    const k = { answer: null, solution, proof: true };
+    const prompt = "Prove that if $n$ is odd, then $n^2$ is odd. Suppose $n = 2k + 1$.";
+    // A quote need not keep the line's full stop.
+    expect(codeLeak("Then $n^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1$, you see.", k, prompt)).toBe(
+      "copies a line of the reference proof",
+    );
+    // The question already says this line, and a hint that points the way passes.
+    expect(codeLeak("You may suppose $n = 2k + 1$, as the question does.", k, prompt)).toBeNull();
+    expect(codeLeak("Square $2k + 1$: what shape does the result take?", k, prompt)).toBeNull();
+  });
+
   it(`catches ${COPIED_RUN} words in a row copied from the worked solution`, () => {
     const words = flatten(updateKey.explanation).match(/[a-z0-9]+/g)!;
     // An answer the explanation never mentions, so only the copying is caught.

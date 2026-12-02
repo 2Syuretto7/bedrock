@@ -8,7 +8,8 @@ import "server-only";
  */
 import { LESSONS } from "@/content/lessons";
 import { parseAnswer } from "@/engine/assess/answers";
-import { isCode, type BankItem, type BankQuestion } from "@/engine/learn/items";
+import { isCode, isWritten, type BankItem, type BankQuestion } from "@/engine/learn/items";
+import { feedbackOf } from "@/lib/assess/grade";
 import { REVIEWS_PER_LESSON, reviewOrder } from "@/engine/learn/review";
 import { setShape } from "@/engine/learn/select";
 import { renderMarkdown } from "@/lib/markdown";
@@ -30,8 +31,9 @@ export type { LessonPractice, QuestionView, SolutionView, SummaryView } from "./
 /** Nothing more to do on it: solved, its solution shown, or set aside. */
 export const isDone = (i: SetItemState) => i.solved || i.revealed || i.voided;
 
-function answerMarkdown(item: BankItem): string {
-  if (isCode(item)) return "";
+/** A quick question's answer, in Markdown; nothing for code or a proof, whose solution is the answer. */
+export function answerMarkdown(item: BankItem): string {
+  if (isCode(item) || isWritten(item)) return "";
   const key = item.key;
   switch (key.kind) {
     case "number":
@@ -50,6 +52,7 @@ function answerMarkdown(item: BankItem): string {
 /** The worked solution of a question: its answer and why, or a model program. */
 export function solutionOf(item: BankItem): SolutionView {
   if (isCode(item)) return { kind: "code", code: item.solution };
+  if (isWritten(item)) return { kind: "written", html: renderMarkdown(item.solution) };
   return { kind: "quick", answerHtml: renderMarkdown(answerMarkdown(item)), explanation: item.explanation };
 }
 
@@ -77,9 +80,28 @@ export function questionView(i: SetItemState, { label, closed }: { label: string
     voided: i.voided,
     solution: finished ? solutionOf(i.item) : null,
     answer: parseAnswer(i.lastAnswer),
-    rightFirstTime: i.firstScore !== null ? i.firstScore >= 0.999 : i.solved && !i.revealed,
+    grading: gradingView(i, closed),
+    rightFirstTime: rightFirstTime(i),
     closed,
   };
+}
+
+/**
+ * Right at the first answer: full credit on a quick question, a pass on a
+ * proof, whose rubric can pass it short of full marks, or a code question
+ * solved without its solution shown.
+ */
+function rightFirstTime(i: SetItemState): boolean {
+  if (i.firstScore === null) return i.solved && !i.revealed;
+  return isWritten(i.item) ? i.firstCorrect === true : i.firstScore >= 0.999;
+}
+
+/** A proof's latest grading, with the way to appeal it while the question is open. */
+function gradingView(i: SetItemState, closed: boolean) {
+  const answer = parseAnswer(i.lastAnswer);
+  if (!i.lastGrading || answer?.kind !== "written") return null;
+  const open = !closed && !i.solved && !i.revealed && !i.voided;
+  return feedbackOf(i.lastGrading, answer.text, open && !i.appealed);
 }
 
 /** A set's questions as the reader meets them: reviews first, then the lesson's own by slot. */
@@ -102,7 +124,7 @@ async function summaryOf(db: AppDb, set: SetState): Promise<SummaryView> {
   const progress = await loadProgress(db);
   const counted = set.items.filter((i) => !i.voided);
   const answered = counted.filter((i) => i.solved || i.revealed);
-  const right = counted.filter((i) => (i.firstScore !== null ? i.firstScore >= 0.999 : i.solved)).length;
+  const right = counted.filter((i) => (i.firstScore !== null ? rightFirstTime(i) : i.solved)).length;
   return {
     right,
     counted: counted.length,

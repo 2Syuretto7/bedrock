@@ -2,15 +2,17 @@
 
 import "katex/dist/katex.min.css";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { loadTutorThread } from "@/app/(lesson)/lab/tutor-actions";
+import { loadTutorThread, showWorkedExample } from "@/app/(lesson)/lab/tutor-actions";
 import { Button } from "@/components/ui/button";
 import { CloseIcon } from "@/components/ui/icons";
 import { CODE_LIMIT, MESSAGE_LIMIT, type TutorEvent, type TutorScope } from "@/lib/tutor/events";
+import { WORKED_EXAMPLE_AFTER } from "@/lib/tutor/ladder";
 import { closeTutor, takeFocusOnOpen, TUTOR_PANEL_ID, useRegisterDock, useTutorOpen } from "./tutor-state";
 
 type Line = {
   id: string;
   role: "learner" | "tutor";
+  kind?: "message" | "worked_example";
   /** Typeset HTML once the message is saved; plain text while it streams. */
   html?: string;
   text?: string;
@@ -52,9 +54,16 @@ function Html({ html }: { html: string }) {
 }
 
 function Message({ line }: { line: Line }) {
+  const example = line.kind === "worked_example";
+  const label = line.role === "learner" ? "You" : example ? "Worked example · a question like yours" : "Tutor";
   return (
-    <li className="space-y-1.5 text-small" data-role={line.role} data-testid="tutor-message">
-      <p className="font-mono text-mono-label text-ink-faint uppercase">{line.role === "learner" ? "You" : "Tutor"}</p>
+    <li
+      className={`space-y-1.5 text-small ${example ? "border-l border-accent-500 pl-3" : ""}`}
+      data-role={line.role}
+      data-kind={line.kind ?? "message"}
+      data-testid="tutor-message"
+    >
+      <p className="font-mono text-mono-label text-ink-faint uppercase">{label}</p>
       <div className={line.role === "learner" ? "text-ink-secondary" : "text-ink"}>
         {line.html !== undefined ? <Html html={line.html} /> : <p className="whitespace-pre-wrap">{line.text}</p>}
       </div>
@@ -73,18 +82,23 @@ function Message({ line }: { line: Line }) {
  * and as a bottom sheet on a phone or tablet. There is no floating button.
  * It talks freely about the lesson and about a solved question, and before
  * a question is solved every reply is a hint, chosen and checked on the
- * server.
+ * server. A hint costs credit on a first answer, as the Hint button does,
+ * and after three different attempts it offers a worked example of a
+ * question like the learner's.
  */
 export function TutorPanel({
   scope,
   finished = false,
   questionLabel,
+  attempts = 0,
   codeOf,
   aside,
 }: {
   scope: TutorScope;
   /** The question is solved: open for discussion. */
   finished?: boolean;
+  /** Answers or test runs made on the question so far. */
+  attempts?: number;
   /** Which question this is, such as "Question 3 of 9". */
   questionLabel?: string;
   /** On a code question: the code in the editor now, sent with each message. */
@@ -212,12 +226,31 @@ export function TutorPanel({
     }
   }, [draft, pending, scope, codeOf]);
 
+  const example = async () => {
+    if (scope.kind !== "question" || pending) return;
+    setPending(true);
+    setNotice(null);
+    try {
+      const r = await showWorkedExample(scope.questionId);
+      if (r.ok) setLines((l) => [...(l ?? []).filter((x) => x.id !== r.message.id), r.message]);
+      else setNotice(r.message);
+    } catch {
+      setNotice("The worked example could not be loaded. Try again.");
+    } finally {
+      setPending(false);
+    }
+  };
+
   const hintMode = scope.kind === "question" && !finished;
+  const exampleShown = lines?.some((l) => l.kind === "worked_example") ?? false;
+  const canAskExample = hintMode && attempts >= WORKED_EXAMPLE_AFTER && !exampleShown;
   const modeLine =
     scope.kind === "lesson"
       ? "Ask about anything in this lesson."
       : `${questionLabel ? `${questionLabel}. ` : ""}${
-          finished ? "You have finished this question, so ask anything about it." : "Hints only until you solve it."
+          finished
+            ? "You have finished this question, so ask anything about it."
+            : "Hints only until you solve it. A hint lowers the credit for a first answer, as the Hint button does."
         }`;
 
   if (!open) return null;
@@ -294,6 +327,11 @@ export function TutorPanel({
           void send();
         }}
       >
+        {canAskExample ? (
+          <Button type="button" variant="secondary" onClick={example} disabled={pending} className="w-full">
+            Show me a worked example
+          </Button>
+        ) : null}
         <label htmlFor={`${ids}-input`} className="sr-only">
           Your message to the tutor
         </label>

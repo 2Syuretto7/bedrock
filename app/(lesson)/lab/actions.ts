@@ -3,13 +3,28 @@
 /**
  * Learning, as in Axiom: the Learn button, starting a lesson's questions,
  * and answering, hints, solutions and problem reports on each question.
- * Answers are marked here, against keys the browser never sees; the worked
- * solution goes only once the question is solved or its solution asked for.
+ * Answers are marked here, against keys the browser never sees, and proofs
+ * are graded here against their rubrics; the worked solution goes only once
+ * the question is solved or its solution asked for.
  */
 import { redirect } from "next/navigation";
 import { LESSONS } from "@/content/lessons";
 import { parseAnswer, type CheckResult } from "@/engine/assess/answers";
+import type { RubricFeedback } from "@/engine/assess/rubric";
 import { decide } from "@/engine/learn/engine";
+import { isWritten } from "@/engine/learn/items";
+import { AiRefusal, AiTruncated, AiUnavailable } from "@/lib/ai/call";
+import { aiClient, hasAi } from "@/lib/ai/client";
+import { databaseMeter } from "@/lib/ai/usage";
+import {
+  gradeAppeal,
+  gradeWritten,
+  MAX_GRADINGS,
+  NOTE_LIMIT,
+  storedGrading,
+  toCheckResult,
+  type GradedQuestion,
+} from "@/lib/assess/grade";
 import { requireSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { isOpenLesson, learning } from "@/lib/learn/graph";
@@ -22,6 +37,7 @@ import {
   openSet,
   peekItem,
   readSet,
+  recordAppeal,
   recordDecision,
   reportProblem,
   revealHint,
@@ -132,8 +148,15 @@ export async function practiseLesson(lessonId: unknown): Promise<StartOutcome> {
 }
 
 export type PracticeOutcome =
-  | { ok: true; result: CheckResult; solved: boolean; solution: SolutionView | null; setFinished: boolean }
-  | { ok: false; message: string };
+  | {
+      ok: true;
+      result: CheckResult & { rubric?: RubricFeedback };
+      solved: boolean;
+      solution: SolutionView | null;
+      setFinished: boolean;
+    }
+  /** canReveal: the worked solution is the way on, even unanswered. */
+  | { ok: false; message: string; canReveal?: boolean };
 
 const FINISHED = "This question is already finished. Go on to the next one.";
 
@@ -142,6 +165,24 @@ function refusal(e: unknown): { ok: false; message: string } {
   if (e instanceof NotAllowed) return { ok: false, message: FINISHED };
   throw e;
 }
+
+/** What the learner is told when a proof cannot be graded, as in Axiom. */
+function gradingRefusal(e: unknown): { ok: false; message: string; canReveal?: boolean } {
+  if (e === "unavailable") {
+    return {
+      ok: false,
+      message: "Proofs need the AI grader, which is not set up on this deployment. Show the solution to move on.",
+      canReveal: true,
+    };
+  }
+  if (e instanceof AiRefusal) return { ok: false, message: "The grader declined to mark this answer. Reword it and check again." };
+  if (e instanceof AiUnavailable || e instanceof AiTruncated) {
+    return { ok: false, message: "The grader could not be reached just now. Try again in a moment." };
+  }
+  throw e;
+}
+
+const aiDeps = () => ({ client: aiClient(), meter: databaseMeter });
 
 const asInstance = (value: unknown) => (typeof value === "string" && /^\d{1,15}$/.test(value) ? value : null);
 
@@ -152,10 +193,78 @@ export async function answerPracticeItem(instanceId: unknown, raw: unknown, dura
   if (!id) return { ok: false, message: "This question is not part of your practice." };
   if (!answer) return { ok: false, message: "Write an answer first." };
   const duration = typeof durationMs === "number" && Number.isFinite(durationMs) ? durationMs : null;
+  const typical = learning().graph.typical;
   try {
-    const r = await submitAnswer(store(), id, answer, duration, { typical: learning().graph.typical });
+    const peek = await peekItem(store(), id);
+    if (!isWritten(peek.item)) {
+      const r = await submitAnswer(store(), id, answer, duration, { typical });
+      const solution = r.solved ? await solutionFor(id) : null;
+      return { ok: true, result: { correct: r.result.correct, message: r.result.message }, solved: r.solved, solution, setFinished: r.setFinished };
+    }
+
+    // A proof: graded against its rubric before anything is recorded.
+    if (peek.finished || !peek.open) return { ok: false, message: FINISHED };
+    if (answer.kind !== "written") return { ok: false, message: "Write your proof in the box." };
+    if (answer.text.trim() === "") return { ok: false, message: "Write an answer first." };
+    if (peek.attempts.length >= MAX_GRADINGS) {
+      return { ok: false, message: `This question has had its ${MAX_GRADINGS} gradings. Show the solution to move on.`, canReveal: true };
+    }
+    if (!hasAi()) return gradingRefusal("unavailable");
+    const item: GradedQuestion = peek.item;
+    let grading;
+    try {
+      grading = await gradeWritten(aiDeps(), { item, text: answer.text });
+    } catch (e) {
+      return gradingRefusal(e);
+    }
+    const result = toCheckResult(grading.shown, answer.text, { flagged: grading.flagged, appeal: null, appealable: !peek.appealed });
+    const r = await submitAnswer(store(), id, answer, duration, {
+      typical,
+      marked: { correct: result.correct, message: result.message, feedback: storedGrading(item, grading) },
+    });
     const solution = r.solved ? await solutionFor(id) : null;
-    return { ok: true, result: { correct: r.result.correct, message: r.result.message }, solved: r.solved, solution, setFinished: r.setFinished };
+    return { ok: true, result, solved: r.solved, solution, setFinished: r.setFinished };
+  } catch (e) {
+    return refusal(e);
+  }
+}
+
+/**
+ * "I think this is right": a fresh grading of a proof's latest answer, at
+ * higher effort, with the learner's note. Once per question, as in Axiom.
+ */
+export async function appealPracticeItem(instanceId: unknown, note: unknown): Promise<PracticeOutcome> {
+  await requireSession();
+  const id = asInstance(instanceId);
+  if (!id) return { ok: false, message: "This question is not part of your practice." };
+  const why = typeof note === "string" ? note.slice(0, NOTE_LIMIT) : "";
+  try {
+    const peek = await peekItem(store(), id);
+    const last = peek.attempts.at(-1);
+    const answer = parseAnswer(last?.answer);
+    if (!isWritten(peek.item) || !last?.grading || answer?.kind !== "written") {
+      return { ok: false, message: "Only a graded proof can have a fresh grading." };
+    }
+    if (peek.finished || !peek.open) return { ok: false, message: FINISHED };
+    if (peek.appealed) return { ok: false, message: "This question has already had its fresh grading." };
+    if (last.grading.correct) return { ok: false, message: "This answer is already right." };
+    if (!hasAi()) return gradingRefusal("unavailable");
+
+    const item: GradedQuestion = peek.item;
+    let grade;
+    try {
+      grade = await gradeAppeal(aiDeps(), { item, text: answer.text }, why);
+    } catch (e) {
+      return gradingRefusal(e);
+    }
+    const r = await recordAppeal(store(), id, last.id, { note: why, grade }, { typical: learning().graph.typical });
+    const result = toCheckResult(r.shown.shown, answer.text, {
+      flagged: r.raised ? false : r.shown.flagged,
+      appeal: r.raised ? "raised" : "upheld",
+      appealable: false,
+    });
+    const solution = r.solved ? await solutionFor(id) : null;
+    return { ok: true, result, solved: r.solved, solution, setFinished: r.setFinished };
   } catch (e) {
     return refusal(e);
   }
@@ -183,7 +292,10 @@ export async function showPracticeSolution(
   const id = asInstance(instanceId);
   if (!id) return { ok: false, message: "This question is not part of your practice." };
   try {
-    const r = await revealSolution(store(), id, { typical: learning().graph.typical });
+    // A proof that cannot be graded, here or any more, may show its solution unanswered.
+    const peek = await peekItem(store(), id);
+    const allowUnanswered = isWritten(peek.item) && (!hasAi() || peek.attempts.length >= MAX_GRADINGS);
+    const r = await revealSolution(store(), id, { typical: learning().graph.typical, allowUnanswered });
     return { ok: true, solution: solutionOf(r.item), setFinished: r.setFinished };
   } catch (e) {
     if (e instanceof NotAllowed) return { ok: false, message: "Answer once first; then the solution is yours." };

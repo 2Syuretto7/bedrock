@@ -29,6 +29,9 @@ import { lessonTextOf } from "@/lib/tutor/lesson-text";
  * before the question is the learner's.
  */
 
+/** Grading a proof, with a second opinion or on appeal, can take a minute or two, as in Axiom. */
+export const maxDuration = 300;
+
 export function generateStaticParams() {
   return Object.keys(LESSONS).map((lesson) => ({ lesson }));
 }

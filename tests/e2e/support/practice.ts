@@ -20,12 +20,14 @@ export type ServedItem = {
     | { kind: "number" | "expression" }
     | { kind: "output"; code: string }
     | { kind: "choice"; options: string[]; code?: string }
-    | { kind: "code"; fileName: string; starterCode: string; tests: string };
+    | { kind: "code"; fileName: string; starterCode: string; tests: string }
+    | { kind: "written"; genre: "proof"; criteria: string[] };
   key?:
     | { kind: "number"; value: number; tolerance?: number }
     | { kind: "expression"; expected: string }
     | { kind: "output"; expected: string }
     | { kind: "choice"; correct: number; options: number };
+  /** A code question's reference code, or a proof's reference proof. */
   solution?: string;
   explanation?: string;
   hints: string[];
@@ -48,6 +50,7 @@ const LANES: Record<string, Record<string, string>> = {
   review: { mobile: "num-integers", tablet: "num-division", desktop: "num-primes" },
   tutor: { mobile: "num-estimation", tablet: "py-arithmetic", desktop: "py-variables" },
   workbench: { mobile: "py-text", tablet: "py-errors", desktop: "py-programs" },
+  proof: { mobile: "num-ratios", tablet: "num-percentages", desktop: "num-fraction-arithmetic" },
 };
 
 export function laneFor(kind: keyof typeof LANES, info: TestInfo): string {
@@ -92,6 +95,9 @@ export async function clearPractice(lessonId: string) {
 /** The lesson's questions on its page, once they are there. */
 export const questions = (page: Page) => page.locator("[data-question]");
 export const question = (page: Page, s: Served) => page.locator(`#question-${s.instanceId}`);
+
+/** A proof: every set with slow questions carries one, when its ideas have any. */
+export const isProof = (s: Served) => s.item.question.kind === "written";
 
 /**
  * Opens a lesson and starts its questions with Start the questions, as the

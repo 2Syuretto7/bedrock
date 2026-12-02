@@ -33,6 +33,9 @@ export const MAX_LEVEL: HintLevel = 3;
 /** Attempts after which the learner is no longer expected to manage alone. */
 export const ALONE_BEFORE_ATTEMPTS = 3;
 
+/** Different attempts at a question after which the tutor offers a worked example, as in Axiom. */
+export const WORKED_EXAMPLE_AFTER = 3;
+
 export type LadderState = {
   /** The highest level reached so far on this question, by the Hint button or the tutor. */
   level: number;

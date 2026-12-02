@@ -121,6 +121,10 @@ export const tutorMessages = pgTable(
     /** The question the conversation is about; null for the lesson itself. */
     questionId: text("question_id"),
     role: text("role", { enum: ["learner", "tutor"] }).notNull(),
+    /** A message, or a worked example of a question like the learner's, as in Axiom. */
+    kind: text("kind", { enum: ["message", "worked_example"] })
+      .notNull()
+      .default("message"),
     intent: text("intent", { enum: ["current_question", "lesson_theory", "future_concept", "other"] }),
     hintLevel: smallint("hint_level"),
     /** Result of the answer-leak guard on a hint. */
@@ -139,7 +143,7 @@ export const aiUsage = pgTable(
   "ai_usage",
   {
     id: bigserial("id", { mode: "number" }).primaryKey(),
-    purpose: text("purpose", { enum: ["tutor", "intent", "leak_check"] }).notNull(),
+    purpose: text("purpose", { enum: ["grading", "tutor", "intent", "leak_check"] }).notNull(),
     model: text("model").notNull(),
     inputTokens: integer("input_tokens").notNull().default(0),
     outputTokens: integer("output_tokens").notNull().default(0),
@@ -298,6 +302,8 @@ export const itemAttempts = pgTable(
     correct: boolean("correct").notNull(),
     hintLevel: smallint("hint_level").notNull().default(0),
     durationMs: integer("duration_ms"),
+    /** A proof's grading, criterion by criterion, and any appeal (lib/assess/grade.ts StoredGrading). */
+    feedback: jsonb("feedback"),
     submittedAt: timestamptz("submitted_at").notNull().defaultNow(),
   },
   (table) => [index("item_attempts_instance_idx").on(table.instanceId, table.submittedAt)],

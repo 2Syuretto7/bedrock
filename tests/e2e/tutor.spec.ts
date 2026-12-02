@@ -180,7 +180,7 @@ test("gives hints only on an unsolved question, and never the answer", async ({ 
   await expect(panel(page)).toBeVisible();
   await expect(box(page)).toBeFocused();
   await expect(page.getByTestId("tutor-mode")).toHaveText(
-    new RegExp(`^Question ${number} of \\d+\\. Hints only until you solve it\\.$`),
+    new RegExp(`^Question ${number} of \\d+\\. Hints only until you solve it\\. A hint lowers the credit for a first answer, as the Hint button does\\.$`),
   );
   await expect(box(page)).toHaveAttribute("placeholder", "Where are you stuck?");
 

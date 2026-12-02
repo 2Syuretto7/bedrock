@@ -1,4 +1,5 @@
 import "server-only";
+import { proof } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 /** The questions written for Fractions: equal shares, each served as written. */
@@ -140,5 +141,67 @@ export const questions = [
     explanation: "Over the common denominator 15 × 11 = 165, 11/15 = 121/165 and 8/11 = 120/165. The code compares just those numerators: 11 × 11 = 121 and 8 × 15 = 120. 121 > 120, so it prints True: 11/15 is larger, by only 1/165.",
     hints: ["Work out each product.", "Which fraction does each product stand for?"],
     run: "stdout",
+  }),
+  written({
+    id: "fr-proof-cross",
+    concept: "num.equivalent-fractions",
+    mode: "reasoning",
+    difficulty: 1.1,
+    slot: "fr-python",
+    ...proof("Let $b$ and $d$ be positive whole numbers. Prove that $\\frac{a}{b} < \\frac{c}{d}$ exactly when $ad < cb$.", {
+      rubric: [
+        {
+          criterion: "strategy",
+          guide: "Renames both fractions over the common denominator $bd$ with equivalent fractions: $\\frac{a}{b} = \\frac{ad}{bd}$ and $\\frac{c}{d} = \\frac{cb}{bd}$.",
+        },
+        {
+          criterion: "justified",
+          guide: "Says why, over the same positive denominator, the fraction with the bigger numerator is the bigger one, and that $bd$ is positive because $b$ and $d$ are.",
+        },
+        {
+          criterion: "cases",
+          guide: "Proves both directions of \"exactly when\", or argues with statements each of which holds exactly when the next does.",
+        },
+      ],
+      solution: [
+        "Since $b$ and $d$ are positive, $bd$ is positive, so it can serve as a common denominator.",
+        "By equivalent fractions, $\\frac{a}{b} = \\frac{a \\times d}{b \\times d}$ and $\\frac{c}{d} = \\frac{c \\times b}{d \\times b} = \\frac{cb}{bd}$.",
+        "Over the same positive denominator the pieces are the same size, so the fraction with more pieces is the bigger one, and the one with fewer is the smaller.",
+        "So $\\frac{ad}{bd} < \\frac{cb}{bd}$ exactly when $ad < cb$.",
+        "These are the same numbers as $\\frac{a}{b}$ and $\\frac{c}{d}$, so $\\frac{a}{b} < \\frac{c}{d}$ exactly when $ad < cb$, in both directions.",
+      ].join("\n"),
+      alternatives: ["Multiply both sides of the inequality by the positive number $bd$, which keeps the order, and divide back by it for the other direction."],
+      anchors: [
+        {
+          label: "complete",
+          answer: [
+            "$bd > 0$, so rename over $bd$: $\\frac{a}{b} = \\frac{ad}{bd}$ and $\\frac{c}{d} = \\frac{cb}{bd}$.",
+            "With the same positive denominator, one fraction is smaller exactly when its numerator is smaller.",
+            "So $\\frac{a}{b} < \\frac{c}{d}$ exactly when $ad < cb$.",
+          ].join("\n"),
+          scores: { strategy: 2, justified: 2, cases: 2 },
+          failsAt: null,
+        },
+        {
+          label: "one direction only",
+          answer: "Over $bd$, the fractions are $\\frac{ad}{bd}$ and $\\frac{cb}{bd}$.\nIf $ad < cb$, the first has fewer pieces of the same size, so $\\frac{a}{b} < \\frac{c}{d}$.",
+          scores: { strategy: 2, justified: 1, cases: 0 },
+          failsAt: 2,
+          failure: "missing-case",
+        },
+        {
+          label: "multiplies across without a reason",
+          answer: "Multiply both sides of $\\frac{a}{b} < \\frac{c}{d}$ by $b$ and by $d$.\nThat gives $ad < cb$.",
+          scores: { strategy: 1, justified: 0, cases: 0 },
+          failsAt: 1,
+          failure: "unjustified-step",
+        },
+      ],
+      hints: [
+        "Rename both fractions over the denominator b × d.",
+        "With the same denominator, how do you compare two fractions?",
+        "Exactly when means two directions. Does your argument work both ways?",
+      ],
+    }),
   }),
 ];

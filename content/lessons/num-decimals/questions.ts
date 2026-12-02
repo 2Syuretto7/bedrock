@@ -1,4 +1,5 @@
 import "server-only";
+import { proof } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 /** The questions written for Fractions as decimals, each served as written. */
@@ -156,5 +157,128 @@ export const questions = [
     key: { kind: "choice", correct: 0, options: 4 },
     explanation: "In base 2, a fraction in simplest form stops exactly when its denominator is a power of 2, the prime of base 2. 16 = 2⁴, so 3/16 = 0.0011 in binary. 10, 3 and 5 all bring in other primes.",
     hints: ["Which prime divides 2?", "Factorise each denominator."],
+  }),
+  written({
+    id: "de-proof-ninths",
+    concept: "num.recurring-to-fraction",
+    mode: "reasoning",
+    difficulty: 0.9,
+    slot: "de-back",
+    ...proof("Let $d$ be a digit from 1 to 9. Prove that the recurring decimal $0.\\overline{d} = 0.ddd\\ldots$ equals $\\frac{d}{9}$.", {
+      rubric: [
+        {
+          criterion: "strategy",
+          guide: "Calls the decimal $x$ and multiplies by 10, so that the endless tails line up.",
+        },
+        {
+          criterion: "justified",
+          guide: "Says why subtracting cancels the tails exactly: after the point, $10x = d.ddd\\ldots$ has the same digits as $x$, $d$ in every place.",
+        },
+        {
+          criterion: "conclusion",
+          guide: "Solves $9x = d$ to reach $x = \\frac{d}{9}$.",
+        },
+      ],
+      solution: [
+        "Let $x = 0.ddd\\ldots$, with the digit $d$ repeating for ever.",
+        "Multiplying by 10 moves every digit one place to the left: $10x = d.ddd\\ldots$",
+        "After the point, $10x$ and $x$ have the same digits, $d$ in every place, so their tails are equal.",
+        "Subtracting, the tails cancel: $10x - x = d$, so $9x = d$.",
+        "Dividing both sides by 9, $x = \\frac{d}{9}$.",
+      ].join("\n"),
+      anchors: [
+        {
+          label: "complete",
+          answer: [
+            "Let $x = 0.ddd\\ldots$ Then $10x = d.ddd\\ldots$, with the same digits after the point.",
+            "So the tails cancel when we subtract: $10x - x = d$.",
+            "$9x = d$, so $x = \\frac{d}{9}$.",
+          ].join("\n"),
+          scores: { strategy: 2, justified: 2, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "one example",
+          answer: "$0.\\overline{3} = \\frac{1}{3} = \\frac{3}{9}$.\nSo $0.\\overline{d} = \\frac{d}{9}$.",
+          scores: { strategy: 0, justified: 0, conclusion: 1 },
+          failsAt: 2,
+          failure: "quantifier-slip",
+        },
+        {
+          label: "subtracts without saying why the tails cancel",
+          answer: "Let $x = 0.ddd\\ldots$\nThen $10x = d.ddd\\ldots$\nSo $9x = d$ and $x = \\frac{d}{9}$.",
+          scores: { strategy: 2, justified: 1, conclusion: 2 },
+          failsAt: 3,
+          failure: "unjustified-step",
+        },
+      ],
+      hints: [
+        "Give the decimal a name, such as x.",
+        "Multiply by 10. What happens to the digits after the point?",
+        "Subtract so that the endless tails cancel.",
+      ],
+    }),
+  }),
+  written({
+    id: "de-proof-stops",
+    concept: "num.recurring-decimals",
+    mode: "reasoning",
+    difficulty: 1.3,
+    slot: "de-simplest",
+    ...proof("Prove that a fraction whose denominator is $2^m \\times 5^n$, for whole numbers $m$ and $n$, has a terminating decimal.", {
+      rubric: [
+        {
+          criterion: "strategy",
+          guide: "Turns the fraction into an equivalent one over a power of ten, by multiplying top and bottom so that the powers of 2 and 5 match.",
+        },
+        {
+          criterion: "justified",
+          guide: "Chooses a multiplier that works and is a whole number, such as $2^{k - m} \\times 5^{k - n}$ with $k$ the larger of $m$ and $n$, and checks that the denominator becomes a power of ten.",
+        },
+        {
+          criterion: "conclusion",
+          guide: "Concludes that a whole number over $10^k$ has a decimal that stops after at most $k$ digits.",
+        },
+      ],
+      solution: [
+        "Let the fraction be $\\frac{a}{2^m \\times 5^n}$, and let $k$ be the larger of $m$ and $n$.",
+        "Multiply top and bottom by $2^{k - m} \\times 5^{k - n}$, a whole number since $k \\ge m$ and $k \\ge n$.",
+        "The denominator becomes $2^m \\times 5^n \\times 2^{k - m} \\times 5^{k - n} = 2^k \\times 5^k = 10^k$.",
+        "By equivalent fractions, $\\frac{a}{2^m \\times 5^n} = \\frac{a \\times 2^{k - m} \\times 5^{k - n}}{10^k}$, a whole number over $10^k$.",
+        "Dividing a whole number by $10^k$ moves its digits $k$ places to the right of the point, so the decimal stops after at most $k$ digits.",
+      ].join("\n"),
+      alternatives: ["Multiply top and bottom by $2^n \\times 5^m$ instead, which makes the denominator $2^{m + n} \\times 5^{m + n} = 10^{m + n}$."],
+      anchors: [
+        {
+          label: "complete",
+          answer: [
+            "Let $k = \\max(m, n)$ and multiply top and bottom by $2^{k - m} 5^{k - n}$, a whole number.",
+            "The denominator becomes $2^k 5^k = 10^k$, and the fraction is unchanged.",
+            "A whole number over $10^k$ is a decimal with at most $k$ digits after the point, so it stops.",
+          ].join("\n"),
+          scores: { strategy: 2, justified: 2, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "examples only",
+          answer: "$\\frac{1}{8} = 0.125$, $\\frac{1}{20} = 0.05$ and $\\frac{3}{40} = 0.075$ all stop.\nSo every such fraction stops.",
+          scores: { strategy: 0, justified: 0, conclusion: 0 },
+          failsAt: 2,
+          failure: "quantifier-slip",
+        },
+        {
+          label: "restates the rule",
+          answer: "The denominator has no primes but 2 and 5, so the decimal stops, as the lesson says.",
+          scores: { strategy: 0, justified: 0, conclusion: 1 },
+          failsAt: 1,
+          failure: "circular-step",
+        },
+      ],
+      hints: [
+        "A terminating decimal is a whole number over a power of ten. Aim for that.",
+        "What must you multiply 2^m × 5^n by to get a power of ten?",
+        "Make the powers of 2 and of 5 equal.",
+      ],
+    }),
   }),
 ];

@@ -3,7 +3,16 @@ import { describe, expect, it } from "vitest";
 import { BANK, BANKS } from "@/content/bank";
 import { checkAnswer, normaliseOutput, type Answer, type AnswerKey } from "@/engine/assess/answers";
 import { itemFingerprint } from "@/engine/learn/fingerprint";
-import { isCode, type BankItem, type BankTemplate, type CodeItem, type QuickItem } from "@/engine/learn/items";
+import { CRITERIA, FAILURE_KINDS, GENRES, numberLines, rubricVerdict } from "@/engine/assess/rubric";
+import {
+  isCode,
+  isWritten,
+  type BankItem,
+  type BankTemplate,
+  type CodeItem,
+  type QuickItem,
+  type WrittenItem,
+} from "@/engine/learn/items";
 import { seeded } from "@/engine/review/random";
 import { hasPython, runPython, type PythonJob } from "./support/python";
 
@@ -12,7 +21,8 @@ import { hasPython, runPython, type PythonJob } from "./support/python";
  * generated, is well formed, its key marks its own answer right, generators
  * vary so a question is never repeated, and every answer agrees with a real
  * run of Python. Code questions: the model program passes every test and
- * the starter code fails one.
+ * the starter code fails one. Proofs: the rubric is built from the shared
+ * criteria, and each anchored example answer's marks agree with it.
  */
 
 const SEEDS = 40;
@@ -70,6 +80,48 @@ function checkCode(label: string, item: CodeItem) {
   expect(item.question.starterCode, label).not.toBe(item.solution);
 }
 
+/** Every idea in the bank, so a rubric can only send real ideas back into review. */
+const IDEAS = new Set(BANK.map((t) => t.concept));
+
+function checkWritten(label: string, template: BankTemplate, item: WrittenItem) {
+  expect(template.fixed, `${label}: a proof is written once`).toBe(true);
+  expect(template.mode, `${label}: a proof is slow`).toBe("reasoning");
+  expect(template.seconds, `${label}: a proof is untimed`).toBeUndefined();
+  expect(GENRES, label).toContain(item.question.genre);
+  const shared = CRITERIA[item.question.genre];
+  const ids = item.rubric.map((r) => r.criterion);
+  expect(ids.length, `${label}: two to six criteria`).toBeGreaterThanOrEqual(2);
+  expect(ids.length, `${label}: two to six criteria`).toBeLessThanOrEqual(6);
+  expect(new Set(ids).size, `${label}: each criterion once`).toBe(ids.length);
+  for (const r of item.rubric) {
+    expect(Object.keys(shared), label).toContain(r.criterion);
+    expect(r.guide.trim().length, `${label}: ${r.criterion} says what full marks look like`).toBeGreaterThanOrEqual(10);
+    for (const c of r.concepts ?? []) expect(IDEAS.has(c), `${label}: ${c} is an idea`).toBe(true);
+  }
+  // The page names the criteria, and only names them.
+  expect(item.question.criteria, label).toEqual(item.rubric.map((r) => shared[r.criterion].label));
+  expect(item.solution.trim().length, label).toBeGreaterThan(40);
+  expect((item.solution.match(/\$/g) ?? []).length % 2, `${label}: maths in the solution is balanced`).toBe(0);
+  for (const a of item.alternatives) expect(a.trim().length, label).toBeGreaterThanOrEqual(10);
+
+  expect(item.anchors.length, `${label}: three to five anchored answers`).toBeGreaterThanOrEqual(3);
+  expect(item.anchors.length, `${label}: three to five anchored answers`).toBeLessThanOrEqual(5);
+  const verdicts = item.anchors.map((a) => {
+    const where = `${label}: anchor "${a.label}"`;
+    expect(a.answer.trim().length, where).toBeGreaterThanOrEqual(10);
+    expect(Object.keys(a.scores).sort(), `${where} marks every criterion`).toEqual([...ids].sort());
+    const lines = numberLines(a.answer).length;
+    if (a.failsAt === null) expect(a.failure, `${where} names no failure without a line`).toBeUndefined();
+    else {
+      expect(a.failsAt, `${where} fails at one of its lines`).toBeLessThanOrEqual(lines);
+      expect(FAILURE_KINDS, `${where} names its failure`).toContain(a.failure);
+    }
+    return rubricVerdict(Object.values(a.scores), a.failsAt);
+  });
+  expect(verdicts, `${label}: an anchor passes`).toContain(true);
+  expect(verdicts, `${label}: an anchor fails`).toContain(false);
+}
+
 describe("each question in the bank", () => {
   for (const { template, items } of made) {
     it(`${template.id}: is the same question from the same seed`, () => {
@@ -85,6 +137,7 @@ describe("each question in the bank", () => {
         expect(item.hints.length, label).toBeGreaterThanOrEqual(1);
         for (const hint of item.hints) expect(hint.trim().length, label).toBeGreaterThan(5);
         if (isCode(item)) checkCode(label, item);
+        else if (isWritten(item)) checkWritten(label, template, item);
         else checkQuick(label, item, !template.fixed);
       }
     });
@@ -106,6 +159,8 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
   let generated = 0;
 
   const add = (template: BankTemplate, item: BankItem, index: number) => {
+    // A proof is graded against its rubric, not run.
+    if (isWritten(item)) return;
     const id = template.fixed ? template.id : `${template.id} #${index}`;
     if (!template.fixed) generated += 1;
     if (isCode(item)) {

@@ -3,8 +3,10 @@
  * little else: quick() for a timed fluency question, slow() for an untimed
  * reasoning one, and builders for each kind of answer. The content tests
  * check every generator against real Python (tests/unit/bank.test.ts).
+ * proof() writes a proof question, graded against its rubric.
  */
-import type { CodeItem, Generator, QuickItem } from "@/engine/learn/items";
+import { CRITERIA } from "@/engine/assess/rubric";
+import type { Anchor, CodeItem, Generator, QuickItem, RubricLine, WrittenItem } from "@/engine/learn/items";
 import type { Rng } from "@/engine/review/random";
 import type { ReviewRun } from "@/engine/review/types";
 import type { Form } from "@/engine/assess/expression-forms";
@@ -95,4 +97,26 @@ export function program(
   hints: string[],
 ): CodeItem {
   return { prompt, question: { kind: "code", ...task }, solution, hints };
+}
+
+/**
+ * A proof to write, graded against its rubric by the AI grader, as in Axiom.
+ * The rubric picks two to six of the shared criteria (engine/assess/rubric.ts)
+ * and says what full marks look like on this question; the learner sees only
+ * the criteria's names. The anchors are example answers with the marks they
+ * should get, never shown to the grader.
+ */
+export function proof(
+  prompt: string,
+  p: { rubric: RubricLine[]; solution: string; alternatives?: string[]; anchors: Anchor[]; hints: string[] },
+): WrittenItem {
+  return {
+    prompt,
+    question: { kind: "written", genre: "proof", criteria: p.rubric.map((r) => CRITERIA.proof[r.criterion]?.label ?? r.criterion) },
+    rubric: p.rubric,
+    solution: p.solution,
+    alternatives: p.alternatives ?? [],
+    anchors: p.anchors,
+    hints: p.hints,
+  };
 }

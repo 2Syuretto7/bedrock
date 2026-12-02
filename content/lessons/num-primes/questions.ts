@@ -1,4 +1,5 @@
 import "server-only";
+import { proof } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 /** The questions written for Primes and the greatest common divisor, each served as written. */
@@ -139,5 +140,143 @@ print(147 % 21)
     },
     explanation: "1071 = 2 × 462 + 147, 462 = 3 × 147 + 21 and 147 = 7 × 21 + 0. These are the steps of Euclid's algorithm, so gcd(1071, 462) = 21.",
     hints: ["Work out each remainder in turn.", "Each line uses the numbers from the line before."],
+  }),
+  written({
+    id: "pr-proof-euclid-step",
+    concept: "num.gcd",
+    mode: "reasoning",
+    difficulty: 1.2,
+    slot: "pr-why-euclid",
+    ...proof(
+      "Euclid's algorithm rests on one step. Suppose $a = qb + r$ for whole numbers $a$, $b$, $q$ and $r$. Prove that the common divisors of $a$ and $b$ are exactly the common divisors of $b$ and $r$, and conclude that $\\gcd(a, b) = \\gcd(b, r)$.",
+      {
+        rubric: [
+          {
+            criterion: "cases",
+            guide: "Proves both directions: a common divisor of $a$ and $b$ divides $r$, and a common divisor of $b$ and $r$ divides $a$.",
+          },
+          {
+            criterion: "justified",
+            guide: "Each direction writes the numbers as multiples of the divisor and uses $r = a - qb$ or $a = qb + r$, taking out the divisor as a factor.",
+          },
+          {
+            criterion: "conclusion",
+            guide: "Concludes that the two pairs have the same common divisors, so the same greatest one: $\\gcd(a, b) = \\gcd(b, r)$.",
+          },
+        ],
+        solution: [
+          "Let $d$ divide both $a$ and $b$, so $a = sd$ and $b = td$ for integers $s$ and $t$.",
+          "Then $r = a - qb = sd - qtd = (s - qt)d$, and $s - qt$ is an integer, so $d$ divides $r$.",
+          "So every common divisor of $a$ and $b$ is a common divisor of $b$ and $r$.",
+          "Now let $e$ divide both $b$ and $r$, so $b = ue$ and $r = ve$ for integers $u$ and $v$.",
+          "Then $a = qb + r = que + ve = (qu + v)e$, and $qu + v$ is an integer, so $e$ divides $a$.",
+          "So every common divisor of $b$ and $r$ is a common divisor of $a$ and $b$.",
+          "The two pairs have exactly the same common divisors, so the greatest of them is the same: $\\gcd(a, b) = \\gcd(b, r)$.",
+        ].join("\n"),
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "If $d$ divides $a$ and $b$, then $d$ divides $a - qb = r$, since $a - qb = d(s - qt)$ where $a = sd$, $b = td$.",
+              "If $e$ divides $b$ and $r$, then $e$ divides $qb + r = a$, since $qb + r = e(qu + v)$ where $b = ue$, $r = ve$.",
+              "So both pairs have the same common divisors, and so the same greatest common divisor.",
+            ].join("\n"),
+            scores: { cases: 2, justified: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "one direction only",
+            answer: [
+              "Let $d$ divide $a$ and $b$, with $a = sd$ and $b = td$.",
+              "Then $r = a - qb = (s - qt)d$, so $d$ divides $r$.",
+              "So every common divisor of $a$ and $b$ divides $b$ and $r$.",
+              "So $\\gcd(a, b) = \\gcd(b, r)$.",
+            ].join("\n"),
+            scores: { cases: 0, justified: 2, conclusion: 1 },
+            failsAt: 4,
+            failure: "missing-case",
+          },
+          {
+            label: "assumes the algorithm works",
+            answer: "The algorithm works, so the gcd stays the same at each step.\nSo $\\gcd(a, b) = \\gcd(b, r)$.",
+            scores: { cases: 0, justified: 0, conclusion: 1 },
+            failsAt: 1,
+            failure: "circular-step",
+          },
+        ],
+        hints: [
+          "There are two directions: from a and b to r, and from b and r back to a.",
+          "Write each number as a multiple of the common divisor, then use a = qb + r.",
+          "If two pairs have exactly the same common divisors, what can you say about their greatest ones?",
+        ],
+      },
+    ),
+  }),
+  written({
+    id: "pr-proof-six",
+    concept: "num.primes",
+    mode: "reasoning",
+    difficulty: 1.4,
+    slot: "pr-which-prime",
+    ...proof("Prove that every prime greater than 3 is one more or one less than a multiple of 6.", {
+      rubric: [
+        {
+          criterion: "strategy",
+          guide: "Uses the division theorem to write the prime as $6q + r$ with $0 \\le r < 6$, or another route that works.",
+        },
+        {
+          criterion: "cases",
+          guide: "Deals with every remainder: shows that $r = 0, 2, 4$ make the number even and $r = 3$ makes it a multiple of 3, and that either way it is too big to be 2 or 3, so it is not prime.",
+        },
+        {
+          criterion: "conclusion",
+          guide: "Concludes that $r = 1$ or $r = 5$, so the prime is $6q + 1$ or $6q + 5 = 6(q + 1) - 1$.",
+        },
+      ],
+      solution: [
+        "Let $p$ be a prime greater than 3. By the division theorem, $p = 6q + r$ with $0 \\le r < 6$.",
+        "If $r = 0$, $2$ or $4$, then $p = 2(3q + \\tfrac{r}{2})$ is even and greater than 2, so it is not prime.",
+        "If $r = 3$, then $p = 3(2q + 1)$ is a multiple of 3 and greater than 3, so it is not prime.",
+        "So $r = 1$ or $r = 5$.",
+        "If $r = 1$, then $p = 6q + 1$ is one more than a multiple of 6.",
+        "If $r = 5$, then $p = 6q + 5 = 6(q + 1) - 1$ is one less than a multiple of 6.",
+      ].join("\n"),
+      anchors: [
+        {
+          label: "complete",
+          answer: [
+            "Write $p = 6q + r$ with $0 \\le r \\le 5$, by the division theorem.",
+            "$r = 0, 2, 4$ make $p$ even, and $p > 2$, so $p$ would not be prime.",
+            "$r = 3$ makes $p = 3(2q + 1)$, a multiple of 3 bigger than 3, so not prime.",
+            "So $r$ is 1 or 5, and $p = 6q + 1$ or $p = 6(q + 1) - 1$.",
+          ].join("\n"),
+          scores: { strategy: 2, cases: 2, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "examples only",
+          answer: "$5 = 6 - 1$, $7 = 6 + 1$, $11 = 12 - 1$ and $13 = 12 + 1$.\nSo every prime above 3 is next to a multiple of 6.",
+          scores: { strategy: 0, cases: 0, conclusion: 0 },
+          failsAt: 2,
+          failure: "quantifier-slip",
+        },
+        {
+          label: "forgets remainder 3",
+          answer: [
+            "Write $p = 6q + r$ with $0 \\le r < 6$.",
+            "If $r$ is 0, 2 or 4, $p$ is even, so it is not prime.",
+            "So $r = 1$ or $r = 5$, and $p$ is next to a multiple of 6.",
+          ].join("\n"),
+          scores: { strategy: 2, cases: 1, conclusion: 1 },
+          failsAt: 3,
+          failure: "missing-case",
+        },
+      ],
+      hints: [
+        "Use the division theorem with 6.",
+        "List the six possible remainders. Which make the number even? Which make it a multiple of 3?",
+        "Why can a number that is even and greater than 2 not be prime?",
+      ],
+    }),
   }),
 ];

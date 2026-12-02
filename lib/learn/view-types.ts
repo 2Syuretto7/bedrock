@@ -4,12 +4,18 @@
  * ./view.ts, which builds them.
  */
 import type { Answer } from "@/engine/assess/answers";
+import type { RubricFeedback } from "@/engine/assess/rubric";
 import type { BankQuestion, Mode } from "@/engine/learn/items";
 
 /** A worked solution, once it is the learner's. */
 export type SolutionView =
   | { kind: "quick"; answerHtml: string; explanation: string }
-  | { kind: "code"; code: string };
+  | { kind: "code"; code: string }
+  /** A model proof, typeset. */
+  | { kind: "written"; html: string };
+
+/** A proof's grading as the learner sees it: the verdict, the grader's summary and the rubric's marks. */
+export type GradedView = { correct: boolean; message: string; rubric: RubricFeedback };
 
 export type QuestionView = {
   instanceId: string;
@@ -32,6 +38,8 @@ export type QuestionView = {
   solution: SolutionView | null;
   /** The answer last given, kept on show. */
   answer: Answer | null;
+  /** A proof's latest grading, kept on show. */
+  grading: GradedView | null;
   rightFirstTime: boolean;
   /** The set is over: what was left unanswered stays so. */
   closed: boolean;

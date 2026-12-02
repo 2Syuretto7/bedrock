@@ -1,4 +1,5 @@
 import "server-only";
+import { proof } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 /** The questions written for The laws of arithmetic, each served as written. */
@@ -133,5 +134,142 @@ print(100 / 10 / 5)
     },
     explanation: "Subtraction and division go from the left: (8 − 4) − 2 = 2 and (100 / 10) / 5 = 2.0, a float because of /. Powers go from the right, so 2 ** 3 ** 2 is 2 ** 9 = 512, while the brackets make (2 ** 3) ** 2 = 8 ** 2 = 64.",
     hints: ["- and / are worked out from the left.", "** is worked out from the right."],
+  }),
+  written({
+    id: "laws-proof-negative-times",
+    concept: "num.sign-proof",
+    mode: "reasoning",
+    difficulty: 1,
+    slot: "laws-which-law",
+    ...proof(
+      "Using only the laws of arithmetic from this lesson, prove that $(-a) \\times b = -(ab)$ for all numbers $a$ and $b$. You may use that $0 \\times b = 0$, which the lesson proved, and that a number has only one opposite.",
+      {
+        rubric: [
+          {
+            criterion: "strategy",
+            guide: "Shows that $(-a) \\times b$ adds to $ab$ to make 0, so it must be the opposite of $ab$; any other route that works earns full marks too.",
+          },
+          {
+            criterion: "justified",
+            guide: "Names the law behind each step: the distributive law to combine $(-a)b + ab$ into $(-a + a)b$, opposites to reach $0 \\times b$, and zero times anything is zero.",
+          },
+          {
+            criterion: "conclusion",
+            guide: "Uses that a number has only one opposite to conclude $(-a) \\times b = -(ab)$, rather than stopping at a sum of 0.",
+          },
+        ],
+        solution: [
+          "$(-a) \\times b + a \\times b = (-a + a) \\times b$, by the distributive law.",
+          "$(-a + a) \\times b = 0 \\times b$, since $-a$ is the opposite of $a$.",
+          "$0 \\times b = 0$, since zero times anything is zero.",
+          "So $(-a) \\times b$ is a number that adds to $ab$ to make 0.",
+          "A number has only one opposite, so $(-a) \\times b = -(ab)$.",
+        ].join("\n"),
+        alternatives: ["Start from $0 = 0 \\times b = (a + (-a)) \\times b = ab + (-a)b$ and read off that $(-a)b$ is the opposite of $ab$."],
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "$(-a)b + ab = (-a + a)b$ by the distributive law.",
+              "$= 0 \\times b$, since $-a + a = 0$.",
+              "$= 0$, since zero times anything is zero.",
+              "So $(-a)b$ adds to $ab$ to give 0, and the only such number is $-(ab)$.",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "assumes the sign rule",
+            answer: "A minus times a plus is a minus.\nSo $(-a) \\times b = -(ab)$.",
+            scores: { strategy: 0, justified: 0, conclusion: 1 },
+            failsAt: 1,
+            failure: "circular-step",
+          },
+          {
+            label: "stops at a sum of zero",
+            answer: [
+              "$(-a)b + ab = (-a + a)b$ by the distributive law.",
+              "$= 0 \\times b = 0$.",
+              "So $(-a)b + ab = 0$, which proves it.",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 2, conclusion: 0 },
+            failsAt: 3,
+            failure: "unjustified-step",
+          },
+        ],
+        hints: [
+          "Show that (−a) × b and ab add up to 0.",
+          "Combine the two products into one with the distributive law.",
+          "Which number adds to ab to make 0, and how many such numbers are there?",
+        ],
+      },
+    ),
+  }),
+  written({
+    id: "laws-proof-square",
+    concept: "num.laws",
+    mode: "reasoning",
+    difficulty: 0.8,
+    slot: "laws-expand",
+    ...proof(
+      "Prove that $(a + b)^2 = a^2 + 2ab + b^2$ for all numbers $a$ and $b$, naming the law behind each step. Here $x^2$ means $x \\times x$.",
+      {
+        rubric: [
+          {
+            criterion: "justified",
+            guide: "Each step names its law: the distributive law to multiply out, the commutative law to turn $ba$ into $ab$, and the distributive law again to collect $ab + ab$ as $2ab$.",
+          },
+          {
+            criterion: "clarity",
+            guide: "One equality to a line, in order, so a reader can follow every step from $(a + b)(a + b)$ to the answer.",
+          },
+          {
+            criterion: "conclusion",
+            guide: "Ends with $(a + b)^2 = a^2 + 2ab + b^2$ for all $a$ and $b$, the claim itself.",
+          },
+        ],
+        solution: [
+          "$(a + b)^2 = (a + b) \\times (a + b)$, by what a square means.",
+          "$= (a + b) \\times a + (a + b) \\times b$, by the distributive law.",
+          "$= a \\times a + b \\times a + a \\times b + b \\times b$, by the distributive law on each product.",
+          "$= a^2 + ab + ab + b^2$, since $b \\times a = a \\times b$ by the commutative law.",
+          "$= a^2 + 2ab + b^2$, since $ab + ab = 2 \\times ab$ by the distributive law.",
+          "So $(a + b)^2 = a^2 + 2ab + b^2$ for all $a$ and $b$.",
+        ].join("\n"),
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "$(a + b)^2 = (a + b)(a + b)$.",
+              "$= a(a + b) + b(a + b)$ by the distributive law.",
+              "$= a^2 + ab + ba + b^2$ by the distributive law again.",
+              "$= a^2 + ab + ab + b^2$ by the commutative law, $ba = ab$.",
+              "$= a^2 + 2ab + b^2$, collecting the two $ab$ terms.",
+            ].join("\n"),
+            scores: { justified: 2, clarity: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "checks one pair of numbers",
+            answer: "Try $a = 1$ and $b = 2$: $(1 + 2)^2 = 9$ and $1 + 4 + 4 = 9$.\nIt works, so it is true.",
+            scores: { justified: 0, clarity: 1, conclusion: 0 },
+            failsAt: 2,
+            failure: "quantifier-slip",
+          },
+          {
+            label: "right steps, no reasons",
+            answer: "$(a + b)^2 = (a + b)(a + b)$\n$= a^2 + ab + ba + b^2$\n$= a^2 + 2ab + b^2$",
+            scores: { justified: 1, clarity: 1, conclusion: 2 },
+            failsAt: 2,
+            failure: "unjustified-step",
+          },
+        ],
+        hints: [
+          "Write the square as a product of two brackets.",
+          "Use the distributive law to multiply out one bracket at a time.",
+          "ba and ab are equal. Which law says so?",
+        ],
+      },
+    ),
   }),
 ];

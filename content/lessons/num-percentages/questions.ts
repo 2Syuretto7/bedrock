@@ -1,4 +1,5 @@
 import "server-only";
+import { proof } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 /** The questions written for Percentages and growth, each served as written. */
@@ -179,5 +180,141 @@ print(f"{0.375:.1%}")
     },
     explanation: "1.08 ** 3 is the multiplier for three years, so balance is the compound total, rounded to 2 places. The format .1% multiplies by 100, adds a per cent sign and keeps 1 decimal place.",
     hints: ["10,000 × 1.08³ is the compound total.", "0.375 × 100 is 37.5."],
+  }),
+  written({
+    id: "pc-proof-up-down",
+    concept: "num.percentage-change",
+    mode: "reasoning",
+    difficulty: 1,
+    slot: "pc-reverse",
+    ...proof(
+      "Let $0 < p < 100$. Prove that increasing a positive amount by $p\\%$ and then decreasing the result by $p\\%$ always leaves less than the amount you started with.",
+      {
+        rubric: [
+          {
+            criterion: "strategy",
+            guide: "Uses multipliers: the rise multiplies by $1 + \\frac{p}{100}$ and the fall by $1 - \\frac{p}{100}$; any other route that works earns full marks too.",
+          },
+          {
+            criterion: "justified",
+            guide: "Multiplies the two multipliers out correctly to $1 - \\frac{p^2}{10000}$, or otherwise shows that their product is less than 1.",
+          },
+          {
+            criterion: "conclusion",
+            guide: "Concludes that the final amount, the starting amount times a number less than 1, is less than it, using that the amount and $p$ are positive.",
+          },
+        ],
+        solution: [
+          "Let the amount be $x > 0$. A rise of $p\\%$ multiplies by $1 + \\frac{p}{100}$, giving $x\\left(1 + \\frac{p}{100}\\right)$.",
+          "A fall of $p\\%$ then multiplies that by $1 - \\frac{p}{100}$, giving $x\\left(1 + \\frac{p}{100}\\right)\\left(1 - \\frac{p}{100}\\right)$.",
+          "Multiplying out, $\\left(1 + \\frac{p}{100}\\right)\\left(1 - \\frac{p}{100}\\right) = 1 - \\frac{p}{100} + \\frac{p}{100} - \\frac{p^2}{10000} = 1 - \\frac{p^2}{10000}$.",
+          "Since $p > 0$, $\\frac{p^2}{10000} > 0$, so the multiplier $1 - \\frac{p^2}{10000}$ is less than 1.",
+          "Since $x > 0$, $x$ times a number less than 1 is less than $x$, so the final amount is less than $x$.",
+        ].join("\n"),
+        alternatives: [
+          "Compare the changes: the rise adds $\\frac{p}{100}x$, and the fall takes away $\\frac{p}{100}$ of the bigger amount $x\\left(1 + \\frac{p}{100}\\right)$, so it takes away more than was added.",
+        ],
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "The two changes multiply $x$ by $\\left(1 + \\frac{p}{100}\\right)\\left(1 - \\frac{p}{100}\\right) = 1 - \\frac{p^2}{10000}$.",
+              "As $p > 0$, this multiplier is less than 1.",
+              "So for $x > 0$ the result is less than $x$.",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "one example",
+            answer: "Start with 100. Up 10% is 110, and down 10% is 99.\nSo you always end with less.",
+            scores: { strategy: 0, justified: 0, conclusion: 0 },
+            failsAt: 2,
+            failure: "quantifier-slip",
+          },
+          {
+            label: "right idea, a step unjustified",
+            answer: "The fall is $p\\%$ of a bigger number than the rise was.\nSo you end with less.",
+            scores: { strategy: 2, justified: 1, conclusion: 1 },
+            failsAt: 1,
+            failure: "unjustified-step",
+          },
+        ],
+        hints: [
+          "Write each change as a multiplier.",
+          "Multiply the two multipliers together and simplify.",
+          "Is the product bigger or smaller than 1, and why?",
+        ],
+      },
+    ),
+  }),
+  written({
+    id: "pc-proof-compound",
+    concept: "num.compound",
+    mode: "reasoning",
+    difficulty: 1.2,
+    slot: "pc-compound",
+    ...proof(
+      "Let $p$ and $q$ be positive. Prove that a rise of $p\\%$ followed by a rise of $q\\%$ gives the same result as a rise of $q\\%$ followed by $p\\%$, and that either way the total rise is more than $(p + q)\\%$.",
+      {
+        rubric: [
+          {
+            criterion: "claim",
+            guide: "Proves both parts of the claim: the order does not matter, and the total rise is more than $(p + q)\\%$.",
+          },
+          {
+            criterion: "justified",
+            guide: "Uses the multipliers $1 + \\frac{p}{100}$ and $1 + \\frac{q}{100}$, the commutative law for the order, and multiplies them out correctly for the size.",
+          },
+          {
+            criterion: "conclusion",
+            guide: "Concludes from the extra term $\\frac{pq}{10000} > 0$ that the combined multiplier is more than $1 + \\frac{p + q}{100}$, which would be a rise of exactly $(p + q)\\%$.",
+          },
+        ],
+        solution: [
+          "A rise of $p\\%$ multiplies by $1 + \\frac{p}{100}$, and a rise of $q\\%$ by $1 + \\frac{q}{100}$.",
+          "Rising by $p\\%$ then $q\\%$ multiplies an amount by $\\left(1 + \\frac{p}{100}\\right)\\left(1 + \\frac{q}{100}\\right)$, and the other order by $\\left(1 + \\frac{q}{100}\\right)\\left(1 + \\frac{p}{100}\\right)$.",
+          "By the commutative law these two products are equal, so the order does not matter.",
+          "Multiplying out, $\\left(1 + \\frac{p}{100}\\right)\\left(1 + \\frac{q}{100}\\right) = 1 + \\frac{p + q}{100} + \\frac{pq}{10000}$.",
+          "Since $p$ and $q$ are positive, $\\frac{pq}{10000} > 0$, so the multiplier is more than $1 + \\frac{p + q}{100}$.",
+          "A multiplier of $1 + \\frac{p + q}{100}$ is a rise of exactly $(p + q)\\%$, so the total rise is more than $(p + q)\\%$.",
+        ].join("\n"),
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "The rises multiply by $1 + \\frac{p}{100}$ and $1 + \\frac{q}{100}$, and multiplication does not care about order.",
+              "$\\left(1 + \\frac{p}{100}\\right)\\left(1 + \\frac{q}{100}\\right) = 1 + \\frac{p + q}{100} + \\frac{pq}{10000}$.",
+              "$\\frac{pq}{10000} > 0$, so the total rise is more than $(p + q)\\%$.",
+            ].join("\n"),
+            scores: { claim: 2, justified: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "the order only",
+            answer: [
+              "The rises multiply by $1 + \\frac{p}{100}$ and $1 + \\frac{q}{100}$.",
+              "Multiplication is commutative, so the order of the two rises does not matter.",
+              "That proves the claim.",
+            ].join("\n"),
+            scores: { claim: 1, justified: 2, conclusion: 0 },
+            failsAt: 3,
+            failure: "missing-case",
+          },
+          {
+            label: "adds the percentages",
+            answer: "Rising by $p\\%$ then $q\\%$ is a rise of $(p + q)\\%$ in either order, since addition does not care about order.",
+            scores: { claim: 1, justified: 0, conclusion: 0 },
+            failsAt: 1,
+            failure: "non-sequitur",
+          },
+        ],
+        hints: [
+          "Write each rise as a multiplier.",
+          "Which law says the order of a multiplication does not matter?",
+          "Multiply the two brackets out. What is left over beyond 1 + (p + q)/100?",
+        ],
+      },
+    ),
   }),
 ];
