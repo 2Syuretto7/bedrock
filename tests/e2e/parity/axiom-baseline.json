@@ -235,6 +235,7 @@
       }
     },
     "settings": {
+      "page bar": {},
       "page eyebrow": {
         "fontFamily": "geist mono",
         "fontSize": "12px",
@@ -344,6 +345,9 @@
         "borderTopColor": "rgba(255, 255, 255, 0.16)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "columnGap": "6px"
+      },
+      "gap: bar to page eyebrow": {
+        "gap": "32px"
       },
       "gap: page eyebrow to title": {
         "gap": "12px"
@@ -648,7 +652,7 @@
         "maxWidth": "none"
       },
       "map row": {
-        "height": "56px",
+        "minHeight": "56px",
         "paddingTop": "12px",
         "paddingRight": "12px",
         "paddingBottom": "12px",
@@ -1152,6 +1156,7 @@
       }
     },
     "settings": {
+      "page bar": {},
       "page eyebrow": {
         "fontFamily": "geist mono",
         "fontSize": "12px",
@@ -1261,6 +1266,9 @@
         "borderTopColor": "rgba(255, 255, 255, 0.16)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "columnGap": "6px"
+      },
+      "gap: bar to page eyebrow": {
+        "gap": "32px"
       },
       "gap: page eyebrow to title": {
         "gap": "12px"
@@ -1565,7 +1573,7 @@
         "maxWidth": "none"
       },
       "map row": {
-        "height": "56px",
+        "minHeight": "56px",
         "paddingTop": "12px",
         "paddingRight": "12px",
         "paddingBottom": "12px",
@@ -2069,6 +2077,7 @@
       }
     },
     "settings": {
+      "page bar": {},
       "page eyebrow": {
         "fontFamily": "geist mono",
         "fontSize": "12px",
@@ -2178,6 +2187,9 @@
         "borderTopColor": "rgba(255, 255, 255, 0.16)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "columnGap": "6px"
+      },
+      "gap: bar to page eyebrow": {
+        "gap": "32px"
       },
       "gap: page eyebrow to title": {
         "gap": "12px"
@@ -2482,7 +2494,7 @@
         "maxWidth": "none"
       },
       "map row": {
-        "height": "56px",
+        "minHeight": "56px",
         "paddingTop": "12px",
         "paddingRight": "12px",
         "paddingBottom": "12px",
