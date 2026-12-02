@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { SEQUENCE, TRACKS } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
 
@@ -8,10 +8,14 @@ import { LESSONS } from "@/content/lessons";
  * the Graph maps every track, and every written lesson renders whole, in
  * order, with its maths typeset, at every size, with no accessibility
  * violations. The content itself is checked in tests/unit/content.test.ts.
- * Nothing here answers a question, so the account stays new.
+ * The one answer given here is in the mean lesson, outside the sequence,
+ * so the Learn button still opens the first lesson.
  */
 
 const WRITTEN = Object.keys(LESSONS);
+
+/** The Graph's map once progress has loaded, not the placeholder shown while it streams in. */
+const settledMap = (page: Page) => page.locator('[data-testid="curriculum-map"]:not([aria-busy])');
 
 test.describe("the curriculum", () => {
   test("the Lab opens the first lesson for a new learner", async ({ page }) => {
@@ -28,13 +32,13 @@ test.describe("the curriculum", () => {
 
   test("the Graph maps all ten tracks and links every written lesson", async ({ page }) => {
     await page.goto("/graph");
-    const main = page.getByRole("main");
+    const map = settledMap(page);
     expect(TRACKS).toHaveLength(10);
     for (const track of TRACKS) {
-      await expect(main.getByRole("heading", { level: 2, name: `${track.number} · ${track.title}`, exact: true })).toBeVisible();
+      await expect(map.getByRole("heading", { level: 2, name: `${track.number} · ${track.title}`, exact: true })).toBeVisible();
     }
     for (const id of WRITTEN) {
-      await expect(main.locator(`[data-lesson="${id}"] a`)).toHaveAttribute("href", `/lab/${id}`);
+      await expect(map.locator(`[data-lesson="${id}"] a`)).toHaveAttribute("href", `/lab/${id}`);
     }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
@@ -48,7 +52,7 @@ test.describe("the curriculum", () => {
     await q.getByRole("button", { name: "Check", exact: true }).click();
     await expect(q.getByTestId("result")).toContainText("Correct");
     await page.goto("/graph");
-    await expect(page.locator('[data-lesson="mean-of-a-list"]')).toContainText(/In progress|Done/);
+    await expect(settledMap(page).locator('[data-lesson="mean-of-a-list"]')).toContainText(/In progress|Done/);
   });
 
   for (const id of WRITTEN) {
