@@ -133,7 +133,10 @@ def test_full_batches_then_leftover():
 print(1000 // 64)
 print(1000 % 64)
 `,
-    hints: [],
+    hints: [
+      "Which operator counts the full batches, and which the examples left over?",
+      "Each answer needs its own print to sit on its own line.",
+    ],
   }),
   written({
     id: "ar-write-speed",
@@ -157,7 +160,10 @@ def test_speed():
     },
     solution: `print(150 / 2.5)
 `,
-    hints: [],
+    hints: [
+      "Speed is distance divided by time.",
+      "Which division operator keeps the part after the point?",
+    ],
   }),
   written({
     id: "ar-write-minutes",
@@ -182,7 +188,10 @@ def test_hours_and_minutes():
     },
     solution: `print(200 // 60, "hours", 200 % 60, "minutes")
 `,
-    hints: [],
+    hints: [
+      "How many whole 60s fit into 200, and what is left?",
+      "print can mix numbers and words when you put commas between them.",
+    ],
   }),
   written({
     id: "ar-write-interest",
@@ -207,6 +216,9 @@ def test_amount_to_the_paisa():
     },
     solution: `print(round(10000 * 1.08 ** 3, 2))
 `,
-    hints: [],
+    hints: [
+      "Write the growth factor first, then raise it to the number of years.",
+      "round(x, 2) keeps two places after the point.",
+    ],
   }),
 ];

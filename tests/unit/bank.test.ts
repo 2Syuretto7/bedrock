@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BANK } from "@/content/bank";
+import { BANK, BANKS } from "@/content/bank";
 import { checkAnswer, normaliseOutput, type Answer, type AnswerKey } from "@/engine/assess/answers";
 import { itemFingerprint } from "@/engine/learn/fingerprint";
 import { isCode, type BankItem, type BankTemplate, type CodeItem, type QuickItem } from "@/engine/learn/items";
@@ -15,7 +15,9 @@ import { hasPython, runPython, type PythonJob } from "./support/python";
  */
 
 const SEEDS = 40;
-const made = BANK.map((template) => ({
+/** BANK_LESSON=<lesson id> checks one lesson's bank, while writing it. */
+const only = process.env.BANK_LESSON;
+const made = (only ? BANKS[only] : BANK).map((template) => ({
   template,
   items: template.fixed ? [template.make(seeded(1))] : Array.from({ length: SEEDS }, (_, seed) => template.make(seeded(seed * 7919 + 13))),
 }));

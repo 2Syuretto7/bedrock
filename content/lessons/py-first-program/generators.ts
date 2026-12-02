@@ -787,6 +787,30 @@ const more: Generator[] = [
       );
     },
   }),
+  slow({
+    id: "py.comments.swap",
+    concept: "py.comments",
+    slot: "fp-order",
+    difficulty: 0.5,
+    make(rng) {
+      const [a, b, c] = three(rng);
+      const words = [a, b, c];
+      const on = rng.int(0, 2);
+      let off = rng.int(0, 2);
+      if (off === on) off = (on + 1) % 3;
+      const wanted = words.filter((_, i) => i !== off);
+      return program(
+        `Change only the \`#\` signs, adding or removing them, so that the program prints\n\n\`\`\`text\n${wanted.join("\n")}\n\`\`\``,
+        {
+          fileName: "switch.py",
+          starterCode: lines(words.map((w, i) => (i === on ? `# print("${w}")` : `print("${w}")`))),
+          tests: `def test_two_lines():\n    expect_equal(output().count("\\n"), 2)\n\n\ndef test_words():\n    expect_equal(output(), "${wanted.join("\\n")}\\n")\n`,
+        },
+        lines(words.map((w, i) => (i === off ? `# print("${w}")` : `print("${w}")`))),
+        ["Which line runs now that should not, and which is skipped that should run?", "A # at the start switches a line off; taking it away switches the line back on."],
+      );
+    },
+  }),
 ];
 
 export const generators = generated([...templates, ...more]);
