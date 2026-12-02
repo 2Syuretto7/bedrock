@@ -4,8 +4,9 @@ import "katex/dist/katex.min.css";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { loadTutorThread } from "@/app/(lesson)/lab/tutor-actions";
 import { Button } from "@/components/ui/button";
+import { CloseIcon } from "@/components/ui/icons";
 import { CODE_LIMIT, MESSAGE_LIMIT, type TutorEvent, type TutorScope } from "@/lib/tutor/events";
-import { takeFocusRequest, useTutorOpen } from "./tutor-state";
+import { closeTutor, takeFocusOnOpen, TUTOR_PANEL_ID, useRegisterDock, useTutorOpen } from "./tutor-state";
 
 type Line = {
   id: string;
@@ -67,11 +68,12 @@ function Message({ line }: { line: Line }) {
 }
 
 /**
- * The tutor's conversation, shown in the Tutor tab. It behaves as Axiom's
- * tutor does: it talks freely about the lesson and about a solved question,
- * and before a question is solved every reply is a hint, chosen and checked
- * on the server. Axiom opens it from a round launcher; Bedrock shows it as a
- * tab beside the output, so nothing floats over the lesson.
+ * The tutor, as in Axiom: the Tutor tab in the top bar (./tutor-state) opens
+ * it as a right-hand panel on a laptop, where the page makes room for it,
+ * and as a bottom sheet on a phone or tablet. There is no floating button.
+ * It talks freely about the lesson and about a solved question, and before
+ * a question is solved every reply is a hint, chosen and checked on the
+ * server.
  */
 export function TutorPanel({
   scope,
@@ -98,10 +100,23 @@ export function TutorPanel({
   const [notice, setNotice] = useState<string | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLElement>(null);
   const ids = useId();
   const scopeKey = scope.kind === "question" ? `${scope.lessonId}/${scope.questionId}` : scope.lessonId;
 
-  // The conversation so far, once the tab first shows in this place.
+  // While it is on the page, the top bar's Tutor tab is available.
+  useRegisterDock();
+
+  // The page makes room for the panel on a laptop.
+  useEffect(() => {
+    if (!open) return;
+    document.documentElement.dataset.tutor = "open";
+    return () => {
+      delete document.documentElement.dataset.tutor;
+    };
+  }, [open]);
+
+  // The conversation so far, once the panel is open in this place.
   useEffect(() => {
     if (!open || lines !== null) return;
     let live = true;
@@ -128,9 +143,12 @@ export function TutorPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, lines, scopeKey]);
 
-  // Shown from a question's own link: ready to type.
+  // Opened just now, from the tab or a question: it slides in, ready to type. Restored on a
+  // new page, it is simply there.
   useLayoutEffect(() => {
-    if (open && takeFocusRequest()) input.current?.focus();
+    if (!open || !takeFocusOnOpen()) return;
+    panel.current?.classList.add("tutor-panel");
+    input.current?.focus();
   }, [open]);
 
   useEffect(() => {
@@ -202,8 +220,36 @@ export function TutorPanel({
           finished ? "You have finished this question, so ask anything about it." : "Hints only until you solve it."
         }`;
 
+  if (!open) return null;
   return (
-    <div data-testid="tutor-panel" className="flex h-full min-h-0 flex-col bg-canvas text-ink">
+    <section
+      id={TUTOR_PANEL_ID}
+      ref={panel}
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby={`${ids}-title`}
+      data-testid="tutor-panel"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") closeTutor();
+      }}
+      className={
+        "fixed inset-x-0 bottom-0 z-40 flex h-[85dvh] flex-col border-t border-hairline bg-canvas text-ink " +
+        "lg:inset-x-auto lg:top-0 lg:right-0 lg:h-dvh lg:w-tutor lg:border-t-0 lg:border-l"
+      }
+    >
+      <header className="flex h-topbar shrink-0 items-center justify-between border-b border-hairline px-4">
+        <h2 id={`${ids}-title`} className="font-mono text-mono-section text-ink uppercase">
+          Tutor
+        </h2>
+        <button
+          type="button"
+          onClick={closeTutor}
+          className="-mr-2 flex size-10 items-center justify-center rounded-control text-ink-secondary hover:text-ink"
+        >
+          <CloseIcon size={16} />
+          <span className="sr-only">Close the tutor</span>
+        </button>
+      </header>
       <p className="shrink-0 border-b border-hairline px-4 py-3 text-small text-ink-secondary" data-testid="tutor-mode">
         {modeLine}
       </p>
@@ -274,6 +320,6 @@ export function TutorPanel({
           </Button>
         </div>
       </form>
-    </div>
+    </section>
   );
 }

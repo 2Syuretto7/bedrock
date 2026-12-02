@@ -18,6 +18,6 @@ npm run build && npm run test:e2e
 
 ## The tutor
 
-Every lesson has an AI tutor that behaves as Axiom's does, shown as a tab: the first tab of the output under the code editor, or a tab along the bottom of the lesson on a phone. It talks freely about the lesson and about a solved question, and before a question is solved it gives hints only, never the answer. The server decides the mode and the highest hint level; Claude Haiku 5.5 reads what each message is about and checks every hint for the answer before it is shown, after a code check of its own (`lib/tutor`). It has no spending cap and no message limit; Settings shows what it has spent this month. The browser tests talk to a stand-in for the Anthropic API (`tests/support/mock-anthropic.mjs`).
+Every lesson has an AI tutor that behaves as Axiom's does and sits where Axiom's does: Tutor, a tab in the top bar, opens it as a right-hand panel on a laptop and a bottom sheet on a phone or tablet. It talks freely about the lesson and about a solved question, and before a question is solved it gives hints only, never the answer. The server decides the mode and the highest hint level; Claude Haiku 5.5 reads what each message is about and checks every hint for the answer before it is shown, after a code check of its own (`lib/tutor`). It has no spending cap and no message limit; Settings shows what it has spent this month. The browser tests talk to a stand-in for the Anthropic API (`tests/support/mock-anthropic.mjs`).
 
 Project rules for contributors, human or Claude, are in `CLAUDE.md`.

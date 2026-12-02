@@ -5,7 +5,6 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useId,
   useRef,
   useState,
   useSyncExternalStore,
@@ -14,8 +13,7 @@ import {
 import { Group, Panel, Separator, useDefaultLayout } from "react-resizable-panels";
 import { useIsApple } from "@/lib/client/use-is-apple";
 import { Button } from "@/components/ui/button";
-import { ChevronDownIcon, CloseIcon, PlayIcon, StopIcon } from "@/components/ui/icons";
-import { hideTutor, showTutor, useTutorOpen } from "@/components/tutor/tutor-state";
+import { CloseIcon, PlayIcon, StopIcon } from "@/components/ui/icons";
 import { markDone } from "@/components/lesson/progress";
 import { recordCodeRun } from "@/app/(lesson)/lab/actions";
 import type { RunnerState } from "@/runners/python/client";
@@ -87,7 +85,7 @@ export type WorkbenchProps = {
   lesson: ReactNode;
   /** What the editor can hold, in the lesson's order; it shows one at a time. */
   questions: WorkbenchItem[];
-  /** The tutor, at the bottom right of the lesson so it never sits on the editor. */
+  /** The tutor's panel, which the top bar's Tutor tab opens. */
   tutor?: ReactNode;
 };
 
@@ -123,10 +121,11 @@ export function useWorkbench() {
  * The lesson workbench. The lesson is one page, theory and questions in one
  * flow. From tablet width up it takes the left half, the code editor the
  * top half of the right side and the output the bottom half, resizable; the
- * editor holds whichever code question the learner last turned to, and the
- * tutor is the output's first tab. On phones the lesson is the whole page,
- * and the editor and output open inside the code question itself, so
- * nothing moves to another screen; the tutor's tab sits along the bottom.
+ * editor holds whichever code question the learner last turned to. On
+ * phones the lesson is the whole page, and the editor and output open
+ * inside the code question itself, so nothing moves to another screen. The
+ * tutor opens from the top bar, as in Axiom: a panel on the right on a
+ * laptop, where the workbench makes room for it, and a bottom sheet below.
  */
 export function Workbench({ lessonId, lesson, questions: given, tutor }: WorkbenchProps) {
   const questions = given.length > 0 ? given : [SCRATCH];
@@ -145,7 +144,6 @@ export function Workbench({ lessonId, lesson, questions: given, tutor }: Workben
   const codes = useRef(new Map<string, string>());
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [outputTab, setOutputTab] = useState<OutputTab>("console");
-  const tutorOpen = useTutorOpen();
   const [announcement, setAnnouncement] = useState("");
   const pendingFocus = useRef(false);
 
@@ -190,8 +188,6 @@ export function Workbench({ lessonId, lesson, questions: given, tutor }: Workben
     async (mode: RunMode) => {
       if (mode === "test" && !tests) return;
       setOutputTab(mode === "test" ? "tests" : "console");
-      // Beside the lesson, the run's output takes over the tab the tutor was in.
-      if (layout !== "phone") hideTutor();
       // On phones the output sits under the editor: bring it into view.
       if (layout === "phone") output.current?.scrollIntoView({ block: "nearest" });
       setAnnouncement(mode === "test" ? "Running the tests" : "Running");
@@ -333,20 +329,10 @@ export function Workbench({ lessonId, lesson, questions: given, tutor }: Workben
     </section>
   );
 
-  // From tablet width up, the tutor is the first tab of the output, under the editor. On
-  // phones the output opens inside a code question, so the tutor has a tab of its own.
-  const shownTab: OutputTab = tutor && !phone && tutorOpen ? "tutor" : outputTab;
-  const onTabChange = (tab: OutputTab) => {
-    if (tab === "tutor") return showTutor();
-    hideTutor();
-    setOutputTab(tab);
-  };
-
   const outputPane = (
     <OutputPane
-      tab={shownTab}
-      onTabChange={onTabChange}
-      tutor={phone ? undefined : tutor}
+      tab={outputTab}
+      onTabChange={setOutputTab}
       output={runner.output}
       onClear={runner.clear}
       last={runner.last}
@@ -392,14 +378,12 @@ export function Workbench({ lessonId, lesson, questions: given, tutor }: Workben
           {announcement}
         </p>
         {phone ? (
-          <div className="flex h-full min-h-0 flex-col">
-            <div className="min-h-0 flex-1">{lessonPane}</div>
-            {tutor ? <PhoneTutor open={tutorOpen}>{tutor}</PhoneTutor> : null}
-          </div>
+          lessonPane
         ) : (
           <SplitLayout key={layout} layout={layout} lesson={lessonPane} editor={editorPane} output={outputPane} />
         )}
       </div>
+      {tutor}
     </WorkbenchContext.Provider>
   );
 }
@@ -444,50 +428,6 @@ function RuntimeStatus({
     );
   }
   return null;
-}
-
-/* Phones */
-
-/**
- * The tutor's tab on a phone, along the bottom of the lesson. The output
- * opens inside a code question there, so the tutor cannot share its tabs.
- * Shown, the tutor takes the lower part of the screen and the lesson
- * scrolls above it, as the output sits under the editor on a laptop.
- */
-function PhoneTutor({ open, children }: { open: boolean; children: ReactNode }) {
-  const id = useId();
-  const tab = useRef<HTMLButtonElement>(null);
-  return (
-    <div
-      data-testid="phone-tutor"
-      className={`flex shrink-0 flex-col border-t border-hairline bg-canvas ${open ? "h-[60%]" : ""}`}
-      onKeyDown={(event) => {
-        if (event.key !== "Escape" || !open) return;
-        hideTutor();
-        tab.current?.focus();
-      }}
-    >
-      <button
-        ref={tab}
-        type="button"
-        aria-expanded={open}
-        aria-controls={`${id}-tutor`}
-        onClick={() => (open ? hideTutor() : showTutor(true))}
-        className="flex h-10 shrink-0 items-stretch justify-between px-4 text-small text-ink"
-      >
-        <span className="relative flex items-center">
-          Tutor
-          {open ? <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 bg-ink" /> : null}
-        </span>
-        <span className="flex items-center text-ink-secondary">
-          <ChevronDownIcon size={16} className={open ? undefined : "rotate-180"} />
-        </span>
-      </button>
-      <section id={`${id}-tutor`} aria-label="Tutor" hidden={!open} className="min-h-0 flex-1 border-t border-hairline">
-        {children}
-      </section>
-    </div>
-  );
 }
 
 /* Tablets and laptops */

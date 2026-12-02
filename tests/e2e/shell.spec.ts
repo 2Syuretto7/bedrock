@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const APP_PAGES = ["/lab", "/map", "/progress", "/portfolio", "/career", "/settings", "/kit"];
+const APP_PAGES = ["/lab", "/map", "/portfolio", "/settings", "/kit"];
 const ALL_PAGES = ["/", ...APP_PAGES];
 
 async function scrollToBottom(page: Page) {
@@ -63,7 +63,8 @@ test.describe("every page", () => {
   }
 });
 
-const PAGE_LINKS = ["Lab", "Map", "Progress", "Portfolio", "Career", "Settings"];
+/** As Axiom's bar: the pages, with the Learn page under the wordmark. */
+const PAGE_LINKS = ["Map", "Portfolio", "Settings"];
 
 test.describe("consistent pages", () => {
   for (const path of ALL_PAGES) {
@@ -87,9 +88,7 @@ test.describe("consistent pages", () => {
   test("every page header carries its eyebrow: Axiom's where Axiom has the page, else the menu's word", async ({ page }) => {
     const eyebrows: Record<string, string> = {
       "/map": "Your progress",
-      "/progress": "Mastery",
       "/portfolio": "Your work",
-      "/career": "Jobs",
       "/settings": "Account",
     };
     for (const [path, word] of Object.entries(eyebrows)) {
@@ -122,9 +121,9 @@ test.describe("top bar links on tablets and laptops", () => {
     await expect(bar.getByRole("button")).toHaveCount(0);
     await expect(bar.getByRole("link", { name: "Map", exact: true })).toHaveAttribute("aria-current", "page");
 
-    await bar.getByRole("link", { name: "Progress", exact: true }).click();
-    await expect(page).toHaveURL(/\/progress$/);
-    await expect(bar.getByRole("link", { name: "Progress", exact: true })).toHaveAttribute("aria-current", "page");
+    await bar.getByRole("link", { name: "Portfolio", exact: true }).click();
+    await expect(page).toHaveURL(/\/portfolio$/);
+    await expect(bar.getByRole("link", { name: "Portfolio", exact: true })).toHaveAttribute("aria-current", "page");
 
     await bar.getByRole("link", { name: "Bedrock", exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
@@ -157,7 +156,7 @@ test.describe("menu on phones", () => {
     const menuButton = page.getByTestId("top-bar").getByRole("button", { name: "Menu" });
     await menuButton.click();
     const menu = page.getByRole("dialog", { name: "Menu" });
-    for (const label of PAGE_LINKS) await expect(menu.getByRole("link", { name: new RegExp(label) })).toBeVisible();
+    for (const label of ["Learn", ...PAGE_LINKS]) await expect(menu.getByRole("link", { name: new RegExp(label) })).toBeVisible();
 
     // From the top, full width: not a drawer from the side.
     const box = (await menu.boundingBox())!;
@@ -173,10 +172,22 @@ test.describe("menu on phones", () => {
   test("navigates and closes the menu", async ({ page }) => {
     await page.goto("/map");
     await page.getByTestId("top-bar").getByRole("button", { name: "Menu" }).click();
-    await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: /Career/ }).click();
-    await expect(page).toHaveURL(/\/career$/);
+    await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: /Portfolio/ }).click();
+    await expect(page).toHaveURL(/\/portfolio$/);
     await expect(page.getByRole("dialog")).toBeHidden();
   });
+});
+
+test.describe("pages Axiom does not have", () => {
+  for (const path of ["/progress", "/career"]) {
+    test(`${path} is gone, and says so as Axiom's not-found page does`, async ({ page }) => {
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(404);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing here.");
+      await expect(page.getByTestId("top-bar").getByRole("link", { name: "Bedrock", exact: true })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Go home" })).toHaveAttribute("href", "/");
+    });
+  }
 });
 
 test.describe("no search", () => {

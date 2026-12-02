@@ -28,7 +28,7 @@ export const PAGES = {
   concept: { axiom: "/map/f1.counting", bedrock: "/map/py.program", signedIn: true },
   portfolio: { axiom: "/portfolio", bedrock: "/portfolio", signedIn: true },
   lesson: { axiom: "/lessons/f1.counting", bedrock: "/lab/mean-of-a-list", signedIn: true },
-  // The tutor on a lesson, shown as it stays between pages: Axiom's panel, Bedrock's Tutor tab.
+  // The tutor on a lesson, open as it stays between pages.
   tutor: {
     axiom: "/lessons/f1.counting",
     bedrock: "/lab/mean-of-a-list",
@@ -247,8 +247,24 @@ export const ELEMENTS = [
     props: ["paddingTop", "paddingBottom", "paddingLeft", "borderTopWidth", "borderTopStyle", "borderLeftWidth", ...FILL],
   },
   { id: "question label", page: "lesson", axiom: ".lesson-frame > p.font-mono >> nth=0", bedrock: ".lesson-frame[data-question] h3 >> nth=0", props: [...TYPE, ...INK] },
-  // The tutor's conversation. Axiom opens it from a round launcher into a panel with a
-  // header; Bedrock shows it as a tab, so only what is inside is compared.
+  // The tutor, opened from the Tutor tab in the top bar: a panel beside the page on a laptop,
+  // a sheet over it below.
+  {
+    id: "tutor panel",
+    page: "tutor",
+    axiom: "[data-testid=tutor-panel]",
+    bedrock: "[data-testid=tutor-panel]",
+    props: ["width", "height", "borderTopWidth", "borderLeftWidth", "borderTopStyle", "borderLeftStyle", ...FILL],
+  },
+  { id: "tutor header", page: "tutor", axiom: "[data-testid=tutor-panel] header", bedrock: "[data-testid=tutor-panel] header", props: [...FRAME, ...RULE_BELOW] },
+  { id: "tutor title", page: "tutor", axiom: "[data-testid=tutor-panel] h2", bedrock: "[data-testid=tutor-panel] h2", props: [...TYPE, ...INK] },
+  {
+    id: "tutor close",
+    page: "tutor",
+    axiom: "[data-testid=tutor-panel] header button",
+    bedrock: "[data-testid=tutor-panel] header button",
+    props: ["width", "height", "color", "borderTopLeftRadius"],
+  },
   {
     id: "tutor mode line",
     page: "tutor",
@@ -297,6 +313,7 @@ export const GAPS = [
   { id: "section label to content", page: "settings", from: "section label", to: "segmented option" },
   { id: "lesson eyebrow to title", page: "lesson", from: "lesson eyebrow", to: "lesson title" },
   { id: "lesson title to dek", page: "lesson", from: "lesson title", to: "lesson dek" },
+  { id: "tutor header to mode line", page: "tutor", from: "tutor header", to: "tutor mode line" },
   { id: "map eyebrow to title", page: "map", from: "map eyebrow", to: "map title" },
   { id: "map title to description", page: "map", from: "map title", to: "map description" },
   { id: "map description to badge", page: "map", from: "map description", to: "badge" },

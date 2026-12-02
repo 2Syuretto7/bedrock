@@ -8,10 +8,9 @@ import { PYODIDE_VERSION } from "@/runners/python/client";
 import type { PythonError, RunReport, TestResult } from "@/runners/python/protocol";
 import { formatDuration, type ConsoleLine, type ConsoleState, type RunRecord, type Tone } from "./use-runner";
 
-export type OutputTab = "tutor" | "console" | "tests" | "errors" | "plots" | "run";
+export type OutputTab = "console" | "tests" | "errors" | "plots" | "run";
 
-/** The tutor's tab comes first, so it is always in view; the rest are what the last run made. */
-const TUTOR_TAB: { id: OutputTab; label: string } = { id: "tutor", label: "Tutor" };
+/** What the last run made. The tutor is not here: it opens from the top bar. */
 const TABS: { id: OutputTab; label: string }[] = [
   { id: "console", label: "Console" },
   { id: "tests", label: "Tests" },
@@ -52,7 +51,6 @@ export function OutputPane({
   onGoToLine,
   fileName = "main.py",
   toolbar,
-  tutor,
 }: {
   tab: OutputTab;
   onTabChange: (tab: OutputTab) => void;
@@ -69,15 +67,13 @@ export function OutputPane({
   fileName?: string;
   /** Extra controls, such as Run on phones, shown above the tabs. */
   toolbar?: ReactNode;
-  /** The tutor, shown in the first tab. It stays mounted, so a conversation survives a look at the console. */
-  tutor?: ReactNode;
 }) {
   const baseId = useId();
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const summary = testSummary(last);
   const errorCount = errorsOf(last?.report).length;
   const plotCount = last?.report.plots.length ?? 0;
-  const tabs = tutor ? [TUTOR_TAB, ...TABS] : TABS;
+  const tabs = TABS;
 
   const counts: Partial<Record<OutputTab, string>> = {
     tests: summary ? `${summary.passed}/${summary.total}` : undefined,
@@ -136,22 +132,10 @@ export function OutputPane({
           );
         })}
       </div>
-      {tutor ? (
-        <div
-          role="tabpanel"
-          id={`${baseId}-panel-tutor`}
-          aria-labelledby={`${baseId}-tab-tutor`}
-          hidden={tab !== "tutor"}
-          className="min-h-0 flex-1"
-        >
-          {tutor}
-        </div>
-      ) : null}
       <div
         role="tabpanel"
         id={`${baseId}-panel-${tab}`}
         aria-labelledby={`${baseId}-tab-${tab}`}
-        hidden={tab === "tutor"}
         className="@container relative min-h-0 flex-1"
       >
         {tab === "console" ? <ConsoleView output={output} onClear={onClear} /> : null}

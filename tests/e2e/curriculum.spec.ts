@@ -24,7 +24,8 @@ test.describe("the curriculum", () => {
 
   test("an unknown lesson says it is not found", async ({ page }) => {
     await page.goto("/lab/no-such-lesson");
-    await expect(page.getByText("This page could not be found.")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing here.");
+    await expect(page.getByTestId("top-bar")).toHaveCount(1);
     await expect(page.getByTestId("workbench")).toHaveCount(0);
   });
 
@@ -87,7 +88,8 @@ test.describe("the curriculum", () => {
 
   test("an unknown idea says it is not found", async ({ page }) => {
     await page.goto("/map/no.such-idea");
-    await expect(page.getByText("This page could not be found.")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing here.");
+    await expect(page.getByTestId("top-bar")).toHaveCount(1);
   });
 
   test("a right answer is recorded, and the Map shows its ideas being learnt", async ({ page }) => {
