@@ -221,6 +221,21 @@ describe("each lesson", () => {
     }
   });
 
+  it("has an interactive visual built for it, introduced in a sentence", () => {
+    for (const lesson of lessons) {
+      const page = body(lesson.id);
+      const visuals = [...page.matchAll(/<Interactive name="([^"]+)">[\s\S]*?<\/Interactive>/g)];
+      expect(visuals.length, lesson.id).toBeGreaterThanOrEqual(1);
+      for (const [block, name] of visuals) {
+        expect(name.trim(), lesson.id).not.toBe("");
+        // A visual is a component from components/viz, introduced in a sentence.
+        expect(block, `${lesson.id}: ${name}`).toMatch(/<p className="text-body text-ink-secondary">[\s\S]+<\/p>\s*<[A-Z]\w* /);
+        const component = block.match(/<\/p>\s*<([A-Z]\w*)/)![1];
+        expect(page, `${lesson.id}: ${component}`).toMatch(new RegExp(`import \\{[^}]*\\b${component}\\b[^}]*\\} from "@/components/viz/`));
+      }
+    }
+  });
+
   it("belongs to a module, so its page can say where it sits", () => {
     for (const lesson of lessons) expect(moduleOf(lesson.id), lesson.id).not.toBeNull();
   });

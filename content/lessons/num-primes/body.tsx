@@ -1,7 +1,8 @@
-import { Definition, Example, Gap, Picture } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
+import { PrimeSieve } from "@/components/viz/prime-sieve";
 
 type TreeNode = { value: number; x: number; y: number; prime?: boolean };
 
@@ -103,6 +104,13 @@ export default function Body() {
           97, so 97 is prime. Four divisions instead of ninety-five.
         </p>
       </Example>
+      <Interactive name="Sieve">
+        <p className="text-body text-ink-secondary">
+          The sieve of Eratosthenes finds every prime up to 100 without a single division. Run it a round at a time, and
+          notice when it can stop.
+        </p>
+        <PrimeSieve />
+      </Interactive>
       <Slot id="pr-test-limit" />
 
       <h2 className="text-h4">The building blocks</h2>

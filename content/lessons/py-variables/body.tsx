@@ -1,7 +1,9 @@
-import { Definition, Example, Gap, Picture, WideTable } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture, WideTable } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
+import { NameTrace } from "@/components/viz/name-trace";
+import { TRACE } from "@/lib/viz/programs";
 
 function TraceTable({ rows }: { rows: [string, string, string][] }) {
   return (
@@ -123,6 +125,13 @@ b = b - a`}</CodeBlock>
           so changing a afterwards leaves b alone.
         </p>
       </Gap>
+      <Interactive name="A trace">
+        <p className="text-body text-ink-secondary">
+          Run the program a line at a time. On each line the right side is worked out first, with the values the names
+          have then. Watch total when price changes.
+        </p>
+        <NameTrace program={TRACE} />
+      </Interactive>
       <Slot id="var-trace" />
 
       <h2 className="text-h4">What a name may be</h2>

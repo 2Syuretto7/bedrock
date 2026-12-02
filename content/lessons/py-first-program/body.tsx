@@ -1,8 +1,10 @@
-import { Definition, Example, Gap, Picture } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { RunningYourCode } from "@/components/lesson/running-your-code";
 import { Slot } from "@/components/lesson/slot";
+import { ProgramStepper } from "@/components/viz/program-stepper";
+import { FIRST_PROGRAM } from "@/lib/viz/programs";
 
 /** Python 1, lesson 1: what a program is, and print. */
 export default function Body() {
@@ -96,6 +98,13 @@ export default function Body() {
           lessons give the finger ways to repeat lines and to jump over them, and you will see exactly how.
         </p>
       </Picture>
+      <Interactive name="Line by line">
+        <p className="text-body text-ink-secondary">
+          Move the finger yourself. Each press runs the next line: watch which lines it passes over, and how the output
+          grows.
+        </p>
+        <ProgramStepper program={FIRST_PROGRAM} />
+      </Interactive>
       <Slot id="fp-order" />
 
       <h2 className="text-h4">Two settings for print</h2>

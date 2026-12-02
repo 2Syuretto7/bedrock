@@ -1,7 +1,8 @@
-import { Definition, Example, Gap, Picture } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
+import { EquivalentFractions } from "@/components/viz/fraction-bars";
 
 const BAR = { x: 64, width: 280, height: 28, gap: 16 };
 
@@ -87,6 +88,12 @@ export default function Body() {
           amount are <em>equivalent</em>.
         </p>
       </Definition>
+      <Interactive name="Equivalent fractions">
+        <p className="text-body text-ink-secondary">
+          Choose a fraction, then cut every part again. The filled length stays the same; only its name changes.
+        </p>
+        <EquivalentFractions />
+      </Interactive>
       <Slot id="fr-missing" />
       <p>
         Of all the names for an amount, one is simplest: the one with the smallest numbers. To find it, divide the top

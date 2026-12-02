@@ -1,7 +1,8 @@
-import { Definition, Example, Gap, Picture, Table } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture, Table } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
+import { StringSlicer } from "@/components/viz/string-slicer";
 
 const WORD = ["p", "y", "t", "h", "o", "n"];
 
@@ -74,6 +75,12 @@ s[:3] + s[3:] == s   # True: the pieces fit together exactly`}</CodeBlock>
           the same index fit together with no gap and no overlap.
         </p>
       </Example>
+      <Interactive name="Indexes and slices">
+        <p className="text-body text-ink-secondary">
+          Type any string, then pick out one character or a slice. Try a negative step, and an index one past the end.
+        </p>
+        <StringSlicer />
+      </Interactive>
       <Slot id="ix-slice" />
       <p>
         A negative step walks backwards. With start and stop left out, <Code>s[::-1]</Code> walks the whole string from

@@ -1,7 +1,8 @@
-import { Definition, Example, Gap, Picture, Table } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture, Table } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
+import { LogicTable } from "@/components/viz/logic-table";
 
 /** Python 2, lesson 1: comparisons, the bool type, and, or and not. */
 export default function Body() {
@@ -115,6 +116,13 @@ export default function Body() {
         False whatever is on the right, so the right is never worked out. The same holds for an <Code>or</Code> whose
         left is True. Programmers lean on this to put a safety check first.
       </p>
+      <Interactive name="Truth table">
+        <p className="text-body text-ink-secondary">
+          Choose an expression and the values of a and b. The table marks the row you are on, and says when Python never
+          looks at b.
+        </p>
+        <LogicTable />
+      </Interactive>
       <Slot id="bo-short-circuit" />
 
       <Picture>

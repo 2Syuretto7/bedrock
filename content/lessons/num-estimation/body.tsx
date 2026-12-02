@@ -1,7 +1,8 @@
-import { Definition, Example, Gap, Picture, WideTable } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture, WideTable } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
+import { SigFigs } from "@/components/viz/sig-figs";
 
 function PrefixRow({ prefix, symbol, power, example }: { prefix: string; symbol: string; power: string; example: string }) {
   return (
@@ -46,6 +47,12 @@ export default function Body() {
           becomes 0.0046: the zeros at the front are not significant, they only place the 4.
         </p>
       </Example>
+      <Interactive name="Significant figures">
+        <p className="text-body text-ink-secondary">
+          Choose a number and how many significant figures to keep. Watch which zeros count, and which digit decides.
+        </p>
+        <SigFigs />
+      </Interactive>
       <Slot id="est-sigfig" />
 
       <h2 className="text-h4">Scientific notation</h2>

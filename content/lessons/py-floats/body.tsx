@@ -1,8 +1,9 @@
-import { Definition, Example, Gap, Picture, Table } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture, Table } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Tex } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
+import { FloatInspector } from "@/components/viz/float-inspector";
 
 /** Python 2, lesson 2: how floats store numbers, comparing them, and exact ints and fractions. */
 export default function Body() {
@@ -46,6 +47,12 @@ export default function Body() {
       <TryIt id="fl-try-tenth">
         <p>Run it. The format .20f shows 20 decimal places: look at where 0.1 really is, and at 0.75.</p>
       </TryIt>
+      <Interactive name="What a float holds">
+        <p className="text-body text-ink-secondary">
+          Add two tenths and look at what is really stored. Find the sums that land exactly, and the ones that miss.
+        </p>
+        <FloatInspector />
+      </Interactive>
       <Slot id="fl-sum" />
       <p>
         Sixteen significant figures is plenty for most measurements, and it holds at any size: a float can be as large

@@ -133,7 +133,9 @@ export function Task({ children }: { children: ReactNode }) {
 export function Interactive({ name, children }: { name: string; children: ReactNode }) {
   return (
     <Block label="Interactive" name={name}>
-      {children}
+      <div data-interactive={name} className="flex flex-col gap-5">
+        {children}
+      </div>
     </Block>
   );
 }

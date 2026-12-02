@@ -1,7 +1,8 @@
-import { Definition, Example, Gap, Picture, Table } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture, Table } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
+import { Truthiness } from "@/components/viz/truthiness";
 
 /** Python 2, lesson 5: types, type and isinstance, None, and truthiness. */
 export default function Body() {
@@ -101,6 +102,12 @@ print(city or "Unknown")      # Unknown
 city = "Pune"
 print(city or "Unknown")      # Pune`}</CodeBlock>
       </Example>
+      <Interactive name="True or false">
+        <p className="text-body text-ink-secondary">
+          Pick a value to see its type, whether it counts as true, and what or does with it.
+        </p>
+        <Truthiness />
+      </Interactive>
       <Slot id="ty-or-default" />
       <Picture>
         <p>

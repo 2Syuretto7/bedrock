@@ -1,7 +1,8 @@
-import { Definition, Example, Gap, Table } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Table } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
+import { MethodChain } from "@/components/viz/method-chain";
 
 /** Python 2, lesson 4: methods, the everyday string methods, and in. */
 export default function Body() {
@@ -71,6 +72,13 @@ raw.strip()                     # "Hello World"
 raw.strip().lower()             # "hello world"
 raw.strip().lower().replace(" ", "_")   # "hello_world"`}</CodeBlock>
       </Example>
+      <Interactive name="A chain of methods">
+        <p className="text-body text-ink-secondary">
+          Build a chain a call at a time. Each call works on the string the last one gave back, and raw itself never
+          changes.
+        </p>
+        <MethodChain />
+      </Interactive>
       <Slot id="me-chain" />
 
       <h2 className="text-h4">Is it in there?</h2>

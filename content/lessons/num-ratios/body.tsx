@@ -1,6 +1,7 @@
-import { Definition, Example, Gap, Picture } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
+import { RatioSplitter } from "@/components/viz/ratio-splitter";
 
 /** Maths 2, lesson 4: ratios, sharing in a ratio, unit rates and proportion. */
 export default function Body() {
@@ -44,6 +45,12 @@ export default function Body() {
           and <Tex>{"2 \\times 300 = 600"}</Tex>. Check: 300 + 600 = 900, and 300 : 600 = 1 : 2.
         </p>
       </Example>
+      <Interactive name="Sharing">
+        <p className="text-body text-ink-secondary">
+          Choose a ratio and an amount. Count the parts, find what one part is worth, then hand the parts out.
+        </p>
+        <RatioSplitter />
+      </Interactive>
       <Slot id="ra-share" />
       <p>
         Writing a ratio as <Tex>{"1 : n"}</Tex> makes ratios easy to compare. Divide both parts by the first, and the

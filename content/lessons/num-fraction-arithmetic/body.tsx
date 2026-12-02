@@ -1,7 +1,8 @@
-import { Definition, Example, Gap, Picture } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
+import { FractionSum } from "@/components/viz/fraction-sum";
 
 const CELL = { width: 48, height: 80 };
 
@@ -60,6 +61,12 @@ export default function Body() {
       <Example name="A half and a third">
         <TexBlock>{"\\frac{1}{2} + \\frac{1}{3} = \\frac{3}{6} + \\frac{2}{6} = \\frac{5}{6}"}</TexBlock>
       </Example>
+      <Interactive name="Common denominator">
+        <p className="text-body text-ink-secondary">
+          Choose two fractions. Both are cut again into pieces of one size, and then the pieces simply add.
+        </p>
+        <FractionSum />
+      </Interactive>
       <Slot id="fa-add" />
       <Gap>
         <p>

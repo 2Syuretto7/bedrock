@@ -1,6 +1,7 @@
-import { Definition, Example, Gap, Picture, Table } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture, Table } from "@/components/lesson/blocks";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
+import { LongDivision } from "@/components/viz/long-division";
 
 const SEVENTHS = [
   { divide: "10", digit: "1", remainder: "3" },
@@ -67,6 +68,13 @@ export default function Body() {
           ever.
         </p>
       </Definition>
+      <Interactive name="Long division">
+        <p className="text-body text-ink-secondary">
+          Divide one whole number by another and watch the remainders. When one comes back, the digits repeat; when one
+          is 0, the decimal stops.
+        </p>
+        <LongDivision />
+      </Interactive>
       <Slot id="de-period" />
       <p>
         Which fractions stop? A terminating decimal is a whole number of tenths, hundredths or thousandths, so it is

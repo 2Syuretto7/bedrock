@@ -1,7 +1,8 @@
-import { Definition, Example, Gap, Picture, WideTable } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture, WideTable } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
+import { TextOrNumber } from "@/components/viz/text-or-number";
 
 function FormatRow({ spec, value, shows, means }: { spec: string; value: string; shows: string; means: string }) {
   return (
@@ -77,6 +78,13 @@ print(len(name))                 # 7`}</CodeBlock>
           only when a negative number turns up. On the number line: int moves towards 0, and // moves left.
         </p>
       </Gap>
+      <Interactive name="Text or number">
+        <p className="text-body text-ink-secondary">
+          Put two values either side of + or *, converting either one first if you like. Find the pairs that work, and
+          read the errors of the ones that do not.
+        </p>
+        <TextOrNumber />
+      </Interactive>
       <Slot id="tx-convert" />
 
       <h2 className="text-h4">f-strings</h2>

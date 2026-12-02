@@ -1,8 +1,9 @@
-import { Definition, Example, Gap, Picture, WideTable } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture, WideTable } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Tex } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
+import { OperatorExplorer } from "@/components/viz/operator-explorer";
 
 function OperatorRow({ op, name, example, result }: { op: string; name: string; example: string; result: string }) {
   return (
@@ -83,6 +84,13 @@ export default function Body() {
       </p>
       <CodeBlock>{`print(type(7))      # <class 'int'>
 print(type(7.0))    # <class 'float'>`}</CodeBlock>
+      <Interactive name="Operators">
+        <p className="text-body text-ink-secondary">
+          Choose two whole numbers and an operator. Look at the type of each answer, and at what // and % do when a
+          number is negative.
+        </p>
+        <OperatorExplorer />
+      </Interactive>
       <Slot id="ar-division" />
 
       <h2 className="text-h4">Who goes first</h2>

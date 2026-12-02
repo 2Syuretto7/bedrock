@@ -1,7 +1,8 @@
-import { Definition, Example, Gap, Picture } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
+import { RoundingTools } from "@/components/viz/rounding-tools";
 
 /** Python 1, lesson 6: built-in functions, importing, number bases and whole programs. */
 export default function Body() {
@@ -62,6 +63,12 @@ export default function Body() {
         <Code>math.floor</Code> rounds down to a whole number and <Code>math.ceil</Code>, short for ceiling, rounds up.
         Ceiling is what you need when a part counts as a whole, such as the last, smaller batch of a dataset.
       </p>
+      <Interactive name="Making a float whole">
+        <p className="text-body text-ink-secondary">
+          Slide x, through the halves and below zero especially, and compare the four ways to make it whole.
+        </p>
+        <RoundingTools />
+      </Interactive>
       <Slot id="pp-ceil" />
 
       <h2 className="text-h4">Binary and hex in Python</h2>

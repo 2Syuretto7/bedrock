@@ -1,7 +1,9 @@
-import { Definition, Example, Gap, Picture, WideTable } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture, WideTable } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
+import { TracebackReader } from "@/components/viz/traceback-reader";
+import { CRASHES } from "@/lib/viz/programs";
 
 function ErrorRow({ name, means, example }: { name: string; means: string; example: string }) {
   return (
@@ -53,6 +55,12 @@ ZeroDivisionError: division by zero`}</CodeBlock>
         traceback grows a frame for each function that was running, most recent last, and that is where its name comes
         from. The rule stays the same: start at the bottom.
       </p>
+      <Interactive name="Reading a traceback">
+        <p className="text-body text-ink-secondary">
+          Choose a crash and read its traceback from the bottom up, a part at a time.
+        </p>
+        <TracebackReader crashes={CRASHES} />
+      </Interactive>
       <Slot id="err-traceback-line" />
       <p>
         Notice too what the program printed before it crashed: <Code>before</Code> appeared, and <Code>after</Code> did

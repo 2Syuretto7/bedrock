@@ -1,8 +1,9 @@
-import { Definition, Example, Gap, Picture } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
+import { AreaModel } from "@/components/viz/area-model";
 
 /** A small area diagram for the distributive law, drawn in hairlines. */
 function AreaPicture() {
@@ -64,6 +65,12 @@ export default function Body() {
           long multiplication works: you split a number into its place values and multiply each part.
         </p>
       </Picture>
+      <Interactive name="Area">
+        <p className="text-body text-ink-secondary">
+          Change the height and the two widths. The whole rectangle and the two pieces always hold the same squares.
+        </p>
+        <AreaModel />
+      </Interactive>
       <Example name="Mental arithmetic">
         <p>
           <Tex>{"47 \\times 99 = 47 \\times (100 - 1) = 4700 - 47 = 4653"}</Tex>. The distributive law works with

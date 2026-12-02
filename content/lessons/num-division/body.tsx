@@ -1,7 +1,8 @@
-import { Definition, Example, Gap, Picture } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
+import { DivisionPosts } from "@/components/viz/division-posts";
 
 /** Multiples of b as fence posts on the number line, with a falling between two of them. */
 function FencePosts() {
@@ -88,6 +89,13 @@ export default function Body() {
         forced: it is the post at or below <Code>a</Code>, which means rounding down, even when that is away from zero.
         Python also has <Code>divmod(a, b)</Code>, which returns both numbers at once.
       </p>
+      <Interactive name="Fence posts">
+        <p className="text-body text-ink-secondary">
+          Move a, below zero too, and change the gap b. The remainder is always the distance back to the post at or
+          before a.
+        </p>
+        <DivisionPosts />
+      </Interactive>
       <Slot id="div-negative" />
       <Gap>
         <p>

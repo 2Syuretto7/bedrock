@@ -1,7 +1,8 @@
-import { Definition, Example, Gap, Picture, Table } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture, Table } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
+import { CompoundGrowth } from "@/components/viz/compound-growth";
 
 /** Maths 2, lesson 5: percentages, percentage change, multipliers and compound growth. */
 export default function Body() {
@@ -94,6 +95,12 @@ export default function Body() {
           Growth of p% each period for n periods multiplies the starting amount by <Tex>{"\\left(1 + \\tfrac{p}{100}\\right)^{n}"}</Tex>.
         </p>
       </Definition>
+      <Interactive name="Compound growth">
+        <p className="text-body text-ink-secondary">
+          Choose a yearly change and a number of years, and compare compounding with the same amount added each year.
+        </p>
+        <CompoundGrowth />
+      </Interactive>
       <Slot id="pc-compound" />
       <Picture>
         <p>

@@ -1,8 +1,9 @@
-import { Definition, Example, Gap, Picture } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { RunningYourCode } from "@/components/lesson/running-your-code";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
+import { FairShares } from "@/components/viz/fair-shares";
 
 /** The mean of a list: each idea, then a question on it, then the next idea. */
 export default function Body() {
@@ -50,6 +51,13 @@ export default function Body() {
           to <Tex>{"n"}</Tex>. Then <Tex>{"\\frac{1}{n}"}</Tex> divides the total by the count. The notation says
           nothing the sweets did not.
         </p>
+        <Interactive name="Fair shares">
+          <p className="text-body text-ink-secondary">
+            Give the friends more or fewer sweets, or add a friend. The line is the fair share, and what sits above it
+            always fills the gaps below.
+          </p>
+          <FairShares />
+        </Interactive>
         <Slot id="mean-formula" />
 
         <h2 className="text-h4">Worked examples</h2>
