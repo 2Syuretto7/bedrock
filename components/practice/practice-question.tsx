@@ -31,6 +31,7 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { Input } from "@/components/ui/input";
 import { StatusTag } from "@/components/ui/status-tag";
 import { useWorkbench, type TestRun } from "@/components/workbench/workbench";
+import { editorIdOf } from "./practice-store";
 import type { Answer } from "@/engine/assess/answers";
 import type { CodeTask } from "@/engine/learn/items";
 import type { ReviewQuestion } from "@/engine/review/types";
@@ -525,39 +526,42 @@ function CodeQuestion({ view, question }: { view: QuestionView; question: CodeTa
   const state = useQuestionState(view);
   const frame = useRef<HTMLElement>(null);
   const { layout, activeId, activate, inlineWork, addItem } = useWorkbench();
-  const editorId = `q${view.instanceId}`;
+  const editorId = editorIdOf(view.instanceId);
   const phone = layout === "phone";
   const active = activeId === editorId;
   const [lastRun, setLastRun] = useState<TestRun | null>(null);
   const { setAttempts, setSolved, setSolution, finished, setNotice } = state;
   const over = state.over;
 
-  // The editor beside the lesson can hold this question, and its test runs come back here.
+  // Each test run comes back here. Held in a ref, so registering with the editor
+  // below depends only on the question: a handler that changed with every render
+  // would register it afresh after each one, and the editor's update would render
+  // it again, round and round, starving any refresh of the page.
+  const onTestRun = useRef<(run: TestRun) => void>(() => {});
   useEffect(() => {
-    if (over && !state.solution) return;
-    return addItem(
-      {
-        id: editorId,
-        fileName: question.fileName,
-        starterCode: question.starterCode,
-        tests: question.tests,
-        label: view.label.replace(/ of \d+$/, ""),
-      },
-      (run) => {
-        setLastRun(run);
-        if (over) return;
-        setAttempts((n) => n + 1);
-        void recordPracticeCodeRun(view.instanceId, run).then((r) => {
-          if (!r.ok) setNotice(r.message);
-          else if (r.solved) {
-            setSolved(true);
-            setSolution(r.solution);
-            finished();
-          }
-        });
-      },
-    );
-  }, [addItem, editorId, question, view.label, view.instanceId, over, state.solution, setAttempts, setSolved, setSolution, finished, setNotice]);
+    onTestRun.current = (run) => {
+      setLastRun(run);
+      if (over) return;
+      setAttempts((n) => n + 1);
+      void recordPracticeCodeRun(view.instanceId, run).then((r) => {
+        if (!r.ok) setNotice(r.message);
+        else if (r.solved) {
+          setSolved(true);
+          setSolution(r.solution);
+          finished();
+        }
+      });
+    };
+  });
+
+  // The editor beside the lesson can hold this question, and its test runs come back here.
+  const registered = !over || state.solution !== null;
+  const { fileName, starterCode, tests } = question;
+  const label = view.label.replace(/ of \d+$/, "");
+  useEffect(() => {
+    if (!registered) return;
+    return addItem({ id: editorId, fileName, starterCode, tests, label }, (run) => onTestRun.current(run));
+  }, [addItem, editorId, fileName, starterCode, tests, label, registered]);
 
   return (
     <Frame view={view} state={state} frame={frame} onPointerDownCapture={turnEditorOnClick(editorId, phone, activate)}>

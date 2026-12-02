@@ -1,5 +1,6 @@
 "use client";
 
+import { editorIdOf } from "@/components/practice/practice-store";
 import { useWorkbench } from "@/components/workbench/workbench";
 import { activateQuestion, useActiveQuestion } from "./active-question";
 import { TutorPanel } from "./tutor-panel";
@@ -21,7 +22,7 @@ export function PageTutor({ lessonId }: { lessonId: string }) {
         scope={{ kind: "question", lessonId, questionId: question.id }}
         finished={question.finished}
         questionLabel={question.label}
-        codeOf={question.code ? () => codeOf(question.id) : undefined}
+        codeOf={question.code ? () => codeOf(editorIdOf(question.id)) : undefined}
         aside={
           <button
             type="button"

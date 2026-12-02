@@ -12,6 +12,9 @@ import type { LessonPractice } from "@/lib/learn/view-types";
 
 export type PracticeState = LessonPractice & { lessonId: string; firstSlot: string | null };
 
+/** The editor's id for a served code question, which the tutor uses to read the code in it. */
+export const editorIdOf = (instanceId: string) => `q${instanceId}`;
+
 let state: PracticeState | null = null;
 const listeners = new Set<() => void>();
 
