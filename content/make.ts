@@ -7,6 +7,7 @@
 import type { CodeItem, Generator, QuickItem } from "@/engine/learn/items";
 import type { Rng } from "@/engine/review/random";
 import type { ReviewRun } from "@/engine/review/types";
+import type { Form } from "@/engine/assess/expression-forms";
 
 type Base = { id: string; concept: string; slot: string; difficulty?: number; version?: string };
 
@@ -60,10 +61,30 @@ export function choice(rng: Rng, prompt: string, right: string, wrong: string[],
   };
 }
 
-/** A maths answer, typed in the maths field and compared as an expression; `check` is a Python expression for it. */
-export function expression(prompt: string, expected: string, w: Words & { check?: string }): QuickItem {
-  const { check, explanation, hints } = w;
-  return { prompt, question: { kind: "expression" }, key: { kind: "expression", expected }, explanation, hints, ...extras({ check }) };
+/**
+ * A maths answer, typed in the maths field and compared as an expression.
+ * `check` is a Python expression for it: a number, or for algebra the same
+ * expression in its single-letter unknowns, which the tests compare at
+ * several points. `form` says how it must be written, such as "expanded".
+ */
+export function expression(prompt: string, expected: string, w: Words & { check?: string; form?: Form }): QuickItem {
+  const { check, form, explanation, hints } = w;
+  return {
+    prompt,
+    question: { kind: "expression" },
+    key: form ? { kind: "expression", expected, form } : { kind: "expression", expected },
+    explanation,
+    hints,
+    ...extras({ check }),
+  };
+}
+
+/** A linear expression for LaTeX, such as 3x-12 or -x+5, with terms that are 0 left out. */
+export function linear(coefficient: number, unknown: string, constant: number): string {
+  const lead = coefficient === 0 ? "" : coefficient === 1 ? unknown : coefficient === -1 ? `-${unknown}` : `${coefficient}${unknown}`;
+  if (constant === 0) return lead || "0";
+  if (!lead) return String(constant);
+  return `${lead}${constant < 0 ? "-" : "+"}${Math.abs(constant)}`;
 }
 
 /** A program to write, marked by its tests in the browser. */

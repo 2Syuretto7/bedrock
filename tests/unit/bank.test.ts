@@ -1,3 +1,4 @@
+import { ComputeEngine } from "@cortex-js/compute-engine";
 import { describe, expect, it } from "vitest";
 import { BANK, BANKS } from "@/content/bank";
 import { checkAnswer, normaliseOutput, type Answer, type AnswerKey } from "@/engine/assess/answers";
@@ -37,6 +38,11 @@ function rightAnswer(key: AnswerKey): Answer {
 }
 
 const between = (text: string) => /`([^`]*)`/.exec(text)?.[1] ?? null;
+
+/** The single-letter unknowns in a Python check, for algebra, and the points they are compared at. */
+const unknowns = (check: string) => [...new Set(check.replace(/"[^"]*"/g, "").match(/\b[a-z]\b/g) ?? [])].sort();
+const POINTS = [[2, 3, 5], [-1, 4, 7], [0.5, -3, 2], [7, 0, -2], [-4, 1.5, 3]];
+const engine = new ComputeEngine();
 
 function checkQuick(label: string, item: QuickItem, generated: boolean) {
   expect(item.explanation.length, label).toBeGreaterThan(20);
@@ -164,6 +170,23 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
             expect(value, `${id}: the expression could not be read`).toMatchObject({ ok: true });
             if (item.key.kind === "number" && value?.ok) expect(Number(value.json), `${id}\n${code}`).toBeCloseTo(item.key.value, 9);
           }
+        },
+      });
+      return;
+    }
+    if (item.check && item.key.kind === "expression" && unknowns(item.check).length > 0) {
+      // Algebra: the check and the key must agree wherever the unknowns are put.
+      const names = unknowns(item.check);
+      const expected = item.key.expected;
+      const at = POINTS.map((p) => names.map((_, i) => p[i % p.length]));
+      checks.push({
+        id,
+        job: { code: "", value: `[(lambda ${names.join(", ")}: float(${item.check}))(*p) for p in ${JSON.stringify(at)}]` },
+        verify: ({ value }) => {
+          expect(value, `${id}: ${item.check}`).toMatchObject({ ok: true });
+          if (!value?.ok) return;
+          const keyed = at.map((p) => engine.parse(expected).subs(Object.fromEntries(names.map((n, i) => [n, p[i]]))).N().re);
+          (value.json as number[]).forEach((v, i) => expect(keyed[i], `${id}: ${expected} against ${item.check} at ${at[i]}`).toBeCloseTo(v, 9));
         },
       });
       return;
