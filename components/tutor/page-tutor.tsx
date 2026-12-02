@@ -2,20 +2,21 @@
 
 import { useWorkbench } from "@/components/workbench/workbench";
 import { activateQuestion, useActiveQuestion } from "./active-question";
-import { TutorDock } from "./tutor-dock";
+import { TutorPanel } from "./tutor-panel";
 
 /**
- * The one tutor on a lesson page, as in Axiom. It talks about the question
- * the learner last turned to, with hints only until that question is
- * solved; before any question is touched, it talks about the lesson. On a
- * code question, each message carries the code in the editor.
+ * The one tutor on a lesson page, shown in the Tutor tab. As in Axiom, it
+ * talks about the question the learner last turned to, with hints only
+ * until that question is solved; before any question is touched, it talks
+ * about the lesson. On a code question, each message carries the code in
+ * the editor.
  */
 export function PageTutor({ lessonId }: { lessonId: string }) {
   const question = useActiveQuestion();
   const { codeOf } = useWorkbench();
   if (question) {
     return (
-      <TutorDock
+      <TutorPanel
         key={question.id}
         scope={{ kind: "question", lessonId, questionId: question.id }}
         finished={question.finished}
@@ -33,5 +34,5 @@ export function PageTutor({ lessonId }: { lessonId: string }) {
       />
     );
   }
-  return <TutorDock key="lesson" scope={{ kind: "lesson", lessonId }} />;
+  return <TutorPanel key="lesson" scope={{ kind: "lesson", lessonId }} />;
 }

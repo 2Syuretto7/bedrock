@@ -23,8 +23,7 @@ export const PAGES = {
   signIn: { axiom: "/sign-in", bedrock: "/sign-in", signedIn: false },
   settings: { axiom: "/settings", bedrock: "/settings", signedIn: true },
   lesson: { axiom: "/lessons/f1.counting", bedrock: "/lab/mean-of-a-list", signedIn: true },
-  // The tutor on a lesson: its launcher, then its panel, opened as it stays open between pages.
-  tutorLauncher: { axiom: "/lessons/f1.counting", bedrock: "/lab/mean-of-a-list", signedIn: true },
+  // The tutor on a lesson, shown as it stays between pages: Axiom's panel, Bedrock's Tutor tab.
   tutor: {
     axiom: "/lessons/f1.counting",
     bedrock: "/lab/mean-of-a-list",
@@ -156,30 +155,8 @@ export const ELEMENTS = [
     props: ["paddingTop", "paddingBottom", "paddingLeft", "borderTopWidth", "borderTopStyle", "borderLeftWidth", ...FILL],
   },
   { id: "question label", page: "lesson", axiom: ".lesson-frame > p.font-mono >> nth=0", bedrock: ".lesson-frame[data-question] h3 >> nth=0", props: [...TYPE, ...INK] },
-  // The tutor: a round launcher, then a panel beside the page or a sheet over it.
-  {
-    id: "tutor launcher",
-    page: "tutorLauncher",
-    axiom: "[data-testid=tutor-launcher]",
-    bedrock: "[data-testid=tutor-launcher]",
-    props: ["width", "height", "right", "borderTopLeftRadius", ...FILL, "color", ...FOCUS],
-  },
-  {
-    id: "tutor panel",
-    page: "tutor",
-    axiom: "[data-testid=tutor-panel]",
-    bedrock: "[data-testid=tutor-panel]",
-    props: ["width", "height", "borderTopWidth", "borderLeftWidth", "borderTopStyle", "borderLeftStyle", ...FILL],
-  },
-  { id: "tutor header", page: "tutor", axiom: "[data-testid=tutor-panel] header", bedrock: "[data-testid=tutor-panel] header", props: [...FRAME, ...RULE_BELOW] },
-  { id: "tutor title", page: "tutor", axiom: "[data-testid=tutor-panel] h2", bedrock: "[data-testid=tutor-panel] h2", props: [...TYPE, ...INK] },
-  {
-    id: "tutor close",
-    page: "tutor",
-    axiom: "[data-testid=tutor-panel] header button",
-    bedrock: "[data-testid=tutor-panel] header button",
-    props: ["width", "height", "color", "borderTopLeftRadius", ...FOCUS],
-  },
+  // The tutor's conversation. Axiom opens it from a round launcher into a panel with a
+  // header; Bedrock shows it as a tab, so only what is inside is compared.
   {
     id: "tutor mode line",
     page: "tutor",
@@ -227,7 +204,6 @@ export const GAPS = [
   { id: "section label to content", page: "settings", from: "section label", to: "segmented option" },
   { id: "lesson eyebrow to title", page: "lesson", from: "lesson eyebrow", to: "lesson title" },
   { id: "lesson title to dek", page: "lesson", from: "lesson title", to: "lesson dek" },
-  { id: "tutor header to mode line", page: "tutor", from: "tutor header", to: "tutor mode line" },
 ].filter((gap) => !gap.skip);
 
 /** Font names differ only by how each app loads Geist; compare the family. */

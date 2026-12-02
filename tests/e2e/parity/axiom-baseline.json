@@ -439,62 +439,7 @@
         "gap": "16px"
       }
     },
-    "tutorLauncher": {
-      "tutor launcher": {
-        "width": "48px",
-        "height": "48px",
-        "right": "16px",
-        "borderTopLeftRadius": "3.35544e+07px",
-        "backgroundColor": "rgb(255, 255, 255)",
-        "color": "rgb(13, 13, 13)",
-        "focus:outlineStyle": "solid",
-        "focus:outlineWidth": "2px",
-        "focus:outlineOffset": "2px"
-      }
-    },
     "tutor": {
-      "tutor panel": {
-        "width": "375px",
-        "height": "690.188px",
-        "borderTopWidth": "1px",
-        "borderLeftWidth": "0px",
-        "borderTopStyle": "solid",
-        "borderLeftStyle": "solid",
-        "backgroundColor": "rgb(13, 13, 13)"
-      },
-      "tutor header": {
-        "height": "56px",
-        "paddingTop": "0px",
-        "paddingRight": "16px",
-        "paddingBottom": "0px",
-        "paddingLeft": "16px",
-        "borderTopWidth": "0px",
-        "borderRightWidth": "0px",
-        "borderBottomWidth": "1px",
-        "borderLeftWidth": "0px",
-        "borderTopStyle": "solid",
-        "borderBottomStyle": "solid",
-        "borderTopLeftRadius": "0px",
-        "borderBottomColor": "rgb(39, 39, 39)"
-      },
-      "tutor title": {
-        "fontFamily": "geist mono",
-        "fontSize": "13px",
-        "lineHeight": "20px",
-        "fontWeight": "500",
-        "letterSpacing": "0.65px",
-        "textTransform": "uppercase",
-        "color": "rgb(255, 255, 255)"
-      },
-      "tutor close": {
-        "width": "40px",
-        "height": "40px",
-        "color": "rgb(227, 227, 227)",
-        "borderTopLeftRadius": "2px",
-        "focus:outlineStyle": "solid",
-        "focus:outlineWidth": "2px",
-        "focus:outlineOffset": "2px"
-      },
       "tutor mode line": {
         "fontFamily": "geist",
         "fontSize": "14px",
@@ -576,9 +521,6 @@
         "borderTopLeftRadius": "2px",
         "backgroundColor": "rgb(39, 39, 39)",
         "color": "rgb(143, 143, 143)"
-      },
-      "gap: tutor header to mode line": {
-        "gap": "0px"
       }
     }
   },
@@ -1022,62 +964,7 @@
         "gap": "16px"
       }
     },
-    "tutorLauncher": {
-      "tutor launcher": {
-        "width": "48px",
-        "height": "48px",
-        "right": "32px",
-        "borderTopLeftRadius": "3.35544e+07px",
-        "backgroundColor": "rgb(255, 255, 255)",
-        "color": "rgb(13, 13, 13)",
-        "focus:outlineStyle": "solid",
-        "focus:outlineWidth": "2px",
-        "focus:outlineOffset": "2px"
-      }
-    },
     "tutor": {
-      "tutor panel": {
-        "width": "360px",
-        "height": "768px",
-        "borderTopWidth": "0px",
-        "borderLeftWidth": "1px",
-        "borderTopStyle": "solid",
-        "borderLeftStyle": "solid",
-        "backgroundColor": "rgb(13, 13, 13)"
-      },
-      "tutor header": {
-        "height": "56px",
-        "paddingTop": "0px",
-        "paddingRight": "16px",
-        "paddingBottom": "0px",
-        "paddingLeft": "16px",
-        "borderTopWidth": "0px",
-        "borderRightWidth": "0px",
-        "borderBottomWidth": "1px",
-        "borderLeftWidth": "0px",
-        "borderTopStyle": "solid",
-        "borderBottomStyle": "solid",
-        "borderTopLeftRadius": "0px",
-        "borderBottomColor": "rgb(39, 39, 39)"
-      },
-      "tutor title": {
-        "fontFamily": "geist mono",
-        "fontSize": "13px",
-        "lineHeight": "20px",
-        "fontWeight": "500",
-        "letterSpacing": "0.65px",
-        "textTransform": "uppercase",
-        "color": "rgb(255, 255, 255)"
-      },
-      "tutor close": {
-        "width": "40px",
-        "height": "40px",
-        "color": "rgb(227, 227, 227)",
-        "borderTopLeftRadius": "2px",
-        "focus:outlineStyle": "solid",
-        "focus:outlineWidth": "2px",
-        "focus:outlineOffset": "2px"
-      },
       "tutor mode line": {
         "fontFamily": "geist",
         "fontSize": "14px",
@@ -1159,9 +1046,6 @@
         "borderTopLeftRadius": "2px",
         "backgroundColor": "rgb(39, 39, 39)",
         "color": "rgb(143, 143, 143)"
-      },
-      "gap: tutor header to mode line": {
-        "gap": "0px"
       }
     }
   },
@@ -1605,62 +1489,7 @@
         "gap": "16px"
       }
     },
-    "tutorLauncher": {
-      "tutor launcher": {
-        "width": "48px",
-        "height": "48px",
-        "right": "32px",
-        "borderTopLeftRadius": "3.35544e+07px",
-        "backgroundColor": "rgb(255, 255, 255)",
-        "color": "rgb(13, 13, 13)",
-        "focus:outlineStyle": "solid",
-        "focus:outlineWidth": "2px",
-        "focus:outlineOffset": "2px"
-      }
-    },
     "tutor": {
-      "tutor panel": {
-        "width": "360px",
-        "height": "900px",
-        "borderTopWidth": "0px",
-        "borderLeftWidth": "1px",
-        "borderTopStyle": "solid",
-        "borderLeftStyle": "solid",
-        "backgroundColor": "rgb(13, 13, 13)"
-      },
-      "tutor header": {
-        "height": "56px",
-        "paddingTop": "0px",
-        "paddingRight": "16px",
-        "paddingBottom": "0px",
-        "paddingLeft": "16px",
-        "borderTopWidth": "0px",
-        "borderRightWidth": "0px",
-        "borderBottomWidth": "1px",
-        "borderLeftWidth": "0px",
-        "borderTopStyle": "solid",
-        "borderBottomStyle": "solid",
-        "borderTopLeftRadius": "0px",
-        "borderBottomColor": "rgb(39, 39, 39)"
-      },
-      "tutor title": {
-        "fontFamily": "geist mono",
-        "fontSize": "13px",
-        "lineHeight": "20px",
-        "fontWeight": "500",
-        "letterSpacing": "0.65px",
-        "textTransform": "uppercase",
-        "color": "rgb(255, 255, 255)"
-      },
-      "tutor close": {
-        "width": "40px",
-        "height": "40px",
-        "color": "rgb(227, 227, 227)",
-        "borderTopLeftRadius": "2px",
-        "focus:outlineStyle": "solid",
-        "focus:outlineWidth": "2px",
-        "focus:outlineOffset": "2px"
-      },
       "tutor mode line": {
         "fontFamily": "geist",
         "fontSize": "14px",
@@ -1742,9 +1571,6 @@
         "borderTopLeftRadius": "2px",
         "backgroundColor": "rgb(39, 39, 39)",
         "color": "rgb(143, 143, 143)"
-      },
-      "gap: tutor header to mode line": {
-        "gap": "0px"
       }
     }
   }

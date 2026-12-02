@@ -8,8 +8,10 @@ import { PYODIDE_VERSION } from "@/runners/python/client";
 import type { PythonError, RunReport, TestResult } from "@/runners/python/protocol";
 import { formatDuration, type ConsoleLine, type ConsoleState, type RunRecord, type Tone } from "./use-runner";
 
-export type OutputTab = "console" | "tests" | "errors" | "plots" | "run";
+export type OutputTab = "tutor" | "console" | "tests" | "errors" | "plots" | "run";
 
+/** The tutor's tab comes first, so it is always in view; the rest are what the last run made. */
+const TUTOR_TAB: { id: OutputTab; label: string } = { id: "tutor", label: "Tutor" };
 const TABS: { id: OutputTab; label: string }[] = [
   { id: "console", label: "Console" },
   { id: "tests", label: "Tests" },
@@ -50,6 +52,7 @@ export function OutputPane({
   onGoToLine,
   fileName = "main.py",
   toolbar,
+  tutor,
 }: {
   tab: OutputTab;
   onTabChange: (tab: OutputTab) => void;
@@ -66,12 +69,15 @@ export function OutputPane({
   fileName?: string;
   /** Extra controls, such as Run on phones, shown above the tabs. */
   toolbar?: ReactNode;
+  /** The tutor, shown in the first tab. It stays mounted, so a conversation survives a look at the console. */
+  tutor?: ReactNode;
 }) {
   const baseId = useId();
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const summary = testSummary(last);
   const errorCount = errorsOf(last?.report).length;
   const plotCount = last?.report.plots.length ?? 0;
+  const tabs = tutor ? [TUTOR_TAB, ...TABS] : TABS;
 
   const counts: Partial<Record<OutputTab, string>> = {
     tests: summary ? `${summary.passed}/${summary.total}` : undefined,
@@ -80,15 +86,15 @@ export function OutputPane({
   };
 
   function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
-    const index = TABS.findIndex((item) => item.id === tab);
+    const index = tabs.findIndex((item) => item.id === tab);
     let next = index;
-    if (event.key === "ArrowRight") next = (index + 1) % TABS.length;
-    else if (event.key === "ArrowLeft") next = (index - 1 + TABS.length) % TABS.length;
+    if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+    else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
     else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = TABS.length - 1;
+    else if (event.key === "End") next = tabs.length - 1;
     else return;
     event.preventDefault();
-    const id = TABS[next].id;
+    const id = tabs[next].id;
     onTabChange(id);
     tabRefs.current[id]?.focus();
   }
@@ -101,7 +107,7 @@ export function OutputPane({
         aria-label="Output views"
         className="flex h-10 shrink-0 items-stretch overflow-x-auto border-b border-hairline"
       >
-        {TABS.map((item) => {
+        {tabs.map((item) => {
           const selected = item.id === tab;
           return (
             <button
@@ -130,10 +136,22 @@ export function OutputPane({
           );
         })}
       </div>
+      {tutor ? (
+        <div
+          role="tabpanel"
+          id={`${baseId}-panel-tutor`}
+          aria-labelledby={`${baseId}-tab-tutor`}
+          hidden={tab !== "tutor"}
+          className="min-h-0 flex-1"
+        >
+          {tutor}
+        </div>
+      ) : null}
       <div
         role="tabpanel"
         id={`${baseId}-panel-${tab}`}
         aria-labelledby={`${baseId}-tab-${tab}`}
+        hidden={tab === "tutor"}
         className="@container relative min-h-0 flex-1"
       >
         {tab === "console" ? <ConsoleView output={output} onClear={onClear} /> : null}

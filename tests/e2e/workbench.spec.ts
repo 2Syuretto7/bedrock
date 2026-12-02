@@ -215,7 +215,7 @@ test.describe("workbench shortcuts", () => {
 
 type Box = { x: number; y: number; width: number; height: number };
 
-/** Lesson on the left half; code over output on the right, two thirds to one third. */
+/** Lesson on the left half; code over output on the right, half and half. */
 function expectSplit(lesson: Box, code: Box, output: Box, whole: Box) {
   // Side by side: code and output start where the lesson ends (after the 1 px divider).
   expect(code.x).toBeGreaterThan(lesson.x + lesson.width - 2);
@@ -224,14 +224,14 @@ function expectSplit(lesson: Box, code: Box, output: Box, whole: Box) {
   // Half and half, within the divider and rounding.
   expect(Math.abs(lesson.width - whole.width / 2)).toBeLessThan(2);
   expect(Math.abs(code.width - whole.width / 2)).toBeLessThan(2);
-  // Two thirds and one third of the right half's height.
+  // The top half and the bottom half of the right side.
   const right = code.height + output.height;
-  expect(Math.abs(code.height - (right * 2) / 3)).toBeLessThan(2);
-  expect(Math.abs(output.height - right / 3)).toBeLessThan(2);
+  expect(Math.abs(code.height - right / 2)).toBeLessThan(2);
+  expect(Math.abs(output.height - right / 2)).toBeLessThan(2);
 }
 
 test.describe("workbench layout", () => {
-  test("lesson on the left half, code top right two thirds, output bottom right third", async ({ page }) => {
+  test("lesson on the left half, code the top right half, output the bottom right half", async ({ page }) => {
     test.skip(test.info().project.name === "mobile", "Phones keep the editor inside the lesson");
     const workbench = await openLab(page);
     await expect(workbench).toHaveAttribute("data-layout", "desktop");
