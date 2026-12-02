@@ -103,7 +103,7 @@ export async function placeTutor(scope: TutorScope, code: string | null = null):
         asked: record.asked,
         attempts: record.scores.length,
         scores: record.scores,
-        prerequisitesSolid: lesson.requires.every((id) => conceptStatus(id, progress) === "learnt"),
+        prerequisitesSolid: lesson.requires.every((id) => conceptStatus(id, progress) === "mastered"),
       },
       attempts: record.attempts,
       code: question.kind === "code" ? code : null,

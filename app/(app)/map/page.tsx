@@ -5,15 +5,17 @@ import { PageHeader } from "@/components/ui/page";
 
 export const metadata: Metadata = { title: "Map" };
 
+/** Every idea in the order it is taught, and where the learner stands with it. As Axiom's Map. */
 export default function MapPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Every idea"
+        eyebrow="Your progress"
         title="Map"
-        description="Each idea in the order it is taught, and where you stand with it. Open one to see what it builds on and what it opens the way to."
+        description="Every idea, in the order it is taught, and where you stand with it. Open one to see what it needs and what it opens up."
+        flush
       />
-      <Suspense fallback={<p className="text-body text-ink-faint">Loading your map…</p>}>
+      <Suspense fallback={<p className="mt-10 text-body text-ink-faint">Loading your map…</p>}>
         <MapBody />
       </Suspense>
     </>

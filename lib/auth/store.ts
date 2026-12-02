@@ -1,7 +1,7 @@
 /**
  * Database access for sign-in: the account, sessions and throttling.
  */
-import { and, eq, lt, ne } from "drizzle-orm";
+import { and, count, eq, gt, lt, ne } from "drizzle-orm";
 import { authAttempts, sessions, users } from "@/db/schema";
 import { db } from "@/lib/db";
 import { afterFailure, lockRemainingMs, type ThrottleState } from "@/engine/auth/throttle";
@@ -106,32 +106,13 @@ export async function deleteAllSessions(userId: number): Promise<void> {
   await db().delete(sessions).where(eq(sessions.userId, userId));
 }
 
-export async function deleteOtherSessions(userId: number, keepId: string): Promise<number> {
-  const rows = await db()
-    .delete(sessions)
-    .where(and(eq(sessions.userId, userId), ne(sessions.id, keepId)))
-    .returning({ id: sessions.id });
-  return rows.length;
-}
-
-export type DeviceSession = {
-  id: string;
-  deviceLabel: string;
-  createdAt: Date;
-  lastSeenAt: Date;
-};
-
-export async function listSessions(userId: number): Promise<DeviceSession[]> {
-  return db()
-    .select({
-      id: sessions.id,
-      deviceLabel: sessions.deviceLabel,
-      createdAt: sessions.createdAt,
-      lastSeenAt: sessions.lastSeenAt,
-    })
+/** How many devices are signed in now, for Settings, as Axiom counts them. */
+export async function liveSessionCount(userId: number, now = new Date()): Promise<number> {
+  const [row] = await db()
+    .select({ n: count() })
     .from(sessions)
-    .where(eq(sessions.userId, userId))
-    .orderBy(sessions.lastSeenAt);
+    .where(and(eq(sessions.userId, userId), gt(sessions.expiresAt, now)));
+  return row?.n ?? 0;
 }
 
 /** Replaces the passphrase hash and signs out every other device, together. */

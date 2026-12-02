@@ -41,7 +41,7 @@ export type LadderState = {
   attempts: number;
   /** Scores of the attempts so far, from 0 to 1, oldest first. */
   scores: number[];
-  /** Every idea the lesson builds on is learnt. */
+  /** Every idea the lesson builds on is mastered. */
   prerequisitesSolid: boolean;
 };
 

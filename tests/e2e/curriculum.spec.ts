@@ -1,11 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { SEQUENCE, TRACKS } from "@/content/curriculum";
+import { allModules, SEQUENCE } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
 
 /**
  * The curriculum as the learner meets it: the Lab opens the next lesson,
- * the Map lists every idea and what is still to come, and every written
+ * the Map lists every idea module by module, as Axiom's does, and every written
  * lesson renders whole, in order, with its maths typeset, at every size,
  * with no accessibility violations. The content itself is checked in tests/unit/content.test.ts.
  * The one answer given here is in the mean lesson, outside the sequence,
@@ -28,10 +28,12 @@ test.describe("the curriculum", () => {
     await expect(page.getByTestId("workbench")).toHaveCount(0);
   });
 
-  test("the Map lists every idea in teaching order, then what is still to come", async ({ page }) => {
+  test("the Map lists every idea in teaching order, module by module, as Axiom's does", async ({ page }) => {
     await page.goto("/map");
+    await expect(page.getByRole("main").getByText("Your progress", { exact: true })).toBeVisible();
     const map = page.getByTestId("map");
-    await expect(map.getByTestId("map-totals")).toContainText(/\d+ of \d+ learnt/);
+    await expect(map.getByTestId("map-totals")).toContainText(/\d+ of \d+ mastered/);
+    await expect(map.getByTestId("map-totals")).toContainText(/\d+ modules?/);
     for (const id of WRITTEN) {
       for (const concept of LESSONS[id].teaches) {
         await expect(map.locator(`[data-concept="${concept.id}"]`)).toHaveAttribute("href", `/map/${concept.id}`);
@@ -40,10 +42,18 @@ test.describe("the curriculum", () => {
     // Nothing in the sequence is answered here, so the first lesson's ideas are ready and the next one's wait.
     const first = LESSONS[SEQUENCE[0]].teaches[0].id;
     const second = LESSONS[SEQUENCE[1]].teaches[0].id;
-    await expect(map.locator(`[data-concept="${first}"]`)).toContainText("Ready to learn");
-    await expect(map.locator(`[data-concept="${second}"]`)).toContainText("Needs earlier ideas");
-    expect(TRACKS).toHaveLength(10);
-    await expect(map.locator("[data-track]")).toHaveCount(TRACKS.length);
+    // A row says it in a word, as Axiom's do.
+    await expect(map.locator(`[data-concept="${first}"]`)).toContainText("Ready");
+    await expect(map.locator(`[data-concept="${second}"]`)).toContainText("Locked");
+    // Only modules with written lessons, each with its count of ideas and what it covers; nothing still to come.
+    const written = allModules().filter((entry) => entry.lessons.some((id) => Object.hasOwn(LESSONS, id)));
+    await expect(map.locator("section[data-module]")).toHaveCount(written.length);
+    for (const entry of written) {
+      const section = map.locator(`section[data-module="${entry.id}"]`);
+      await expect(section.getByRole("heading", { level: 2 })).toHaveText(`${entry.label} · ${entry.title}`);
+      await expect(section).toContainText(entry.summary!);
+    }
+    await expect(map).not.toContainText("Still to come");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   });
@@ -89,7 +99,7 @@ test.describe("the curriculum", () => {
     await expect(q.getByTestId("result")).toContainText("Correct");
     await page.goto("/map");
     const idea = LESSONS["mean-of-a-list"].teaches[0].id;
-    await expect(page.getByTestId("map").locator(`[data-concept="${idea}"]`)).toContainText(/Learning|Learnt/);
+    await expect(page.getByTestId("map").locator(`[data-concept="${idea}"]`)).toContainText(/Learning|Mastered/);
   });
 
   for (const id of WRITTEN) {

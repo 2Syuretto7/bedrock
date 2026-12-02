@@ -55,6 +55,13 @@ export const CareerIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const PortfolioIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3 5.25h5l1.5 1.75H17v9.75H3z" />
+    <path d="M3 9.25h14" />
+  </Icon>
+);
+
 export const SettingsIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M3 5.5h8M15 5.5h2M3 14.5h2M9 14.5h8" />

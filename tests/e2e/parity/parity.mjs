@@ -3,11 +3,12 @@
  *
  * Each entry names one kind of element (the top bar, a page eyebrow, the
  * primary button, a section label and so on), where it is on a page of each
- * app, and which computed styles must match, including the focus ring.
+ * app, and which computed styles must match.
  * `scripts/axiom-baseline.mjs` measures a running Axiom and writes
  * `axiom-baseline.json`; `tests/e2e/axiom-parity.spec.ts` measures Bedrock
  * the same way and compares. Only the accent differs, so colours drawn from
- * it (links and the focus ring) are left out.
+ * it (links) are left out. Focus rings are left out too: Arnav asked for
+ * none in Bedrock, so tests/e2e/focus.spec.ts checks there are none.
  */
 
 /** The screen sizes of the end-to-end projects. */
@@ -22,6 +23,10 @@ export const PAGES = {
   home: { axiom: "/", bedrock: "/", signedIn: true },
   signIn: { axiom: "/sign-in", bedrock: "/sign-in", signedIn: false },
   settings: { axiom: "/settings", bedrock: "/settings", signedIn: true },
+  map: { axiom: "/map", bedrock: "/map", signedIn: true },
+  // The first idea of each, ready to learn, building on nothing.
+  concept: { axiom: "/map/f1.counting", bedrock: "/map/py.program", signedIn: true },
+  portfolio: { axiom: "/portfolio", bedrock: "/portfolio", signedIn: true },
   lesson: { axiom: "/lessons/f1.counting", bedrock: "/lab/mean-of-a-list", signedIn: true },
   // The tutor on a lesson: its launcher, then its panel, opened as it stays open between pages.
   tutorLauncher: { axiom: "/lessons/f1.counting", bedrock: "/lab/mean-of-a-list", signedIn: true },
@@ -58,8 +63,6 @@ const RULE_ABOVE = ["borderTopWidth", "borderTopStyle", "borderTopColor"];
 const RULE_BELOW = ["borderBottomWidth", "borderBottomStyle", "borderBottomColor"];
 const FILL = ["backgroundColor"];
 const LEFT = ["left"];
-/** Read with the element focused from the keyboard. */
-const FOCUS = ["focus:outlineStyle", "focus:outlineWidth", "focus:outlineOffset"];
 
 /**
  * Elements to compare. `axiom` and `bedrock` are Playwright selectors, and
@@ -80,7 +83,7 @@ export const ELEMENTS = [
     page: "home",
     axiom: "header nav a >> nth=0",
     bedrock: "[data-part=bar-link]:visible >> nth=0",
-    props: [...TYPE, "textDecorationLine", ...FOCUS],
+    props: [...TYPE, "textDecorationLine"],
   },
   // Home.
   { id: "home eyebrow", page: "home", axiom: "main > p >> nth=0", bedrock: "main [data-part=eyebrow] >> nth=0", props: [...TYPE, ...INK, ...LEFT] },
@@ -91,7 +94,7 @@ export const ELEMENTS = [
     page: "home",
     axiom: "main :is(a,button):has-text('Learn') >> nth=0",
     bedrock: "main [data-testid=learn]",
-    props: [...TYPE, ...FRAME, ...FILL, "color", "columnGap", ...FOCUS],
+    props: [...TYPE, ...FRAME, ...FILL, "color", "columnGap"],
   },
   { id: "status line", page: "home", axiom: "[data-testid=learn-line]", bedrock: "[data-testid=learn-line]", props: [...TYPE, ...INK] },
   { id: "footer", page: "home", axiom: "footer", bedrock: "[data-part=footer]", props: [...FRAME, ...RULE_ABOVE, ...LEFT] },
@@ -106,7 +109,7 @@ export const ELEMENTS = [
     page: "signIn",
     axiom: "main input:visible >> nth=0",
     bedrock: "main input:visible >> nth=0",
-    props: [...TYPE, ...INK, ...FRAME, "borderTopColor", ...FILL, "width", ...FOCUS],
+    props: [...TYPE, ...INK, ...FRAME, "borderTopColor", ...FILL, "width"],
   },
   {
     id: "submit button",
@@ -116,6 +119,7 @@ export const ELEMENTS = [
     props: [...TYPE, ...FRAME, ...FILL, "color"],
   },
   // Settings: a page header and hairline sections.
+  { id: "page bar", page: "settings", axiom: "body header >> nth=0", bedrock: "[data-part=bar]", props: [] },
   { id: "page eyebrow", page: "settings", axiom: "main p.uppercase >> nth=0", bedrock: "main [data-part=eyebrow] >> nth=0", props: [...TYPE, ...INK] },
   { id: "page title", page: "settings", axiom: "main h1", bedrock: "main h1", props: [...TYPE, ...INK] },
   { id: "section", page: "settings", axiom: "main section >> nth=0", bedrock: "main section >> nth=0", props: [...FRAME.filter((p) => p !== "height"), ...RULE_ABOVE, "maxWidth"] },
@@ -133,7 +137,7 @@ export const ELEMENTS = [
     page: "settings",
     axiom: "main section button:has-text('Sign out everywhere')",
     bedrock: "main section button:has-text('Sign out everywhere')",
-    props: [...TYPE, ...FRAME, ...FILL, "color", "borderTopColor", ...FOCUS],
+    props: [...TYPE, ...FRAME, ...FILL, "color", "borderTopColor"],
   },
   {
     id: "status tag",
@@ -142,6 +146,94 @@ export const ELEMENTS = [
     bedrock: "main section [data-part=status-tag] >> nth=0",
     props: [...TYPE, ...INK, ...FRAME, "borderTopColor", ...FILL, "columnGap"],
   },
+  // The Map: a page header, totals in badges, then each batch (a module in Bedrock) and its rows.
+  { id: "map eyebrow", page: "map", axiom: "main p.uppercase >> nth=0", bedrock: "main [data-part=eyebrow] >> nth=0", props: [...TYPE, ...INK, ...LEFT] },
+  { id: "map title", page: "map", axiom: "main h1", bedrock: "main h1", props: [...TYPE, ...INK] },
+  { id: "map description", page: "map", axiom: "main h1 + p", bedrock: "main h1 + p", props: [...TYPE, ...INK, "maxWidth"] },
+  {
+    id: "badge",
+    page: "map",
+    axiom: "[data-testid=map-totals] > span >> nth=1",
+    bedrock: "[data-testid=map-totals] [data-part=badge] >> nth=1",
+    props: [...TYPE, ...INK, ...FRAME, ...FILL, "columnGap"],
+  },
+  { id: "batch eyebrow", page: "map", axiom: "main section p.uppercase >> nth=0", bedrock: "main section [data-part=eyebrow] >> nth=0", props: [...TYPE, ...INK] },
+  { id: "batch title", page: "map", axiom: "main section h2 >> nth=0", bedrock: "main section h2 >> nth=0", props: [...TYPE, ...INK] },
+  { id: "batch summary", page: "map", axiom: "main section h2 + p", bedrock: "main section h2 + p", props: [...TYPE, ...INK, "maxWidth"] },
+  {
+    id: "map list",
+    page: "map",
+    axiom: "[data-testid=concept-list] >> nth=0",
+    bedrock: "[data-testid=concept-list] >> nth=0",
+    props: [...RULE_ABOVE, "maxWidth"],
+  },
+  {
+    id: "map row",
+    page: "map",
+    axiom: "[data-testid=concept-list] a >> nth=0",
+    bedrock: "[data-testid=concept-list] a >> nth=0",
+    // The height follows the title, which wraps on a phone; the least height is the rule.
+    props: ["minHeight", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "columnGap", ...LEFT],
+  },
+  { id: "map row rule", page: "map", axiom: "[data-testid=concept-list] li >> nth=0", bedrock: "[data-testid=concept-list] li >> nth=0", props: RULE_BELOW },
+  { id: "map row number", page: "map", axiom: "[data-testid=concept-list] a > span >> nth=0", bedrock: "[data-testid=concept-list] a > span >> nth=0", props: [...TYPE, ...INK, "width"] },
+  { id: "map row title", page: "map", axiom: "[data-testid=concept-list] a > span >> nth=1", bedrock: "[data-testid=concept-list] a > span >> nth=1", props: [...TYPE, ...INK] },
+  { id: "map row subject", page: "map", axiom: "[data-testid=concept-list] a > span >> nth=2", bedrock: "[data-testid=concept-list] a > span >> nth=2", props: [...TYPE, ...INK, "display", "width"] },
+  {
+    id: "status label",
+    page: "map",
+    axiom: "[data-testid=concept-list] a > span >> nth=3",
+    bedrock: "[data-testid=concept-list] [data-part=status-label] >> nth=0",
+    props: [...TYPE, ...INK, "columnGap", "width"],
+  },
+  // An idea's own page.
+  { id: "concept eyebrow", page: "concept", axiom: "main article p.uppercase >> nth=0", bedrock: "main article [data-part=eyebrow] >> nth=0", props: [...TYPE, ...INK, ...LEFT] },
+  { id: "concept title", page: "concept", axiom: "main article h1", bedrock: "main article h1", props: [...TYPE, ...INK] },
+  {
+    id: "concept status",
+    page: "concept",
+    axiom: "main article h1 + div > span",
+    bedrock: "main article [data-part=status-label] >> nth=0",
+    props: [...TYPE, ...INK, "columnGap"],
+  },
+  { id: "concept lead", page: "concept", axiom: "main article p.text-lead", bedrock: "main article p.text-lead", props: [...TYPE, ...INK, "maxWidth"] },
+  {
+    id: "secondary link button",
+    page: "concept",
+    axiom: "main article a:has-text('Open the lesson')",
+    bedrock: "main article a:has-text('Open the lesson')",
+    props: [...TYPE, ...FRAME, ...FILL, "color", "borderTopColor"],
+  },
+  { id: "connections label", page: "concept", axiom: "main article section h2 >> nth=0", bedrock: "main article section h2 >> nth=0", props: [...TYPE, ...INK] },
+  {
+    id: "connections empty",
+    page: "concept",
+    axiom: "main article section p:has-text('Nothing') >> nth=0",
+    bedrock: "main article section p:has-text('Nothing') >> nth=0",
+    props: [...TYPE, ...INK],
+  },
+  {
+    id: "connection row",
+    page: "concept",
+    axiom: "main article section li >> nth=0",
+    bedrock: "main article section li >> nth=0",
+    props: ["paddingTop", "paddingBottom", ...RULE_BELOW, "columnGap", "rowGap"],
+  },
+  { id: "connection link", page: "concept", axiom: "main article section li a >> nth=0", bedrock: "main article section li a >> nth=0", props: [...TYPE, ...INK] },
+  {
+    id: "connection status",
+    page: "concept",
+    axiom: "main article section li > span >> nth=0",
+    bedrock: "main article section li [data-part=status-label] >> nth=0",
+    props: [...TYPE, ...INK],
+  },
+  // The Portfolio, before the first capstone.
+  { id: "portfolio eyebrow", page: "portfolio", axiom: "main p.uppercase >> nth=0", bedrock: "main [data-part=eyebrow] >> nth=0", props: [...TYPE, ...INK, ...LEFT] },
+  { id: "portfolio title", page: "portfolio", axiom: "main h1", bedrock: "main h1", props: [...TYPE, ...INK] },
+  { id: "portfolio description", page: "portfolio", axiom: "main h1 + p", bedrock: "main h1 + p", props: [...TYPE, ...INK, "maxWidth"] },
+  { id: "portfolio note", page: "portfolio", axiom: "[data-testid=portfolio-empty] p", bedrock: "[data-testid=portfolio-empty] p", props: [...TYPE, ...INK] },
+  { id: "portfolio empty", page: "portfolio", axiom: "[data-testid=portfolio-empty]", bedrock: "[data-testid=portfolio-empty]", props: ["maxWidth"] },
+  { id: "text link", page: "portfolio", axiom: "[data-testid=portfolio-empty] a", bedrock: "[data-testid=portfolio-empty] a", props: [...TYPE, "textDecorationLine"] },
   // A lesson.
   { id: "lesson eyebrow", page: "lesson", axiom: "article header p >> nth=0", bedrock: "article header [data-part=eyebrow]", props: [...TYPE, ...INK] },
   { id: "lesson title", page: "lesson", axiom: "article h1", bedrock: "article h1", props: [...TYPE, ...INK] },
@@ -162,7 +254,7 @@ export const ELEMENTS = [
     page: "tutorLauncher",
     axiom: "[data-testid=tutor-launcher]",
     bedrock: "[data-testid=tutor-launcher]",
-    props: ["width", "height", "right", "borderTopLeftRadius", ...FILL, "color", ...FOCUS],
+    props: ["width", "height", "right", "borderTopLeftRadius", ...FILL, "color"],
   },
   {
     id: "tutor panel",
@@ -178,7 +270,7 @@ export const ELEMENTS = [
     page: "tutor",
     axiom: "[data-testid=tutor-panel] header button",
     bedrock: "[data-testid=tutor-panel] header button",
-    props: ["width", "height", "color", "borderTopLeftRadius", ...FOCUS],
+    props: ["width", "height", "color", "borderTopLeftRadius"],
   },
   {
     id: "tutor mode line",
@@ -199,7 +291,7 @@ export const ELEMENTS = [
     page: "tutor",
     axiom: "[data-testid=tutor-panel] textarea",
     bedrock: "[data-testid=tutor-panel] textarea",
-    props: [...TYPE, ...INK, ...FRAME, "borderTopColor", ...FILL, ...FOCUS],
+    props: [...TYPE, ...INK, ...FRAME, "borderTopColor", ...FILL],
   },
   { id: "tutor maths note", page: "tutor", axiom: "[data-testid=tutor-panel] form span", bedrock: "[data-testid=tutor-panel] form span", props: [...TYPE, ...INK] },
   {
@@ -222,12 +314,30 @@ export const GAPS = [
   { id: "sign-in title to lead", page: "signIn", from: "sign-in title", to: "sign-in lead" },
   { id: "label to input", page: "signIn", from: "field label", to: "text input" },
   { id: "input to button", page: "signIn", from: "text input", to: "submit button" },
+  { id: "bar to page eyebrow", page: "settings", from: "page bar", to: "page eyebrow" },
   { id: "page eyebrow to title", page: "settings", from: "page eyebrow", to: "page title" },
   { id: "page title to first section", page: "settings", from: "page title", to: "section" },
   { id: "section label to content", page: "settings", from: "section label", to: "segmented option" },
   { id: "lesson eyebrow to title", page: "lesson", from: "lesson eyebrow", to: "lesson title" },
   { id: "lesson title to dek", page: "lesson", from: "lesson title", to: "lesson dek" },
   { id: "tutor header to mode line", page: "tutor", from: "tutor header", to: "tutor mode line" },
+  { id: "map eyebrow to title", page: "map", from: "map eyebrow", to: "map title" },
+  { id: "map title to description", page: "map", from: "map title", to: "map description" },
+  { id: "map description to badge", page: "map", from: "map description", to: "badge" },
+  { id: "badge to batch", page: "map", from: "badge", to: "batch eyebrow" },
+  { id: "batch eyebrow to title", page: "map", from: "batch eyebrow", to: "batch title" },
+  { id: "batch title to summary", page: "map", from: "batch title", to: "batch summary" },
+  { id: "batch summary to list", page: "map", from: "batch summary", to: "map list" },
+  { id: "concept eyebrow to title", page: "concept", from: "concept eyebrow", to: "concept title" },
+  { id: "concept title to status", page: "concept", from: "concept title", to: "concept status" },
+  { id: "concept status to lead", page: "concept", from: "concept status", to: "concept lead" },
+  { id: "concept lead to button", page: "concept", from: "concept lead", to: "secondary link button" },
+  { id: "concept button to connections", page: "concept", from: "secondary link button", to: "connections label" },
+  { id: "connections label to list", page: "concept", from: "connections label", to: "connections empty" },
+  { id: "portfolio eyebrow to title", page: "portfolio", from: "portfolio eyebrow", to: "portfolio title" },
+  { id: "portfolio title to description", page: "portfolio", from: "portfolio title", to: "portfolio description" },
+  { id: "portfolio description to note", page: "portfolio", from: "portfolio description", to: "portfolio note" },
+  { id: "portfolio note to link", page: "portfolio", from: "portfolio note", to: "text link" },
 ].filter((gap) => !gap.skip);
 
 /** Font names differ only by how each app loads Geist; compare the family. */

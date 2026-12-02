@@ -59,23 +59,22 @@ export async function nextStep(): Promise<NextStep> {
   return chooseNext(await lessonProgress());
 }
 
-export type StudyStats = { concepts: number; learnt: number };
+export type StudyStats = { concepts: number; mastered: number };
 
 /**
  * The home page's footer line, as in Axiom ("26 concepts · 0 mastered").
- * It counts the concepts the written lessons teach, and those whose lesson
- * is done. Mastery proper, measured over days, arrives with the mastery
- * engine; until then the line says learnt, not mastered.
+ * It counts the concepts the written lessons teach, and those mastered:
+ * whose lesson is done, as the Map counts them.
  */
 export function countStats(progress: Record<string, LessonProgress>): StudyStats {
   let concepts = 0;
-  let learnt = 0;
+  let mastered = 0;
   for (const id of SEQUENCE) {
     const taught = LESSONS[id]?.teaches.length ?? 0;
     concepts += taught;
-    if (progress[id]?.state === "done") learnt += taught;
+    if (progress[id]?.state === "done") mastered += taught;
   }
-  return { concepts, learnt };
+  return { concepts, mastered };
 }
 
 export async function studyStats(): Promise<StudyStats> {

@@ -40,10 +40,15 @@ const PYTHON: Module[] = modules(
   { 1: "parallel", 2: "parallel", 3: "parallel", 4: "parallel", 5: "parallel" },
 );
 PYTHON[0].lessons = ["py-first-program", "py-arithmetic", "py-variables", "py-text", "py-errors", "py-programs"];
+PYTHON[0].summary =
+  "What a program is and how Python runs it, arithmetic, names and values, text and f-strings, reading error messages, and whole programs from Python's toolbox.";
 PYTHON[1].lessons = ["py-booleans", "py-floats", "py-indexing", "py-methods", "py-types"];
+PYTHON[1].summary =
+  "True and false with comparisons and logic, floats and the numbers that stay exact, taking text apart, string methods, and every value's type, None and truth.";
 // Written early, as the workbench's first sample. It joins the sequence when
 // its module is written, after functions, lists and errors.
 PYTHON[4].lessons = ["mean-of-a-list"];
+PYTHON[4].summary = "The mean of a list, written early as the workbench's first sample, with your first functions and tests.";
 
 const MATHS: Module[] = modules(
   "Maths",
@@ -69,7 +74,11 @@ MATHS[0].lessons = [
   "num-primes",
   "num-estimation",
 ];
+MATHS[0].summary =
+  "Place value and binary, the integers, the laws of arithmetic, division with remainders, primes and the greatest common divisor, and estimation.";
 MATHS[1].lessons = ["num-fractions", "num-fraction-arithmetic", "num-decimals", "num-ratios", "num-percentages"];
+MATHS[1].summary =
+  "Fractions as equal shares and their arithmetic, decimals that stop or recur, ratios and proportion, and percentages through to compound growth.";
 
 export const TRACKS: Track[] = [
   {
@@ -79,7 +88,7 @@ export const TRACKS: Track[] = [
     hours: 180,
     summary: "School mathematics and a first programming language, side by side.",
     strands: [
-      { id: "python", title: "Programming in Python", modules: PYTHON },
+      { id: "python", title: "Programming in Python", short: "Python", modules: PYTHON },
       { id: "maths", title: "Mathematics", modules: MATHS },
     ],
   },

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const APP_PAGES = ["/lab", "/map", "/progress", "/career", "/settings", "/kit"];
+const APP_PAGES = ["/lab", "/map", "/progress", "/portfolio", "/career", "/settings", "/kit"];
 const ALL_PAGES = ["/", ...APP_PAGES];
 
 async function scrollToBottom(page: Page) {
@@ -63,7 +63,7 @@ test.describe("every page", () => {
   }
 });
 
-const PAGE_LINKS = ["Lab", "Map", "Progress", "Career", "Settings"];
+const PAGE_LINKS = ["Lab", "Map", "Progress", "Portfolio", "Career", "Settings"];
 
 test.describe("consistent pages", () => {
   for (const path of ALL_PAGES) {
@@ -84,10 +84,11 @@ test.describe("consistent pages", () => {
     expect(Math.abs(heading!.x - mark!.x)).toBeLessThanOrEqual(1);
   });
 
-  test("every page header names its page as the menu does", async ({ page }) => {
+  test("every page header carries its eyebrow: Axiom's where Axiom has the page, else the menu's word", async ({ page }) => {
     const eyebrows: Record<string, string> = {
-      "/map": "Every idea",
+      "/map": "Your progress",
       "/progress": "Mastery",
+      "/portfolio": "Your work",
       "/career": "Jobs",
       "/settings": "Account",
     };
@@ -187,12 +188,11 @@ test.describe("no search", () => {
     await expect(page.getByRole("searchbox")).toHaveCount(0);
   });
 
-  test("the old costs address opens spending in Settings, with no cap on the tutor", async ({ page }) => {
+  test("the old costs address opens AI spending in Settings, with no cap on the tutor", async ({ page }) => {
     await page.goto("/costs");
-    await expect(page).toHaveURL(/\/settings#spending$/);
-    const spending = page.getByRole("region", { name: "Spending" });
-    await expect(spending.getByRole("listitem").filter({ hasText: "AI: the tutor" })).toContainText("No cap");
-    await expect(spending).toContainText("US$10 a month");
-    await expect(spending).not.toContainText("US$20");
+    await expect(page).toHaveURL(/\/settings#ai-spending$/);
+    const spending = page.getByRole("region", { name: "AI spending" });
+    await expect(spending).toContainText("The tutor has no cap.");
+    await expect(spending).not.toContainText("soft cap");
   });
 });
