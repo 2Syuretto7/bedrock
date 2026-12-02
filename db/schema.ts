@@ -143,7 +143,7 @@ export const aiUsage = pgTable(
   "ai_usage",
   {
     id: bigserial("id", { mode: "number" }).primaryKey(),
-    purpose: text("purpose", { enum: ["grading", "capstone_grading", "tutor", "intent", "leak_check"] }).notNull(),
+    purpose: text("purpose", { enum: ["grading", "capstone_grading", "tutor", "intent", "leak_check", "variants"] }).notNull(),
     model: text("model").notNull(),
     inputTokens: integer("input_tokens").notNull().default(0),
     outputTokens: integer("output_tokens").notNull().default(0),
@@ -264,6 +264,8 @@ export const itemInstances = pgTable(
     templateVersion: text("template_version").notNull(),
     /** The seed a generated question was made from; null for a written one. */
     seed: integer("seed"),
+    /** The AI-written variant served in place of a written question, if one was (variants below). */
+    variantId: uuid("variant_id"),
     concept: text("concept").notNull(),
     mode: text("mode", { enum: ["fluency", "reasoning"] }).notNull(),
     difficulty: real("difficulty").notNull(),
@@ -318,6 +320,7 @@ export const problemReports = pgTable("problem_reports", {
   templateId: text("template_id").notNull(),
   templateVersion: text("template_version").notNull(),
   seed: integer("seed"),
+  variantId: uuid("variant_id"),
   note: text("note"),
   createdAt: timestamptz("created_at").notNull().defaultNow(),
 });
@@ -364,3 +367,52 @@ export const capstoneSubmissions = pgTable(
   },
   (table) => [uniqueIndex("capstone_submissions_draft_idx").on(table.capstoneId, table.draft)],
 );
+
+/**
+ * Fresh versions of written questions, as in Axiom: each night Claude writes
+ * variants of the written questions the coming reviews will need, through
+ * the Message Batches API, and a second, independent pass checks each one
+ * (lib/variants/nightly.ts). Only a checked variant is served, once, in
+ * place of a written question the learner has already met.
+ */
+export const variants = pgTable(
+  "variants",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    templateId: text("template_id").notNull(),
+    /** The template's version when it was written: a variant of an older version is not served. */
+    templateVersion: text("template_version").notNull(),
+    concept: text("concept").notNull(),
+    /** The question as served, answer key included (engine/learn/items.ts BankItem). */
+    item: jsonb("item").notNull(),
+    fingerprint: text("fingerprint").notNull(),
+    status: text("status", { enum: ["unverified", "ready", "rejected", "served", "retired"] })
+      .notNull()
+      .default("unverified"),
+    /** Why the independent check accepted or rejected it, or why it was retired. */
+    reason: text("reason"),
+    model: text("model").notNull(),
+    batchId: text("batch_id").notNull(),
+    verifyBatchId: text("verify_batch_id"),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+    verifiedAt: timestamptz("verified_at"),
+    servedAt: timestamptz("served_at"),
+  },
+  (table) => [
+    index("variants_template_idx").on(table.templateId, table.status),
+    uniqueIndex("variants_fingerprint_idx").on(table.fingerprint),
+  ],
+);
+
+/** The night's Message Batches, so the next night collects what they made. */
+export const variantBatches = pgTable("variant_batches", {
+  id: text("id").primaryKey(),
+  phase: text("phase", { enum: ["generate", "verify"] }).notNull(),
+  status: text("status", { enum: ["in_progress", "collected"] })
+    .notNull()
+    .default("in_progress"),
+  requests: integer("requests").notNull(),
+  templateIds: text("template_ids").array().notNull(),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+  collectedAt: timestamptz("collected_at"),
+});

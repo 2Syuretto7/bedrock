@@ -22,6 +22,7 @@ import {
   practiceSets,
   problemReports,
   users,
+  variants,
   type UserSettings,
 } from "@/db/schema";
 import type * as schema from "@/db/schema";
@@ -235,17 +236,33 @@ export async function openSet(db: AppDb, lessonId: string) {
   return row ?? null;
 }
 
-type Served = { template: BankTemplate; item: BankItem; seed: number | null; fingerprint: string };
+type Served = {
+  template: BankTemplate;
+  item: BankItem;
+  seed: number | null;
+  fingerprint: string;
+  /** The checked AI-written variant served in place of the written question, if one was. */
+  variantId: string | null;
+};
+
+/** A checked AI-written variant of a written question, ready to serve (lib/variants/nightly.ts). */
+export type PoolVariant = { id: string; templateId: string; item: BankItem; fingerprint: string };
 
 /**
- * The question a template serves now. A written one is served as written.
- * A generated one is made from a fresh seed, trying seeds until it is a
- * question never served before; only if none can be found does one repeat.
+ * The question a template serves now, as in Axiom: always one the learner
+ * has not met, where there is one. A generated one is made from a fresh
+ * seed, trying seeds until it is a question never served before. A written
+ * one is served as written the first time, and after that as a checked
+ * AI-written variant from the pool, while one is left. Only when none of
+ * these is new does a question repeat.
  */
-export function serve(template: BankTemplate, seen: Set<string>, random: () => number): Served {
+export function serve(template: BankTemplate, seen: Set<string>, random: () => number, pool: PoolVariant[] = []): Served {
   if (template.fixed) {
     const item = template.make(seeded(0));
-    return { template, item, seed: null, fingerprint: itemFingerprint(item) };
+    const written = { template, item, seed: null, fingerprint: itemFingerprint(item), variantId: null };
+    if (!seen.has(written.fingerprint)) return written;
+    const fresh = pool.find((v) => v.templateId === template.id && !seen.has(v.fingerprint));
+    return fresh ? { template, item: fresh.item, seed: null, fingerprint: fresh.fingerprint, variantId: fresh.id } : written;
   }
   let first: Served | null = null;
   // Each try moves on by a prime, so even a source that repeats itself reaches new seeds.
@@ -254,7 +271,7 @@ export function serve(template: BankTemplate, seen: Set<string>, random: () => n
     const seed = (start + i * 7919) % 2 ** 31;
     const item = template.make(seeded(seed));
     const print = itemFingerprint(item);
-    const made = { template, item, seed, fingerprint: print };
+    const made = { template, item, seed, fingerprint: print, variantId: null };
     if (!seen.has(print)) return made;
     first ??= made;
   }
@@ -278,14 +295,31 @@ export async function createPracticeSet(
   now = new Date(),
 ): Promise<string | null> {
   const random = deps.random ?? Math.random;
-  const [served, progress, seenRows] = await Promise.all([
+  const [served, progress, seenRows, poolRows] = await Promise.all([
     db
       .select({ templateId: itemInstances.templateId, n: count() })
       .from(itemInstances)
       .groupBy(itemInstances.templateId),
     loadProgress(db),
     db.select({ fingerprint: itemInstances.fingerprint }).from(itemInstances),
+    db
+      .select({
+        id: variants.id,
+        templateId: variants.templateId,
+        templateVersion: variants.templateVersion,
+        item: variants.item,
+        fingerprint: variants.fingerprint,
+      })
+      .from(variants)
+      .where(eq(variants.status, "ready"))
+      .orderBy(asc(variants.createdAt)),
   ]);
+  // Only a variant of the template as it stands now.
+  const versions = new Map([...deps.itemsByConcept.values()].flat().map((t) => [t.id, t.version]));
+  const pool: PoolVariant[] = poolRows
+    .filter((v) => versions.get(v.templateId) === v.templateVersion)
+    .map((v) => ({ id: v.id, templateId: v.templateId, item: v.item as BankItem, fingerprint: v.fingerprint }));
+  const pooled = new Set(pool.map((v) => v.templateId));
   const servedCounts = new Map(served.map((s) => [s.templateId, s.n]));
   const practice = chooseItems({
     purpose: request.purpose,
@@ -297,12 +331,13 @@ export async function createPracticeSet(
     random,
   });
   if (practice.length === 0) return null;
-  // The spaced review questions come first, and are always fresh: only generated templates.
+  // The spaced review questions come first, and are always fresh: quick questions made
+  // afresh in code, or written ones with a checked variant waiting in the pool.
   const reviews = request.reviewsBesides
     ? chooseReviewItems({
         order: reviewOrder(progress, request.reviewsBesides, now),
         itemsByConcept: new Map(
-          [...deps.itemsByConcept].map(([c, ts]) => [c, ts.filter((t) => !t.fixed && t.mode === "fluency")]),
+          [...deps.itemsByConcept].map(([c, ts]) => [c, ts.filter((t) => t.mode === "fluency" && (!t.fixed || pooled.has(t.id)))]),
         ),
         served: servedCounts,
         random,
@@ -312,11 +347,12 @@ export async function createPracticeSet(
   const seen = new Set(seenRows.map((r) => r.fingerprint));
   const chosen = [...reviews.map((t) => ({ t, review: true })), ...practice.map((t) => ({ t, review: false }))].map(
     ({ t, review }) => {
-      const s = serve(t, seen, random);
+      const s = serve(t, seen, random, pool);
       seen.add(s.fingerprint);
       return { ...s, review };
     },
   );
+  const used = chosen.flatMap((c) => (c.variantId ? [c.variantId] : []));
 
   return db.transaction(async (tx) => {
     await tx
@@ -340,6 +376,7 @@ export async function createPracticeSet(
         templateId: c.template.id,
         templateVersion: c.template.version,
         seed: c.seed,
+        variantId: c.variantId,
         concept: c.template.concept,
         mode: c.template.mode,
         difficulty: c.template.difficulty,
@@ -351,6 +388,8 @@ export async function createPracticeSet(
         createdAt: now,
       })),
     );
+    // A variant is served once.
+    if (used.length) await tx.update(variants).set({ status: "served", servedAt: now }).where(inArray(variants.id, used));
     return String(set.id);
   });
 }
@@ -903,9 +942,17 @@ export async function reportProblem(
       templateId: instance.templateId,
       templateVersion: instance.templateVersion,
       seed: instance.seed,
+      variantId: instance.variantId,
       note: note?.trim().slice(0, 2000) || null,
       createdAt: now,
     });
+    // An AI-written variant reported as a problem is retired for good, as in Axiom.
+    if (instance.variantId) {
+      await tx
+        .update(variants)
+        .set({ status: "retired", reason: "Reported as a problem." })
+        .where(eq(variants.id, instance.variantId));
+    }
 
     // What counted: a quick question's first answer, or a code question once solved or shown.
     const [first] = await tx
