@@ -214,7 +214,11 @@ name = "   aDA lovelace  "
 clean = name.strip().title()
 print(f"Hello, {clean}!")
 `,
-    hints: [],
+    hints: [
+      "strip removes the spaces at the ends.",
+      "title gives each word a capital first letter and makes the rest small.",
+      "Chain the two, then print with an f-string.",
+    ],
   }),
   written({
     id: "me-write-extension",
@@ -246,7 +250,10 @@ filename = "weights.safetensors"
 extension = filename[filename.find(".") + 1:]
 print(f"Extension: {extension}")
 `,
-    hints: [],
+    hints: [
+      "find gives the index of the dot.",
+      "The extension starts one place after the dot and runs to the end.",
+    ],
   }),
   written({
     id: "me-write-vowels",
@@ -279,6 +286,9 @@ low = title.lower()
 vowels = low.count("a") + low.count("e") + low.count("i") + low.count("o") + low.count("u")
 print(f"Vowels: {vowels}")
 `,
-    hints: [],
+    hints: [
+      "count is exact about capitals, so make the title all small first.",
+      "Count each vowel and add the five counts.",
+    ],
   }),
 ];
