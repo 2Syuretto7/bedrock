@@ -243,7 +243,10 @@ clean = title.strip()
 print(clean)
 print(len(clean))
 `,
-    hints: [],
+    hints: [
+      "What does print give back?",
+      "Store the stripped title first, then print it and its length.",
+    ],
   }),
   written({
     id: "ty-write-default",
@@ -277,7 +280,10 @@ full_name = "Ada Lovelace"
 shown = nickname or full_name
 print(f"Signed in as {shown}")
 `,
-    hints: [],
+    hints: [
+      "Empty text is falsy.",
+      "a or b gives a when a is truthy, and b otherwise.",
+    ],
   }),
   written({
     id: "ty-write-convert",
@@ -315,6 +321,10 @@ looks_whole = text.isdigit()
 value = int(text)
 print(f"{value} is an int: {isinstance(value, int)}")
 `,
-    hints: [],
+    hints: [
+      "isdigit says whether every character is a digit.",
+      "int turns the text into a number.",
+      "isinstance(value, int) gives the last word.",
+    ],
   }),
 ];
