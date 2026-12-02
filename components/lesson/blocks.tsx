@@ -81,6 +81,36 @@ export function WideTable({ label, children }: { label: string; children: ReactN
   );
 }
 
+/** A plain table: a row of headings, then rows of cells. Wider than a phone, it scrolls on its own. */
+export function Table({ label, columns, rows }: { label: string; columns: string[]; rows: ReactNode[][] }) {
+  return (
+    <WideTable label={label}>
+      <table className="w-full border-y border-hairline text-left">
+        <thead>
+          <tr className="border-b border-hairline">
+            {columns.map((heading) => (
+              <th key={heading} scope="col" className="py-2 pr-4 font-mono text-mono-label font-normal text-ink-faint uppercase">
+                {heading}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, r) => (
+            <tr key={r} className="border-b border-hairline last:border-b-0">
+              {row.map((cell, c) => (
+                <td key={c} className="py-2 pr-4 align-top text-small text-ink">
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </WideTable>
+  );
+}
+
 /** A mistake that catches almost everyone. */
 export function Gap({ children }: { children: ReactNode }) {
   return (

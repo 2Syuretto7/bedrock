@@ -22,7 +22,7 @@ export function ConceptList({ concepts }: { concepts: MapConcept[] }) {
               {String(index + 1).padStart(2, "0")}
             </span>
             <span className="min-w-0 flex-1 text-body text-ink">{concept.title}</span>
-            <span className="hidden w-28 shrink-0 text-small text-ink-faint sm:block">{concept.subject}</span>
+            <span className="hidden w-28 shrink-0 text-small text-ink-faint sm:block lg:w-44">{concept.subject}</span>
             <ConceptState status={concept.status} />
           </Link>
         </li>
