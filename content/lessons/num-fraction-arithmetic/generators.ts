@@ -527,7 +527,8 @@ const more: Generator[] = [
     concept: "num.fraction-divide",
     slot: "fa-how-many",
     make(rng) {
-      let [a, b] = [rng.int(1, 11), rng.int(2, 4)];
+      let a = rng.int(1, 11);
+      const b = rng.int(2, 4);
       while (gcd(a, b) !== 1) a = rng.int(1, 11);
       const [c, d] = proper(rng, 6);
       return expression(`You walk $${frac(a, b)}$ of a kilometre in $${frac(c, d)}$ of an hour. What is your speed, in kilometres per hour? ${SIMPLEST}`, tf(a * d, b * c), {

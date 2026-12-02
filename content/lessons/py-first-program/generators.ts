@@ -773,7 +773,7 @@ const more: Generator[] = [
     slot: "fp-order",
     difficulty: 0.5,
     make(rng) {
-      const [a, b] = two(rng, WORDS);
+      const [a] = two(rng, WORDS);
       const x = rng.int(3, 12);
       return program(
         `This program should print \`${a}\` and then \`${x * 60}\`, each on its own line. Someone has written their notes as plain text, so it will not run. Turn every note into a comment, leaving the code as it is.`,

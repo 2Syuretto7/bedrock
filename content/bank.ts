@@ -50,6 +50,7 @@ import { generators as pyTypesGenerators } from "./lessons/py-types/generators";
 import { questions as numPercentagesQuestions } from "./lessons/num-percentages/questions";
 import { generators as numPercentagesGenerators } from "./lessons/num-percentages/generators";
 import { questions as meanOfAListQuestions } from "./lessons/mean-of-a-list/questions";
+import { generators as meanOfAListGenerators } from "./lessons/mean-of-a-list/generators";
 
 /** Each lesson's bank, by lesson id, written questions first. */
 export const BANKS: Record<string, BankTemplate[]> = {
@@ -75,7 +76,7 @@ export const BANKS: Record<string, BankTemplate[]> = {
   "num-ratios": [...numRatiosQuestions, ...numRatiosGenerators],
   "py-types": [...pyTypesQuestions, ...pyTypesGenerators],
   "num-percentages": [...numPercentagesQuestions, ...numPercentagesGenerators],
-  "mean-of-a-list": [...meanOfAListQuestions],
+  "mean-of-a-list": [...meanOfAListQuestions, ...meanOfAListGenerators],
 };
 
 export const BANK: BankTemplate[] = Object.values(BANKS).flat();

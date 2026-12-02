@@ -12,7 +12,7 @@ import Link from "next/link";
 import { LearnForm } from "@/components/learn/learn-button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { StatusTag } from "@/components/ui/status-tag";
-import type { SummaryView } from "@/lib/learn/view";
+import type { SummaryView } from "@/lib/learn/view-types";
 import { PracticeQuestion } from "./practice-question";
 import { usePractice } from "./practice-store";
 import { PractiseLessonButton, Say, say } from "./start-questions";

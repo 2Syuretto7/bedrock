@@ -7,9 +7,8 @@ import "server-only";
  * server: a question's solution goes only once it is the learner's.
  */
 import { LESSONS } from "@/content/lessons";
-import type { Answer } from "@/engine/assess/answers";
 import { parseAnswer } from "@/engine/assess/answers";
-import { isCode, type BankItem, type BankQuestion, type Mode } from "@/engine/learn/items";
+import { isCode, type BankItem, type BankQuestion } from "@/engine/learn/items";
 import { REVIEWS_PER_LESSON, reviewOrder } from "@/engine/learn/review";
 import { setShape } from "@/engine/learn/select";
 import { renderMarkdown } from "@/lib/markdown";
@@ -24,72 +23,9 @@ import {
   type SetItemState,
   type SetState,
 } from "./store";
+import type { LessonPractice, QuestionView, SolutionView, SummaryView } from "./view-types";
 
-/** A worked solution, once it is the learner's. */
-export type SolutionView =
-  | { kind: "quick"; answerHtml: string; explanation: string }
-  | { kind: "code"; code: string };
-
-export type QuestionView = {
-  instanceId: string;
-  /** Which template it came from: shown to tests, never the answer. */
-  templateId: string;
-  /** "Question 3 of 15", or "Review 1 of 3". */
-  label: string;
-  review: boolean;
-  mode: Mode;
-  seconds: number | null;
-  promptHtml: string;
-  question: BankQuestion;
-  /** The hints shown so far. */
-  hints: string[];
-  hintsTotal: number;
-  attempts: number;
-  solved: boolean;
-  revealed: boolean;
-  voided: boolean;
-  solution: SolutionView | null;
-  /** The answer last given, kept on show. */
-  answer: Answer | null;
-  rightFirstTime: boolean;
-  /** The set is over: what was left unanswered stays so. */
-  closed: boolean;
-};
-
-export type SummaryView = {
-  right: number;
-  counted: number;
-  /** Every question answered, rather than the set ended early. */
-  complete: boolean;
-  concepts: { id: string; title: string; mastered: boolean; justNow: boolean }[];
-};
-
-export type LessonPractice =
-  /** A lesson without practice open to the learner. */
-  | { kind: "closed" }
-  /** No questions yet: a way to start them. */
-  | {
-      kind: "start";
-      done: boolean;
-      count: { quick: number; slow: number };
-      /** Three spaced review questions will open them, or none before anything is learnt. */
-      reviews: number;
-    }
-  | {
-      kind: "set";
-      setId: string;
-      closed: boolean;
-      lessonDone: boolean;
-      reviews: QuestionView[];
-      /** The lesson's own questions, by the slot each follows. */
-      bySlot: Record<string, QuestionView[]>;
-      /** Questions whose slot is not on the page: shown after the lesson. */
-      leftover: QuestionView[];
-      total: number;
-      finished: number;
-      next: { instanceId: string; label: string } | null;
-      summary: SummaryView | null;
-    };
+export type { LessonPractice, QuestionView, SolutionView, SummaryView } from "./view-types";
 
 /** Nothing more to do on it: solved, its solution shown, or set aside. */
 export const isDone = (i: SetItemState) => i.solved || i.revealed || i.voided;

@@ -148,7 +148,11 @@ def test_empty_list_raises_value_error():
 
 print(mean([2, 4, 9]))
 `,
-    hints: [],
+    hints: [
+      "Deal with the empty list first: `not xs` is True exactly when `xs` is empty.",
+      "`raise ValueError(\"...\")` stops the function with that error and your message.",
+      "For any other list, the mean is the total divided by the count, and Python has a built-in function for each.",
+    ],
   }),
   written({
     id: "lab-running-mean",
@@ -202,6 +206,10 @@ def test_leaves_the_list_alone():
 
 print(running_mean([2, 4, 9]))
 `,
-    hints: [],
+    hints: [
+      "Keep a running total, and add each number to it in turn.",
+      "After adding the number at index i, the count so far is i + 1.",
+      "Build a new list and append each running mean to it, so `xs` itself never changes.",
+    ],
   }),
 ];

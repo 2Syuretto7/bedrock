@@ -8,7 +8,7 @@
  * the end of the lesson read it from here.
  */
 import { useSyncExternalStore } from "react";
-import type { LessonPractice } from "@/lib/learn/view";
+import type { LessonPractice } from "@/lib/learn/view-types";
 
 export type PracticeState = LessonPractice & { lessonId: string; firstSlot: string | null };
 

@@ -34,7 +34,7 @@ import { useWorkbench, type TestRun } from "@/components/workbench/workbench";
 import type { Answer } from "@/engine/assess/answers";
 import type { CodeTask } from "@/engine/learn/items";
 import type { ReviewQuestion } from "@/engine/review/types";
-import type { QuestionView, SolutionView } from "@/lib/learn/view";
+import type { QuestionView, SolutionView } from "@/lib/learn/view-types";
 
 /*
  * One practice question in the flow of a lesson, as Axiom's: a mono label,
