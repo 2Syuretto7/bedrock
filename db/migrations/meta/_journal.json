@@ -15,6 +15,13 @@
       "when": 1796178765587,
       "tag": "0001_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796202830392,
+      "tag": "0002_tutor",
+      "breakpoints": true
     }
   ]
 }

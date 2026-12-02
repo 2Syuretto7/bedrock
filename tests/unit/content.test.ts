@@ -193,7 +193,11 @@ describe("each lesson", () => {
         const source = readFileSync(file, "utf8");
         const importsKey = /from "(\.\/[^"]+\/key|\.\/key|@\/content\/lessons\/[^"]+\/key|@\/content\/lessons\/keys)"/.test(source);
         if (!importsKey) continue;
-        const allowed = file.endsWith("content/lessons/keys.ts") || file.endsWith("app/(lesson)/lab/actions.ts");
+        // The marking action, and the tutor's server side, which must say it is server only.
+        const allowed =
+          file.endsWith("content/lessons/keys.ts") ||
+          file.endsWith("app/(lesson)/lab/actions.ts") ||
+          (file.endsWith("lib/tutor/app.ts") && source.startsWith('import "server-only";'));
         expect(allowed, `${file} imports an answer key`).toBe(true);
       }
     }

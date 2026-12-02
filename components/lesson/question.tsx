@@ -2,6 +2,7 @@
 
 import {
   Fragment,
+  useEffect,
   useId,
   useState,
   useTransition,
@@ -18,6 +19,8 @@ import { Input } from "@/components/ui/input";
 import { StatusTag } from "@/components/ui/status-tag";
 import type { QuickQuestionSpec } from "@/content/types";
 import type { Answer } from "@/engine/assess/answers";
+import { activateQuestion, forgetQuestion, reportQuestion } from "@/components/tutor/active-question";
+import { openTutor } from "@/components/tutor/tutor-dock";
 import { Code, CodeBlock } from "./code-block";
 import { useQuestion } from "./lesson-context";
 import { markDone, useDone } from "./progress";
@@ -60,13 +63,20 @@ export function InlineCode({ text }: { text: string }) {
   );
 }
 
-/** The frame every question shares, code questions included. */
+const QUIET = "text-small text-ink-faint underline-offset-4 hover:text-ink-secondary hover:underline";
+
+/**
+ * The frame every question shares, code questions included. As in Axiom,
+ * the one tutor on the page talks about the question last turned to, so
+ * each question says how it stands, and offers its own way to ask.
+ */
 export function QuestionFrame({
   id,
   number,
   total,
   mode,
   done,
+  code = false,
   children,
   onPointerDownCapture,
 }: {
@@ -75,9 +85,23 @@ export function QuestionFrame({
   total: number;
   mode: string;
   done: boolean;
+  /** A code question: the tutor reads the code in the editor too. */
+  code?: boolean;
   children: ReactNode;
   onPointerDownCapture?: (event: PointerEvent) => void;
 }) {
+  const label = `Question ${number} of ${total}`;
+
+  useEffect(() => {
+    reportQuestion(id, { label, finished: done, code });
+  }, [id, label, done, code]);
+  useEffect(() => () => forgetQuestion(id), [id]);
+
+  const askTutor = () => {
+    activateQuestion(id);
+    openTutor();
+  };
+
   return (
     <section
       id={`question-${id}`}
@@ -85,17 +109,26 @@ export function QuestionFrame({
       data-question={id}
       data-done={done ? "true" : undefined}
       className="lesson-frame flex scroll-mt-6 flex-col gap-6 border-t-accent-500"
-      onPointerDownCapture={onPointerDownCapture}
+      onFocusCapture={() => activateQuestion(id)}
+      onPointerDownCapture={(event) => {
+        activateQuestion(id);
+        onPointerDownCapture?.(event);
+      }}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h3 id={`${id}-heading`} tabIndex={-1} className="font-mono text-mono-label font-normal text-ink-faint uppercase outline-none">
-          Question {number} of {total}
+          {label}
         </h3>
         <Eyebrow as="span" className="text-ink-secondary">
           {mode}
         </Eyebrow>
       </div>
       {children}
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <button type="button" onClick={askTutor} className={QUIET}>
+          Ask the tutor about this question
+        </button>
+      </div>
     </section>
   );
 }

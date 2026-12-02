@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ChangePassphraseForm } from "@/components/settings/change-passphrase-form";
 import { Devices, DevicesFallback } from "@/components/settings/devices";
-import { Spending } from "@/components/settings/spending";
+import { Spending, SpendingFallback } from "@/components/settings/spending";
 import { ThemeSwitch } from "@/components/settings/theme-switch";
 import { PageHeader, PageSection } from "@/components/ui/page";
 
@@ -17,8 +17,10 @@ export default function SettingsPage() {
         <PageSection id="appearance" title="Appearance">
           <ThemeSwitch />
         </PageSection>
-        <PageSection id="spending" title="Spending" description="The most Bedrock may spend each month.">
-          <Spending />
+        <PageSection id="spending" title="Spending" description="What Bedrock spends each month, and any cap on it.">
+          <Suspense fallback={<SpendingFallback />}>
+            <Spending />
+          </Suspense>
         </PageSection>
         <PageSection
           id="devices"
