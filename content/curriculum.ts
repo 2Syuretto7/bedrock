@@ -1,0 +1,333 @@
+/**
+ * The top-level map: ten tracks, their modules in order, and the lessons
+ * written so far. Modules with no lessons are planned; they are written in
+ * focused batches, a module at a time, ahead of the learner.
+ *
+ * SEQUENCE is the order the Learn button walks through the written lessons.
+ * Foundations runs its two strands side by side, so their lessons alternate:
+ * a Python lesson, then a maths lesson, and so on. The mastery engine will
+ * take over this choice once it can measure what has been learnt.
+ */
+import type { Module, ModuleMode, Track } from "./types";
+
+const planned = (label: string, id: string, title: string, mode: ModuleMode = "sequential"): Module => ({
+  id,
+  label,
+  title,
+  mode,
+  lessons: [],
+});
+
+/** Planned modules of a track, numbered from 1 under one label. */
+function modules(label: string, prefix: string, titles: string[], modes: Partial<Record<number, ModuleMode>> = {}) {
+  return titles.map((title, index) => planned(`${label} ${index + 1}`, `${prefix}-${index + 1}`, title, modes[index + 1]));
+}
+
+const PYTHON: Module[] = modules(
+  "Python",
+  "python",
+  [
+    "First programs",
+    "Values and types",
+    "Conditions and loops",
+    "Functions",
+    "Lists, dictionaries and strings",
+    "Files and errors",
+    "Tracing and debugging",
+    "Testing with pytest",
+    "The command line and Git",
+  ],
+  { 1: "parallel", 2: "parallel", 3: "parallel", 4: "parallel", 5: "parallel" },
+);
+PYTHON[0].lessons = ["py-first-program", "py-arithmetic", "py-variables", "py-text", "py-errors", "py-programs"];
+// Written early, as the workbench's first sample. It joins the sequence when
+// its module is written, after functions, lists and errors.
+PYTHON[4].lessons = ["mean-of-a-list"];
+
+const MATHS: Module[] = modules(
+  "Maths",
+  "maths",
+  [
+    "Arithmetic and number sense",
+    "Fractions, ratios and percentages",
+    "Algebra",
+    "Functions and graphs",
+    "Exponents and logarithms",
+    "Geometry and trigonometry",
+    "Sequences and series",
+    "Counting and chance",
+    "Logic and first proofs",
+  ],
+  { 1: "parallel", 2: "parallel", 3: "parallel", 4: "parallel", 5: "spiral" },
+);
+MATHS[0].lessons = [
+  "num-place-value",
+  "num-integers",
+  "num-laws",
+  "num-division",
+  "num-primes",
+  "num-estimation",
+];
+
+export const TRACKS: Track[] = [
+  {
+    id: "foundations",
+    number: 0,
+    title: "Foundations",
+    hours: 180,
+    summary: "School mathematics and a first programming language, side by side.",
+    strands: [
+      { id: "python", title: "Programming in Python", modules: PYTHON },
+      { id: "maths", title: "Mathematics", modules: MATHS },
+    ],
+  },
+  {
+    id: "mathematics",
+    number: 1,
+    title: "Mathematics",
+    hours: 300,
+    summary: "The mathematics machine learning is written in, proved rather than recited.",
+    strands: [
+      {
+        id: "mathematics",
+        title: "Mathematics",
+        modules: modules(
+          "Mathematics",
+          "mathematics",
+          [
+            "Discrete maths and proof",
+            "Single-variable calculus",
+            "Linear algebra I: vectors, matrices and elimination",
+            "Linear algebra II: spaces, rank, eigenvalues, SVD and PCA",
+            "Multivariable and matrix calculus",
+            "Probability",
+            "Statistics",
+            "Optimisation",
+            "Information theory",
+            "Numerical methods and floating point",
+            "High-dimensional probability",
+          ],
+          { 2: "spiral", 5: "spiral" },
+        ),
+      },
+    ],
+  },
+  {
+    id: "software",
+    number: 2,
+    title: "Software engineering",
+    hours: 230,
+    summary: "Programs that are correct, fast and readable, from Python in depth to C++ and the machine.",
+    strands: [
+      {
+        id: "software",
+        title: "Software engineering",
+        modules: modules("Software", "software", [
+          "Python in depth",
+          "Data structures and algorithms",
+          "Computer systems: bits, memory, C, processes and Linux",
+          "C and C++ for performance",
+          "Testing, profiling and debugging",
+          "Software design and code review",
+          "Concurrency",
+          "Networking and web APIs, with TypeScript",
+          "Databases and SQL",
+          "Git, CI and containers",
+        ]),
+      },
+    ],
+  },
+  {
+    id: "ml",
+    number: 3,
+    title: "Machine learning",
+    hours: 230,
+    summary: "From fitting a line to post-training a language model, each step derived and built.",
+    strands: [
+      {
+        id: "ml",
+        title: "Machine learning",
+        modules: modules(
+          "ML",
+          "ml",
+          [
+            "Learning from data",
+            "Linear models",
+            "Classical ML: trees, ensembles, kernels and clustering",
+            "Neural networks from scratch",
+            "Training deep networks",
+            "Convolutional and sequence models",
+            "Transformers",
+            "Language models and scaling laws",
+            "Reinforcement learning foundations",
+            "Post-training: SFT, reward models, RLHF and DPO",
+            "Evaluation",
+            "Interpretability and alignment basics",
+          ],
+          { 4: "spiral", 5: "spiral" },
+        ),
+      },
+    ],
+  },
+  {
+    id: "ml-engineering",
+    number: 4,
+    title: "ML engineering",
+    hours: 220,
+    summary: "Training and serving models fast, on one GPU and then on many.",
+    strands: [
+      {
+        id: "ml-engineering",
+        title: "ML engineering",
+        modules: modules("ML engineering", "ml-engineering", [
+          "NumPy to PyTorch",
+          "Single-GPU training at speed",
+          "An LLM from scratch: BPE tokeniser to trained model",
+          "Efficient attention and memory",
+          "Distributed training: data, ZeRO and FSDP, tensor, pipeline and sequence parallel",
+          "Inference and serving",
+          "Numerics and stability at scale",
+          "Research engineering and ablations",
+        ]),
+      },
+    ],
+  },
+  {
+    id: "distributed",
+    number: 5,
+    title: "Distributed systems and cloud",
+    hours: 130,
+    summary: "Machines that fail, clocks that disagree, and how large training runs survive both.",
+    strands: [
+      {
+        id: "distributed",
+        title: "Distributed systems and cloud",
+        modules: modules("Systems", "distributed", [
+          "Failure models, time and RPC",
+          "Replication and consensus with Raft",
+          "Consistency and transactions",
+          "Partitioning, storage and caching",
+          "Cluster schedulers: Kubernetes and Slurm",
+          "Cloud fundamentals and cost",
+          "Collective communication and ML networking",
+          "Fault-tolerant large-scale training design",
+        ]),
+      },
+    ],
+  },
+  {
+    id: "data",
+    number: 6,
+    title: "Data engineering",
+    hours: 70,
+    summary: "Turning raw text and logs into clean, deduplicated training data.",
+    strands: [
+      {
+        id: "data",
+        title: "Data engineering",
+        modules: modules("Data", "data", [
+          "Data modelling and analytical SQL",
+          "File formats: Parquet and Arrow",
+          "Batch processing",
+          "Streaming basics",
+          "Pretraining data pipelines",
+          "Data quality, lineage and privacy",
+        ]),
+      },
+    ],
+  },
+  {
+    id: "mlops",
+    number: 7,
+    title: "MLOps",
+    hours: 60,
+    summary: "Experiments you can reproduce and models you can ship, watch and roll back.",
+    strands: [
+      {
+        id: "mlops",
+        title: "MLOps",
+        modules: modules("MLOps", "mlops", [
+          "Experiment tracking and reproducibility",
+          "Data and model versioning",
+          "CI/CD and eval gates for models",
+          "Deployment, monitoring and drift",
+          "Capacity and cost management",
+        ]),
+      },
+    ],
+  },
+  {
+    id: "hpc",
+    number: 8,
+    title: "Hardware and HPC",
+    hours: 130,
+    summary: "How the hardware really runs your code, and kernels that keep it busy.",
+    strands: [
+      {
+        id: "hpc",
+        title: "Hardware and HPC",
+        modules: modules("HPC", "hpc", [
+          "Computer architecture and caches",
+          "Performance engineering and the roofline model",
+          "Parallel programming: threads and MPI",
+          "GPU architecture",
+          "GPU programming: WGSL, then CUDA, then Triton",
+          "Kernels for ML",
+          "Accelerators, interconnects and ML compilers",
+        ]),
+      },
+    ],
+  },
+  {
+    id: "security",
+    number: 9,
+    title: "Security and reliability",
+    hours: 80,
+    summary: "Keeping models, weights and services safe, and keeping them up.",
+    strands: [
+      {
+        id: "security",
+        title: "Security and reliability",
+        modules: modules("Security", "security", [
+          "Threat modelling, cryptography and access control",
+          "Application, infrastructure and supply-chain security",
+          "ML and LLM security",
+          "SLOs, observability and incident response",
+          "Resilience testing and capacity planning",
+        ]),
+      },
+    ],
+  },
+];
+
+/** The written lessons, in the order the Learn button offers them. */
+export const SEQUENCE: string[] = [
+  "py-first-program",
+  "num-place-value",
+  "py-arithmetic",
+  "num-integers",
+  "py-variables",
+  "num-laws",
+  "py-text",
+  "num-division",
+  "py-errors",
+  "num-primes",
+  "py-programs",
+  "num-estimation",
+];
+
+export function allModules(): Module[] {
+  return TRACKS.flatMap((track) => track.strands.flatMap((strand) => strand.modules));
+}
+
+/** The module a lesson belongs to, with its track. */
+export function moduleOf(lessonId: string): { track: Track; module: Module } | null {
+  for (const track of TRACKS) {
+    for (const strand of track.strands) {
+      for (const candidate of strand.modules) {
+        if (candidate.lessons.includes(lessonId)) return { track, module: candidate };
+      }
+    }
+  }
+  return null;
+}

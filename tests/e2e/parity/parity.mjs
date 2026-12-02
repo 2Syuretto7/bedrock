@@ -22,7 +22,7 @@ export const PAGES = {
   home: { axiom: "/", bedrock: "/", signedIn: true },
   signIn: { axiom: "/sign-in", bedrock: "/sign-in", signedIn: false },
   settings: { axiom: "/settings", bedrock: "/settings", signedIn: true },
-  lesson: { axiom: "/lessons/f1.counting", bedrock: "/lab", signedIn: true },
+  lesson: { axiom: "/lessons/f1.counting", bedrock: "/lab/mean-of-a-list", signedIn: true },
 };
 
 const TYPE = ["fontFamily", "fontSize", "lineHeight", "fontWeight", "letterSpacing", "textTransform"];

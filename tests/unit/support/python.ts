@@ -1,0 +1,77 @@
+import { spawnSync } from "node:child_process";
+import type { RunReport } from "@/runners/python/protocol";
+import { HARNESS_SOURCE } from "@/runners/python/harness";
+
+/**
+ * Runs Python jobs through Bedrock's own harness with the system Python,
+ * which behaves like Pyodide for the standard library. One process runs a
+ * whole batch, each job under a time limit.
+ */
+
+export type PythonJob = {
+  code: string;
+  tests?: string | null;
+  file?: string;
+  /** A Python expression to evaluate after the code has run, in its namespace. */
+  value?: string;
+};
+
+export type PythonResult = {
+  report: Omit<RunReport, "ms">;
+  /** Everything the code printed. */
+  printed: string;
+  /** repr-free value of `value`, as JSON, or an error message. */
+  value?: { ok: true; json: unknown } | { ok: false; error: string };
+};
+
+const DRIVER = String.raw`
+import contextlib, io, json, signal, sys
+data = json.load(sys.stdin)
+harness = {}
+exec(data["harness"], harness)
+
+class Timeout(BaseException):
+    pass
+
+def on_alarm(signum, frame):
+    raise Timeout()
+
+signal.signal(signal.SIGALRM, on_alarm)
+results = []
+for job in data["jobs"]:
+    result = {}
+    signal.alarm(5)
+    try:
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            report = json.loads(harness["bedrock_run"](job["code"], job.get("tests"), job.get("file") or "main.py"))
+        result["report"] = report
+        result["printed"] = buffer.getvalue()
+        if job.get("value"):
+            namespace = {"__name__": "__main__"}
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    exec(compile(job["code"], "main.py", "exec"), namespace)
+                result["value"] = {"ok": True, "json": eval(job["value"], namespace)}
+            except Exception as error:
+                result["value"] = {"ok": False, "error": type(error).__name__ + ": " + str(error)}
+    except Timeout:
+        result = {"report": {"status": "timeout", "error": None, "tests": None, "plots": []}, "printed": ""}
+    finally:
+        signal.alarm(0)
+    results.append(result)
+sys.__stdout__.write(json.dumps(results))
+`;
+
+export const hasPython = spawnSync("python3", ["--version"]).status === 0;
+
+export function runPython(jobs: PythonJob[]): PythonResult[] {
+  const result = spawnSync("python3", ["-I", "-c", DRIVER], {
+    input: JSON.stringify({ harness: HARNESS_SOURCE, jobs }),
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+    timeout: 120_000,
+  });
+  if (result.status !== 0) throw new Error(result.stderr || "python3 failed");
+  return JSON.parse(result.stdout) as PythonResult[];
+}

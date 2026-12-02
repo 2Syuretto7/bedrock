@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { MEAN_QUESTION, RUNNING_MEAN_QUESTION } from "@/content/lab/mean";
+import { lesson } from "@/content/lessons/mean-of-a-list/lesson";
+import type { CodeQuestionSpec } from "@/content/types";
 import type { RunReport } from "@/runners/python/protocol";
 import { HARNESS_SOURCE } from "@/runners/python/harness";
 
@@ -20,6 +21,10 @@ report = namespace["bedrock_run"](data["code"], data["tests"], *data["file"])
 sys.stdout.flush()
 sys.__stdout__.write("${MARKER}" + report)
 `;
+
+const codeQuestion = (id: string) => lesson.questions.find((q) => q.id === id) as CodeQuestionSpec;
+const MEAN_QUESTION = codeQuestion("lab-mean");
+const RUNNING_MEAN_QUESTION = codeQuestion("lab-running-mean");
 
 const hasPython = spawnSync("python3", ["--version"]).status === 0;
 
@@ -87,6 +92,21 @@ describe.skipIf(!hasPython)("Python harness", () => {
     });
   });
 
+  it("gives the tests what the program printed, and still prints it", () => {
+    const tests = 'def test_greeting():\n    expect_equal(output(), "Hello\\n42\\n")\n';
+    const right = run('print("Hello")\nprint(6 * 7)\n', tests);
+    expect(right.printed).toBe("Hello\n42\n");
+    expect(right.report.tests?.[0]).toMatchObject({ status: "passed" });
+    const wrong = run('print("Hello")\n', tests).report;
+    expect(wrong.tests?.[0]).toMatchObject({ status: "failed", expected: "'Hello\\n42\\n'", actual: "'Hello\\n'" });
+  });
+
+  it("keeps only the program's own printing, not the tests'", () => {
+    const tests = 'def test_quiet():\n    print("from a test")\n    expect_equal(output(), "a\\n")\n';
+    const { report } = run('print("a")\n', tests);
+    expect(report.tests?.[0]).toMatchObject({ status: "passed" });
+  });
+
   it("treats a plain assert as a failed test", () => {
     const { report } = run("x = 1\n", "def test_x():\n    assert x == 2\n");
     expect(report.tests?.[0]).toMatchObject({ status: "failed", message: "Assertion failed" });
@@ -97,6 +117,7 @@ describe.skipIf(!hasPython)("Python harness", () => {
     expect(report.status).toBe("error");
     expect(report.error).toMatchObject({ type: "ZeroDivisionError", message: "division by zero", line: 3 });
     expect(report.error?.traceback).toContain('File "main.py", line 3');
+    expect(report.error?.traceback).toContain("    print(a / b)\n");
     expect(report.error?.traceback).not.toContain("_run");
     expect(report.error?.traceback).not.toContain("<string>");
   });

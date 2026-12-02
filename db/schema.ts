@@ -9,6 +9,8 @@
  */
 import { sql } from "drizzle-orm";
 import {
+  bigserial,
+  boolean,
   check,
   index,
   integer,
@@ -66,3 +68,28 @@ export const authAttempts = pgTable("auth_attempts", {
   lastFailureAt: timestamptz("last_failure_at").notNull(),
   lockedUntil: timestamptz("locked_until"),
 });
+
+/**
+ * Every answer the learner checks and every test run of a code question:
+ * the evidence that progress, mastery and the Learn button are computed
+ * from. Ids are the stable content ids from content/, so a lesson can be
+ * improved without losing its history.
+ */
+export const attempts = pgTable(
+  "attempts",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    userId: smallint("user_id")
+      .notNull()
+      .default(1)
+      .references(() => users.id, { onDelete: "cascade" }),
+    lessonId: text("lesson_id").notNull(),
+    questionId: text("question_id").notNull(),
+    correct: boolean("correct").notNull(),
+    /** The answer as submitted, or a code run's code and test counts. */
+    answer: jsonb("answer").notNull(),
+    hintsUsed: smallint("hints_used").notNull().default(0),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+  },
+  (table) => [index("attempts_lesson_question_idx").on(table.lessonId, table.questionId)],
+);

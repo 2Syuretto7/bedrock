@@ -1,13 +1,25 @@
 "use client";
 
-import { useId, useState, useTransition, type FormEvent, type PointerEvent, type ReactNode } from "react";
-import { markLabAnswer, type MarkResult } from "@/app/(lesson)/lab/actions";
+import {
+  Fragment,
+  useId,
+  useState,
+  useTransition,
+  type FormEvent,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
+import { markAnswer, type MarkResult } from "@/app/(lesson)/lab/actions";
 import { MathsField } from "@/components/maths/maths-field";
 import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Input } from "@/components/ui/input";
 import { StatusTag } from "@/components/ui/status-tag";
+import type { QuickQuestionSpec } from "@/content/types";
 import type { Answer } from "@/engine/assess/answers";
+import { Code, CodeBlock } from "./code-block";
+import { useQuestion } from "./lesson-context";
 import { markDone, useDone } from "./progress";
 
 /*
@@ -15,16 +27,38 @@ import { markDone, useDone } from "./progress";
  * Axiom: a mono label, the prompt, an answer box and Check. The answer is
  * marked on the server; hints come one at a time on request, and the
  * explanation only once the answer is right. Nothing here is explain-back:
- * answers are numbers, formulas, or a choice about what code does.
+ * answers are numbers, formulas, a choice, or exactly what code prints.
+ *
+ * What kind of question it is, and any code it shows, comes from the
+ * lesson's spec (content/lessons/<id>/lesson.ts); the page supplies the
+ * prompt and the hints.
  */
 
-type Kind = "number" | "expression" | "choice";
+type Kind = QuickQuestionSpec["kind"];
 
-const MODE: Record<Kind, string> = {
-  number: "Quick · a number",
-  expression: "Quick · a formula",
-  choice: "Read the code",
-};
+function modeOf(spec: QuickQuestionSpec): string {
+  switch (spec.kind) {
+    case "number":
+      return spec.code ? "Read the code" : "Quick · a number";
+    case "expression":
+      return "Quick · a formula";
+    case "choice":
+      return spec.code ? "Read the code" : "Quick · choose one";
+    case "output":
+      return "Read the code · what it prints";
+  }
+}
+
+/** Plain text with `code` between backticks. */
+export function InlineCode({ text }: { text: string }) {
+  return (
+    <>
+      {text.split("`").map((part, index) =>
+        index % 2 === 1 ? <Code key={index}>{part}</Code> : <Fragment key={index}>{part}</Fragment>,
+      )}
+    </>
+  );
+}
 
 /** The frame every question shares, code questions included. */
 export function QuestionFrame({
@@ -71,29 +105,23 @@ function initialDraft(kind: Kind, answer: unknown): Answer {
   if (given?.kind === kind) return given;
   if (kind === "number") return { kind: "number", text: "" };
   if (kind === "expression") return { kind: "expression", latex: "" };
+  if (kind === "output") return { kind: "output", text: "" };
   return { kind: "choice", selected: -1 };
 }
 
 export function Question({
   id,
-  number,
-  total,
-  kind,
-  options = [],
   hints = [],
   children,
 }: {
   id: string;
-  number: number;
-  total: number;
-  kind: Kind;
-  /** For a choice: the options, in order. */
-  options?: ReactNode[];
   /** Shown one at a time, on request; never the answer. */
   hints?: string[];
   /** The prompt. */
   children: ReactNode;
 }) {
+  const { lessonId, spec, number, total } = useQuestion<Kind>(id, ["number", "expression", "choice", "output"]);
+  const kind = spec.kind;
   const formId = useId();
   const done = useDone(id);
   const [draft, setDraft] = useState<Answer | null>(null);
@@ -103,18 +131,18 @@ export function Question({
   const current = draft ?? initialDraft(kind, done?.answer);
   const locked = done !== null;
   const resultId = `${formId}-result`;
+  const code = "code" in spec ? spec.code : undefined;
 
   const edit = (next: Answer) => {
     setDraft(next);
     if (result && !result.correct) setResult(null);
   };
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
+  const check = () => {
     if (locked) return;
     startTransition(async () => {
       try {
-        const marked = await markLabAnswer(id, current);
+        const marked = await markAnswer(lessonId, id, current, shown);
         setResult(marked);
         if (marked.correct) markDone(id, { answer: current, explanation: marked.explanation });
       } catch {
@@ -123,12 +151,27 @@ export function Question({
     });
   };
 
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    check();
+  };
+
+  // In a typed-out answer, Enter starts a new line; Ctrl+Enter checks it,
+  // instead of running the editor's code.
+  const onOutputKey = (event: KeyboardEvent) => {
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      check();
+    }
+  };
+
   const explanation = done?.explanation ?? (result?.correct ? result.explanation : undefined);
 
   return (
-    <QuestionFrame id={id} number={number} total={total} mode={MODE[kind]} done={locked}>
+    <QuestionFrame id={id} number={number} total={total} mode={modeOf(spec)} done={locked}>
       <form onSubmit={submit} aria-describedby={resultId} className="flex flex-col gap-5">
-        <div className="text-body text-ink [&_pre]:my-3">{children}</div>
+        <div className="flex flex-col gap-3 text-body text-ink [&_pre]:my-3">{children}</div>
+        {code ? <CodeBlock>{code}</CodeBlock> : null}
 
         {current.kind === "number" ? (
           <div className="flex max-w-[240px] flex-col gap-2">
@@ -148,6 +191,30 @@ export function Question({
           </div>
         ) : null}
 
+        {current.kind === "output" ? (
+          <div className="flex flex-col gap-2">
+            <label htmlFor={`${formId}-output`} className="block font-mono text-mono-label text-ink-faint uppercase">
+              What it prints
+            </label>
+            <textarea
+              id={`${formId}-output`}
+              rows={3}
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
+              autoComplete="off"
+              value={current.text}
+              readOnly={locked}
+              aria-invalid={result?.correct === false ? true : undefined}
+              aria-describedby={resultId}
+              onKeyDown={onOutputKey}
+              onChange={(event) => edit({ kind: "output", text: event.target.value })}
+              className="min-h-24 w-full resize-y border border-input bg-transparent px-3 py-2.5 font-mono text-log text-ink transition-colors placeholder:text-ink-faint hover:border-control-hover focus-visible:border-focus focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus aria-invalid:border-error"
+            />
+            <p className="text-small text-ink-faint">One line for each line it prints.</p>
+          </div>
+        ) : null}
+
         {current.kind === "expression" ? (
           <div className="max-w-[480px]">
             <MathsField
@@ -160,10 +227,10 @@ export function Question({
           </div>
         ) : null}
 
-        {current.kind === "choice" ? (
+        {current.kind === "choice" && spec.kind === "choice" ? (
           <fieldset className="flex flex-col gap-2" disabled={locked}>
             <legend className="sr-only">Choose one answer</legend>
-            {options.map((option, index) => {
+            {spec.options.map((option, index) => {
               const checked = current.selected === index;
               return (
                 <label
@@ -179,7 +246,9 @@ export function Question({
                     onChange={() => edit({ kind: "choice", selected: index })}
                     className="mt-1 size-4 shrink-0 cursor-pointer appearance-none rounded-control border border-input bg-clip-content p-[3px] checked:border-focus checked:bg-focus"
                   />
-                  <span>{option}</span>
+                  <span>
+                    <InlineCode text={option} />
+                  </span>
                 </label>
               );
             })}
@@ -217,7 +286,9 @@ export function Question({
           {hints.slice(0, shown).map((hint, index) => (
             <li key={index} className="flex flex-col gap-1 text-body text-ink-secondary sm:flex-row sm:gap-3">
               <span className="shrink-0 font-mono text-mono-label text-ink-faint uppercase sm:pt-1">Hint {index + 1}</span>
-              <span>{hint}</span>
+              <span>
+                <InlineCode text={hint} />
+              </span>
             </li>
           ))}
         </ol>
@@ -226,7 +297,9 @@ export function Question({
       {explanation ? (
         <div data-testid="explanation" className="flex flex-col gap-3 border-t border-accent-500 pt-5">
           <Eyebrow>Why</Eyebrow>
-          <p className="text-body text-ink">{explanation}</p>
+          <p className="text-body text-ink">
+            <InlineCode text={explanation} />
+          </p>
         </div>
       ) : null}
     </QuestionFrame>

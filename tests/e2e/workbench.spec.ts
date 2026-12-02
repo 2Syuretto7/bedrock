@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
 /**
- * The lesson workbench at /lab: Python runs in the browser, tests report
+ * The lesson workbench: Python runs in the browser, tests report
  * expected and actual values, Stop ends an endless loop, and the layout
  * fits phones, tablets and laptops. From tablet width up the editor sits
  * beside the lesson; on phones it opens inside the code question, so the
@@ -31,7 +31,7 @@ const RUNNING_SOLUTION = `def running_mean(xs):
 const isPhone = (info: TestInfo) => info.project.name === "mobile";
 
 async function openLab(page: Page) {
-  await page.goto("/lab");
+  await page.goto("/lab/mean-of-a-list");
   const workbench = page.getByTestId("workbench");
   await expect(workbench).toHaveAttribute("data-layout", /phone|tablet|desktop/);
   // Python loads while the learner reads; wait for it so timings are fair.

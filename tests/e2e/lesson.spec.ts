@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /**
- * The lesson at /lab is one page, as in Axiom: each idea, then a question
+ * A lesson is one page, as in Axiom: each idea, then a question
  * on it, then the next idea. Quick questions are marked on the server,
  * give hints on request and never the answer, and explain themselves only
  * once solved. Code questions are covered by tests/e2e/workbench.spec.ts.
@@ -20,7 +20,7 @@ const ORDER = [
 ];
 
 async function openLesson(page: Page) {
-  await page.goto("/lab");
+  await page.goto("/lab/mean-of-a-list");
   await expect(page.getByTestId("workbench")).toHaveAttribute("data-layout", /phone|tablet|desktop/);
   return page.getByRole("region", { name: "Lesson", exact: true });
 }

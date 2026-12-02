@@ -69,6 +69,18 @@ export function Picture({ children }: { children: ReactNode }) {
   return <Block label="Picture it">{children}</Block>;
 }
 
+/**
+ * A table that may be wider than a phone. It scrolls sideways on its own,
+ * and takes focus so the keyboard can scroll it too.
+ */
+export function WideTable({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div role="region" aria-label={label} tabIndex={0} className="overflow-x-auto">
+      {children}
+    </div>
+  );
+}
+
 /** A mistake that catches almost everyone. */
 export function Gap({ children }: { children: ReactNode }) {
   return (
@@ -82,6 +94,15 @@ export function Gap({ children }: { children: ReactNode }) {
 export function Task({ children }: { children: ReactNode }) {
   return (
     <Block label="Your task" tone="accent" labelledBy="lesson-task">
+      {children}
+    </Block>
+  );
+}
+
+/** A visualisation built for the lesson, to play with. */
+export function Interactive({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <Block label="Interactive" name={name}>
       {children}
     </Block>
   );
