@@ -209,7 +209,10 @@ debit = 0.1 + 0.7
 credit = 0.8
 print(f"Balanced: {math.isclose(debit, credit)}")
 `,
-    hints: [],
+    hints: [
+      "Is 0.1 + 0.7 stored as exactly 0.8?",
+      "Ask whether the two are close, not whether they are equal.",
+    ],
   }),
   written({
     id: "fl-write-exact",
@@ -245,7 +248,10 @@ from fractions import Fraction
 total = Fraction(1, 3) + Fraction(1, 6) + Fraction(1, 4)
 print(total)
 `,
-    hints: [],
+    hints: [
+      "Fraction(1, 3) is exactly a third.",
+      "Add the three Fractions, then print the total.",
+    ],
   }),
   written({
     id: "fl-write-agree",
@@ -283,6 +289,9 @@ loss_b = 0.4182739
 agree = math.isclose(loss_a, loss_b, rel_tol=1e-6)
 print(f"Agree: {agree}")
 `,
-    hints: [],
+    hints: [
+      "One in a million is 1e-6.",
+      "Pass it to math.isclose as rel_tol.",
+    ],
   }),
 ];
