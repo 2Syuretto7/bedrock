@@ -13,6 +13,7 @@
 import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import {
+  capstoneSubmissions,
   conceptState,
   itemAttempts,
   itemInstances,
@@ -28,6 +29,7 @@ import { checkAnswer, type Answer, type CheckResult } from "@/engine/assess/answ
 import type { Decision, LearnerSnapshot, LessonState } from "@/engine/learn/engine";
 import { isCode, isWritten, type BankItem, type BankTemplate, type Mode, type QuickItem } from "@/engine/learn/items";
 import { isStoredGrading, type Grade, type StoredGrading } from "@/lib/assess/grade";
+import { standingsOf } from "@/lib/capstone/state";
 import {
   applyAttempt,
   applyCorrection,
@@ -135,12 +137,13 @@ export async function loadSnapshot(db: AppDb, now = new Date()): Promise<Learner
   const settings = await learnerSettings(db);
   const today = startOfDay(now, settings.timeZone ?? DEFAULT_TIME_ZONE);
 
-  const [progress, lessonRows, open, setCounts, todayRows] = await Promise.all([
+  const [progress, lessonRows, open, setCounts, todayRows, capstoneRows] = await Promise.all([
     loadProgress(db),
     db.select().from(lessonProgress),
     db.select().from(practiceSets).where(isNull(practiceSets.completedAt)).orderBy(desc(practiceSets.createdAt)).limit(1),
     db.select({ conceptIds: practiceSets.conceptIds }).from(practiceSets).where(isNotNull(practiceSets.completedAt)),
     db.select({ n: count() }).from(lessonProgress).where(gte(lessonProgress.startedAt, today)),
+    db.select().from(capstoneSubmissions),
   ]);
 
   const lessons = new Map<string, LessonState>(
@@ -157,7 +160,7 @@ export async function loadSnapshot(db: AppDb, now = new Date()): Promise<Learner
     setsByConcept: countSets(setCounts.map((r) => r.conceptIds)),
     newLessonsToday: todayRows[0]?.n ?? 0,
     dailyNewLessons: settings.dailyNewLessons ?? DEFAULT_DAILY_NEW_LESSONS,
-    capstones: new Map(),
+    capstones: standingsOf(capstoneRows, now),
   };
 }
 
@@ -691,6 +694,22 @@ async function reviewWeakConcepts(tx: Tx, concepts: string[], practised: string,
     if (!row?.masteredAt) continue;
     await saveProgress(tx, conceptId, applyReview(toProgress(row), 0, now), now);
   }
+}
+
+/**
+ * Ideas a capstone's criteria found short of full marks go back into review,
+ * the weaker the sooner, as in Axiom. Only mastered ideas have a memory to
+ * review.
+ */
+export async function reviewConcepts(db: AppDb, concepts: Array<{ conceptId: string; mean: number }>, now = new Date()) {
+  if (concepts.length === 0) return;
+  await db.transaction(async (tx) => {
+    for (const { conceptId, mean } of concepts) {
+      const row = await lockProgress(tx, conceptId);
+      if (!row?.masteredAt) continue;
+      await saveProgress(tx, conceptId, applyReview(toProgress(row), mean, now), now);
+    }
+  });
 }
 
 export type AppealOutcome = {

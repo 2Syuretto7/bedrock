@@ -3,14 +3,8 @@
 import "katex/dist/katex.min.css";
 import { useDeferredValue, useMemo } from "react";
 import { numberLines } from "@/engine/assess/rubric";
-import { renderMarkdown } from "@/lib/markdown";
+import { renderInline } from "@/lib/markdown";
 
-/** One line of a proof, typeset: Markdown with $maths$, without the paragraph around it. */
-export function renderInline(line: string): string {
-  return renderMarkdown(line)
-    .trim()
-    .replace(/^<p>([\s\S]*)<\/p>$/, "$1");
-}
 
 /**
  * Where a proof is written, as in Axiom: words, with maths between dollar
@@ -25,6 +19,8 @@ export function WrittenEditor({
   invalid = false,
   describedBy,
   onSubmit,
+  label = "Your proof",
+  rows = 8,
 }: {
   id: string;
   value: string;
@@ -34,6 +30,9 @@ export function WrittenEditor({
   describedBy?: string;
   /** Ctrl+Enter, or Cmd+Enter: check it. Enter alone starts a new line. */
   onSubmit?: () => void;
+  /** What the field is called, such as "Your answer to part 2" on a capstone. */
+  label?: string;
+  rows?: number;
 }) {
   const deferred = useDeferredValue(value);
   const lines = useMemo(() => numberLines(deferred).map(renderInline), [deferred]);
@@ -42,11 +41,11 @@ export function WrittenEditor({
   return (
     <div className="flex flex-col gap-3">
       <label htmlFor={id} className="block font-mono text-mono-label text-ink-faint uppercase">
-        Your proof
+        {label}
       </label>
       <textarea
         id={id}
-        rows={8}
+        rows={rows}
         value={value}
         readOnly={readOnly}
         spellCheck

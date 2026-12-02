@@ -19,6 +19,7 @@ const bodySchema = z.object({
   scope: z.discriminatedUnion("kind", [
     z.object({ kind: z.literal("question"), lessonId: id, questionId: id }),
     z.object({ kind: z.literal("lesson"), lessonId: id }),
+    z.object({ kind: z.literal("capstone"), capstoneId: id, partId: id }),
   ]),
   message: z.string().trim().min(1).max(MESSAGE_LIMIT),
   /** A code question's code as it stands in the editor. */

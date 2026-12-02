@@ -90,6 +90,7 @@ export function TutorPanel({
   scope,
   finished = false,
   questionLabel,
+  partTitle,
   attempts = 0,
   codeOf,
   aside,
@@ -101,6 +102,8 @@ export function TutorPanel({
   attempts?: number;
   /** Which question this is, such as "Question 3 of 9". */
   questionLabel?: string;
+  /** On a capstone: the part the hints are about, such as "part 2, Signs". */
+  partTitle?: string;
   /** On a code question: the code in the editor now, sent with each message. */
   codeOf?: () => string | null;
   /** A control under the mode line, such as a way back to talking about the lesson. */
@@ -116,7 +119,12 @@ export function TutorPanel({
   const list = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLElement>(null);
   const ids = useId();
-  const scopeKey = scope.kind === "question" ? `${scope.lessonId}/${scope.questionId}` : scope.lessonId;
+  const scopeKey =
+    scope.kind === "question"
+      ? `${scope.lessonId}/${scope.questionId}`
+      : scope.kind === "capstone"
+        ? `capstone/${scope.capstoneId}/${scope.partId}`
+        : scope.lessonId;
 
   // While it is on the page, the top bar's Tutor tab is available.
   useRegisterDock();
@@ -241,17 +249,20 @@ export function TutorPanel({
     }
   };
 
-  const hintMode = scope.kind === "question" && !finished;
+  const hintMode = (scope.kind === "question" && !finished) || scope.kind === "capstone";
+  // On a capstone, worked examples never appear, as in Axiom: the work is the learner's own.
   const exampleShown = lines?.some((l) => l.kind === "worked_example") ?? false;
-  const canAskExample = hintMode && attempts >= WORKED_EXAMPLE_AFTER && !exampleShown;
+  const canAskExample = scope.kind === "question" && hintMode && attempts >= WORKED_EXAMPLE_AFTER && !exampleShown;
   const modeLine =
     scope.kind === "lesson"
       ? "Ask about anything in this lesson."
-      : `${questionLabel ? `${questionLabel}. ` : ""}${
-          finished
-            ? "You have finished this question, so ask anything about it."
-            : "Hints only until you solve it. A hint lowers the credit for a first answer, as the Hint button does."
-        }`;
+      : scope.kind === "capstone"
+        ? `Hints only${partTitle ? `, on ${partTitle}` : ""}. The tutor can point you to an idea or an approach, and never writes any part for you.`
+        : `${questionLabel ? `${questionLabel}. ` : ""}${
+            finished
+              ? "You have finished this question, so ask anything about it."
+              : "Hints only until you solve it. A hint lowers the credit for a first answer, as the Hint button does."
+          }`;
 
   if (!open) return null;
   return (

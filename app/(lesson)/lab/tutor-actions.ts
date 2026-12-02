@@ -7,11 +7,13 @@
  */
 import { z } from "zod";
 import { lessonSpec } from "@/content/lessons";
+import { openCapstone } from "@/lib/learn/graph";
 import { requireSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { NotAllowed, NotFound, peekItem, type AppDb } from "@/lib/learn/store";
 import { renderMarkdown } from "@/lib/markdown";
 import { tutorAvailable, UNCONFIGURED } from "@/lib/tutor/app";
+import type { TutorScope } from "@/lib/tutor/events";
 import { loadThread, workedExample } from "@/lib/tutor/store";
 
 export type ThreadMessage = {
@@ -29,6 +31,7 @@ const id = z.string().min(1).max(200);
 const scopeSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("question"), lessonId: id, questionId: id }),
   z.object({ kind: z.literal("lesson"), lessonId: id }),
+  z.object({ kind: z.literal("capstone"), capstoneId: id, partId: id }),
 ]);
 
 export type LoadedThread =
@@ -38,13 +41,23 @@ export type LoadedThread =
 export async function loadTutorThread(raw: unknown): Promise<LoadedThread> {
   await requireSession();
   const scope = scopeSchema.safeParse(raw);
-  const lesson = scope.success ? lessonSpec(scope.data.lessonId) : undefined;
-  if (!scope.success || !lesson) return { ok: false, message: "No such conversation." };
+  if (!scope.success) return { ok: false, message: "No such conversation." };
+  if (scope.data.kind === "capstone") {
+    const { partId } = scope.data;
+    if (!openCapstone(scope.data.capstoneId)?.parts.some((p) => p.id === partId)) return { ok: false, message: "No such conversation." };
+    return thread(scope.data);
+  }
+  const lesson = lessonSpec(scope.data.lessonId);
+  if (!lesson) return { ok: false, message: "No such conversation." };
   if (scope.data.kind === "question") {
     const peek = await peekItem(db() as unknown as AppDb, scope.data.questionId).catch(() => null);
     if (peek?.lessonId !== lesson.id) return { ok: false, message: "No such conversation." };
   }
-  const messages = await loadThread(scope.data);
+  return thread(scope.data);
+}
+
+async function thread(scope: TutorScope): Promise<LoadedThread> {
+  const messages = await loadThread(scope);
   return {
     ok: true,
     messages: messages.map((m) => ({

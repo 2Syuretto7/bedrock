@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { AlertIcon } from "@/components/ui/icons";
 import { StatusTag } from "@/components/ui/status-tag";
 import type { RubricFeedback } from "@/engine/assess/rubric";
-import { renderInline } from "./written-editor";
+import { renderInline } from "@/lib/markdown";
 
 /**
  * A graded proof, as in Axiom: the answer line by line with the first

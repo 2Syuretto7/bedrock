@@ -7,9 +7,12 @@ import "server-only";
  *
  * A lesson's `requires` are the hard prerequisites of every idea it
  * teaches; its `revisits` are horizontal edges, which the engine's spiral
- * and link scores read.
+ * and link scores read. A capstone is open once every idea it closes is
+ * taught by an open lesson.
  */
 import { BANK } from "@/content/bank";
+import { CAPSTONES } from "@/content/capstones";
+import type { CapstoneSpec } from "@/content/capstones/types";
 import { TRACKS, SEQUENCE } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
 import type { EngineConcept, EngineEdge, EngineGraph } from "@/engine/learn/engine";
@@ -51,7 +54,7 @@ function subjectOf(lessonId: string): EngineConcept["subject"] {
  * A lesson is open once every idea it teaches has questions in both modes,
  * so mastery can be reached.
  */
-export function buildGraph(bank: BankTemplate[] = BANK): EngineGraph {
+export function buildGraph(bank: BankTemplate[] = BANK, capstones: CapstoneSpec[] = CAPSTONES): EngineGraph {
   const byConcept = templatesByConcept(bank);
   const practised = (c: string) => {
     const items = byConcept.get(c) ?? [];
@@ -68,14 +71,18 @@ export function buildGraph(bank: BankTemplate[] = BANK): EngineGraph {
       for (const r of lesson.revisits ?? []) edges.push({ from: r, to: c.id, type: "revisits" });
     }
   }
+  const lessons = ordered
+    .filter((l) => l.teaches.every((c) => practised(c.id)))
+    .map((l) => ({ id: l.id, title: l.title, teaches: l.teaches.map((c) => c.id) }));
+  const taught = new Set(lessons.flatMap((l) => l.teaches));
   return {
     concepts,
     edges,
-    lessons: ordered
-      .filter((l) => l.teaches.every((c) => practised(c.id)))
-      .map((l) => ({ id: l.id, title: l.title, teaches: l.teaches.map((c) => c.id) })),
+    lessons,
     typical: new Map([...concepts.keys()].map((c) => [c, typicalDifficulty(byConcept.get(c) ?? [])])),
-    capstones: [],
+    capstones: capstones
+      .filter((c) => c.closes.every((id) => taught.has(id)))
+      .map((c) => ({ id: c.id, kind: c.kind, title: c.title, closes: c.closes, minutes: c.minutes })),
   };
 }
 
@@ -96,4 +103,10 @@ export function conceptTitles(ids: string[]): string {
   const titles = ids.map((id) => learning().graph.concepts.get(id)?.title ?? id);
   if (titles.length <= 1) return titles[0] ?? "";
   return `${titles.slice(0, -1).join(", ")} and ${titles.at(-1)}`;
+}
+
+/** A capstone open to the learner, with its parts, or undefined, as in Axiom. */
+export function openCapstone(capstoneId: string): CapstoneSpec | undefined {
+  if (!learning().graph.capstones?.some((c) => c.id === capstoneId)) return undefined;
+  return CAPSTONES.find((c) => c.id === capstoneId);
 }

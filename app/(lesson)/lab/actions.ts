@@ -122,6 +122,7 @@ export async function learn(form: FormData) {
       return redirect(from ? `/lab/${decision.lessonId}?from=${encodeURIComponent(from)}` : `/lab/${decision.lessonId}`);
     }
     case "milestone":
+      return redirect(`/capstones/${decision.capstoneId}`);
     case "rest":
       return redirect("/");
   }

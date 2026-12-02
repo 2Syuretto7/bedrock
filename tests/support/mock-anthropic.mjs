@@ -63,6 +63,8 @@ const MOCK_OPEN =
 function readsLesson(body) {
   const context = body.system?.[1]?.text ?? "";
   const lesson = /<lesson title="[^"]*">\n([\s\S]*?)\n<\/lesson>/.exec(context)?.[1] ?? "";
+  // On a capstone, the brief stands for the lesson, with the part being written.
+  if (/<question label="Part \d+ of \d+, /.test(context)) return lesson.length > 1000;
   return lesson.length > 1000 && lesson.includes('<question number="1" of="');
 }
 

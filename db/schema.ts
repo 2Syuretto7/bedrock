@@ -143,7 +143,7 @@ export const aiUsage = pgTable(
   "ai_usage",
   {
     id: bigserial("id", { mode: "number" }).primaryKey(),
-    purpose: text("purpose", { enum: ["grading", "tutor", "intent", "leak_check"] }).notNull(),
+    purpose: text("purpose", { enum: ["grading", "capstone_grading", "tutor", "intent", "leak_check"] }).notNull(),
     model: text("model").notNull(),
     inputTokens: integer("input_tokens").notNull().default(0),
     outputTokens: integer("output_tokens").notNull().default(0),
@@ -335,4 +335,32 @@ export const learnDecisions = pgTable(
     decidedAt: timestamptz("decided_at").notNull().defaultNow(),
   },
   (table) => [index("learn_decisions_time_idx").on(table.decidedAt)],
+);
+
+/**
+ * Capstone drafts and submissions, as in Axiom: each row is one draft,
+ * numbered from 1, holding the answers by part. A round is up to three
+ * submissions, the first and two revisions; after a round's last one falls
+ * short, the capstone rests for a few days before a fresh round
+ * (lib/capstone/store.ts).
+ */
+export const capstoneSubmissions = pgTable(
+  "capstone_submissions",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    capstoneId: text("capstone_id").notNull(),
+    draft: integer("draft").notNull(),
+    status: text("status", { enum: ["draft", "submitted", "graded"] })
+      .notNull()
+      .default("draft"),
+    /** The answers by part id. */
+    answers: jsonb("answers").notNull().default(sql`'{}'::jsonb`),
+    /** Grades by part as they arrive, then the verdict (lib/capstone/store.ts StoredFeedback). */
+    feedback: jsonb("feedback").notNull().default(sql`'{}'::jsonb`),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+    updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+    submittedAt: timestamptz("submitted_at"),
+    gradedAt: timestamptz("graded_at"),
+  },
+  (table) => [uniqueIndex("capstone_submissions_draft_idx").on(table.capstoneId, table.draft)],
 );

@@ -84,3 +84,29 @@ export function replayClient(fixtures: Array<Fixture | { status: number; error: 
   const client = new Anthropic({ apiKey: "test-key-not-real", fetch, maxRetries: 0 });
   return { client, seen, remaining: () => queue.length };
 }
+
+/**
+ * A client that answers each request as it reads it, for calls made side by
+ * side, whose order is not the test's to fix.
+ */
+export function answeringClient(answer: (body: Record<string, unknown>) => Fixture | { status: number; error: string }) {
+  const seen: SeenRequest[] = [];
+  const fetch = async (input: string | URL | Request, init?: RequestInit) => {
+    const url = String(input instanceof Request ? input.url : input);
+    const body = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+    seen.push({ url, headers: new Headers(init?.headers), body });
+    const next = answer(body);
+    if ("error" in next) {
+      return new Response(JSON.stringify({ type: "error", error: { type: next.error, message: "x" } }), {
+        status: next.status,
+        headers: { "content-type": "application/json" },
+      });
+    }
+    return new Response(toEvents(next.message), {
+      status: 200,
+      headers: { "content-type": "text/event-stream", "request-id": `req_${next.message.id}` },
+    });
+  };
+  const client = new Anthropic({ apiKey: "test-key-not-real", fetch, maxRetries: 0 });
+  return { client, seen };
+}

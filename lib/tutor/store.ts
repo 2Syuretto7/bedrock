@@ -80,10 +80,38 @@ export type StoredMessage = {
   createdAt: Date;
 };
 
-const scopeFilter = (scope: TutorScope) =>
-  scope.kind === "question"
-    ? and(eq(tutorMessages.lessonId, scope.lessonId), eq(tutorMessages.questionId, scope.questionId))
-    : and(eq(tutorMessages.lessonId, scope.lessonId), isNull(tutorMessages.questionId));
+/**
+ * Where a conversation is filed: a lesson's under its id, with the question's
+ * when it is about one; a capstone part's under the capstone, marked as one
+ * so it never meets a lesson's.
+ */
+export function placeOf(scope: TutorScope): { lessonId: string; questionId: string | null } {
+  if (scope.kind === "capstone") return { lessonId: `capstone/${scope.capstoneId}`, questionId: scope.partId };
+  return { lessonId: scope.lessonId, questionId: scope.kind === "question" ? scope.questionId : null };
+}
+
+const scopeFilter = (scope: TutorScope) => {
+  const { lessonId, questionId } = placeOf(scope);
+  return and(
+    eq(tutorMessages.lessonId, lessonId),
+    questionId === null ? isNull(tutorMessages.questionId) : eq(tutorMessages.questionId, questionId),
+  );
+};
+
+/**
+ * How far the hints on a capstone part have gone, as in Axiom: the highest
+ * level given, and how often the learner has asked about the part itself.
+ */
+export async function capstoneHints(scope: { capstoneId: string; partId: string }): Promise<{ level: number; asked: number }> {
+  const [row] = await db()
+    .select({
+      level: sql<number>`coalesce(max(${tutorMessages.hintLevel}), 0)::int`,
+      asked: sql<number>`(count(*) filter (where ${tutorMessages.role} = 'learner' and ${tutorMessages.intent} = 'current_question'))::int`,
+    })
+    .from(tutorMessages)
+    .where(scopeFilter({ kind: "capstone", ...scope }));
+  return { level: Number(row?.level ?? 0), asked: Number(row?.asked ?? 0) };
+}
 
 /** The conversation in this place, oldest first. */
 export async function loadThread(scope: TutorScope, limit = 40): Promise<StoredMessage[]> {
@@ -111,7 +139,7 @@ export async function saveTurn(
   tutor: { content: string; hintLevel: HintLevel | null; leakCheck: "passed" | "rewritten" | "blocked" | null },
   now = new Date(),
 ): Promise<{ id: string }> {
-  const where = { lessonId: scope.lessonId, questionId: scope.kind === "question" ? scope.questionId : null };
+  const where = placeOf(scope);
   return db().transaction(async (tx) => {
     await tx.insert(tutorMessages).values({ ...where, role: "learner", intent: learner.intent, content: learner.content, createdAt: now });
     const [saved] = await tx

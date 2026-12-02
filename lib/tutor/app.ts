@@ -9,6 +9,9 @@ import "server-only";
 import { AiRefusal, AiTruncated, AiUnavailable } from "@/lib/ai/call";
 import { hasAi } from "@/lib/ai/client";
 import { LESSONS, lessonSpec } from "@/content/lessons";
+import type { CapstoneSpec } from "@/content/capstones/types";
+import { capstoneState } from "@/lib/capstone/store";
+import { openCapstone } from "@/lib/learn/graph";
 import { isSolid } from "@/engine/learn/mastery";
 import { CRITERIA } from "@/engine/assess/rubric";
 import { isCode, isWritten, type BankItem } from "@/engine/learn/items";
@@ -18,7 +21,7 @@ import { inLessonOrder } from "@/lib/learn/view";
 import type { TutorScope } from "./events";
 import { lessonTextOf, lessonTextWith, type LessonText } from "./lesson-text";
 import type { LessonMaterial, QuestionMaterial } from "./prompts";
-import { questionRecord } from "./store";
+import { capstoneHints, questionRecord } from "./store";
 import type { TutorContext } from "./tutor";
 
 /** Whether this deployment can reach Claude at all: it has an API key. */
@@ -108,23 +111,71 @@ async function bodyWithQuestions(store: AppDb, lessonId: string, text: LessonTex
   return parts.filter(Boolean).join("\n\n");
 }
 
+/** Every idea from the lessons the learner has opened, with any more this place adds, by title. */
+async function taughtWith(store: AppDb, more: string[]): Promise<string[]> {
+  const lessons = await lessonStates(store);
+  const met = new Set<string>();
+  for (const other of Object.values(LESSONS)) {
+    if (lessons.has(other.id)) other.teaches.forEach((c) => met.add(c.id));
+  }
+  more.forEach((id) => met.add(id));
+  return [...met].map((id) => titles.get(id) ?? id).slice(-80);
+}
+
+/**
+ * A part of a capstone, as in Axiom: only one Learn has opened, only while
+ * it is being written, and only once every idea it brings together is
+ * mastered. Hints only, since a capstone part is never solved in the open.
+ */
+async function placeOnCapstone(scope: { capstoneId: string; partId: string }): Promise<Placed> {
+  const capstone: CapstoneSpec | undefined = openCapstone(scope.capstoneId);
+  const n = capstone ? capstone.parts.findIndex((p) => p.id === scope.partId) : -1;
+  if (!capstone || n < 0) throw new TutorNotFound();
+  const part = capstone.parts[n];
+  const store = db() as unknown as AppDb;
+  const now = new Date();
+  const [state, progress] = await Promise.all([capstoneState(store, capstone.id, now), loadProgress(store)]);
+  if (state.status !== "new" && state.status !== "writing") throw new TutorNotFound();
+  if (state.status === "new" && !capstone.closes.every((id) => !!progress.get(id)?.masteredAt)) throw new TutorNotFound();
+  const hints = await capstoneHints(scope);
+  const criteria = CRITERIA[part.answer.genre];
+  return {
+    context: {
+      kind: "question",
+      question: {
+        prompt: part.prompt,
+        kind: "written",
+        key: null,
+        solution: part.solution,
+        rubric: part.answer.rubric.map((r) => `${criteria[r.criterion]?.label ?? r.criterion}: ${r.guide}`),
+        hints: [],
+      },
+      label: `Part ${n + 1} of ${capstone.parts.length}, ${part.title}`,
+      finished: false,
+      ladder: { ...hints, attempts: 0, scores: [], prerequisitesSolid: true },
+      attempts: [],
+      code: null,
+      lesson: { title: capstone.title, body: capstone.brief },
+      capstone: capstone.title,
+    },
+    taught: await taughtWith(store, capstone.closes),
+  };
+}
+
 /** Everything the tutor may know in this place, read fresh for each turn. */
 export async function placeTutor(scope: TutorScope, code: string | null = null): Promise<Placed> {
+  if (scope.kind === "capstone") return placeOnCapstone(scope);
   const lesson = lessonSpec(scope.lessonId);
   const text = lesson ? lessonTextOf(lesson.id) : null;
   if (!lesson || !text) throw new TutorNotFound();
   const store = db() as unknown as AppDb;
   const material: LessonMaterial = { title: lesson.title, body: await bodyWithQuestions(store, lesson.id, text) };
 
-  const [progress, lessons] = await Promise.all([loadProgress(store), lessonStates(store)]);
   // Ideas from lessons the learner has opened, and what this one builds on and teaches.
-  const met = new Set<string>();
-  for (const other of Object.values(LESSONS)) {
-    if (lessons.has(other.id)) other.teaches.forEach((c) => met.add(c.id));
-  }
-  lesson.requires.forEach((id) => met.add(id));
-  lesson.teaches.forEach((c) => met.add(c.id));
-  const taught = [...met].map((id) => titles.get(id) ?? id).slice(-80);
+  const [progress, taught] = await Promise.all([
+    loadProgress(store),
+    taughtWith(store, [...lesson.requires, ...lesson.teaches.map((c) => c.id)]),
+  ]);
 
   if (scope.kind === "lesson") return { context: { kind: "lesson", lesson: material }, taught };
 

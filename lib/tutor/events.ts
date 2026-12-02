@@ -23,5 +23,8 @@ export type TutorEvent =
     }
   | { type: "error"; message: string };
 
-/** Where a conversation sits: the lesson itself, or one of its questions. */
-export type TutorScope = { kind: "question"; lessonId: string; questionId: string } | { kind: "lesson"; lessonId: string };
+/** Where a conversation sits: the lesson itself, one of its questions, or a part of a capstone. */
+export type TutorScope =
+  | { kind: "question"; lessonId: string; questionId: string }
+  | { kind: "lesson"; lessonId: string }
+  | { kind: "capstone"; capstoneId: string; partId: string };

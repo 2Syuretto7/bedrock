@@ -285,6 +285,30 @@
   color-scheme: dark;
 }
 
+/* Printed, as in Axiom, a page is dark ink on white paper whatever the theme. */
+@media print {
+  :root.dark {
+    --canvas: var(--color-white);
+    --raised: var(--color-white);
+    --hairline: var(--color-gray-100);
+    --input: var(--color-gray-200);
+    --ink: var(--color-gray-900);
+    --ink-secondary: var(--color-gray-600);
+    --ink-faint: var(--color-gray-500);
+    --link: var(--color-gray-900);
+    --badge: var(--color-gray-900);
+    --badge-fill: var(--color-white);
+    --tag: #0d0d0d24;
+    --success: #0b7d55;
+    --success-fill: #e3f5ec;
+    --success-ink: #075e40;
+    --error: #b8323b;
+    --warning: #7a5d00;
+    --idle: #5f5d58;
+    color-scheme: light;
+  }
+}
+
 @theme inline {
   --color-canvas: var(--canvas);
   --color-raised: var(--raised);
@@ -744,4 +768,21 @@
 
 [data-separator="focus"] {
   background-color: var(--hairline);
+}
+
+/*
+ * Printing, as in Axiom. Pages print as plain typeset documents: the app's
+ * navigation and tutor stay on screen, and a piece of work never splits its
+ * heading from its first lines.
+ */
+@media print {
+  .print-avoid-break {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
 }
