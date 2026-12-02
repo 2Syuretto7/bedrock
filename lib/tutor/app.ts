@@ -12,9 +12,10 @@ import { LESSONS, lessonSpec } from "@/content/lessons";
 import { isSolid } from "@/engine/learn/mastery";
 import { isCode, type BankItem } from "@/engine/learn/items";
 import { db } from "@/lib/db";
-import { lessonStates, loadProgress, NotFound, peekItem, type AppDb } from "@/lib/learn/store";
+import { latestLessonSetId, lessonStates, loadProgress, NotFound, peekItem, readSet, type AppDb } from "@/lib/learn/store";
+import { inLessonOrder } from "@/lib/learn/view";
 import type { TutorScope } from "./events";
-import { lessonTextOf } from "./lesson-text";
+import { lessonTextOf, lessonTextWith, type LessonText } from "./lesson-text";
 import type { LessonMaterial, QuestionMaterial } from "./prompts";
 import { questionRecord } from "./store";
 import type { TutorContext } from "./tutor";
@@ -55,13 +56,52 @@ function questionMaterial(item: BankItem): QuestionMaterial {
   };
 }
 
+const KIND_LABEL: Record<string, string> = {
+  number: "a number",
+  expression: "a formula",
+  choice: "choose one",
+  output: "what it prints",
+  code: "write the code",
+};
+
+const asked = (attrs: string, item: BankItem) =>
+  `<question ${attrs} kind="${KIND_LABEL[item.question.kind] ?? item.question.kind}">\n${shownPrompt(item)}\n</question>`;
+
+/**
+ * The lesson as the learner sees it now: its text with their questions in
+ * place, numbered as the page numbers them, and the spaced review questions
+ * that open them. Prompts only: the answers stay with the question's own
+ * tutor, which knows whether it may talk about them.
+ */
+async function bodyWithQuestions(store: AppDb, lessonId: string, text: LessonText): Promise<string> {
+  const setId = await latestLessonSetId(store, lessonId);
+  const set = setId ? await readSet(store, setId) : null;
+  if (!set || set.items.length === 0) return text.body;
+  const { reviews, own, slots } = inLessonOrder(lessonId, set.items);
+  const bySlot = new Map<string, string[]>();
+  const after: string[] = [];
+  own.forEach((i, n) => {
+    const block = asked(`number="${n + 1}" of="${own.length}"`, i.item);
+    if (i.slot && slots.includes(i.slot)) bySlot.set(i.slot, [...(bySlot.get(i.slot) ?? []), block]);
+    else after.push(block);
+  });
+  const parts = [
+    reviews.length
+      ? `Spaced review questions on earlier ideas, at the top of the page:\n\n${reviews.map((i, n) => asked(`review="${n + 1}" of="${reviews.length}"`, i.item)).join("\n\n")}`
+      : "",
+    lessonTextWith(text, (slot) => bySlot.get(slot)?.join("\n\n") ?? null),
+    after.length ? `More questions, after the lesson:\n\n${after.join("\n\n")}` : "",
+  ];
+  return parts.filter(Boolean).join("\n\n");
+}
+
 /** Everything the tutor may know in this place, read fresh for each turn. */
 export async function placeTutor(scope: TutorScope, code: string | null = null): Promise<Placed> {
   const lesson = lessonSpec(scope.lessonId);
   const text = lesson ? lessonTextOf(lesson.id) : null;
   if (!lesson || !text) throw new TutorNotFound();
-  const material: LessonMaterial = { title: lesson.title, body: text.body };
   const store = db() as unknown as AppDb;
+  const material: LessonMaterial = { title: lesson.title, body: await bodyWithQuestions(store, lesson.id, text) };
 
   const [progress, lessons] = await Promise.all([loadProgress(store), lessonStates(store)]);
   // Ideas from lessons the learner has opened, and what this one builds on and teaches.

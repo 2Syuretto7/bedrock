@@ -24,7 +24,18 @@ export type LessonText = {
   body: string;
   /** The slots its practice questions are served into, in reading order. */
   slots: string[];
+  /** The same, with each slot marked, so a learner's own questions can be put in place (`lessonTextWith`). */
+  marked: string;
 };
+
+/** Where a slot sits in `marked`: its id between two of these. */
+const MARK = "\u0001";
+const SLOT_NOTE = "(Practice questions on the ideas so far sit here.)";
+
+/** The lesson's text with what sits at each slot: the learner's questions there, or a note that questions sit there. */
+export function lessonTextWith(text: LessonText, at: (slot: string) => string | null): string {
+  return text.marked.replace(new RegExp(`${MARK}([^${MARK}]+)${MARK}`, "g"), (_, slot: string) => at(slot) ?? SLOT_NOTE);
+}
 
 type Props = Record<string, unknown> & { children?: ReactNode };
 
@@ -102,7 +113,7 @@ export function lessonText(lesson: LessonSpec, Body: () => ReactNode): LessonTex
     const id = typeof props.id === "string" ? props.id : null;
     if (type === Slot && id) {
       slots.push(id);
-      return "\n\n(Practice questions on the ideas so far sit here.)\n\n";
+      return `\n\n${MARK}${id}${MARK}\n\n`;
     }
     const tried = id ? tries.get(id) : undefined;
     if (tried) {
@@ -138,8 +149,9 @@ export function lessonText(lesson: LessonSpec, Body: () => ReactNode): LessonTex
     return walk(children, inPre);
   }
 
-  const body = squash(walk(Body()));
-  return { body, slots };
+  const marked = squash(walk(Body()));
+  const text = { body: "", slots, marked };
+  return { ...text, body: lessonTextWith(text, () => null) };
 }
 
 /** Each lesson's text is the same for every request, so it is read once per server. */
