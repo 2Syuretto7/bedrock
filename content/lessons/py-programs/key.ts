@@ -2,12 +2,6 @@ import "server-only";
 import { defineKey } from "@/content/types";
 
 export const key = defineKey({
-  "pp-recall": {
-    key: { kind: "number", value: 4 },
-    run: "line",
-    explanation:
-      "Lines 1 to 3 run: hours is 1 and minutes is 2. Line 4 uses the name secs, which was never given a value, so Python stops there with NameError.",
-  },
   "pp-builtins": {
     key: { kind: "output", expected: "7 7\n9 3\n3.14" },
     explanation:

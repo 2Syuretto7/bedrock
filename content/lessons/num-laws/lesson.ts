@@ -30,7 +30,6 @@ export const lesson = defineLesson({
     },
   ],
   questions: [
-    { id: "laws-recall", kind: "number" },
     { id: "laws-99", kind: "number" },
     { id: "laws-25", kind: "number" },
     { id: "laws-expand", kind: "expression" },

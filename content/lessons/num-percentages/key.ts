@@ -2,10 +2,6 @@ import "server-only";
 import { defineKey } from "@/content/types";
 
 export const key = defineKey({
-  "pc-recall": {
-    key: { kind: "number", value: 900 },
-    explanation: "3 + 5 = 8 parts, so one part is ₹2,400 ÷ 8 = ₹300. The smaller share is 3 parts: ₹900.",
-  },
   "pc-to-fraction": {
     key: { kind: "expression", expected: "\\frac{7}{20}", form: "fraction" },
     explanation: "35% is 35/100. The gcd of 35 and 100 is 5, so it simplifies to 7/20.",

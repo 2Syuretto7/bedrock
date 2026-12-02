@@ -20,12 +20,6 @@ function PrefixRow({ prefix, symbol, power, example }: { prefix: string; symbol:
 export default function Body() {
   return (
     <>
-      <p>Last time, Euclid found greatest common divisors with remainders alone. Once more:</p>
-      <Question id="est-recall" hints={["Work out 84 mod 36.", "Then divide 36 by that remainder."]}>
-        <p>
-          What is <Tex>{"\\gcd(84, 36)"}</Tex>?
-        </p>
-      </Question>
       <p>
         An open model has 7 billion parameters, each stored in 2 bytes, and your GPU has 24 GB of memory. Will it fit?
         An engineer at a frontier lab answers that in their head in about five seconds, and the habit behind it, of

@@ -20,7 +20,6 @@ export const lesson = defineLesson({
     },
   ],
   questions: [
-    { id: "var-recall", kind: "output", code: "print(-7 // 2, 7 % 3)\n" },
     {
       id: "var-update",
       kind: "number",

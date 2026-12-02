@@ -2,11 +2,6 @@ import "server-only";
 import { defineKey } from "@/content/types";
 
 export const key = defineKey({
-  "ix-recall": {
-    key: { kind: "output", expected: "1\n1000.5" },
-    explanation:
-      "6/8 is 3/4, and 3/4 + 1/4 is exactly 1, which a Fraction prints as 1. 1e3 is the float 1000.0, and 1000.5 is a sum of halves, exact in binary, so it prints plainly.",
-  },
   "ix-index": {
     key: { kind: "output", expected: "p h n\n6 n" },
     explanation:

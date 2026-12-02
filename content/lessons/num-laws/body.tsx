@@ -30,12 +30,6 @@ function AreaPicture() {
 export default function Body() {
   return (
     <>
-      <p>Last time, subtraction became adding the opposite. Keep that in mind for one quick sum.</p>
-      <Question id="laws-recall" hints={["Subtracting a negative adds its opposite."]}>
-        <p>
-          Work out <Tex>{"-3 - (-8)"}</Tex>.
-        </p>
-      </Question>
       <p>
         Two puzzles for today. First, someone works out <Tex>{"47 \\times 99"}</Tex> in their head in a couple of
         seconds. How? Second, last lesson left a promise: the pattern said a negative times a negative is positive, but

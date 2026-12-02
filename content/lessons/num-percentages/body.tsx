@@ -7,12 +7,6 @@ import { Tex, TexBlock } from "@/components/maths/tex";
 export default function Body() {
   return (
     <>
-      <p>Last time, you shared amounts in a ratio. Once more:</p>
-      <Question id="pc-recall" hints={["How many parts are there?", "Find one part, then the smaller share."]}>
-        <p>
-          ₹2,400 is shared in the ratio <Tex>{"3 : 5"}</Tex>. How many rupees is the smaller share?
-        </p>
-      </Question>
       <p>
         Accuracy is up 3 per cent. Prices rose 6 per cent. The model was trained on 2 per cent of the data. Percentages
         are the most common way numbers reach people, and also the most commonly misread. They are nothing new: a

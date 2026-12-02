@@ -28,11 +28,6 @@ export const lesson = defineLesson({
   ],
   questions: [
     {
-      id: "me-recall",
-      kind: "output",
-      code: 's = "transformer"\nprint(s[:5], s[-4:])\nprint(s[::-1][:3])\n',
-    },
-    {
       id: "me-case",
       kind: "output",
       code: 's = "Hello, World"\nprint(s.upper())\nprint(s.lower())\nprint(s.replace("World", "Python"))\nprint(s)\n',

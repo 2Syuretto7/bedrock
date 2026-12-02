@@ -7,10 +7,6 @@ import { Question } from "@/components/lesson/question";
 export default function Body() {
   return (
     <>
-      <p>Last time, you learnt to read a traceback. Find the line without running it:</p>
-      <Question id="pp-recall" hints={["Check that every name is given a value before it is used.", "Compare the names on the last line with those above."]}>
-        <p>This program stops with an error. On which line?</p>
-      </Question>
       <p>
         Last maths lesson ended with a promise: Python would find the 16:9 of a screen for you. It can, because you do
         not have to write every tool yourself. Python comes with a <em>standard library</em> of thousands of

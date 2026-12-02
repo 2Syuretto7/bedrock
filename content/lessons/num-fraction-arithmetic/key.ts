@@ -2,10 +2,6 @@ import "server-only";
 import { defineKey } from "@/content/types";
 
 export const key = defineKey({
-  "fa-recall": {
-    key: { kind: "number", value: 60 },
-    explanation: "15 = 3 × 5 and 20 = 2² × 5. Take each prime at its highest power: 2² × 3 × 5 = 60.",
-  },
   "fa-add": {
     key: { kind: "expression", expected: "\\frac{17}{12}", form: "fraction" },
     explanation: "lcm(3, 4) = 12. 2/3 = 8/12 and 3/4 = 9/12, so the sum is 17/12, which is 1 and 5/12.",

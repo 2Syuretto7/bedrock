@@ -1,0 +1,70 @@
+import type { AnswerKey } from "@/engine/assess/answers";
+import type { Rng } from "./random";
+
+/** A review question as the browser sees it: never its answer. */
+export type ReviewQuestion =
+  | { kind: "number"; code?: string }
+  | { kind: "expression" }
+  /** Options are plain text; text between backticks is shown as code. */
+  | { kind: "choice"; options: string[]; code?: string }
+  /** Read the code and type exactly what it prints. */
+  | { kind: "output"; code: string };
+
+/** How the content tests check a generated item against a real run of its code. */
+export type ReviewRun =
+  /** The correct option, between its backticks, is what the code prints. */
+  | "stdout"
+  /** The correct option, between its backticks, is the error the code stops with. */
+  | "error"
+  /** The key's number is the line the error points to. */
+  | "line"
+  /** After the code runs, this Python expression equals the key's number. */
+  | { value: string };
+
+/** One fresh question, made from a template and a seed. */
+export type ReviewItem = {
+  /** Text, with `code` between backticks and $maths$ between dollar signs. */
+  prompt: string;
+  question: ReviewQuestion;
+  key: AnswerKey;
+  /** Why the answer is right, shown once it is: plain text with `code`, no maths markup. */
+  explanation: string;
+  /** Shown one at a time on request; never the answer. Plain text with `code`. */
+  hints: string[];
+  run?: ReviewRun;
+  /**
+   * For maths: a Python expression that works the answer out another way.
+   * The content tests check it equals the key: the number, or for an
+   * expression key, the fraction.
+   */
+  check?: string;
+};
+
+/**
+ * Makes fresh review questions on one idea, in code, with the answer
+ * computed rather than written, as Axiom's generators do. Bump the version
+ * when what a seed makes changes, so served questions stay traceable.
+ */
+export type ReviewTemplate = {
+  id: string;
+  concept: string;
+  version: string;
+  make(rng: Rng): ReviewItem;
+};
+
+/** A review question as the page receives it: never its key. */
+export type ReviewView = {
+  /** The stored question's id, which the marking action looks up. */
+  id: number;
+  prompt: string;
+  question: ReviewQuestion;
+  hints: string[];
+  /** Once answered right: that answer and why it is right. */
+  solved: { answer: unknown; explanation: string } | null;
+};
+
+/** Options in a random order, and where the right one landed. */
+export function shuffled(rng: Rng, right: string, wrong: string[]): { options: string[]; correct: number } {
+  const options = rng.shuffle([right, ...wrong]);
+  return { options, correct: options.indexOf(right) };
+}

@@ -2,12 +2,6 @@ import "server-only";
 import { defineKey } from "@/content/types";
 
 export const key = defineKey({
-  "bo-recall": {
-    key: { kind: "number", value: 12 },
-    run: { value: "total" },
-    explanation:
-      'int("101", 2) reads 101 as binary: 4 + 0 + 1 = 5. abs(−7) is 7, so max picks 7 from 3, 7 and 2. The total is 5 + 7 = 12.',
-  },
   "bo-compare": {
     key: { kind: "output", expected: "True\nTrue\nFalse\n<class 'bool'>" },
     explanation:

@@ -38,12 +38,6 @@ function FencePosts() {
 export default function Body() {
   return (
     <>
-      <p>The laws of arithmetic let you regroup a product to make it easy. One to warm up:</p>
-      <Question id="div-recall" hints={["Split 12 into 3 × 4.", "4 × 25 is a round number."]}>
-        <p>
-          Work out <Tex>{"12 \\times 25"}</Tex> in your head.
-        </p>
-      </Question>
       <p>
         Two puzzles. Today is a Wednesday; what day of the week will it be in 1,000 days? And a trick from school: a
         number divides by 9 exactly when the sum of its digits does. Is that a coincidence of our number system, or can

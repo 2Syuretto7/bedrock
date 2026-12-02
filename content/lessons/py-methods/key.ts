@@ -2,11 +2,6 @@ import "server-only";
 import { defineKey } from "@/content/types";
 
 export const key = defineKey({
-  "me-recall": {
-    key: { kind: "output", expected: "trans rmer\nrem" },
-    explanation:
-      "s[:5] is the first five characters, trans, and s[-4:] the last four, rmer. s[::-1] is the whole word backwards, remrofsnart, and its first three characters are rem.",
-  },
   "me-case": {
     key: { kind: "output", expected: "HELLO, WORLD\nhello, world\nHello, Python\nHello, World" },
     explanation:

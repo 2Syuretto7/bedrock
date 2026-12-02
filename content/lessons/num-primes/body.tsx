@@ -68,10 +68,6 @@ function FactorTree() {
 export default function Body() {
   return (
     <>
-      <p>Last time, the digit sum gave the remainder on division by 9. Use it once more:</p>
-      <Question id="pr-recall" hints={["Add the digits of 2,024.", "The remainder on division by 9 is the same for a number and its digit sum."]}>
-        <p>What is the remainder when 2,024 is divided by 9?</p>
-      </Question>
       <p>
         A laptop screen is 1,920 pixels wide and 1,080 high, and the box it came in calls that 16:9. Where does 16:9
         come from, and how would you find it for any screen? The answer runs through the most important numbers in

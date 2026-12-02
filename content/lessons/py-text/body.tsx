@@ -18,10 +18,6 @@ function FormatRow({ spec, value, shows, means }: { spec: string; value: string;
 export default function Body() {
   return (
     <>
-      <p>Last time, names were tied to values. Check that the picture still holds:</p>
-      <Question id="tx-recall" hints={["Trace x and y after each line.", "Does y change when x is given a new value?"]}>
-        <p>What does this print?</p>
-      </Question>
       <p>
         Every training run prints a log, a line every few hundred steps, something like{" "}
         <Code>step 1200 | loss 2.314 | lr 3.0e-04</Code>. Those lines are how you watch a model learn, and how you

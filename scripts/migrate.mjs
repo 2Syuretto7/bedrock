@@ -12,8 +12,10 @@
  */
 import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
+import { readMigrationFiles } from "drizzle-orm/migrator";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
+import { planCatchUp } from "../db/catch-up.mjs";
 import {
   decideMigration,
   hostFingerprint,
@@ -59,6 +61,40 @@ async function recordProductionFingerprint(sql, fingerprint) {
   `;
 }
 
+/**
+ * A database branch that outlives its migrations' numbering catches up
+ * before Drizzle runs (see db/catch-up.mjs). Never called on production.
+ */
+async function catchUp(sql) {
+  const [{ tracked }] = await sql`
+    select to_regclass('drizzle.__drizzle_migrations') is not null as tracked
+  `;
+  if (!tracked) return;
+  const migrations = readMigrationFiles({ migrationsFolder });
+  const rows = await sql`select id, hash, created_at from drizzle.__drizzle_migrations`;
+  const plan = planCatchUp(
+    migrations.map((migration) => ({ hash: migration.hash, when: migration.folderMillis })),
+    rows.map((row) => ({ id: Number(row.id), hash: row.hash, createdAt: Number(row.created_at) })),
+  );
+  if (plan.redate.length === 0 && plan.apply.length === 0) return;
+  await sql.begin(async (tx) => {
+    for (const { id, to } of plan.redate) {
+      await tx`update drizzle.__drizzle_migrations set created_at = ${to} where id = ${id}`;
+    }
+    for (const index of plan.apply) {
+      const migration = migrations[index];
+      for (const statement of migration.sql) await tx.unsafe(statement);
+      await tx`
+        insert into drizzle.__drizzle_migrations (hash, created_at)
+        values (${migration.hash}, ${migration.folderMillis})
+      `;
+    }
+  });
+  log(
+    `Caught up with main: re-dated ${plan.redate.length} and applied ${plan.apply.length} migration${plan.apply.length === 1 ? "" : "s"} recorded out of order.`,
+  );
+}
+
 async function main() {
   if (!databaseUrl || !directUrl) {
     log(decideMigration({ vercelEnv, hasDatabase: false }).reason);
@@ -91,6 +127,7 @@ async function main() {
       log("Recorded the production database fingerprint.");
     }
     if (decision.migrate) {
+      if (vercelEnv !== "production") await catchUp(sql);
       await migrate(drizzle(sql), { migrationsFolder });
       const [{ count }] = await sql`select count(*)::int as count from drizzle.__drizzle_migrations`;
       log(`Database is up to date (${count} migration${count === 1 ? "" : "s"} applied).`);

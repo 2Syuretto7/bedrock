@@ -21,7 +21,6 @@ export const lesson = defineLesson({
     "py.float-representation",
   ],
   questions: [
-    { id: "fa-recall", kind: "number" },
     { id: "fa-add", kind: "expression" },
     { id: "fa-subtract", kind: "expression" },
     {

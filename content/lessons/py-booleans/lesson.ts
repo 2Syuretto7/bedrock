@@ -20,11 +20,6 @@ export const lesson = defineLesson({
   ],
   questions: [
     {
-      id: "bo-recall",
-      kind: "number",
-      code: 'total = int("101", 2) + max(3, abs(-7), 2)\n',
-    },
-    {
       id: "bo-compare",
       kind: "output",
       code: "print(3 < 5)\nprint(7 == 7.0)\nprint(10 != 2 * 5)\nprint(type(3 > 2))\n",

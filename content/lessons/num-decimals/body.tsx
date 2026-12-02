@@ -15,12 +15,6 @@ const SEVENTHS = [
 export default function Body() {
   return (
     <>
-      <p>Last time, you divided by a fraction by multiplying by its reciprocal. Once more:</p>
-      <Question id="de-recall" hints={["Turn 9/10 upside down.", "Multiply, then simplify."]}>
-        <p>
-          Work out <Tex>{"\\tfrac{3}{4} \\div \\tfrac{9}{10}"}</Tex>.
-        </p>
-      </Question>
       <p>
         Fractions and decimals are two ways of writing the same numbers. Fractions are better for exact work; decimals
         are better for comparing sizes at a glance and for anything a computer measures. Moving between them is

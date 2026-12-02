@@ -2,11 +2,6 @@ import "server-only";
 import { defineKey } from "@/content/types";
 
 export const key = defineKey({
-  "err-recall": {
-    key: { kind: "output", expected: "0.67\n2 / 3" },
-    explanation:
-      "Inside the braces of an f-string, 2 / 3 is worked out and shown with 2 digits after the point: 0.67. The second line is an ordinary string, so it prints exactly the characters between the quotes.",
-  },
   "err-traceback-line": {
     key: { kind: "number", value: 7 },
     explanation:
