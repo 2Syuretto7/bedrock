@@ -10,7 +10,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { BANK } from "@/content/bank";
 import { CAPSTONES, capstoneSpec } from "@/content/capstones";
-import type { CapstonePart, CapstoneSpec } from "@/content/capstones/types";
+import { isCodePart, type CapstoneSpec, type CodePart, type WrittenPart } from "@/content/capstones/types";
 import { allModules } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
 import { capstoneSubmissions, conceptState } from "@/db/schema";
@@ -20,17 +20,21 @@ import { MODELS, ROUTES } from "@/lib/ai/models";
 import { GRADER_VERSION } from "@/lib/assess/grade";
 import {
   capstoneVerdict,
+  codeGrade,
   gradePart,
   MAX_SUBMISSIONS,
+  needsGrader,
   partFeedback,
   partRequest,
   REST_DAYS,
+  TESTS_CRITERION,
   weakConcepts,
   type PartGrade,
 } from "@/lib/capstone/grade";
 import { capstoneEyebrow } from "@/lib/capstone/label";
 import { runGrading } from "@/lib/capstone/run";
 import { STALLED_AFTER_MS, stateOf, type Answers, type Submission } from "@/lib/capstone/state";
+import { cleanRuns, STOPPED, testNames } from "@/lib/capstone/tests";
 import {
   capstoneState,
   cleanAnswers,
@@ -45,21 +49,30 @@ import { buildGraph } from "@/lib/learn/graph";
 import { loadProgress, loadSnapshot, NotAllowed, type AppDb } from "@/lib/learn/store";
 import { answeringClient, type Fixture } from "./support/anthropic-replay";
 import { freshDatabase } from "./support/pglite";
+import { hasPython, runPython } from "./support/python";
 
 const DAY = 86_400_000;
 const IDEAS = new Set(BANK.map((t) => t.concept));
 const maths1 = capstoneSpec("maths-1")!;
-const anchor = (part: CapstonePart, label = "complete") => part.anchors.find((a) => a.label === label)!;
+const python1 = capstoneSpec("python-1")!;
+const written = (capstone: CapstoneSpec) => capstone.parts.filter((p): p is WrittenPart => !isCodePart(p));
+const programs = (capstone: CapstoneSpec) => capstone.parts.filter(isCodePart);
+const anchor = (part: WrittenPart, label = "complete") => part.anchors.find((a) => a.label === label)!;
 
 /** The answers an anchor of the given label gives, for each part, or the complete one. */
 function answersFrom(capstone: CapstoneSpec, labels: Record<string, string> = {}): Answers {
-  return Object.fromEntries(capstone.parts.map((p) => [p.id, anchor(p, labels[p.id]).answer]));
+  return Object.fromEntries(written(capstone).map((p) => [p.id, anchor(p, labels[p.id]).answer]));
+}
+
+/** A program's run as the page reports it: every test passing, or the first `failing` of them failing. */
+function runOf(part: CodePart, failing = 0) {
+  return { tests: testNames(part.answer.tests).map((name, i) => ({ name, passed: i >= failing, message: i < failing ? "AssertionError" : null })) };
 }
 
 /** A grade as an anchor is marked, without the grader: for the pure functions. */
 function gradesFor(capstone: CapstoneSpec, answers: Answers): Record<string, PartGrade> {
   return Object.fromEntries(
-    capstone.parts.map((p) => {
+    written(capstone).map((p) => {
       const a = p.anchors.find((x) => x.answer === answers[p.id])!;
       const criteria = p.answer.rubric.map((r) => ({
         id: r.criterion,
@@ -100,7 +113,7 @@ function anchorGrader(capstone: CapstoneSpec, opts: { unavailable?: string[] } =
     const system = (body.system as Array<{ text: string }>).map((s) => s.text).join("\n");
     const n = Number(/Part (\d+) of \d+ of the capstone/.exec(system)?.[1] ?? 0);
     const part = capstone.parts[n - 1];
-    if (!part) throw new Error("The request names no part.");
+    if (!part || isCodePart(part)) throw new Error("The request names no written part.");
     if (opts.unavailable?.includes(part.id)) return { status: 529, error: "overloaded_error" };
     const sent = String((body.messages as Array<{ content: string }>)[0].content);
     const found = part.anchors.find((a) => numberLines(a.answer).every((line, i) => sent.includes(`${i + 1}: ${line}`)));
@@ -152,10 +165,37 @@ describe("each capstone", () => {
         expect(capstone.parts.length).toBeGreaterThanOrEqual(2);
         expect(capstone.parts.length).toBeLessThanOrEqual(6);
         expect(new Set(capstone.parts.map((p) => p.id)).size).toBe(capstone.parts.length);
-        expect(capstoneEyebrow(capstone)).toMatch(/^Mini-capstone · Maths \d$/);
+        expect(capstoneEyebrow(capstone)).toMatch(/^Mini-capstone · (Maths|Python) \d$/);
       });
 
-      for (const part of capstone.parts) {
+      for (const part of programs(capstone)) {
+        it(`marks program "${part.id}" by tests its model program passes and its starter code does not`, () => {
+          const label = `${capstone.id}/${part.id}`;
+          expect(part.answer.fileName, label).toMatch(/^[a-z_]+\.py$/);
+          expect(part.prompt.trim().length).toBeGreaterThan(40);
+          const names = testNames(part.answer.tests);
+          expect(names.length, `${label}: two tests or more`).toBeGreaterThanOrEqual(2);
+          expect(new Set(names).size, `${label}: each test named once`).toBe(names.length);
+          expect(part.answer.concepts.length, label).toBeGreaterThan(0);
+          for (const c of part.answer.concepts) {
+            expect(IDEAS.has(c), `${label}: ${c} is an idea`).toBe(true);
+            expect(capstone.closes, `${label}: ${c} is one the capstone closes`).toContain(c);
+          }
+          if (!hasPython) return;
+          const { tests, fileName, starterCode } = part.answer;
+          const [model, starter] = runPython([
+            { code: part.solution, tests, file: fileName },
+            { code: starterCode, tests, file: fileName },
+          ]);
+          expect(model.report.status, `${label} ${JSON.stringify(model.report.error)}`).toBe("ok");
+          expect(model.report.tests?.map((t) => t.name), `${label}: the runner reports the tests in order`).toEqual(names);
+          const failing = model.report.tests?.filter((t) => t.status !== "passed");
+          expect(failing, `${label} ${JSON.stringify(failing)}`).toEqual([]);
+          expect(starter.report.status !== "ok" || starter.report.tests?.some((t) => t.status !== "passed"), label).toBe(true);
+        });
+      }
+
+      for (const part of written(capstone)) {
         it(`grades part "${part.id}" against a rubric its anchored answers agree with`, () => {
           const label = `${capstone.id}/${part.id}`;
           expect(GENRES).toContain(part.answer.genre);
@@ -193,6 +233,84 @@ describe("each capstone", () => {
       }
     });
   }
+});
+
+describe("a program part", () => {
+  const bill = programs(python1)[0];
+
+  it("finds a program's tests by name, in the order they are defined", () => {
+    expect(testNames("def test_a():\n    pass\n\n\ndef helper():\n    pass\n\nasync def test_b(x):\n    pass\n    def test_inner():\n        pass\n")).toEqual([
+      "test_a",
+      "test_b",
+    ]);
+    expect(testNames(bill.answer.tests)).toEqual(["test_bill_unchanged", "test_each", "test_left", "test_line"]);
+  });
+
+  it("meets its one criterion only when every test passes", () => {
+    const all = codeGrade(runOf(bill));
+    expect(all.shown).toMatchObject({ correct: true, score: 1, failure: null, summary: "The program passes every test." });
+    expect(all.shown.criteria).toEqual([{ id: TESTS_CRITERION.id, label: "Passes every test", score: 2, reason: "All 4 tests passed." }]);
+    expect(all.tests).toHaveLength(4);
+    const some = codeGrade(runOf(bill, 1));
+    expect(some.shown).toMatchObject({ correct: false, score: 0 });
+    expect(some.shown.criteria[0]).toMatchObject({ score: 0, reason: "3 of 4 tests passed." });
+    expect(some.shown.summary).toBe("The program does not pass every test yet: 3 of 4 tests passed.");
+    expect(codeGrade(null).shown.criteria[0]).toMatchObject({ score: 0, reason: "The tests were not run." });
+    expect(codeGrade({ tests: [] }).shown.correct).toBe(false);
+  });
+
+  it("is never sent to the grader, and a capstone of programs alone needs none", async () => {
+    const { client, seen } = anchorGrader(maths1);
+    const g = await gradePart({ client, meter }, python1, bill, "print('hi')");
+    expect(seen).toHaveLength(0);
+    expect(g.shown.criteria[0]).toMatchObject({ id: "tests", score: 0, reason: "The tests were not run." });
+    expect(needsGrader(python1)).toBe(false);
+    expect(needsGrader(maths1)).toBe(true);
+    // Without a grader, a program is still marked; a written part cannot be.
+    expect((await gradePart({ client: null, meter }, python1, bill, "x")).shown.correct).toBe(false);
+    await expect(gradePart({ client: null, meter }, maths1, written(maths1)[0], "1. A line.")).rejects.toThrow("not configured");
+  });
+
+  it("keeps only a run that reports each of the part's tests in order, or one that stopped before them", () => {
+    const [first, second] = programs(python1);
+    const runs = cleanRuns(python1, {
+      [first.id]: runOf(first, 2),
+      [second.id]: { tests: [{ name: STOPPED, passed: false, message: "TypeError: can't multiply sequence by non-int of type 'str'" }] },
+      clock: { tests: [{ name: "test_parts", passed: true }] },
+      number: { tests: [...runOf(programs(python1)[3]).tests].reverse() },
+      stray: runOf(first),
+    });
+    expect(Object.keys(runs).sort()).toEqual([first.id, second.id].sort());
+    expect(runs[first.id].tests.map((t) => t.passed)).toEqual([false, false, true, true]);
+    expect(runs[second.id].tests[0].message).toContain("TypeError");
+    // A stopped run passes nothing; names and messages are kept short.
+    expect(cleanRuns(python1, { [second.id]: { tests: [{ name: STOPPED, passed: true, message: null }] } })).toEqual({});
+    const long = cleanRuns(python1, {
+      [first.id]: { tests: runOf(first).tests.map((t) => ({ ...t, passed: false, message: "x".repeat(10_000) })) },
+    });
+    expect(long[first.id].tests[0].message).toHaveLength(500);
+    expect(cleanRuns(python1, null)).toEqual({});
+    expect(cleanRuns(python1, { [first.id]: { tests: "all passed" } })).toEqual({});
+    expect(cleanRuns(python1, { [first.id]: { tests: [null, 4] } })).toEqual({});
+  });
+
+  it("counts towards the verdict and sends its ideas back into review when a test fails", () => {
+    const grades = Object.fromEntries(programs(python1).map((p) => [p.id, codeGrade(runOf(p))]));
+    expect(capstoneVerdict(python1, grades)).toEqual({ passed: true, score: 1 });
+    expect(weakConcepts(python1, grades)).toEqual([]);
+
+    const order = programs(python1)[1];
+    const short = { ...grades, [order.id]: codeGrade(runOf(order, 1)) };
+    expect(capstoneVerdict(python1, short)).toEqual({ passed: false, score: 0.75 });
+    expect(weakConcepts(python1, short).map((w) => w.conceptId).sort()).toEqual([...order.answer.concepts].sort());
+    // An idea a passing program also exercises fades less.
+    const strings = weakConcepts(python1, short).find((w) => w.conceptId === "py.strings");
+    expect(strings?.mean).toBe(0.5);
+
+    const missing = { ...grades };
+    delete missing[order.id];
+    expect(capstoneVerdict(python1, missing).passed).toBe(false);
+  });
 });
 
 describe("the verdict", () => {
@@ -236,7 +354,7 @@ describe("the verdict", () => {
 describe("grading a part", () => {
   it("goes to the capstone route, at the highest effort, with the part set in its capstone", async () => {
     const { client, seen } = anchorGrader(maths1);
-    const part = maths1.parts[1];
+    const part = written(maths1)[1];
     const g = await gradePart({ client, meter }, maths1, part, anchor(part).answer);
     expect(g.shown.correct).toBe(true);
     expect(g.flagged).toBe(false);
@@ -256,14 +374,14 @@ describe("grading a part", () => {
 
   it("is never sent when nothing was written, and scores nothing", async () => {
     const { client, seen } = anchorGrader(maths1);
-    const g = await gradePart({ client, meter }, maths1, maths1.parts[0], "\n  \n");
+    const g = await gradePart({ client, meter }, maths1, written(maths1)[0], "\n  \n");
     expect(seen).toHaveLength(0);
     expect(g.shown.criteria.every((c) => c.score === 0)).toBe(true);
     expect(g.shown.correct).toBe(false);
   });
 
   it("is asked as a written question on the capstone route, with the part's own reference answer", () => {
-    const part = maths1.parts[3];
+    const part = written(maths1)[3];
     const req = partRequest(maths1, part, "text");
     expect(req.purpose).toBe("capstone_grading");
     expect(req.item.solution).toBe(part.solution);
@@ -273,7 +391,7 @@ describe("grading a part", () => {
 
   it("shows the learner the practice feedback, without an appeal", () => {
     const grades = gradesFor(maths1, answersFrom(maths1, { bits: "counts, then asserts the largest" }));
-    const shown = partFeedback(grades.bits, anchor(maths1.parts[0], "counts, then asserts the largest").answer);
+    const shown = partFeedback(grades.bits, anchor(written(maths1)[0], "counts, then asserts the largest").answer);
     expect(shown.failure?.line).toBe(3);
     expect(shown.appealable).toBe(false);
     expect(shown.summary).toBe("counts, then asserts the largest");

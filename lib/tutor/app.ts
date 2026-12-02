@@ -9,7 +9,7 @@ import "server-only";
 import { AiRefusal, AiTruncated, AiUnavailable } from "@/lib/ai/call";
 import { hasAi } from "@/lib/ai/client";
 import { LESSONS, lessonSpec } from "@/content/lessons";
-import type { CapstoneSpec } from "@/content/capstones/types";
+import { isCodePart, type CapstoneSpec } from "@/content/capstones/types";
 import { capstoneState } from "@/lib/capstone/store";
 import { openCapstone } from "@/lib/learn/graph";
 import { isSolid } from "@/engine/learn/mastery";
@@ -127,7 +127,7 @@ async function taughtWith(store: AppDb, more: string[]): Promise<string[]> {
  * it is being written, and only once every idea it brings together is
  * mastered. Hints only, since a capstone part is never solved in the open.
  */
-async function placeOnCapstone(scope: { capstoneId: string; partId: string }): Promise<Placed> {
+async function placeOnCapstone(scope: { capstoneId: string; partId: string }, code: string | null): Promise<Placed> {
   const capstone: CapstoneSpec | undefined = openCapstone(scope.capstoneId);
   const n = capstone ? capstone.parts.findIndex((p) => p.id === scope.partId) : -1;
   if (!capstone || n < 0) throw new TutorNotFound();
@@ -138,23 +138,32 @@ async function placeOnCapstone(scope: { capstoneId: string; partId: string }): P
   if (state.status !== "new" && state.status !== "writing") throw new TutorNotFound();
   if (state.status === "new" && !capstone.closes.every((id) => !!progress.get(id)?.masteredAt)) throw new TutorNotFound();
   const hints = await capstoneHints(scope);
-  const criteria = CRITERIA[part.answer.genre];
-  return {
-    context: {
-      kind: "question",
-      question: {
+  const question: QuestionMaterial = isCodePart(part)
+    ? {
+        prompt: `${part.prompt}\n\nThe tests it must pass:\n\n${fence(part.answer.tests)}`,
+        kind: "code",
+        key: null,
+        solution: part.solution,
+        starterCode: part.answer.starterCode,
+        hints: [],
+      }
+    : {
         prompt: part.prompt,
         kind: "written",
         key: null,
         solution: part.solution,
-        rubric: part.answer.rubric.map((r) => `${criteria[r.criterion]?.label ?? r.criterion}: ${r.guide}`),
+        rubric: part.answer.rubric.map((r) => `${CRITERIA[part.answer.genre][r.criterion]?.label ?? r.criterion}: ${r.guide}`),
         hints: [],
-      },
+      };
+  return {
+    context: {
+      kind: "question",
+      question,
       label: `Part ${n + 1} of ${capstone.parts.length}, ${part.title}`,
       finished: false,
       ladder: { ...hints, attempts: 0, scores: [], prerequisitesSolid: true },
       attempts: [],
-      code: null,
+      code: question.kind === "code" ? code : null,
       lesson: { title: capstone.title, body: capstone.brief },
       capstone: capstone.title,
     },
@@ -164,7 +173,7 @@ async function placeOnCapstone(scope: { capstoneId: string; partId: string }): P
 
 /** Everything the tutor may know in this place, read fresh for each turn. */
 export async function placeTutor(scope: TutorScope, code: string | null = null): Promise<Placed> {
-  if (scope.kind === "capstone") return placeOnCapstone(scope);
+  if (scope.kind === "capstone") return placeOnCapstone(scope, code);
   const lesson = lessonSpec(scope.lessonId);
   const text = lesson ? lessonTextOf(lesson.id) : null;
   if (!lesson || !text) throw new TutorNotFound();

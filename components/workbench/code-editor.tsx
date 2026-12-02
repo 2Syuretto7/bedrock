@@ -52,7 +52,8 @@ const theme = EditorView.theme(
     ".cm-line": { padding: "0 16px 0 8px" },
     ".cm-gutters": {
       backgroundColor: "var(--color-code-bg)",
-      color: "var(--color-gray-500)",
+      // Line numbers are text: grey 400 keeps them above 4.5:1 on the code pane.
+      color: "var(--color-gray-400)",
       borderRight: "1px solid var(--color-code-line)",
     },
     ".cm-activeLine": { backgroundColor: "color-mix(in srgb, var(--color-white) 4%, transparent)" },

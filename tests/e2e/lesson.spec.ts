@@ -40,7 +40,8 @@ const COUNT = "(\\d+|[a-z]+)";
 const slotOrder = (id: string) => [...readFileSync(`content/lessons/${id}/body.tsx`, "utf8").matchAll(/<Slot id="([^"]+)"/g)].map((m) => m[1]);
 
 /** The longest stretch of plain words in a text: what would show if the text reached the page. */
-const plainRun = (text: string) => (text.match(/[A-Za-z][A-Za-z ,.]{29,}/g) ?? []).sort((a, b) => b.length - a.length)[0];
+const plainRuns = (text: string) => (text.match(/[A-Za-z][A-Za-z ,.]{29,}/g) ?? []).sort((a, b) => b.length - a.length);
+const plainRun = (text: string) => plainRuns(text)[0];
 
 test.beforeAll(({}, info) => {
   lesson = laneFor("lesson", info);
@@ -156,8 +157,13 @@ test("the solutions never reach the browser before the question is done", async 
   const done = new Set(
     await questions(page).evaluateAll((nodes) => nodes.filter((n) => n.hasAttribute("data-done")).map((n) => n.getAttribute("data-question"))),
   );
-  // What only the answer key holds: each open question's worked solution.
-  const open = served.filter((s) => !done.has(s.instanceId)).map((s) => plainRun(s.item.explanation ?? "")).filter(Boolean);
+  // What only the answer key holds: each open question's worked solution, in words
+  // that no done question's solution shares (two questions on one idea can open alike).
+  const shownText = served.filter((s) => done.has(s.instanceId)).map((s) => s.item.explanation ?? "").join("\n");
+  const open = served
+    .filter((s) => !done.has(s.instanceId))
+    .map((s) => plainRuns(s.item.explanation ?? "").find((run) => !shownText.includes(run)))
+    .filter(Boolean);
   expect(open.length).toBeGreaterThan(0);
   for (const words of open) expect(everything).not.toContain(words);
   // A done question's solution is there, so the check above can see one.

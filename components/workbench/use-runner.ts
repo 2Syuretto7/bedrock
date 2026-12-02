@@ -74,8 +74,9 @@ export function useIsolated() {
 /**
  * Owns a Python runner for one workbench: loads it while the learner
  * reads, streams output into console lines, and keeps the last report.
+ * `enabled: false` makes none, for a page with no code to run.
  */
-export function useRunner() {
+export function useRunner({ enabled = true }: { enabled?: boolean } = {}) {
   const [state, setState] = useState<RunnerState>("idle");
   const [python, setPython] = useState<string | null>(null);
   const [output, setOutput] = useState<ConsoleState>({ lines: [], trimmed: 0 });
@@ -122,6 +123,7 @@ export function useRunner() {
   );
 
   useEffect(() => {
+    if (!enabled) return;
     const instance = new PythonRunner({
       onState: (next) => {
         setState(next);
@@ -146,7 +148,7 @@ export function useRunner() {
       instance.dispose();
       runner.current = null;
     };
-  }, [append]);
+  }, [append, enabled]);
 
   const execute = useCallback(
     async (mode: RunMode, code: string, tests: string | null, file = "main.py") => {

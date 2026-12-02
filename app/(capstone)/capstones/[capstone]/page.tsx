@@ -7,10 +7,10 @@ import { CapstoneWork, PROSE, type PartView, type ResultView } from "@/component
 import { ArrowLink } from "@/components/ui/arrow-link";
 import { PageHeader, PageSection } from "@/components/ui/page";
 import { CAPSTONES } from "@/content/capstones";
-import type { CapstoneSpec } from "@/content/capstones/types";
+import { isCodePart, type CapstoneSpec } from "@/content/capstones/types";
 import { CRITERIA } from "@/engine/assess/rubric";
 import { DEFAULT_TIME_ZONE } from "@/engine/learn/time";
-import { partFeedback } from "@/lib/capstone/grade";
+import { partFeedback, TESTS_CRITERION } from "@/lib/capstone/grade";
 import { capstoneEyebrow } from "@/lib/capstone/label";
 import { capstoneState } from "@/lib/capstone/store";
 import { db } from "@/lib/db";
@@ -32,8 +32,18 @@ export async function generateMetadata({ params }: PageProps<"/capstones/[capsto
 /** Submitting starts grading in the background, which can take several minutes. */
 export const maxDuration = 300;
 
-const duration = (minutes: number) =>
-  minutes >= 90 ? `About ${Math.round(minutes / 30) / 2} hours` : `About ${minutes} minutes`;
+const duration = (minutes: number) => {
+  if (minutes < 60) return `About ${minutes} minutes`;
+  const hours = Math.round(minutes / 30) / 2;
+  return `About ${hours} ${hours === 1 ? "hour" : "hours"}`;
+};
+
+/** How the parts are marked: by rubric, by tests, or both. */
+function marking(capstone: CapstoneSpec) {
+  const programs = capstone.parts.filter(isCodePart).length;
+  if (programs === 0) return "Graded by rubric";
+  return programs === capstone.parts.length ? "Marked by tests" : "Graded by rubric and tests";
+}
 
 /** Where the learner stands with the capstone, read fresh for each request. */
 async function Work({ capstone }: { capstone: CapstoneSpec }) {
@@ -74,10 +84,17 @@ async function Work({ capstone }: { capstone: CapstoneSpec }) {
     n: i + 1,
     title: p.title,
     promptHtml: renderMarkdown(p.prompt),
-    criteria: p.answer.rubric.map((r) => {
-      const c = CRITERIA[p.answer.genre][r.criterion];
-      return { id: r.criterion, label: c?.label ?? r.criterion, describes: c?.describes ?? "" };
-    }),
+    ...(isCodePart(p)
+      ? {
+          criteria: [TESTS_CRITERION],
+          code: { fileName: p.answer.fileName, starterCode: p.answer.starterCode, tests: p.answer.tests },
+        }
+      : {
+          criteria: p.answer.rubric.map((r) => {
+            const c = CRITERIA[p.answer.genre][r.criterion];
+            return { id: r.criterion, label: c?.label ?? r.criterion, describes: c?.describes ?? "" };
+          }),
+        }),
   }));
 
   // What was graded last, shown while revising, resting or passed.
@@ -89,12 +106,23 @@ async function Work({ capstone }: { capstone: CapstoneSpec }) {
         score: graded.feedback.score ?? 0,
         parts: capstone.parts.map((p) => {
           const g = graded.feedback.parts?.[p.id];
+          if (isCodePart(p)) {
+            return {
+              id: p.id,
+              feedback: null,
+              correct: g?.shown.correct ?? false,
+              tests: { results: g?.tests ?? [], summary: g?.shown.summary ?? "The tests were not run." },
+            };
+          }
           return { id: p.id, feedback: g ? partFeedback(g, graded.answers[p.id] ?? "") : null, correct: g?.shown.correct ?? false };
         }),
       }
     : null;
 
-  const answers = Object.fromEntries(capstone.parts.map((p) => [p.id, state.current?.answers[p.id] ?? ""]));
+  // A program starts from its starter code until something is written.
+  const answers = Object.fromEntries(
+    capstone.parts.map((p) => [p.id, state.current?.answers[p.id] || (isCodePart(p) && writing ? p.answer.starterCode : "")]),
+  );
 
   return (
     <CapstoneWork
@@ -126,7 +154,7 @@ export default async function CapstonePage({ params }: PageProps<"/capstones/[ca
     <article className="max-w-reading">
       <PageHeader eyebrow={capstoneEyebrow(capstone)} title={capstone.title} description={capstone.dek} flush />
       <p className="mt-4 pb-10 font-mono text-mono-label text-ink-faint uppercase" data-testid="capstone-meta">
-        {duration(capstone.minutes)} · {capstone.parts.length} parts · Graded by rubric
+        {duration(capstone.minutes)} · {capstone.parts.length} parts · {marking(capstone)}
       </p>
       <PageSection title="The brief" id="brief">
         <div

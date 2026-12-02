@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { maths1 } from "@/content/capstones/maths-1";
+import { python1 } from "@/content/capstones/python-1";
+import { isCodePart } from "@/content/capstones/types";
 import { testDatabase } from "./support/owner";
 
 /**
@@ -19,7 +21,13 @@ import { testDatabase } from "./support/owner";
  * starting a draft in the database directly, as a first save would. The
  * stand-in grader (tests/support/mock-anthropic.mjs) passes an answer that
  * is the reference answer, and finds a gap at the second line of any other.
+ *
+ * Then the Python 1 mini-capstone, whose parts are programs written in the
+ * page and marked by their tests, run in the browser. The two run in order,
+ * since both end in the Portfolio.
  */
+
+test.describe.configure({ mode: "serial" });
 
 const PATH = "/capstones/maths-1";
 const SIZES = {
@@ -64,7 +72,7 @@ async function submit(page: Page, n: number) {
 test.describe("the Maths 1 mini-capstone", () => {
   test("from the brief to a pass, through a revision, at every size", async ({ page }) => {
     test.setTimeout(240_000);
-    await withDatabase((sql) => sql`delete from capstone_submissions where capstone_id = 'maths-1'`);
+    await withDatabase((sql) => sql`delete from capstone_submissions`);
 
     // Closed at first: its ideas are not all mastered, and there is no tutor to ask.
     await page.setViewportSize(SIZES.laptop);
@@ -177,5 +185,118 @@ test.describe("the Maths 1 mini-capstone", () => {
     await page.goto(PATH);
     await expect(page.getByTestId("capstone-verdict")).toContainText("Passed with 100 per cent");
     await expect(page.getByRole("textbox", { name: /Your answer/ })).toHaveCount(0);
+  });
+});
+
+const program = (id: string) => {
+  const part = python1.parts.find((p) => p.id === id)!;
+  if (!isCodePart(part)) throw new Error(`${id} is not a program`);
+  return part;
+};
+const editorOf = (page: Page, n: number) => page.getByRole("textbox", { name: new RegExp(`^Your program for part ${n}, `) });
+
+/** Types a program into a part's editor, as the learner does. */
+async function setProgram(page: Page, n: number, code: string) {
+  const editor = editorOf(page, n);
+  await editor.click();
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.insertText(code);
+  await expect(editor).toContainText(code.trim().split("\n").at(-1)!);
+}
+
+test.describe("the Python 1 mini-capstone", () => {
+  test("programs written in the page, marked by their tests, revised and passed", async ({ page }) => {
+    test.setTimeout(240_000);
+    await withDatabase((sql) => sql`delete from capstone_submissions where capstone_id = 'python-1'`);
+    await withDatabase(
+      (sql) => sql`insert into capstone_submissions (capstone_id, draft, answers, status) values ('python-1', 1, '{}', 'draft')`,
+    );
+
+    await page.setViewportSize(SIZES.laptop);
+    await page.goto("/capstones/python-1");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Programs that pay their way");
+    await expect(page.getByText("Mini-capstone · Python 1", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("capstone-meta")).toHaveText("About 1 hour · 4 parts · Marked by tests");
+
+    // Each program starts from its starter code, with the tests it must pass there to read.
+    const bill = page.getByTestId("part-bill");
+    await expect(editorOf(page, 1)).toContainText("total_paise = 4730");
+    await bill.getByTestId("part-tests").locator("summary").click();
+    await expect(bill.getByTestId("part-tests")).toContainText("def test_each():");
+    await expect(bill.getByTestId("part-rubric")).toContainText("Passes every test");
+
+    // Run tests shows what is still to do.
+    await bill.getByRole("button", { name: "Run tests" }).click();
+    await expect(bill.getByRole("region", { name: "Test results" })).toContainText("1 of 4 tests passed", { timeout: 60_000 });
+
+    // The order program crashes as given, and the traceback says why, under its own editor.
+    const order = page.getByTestId("part-order");
+    await order.getByRole("button", { name: "Run", exact: true }).click();
+    await expect(order.getByTestId("console")).toContainText("TypeError", { timeout: 30_000 });
+    await expect(bill.getByRole("region", { name: "Output" })).toHaveCount(0);
+
+    // Three programs written, the clock left as it started; they save and survive a reload.
+    await setProgram(page, 1, program("bill").solution);
+    await setProgram(page, 2, program("order").solution);
+    await setProgram(page, 4, program("number").solution);
+    await expect(page.getByTestId("save-state")).toContainText("Saved at", { timeout: 15_000 });
+    await page.reload();
+    await expect(editorOf(page, 2)).toContainText("total = int(quantity) * float(price)");
+    await expect(editorOf(page, 3)).toContainText("duration = 98765");
+    await fits(page);
+    const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    expect(scan.violations).toEqual([]);
+
+    // The tutor gives hints on the program being written.
+    await editorOf(page, 1).click();
+    await tutorTab(page).click();
+    await expect(panel(page).getByTestId("tutor-mode")).toHaveText(
+      "Hints only, on part 1, Split the bill. The tutor can point you to an idea or an approach, and never writes any part for you.",
+    );
+    await expect(panel(page).getByText("Loading the conversation…")).toHaveCount(0);
+    const box = panel(page).getByLabel("Your message to the tutor");
+    await box.fill("How do I get the paise on their own?");
+    await box.press("Enter");
+    await expect(panel(page).locator('[data-testid="tutor-message"][data-role="tutor"]').last()).toContainText("Here is a nudge");
+    await panel(page).getByRole("button", { name: "Close the tutor" }).click();
+
+    // Submitted: the tests run once more and mark it at once, and the clock falls short.
+    await page.getByRole("button", { name: "Submit", exact: true }).click();
+    await expect(page.getByText("Each program's tests run once more to mark it, and this is submission 1 of 3")).toBeVisible();
+    await page.getByRole("button", { name: "Submit for grading" }).click();
+    const verdict = page.getByTestId("capstone-verdict");
+    await expect(verdict).toContainText("Not yet passed", { timeout: 60_000 });
+    await expect(verdict).toContainText("75 per cent overall");
+    const clock = page.getByTestId("part-clock");
+    await expect(clock).toContainText("The program does not pass every test yet: 1 of 4 tests passed.");
+    await expect(clock.getByTestId("test-results").getByRole("listitem")).toHaveCount(4);
+    await expect(clock.getByTestId("submitted-code")).toContainText("duration = 98765");
+    await expect(page.getByTestId("part-bill")).toContainText("The program passes every test.");
+    await fits(page);
+
+    // Revised on a tablet, from the programs submitted.
+    await page.setViewportSize(SIZES.tablet);
+    await page.getByRole("button", { name: "Revise" }).click();
+    await expect(page.getByText("Revision 1 of 2.")).toBeVisible();
+    await expect(editorOf(page, 1)).toContainText("each = total_paise // people");
+    await setProgram(page, 3, program("clock").solution);
+    await fits(page);
+
+    // Passed on a phone, and kept in the Portfolio as code.
+    await page.setViewportSize(SIZES.phone);
+    await page.getByRole("button", { name: "Submit", exact: true }).click();
+    await page.getByRole("button", { name: "Submit for grading" }).click();
+    await expect(verdict).toContainText("Passed with 100 per cent", { timeout: 60_000 });
+    await fits(page);
+
+    await page.getByRole("link", { name: "Open your Portfolio" }).click();
+    await expect(page).toHaveURL(/\/portfolio$/);
+    const entry = page.getByTestId("portfolio-entry").filter({ hasText: "Programs that pay their way" });
+    await expect(entry).toContainText("Mini-capstone · Python 1");
+    await expect(entry.getByTestId("portfolio-program")).toHaveCount(4);
+    await expect(entry.getByTestId("portfolio-program").first()).toContainText("each = total_paise // people");
+    await expect(entry).toContainText("Passes every test 2 of 2");
+    await expect(page.getByTestId("portfolio-entry")).toHaveCount(2);
+    await fits(page);
   });
 });

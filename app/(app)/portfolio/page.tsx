@@ -7,6 +7,7 @@ import { PrintButton } from "@/components/capstone/print-button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { PageHeader } from "@/components/ui/page";
 import { CAPSTONES } from "@/content/capstones";
+import { isCodePart } from "@/content/capstones/types";
 import { numberLines } from "@/engine/assess/rubric";
 import { DEFAULT_TIME_ZONE } from "@/engine/learn/time";
 import { capstoneEyebrow } from "@/lib/capstone/label";
@@ -18,7 +19,8 @@ import { renderInline, renderMarkdown } from "@/lib/markdown";
 export const metadata: Metadata = { title: "Portfolio" };
 
 const PROSE =
-  "text-body [&_blockquote]:my-3 [&_blockquote]:border-l-2 [&_blockquote]:border-hairline [&_blockquote]:pl-4 [&_li]:my-1 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_p]:my-2 [&_strong]:font-medium [&_.katex-display]:overflow-x-auto";
+  "text-body [&_blockquote]:my-3 [&_blockquote]:border-l-2 [&_blockquote]:border-hairline [&_blockquote]:pl-4 [&_li]:my-1 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_p]:my-2 [&_strong]:font-medium [&_.katex-display]:overflow-x-auto " +
+  "[&_pre]:my-3 [&_pre]:overflow-x-auto [&_pre]:border [&_pre]:border-hairline [&_pre]:px-4 [&_pre]:py-3 [&_pre]:text-log";
 
 /** A written answer, typeset line by line as it was written. */
 function Answer({ text }: { text: string }) {
@@ -33,6 +35,18 @@ function Answer({ text }: { text: string }) {
         />
       ))}
     </div>
+  );
+}
+
+/** A program, as it was submitted, with the tests it passed. */
+function Program({ code }: { code: string }) {
+  return (
+    <pre
+      className="overflow-x-auto border border-hairline bg-raised px-4 py-3 font-mono text-log text-ink print:whitespace-pre-wrap"
+      data-testid="portfolio-program"
+    >
+      {code.replace(/\n+$/, "")}
+    </pre>
   );
 }
 
@@ -98,7 +112,11 @@ async function Entries() {
                   // Rendered on the server by renderMarkdown, which escapes raw HTML.
                   dangerouslySetInnerHTML={{ __html: renderMarkdown(part.prompt) }}
                 />
-                <Answer text={entry.answers[part.id] ?? ""} />
+                {isCodePart(part) ? (
+                  <Program code={entry.answers[part.id] ?? ""} />
+                ) : (
+                  <Answer text={entry.answers[part.id] ?? ""} />
+                )}
                 {grade ? (
                   <p className="text-small text-ink-faint">
                     {grade.criteria.map((c) => `${c.label} ${c.score} of 2`).join(" · ")}

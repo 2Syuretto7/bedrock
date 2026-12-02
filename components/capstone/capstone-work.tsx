@@ -4,12 +4,15 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { regradeCapstone, reviseCapstone, saveCapstoneDraft, submitCapstone } from "@/app/(capstone)/capstones/actions";
 import { WrittenEditor } from "@/components/practice/written-editor";
+import { useRunner, type RunMode } from "@/components/workbench/use-runner";
 import { WrittenFeedback } from "@/components/practice/written-feedback";
 import { TutorPanel } from "@/components/tutor/tutor-panel";
+import { ProgramEditor, SubmittedCode, TestResults, TestsToPass, toCodeRun, type CodeView } from "./capstone-code";
 import { ArrowLink } from "@/components/ui/arrow-link";
 import { Button } from "@/components/ui/button";
 import { StatusTag } from "@/components/ui/status-tag";
 import { numberLines, type RubricFeedback } from "@/engine/assess/rubric";
+import type { CodeRun, CodeTestResult } from "@/lib/capstone/grade";
 import type { CapstoneStatus } from "@/lib/capstone/state";
 import { renderInline } from "@/lib/markdown";
 
@@ -20,13 +23,21 @@ export type PartView = {
   /** Rendered on the server by renderMarkdown, which escapes raw HTML. */
   promptHtml: string;
   criteria: Array<{ id: string; label: string; describes: string }>;
+  /** A program part: written in the editor and marked by its tests. */
+  code?: CodeView;
 };
 
 export type ResultView = {
   draft: number;
   passed: boolean;
   score: number;
-  parts: Array<{ id: string; feedback: (RubricFeedback & { summary: string }) | null; correct: boolean }>;
+  parts: Array<{
+    id: string;
+    feedback: (RubricFeedback & { summary: string }) | null;
+    correct: boolean;
+    /** A program part's tests, as they ran when it was submitted. */
+    tests?: { results: CodeTestResult[]; summary: string };
+  }>;
 };
 
 /** How long typing pauses before the draft is saved. */
@@ -37,7 +48,8 @@ const POLL_MS = 8000;
 export const PROSE =
   "text-body text-ink [&_blockquote]:my-4 [&_blockquote]:border-l-2 [&_blockquote]:border-hairline [&_blockquote]:pl-4 [&_blockquote]:text-ink-secondary " +
   "[&_li]:my-1.5 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6 [&_p]:my-3 [&_p:first-child]:mt-0 [&_strong]:font-medium " +
-  "[&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden";
+  "[&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden " +
+  "[&_pre]:my-4 [&_pre]:overflow-x-auto [&_pre]:border [&_pre]:border-hairline [&_pre]:px-4 [&_pre]:py-3 [&_pre]:text-log";
 
 const percent = (x: number) => `${Math.round(x * 100)} per cent`;
 
@@ -187,6 +199,28 @@ export function CapstoneWork({
     }
   };
 
+  // One Python runner for every program part, made only when there is code to run.
+  const programs = parts.filter((p) => p.code);
+  const runner = useRunner({ enabled: writing && programs.length > 0 });
+  const [ranPart, setRanPart] = useState<string | null>(null);
+  const runPart = async (part: PartView, mode: RunMode) => {
+    if (!part.code) return null;
+    setRanPart(part.id);
+    const record = await runner.execute(mode, latest.current[part.id] ?? "", part.code.tests, part.code.fileName);
+    return record;
+  };
+
+  /** Every program's tests, run afresh on the code being submitted. */
+  const testPrograms = async (): Promise<Record<string, CodeRun> | null> => {
+    const runs: Record<string, CodeRun> = {};
+    for (const part of programs) {
+      const record = await runPart(part, "test");
+      if (!record) return null;
+      runs[part.id] = toCodeRun(record.report);
+    }
+    return runs;
+  };
+
   const empty = parts.filter((p) => (answers[p.id] ?? "").trim() === "");
   const showResult = result && (status === "revise" || status === "resting" || status === "passed");
   const activePart = parts.find((p) => p.id === active);
@@ -281,7 +315,34 @@ export function CapstoneWork({
             </div>
             <div className={PROSE} dangerouslySetInnerHTML={{ __html: part.promptHtml }} />
             <Rubric part={part} />
-            {writing ? (
+            {part.code ? <TestsToPass tests={part.code.tests} /> : null}
+            {writing && part.code ? (
+              <ProgramEditor
+                n={part.n}
+                code={part.code}
+                value={answers[part.id] ?? part.code.starterCode}
+                onChange={(text) => {
+                  dirty.current = true;
+                  setAnswers((a) => ({ ...a, [part.id]: text }));
+                }}
+                runner={runner}
+                showOutput={ranPart === part.id}
+                onRun={async (mode) => {
+                  await runPart(part, mode);
+                }}
+              />
+            ) : graded?.tests ? (
+              <div className="flex flex-col gap-3">
+                <p className="text-body text-ink-secondary">{graded.tests.summary}</p>
+                <SubmittedCode code={answers[part.id] ?? ""} />
+                <TestResults tests={graded.tests.results} />
+              </div>
+            ) : part.code ? (
+              <div className="flex flex-col gap-2">
+                <h3 className="font-mono text-mono-label font-normal text-ink-faint uppercase">Your program</h3>
+                <SubmittedCode code={answers[part.id] ?? ""} />
+              </div>
+            ) : writing ? (
               <WrittenEditor
                 id={`${id}-${part.id}-answer`}
                 label={`Your answer to part ${part.n}`}
@@ -319,7 +380,13 @@ export function CapstoneWork({
           {confirming ? (
             <div className="flex flex-col gap-3">
               <p className="max-w-measure text-body text-ink">
-                Submit now? Grading begins at once, and this is submission {submittedThisRound + 1} of 3 in this round.
+                Submit now?{" "}
+                {programs.length === parts.length
+                  ? "Each program's tests run once more to mark it"
+                  : programs.length > 0
+                    ? "Each program's tests run first, then grading begins"
+                    : "Grading begins at once"}
+                , and this is submission {submittedThisRound + 1} of 3 in this round.
               </p>
               <div className="flex flex-wrap items-center gap-4">
                 <Button
@@ -327,13 +394,15 @@ export function CapstoneWork({
                   disabled={pending}
                   onClick={() =>
                     act(async () => {
-                      const r = await submitCapstone(capstoneId, latest.current);
+                      const runs = await testPrograms();
+                      if (!runs) return { ok: false, message: "Python could not start, so the programs could not be tested. Try again." };
+                      const r = await submitCapstone(capstoneId, latest.current, runs);
                       if (r.ok) dirty.current = false;
                       return r;
                     })
                   }
                 >
-                  {pending ? "Submitting" : "Submit for grading"}
+                  {pending ? (programs.length > 0 ? "Testing, then submitting" : "Submitting") : "Submit for grading"}
                 </Button>
                 <Button type="button" variant="secondary" onClick={() => setConfirming(false)}>
                   Keep writing
@@ -360,6 +429,7 @@ export function CapstoneWork({
           key={activePart.id}
           scope={{ kind: "capstone", capstoneId, partId: activePart.id }}
           partTitle={`part ${activePart.n}, ${activePart.title}`}
+          codeOf={activePart.code ? () => latest.current[activePart.id] ?? null : undefined}
         />
       ) : null}
     </div>

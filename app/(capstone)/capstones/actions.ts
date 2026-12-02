@@ -6,15 +6,18 @@
  * falls short opens a revision, and a grading that stalls starts again.
  */
 import { after } from "next/server";
-import type { CapstoneSpec } from "@/content/capstones/types";
+import { isCodePart, type CapstoneSpec } from "@/content/capstones/types";
 import { AiRefusal, AiTruncated, AiUnavailable } from "@/lib/ai/call";
 import { aiClient, hasAi } from "@/lib/ai/client";
 import { databaseMeter } from "@/lib/ai/usage";
 import { requireSession } from "@/lib/auth/session";
+import { codeGrade, needsGrader } from "@/lib/capstone/grade";
 import { runGrading } from "@/lib/capstone/run";
+import { cleanRuns } from "@/lib/capstone/tests";
 import {
   capstoneState,
   cleanAnswers,
+  recordPartGrade,
   restartGrading,
   saveDraft,
   startRevision,
@@ -60,7 +63,8 @@ function describeFailure(e: unknown): string {
 /** Grades in the background, after the response: long capstone grading never holds the page. */
 function gradeLater(capstone: CapstoneSpec, submission: Submission) {
   after(async () => {
-    await runGrading({ client: aiClient(), meter: databaseMeter, db: store() }, capstone, submission.id, describeFailure);
+    const client = needsGrader(capstone) ? aiClient() : null;
+    await runGrading({ client, meter: databaseMeter, db: store() }, capstone, submission.id, describeFailure);
   });
 }
 
@@ -84,8 +88,8 @@ export async function saveCapstoneDraft(capstoneId: unknown, raw: unknown): Prom
   }
 }
 
-/** Submits the draft, and grading starts in the background. */
-export async function submitCapstone(capstoneId: unknown, raw: unknown): Promise<CapstoneOutcome> {
+/** Submits the draft: programs are marked by the tests just run, and written parts are graded in the background. */
+export async function submitCapstone(capstoneId: unknown, raw: unknown, rawRuns: unknown = null): Promise<CapstoneOutcome> {
   await requireSession();
   const capstone = capstoneOf(capstoneId);
   if (!capstone) return { ok: false, message: NOT_OPEN };
@@ -94,7 +98,8 @@ export async function submitCapstone(capstoneId: unknown, raw: unknown): Promise
     capstone.parts.map((p) => p.id),
     raw,
   );
-  if (!hasAi()) {
+  // Programs are marked by their tests, run on the page; only written parts need the grader.
+  if (needsGrader(capstone) && !hasAi()) {
     await saveDraft(store(), capstone.id, answers).catch(() => null);
     return {
       ok: false,
@@ -104,7 +109,13 @@ export async function submitCapstone(capstoneId: unknown, raw: unknown): Promise
   try {
     await saveDraft(store(), capstone.id, answers);
     const submission = await submitDraft(store(), capstone.id, answers);
-    gradeLater(capstone, submission);
+    const runs = cleanRuns(capstone, rawRuns);
+    for (const part of capstone.parts) {
+      if (isCodePart(part)) await recordPartGrade(store(), submission.id, part.id, codeGrade(runs[part.id] ?? null));
+    }
+    // Programs alone are marked at once, by their tests; written parts go to the grader in the background.
+    if (needsGrader(capstone)) gradeLater(capstone, submission);
+    else await runGrading({ client: null, meter: databaseMeter, db: store() }, capstone, submission.id, describeFailure);
     return { ok: true, savedAt: new Date().toISOString() };
   } catch (e) {
     return refused(e);
@@ -129,7 +140,7 @@ export async function regradeCapstone(capstoneId: unknown): Promise<CapstoneOutc
   await requireSession();
   const capstone = capstoneOf(capstoneId);
   if (!capstone) return { ok: false, message: NOT_OPEN };
-  if (!hasAi()) return { ok: false, message: "The grader is not available just now. Try again later." };
+  if (needsGrader(capstone) && !hasAi()) return { ok: false, message: "The grader is not available just now. Try again later." };
   try {
     const submission = await restartGrading(store(), capstone.id);
     gradeLater(capstone, submission);

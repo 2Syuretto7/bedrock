@@ -5,15 +5,18 @@
  * known routes, never the anchors, and an unsure grade gets a second
  * opinion. Capstones go on their own route, at the highest effort.
  *
+ * A program is marked by its tests instead, run in the browser as a lesson's
+ * code questions are: it meets its one criterion when every test passes.
+ *
  * The verdict is for the capstone as a whole, worked out here in code:
  * every criterion of every part at least 1 of 2, no part with a failing
  * line, and the total at least the pass mark.
  *
  * Free of Next.js and the database, so tests replay recorded responses.
  */
-import type { CapstonePart, CapstoneSpec } from "@/content/capstones/types";
+import { isCodePart, type CapstonePart, type CapstoneSpec, type WrittenPart } from "@/content/capstones/types";
 import { CRITERIA, numberLines, PASS_MARK, rubricScore, type RubricFeedback } from "@/engine/assess/rubric";
-import type { CallDeps } from "@/lib/ai/call";
+import { AiUnavailable, type CallDeps } from "@/lib/ai/call";
 import { gradeWritten, toFeedback, type Grade, type GradedQuestion, type GradeRequest } from "@/lib/assess/grade";
 
 /** Submissions a round allows: the first and two revisions. */
@@ -25,12 +28,27 @@ export const REST_DAYS = 3;
 /** The longest answer a part takes, in characters: room for a long proof, a stop for a runaway paste. */
 export const PART_LIMIT = 20_000;
 
+/** One test of a program, as its last run reported it. */
+export type CodeTestResult = { name: string; passed: boolean; message: string | null };
+
+/** A program's run against its tests, made in the browser when the capstone was submitted. */
+export type CodeRun = { tests: CodeTestResult[] };
+
 /** A part's grade as kept with the submission. */
 export type PartGrade = {
   shown: Grade;
   /** Every grading made for this part, first first. */
   gradings: Grade[];
   flagged: boolean;
+  /** A program's tests, as they ran. */
+  tests?: CodeTestResult[];
+};
+
+/** The one criterion a program is marked on. */
+export const TESTS_CRITERION = {
+  id: "tests",
+  label: "Passes every test",
+  describes: "The program runs to the end and passes every one of the part's tests.",
 };
 
 export type CapstoneVerdict = {
@@ -39,11 +57,11 @@ export type CapstoneVerdict = {
   score: number;
 };
 
-const labelsOf = (part: CapstonePart) =>
+const labelsOf = (part: WrittenPart) =>
   part.answer.rubric.map((r) => CRITERIA[part.answer.genre][r.criterion]?.label ?? r.criterion);
 
 /** A part as the grader sees a question: set in its capstone, on the capstone route. */
-export function partRequest(capstone: Pick<CapstoneSpec, "title" | "parts">, part: CapstonePart, text: string): GradeRequest {
+export function partRequest(capstone: Pick<CapstoneSpec, "title" | "parts">, part: WrittenPart, text: string): GradeRequest {
   const n = capstone.parts.findIndex((p) => p.id === part.id) + 1;
   const item: GradedQuestion = {
     prompt: `Part ${n} of ${capstone.parts.length} of the capstone "${capstone.title}": ${part.title}.\n\n${part.prompt.trim()}`,
@@ -56,7 +74,7 @@ export function partRequest(capstone: Pick<CapstoneSpec, "title" | "parts">, par
 }
 
 /** An empty part is not sent to the grader: it scores nothing. */
-export function blankGrade(part: CapstonePart): Grade {
+export function blankGrade(part: WrittenPart): Grade {
   return {
     criteria: part.answer.rubric.map((r) => ({
       id: r.criterion,
@@ -74,15 +92,55 @@ export function blankGrade(part: CapstonePart): Grade {
   };
 }
 
-/** Grades one part. Throws as gradeWritten does when the grader cannot be reached. */
+/**
+ * A program's grade from its tests: full marks when every test passed, and
+ * nothing otherwise, since a program that fails a test does not yet do what
+ * was asked. With no run, nothing was tested.
+ */
+export function codeGrade(run: CodeRun | null): PartGrade {
+  const tests = run?.tests ?? [];
+  const passed = tests.filter((t) => t.passed).length;
+  const all = tests.length > 0 && passed === tests.length;
+  const reason =
+    tests.length === 0
+      ? "The tests were not run."
+      : all
+        ? `All ${tests.length} tests passed.`
+        : `${passed} of ${tests.length} tests passed.`;
+  const shown: Grade = {
+    criteria: [{ id: TESTS_CRITERION.id, label: TESTS_CRITERION.label, score: all ? 2 : 0, reason }],
+    failure: null,
+    confidence: "high",
+    summary: all ? "The program passes every test." : `The program does not pass every test yet: ${reason[0].toLowerCase()}${reason.slice(1)}`,
+    score: all ? 1 : 0,
+    correct: all,
+    model: "",
+    costUsd: 0,
+  };
+  return { shown, gradings: [], flagged: false, tests };
+}
+
+/** What grading needs: the grader, which a capstone of programs alone can do without. */
+export type GraderDeps = Omit<CallDeps, "client"> & { client: CallDeps["client"] | null };
+
+/** Whether any part is written, so the capstone needs the AI grader. */
+export const needsGrader = (capstone: Pick<CapstoneSpec, "parts">) => capstone.parts.some((p) => !isCodePart(p));
+
+/**
+ * Grades one part. Throws as gradeWritten does when the grader cannot be
+ * reached. A program's grade is recorded when it is submitted, with its
+ * tests' run; one without a run counts as untested.
+ */
 export async function gradePart(
-  deps: CallDeps,
+  deps: GraderDeps,
   capstone: Pick<CapstoneSpec, "title" | "parts">,
   part: CapstonePart,
   text: string,
 ): Promise<PartGrade> {
+  if (isCodePart(part)) return codeGrade(null);
   if (numberLines(text).length === 0) return { shown: blankGrade(part), gradings: [], flagged: false };
-  const g = await gradeWritten(deps, partRequest(capstone, part, text));
+  if (!deps.client) throw new AiUnavailable("The grader is not configured.");
+  const g = await gradeWritten({ ...deps, client: deps.client }, partRequest(capstone, part, text));
   return { shown: g.shown, gradings: g.gradings, flagged: g.flagged };
 }
 
@@ -96,7 +154,7 @@ export function capstoneVerdict(
   for (const part of capstone.parts) {
     const g = parts[part.id]?.shown;
     if (!g) {
-      scores.push(...part.answer.rubric.map(() => 0));
+      scores.push(...(isCodePart(part) ? [0] : part.answer.rubric.map(() => 0)));
       continue;
     }
     if (g.failure) failing = true;
@@ -121,7 +179,8 @@ export function weakConcepts(
   for (const part of capstone.parts) {
     const g = parts[part.id]?.shown;
     if (!g) continue;
-    for (const r of part.answer.rubric) {
+    const lines = isCodePart(part) ? [{ criterion: TESTS_CRITERION.id, concepts: part.answer.concepts }] : part.answer.rubric;
+    for (const r of lines) {
       const score = g.criteria.find((c) => c.id === r.criterion)?.score ?? 0;
       for (const c of r.concepts ?? []) {
         marks.set(c, [...(marks.get(c) ?? []), score / 2]);

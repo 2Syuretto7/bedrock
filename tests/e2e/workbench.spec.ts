@@ -262,6 +262,12 @@ test.describe("workbench layout", () => {
 });
 
 test.describe("code questions in the lesson", () => {
+  /** Opens the set with Python loaded, so a run's results come as fast as the run. */
+  async function openWithPython(page: Page) {
+    await openPractice(page, lesson);
+    await expect(page.getByTestId("workbench")).toHaveAttribute("data-runtime", "ready", { timeout: 45_000 });
+  }
+
   test("each code question takes the editor in turn, and keeps its own code", async ({ page }, info) => {
     served = await startQuestions(page, lesson, (own) => {
       const code = own.filter(isCode);
@@ -295,7 +301,7 @@ test.describe("code questions in the lesson", () => {
   });
 
   test("shows expected and actual values for a failing test", async ({ page }, info) => {
-    await openPractice(page, lesson);
+    await openWithPython(page);
     const s = withPrinted();
     await turnToQuestion(page, s, info);
     await setCode(page, 'print("nothing")\n');
@@ -317,7 +323,7 @@ test.describe("code questions in the lesson", () => {
   });
 
   test("passes every test with a correct answer, and marks the question done", async ({ page }, info) => {
-    await openPractice(page, lesson);
+    await openWithPython(page);
     const s = withPrinted();
     await turnToQuestion(page, s, info);
     await setCode(page, s.item.solution!);
@@ -331,7 +337,7 @@ test.describe("code questions in the lesson", () => {
   });
 
   test("the other code question passes its tests with its own correct answer", async ({ page }, info) => {
-    await openPractice(page, lesson);
+    await openWithPython(page);
     const s = other();
     await turnToQuestion(page, s, info);
     await setCode(page, s.item.solution!);

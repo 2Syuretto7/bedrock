@@ -5,13 +5,12 @@
  * in the background after the learner submits, and again if it stalls.
  */
 import type { CapstoneSpec } from "@/content/capstones/types";
-import type { CallDeps } from "@/lib/ai/call";
 import { GRADER_VERSION } from "@/lib/assess/grade";
 import { reviewConcepts, type AppDb } from "@/lib/learn/store";
-import { capstoneVerdict, gradePart, weakConcepts, type PartGrade } from "./grade";
+import { capstoneVerdict, gradePart, weakConcepts, type GraderDeps, type PartGrade } from "./grade";
 import { recordGradingError, recordPartGrade, recordVerdict, submissionById } from "./store";
 
-type Deps = CallDeps & { db: AppDb; now?: () => Date };
+type Deps = GraderDeps & { db: AppDb; now?: () => Date };
 
 export type RunOutcome = { done: true; passed: boolean; score: number } | { done: false; error: string };
 
