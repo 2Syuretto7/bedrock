@@ -2,11 +2,6 @@ import "server-only";
 import { defineKey } from "@/content/types";
 
 export const key = defineKey({
-  "ra-recall": {
-    key: { kind: "expression", expected: "\\frac{5}{11}", form: "fraction" },
-    explanation:
-      "Let x = 0.4545... The block has 2 digits, so 100x = 45.4545... Subtracting, 99x = 45, so x = 45/99, which simplifies to 5/11.",
-  },
   "ra-simplify": {
     key: { kind: "choice", correct: 0, options: 4 },
     explanation:

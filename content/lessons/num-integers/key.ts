@@ -2,10 +2,6 @@ import "server-only";
 import { defineKey } from "@/content/types";
 
 export const key = defineKey({
-  "int-recall": {
-    key: { kind: "number", value: 11 },
-    explanation: "The places from the right are 1, 2, 4 and 8. The 1s sit on 8, 2 and 1, so 1011 in binary is 8 + 2 + 1 = 11.",
-  },
   "int-add": {
     key: { kind: "number", value: 5 },
     explanation: "Start at −7 and move 12 to the right. Seven steps bring you to 0, and the other five to 5.",

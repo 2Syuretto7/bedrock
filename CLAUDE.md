@@ -28,7 +28,7 @@ Run `node scripts/merge-gate.mjs <pr>` to see the gates, and `node scripts/merge
 - `npm run dev`: local development server.
 - `npm run check`: lint, typecheck and unit tests.
 - `npm run build && npm run test:e2e`: production build and Playwright at 375, 1024 and 1440 px. Locally, set `PW_CHANNEL=chrome` to use the installed Chrome.
-- `npm run db:generate`: write a SQL migration after changing `db/schema.ts`. Builds apply migrations (`scripts/migrate.mjs`); previews migrate only their own Neon branch, never production. `npm run db:check` fails if the schema and migrations disagree.
+- `npm run db:generate`: write a SQL migration after changing `db/schema.ts`. Builds apply migrations (`scripts/migrate.mjs`); previews migrate only their own Neon branch, never production. A preview or local database that recorded a branch's migration before it was renumbered after main's catches up first (`db/catch-up.mjs`), so regenerate a migration after merging main rather than editing the old one. `npm run db:check` fails if the schema and migrations disagree.
 - End-to-end tests claim Bedrock afresh in a local database (`tests/e2e/auth.setup.ts`) and run signed in. The server needs `CLAIM_TOKEN_HASH` set to the SHA-256 of `E2E_CLAIM_CODE` (CI sets both).
 
 ## Design rules
@@ -63,3 +63,4 @@ Follow the UI/UX specification. In short:
 - The tutor gives hints only, never a solution, until the learner has solved the question.
 - A lesson builds only on mastered concepts.
 - A lesson is one page in one flow, as in Axiom: an idea, then a question on it just after, then the next idea. No tabs, steps or separate practice pages. Quick questions are marked on the server (`app/(lesson)/lab/actions.ts`), so answer keys and explanations never reach the browser before the learner solves the question. Code questions sit in the flow too: from tablet width up they turn the editor beside the lesson to themselves, and on phones the editor opens inside the question.
+- Every lesson opens with exactly three spaced-repetition review questions on ideas from earlier lessons, no more and no fewer. As in Axiom, each idea has an FSRS memory, the three most faded ideas are chosen (`lib/review.ts`), and each question is freshly generated and never repeated. Lessons do not write their own recall questions. Every idea a lesson teaches needs a generator in `content/lessons/<id>/review.ts` (server only, since each generated question carries its answer); `tests/unit/review.test.ts` checks every generator against real Python.

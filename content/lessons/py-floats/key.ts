@@ -2,11 +2,6 @@ import "server-only";
 import { defineKey } from "@/content/types";
 
 export const key = defineKey({
-  "fl-recall": {
-    key: { kind: "output", expected: "True\nFalse" },
-    explanation:
-      "not binds less tightly than >, so the first line is (not (x > 3)) or (x == 7.0): False or True, which is True. In the second, 7 % 2 == 1 is True but 7 < 5 is False, and and needs both.",
-  },
   "fl-sum": {
     key: { kind: "choice", correct: 1, options: 2 },
     run: "stdout",

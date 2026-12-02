@@ -2,10 +2,6 @@ import "server-only";
 import { defineKey } from "@/content/types";
 
 export const key = defineKey({
-  "var-recall": {
-    key: { kind: "output", expected: "-4 1" },
-    explanation: "`//` rounds down, so −7 // 2 is −4, one step left of −3.5. And 7 is two 3s and 1 more, so 7 % 3 is 1.",
-  },
   "var-trace": {
     key: { kind: "output", expected: "10 6" },
     explanation:

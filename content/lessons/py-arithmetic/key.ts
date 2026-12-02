@@ -2,11 +2,6 @@ import "server-only";
 import { defineKey } from "@/content/types";
 
 export const key = defineKey({
-  "ar-recall": {
-    key: { kind: "output", expected: "3 + 4 = 7" },
-    explanation:
-      "The first value is text, printed as written. The second is a sum, worked out to 7. print puts a space between them.",
-  },
   "ar-division": {
     key: { kind: "output", expected: "3.5\n2.0\n3\n1" },
     explanation:

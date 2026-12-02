@@ -37,11 +37,6 @@ export const lesson = defineLesson({
   ],
   questions: [
     {
-      id: "pp-recall",
-      kind: "number",
-      code: "seconds = 3725\nhours = seconds // 3600\nminutes = seconds % 3600 // 60\nprint(hours, minutes, secs)\n",
-    },
-    {
       id: "pp-builtins",
       kind: "output",
       code: "print(abs(-7), abs(3 - 10))\nprint(max(3, 9, 4), min(3, 9, 4))\nprint(round(3.14159, 2))\n",

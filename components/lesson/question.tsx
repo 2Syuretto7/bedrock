@@ -19,11 +19,12 @@ import { Input } from "@/components/ui/input";
 import { StatusTag } from "@/components/ui/status-tag";
 import type { QuickQuestionSpec } from "@/content/types";
 import type { Answer } from "@/engine/assess/answers";
+import type { ReviewQuestion } from "@/engine/review/types";
 import { activateQuestion, forgetQuestion, reportQuestion } from "@/components/tutor/active-question";
 import { openTutor } from "@/components/tutor/tutor-dock";
 import { Code, CodeBlock } from "./code-block";
 import { useQuestion } from "./lesson-context";
-import { markDone, useDone } from "./progress";
+import { markDone, useDone, type DoneRecord } from "./progress";
 
 /*
  * A question inside the lesson, just after the part it asks about, as in
@@ -39,7 +40,10 @@ import { markDone, useDone } from "./progress";
 
 type Kind = QuickQuestionSpec["kind"];
 
-function modeOf(spec: QuickQuestionSpec): string {
+/** A quick question's shape, whether from a lesson's spec or a generated review. */
+export type QuickShape = ReviewQuestion;
+
+function modeOf(spec: QuickShape): string {
   switch (spec.kind) {
     case "number":
       return spec.code ? "Read the code" : "Quick · a number";
@@ -68,34 +72,43 @@ const QUIET = "text-small text-ink-faint underline-offset-4 hover:text-ink-secon
 /**
  * The frame every question shares, code questions included. As in Axiom,
  * the one tutor on the page talks about the question last turned to, so
- * each question says how it stands, and offers its own way to ask.
+ * each question says how it stands, and offers its own way to ask. Review
+ * questions are generated, not part of the lesson, so the tutor leaves
+ * them alone: they carry their own hints.
  */
 export function QuestionFrame({
   id,
   number,
   total,
+  heading,
   mode,
   done,
   code = false,
+  review = false,
   children,
   onPointerDownCapture,
 }: {
   id: string;
   number: number;
   total: number;
+  /** The label at the top; "Question n of N" unless given. */
+  heading?: string;
   mode: string;
   done: boolean;
   /** A code question: the tutor reads the code in the editor too. */
   code?: boolean;
+  /** A review question from earlier lessons, outside the lesson's own count. */
+  review?: boolean;
   children: ReactNode;
   onPointerDownCapture?: (event: PointerEvent) => void;
 }) {
-  const label = `Question ${number} of ${total}`;
+  const label = heading ?? `Question ${number} of ${total}`;
+  const tutored = !review;
 
   useEffect(() => {
-    reportQuestion(id, { label, finished: done, code });
-  }, [id, label, done, code]);
-  useEffect(() => () => forgetQuestion(id), [id]);
+    if (tutored) reportQuestion(id, { label, finished: done, code });
+  }, [tutored, id, label, done, code]);
+  useEffect(() => (tutored ? () => forgetQuestion(id) : undefined), [tutored, id]);
 
   const askTutor = () => {
     activateQuestion(id);
@@ -106,12 +119,13 @@ export function QuestionFrame({
     <section
       id={`question-${id}`}
       aria-labelledby={`${id}-heading`}
-      data-question={id}
+      data-question={review ? undefined : id}
+      data-review={review ? id : undefined}
       data-done={done ? "true" : undefined}
       className="lesson-frame flex scroll-mt-6 flex-col gap-6 border-t-accent-500"
-      onFocusCapture={() => activateQuestion(id)}
+      onFocusCapture={tutored ? () => activateQuestion(id) : undefined}
       onPointerDownCapture={(event) => {
-        activateQuestion(id);
+        if (tutored) activateQuestion(id);
         onPointerDownCapture?.(event);
       }}
     >
@@ -124,11 +138,13 @@ export function QuestionFrame({
         </Eyebrow>
       </div>
       {children}
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <button type="button" onClick={askTutor} className={QUIET}>
-          Ask the tutor about this question
-        </button>
-      </div>
+      {tutored && (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <button type="button" onClick={askTutor} className={QUIET}>
+            Ask the tutor about this question
+          </button>
+        </div>
+      )}
     </section>
   );
 }
@@ -154,9 +170,55 @@ export function Question({
   children: ReactNode;
 }) {
   const { lessonId, spec, number, total } = useQuestion<Kind>(id, ["number", "expression", "choice", "output"]);
+  const done = useDone(id);
+  return (
+    <QuickQuestion
+      id={id}
+      spec={spec}
+      number={number}
+      total={total}
+      hints={hints}
+      done={done}
+      mark={(answer, shown) => markAnswer(lessonId, id, answer, shown)}
+      onSolved={(record) => markDone(id, record)}
+    >
+      {children}
+    </QuickQuestion>
+  );
+}
+
+/**
+ * A quick question as the learner sees it: the prompt, an answer box,
+ * Check and hints. Who marks it, and where a solved answer is kept, is up
+ * to the caller: a lesson's own questions or the review at its top.
+ */
+export function QuickQuestion({
+  id,
+  spec,
+  number,
+  total,
+  heading,
+  review = false,
+  hints,
+  done,
+  mark,
+  onSolved,
+  children,
+}: {
+  id: string;
+  spec: QuickShape;
+  number: number;
+  total: number;
+  heading?: string;
+  review?: boolean;
+  hints: string[];
+  done: DoneRecord | null;
+  mark: (answer: Answer, hintsShown: number) => Promise<MarkResult>;
+  onSolved: (record: DoneRecord) => void;
+  children: ReactNode;
+}) {
   const kind = spec.kind;
   const formId = useId();
-  const done = useDone(id);
   const [draft, setDraft] = useState<Answer | null>(null);
   const [result, setResult] = useState<MarkResult | null>(null);
   const [shown, setShown] = useState(0);
@@ -175,9 +237,9 @@ export function Question({
     if (locked) return;
     startTransition(async () => {
       try {
-        const marked = await markAnswer(lessonId, id, current, shown);
+        const marked = await mark(current, shown);
         setResult(marked);
-        if (marked.correct) markDone(id, { answer: current, explanation: marked.explanation });
+        if (marked.correct) onSolved({ answer: current, explanation: marked.explanation });
       } catch {
         setResult({ correct: false, message: "The answer could not be checked just now. Try again in a moment." });
       }
@@ -201,7 +263,15 @@ export function Question({
   const explanation = done?.explanation ?? (result?.correct ? result.explanation : undefined);
 
   return (
-    <QuestionFrame id={id} number={number} total={total} mode={modeOf(spec)} done={locked}>
+    <QuestionFrame
+      id={id}
+      number={number}
+      total={total}
+      heading={heading}
+      review={review}
+      mode={modeOf(spec)}
+      done={locked}
+    >
       <form onSubmit={submit} aria-describedby={resultId} className="flex flex-col gap-5">
         <div className="flex flex-col gap-3 text-body text-ink [&_pre]:my-3">{children}</div>
         {code ? <CodeBlock>{code}</CodeBlock> : null}

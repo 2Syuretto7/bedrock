@@ -20,7 +20,6 @@ export const lesson = defineLesson({
   requires: ["num.place-value", "py.operators"],
   revisits: ["num.binary", "py.print"],
   questions: [
-    { id: "int-recall", kind: "number" },
     { id: "int-add", kind: "number" },
     { id: "int-subtract", kind: "number" },
     { id: "int-subtract-negative", kind: "number" },

@@ -2,10 +2,6 @@ import "server-only";
 import { defineKey } from "@/content/types";
 
 export const key = defineKey({
-  "est-recall": {
-    key: { kind: "number", value: 12 },
-    explanation: "84 mod 36 = 12, and 36 mod 12 = 0, so the gcd is 12. From the primes: 84 = 2² × 3 × 7 and 36 = 2² × 3², which share 2² × 3 = 12.",
-  },
   "est-sigfig": {
     key: { kind: "number", value: 0.0034 },
     explanation:

@@ -2,10 +2,6 @@ import "server-only";
 import { defineKey } from "@/content/types";
 
 export const key = defineKey({
-  "de-recall": {
-    key: { kind: "expression", expected: "\\frac{5}{6}", form: "fraction" },
-    explanation: "Multiply by the reciprocal: 3/4 × 10/9 = 30/36, which simplifies to 5/6.",
-  },
   "de-to-decimal": {
     key: { kind: "number", value: 0.875 },
     explanation:

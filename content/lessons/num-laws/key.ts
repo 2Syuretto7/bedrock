@@ -2,10 +2,6 @@ import "server-only";
 import { defineKey } from "@/content/types";
 
 export const key = defineKey({
-  "laws-recall": {
-    key: { kind: "number", value: 5 },
-    explanation: "Subtracting −8 adds 8: −3 − (−8) = −3 + 8 = 5.",
-  },
   "laws-99": {
     key: { kind: "number", value: 4653 },
     explanation: "47 × 99 = 47 × (100 − 1) = 4700 − 47 = 4653, by the distributive law.",
