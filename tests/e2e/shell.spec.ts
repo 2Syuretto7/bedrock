@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const APP_PAGES = ["/lab", "/graph", "/progress", "/career", "/settings", "/kit"];
+const APP_PAGES = ["/lab", "/map", "/progress", "/career", "/settings", "/kit"];
 const ALL_PAGES = ["/", ...APP_PAGES];
 
 async function scrollToBottom(page: Page) {
@@ -63,7 +63,7 @@ test.describe("every page", () => {
   }
 });
 
-const PAGE_LINKS = ["Lab", "Graph", "Progress", "Career", "Settings"];
+const PAGE_LINKS = ["Lab", "Map", "Progress", "Career", "Settings"];
 
 test.describe("consistent pages", () => {
   for (const path of ALL_PAGES) {
@@ -86,7 +86,7 @@ test.describe("consistent pages", () => {
 
   test("every page header names its page as the menu does", async ({ page }) => {
     const eyebrows: Record<string, string> = {
-      "/graph": "Concepts",
+      "/map": "Every idea",
       "/progress": "Mastery",
       "/career": "Jobs",
       "/settings": "Account",
@@ -112,14 +112,14 @@ test.describe("top bar links on tablets and laptops", () => {
   test.skip(({ viewport }) => (viewport?.width ?? 0) < 768, "Phones use Menu");
 
   test("lists every page, marks the current one and navigates", async ({ page }) => {
-    await page.goto("/graph");
+    await page.goto("/map");
     const bar = page.getByTestId("top-bar");
     for (const label of PAGE_LINKS) {
       await expect(bar.getByRole("link", { name: label, exact: true })).toBeVisible();
     }
     await expect(bar.getByRole("link")).toHaveCount(PAGE_LINKS.length + 1);
     await expect(bar.getByRole("button")).toHaveCount(0);
-    await expect(bar.getByRole("link", { name: "Graph", exact: true })).toHaveAttribute("aria-current", "page");
+    await expect(bar.getByRole("link", { name: "Map", exact: true })).toHaveAttribute("aria-current", "page");
 
     await bar.getByRole("link", { name: "Progress", exact: true }).click();
     await expect(page).toHaveURL(/\/progress$/);
@@ -152,7 +152,7 @@ test.describe("menu on phones", () => {
   test.skip(({ viewport }) => (viewport?.width ?? 0) >= 768, "Wider screens show every link");
 
   test("drops the pages down from the top bar, closes with Escape and returns focus", async ({ page }) => {
-    await page.goto("/graph");
+    await page.goto("/map");
     const menuButton = page.getByTestId("top-bar").getByRole("button", { name: "Menu" });
     await menuButton.click();
     const menu = page.getByRole("dialog", { name: "Menu" });
@@ -170,7 +170,7 @@ test.describe("menu on phones", () => {
   });
 
   test("navigates and closes the menu", async ({ page }) => {
-    await page.goto("/graph");
+    await page.goto("/map");
     await page.getByTestId("top-bar").getByRole("button", { name: "Menu" }).click();
     await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: /Career/ }).click();
     await expect(page).toHaveURL(/\/career$/);

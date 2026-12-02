@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 /** Appearance, as in Axiom: dark by default, light on request, or matching the device. */
 
-const PAGES = ["/", "/lab", "/graph", "/progress", "/career", "/settings", "/kit"];
+const PAGES = ["/", "/lab", "/map", "/progress", "/career", "/settings", "/kit"];
 
 test.describe("appearance", () => {
   test("switches to light, remembers it, and back to dark", async ({ page }) => {
@@ -16,7 +16,7 @@ test.describe("appearance", () => {
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(255, 255, 255)");
 
     // Applied before the first paint on the next page, with no flash of dark.
-    await page.goto("/graph");
+    await page.goto("/map");
     await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
 
     await page.goto("/settings");

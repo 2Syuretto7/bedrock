@@ -40,6 +40,7 @@ const PYTHON: Module[] = modules(
   { 1: "parallel", 2: "parallel", 3: "parallel", 4: "parallel", 5: "parallel" },
 );
 PYTHON[0].lessons = ["py-first-program", "py-arithmetic", "py-variables", "py-text", "py-errors", "py-programs"];
+PYTHON[1].lessons = ["py-booleans", "py-floats", "py-indexing", "py-methods", "py-types"];
 // Written early, as the workbench's first sample. It joins the sequence when
 // its module is written, after functions, lists and errors.
 PYTHON[4].lessons = ["mean-of-a-list"];
@@ -68,6 +69,7 @@ MATHS[0].lessons = [
   "num-primes",
   "num-estimation",
 ];
+MATHS[1].lessons = ["num-fractions", "num-fraction-arithmetic", "num-decimals", "num-ratios", "num-percentages"];
 
 export const TRACKS: Track[] = [
   {
@@ -314,6 +316,16 @@ export const SEQUENCE: string[] = [
   "num-primes",
   "py-programs",
   "num-estimation",
+  "py-booleans",
+  "num-fractions",
+  "py-floats",
+  "num-fraction-arithmetic",
+  "py-indexing",
+  "num-decimals",
+  "py-methods",
+  "num-ratios",
+  "py-types",
+  "num-percentages",
 ];
 
 export function allModules(): Module[] {

@@ -30,7 +30,11 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // Spending moved into Settings, where the caps are.
-    return [{ source: "/costs", destination: "/settings#spending", permanent: true }];
+    return [
+      { source: "/costs", destination: "/settings#spending", permanent: true },
+      // The Graph is called the Map, as in Axiom.
+      { source: "/graph", destination: "/map", permanent: true },
+    ];
   },
   async headers() {
     return [
