@@ -1,0 +1,137 @@
+import "server-only";
+import { written } from "@/engine/learn/items";
+
+/** The questions written for The laws of arithmetic, each served as written. */
+export const questions = [
+  written({
+    id: "laws-99",
+    concept: "num.laws",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "laws-99",
+    prompt: "Work out $47 \\times 99$ without long multiplication.",
+    question: { kind: "number" },
+    key: { kind: "number", value: 4653 },
+    explanation: "47 × 99 = 47 × (100 − 1) = 4700 − 47 = 4653, by the distributive law.",
+    hints: ["Write 99 as 100 − 1.", "Multiply 47 by each part, then subtract."],
+  }),
+  written({
+    id: "laws-25",
+    concept: "num.laws",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 40,
+    slot: "laws-99",
+    prompt: "Work out $25 \\times 36$ in your head.",
+    question: { kind: "number" },
+    key: { kind: "number", value: 900 },
+    explanation: "36 = 4 × 9, so 25 × 36 = 25 × (4 × 9) = (25 × 4) × 9 = 100 × 9 = 900, by the associative law.",
+    hints: ["Which number makes 100 with 25?", "Split 36 into a product that contains it."],
+  }),
+  written({
+    id: "laws-expand",
+    concept: "num.laws",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 40,
+    slot: "laws-expand",
+    prompt: "Expand $3(2a - 5)$. Leave no brackets in your answer.",
+    question: { kind: "expression" },
+    key: { kind: "expression", expected: "6a-15", form: "expanded" },
+    explanation: "The distributive law multiplies each term in the bracket by 3: 3 × 2a − 3 × 5 = 6a − 15.",
+    hints: ["Multiply each term inside the bracket by 3.", "Keep the minus sign with the 5."],
+  }),
+  written({
+    id: "laws-which-law",
+    concept: "num.sign-proof",
+    mode: "reasoning",
+    difficulty: 0.5,
+    slot: "laws-which-law",
+    prompt: "In the proof, which law takes the second line, $(-1) \\times \\big(1 + (-1)\\big)$, to the third?",
+    question: {
+      kind: "choice",
+      options: [
+        "The commutative law",
+        "The associative law",
+        "The distributive law",
+        "Zero times anything is zero",
+      ],
+    },
+    key: { kind: "choice", correct: 2, options: 4 },
+    explanation: "Multiplying (−1) by the sum 1 + (−1) and splitting it into (−1) × 1 + (−1) × (−1) is the distributive law, a(b + c) = ab + ac, with a = −1, b = 1 and c = −1.",
+    hints: [
+      "Compare the line before with the line after.",
+      "A product of one number with a sum became a sum of two products.",
+    ],
+  }),
+  written({
+    id: "laws-order",
+    concept: "num.order-of-operations",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 40,
+    slot: "laws-order",
+    prompt: "Work out $8 - 2 \\times 3 + 4^2 \\div 2$.",
+    question: { kind: "number" },
+    key: { kind: "number", value: 10 },
+    explanation: "Powers first: 4² = 16. Then multiplication and division: 2 × 3 = 6 and 16 ÷ 2 = 8. Then from the left: 8 − 6 + 8 = 10.",
+    hints: [
+      "Do the power first, then the multiplication and division.",
+      "Finish with addition and subtraction from the left.",
+    ],
+  }),
+  written({
+    id: "laws-squares",
+    concept: "num.order-of-operations",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 30,
+    slot: "laws-order",
+    prompt: "Work out $-3^2 + (-3)^2$.",
+    question: { kind: "number" },
+    key: { kind: "number", value: 0 },
+    explanation: "−3² means −(3²) = −9, because the power comes before the minus sign. (−3)² = 9. So the sum is −9 + 9 = 0.",
+    hints: [
+      "In −3², does the minus or the power come first?",
+      "In (−3)², the bracket makes the whole of −3 the base.",
+    ],
+  }),
+  written({
+    id: "laws-associative",
+    concept: "num.laws",
+    mode: "reasoning",
+    difficulty: 0.5,
+    slot: "laws-associative",
+    prompt: "Which of these operations is associative for all numbers?",
+    question: { kind: "choice", options: ["Subtraction", "Division", "Multiplication", "Raising to a power"] },
+    key: { kind: "choice", correct: 2, options: 4 },
+    explanation: "(ab)c = a(bc) for all numbers. The others fail: (8 − 4) − 2 = 2 but 8 − (4 − 2) = 6; (8 ÷ 4) ÷ 2 = 1 but 8 ÷ (4 ÷ 2) = 4; (2³)² = 64 but 2^(3²) = 512.",
+    hints: ["Test each with 8, 4 and 2, grouped both ways.", "Only one gives the same answer both ways."],
+  }),
+  written({
+    id: "laws-python",
+    concept: "num.order-of-operations",
+    mode: "reasoning",
+    difficulty: 0.5,
+    slot: "laws-associative",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `print(8 - 4 - 2)
+print(2 ** 3 ** 2)
+print((2 ** 3) ** 2)
+print(100 / 10 / 5)
+`,
+    },
+    key: {
+      kind: "output",
+      expected: `2
+512
+64
+2.0`,
+    },
+    explanation: "Subtraction and division go from the left: (8 − 4) − 2 = 2 and (100 / 10) / 5 = 2.0, a float because of /. Powers go from the right, so 2 ** 3 ** 2 is 2 ** 9 = 512, while the brackets make (2 ** 3) ** 2 = 8 ** 2 = 64.",
+    hints: ["- and / are worked out from the left.", "** is worked out from the right."],
+  }),
+];

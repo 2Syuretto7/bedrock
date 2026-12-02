@@ -5,9 +5,10 @@
  * nothing here ever stops a call for spending.
  */
 import { describe, expect, it } from "vitest";
+import { bankTemplate } from "@/content/bank";
 import { LESSONS } from "@/content/lessons";
-import { KEYS } from "@/content/lessons/keys";
-import type { QuickKey } from "@/content/types";
+import { isCode, type CodeItem, type QuickItem } from "@/engine/learn/items";
+import { seeded } from "@/engine/review/random";
 import { callClaude, type Meter, type UsageRow } from "@/lib/ai/call";
 import { codeLeak, COPIED_RUN, flatten, SOLUTION_LINE } from "@/lib/tutor/guard";
 import { allowedLevel, canSolveAlone, type LadderState } from "@/lib/tutor/ladder";
@@ -33,8 +34,14 @@ import { replayClient, type Fixture } from "./support/anthropic-replay";
 // ---------------------------------------------------------------------------
 // A real question: "var-update" in Names and values, whose answer is 30.
 
+function written<T extends QuickItem | CodeItem>(id: string, code: T extends CodeItem ? true : false): T {
+  const item = bankTemplate(id)?.make(seeded(1));
+  if (!item || isCode(item) !== code) throw new Error(`${id} is not that kind of question in the bank`);
+  return item as T;
+}
+
 const lesson = LESSONS["py-variables"];
-const updateKey = KEYS["py-variables"]["var-update"] as QuickKey;
+const updateKey = written<QuickItem>("var-update", false);
 const question: QuestionMaterial = {
   prompt: "What value does `x` hold at the end?\n```python\nx = 5\nx = x + 1\nx = x * x\nx -= 6\n```",
   kind: "number",
@@ -43,14 +50,14 @@ const question: QuestionMaterial = {
   hints: ["Write down the value of `x` after each line."],
 };
 
-const celsiusSolution = (KEYS["py-variables"]["var-write-celsius"] as { solution: string }).solution;
-const celsiusSpec = lesson.questions.find((q) => q.id === "var-write-celsius")!;
+const celsius = written<CodeItem>("var-write-celsius", true);
+const celsiusSolution = celsius.solution;
 const codeQuestion: QuestionMaterial = {
   prompt: "Convert `celsius` to Fahrenheit.",
   kind: "code",
   key: null,
   solution: celsiusSolution,
-  starterCode: celsiusSpec.kind === "code" ? celsiusSpec.starterCode : "",
+  starterCode: celsius.question.starterCode,
   hints: [],
 };
 
@@ -180,9 +187,8 @@ describe("the code half of the leak guard", () => {
   });
 
   it("catches the correct option of a choice", () => {
-    const names = lesson.questions.find((q) => q.id === "var-names")!;
-    const options = names.kind === "choice" ? names.options : [];
-    const k = KEYS["py-variables"]["var-names"] as QuickKey;
+    const k = written<QuickItem>("var-names", false);
+    const options = k.question.kind === "choice" ? k.question.options : [];
     expect(codeLeak("I would go with `learning_rate`.", { answer: k.key, options, solution: k.explanation })).toBe(
       "quotes the correct option",
     );

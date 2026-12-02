@@ -1,7 +1,7 @@
 import { Definition, Example, Gap, Picture } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
-import { Question } from "@/components/lesson/question";
 import { Tex, TexBlock } from "@/components/maths/tex";
+import { Slot } from "@/components/lesson/slot";
 
 /** Multiples of b as fence posts on the number line, with a falling between two of them. */
 function FencePosts() {
@@ -73,9 +73,7 @@ export default function Body() {
         <Tex>{"a"}</Tex> is, which is at least 0 and less than the gap <Tex>{"b"}</Tex>. And there is only one such
         post, so only one pair.
       </p>
-      <Question id="div-remainder" hints={["Find the largest multiple of 7 that is at most 100.", "The remainder is what is left above it."]}>
-        <p>What is the remainder when 100 is divided by 7?</p>
-      </Question>
+      <Slot id="div-remainder" />
 
       <h2 className="text-h4">Negative numbers, and Python&apos;s choice</h2>
       <p>
@@ -90,14 +88,7 @@ export default function Body() {
         forced: it is the post at or below <Code>a</Code>, which means rounding down, even when that is away from zero.
         Python also has <Code>divmod(a, b)</Code>, which returns both numbers at once.
       </p>
-      <Question id="div-negative" hints={["Find the multiple of 5 at or below −17.", "The remainder is how far −17 is above that multiple."]}>
-        <p>
-          Using the theorem, what is the remainder when <Tex>{"-17"}</Tex> is divided by 5?
-        </p>
-      </Question>
-      <Question id="div-python" hints={["Which multiple of 2 is at or below −7?", "divmod gives the quotient and then the remainder."]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="div-negative" />
       <Gap>
         <p>
           Not every language agrees. In C, Java and JavaScript, <Code>-7 % 2</Code> is <Code>-1</Code>, because their
@@ -106,11 +97,7 @@ export default function Body() {
           is the theorem&apos;s.
         </p>
       </Gap>
-      <Question id="div-identity" hints={["Think of a = qb + r.", "Which of these is the theorem, written in Python?"]}>
-        <p>
-          Which of these is true for every int <Code>a</Code> and every positive int <Code>b</Code>?
-        </p>
-      </Question>
+      <Slot id="div-identity" />
 
       <h2 className="text-h4">Divisibility</h2>
       <p>
@@ -134,14 +121,7 @@ export default function Body() {
         same holds for 3. And it is a fact about base ten: in base <Tex>{"b"}</Tex>, the same trick works for{" "}
         <Tex>{"b - 1"}</Tex>.
       </p>
-      <Question id="div-digit-sum" hints={["Add the digits.", "If the sum is still large, divide it by 9 or add its digits again."]}>
-        <p>What is the remainder when 8,374 is divided by 9?</p>
-      </Question>
-      <Question id="div-missing-digit" hints={["The digit sum must be a multiple of 9.", "Which multiple of 9 can 13 + d reach with d from 0 to 9?"]}>
-        <p>
-          The four-digit number 4<Tex>{"d"}</Tex>72 is divisible by 9. What is the digit <Tex>{"d"}</Tex>?
-        </p>
-      </Question>
+      <Slot id="div-digit-sum" />
 
       <h2 className="text-h4">Clock arithmetic</h2>
       <p>
@@ -156,9 +136,7 @@ export default function Body() {
           , so 1,000 days from Wednesday is the same weekday as 6 days from Wednesday: Tuesday.
         </p>
       </Example>
-      <Question id="div-clock" hints={["Add the hours, then find the remainder on division by 12."]}>
-        <p>A 12-hour clock shows 9 o&apos;clock. What does it show 100 hours later? Give the hour as a number.</p>
-      </Question>
+      <Slot id="div-clock" />
       <p>
         The powerful fact is that remainders can be added and multiplied on their own: the remainder of a sum or a
         product depends only on the remainders of the parts. To see why for a product, write{" "}
@@ -166,14 +144,7 @@ export default function Body() {
         <Tex>{"rs"}</Tex> has a factor of <Tex>{"n"}</Tex>. So you can reduce at every step and never handle a big
         number at all.
       </p>
-      <Question
-        id="div-last-digit"
-        hints={["The last digit is the remainder mod 10.", "Work out the last digits of 7, 7², 7³, 7⁴, … using only last digits, and look for a cycle."]}
-      >
-        <p>
-          What is the last digit of <Tex>{"7^{100}"}</Tex>?
-        </p>
-      </Question>
+      <Slot id="div-last-digit" />
 
       <h2 className="text-h4">What this opens</h2>
       <p>

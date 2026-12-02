@@ -1,8 +1,8 @@
 import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
-import { Question } from "@/components/lesson/question";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { BitToggles } from "@/components/viz/bit-toggles";
+import { Slot } from "@/components/lesson/slot";
 
 /** Maths 1, lesson 1: place value in base ten, two and sixteen. */
 export default function Body() {
@@ -43,17 +43,7 @@ export default function Body() {
         <Tex>{"10^2 = 100"}</Tex>, and step right twice: 100, then 10, then 1. The exponent fell by one each time, from
         2 to 1 to 0, and the value landed on 1. Nothing else would keep the pattern.
       </p>
-      <Question id="pv-digit" hints={["Count the places from the right: ones, tens, hundreds, and so on.", "The digit is worth its value times the size of its place."]}>
-        <p>In the number 47,302, how much is the digit 7 worth?</p>
-      </Question>
-      <Question
-        id="pv-expanded"
-        hints={["Which places are missing from the sum? They still need a digit.", "Write the digits from the ten-thousands place down to the ones."]}
-      >
-        <p>
-          Write <Tex>{"3 \\times 10^4 + 5 \\times 10^2 + 9"}</Tex> as an ordinary number.
-        </p>
-      </Question>
+      <Slot id="pv-digit" />
 
       <h2 className="text-h4">Any base</h2>
       <p>
@@ -92,14 +82,7 @@ export default function Body() {
           and 2. So <Tex>{"10110_2 = 16 + 4 + 2 = 22"}</Tex>.
         </p>
       </Example>
-      <Question
-        id="pv-binary-read"
-        hints={["Write the place values above the bits, starting with 1 on the right.", "Add the places where the bit is 1."]}
-      >
-        <p>
-          What is <Tex>{"101101_2"}</Tex> in decimal?
-        </p>
-      </Question>
+      <Slot id="pv-binary-read" />
       <p>
         To go the other way, take away the largest power of two that fits, then the largest that fits what is left, and
         so on. Each power you use is a 1; each you skip is a 0.
@@ -117,9 +100,7 @@ export default function Body() {
         the right, so the next bit is now last. Repeat: write down whether each number is odd, halve, and read the bits
         from the last one you wrote to the first. You will meet this again when you learn division with remainders.
       </p>
-      <Question id="pv-binary-write" hints={["Which powers of two add up to 13?", "Mark each power from 8 down to 1 with a 1 if you used it and a 0 if not."]}>
-        <p>Write 13 in binary. Type the bits only, such as 101.</p>
-      </Question>
+      <Slot id="pv-binary-write" />
 
       <h2 className="text-h4">How many values fit</h2>
       <p>
@@ -133,14 +114,7 @@ export default function Body() {
         largest is 255: that is the byte&apos;s limit, and it is the same reason three decimal digits go up to 999 and
         not 1000. Try it in the bits above.
       </p>
-      <Question id="pv-byte-max" hints={["Switch every bit on.", "Or: how many patterns are there, and where does counting start?"]}>
-        <p>What is the largest whole number 8 bits can hold?</p>
-      </Question>
-      <Question id="pv-sixteen-bits" hints={["Each extra bit doubles the number of patterns.", "Work out 2 to the power 16, perhaps as 256 times 256."]}>
-        <p>
-          A number format used for model weights, fp16, has 16 bits. How many different bit patterns can 16 bits make?
-        </p>
-      </Question>
+      <Slot id="pv-byte-max" />
 
       <h2 className="text-h4">Hexadecimal</h2>
       <p>
@@ -157,11 +131,7 @@ export default function Body() {
           grey that is nearly black.
         </p>
       </Example>
-      <Question id="pv-hex" hints={["In base sixteen, the places are 16 and 1.", "A stands for ten."]}>
-        <p>
-          What is <Tex>{"2A_{16}"}</Tex> in decimal?
-        </p>
-      </Question>
+      <Slot id="pv-hex" />
 
       <h2 className="text-h4">Bases in Python</h2>
       <p>
@@ -173,12 +143,7 @@ export default function Body() {
       <CodeBlock>{`print(0b11111111)   # 255
 print(0xff)         # 255
 print(65_536)       # 65536`}</CodeBlock>
-      <Question id="pv-literals" hints={["Convert each one to decimal.", "Underscores in a number are ignored."]}>
-        <p>What does this program print?</p>
-      </Question>
-      <Question id="pv-binary-sum" hints={["What number is 0b100?", "print shows numbers in decimal, whatever base they were written in."]}>
-        <p>What does this print?</p>
-      </Question>
+      <Slot id="pv-literals" />
 
       <h2 className="text-h4">Where it breaks</h2>
       <Gap>
@@ -188,9 +153,7 @@ print(65_536)       # 65536`}</CodeBlock>
           zero, such as 012, as base eight, so <Code>012</Code> meant ten. Python 3 refuses to guess.
         </p>
       </Gap>
-      <Question id="pv-leading-zero" hints={["Is a leading zero allowed in a decimal number in Python 3?"]}>
-        <p>What happens when this runs?</p>
-      </Question>
+      <Slot id="pv-leading-zero" />
 
       <h2 className="text-h4">What this opens</h2>
       <p>

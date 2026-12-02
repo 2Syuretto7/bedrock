@@ -5,9 +5,8 @@ import { Suspense } from "react";
 import { StatusLabel } from "@/components/map/status";
 import { ButtonLink } from "@/components/ui/button";
 import { PageHeader, SectionTitle } from "@/components/ui/page";
-import { conceptDetail, conceptIds, type ConceptDetail, type Connection } from "@/lib/map";
-import { lessonProgress } from "@/lib/progress";
-import { conceptMemories } from "@/lib/review";
+import { standing } from "@/lib/learn/standing";
+import { conceptDetail, conceptIds, NO_STANDING, type ConceptDetail, type Connection } from "@/lib/map";
 
 /*
  * One idea, as Axiom's concept page: where the learner stands with it, what
@@ -19,7 +18,7 @@ export function generateStaticParams() {
   return conceptIds().map((conceptId) => ({ conceptId }));
 }
 
-const titleOf = (id: string) => conceptDetail(id, {})?.title ?? null;
+const titleOf = (id: string) => conceptDetail(id, NO_STANDING)?.title ?? null;
 
 export async function generateMetadata({ params }: PageProps<"/map/[conceptId]">): Promise<Metadata> {
   return { title: titleOf((await params).conceptId) ?? "Concept" };
@@ -68,8 +67,7 @@ function Memory({ idea }: { idea: ConceptDetail }) {
 }
 
 async function Concept({ id }: { id: string }) {
-  const [progress, memories] = await Promise.all([lessonProgress(), conceptMemories()]);
-  const idea = conceptDetail(id, progress, { memories, now: new Date() });
+  const idea = conceptDetail(id, await standing());
   if (!idea) notFound();
   return (
     <article data-idea={idea.id}>

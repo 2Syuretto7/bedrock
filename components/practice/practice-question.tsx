@@ -1,0 +1,602 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import {
+  answerPracticeItem,
+  recordPracticeCodeRun,
+  reportPracticeProblem,
+  showPracticeHint,
+  showPracticeSolution,
+} from "@/app/(lesson)/lab/actions";
+import { Code, CodeBlock } from "@/components/lesson/code-block";
+import { EditorSlot, turnEditorOnClick } from "@/components/lesson/code-question";
+import { MathsField } from "@/components/maths/maths-field";
+import { activateQuestion, forgetQuestion, reportQuestion } from "@/components/tutor/active-question";
+import { openTutor } from "@/components/tutor/tutor-state";
+import { Button } from "@/components/ui/button";
+import { Eyebrow } from "@/components/ui/eyebrow";
+import { Input } from "@/components/ui/input";
+import { StatusTag } from "@/components/ui/status-tag";
+import { useWorkbench, type TestRun } from "@/components/workbench/workbench";
+import type { Answer } from "@/engine/assess/answers";
+import type { CodeTask } from "@/engine/learn/items";
+import type { ReviewQuestion } from "@/engine/review/types";
+import type { QuestionView, SolutionView } from "@/lib/learn/view";
+
+/*
+ * One practice question in the flow of a lesson, as Axiom's: a mono label,
+ * whether it is quick (timed) or slow, the prompt, an answer box and Check.
+ * Answers are marked on the server; hints come one at a time from the
+ * server and cost a little credit; after a first answer the worked solution
+ * can be shown; a faulty question can be reported and set aside. Only the
+ * first answer to a quick question counts. A code question is written in
+ * the editor and counts once, when every test passes.
+ */
+
+/** Plain text with `code` between backticks. */
+export function InlineCode({ text }: { text: string }) {
+  return (
+    <>
+      {text.split("`").map((part, index) =>
+        index % 2 === 1 ? <Code key={index}>{part}</Code> : <Fragment key={index}>{part}</Fragment>,
+      )}
+    </>
+  );
+}
+
+/** Rendered on the server by renderMarkdown, which escapes raw HTML. */
+function Html({ html, className }: { html: string; className?: string }) {
+  return <div className={className} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+const QUIET = "text-small text-ink-faint underline-offset-4 hover:text-ink-secondary hover:underline";
+
+/**
+ * Counts the time a question is on screen, so a quick question is timed
+ * from when it can be read, not from when the page opened, as in Axiom.
+ */
+function useTimeOnScreen(ref: RefObject<HTMLElement | null>, active: boolean) {
+  const time = useRef({ total: 0, since: null as number | null });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !active || typeof IntersectionObserver === "undefined") return;
+    const t = time.current;
+    const observer = new IntersectionObserver(
+      ([e]) => {
+        const half = e.intersectionRect.height >= (e.rootBounds?.height ?? innerHeight) / 2;
+        const inView = e.intersectionRatio >= 0.5 || half;
+        if (inView && t.since === null) t.since = performance.now();
+        if (!inView && t.since !== null) {
+          t.total += performance.now() - t.since;
+          t.since = null;
+        }
+      },
+      { threshold: [0, 0.25, 0.5, 0.75, 1], rootMargin: "0px 0px -20% 0px" },
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      if (t.since !== null) {
+        t.total += performance.now() - t.since;
+        t.since = null;
+      }
+    };
+  }, [ref, active]);
+  return () => {
+    const t = time.current;
+    const ms = t.total + (t.since === null ? 0 : performance.now() - t.since);
+    return ms > 0 ? Math.round(ms) : null;
+  };
+}
+
+function modeLine(view: QuestionView): string {
+  if (view.question.kind === "code") return "Slow · write the code";
+  return view.mode === "fluency" ? `Quick · about ${view.seconds ?? 30} s` : "Slow · take your time";
+}
+
+/** What every question does around its answer: hints, solution, report, and the tutor. */
+function useQuestionState(view: QuestionView) {
+  const router = useRouter();
+  const [hints, setHints] = useState(view.hints);
+  const [attempts, setAttempts] = useState(view.attempts);
+  const [solution, setSolution] = useState<SolutionView | null>(view.solution);
+  const [solved, setSolved] = useState(view.solved);
+  const [voided, setVoided] = useState(view.voided);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  // Finished before the page was drawn: say how it went, since the result is not on show.
+  const [earlier] = useState(view.solved || view.revealed || view.voided);
+  const done = solution !== null || voided;
+  const over = done || view.closed;
+
+  // The tutor talks about the question last turned to, so it needs to know how each stands.
+  useEffect(() => {
+    reportQuestion(view.instanceId, { label: view.label, finished: done, code: view.question.kind === "code" });
+  }, [view.instanceId, view.label, done, view.question.kind]);
+  useEffect(() => () => forgetQuestion(view.instanceId), [view.instanceId]);
+
+  /** Finishing a question moves the page on: the count and, at the end, the summary. */
+  const finished = () => startTransition(() => router.refresh());
+
+  const hint = () =>
+    startTransition(async () => {
+      const r = await showPracticeHint(view.instanceId);
+      if (r.ok) setHints(r.hints);
+      else setNotice(r.message);
+    });
+
+  const reveal = () =>
+    startTransition(async () => {
+      const r = await showPracticeSolution(view.instanceId);
+      if (r.ok) {
+        setSolution(r.solution);
+        finished();
+      } else setNotice(r.message);
+    });
+
+  const report = (note: string) =>
+    startTransition(async () => {
+      const r = await reportPracticeProblem(view.instanceId, note);
+      if (r.ok) {
+        setVoided(true);
+        finished();
+      } else setNotice(r.message);
+    });
+
+  return {
+    hints,
+    attempts,
+    setAttempts,
+    solution,
+    setSolution,
+    solved,
+    setSolved,
+    voided,
+    notice,
+    setNotice,
+    pending,
+    earlier,
+    done,
+    over,
+    finished,
+    hint,
+    reveal,
+    report,
+  };
+}
+
+type State = ReturnType<typeof useQuestionState>;
+
+/** The frame every practice question shares, quick or code. */
+function Frame({
+  view,
+  state,
+  frame,
+  children,
+  onPointerDownCapture,
+}: {
+  view: QuestionView;
+  state: State;
+  frame: RefObject<HTMLElement | null>;
+  children: ReactNode;
+  onPointerDownCapture?: (event: PointerEvent) => void;
+}) {
+  const [reporting, setReporting] = useState(false);
+  const [note, setNote] = useState("");
+  const { over, voided, done, solution, solved, earlier, notice } = state;
+  const askTutor = () => {
+    activateQuestion(view.instanceId);
+    openTutor();
+  };
+  const id = view.instanceId;
+
+  return (
+    <section
+      ref={frame}
+      id={`question-${id}`}
+      aria-labelledby={`${id}-heading`}
+      data-question={id}
+      data-template={view.templateId}
+      data-review={view.review ? "true" : undefined}
+      data-done={done ? "true" : undefined}
+      className="lesson-frame flex scroll-mt-6 flex-col gap-6 border-t-accent-500"
+      onFocusCapture={() => activateQuestion(id)}
+      onPointerDownCapture={(event) => {
+        activateQuestion(id);
+        onPointerDownCapture?.(event);
+      }}
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h3
+          id={`${id}-heading`}
+          tabIndex={-1}
+          data-part="block-label"
+          className="font-mono text-mono-label font-normal text-ink-faint uppercase outline-none"
+        >
+          {view.label}
+        </h3>
+        <Eyebrow as="span" className="text-ink-secondary">
+          {modeLine(view)}
+        </Eyebrow>
+      </div>
+
+      {children}
+
+      {notice ? (
+        <p role="status" className="text-small text-ink-secondary">
+          {notice}
+        </p>
+      ) : null}
+
+      {state.hints.length > 0 && !done ? (
+        <ol aria-label="Hints" className="flex flex-col gap-3 border-t border-hairline pt-5">
+          {state.hints.map((h, index) => (
+            <li key={index} className="flex flex-col gap-1 text-body text-ink-secondary sm:flex-row sm:gap-3">
+              <span className="shrink-0 font-mono text-mono-label text-ink-faint uppercase sm:pt-1">Hint {index + 1}</span>
+              <span>
+                <InlineCode text={h} />
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+
+      {voided ? (
+        <p role="status" data-testid="reported" className="max-w-measure border-t border-hairline pt-5 text-body text-ink-secondary">
+          Thank you. This question is set aside, and your answers to it no longer count.
+        </p>
+      ) : solution ? (
+        <div data-testid="solution" className="flex flex-col gap-3 border-t border-accent-500 pt-5">
+          <div className="flex flex-wrap items-center gap-3">
+            <Eyebrow>{solved ? "Solution" : "Worked solution"}</Eyebrow>
+            {earlier ? (
+              <StatusTag status={solved ? "passed" : "idle"}>
+                {solved ? (view.rightFirstTime ? "Right first time" : "Solved") : "Solution shown"}
+              </StatusTag>
+            ) : null}
+          </div>
+          {solution.kind === "quick" ? (
+            <>
+              <Html html={solution.answerHtml} className="text-body text-ink [&_p]:my-0 [&_pre]:my-2" />
+              <p className="text-body text-ink">
+                <InlineCode text={solution.explanation} />
+              </p>
+            </>
+          ) : (
+            <CodeBlock>{solution.code}</CodeBlock>
+          )}
+        </div>
+      ) : view.closed ? (
+        <p data-testid="unanswered" className="border-t border-hairline pt-5 text-body text-ink-secondary">
+          Not answered: this practice ended before it was.
+        </p>
+      ) : null}
+
+      {reporting && !over ? (
+        <form
+          className="flex flex-col gap-3 border-t border-hairline pt-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            state.report(note);
+            setReporting(false);
+          }}
+        >
+          <label htmlFor={`${id}-report`} className="block font-mono text-mono-label text-ink-faint uppercase">
+            What is wrong with this question? (optional)
+          </label>
+          <textarea
+            id={`${id}-report`}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            rows={2}
+            maxLength={2000}
+            className="block w-full resize-y border border-input bg-transparent px-3 py-2.5 text-body text-ink placeholder:text-disabled sm:text-small"
+          />
+          <div className="flex flex-wrap items-center gap-3">
+            <Button type="submit" variant="secondary" disabled={state.pending}>
+              Report and set it aside
+            </Button>
+            <Button type="button" variant="tertiary" onClick={() => setReporting(false)}>
+              Cancel
+            </Button>
+          </div>
+        </form>
+      ) : null}
+
+      {!voided || (!over && !reporting) ? (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          {!voided ? (
+            <button type="button" onClick={askTutor} className={QUIET}>
+              Ask the tutor about this question
+            </button>
+          ) : null}
+          {!over && !reporting ? (
+            <button type="button" onClick={() => setReporting(true)} className={QUIET}>
+              Report a problem
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+/** The buttons beside Check: hints, and once answered, the solution. */
+function HelpButtons({ state, attempted, total }: { state: State; attempted: boolean; total: number }) {
+  if (state.over) return null;
+  return (
+    <>
+      {state.hints.length < total ? (
+        <Button type="button" variant="secondary" onClick={state.hint} disabled={state.pending}>
+          {state.hints.length === 0 ? "Hint" : `Another hint (${state.hints.length + 1} of ${total})`}
+        </Button>
+      ) : null}
+      {attempted ? (
+        <Button type="button" variant="secondary" onClick={state.reveal} disabled={state.pending}>
+          Show solution
+        </Button>
+      ) : null}
+    </>
+  );
+}
+
+function initialDraft(kind: ReviewQuestion["kind"], answer: Answer | null): Answer {
+  if (answer?.kind === kind) return answer;
+  if (kind === "number") return { kind: "number", text: "" };
+  if (kind === "expression") return { kind: "expression", latex: "" };
+  if (kind === "output") return { kind: "output", text: "" };
+  return { kind: "choice", selected: -1 };
+}
+
+type Result = { correct: boolean; message: string };
+
+function QuickQuestion({ view, question }: { view: QuestionView; question: ReviewQuestion }) {
+  const state = useQuestionState(view);
+  const frame = useRef<HTMLElement>(null);
+  const formId = useId();
+  const [draft, setDraft] = useState<Answer | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const elapsed = useTimeOnScreen(frame, !state.over);
+  const current = draft ?? initialDraft(question.kind, view.answer);
+  const locked = state.over;
+  const resultId = `${formId}-result`;
+  const code = "code" in question ? question.code : undefined;
+
+  const edit = (next: Answer) => {
+    setDraft(next);
+    if (result && !result.correct) setResult(null);
+  };
+
+  const check = async () => {
+    if (locked || state.pending) return;
+    const r = await answerPracticeItem(view.instanceId, current, elapsed());
+    if (!r.ok) {
+      setResult({ correct: false, message: r.message });
+      return;
+    }
+    state.setAttempts((n) => n + 1);
+    setResult(r.result);
+    if (r.solved) {
+      state.setSolved(true);
+      state.setSolution(r.solution);
+      state.finished();
+    }
+  };
+
+  const [checking, startChecking] = useTransition();
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    startChecking(check);
+  };
+
+  // In a typed-out answer, Enter starts a new line; Ctrl+Enter checks it.
+  const onOutputKey = (event: KeyboardEvent) => {
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      startChecking(check);
+    }
+  };
+
+  return (
+    <Frame view={view} state={state} frame={frame}>
+      <form onSubmit={submit} aria-describedby={resultId} className="flex flex-col gap-5">
+        <Html html={view.promptHtml} className="flex flex-col gap-3 text-body text-ink [&_p]:my-0 [&_pre]:my-3" />
+        {code ? <CodeBlock>{code}</CodeBlock> : null}
+
+        {current.kind === "number" ? (
+          <div className="flex max-w-[240px] flex-col gap-2">
+            <label htmlFor={`${formId}-number`} className="block font-mono text-mono-label text-ink-faint uppercase">
+              Your answer
+            </label>
+            <Input
+              id={`${formId}-number`}
+              inputMode="decimal"
+              autoComplete="off"
+              value={current.text}
+              readOnly={locked}
+              aria-invalid={result?.correct === false ? true : undefined}
+              aria-describedby={resultId}
+              onChange={(event) => edit({ kind: "number", text: event.target.value })}
+            />
+          </div>
+        ) : null}
+
+        {current.kind === "output" ? (
+          <div className="flex flex-col gap-2">
+            <label htmlFor={`${formId}-output`} className="block font-mono text-mono-label text-ink-faint uppercase">
+              What it prints
+            </label>
+            <textarea
+              id={`${formId}-output`}
+              rows={3}
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
+              autoComplete="off"
+              value={current.text}
+              readOnly={locked}
+              aria-invalid={result?.correct === false ? true : undefined}
+              aria-describedby={resultId}
+              onKeyDown={onOutputKey}
+              onChange={(event) => edit({ kind: "output", text: event.target.value })}
+              className="min-h-24 w-full resize-y border border-input bg-transparent px-3 py-2.5 font-mono text-log text-ink transition-colors placeholder:text-ink-faint hover:border-control-hover aria-invalid:border-error"
+            />
+            <p className="text-small text-ink-faint">One line for each line it prints.</p>
+          </div>
+        ) : null}
+
+        {current.kind === "expression" ? (
+          <div className="max-w-[480px]">
+            <MathsField
+              label="Your answer"
+              defaultValue={current.latex}
+              disabled={locked}
+              hint="Type / for a fraction and ^ for a power."
+              onChange={(latex) => edit({ kind: "expression", latex })}
+            />
+          </div>
+        ) : null}
+
+        {current.kind === "choice" && question.kind === "choice" ? (
+          <fieldset className="flex flex-col gap-2" disabled={locked}>
+            <legend className="sr-only">Choose one answer</legend>
+            {question.options.map((option, index) => {
+              const checked = current.selected === index;
+              return (
+                <label
+                  key={index}
+                  className={`flex cursor-pointer items-start gap-3 border px-3 py-2.5 text-body ${
+                    checked ? "border-focus bg-active-fill" : "border-hairline hover:border-input"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name={`${formId}-choice`}
+                    checked={checked}
+                    onChange={() => edit({ kind: "choice", selected: index })}
+                    className="mt-1 size-4 shrink-0 cursor-pointer appearance-none rounded-control border border-input bg-clip-content p-[3px] checked:border-focus checked:bg-focus"
+                  />
+                  <span>
+                    <InlineCode text={option} />
+                  </span>
+                </label>
+              );
+            })}
+          </fieldset>
+        ) : null}
+
+        <div className="flex flex-wrap items-center gap-4">
+          {locked ? null : (
+            <Button type="submit" disabled={checking}>
+              {checking ? "Checking" : "Check"}
+            </Button>
+          )}
+          <HelpButtons state={state} attempted={state.attempts > 0} total={view.hintsTotal} />
+          <div id={resultId} role="status" aria-live="polite" data-testid="result" className="flex flex-wrap items-center gap-3">
+            {state.solved && !result ? (
+              <StatusTag status="passed">Correct</StatusTag>
+            ) : result ? (
+              <>
+                <StatusTag status={result.correct ? "passed" : "failed"}>{result.correct ? "Correct" : "Not yet"}</StatusTag>
+                <p className="text-small text-ink-secondary">{result.message.replace(/^(Correct|Not yet)\.\s*/, "")}</p>
+              </>
+            ) : null}
+          </div>
+        </div>
+      </form>
+    </Frame>
+  );
+}
+
+function CodeQuestion({ view, question }: { view: QuestionView; question: CodeTask }) {
+  const state = useQuestionState(view);
+  const frame = useRef<HTMLElement>(null);
+  const { layout, activeId, activate, inlineWork, addItem } = useWorkbench();
+  const editorId = `q${view.instanceId}`;
+  const phone = layout === "phone";
+  const active = activeId === editorId;
+  const [lastRun, setLastRun] = useState<TestRun | null>(null);
+  const { setAttempts, setSolved, setSolution, finished, setNotice } = state;
+  const over = state.over;
+
+  // The editor beside the lesson can hold this question, and its test runs come back here.
+  useEffect(() => {
+    if (over && !state.solution) return;
+    return addItem(
+      {
+        id: editorId,
+        fileName: question.fileName,
+        starterCode: question.starterCode,
+        tests: question.tests,
+        label: view.label.replace(/ of \d+$/, ""),
+      },
+      (run) => {
+        setLastRun(run);
+        if (over) return;
+        setAttempts((n) => n + 1);
+        void recordPracticeCodeRun(view.instanceId, run).then((r) => {
+          if (!r.ok) setNotice(r.message);
+          else if (r.solved) {
+            setSolved(true);
+            setSolution(r.solution);
+            finished();
+          }
+        });
+      },
+    );
+  }, [addItem, editorId, question, view.label, view.instanceId, over, state.solution, setAttempts, setSolved, setSolution, finished, setNotice]);
+
+  return (
+    <Frame view={view} state={state} frame={frame} onPointerDownCapture={turnEditorOnClick(editorId, phone, activate)}>
+      <Html html={view.promptHtml} className="flex flex-col gap-3 text-body text-ink [&_p]:my-0 [&_pre]:my-3" />
+
+      <EditorSlot
+        id={editorId}
+        phone={phone}
+        active={active}
+        activate={activate}
+        inlineWork={inlineWork}
+        phoneLabel="Write the code here"
+      />
+
+      <details className="group border border-hairline">
+        <summary className="cursor-pointer px-4 py-3 text-small text-ink transition-colors hover:bg-raised">See the tests</summary>
+        <pre tabIndex={0} className="dark overflow-x-auto border-t border-hairline bg-code-bg px-4 py-3 font-mono text-log text-code-ink">
+          {question.tests}
+        </pre>
+      </details>
+
+      <div className="flex flex-wrap items-center gap-4">
+        <HelpButtons state={state} attempted={state.attempts > 0} total={view.hintsTotal} />
+        <div role="status" aria-live="polite" data-testid="result" className="flex flex-wrap items-center gap-3">
+          {state.solved ? (
+            <StatusTag status="passed">Every test passes</StatusTag>
+          ) : lastRun && !over ? (
+            <p className="text-small text-ink-secondary">
+              {lastRun.passed} of {lastRun.total} tests pass.
+            </p>
+          ) : null}
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
+/** A practice question, quick or code, as the set served it. */
+export function PracticeQuestion({ view }: { lessonId: string; view: QuestionView }) {
+  const question = view.question;
+  return question.kind === "code" ? <CodeQuestion view={view} question={question} /> : <QuickQuestion view={view} question={question} />;
+}

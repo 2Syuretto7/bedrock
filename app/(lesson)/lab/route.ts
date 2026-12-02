@@ -1,14 +1,19 @@
-import { nextStep } from "@/lib/next-step";
+import { connection } from "next/server";
+import { nextStep } from "@/lib/learn/next";
 
 /**
- * The Lab opens the lesson the Learn button would: the one in progress, or
- * the next in the plan. The proxy has already checked the session. The
- * redirect is relative, so it stays on whichever host the request came to.
+ * The Lab opens where the Learn button would: the lesson in progress, or the
+ * lesson Learn would choose next. It only looks; the button itself records
+ * the decision and starts the questions. The proxy has already checked the
+ * session. The redirect is relative, so it stays on whichever host the
+ * request came to.
  */
 export async function GET() {
-  const next = await nextStep();
+  await connection();
+  const step = await nextStep();
+  const href = "lessonId" in step ? `/lab/${step.lessonId}` : "/";
   return new Response(null, {
     status: 307,
-    headers: { Location: next.href, "Cache-Control": "no-store" },
+    headers: { Location: href, "Cache-Control": "no-store" },
   });
 }

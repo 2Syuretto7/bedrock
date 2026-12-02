@@ -9,6 +9,7 @@
  */
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   bigserial,
   boolean,
   check,
@@ -17,6 +18,7 @@ import {
   jsonb,
   numeric,
   pgTable,
+  real,
   smallint,
   text,
   timestamp,
@@ -26,7 +28,12 @@ import {
 
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
 
-export type UserSettings = Record<string, never>;
+export type UserSettings = {
+  /** The learner's time zone, so that a day starts at their midnight. */
+  timeZone?: string;
+  /** New lessons Learn may start in a day; 2 unless set. */
+  dailyNewLessons?: number;
+};
 
 /**
  * The single account. Its id is always 1, enforced by a check, so a second
@@ -183,4 +190,143 @@ export const reviewItems = pgTable(
     uniqueIndex("review_items_lesson_round_slot_idx").on(table.lessonId, table.round, table.slot),
     index("review_items_concept_idx").on(table.concept),
   ],
+);
+
+/**
+ * Where the learner stands on each idea, as in Axiom: ability in quick
+ * (fluency) and slow (reasoning) questions, the hint levels of the latest
+ * answers, and once the idea is mastered, its memory on the FSRS curve.
+ */
+export const conceptState = pgTable("concept_state", {
+  conceptId: text("concept_id").primaryKey(),
+  fluencyTheta: real("fluency_theta").notNull().default(0),
+  reasoningTheta: real("reasoning_theta").notNull().default(0),
+  fluencyAttempts: integer("fluency_attempts").notNull().default(0),
+  reasoningAttempts: integer("reasoning_attempts").notNull().default(0),
+  recentHints: smallint("recent_hints").array().notNull().default(sql`'{}'::smallint[]`),
+  stability: real("stability"),
+  difficulty: real("difficulty"),
+  lastReviewedAt: timestamptz("last_reviewed_at"),
+  dueAt: timestamptz("due_at"),
+  masteredAt: timestamptz("mastered_at"),
+  updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+});
+
+/** Each lesson the learner has begun: started, then completed when its first practice set is done. */
+export const lessonProgress = pgTable("lesson_progress", {
+  lessonId: text("lesson_id").primaryKey(),
+  status: text("status", { enum: ["started", "completed"] }).notNull(),
+  startedAt: timestamptz("started_at").notNull().defaultNow(),
+  completedAt: timestamptz("completed_at"),
+});
+
+/**
+ * A practice set, as in Axiom: questions drawn from the bank for a lesson's
+ * ideas, opened by three spaced review questions on earlier ones. One set is
+ * open at a time; it closes when every question is done.
+ */
+export const practiceSets = pgTable(
+  "practice_sets",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    /** A lesson's own first set, or more practice on its page later. */
+    context: text("context", { enum: ["lesson", "review"] }).notNull(),
+    purpose: text("purpose", { enum: ["lesson", "mastery", "deepen"] }).notNull(),
+    lessonId: text("lesson_id").notNull(),
+    conceptIds: text("concept_ids").array().notNull(),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+    completedAt: timestamptz("completed_at"),
+  },
+  (table) => [
+    index("practice_sets_lesson_idx").on(table.lessonId, table.createdAt),
+    index("practice_sets_open_idx").on(table.completedAt),
+  ],
+);
+
+/**
+ * One question served in a set. The question itself, answer included, is
+ * kept here as served, so changing a template never changes a question
+ * already asked; its answer never leaves the server unsolved.
+ */
+export const itemInstances = pgTable(
+  "item_instances",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    setId: bigint("set_id", { mode: "number" })
+      .notNull()
+      .references(() => practiceSets.id, { onDelete: "cascade" }),
+    position: smallint("position").notNull(),
+    templateId: text("template_id").notNull(),
+    templateVersion: text("template_version").notNull(),
+    /** The seed a generated question was made from; null for a written one. */
+    seed: integer("seed"),
+    concept: text("concept").notNull(),
+    mode: text("mode", { enum: ["fluency", "reasoning"] }).notNull(),
+    difficulty: real("difficulty").notNull(),
+    seconds: smallint("seconds"),
+    /** The slot it follows in the lesson; null for a spaced review question. */
+    slot: text("slot"),
+    kind: text("kind").notNull(),
+    fingerprint: text("fingerprint").notNull(),
+    item: jsonb("item").notNull(),
+    hintsShown: smallint("hints_shown").notNull().default(0),
+    /** The highest hint level the tutor has given on it: hints cost credit either way. */
+    tutorHintLevel: smallint("tutor_hint_level").notNull().default(0),
+    solvedAt: timestamptz("solved_at"),
+    revealedAt: timestamptz("revealed_at"),
+    /** Reported as a problem and set aside. */
+    voidedAt: timestamptz("voided_at"),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    index("item_instances_set_idx").on(table.setId, table.position),
+    index("item_instances_template_idx").on(table.templateId),
+  ],
+);
+
+/** Every answer to a served question, and every test run of a code question. Only the first answer moves ability. */
+export const itemAttempts = pgTable(
+  "item_attempts",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    instanceId: bigint("instance_id", { mode: "number" })
+      .notNull()
+      .references(() => itemInstances.id, { onDelete: "cascade" }),
+    answer: jsonb("answer").notNull(),
+    /** The credited score, from 0 to 1, after hints and time. */
+    score: real("score").notNull(),
+    correct: boolean("correct").notNull(),
+    hintLevel: smallint("hint_level").notNull().default(0),
+    durationMs: integer("duration_ms"),
+    submittedAt: timestamptz("submitted_at").notNull().defaultNow(),
+  },
+  (table) => [index("item_attempts_instance_idx").on(table.instanceId, table.submittedAt)],
+);
+
+/** "Report a problem": a question set aside, kept so its template can be fixed. */
+export const problemReports = pgTable("problem_reports", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  instanceId: bigint("instance_id", { mode: "number" })
+    .notNull()
+    .references(() => itemInstances.id, { onDelete: "cascade" }),
+  templateId: text("template_id").notNull(),
+  templateVersion: text("template_version").notNull(),
+  seed: integer("seed"),
+  note: text("note"),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+});
+
+/** Every press of Learn: what it chose and why, as in Axiom. */
+export const learnDecisions = pgTable(
+  "learn_decisions",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    action: text("action").notNull(),
+    lessonId: text("lesson_id"),
+    previousLessonId: text("previous_lesson_id"),
+    reason: text("reason").notNull(),
+    scores: jsonb("scores"),
+    decidedAt: timestamptz("decided_at").notNull().defaultNow(),
+  },
+  (table) => [index("learn_decisions_time_idx").on(table.decidedAt)],
 );

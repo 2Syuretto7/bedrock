@@ -1,7 +1,7 @@
 import { Definition, Example, Gap, Picture } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
-import { Question } from "@/components/lesson/question";
 import { Tex, TexBlock } from "@/components/maths/tex";
+import { Slot } from "@/components/lesson/slot";
 
 const BAR = { x: 64, width: 280, height: 28, gap: 16 };
 
@@ -63,20 +63,14 @@ export default function Body() {
         take 3 of them, or share 3 things equally among 4. On the number line it sits three quarters of the way from 0
         to 1.
       </p>
-      <Question id="fr-share" hints={["Sharing is dividing.", "Write the division as a fraction: what is shared over how many share it."]}>
-        <p>Three pizzas are shared equally among 4 friends. What fraction of a pizza does each friend get?</p>
-      </Question>
+      <Slot id="fr-share" />
       <p>
         When the numerator is bigger than the denominator, the fraction is more than 1, and division with remainder
         splits it into a whole part and a fraction left over. <Tex>{"\\tfrac{7}{2}"}</Tex> is 3 wholes and{" "}
         <Tex>{"\\tfrac{1}{2}"}</Tex>, because <Tex>{"7 = 3 \\times 2 + 1"}</Tex>. Written together, as 3 and a half, it is
         called a <em>mixed number</em>.
       </p>
-      <Question id="fr-improper" hints={["Divide 17 by 5 with remainder.", "The quotient is the whole part; the remainder goes over 5."]}>
-        <p>
-          Which mixed number is <Tex>{"\\tfrac{17}{5}"}</Tex>?
-        </p>
-      </Question>
+      <Slot id="fr-improper" />
 
       <h2 className="text-h4">Many names for one amount</h2>
       <Picture>
@@ -93,11 +87,7 @@ export default function Body() {
           amount are <em>equivalent</em>.
         </p>
       </Definition>
-      <Question id="fr-missing" hints={["What do you multiply 5 by to get 40?", "Do the same to the numerator."]}>
-        <p>
-          Fill the gap: <Tex>{"\\tfrac{3}{5} = \\tfrac{?}{40}"}</Tex>.
-        </p>
-      </Question>
+      <Slot id="fr-missing" />
       <p>
         Of all the names for an amount, one is simplest: the one with the smallest numbers. To find it, divide the top
         and the bottom by the largest number that divides both, which is exactly what the greatest common divisor is.
@@ -109,17 +99,7 @@ export default function Body() {
           same place; the gcd just gets there in one step.
         </p>
       </Example>
-      <Question id="fr-simplify" hints={["Factorise 84 and 126 into primes.", "Their gcd is the product of the primes they share."]}>
-        <p>
-          Write <Tex>{"\\tfrac{84}{126}"}</Tex> in its simplest form.
-        </p>
-      </Question>
-      <Question id="fr-coprime" hints={["Which prime factors did dividing by the gcd remove?", "Are any shared factors left?"]}>
-        <p>
-          After you divide a numerator and a denominator by their gcd, what is the gcd of the two new numbers? (This is
-          why the gcd always lands on the simplest form in one step.)
-        </p>
-      </Question>
+      <Slot id="fr-simplify" />
 
       <h2 className="text-h4">Comparing fractions</h2>
       <p>
@@ -136,22 +116,7 @@ export default function Body() {
           <Tex>{"\\gcd(a, b) \\times \\operatorname{lcm}(a, b) = a \\times b"}</Tex>.
         </p>
       </Definition>
-      <Question id="fr-lcm" hints={["List the multiples of 18.", "Which is the first one that 12 also divides?"]}>
-        <p>
-          Two training jobs start together. One saves a checkpoint every 12 minutes and the other every 18 minutes.
-          After how many minutes do they next save at the same moment?
-        </p>
-      </Question>
-      <Question id="fr-lcm-primes" hints={["84 = 2² × 3 × 7. Factorise 120.", "Take each prime at its highest power in either number."]}>
-        <p>
-          What is <Tex>{"\\operatorname{lcm}(84, 120)"}</Tex>?
-        </p>
-      </Question>
-      <Question id="fr-compare" hints={["The lcm of 8 and 12 is 24.", "Rename both fractions over 24."]}>
-        <p>
-          Which is larger, <Tex>{"\\tfrac{5}{8}"}</Tex> or <Tex>{"\\tfrac{7}{12}"}</Tex>?
-        </p>
-      </Question>
+      <Slot id="fr-lcm" />
       <Gap>
         <p>
           A bigger denominator means smaller pieces. <Tex>{"\\tfrac{1}{8}"}</Tex> is less than{" "}
@@ -159,24 +124,14 @@ export default function Body() {
           denominator, or by size against a landmark such as <Tex>{"\\tfrac{1}{2}"}</Tex>.
         </p>
       </Gap>
-      <Question id="fr-order" hints={["The lcm of 3, 8 and 10 is 120.", "Rename all three over 120, then compare numerators."]}>
-        <p>
-          Put <Tex>{"\\tfrac{2}{3}"}</Tex>, <Tex>{"\\tfrac{5}{8}"}</Tex> and <Tex>{"\\tfrac{7}{10}"}</Tex> in order, from
-          smallest to largest.
-        </p>
-      </Question>
+      <Slot id="fr-order" />
       <p>
         For just two fractions there is a shortcut. Over the common denominator <Tex>{"b \\times d"}</Tex>, the
         numerators of <Tex>{"\\tfrac{a}{b}"}</Tex> and <Tex>{"\\tfrac{c}{d}"}</Tex> are <Tex>{"a \\times d"}</Tex> and{" "}
         <Tex>{"c \\times b"}</Tex>, so compare those two products. This is called cross-multiplying, and it needs only
         whole numbers, which suits a computer perfectly.
       </p>
-      <Question id="fr-python" hints={["Work out each product.", "Which fraction does each product stand for?"]}>
-        <p>
-          This line compares <Tex>{"\\tfrac{11}{15}"}</Tex> with <Tex>{"\\tfrac{8}{11}"}</Tex> by cross-multiplying.
-          What does it print?
-        </p>
-      </Question>
+      <Slot id="fr-python" />
 
       <h2 className="text-h4">What this opens</h2>
       <p>

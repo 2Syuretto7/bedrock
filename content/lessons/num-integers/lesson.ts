@@ -19,27 +19,4 @@ export const lesson = defineLesson({
   ],
   requires: ["num.place-value", "py.operators"],
   revisits: ["num.binary", "py.print"],
-  questions: [
-    { id: "int-add", kind: "number" },
-    { id: "int-subtract", kind: "number" },
-    { id: "int-subtract-negative", kind: "number" },
-    { id: "int-distance", kind: "number" },
-    { id: "int-times", kind: "number" },
-    { id: "int-cube", kind: "number" },
-    {
-      id: "int-always",
-      kind: "choice",
-      options: [
-        "`a - b = b - a`",
-        "`a - b = -(b - a)`",
-        "`|a - b| = |a| - |b|`",
-        "`-(-a) = -a`",
-      ],
-    },
-    {
-      id: "int-python",
-      kind: "output",
-      code: "print(abs(-3) + abs(4))\nprint(5 - -2)\nprint(-7 // 2)\n",
-    },
-  ],
 });

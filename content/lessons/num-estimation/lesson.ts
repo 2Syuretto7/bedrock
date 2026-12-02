@@ -28,22 +28,4 @@ export const lesson = defineLesson({
     "py.int-float",
     "py.builtins",
   ],
-  questions: [
-    { id: "est-sigfig", kind: "number" },
-    { id: "est-exponent", kind: "number" },
-    { id: "est-product", kind: "number" },
-    {
-      id: "est-gpu",
-      kind: "choice",
-      options: ["About 14 MB", "About 1.4 GB", "About 14 GB", "About 140 GB"],
-    },
-    {
-      id: "est-python",
-      kind: "output",
-      code: 'print(round(45720, -3))\nprint(f"{0.00052:.1e}")\nprint(7e9 * 2)\n',
-    },
-    { id: "est-year", kind: "number" },
-    { id: "est-prime", kind: "number" },
-    { id: "est-error", kind: "number" },
-  ],
 });

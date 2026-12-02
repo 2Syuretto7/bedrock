@@ -1,12 +1,12 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { allModules, moduleOf, SEQUENCE, TRACKS } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
-import { KEYS } from "@/content/lessons/keys";
-import type { CodeKey, LessonSpec, QuickKey, QuickQuestionSpec } from "@/content/types";
-import { normaliseOutput } from "@/engine/assess/answers";
-import { hasPython, runPython, type PythonJob } from "./support/python";
+import { BANK, BANKS } from "@/content/bank";
+import { isCode } from "@/engine/learn/items";
+import { seeded } from "@/engine/review/random";
+import { lessonTextOf } from "@/lib/tutor/lesson-text";
 
 /**
  * The content checks: the rules every batch of lessons must pass before it
@@ -16,12 +16,9 @@ import { hasPython, runPython, type PythonJob } from "./support/python";
 const ROOT = join(process.cwd(), "content/lessons");
 const lessons = Object.values(LESSONS);
 const body = (id: string) => readFileSync(join(ROOT, id, "body.tsx"), "utf8");
-const isQuick = (entry: QuickKey | CodeKey): entry is QuickKey => "key" in entry;
 const strandOf = (id: string) =>
   TRACKS.flatMap((track) => track.strands).find((strand) => strand.modules.some((module) => module.lessons.includes(id)))
     ?.id;
-/** Text between the first pair of backticks. */
-const between = (text: string) => /`([^`]*)`/.exec(text)?.[1] ?? null;
 
 describe("the curriculum map", () => {
   it("has ten tracks, numbered 0 to 9, each with modules", () => {
@@ -48,7 +45,6 @@ describe("the curriculum map", () => {
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name);
     expect(folders.sort()).toEqual(Object.keys(LESSONS).sort());
-    for (const lesson of lessons) expect(Object.keys(KEYS)).toContain(lesson.id);
   });
 
   it("walks the sequence through written lessons in each module's own order", () => {
@@ -106,60 +102,75 @@ describe("the concept graph", () => {
 });
 
 describe("each lesson", () => {
-  const questionIds = lessons.flatMap((lesson) => lesson.questions.map((q) => q.id));
-  const tryIds = lessons.flatMap((lesson) => (lesson.tries ?? []).map((t) => t.id));
+  it("keeps its four files: the spec, the page, the questions written for it and its generators", () => {
+    for (const lesson of lessons) {
+      for (const file of ["lesson.ts", "body.tsx", "questions.ts", "generators.ts"]) {
+        expect(existsSync(join(ROOT, lesson.id, file)), `${lesson.id}/${file}`).toBe(true);
+      }
+    }
+    expect(Object.keys(BANKS).sort()).toEqual(Object.keys(LESSONS).sort());
+  });
 
-  it("gives every question and try-it a unique id across all lessons", () => {
-    const all = [...questionIds, ...tryIds];
+  it("gives every question, generator and try-it a unique id across all lessons", () => {
+    const all = [...BANK.map((t) => t.id), ...lessons.flatMap((lesson) => (lesson.tries ?? []).map((t) => t.id))];
     expect(new Set(all).size).toBe(all.length);
   });
 
-  it("has a key for every question and nothing else", () => {
+  it("places every try-it on its page once, in the order of its spec", () => {
     for (const lesson of lessons) {
-      const key = KEYS[lesson.id];
-      expect(Object.keys(key).sort(), lesson.id).toEqual(lesson.questions.map((q) => q.id).sort());
-      for (const question of lesson.questions) {
-        const entry = key[question.id];
-        if (question.kind === "code") {
-          expect("solution" in entry, question.id).toBe(true);
-          continue;
-        }
-        expect(isQuick(entry), question.id).toBe(true);
-        const quick = entry as QuickKey;
-        expect(quick.key.kind, question.id).toBe(question.kind);
-        expect(quick.explanation.length, question.id).toBeGreaterThan(20);
-        if (question.kind === "choice" && quick.key.kind === "choice") {
-          expect(quick.key.options, question.id).toBe(question.options.length);
-          expect(quick.key.correct, question.id).toBeGreaterThanOrEqual(0);
-          expect(quick.key.correct, question.id).toBeLessThan(question.options.length);
-        }
-        if (quick.run) expect("code" in question && question.code, `${question.id} checks a run of no code`).toBeTruthy();
-      }
-    }
-  });
-
-  it("places every question and try-it on its page once, in the order of its spec", () => {
-    for (const lesson of lessons) {
-      const source = body(lesson.id);
-      const used = [...source.matchAll(/<(Question|CodeQuestion|TryIt)\b[\s\S]*?\bid="([^"]+)"/g)].map((m) => [m[1], m[2]]);
-      const asked = used.filter(([tag]) => tag !== "TryIt").map(([, id]) => id);
-      const tried = used.filter(([tag]) => tag === "TryIt").map(([, id]) => id);
-      expect(asked, lesson.id).toEqual(lesson.questions.map((q) => q.id));
+      const tried = [...body(lesson.id).matchAll(/<TryIt\b[\s\S]*?\bid="([^"]+)"/g)].map((m) => m[1]);
       expect(tried, lesson.id).toEqual((lesson.tries ?? []).map((t) => t.id));
-      for (const [tag, id] of used) {
-        const spec = lesson.questions.find((q) => q.id === id);
-        if (tag === "CodeQuestion") expect(spec?.kind, id).toBe("code");
-        if (tag === "Question") expect(spec?.kind, id).not.toBe("code");
+    }
+  });
+
+  it("serves each question just after a part of its own lesson, and leaves no place for questions empty", () => {
+    for (const lesson of lessons) {
+      const slots = lessonTextOf(lesson.id)?.slots ?? [];
+      expect(new Set(slots).size, `${lesson.id} names a place twice`).toBe(slots.length);
+      expect(slots.length, lesson.id).toBeGreaterThan(0);
+      for (const t of BANKS[lesson.id]) expect(slots, `${t.id} follows no part of ${lesson.id}`).toContain(t.slot);
+      for (const slot of slots) {
+        expect(BANKS[lesson.id].some((t) => t.slot === slot), `${lesson.id}: no question follows ${slot}`).toBe(true);
       }
     }
   });
 
-  it("has enough practice: eight questions or more, of the kinds its strand needs", () => {
+  it("practises only what the lesson teaches", () => {
+    for (const lesson of lessons) {
+      const taught = lesson.teaches.map((c) => c.id);
+      for (const t of BANKS[lesson.id]) expect(taught, t.id).toContain(t.concept);
+    }
+  });
+
+  it("has a bank of twelve questions or more for every idea, quick and slow, as in Axiom", () => {
+    for (const lesson of lessons) {
+      for (const { id } of lesson.teaches) {
+        const bank = BANK.filter((t) => t.concept === id);
+        expect(bank.length, `${id} has ${bank.length} questions`).toBeGreaterThanOrEqual(12);
+        expect(bank.filter((t) => t.mode === "fluency").length, `${id} quick`).toBeGreaterThanOrEqual(5);
+        expect(bank.filter((t) => t.mode === "reasoning").length, `${id} slow`).toBeGreaterThanOrEqual(4);
+        // Spaced review asks only fresh questions, so every idea needs generators.
+        expect(bank.filter((t) => !t.fixed && t.mode === "fluency").length, `${id} generators`).toBeGreaterThanOrEqual(2);
+      }
+    }
+  });
+
+  it("times quick questions and leaves slow ones untimed", () => {
+    for (const t of BANK) {
+      if (t.mode === "fluency") expect(t.seconds, t.id).toBeGreaterThanOrEqual(15);
+      else expect(t.seconds, t.id).toBeUndefined();
+      expect(Math.abs(t.difficulty), t.id).toBeLessThanOrEqual(3);
+      const item = t.make(seeded(1));
+      if (isCode(item)) expect(t.mode, `${t.id}: writing code is slow`).toBe("reasoning");
+    }
+  });
+
+  it("has the kinds of question its strand needs", () => {
     for (const lesson of SEQUENCE.map((id) => LESSONS[id])) {
-      const reading = lesson.questions.filter((q) => q.kind !== "code" && "code" in q && q.code).length;
-      const writing = lesson.questions.filter((q) => q.kind === "code").length;
-      const maths = lesson.questions.filter((q) => q.kind !== "code" && !("code" in q && q.code)).length;
-      expect(lesson.questions.length, lesson.id).toBeGreaterThanOrEqual(8);
+      const items = BANKS[lesson.id].map((t) => t.make(seeded(1)));
+      const reading = items.filter((i) => !isCode(i) && "code" in i.question && i.question.code).length;
+      const writing = items.filter(isCode).length;
+      const maths = items.filter((i) => !isCode(i) && !("code" in i.question && i.question.code)).length;
       if (strandOf(lesson.id) === "python") {
         expect(reading, `${lesson.id} code reading`).toBeGreaterThanOrEqual(3);
         expect(writing, `${lesson.id} code writing`).toBeGreaterThanOrEqual(3);
@@ -174,10 +185,11 @@ describe("each lesson", () => {
     for (const lesson of lessons) {
       expect(banned.test(body(lesson.id)), lesson.id).toBe(false);
       expect(banned.test(JSON.stringify(lesson)), lesson.id).toBe(false);
+      for (const t of BANKS[lesson.id]) expect(banned.test(t.make(seeded(1)).prompt), t.id).toBe(false);
     }
   });
 
-  it("keeps answer keys out of every file the browser could load", () => {
+  it("keeps answers out of every file the browser could load", () => {
     const files = (dir: string): string[] =>
       readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
         entry.isDirectory()
@@ -188,121 +200,28 @@ describe("each lesson", () => {
             ? [join(dir, entry.name)]
             : [],
       );
+    const serverOnly = (file: string) => readFileSync(file, "utf8").startsWith('import "server-only";');
+    for (const lesson of lessons) {
+      for (const file of ["questions.ts", "generators.ts"]) expect(serverOnly(join(ROOT, lesson.id, file)), `${lesson.id}/${file}`).toBe(true);
+    }
+    expect(serverOnly(join(process.cwd(), "content/bank.ts"))).toBe(true);
     for (const dir of ["app", "components", "content", "lib", "engine"]) {
       for (const file of files(join(process.cwd(), dir))) {
         const source = readFileSync(file, "utf8");
-        const importsKey = /from "(\.\/[^"]+\/key|\.\/key|@\/content\/lessons\/[^"]+\/key|@\/content\/lessons\/keys)"/.test(source);
-        if (!importsKey) continue;
-        // The marking action, and the tutor's server side, which must say it is server only.
-        const allowed =
-          file.endsWith("content/lessons/keys.ts") ||
-          file.endsWith("app/(lesson)/lab/actions.ts") ||
-          (file.endsWith("lib/tutor/app.ts") && source.startsWith('import "server-only";'));
-        expect(allowed, `${file} imports an answer key`).toBe(true);
+        // Only the bank reads a lesson's questions and generators.
+        if (/from "(\.\/[^"]+\/)?(questions|generators)"|from "@\/content\/lessons\/[^"]+\/(questions|generators)"/.test(source)) {
+          expect(file.endsWith("content/bank.ts"), `${file} reads answers`).toBe(true);
+        }
+        // Only server-only code reads the bank, and no client file reaches the store or the bank.
+        if (/from "@\/content\/bank"/.test(source)) expect(serverOnly(file), `${file} reads the bank`).toBe(true);
+        if (source.startsWith('"use client"')) {
+          expect(/from "@\/(content\/bank|lib\/learn\/(store|graph|view))"/.test(source), `${file} is a client file`).toBe(false);
+        }
       }
-    }
-    for (const lesson of lessons) {
-      expect(readFileSync(join(ROOT, lesson.id, "key.ts"), "utf8").startsWith('import "server-only";'), lesson.id).toBe(true);
     }
   });
 
   it("belongs to a module, so its page can say where it sits", () => {
     for (const lesson of lessons) expect(moduleOf(lesson.id), lesson.id).not.toBeNull();
   });
-});
-
-describe.skipIf(!hasPython && !process.env.CI)("every piece of code, run for real", () => {
-  type Check = { id: string; job: PythonJob; verify: (result: ReturnType<typeof runPython>[number]) => void };
-  const checks: Check[] = [];
-
-  const quick = (lesson: LessonSpec, question: QuickQuestionSpec) => KEYS[lesson.id][question.id] as QuickKey;
-
-  for (const lesson of lessons) {
-    for (const question of lesson.questions) {
-      if (question.kind === "code") {
-        const { solution } = KEYS[lesson.id][question.id] as CodeKey;
-        checks.push({
-          id: `${question.id}: the reference solution passes every test`,
-          job: { code: solution, tests: question.tests, file: question.fileName },
-          verify: ({ report }) => {
-            expect(report.status, JSON.stringify(report.error)).toBe("ok");
-            expect(report.tests?.length).toBeGreaterThanOrEqual(2);
-            const failing = report.tests?.filter((test) => test.status !== "passed");
-            expect(failing, JSON.stringify(failing)).toEqual([]);
-          },
-        });
-        checks.push({
-          id: `${question.id}: the starter code fails a test`,
-          job: { code: question.starterCode, tests: question.tests, file: question.fileName },
-          verify: ({ report }) => {
-            const failed = report.status !== "ok" || report.tests?.some((test) => test.status !== "passed");
-            expect(failed).toBe(true);
-          },
-        });
-        continue;
-      }
-      const entry = quick(lesson, question);
-      if (question.kind === "output") {
-        checks.push({
-          id: `${question.id}: the key is what the code prints`,
-          job: { code: question.code },
-          verify: ({ printed }) => {
-            // A program that stops with an error still prints everything before it.
-            expect(entry.key.kind).toBe("output");
-            if (entry.key.kind === "output") expect(normaliseOutput(entry.key.expected)).toBe(normaliseOutput(printed));
-          },
-        });
-        continue;
-      }
-      if (!entry.run || !("code" in question) || !question.code) continue;
-      const run = entry.run;
-      const code = question.code;
-      if (run === "stdout" || run === "error") {
-        if (question.kind !== "choice" || entry.key.kind !== "choice") throw new Error(`${question.id}: ${run} needs a choice`);
-        const option = between(question.options[entry.key.correct]);
-        checks.push({
-          id: `${question.id}: the right option is what really happens`,
-          job: { code },
-          verify: ({ report, printed }) => {
-            expect(option, "the right option names its answer between backticks").not.toBeNull();
-            if (run === "stdout") {
-              expect(report.status, JSON.stringify(report.error)).toBe("ok");
-              expect(normaliseOutput(printed)).toBe(normaliseOutput(option!));
-            } else {
-              expect(report.status).toBe("error");
-              expect(report.error?.type).toBe(option);
-            }
-          },
-        });
-      } else if (run === "line") {
-        checks.push({
-          id: `${question.id}: the key is the line the error points to`,
-          job: { code },
-          verify: ({ report }) => {
-            expect(report.status).toBe("error");
-            if (entry.key.kind === "number") expect(report.error?.line).toBe(entry.key.value);
-          },
-        });
-      } else {
-        checks.push({
-          id: `${question.id}: the key is the value after a real run`,
-          job: { code, value: run.value },
-          verify: ({ value }) => {
-            expect(value, "the expression could not be read").toMatchObject({ ok: true });
-            if (entry.key.kind === "number" && value?.ok) expect(Number(value.json)).toBeCloseTo(entry.key.value, 9);
-          },
-        });
-      }
-    }
-  }
-
-  const results = checks.length > 0 && hasPython ? runPython(checks.map((check) => check.job)) : [];
-
-  it("has Python to run with", () => {
-    expect(hasPython).toBe(true);
-  });
-
-  for (const [index, check] of checks.entries()) {
-    it(check.id, () => check.verify(results[index]));
-  }
 });

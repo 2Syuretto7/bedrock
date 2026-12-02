@@ -7,6 +7,8 @@
 import { z } from "zod";
 import { lessonSpec } from "@/content/lessons";
 import { requireSession } from "@/lib/auth/session";
+import { db } from "@/lib/db";
+import { peekItem, type AppDb } from "@/lib/learn/store";
 import { renderMarkdown } from "@/lib/markdown";
 import { tutorAvailable, UNCONFIGURED } from "@/lib/tutor/app";
 import { loadThread } from "@/lib/tutor/store";
@@ -36,8 +38,8 @@ export async function loadTutorThread(raw: unknown): Promise<LoadedThread> {
   const lesson = scope.success ? lessonSpec(scope.data.lessonId) : undefined;
   if (!scope.success || !lesson) return { ok: false, message: "No such conversation." };
   if (scope.data.kind === "question") {
-    const questionId = scope.data.questionId;
-    if (!lesson.questions.some((q) => q.id === questionId)) return { ok: false, message: "No such conversation." };
+    const peek = await peekItem(db() as unknown as AppDb, scope.data.questionId).catch(() => null);
+    if (peek?.lessonId !== lesson.id) return { ok: false, message: "No such conversation." };
   }
   const messages = await loadThread(scope.data);
   return {

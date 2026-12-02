@@ -1,7 +1,7 @@
 import { Definition, Example, Gap, Picture } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
-import { CodeQuestion, TryIt } from "@/components/lesson/code-question";
-import { Question } from "@/components/lesson/question";
+import { TryIt } from "@/components/lesson/code-question";
+import { Slot } from "@/components/lesson/slot";
 
 /** Python 1, lesson 6: built-in functions, importing, number bases and whole programs. */
 export default function Body() {
@@ -27,9 +27,7 @@ export default function Body() {
           <Code>min(a, b, ...)</Code> give the largest and smallest of any number of values.
         </p>
       </Definition>
-      <Question id="pp-builtins" hints={["abs gives the distance from 0.", "round(x, 2) keeps two digits after the point."]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="pp-builtins" />
       <Gap>
         <p>
           School rounding sends a half upwards, so 2.5 becomes 3. Python does not: a number exactly halfway goes to the
@@ -37,9 +35,7 @@ export default function Body() {
           cancels that out, which is why banks and statisticians use it.
         </p>
       </Gap>
-      <Question id="pp-round" hints={["A number exactly halfway goes to the even neighbour.", "Which of 2 and 3 is even? Of 3 and 4?"]}>
-        <p>What does this print?</p>
-      </Question>
+      <Slot id="pp-round" />
 
       <h2 className="text-h4">Importing a module</h2>
       <p>
@@ -55,26 +51,18 @@ export default function Body() {
         rather than all built in, keeps names from clashing and programs quick to start. By convention, imports go at
         the very top of a file, so a reader sees at once what a program depends on.
       </p>
-      <Question id="pp-import-error" hints={["Where would the name math get its value from?", "What does Python do with a name that has no value?"]}>
-        <p>What happens when this runs?</p>
-      </Question>
+      <Slot id="pp-import-error" />
       <p>
         Misspell a name inside a module, as in <Code>math.squareroot(16)</Code>, and the error is new:{" "}
         <Code>AttributeError: module &apos;math&apos; has no attribute &apos;squareroot&apos;</Code>. An{" "}
         <em>attribute</em> is anything reached with a dot, so the message says exactly what is wrong.
       </p>
-      <Question id="pp-gcd" hints={["Work out the powers first.", "Factorise 84 and keep the primes it shares with 360."]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="pp-gcd" />
       <p>
         <Code>math.floor</Code> rounds down to a whole number and <Code>math.ceil</Code>, short for ceiling, rounds up.
         Ceiling is what you need when a part counts as a whole, such as the last, smaller batch of a dataset.
       </p>
-      <Question id="pp-ceil" hints={["Work out 1000 / 64.", "A final batch that is not full still counts."]}>
-        <p>
-          What is the value of <Code>batches</Code> after this runs?
-        </p>
-      </Question>
+      <Slot id="pp-ceil" />
 
       <h2 className="text-h4">Binary and hex in Python</h2>
       <p>
@@ -85,9 +73,7 @@ export default function Body() {
         zeros: <Code>{'f"{5:08b}"'}</Code> shows all eight bits of a byte, and <Code>{'f"{7:02d}"'}</Code> shows a
         whole number as at least two digits, <Code>07</Code>, as a clock does.
       </p>
-      <Question id="pp-bases" hints={["hex(255) is two hex digits, both f.", "int(text, 16) reads the text as base 16."]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="pp-bases" />
       <Picture>
         <p>
           Hex is everywhere a programmer looks underneath: memory addresses, error codes, the identifier of every git
@@ -114,36 +100,10 @@ print(f"Finishes at {finish:02d}:00")`}</CodeBlock>
           instead of typing the answer.
         </p>
       </Example>
-      <Question id="pp-wrap" hints={["Add first, then take the remainder on division by 24."]}>
-        <p>
-          What is the value of <Code>finish</Code> after this runs?
-        </p>
-      </Question>
+      <Slot id="pp-wrap" />
 
       <h2 className="text-h4">Write it</h2>
-      <CodeQuestion id="pp-fix-import">
-        <p>This program crashes. Read the error, then fix it with an import.</p>
-      </CodeQuestion>
-      <CodeQuestion id="pp-write-ratio">
-        <p>
-          Set <Code>a</Code> and <Code>b</Code> to the screen&apos;s ratio in simplest form, using{" "}
-          <Code>math.gcd</Code>, and print it as <Code>16:9</Code>. Do not type 16 or 9: a different screen should
-          give its own ratio.
-        </p>
-      </CodeQuestion>
-      <CodeQuestion id="pp-write-circle">
-        <p>
-          Set <Code>area</Code> to the area of the circle, <em>πr²</em>, using <Code>math.pi</Code>, and print{" "}
-          <Code>Area: 28.27</Code>, formatted from <Code>area</Code>.
-        </p>
-      </CodeQuestion>
-      <CodeQuestion id="pp-write-finish">
-        <p>
-          Set <Code>finish_hour</Code> and <Code>finish_minute</Code> to the time the run ends on a 24-hour clock, then
-          print <Code>Finishes at 05:25</Code>. Turn the start time into minutes after midnight first; there are{" "}
-          <Code>24 * 60</Code> minutes in a day.
-        </p>
-      </CodeQuestion>
+      <Slot id="pp-fix-import" />
 
       <h2 className="text-h4">What this opens</h2>
       <p>

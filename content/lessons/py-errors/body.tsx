@@ -1,7 +1,7 @@
 import { Definition, Example, Gap, Picture, WideTable } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
-import { CodeQuestion, TryIt } from "@/components/lesson/code-question";
-import { Question } from "@/components/lesson/question";
+import { TryIt } from "@/components/lesson/code-question";
+import { Slot } from "@/components/lesson/slot";
 
 function ErrorRow({ name, means, example }: { name: string; means: string; example: string }) {
   return (
@@ -53,17 +53,13 @@ ZeroDivisionError: division by zero`}</CodeBlock>
         traceback grows a frame for each function that was running, most recent last, and that is where its name comes
         from. The rule stays the same: start at the bottom.
       </p>
-      <Question id="err-traceback-line" hints={["Look just above the code line in the traceback.", "It names a file and a line number."]}>
-        <p>A training script stopped with this traceback. Which line of train.py should you open first?</p>
-      </Question>
+      <Slot id="err-traceback-line" />
       <p>
         Notice too what the program printed before it crashed: <Code>before</Code> appeared, and <Code>after</Code> did
         not. Python runs one line at a time, so everything above the crash has already happened, and nothing below it
         will.
       </p>
-      <Question id="err-partial" hints={["Trace it line by line, as Python does.", "What happens on the line that cannot read its text as a number?"]}>
-        <p>What does this program print before it stops?</p>
-      </Question>
+      <Slot id="err-partial" />
 
       <h2 className="text-h4">Before the run, and during it</h2>
       <p>
@@ -72,9 +68,7 @@ ZeroDivisionError: division by zero`}</CodeBlock>
         place. If that check fails, the error is a <Code>SyntaxError</Code> and nothing runs, not even the first line.
         Every other error happens during the run, at the line where it happens.
       </p>
-      <Question id="err-syntax" hints={["Count the opening and closing brackets.", "Does Python run anything when the file is not valid Python?"]}>
-        <p>What happens when this runs?</p>
-      </Question>
+      <Slot id="err-syntax" />
 
       <h2 className="text-h4">The errors you will meet most</h2>
       <p>
@@ -106,12 +100,7 @@ ZeroDivisionError: division by zero`}</CodeBlock>
         <Code>int(&quot;seven&quot;)</Code> has the right type of value and the wrong value: <Code>ValueError</Code>.{" "}
         <Code>len</Code> does not accept a number at all, so <Code>len(5)</Code> is a <Code>TypeError</Code>.
       </p>
-      <Question id="err-type" hints={["What does len count?", "Does a number have characters to count?"]}>
-        <p>What happens when this runs?</p>
-      </Question>
-      <Question id="err-line" hints={["Trace the type of total after line 3.", "Can + join text and an int?"]}>
-        <p>This program stops with an error. On which line?</p>
-      </Question>
+      <Slot id="err-type" />
 
       <h2 className="text-h4">Where it crashed is not always where it went wrong</h2>
       <p>
@@ -119,11 +108,7 @@ ZeroDivisionError: division by zero`}</CodeBlock>
         is, but not always. A wrong value can be made on one line and only cause trouble several lines later, when
         something tries to use it.
       </p>
-      <Question id="err-cause" hints={["Find the line Python stops on, then ask where its values came from.", "Which line made distance the wrong type?"]}>
-        <p>
-          Python stops on line 3 with <Code>TypeError</Code>. On which line is the mistake that you should fix?
-        </p>
-      </Question>
+      <Slot id="err-cause" />
       <p>
         This is where tracing earns its keep. When the line in the traceback looks innocent, trace backwards: which
         values does it use, and where did each of them come from?
@@ -135,9 +120,7 @@ ZeroDivisionError: division by zero`}</CodeBlock>
         Python did exactly what you wrote, and what you wrote was not what you meant. Programmers call this a{" "}
         <em>logic error</em>, and the only defence is to know what the answer should be, at least roughly, and check.
       </p>
-      <Question id="err-logic" hints={["Which comes first, division or addition?", "Work out the right side with the order of operations."]}>
-        <p>This program is meant to print the mean of three marks, which is 60. What does it actually print?</p>
-      </Question>
+      <Slot id="err-logic" />
       <Picture>
         <p>
           The same is true of models. A training script with a bug in its loss can run for days without a single
@@ -177,24 +160,7 @@ ZeroDivisionError: division by zero`}</CodeBlock>
         Each program below has one bug. The comment at the top says what it should print. Run it, read what happens,
         and fix the cause.
       </p>
-      <CodeQuestion id="err-fix-temperature">
-        <p>This program crashes. Read the traceback, then find where the bad value came from.</p>
-      </CodeQuestion>
-      <CodeQuestion id="err-fix-average">
-        <p>This one crashes too. The message names the problem exactly.</p>
-      </CodeQuestion>
-      <CodeQuestion id="err-fix-receipt">
-        <p>
-          The price arrives as text, as it would from a file, so leave <Code>price</Code> as it is and fix the
-          conversion.
-        </p>
-      </CodeQuestion>
-      <CodeQuestion id="err-fix-minutes">
-        <p>
-          No error this time: it runs and prints the wrong thing. Remember the division theorem: 200 seconds is some
-          whole minutes and a remainder.
-        </p>
-      </CodeQuestion>
+      <Slot id="err-fix-temperature" />
 
       <h2 className="text-h4">What this opens</h2>
       <p>

@@ -1,0 +1,99 @@
+import "server-only";
+/**
+ * Turns the content into what the Learn engine reasons over, as Axiom's
+ * content graph does: the ideas, the edges between them, the lessons in
+ * teaching order, and each idea's typical question difficulty. Built once
+ * per server.
+ *
+ * A lesson's `requires` are the hard prerequisites of every idea it
+ * teaches; its `revisits` are horizontal edges, which the engine's spiral
+ * and link scores read.
+ */
+import { BANK } from "@/content/bank";
+import { TRACKS, SEQUENCE } from "@/content/curriculum";
+import { LESSONS } from "@/content/lessons";
+import type { EngineConcept, EngineEdge, EngineGraph } from "@/engine/learn/engine";
+import type { BankTemplate } from "@/engine/learn/items";
+import type { TypicalDifficulty } from "@/engine/learn/mastery";
+
+const median = (xs: number[]): number => {
+  if (xs.length === 0) return 0;
+  const s = [...xs].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+};
+
+/** The median difficulty of an idea's questions in each mode: what "a typical question" means. */
+export function typicalDifficulty(items: BankTemplate[]): TypicalDifficulty {
+  return {
+    fluency: median(items.filter((i) => i.mode === "fluency").map((i) => i.difficulty)),
+    reasoning: median(items.filter((i) => i.mode === "reasoning").map((i) => i.difficulty)),
+  };
+}
+
+export function templatesByConcept(bank: BankTemplate[]): Map<string, BankTemplate[]> {
+  const out = new Map<string, BankTemplate[]>();
+  for (const t of bank) out.set(t.concept, [...(out.get(t.concept) ?? []), t]);
+  return out;
+}
+
+/** Python or mathematics, by the strand of Foundations the lesson sits in. */
+function subjectOf(lessonId: string): EngineConcept["subject"] {
+  for (const track of TRACKS) {
+    for (const strand of track.strands) {
+      if (strand.modules.some((m) => m.lessons.includes(lessonId))) return strand.id === "python" ? "python" : "mathematics";
+    }
+  }
+  return "mathematics";
+}
+
+/**
+ * A lesson is open once every idea it teaches has questions in both modes,
+ * so mastery can be reached.
+ */
+export function buildGraph(bank: BankTemplate[] = BANK): EngineGraph {
+  const byConcept = templatesByConcept(bank);
+  const practised = (c: string) => {
+    const items = byConcept.get(c) ?? [];
+    return items.some((i) => i.mode === "fluency") && items.some((i) => i.mode === "reasoning");
+  };
+  const ordered = SEQUENCE.filter((id) => Object.hasOwn(LESSONS, id)).map((id) => LESSONS[id]);
+  const concepts = new Map<string, EngineConcept>();
+  const edges: EngineEdge[] = [];
+  for (const lesson of ordered) {
+    const subject = subjectOf(lesson.id);
+    for (const c of lesson.teaches) concepts.set(c.id, { id: c.id, title: c.title, subject });
+    for (const c of lesson.teaches) {
+      for (const r of lesson.requires) edges.push({ from: r, to: c.id, type: "requires" });
+      for (const r of lesson.revisits ?? []) edges.push({ from: r, to: c.id, type: "revisits" });
+    }
+  }
+  return {
+    concepts,
+    edges,
+    lessons: ordered
+      .filter((l) => l.teaches.every((c) => practised(c.id)))
+      .map((l) => ({ id: l.id, title: l.title, teaches: l.teaches.map((c) => c.id) })),
+    typical: new Map([...concepts.keys()].map((c) => [c, typicalDifficulty(byConcept.get(c) ?? [])])),
+    capstones: [],
+  };
+}
+
+type Learning = { graph: EngineGraph; itemsByConcept: Map<string, BankTemplate[]> };
+let cached: Learning | undefined;
+
+/** The engine's graph and the bank by idea, built once per server. */
+export function learning(): Learning {
+  cached ??= { graph: buildGraph(), itemsByConcept: templatesByConcept(BANK) };
+  return cached;
+}
+
+export function isOpenLesson(lessonId: string): boolean {
+  return learning().graph.lessons.some((l) => l.id === lessonId);
+}
+
+export function conceptTitles(ids: string[]): string {
+  const titles = ids.map((id) => learning().graph.concepts.get(id)?.title ?? id);
+  if (titles.length <= 1) return titles[0] ?? "";
+  return `${titles.slice(0, -1).join(", ")} and ${titles.at(-1)}`;
+}

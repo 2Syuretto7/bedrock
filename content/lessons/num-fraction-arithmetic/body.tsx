@@ -1,7 +1,7 @@
 import { Definition, Example, Gap, Picture } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
-import { Question } from "@/components/lesson/question";
 import { Tex, TexBlock } from "@/components/maths/tex";
+import { Slot } from "@/components/lesson/slot";
 
 const CELL = { width: 48, height: 80 };
 
@@ -60,42 +60,19 @@ export default function Body() {
       <Example name="A half and a third">
         <TexBlock>{"\\frac{1}{2} + \\frac{1}{3} = \\frac{3}{6} + \\frac{2}{6} = \\frac{5}{6}"}</TexBlock>
       </Example>
-      <Question id="fa-add" hints={["The lcm of 3 and 4 is 12.", "Rename both over 12, then add the numerators."]}>
-        <p>
-          Work out <Tex>{"\\tfrac{2}{3} + \\tfrac{3}{4}"}</Tex>. Give it as a fraction in simplest form.
-        </p>
-      </Question>
-      <Question id="fa-subtract" hints={["The lcm of 6 and 10 is 30.", "Simplify the answer at the end."]}>
-        <p>
-          Work out <Tex>{"\\tfrac{5}{6} - \\tfrac{7}{10}"}</Tex>.
-        </p>
-      </Question>
+      <Slot id="fa-add" />
       <Gap>
         <p>
           The most common mistake in all of school mathematics is adding the tops and adding the bottoms. A quick size
           check catches it every time.
         </p>
       </Gap>
-      <Question id="fa-wrong" hints={["Is 2/5 more or less than 1/2?", "What must happen to 1/2 when you add something positive to it?"]}>
-        <p>
-          A student writes <Tex>{"\\tfrac{1}{2} + \\tfrac{1}{3} = \\tfrac{2}{5}"}</Tex>. Which reason proves the answer
-          is wrong?
-        </p>
-      </Question>
+      <Slot id="fa-wrong" />
       <p>
         A mixed number is a sum already: <Tex>{"2\\tfrac{1}{2}"}</Tex> means <Tex>{"2 + \\tfrac{1}{2}"}</Tex>, which is{" "}
         <Tex>{"\\tfrac{5}{2}"}</Tex>. Turning mixed numbers into single fractions first keeps the arithmetic simple.
       </p>
-      <Question id="fa-mixed" hints={["2 and 1/2 is 5/2. Turn 1 and 2/3 into thirds.", "Then add over a denominator of 6."]}>
-        <p>
-          Work out <Tex>{"2\\tfrac{1}{2} + 1\\tfrac{2}{3}"}</Tex>. Give it as a single fraction in simplest form.
-        </p>
-      </Question>
-      <Question id="fa-negative" hints={["Rename both over 12.", "3 − 8 is below zero."]}>
-        <p>
-          Work out <Tex>{"\\tfrac{1}{4} - \\tfrac{2}{3}"}</Tex>.
-        </p>
-      </Question>
+      <Slot id="fa-mixed" />
 
       <h2 className="text-h4">Multiplying</h2>
       <p>
@@ -118,17 +95,7 @@ export default function Body() {
           any denominator before multiplying, and the numbers stay small.
         </p>
       </Definition>
-      <Question id="fa-multiply" hints={["Cancel 4 with 8, and 3 with 9.", "Then multiply what is left straight across."]}>
-        <p>
-          Work out <Tex>{"\\tfrac{4}{9} \\times \\tfrac{3}{8}"}</Tex>.
-        </p>
-      </Question>
-      <Question id="fa-of" hints={["Find one fifth of 240 first.", "Then take three of them."]}>
-        <p>
-          A dataset has 240 images, and <Tex>{"\\tfrac{3}{5}"}</Tex> of them are photographs. How many photographs is
-          that?
-        </p>
-      </Question>
+      <Slot id="fa-multiply" />
 
       <h2 className="text-h4">Dividing</h2>
       <p>
@@ -149,30 +116,20 @@ export default function Body() {
         <TexBlock>{"\\frac{a}{b} \\div \\frac{c}{d} = \\left(\\frac{a}{b} \\times \\frac{d}{c}\\right) \\div \\left(\\frac{c}{d} \\times \\frac{d}{c}\\right) = \\left(\\frac{a}{b} \\times \\frac{d}{c}\\right) \\div 1"}</TexBlock>
         <p>Dividing by 1 changes nothing, and what is left is the rule.</p>
       </Example>
-      <Question id="fa-divide" hints={["Turn 5/8 upside down.", "Multiply, then simplify."]}>
-        <p>
-          Work out <Tex>{"\\tfrac{3}{4} \\div \\tfrac{5}{8}"}</Tex>.
-        </p>
-      </Question>
+      <Slot id="fa-divide" />
       <p>
         Division asks how many of one thing fit into another. How many halves are there in 3? Six, and indeed{" "}
         <Tex>{"3 \\div \\tfrac{1}{2} = 3 \\times 2 = 6"}</Tex>. Dividing by a number less than 1 gives a bigger answer,
         which surprises people until they read it this way.
       </p>
-      <Question id="fa-how-many" hints={["How many 3/8 are there in 6?", "6 ÷ 3/8 = 6 × 8/3."]}>
-        <p>
-          A lab has 6 litres of a solution. How many bottles of <Tex>{"\\tfrac{3}{8}"}</Tex> of a litre can it fill?
-        </p>
-      </Question>
+      <Slot id="fa-how-many" />
 
       <h2 className="text-h4">Check with Python</h2>
       <p>
         <Code>Fraction</Code> from the last Python lesson does all four operations exactly, so it is a perfect way to
         check your working. Floats do them only approximately.
       </p>
-      <Question id="fa-python" hints={["The first two lines are the sums you worked out by hand.", "The last line works with floats."]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="fa-python" />
 
       <h2 className="text-h4">What this opens</h2>
       <p>

@@ -1,0 +1,210 @@
+import { describe, expect, it } from "vitest";
+import { BANK } from "@/content/bank";
+import { checkAnswer, normaliseOutput, type Answer, type AnswerKey } from "@/engine/assess/answers";
+import { itemFingerprint } from "@/engine/learn/fingerprint";
+import { isCode, type BankItem, type BankTemplate, type CodeItem, type QuickItem } from "@/engine/learn/items";
+import { seeded } from "@/engine/review/random";
+import { hasPython, runPython, type PythonJob } from "./support/python";
+
+/**
+ * The bank checks, as Axiom's item checks: every question, written or
+ * generated, is well formed, its key marks its own answer right, generators
+ * vary so a question is never repeated, and every answer agrees with a real
+ * run of Python. Code questions: the model program passes every test and
+ * the starter code fails one.
+ */
+
+const SEEDS = 40;
+const made = BANK.map((template) => ({
+  template,
+  items: template.fixed ? [template.make(seeded(1))] : Array.from({ length: SEEDS }, (_, seed) => template.make(seeded(seed * 7919 + 13))),
+}));
+
+/** The answer a learner who knows it would give. */
+function rightAnswer(key: AnswerKey): Answer {
+  switch (key.kind) {
+    case "number":
+      return { kind: "number", text: String(key.value) };
+    case "expression":
+      return { kind: "expression", latex: key.expected };
+    case "choice":
+      return { kind: "choice", selected: key.correct };
+    case "output":
+      return { kind: "output", text: key.expected };
+  }
+}
+
+const between = (text: string) => /`([^`]*)`/.exec(text)?.[1] ?? null;
+
+function checkQuick(label: string, item: QuickItem, generated: boolean) {
+  expect(item.explanation.length, label).toBeGreaterThan(20);
+  expect(item.key.kind, label).toBe(item.question.kind);
+  // Explanations and hints are plain text with code between backticks: no maths markup.
+  expect(/\\(frac|times|overline)|\$/.test(item.explanation + item.hints.join(" ")), label).toBe(false);
+  if (item.question.kind === "choice" && item.key.kind === "choice") {
+    expect(item.question.options.length, label).toBeGreaterThanOrEqual(generated ? 3 : 2);
+    expect(new Set(item.question.options).size, label).toBe(item.question.options.length);
+    expect(item.key.options, label).toBe(item.question.options.length);
+    expect(item.key.correct, label).toBeLessThan(item.question.options.length);
+  }
+  if (item.question.kind === "output") expect(normaliseOutput(item.question.code).length, label).toBeGreaterThan(0);
+  // A generated question about code is checked against a run of it; a written one may show a traceback instead.
+  if (generated && item.question.kind === "number" && item.question.code) expect(item.run, `${label} checks its code`).toBeDefined();
+  if (item.run) expect("code" in item.question && item.question.code, `${label} checks a run of no code`).toBeTruthy();
+  if (item.key.kind === "output") expect(normaliseOutput(item.key.expected).length, label).toBeGreaterThan(0);
+  expect(checkAnswer(item.key, rightAnswer(item.key)).correct, label).toBe(true);
+}
+
+function checkCode(label: string, item: CodeItem) {
+  expect(item.question.fileName, label).toMatch(/^[a-z_]+\.py$/);
+  expect(item.question.tests, label).toMatch(/def test_/);
+  expect(item.solution.trim().length, label).toBeGreaterThan(0);
+  expect(item.question.starterCode, label).not.toBe(item.solution);
+}
+
+describe("each question in the bank", () => {
+  for (const { template, items } of made) {
+    it(`${template.id}: is the same question from the same seed`, () => {
+      expect(template.make(seeded(99))).toEqual(template.make(seeded(99)));
+    });
+
+    it(`${template.id}: is well formed, and its key marks its own answer right`, () => {
+      for (const item of items) {
+        const label = `${template.id}: ${item.prompt}`;
+        expect(item.prompt.trim().length, label).toBeGreaterThan(10);
+        // Maths in the prompt is balanced, so it typesets.
+        expect((item.prompt.replace(/`[^`]*`/g, "").match(/\$/g) ?? []).length % 2, label).toBe(0);
+        expect(item.hints.length, label).toBeGreaterThanOrEqual(1);
+        for (const hint of item.hints) expect(hint.trim().length, label).toBeGreaterThan(5);
+        if (isCode(item)) checkCode(label, item);
+        else checkQuick(label, item, !template.fixed);
+      }
+    });
+
+    if (!template.fixed) {
+      it(`${template.id}: varies, so a question never has to repeat itself`, () => {
+        const prints = new Set(items.map(itemFingerprint));
+        expect(prints.size, template.id).toBeGreaterThanOrEqual(SEEDS / 2);
+      });
+    }
+  }
+});
+
+describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checked against real Python", () => {
+  type Check = { id: string; job: PythonJob; verify: (result: ReturnType<typeof runPython>[number]) => void };
+  const checks: Check[] = [];
+  /** Generated questions with nothing to run: a few choices about maths that no expression settles. */
+  let unchecked = 0;
+  let generated = 0;
+
+  const add = (template: BankTemplate, item: BankItem, index: number) => {
+    const id = template.fixed ? template.id : `${template.id} #${index}`;
+    if (!template.fixed) generated += 1;
+    if (isCode(item)) {
+      const { tests, fileName, starterCode } = item.question;
+      checks.push({
+        id: `${id}: the model program passes every test`,
+        job: { code: item.solution, tests, file: fileName },
+        verify: ({ report }) => {
+          expect(report.status, `${id} ${JSON.stringify(report.error)}`).toBe("ok");
+          expect(report.tests?.length, id).toBeGreaterThanOrEqual(2);
+          const failing = report.tests?.filter((test) => test.status !== "passed");
+          expect(failing, `${id} ${JSON.stringify(failing)}`).toEqual([]);
+        },
+      });
+      checks.push({
+        id: `${id}: the starter code fails a test`,
+        job: { code: starterCode, tests, file: fileName },
+        verify: ({ report }) => {
+          expect(report.status !== "ok" || report.tests?.some((test) => test.status !== "passed"), id).toBe(true);
+        },
+      });
+      return;
+    }
+    const q = item.question;
+    if (q.kind === "output") {
+      checks.push({
+        id,
+        job: { code: q.code },
+        verify: ({ printed }) => {
+          // A program that stops with an error still prints everything before it.
+          if (item.key.kind === "output") expect(normaliseOutput(printed), `${id}\n${q.code}`).toBe(normaliseOutput(item.key.expected));
+        },
+      });
+      return;
+    }
+    const code = "code" in q ? q.code : undefined;
+    if (code && item.run) {
+      const run = item.run;
+      checks.push({
+        id,
+        job: typeof run === "object" ? { code, value: run.value } : { code },
+        verify: ({ report, printed, value }) => {
+          if (run === "stdout" || run === "error") {
+            if (q.kind !== "choice" || item.key.kind !== "choice") throw new Error(`${id}: ${run} needs a choice`);
+            const option = between(q.options[item.key.correct]);
+            expect(option, `${id}: the right option names its answer between backticks`).not.toBeNull();
+            if (run === "stdout") {
+              expect(report.status, `${id}\n${code}`).toBe("ok");
+              expect(normaliseOutput(printed), `${id}\n${code}`).toBe(normaliseOutput(option ?? ""));
+            } else {
+              expect(report.status, `${id}\n${code}`).toBe("error");
+              expect(report.error?.type, `${id}\n${code}`).toBe(option);
+            }
+          } else if (run === "line") {
+            expect(report.status, `${id}\n${code}`).toBe("error");
+            if (item.key.kind === "number") expect(report.error?.line, `${id}\n${code}`).toBe(item.key.value);
+          } else {
+            expect(value, `${id}: the expression could not be read`).toMatchObject({ ok: true });
+            if (item.key.kind === "number" && value?.ok) expect(Number(value.json), `${id}\n${code}`).toBeCloseTo(item.key.value, 9);
+          }
+        },
+      });
+      return;
+    }
+    if (item.check) {
+      const expression =
+        item.key.kind === "expression"
+          ? `[__import__("fractions").Fraction(${item.check}).numerator, __import__("fractions").Fraction(${item.check}).denominator]`
+          : item.check;
+      checks.push({
+        id,
+        job: { code: "", value: expression },
+        verify: ({ value }) => {
+          expect(value, `${id}: ${item.check}`).toMatchObject({ ok: true });
+          if (!value?.ok) return;
+          if (item.key.kind === "number") {
+            expect(Number(value.json), `${id}: ${item.check}`).toBeCloseTo(item.key.value, 9);
+          } else if (item.key.kind === "expression") {
+            const [p, d] = value.json as [number, number];
+            const expected = d === 1 ? String(p) : p < 0 ? `-\\frac{${-p}}{${d}}` : `\\frac{${p}}{${d}}`;
+            expect(item.key.expected, `${id}: ${item.check}`).toBe(expected);
+          }
+        },
+      });
+      return;
+    }
+    if (!template.fixed) unchecked += 1;
+  };
+
+  for (const { template, items } of made) items.forEach((item, index) => add(template, item, index));
+
+  const results = checks.length > 0 && hasPython ? runPython(checks.map((check) => check.job)) : [];
+
+  it("has Python to run with, and checks nearly every generated answer", () => {
+    expect(hasPython).toBe(true);
+    expect(unchecked).toBeLessThan(generated * 0.1);
+  });
+
+  it("finds every answer right", () => {
+    const wrong: string[] = [];
+    for (const [index, check] of checks.entries()) {
+      try {
+        check.verify(results[index]);
+      } catch (e) {
+        wrong.push(e instanceof Error ? e.message.split("\n").slice(0, 6).join("\n") : String(e));
+      }
+    }
+    expect(wrong.slice(0, 20).join("\n\n"), `${wrong.length} wrong`).toBe("");
+  });
+});

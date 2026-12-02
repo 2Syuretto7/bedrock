@@ -1,8 +1,8 @@
 import { Definition, Example, Gap, Picture } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
-import { Question } from "@/components/lesson/question";
 import { Tex, TexBlock } from "@/components/maths/tex";
+import { Slot } from "@/components/lesson/slot";
 
 /** A small area diagram for the distributive law, drawn in hairlines. */
 function AreaPicture() {
@@ -74,25 +74,12 @@ export default function Body() {
           associative law let us regroup to make a hundred.
         </p>
       </Example>
-      <Question id="laws-99" hints={["Write 99 as 100 − 1.", "Multiply 47 by each part, then subtract."]}>
-        <p>
-          Work out <Tex>{"47 \\times 99"}</Tex> without long multiplication.
-        </p>
-      </Question>
-      <Question id="laws-25" hints={["Which number makes 100 with 25?", "Split 36 into a product that contains it."]}>
-        <p>
-          Work out <Tex>{"25 \\times 36"}</Tex> in your head.
-        </p>
-      </Question>
+      <Slot id="laws-99" />
       <p>
         The same law works with letters standing for numbers, which is the whole of algebra in one move. Multiplying out
         a bracket is called <em>expanding</em>: <Tex>{"2(x + 5) = 2x + 10"}</Tex>.
       </p>
-      <Question id="laws-expand" hints={["Multiply each term inside the bracket by 3.", "Keep the minus sign with the 5."]}>
-        <p>
-          Expand <Tex>{"3(2a - 5)"}</Tex>. Leave no brackets in your answer.
-        </p>
-      </Question>
+      <Slot id="laws-expand" />
 
       <h2 className="text-h4">Zero, one and opposites</h2>
       <p>
@@ -131,11 +118,7 @@ export default function Body() {
         the sign rule. The laws chose it. The same argument with any numbers in place of 1 shows that{" "}
         <Tex>{"(-a)(-b) = ab"}</Tex>.
       </p>
-      <Question id="laws-which-law" hints={["Compare the line before with the line after.", "A product of one number with a sum became a sum of two products."]}>
-        <p>
-          In the proof, which law takes the second line, <Tex>{"(-1) \\times \\big(1 + (-1)\\big)"}</Tex>, to the third?
-        </p>
-      </Question>
+      <Slot id="laws-which-law" />
 
       <h2 className="text-h4">Order of operations</h2>
       <p>
@@ -151,16 +134,7 @@ export default function Body() {
         <Tex>{"-(x^2)"}</Tex>, which keeps <Tex>{"-x^2 + 1"}</Tex> reading as you would expect. Python follows the same
         agreement, as you saw.
       </p>
-      <Question id="laws-order" hints={["Do the power first, then the multiplication and division.", "Finish with addition and subtraction from the left."]}>
-        <p>
-          Work out <Tex>{"8 - 2 \\times 3 + 4^2 \\div 2"}</Tex>.
-        </p>
-      </Question>
-      <Question id="laws-squares" hints={["In −3², does the minus or the power come first?", "In (−3)², the bracket makes the whole of −3 the base."]}>
-        <p>
-          Work out <Tex>{"-3^2 + (-3)^2"}</Tex>.
-        </p>
-      </Question>
+      <Slot id="laws-order" />
 
       <h2 className="text-h4">Where it breaks</h2>
       <Gap>
@@ -170,12 +144,7 @@ export default function Body() {
           them, and why <Code>2 ** 3 ** 2</Code> needed a rule about which side goes first.
         </p>
       </Gap>
-      <Question id="laws-associative" hints={["Test each with 8, 4 and 2, grouped both ways.", "Only one gives the same answer both ways."]}>
-        <p>Which of these operations is associative for all numbers?</p>
-      </Question>
-      <Question id="laws-python" hints={["- and / are worked out from the left.", "** is worked out from the right."]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="laws-associative" />
       <p>
         One last surprise, and it matters a great deal in machine learning. The laws hold for numbers, but floats are
         not quite numbers: each result is rounded to about 16 digits. So adding floats in a different order can give a

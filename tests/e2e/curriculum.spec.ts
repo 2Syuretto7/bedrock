@@ -113,8 +113,6 @@ test.describe("the curriculum", () => {
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(lesson.title);
 
       const region = page.getByRole("region", { name: "Lesson", exact: true });
-      const asked = await region.locator("[data-question]").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-question")));
-      expect(asked).toEqual(lesson.questions.map((question) => question.id));
       // Every lesson opens with exactly three review questions on earlier ideas.
       await expect(region.locator("[data-review]")).toHaveCount(3);
       await expect(region.locator("[data-try]")).toHaveCount(lesson.tries?.length ?? 0);

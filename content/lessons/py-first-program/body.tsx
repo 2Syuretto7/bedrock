@@ -1,8 +1,8 @@
 import { Definition, Example, Gap, Picture } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
-import { CodeQuestion, TryIt } from "@/components/lesson/code-question";
-import { Question } from "@/components/lesson/question";
+import { TryIt } from "@/components/lesson/code-question";
 import { RunningYourCode } from "@/components/lesson/running-your-code";
+import { Slot } from "@/components/lesson/slot";
 
 /** Python 1, lesson 1: what a program is, and print. */
 export default function Body() {
@@ -60,12 +60,7 @@ export default function Body() {
         Before you run anything, read the next program and decide exactly what it prints. Reading code and predicting
         what it does is the most useful skill in programming, and it is a skill: it improves with practice.
       </p>
-      <Question
-        id="fp-quotes"
-        hints={["One of the two prints has quotes inside its brackets and one does not.", "Text between quotes is shown exactly as written; a calculation is worked out first."]}
-      >
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="fp-quotes" />
 
       <h2 className="text-h4">How print shows things</h2>
       <p>
@@ -80,12 +75,7 @@ export default function Body() {
           text, a space, and the number. The space comes from <Code>print</Code>, not from the text.
         </p>
       </Example>
-      <Question
-        id="fp-two-values"
-        hints={["print puts one space between the values it is given.", "An empty print() still prints a line: an empty one."]}
-      >
-        <p>What does this program print? Type an empty line where it prints one.</p>
-      </Question>
+      <Slot id="fp-two-values" />
 
       <h2 className="text-h4">Top to bottom, one line at a time</h2>
       <p>
@@ -106,9 +96,7 @@ export default function Body() {
           lessons give the finger ways to repeat lines and to jump over them, and you will see exactly how.
         </p>
       </Picture>
-      <Question id="fp-order" hints={["Find every # and cross out from there to the end of its line.", "Then read what is left, top to bottom."]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="fp-order" />
 
       <h2 className="text-h4">Two settings for print</h2>
       <p>
@@ -125,12 +113,7 @@ print("!")`}</CodeBlock>
           <Code>print</Code> on that line ended with nothing at all, so the next one carried on where it stopped.
         </p>
       </Example>
-      <Question
-        id="fp-sep-end"
-        hints={["sep goes between the values; end goes after the last one.", "If end is not a new line, the next print continues on the same line."]}
-      >
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="fp-sep-end" />
 
       <h2 className="text-h4">Where it breaks</h2>
       <p>
@@ -149,15 +132,7 @@ print("!")`}</CodeBlock>
       <TryIt id="fp-try-broken">
         <p>Run it and read the message from the bottom up. Then fix it.</p>
       </TryIt>
-      <Question id="fp-name-error" hints={["Is Hello in quotes?", "Without quotes, Python looks for something already named Hello."]}>
-        <p>What happens when this program runs?</p>
-      </Question>
-      <Question
-        id="fp-syntax-error"
-        hints={["Count the quotation marks.", "Can Python tell where the text ends?"]}
-      >
-        <p>And this one?</p>
-      </Question>
+      <Slot id="fp-name-error" />
 
       <h2 className="text-h4">Write it</h2>
       <p>
@@ -165,32 +140,17 @@ print("!")`}</CodeBlock>
         program and compare what it printed with what was asked. Press Run tests (Ctrl+Shift+Enter) to see which pass,
         and open the tests themselves to see exactly what they check.
       </p>
-      <CodeQuestion id="fp-write-lines">
-        <p>Write a program that prints exactly these three lines, and nothing else:</p>
-        <CodeBlock>{`Bedrock
-Lesson 1
-Ready`}</CodeBlock>
-      </CodeQuestion>
+      <Slot id="fp-write-lines" />
       <p>
         Python can multiply with <Code>*</Code>, and it never makes an arithmetic slip. Let it do the sums: a program
         that shows its working is easier to check than one with a number typed in.
       </p>
-      <CodeQuestion id="fp-write-seconds">
-        <p>
-          Print the number of seconds in one day, as a number on a line of its own. Let Python do the multiplying: there
-          are 60 seconds in a minute, 60 minutes in an hour and 24 hours in a day.
-        </p>
-      </CodeQuestion>
+      <Slot id="fp-write-seconds" />
       <p>
         Fixing broken code is half of programming. The next program has three mistakes, one on each line. Run it, read
         the error, fix that line, and run it again until it prints what it should.
       </p>
-      <CodeQuestion id="fp-fix">
-        <p>Fix the program so that it prints:</p>
-        <CodeBlock>{`Shopping list
-eggs
-Items: 3`}</CodeBlock>
-      </CodeQuestion>
+      <Slot id="fp-fix" />
 
       <h2 className="text-h4">What this opens</h2>
       <p>

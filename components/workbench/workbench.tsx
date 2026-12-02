@@ -14,8 +14,6 @@ import { Group, Panel, Separator, useDefaultLayout } from "react-resizable-panel
 import { useIsApple } from "@/lib/client/use-is-apple";
 import { Button } from "@/components/ui/button";
 import { CloseIcon, PlayIcon, StopIcon } from "@/components/ui/icons";
-import { markDone } from "@/components/lesson/progress";
-import { recordCodeRun } from "@/app/(lesson)/lab/actions";
 import type { RunnerState } from "@/runners/python/client";
 import { CodeEditor, PhoneKeys, type CodeEditorHandle } from "./code-editor";
 import { OutputPane, testSummary, type OutputTab } from "./output-pane";
@@ -74,16 +72,21 @@ export type WorkbenchItem = {
   starterCode: string;
   /** Python test functions, shown to the learner too; empty for code to try. */
   tests: string;
-  /** A code question's place among all the lesson's questions; absent for code to try. */
-  number?: number;
+  /** A code question's label, such as "Question 4"; absent for code to try. */
+  label?: string;
 };
 
+/** A test run's result, for the code question that made it. */
+export type TestRun = { passed: number; total: number; code: string };
+
 export type WorkbenchProps = {
-  /** The lesson these belong to, so passing code is recorded against it. */
-  lessonId: string;
   /** The lesson: one page, with its questions among its sections. */
   lesson: ReactNode;
-  /** What the editor can hold, in the lesson's order; it shows one at a time. */
+  /**
+   * Code to try, in the lesson's order. The practice set's code questions
+   * join it as they appear on the page (`addItem`); the editor shows one at
+   * a time.
+   */
   questions: WorkbenchItem[];
   /** The tutor's panel, which the top bar's Tutor tab opens. */
   tutor?: ReactNode;
@@ -106,6 +109,8 @@ type WorkbenchContextValue = {
   inlineWork: ReactNode;
   /** A code question's code as the learner has it now, for the tutor; null for anything else. */
   codeOf: (id: string) => string | null;
+  /** A code question on the page: the editor can hold it, and its test runs go to `onTestRun`. Returns its removal. */
+  addItem: (item: WorkbenchItem, onTestRun: (run: TestRun) => void) => () => void;
 };
 
 const WorkbenchContext = createContext<WorkbenchContextValue | null>(null);
@@ -127,7 +132,10 @@ export function useWorkbench() {
  * tutor opens from the top bar, as in Axiom: a panel on the right on a
  * laptop, where the workbench makes room for it, and a bottom sheet below.
  */
-export function Workbench({ lessonId, lesson, questions: given, tutor }: WorkbenchProps) {
+export function Workbench({ lesson, questions: tries, tutor }: WorkbenchProps) {
+  const [added, setAdded] = useState<WorkbenchItem[]>([]);
+  const testRuns = useRef(new Map<string, (run: TestRun) => void>());
+  const given = [...tries, ...added];
   const questions = given.length > 0 ? given : [SCRATCH];
   const layout = useLayout();
   const runner = useRunner();
@@ -138,7 +146,7 @@ export function Workbench({ lessonId, lesson, questions: given, tutor }: Workben
   const output = useRef<HTMLDivElement>(null);
   const [activeId, setActiveId] = useState(questions[0]?.id ?? "");
   const active = questions.find((question) => question.id === activeId) ?? questions[0];
-  const { id, starterCode, tests, fileName, number } = active;
+  const { id, starterCode, tests, fileName, label } = active;
   const storageKey = `bedrock:code:${id}`;
   // The learner's code for each question, as last typed on this page.
   const codes = useRef(new Map<string, string>());
@@ -154,12 +162,21 @@ export function Workbench({ lessonId, lesson, questions: given, tutor }: Workben
 
   const codeOf = useCallback(
     (questionId: string) => {
-      const item = given.find((question) => question.id === questionId && question.number !== undefined);
+      const item = added.find((question) => question.id === questionId);
       if (!item) return null;
       return codes.current.get(questionId) ?? readStoredCode(`bedrock:code:${questionId}`) ?? item.starterCode;
     },
-    [given],
+    [added],
   );
+
+  const addItem = useCallback((item: WorkbenchItem, onTestRun: (run: TestRun) => void) => {
+    testRuns.current.set(item.id, onTestRun);
+    setAdded((items) => [...items.filter((x) => x.id !== item.id), item]);
+    return () => {
+      testRuns.current.delete(item.id);
+      setAdded((items) => items.filter((x) => x.id !== item.id));
+    };
+  }, []);
 
   const onChange = useCallback(
     (value: string) => {
@@ -196,12 +213,11 @@ export function Workbench({ lessonId, lesson, questions: given, tutor }: Workben
       if (!record) return;
       setAnnouncement(announce(record));
       const summary = testSummary(record);
-      if (mode !== "test" || number === undefined) return;
-      if (summary?.all) markDone(id);
-      // Every test run is evidence of learning; recording it must never get in the way.
-      recordCodeRun(lessonId, id, { passed: summary?.passed ?? 0, total: summary?.total ?? 0, code }).catch(() => {});
+      if (mode !== "test") return;
+      // Every test run is evidence of learning, for the question that asked for it.
+      testRuns.current.get(id)?.({ passed: summary?.passed ?? 0, total: summary?.total ?? 0, code });
     },
-    [execute, currentCode, tests, fileName, layout, id, number, lessonId],
+    [execute, currentCode, tests, fileName, layout, id],
   );
 
   const activate = useCallback(
@@ -268,7 +284,7 @@ export function Workbench({ lessonId, lesson, questions: given, tutor }: Workben
   const toolbar = (
     <div className="flex h-12 shrink-0 items-center gap-2 border-b border-hairline bg-canvas pr-2 pl-3">
       <span data-testid="editor-label" className="min-w-0 truncate font-mono text-small text-ink-secondary">
-        <span className="hidden sm:inline">{number !== undefined ? `Question ${number}` : id === SCRATCH.id ? "Scratch" : "Try it"} · </span>
+        <span className="hidden sm:inline">{label ?? (id === SCRATCH.id ? "Scratch" : "Try it")} · </span>
         {fileName}
       </span>
       <RuntimeStatus state={runner.state} loadError={runner.loadError} onRetry={runner.retry} />
@@ -366,7 +382,7 @@ export function Workbench({ lessonId, lesson, questions: given, tutor }: Workben
   );
 
   return (
-    <WorkbenchContext.Provider value={{ layout, activeId: id, activate, inlineWork, codeOf }}>
+    <WorkbenchContext.Provider value={{ layout, activeId: id, activate, inlineWork, codeOf, addItem }}>
       <div
         data-testid="workbench"
         data-layout={layout}

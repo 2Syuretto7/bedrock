@@ -35,11 +35,11 @@ export function testDatabase() {
   return postgres(url, { max: 1, onnotice: () => {} });
 }
 
-/** Empties the account, sessions and throttling, so Bedrock can be claimed afresh. */
+/** Empties the account, sessions, throttling and all practice, so Bedrock can be claimed afresh. */
 export async function resetAccount() {
   const sql = testDatabase();
   try {
-    await sql`truncate users, sessions, auth_attempts cascade`;
+    await sql`truncate users, sessions, auth_attempts, concept_state, lesson_progress, practice_sets, learn_decisions cascade`;
   } finally {
     await sql.end();
   }

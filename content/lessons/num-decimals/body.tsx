@@ -1,6 +1,6 @@
 import { Definition, Example, Gap, Picture, Table } from "@/components/lesson/blocks";
-import { Question } from "@/components/lesson/question";
 import { Tex, TexBlock } from "@/components/maths/tex";
+import { Slot } from "@/components/lesson/slot";
 
 const SEVENTHS = [
   { divide: "10", digit: "1", remainder: "3" },
@@ -34,23 +34,12 @@ export default function Body() {
           ten. <Tex>{"\\tfrac{3}{8} = \\tfrac{3 \\times 125}{8 \\times 125} = \\tfrac{375}{1000}"}</Tex>.
         </p>
       </Example>
-      <Question id="de-to-decimal" hints={["Divide 7 by 8.", "Or multiply top and bottom by 125."]}>
-        <p>
-          Write <Tex>{"\\tfrac{7}{8}"}</Tex> as a decimal.
-        </p>
-      </Question>
+      <Slot id="de-to-decimal" />
       <p>
         The other way is place value read aloud. 0.36 is 36 hundredths, so it is <Tex>{"\\tfrac{36}{100}"}</Tex>, and then
         you simplify.
       </p>
-      <Question id="de-to-fraction" hints={["0.36 is 36 hundredths.", "Divide top and bottom by their gcd."]}>
-        <p>Write 0.36 as a fraction in simplest form.</p>
-      </Question>
-      <Question id="de-round" hints={["Divide 2 by 7 to four decimal places.", "Look at the fourth digit to decide."]}>
-        <p>
-          Write <Tex>{"\\tfrac{2}{7}"}</Tex> as a decimal rounded to 3 decimal places.
-        </p>
-      </Question>
+      <Slot id="de-to-fraction" />
 
       <h2 className="text-h4">Stopping or repeating</h2>
       <p>
@@ -78,16 +67,7 @@ export default function Body() {
           ever.
         </p>
       </Definition>
-      <Question id="de-period" hints={["Follow the remainders in the table.", "When does the remainder return to 1?"]}>
-        <p>
-          How many digits are in the repeating block of <Tex>{"\\tfrac{1}{7}"}</Tex>?
-        </p>
-      </Question>
-      <Question id="de-digit" hints={["The block 142857 has 6 digits.", "Work out 20 mod 6 to find the place within a block."]}>
-        <p>
-          What is the 20th digit after the point in <Tex>{"\\tfrac{1}{7}"}</Tex>?
-        </p>
-      </Question>
+      <Slot id="de-period" />
       <p>
         Which fractions stop? A terminating decimal is a whole number of tenths, hundredths or thousandths, so it is
         a fraction over a power of ten. And <Tex>{"10^k = 2^k \\times 5^k"}</Tex> has no primes but 2 and 5. Unique
@@ -99,20 +79,14 @@ export default function Body() {
           other than 2 and 5. Any other prime in the denominator makes it recur.
         </p>
       </Definition>
-      <Question id="de-which-stops" hints={["Factorise each denominator.", "Look for any prime other than 2 and 5."]}>
-        <p>Which of these fractions has a terminating decimal?</p>
-      </Question>
+      <Slot id="de-which-stops" />
       <Gap>
         <p>
           The rule needs the simplest form. A prime that cancels does not count, so simplify before you look at the
           denominator.
         </p>
       </Gap>
-      <Question id="de-simplest" hints={["Do 21 and 56 share a factor?", "Simplify, then factorise the denominator."]}>
-        <p>
-          Does <Tex>{"\\tfrac{21}{56}"}</Tex> have a terminating decimal?
-        </p>
-      </Question>
+      <Slot id="de-simplest" />
 
       <h2 className="text-h4">Back to a fraction</h2>
       <p>
@@ -122,25 +96,12 @@ export default function Body() {
       <Example name="Zero point three recurring">
         <TexBlock>{"\\begin{aligned} x &= 0.333\\ldots \\\\ 10x &= 3.333\\ldots \\\\ 10x - x &= 3 \\\\ 9x &= 3, \\text{ so } x = \\tfrac{3}{9} = \\tfrac{1}{3} \\end{aligned}"}</TexBlock>
       </Example>
-      <Question id="de-back" hints={["The block has 2 digits, so multiply by 100.", "Subtract x from 100x."]}>
-        <p>
-          Write <Tex>{"0.\\overline{36} = 0.363636\\ldots"}</Tex> as a fraction in simplest form.
-        </p>
-      </Question>
+      <Slot id="de-back" />
       <p>
         When the repeating starts later, shift twice: once to bring the repeating part to the point, and once more by
         its block. The two numbers then share a tail.
       </p>
-      <Question id="de-back-late" hints={["Compare 10x = 1.666... and 100x = 16.666...", "Subtract them: what is 90x?"]}>
-        <p>
-          Write <Tex>{"0.1\\overline{6} = 0.1666\\ldots"}</Tex> as a fraction in simplest form.
-        </p>
-      </Question>
-      <Question id="de-nines" hints={["Let x = 0.999... and work out 10x − x.", "What number is between 0.999... and 1?"]}>
-        <p>
-          Apply the trick to <Tex>{"0.\\overline{9} = 0.999\\ldots"}</Tex>. What is it?
-        </p>
-      </Question>
+      <Slot id="de-back-late" />
 
       <h2 className="text-h4">Other bases</h2>
       <Picture>
@@ -152,9 +113,7 @@ export default function Body() {
           only round it.
         </p>
       </Picture>
-      <Question id="de-binary" hints={["Which prime divides 2?", "Factorise each denominator."]}>
-        <p>Which of these fractions has a binary form that stops?</p>
-      </Question>
+      <Slot id="de-binary" />
 
       <h2 className="text-h4">What this opens</h2>
       <p>

@@ -1,8 +1,8 @@
 import { Definition, Example, Gap, Picture, WideTable } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
-import { CodeQuestion, TryIt } from "@/components/lesson/code-question";
-import { Question } from "@/components/lesson/question";
+import { TryIt } from "@/components/lesson/code-question";
 import { Tex } from "@/components/maths/tex";
+import { Slot } from "@/components/lesson/slot";
 
 function OperatorRow({ op, name, example, result }: { op: string; name: string; example: string; result: string }) {
   return (
@@ -83,15 +83,7 @@ export default function Body() {
       </p>
       <CodeBlock>{`print(type(7))      # <class 'int'>
 print(type(7.0))    # <class 'float'>`}</CodeBlock>
-      <Question id="ar-division" hints={["/ always gives a float.", "// is the whole number of times; % is what is left."]}>
-        <p>What does this program print?</p>
-      </Question>
-      <Question id="ar-type" hints={["Is the result of / ever an int?"]}>
-        <p>What does this print?</p>
-      </Question>
-      <Question id="ar-batches" hints={["How many 64s fit in 1000? Try 15 × 64.", "What is left after taking those away?"]}>
-        <p>Back to the puzzle. With 1,000 examples in batches of 64, how many examples are left over?</p>
-      </Question>
+      <Slot id="ar-division" />
 
       <h2 className="text-h4">Who goes first</h2>
       <p>
@@ -118,9 +110,7 @@ print(type(7.0))    # <class 'float'>`}</CodeBlock>
         negative of <Tex>{"x^2"}</Tex>. A coming maths lesson shows why these conventions, and not others, were chosen.
         When in doubt, add brackets. They cost nothing and say what you mean.
       </p>
-      <Question id="ar-precedence" hints={["Work line by line, applying the order above.", "** works from the right, and before a minus sign in front."]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="ar-precedence" />
 
       <h2 className="text-h4">Worked examples</h2>
       <Example name="Hours and minutes">
@@ -170,36 +160,11 @@ print(type(7.0))    # <class 'float'>`}</CodeBlock>
           <Code>ZeroDivisionError</Code> when the number on the right is 0.
         </p>
       </Gap>
-      <Question id="ar-zero" hints={["% is the remainder after a division.", "Can anything be divided by zero?"]}>
-        <p>What happens when this runs?</p>
-      </Question>
+      <Slot id="ar-zero" />
 
       <h2 className="text-h4">Write it</h2>
       <p>Each program below prints its answer, and the tests compare what it prints with what is asked.</p>
-      <CodeQuestion id="ar-write-batches">
-        <p>
-          Print the number of full batches of 64 you can make from 1,000 examples on one line, and the number left over
-          on the next. Use <Code>{"//"}</Code> and <Code>%</Code>.
-        </p>
-      </CodeQuestion>
-      <CodeQuestion id="ar-write-speed">
-        <p>
-          A car travels 150 km in 2.5 hours. Print its average speed in km per hour, as Python works it out. Notice
-          what kind of number you get.
-        </p>
-      </CodeQuestion>
-      <CodeQuestion id="ar-write-minutes">
-        <p>
-          A training run took 200 minutes. Print it as <Code>3 hours 20 minutes</Code>, letting Python work out the 3
-          and the 20.
-        </p>
-      </CodeQuestion>
-      <CodeQuestion id="ar-write-interest">
-        <p>
-          You put 10,000 rupees in a deposit that pays 8 per cent a year, added to the balance at the end of each year.
-          Each year the balance is multiplied by 1.08. Print the balance after 3 years, rounded to 2 places.
-        </p>
-      </CodeQuestion>
+      <Slot id="ar-write-batches" />
 
       <h2 className="text-h4">What this opens</h2>
       <p>

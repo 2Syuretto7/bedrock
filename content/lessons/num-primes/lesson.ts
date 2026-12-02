@@ -26,28 +26,4 @@ export const lesson = defineLesson({
     "num.order-of-operations",
     "py.operators",
   ],
-  questions: [
-    { id: "pr-which-prime", kind: "choice", options: ["51", "57", "61", "91"] },
-    { id: "pr-test-limit", kind: "number" },
-    { id: "pr-largest-factor", kind: "number" },
-    { id: "pr-divisors", kind: "number" },
-    { id: "pr-euclid-number", kind: "number" },
-    { id: "pr-gcd", kind: "number" },
-    {
-      id: "pr-why-euclid",
-      kind: "choice",
-      options: [
-        "Because r is smaller than b",
-        "Because r = a − qb, so a number that divides two of a, b and r also divides the third",
-        "Because a and b are both even",
-        "Because r is always a prime",
-      ],
-    },
-    { id: "pr-ratio", kind: "number" },
-    {
-      id: "pr-python",
-      kind: "output",
-      code: "print(1071 % 462)\nprint(462 % 147)\nprint(147 % 21)\n",
-    },
-  ],
 });
