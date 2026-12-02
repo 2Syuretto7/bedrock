@@ -173,7 +173,10 @@ print(line)
 print("Training report")
 print(line)
 `,
-    hints: [],
+    hints: [
+      "A string times a number repeats it: \"=\" * 20.",
+      "Keep the line in a variable so you can print it twice.",
+    ],
   }),
   written({
     id: "tx-write-log",
@@ -203,7 +206,10 @@ loss = 1.98765
 lr = 0.0003
 print(f"step {step} | loss {loss:.3f} | lr {lr:.1e}")
 `,
-    hints: [],
+    hints: [
+      "Write the line as it should look, with each value in braces.",
+      ":.3f keeps three places after the point, and :.1e gives scientific notation.",
+    ],
   }),
   written({
     id: "tx-write-receipt",
@@ -233,7 +239,10 @@ quantity = 3
 total = price * quantity
 print(f"Total: ₹{total:,.2f}")
 `,
-    hints: [],
+    hints: [
+      "total is price times quantity.",
+      ":,.2f gives commas and two places after the point.",
+    ],
   }),
   written({
     id: "tx-write-parse",
@@ -265,6 +274,9 @@ rate_text = "0.5"
 result = int(count_text) * float(rate_text)
 print(result)
 `,
-    hints: [],
+    hints: [
+      "Both values are text: convert each before multiplying.",
+      "int reads a whole number, float reads one with a point.",
+    ],
   }),
 ];
