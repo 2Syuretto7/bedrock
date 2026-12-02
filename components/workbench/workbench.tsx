@@ -15,7 +15,7 @@ import { useIsApple } from "@/lib/client/use-is-apple";
 import { Button } from "@/components/ui/button";
 import { CloseIcon, PlayIcon, StopIcon } from "@/components/ui/icons";
 import { markDone } from "@/components/lesson/progress";
-import type { CodeQuestionSpec } from "@/content/lab/mean";
+import { recordCodeRun } from "@/app/(lesson)/lab/actions";
 import type { RunnerState } from "@/runners/python/client";
 import { CodeEditor, PhoneKeys, type CodeEditorHandle } from "./code-editor";
 import { OutputPane, testSummary, type OutputTab } from "./output-pane";
@@ -66,16 +66,33 @@ function announce(record: RunRecord) {
   }
 }
 
-export type WorkbenchQuestion = CodeQuestionSpec & {
-  /** Its place among all the lesson's questions, for the editor's label. */
-  number: number;
+/** Something the editor can hold: a code question, or code to try with nothing to mark. */
+export type WorkbenchItem = {
+  /** The learner's code is kept on this device under this id. */
+  id: string;
+  fileName: string;
+  starterCode: string;
+  /** Python test functions, shown to the learner too; empty for code to try. */
+  tests: string;
+  /** A code question's place among all the lesson's questions; absent for code to try. */
+  number?: number;
 };
 
 export type WorkbenchProps = {
+  /** The lesson these belong to, so passing code is recorded against it. */
+  lessonId: string;
   /** The lesson: one page, with its questions among its sections. */
   lesson: ReactNode;
-  /** The lesson's code questions, in order; the editor shows one at a time. */
-  questions: WorkbenchQuestion[];
+  /** What the editor can hold, in the lesson's order; it shows one at a time. */
+  questions: WorkbenchItem[];
+};
+
+/** For a lesson with no code of its own: an empty file to try things in. */
+const SCRATCH: WorkbenchItem = {
+  id: "scratch",
+  fileName: "scratch.py",
+  starterCode: "# Try anything here, then press Run.\n",
+  tests: "",
 };
 
 type WorkbenchContextValue = {
@@ -104,7 +121,8 @@ export function useWorkbench() {
  * phones the lesson is the whole page, and the editor and output open
  * inside the code question itself, so nothing moves to another screen.
  */
-export function Workbench({ lesson, questions }: WorkbenchProps) {
+export function Workbench({ lessonId, lesson, questions: given }: WorkbenchProps) {
+  const questions = given.length > 0 ? given : [SCRATCH];
   const layout = useLayout();
   const runner = useRunner();
   const { execute, stop, clear } = runner;
@@ -114,7 +132,7 @@ export function Workbench({ lesson, questions }: WorkbenchProps) {
   const output = useRef<HTMLDivElement>(null);
   const [activeId, setActiveId] = useState(questions[0]?.id ?? "");
   const active = questions.find((question) => question.id === activeId) ?? questions[0];
-  const { id, starterCode, tests, fileName } = active;
+  const { id, starterCode, tests, fileName, number } = active;
   const storageKey = `bedrock:code:${id}`;
   // The learner's code for each question, as last typed on this page.
   const codes = useRef(new Map<string, string>());
@@ -158,13 +176,17 @@ export function Workbench({ lesson, questions }: WorkbenchProps) {
       // On phones the output sits under the editor: bring it into view.
       if (layout === "phone") output.current?.scrollIntoView({ block: "nearest" });
       setAnnouncement(mode === "test" ? "Running the tests" : "Running");
-      const record = await execute(mode, currentCode(), tests, fileName);
+      const code = currentCode();
+      const record = await execute(mode, code, tests, fileName);
       if (!record) return;
       setAnnouncement(announce(record));
       const summary = testSummary(record);
-      if (mode === "test" && summary?.all) markDone(id);
+      if (mode !== "test" || number === undefined) return;
+      if (summary?.all) markDone(id);
+      // Every test run is evidence of learning; recording it must never get in the way.
+      recordCodeRun(lessonId, id, { passed: summary?.passed ?? 0, total: summary?.total ?? 0, code }).catch(() => {});
     },
-    [execute, currentCode, tests, fileName, layout, id],
+    [execute, currentCode, tests, fileName, layout, id, number, lessonId],
   );
 
   const activate = useCallback(
@@ -231,7 +253,7 @@ export function Workbench({ lesson, questions }: WorkbenchProps) {
   const toolbar = (
     <div className="flex h-12 shrink-0 items-center gap-2 border-b border-hairline bg-canvas pr-2 pl-3">
       <span data-testid="editor-label" className="min-w-0 truncate font-mono text-small text-ink-secondary">
-        <span className="hidden sm:inline">Question {active.number} · </span>
+        <span className="hidden sm:inline">{number !== undefined ? `Question ${number}` : id === SCRATCH.id ? "Scratch" : "Try it"} · </span>
         {fileName}
       </span>
       <RuntimeStatus state={runner.state} loadError={runner.loadError} onRetry={runner.retry} />

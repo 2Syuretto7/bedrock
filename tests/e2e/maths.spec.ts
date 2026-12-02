@@ -15,7 +15,7 @@ test.describe("maths rendering", () => {
   });
 
   test("lessons show their formulas", async ({ page }) => {
-    await page.goto("/lab");
+    await page.goto("/lab/mean-of-a-list");
     await expect(page.locator(".tex-block .katex-display").first()).toBeVisible();
     await expect(page.locator(".tex-block math").first()).toHaveAttribute("display", "block");
     // KaTeX itself never ships to the browser.

@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { ArrowRightIcon } from "@/components/ui/icons";
 import { StatusTag } from "@/components/ui/status-tag";
 import { useWorkbench } from "@/components/workbench/workbench";
+import { CodeBlock } from "./code-block";
+import { useQuestion, useTryIt } from "./lesson-context";
 import { useDone } from "./progress";
 import { QuestionFrame } from "./question";
 
@@ -14,34 +16,15 @@ import { QuestionFrame } from "./question";
  * question last turned to; on phones the editor and output open right here.
  * The question is done when every test passes.
  */
-export function CodeQuestion({
-  id,
-  number,
-  total,
-  tests,
-  children,
-}: {
-  id: string;
-  number: number;
-  total: number;
-  /** The tests that mark it, shown on request. */
-  tests: string;
-  /** The task. */
-  children: ReactNode;
-}) {
+export function CodeQuestion({ id, children }: { id: string; /** The task. */ children: ReactNode }) {
+  const { spec, number, total } = useQuestion(id, ["code"]);
+  const { tests } = spec;
   const { layout, activeId, activate, inlineWork } = useWorkbench();
   const done = useDone(id) !== null;
   const active = activeId === id;
   const phone = layout === "phone";
 
-  // A click in the question turns the editor to it; a touch that starts a
-  // scroll must not. Controls act for themselves: the button below would
-  // vanish between press and release, and its click would be lost.
-  const onPointerDownCapture = (event: PointerEvent) => {
-    if (phone || event.pointerType !== "mouse") return;
-    if ((event.target as Element).closest("button, a, summary, input, textarea, select")) return;
-    activate(id);
-  };
+  const onPointerDownCapture = turnEditorOnClick(id, phone, activate);
 
   return (
     <QuestionFrame
@@ -54,28 +37,7 @@ export function CodeQuestion({
     >
       <div className="text-body text-ink">{children}</div>
 
-      {phone ? (
-        active ? (
-          inlineWork
-        ) : (
-          <div>
-            <Button variant="secondary" onClick={() => activate(id, true)}>
-              Write the code here
-            </Button>
-          </div>
-        )
-      ) : active ? (
-        <p data-testid="in-editor" className="flex items-center gap-2 text-small text-ink-secondary">
-          <ArrowRightIcon size={16} className="shrink-0" />
-          In the editor beside the lesson
-        </p>
-      ) : (
-        <div>
-          <Button variant="secondary" onClick={() => activate(id, true)}>
-            Open in the editor
-          </Button>
-        </div>
-      )}
+      <EditorSlot id={id} phone={phone} active={active} activate={activate} inlineWork={inlineWork} phoneLabel="Write the code here" />
 
       <details className="group border border-hairline">
         <summary className="cursor-pointer px-4 py-3 text-small text-ink transition-colors hover:bg-raised">
@@ -95,5 +57,85 @@ export function CodeQuestion({
         </div>
       ) : null}
     </QuestionFrame>
+  );
+}
+
+/**
+ * A click in the block turns the editor to it; a touch that starts a scroll
+ * must not. Controls act for themselves: a button that vanishes between
+ * press and release would lose its click.
+ */
+function turnEditorOnClick(id: string, phone: boolean, activate: (id: string) => void) {
+  return (event: PointerEvent) => {
+    if (phone || event.pointerType !== "mouse") return;
+    if ((event.target as Element).closest("button, a, summary, input, textarea, select")) return;
+    activate(id);
+  };
+}
+
+/** Where the editor is for this block: beside the lesson, here on a phone, or a button to bring it. */
+function EditorSlot({
+  id,
+  phone,
+  active,
+  activate,
+  inlineWork,
+  phoneLabel,
+}: {
+  id: string;
+  phone: boolean;
+  active: boolean;
+  activate: (id: string, focus?: boolean) => void;
+  inlineWork: ReactNode;
+  phoneLabel: string;
+}) {
+  if (phone) {
+    return active ? (
+      inlineWork
+    ) : (
+      <div>
+        <Button variant="secondary" onClick={() => activate(id, true)}>
+          {phoneLabel}
+        </Button>
+      </div>
+    );
+  }
+  return active ? (
+    <p data-testid="in-editor" className="flex items-center gap-2 text-small text-ink-secondary">
+      <ArrowRightIcon size={16} className="shrink-0" />
+      In the editor beside the lesson
+    </p>
+  ) : (
+    <div>
+      <Button variant="secondary" onClick={() => activate(id, true)}>
+        Open in the editor
+      </Button>
+    </div>
+  );
+}
+
+/**
+ * Code to run and change, with nothing to mark: the lesson shows it, and
+ * one press puts it in the editor. On phones the editor opens right here.
+ */
+export function TryIt({ id, children }: { id: string; /** What to try. */ children?: ReactNode }) {
+  const spec = useTryIt(id);
+  const { layout, activeId, activate, inlineWork } = useWorkbench();
+  const phone = layout === "phone";
+  const active = activeId === id;
+  return (
+    <section
+      aria-label="Try it"
+      data-try={id}
+      className="lesson-frame flex flex-col gap-5"
+      onPointerDownCapture={turnEditorOnClick(id, phone, activate)}
+    >
+      <p data-part="block-label" className="font-mono text-mono-label text-ink-faint uppercase">
+        Try it
+      </p>
+      {children ? <div className="flex flex-col gap-3 text-body text-ink">{children}</div> : null}
+      {phone && active ? null : <CodeBlock label={spec.fileName}>{spec.code}</CodeBlock>}
+      <EditorSlot id={id} phone={phone} active={active} activate={activate} inlineWork={inlineWork} phoneLabel="Run it here" />
+    </section>
   );
 }

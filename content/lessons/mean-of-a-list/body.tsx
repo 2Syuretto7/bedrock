@@ -1,57 +1,14 @@
-import type { Metadata } from "next";
-import type { ReactNode } from "react";
-import { Tex, TexBlock } from "@/components/maths/tex";
-import { Aside, Definition, Example, Gap, LessonHeader, Picture } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Picture } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { CodeQuestion } from "@/components/lesson/code-question";
-import { LessonEnd, PracticeNote } from "@/components/lesson/lesson-progress";
 import { Question } from "@/components/lesson/question";
-import { Workbench } from "@/components/workbench/workbench";
-import { MEAN_QUESTION, RUNNING_MEAN_QUESTION } from "@/content/lab/mean";
+import { RunningYourCode } from "@/components/lesson/running-your-code";
+import { Tex, TexBlock } from "@/components/maths/tex";
 
-export const metadata: Metadata = { title: "The mean of a list" };
-
-/*
- * The Lab's sample lesson, as one page: each idea, then a question on it,
- * then the next idea, as in Axiom. The quick questions are marked on the
- * server; the code questions run in the editor beside the lesson.
- */
-
-/** Every question, in the order the lesson asks them. */
-const QUESTIONS = [
-  "mean-share",
-  "mean-formula",
-  "mean-missing",
-  "mean-print",
-  "mean-outlier",
-  "mean-empty",
-  MEAN_QUESTION.id,
-  RUNNING_MEAN_QUESTION.id,
-];
-const TOTAL = QUESTIONS.length;
-const number = (id: string) => QUESTIONS.indexOf(id) + 1;
-
-function Shortcut({ keys, children }: { keys: string; children: ReactNode }) {
+/** The mean of a list: each idea, then a question on it, then the next idea. */
+export default function Body() {
   return (
-    <li className="grid grid-cols-[minmax(132px,auto)_1fr] gap-4 border-b border-hairline py-2 last:border-b-0">
-      <span className="font-mono text-mono-label text-ink-secondary uppercase">{keys}</span>
-      <span>{children}</span>
-    </li>
-  );
-}
-
-function Lesson() {
-  return (
-    <article>
-      <LessonHeader
-        eyebrow="Foundations 1 · Lesson 1 · 15 min"
-        title="The mean of a list"
-        dek="One number that stands for many, why it works, where it fails, and your first functions with tests."
-      >
-        <PracticeNote ids={QUESTIONS} />
-      </LessonHeader>
-
-      <div className="lesson-body pt-5 text-reading text-ink">
+    <>
         <p>
           You train the same small model three times, changing nothing but the random seed. The runs end with losses of
           2.1, 1.9 and 2.3. A colleague asks what loss the model reaches. None of the three numbers is the answer, and
@@ -76,9 +33,6 @@ function Lesson() {
         </Picture>
         <Question
           id="mean-share"
-          number={number("mean-share")}
-          total={TOTAL}
-          kind="number"
           hints={["Pool them first: how many sweets are there altogether?", "Then deal the pool out equally between the three friends."]}
         >
           <p>Three friends have 2, 7 and 9 sweets. They pool them and share them out equally. How many sweets does each friend get?</p>
@@ -104,9 +58,6 @@ function Lesson() {
         </p>
         <Question
           id="mean-formula"
-          number={number("mean-formula")}
-          total={TOTAL}
-          kind="expression"
           hints={["Add the three numbers first.", "Then divide by how many numbers there are."]}
         >
           <p>
@@ -136,9 +87,6 @@ function Lesson() {
         </Example>
         <Question
           id="mean-missing"
-          number={number("mean-missing")}
-          total={TOTAL}
-          kind="number"
           hints={["If three numbers have a mean of 6, what must they add up to?", "Subtract the two numbers you know from that sum."]}
         >
           <p>
@@ -159,15 +107,9 @@ print(sum(xs) / len(xs))`}</CodeBlock>
         </p>
         <Question
           id="mean-print"
-          number={number("mean-print")}
-          total={TOTAL}
-          kind="choice"
-          options={[<Code key="0">5</Code>, <Code key="1">5.0</Code>, <Code key="2">15</Code>, <Code key="3">3</Code>]}
           hints={["Work out sum(xs) and len(xs) first.", "Think about what kind of number the / operator gives in Python 3."]}
         >
           <p>What does this print?</p>
-          <CodeBlock>{`xs = [3, 4, 8]
-print(sum(xs) / len(xs))`}</CodeBlock>
         </Question>
 
         <h2 className="text-h4">Where it breaks</h2>
@@ -178,9 +120,6 @@ print(sum(xs) / len(xs))`}</CodeBlock>
         </p>
         <Question
           id="mean-outlier"
-          number={number("mean-outlier")}
-          total={TOTAL}
-          kind="number"
           hints={["Add the four numbers.", "Divide by four. The answer need not be a whole number."]}
         >
           <p>What is the mean of 1, 2, 3 and 100?</p>
@@ -198,28 +137,9 @@ print(sum(xs) / len(xs))`}</CodeBlock>
         </Gap>
         <Question
           id="mean-empty"
-          number={number("mean-empty")}
-          total={TOTAL}
-          kind="choice"
-          options={[
-            <>
-              It prints <Code>0</Code>
-            </>,
-            <>
-              It prints <Code>0.0</Code>
-            </>,
-            <>
-              It stops with <Code>ZeroDivisionError</Code>
-            </>,
-            <>
-              It prints <Code>nan</Code>
-            </>,
-          ]}
           hints={["What are sum([]) and len([])?"]}
         >
           <p>What happens when this runs?</p>
-          <CodeBlock>{`xs = []
-print(sum(xs) / len(xs))`}</CodeBlock>
         </Question>
 
         <h2 className="text-h4">Write it</h2>
@@ -228,15 +148,8 @@ print(sum(xs) / len(xs))`}</CodeBlock>
           raising <Code>ValueError</Code>, with a message that says why, rather than letting Python stop with a
           confusing division error.
         </p>
-        <Aside label="Running your code">
-          <ul className="text-small">
-            <Shortcut keys="Ctrl+Enter">Run the code and see what it prints.</Shortcut>
-            <Shortcut keys="Ctrl+Shift+Enter">Run the tests that check your answer.</Shortcut>
-            <Shortcut keys="Ctrl+.">Stop a run, even an endless loop.</Shortcut>
-          </ul>
-          <p className="text-small text-ink-faint">On a Mac, use Cmd in place of Ctrl.</p>
-        </Aside>
-        <CodeQuestion id={MEAN_QUESTION.id} number={number(MEAN_QUESTION.id)} total={TOTAL} tests={MEAN_QUESTION.tests}>
+        <RunningYourCode />
+        <CodeQuestion id="lab-mean">
           <p>
             Complete <Code>mean(xs)</Code> so that it returns the mean of the numbers in <Code>xs</Code>. If{" "}
             <Code>xs</Code> is empty, raise <Code>ValueError</Code>.
@@ -247,12 +160,7 @@ print(sum(xs) / len(xs))`}</CodeBlock>
           about. To see the trend, people plot the <em>running mean</em>: after each step, the mean of every loss so
           far. Each new point moves it a little, so the curve is smooth where the raw losses are noisy.
         </p>
-        <CodeQuestion
-          id={RUNNING_MEAN_QUESTION.id}
-          number={number(RUNNING_MEAN_QUESTION.id)}
-          total={TOTAL}
-          tests={RUNNING_MEAN_QUESTION.tests}
-        >
+        <CodeQuestion id="lab-running-mean">
           <p>
             Complete <Code>running_mean(xs)</Code> so that it returns a new list whose item <Code>i</Code> is the mean of
             the first <Code>i + 1</Code> numbers. For <Code>[2, 4, 9]</Code> that is <Code>[2, 3, 5]</Code>. An empty
@@ -266,21 +174,6 @@ print(sum(xs) / len(xs))`}</CodeBlock>
           are trained on, mean squared error, is a mean. Batch normalisation subtracts a mean inside the network, and
           every training log you read is smoothed by a running mean like the one you just wrote.
         </p>
-      </div>
-
-      <LessonEnd ids={QUESTIONS} />
-    </article>
-  );
-}
-
-export default function LabPage() {
-  return (
-    <Workbench
-      lesson={<Lesson />}
-      questions={[
-        { ...MEAN_QUESTION, number: number(MEAN_QUESTION.id) },
-        { ...RUNNING_MEAN_QUESTION, number: number(RUNNING_MEAN_QUESTION.id) },
-      ]}
-    />
+    </>
   );
 }

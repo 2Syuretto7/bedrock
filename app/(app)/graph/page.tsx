@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
-import { EmptyState, PageHeader } from "@/components/ui/page";
+import { Suspense } from "react";
+import { CurriculumMap, CurriculumMapFallback } from "@/components/graph/curriculum-map";
+import { PageHeader } from "@/components/ui/page";
 
 export const metadata: Metadata = { title: "Graph" };
 
 export default function GraphPage() {
   return (
     <>
-      <PageHeader eyebrow="Concepts" title="Graph" description="Every concept, its prerequisites and how the tracks connect." />
-      <EmptyState label="Arrives in phase 2" title="The concept graph arrives with the content engine">
-        You will be able to pan, zoom and filter all ten tracks, with mastered concepts marked in green.
-      </EmptyState>
+      <PageHeader
+        eyebrow="Concepts"
+        title="Graph"
+        description="All ten tracks and their modules, the lessons written so far, and where you stand in each."
+      />
+      <Suspense fallback={<CurriculumMapFallback />}>
+        <CurriculumMap />
+      </Suspense>
     </>
   );
 }

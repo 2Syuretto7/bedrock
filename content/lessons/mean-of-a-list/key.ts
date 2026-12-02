@@ -1,12 +1,7 @@
 import "server-only";
-import type { AnswerKey } from "@/engine/assess/answers";
+import { defineKey } from "@/content/types";
 
-/**
- * Answers to the sample lesson's questions, kept on the server: the page
- * sends the learner's answer here to be marked, and the explanation comes
- * back only once it is right.
- */
-export const MEAN_KEYS: Record<string, { key: AnswerKey; explanation: string }> = {
+export const key = defineKey({
   "mean-share": {
     key: { kind: "number", value: 6 },
     explanation: "Together they have 2 + 7 + 9 = 18 sweets, and 18 shared between 3 friends is 6 each.",
@@ -21,6 +16,7 @@ export const MEAN_KEYS: Record<string, { key: AnswerKey; explanation: string }> 
   },
   "mean-print": {
     key: { kind: "choice", correct: 1, options: 4 },
+    run: "stdout",
     explanation:
       "sum(xs) is 15 and len(xs) is 3. In Python 3, / always gives a float, even when the division is exact, so it prints 5.0.",
   },
@@ -31,7 +27,33 @@ export const MEAN_KEYS: Record<string, { key: AnswerKey; explanation: string }> 
   },
   "mean-empty": {
     key: { kind: "choice", correct: 2, options: 4 },
+    run: "error",
     explanation:
       "sum([]) is 0 and len([]) is 0, and dividing by zero stops Python with ZeroDivisionError. So your mean must check for an empty list before it divides.",
   },
-};
+  "lab-mean": {
+    solution: `def mean(xs):
+    """Return the arithmetic mean of the numbers in xs."""
+    if not xs:
+        raise ValueError("the mean of an empty list is undefined")
+    return sum(xs) / len(xs)
+
+
+print(mean([2, 4, 9]))
+`,
+  },
+  "lab-running-mean": {
+    solution: `def running_mean(xs):
+    """Return a list whose item i is the mean of xs[0] up to xs[i]."""
+    out = []
+    total = 0
+    for i, x in enumerate(xs):
+        total += x
+        out.append(total / (i + 1))
+    return out
+
+
+print(running_mean([2, 4, 9]))
+`,
+  },
+});

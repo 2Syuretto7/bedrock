@@ -7,10 +7,13 @@
  *
  * Tests use expect_equal / expect_close / expect_raises so the report can
  * show expected and actual values side by side. A plain assert works too.
+ * output() gives the tests what the program printed, so a question can be
+ * marked before the learner has met functions.
  */
 export const HARNESS_SOURCE = String.raw`
 import ast as _ast
 import json as _json
+import linecache as _linecache
 import math as _math
 import os as _os
 import sys as _sys
@@ -68,6 +71,38 @@ def expect_raises(kind, message=None):
 
 
 _file = "main.py"
+_printed = ""
+
+
+class _Tee:
+    """Passes printed text through to the console and keeps a copy."""
+
+    def __init__(self, stream):
+        self._stream = stream
+        self._parts = []
+
+    def write(self, text):
+        self._parts.append(text)
+        return self._stream.write(text)
+
+    def flush(self):
+        return self._stream.flush()
+
+    def __getattr__(self, name):
+        return getattr(self._stream, name)
+
+    def value(self):
+        return "".join(self._parts)
+
+
+def output():
+    """Everything the program printed when it ran, as one string."""
+    return _printed
+
+
+def _remember(name, source):
+    # Keep the source where traceback can find it, so each frame shows its line of code, as Python does for a file.
+    _linecache.cache[name] = (len(source), None, source.splitlines(True), name)
 
 
 def _user_frames(tb):
@@ -109,8 +144,10 @@ def _run_tests(namespace, test_code):
         "expect_close": expect_close,
         "expect_raises": expect_raises,
         "ExpectationFailed": ExpectationFailed,
+        "output": output,
     }
     test_namespace = {**namespace, **helpers, "__name__": "tests"}
+    _remember("tests.py", test_code)
     exec(compile(test_code, "tests.py", "exec"), test_namespace)
     results = []
     for name in _test_names(test_code):
@@ -167,8 +204,13 @@ def bedrock_run(code, test_code, file_name="main.py"):
 
 
 def _run(code, test_code):
+    global _printed
     report = {"status": "ok", "error": None, "tests": None}
     namespace = {"__name__": "__main__", "__builtins__": __builtins__}
+    stdout = _sys.stdout
+    tee = _Tee(stdout)
+    _sys.stdout = tee
+    _remember(_file, code)
     try:
         exec(compile(code, _file, "exec"), namespace)
     except KeyboardInterrupt:
@@ -178,6 +220,9 @@ def _run(code, test_code):
         report["status"] = "error"
         report["error"] = _format_error(error)
         return report
+    finally:
+        _sys.stdout = stdout
+        _printed = tee.value()
     if test_code:
         try:
             report["tests"] = _run_tests(namespace, test_code)
