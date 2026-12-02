@@ -32,7 +32,7 @@ export const HomeIcon = (p: IconProps) => (
   </Icon>
 );
 
-export const GraphIcon = (p: IconProps) => (
+export const MapIcon = (p: IconProps) => (
   <Icon {...p}>
     <rect x="2.75" y="2.75" width="4.5" height="4.5" />
     <rect x="12.75" y="2.75" width="4.5" height="4.5" />

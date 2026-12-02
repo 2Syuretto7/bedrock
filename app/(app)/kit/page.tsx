@@ -83,8 +83,8 @@ export default function KitPage() {
           </Button>
           <Button size="sm">Small primary</Button>
           <Button disabled>Disabled</Button>
-          <ButtonLink href="/graph" variant="secondary">
-            Open the graph
+          <ButtonLink href="/map" variant="secondary">
+            Open the map
           </ButtonLink>
         </div>
       </PageSection>

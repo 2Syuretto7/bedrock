@@ -50,7 +50,7 @@ export function chooseNext(progress: Record<string, LessonProgress>): NextStep {
   return {
     module: "Up to date",
     title: "Every lesson written so far is done",
-    href: "/graph",
+    href: "/map",
     reason: "the next module is being written",
   };
 }

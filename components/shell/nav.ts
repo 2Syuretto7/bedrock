@@ -2,8 +2,8 @@ import type { ComponentType } from "react";
 import {
   CareerIcon,
   CodeIcon,
-  GraphIcon,
   HomeIcon,
+  MapIcon,
   ProgressIcon,
   SettingsIcon,
 } from "@/components/ui/icons";
@@ -21,7 +21,7 @@ export type NavItem = {
 export const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Home", short: "Today", description: "The Learn button and today's plan", icon: HomeIcon },
   { href: "/lab", label: "Lab", short: "Workbench", description: "Write and run Python in the workbench", icon: CodeIcon },
-  { href: "/graph", label: "Graph", short: "Concepts", description: "Every concept and how they connect", icon: GraphIcon },
+  { href: "/map", label: "Map", short: "Every idea", description: "Every idea in teaching order, and where you stand", icon: MapIcon },
   { href: "/progress", label: "Progress", short: "Mastery", description: "Mastery, reviews and streaks", icon: ProgressIcon },
   { href: "/career", label: "Career", short: "Jobs", description: "Job readiness and your resume", icon: CareerIcon },
   { href: "/settings", label: "Settings", short: "Account", description: "Theme, spending caps, devices and passphrase", icon: SettingsIcon },
