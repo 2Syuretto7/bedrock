@@ -1,20 +1,26 @@
 import type { ReactNode } from "react";
 import { Eyebrow } from "./eyebrow";
 
-/** A page's heading, as in Axiom: a mono eyebrow saying where it sits, then the title. */
+/**
+ * A page's heading, as in Axiom: a mono eyebrow saying where it sits, then
+ * the title. `flush` drops the space under it, for a page whose content
+ * sits close under the description, as the Map's totals do in Axiom.
+ */
 export function PageHeader({
   eyebrow,
   title,
   description,
   actions,
+  flush = false,
 }: {
   eyebrow?: string;
   title: string;
   description?: string;
   actions?: ReactNode;
+  flush?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-4 pb-10 md:flex-row md:items-end md:justify-between">
+    <div className={`flex flex-col gap-4 md:flex-row md:items-end md:justify-between ${flush ? "" : "pb-10"}`.trim()}>
       <div className="min-w-0">
         {eyebrow ? <Eyebrow className="mb-3">{eyebrow}</Eyebrow> : null}
         <h1 className="text-page-title">{title}</h1>

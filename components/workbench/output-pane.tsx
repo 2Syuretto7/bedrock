@@ -256,7 +256,7 @@ function ConsoleView({ output, onClear }: { output: ConsoleState; onClear: () =>
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
           placeholder="Filter output"
-          className="h-8 min-w-0 flex-1 bg-transparent font-mono text-log text-ink placeholder:text-ink-faint focus-visible:outline-offset-0"
+          className="h-8 min-w-0 flex-1 bg-transparent font-mono text-log text-ink placeholder:text-ink-faint"
         />
         <button
           type="button"

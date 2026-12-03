@@ -32,7 +32,7 @@ export function TexBlock({ children }: { children: string }) {
     <div
       // Focusable so a formula wider than a phone can be scrolled from the keyboard.
       tabIndex={0}
-      className="tex-block overflow-x-auto overflow-y-hidden py-1 focus-visible:outline-offset-2"
+      className="tex-block overflow-x-auto overflow-y-hidden py-1"
       dangerouslySetInnerHTML={{ __html: render(children, true) }}
     />
   );

@@ -20,22 +20,25 @@ test.beforeAll(() => {
   passphrase = ownerPassphrase();
 });
 
-test("Settings lists this device and can sign out the others", async ({ page, browser }) => {
+test("Settings counts the signed-in devices, and Sign out ends only that device's session", async ({ page, browser }) => {
   const other = await signInElsewhere(browser, passphrase);
+  const devices = /Signed in on (\d+) devices?\./;
 
   await page.goto("/settings");
-  const devices = page.getByTestId("devices");
-  await expect(devices.getByRole("listitem").first()).toBeVisible();
-  expect(await devices.getByRole("listitem").count()).toBeGreaterThanOrEqual(2);
-  await expect(devices.getByText("This device")).toHaveCount(1);
+  const before = Number((await page.getByTestId("devices").textContent())!.match(devices)![1]);
+  expect(before).toBeGreaterThanOrEqual(2);
 
-  await page.getByRole("button", { name: "Sign out other devices" }).click();
-  await expect(page.getByText(/Signed out \d+ other devices?\./)).toBeVisible();
-  await expect(devices.getByRole("listitem")).toHaveCount(1);
-
+  await other.page.goto("/settings");
+  await other.page.getByRole("region", { name: "Devices" }).getByRole("button", { name: "Sign out", exact: true }).click();
+  await expect(other.page).toHaveURL(/\/sign-in/);
   await other.page.goto("/lab");
   await expect(other.page).toHaveURL(/\/sign-in/);
   await other.context.close();
+
+  // This device stays signed in, one fewer is counted.
+  await page.reload();
+  await expect(page).toHaveURL(/\/settings$/);
+  await expect(page.getByTestId("devices")).toHaveText(`Signed in on ${before - 1} ${before - 1 === 1 ? "device" : "devices"}.`);
 });
 
 test("changing the passphrase signs out other devices, and only the new one works", async ({ page, browser }) => {

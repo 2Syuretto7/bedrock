@@ -34,10 +34,7 @@
         "fontWeight": "400",
         "letterSpacing": "0.14px",
         "textTransform": "none",
-        "textDecorationLine": "none",
-        "focus:outlineStyle": "solid",
-        "focus:outlineWidth": "2px",
-        "focus:outlineOffset": "2px"
+        "textDecorationLine": "none"
       },
       "home eyebrow": {
         "fontFamily": "geist mono",
@@ -91,10 +88,7 @@
         "borderTopLeftRadius": "2px",
         "backgroundColor": "rgb(255, 255, 255)",
         "color": "rgb(13, 13, 13)",
-        "columnGap": "8px",
-        "focus:outlineStyle": "solid",
-        "focus:outlineWidth": "2px",
-        "focus:outlineOffset": "2px"
+        "columnGap": "8px"
       },
       "status line": {
         "fontFamily": "geist",
@@ -203,10 +197,7 @@
         "borderTopLeftRadius": "0px",
         "borderTopColor": "rgb(77, 77, 77)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
-        "width": "343px",
-        "focus:outlineStyle": "solid",
-        "focus:outlineWidth": "2px",
-        "focus:outlineOffset": "0px"
+        "width": "343px"
       },
       "submit button": {
         "fontFamily": "geist",
@@ -244,6 +235,7 @@
       }
     },
     "settings": {
+      "page bar": {},
       "page eyebrow": {
         "fontFamily": "geist mono",
         "fontSize": "12px",
@@ -328,10 +320,7 @@
         "borderTopLeftRadius": "2px",
         "backgroundColor": "rgb(13, 13, 13)",
         "color": "rgb(255, 255, 255)",
-        "borderTopColor": "rgb(255, 255, 255)",
-        "focus:outlineStyle": "solid",
-        "focus:outlineWidth": "2px",
-        "focus:outlineOffset": "2px"
+        "borderTopColor": "rgb(255, 255, 255)"
       },
       "status tag": {
         "fontFamily": "geist",
@@ -356,6 +345,9 @@
         "borderTopColor": "rgba(255, 255, 255, 0.16)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "columnGap": "6px"
+      },
+      "gap: bar to page eyebrow": {
+        "gap": "32px"
       },
       "gap: page eyebrow to title": {
         "gap": "12px"
@@ -486,10 +478,7 @@
         "borderBottomStyle": "solid",
         "borderTopLeftRadius": "0px",
         "borderTopColor": "rgb(77, 77, 77)",
-        "backgroundColor": "rgba(0, 0, 0, 0)",
-        "focus:outlineStyle": "solid",
-        "focus:outlineWidth": "2px",
-        "focus:outlineOffset": "0px"
+        "backgroundColor": "rgba(0, 0, 0, 0)"
       },
       "tutor maths note": {
         "fontFamily": "geist mono",
@@ -521,6 +510,361 @@
         "borderTopLeftRadius": "2px",
         "backgroundColor": "rgb(39, 39, 39)",
         "color": "rgb(143, 143, 143)"
+      }
+    },
+    "map": {
+      "map eyebrow": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)",
+        "left": "16px"
+      },
+      "map title": {
+        "fontFamily": "geist",
+        "fontSize": "28px",
+        "lineHeight": "32px",
+        "fontWeight": "500",
+        "letterSpacing": "-0.28px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "map description": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "400",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)",
+        "maxWidth": "540px"
+      },
+      "badge": {
+        "fontFamily": "geist",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "fontWeight": "500",
+        "letterSpacing": "0.14px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)",
+        "height": "28px",
+        "paddingTop": "0px",
+        "paddingRight": "8px",
+        "paddingBottom": "0px",
+        "paddingLeft": "8px",
+        "borderTopWidth": "0px",
+        "borderRightWidth": "0px",
+        "borderBottomWidth": "0px",
+        "borderLeftWidth": "0px",
+        "borderTopStyle": "solid",
+        "borderBottomStyle": "solid",
+        "borderTopLeftRadius": "0px",
+        "backgroundColor": "rgb(39, 39, 39)",
+        "columnGap": "6px"
+      },
+      "batch eyebrow": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "batch title": {
+        "fontFamily": "geist",
+        "fontSize": "20px",
+        "lineHeight": "28px",
+        "fontWeight": "600",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "batch summary": {
+        "fontFamily": "geist",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "fontWeight": "400",
+        "letterSpacing": "0.14px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)",
+        "maxWidth": "540px"
+      },
+      "map list": {
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgb(39, 39, 39)",
+        "maxWidth": "none"
+      },
+      "map row": {
+        "minHeight": "56px",
+        "paddingTop": "12px",
+        "paddingRight": "12px",
+        "paddingBottom": "12px",
+        "paddingLeft": "12px",
+        "columnGap": "16px",
+        "left": "4px"
+      },
+      "map row rule": {
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "borderBottomColor": "rgb(39, 39, 39)"
+      },
+      "map row number": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "none",
+        "color": "rgb(179, 179, 179)",
+        "width": "24px"
+      },
+      "map row title": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "400",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "map row subject": {
+        "fontFamily": "geist",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "fontWeight": "400",
+        "letterSpacing": "0.14px",
+        "textTransform": "none",
+        "color": "rgb(179, 179, 179)",
+        "display": "none",
+        "width": "112px"
+      },
+      "status label": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(255, 255, 255)",
+        "columnGap": "6px",
+        "width": "112px"
+      },
+      "gap: map eyebrow to title": {
+        "gap": "12px"
+      },
+      "gap: map title to description": {
+        "gap": "12px"
+      },
+      "gap: map description to badge": {
+        "gap": "16px"
+      },
+      "gap: badge to batch": {
+        "gap": "48px"
+      },
+      "gap: batch eyebrow to title": {
+        "gap": "8px"
+      },
+      "gap: batch title to summary": {
+        "gap": "8px"
+      },
+      "gap: batch summary to list": {
+        "gap": "24px"
+      }
+    },
+    "concept": {
+      "concept eyebrow": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)",
+        "left": "16px"
+      },
+      "concept title": {
+        "fontFamily": "geist",
+        "fontSize": "28px",
+        "lineHeight": "32px",
+        "fontWeight": "500",
+        "letterSpacing": "-0.28px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "concept status": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(255, 255, 255)",
+        "columnGap": "6px"
+      },
+      "concept lead": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "26px",
+        "fontWeight": "400",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)",
+        "maxWidth": "540px"
+      },
+      "secondary link button": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "500",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "height": "40px",
+        "paddingTop": "0px",
+        "paddingRight": "20px",
+        "paddingBottom": "0px",
+        "paddingLeft": "20px",
+        "borderTopWidth": "1px",
+        "borderRightWidth": "1px",
+        "borderBottomWidth": "1px",
+        "borderLeftWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderBottomStyle": "solid",
+        "borderTopLeftRadius": "2px",
+        "backgroundColor": "rgb(13, 13, 13)",
+        "color": "rgb(255, 255, 255)",
+        "borderTopColor": "rgb(255, 255, 255)"
+      },
+      "connections label": {
+        "fontFamily": "geist mono",
+        "fontSize": "13px",
+        "lineHeight": "20px",
+        "fontWeight": "500",
+        "letterSpacing": "0.65px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "connections empty": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "400",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)"
+      },
+      "connection row": {
+        "paddingTop": "12px",
+        "paddingBottom": "12px",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "borderBottomColor": "rgb(39, 39, 39)",
+        "columnGap": "16px",
+        "rowGap": "4px"
+      },
+      "connection link": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "400",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "connection status": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "gap: concept eyebrow to title": {
+        "gap": "12px"
+      },
+      "gap: concept title to status": {
+        "gap": "18px"
+      },
+      "gap: concept status to lead": {
+        "gap": "26px"
+      },
+      "gap: concept lead to button": {
+        "gap": "32px"
+      },
+      "gap: concept button to connections": {
+        "gap": "48px"
+      },
+      "gap: connections label to list": {
+        "gap": "16px"
+      }
+    },
+    "portfolio": {
+      "portfolio eyebrow": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)",
+        "left": "16px"
+      },
+      "portfolio title": {
+        "fontFamily": "geist",
+        "fontSize": "28px",
+        "lineHeight": "32px",
+        "fontWeight": "500",
+        "letterSpacing": "-0.28px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "portfolio description": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "400",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)",
+        "maxWidth": "540px"
+      },
+      "portfolio note": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "400",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)"
+      },
+      "portfolio empty": {
+        "maxWidth": "540px"
+      },
+      "text link": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "400",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "textDecorationLine": "none"
+      },
+      "gap: portfolio eyebrow to title": {
+        "gap": "12px"
+      },
+      "gap: portfolio title to description": {
+        "gap": "12px"
+      },
+      "gap: portfolio description to note": {
+        "gap": "40px"
+      },
+      "gap: portfolio note to link": {
+        "gap": "16px"
       }
     }
   },
@@ -559,10 +903,7 @@
         "fontWeight": "400",
         "letterSpacing": "0.14px",
         "textTransform": "none",
-        "textDecorationLine": "none",
-        "focus:outlineStyle": "solid",
-        "focus:outlineWidth": "2px",
-        "focus:outlineOffset": "2px"
+        "textDecorationLine": "none"
       },
       "home eyebrow": {
         "fontFamily": "geist mono",
@@ -616,10 +957,7 @@
         "borderTopLeftRadius": "2px",
         "backgroundColor": "rgb(255, 255, 255)",
         "color": "rgb(13, 13, 13)",
-        "columnGap": "8px",
-        "focus:outlineStyle": "solid",
-        "focus:outlineWidth": "2px",
-        "focus:outlineOffset": "2px"
+        "columnGap": "8px"
       },
       "status line": {
         "fontFamily": "geist",
@@ -728,10 +1066,7 @@
         "borderTopLeftRadius": "0px",
         "borderTopColor": "rgb(77, 77, 77)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
-        "width": "480px",
-        "focus:outlineStyle": "solid",
-        "focus:outlineWidth": "2px",
-        "focus:outlineOffset": "0px"
+        "width": "480px"
       },
       "submit button": {
         "fontFamily": "geist",
@@ -769,6 +1104,7 @@
       }
     },
     "settings": {
+      "page bar": {},
       "page eyebrow": {
         "fontFamily": "geist mono",
         "fontSize": "12px",
@@ -853,10 +1189,7 @@
         "borderTopLeftRadius": "2px",
         "backgroundColor": "rgb(13, 13, 13)",
         "color": "rgb(255, 255, 255)",
-        "borderTopColor": "rgb(255, 255, 255)",
-        "focus:outlineStyle": "solid",
-        "focus:outlineWidth": "2px",
-        "focus:outlineOffset": "2px"
+        "borderTopColor": "rgb(255, 255, 255)"
       },
       "status tag": {
         "fontFamily": "geist",
@@ -881,6 +1214,9 @@
         "borderTopColor": "rgba(255, 255, 255, 0.16)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "columnGap": "6px"
+      },
+      "gap: bar to page eyebrow": {
+        "gap": "32px"
       },
       "gap: page eyebrow to title": {
         "gap": "12px"
@@ -1011,10 +1347,7 @@
         "borderBottomStyle": "solid",
         "borderTopLeftRadius": "0px",
         "borderTopColor": "rgb(77, 77, 77)",
-        "backgroundColor": "rgba(0, 0, 0, 0)",
-        "focus:outlineStyle": "solid",
-        "focus:outlineWidth": "2px",
-        "focus:outlineOffset": "0px"
+        "backgroundColor": "rgba(0, 0, 0, 0)"
       },
       "tutor maths note": {
         "fontFamily": "geist mono",
@@ -1046,6 +1379,361 @@
         "borderTopLeftRadius": "2px",
         "backgroundColor": "rgb(39, 39, 39)",
         "color": "rgb(143, 143, 143)"
+      }
+    },
+    "map": {
+      "map eyebrow": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)",
+        "left": "32px"
+      },
+      "map title": {
+        "fontFamily": "geist",
+        "fontSize": "28px",
+        "lineHeight": "32px",
+        "fontWeight": "500",
+        "letterSpacing": "-0.28px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "map description": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "400",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)",
+        "maxWidth": "540px"
+      },
+      "badge": {
+        "fontFamily": "geist",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "fontWeight": "500",
+        "letterSpacing": "0.14px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)",
+        "height": "28px",
+        "paddingTop": "0px",
+        "paddingRight": "8px",
+        "paddingBottom": "0px",
+        "paddingLeft": "8px",
+        "borderTopWidth": "0px",
+        "borderRightWidth": "0px",
+        "borderBottomWidth": "0px",
+        "borderLeftWidth": "0px",
+        "borderTopStyle": "solid",
+        "borderBottomStyle": "solid",
+        "borderTopLeftRadius": "0px",
+        "backgroundColor": "rgb(39, 39, 39)",
+        "columnGap": "6px"
+      },
+      "batch eyebrow": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "batch title": {
+        "fontFamily": "geist",
+        "fontSize": "20px",
+        "lineHeight": "28px",
+        "fontWeight": "600",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "batch summary": {
+        "fontFamily": "geist",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "fontWeight": "400",
+        "letterSpacing": "0.14px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)",
+        "maxWidth": "540px"
+      },
+      "map list": {
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgb(39, 39, 39)",
+        "maxWidth": "none"
+      },
+      "map row": {
+        "minHeight": "56px",
+        "paddingTop": "12px",
+        "paddingRight": "12px",
+        "paddingBottom": "12px",
+        "paddingLeft": "12px",
+        "columnGap": "16px",
+        "left": "20px"
+      },
+      "map row rule": {
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "borderBottomColor": "rgb(39, 39, 39)"
+      },
+      "map row number": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "none",
+        "color": "rgb(179, 179, 179)",
+        "width": "24px"
+      },
+      "map row title": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "400",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "map row subject": {
+        "fontFamily": "geist",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "fontWeight": "400",
+        "letterSpacing": "0.14px",
+        "textTransform": "none",
+        "color": "rgb(179, 179, 179)",
+        "display": "block",
+        "width": "112px"
+      },
+      "status label": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(255, 255, 255)",
+        "columnGap": "6px",
+        "width": "112px"
+      },
+      "gap: map eyebrow to title": {
+        "gap": "12px"
+      },
+      "gap: map title to description": {
+        "gap": "12px"
+      },
+      "gap: map description to badge": {
+        "gap": "16px"
+      },
+      "gap: badge to batch": {
+        "gap": "48px"
+      },
+      "gap: batch eyebrow to title": {
+        "gap": "8px"
+      },
+      "gap: batch title to summary": {
+        "gap": "8px"
+      },
+      "gap: batch summary to list": {
+        "gap": "24px"
+      }
+    },
+    "concept": {
+      "concept eyebrow": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)",
+        "left": "32px"
+      },
+      "concept title": {
+        "fontFamily": "geist",
+        "fontSize": "28px",
+        "lineHeight": "32px",
+        "fontWeight": "500",
+        "letterSpacing": "-0.28px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "concept status": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(255, 255, 255)",
+        "columnGap": "6px"
+      },
+      "concept lead": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "26px",
+        "fontWeight": "400",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)",
+        "maxWidth": "540px"
+      },
+      "secondary link button": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "500",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "height": "40px",
+        "paddingTop": "0px",
+        "paddingRight": "20px",
+        "paddingBottom": "0px",
+        "paddingLeft": "20px",
+        "borderTopWidth": "1px",
+        "borderRightWidth": "1px",
+        "borderBottomWidth": "1px",
+        "borderLeftWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderBottomStyle": "solid",
+        "borderTopLeftRadius": "2px",
+        "backgroundColor": "rgb(13, 13, 13)",
+        "color": "rgb(255, 255, 255)",
+        "borderTopColor": "rgb(255, 255, 255)"
+      },
+      "connections label": {
+        "fontFamily": "geist mono",
+        "fontSize": "13px",
+        "lineHeight": "20px",
+        "fontWeight": "500",
+        "letterSpacing": "0.65px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "connections empty": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "400",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)"
+      },
+      "connection row": {
+        "paddingTop": "12px",
+        "paddingBottom": "12px",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "borderBottomColor": "rgb(39, 39, 39)",
+        "columnGap": "16px",
+        "rowGap": "4px"
+      },
+      "connection link": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "400",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "connection status": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "gap: concept eyebrow to title": {
+        "gap": "12px"
+      },
+      "gap: concept title to status": {
+        "gap": "18px"
+      },
+      "gap: concept status to lead": {
+        "gap": "26px"
+      },
+      "gap: concept lead to button": {
+        "gap": "32px"
+      },
+      "gap: concept button to connections": {
+        "gap": "48px"
+      },
+      "gap: connections label to list": {
+        "gap": "16px"
+      }
+    },
+    "portfolio": {
+      "portfolio eyebrow": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)",
+        "left": "32px"
+      },
+      "portfolio title": {
+        "fontFamily": "geist",
+        "fontSize": "28px",
+        "lineHeight": "32px",
+        "fontWeight": "500",
+        "letterSpacing": "-0.28px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "portfolio description": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "400",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)",
+        "maxWidth": "540px"
+      },
+      "portfolio note": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "400",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)"
+      },
+      "portfolio empty": {
+        "maxWidth": "540px"
+      },
+      "text link": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "400",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "textDecorationLine": "none"
+      },
+      "gap: portfolio eyebrow to title": {
+        "gap": "12px"
+      },
+      "gap: portfolio title to description": {
+        "gap": "12px"
+      },
+      "gap: portfolio description to note": {
+        "gap": "40px"
+      },
+      "gap: portfolio note to link": {
+        "gap": "16px"
       }
     }
   },
@@ -1084,10 +1772,7 @@
         "fontWeight": "400",
         "letterSpacing": "0.14px",
         "textTransform": "none",
-        "textDecorationLine": "none",
-        "focus:outlineStyle": "solid",
-        "focus:outlineWidth": "2px",
-        "focus:outlineOffset": "2px"
+        "textDecorationLine": "none"
       },
       "home eyebrow": {
         "fontFamily": "geist mono",
@@ -1141,10 +1826,7 @@
         "borderTopLeftRadius": "2px",
         "backgroundColor": "rgb(255, 255, 255)",
         "color": "rgb(13, 13, 13)",
-        "columnGap": "8px",
-        "focus:outlineStyle": "solid",
-        "focus:outlineWidth": "2px",
-        "focus:outlineOffset": "2px"
+        "columnGap": "8px"
       },
       "status line": {
         "fontFamily": "geist",
@@ -1253,10 +1935,7 @@
         "borderTopLeftRadius": "0px",
         "borderTopColor": "rgb(77, 77, 77)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
-        "width": "480px",
-        "focus:outlineStyle": "solid",
-        "focus:outlineWidth": "2px",
-        "focus:outlineOffset": "0px"
+        "width": "480px"
       },
       "submit button": {
         "fontFamily": "geist",
@@ -1294,6 +1973,7 @@
       }
     },
     "settings": {
+      "page bar": {},
       "page eyebrow": {
         "fontFamily": "geist mono",
         "fontSize": "12px",
@@ -1378,10 +2058,7 @@
         "borderTopLeftRadius": "2px",
         "backgroundColor": "rgb(13, 13, 13)",
         "color": "rgb(255, 255, 255)",
-        "borderTopColor": "rgb(255, 255, 255)",
-        "focus:outlineStyle": "solid",
-        "focus:outlineWidth": "2px",
-        "focus:outlineOffset": "2px"
+        "borderTopColor": "rgb(255, 255, 255)"
       },
       "status tag": {
         "fontFamily": "geist",
@@ -1406,6 +2083,9 @@
         "borderTopColor": "rgba(255, 255, 255, 0.16)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "columnGap": "6px"
+      },
+      "gap: bar to page eyebrow": {
+        "gap": "32px"
       },
       "gap: page eyebrow to title": {
         "gap": "12px"
@@ -1536,10 +2216,7 @@
         "borderBottomStyle": "solid",
         "borderTopLeftRadius": "0px",
         "borderTopColor": "rgb(77, 77, 77)",
-        "backgroundColor": "rgba(0, 0, 0, 0)",
-        "focus:outlineStyle": "solid",
-        "focus:outlineWidth": "2px",
-        "focus:outlineOffset": "0px"
+        "backgroundColor": "rgba(0, 0, 0, 0)"
       },
       "tutor maths note": {
         "fontFamily": "geist mono",
@@ -1571,6 +2248,361 @@
         "borderTopLeftRadius": "2px",
         "backgroundColor": "rgb(39, 39, 39)",
         "color": "rgb(143, 143, 143)"
+      }
+    },
+    "map": {
+      "map eyebrow": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)",
+        "left": "32px"
+      },
+      "map title": {
+        "fontFamily": "geist",
+        "fontSize": "28px",
+        "lineHeight": "32px",
+        "fontWeight": "500",
+        "letterSpacing": "-0.28px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "map description": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "400",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)",
+        "maxWidth": "540px"
+      },
+      "badge": {
+        "fontFamily": "geist",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "fontWeight": "500",
+        "letterSpacing": "0.14px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)",
+        "height": "28px",
+        "paddingTop": "0px",
+        "paddingRight": "8px",
+        "paddingBottom": "0px",
+        "paddingLeft": "8px",
+        "borderTopWidth": "0px",
+        "borderRightWidth": "0px",
+        "borderBottomWidth": "0px",
+        "borderLeftWidth": "0px",
+        "borderTopStyle": "solid",
+        "borderBottomStyle": "solid",
+        "borderTopLeftRadius": "0px",
+        "backgroundColor": "rgb(39, 39, 39)",
+        "columnGap": "6px"
+      },
+      "batch eyebrow": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "batch title": {
+        "fontFamily": "geist",
+        "fontSize": "20px",
+        "lineHeight": "28px",
+        "fontWeight": "600",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "batch summary": {
+        "fontFamily": "geist",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "fontWeight": "400",
+        "letterSpacing": "0.14px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)",
+        "maxWidth": "540px"
+      },
+      "map list": {
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgb(39, 39, 39)",
+        "maxWidth": "none"
+      },
+      "map row": {
+        "minHeight": "56px",
+        "paddingTop": "12px",
+        "paddingRight": "12px",
+        "paddingBottom": "12px",
+        "paddingLeft": "12px",
+        "columnGap": "16px",
+        "left": "20px"
+      },
+      "map row rule": {
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "borderBottomColor": "rgb(39, 39, 39)"
+      },
+      "map row number": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "none",
+        "color": "rgb(179, 179, 179)",
+        "width": "24px"
+      },
+      "map row title": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "400",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "map row subject": {
+        "fontFamily": "geist",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "fontWeight": "400",
+        "letterSpacing": "0.14px",
+        "textTransform": "none",
+        "color": "rgb(179, 179, 179)",
+        "display": "block",
+        "width": "112px"
+      },
+      "status label": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(255, 255, 255)",
+        "columnGap": "6px",
+        "width": "112px"
+      },
+      "gap: map eyebrow to title": {
+        "gap": "12px"
+      },
+      "gap: map title to description": {
+        "gap": "12px"
+      },
+      "gap: map description to badge": {
+        "gap": "16px"
+      },
+      "gap: badge to batch": {
+        "gap": "48px"
+      },
+      "gap: batch eyebrow to title": {
+        "gap": "8px"
+      },
+      "gap: batch title to summary": {
+        "gap": "8px"
+      },
+      "gap: batch summary to list": {
+        "gap": "24px"
+      }
+    },
+    "concept": {
+      "concept eyebrow": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)",
+        "left": "32px"
+      },
+      "concept title": {
+        "fontFamily": "geist",
+        "fontSize": "28px",
+        "lineHeight": "32px",
+        "fontWeight": "500",
+        "letterSpacing": "-0.28px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "concept status": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(255, 255, 255)",
+        "columnGap": "6px"
+      },
+      "concept lead": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "26px",
+        "fontWeight": "400",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)",
+        "maxWidth": "540px"
+      },
+      "secondary link button": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "500",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "height": "40px",
+        "paddingTop": "0px",
+        "paddingRight": "20px",
+        "paddingBottom": "0px",
+        "paddingLeft": "20px",
+        "borderTopWidth": "1px",
+        "borderRightWidth": "1px",
+        "borderBottomWidth": "1px",
+        "borderLeftWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderBottomStyle": "solid",
+        "borderTopLeftRadius": "2px",
+        "backgroundColor": "rgb(13, 13, 13)",
+        "color": "rgb(255, 255, 255)",
+        "borderTopColor": "rgb(255, 255, 255)"
+      },
+      "connections label": {
+        "fontFamily": "geist mono",
+        "fontSize": "13px",
+        "lineHeight": "20px",
+        "fontWeight": "500",
+        "letterSpacing": "0.65px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "connections empty": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "400",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)"
+      },
+      "connection row": {
+        "paddingTop": "12px",
+        "paddingBottom": "12px",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "borderBottomColor": "rgb(39, 39, 39)",
+        "columnGap": "16px",
+        "rowGap": "4px"
+      },
+      "connection link": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "400",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "connection status": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "gap: concept eyebrow to title": {
+        "gap": "12px"
+      },
+      "gap: concept title to status": {
+        "gap": "18px"
+      },
+      "gap: concept status to lead": {
+        "gap": "26px"
+      },
+      "gap: concept lead to button": {
+        "gap": "32px"
+      },
+      "gap: concept button to connections": {
+        "gap": "48px"
+      },
+      "gap: connections label to list": {
+        "gap": "16px"
+      }
+    },
+    "portfolio": {
+      "portfolio eyebrow": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)",
+        "left": "32px"
+      },
+      "portfolio title": {
+        "fontFamily": "geist",
+        "fontSize": "28px",
+        "lineHeight": "32px",
+        "fontWeight": "500",
+        "letterSpacing": "-0.28px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "portfolio description": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "400",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)",
+        "maxWidth": "540px"
+      },
+      "portfolio note": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "400",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)"
+      },
+      "portfolio empty": {
+        "maxWidth": "540px"
+      },
+      "text link": {
+        "fontFamily": "geist",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": "400",
+        "letterSpacing": "0.16px",
+        "textTransform": "none",
+        "textDecorationLine": "none"
+      },
+      "gap: portfolio eyebrow to title": {
+        "gap": "12px"
+      },
+      "gap: portfolio title to description": {
+        "gap": "12px"
+      },
+      "gap: portfolio description to note": {
+        "gap": "40px"
+      },
+      "gap: portfolio note to link": {
+        "gap": "16px"
       }
     }
   }

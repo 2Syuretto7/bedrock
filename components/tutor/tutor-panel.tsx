@@ -212,7 +212,7 @@ export function TutorPanel({
       <div
         ref={list}
         tabIndex={0}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 focus-visible:outline-offset-[-2px]"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5"
       >
         {lines === null ? (
           <p className="text-small text-ink-faint">Loading the conversation…</p>
@@ -265,10 +265,7 @@ export function TutorPanel({
           rows={2}
           maxLength={MESSAGE_LIMIT}
           placeholder={hintMode ? "Where are you stuck?" : "Ask the tutor"}
-          className={
-            "block max-h-40 min-h-16 w-full resize-none border border-input bg-transparent px-3 py-2.5 text-body text-ink placeholder:text-disabled sm:text-small " +
-            "focus-visible:border-focus focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus"
-          }
+          className="block max-h-40 min-h-16 w-full resize-none border border-input bg-transparent px-3 py-2.5 text-body text-ink placeholder:text-disabled sm:text-small"
         />
         <div className="flex items-center justify-between gap-3">
           <span className="font-mono text-mono-label text-ink-faint uppercase">Maths between $ signs</span>

@@ -32,7 +32,6 @@ import {
   createAccount,
   createSession,
   deleteAllSessions,
-  deleteOtherSessions,
   deleteSessionByToken,
   getAccount,
   OWNER_ID,
@@ -140,19 +139,6 @@ export async function signOutEverywhere(): Promise<void> {
   await deleteAllSessions(session.userId);
   (await cookies()).delete(SESSION_COOKIE);
   redirect("/sign-in");
-}
-
-/** Used with useActionState, which passes the previous state and the form. */
-export async function signOutOtherDevices(): Promise<FormState> {
-  const session = await requireSession();
-  const count = await deleteOtherSessions(session.userId, session.id);
-  refresh();
-  return {
-    notice:
-      count === 0
-        ? "No other devices were signed in."
-        : `Signed out ${count} other device${count === 1 ? "" : "s"}.`,
-  };
 }
 
 export async function changePassphrase(

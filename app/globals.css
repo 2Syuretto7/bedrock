@@ -138,6 +138,8 @@
   --text-mono-section: 0.8125rem;
   --text-mono-section--line-height: 1.25rem;
   --text-mono-section--letter-spacing: 0.05em;
+  --text-mono: 0.75rem;
+  --text-mono--line-height: 1.25rem;
   --text-log: 0.75rem;
   --text-log--line-height: 1rem;
 
@@ -348,11 +350,6 @@
     font-weight: 500;
   }
 
-  :focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
-  }
-
   ::selection {
     background-color: var(--active-fill);
     color: var(--active-ink);
@@ -422,7 +419,7 @@
     transition-timing-function: var(--ease-standard);
   }
 
-  .wipe:where(:hover, :focus-visible):not(:disabled, [aria-disabled="true"]) {
+  .wipe:where(:hover):not(:disabled, [aria-disabled="true"]) {
     background-size: 100% 100%;
   }
 
@@ -448,11 +445,11 @@
       transition: transform 300ms var(--ease-out-expo);
     }
 
-    :where(.group):where(:hover, :focus-visible):not(:disabled, [aria-disabled="true"]) .roll > :first-child {
+    :where(.group):where(:hover):not(:disabled, [aria-disabled="true"]) .roll > :first-child {
       transform: translateY(-110%);
     }
 
-    :where(.group):where(:hover, :focus-visible):not(:disabled, [aria-disabled="true"]) .roll > :last-child {
+    :where(.group):where(:hover):not(:disabled, [aria-disabled="true"]) .roll > :last-child {
       transform: translateY(0);
     }
   }
@@ -501,7 +498,7 @@
 /*
  * Maths. KaTeX formulas take the text colour around them. The MathLive
  * answer field and its keyboard are drawn from the same tokens as inputs
- * and controls: square, hairline borders, the accent for focus only.
+ * and controls: square, hairline borders, and no focus indicator.
  */
 @layer components {
   .tex-block .katex-display {
@@ -532,12 +529,6 @@
 
   .maths-field:hover {
     border-color: var(--color-gray-500);
-  }
-
-  .maths-field:focus-within {
-    border-color: var(--focus);
-    outline: 2px solid var(--focus);
-    outline-offset: 0;
   }
 
   .maths-field[disabled] {
@@ -681,4 +672,25 @@
     animation: follow-in 700ms var(--ease-out-expo) both;
     animation-delay: var(--delay, 420ms);
   }
+}
+
+/*
+ * No focus indicators anywhere: no focus rings, and nothing else that
+ * changes when a control takes focus. Arnav asked for none. This sits
+ * outside every layer, so it wins over any utility that would draw one,
+ * wherever it is written. A focused text field keeps its own border, and
+ * a focused divider in the lab looks as it does at rest.
+ */
+:focus,
+:focus-visible,
+:focus-within {
+  outline: none;
+}
+
+:where(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select):focus-visible {
+  --focus: var(--input);
+}
+
+[data-separator="focus"] {
+  background-color: var(--hairline);
 }

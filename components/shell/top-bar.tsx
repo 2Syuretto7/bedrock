@@ -35,7 +35,7 @@ function BarShell({ children, wide = false }: { children: React.ReactNode; wide?
 }
 
 /**
- * Every page from tablet width up; Menu on phones, where five links do not
+ * Every page from tablet width up; Menu on phones, where six links do not
  * fit beside the name. `wide` is for the lab, whose panes run edge to edge.
  */
 export function TopBar({ wide = false }: { wide?: boolean }) {
@@ -110,7 +110,7 @@ function PhoneMenu() {
                         href={item.href}
                         onClick={() => setOpen(false)}
                         aria-current={active ? "page" : undefined}
-                        className={`-mx-3 flex items-baseline justify-between gap-4 px-3 py-2.5 text-body focus-visible:-outline-offset-2 ${
+                        className={`-mx-3 flex items-baseline justify-between gap-4 px-3 py-2.5 text-body ${
                           active ? "bg-active-fill text-active-ink" : "text-ink hover:bg-canvas"
                         }`}
                       >

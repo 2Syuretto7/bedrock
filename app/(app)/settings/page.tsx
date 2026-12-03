@@ -1,42 +1,48 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ChangePassphraseForm } from "@/components/settings/change-passphrase-form";
-import { Devices, DevicesFallback } from "@/components/settings/devices";
-import { Spending, SpendingFallback } from "@/components/settings/spending";
+import { Devices } from "@/components/settings/devices";
+import { InstallApp } from "@/components/settings/install-app";
+import { AiSpending, CloudSpending, SpendingFallback } from "@/components/settings/spending";
 import { ThemeSwitch } from "@/components/settings/theme-switch";
 import { PageHeader, PageSection } from "@/components/ui/page";
 
 export const metadata: Metadata = { title: "Settings" };
 
+/**
+ * As Axiom's Settings: appearance, this device, AI spending and devices, in
+ * one column the measure wide. Bedrock adds what Axiom has no need of: the
+ * cap on cloud runs, and changing the passphrase.
+ */
 export default function SettingsPage() {
   return (
     <>
       <PageHeader eyebrow="Account" title="Settings" />
-      {/* As in Axiom, the sections sit in one column the measure wide. */}
       <div className="max-w-measure">
-        <PageSection id="appearance" title="Appearance">
+        <PageSection title="Appearance">
           <ThemeSwitch />
         </PageSection>
-        <PageSection id="spending" title="Spending" description="What Bedrock spends each month, and any cap on it.">
+        <PageSection title="On this device">
+          <InstallApp />
+        </PageSection>
+        <PageSection title="AI spending">
           <Suspense fallback={<SpendingFallback />}>
-            <Spending />
+            <AiSpending />
           </Suspense>
         </PageSection>
-        <PageSection
-          id="devices"
-          title="Signed-in devices"
-          description="Each device stays signed in for 90 days after its last visit."
-        >
-          <Suspense fallback={<DevicesFallback />}>
+        <PageSection title="Cloud spending">
+          <CloudSpending />
+        </PageSection>
+        <PageSection title="Devices">
+          <Suspense fallback={<p className="text-body text-ink-faint">Checking devices…</p>}>
             <Devices />
           </Suspense>
         </PageSection>
-        <PageSection
-          id="passphrase"
-          title="Passphrase"
-          description="Changing it signs out every other device."
-        >
-          <ChangePassphraseForm />
+        <PageSection title="Passphrase">
+          <p className="text-body text-ink-secondary">Changing it signs out every other device.</p>
+          <div className="mt-5">
+            <ChangePassphraseForm />
+          </div>
         </PageSection>
       </div>
     </>

@@ -31,7 +31,7 @@ export function BitToggles({ bits = 8, initial = 0 }: { bits?: number; initial?:
               aria-pressed={on === 1}
               aria-label={`Bit worth ${worth}`}
               onClick={() => setValue((current) => current ^ worth)}
-              className={`flex flex-col items-center gap-1 border-r border-b border-hairline py-2 transition-colors duration-150 ease-standard focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${
+              className={`flex flex-col items-center gap-1 border-r border-b border-hairline py-2 transition-colors duration-150 ease-standard ${
                 on ? "bg-active-fill text-active-ink" : "text-ink-secondary hover:bg-raised"
               }`}
             >

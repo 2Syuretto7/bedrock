@@ -13,6 +13,7 @@ import "server-only";
  */
 import { randomInt } from "node:crypto";
 import { connection } from "next/server";
+import { cache } from "react";
 import { SEQUENCE } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
 import { reviewTemplate, SCHOOL_CONCEPTS, templatesFor } from "@/content/review";
@@ -112,6 +113,13 @@ async function memories() {
   }
   return replay(events);
 }
+
+/** Every idea's memory now, read once per request: the Map shows when each is due for review. */
+export const conceptMemories = cache(async () => {
+  // Memory is this learner's, now: never baked into a build.
+  await connection();
+  return memories();
+});
 
 /** A question on this idea that has not been asked before, if one can be found. */
 function freshQuestion(concept: string, used: Set<string>) {

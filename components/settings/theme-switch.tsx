@@ -41,7 +41,7 @@ export function ThemeSwitch() {
               role="radio"
               aria-checked={checked}
               onClick={() => choose(option.value)}
-              className={`h-10 px-5 text-small focus-visible:-outline-offset-2 ${
+              className={`h-10 px-5 text-small ${
                 checked ? "bg-active-fill text-active-ink" : "text-ink-secondary hover:text-ink"
               }`}
             >

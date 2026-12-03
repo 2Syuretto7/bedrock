@@ -15,7 +15,6 @@ export type Status =
   | "passed"
   // Concept states
   | "mastered"
-  | "learnt"
   | "ready"
   | "learning"
   | "due"
@@ -64,7 +63,6 @@ const config: Record<Status, { word: string; style: string; icon: ReactNode }> =
   idle: { word: "Idle", style: "text-ink-faint", icon: <PauseBars /> },
   passed: { word: "Passed", style: "bg-success-fill text-success-ink", icon: <CheckIcon size={14} /> },
   mastered: { word: "Mastered", style: "bg-success-fill text-success-ink", icon: <CheckIcon size={14} /> },
-  learnt: { word: "Learnt", style: "bg-success-fill text-success-ink", icon: <CheckIcon size={14} /> },
   ready: { word: "Ready to learn", style: "text-ink", icon: <ArrowRightIcon size={14} /> },
   learning: { word: "Learning", style: "text-ink-secondary", icon: <HalfCircle /> },
   due: { word: "Due", style: "text-warning", icon: <ClockIcon size={14} /> },

@@ -35,6 +35,8 @@ export type Module = {
   /** Short label for eyebrows, as Axiom's "Foundations 1": "Python 1", "Maths 3". */
   label: string;
   title: string;
+  /** What the module covers, in a sentence, for the Map. Every written module has one. */
+  summary?: string;
   mode: ModuleMode;
   /** The lessons written so far, in order. An empty list means the module is planned. */
   lessons: string[];
@@ -49,7 +51,13 @@ export type Track = {
   /** One line on what the track is for. */
   summary: string;
   /** Foundations has two strands that run side by side; other tracks have one. */
-  strands: { id: string; title: string; modules: Module[] }[];
+  strands: {
+    id: string;
+    title: string;
+    /** A word for the Map's subject column, as Axiom's "Mathematics", when the title is longer. */
+    short?: string;
+    modules: Module[];
+  }[];
 };
 
 /** One concept at one depth: a node of the graph. */

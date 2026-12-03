@@ -260,10 +260,10 @@ test("passes axe with the Tutor tab shown", async ({ page }) => {
 });
 
 test("Settings shows what the tutor has spent, with no cap", async ({ page }) => {
-  await page.goto("/settings#spending");
-  const spending = page.getByRole("region", { name: "Spending" });
-  await expect(spending.getByRole("listitem").filter({ hasText: "AI: the tutor" })).toContainText("No cap");
-  await expect(spending.getByTestId("ai-spent")).toContainText(/(US\$\d+\.\d\d|under US\$0\.01) spent/);
+  await page.goto("/settings#ai-spending");
+  const spending = page.getByRole("region", { name: "AI spending" });
+  await expect(spending).toContainText(/USD \d+\.\d\d this month\. The tutor has no cap\./);
+  await expect(spending.getByText("No cap", { exact: true })).toBeVisible();
 });
 
 test("answers only this site's signed-in pages", async ({ playwright, baseURL }) => {
