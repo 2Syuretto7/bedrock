@@ -27,12 +27,18 @@ describe("the Map", () => {
     expect(listed[0]).toBe(LESSONS[first].teaches[0].id);
   });
 
-  it("says an idea is ready once everything its lesson builds on is mastered and remembered", () => {
+  it("says an idea is ready once everything its lesson builds on has been taught, as Learn reads it", () => {
     const idea = LESSONS[second].teaches[0].id;
     expect(conceptStatus(LESSONS[first].teaches[0].id, NO_STANDING)).toBe("ready");
     expect(conceptStatus(idea, NO_STANDING)).toBe("locked");
     expect(conceptStatus(LESSONS[first].teaches[0].id, mastered([first]))).toBe("mastered");
     expect(conceptStatus(idea, mastered([first]))).toBe("ready");
+    // Taught in a finished lesson, though not yet mastered: ready all the same.
+    const taughtOnly: Standing = { ...NO_STANDING, lessons: new Map([[first, "completed"]]), now: learnt };
+    expect(conceptStatus(LESSONS[first].teaches[0].id, taughtOnly)).toBe("learning");
+    expect(conceptStatus(idea, taughtOnly)).toBe("ready");
+    // Started, not finished: still locked.
+    expect(conceptStatus(idea, { ...taughtOnly, lessons: new Map([[first, "started"]]) })).toBe("locked");
     const started: Standing = { ...mastered([first]), lessons: new Map([[second, "started"]]) };
     expect(conceptStatus(idea, started)).toBe("learning");
   });

@@ -143,7 +143,7 @@ function useQuestionState(view: QuestionView) {
   }, [view.instanceId, view.label, done, view.question.kind, attempts]);
   useEffect(() => () => forgetQuestion(view.instanceId), [view.instanceId]);
 
-  /** Finishing a question moves the page on: the count and, at the end, the summary. */
+  /** Answering or finishing a question moves the page on: the count and, at the end, the summary. */
   const finished = () => startTransition(() => router.refresh());
 
   /** A call that did not reach Bedrock: the page reloads if Bedrock was updated, and otherwise says so. */
@@ -446,8 +446,9 @@ function QuickQuestion({ view, question }: { view: QuestionView; question: Revie
     if (r.solved) {
       state.setSolved(true);
       state.setSolution(r.solution);
-      state.finished();
     }
+    // Any answer moves the page on: the count, and the summary once the lesson's questions are all answered.
+    state.finished();
   };
 
   const [checking, startChecking] = useTransition();
@@ -609,8 +610,8 @@ function WrittenQuestion({ view, question }: { view: QuestionView; question: Wri
     if (r.solved) {
       setSolved(true);
       setSolution(r.solution);
-      finished();
     }
+    if (counted || r.solved) finished();
   };
 
   const check = () => {
@@ -713,12 +714,13 @@ function CodeQuestion({ view, question }: { view: QuestionView; question: CodeTa
       setAttempts((n) => n + 1);
       // The code itself is kept in the editor's storage, so a reload for an update loses nothing.
       void recordPracticeCodeRun(view.instanceId, run).then((r) => {
-        if (!r.ok) setNotice(r.message);
-        else if (r.solved) {
+        if (!r.ok) return setNotice(r.message);
+        if (r.solved) {
           setSolved(true);
           setSolution(r.solution);
-          finished();
         }
+        // A run answers the question, and the first can complete the lesson.
+        finished();
       }, failed);
     };
   });

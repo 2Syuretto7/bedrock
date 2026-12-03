@@ -31,8 +31,6 @@ const timestamptz = (name: string) => timestamp(name, { withTimezone: true, mode
 export type UserSettings = {
   /** The learner's time zone, so that a day starts at their midnight. */
   timeZone?: string;
-  /** New lessons Learn may start in a day; 2 unless set. */
-  dailyNewLessons?: number;
 };
 
 /**

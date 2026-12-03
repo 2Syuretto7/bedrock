@@ -3,27 +3,28 @@
  * concept graph and the learner's state, so it can be tested on thousands of
  * simulated learners.
  *
- *  1. Finish what is open: a practice set, then an unfinished lesson.
- *  2. (Spaced review has no step of its own: three review questions open
- *     every lesson's questions, on the lesson's page. See ./review.)
- *  2½. Mark milestones: a mini-capstone or capstone whose concepts are all
+ * A lesson is learnt once. Learn never sends the learner back to a lesson
+ * they have finished: ideas that need more work come back in the three
+ * spaced review questions that open every later lesson (./review), and
+ * "Practise again" on a finished lesson's page is the learner's own choice.
+ *
+ *  1. Finish what is open: an unfinished lesson, with its questions.
+ *  2. Mark milestones: a mini-capstone or capstone whose concepts are all
  *     mastered comes next, until it is passed. Lessons beyond a cluster
  *     wait for the capstone that closes it.
- *  3. Teach: a new lesson whose every prerequisite is mastered and still
- *     remembered (the hard gate), preferring one that shares an edge with
- *     the previous lesson (the strong rule), at most two a day by default.
- *  4. Otherwise practise: first what was just taught and is not yet
- *     mastered, then deeper practice on the weakest concepts. Practice is
- *     always on the page of the lesson that teaches it, so a lesson is one
- *     page and never spills onto another.
+ *  3. Teach the next lesson. Ready first: one whose every prerequisite is
+ *     mastered and still remembered (the gate), preferring one that shares
+ *     an edge with the previous lesson. When no lesson is ready, a lesson
+ *     whose prerequisites have all been taught comes next, so a slip never
+ *     stops the learner: its review questions work on what is weak.
+ *  4. When no lesson can come next, a capstone whose concepts have all been
+ *     taught, even if not all are mastered yet.
  *  5. Rest, when nothing is left.
  */
 import {
   MASTERY,
-  isShaky,
   isSolid,
   memoryNow,
-  predictSuccess,
   type ConceptProgress,
   type TypicalDifficulty,
 } from "./mastery";
@@ -69,32 +70,24 @@ export type LearnerSnapshot = {
   now: Date;
   progress: Map<string, ConceptProgress>;
   lessons: Map<string, LessonState>;
+  /**
+   * The open set of questions on an unfinished lesson, if there is one. A
+   * set opened by "Practise again" on a finished lesson is not this: it is
+   * there when the learner goes back to it, and Learn never sends them.
+   */
   openSet: {
     id: string;
     context: "lesson" | "review";
     lessonId: string | null;
     conceptIds: string[];
   } | null;
-  /** Practice sets finished per concept, to stop endless practice on one concept. */
-  setsByConcept: Map<string, number>;
-  newLessonsToday: number;
-  dailyNewLessons: number;
   /** Capstones the learner has begun. */
   capstones?: Map<string, CapstoneStanding>;
 };
 
 export type Decision =
-  | { action: "resume"; kind: "practice"; setId: string; reason: string; line: string }
+  | { action: "resume"; kind: "practice"; setId: string; lessonId: string; reason: string; line: string }
   | { action: "resume"; kind: "lesson"; lessonId: string; reason: string; line: string }
-  | {
-      /** More practice, on the page of the lesson that teaches these concepts. */
-      action: "review";
-      lessonId: string;
-      conceptIds: string[];
-      purpose: "mastery" | "deepen";
-      reason: string;
-      line: string;
-    }
   | {
       action: "lesson";
       lessonId: string;
@@ -106,9 +99,6 @@ export type Decision =
     }
   | { action: "milestone"; capstoneId: string; resume: boolean; reason: string; line: string }
   | { action: "rest"; reason: string; line: string };
-
-/** After this many practice sets without mastery, Learn lets the learner move on elsewhere. */
-export const MAX_SETS_BEFORE_MOVING_ON = 3;
 
 export const WEIGHTS = {
   link: 0.35,
@@ -202,7 +192,7 @@ export function waitingFor(
   );
 }
 
-/** Every prerequisite is solid, and no capstone holds the lesson back. */
+/** Every prerequisite is solid, and no capstone holds the lesson back: the gate. */
 function open(graph: EngineGraph, s: LearnerSnapshot, lesson: EngineLesson): boolean {
   return (
     prerequisitesOf(graph, lesson).every((p) => isSolid(s.progress.get(p), s.now)) &&
@@ -210,14 +200,33 @@ function open(graph: EngineGraph, s: LearnerSnapshot, lesson: EngineLesson): boo
   );
 }
 
-/** A capstone is ready when every concept it closes is mastered, and it is neither passed, being graded, nor resting. */
-function readyCapstone(graph: EngineGraph, s: LearnerSnapshot): EngineCapstone | null {
+/** Ideas taught in a finished lesson, or mastered. */
+export function taughtConcepts(graph: EngineGraph, s: LearnerSnapshot): Set<string> {
+  const taught = new Set<string>();
+  for (const lesson of graph.lessons) {
+    if (s.lessons.get(lesson.id)?.status === "completed") for (const c of lesson.teaches) taught.add(c);
+  }
+  for (const [id, p] of s.progress) if (p.masteredAt) taught.add(id);
+  return taught;
+}
+
+/**
+ * A capstone whose every concept passes the test given, and that is neither
+ * passed, being graded, nor resting.
+ */
+function capstoneWhere(
+  graph: EngineGraph,
+  s: LearnerSnapshot,
+  ready: (conceptId: string) => boolean,
+  only: (capstoneId: string) => boolean = () => true,
+): EngineCapstone | null {
   return (
     (graph.capstones ?? []).find((c) => {
+      if (!only(c.id)) return false;
       const st = s.capstones?.get(c.id);
       if (st?.passed || st?.waiting) return false;
       if (st?.restUntil && st.restUntil.getTime() > s.now.getTime()) return false;
-      return c.closes.every((id) => !!s.progress.get(id)?.masteredAt);
+      return c.closes.every(ready);
     }) ?? null
   );
 }
@@ -250,18 +259,148 @@ function unlocks(graph: EngineGraph, s: LearnerSnapshot, lesson: EngineLesson): 
   return opened;
 }
 
+function milestone(s: LearnerSnapshot, capstone: EngineCapstone, mastered: boolean): Decision {
+  const resume = !!s.capstones?.get(capstone.id)?.started;
+  const kind = capstone.kind === "mini" ? "mini-capstone" : "capstone";
+  const hours =
+    capstone.minutes >= 90
+      ? `${Math.round(capstone.minutes / 30) / 2} hours`
+      : `${capstone.minutes} minutes`;
+  return {
+    action: "milestone",
+    capstoneId: capstone.id,
+    resume,
+    reason: resume
+      ? `The ${kind} ${capstone.title} is under way.`
+      : mastered
+        ? `Every concept ${capstone.title} closes is mastered, so the ${kind} has unlocked.`
+        : `Every concept ${capstone.title} closes has been taught and no lesson can come first, so the ${kind} comes next.`,
+    line: resume
+      ? `${capstone.title}: pick up your ${kind}`
+      : `${capstone.title}: the ${kind} has unlocked, about ${hours}`,
+  };
+}
+
+/** The lesson to teach next from those that can come next, with why. */
+function chooseLesson(
+  graph: EngineGraph,
+  s: LearnerSnapshot,
+  candidates: EngineLesson[],
+  ready: boolean,
+): Decision {
+  const prev = lastLesson(graph, s);
+  let pool = candidates;
+  let bridge = false;
+  if (prev) {
+    const linked = candidates.filter((l) => sharesEdge(graph, prev, l));
+    if (linked.length > 0) {
+      pool = linked;
+    } else {
+      const dist = distancesFrom(graph, prev.teaches);
+      const d = (l: EngineLesson) => Math.min(...l.teaches.map((c) => dist.get(c) ?? Infinity));
+      const nearest = Math.min(...candidates.map(d));
+      pool = candidates.filter((l) => d(l) === nearest);
+      bridge = true;
+    }
+  }
+
+  const mastered = [...s.progress.entries()].filter(([, p]) => p.masteredAt);
+  const bySubject = { python: 0, mathematics: 0 };
+  for (const [id] of mastered) {
+    const c = graph.concepts.get(id);
+    if (c) bySubject[c.subject]++;
+  }
+  const lagging =
+    bySubject.python === bySubject.mathematics
+      ? null
+      : bySubject.python < bySubject.mathematics
+        ? "python"
+        : "mathematics";
+
+  const unlockCounts = new Map(pool.map((l) => [l.id, unlocks(graph, s, l).length]));
+  const maxUnlock = Math.max(1, ...unlockCounts.values());
+
+  const scored = pool.map((l, order) => {
+    const subject = graph.concepts.get(l.teaches[0])?.subject;
+    const pre = prerequisitesOf(graph, l);
+    const readiness =
+      pre.length === 0
+        ? 1
+        : Math.min(
+            ...pre.map((p) => {
+              const memory =
+                (memoryNow(s.progress.get(p)?.memory ?? null, s.now) - MASTERY.memoryFloor) /
+                (1 - MASTERY.memoryFloor);
+              return Math.max(0, Math.min(1, memory));
+            }),
+          );
+    const spiral = graph.edges.some(
+      (e) =>
+        HORIZONTAL.has(e.type) &&
+        l.teaches.includes(e.to) &&
+        (() => {
+          const p = s.progress.get(e.from);
+          return !!p?.masteredAt && s.now.getTime() - p.masteredAt.getTime() >= 7 * DAY;
+        })(),
+    )
+      ? 1
+      : 0;
+    const parts = {
+      link: linkScore(graph, prev, l),
+      unlock: (unlockCounts.get(l.id) ?? 0) / maxUnlock,
+      balance: lagging === null ? 0.5 : subject === lagging ? 1 : 0,
+      spiral,
+      readiness,
+    };
+    const total =
+      WEIGHTS.link * parts.link +
+      WEIGHTS.unlock * parts.unlock +
+      WEIGHTS.balance * parts.balance +
+      WEIGHTS.spiral * parts.spiral +
+      WEIGHTS.readiness * parts.readiness;
+    return { lesson: l, total, order };
+  });
+  scored.sort((a, b) => b.total - a.total || a.order - b.order);
+  const choice = scored[0].lesson;
+  const pre = prerequisitesOf(graph, choice);
+  const opens = unlocks(graph, s, choice);
+  const builds = pre.length
+    ? `builds on ${listTitles(pre.map((p) => title(graph, p)))}`
+    : "where it all starts";
+  const line = opens.length
+    ? `${choice.title}: ${builds}, unlocks ${listTitles([...new Set(opens)].map((c) => title(graph, c)))}`
+    : `${choice.title}: ${builds}`;
+  const weak = pre.filter((p) => !isSolid(s.progress.get(p), s.now));
+  return {
+    action: "lesson",
+    lessonId: choice.id,
+    previousLessonId: prev?.id ?? null,
+    bridge,
+    reason: !ready
+      ? `No lesson has every prerequisite mastered; ${choice.title} builds only on ideas already taught, and its review questions come back to ${listTitles(weak.map((p) => title(graph, p)))}.`
+      : bridge
+        ? `No open lesson shares an edge with ${prev!.title}; ${choice.title} is the nearest in the graph.`
+        : prev
+          ? `${choice.title} links to ${prev.title} and every prerequisite is mastered.`
+          : `${choice.title} has no prerequisites.`,
+    line,
+    scores: Object.fromEntries(
+      scored.map((x) => [x.lesson.id, Math.round(x.total * 1000) / 1000]),
+    ),
+  };
+}
+
 export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
-  // 1. Finish what is open.
-  if (s.openSet) {
-    const names = listTitles(s.openSet.conceptIds.map((c) => title(graph, c)));
-    // A lesson's set is named by its lesson: its ideas' titles together run too long for one line.
-    const lesson = graph.lessons.find((l) => l.id === s.openSet!.lessonId);
+  // 1. Finish what is open: an unfinished lesson, never a finished one.
+  const openLesson = s.openSet?.context === "lesson" ? graph.lessons.find((l) => l.id === s.openSet!.lessonId) : undefined;
+  if (s.openSet && openLesson && s.lessons.get(openLesson.id)?.status !== "completed") {
     return {
       action: "resume",
       kind: "practice",
       setId: s.openSet.id,
-      reason: `An open practice set on ${names}.`,
-      line: `${lesson && s.openSet.context === "lesson" ? lesson.title : names}: finish your practice`,
+      lessonId: openLesson.id,
+      reason: `The questions of ${openLesson.title} are open.`,
+      line: `${openLesson.title}: finish the lesson`,
     };
   }
   for (const lesson of graph.lessons) {
@@ -276,190 +415,26 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
     }
   }
 
-  // 2½. A milestone: a capstone whose concepts are all mastered comes next.
-  const capstone = readyCapstone(graph, s);
-  if (capstone) {
-    const resume = !!s.capstones?.get(capstone.id)?.started;
-    const kind = capstone.kind === "mini" ? "mini-capstone" : "capstone";
-    const hours =
-      capstone.minutes >= 90
-        ? `${Math.round(capstone.minutes / 30) / 2} hours`
-        : `${capstone.minutes} minutes`;
-    return {
-      action: "milestone",
-      capstoneId: capstone.id,
-      resume,
-      reason: resume
-        ? `The ${kind} ${capstone.title} is under way.`
-        : `Every concept ${capstone.title} closes is mastered, so the ${kind} has unlocked.`,
-      line: resume
-        ? `${capstone.title}: pick up your ${kind}`
-        : `${capstone.title}: the ${kind} has unlocked, about ${hours}`,
-    };
-  }
+  // 2. A milestone: a capstone under way, or one whose concepts are all mastered, comes next.
+  const underWay = capstoneWhere(graph, s, () => true, (id) => !!s.capstones?.get(id)?.started);
+  if (underWay) return milestone(s, underWay, true);
+  const capstone = capstoneWhere(graph, s, (id) => !!s.progress.get(id)?.masteredAt);
+  if (capstone) return milestone(s, capstone, true);
 
-  // 3. A taught concept that is not yet mastered comes before anything new,
-  //    unless it has already had several practice sets.
-  const taught = graph.lessons.filter((l) => s.lessons.get(l.id)?.status === "completed");
-  const needsWork = taught.flatMap((l) => l.teaches).filter((c) => !s.progress.get(c)?.masteredAt);
-  const stuckOn = needsWork.filter(
-    (c) => (s.setsByConcept.get(c) ?? 0) < MAX_SETS_BEFORE_MOVING_ON,
-  );
-  if (stuckOn.length > 0) {
-    const c = stuckOn[stuckOn.length - 1];
-    return {
-      action: "review",
-      lessonId: taught.find((l) => l.teaches.includes(c))!.id,
-      conceptIds: [c],
-      purpose: "mastery",
-      reason: `${title(graph, c)} is taught but not yet mastered.`,
-      line: `${title(graph, c)}: a little more practice to make it solid`,
-    };
-  }
+  // 3. The next lesson: one whose prerequisites are all mastered and remembered,
+  //    and failing that one whose prerequisites have all been taught.
+  const unseen = graph.lessons.filter((l) => !s.lessons.has(l.id) && !waitingFor(graph, s, l));
+  const ready = unseen.filter((l) => open(graph, s, l));
+  if (ready.length > 0) return chooseLesson(graph, s, ready, true);
+  const taught = taughtConcepts(graph, s);
+  const reachable = unseen.filter((l) => prerequisitesOf(graph, l).every((p) => taught.has(p)));
+  if (reachable.length > 0) return chooseLesson(graph, s, reachable, false);
 
-  // 4. Teach a new lesson.
-  const prev = lastLesson(graph, s);
-  const candidates = graph.lessons.filter((l) => !s.lessons.has(l.id) && open(graph, s, l));
-  const paceLeft = s.newLessonsToday < s.dailyNewLessons;
+  // 4. No lesson can come next: a capstone whose concepts have all been taught.
+  const taughtCapstone = capstoneWhere(graph, s, (id) => taught.has(id));
+  if (taughtCapstone) return milestone(s, taughtCapstone, false);
 
-  if (candidates.length > 0 && paceLeft) {
-    let pool = candidates;
-    let bridge = false;
-    if (prev) {
-      const linked = candidates.filter((l) => sharesEdge(graph, prev, l));
-      if (linked.length > 0) {
-        pool = linked;
-      } else {
-        const dist = distancesFrom(graph, prev.teaches);
-        const d = (l: EngineLesson) => Math.min(...l.teaches.map((c) => dist.get(c) ?? Infinity));
-        const nearest = Math.min(...candidates.map(d));
-        pool = candidates.filter((l) => d(l) === nearest);
-        bridge = true;
-      }
-    }
-
-    const mastered = [...s.progress.entries()].filter(([, p]) => p.masteredAt);
-    const bySubject = { python: 0, mathematics: 0 };
-    for (const [id] of mastered) {
-      const c = graph.concepts.get(id);
-      if (c) bySubject[c.subject]++;
-    }
-    const lagging =
-      bySubject.python === bySubject.mathematics
-        ? null
-        : bySubject.python < bySubject.mathematics
-          ? "python"
-          : "mathematics";
-
-    const unlockCounts = new Map(pool.map((l) => [l.id, unlocks(graph, s, l).length]));
-    const maxUnlock = Math.max(1, ...unlockCounts.values());
-
-    const scored = pool.map((l, order) => {
-      const subject = graph.concepts.get(l.teaches[0])?.subject;
-      const pre = prerequisitesOf(graph, l);
-      const readiness =
-        pre.length === 0
-          ? 1
-          : Math.min(
-              ...pre.map((p) => {
-                const pr = s.progress.get(p)!;
-                const memory =
-                  (memoryNow(pr.memory, s.now) - MASTERY.memoryFloor) / (1 - MASTERY.memoryFloor);
-                return Math.max(0, Math.min(1, memory));
-              }),
-            );
-      const spiral = graph.edges.some(
-        (e) =>
-          HORIZONTAL.has(e.type) &&
-          l.teaches.includes(e.to) &&
-          (() => {
-            const p = s.progress.get(e.from);
-            return !!p?.masteredAt && s.now.getTime() - p.masteredAt.getTime() >= 7 * DAY;
-          })(),
-      )
-        ? 1
-        : 0;
-      const parts = {
-        link: linkScore(graph, prev, l),
-        unlock: (unlockCounts.get(l.id) ?? 0) / maxUnlock,
-        balance: lagging === null ? 0.5 : subject === lagging ? 1 : 0,
-        spiral,
-        readiness,
-      };
-      const total =
-        WEIGHTS.link * parts.link +
-        WEIGHTS.unlock * parts.unlock +
-        WEIGHTS.balance * parts.balance +
-        WEIGHTS.spiral * parts.spiral +
-        WEIGHTS.readiness * parts.readiness;
-      return { lesson: l, total, order };
-    });
-    scored.sort((a, b) => b.total - a.total || a.order - b.order);
-    const choice = scored[0].lesson;
-    const pre = prerequisitesOf(graph, choice);
-    const opens = unlocks(graph, s, choice);
-    const builds = pre.length
-      ? `builds on ${listTitles(pre.map((p) => title(graph, p)))}`
-      : "where it all starts";
-    const line = opens.length
-      ? `${choice.title}: ${builds}, unlocks ${listTitles([...new Set(opens)].map((c) => title(graph, c)))}`
-      : `${choice.title}: ${builds}`;
-    return {
-      action: "lesson",
-      lessonId: choice.id,
-      previousLessonId: prev?.id ?? null,
-      bridge,
-      reason: bridge
-        ? `No open lesson shares an edge with ${prev!.title}; ${choice.title} is the nearest in the graph.`
-        : prev
-          ? `${choice.title} links to ${prev.title} and every prerequisite is mastered.`
-          : `${choice.title} has no prerequisites.`,
-      line,
-      scores: Object.fromEntries(
-        scored.map((x) => [x.lesson.id, Math.round(x.total * 1000) / 1000]),
-      ),
-    };
-  }
-
-  // 5. Practise. Shaky concepts gate what builds on them; otherwise the weakest.
-  const learnt = taught.flatMap((l) => l.teaches);
-  const shaky = learnt.filter((c) => isShaky(s.progress.get(c), s.now));
-  const pool = shaky.length > 0 ? shaky : learnt;
-  if (
-    pool.length > 0 &&
-    (candidates.length > 0 ||
-      needsWork.length > 0 ||
-      graph.lessons.some((l) => !s.lessons.has(l.id)))
-  ) {
-    const strength = (c: string) => {
-      const p = s.progress.get(c);
-      const t = graph.typical.get(c) ?? { fluency: 0, reasoning: 0 };
-      if (!p) return 0;
-      return Math.min(
-        predictSuccess(p.fluencyTheta, t.fluency),
-        predictSuccess(p.reasoningTheta, t.reasoning),
-      );
-    };
-    // The weakest concept, and the next weakest if its lesson teaches it too:
-    // the practice sits on that one lesson's page.
-    const ranked = [...new Set(pool)].sort((a, b) => strength(a) - strength(b));
-    const lesson = graph.lessons.find((l) => l.teaches.includes(ranked[0]))!;
-    const weakest = ranked.filter((c) => lesson.teaches.includes(c)).slice(0, 2);
-    const names = listTitles(weakest.map((c) => title(graph, c)));
-    const why = !paceLeft
-      ? "Two new lessons today is the pace; deeper practice until tomorrow."
-      : "Nothing new opens until these are stronger.";
-    return {
-      action: "review",
-      lessonId: lesson.id,
-      conceptIds: weakest,
-      purpose: "deepen",
-      reason: why,
-      line: `${names}: deeper practice`,
-    };
-  }
-
-  const remaining = graph.lessons.filter((l) => !s.lessons.has(l.id)).length;
+  // 5. Rest.
   const grading = (graph.capstones ?? []).find((c) => s.capstones?.get(c.id)?.waiting);
   if (grading) {
     return {
@@ -468,6 +443,18 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
       line: `${grading.title} is being graded. The result is shown when it is ready.`,
     };
   }
+  const resting = (graph.capstones ?? []).find((c) => {
+    const st = s.capstones?.get(c.id);
+    return !st?.passed && !!st?.restUntil && st.restUntil.getTime() > s.now.getTime();
+  });
+  if (resting) {
+    return {
+      action: "rest",
+      reason: `${resting.title} is resting after a round that fell short.`,
+      line: `${resting.title} opens again once its rest is over. Come back then.`,
+    };
+  }
+  const remaining = graph.lessons.filter((l) => !s.lessons.has(l.id)).length;
   return {
     action: "rest",
     reason: remaining === 0 ? "Every open lesson is learnt." : "Nothing is ready yet.",

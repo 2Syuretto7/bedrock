@@ -31,6 +31,9 @@ export type { LessonPractice, QuestionView, SolutionView, SummaryView } from "./
 /** Nothing more to do on it: solved, its solution shown, or set aside. */
 export const isDone = (i: SetItemState) => i.solved || i.revealed || i.voided;
 
+/** Answered at least once, or done: its first answer, the one that counts, is in. */
+export const isAnswered = (i: SetItemState) => isDone(i) || i.attempts > 0;
+
 /** A quick question's answer, in Markdown; nothing for code or a proof, whose solution is the answer. */
 export function answerMarkdown(item: BankItem): string {
   if (isCode(item) || isWritten(item)) return "";
@@ -123,12 +126,13 @@ export function inLessonOrder(lessonId: string, items: SetItemState[]) {
 async function summaryOf(db: AppDb, set: SetState): Promise<SummaryView> {
   const progress = await loadProgress(db);
   const counted = set.items.filter((i) => !i.voided);
-  const answered = counted.filter((i) => i.solved || i.revealed);
+  const answered = counted.filter(isAnswered);
   const right = counted.filter((i) => (i.firstScore !== null ? rightFirstTime(i) : i.solved)).length;
   return {
     right,
     counted: counted.length,
     complete: answered.length === counted.length,
+    lesson: set.context === "lesson",
     concepts: set.conceptIds.map((id) => {
       const p = progress.get(id);
       const mastered = !!p?.masteredAt;
@@ -169,19 +173,25 @@ export async function lessonPractice(db: AppDb, lessonId: string, now = new Date
   });
   const ordered = [...reviewItems, ...own];
   const all = [...reviews, ...views];
-  const nextIndex = closed ? -1 : ordered.findIndex((i) => !isDone(i));
+  const at = (index: number) => ({ instanceId: all[index].instanceId, label: all[index].label });
+  const nextIndex = closed ? -1 : ordered.findIndex((i) => !isAnswered(i));
+  const ownSet = set.context === "lesson";
+  // A lesson's own set completes the lesson once every question is answered, even with some still to get right.
+  const over = closed || (ownSet && lessonDone && ordered.every(isAnswered));
   return {
     kind: "set",
     setId: set.id,
+    own: ownSet,
     closed,
     lessonDone,
     reviews,
     bySlot,
     leftover,
     total: ordered.length,
-    finished: ordered.filter(isDone).length,
-    next: nextIndex >= 0 ? { instanceId: all[nextIndex].instanceId, label: all[nextIndex].label } : null,
-    summary: closed ? await summaryOf(db, set) : null,
+    finished: ordered.filter(isAnswered).length,
+    next: nextIndex >= 0 ? at(nextIndex) : null,
+    unfinished: closed ? [] : ordered.flatMap((i, index) => (isAnswered(i) && !isDone(i) ? [at(index)] : [])),
+    summary: over ? await summaryOf(db, set) : null,
   };
 }
 

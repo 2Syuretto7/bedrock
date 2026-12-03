@@ -27,10 +27,12 @@ test("the questions open with exactly three review questions, all before the les
   const served = await startQuestions(page, lesson);
   const reviews = served.filter((s) => s.slot === null);
   expect(reviews).toHaveLength(3);
-  // Fresh questions on earlier ideas: generated, quick, and never on this lesson's own ideas.
+  // Fresh questions on earlier ideas, never on this lesson's own ideas, and never a proof or a
+  // program: quick recall, or a slow question for an idea still being learnt whose reasoning lags.
   const own = new Set(served.filter((s) => s.slot !== null).map((s) => s.concept));
   for (const r of reviews) {
-    expect(r.mode).toBe("fluency");
+    expect(["code", "written"]).not.toContain(r.item.question.kind);
+    expect(r.item.key).toBeDefined();
     expect(own.has(r.concept)).toBe(false);
   }
 

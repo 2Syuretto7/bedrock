@@ -50,6 +50,8 @@ export type SummaryView = {
   counted: number;
   /** Every question answered, rather than the set ended early. */
   complete: boolean;
+  /** The lesson's own set, which completed the lesson. */
+  lesson: boolean;
   concepts: { id: string; title: string; mastered: boolean; justNow: boolean }[];
 };
 
@@ -67,6 +69,8 @@ export type LessonPractice =
   | {
       kind: "set";
       setId: string;
+      /** The lesson's own set, whose answers complete the lesson, rather than practice after it. */
+      own: boolean;
       closed: boolean;
       lessonDone: boolean;
       reviews: QuestionView[];
@@ -75,7 +79,12 @@ export type LessonPractice =
       /** Questions whose slot is not on the page: shown after the lesson. */
       leftover: QuestionView[];
       total: number;
+      /** Questions answered at least once, or shown or set aside: only the first answer counts. */
       finished: number;
+      /** The first question not yet answered. */
       next: { instanceId: string; label: string } | null;
+      /** Questions answered but not yet right, still open to finish while the set is open. */
+      unfinished: { instanceId: string; label: string }[];
+      /** How it went: once the set is over, or once a lesson's own questions have all been answered. */
       summary: SummaryView | null;
     };
