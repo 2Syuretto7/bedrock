@@ -57,6 +57,13 @@
       "when": 1796237002120,
       "tag": "0007_variants",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796310114840,
+      "tag": "0008_replaces",
+      "breakpoints": true
     }
   ]
 }

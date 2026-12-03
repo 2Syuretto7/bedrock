@@ -81,7 +81,7 @@ test("Learn opens the first lesson with its questions, and no review before anyt
   await expect(page.locator("[data-review]")).toHaveCount(0);
   await expect(page.getByTestId("spaced-review")).toHaveCount(0);
   await expect(page.getByTestId("practice-note")).toHaveText(
-    /^(\d+|[A-Z][a-z]+) questions sit in this lesson, each just after the part it asks about\. Only your first answer to each one counts\.$/,
+    /^(\d+|[A-Z][a-z]+) questions sit in this lesson, each just after the part it asks about\. The lesson is complete once every one is right, and only your first answer to each counts towards mastery\.$/,
   );
 });
 
@@ -94,7 +94,7 @@ test("the Lab picks the lesson up, and a right answer is the first thing learnt"
   const quick = served.find((s) => s.item.key && s.item.key.kind !== "expression");
   expect(quick, "a question with a typed or chosen answer").toBeDefined();
   await answer(page, quick!, true);
-  await expect(page.getByTestId("practice-note")).toContainText(/^One of (\d+|[a-z]+) questions answered\./);
+  await expect(page.getByTestId("practice-note")).toContainText(/^One of (\d+|[a-z]+) questions right\./);
 
   await page.goto("/map");
   await expect(page.getByTestId("map").locator(`[data-concept="${quick!.concept}"]`)).toContainText(/Learning|Mastered/);

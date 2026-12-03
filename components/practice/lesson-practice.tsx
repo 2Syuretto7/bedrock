@@ -28,21 +28,11 @@ function GoTo({ next }: { next: { instanceId: string; label: string } }) {
   );
 }
 
-/** Links to the questions still open, as "question 4 and question 9". */
-function StillOpen({ items }: { items: { instanceId: string; label: string }[] }) {
-  return (
-    <>
-      {items.map((q, index) => (
-        <span key={q.instanceId}>
-          {index === 0 ? "" : index === items.length - 1 ? " and " : ", "}
-          <a href={`#question-${q.instanceId}`} className="text-link underline underline-offset-4">
-            {q.label.replace(/ of \d+$/, "").toLowerCase()}
-          </a>
-        </span>
-      ))}
-    </>
-  );
-}
+/** How many of the questions are right: the lesson is complete once all are. */
+const rightOf = (right: number, total: number) =>
+  right === 0 ? `None of ${say(total)} questions right yet.` : `${Say(right)} of ${say(total)} questions right.`;
+
+const RULE = "The lesson is complete once every one is right, and only your first answer to each counts towards mastery.";
 
 /**
  * At the top of the lesson: the three spaced repetition review questions on
@@ -51,13 +41,15 @@ function StillOpen({ items }: { items: { instanceId: string; label: string }[] }
 export function OpeningReview({ lessonId }: { lessonId: string }) {
   const p = usePractice(lessonId);
   if (p?.kind !== "set" || p.reviews.length === 0) return null;
+  // The questions first served: a fresh one in place of a shown solution is not another review.
+  const served = p.reviews.filter((q) => q.replaces === null).length;
   return (
     <section aria-labelledby="spaced-review" className="mt-10" data-testid="spaced-review">
       <h2 id="spaced-review" className="font-mono text-mono-section text-ink-faint uppercase">
         Spaced review
       </h2>
       <p className="mt-3 text-body text-ink-secondary">
-        {Say(p.reviews.length)} questions on earlier ideas, the ones most due for review, before the lesson begins.
+        {Say(served)} questions on earlier ideas, the ones most due for review, before the lesson begins.
       </p>
       {p.reviews.map((q) => (
         <PracticeQuestion key={q.instanceId} lessonId={lessonId} view={q} />
@@ -83,21 +75,21 @@ export function PracticeNote({ lessonId }: { lessonId: string }) {
     <>
       {extra}
       <p className="mt-6 text-body text-ink-secondary" data-testid="practice-note">
-        {p.finished === 0 ? (
+        {!p.begun ? (
           p.reviews.length > 0 ? (
             <>
               {Say(p.reviews.length)} spaced review questions open this lesson, and {say(p.total - p.reviews.length)} more sit
-              in it, each just after the part it asks about. Only your first answer to each one counts.
+              in it, each just after the part it asks about. {p.own ? RULE : "Only your first answer to each one counts."}
             </>
           ) : (
             <>
-              {Say(p.total)} questions sit in this lesson, each just after the part it asks about. Only your first answer to
-              each one counts.
+              {Say(p.total)} questions sit in this lesson, each just after the part it asks about.{" "}
+              {p.own ? RULE : "Only your first answer to each one counts."}
             </>
           )
         ) : (
           <>
-            {Say(p.finished)} of {say(p.total)} questions answered. <GoTo next={p.next} />
+            {rightOf(p.right, p.total)} <GoTo next={p.next} />
           </>
         )}
       </p>
@@ -162,13 +154,6 @@ export function LessonEnd({ lessonId }: { lessonId: string }) {
         {p.summary ? (
           <div className="flex flex-col gap-10">
             <PracticeSummary setId={p.setId} summary={p.summary} />
-            {p.unfinished.length > 0 ? (
-              <p className="max-w-measure text-body text-ink-secondary" data-testid="still-open">
-                {p.unfinished.length === 1 ? "One question is" : `${Say(p.unfinished.length)} questions are`} still open to get
-                right if you wish: <StillOpen items={p.unfinished} />. Your first answer is the one that counted, so the
-                lesson is complete either way.
-              </p>
-            ) : null}
             {p.lessonDone ? (
               <div className="flex flex-col gap-4">
                 <p className="max-w-measure text-body text-ink-secondary">
@@ -181,7 +166,7 @@ export function LessonEnd({ lessonId }: { lessonId: string }) {
             ) : (
               <div className="flex flex-col gap-4">
                 <p className="max-w-measure text-body text-ink-secondary">
-                  This practice ended before every question was answered. A new set of questions will finish the lesson.
+                  This practice ended before every question was right. A new set of questions will finish the lesson.
                 </p>
                 <PractiseLessonButton lessonId={lessonId} goToFirst>
                   Start the questions again
@@ -193,7 +178,7 @@ export function LessonEnd({ lessonId }: { lessonId: string }) {
           <div className="flex flex-col gap-3">
             <Eyebrow>Practice</Eyebrow>
             <p className="text-body text-ink-secondary">
-              {Say(p.finished)} of {say(p.total)} questions answered.
+              {rightOf(p.right, p.total)}
               {p.next ? (
                 <>
                   {" "}

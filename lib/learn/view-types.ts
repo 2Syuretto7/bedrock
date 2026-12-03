@@ -41,6 +41,10 @@ export type QuestionView = {
   /** A proof's latest grading, kept on show. */
   grading: GradedView | null;
   rightFirstTime: boolean;
+  /** The question whose solution was shown, whose place this fresh one takes, if it is one. */
+  replaces: string | null;
+  /** The fresh question that took this one's place once its solution was shown, in a lesson's own set. */
+  freshOne: { instanceId: string; label: string } | null;
   /** The set is over: what was left unanswered stays so. */
   closed: boolean;
 };
@@ -48,7 +52,7 @@ export type QuestionView = {
 export type SummaryView = {
   right: number;
   counted: number;
-  /** Every question answered, rather than the set ended early. */
+  /** Every question done, rather than the set ended early. */
   complete: boolean;
   /** The lesson's own set, which completed the lesson. */
   lesson: boolean;
@@ -78,13 +82,14 @@ export type LessonPractice =
       bySlot: Record<string, QuestionView[]>;
       /** Questions whose slot is not on the page: shown after the lesson. */
       leftover: QuestionView[];
+      /** The questions that count: not set aside, and a fresh one in place of each shown solution. */
       total: number;
-      /** Questions answered at least once, or shown or set aside: only the first answer counts. */
-      finished: number;
-      /** The first question not yet answered. */
+      /** Of those, the ones answered right: the lesson is complete once all are. */
+      right: number;
+      /** Any question answered yet. */
+      begun: boolean;
+      /** The first question not yet right, unanswered or wrong. */
       next: { instanceId: string; label: string } | null;
-      /** Questions answered but not yet right, still open to finish while the set is open. */
-      unfinished: { instanceId: string; label: string }[];
-      /** How it went: once the set is over, or once a lesson's own questions have all been answered. */
+      /** How it went, once the set is over: for a lesson's own set, once every question is right. */
       summary: SummaryView | null;
     };
