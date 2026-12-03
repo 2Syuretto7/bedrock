@@ -44,7 +44,7 @@ export default defineConfig({
     {
       name: "mobile",
       dependencies: ["fresh"],
-      testIgnore: /(final|fresh|capstone)\.spec\.ts/,
+      testIgnore: /(final|fresh|capstone|journey)\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 375, height: 812 },
@@ -57,7 +57,7 @@ export default defineConfig({
     {
       name: "tablet",
       dependencies: ["fresh"],
-      testIgnore: /(final|fresh|capstone)\.spec\.ts/,
+      testIgnore: /(final|fresh|capstone|journey)\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1024, height: 768 },
@@ -67,7 +67,7 @@ export default defineConfig({
     {
       name: "desktop",
       dependencies: ["fresh"],
-      testIgnore: /(final|fresh|capstone)\.spec\.ts/,
+      testIgnore: /(final|fresh|capstone|journey)\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1440, height: 900 },
@@ -88,9 +88,22 @@ export default defineConfig({
       },
     },
     {
+      // A new learner's journey through a whole lesson and on, pressing Learn as
+      // they go. It starts learning afresh, so it runs once every page has been
+      // checked, before the account itself is changed.
+      name: "journey",
+      dependencies: ["capstone"],
+      testMatch: /journey\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1440, height: 900 },
+        storageState: OWNER_STATE,
+      },
+    },
+    {
       // Signs devices out and changes the passphrase, so it runs last.
       name: "final",
-      dependencies: ["capstone"],
+      dependencies: ["journey"],
       testMatch: /final\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],

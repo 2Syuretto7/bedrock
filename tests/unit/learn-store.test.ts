@@ -145,7 +145,7 @@ describe("the first lesson", () => {
     expect(decision).toMatchObject({ action: "lesson", lessonId: first });
     await recordDecision(db, decision, now);
     await startLesson(db, first, now);
-    expect((await loadSnapshot(db, now)).newLessonsToday).toBe(1);
+    expect((await loadSnapshot(db, now)).lessons.get(first)?.status).toBe("started");
   });
 
   it("offers to start its questions, with no spaced review before anything is learnt", async () => {

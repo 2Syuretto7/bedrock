@@ -7,7 +7,7 @@
 import { allModules, moduleOf, SEQUENCE } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
 import type { Concept, LessonSpec, Module, Track } from "@/content/types";
-import { dueAt, isSolid, MASTERY, memoryNow, type ConceptProgress } from "@/engine/learn/mastery";
+import { dueAt, MASTERY, memoryNow, type ConceptProgress } from "@/engine/learn/mastery";
 
 /**
  * Where the learner stands with an idea, in Axiom's words and by its rules:
@@ -61,13 +61,21 @@ function taught(): Map<string, Taught> {
   return index;
 }
 
+/** Taught: mastered, or its lesson completed. */
+function taughtFor(id: string, s: Standing): boolean {
+  if (s.progress.get(id)?.masteredAt) return true;
+  const lesson = taught().get(id)?.lesson.id;
+  return lesson !== undefined && s.lessons.get(lesson) === "completed";
+}
+
 export function conceptStatus(id: string, s: Standing): ConceptStatus {
   const p = s.progress.get(id);
   if (p?.masteredAt) return memoryNow(p.memory, s.now) <= MASTERY.reviewAt ? "review" : "mastered";
   const entry = taught().get(id);
   if (!entry) return "locked";
   if (s.lessons.has(entry.lesson.id) || (p && p.fluencyAttempts + p.reasoningAttempts > 0)) return "learning";
-  return entry.lesson.requires.every((needed) => isSolid(s.progress.get(needed), s.now)) ? "ready" : "locked";
+  // Ready once everything its lesson builds on has been taught, as Learn reads it (engine/learn/engine.ts).
+  return entry.lesson.requires.every((needed) => taughtFor(needed, s)) ? "ready" : "locked";
 }
 
 /**

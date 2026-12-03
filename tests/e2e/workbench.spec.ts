@@ -43,7 +43,9 @@ const testCount = (s: Served) => task(s).tests.match(/^def test_/gm)?.length ?? 
  * A test that compares everything the program printed with what it should
  * print, so a program printing something else fails it with both values to show.
  */
-const printedTest = (s: Served) => /^def (test_\w+)\(\):\n {4}expect_equal\(output\(\), /m.exec(task(s).tests)?.[1] ?? null;
+// One that compares the output with a literal, so a program that prints something else fails it
+// rather than raising an error (a test that also reads the program's own names would raise one).
+const printedTest = (s: Served) => /^def (test_\w+)\(\):\n {4}expect_equal\(output\(\), ["']/m.exec(task(s).tests)?.[1] ?? null;
 
 /** The code question with such a test, and another to turn the editor between. */
 const withPrinted = () => codeQuestions().find((s) => printedTest(s))!;
@@ -333,7 +335,7 @@ test.describe("code questions in the lesson", () => {
     const q = question(page, s);
     await expect(q).toHaveAttribute("data-done", "true");
     await expect(q.getByText("Every test passes")).toBeVisible();
-    await expect(page.getByTestId("practice-note")).toContainText(/^One of (\d+|[a-z]+) questions done\./);
+    await expect(page.getByTestId("practice-note")).toContainText(/^One of (\d+|[a-z]+) questions answered\./);
   });
 
   test("the other code question passes its tests with its own correct answer", async ({ page }, info) => {
@@ -344,6 +346,6 @@ test.describe("code questions in the lesson", () => {
     await page.getByRole("button", { name: "Run tests" }).click();
     await expect(page.getByRole("region", { name: "Test results" })).toContainText(`All ${testCount(s)} tests passed`);
     await expect(question(page, s)).toHaveAttribute("data-done", "true");
-    await expect(page.getByTestId("practice-note")).toContainText(/^Two of (\d+|[a-z]+) questions done\./);
+    await expect(page.getByTestId("practice-note")).toContainText(/^Two of (\d+|[a-z]+) questions answered\./);
   });
 });
