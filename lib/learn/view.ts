@@ -19,6 +19,7 @@ import {
   latestLessonSetId,
   lessonStatus,
   loadProgress,
+  questionLabels,
   readSet,
   type AppDb,
   type SetItemState,
@@ -33,6 +34,10 @@ export const isDone = (i: SetItemState) => i.solved || i.revealed || i.voided;
 
 /** Answered at least once, or done: its first answer, the one that counts, is in. */
 export const isAnswered = (i: SetItemState) => isDone(i) || i.attempts > 0;
+
+/** Its solution shown, with a fresh question in its place: that one counts instead. */
+const isReplaced = (i: SetItemState, items: SetItemState[]) =>
+  i.revealed && items.some((other) => other.replaces === i.instanceId);
 
 /** A quick question's answer, in Markdown; nothing for code or a proof, whose solution is the answer. */
 export function answerMarkdown(item: BankItem): string {
@@ -64,7 +69,10 @@ export function publicQuestion(item: BankItem): BankQuestion {
   return item.question;
 }
 
-export function questionView(i: SetItemState, { label, closed }: { label: string; closed: boolean }): QuestionView {
+export function questionView(
+  i: SetItemState,
+  { label, closed, freshOne = null }: { label: string; closed: boolean; freshOne?: { instanceId: string; label: string } | null },
+): QuestionView {
   const finished = (i.solved || i.revealed) && !i.voided;
   return {
     instanceId: i.instanceId,
@@ -85,6 +93,8 @@ export function questionView(i: SetItemState, { label, closed }: { label: string
     answer: parseAnswer(i.lastAnswer),
     grading: gradingView(i, closed),
     rightFirstTime: rightFirstTime(i),
+    replaces: i.replaces,
+    freshOne,
     closed,
   };
 }
@@ -107,31 +117,54 @@ function gradingView(i: SetItemState, closed: boolean) {
   return feedbackOf(i.lastGrading, answer.text, open && !i.appealed);
 }
 
-/** A set's questions as the reader meets them: reviews first, then the lesson's own by slot. */
+/**
+ * A set's questions as the reader meets them: reviews first, then the
+ * lesson's own by slot, each fresh question straight after the one whose
+ * solution was shown.
+ */
 export function inLessonOrder(lessonId: string, items: SetItemState[]) {
   const slots = lessonTextOf(lessonId)?.slots ?? [];
   const place = (slot: string | null) => {
     const i = slot === null ? -1 : slots.indexOf(slot);
     return i < 0 ? slots.length : i;
   };
+  const byId = new Map(items.map((i) => [i.instanceId, i]));
+  /** The question first served that it stands in for, and how many shown solutions back. */
+  const root = (i: SetItemState) => {
+    let at = i;
+    let depth = 0;
+    while (at.replaces !== null && byId.has(at.replaces) && depth < items.length) {
+      at = byId.get(at.replaces)!;
+      depth++;
+    }
+    return { position: at.position, depth };
+  };
+  const order = (a: SetItemState, b: SetItemState) => {
+    const [ra, rb] = [root(a), root(b)];
+    return place(a.slot) - place(b.slot) || ra.position - rb.position || ra.depth - rb.depth;
+  };
   return {
-    reviews: items.filter((i) => i.slot === null).sort((a, b) => a.position - b.position),
-    own: items
-      .filter((i) => i.slot !== null)
-      .sort((a, b) => place(a.slot) - place(b.slot) || a.position - b.position),
+    reviews: items.filter((i) => i.slot === null).sort(order),
+    own: items.filter((i) => i.slot !== null).sort(order),
     slots,
   };
 }
 
+/** Each question's label, as the page shows it: "Question 3 of 9", "Review 2 of 3", "Question 3 again". */
+export function pageLabels(lessonId: string, items: SetItemState[]): Map<string, string> {
+  const { reviews, own } = inLessonOrder(lessonId, items);
+  return questionLabels([...reviews, ...own].map((i) => ({ id: i.instanceId, slot: i.slot, replaces: i.replaces })));
+}
+
 async function summaryOf(db: AppDb, set: SetState): Promise<SummaryView> {
   const progress = await loadProgress(db);
-  const counted = set.items.filter((i) => !i.voided);
-  const answered = counted.filter(isAnswered);
+  // The questions first served: a fresh one in place of a shown solution follows a slip already counted.
+  const counted = set.items.filter((i) => !i.voided && i.replaces === null);
   const right = counted.filter((i) => (i.firstScore !== null ? rightFirstTime(i) : i.solved)).length;
   return {
     right,
     counted: counted.length,
-    complete: answered.length === counted.length,
+    complete: set.items.every(isDone),
     lesson: set.context === "lesson",
     concepts: set.conceptIds.map((id) => {
       const p = progress.get(id);
@@ -163,35 +196,40 @@ export async function lessonPractice(db: AppDb, lessonId: string, now = new Date
 
   const { reviews: reviewItems, own, slots } = inLessonOrder(lessonId, set.items);
   const closed = set.completedAt !== null;
-  const reviews = reviewItems.map((item, n) => questionView(item, { label: `Review ${n + 1} of ${reviewItems.length}`, closed }));
-  const views = own.map((item, n) => questionView(item, { label: `Question ${n + 1} of ${own.length}`, closed }));
+  const labels = pageLabels(lessonId, set.items);
+  const ordered = [...reviewItems, ...own];
+  const freshFor = new Map(
+    ordered.flatMap((i) => (i.replaces ? [[i.replaces, { instanceId: i.instanceId, label: labels.get(i.instanceId)! }] as const] : [])),
+  );
+  const viewOf = (item: SetItemState) =>
+    questionView(item, { label: labels.get(item.instanceId)!, closed, freshOne: freshFor.get(item.instanceId) ?? null });
+  const reviews = reviewItems.map(viewOf);
+  const views = own.map(viewOf);
   const bySlot: Record<string, QuestionView[]> = {};
   const leftover: QuestionView[] = [];
   own.forEach((item, n) => {
     if (item.slot && slots.includes(item.slot)) (bySlot[item.slot] ??= []).push(views[n]);
     else leftover.push(views[n]);
   });
-  const ordered = [...reviewItems, ...own];
   const all = [...reviews, ...views];
   const at = (index: number) => ({ instanceId: all[index].instanceId, label: all[index].label });
-  const nextIndex = closed ? -1 : ordered.findIndex((i) => !isAnswered(i));
-  const ownSet = set.context === "lesson";
-  // A lesson's own set completes the lesson once every question is answered, even with some still to get right.
-  const over = closed || (ownSet && lessonDone && ordered.every(isAnswered));
+  // What counts: each question, or the fresh one in place of a shown solution; none set aside as faulty.
+  const counting = ordered.filter((i) => !i.voided && !isReplaced(i, ordered));
+  const nextIndex = closed ? -1 : ordered.findIndex((i) => counting.includes(i) && !isDone(i));
   return {
     kind: "set",
     setId: set.id,
-    own: ownSet,
+    own: set.context === "lesson",
     closed,
     lessonDone,
     reviews,
     bySlot,
     leftover,
-    total: ordered.length,
-    finished: ordered.filter(isAnswered).length,
+    total: counting.length,
+    right: counting.filter((i) => i.solved).length,
+    begun: ordered.some(isAnswered),
     next: nextIndex >= 0 ? at(nextIndex) : null,
-    unfinished: closed ? [] : ordered.flatMap((i, index) => (isAnswered(i) && !isDone(i) ? [at(index)] : [])),
-    summary: over ? await summaryOf(db, set) : null,
+    summary: closed ? await summaryOf(db, set) : null,
   };
 }
 

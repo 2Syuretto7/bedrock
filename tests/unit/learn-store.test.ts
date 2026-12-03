@@ -3,7 +3,8 @@
  * bank, as Axiom's store tests: Learn chooses the first lesson, its set is
  * served with each question after the part it asks about, answers are
  * marked and move the mastery estimate, only the first answer counts,
- * hints cost credit, a faulty question can be set aside, finishing the set
+ * hints cost credit, a faulty question can be set aside, a shown solution
+ * brings a fresh question in its place, getting every question right
  * completes the lesson, and the next lesson opens with exactly three
  * fresh spaced review questions.
  */
@@ -226,8 +227,12 @@ describe("the first lesson", () => {
     if (isCode(bank)) await submitCodeRun(db, toReveal.instanceId, { passed: 0, total: 3, code: "pass" }, marking);
     else if (isWritten(bank)) await submitAnswer(db, toReveal.instanceId, { kind: "written", text: "No." }, 4_000, marked(bank, gradeOf(bank, 0, 1)));
     else await submitAnswer(db, toReveal.instanceId, wrongAnswer(bank.key), 4_000, marking);
-    const shown = await revealSolution(db, toReveal.instanceId, marking);
+    const shown = await revealSolution(db, toReveal.instanceId, { ...marking, itemsByConcept: byConcept, random: () => 0.5 });
     expect(shown.item).toEqual(bank);
+    // A fresh question from the same template takes its place, after the same part of the lesson.
+    const fresh = (await readSet(db, setId))!.items.find((i) => i.instanceId === shown.fresh)!;
+    expect(fresh).toMatchObject({ templateId: toReveal.templateId, slot: toReveal.slot, replaces: toReveal.instanceId, solved: false });
+    expect((await peekItem(db, fresh.instanceId)).label).toMatch(/^Question \d+ again$/);
 
     await reportProblem(db, toReport.instanceId, "The options look wrong.");
     const [report] = await db.select().from(problemReports);
@@ -247,7 +252,7 @@ describe("the first lesson", () => {
     expect(whole.solved).toBe(true);
   });
 
-  it("completes the lesson once every question is done, and the summary says how it went", async () => {
+  it("completes the lesson once every question is right, and the summary says how it went", async () => {
     expect(await finishSet(setId)).toBe(true);
     const [row] = await db.select().from(lessonProgress).where(eq(lessonProgress.lessonId, first));
     expect(row.status).toBe("completed");
@@ -255,7 +260,11 @@ describe("the first lesson", () => {
     if (view.kind !== "set") throw new Error("expected a set");
     expect(view.closed).toBe(true);
     expect(view.summary).toMatchObject({ complete: true });
-    expect(view.summary!.counted).toBe(view.total - 1);
+    // Every question first served but the one set aside; the fresh one stands in for the one shown.
+    const set = (await readSet(db, setId))!;
+    expect(view.summary!.counted).toBe(set.items.filter((i) => i.replaces === null).length - 1);
+    expect(view.total).toBe(view.summary!.counted);
+    expect(view.right).toBe(view.total);
     expect(view.next).toBeNull();
   });
 });
@@ -376,8 +385,10 @@ describe("a proof", () => {
     const quick = (await readSet(db, setOf))!.items.find((i) => !isWritten(i.item as BankItem) && !isCode(i.item as BankItem))!;
     await expect(revealSolution(db, quick.instanceId, { ...marking, allowUnanswered: true })).rejects.toBeInstanceOf(NotAllowed);
     await expect(revealSolution(db, q.instanceId, marking)).rejects.toBeInstanceOf(NotAllowed);
-    const shown = await revealSolution(db, q.instanceId, { ...marking, allowUnanswered: true });
+    const shown = await revealSolution(db, q.instanceId, { ...marking, itemsByConcept: byConcept, allowUnanswered: true });
     expect(shown.item).toEqual(q.item);
+    // Extra practice on a lesson brings no fresh question in place of a shown solution.
+    expect(shown.fresh).toBeNull();
   });
 });
 

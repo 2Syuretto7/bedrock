@@ -50,7 +50,7 @@ function editorItems(lesson: LessonSpec): WorkbenchItem[] {
 async function Practice({ lessonId }: { lessonId: string }) {
   await connection();
   const store = db() as unknown as AppDb;
-  // A lesson whose questions were all answered before that completed it completes now.
+  // A lesson completed by an earlier version with a question still wrong opens again, to put right.
   await settleLessons(store, new Date(), lessonId);
   const practice = await lessonPractice(store, lessonId);
   const firstSlot = lessonTextOf(lessonId)?.slots[0] ?? null;

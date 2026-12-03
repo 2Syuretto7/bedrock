@@ -67,7 +67,7 @@ test("Start the questions puts a set among the lesson's parts, each just after i
   // No tabs, steps or pages to move between: only the output's own views.
   await expect(page.getByRole("tablist")).toHaveCount(1);
   await expect(page.getByRole("tablist", { name: "Output views" })).toHaveCount(1);
-  await expect(page.getByTestId("lesson-end")).toContainText(new RegExp(`No of ${COUNT} questions answered\\. Go to review 1$`));
+  await expect(page.getByTestId("lesson-end")).toContainText(new RegExp(`None of ${COUNT} questions right yet\\. Go to review 1$`));
 });
 
 test("a page left open across an update of Bedrock reloads itself and keeps the answer", async ({ page }) => {
@@ -130,7 +130,7 @@ test("a number question says not yet, gives hints, then shows its solution once 
   await expect(q.getByTestId("solution")).toBeVisible();
   await expect(q.getByRole("button", { name: "Check", exact: true })).toHaveCount(0);
   await expect(q).toHaveAttribute("data-done", "true");
-  await expect(page.getByTestId("practice-note")).toContainText(new RegExp(`^One of ${COUNT} questions answered\\. Go to `));
+  await expect(page.getByTestId("practice-note")).toContainText(new RegExp(`^One of ${COUNT} questions right\\. Go to `));
 
   // Solved stays solved after a reload.
   await page.reload();
