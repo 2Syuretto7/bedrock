@@ -57,7 +57,7 @@ test("Start the questions puts a set among the lesson's parts, each just after i
   await expect(page.getByTestId("workbench")).toHaveAttribute("data-layout", /phone|tablet|desktop/);
   const region = page.getByRole("region", { name: "Lesson", exact: true });
 
-  // The lesson's own questions, after the three reviews, in the order of the parts they follow.
+  // The lesson's own questions, after the five reviews, in the order of the parts they follow.
   const slots = slotOrder(lesson);
   const expected = [...own()].sort((a, b) => slots.indexOf(a.slot!) - slots.indexOf(b.slot!));
   expect(expected.every((s) => slots.includes(s.slot!))).toBe(true);
@@ -222,7 +222,7 @@ test("a right answer shows on the Map as an idea being learnt", async ({ page })
   const s = ofKind("number");
   expect(LESSONS[lesson].teaches.map((c) => c.id)).toContain(s.concept);
   await page.goto("/map");
-  await expect(page.getByTestId("map").locator(`[data-concept="${s.concept}"]`)).toContainText(/Learning|Mastered/);
+  await expect(page.getByTestId("map").locator(`[data-concept="${s.concept}"]`)).toContainText(/Learning|Practised/);
 });
 
 test("the solutions never reach the browser before the question is done", async ({ page }) => {

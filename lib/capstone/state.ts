@@ -123,11 +123,15 @@ export function standingsOf(rows: Row[], now: Date): Map<string, CapstoneStandin
   return new Map(
     [...by].map(([id, subs]) => {
       const state = stateOf(subs, now);
+      const passing = subs
+        .filter((r) => r.status === "graded" && r.feedback.passed)
+        .sort((a, b) => a.draft - b.draft)[0];
       return [
         id,
         {
           started: true,
           passed: state.status === "passed",
+          passedAt: passing ? (passing.gradedAt ?? passing.createdAt) : null,
           waiting: state.status === "grading",
           restUntil: state.status === "resting" ? state.restUntil : null,
         },

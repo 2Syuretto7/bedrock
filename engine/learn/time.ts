@@ -45,3 +45,17 @@ export function startOfDay(now: Date, timeZone: string): Date {
   const guess = midnightLocal - offsetAt(now, tz);
   return new Date(midnightLocal - offsetAt(new Date(guess), tz));
 }
+
+const DAY_MS = 86_400_000;
+
+/** The learner's calendar day at an instant, as a count of days: what "three days later" counts in. */
+export function localDay(at: Date, timeZone: string): number {
+  const tz = isTimeZone(timeZone) ? timeZone : DEFAULT_TIME_ZONE;
+  return Math.floor((at.getTime() + offsetAt(at, tz)) / DAY_MS);
+}
+
+/** The instant a calendar day from localDay begins, wherever the learner is. */
+export function dayBegins(day: number, timeZone: string): Date {
+  // Midday in UTC on that date falls inside the learner's day of the same date wherever the offset is under twelve hours.
+  return startOfDay(new Date(day * DAY_MS + DAY_MS / 2), timeZone);
+}

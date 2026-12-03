@@ -2,7 +2,8 @@
 
 /*
  * The parts of a lesson page that show its practice, as Axiom's do: the
- * three spaced review questions at the top, the note under the title, and
+ * lesson's state and the note under the title, the five spaced review
+ * questions at the top, and
  * the end of the lesson with any questions that have no part of their own,
  * then how the practice stands, and once it is over, the summary and the
  * way on. Each reads the practice streamed in for this learner
@@ -37,8 +38,9 @@ const RULE = "The lesson is complete once every one is right, and only your firs
 const TIMED = "Quick ones are a choice of four, timed: each stays covered until you press Start, and its clock starts as it shows. Slow ones are typed, with no clock.";
 
 /**
- * At the top of the lesson: the three spaced repetition review questions on
- * earlier ideas that open its practice. None before anything has been learnt.
+ * At the top of the lesson: the five spaced repetition review questions on
+ * earlier ideas that open its practice, the weakest first. None before
+ * anything has been learnt.
  */
 export function OpeningReview({ lessonId }: { lessonId: string }) {
   const p = usePractice(lessonId);
@@ -51,12 +53,29 @@ export function OpeningReview({ lessonId }: { lessonId: string }) {
         Spaced review
       </h2>
       <p className="mt-3 text-body text-ink-secondary">
-        {Say(served)} questions on earlier ideas, the ones most due for review, before the lesson begins.
+        {Say(served)} questions on earlier ideas, the ones you are weakest on, before the lesson begins.
       </p>
       {p.reviews.map((q) => (
         <PracticeQuestion key={q.instanceId} lessonId={lessonId} view={q} />
       ))}
     </section>
+  );
+}
+
+const LESSON_WORD = { incomplete: "Incomplete", complete: "Complete", mastered: "Mastered" } as const;
+
+/**
+ * Under the lesson's title: its state. Incomplete until every question in it
+ * is right, complete once they are, mastered once every idea it teaches has
+ * passed its spaced recalls (engine/learn/ladder.ts).
+ */
+export function LessonStateTag({ lessonId }: { lessonId: string }) {
+  const p = usePractice(lessonId);
+  if (p?.kind !== "start" && p?.kind !== "set") return null;
+  return (
+    <div className="mt-6" data-testid="lesson-state" data-state={p.state}>
+      <StatusTag status={p.state}>{LESSON_WORD[p.state]}</StatusTag>
+    </div>
   );
 }
 
@@ -115,16 +134,24 @@ function PracticeSummary({ setId, summary }: { setId: string; summary: SummaryVi
         {summary.concepts.map((c) => (
           <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
             <span className="text-body text-ink">{c.title}</span>
-            <StatusTag status={c.mastered ? "mastered" : "idle"}>
-              {c.mastered ? (c.justNow ? "Mastered just now" : "Mastered") : "Not yet mastered"}
+            <StatusTag status={c.stage === "learning" ? "idle" : c.stage}>
+              {c.stage === "mastered"
+                ? "Mastered"
+                : c.stage === "practised"
+                  ? c.justNow
+                    ? "Practised just now"
+                    : "Practised"
+                  : "Not yet practised"}
             </StatusTag>
           </li>
         ))}
       </ul>
       <p className="max-w-measure text-body text-ink-secondary">
-        {summary.concepts.every((c) => c.mastered)
+        {summary.concepts.every((c) => c.stage === "mastered")
           ? "Learn will bring these back just before you would start to forget them."
-          : "Ideas not yet mastered come back in the review questions that open your next lessons. Learn takes you on."}
+          : summary.concepts.every((c) => c.stage !== "learning")
+            ? "An idea is mastered over time, once it is recalled right twice in the review questions that open later lessons: first three days on or more, then a week after that. Learn takes you on."
+            : "Ideas not yet practised come back in the review questions that open your next lessons, and an idea is mastered once it is recalled right twice, days apart. Learn takes you on."}
       </p>
       <LearnForm className="flex flex-wrap items-center gap-4">
         <Link href="/" className={LINK}>

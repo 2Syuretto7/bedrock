@@ -6,6 +6,7 @@
 import type { Answer } from "@/engine/assess/answers";
 import type { RubricFeedback } from "@/engine/assess/rubric";
 import type { BankQuestion, Mode } from "@/engine/learn/items";
+import type { LessonMastery } from "@/engine/learn/ladder";
 
 /** A worked solution, once it is the learner's. */
 export type SolutionView =
@@ -75,8 +76,14 @@ export type SummaryView = {
   complete: boolean;
   /** The lesson's own set, which completed the lesson. */
   lesson: boolean;
-  concepts: { id: string; title: string; mastered: boolean; justNow: boolean }[];
+  /**
+   * Where each idea stands: mastered over time, practised (past Practice,
+   * its spaced recalls to come), or neither yet; `justNow` when this set
+   * took it past Practice.
+   */
+  concepts: { id: string; title: string; stage: "mastered" | "practised" | "learning"; justNow: boolean }[];
 };
+
 
 export type LessonPractice =
   /** A lesson without practice open to the learner. */
@@ -85,13 +92,17 @@ export type LessonPractice =
   | {
       kind: "start";
       done: boolean;
+      /** Incomplete, complete once every question in it is right, mastered once every idea it teaches is. */
+      state: LessonMastery;
       count: { quick: number; slow: number };
-      /** Three spaced review questions will open them, or none before anything is learnt. */
+      /** Five spaced review questions will open them, or none before anything is learnt. */
       reviews: number;
     }
   | {
       kind: "set";
       setId: string;
+      /** Incomplete, complete once every question in it is right, mastered once every idea it teaches is. */
+      state: LessonMastery;
       /** The lesson's own set, whose answers complete the lesson, rather than practice after it. */
       own: boolean;
       closed: boolean;

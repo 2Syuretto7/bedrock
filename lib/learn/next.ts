@@ -10,9 +10,10 @@ import { cache } from "react";
 import { moduleOf, SEQUENCE } from "@/content/curriculum";
 import { decide, type Decision } from "@/engine/learn/engine";
 import { db } from "@/lib/db";
-import { mapIdeaCount } from "@/lib/map";
+import { mapModules } from "@/lib/map";
 import { learning } from "./graph";
-import { loadSnapshot, masteredCount, settleLessons, type AppDb } from "./store";
+import { standing } from "./standing";
+import { loadSnapshot, settleLessons, type AppDb } from "./store";
 
 export const nextStep = cache(async (): Promise<Decision> => {
   await connection();
@@ -27,8 +28,17 @@ export function moduleLabel(step: Decision | null): string {
   return moduleOf(lessonId)?.module.label ?? "Bedrock";
 }
 
-/** The home page's footer line, as in Axiom ("26 concepts · 0 mastered"). */
-export async function studyStats(): Promise<{ concepts: number; mastered: number }> {
-  await connection();
-  return { concepts: mapIdeaCount(), mastered: await masteredCount(db() as unknown as AppDb) };
+/**
+ * The home page's footer line, as in Axiom ("26 concepts · 0 mastered"),
+ * with the lessons complete: the ideas on the Map, those mastered over time,
+ * and the lessons whose every question is right, mastered ones included.
+ */
+export async function studyStats(): Promise<{ concepts: number; mastered: number; lessonsComplete: number }> {
+  const modules = mapModules(await standing());
+  const ideas = modules.flatMap((m) => m.concepts);
+  return {
+    concepts: ideas.length,
+    mastered: ideas.filter((idea) => idea.mastered).length,
+    lessonsComplete: modules.flatMap((m) => m.lessons).filter((l) => l.state !== "incomplete").length,
+  };
 }

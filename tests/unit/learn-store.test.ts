@@ -5,8 +5,9 @@
  * marked and move the mastery estimate, only the first answer counts,
  * hints cost credit, a faulty question can be set aside, a shown solution
  * brings a fresh question in its place, getting every question right
- * completes the lesson, and the next lesson opens with exactly three
- * fresh spaced review questions.
+ * completes the lesson, and the next lesson opens with exactly five
+ * fresh spaced review questions, which count as the recalls that master
+ * an idea over time.
  */
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -26,6 +27,7 @@ import {
   latestLessonSetId,
   learnerSettings,
   loadProgress,
+  loadRecallAnswers,
   loadSnapshot,
   NotAllowed,
   NotFound,
@@ -48,6 +50,8 @@ import {
   type SetItemState,
 } from "@/lib/learn/store";
 import { inLessonOrder, lessonPractice, type QuestionView } from "@/lib/learn/view";
+import { loadStanding } from "@/lib/learn/standing-of";
+import { isMastered } from "@/lib/map";
 import { lessonTextOf } from "@/lib/tutor/lesson-text";
 import { freshDatabase } from "./support/pglite";
 
@@ -343,7 +347,7 @@ describe("the first lesson", () => {
 });
 
 describe("the next lesson", () => {
-  it("opens with exactly three fresh spaced review questions, generated and quick", async () => {
+  it("opens with exactly five fresh spaced review questions, generated and quick", async () => {
     // Everything in the first lesson mastered, as if a few sets had gone well.
     const now = new Date("2026-12-03T09:00:00Z");
     const teaches = LESSONS[first].teaches.map((c) => c.id);
@@ -366,8 +370,52 @@ describe("the next lesson", () => {
     }
     const view = await lessonPractice(db, second, now);
     if (view.kind !== "set") throw new Error("expected a set");
-    expect(view.reviews.map((r) => r.label)).toEqual(["Review 1 of 3", "Review 2 of 3", "Review 3 of 3"]);
-    expect(view.next?.label).toBe("Review 1 of 3");
+    expect(view.reviews.map((r) => r.label)).toEqual([1, 2, 3, 4, 5].map((n) => `Review ${n} of 5`));
+    expect(view.next?.label).toBe("Review 1 of 5");
+    // The first lesson is complete, and not mastered: its ideas are past Practice, their recalls to come.
+    expect(await lessonPractice(db, first, now)).toMatchObject({ state: "complete" });
+    expect(view.state).toBe("incomplete");
+  });
+
+  it("counts a review question right first time and in time as a spaced recall, and a wrong one as a miss", async () => {
+    const setId = (await latestLessonSetId(db, second))!;
+    const reviews = (await readSet(db, setId))!.items.filter((i) => i.slot === null);
+    // Two ideas: one recalled right, one missed. Three days after Practice, so both count.
+    const ideas = [...new Set(reviews.map((r) => r.concept))];
+    expect(ideas.length).toBeGreaterThanOrEqual(2);
+    const [hitIdea, missIdea] = ideas;
+    const hit = reviews.find((r) => r.concept === hitIdea)!;
+    const miss = reviews.find((r) => r.concept === missIdea)!;
+    const at = new Date("2026-12-04T11:00:00Z");
+    for (const [r, right] of [[hit, true], [miss, false]] as const) {
+      await startItem(db, r.instanceId, at);
+      const key = (r.item as { key: AnswerKey }).key;
+      await submitAnswer(db, r.instanceId, right ? rightAnswer(key) : wrongAnswer(key), null, marking, new Date(at.getTime() + 2_000));
+    }
+    const answers = await loadRecallAnswers(db);
+    expect(answers.get(hitIdea)).toEqual([{ at: new Date(at.getTime() + 2_000), right: true }]);
+    expect(answers.get(missIdea)).toEqual([{ at: new Date(at.getTime() + 2_000), right: false }]);
+    // The lesson's own questions are never recalls.
+    for (const id of LESSONS[second].teaches.map((c) => c.id)) expect(answers.has(id)).toBe(false);
+
+    const standing = await loadStanding(db, new Date(at.getTime() + 60_000));
+    expect(standing.recalls.get(hitIdea)).toMatchObject({ passed: 1 });
+    expect(standing.recalls.get(missIdea)).toMatchObject({ passed: 0 });
+    // One recall of two: still practised, not mastered.
+    expect(isMastered(hitIdea, standing)).toBe(false);
+  });
+
+  it("counts a review question right only after its clock ran out as a miss, never a recall", async () => {
+    const setId = (await latestLessonSetId(db, second))!;
+    const reviews = (await readSet(db, setId))!.items.filter((i) => i.slot === null && i.attempts === 0);
+    const late = reviews[0];
+    const at = new Date("2026-12-04T12:00:00Z");
+    await startItem(db, late.instanceId, at);
+    const key = (late.item as { key: AnswerKey }).key;
+    const r = await submitAnswer(db, late.instanceId, rightAnswer(key), null, marking, new Date(at.getTime() + 10 * 60_000));
+    expect(r.solved).toBe(true);
+    const answers = (await loadRecallAnswers(db)).get(late.concept)!;
+    expect(answers.at(-1)).toEqual({ at: new Date(at.getTime() + 10 * 60_000), right: false });
   });
 
   it("never serves the same generated question twice", async () => {

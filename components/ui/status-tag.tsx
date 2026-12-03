@@ -15,10 +15,14 @@ export type Status =
   | "passed"
   // Concept states
   | "mastered"
+  | "practised"
   | "ready"
   | "learning"
   | "due"
-  | "locked";
+  | "locked"
+  // Lesson states
+  | "incomplete"
+  | "complete";
 
 function Spinner() {
   return (
@@ -56,10 +60,13 @@ const config: Record<Status, { word: string; style: string; icon: ReactNode }> =
   idle: { word: "Idle", style: "text-ink-faint", icon: <PauseIcon /> },
   passed: { word: "Passed", style: "bg-success-fill text-success-ink", icon: <CheckIcon /> },
   mastered: { word: "Mastered", style: "bg-success-fill text-success-ink", icon: <CheckIcon /> },
+  practised: { word: "Practised", style: "text-ink", icon: <CheckIcon /> },
   ready: { word: "Ready to learn", style: "text-ink", icon: <ArrowRightIcon /> },
   learning: { word: "Learning", style: "text-ink-secondary", icon: <HalfCircle /> },
   due: { word: "Due", style: "text-warning", icon: <ClockIcon /> },
   locked: { word: "Locked", style: "text-ink-faint", icon: <LockIcon /> },
+  incomplete: { word: "Incomplete", style: "text-ink-secondary", icon: <HalfCircle /> },
+  complete: { word: "Complete", style: "text-ink", icon: <CheckIcon /> },
 };
 
 /** An icon and a word for a state. `children` replaces the word, as in "Under the cap". */

@@ -4,14 +4,17 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { StatusLabel } from "@/components/map/status";
 import { ButtonLink } from "@/components/ui/button";
+import { StatusTag, type Status } from "@/components/ui/status-tag";
 import { PageHeader, SectionTitle } from "@/components/ui/page";
 import { standing } from "@/lib/learn/standing";
-import { conceptDetail, conceptIds, NO_STANDING, type ConceptDetail, type Connection } from "@/lib/map";
+import type { Stage, StageId } from "@/engine/learn/ladder";
+import { conceptDetail, conceptIds, LESSON_LABEL, NO_STANDING, type ConceptDetail, type Connection } from "@/lib/map";
 
 /*
  * One idea, as Axiom's concept page: where the learner stands with it, what
- * it is about, the lesson that teaches it, what it builds on, what it opens
- * the way to, and how it connects with ideas further off.
+ * it is about, the lesson that teaches it and its state, the five stages to
+ * mastering it, what it builds on, what it opens the way to, and how it
+ * connects with ideas further off.
  */
 
 export function generateStaticParams() {
@@ -49,6 +52,80 @@ function ConnectionList({ items, empty }: { items: Connection[]; empty: string }
 }
 
 const day = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+
+const STAGE_NAME: Record<StageId, string> = {
+  theory: "Theory",
+  practice: "Practice",
+  recall: "Recall",
+  mini: "Mini-capstone",
+  capstone: "Capstone",
+};
+
+/** What each stage asks, said under it until it is passed. */
+const STAGE_ASKS: Record<StageId, string> = {
+  theory: "Every question in its lesson right.",
+  practice: "Every question on it in its lesson right first time, or the mastery bar of 85 per cent.",
+  recall: "Two recall questions right first time, the first at least three days after Practice and the next a week after that.",
+  mini: "The mini-capstone that closes its module.",
+  capstone: "The capstone that closes its track.",
+};
+
+/** A stage's tag and its line. */
+function stageWords(stage: Stage): { tag: Status; word: string; line: string } {
+  const asks = STAGE_ASKS[stage.id];
+  switch (stage.state) {
+    case "passed":
+      return { tag: "passed", word: "Passed", line: stage.at ? `Passed on ${day.format(stage.at)}.` : asks };
+    case "climbing":
+      return {
+        tag: "learning",
+        word: `${stage.passed} of 2`,
+        line: `${asks} The next counts from ${day.format(stage.from)}, in the review questions that open a lesson.`,
+      };
+    case "open":
+      return { tag: "ready", word: "Open", line: asks };
+    case "waiting":
+      return { tag: "locked", word: "Waiting", line: asks };
+    case "unwritten":
+      return { tag: "idle", word: "Not written yet", line: asks };
+  }
+}
+
+/**
+ * The five stages to mastery: Theory, Practice and Recall on the idea, then
+ * the mini-capstone and capstone that close its module and track. Mastered
+ * once the first three are passed (engine/learn/ladder.ts).
+ */
+function Ladder({ idea }: { idea: ConceptDetail }) {
+  return (
+    <section aria-labelledby="ladder" className="mt-12" data-testid="ladder">
+      <SectionTitle id="ladder">Mastery</SectionTitle>
+      <p className="mt-2 max-w-measure text-small text-ink-secondary">
+        Mastered over time, never on the day it is learnt: once Theory, Practice and Recall are passed.
+      </p>
+      <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-body text-ink-secondary" data-testid="lesson-state">
+        <span>
+          Its lesson, {idea.lesson.title}, is
+        </span>
+        <StatusTag status={idea.lessonState}>{LESSON_LABEL[idea.lessonState]}</StatusTag>
+      </p>
+      <ol className="mt-4 border-t border-hairline">
+        {idea.stages.map((stage) => {
+          const words = stageWords(stage);
+          return (
+            <li key={stage.id} data-stage={stage.id} className="flex flex-col gap-1 border-b border-hairline py-3">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                <span className="text-body text-ink">{STAGE_NAME[stage.id]}</span>
+                <StatusTag status={words.tag}>{words.word}</StatusTag>
+              </div>
+              <p className="max-w-measure text-small text-ink-secondary">{words.line}</p>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
 
 /** How well the idea is remembered, once mastered: as Axiom's Memory. */
 function Memory({ idea }: { idea: ConceptDetail }) {
@@ -120,6 +197,8 @@ async function Concept({ id }: { id: string }) {
           </ul>
         </section>
       ) : null}
+
+      <Ladder idea={idea} />
     </article>
   );
 }

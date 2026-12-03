@@ -2,8 +2,8 @@ import "server-only";
 /**
  * What a lesson page shows of its practice, as Axiom's lesson practice does:
  * a way to start the questions, or the set as it stands, each question just
- * after the part of the lesson it asks about, with three spaced review
- * questions on earlier ideas at the top. Answer keys never leave the
+ * after the part of the lesson it asks about, with five spaced review
+ * questions on earlier ideas at the top, and the lesson's state. Answer keys never leave the
  * server: a question's solution goes only once it is the learner's.
  */
 import { LESSONS } from "@/content/lessons";
@@ -15,12 +15,13 @@ import { REVIEWS_PER_LESSON, reviewOrder } from "@/engine/learn/review";
 import { setShape } from "@/engine/learn/select";
 import { renderInline, renderMarkdown } from "@/lib/markdown";
 import { lessonTextOf } from "@/lib/tutor/lesson-text";
+import { isMastered, lessonState } from "@/lib/map";
 import { conceptTitles, isOpenLesson, learning } from "./graph";
+import { loadStanding } from "./standing-of";
 import {
   isCovered,
   latestLessonSetId,
   lessonStatus,
-  loadProgress,
   questionLabels,
   readSet,
   type AppDb,
@@ -215,7 +216,7 @@ export function pageLabels(lessonId: string, items: SetItemState[]): Map<string,
 }
 
 async function summaryOf(db: AppDb, set: SetState): Promise<SummaryView> {
-  const progress = await loadProgress(db);
+  const standing = await loadStanding(db);
   // The questions first served: a fresh one in place of a shown solution follows a slip already counted.
   const counted = set.items.filter((i) => !i.voided && i.replaces === null);
   const right = counted.filter((i) => (i.firstScore !== null ? rightFirstTime(i) : i.solved)).length;
@@ -225,9 +226,13 @@ async function summaryOf(db: AppDb, set: SetState): Promise<SummaryView> {
     complete: set.items.every(isDone),
     lesson: set.context === "lesson",
     concepts: set.conceptIds.map((id) => {
-      const p = progress.get(id);
-      const mastered = !!p?.masteredAt;
-      return { id, title: conceptTitles([id]), mastered, justNow: mastered && p!.masteredAt! >= set.createdAt };
+      const practisedAt = standing.progress.get(id)?.masteredAt ?? null;
+      return {
+        id,
+        title: conceptTitles([id]),
+        stage: isMastered(id, standing) ? "mastered" : practisedAt ? "practised" : "learning",
+        justNow: practisedAt !== null && practisedAt >= set.createdAt,
+      };
     }),
   };
 }
@@ -238,15 +243,21 @@ export async function lessonPractice(db: AppDb, lessonId: string, now = new Date
   if (!lesson || !isOpenLesson(lessonId)) return { kind: "closed" };
   const teaches = lesson.teaches.map((c) => c.id);
 
-  const [setId, status] = await Promise.all([latestLessonSetId(db, lessonId), lessonStatus(db, lessonId)]);
+  const [setId, status, standing] = await Promise.all([
+    latestLessonSetId(db, lessonId),
+    lessonStatus(db, lessonId),
+    loadStanding(db, now),
+  ]);
   const set = setId ? await readSet(db, setId) : null;
   const lessonDone = status === "completed";
+  const state = lessonState(lessonId, standing);
   if (!set || set.items.length === 0) {
     const shape = setShape(lessonDone ? "deepen" : "lesson", teaches.length);
-    const earlier = reviewOrder(await loadProgress(db), teaches, now);
+    const earlier = reviewOrder(standing.progress, teaches, now);
     return {
       kind: "start",
       done: lessonDone,
+      state,
       reviews: earlier.length > 0 ? REVIEWS_PER_LESSON : 0,
       count: { quick: shape.fluency * teaches.length, slow: shape.reasoning * teaches.length },
     };
@@ -277,6 +288,7 @@ export async function lessonPractice(db: AppDb, lessonId: string, now = new Date
   return {
     kind: "set",
     setId: set.id,
+    state,
     own: set.context === "lesson",
     closed,
     lessonDone,

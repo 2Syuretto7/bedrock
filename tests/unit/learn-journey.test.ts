@@ -5,8 +5,9 @@
  * fresh question in its place, and until then Learn brings the learner back
  * to it. Then Learn goes on to the next lesson and never back to one
  * already learnt; an idea answered right first time throughout its lesson
- * is mastered there, and one with a slip comes back in the three spaced
- * review questions that open later lessons.
+ * passes Practice there (mastery waits for its spaced recalls), and one with
+ * a slip comes back in the five spaced review questions that open later
+ * lessons.
  */
 import { eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -260,8 +261,9 @@ describe("finishing a lesson", () => {
     for (const c of clean) expect(progress.get(c)?.masteredAt, c).toBeTruthy();
     for (const c of slips) expect(progress.get(c)?.masteredAt ?? null, c).toBeNull();
     const summary = (await view(first)).summary!;
-    for (const c of summary.concepts) expect(c.mastered).toBe(clean.includes(c.id));
-    expect(summary.concepts.filter((c) => c.mastered).every((c) => c.justNow)).toBe(true);
+    // Past Practice, not mastered: mastery waits for two spaced recalls, days from now.
+    for (const c of summary.concepts) expect(c.stage).toBe(clean.includes(c.id) ? "practised" : "learning");
+    expect(summary.concepts.filter((c) => c.stage === "practised").every((c) => c.justNow)).toBe(true);
   });
 
   it("is never made incomplete again, and Learn goes on to the next lesson", async () => {
@@ -276,7 +278,7 @@ describe("finishing a lesson", () => {
 });
 
 describe("the next lesson", () => {
-  it("opens with exactly three review questions, a slow one for the idea whose reasoning lags, never a proof or a program", async () => {
+  it("opens with exactly five review questions, a slow one for the idea whose reasoning lags, never a proof or a program", async () => {
     const progress = await loadProgress(db);
     expect(reviewMode(progress.get(slipped), graph.typical.get(slipped))).toBe("reasoning");
     const set = await setOf(second);
@@ -289,7 +291,7 @@ describe("the next lesson", () => {
       expect(isWritten(r.item as BankItem)).toBe(false);
       expect(BANK.find((t) => t.id === r.templateId)?.fixed).toBe(false);
     }
-    // The ideas still being learnt come before mastered ones that are not yet due.
+    // The weakest ideas come first: those still being learnt before those past Practice and well remembered.
     expect(reviews.map((r) => r.concept)).toEqual(expect.arrayContaining([slipped, leftOpen.concept]));
     // Each of the kind its idea needs, where the bank has a fresh one of that kind.
     const fresh = (t: BankTemplate) => !t.fixed && !t.proof && !isCode(t.make(seeded(0)));

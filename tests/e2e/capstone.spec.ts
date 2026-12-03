@@ -74,13 +74,13 @@ test.describe("the Maths 1 mini-capstone", () => {
     test.setTimeout(240_000);
     await withDatabase((sql) => sql`delete from capstone_submissions`);
 
-    // Closed at first: its ideas are not all mastered, and there is no tutor to ask.
+    // Closed at first: its ideas have not all passed Practice, and there is no tutor to ask.
     await page.setViewportSize(SIZES.laptop);
     await page.goto(PATH);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Whole numbers, proved");
     await expect(page.getByText("Mini-capstone · Maths 1", { exact: true })).toBeVisible();
     await expect(page.getByTestId("brief")).toContainText("every criterion must score at least 1");
-    await expect(page.getByTestId("capstone-locked")).toContainText("Still to master");
+    await expect(page.getByTestId("capstone-locked")).toContainText("Still to practise");
     await expect(page.getByRole("textbox", { name: /Your answer/ })).toHaveCount(0);
     await expect(tutorTab(page)).toHaveAttribute("aria-disabled", "true");
 

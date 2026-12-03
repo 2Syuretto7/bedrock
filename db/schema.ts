@@ -224,7 +224,7 @@ export const lessonProgress = pgTable("lesson_progress", {
 
 /**
  * A practice set, as in Axiom: questions drawn from the bank for a lesson's
- * ideas, opened by three spaced review questions on earlier ones. One set is
+ * ideas, opened by five spaced review questions on earlier ones. One set is
  * open at a time; it closes when every question is done.
  */
 export const practiceSets = pgTable(

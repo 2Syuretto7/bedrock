@@ -5,6 +5,7 @@ import { STATUS_LABEL, STATUS_SHORT, type ConceptStatus } from "@/lib/map";
 /** Each status has an icon and a word as well as a colour, never colour alone. As in Axiom. */
 const STATUS_LOOK: Record<ConceptStatus, { icon: ComponentType<{ size?: number; className?: string }>; text: string }> = {
   mastered: { icon: CheckIcon, text: "text-success" },
+  practised: { icon: CheckIcon, text: "text-ink" },
   review: { icon: ClockIcon, text: "text-warning" },
   learning: { icon: BookIcon, text: "text-link" },
   ready: { icon: ArrowRightIcon, text: "text-ink" },

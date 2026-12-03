@@ -56,6 +56,7 @@ import {
   type ConceptProgress,
   type TypicalDifficulty,
 } from "@/engine/learn/mastery";
+import type { RecallAnswer } from "@/engine/learn/ladder";
 import { chooseReviewItems, reviewMode, reviewOrder } from "@/engine/learn/review";
 import { chooseItems, type SetPurpose } from "@/engine/learn/select";
 import { isTimeZone } from "@/engine/learn/time";
@@ -224,7 +225,7 @@ export type SetRequest = {
   lessonId: string;
   conceptIds: string[];
   /**
-   * The set opens with three spaced review questions on earlier ideas
+   * The set opens with five spaced review questions on earlier ideas
    * (engine/learn/review.ts): every idea but these, the lesson's own.
    */
   reviewsBesides?: string[];
@@ -371,7 +372,7 @@ export async function createPracticeSet(
   // or a slow question (never a proof or a program) for an idea whose reasoning lags.
   const reviews = request.reviewsBesides
     ? chooseReviewItems({
-        order: reviewOrder(progress, request.reviewsBesides, now),
+        order: reviewOrder(progress, request.reviewsBesides, now, deps.typical),
         itemsByConcept: new Map(
           [...deps.itemsByConcept].map(([c, ts]) => [
             c,
@@ -1405,8 +1406,41 @@ export async function settleLessons(db: AppDb, now = new Date(), lessonId?: stri
   }
 }
 
-/** How many ideas are mastered, for the home page. */
-export async function masteredCount(db: AppDb): Promise<number> {
-  const [row] = await db.select({ n: count() }).from(conceptState).where(isNotNull(conceptState.masteredAt));
-  return row?.n ?? 0;
+/** The full credit a recall needs: right first time, with no hint, and a quick one in its time. */
+const FULL_CREDIT = 0.999;
+
+/**
+ * Every spaced review question answered, by idea: when it was first answered
+ * and whether right first time, with no hint and in time. These are the
+ * recalls that master an idea over time (engine/learn/ladder.ts), so they
+ * are read from what was answered and nothing needs recording apart. A
+ * review question whose solution was shown before any answer counts as
+ * missed then; one reported as faulty, or served in place of a shown
+ * solution, says nothing.
+ */
+export async function loadRecallAnswers(db: AppDb): Promise<Map<string, RecallAnswer[]>> {
+  const review = and(isNull(itemInstances.slot), isNull(itemInstances.voidedAt), isNull(itemInstances.replaces));
+  const [firsts, shown] = await Promise.all([
+    db
+      .selectDistinctOn([itemAttempts.instanceId], {
+        instanceId: itemAttempts.instanceId,
+        concept: itemInstances.concept,
+        at: itemAttempts.submittedAt,
+        score: itemAttempts.score,
+      })
+      .from(itemAttempts)
+      .innerJoin(itemInstances, eq(itemInstances.id, itemAttempts.instanceId))
+      .where(review)
+      .orderBy(itemAttempts.instanceId, asc(itemAttempts.submittedAt), asc(itemAttempts.id)),
+    db
+      .select({ id: itemInstances.id, concept: itemInstances.concept, at: itemInstances.revealedAt })
+      .from(itemInstances)
+      .where(and(review, isNotNull(itemInstances.revealedAt))),
+  ]);
+  const answered = new Set(firsts.map((f) => f.instanceId));
+  const out = new Map<string, RecallAnswer[]>();
+  const add = (concept: string, answer: RecallAnswer) => out.set(concept, [...(out.get(concept) ?? []), answer]);
+  for (const f of firsts) add(f.concept, { at: f.at, right: f.score >= FULL_CREDIT });
+  for (const r of shown) if (r.at && !answered.has(r.id)) add(r.concept, { at: r.at, right: false });
+  return out;
 }

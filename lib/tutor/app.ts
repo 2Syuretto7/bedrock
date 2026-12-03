@@ -157,7 +157,7 @@ async function taughtWith(store: AppDb, more: string[]): Promise<string[]> {
 /**
  * A part of a capstone, as in Axiom: only one Learn has opened, only while
  * it is being written, and only once every idea it brings together is
- * mastered. Hints only, since a capstone part is never solved in the open.
+ * past Practice. Hints only, since a capstone part is never solved in the open.
  */
 async function placeOnCapstone(scope: { capstoneId: string; partId: string }, code: string | null): Promise<Placed> {
   const capstone: CapstoneSpec | undefined = openCapstone(scope.capstoneId);
