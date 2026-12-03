@@ -15,7 +15,7 @@ import { LESSONS } from "@/content/lessons";
 import { conceptState, itemAttempts, itemInstances, lessonProgress, practiceSets } from "@/db/schema";
 import type { Answer, AnswerKey } from "@/engine/assess/answers";
 import type { Decision } from "@/engine/learn/engine";
-import { isCode, isWritten, type BankItem, type BankTemplate, type QuickItem } from "@/engine/learn/items";
+import { isCode, isTimed, isWritten, type BankItem, type BankTemplate, type QuickItem } from "@/engine/learn/items";
 import { REVIEWS_PER_LESSON, reviewMode } from "@/engine/learn/review";
 import { learning } from "@/lib/learn/graph";
 import { pressLearn, startLessonSet } from "@/lib/learn/press";
@@ -25,6 +25,7 @@ import {
   readSet,
   revealSolution,
   settleLessons,
+  startItem,
   submitAnswer,
   submitCodeRun,
   type AppDb,
@@ -77,7 +78,10 @@ async function answer(i: SetItemState, right: boolean) {
     return submitCodeRun(db, i.instanceId, right ? { passed: 3, total: 3, code: item.solution } : { passed: 1, total: 3, code: "pass" }, marking, tick());
   }
   if (isWritten(item)) throw new Error("These lessons have no proofs");
-  return submitAnswer(db, i.instanceId, keyAnswer((item as QuickItem).key, right), 4_000, marking, tick());
+  const at = tick();
+  // A timed question is answered four seconds after Start, as the clock on the server measures it.
+  if (isTimed(i.mode, item)) await startItem(db, i.instanceId, new Date(at.getTime() - 4_000));
+  return submitAnswer(db, i.instanceId, keyAnswer((item as QuickItem).key, right), 4_000, marking, at);
 }
 
 async function setOf(lessonId: string) {

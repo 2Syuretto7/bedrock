@@ -94,7 +94,7 @@ export function StartQuestions({ lessonId, start }: { lessonId: string; start: E
       <p className="mt-5">
         {done
           ? "You have finished this lesson. For more practice, a fresh set of questions can sit among its parts again."
-          : `${Say(count.quick + count.slow)} questions sit in this lesson, each just after the part it asks about: ${say(count.quick)} quick and ${say(count.slow)} slow. The lesson is complete once every one is right, and only your first answer to each counts towards mastery.`}
+          : `${Say(count.quick + count.slow)} questions sit in this lesson, each just after the part it asks about: ${say(count.quick)} quick and ${say(count.slow)} slow. Each quick one is timed: it stays covered until you press Start, and its clock starts as it shows. The lesson is complete once every one is right, and only your first answer to each counts towards mastery.`}
         {reviews > 0 ? ` ${Say(reviews)} spaced review questions on earlier ideas open them, at the top of the page.` : null}
       </p>
       <div className="mt-5">

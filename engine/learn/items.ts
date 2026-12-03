@@ -98,6 +98,17 @@ export const isWritten = (item: BankItem): item is WrittenItem => item.question.
 /** Marked exactly, on the server, against a key. */
 export const isQuick = (item: BankItem): item is QuickItem => !isCode(item) && !isWritten(item);
 
+/**
+ * Timed, as System 1 is: a quick question with its answer typed or chosen.
+ * It stays covered until the learner presses Start, and its first answer is
+ * timed on the server from that press. Slow questions, proofs and programs
+ * (System 2) have no clock.
+ */
+export const isTimed = (mode: Mode, item: BankItem): boolean => mode === "fluency" && isQuick(item);
+
+/** A timed question's target, in seconds: its own, or the builders' default (content/make.ts). */
+export const targetSeconds = (seconds: number | null | undefined): number => seconds ?? 45;
+
 export type BankTemplate = {
   /** Stable: served questions and reports keep it. */
   id: string;

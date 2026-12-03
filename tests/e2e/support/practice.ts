@@ -16,6 +16,8 @@ import { testDatabase } from "./owner";
  */
 
 export type ServedItem = {
+  /** The question's words, in Markdown. */
+  prompt: string;
   question:
     | { kind: "number" | "expression" }
     | { kind: "output"; code: string }
@@ -153,11 +155,26 @@ export function typeable(s: Served): boolean {
   return /^(\d+|\\frac\{\d+\}\{\d+\}|[0-9a-z][0-9a-z+-]*)$/.test(key.expected);
 }
 
+/** Timed, as System 1 is: a quick question, covered until Start. */
+export const isTimedServed = (s: Served) => s.mode === "fluency" && s.item.question.kind !== "code" && s.item.question.kind !== "written";
+
+/** Presses Start on a timed question still covered, as the learner must before it shows; nothing on any other. */
+export async function uncover(page: Page, s: Served) {
+  const q = question(page, s);
+  await expect(q).toBeAttached();
+  if ((await q.getAttribute("data-covered")) === "true") {
+    await q.getByRole("button", { name: "Start", exact: true }).click();
+  }
+  await expect(q).not.toHaveAttribute("data-covered", "true");
+}
+
 /**
- * Gives a quick question an answer, right or wrong, and presses Check.
- * A maths answer is typed into the field; the others are filled or chosen.
+ * Gives a quick question an answer, right or wrong, and presses Check,
+ * pressing Start first on a timed one. A maths answer is typed into the
+ * field; the others are filled or chosen.
  */
 export async function answer(page: Page, s: Served, right: boolean) {
+  await uncover(page, s);
   const q = question(page, s);
   const key = keyOf(s);
   switch (key.kind) {

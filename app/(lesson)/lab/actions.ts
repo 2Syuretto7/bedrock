@@ -11,7 +11,8 @@ import { redirect } from "next/navigation";
 import { LESSONS } from "@/content/lessons";
 import { parseAnswer, type CheckResult } from "@/engine/assess/answers";
 import type { RubricFeedback } from "@/engine/assess/rubric";
-import { isWritten } from "@/engine/learn/items";
+import { isWritten, type BankQuestion } from "@/engine/learn/items";
+import { isOverTime } from "@/engine/learn/mastery";
 import { AiRefusal, AiTruncated, AiUnavailable } from "@/lib/ai/call";
 import { aiClient, hasAi } from "@/lib/ai/client";
 import { databaseMeter } from "@/lib/ai/usage";
@@ -30,6 +31,7 @@ import { isOpenLesson, learning } from "@/lib/learn/graph";
 import {
   NotAllowed,
   NotFound,
+  NotStarted,
   openSet,
   peekItem,
   readSet,
@@ -38,12 +40,14 @@ import {
   revealHint,
   revealSolution,
   saveTimeZone,
+  startItem,
   submitAnswer,
   submitCodeRun,
   type AppDb,
 } from "@/lib/learn/store";
 import { pressLearn, startLessonSet } from "@/lib/learn/press";
-import { inLessonOrder, solutionOf, type SolutionView } from "@/lib/learn/view";
+import { inLessonOrder, publicQuestion, solutionOf, type SolutionView } from "@/lib/learn/view";
+import { renderMarkdown } from "@/lib/markdown";
 
 const store = () => db() as unknown as AppDb;
 
@@ -90,6 +94,9 @@ export async function practiseLesson(lessonId: unknown): Promise<StartOutcome> {
   return { ok: true, first: first?.instanceId ?? null, review: Boolean(first && ordered?.reviews.includes(first)) };
 }
 
+/** How long a timed question's first answer took, and whether that was over its target. */
+export type Timing = { ms: number; seconds: number; over: boolean };
+
 export type PracticeOutcome =
   | {
       ok: true;
@@ -97,16 +104,47 @@ export type PracticeOutcome =
       solved: boolean;
       solution: SolutionView | null;
       setFinished: boolean;
+      /** A timed question's first answer: how long it took, timed on the server from Start. */
+      timing?: Timing | null;
     }
   /** canReveal: the worked solution is the way on, even unanswered. */
   | { ok: false; message: string; canReveal?: boolean };
 
 const FINISHED = "This question is already finished. Go on to the next one.";
+const NOT_STARTED = "Press Start first: the question shows and its clock starts together.";
 
 function refusal(e: unknown): { ok: false; message: string } {
   if (e instanceof NotFound) return { ok: false, message: "This question is not part of your practice." };
+  if (e instanceof NotStarted) return { ok: false, message: NOT_STARTED };
   if (e instanceof NotAllowed) return { ok: false, message: FINISHED };
   throw e;
+}
+
+export type StartedQuestion =
+  | { ok: true; promptHtml: string; question: BankQuestion; clock: { seconds: number; elapsedMs: number; answeredMs: null } }
+  | { ok: false; message: string };
+
+/**
+ * Start, on a timed question: its clock starts on the server, and only then
+ * does its prompt reach the browser. Pressed again, as after a reload, the
+ * clock carries on from the first press.
+ */
+export async function startPracticeItem(instanceId: unknown): Promise<StartedQuestion> {
+  await requireSession();
+  const id = asInstance(instanceId);
+  if (!id) return { ok: false, message: "This question is not part of your practice." };
+  try {
+    const now = new Date();
+    const { startedAt, item, seconds } = await startItem(store(), id, now);
+    return {
+      ok: true,
+      promptHtml: renderMarkdown(item.prompt),
+      question: publicQuestion(item),
+      clock: { seconds, elapsedMs: Math.max(0, now.getTime() - startedAt.getTime()), answeredMs: null },
+    };
+  } catch (e) {
+    return refusal(e);
+  }
 }
 
 /** What the learner is told when a proof cannot be graded, as in Axiom. */
@@ -142,7 +180,18 @@ export async function answerPracticeItem(instanceId: unknown, raw: unknown, dura
     if (!isWritten(peek.item)) {
       const r = await submitAnswer(store(), id, answer, duration, { typical });
       const solution = r.solved ? await solutionFor(id) : null;
-      return { ok: true, result: { correct: r.result.correct, message: r.result.message }, solved: r.solved, solution, setFinished: r.setFinished };
+      const timing: Timing | null =
+        r.first && peek.timed && r.durationMs !== null
+          ? { ms: r.durationMs, seconds: peek.seconds, over: isOverTime(r.durationMs, peek.seconds) }
+          : null;
+      return {
+        ok: true,
+        result: { correct: r.result.correct, message: r.result.message },
+        solved: r.solved,
+        solution,
+        setFinished: r.setFinished,
+        timing,
+      };
     }
 
     // A proof: graded against its rubric before anything is recorded.

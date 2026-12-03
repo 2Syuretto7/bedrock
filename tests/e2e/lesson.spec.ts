@@ -2,8 +2,10 @@ import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { LESSONS } from "@/content/lessons";
+import { testDatabase } from "./support/owner";
 import {
   answer,
+  isTimedServed,
   laneFor,
   openPractice,
   question,
@@ -11,6 +13,7 @@ import {
   rightNumber,
   startQuestions,
   typeable,
+  uncover,
   type Served,
 } from "./support/practice";
 
@@ -19,7 +22,9 @@ import {
  * the next idea. Its questions are a set served from the lesson's bank, each
  * just after the part it asks about. Quick questions are marked on the
  * server, give hints on request and never the answer, and show their
- * solution only once solved. Code questions are covered by
+ * solution only once solved. A quick question is timed: covered until
+ * Start, then shown with its clock running from the press, timed on the
+ * server. Code questions are covered by
  * tests/e2e/workbench.spec.ts, and the review at the top by
  * tests/e2e/review.spec.ts.
  */
@@ -74,6 +79,7 @@ test("a page left open across an update of Bedrock reloads itself and keeps the 
   await openPractice(page, lesson);
   const s = ofKind("number");
   const typed = String(Number(rightNumber(s)) + 7);
+  await uncover(page, s);
   await question(page, s).getByLabel("Your answer").fill(typed);
 
   // As after an update: the server no longer has the action this page was built with.
@@ -96,8 +102,9 @@ test("a page left open across an update of Bedrock reloads itself and keeps the 
   await expect(q.getByTestId("result")).not.toContainText(/Correct|Not yet/);
   await page.unroute(`**/lab/${lesson}`);
 
-  // Kept once: a later visit starts empty.
+  // Kept once: a later visit starts empty, and a timed question stays started.
   await page.reload();
+  await expect(question(page, s)).not.toHaveAttribute("data-covered", "true");
   await expect(question(page, s).getByLabel("Your answer")).toHaveValue("");
 });
 
@@ -137,6 +144,50 @@ test("a number question says not yet, gives hints, then shows its solution once 
   await expect(question(page, s).getByTestId("result")).toContainText("Correct");
   await expect(question(page, s).getByTestId("solution")).toBeVisible();
   await expect(question(page, s).getByLabel("Your answer")).toHaveValue(rightNumber(s));
+});
+
+test("a timed question stays covered until Start, and its clock runs on the server from the press, through a reload", async ({ page }) => {
+  await openPractice(page, lesson);
+  const used = new Set(KINDS.map((kind) => ofKind(kind).instanceId));
+  const answerable = (s: Served) => isTimedServed(s) && !used.has(s.instanceId) && (s.item.key?.kind === "number" || s.item.key?.kind === "choice");
+  const [first, second] = own().filter(answerable);
+  test.skip(!second, "This set has too few timed questions left to answer");
+
+  // Covered: the label, the time and Start, and no prompt anywhere on the page.
+  const q = question(page, first);
+  await expect(q).toHaveAttribute("data-covered", "true");
+  await expect(q.getByText(/^Quick · \d+ s$/)).toBeVisible();
+  await expect(q.getByRole("button", { name: "Start", exact: true })).toBeVisible();
+  await expect(q.getByRole("button", { name: "Check", exact: true })).toHaveCount(0);
+  await expect(q.getByRole("button", { name: "Hint", exact: true })).toHaveCount(0);
+  await expect(q.getByRole("button", { name: "Ask the tutor about this question" })).toHaveCount(0);
+
+  // Start shows it, puts the cursor in the answer, and starts the clock.
+  await q.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(q).not.toHaveAttribute("data-covered", "true");
+  await expect(q.getByTestId("clock")).toHaveText(/^Quick · \d+ s left$/);
+  if (first.item.key?.kind === "number") await expect(q.getByLabel("Your answer")).toBeFocused();
+  else await expect(q.getByRole("radio").first()).toBeFocused();
+
+  // A reload keeps it started: as if the learner came back a minute over its time, the clock says so.
+  const sql = testDatabase();
+  try {
+    await sql`update item_instances set started_at = now() - interval '5 minutes' where id = ${first.instanceId}`;
+  } finally {
+    await sql.end();
+  }
+  await page.reload();
+  await expect(question(page, first)).not.toHaveAttribute("data-covered", "true");
+  await expect(question(page, first).getByTestId("clock")).toHaveText(/^Quick · (5 min|4 min \d+ s) over$/);
+  await answer(page, first, true);
+  await expect(question(page, first).getByTestId("timing")).toHaveText(/^Right in 5 min( \d+ s)?, over the \d+ s, so it counts half towards fluency\.$/);
+  await expect(question(page, first).getByTestId("clock")).toHaveText(/^Quick · 5 min( \d+ s)?, over \d+ s$/);
+  await expect(question(page, first).getByTestId("solution")).toBeVisible();
+
+  // Answered at once: inside its time, and it says so.
+  await answer(page, second, true);
+  await expect(question(page, second).getByTestId("timing")).toHaveText(/^Right in \d+ s, inside the \d+ s\.$/);
+  await expect(question(page, second).getByTestId("clock")).toHaveText(/^Quick · answered in \d+ s$/);
 });
 
 test("a choice question marks the option chosen", async ({ page }) => {
@@ -197,6 +248,15 @@ test("the solutions never reach the browser before the question is done", async 
     .filter(Boolean);
   expect(open.length).toBeGreaterThan(0);
   for (const words of open) expect(everything).not.toContain(words);
+  // Nor does a covered question's prompt, before Start.
+  const covered = new Set(
+    await questions(page).evaluateAll((nodes) => nodes.filter((n) => n.getAttribute("data-covered") === "true").map((n) => n.getAttribute("data-question"))),
+  );
+  const seen = served.filter((s) => !covered.has(s.instanceId)).map((s) => s.item.prompt).join("\n");
+  for (const s of served.filter((s) => covered.has(s.instanceId))) {
+    const words = plainRuns(s.item.prompt).find((run) => !seen.includes(run));
+    if (words) expect(everything).not.toContain(words);
+  }
   // A done question's solution is there, so the check above can see one.
   const shown = served.filter((s) => done.has(s.instanceId)).map((s) => plainRun(s.item.explanation ?? "")).find(Boolean);
   if (shown) expect(everything).toContain(shown);

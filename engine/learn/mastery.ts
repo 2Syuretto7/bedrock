@@ -58,9 +58,25 @@ export function updateTheta(
 }
 
 /**
+ * A quick question is timed, as System 1 is: covered until the learner
+ * presses Start, then timed on the server from that press to the first
+ * answer. A right answer over its target time still solves the question,
+ * and counts half.
+ */
+export const TIMING = {
+  /** Allowed for the network between the press of Start and the answer reaching Bedrock. */
+  graceMs: 2_000,
+  /** What a first answer over time is worth, as a share of its credit. */
+  overtimeCredit: 0.5,
+} as const;
+
+/** Over the target time, allowing for the network. */
+export const isOverTime = (durationMs: number, targetSeconds: number) =>
+  durationMs > targetSeconds * 1000 + TIMING.graceMs;
+
+/**
  * The score that counts: each hint level used takes off 15 per cent, and in
- * fluency mode a correct answer slower than the target earns only part credit,
- * never less than half.
+ * fluency mode an answer over its target time counts half.
  */
 export function creditedScore({
   score,
@@ -76,8 +92,8 @@ export function creditedScore({
   targetSeconds?: number | null;
 }): number {
   let s = score * (1 - MASTERY.hintPenalty * Math.max(0, Math.min(3, hintLevel)));
-  if (mode === "fluency" && targetSeconds && durationMs && durationMs > targetSeconds * 1000) {
-    s *= Math.max(0.5, (targetSeconds * 1000) / durationMs);
+  if (mode === "fluency" && targetSeconds && durationMs != null && isOverTime(durationMs, targetSeconds)) {
+    s *= TIMING.overtimeCredit;
   }
   return Math.max(0, Math.min(1, s));
 }

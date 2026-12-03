@@ -20,6 +20,8 @@ import {
   applyAttempt,
   applyReview,
   creditedScore,
+  isOverTime,
+  TIMING,
   firstMemory,
   freshProgress,
   meetsMastery,
@@ -57,45 +59,22 @@ describe("the mastery model", () => {
     );
   });
 
-  it("takes 15 per cent per hint level, and part credit for slow fluency answers", () => {
+  it("takes 15 per cent per hint level, and counts a quick answer over its time half", () => {
     expect(creditedScore({ score: 1, hintLevel: 0, mode: "reasoning" })).toBe(1);
     expect(creditedScore({ score: 1, hintLevel: 2, mode: "reasoning" })).toBeCloseTo(0.7);
-    expect(
-      creditedScore({
-        score: 1,
-        hintLevel: 0,
-        mode: "fluency",
-        durationMs: 20_000,
-        targetSeconds: 10,
-      }),
-    ).toBeCloseTo(0.5);
-    expect(
-      creditedScore({
-        score: 1,
-        hintLevel: 0,
-        mode: "fluency",
-        durationMs: 12_500,
-        targetSeconds: 10,
-      }),
-    ).toBeCloseTo(0.8);
-    expect(
-      creditedScore({
-        score: 1,
-        hintLevel: 0,
-        mode: "fluency",
-        durationMs: 5_000,
-        targetSeconds: 10,
-      }),
-    ).toBe(1);
-    expect(
-      creditedScore({
-        score: 1,
-        hintLevel: 0,
-        mode: "reasoning",
-        durationMs: 600_000,
-        targetSeconds: 10,
-      }),
-    ).toBe(1);
+    const quick = (durationMs: number) => creditedScore({ score: 1, hintLevel: 0, mode: "fluency", durationMs, targetSeconds: 10 });
+    expect(quick(5_000)).toBe(1);
+    // Two seconds' grace for the network between Start and the answer arriving.
+    expect(TIMING.graceMs).toBe(2_000);
+    expect(quick(12_000)).toBe(1);
+    expect(quick(12_001)).toBe(0.5);
+    expect(quick(600_000)).toBe(0.5);
+    expect(isOverTime(12_000, 10)).toBe(false);
+    expect(isOverTime(12_001, 10)).toBe(true);
+    // A hint and overtime both count.
+    expect(creditedScore({ score: 1, hintLevel: 1, mode: "fluency", durationMs: 20_000, targetSeconds: 10 })).toBeCloseTo(0.425);
+    // A slow question has no clock.
+    expect(creditedScore({ score: 1, hintLevel: 0, mode: "reasoning", durationMs: 600_000, targetSeconds: 10 })).toBe(1);
   });
 
   it("takes an attempt back exactly when it was the latest, and closely otherwise", () => {

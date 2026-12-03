@@ -15,11 +15,11 @@ import { LESSONS } from "@/content/lessons";
 import { conceptState, itemInstances, lessonProgress, practiceSets, problemReports } from "@/db/schema";
 import type { Answer, AnswerKey } from "@/engine/assess/answers";
 import { decide } from "@/engine/learn/engine";
-import { isCode, isWritten, type BankItem, type WrittenItem } from "@/engine/learn/items";
+import { isCode, isTimed, isWritten, type BankItem, type WrittenItem } from "@/engine/learn/items";
 import { storedGrading, type Grade } from "@/lib/assess/grade";
 import { REVIEWS_PER_LESSON } from "@/engine/learn/review";
 import { setShape } from "@/engine/learn/select";
-import { STARTING_MARGIN } from "@/engine/learn/mastery";
+import { STARTING_MARGIN, TIMING } from "@/engine/learn/mastery";
 import { buildGraph, templatesByConcept } from "@/lib/learn/graph";
 import {
   createPracticeSet,
@@ -39,13 +39,15 @@ import {
   revealHint,
   revealSolution,
   saveTimeZone,
+  NotStarted,
+  startItem,
   startLesson,
   submitAnswer,
   submitCodeRun,
   type AppDb,
   type SetItemState,
 } from "@/lib/learn/store";
-import { inLessonOrder, lessonPractice } from "@/lib/learn/view";
+import { inLessonOrder, lessonPractice, type QuestionView } from "@/lib/learn/view";
 import { lessonTextOf } from "@/lib/tutor/lesson-text";
 import { freshDatabase } from "./support/pglite";
 
@@ -116,9 +118,15 @@ function marked(item: WrittenItem, grade: Grade) {
   };
 }
 
+/** Presses Start on a timed question, as the learner must before it shows: nothing for a slow one. */
+async function begin(item: SetItemState, at?: Date) {
+  if (isTimed(item.mode, item.item as BankItem)) await startItem(db, item.instanceId, at);
+}
+
 /** Answers a question right: the key for a quick one, a full test run for code, a passing grade for a proof. */
 async function solve(item: SetItemState, durationMs = 5_000) {
   const bank = item.item as BankItem;
+  await begin(item);
   if (isCode(bank)) return submitCodeRun(db, item.instanceId, { passed: 3, total: 3, code: bank.solution }, marking);
   if (isWritten(bank)) return submitAnswer(db, item.instanceId, { kind: "written", text: bank.solution }, durationMs, marked(bank, gradeOf(bank, 2)));
   return submitAnswer(db, item.instanceId, rightAnswer(bank.key), durationMs, marking);
@@ -193,6 +201,7 @@ describe("the first lesson", () => {
     const attempts = quick.mode === "fluency" ? "fluencyAttempts" : "reasoningAttempts";
     // Before any attempt, ability starts at three in four typical questions right.
     const before = p && p[attempts] > 0 ? p[theta] : graph.typical.get(quick.concept)![quick.mode] + STARTING_MARGIN;
+    await begin(quick);
     const wrong = await submitAnswer(db, quick.instanceId, wrongAnswer(key), 4_000, marking);
     expect(wrong).toMatchObject({ first: true, solved: false });
     const after = (await loadProgress(db)).get(quick.concept)!;
@@ -203,14 +212,72 @@ describe("the first lesson", () => {
     await expect(submitAnswer(db, quick.instanceId, rightAnswer(key), 4_000, marking)).rejects.toBeInstanceOf(NotAllowed);
   });
 
+  it("covers a timed question until Start, and times its first answer on the server from that press", async () => {
+    const set = (await readSet(db, setId))!;
+    const timed = set.items.filter((i) => isTimed(i.mode, i.item as BankItem) && i.attempts === 0 && !i.solved);
+    expect(timed.length).toBeGreaterThanOrEqual(2);
+    const [inTime, overTime] = timed;
+    const seconds = inTime.seconds ?? 45;
+    const shown = async (id: string): Promise<QuestionView> => {
+      const v = await lessonPractice(db, first);
+      if (v.kind !== "set") throw new Error("expected a set");
+      return [...v.reviews, ...Object.values(v.bySlot).flat(), ...v.leftover].find((q) => q.instanceId === id)!;
+    };
+
+    // Covered: neither its prompt nor its question reaches the browser, and nothing but Start uncovers it.
+    const covered = await shown(inTime.instanceId);
+    expect(covered).toMatchObject({ covered: true, promptHtml: "", question: null, hints: [], clock: { seconds, elapsedMs: null, answeredMs: null } });
+    expect(JSON.stringify(covered)).not.toContain((inTime.item as BankItem).prompt.slice(0, 20));
+    expect((await peekItem(db, inTime.instanceId)).covered).toBe(true);
+    await expect(revealHint(db, inTime.instanceId)).rejects.toBeInstanceOf(NotStarted);
+    await expect(revealSolution(db, inTime.instanceId, marking)).rejects.toBeInstanceOf(NotStarted);
+    await expect(reportProblem(db, inTime.instanceId, null)).rejects.toBeInstanceOf(NotStarted);
+    const key = (i: SetItemState) => (i.item as Exclude<BankItem, { solution: string }>).key;
+    await expect(submitAnswer(db, inTime.instanceId, rightAnswer(key(inTime)), 1_000, marking)).rejects.toBeInstanceOf(NotStarted);
+
+    // Start: once. Pressing it again, as after a reload, keeps the first press.
+    const t0 = new Date("2026-12-01T10:00:00Z");
+    expect((await startItem(db, inTime.instanceId, t0)).startedAt).toEqual(t0);
+    expect((await startItem(db, inTime.instanceId, new Date(t0.getTime() + 60_000))).startedAt).toEqual(t0);
+    const started = await shown(inTime.instanceId);
+    expect(started.covered).toBe(false);
+    expect(started.promptHtml).not.toBe("");
+    expect(started.question).not.toBeNull();
+    expect(started.clock?.elapsedMs).toBeGreaterThan(0);
+
+    // Timed on the server: the browser's own figure is not taken.
+    const quick = await submitAnswer(db, inTime.instanceId, rightAnswer(key(inTime)), 999_999, marking, new Date(t0.getTime() + 9_000));
+    expect(quick).toMatchObject({ solved: true, durationMs: 9_000 });
+    expect(quick.result.score).toBe(1);
+    expect((await shown(inTime.instanceId)).clock?.answeredMs).toBe(9_000);
+
+    // Over time, beyond the grace for the network: right, so solved, but it counts half.
+    const t1 = new Date("2026-12-01T10:05:00Z");
+    await startItem(db, overTime.instanceId, t1);
+    const late = (overTime.seconds ?? 45) * 1000 + TIMING.graceMs + 1_000;
+    const slow = await submitAnswer(db, overTime.instanceId, rightAnswer(key(overTime)), 1_000, marking, new Date(t1.getTime() + late));
+    expect(slow).toMatchObject({ solved: true, durationMs: late });
+    expect(slow.result.score).toBe(0.5);
+    expect((await shown(overTime.instanceId)).rightFirstTime).toBe(false);
+
+    // A slow question has no clock and no cover.
+    const untimed = set.items.find((i) => !isTimed(i.mode, i.item as BankItem));
+    if (untimed) {
+      await expect(startItem(db, untimed.instanceId)).rejects.toBeInstanceOf(NotAllowed);
+      expect(await shown(untimed.instanceId)).toMatchObject({ covered: false, clock: null });
+    }
+  });
+
   it("charges a hint, from the button or the tutor, against the credit", async () => {
     const set = (await readSet(db, setId))!;
     const open = set.items.filter((i) => !i.solved && !isCode(i.item as BankItem) && (i.item as BankItem).hints.length > 0);
     const [hinted, tutored] = open;
+    await begin(hinted);
     expect(await revealHint(db, hinted.instanceId)).toHaveLength(1);
     const r = await submitAnswer(db, hinted.instanceId, rightAnswer((hinted.item as Exclude<BankItem, { solution: string }>).key), 4_000, marking);
     expect(r.result.score).toBeCloseTo(0.85);
     if (tutored) {
+      await begin(tutored);
       await noteTutorHint(db, tutored.instanceId, 2);
       expect((await peekItem(db, tutored.instanceId)).tutorHintLevel).toBe(2);
       const t = await submitAnswer(db, tutored.instanceId, rightAnswer((tutored.item as Exclude<BankItem, { solution: string }>).key), 4_000, marking);
@@ -222,6 +289,8 @@ describe("the first lesson", () => {
     const set = (await readSet(db, setId))!;
     const open = set.items.filter((i) => !i.solved && !i.revealed);
     const [toReveal, toReport] = open;
+    await begin(toReveal);
+    await begin(toReport);
     await expect(revealSolution(db, toReveal.instanceId, marking)).rejects.toBeInstanceOf(NotAllowed);
     const bank = toReveal.item as BankItem;
     if (isCode(bank)) await submitCodeRun(db, toReveal.instanceId, { passed: 0, total: 3, code: "pass" }, marking);
@@ -383,6 +452,7 @@ describe("a proof", () => {
   it("shows its solution unanswered only when it cannot be graded", async () => {
     const q = await freshProof();
     const quick = (await readSet(db, setOf))!.items.find((i) => !isWritten(i.item as BankItem) && !isCode(i.item as BankItem))!;
+    await begin(quick);
     await expect(revealSolution(db, quick.instanceId, { ...marking, allowUnanswered: true })).rejects.toBeInstanceOf(NotAllowed);
     await expect(revealSolution(db, q.instanceId, marking)).rejects.toBeInstanceOf(NotAllowed);
     const shown = await revealSolution(db, q.instanceId, { ...marking, itemsByConcept: byConcept, allowUnanswered: true });

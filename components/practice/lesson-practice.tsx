@@ -33,6 +33,8 @@ const rightOf = (right: number, total: number) =>
   right === 0 ? `None of ${say(total)} questions right yet.` : `${Say(right)} of ${say(total)} questions right.`;
 
 const RULE = "The lesson is complete once every one is right, and only your first answer to each counts towards mastery.";
+/** How a quick question is timed, said once, before any is answered. */
+const TIMED = "Quick ones are timed: each stays covered until you press Start, and its clock starts as it shows.";
 
 /**
  * At the top of the lesson: the three spaced repetition review questions on
@@ -79,12 +81,12 @@ export function PracticeNote({ lessonId }: { lessonId: string }) {
           p.reviews.length > 0 ? (
             <>
               {Say(p.reviews.length)} spaced review questions open this lesson, and {say(p.total - p.reviews.length)} more sit
-              in it, each just after the part it asks about. {p.own ? RULE : "Only your first answer to each one counts."}
+              in it, each just after the part it asks about. {p.own ? RULE : "Only your first answer to each one counts."} {TIMED}
             </>
           ) : (
             <>
               {Say(p.total)} questions sit in this lesson, each just after the part it asks about.{" "}
-              {p.own ? RULE : "Only your first answer to each one counts."}
+              {p.own ? RULE : "Only your first answer to each one counts."} {TIMED}
             </>
           )
         ) : (

@@ -8,7 +8,7 @@ import "server-only";
  */
 import { LESSONS } from "@/content/lessons";
 import { parseAnswer } from "@/engine/assess/answers";
-import { isCode, isWritten, type BankItem, type BankQuestion } from "@/engine/learn/items";
+import { isCode, isTimed, isWritten, targetSeconds, type BankItem, type BankQuestion } from "@/engine/learn/items";
 import { feedbackOf } from "@/lib/assess/grade";
 import { REVIEWS_PER_LESSON, reviewOrder } from "@/engine/learn/review";
 import { setShape } from "@/engine/learn/select";
@@ -16,6 +16,7 @@ import { renderMarkdown } from "@/lib/markdown";
 import { lessonTextOf } from "@/lib/tutor/lesson-text";
 import { conceptTitles, isOpenLesson, learning } from "./graph";
 import {
+  isCovered,
   latestLessonSetId,
   lessonStatus,
   loadProgress,
@@ -69,11 +70,28 @@ export function publicQuestion(item: BankItem): BankQuestion {
   return item.question;
 }
 
+/** A timed question's clock as the page draws it: see QuestionView. */
+export function clockOf(i: SetItemState, now: Date): QuestionView["clock"] {
+  if (!isTimed(i.mode, i.item)) return null;
+  return {
+    seconds: targetSeconds(i.seconds),
+    elapsedMs: i.startedAt ? Math.max(0, now.getTime() - i.startedAt.getTime()) : null,
+    answeredMs: i.attempts > 0 ? i.firstDurationMs : null,
+  };
+}
+
 export function questionView(
   i: SetItemState,
-  { label, closed, freshOne = null }: { label: string; closed: boolean; freshOne?: { instanceId: string; label: string } | null },
+  {
+    label,
+    closed,
+    freshOne = null,
+    now = new Date(),
+  }: { label: string; closed: boolean; freshOne?: { instanceId: string; label: string } | null; now?: Date },
 ): QuestionView {
   const finished = (i.solved || i.revealed) && !i.voided;
+  // A covered question stays on the server, prompt and all, until Start. Once its set is over, there is no clock to start.
+  const covered = isCovered(i, i.attempts) && !finished && !i.voided && !closed;
   return {
     instanceId: i.instanceId,
     templateId: i.templateId,
@@ -81,9 +99,11 @@ export function questionView(
     review: i.slot === null,
     mode: i.mode,
     seconds: i.seconds,
-    promptHtml: renderMarkdown(i.item.prompt),
-    question: publicQuestion(i.item),
-    hints: i.item.hints.slice(0, i.hintsShown),
+    clock: clockOf(i, now),
+    covered,
+    promptHtml: covered ? "" : renderMarkdown(i.item.prompt),
+    question: covered ? null : publicQuestion(i.item),
+    hints: covered ? [] : i.item.hints.slice(0, i.hintsShown),
     hintsTotal: i.item.hints.length,
     attempts: i.attempts,
     solved: i.solved,
@@ -202,7 +222,7 @@ export async function lessonPractice(db: AppDb, lessonId: string, now = new Date
     ordered.flatMap((i) => (i.replaces ? [[i.replaces, { instanceId: i.instanceId, label: labels.get(i.instanceId)! }] as const] : [])),
   );
   const viewOf = (item: SetItemState) =>
-    questionView(item, { label: labels.get(item.instanceId)!, closed, freshOne: freshFor.get(item.instanceId) ?? null });
+    questionView(item, { label: labels.get(item.instanceId)!, closed, freshOne: freshFor.get(item.instanceId) ?? null, now });
   const reviews = reviewItems.map(viewOf);
   const views = own.map(viewOf);
   const bySlot: Record<string, QuestionView[]> = {};

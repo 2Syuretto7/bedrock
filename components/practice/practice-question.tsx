@@ -22,6 +22,8 @@ import {
   reportPracticeProblem,
   showPracticeHint,
   showPracticeSolution,
+  startPracticeItem,
+  type Timing,
 } from "@/app/(lesson)/lab/actions";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { EditorSlot, turnEditorOnClick } from "@/components/lesson/code-question";
@@ -37,6 +39,7 @@ import { useWorkbench, type TestRun } from "@/components/workbench/workbench";
 import { editorIdOf } from "./practice-store";
 import type { Answer } from "@/engine/assess/answers";
 import type { CodeTask, WrittenTask } from "@/engine/learn/items";
+import { isOverTime } from "@/engine/learn/mastery";
 import type { ReviewQuestion } from "@/engine/review/types";
 import type { GradedView, QuestionView, SolutionView } from "@/lib/learn/view-types";
 
@@ -49,6 +52,9 @@ const WrittenFeedback = dynamic(() => import("./written-feedback").then((m) => m
 /*
  * One practice question in the flow of a lesson, as Axiom's: a mono label,
  * whether it is quick (timed) or slow, the prompt, an answer box and Check.
+ * A quick question is timed, as System 1 is: it stays covered, its prompt on
+ * the server, until the learner presses Start, and then shows with its clock
+ * running, timed on the server from that press. A slow question has no clock.
  * Answers are marked on the server; hints come one at a time from the
  * server and cost a little credit; after a first answer the worked solution
  * can be shown; a faulty question can be reported and set aside. Only the
@@ -115,9 +121,54 @@ function useTimeOnScreen(ref: RefObject<HTMLElement | null>, active: boolean) {
 }
 
 function modeLine(view: QuestionView): string {
-  if (view.question.kind === "code") return "Slow · write the code";
-  if (view.question.kind === "written") return "Slow · write a proof";
-  return view.mode === "fluency" ? `Quick · about ${view.seconds ?? 30} s` : "Slow · take your time";
+  if (view.question?.kind === "code") return "Slow · write the code";
+  if (view.question?.kind === "written") return "Slow · write a proof";
+  if (view.clock) return `Quick · ${view.clock.seconds} s`;
+  return view.mode === "fluency" ? `Quick · about ${view.seconds ?? 45} s` : "Slow · take your time";
+}
+
+/** A length of time in words: "18 s", "2 min 5 s". */
+export function timeWords(ms: number): string {
+  const seconds = Math.max(0, Math.round(ms / 1000));
+  if (seconds < 60) return `${seconds} s`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes >= 60) return "over an hour";
+  return seconds % 60 === 0 ? `${minutes} min` : `${minutes} min ${seconds % 60} s`;
+}
+
+/**
+ * A timed question's clock, counting from the server's start: the time so
+ * far, in milliseconds, ticking while it runs. The server's figure is taken
+ * as the page was drawn, so a reload carries on where the clock was.
+ */
+function useClock(elapsedMs: number | null, running: boolean): number | null {
+  const [base] = useState(() => (elapsedMs === null ? null : { at: performance.now(), elapsed: elapsedMs }));
+  const [now, setNow] = useState<number | null>(base?.elapsed ?? null);
+  useEffect(() => {
+    if (!base || !running) return;
+    const tick = () => setNow(base.elapsed + performance.now() - base.at);
+    tick();
+    const timer = window.setInterval(tick, 250);
+    return () => window.clearInterval(timer);
+  }, [base, running]);
+  return now;
+}
+
+/** The clock's words: the time left, or how far over, while it runs; how long the first answer took, after. */
+function clockLine(seconds: number, elapsed: number | null, answered: number | null): string {
+  if (answered !== null) {
+    return isOverTime(answered, seconds) ? `Quick · ${timeWords(answered)}, over ${seconds} s` : `Quick · answered in ${timeWords(answered)}`;
+  }
+  if (elapsed === null) return `Quick · ${seconds} s`;
+  const left = seconds * 1000 - elapsed;
+  return left > 0 ? `Quick · ${Math.ceil(left / 1000)} s left` : `Quick · ${timeWords(-left)} over`;
+}
+
+/** What a timed first answer's time means, in a sentence, once it is right. */
+function timingNote(t: Timing): string {
+  return t.over
+    ? `Right in ${timeWords(t.ms)}, over the ${t.seconds} s, so it counts half towards fluency.`
+    : `Right in ${timeWords(t.ms)}, inside the ${t.seconds} s.`;
 }
 
 /** What every question does around its answer: hints, solution, report, and the tutor. */
@@ -139,8 +190,8 @@ function useQuestionState(view: QuestionView) {
 
   // The tutor talks about the question last turned to, so it needs to know how each stands.
   useEffect(() => {
-    reportQuestion(view.instanceId, { label: view.label, finished: done, code: view.question.kind === "code", attempts });
-  }, [view.instanceId, view.label, done, view.question.kind, attempts]);
+    reportQuestion(view.instanceId, { label: view.label, finished: done, code: view.question?.kind === "code", attempts });
+  }, [view.instanceId, view.label, done, view.question?.kind, attempts]);
   useEffect(() => () => forgetQuestion(view.instanceId), [view.instanceId]);
 
   /** Answering or finishing a question moves the page on: the count and, at the end, the summary. */
@@ -221,12 +272,15 @@ function Frame({
   state,
   frame,
   children,
+  mode,
   onPointerDownCapture,
 }: {
   view: QuestionView;
   state: State;
   frame: RefObject<HTMLElement | null>;
   children: ReactNode;
+  /** In place of the mode line: a timed question's clock. */
+  mode?: ReactNode;
   onPointerDownCapture?: (event: PointerEvent) => void;
 }) {
   const [reporting, setReporting] = useState(false);
@@ -263,9 +317,11 @@ function Frame({
         >
           {view.label}
         </h3>
-        <Eyebrow as="span" className="text-ink-secondary">
-          {modeLine(view)}
-        </Eyebrow>
+        {mode ?? (
+          <Eyebrow as="span" className="text-ink-secondary">
+            {modeLine(view)}
+          </Eyebrow>
+        )}
       </div>
 
       {children}
@@ -408,13 +464,32 @@ function initialDraft(kind: ReviewQuestion["kind"], answer: Answer | null): Answ
 
 type Result = { correct: boolean; message: string };
 
-function QuickQuestion({ view, question }: { view: QuestionView; question: ReviewQuestion }) {
+function QuickQuestion({
+  view,
+  question,
+  justStarted = false,
+}: {
+  view: QuestionView;
+  question: ReviewQuestion;
+  /** Uncovered by Start just now: the cursor goes to the answer. */
+  justStarted?: boolean;
+}) {
   const state = useQuestionState(view);
   const frame = useRef<HTMLElement>(null);
+  const form = useRef<HTMLFormElement>(null);
   const formId = useId();
   const [draft, setDraft] = useState<Answer | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const elapsed = useTimeOnScreen(frame, !state.over);
+  // A timed question's clock runs from Start until the first answer, which is the one that counts.
+  const [timing, setTiming] = useState<Timing | null>(null);
+  const answeredMs = timing?.ms ?? view.clock?.answeredMs ?? null;
+  const clockNow = useClock(view.clock?.elapsedMs ?? null, view.clock !== null && state.attempts === 0 && !state.over);
+
+  useEffect(() => {
+    if (!justStarted) return;
+    form.current?.querySelector<HTMLElement>("input:not([type=radio]), textarea, math-field, input[type=radio]")?.focus();
+  }, [justStarted]);
   const current = draft ?? initialDraft(question.kind, view.answer);
   const locked = state.over;
   const resultId = `${formId}-result`;
@@ -451,6 +526,7 @@ function QuickQuestion({ view, question }: { view: QuestionView; question: Revie
     }
     state.setAttempts((n) => n + 1);
     setResult(r.result);
+    if (r.timing) setTiming(r.timing);
     if (r.solved) {
       state.setSolved(true);
       state.setSolution(r.solution);
@@ -473,9 +549,17 @@ function QuickQuestion({ view, question }: { view: QuestionView; question: Revie
     }
   };
 
+  const clock = view.clock ? (
+    <span role="timer" data-testid="clock" aria-label={clockLine(view.clock.seconds, clockNow, answeredMs).replace("Quick · ", "Timed: ")}>
+      <Eyebrow as="span" className="text-ink-secondary">
+        {clockLine(view.clock.seconds, clockNow, answeredMs)}
+      </Eyebrow>
+    </span>
+  ) : undefined;
+
   return (
-    <Frame view={view} state={state} frame={frame}>
-      <form onSubmit={submit} aria-describedby={resultId} className="flex flex-col gap-5">
+    <Frame view={view} state={state} frame={frame} mode={clock}>
+      <form ref={form} onSubmit={submit} aria-describedby={resultId} className="flex flex-col gap-5">
         <Html html={view.promptHtml} className="flex flex-col gap-3 text-body text-ink [&_p]:my-0 [&_pre]:my-3" />
         {code ? <CodeBlock>{code}</CodeBlock> : null}
 
@@ -575,6 +659,11 @@ function QuickQuestion({ view, question }: { view: QuestionView; question: Revie
               <>
                 <StatusTag status={result.correct ? "passed" : "failed"}>{result.correct ? "Correct" : "Not yet"}</StatusTag>
                 <p className="text-small text-ink-secondary">{result.message.replace(/^(Correct|Not yet)\.\s*/, "")}</p>
+                {timing && result.correct ? (
+                  <p data-testid="timing" className="text-small text-ink-secondary">
+                    {timingNote(timing)}
+                  </p>
+                ) : null}
               </>
             ) : null}
           </div>
@@ -778,9 +867,87 @@ function CodeQuestion({ view, question }: { view: QuestionView; question: CodeTa
   );
 }
 
+/**
+ * A timed question before Start: its label, its time, and the button that
+ * shows it and starts its clock together. Its prompt has not left the
+ * server, so it cannot be read ahead.
+ */
+function CoveredQuestion({ view, onStart }: { view: QuestionView; onStart: (shown: QuestionView) => void }) {
+  const [pending, startTransition] = useTransition();
+  const [notice, setNotice] = useState<string | null>(null);
+  const id = view.instanceId;
+  const seconds = view.clock?.seconds ?? 45;
+  const start = () =>
+    startTransition(async () => {
+      try {
+        const r = await startPracticeItem(id);
+        if (r.ok) onStart({ ...view, covered: false, promptHtml: r.promptHtml, question: r.question, clock: r.clock });
+        else setNotice(r.message);
+      } catch (error) {
+        if (!reloadIfStale(error)) setNotice("That did not reach Bedrock. Check your connection and try again.");
+      }
+    });
+
+  return (
+    <section
+      id={`question-${id}`}
+      aria-labelledby={`${id}-heading`}
+      data-question={id}
+      data-template={view.templateId}
+      data-review={view.review ? "true" : undefined}
+      data-covered="true"
+      className="lesson-frame flex scroll-mt-6 flex-col gap-6 border-t-accent-500"
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h3
+          id={`${id}-heading`}
+          tabIndex={-1}
+          data-part="block-label"
+          className="font-mono text-mono-label font-normal text-ink-faint uppercase outline-none"
+        >
+          {view.label}
+        </h3>
+        <Eyebrow as="span" className="text-ink-secondary">
+          {modeLine(view)}
+        </Eyebrow>
+      </div>
+      <p className="max-w-measure text-body text-ink-secondary">
+        A timed question. It stays covered until you press Start. Then it shows and its {seconds} seconds begin at once, and they keep
+        running if you leave the page.
+      </p>
+      <div className="flex flex-wrap items-center gap-4">
+        <Button type="button" onClick={start} disabled={pending}>
+          {pending ? "Starting" : "Start"}
+        </Button>
+        {notice ? (
+          <p role="status" className="text-small text-ink-secondary">
+            {notice}
+          </p>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * A timed question: covered until Start, then a quick question with its
+ * clock. What Start brought stands until the page is drawn again with the
+ * question uncovered, so nothing typed is lost between the two.
+ */
+function TimedQuestion({ view }: { view: QuestionView }) {
+  const [started, setStarted] = useState<QuestionView | null>(null);
+  const shown = view.covered ? started : view;
+  if (!shown?.question || shown.question.kind === "code" || shown.question.kind === "written") {
+    return <CoveredQuestion view={view} onStart={setStarted} />;
+  }
+  return <QuickQuestion view={shown} question={shown.question} justStarted={started !== null} />;
+}
+
 /** A practice question, quick, code or proof, as the set served it. */
 export function PracticeQuestion({ view }: { lessonId: string; view: QuestionView }) {
+  if (view.clock) return <TimedQuestion view={view} />;
   const question = view.question;
+  if (!question) return null;
   if (question.kind === "code") return <CodeQuestion view={view} question={question} />;
   if (question.kind === "written") return <WrittenQuestion view={view} question={question} />;
   return <QuickQuestion view={view} question={question} />;
