@@ -264,7 +264,11 @@ test("the solutions never reach the browser before the question is done", async 
 
 test("passes axe with marks, hints and solutions showing", async ({ page }) => {
   await openPractice(page, lesson);
-  const done = new Set(KINDS.map((kind) => ofKind(kind).instanceId));
+  // One still open: earlier tests in this file answered some, the timed questions' test among them.
+  const finished = new Set(
+    await questions(page).evaluateAll((nodes) => nodes.filter((n) => n.hasAttribute("data-done")).map((n) => n.getAttribute("data-question"))),
+  );
+  const done = new Set([...KINDS.map((kind) => ofKind(kind).instanceId), ...finished]);
   const open = own().find((s) => !done.has(s.instanceId) && (s.item.key?.kind === "number" || s.item.key?.kind === "choice"));
   if (open) {
     await answer(page, open, false);
