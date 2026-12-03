@@ -4,21 +4,23 @@
  * simulated learners.
  *
  * A lesson is learnt once. Learn never sends the learner back to a lesson
- * they have finished: ideas that need more work come back in the three
+ * they have finished: ideas that need more work come back in the five
  * spaced review questions that open every later lesson (./review), and
  * "Practise again" on a finished lesson's page is the learner's own choice.
  *
  *  1. Finish what is open: an unfinished lesson, with its questions.
- *  2. Mark milestones: a mini-capstone or capstone whose concepts are all
- *     mastered comes next, until it is passed. Lessons beyond a cluster
- *     wait for the capstone that closes it.
+ *  2. Mark milestones: a mini-capstone or capstone whose concepts have all
+ *     passed Practice comes next, until it is passed, once the last lesson
+ *     it closes is three days old. Lessons beyond a cluster wait for the
+ *     capstone that closes it.
  *  3. Teach the next lesson. Ready first: one whose every prerequisite is
  *     mastered and still remembered (the gate), preferring one that shares
  *     an edge with the previous lesson. When no lesson is ready, a lesson
  *     whose prerequisites have all been taught comes next, so a slip never
  *     stops the learner: its review questions work on what is weak.
  *  4. When no lesson can come next, a capstone whose concepts have all been
- *     taught, even if not all are mastered yet.
+ *     taught, even if not all are past Practice yet, or its last lesson is
+ *     recent.
  *  5. Rest, when nothing is left.
  */
 import {
@@ -54,6 +56,8 @@ export type EngineGraph = {
 export type CapstoneStanding = {
   started: boolean;
   passed: boolean;
+  /** When it passed, if it has. */
+  passedAt?: Date | null;
   /** Submitted and being graded. */
   waiting: boolean;
   /** After a round falls short, a fresh round opens at this time. */
@@ -231,6 +235,25 @@ function capstoneWhere(
   );
 }
 
+/**
+ * Days from the last lesson a capstone closes to the capstone: it asks what
+ * has been kept, not what was just read. Sooner only when nothing else can
+ * come next.
+ */
+export const CAPSTONE_AFTER_DAYS = 3;
+
+/** The lessons a capstone closes were all finished long enough ago for it to come next. */
+function settledFor(graph: EngineGraph, s: LearnerSnapshot, capstone: EngineCapstone): boolean {
+  const closes = new Set(capstone.closes);
+  let last = -Infinity;
+  for (const lesson of graph.lessons) {
+    if (!lesson.teaches.some((c) => closes.has(c))) continue;
+    const st = s.lessons.get(lesson.id);
+    if (st) last = Math.max(last, (st.completedAt ?? st.startedAt).getTime());
+  }
+  return s.now.getTime() - last >= CAPSTONE_AFTER_DAYS * DAY;
+}
+
 function lastLesson(graph: EngineGraph, s: LearnerSnapshot): EngineLesson | null {
   let best: { lesson: EngineLesson; at: number } | null = null;
   for (const lesson of graph.lessons) {
@@ -273,7 +296,7 @@ function milestone(s: LearnerSnapshot, capstone: EngineCapstone, mastered: boole
     reason: resume
       ? `The ${kind} ${capstone.title} is under way.`
       : mastered
-        ? `Every concept ${capstone.title} closes is mastered, so the ${kind} has unlocked.`
+        ? `Every concept ${capstone.title} closes has passed Practice, so the ${kind} has unlocked.`
         : `Every concept ${capstone.title} closes has been taught and no lesson can come first, so the ${kind} comes next.`,
     line: resume
       ? `${capstone.title}: pick up your ${kind}`
@@ -437,7 +460,12 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
   // 2. A milestone: a capstone under way, or one whose concepts are all mastered, comes next.
   const underWay = capstoneWhere(graph, s, () => true, (id) => !!s.capstones?.get(id)?.started);
   if (underWay) return milestone(s, underWay, true);
-  const capstone = capstoneWhere(graph, s, (id) => !!s.progress.get(id)?.masteredAt);
+  const practised = (id: string) => !!s.progress.get(id)?.masteredAt;
+  const settled = (id: string) => {
+    const c = graph.capstones?.find((x) => x.id === id);
+    return !!c && settledFor(graph, s, c);
+  };
+  const capstone = capstoneWhere(graph, s, practised, settled);
   if (capstone) return milestone(s, capstone, true);
 
   // 3. The next lesson: one whose prerequisites are all mastered and remembered,
@@ -449,9 +477,9 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
   const reachable = unseen.filter((l) => prerequisitesOf(graph, l).every((p) => taught.has(p)));
   if (reachable.length > 0) return chooseLesson(graph, s, reachable, false);
 
-  // 4. No lesson can come next: a capstone whose concepts have all been taught.
+  // 4. No lesson can come next: a capstone whose concepts have all been taught, however recently.
   const taughtCapstone = capstoneWhere(graph, s, (id) => taught.has(id));
-  if (taughtCapstone) return milestone(s, taughtCapstone, false);
+  if (taughtCapstone) return milestone(s, taughtCapstone, taughtCapstone.closes.every(practised));
 
   // 5. Rest.
   const grading = (graph.capstones ?? []).find((c) => s.capstones?.get(c.id)?.waiting);

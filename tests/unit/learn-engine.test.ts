@@ -6,6 +6,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  CAPSTONE_AFTER_DAYS,
   decide,
   gateHolds,
   prerequisitesOf,
@@ -14,7 +15,7 @@ import {
   type EngineLesson,
   type LearnerSnapshot,
 } from "@/engine/learn/engine";
-import { REVIEWS_PER_LESSON, chooseReviewItems, reviewMode, reviewOrder } from "@/engine/learn/review";
+import { REVIEWS_PER_LESSON, chanceToday, chooseReviewItems, reviewMode, reviewOrder } from "@/engine/learn/review";
 import {
   MASTERY,
   applyAttempt,
@@ -328,7 +329,7 @@ describe("the Learn engine", () => {
     expect(d).toMatchObject({ action: "lesson", lessonId: "l-b" });
   });
 
-  it("has no warm-up: due reviews wait for the three questions that open the next lesson", () => {
+  it("has no warm-up: due reviews wait for the five questions that open the next lesson", () => {
     const old = new Date(T0.getTime() - 40 * DAY);
     const progress = new Map([["a", masteredAt(old, 10)]]);
     const lessons = new Map([["l-a", done(old)]]);
@@ -400,17 +401,35 @@ describe("the spaced review that opens each lesson", () => {
     expect(reviewOrder(progress, ["b"], T0)).toEqual(["a"]);
   });
 
-  it("puts due ideas first, then ideas still being learnt, then mastered ideas not yet due", () => {
+  it("puts the weakest ideas first, by the chance of a question on each being right today", () => {
     const old = new Date(T0.getTime() - 40 * DAY);
     const progress = new Map<string, ConceptProgress>([
       ["fresh", masteredAt(T0)],
       ["due", masteredAt(old, 10)],
       ["learning", { ...freshProgress(), fluencyAttempts: 3, reasoningAttempts: 2 }],
     ]);
+    // Learning: one in two right (ability level with a typical question); due: its memory has faded to about seven in ten.
+    expect(chanceToday(progress.get("learning")!, typical, T0)).toBeCloseTo(0.5);
+    expect(chanceToday(progress.get("due")!, typical, T0)).toBeCloseTo(memoryNow(progress.get("due")!.memory, T0));
+    expect(reviewOrder(progress, [], T0)).toEqual(["learning", "due", "fresh"]);
+    // A strong idea still being learnt comes after a weak one past Practice: strength, not stage, decides.
+    progress.set("learning", { ...freshProgress(), fluencyTheta: 3, reasoningTheta: 3, fluencyAttempts: 3, reasoningAttempts: 2 });
     expect(reviewOrder(progress, [], T0)).toEqual(["due", "learning", "fresh"]);
-    // Nothing due: what is being learnt comes first.
-    progress.delete("due");
-    expect(reviewOrder(progress, [], T0)).toEqual(["learning", "fresh"]);
+  });
+
+  it("reads an idea still being learnt by its weaker mode, against its own typical questions", () => {
+    const progress = new Map<string, ConceptProgress>([
+      // Quick answers strong, slow ones weak.
+      ["lags", { ...freshProgress(), fluencyTheta: 4, reasoningTheta: 0.5, fluencyAttempts: 4, reasoningAttempts: 2 }],
+      // Both fair.
+      ["even", { ...freshProgress(), fluencyTheta: 1.5, reasoningTheta: 1.5, fluencyAttempts: 4, reasoningAttempts: 2 }],
+    ]);
+    expect(reviewOrder(progress, [], T0, new Map())).toEqual(["lags", "even"]);
+    // Harder slow questions on "even" make it the weaker of the two.
+    const hard = new Map([["even", { fluency: 0, reasoning: 2 }]]);
+    expect(reviewOrder(progress, [], T0, hard)).toEqual(["even", "lags"]);
+    // A mode with no answers yet starts where three in four typical questions are right.
+    expect(chanceToday({ ...freshProgress(), fluencyAttempts: 1, fluencyTheta: 5 }, typical, T0)).toBeCloseTo(0.75);
   });
 
   it("recalls a mastered idea quickly, and works on what holds a learnt idea back from mastery", () => {
@@ -430,12 +449,23 @@ describe("the spaced review that opens each lesson", () => {
     expect(reviewMode(slipped, typical)).toBe("fluency");
   });
 
-  it("serves exactly three, of the kind each idea needs, falling back to the other kind rather than fewer", () => {
+  it("serves exactly five, of the kind each idea needs, falling back to the other kind rather than fewer", () => {
+    expect(REVIEWS_PER_LESSON).toBe(5);
     const items = new Map([
-      ["a", [item("a-q1", "a", "fluency"), item("a-q2", "a", "fluency"), item("a-s1", "a", "reasoning")]],
+      [
+        "a",
+        [
+          item("a-q1", "a", "fluency"),
+          item("a-q2", "a", "fluency"),
+          item("a-q3", "a", "fluency"),
+          item("a-s1", "a", "reasoning"),
+          item("a-s2", "a", "reasoning"),
+          item("a-s3", "a", "reasoning"),
+        ],
+      ],
     ]);
     const quick = chooseReviewItems({ order: ["a"], itemsByConcept: items, served: new Map(), random: () => 0.5 });
-    expect(quick.map((i) => i.id)).toEqual(["a-q1", "a-q2", "a-s1"]);
+    expect(quick.map((i) => i.id)).toEqual(["a-q1", "a-q2", "a-q3", "a-s1", "a-s2"]);
     const slow = chooseReviewItems({
       order: ["a"],
       itemsByConcept: items,
@@ -444,8 +474,20 @@ describe("the spaced review that opens each lesson", () => {
       random: () => 0.5,
     });
     expect(slow).toHaveLength(REVIEWS_PER_LESSON);
-    expect(slow[0].id).toBe("a-s1");
+    expect(slow.map((i) => i.id).slice(0, 3)).toEqual(["a-s1", "a-s2", "a-s3"]);
     expect(chooseReviewItems({ order: [], itemsByConcept: items, served: new Map() })).toEqual([]);
+  });
+
+  it("gives one question to each of the five weakest ideas, and goes round again when there are fewer", () => {
+    const bank = (ids: string[]) =>
+      new Map(ids.map((c) => [c, [item(`${c}-q1`, c, "fluency"), item(`${c}-q2`, c, "fluency"), item(`${c}-q3`, c, "fluency")]]));
+    const seven = ["a", "b", "c", "d", "e", "f", "g"];
+    const many = chooseReviewItems({ order: seven, itemsByConcept: bank(seven), served: new Map(), random: () => 0.5 });
+    expect(many.map((i) => i.concept)).toEqual(["a", "b", "c", "d", "e"]);
+    const two = chooseReviewItems({ order: ["a", "b"], itemsByConcept: bank(["a", "b"]), served: new Map(), random: () => 0.5 });
+    expect(two.map((i) => i.concept)).toEqual(["a", "b", "a", "b", "a"]);
+    // Never the same question twice.
+    expect(new Set(two.map((i) => i.id)).size).toBe(5);
   });
 });
 
@@ -505,6 +547,25 @@ describe("capstones in Learn", () => {
       ]),
     });
     expect(decide(g(), s)).toMatchObject({ action: "milestone" });
+  });
+
+  it("waits three days after the last lesson it closes while another lesson can come first", () => {
+    const withRoot: EngineGraph = {
+      ...g(),
+      concepts: new Map([...g().concepts, ["x", concept("x")]]),
+      lessons: [...g().lessons, { id: "l-x", title: "X", teaches: ["x"] }],
+    };
+    const at = (days: number) => new Date(T0.getTime() + days * DAY);
+    expect(CAPSTONE_AFTER_DAYS).toBe(3);
+    // Learnt today: another lesson first.
+    expect(decide(withRoot, learnt({ now: at(1) }))).toMatchObject({ action: "lesson", lessonId: "l-x" });
+    expect(decide(withRoot, learnt({ now: at(2.9) }))).toMatchObject({ action: "lesson", lessonId: "l-x" });
+    // Three days on, the mini-capstone.
+    expect(decide(withRoot, learnt({ now: at(3) }))).toMatchObject({ action: "milestone", capstoneId: "m1" });
+    // Nothing else can come next: it comes at once, and says it has unlocked.
+    const d = decide(g(), learnt({ now: at(1) }));
+    expect(d).toMatchObject({ action: "milestone", capstoneId: "m1" });
+    expect(d.reason).toMatch(/has passed Practice/);
   });
 
   it("picks up where the learner left off", () => {
@@ -633,7 +694,7 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
   let now = new Date(T0);
   const s = snapshot();
   const violations: string[] = [];
-  // Every set is on a lesson's page, and opens with three spaced review questions
+  // Every set is on a lesson's page, and opens with five spaced review questions
   // on earlier concepts (engine/learn/review.ts), of the kind each needs, before its own.
   // A concept whose every question in its lesson was right first time is mastered there.
   const takeLesson = (lesson: EngineLesson, size: number) => {

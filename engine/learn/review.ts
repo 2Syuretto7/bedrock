@@ -1,24 +1,28 @@
 /**
  * Spaced repetition, at the start of every lesson. Each time a lesson's
- * questions are set, exactly three review questions on earlier ideas open
+ * questions are set, exactly five review questions on earlier ideas open
  * them, no more and no fewer: there is no separate review page and no
  * warm-up. Pure, so it can be tested without a database.
  *
- * Which ideas: those due for review come first, most faded first (the FSRS
- * curve in ./mastery), then ideas taught but not yet mastered, weakest
- * first, then the rest, most faded first. Never
- * the lesson's own ideas, which its own questions practise. With fewer than
- * three earlier ideas, the three questions go round them; before anything
+ * Which ideas: the weakest first, by the chance of a question on each being
+ * right today. For an idea past Practice that is its memory, the FSRS curve
+ * in ./mastery; for one not yet past it, the mastery model's prediction on a
+ * typical question, in the mode it is weaker in. Never the lesson's own
+ * ideas, which its own questions practise. One question for each idea in
+ * turn, so the five go to the five weakest; with fewer than five earlier
+ * ideas, the questions go round them again, each one fresh. Before anything
  * has been learnt (the very first lesson) there is nothing to review.
  *
- * Which kind: a mastered idea is recalled with a quick question. An idea
- * not yet mastered is practised where it falls furthest short of mastery,
- * so a slow question when its reasoning lags: Learn never sends the learner
- * back to a finished lesson, so these questions are how it gets there.
+ * Which kind: an idea past Practice is recalled with a quick question. An
+ * idea not yet past it is practised where it falls furthest short of
+ * mastery, so a slow question when its reasoning lags: Learn never sends the
+ * learner back to a finished lesson, so these questions are how it gets
+ * there. Never a proof or a program. These are the recalls that master an
+ * idea over time (./ladder).
  */
 import {
-  MASTERY,
   STARTING_MARGIN,
+  MASTERY,
   memoryNow,
   predictSuccess,
   type ConceptProgress,
@@ -27,45 +31,50 @@ import {
 } from "./mastery";
 import type { ItemInfo } from "./select";
 
-export const REVIEWS_PER_LESSON = 3;
+export const REVIEWS_PER_LESSON = 5;
+
+const NO_DIFFICULTY: TypicalDifficulty = { fluency: 0, reasoning: 0 };
+
+/** Predicted chance of a typical question right in one mode: where ability starts before any answer. */
+const chanceIn = (theta: number, attempts: number, b: number) =>
+  predictSuccess(attempts > 0 ? theta : b + STARTING_MARGIN, b);
 
 /**
- * Earlier ideas in the order they need review: mastered ideas that are due
- * (recall at or below the point a review falls due), most faded first; then
- * ideas taught but not yet mastered, weakest first, since Learn never sends
- * the learner back to their lesson; then mastered ideas not yet due, most
- * faded first.
+ * The chance of a question on an idea being right today: its memory once
+ * past Practice, and otherwise the mastery model's prediction in the mode it
+ * is weaker in.
+ */
+export function chanceToday(p: ConceptProgress, typical: TypicalDifficulty | undefined, now: Date): number {
+  if (p.masteredAt) return memoryNow(p.memory, now);
+  const b = typical ?? NO_DIFFICULTY;
+  return Math.min(
+    chanceIn(p.fluencyTheta, p.fluencyAttempts, b.fluency),
+    chanceIn(p.reasoningTheta, p.reasoningAttempts, b.reasoning),
+  );
+}
+
+/**
+ * Earlier ideas, weakest first: by the chance of a question on each being
+ * right today, lowest first, then by name so the order is stable.
  */
 export function reviewOrder(
   progress: Map<string, ConceptProgress>,
   lessonConcepts: Iterable<string>,
   now: Date,
+  typical: Map<string, TypicalDifficulty> = new Map(),
 ): string[] {
   const own = new Set(lessonConcepts);
-  const earlier = [...progress.entries()].filter(
-    ([id, p]) => !own.has(id) && (p.masteredAt || p.fluencyAttempts + p.reasoningAttempts > 0),
-  );
-  const faded = ([a, p]: [string, ConceptProgress], [b, q]: [string, ConceptProgress]) =>
-    memoryNow(p.memory, now) - memoryNow(q.memory, now) || a.localeCompare(b);
-  const mastered = earlier.filter(([, p]) => p.masteredAt).sort(faded);
-  const due = mastered.filter(([, p]) => memoryNow(p.memory, now) <= MASTERY.reviewAt);
-  const fresh = mastered.filter(([, p]) => memoryNow(p.memory, now) > MASTERY.reviewAt);
-  const learning = earlier
-    .filter(([, p]) => !p.masteredAt)
-    .sort(
-      ([a, p], [b, q]) =>
-        Math.min(p.fluencyTheta, p.reasoningTheta) - Math.min(q.fluencyTheta, q.reasoningTheta) ||
-        a.localeCompare(b),
-    );
-  return [...due, ...learning, ...fresh].map(([id]) => id);
+  return [...progress.entries()]
+    .filter(([id, p]) => !own.has(id) && (p.masteredAt || p.fluencyAttempts + p.reasoningAttempts > 0))
+    .map(([id, p]) => ({ id, chance: chanceToday(p, typical.get(id), now) }))
+    .sort((a, b) => a.chance - b.chance || a.id.localeCompare(b.id))
+    .map(({ id }) => id);
 }
 
 /** The kind of question that reviews an idea best: see the top of this file. */
 export function reviewMode(p: ConceptProgress | undefined, typical: TypicalDifficulty | undefined): Mode {
   if (!p || p.masteredAt || !typical) return "fluency";
-  // Ability in a mode with no answers yet is where it starts: three in four typical questions right.
-  const short = (theta: number, attempts: number, b: number) =>
-    MASTERY.threshold - predictSuccess(attempts > 0 ? theta : b + STARTING_MARGIN, b);
+  const short = (theta: number, attempts: number, b: number) => MASTERY.threshold - chanceIn(theta, attempts, b);
   return short(p.reasoningTheta, p.reasoningAttempts, typical.reasoning) >
     short(p.fluencyTheta, p.fluencyAttempts, typical.fluency)
     ? "reasoning"
@@ -73,7 +82,7 @@ export function reviewMode(p: ConceptProgress | undefined, typical: TypicalDiffi
 }
 
 /**
- * The review questions: one from each of the most due ideas in turn, of the
+ * The review questions: one from each of the weakest ideas in turn, of the
  * kind that idea needs (quick recall unless `prefer` says otherwise), the
  * least served first, never the same question twice. Exactly `n` whenever
  * any earlier idea has a question.

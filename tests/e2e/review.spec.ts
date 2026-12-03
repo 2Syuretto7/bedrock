@@ -2,8 +2,9 @@ import { expect, test } from "@playwright/test";
 import { answer, laneFor, openPractice, question, questions, startQuestions, type Served } from "./support/practice";
 
 /**
- * Every lesson's questions open with exactly three spaced-repetition review
- * questions on earlier ideas, before its own first question, as in Axiom.
+ * Every lesson's questions open with exactly five spaced-repetition review
+ * questions on earlier ideas, the weakest first, before its own first
+ * question, as in Axiom.
  * They are made fresh for each set and marked on the server like any other
  * question. The fresh project has already had something learnt, so there is
  * something to review here; before that there is nothing, which
@@ -18,15 +19,15 @@ test.beforeAll(({}, info) => {
   lesson = laneFor("review", info);
 });
 
-test("the questions open with exactly three review questions, all before the lesson's own", async ({ page }) => {
+test("the questions open with exactly five review questions, all before the lesson's own", async ({ page }) => {
   await page.goto(`/lab/${lesson}`);
   // Before they start, the way to start them says so.
   const start = page.getByTestId("start-questions");
-  if ((await start.count()) > 0) await expect(start).toContainText("Three spaced review questions on earlier ideas open them");
+  if ((await start.count()) > 0) await expect(start).toContainText("Five spaced review questions on earlier ideas open them");
 
   const served = await startQuestions(page, lesson);
   const reviews = served.filter((s) => s.slot === null);
-  expect(reviews).toHaveLength(3);
+  expect(reviews).toHaveLength(5);
   // Fresh questions on earlier ideas, never on this lesson's own ideas, and never a proof or a
   // program: quick recall, or a slow question for an idea still being learnt whose reasoning lags.
   const own = new Set(served.filter((s) => s.slot !== null).map((s) => s.concept));
@@ -37,18 +38,18 @@ test("the questions open with exactly three review questions, all before the les
   }
 
   const shown = page.locator("[data-review]");
-  await expect(shown).toHaveCount(3);
-  for (const n of [1, 2, 3]) {
-    await expect(shown.nth(n - 1).getByRole("heading", { level: 3 })).toHaveText(`Review ${n} of 3`);
+  await expect(shown).toHaveCount(5);
+  for (const n of [1, 2, 3, 4, 5]) {
+    await expect(shown.nth(n - 1).getByRole("heading", { level: 3 })).toHaveText(`Review ${n} of 5`);
   }
-  await expect(page.getByTestId("spaced-review")).toContainText("Three questions on earlier ideas");
+  await expect(page.getByTestId("spaced-review")).toContainText("Five questions on earlier ideas, the ones you are weakest on");
   const order = await questions(page).evaluateAll((nodes) => nodes.map((node) => (node.hasAttribute("data-review") ? "review" : "own")));
-  expect(order.slice(0, 3)).toEqual(["review", "review", "review"]);
-  expect(order.slice(3)).not.toContain("review");
-  await expect(page.getByTestId("practice-note")).toContainText("Three spaced review questions open this lesson");
+  expect(order.slice(0, 5)).toEqual(["review", "review", "review", "review", "review"]);
+  expect(order.slice(5)).not.toContain("review");
+  await expect(page.getByTestId("practice-note")).toContainText("Five spaced review questions open this lesson");
 });
 
-test("a review question is marked on the server, and the same three stay on reload", async ({ page }) => {
+test("a review question is marked on the server, and the same five stay on reload", async ({ page }) => {
   const served = await openPractice(page, lesson);
   const reviews = served.filter((s) => s.slot === null);
   // A typed or chosen answer, which every kind of quick question takes the same way.
@@ -65,7 +66,7 @@ test("a review question is marked on the server, and the same three stay on relo
 
   await page.reload();
   const again = page.locator("[data-review]");
-  await expect(again).toHaveCount(3);
+  await expect(again).toHaveCount(5);
   expect(await again.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-question")))).toEqual(
     reviews.map((s) => s.instanceId),
   );

@@ -31,12 +31,12 @@ import { loadProgress, NotAllowed, type AppDb } from "@/lib/learn/store";
 export type CapstoneOutcome = { ok: true; savedAt: string } | { ok: false; message: string };
 
 const NOT_OPEN = "This capstone is not open yet.";
-const LOCKED = "This capstone opens once every idea it brings together is mastered.";
+const LOCKED = "This capstone opens once every idea it brings together has passed Practice.";
 
 const store = () => db() as unknown as AppDb;
 
 /**
- * A capstone can be started once every idea it closes is mastered; one
+ * A capstone can be started once every idea it closes has passed Practice; one
  * already started stays open, whatever has faded since.
  */
 async function mayWrite(capstone: CapstoneSpec): Promise<boolean> {

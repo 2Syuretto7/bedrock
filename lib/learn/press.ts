@@ -23,7 +23,7 @@ import {
  * A lesson's questions: its own set, while the lesson is being learnt, or a
  * fresh set to deepen it once it is done ("Practise again"). Either way it
  * belongs to the lesson, so its questions appear among the lesson's
- * sections, after three spaced review questions at the top of the page.
+ * sections, after five spaced review questions at the top of the page.
  */
 export async function startLessonSet(db: AppDb, lessonId: string, now = new Date()): Promise<string | null> {
   const lesson = LESSONS[lessonId];

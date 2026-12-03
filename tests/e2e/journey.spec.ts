@@ -72,6 +72,8 @@ test("a new learner: Learn opens the first lesson, with its questions and no rev
   served = await servedIn(first.id);
   await expect(questions(page)).toHaveCount(served.length);
   await expect(page.getByTestId("spaced-review")).toHaveCount(0);
+  // A lesson is incomplete until every question in it is right.
+  await expect(page.getByTestId("lesson-state")).toHaveText("Incomplete");
   await expect(page.getByTestId("practice-note")).toContainText("The lesson is complete once every one is right");
   await expect(note(page)).toContainText(new RegExp(`None of ${served.length} questions right yet\\. Go to question 1$`));
 });
@@ -152,9 +154,11 @@ test("every question right but one: the lesson is not complete, and Learn comes 
   await expect(note(page).getByRole("link")).toHaveAttribute("href", `#question-${leftWrong.instanceId}`);
   await expect(page.getByTestId("summary")).toHaveCount(0);
   expect(await lessonStatus(first.id)).toBe("started");
+  await expect(page.getByTestId("lesson-state")).toHaveText("Incomplete");
 
   await page.reload();
   await expect(page.getByTestId("summary")).toHaveCount(0);
+  await expect(page.getByTestId("lesson-state")).toHaveText("Incomplete");
   await page.goto("/");
   await expect(page.getByTestId("learn-line")).toHaveText(`${first.title}: finish the lesson`);
   await page.getByRole("main").getByRole("button", { name: "Learn" }).click();
@@ -171,9 +175,18 @@ test("putting the last question right completes the lesson, and it stays complet
   await expect(summary).toContainText(`${served.length - 3} of ${served.length} right first time.`);
   await expect(note(page)).not.toContainText("questions right");
   expect(await lessonStatus(first.id)).toBe("completed");
+  // Complete, and never mastered on the day it is learnt: each idea right first time throughout is
+  // practised just now, and waits for its spaced recalls.
+  await expect(page.getByTestId("lesson-state")).toHaveText("Complete");
+  const slips = new Set([corrected.concept, shown.concept, leftWrong.concept]);
+  for (const idea of first.teaches) {
+    await expect(summary.locator("li", { hasText: idea.title })).toContainText(slips.has(idea.id) ? "Not yet practised" : "Practised just now");
+  }
+  await expect(summary).not.toContainText("Mastered");
 
   await page.reload();
   await expect(page.getByTestId("summary").getByRole("heading", { level: 2 })).toHaveText("Lesson complete");
+  await expect(page.getByTestId("lesson-state")).toHaveText("Complete");
   await expect(page.getByRole("button", { name: "Practise again" })).toBeVisible();
   expect(await lessonStatus(first.id)).toBe("completed");
 
@@ -185,14 +198,14 @@ test("putting the last question right completes the lesson, and it stays complet
   expect(((await learnLine.textContent()) ?? "").length).toBeLessThan(80);
 });
 
-test("Learn goes on to the next lesson, never back, and it opens with three review questions", async ({ page }) => {
+test("Learn goes on to the next lesson, never back, and it opens with five review questions", async ({ page }) => {
   await page.goto(`/lab/${first.id}`);
   await page.getByTestId("summary").getByRole("button", { name: "Learn" }).click();
   await expect(page).toHaveURL(new RegExp(`/lab/(?!${first.id})[a-z-]+\\?from=${first.id}$`));
   next = new URL(page.url()).pathname.split("/").pop()!;
   expect(next).not.toBe(first.id);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(LESSONS[next].title);
-  await expect(page.locator("[data-review]")).toHaveCount(3);
+  await expect(page.locator("[data-review]")).toHaveCount(5);
   await expect(page.getByTestId("spaced-review")).toBeVisible();
   expect(await lessonStatus(first.id)).toBe("completed");
 });
@@ -215,11 +228,29 @@ test("revisiting the finished lesson: Practise again is the learner's own, and L
   await expect(page).toHaveURL(new RegExp(`/lab/${next}$`));
 });
 
-test("the Map shows the first lesson's ideas mastered where every answer was right first time", async ({ page }) => {
+test("the Map shows the first lesson's ideas practised where every answer was right first time, and none mastered yet", async ({ page }) => {
   await page.goto("/map");
   const map = page.getByTestId("map");
   const wrong = new Set([corrected.concept, shown.concept, leftWrong.concept]);
   for (const idea of first.teaches) {
-    await expect(map.locator(`[data-concept="${idea.id}"]`)).toContainText(wrong.has(idea.id) ? "Learning" : "Mastered");
+    await expect(map.locator(`[data-concept="${idea.id}"]`)).toContainText(wrong.has(idea.id) ? "Learning" : "Practised");
   }
+  // Mastery comes over time, never on the day: nothing is mastered yet, and one lesson is complete.
+  await expect(map.getByTestId("map-totals")).toContainText(/^0 of \d+ mastered/);
+  await expect(map.getByTestId("module-lessons").first()).toHaveText(/^\d+ lessons? · 1 complete$/);
+
+  // An idea's page: the lesson complete, and the five stages, Recall still to come.
+  const clean = first.teaches.find((idea) => !wrong.has(idea.id))!;
+  await page.goto(`/map/${clean.id}`);
+  await expect(page.getByTestId("lesson-state")).toContainText("Complete");
+  const ladder = page.getByTestId("ladder");
+  await expect(ladder.locator("[data-stage]")).toHaveCount(5);
+  await expect(ladder.locator('[data-stage="theory"]')).toContainText("Passed");
+  await expect(ladder.locator('[data-stage="practice"]')).toContainText("Passed");
+  await expect(ladder.locator('[data-stage="recall"]')).toContainText("0 of 2");
+  await expect(ladder.locator('[data-stage="recall"]')).toContainText("The next counts from");
+
+  // Home counts the same.
+  await page.goto("/");
+  await expect(page.getByRole("contentinfo")).toHaveText(/^\d+ concepts · 0 mastered · 1 lesson complete$/i);
 });

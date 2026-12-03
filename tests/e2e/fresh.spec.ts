@@ -14,7 +14,7 @@ import { answer, questions, servedIn } from "./support/practice";
  * its parts and no spaced review, since nothing has been learnt to review. This runs in
  * its own project, before every other page test, which then find the first
  * lesson under way and one of its ideas being learnt, so every other
- * lesson's questions open with three review questions.
+ * lesson's questions open with five review questions.
  */
 
 test.describe.configure({ mode: "serial" });
@@ -58,7 +58,7 @@ test("the home page offers the first lesson, with nothing mastered", async ({ pa
   // One short line, as Axiom's: the lesson, and where it stands.
   await expect(page.getByTestId("learn-line")).toHaveText(`${first.title}: where it all starts`);
   const footer = (await page.getByRole("contentinfo").textContent()) ?? "";
-  expect(footer).toMatch(/^\d+ concepts · 0 mastered$/i);
+  expect(footer).toMatch(/^\d+ concepts · 0 mastered · 0 lessons complete$/i);
 
   // The footer counts the ideas the Map lists, as Axiom's does.
   await page.goto("/map");
@@ -97,5 +97,5 @@ test("the Lab picks the lesson up, and a right answer is the first thing learnt"
   await expect(page.getByTestId("practice-note")).toContainText(/^One of (\d+|[a-z]+) questions right\./);
 
   await page.goto("/map");
-  await expect(page.getByTestId("map").locator(`[data-concept="${quick!.concept}"]`)).toContainText(/Learning|Mastered/);
+  await expect(page.getByTestId("map").locator(`[data-concept="${quick!.concept}"]`)).toContainText(/Learning|Practised/);
 });

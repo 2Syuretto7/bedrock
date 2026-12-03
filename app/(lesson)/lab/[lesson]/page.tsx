@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { LessonHeader } from "@/components/lesson/blocks";
 import { LessonProvider } from "@/components/lesson/lesson-context";
-import { LessonEnd, OpeningReview, PracticeNote } from "@/components/practice/lesson-practice";
+import { LessonEnd, LessonStateTag, OpeningReview, PracticeNote } from "@/components/practice/lesson-practice";
 import { PracticeData } from "@/components/practice/practice-data";
 import { PageTutor } from "@/components/tutor/page-tutor";
 import { Eyebrow } from "@/components/ui/eyebrow";
@@ -23,7 +23,7 @@ import { lessonTextOf } from "@/lib/tutor/lesson-text";
  * The lesson is content, written ahead of time, so each page is built once.
  * Its practice is this learner's, now: a set of questions served from the
  * bank (content/bank.ts), each just after the part of the lesson it asks
- * about, with three spaced review questions at the top. That streams in
+ * about, with five spaced review questions at the top. That streams in
  * separately and is read by the parts of the page that show it. Answers
  * are marked by the actions in ../actions.ts and never reach the browser
  * before the question is the learner's.
@@ -98,6 +98,7 @@ export default async function LessonPage({ params, searchParams }: PageProps<"/l
           // from 640 px up, so the eyebrow sits as far under the top bar as there.
           <article className="py-4 sm:py-12 md:py-10">
             <LessonHeader eyebrow={eyebrow} title={lesson.title} dek={lesson.dek}>
+              <LessonStateTag lessonId={lesson.id} />
               <Suspense fallback={null}>
                 <Bridge lesson={lesson} searchParams={searchParams} />
               </Suspense>

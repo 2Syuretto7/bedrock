@@ -2,18 +2,41 @@ import { describe, expect, it } from "vitest";
 import { allModules, SEQUENCE } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
 import { firstMemory, freshProgress, type ConceptProgress } from "@/engine/learn/mastery";
-import { conceptDetail, conceptIds, conceptStatus, mapModules, NO_STANDING, type Standing } from "@/lib/map";
+import type { RecallState } from "@/engine/learn/ladder";
+import {
+  conceptDetail,
+  conceptIds,
+  conceptStatus,
+  lessonState,
+  mapModules,
+  moduleMastered,
+  NO_STANDING,
+  type Standing,
+} from "@/lib/map";
 
 const DAY = 86_400_000;
 const learnt = new Date("2026-12-01T09:00:00Z");
 
-/** Every idea of these lessons mastered at `learnt`, read at `now`. */
-function mastered(lessonIds: string[], now = new Date(learnt.getTime() + DAY)): Standing {
+/** Every idea of these lessons past Practice at `learnt`, read at `now`, with `recalls` spaced recalls each. */
+function mastered(lessonIds: string[], now = new Date(learnt.getTime() + DAY), recalls = 0): Standing {
   const progress = new Map<string, ConceptProgress>();
+  const recalled = new Map<string, RecallState>();
+  const passedAt = [3, 10].slice(0, recalls).map((d) => new Date(learnt.getTime() + d * DAY));
   for (const id of lessonIds) {
-    for (const c of LESSONS[id].teaches) progress.set(c.id, { ...freshProgress(), masteredAt: learnt, memory: firstMemory(3, learnt) });
+    for (const c of LESSONS[id].teaches) {
+      // Its memory as the last recall left it.
+      const at = passedAt.at(-1) ?? learnt;
+      progress.set(c.id, { ...freshProgress(), masteredAt: learnt, memory: firstMemory(3, at) });
+      recalled.set(c.id, { passed: recalls, passedAt, nextFrom: recalls >= 2 ? null : new Date(learnt.getTime() + 3 * DAY) });
+    }
   }
-  return { progress, lessons: new Map(lessonIds.map((id) => [id, "completed" as const])), now };
+  return {
+    ...NO_STANDING,
+    progress,
+    recalls: recalled,
+    lessons: new Map(lessonIds.map((id) => [id, "completed" as const])),
+    now,
+  };
 }
 
 const [first, second] = SEQUENCE;
@@ -31,7 +54,7 @@ describe("the Map", () => {
     const idea = LESSONS[second].teaches[0].id;
     expect(conceptStatus(LESSONS[first].teaches[0].id, NO_STANDING)).toBe("ready");
     expect(conceptStatus(idea, NO_STANDING)).toBe("locked");
-    expect(conceptStatus(LESSONS[first].teaches[0].id, mastered([first]))).toBe("mastered");
+    expect(conceptStatus(LESSONS[first].teaches[0].id, mastered([first]))).toBe("practised");
     expect(conceptStatus(idea, mastered([first]))).toBe("ready");
     // Taught in a finished lesson, though not yet mastered: ready all the same.
     const taughtOnly: Standing = { ...NO_STANDING, lessons: new Map([[first, "completed"]]), now: learnt };
@@ -80,11 +103,77 @@ describe("the Map", () => {
     expect(conceptDetail(earlier, NO_STANDING)!.related).toContainEqual(expect.objectContaining({ id: later, direction: "to" }));
   });
 
-  it("says a mastered idea is due for review once its recall fades to 90 per cent, as Axiom does", () => {
+  it("says an idea is due for review once its recall fades to 90 per cent, as Axiom does", () => {
     const idea = LESSONS[first].teaches[0].id;
     const { stability } = firstMemory(3, learnt);
-    expect(conceptStatus(idea, mastered([first], new Date(learnt.getTime() + DAY)))).toBe("mastered");
+    expect(conceptStatus(idea, mastered([first], new Date(learnt.getTime() + DAY)))).toBe("practised");
     expect(conceptStatus(idea, mastered([first], new Date(learnt.getTime() + (stability + 1) * DAY)))).toBe("review");
+    const later = new Date(learnt.getTime() + 11 * DAY);
+    expect(conceptStatus(idea, mastered([first], later, 2))).toBe("mastered");
+  });
+
+  it("masters an idea only over time: Practice, then two spaced recalls, and never on the day it is learnt", () => {
+    const idea = LESSONS[first].teaches[0].id;
+    const later = new Date(learnt.getTime() + 11 * DAY);
+    expect(conceptStatus(idea, mastered([first], later, 0))).not.toBe("mastered");
+    expect(conceptStatus(idea, mastered([first], later, 1))).not.toBe("mastered");
+    expect(conceptStatus(idea, mastered([first], later, 2))).toBe("mastered");
+    // Counted as mastered on the Map even once a review falls due again.
+    const muchLater = new Date(learnt.getTime() + 400 * DAY);
+    const row = mapModules(mastered([first], muchLater, 2))
+      .flatMap((m) => m.concepts)
+      .find((c) => c.id === idea)!;
+    expect(row).toMatchObject({ status: "review", mastered: true });
+    // Theory comes first: an idea past Practice whose lesson is not complete is not mastered.
+    const unfinished = { ...mastered([first], later, 2), lessons: new Map([[first, "started" as const]]) };
+    expect(conceptStatus(idea, unfinished)).toBe("practised");
+  });
+
+  it("calls a lesson incomplete, complete or mastered, mastered only once every idea it teaches is", () => {
+    const later = new Date(learnt.getTime() + 11 * DAY);
+    expect(lessonState(first, NO_STANDING)).toBe("incomplete");
+    expect(lessonState(first, { ...NO_STANDING, lessons: new Map([[first, "started"]]) })).toBe("incomplete");
+    expect(lessonState(first, mastered([first], later, 0))).toBe("complete");
+    expect(lessonState(first, mastered([first], later, 1))).toBe("complete");
+    expect(lessonState(first, mastered([first], later, 2))).toBe("mastered");
+    // One idea short of its recalls keeps the lesson complete, never incomplete.
+    const s = mastered([first], later, 2);
+    const one = LESSONS[first].teaches[0].id;
+    const missed: Standing = { ...s, recalls: new Map([...s.recalls, [one, { passed: 0, passedAt: [], nextFrom: later }]]) };
+    expect(lessonState(first, missed)).toBe("complete");
+  });
+
+  it("masters a module only once every idea in it is mastered and its mini-capstone has passed", () => {
+    const entry = mapModules(NO_STANDING)[0];
+    const lessons = entry.module.lessons.filter((id) => Object.hasOwn(LESSONS, id));
+    const later = new Date(learnt.getTime() + 11 * DAY);
+    const all = mastered(lessons, later, 2);
+    expect(moduleMastered(entry.module, all)).toBe(false);
+    const passed: Standing = { ...all, closing: { modules: new Map([[entry.module.id, later]]), tracks: new Map() } };
+    expect(moduleMastered(entry.module, passed)).toBe(true);
+    expect(mapModules(passed)[0]).toMatchObject({ mastered: true });
+    expect(moduleMastered(entry.module, { ...passed, recalls: new Map() })).toBe(false);
+  });
+
+  it("shows an idea's five stages: Theory, Practice, Recall, then its module's and track's capstones", () => {
+    const idea = LESSONS[first].teaches[0].id;
+    expect(conceptDetail(idea, NO_STANDING)!.stages.map((s) => [s.id, s.state])).toEqual([
+      ["theory", "open"],
+      ["practice", "waiting"],
+      ["recall", "waiting"],
+      ["mini", "unwritten"],
+      ["capstone", "unwritten"],
+    ]);
+    const firstModule = mapModules(NO_STANDING)[0].module.id;
+    const s: Standing = { ...mastered([first], learnt, 1), closing: { modules: new Map([[firstModule, null]]), tracks: new Map() } };
+    expect(conceptDetail(idea, s)!.stages).toEqual([
+      { id: "theory", state: "passed", at: null },
+      { id: "practice", state: "passed", at: learnt },
+      { id: "recall", state: "climbing", passed: 1, from: new Date(learnt.getTime() + 3 * DAY) },
+      { id: "mini", state: "open" },
+      { id: "capstone", state: "unwritten" },
+    ]);
+    expect(conceptDetail(idea, s)!.lessonState).toBe("complete");
   });
 
   it("gives a mastered idea's chance of recall and its next review, and nothing before it is mastered", () => {
