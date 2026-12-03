@@ -1,7 +1,8 @@
-import { Definition, Example, Gap, Picture } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
-import { Question } from "@/components/lesson/question";
 import { Tex, TexBlock } from "@/components/maths/tex";
+import { Slot } from "@/components/lesson/slot";
+import { PrimeSieve } from "@/components/viz/prime-sieve";
 
 type TreeNode = { value: number; x: number; y: number; prime?: boolean };
 
@@ -89,9 +90,7 @@ export default function Body() {
         <Tex>{"1 \\times 1 \\times 2 \\times 3"}</Tex> and so on for ever. Leaving it out is what makes the theorem
         below true.
       </p>
-      <Question id="pr-which-prime" hints={["Try dividing each by 3, then by 7.", "Only one has no divisor between 2 and itself."]}>
-        <p>Which of these is prime?</p>
-      </Question>
+      <Slot id="pr-which-prime" />
       <p>
         To test whether a number <Tex>{"n"}</Tex> is prime, you do not need to try every number below it. If{" "}
         <Tex>{"n = a \\times b"}</Tex>, then <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex> cannot both be bigger than{" "}
@@ -105,9 +104,14 @@ export default function Body() {
           97, so 97 is prime. Four divisions instead of ninety-five.
         </p>
       </Example>
-      <Question id="pr-test-limit" hints={["Between which two whole numbers is the square root of 211?", "Which is the largest prime up to there?"]}>
-        <p>To test whether 211 is prime, what is the largest prime you need to try as a divisor?</p>
-      </Question>
+      <Interactive name="Sieve">
+        <p className="text-body text-ink-secondary">
+          The sieve of Eratosthenes finds every prime up to 100 without a single division. Run it a round at a time, and
+          notice when it can stop.
+        </p>
+        <PrimeSieve />
+      </Interactive>
+      <Slot id="pr-test-limit" />
 
       <h2 className="text-h4">The building blocks</h2>
       <p>
@@ -135,17 +139,13 @@ export default function Body() {
         is proved in the number theory module. It is what makes the primes the atoms of arithmetic: a number&apos;s
         prime factorisation is like a fingerprint, and it tells you everything about which numbers divide it.
       </p>
-      <Question id="pr-largest-factor" hints={["Try 7 first.", "Then split what is left."]}>
-        <p>What is the largest prime factor of 1,001?</p>
-      </Question>
+      <Slot id="pr-largest-factor" />
       <p>
         Here is the fingerprint at work. Every divisor of <Tex>{"72 = 2^3 \\times 3^2"}</Tex> is built from the same
         primes, using some of them, so every divisor is <Tex>{"2^i \\times 3^j"}</Tex> with <Tex>{"i"}</Tex> from 0 to 3
         and <Tex>{"j"}</Tex> from 0 to 2. By uniqueness, different choices give different divisors.
       </p>
-      <Question id="pr-divisors" hints={["How many choices are there for the power of 2? For the power of 3?", "Each pair of choices gives one divisor."]}>
-        <p>How many positive divisors does 72 have, counting 1 and 72?</p>
-      </Question>
+      <Slot id="pr-divisors" />
 
       <h2 className="text-h4">The primes never run out</h2>
       <p>
@@ -165,11 +165,7 @@ export default function Body() {
           we started with.
         </p>
       </Definition>
-      <Question id="pr-euclid-number" hints={["Multiply first, then add.", "2 × 3 × 5 × 7 = 210."]}>
-        <p>
-          Run the argument with the list 2, 3, 5 and 7. What is <Tex>{"N"}</Tex>?
-        </p>
-      </Question>
+      <Slot id="pr-euclid-number" />
       <Gap>
         <p>
           The proof does not say that <Tex>{"N"}</Tex> itself is prime, only that its prime factors are new. Often it is
@@ -210,33 +206,17 @@ export default function Body() {
         </TexBlock>
         <p>The last remainder before 0 is 120, as before, in four divisions and with no factorising.</p>
       </Example>
-      <Question id="pr-gcd" hints={["Start with 252 mod 198.", "Keep replacing the pair by the smaller number and the remainder."]}>
-        <p>
-          Use Euclid&apos;s algorithm to find <Tex>{"\\gcd(252, 198)"}</Tex>.
-        </p>
-      </Question>
+      <Slot id="pr-gcd" />
       <p>
         Why does it work? The division theorem gives <Tex>{"a = qb + r"}</Tex>. The whole algorithm rests on one step:
         the pair <Tex>{"(a, b)"}</Tex> and the pair <Tex>{"(b, r)"}</Tex> have the same gcd. The remainders get smaller
         every time, so the algorithm must reach 0.
       </p>
-      <Question id="pr-why-euclid" hints={["Write r in terms of a, b and q.", "What does a number dividing a and b do to a − qb?"]}>
-        <p>
-          Why do <Tex>{"(a, b)"}</Tex> and <Tex>{"(b, r)"}</Tex> have the same greatest common divisor?
-        </p>
-      </Question>
-      <Question id="pr-ratio" hints={["Find the gcd of 4,032 and 3,024 with Euclid.", "Divide both by it."]}>
-        <p>
-          A phone photo is 4,032 by 3,024 pixels. Written in simplest form as <Tex>{"a : b"}</Tex>, what is{" "}
-          <Tex>{"a"}</Tex>?
-        </p>
-      </Question>
+      <Slot id="pr-why-euclid" />
       <p>
         In Python, each step of Euclid is a single <Code>%</Code>.
       </p>
-      <Question id="pr-python" hints={["Work out each remainder in turn.", "Each line uses the numbers from the line before."]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="pr-python" />
 
       <h2 className="text-h4">What this opens</h2>
       <p>

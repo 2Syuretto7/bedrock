@@ -1,34 +1,41 @@
 /**
- * What the tutor reads of a lesson: its text, in order, with each question
- * where it stands, and each question's own prompt and hints.
+ * What the tutor reads of a lesson: its text, in order, and where its
+ * practice questions sit.
  *
  * Axiom's lessons are Markdown, so its tutor reads the source. Bedrock's are
  * pages written in React (content/lessons/<id>/body.tsx), so this walks the
  * page's element tree on the server and writes it out as plain Markdown:
  * headings, paragraphs, code, formulas, tables and blocks. It never calls a
- * client component; a question is found by its id, from the lesson's spec,
- * and its prompt is the text inside it. Answers are never in the page, so
- * none can be here: they stay in content/lessons/<id>/key.ts.
+ * client component. Questions are not in the page, only the `<Slot>`s they
+ * are served into, so no answer can be here: they stay in the lesson's bank.
  */
 import { Fragment, isValidElement, type ReactElement, type ReactNode } from "react";
 import { Aside, Definition, Example, Gap, Interactive, Picture, Table, Task, WideTable } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { RunningYourCode } from "@/components/lesson/running-your-code";
 import { Tex, TexBlock } from "@/components/maths/tex";
-import type { LessonSpec, QuestionSpec } from "@/content/types";
-
-export type QuestionText = {
-  /** The prompt as the page shows it, with any code and options from the spec. */
-  prompt: string;
-  /** The hints the page gives one at a time; never the answer. */
-  hints: string[];
-};
+import { Slot } from "@/components/lesson/slot";
+import { LESSONS } from "@/content/lessons";
+import { BODIES } from "@/content/lessons/bodies";
+import type { LessonSpec } from "@/content/types";
 
 export type LessonText = {
-  /** The whole lesson as Markdown, questions included where they stand. */
+  /** The whole lesson as Markdown. */
   body: string;
-  questions: Map<string, QuestionText>;
+  /** The slots its practice questions are served into, in reading order. */
+  slots: string[];
+  /** The same, with each slot marked, so a learner's own questions can be put in place (`lessonTextWith`). */
+  marked: string;
 };
+
+/** Where a slot sits in `marked`: its id between two of these. */
+const MARK = "\u0001";
+const SLOT_NOTE = "(Practice questions on the ideas so far sit here.)";
+
+/** The lesson's text with what sits at each slot: the learner's questions there, or a note that questions sit there. */
+export function lessonTextWith(text: LessonText, at: (slot: string) => string | null): string {
+  return text.marked.replace(new RegExp(`${MARK}([^${MARK}]+)${MARK}`, "g"), (_, slot: string) => at(slot) ?? SLOT_NOTE);
+}
 
 type Props = Record<string, unknown> & { children?: ReactNode };
 
@@ -49,36 +56,9 @@ const squash = (text: string) => text.replace(/\n{3,}/g, "\n\n").trim();
 
 const fence = (code: string, language = "python") => `\n\n\`\`\`${language}\n${code.replace(/\n+$/, "")}\n\`\`\`\n\n`;
 
-/** Plain text with `code` between backticks, as the spec writes options and hints. */
-const plain = (text: string) => text;
-
-/** The question as the tutor reads it: the prompt the page gives, then the spec's code and options. */
-function questionPrompt(spec: QuestionSpec, prompt: string): string {
-  const parts = [prompt.trim()];
-  if (spec.kind !== "code" && "code" in spec && spec.code) parts.push(fence(spec.code).trim());
-  if (spec.kind === "choice") {
-    parts.push(`Options:\n${spec.options.map((option, index) => `${index + 1}. ${plain(option)}`).join("\n")}`);
-  }
-  if (spec.kind === "code") {
-    parts.push(`Starter code (${spec.fileName}):${fence(spec.starterCode)}`.trim());
-    parts.push(`The tests the code must pass:${fence(spec.tests)}`.trim());
-  }
-  return parts.filter(Boolean).join("\n\n");
-}
-
-const KIND_LABEL: Record<QuestionSpec["kind"], string> = {
-  number: "a number",
-  expression: "a formula",
-  choice: "choose one",
-  output: "what the code prints",
-  code: "write the code",
-};
-
 export function lessonText(lesson: LessonSpec, Body: () => ReactNode): LessonText {
-  const questions = new Map<string, QuestionText>();
-  const byId = new Map(lesson.questions.map((question, index) => [question.id, { question, number: index + 1 }]));
+  const slots: string[] = [];
   const tries = new Map((lesson.tries ?? []).map((item) => [item.id, item]));
-  const total = lesson.questions.length;
 
   function walk(node: ReactNode, inPre = false): string {
     if (node === null || node === undefined || typeof node === "boolean") return "";
@@ -129,15 +109,11 @@ export function lessonText(lesson: LessonSpec, Body: () => ReactNode): LessonTex
 
     if (type === Fragment) return walk(children, inPre);
 
-    // A question, or code to try, is found by its id in the lesson's spec.
+    // Where practice questions are served, and code to try, found by id.
     const id = typeof props.id === "string" ? props.id : null;
-    const found = id ? byId.get(id) : undefined;
-    if (id && found) {
-      const prompt = squash(walk(children));
-      const hints = Array.isArray(props.hints) ? props.hints.filter((h): h is string => typeof h === "string") : [];
-      const full = questionPrompt(found.question, prompt);
-      questions.set(id, { prompt: full, hints });
-      return `\n\n<question number="${found.number}" of="${total}" kind="${KIND_LABEL[found.question.kind]}">\n${full}\n</question>\n\n`;
+    if (type === Slot && id) {
+      slots.push(id);
+      return `\n\n${MARK}${id}${MARK}\n\n`;
     }
     const tried = id ? tries.get(id) : undefined;
     if (tried) {
@@ -173,6 +149,21 @@ export function lessonText(lesson: LessonSpec, Body: () => ReactNode): LessonTex
     return walk(children, inPre);
   }
 
-  const body = squash(walk(Body()));
-  return { body, questions };
+  const marked = squash(walk(Body()));
+  const text = { body: "", slots, marked };
+  return { ...text, body: lessonTextWith(text, () => null) };
+}
+
+/** Each lesson's text is the same for every request, so it is read once per server. */
+const texts = new Map<string, LessonText>();
+
+export function lessonTextOf(lessonId: string): LessonText | null {
+  const cached = texts.get(lessonId);
+  if (cached) return cached;
+  const lesson = Object.hasOwn(LESSONS, lessonId) ? LESSONS[lessonId] : null;
+  const Body = Object.hasOwn(BODIES, lessonId) ? BODIES[lessonId] : null;
+  if (!lesson || !Body) return null;
+  const text = lessonText(lesson, Body as () => ReactNode);
+  texts.set(lessonId, text);
+  return text;
 }

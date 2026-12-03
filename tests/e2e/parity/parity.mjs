@@ -23,19 +23,47 @@ export const PAGES = {
   home: { axiom: "/", bedrock: "/", signedIn: true },
   signIn: { axiom: "/sign-in", bedrock: "/sign-in", signedIn: false },
   settings: { axiom: "/settings", bedrock: "/settings", signedIn: true },
-  map: { axiom: "/map", bedrock: "/map", signedIn: true },
+  // What the Map and an idea's page show depends on where the learner stands, so these two are
+  // measured before anything is learnt (tests/e2e/fresh.spec.ts), as Axiom's baseline is.
+  map: { axiom: "/map", bedrock: "/map", signedIn: true, fresh: true },
   // The first idea of each, ready to learn, building on nothing.
-  concept: { axiom: "/map/f1.counting", bedrock: "/map/py.program", signedIn: true },
+  concept: { axiom: "/map/f1.counting", bedrock: "/map/py.program", signedIn: true, fresh: true },
   portfolio: { axiom: "/portfolio", bedrock: "/portfolio", signedIn: true },
-  lesson: { axiom: "/lessons/f1.counting", bedrock: "/lab/mean-of-a-list", signedIn: true },
-  // The tutor on a lesson, shown as it stays between pages: Axiom's panel, Bedrock's Tutor tab.
+  // The first lesson of each, with its questions in the flow: the fresh project leaves Bedrock's open.
+  lesson: { axiom: "/lessons/f1.counting", bedrock: "/lab/py-first-program", signedIn: true },
+  // The tutor on a lesson, open as it stays between pages.
   tutor: {
     axiom: "/lessons/f1.counting",
-    bedrock: "/lab/mean-of-a-list",
+    bedrock: "/lab/py-first-program",
     signedIn: true,
     session: { axiom: { "axiom.tutor.open": "1" }, bedrock: { "bedrock.tutor.open": "1" } },
   },
 };
+
+/** Pixel values may differ by rounding only. */
+function same(a, b) {
+  if (a === b) return true;
+  const px = /^(-?[\d.]+)px$/;
+  const [ma, mb] = [a.match(px), b.match(px)];
+  return Boolean(ma && mb && Math.abs(Number(ma[1]) - Number(mb[1])) <= 0.05);
+}
+
+/** Every element and style in which Bedrock differs from Axiom's baseline, in words. */
+export function differences(expected, actual) {
+  const out = [];
+  for (const [id, styles] of Object.entries(expected)) {
+    if (!styles) continue;
+    const mine = actual[id];
+    if (!mine) {
+      out.push(`${id}: not found in Bedrock`);
+      continue;
+    }
+    for (const [prop, value] of Object.entries(styles)) {
+      if (!same(mine[prop] ?? "", value)) out.push(`${id} ${prop}: Axiom ${value}, Bedrock ${mine[prop]}`);
+    }
+  }
+  return out;
+}
 
 /** Sets a page's session storage before it loads, for a page that opens with the tutor open. */
 export function openSession(values) {
@@ -247,8 +275,24 @@ export const ELEMENTS = [
     props: ["paddingTop", "paddingBottom", "paddingLeft", "borderTopWidth", "borderTopStyle", "borderLeftWidth", ...FILL],
   },
   { id: "question label", page: "lesson", axiom: ".lesson-frame > p.font-mono >> nth=0", bedrock: ".lesson-frame[data-question] h3 >> nth=0", props: [...TYPE, ...INK] },
-  // The tutor's conversation. Axiom opens it from a round launcher into a panel with a
-  // header; Bedrock shows it as a tab, so only what is inside is compared.
+  // The tutor, opened from the Tutor tab in the top bar: a panel beside the page on a laptop,
+  // a sheet over it below.
+  {
+    id: "tutor panel",
+    page: "tutor",
+    axiom: "[data-testid=tutor-panel]",
+    bedrock: "[data-testid=tutor-panel]",
+    props: ["width", "height", "borderTopWidth", "borderLeftWidth", "borderTopStyle", "borderLeftStyle", ...FILL],
+  },
+  { id: "tutor header", page: "tutor", axiom: "[data-testid=tutor-panel] header", bedrock: "[data-testid=tutor-panel] header", props: [...FRAME, ...RULE_BELOW] },
+  { id: "tutor title", page: "tutor", axiom: "[data-testid=tutor-panel] h2", bedrock: "[data-testid=tutor-panel] h2", props: [...TYPE, ...INK] },
+  {
+    id: "tutor close",
+    page: "tutor",
+    axiom: "[data-testid=tutor-panel] header button",
+    bedrock: "[data-testid=tutor-panel] header button",
+    props: ["width", "height", "color", "borderTopLeftRadius"],
+  },
   {
     id: "tutor mode line",
     page: "tutor",
@@ -297,6 +341,7 @@ export const GAPS = [
   { id: "section label to content", page: "settings", from: "section label", to: "segmented option" },
   { id: "lesson eyebrow to title", page: "lesson", from: "lesson eyebrow", to: "lesson title" },
   { id: "lesson title to dek", page: "lesson", from: "lesson title", to: "lesson dek" },
+  { id: "tutor header to mode line", page: "tutor", from: "tutor header", to: "tutor mode line" },
   { id: "map eyebrow to title", page: "map", from: "map eyebrow", to: "map title" },
   { id: "map title to description", page: "map", from: "map title", to: "map description" },
   { id: "map description to badge", page: "map", from: "map description", to: "badge" },

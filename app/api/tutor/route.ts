@@ -6,6 +6,8 @@ import { renderMarkdown } from "@/lib/markdown";
 import { CODE_LIMIT, MESSAGE_LIMIT, type TutorEvent } from "@/lib/tutor/events";
 import { placeTutor, tutorAvailable, tutorRefusal, TutorNotFound, UNCONFIGURED } from "@/lib/tutor/app";
 import { loadThread, saveTurn } from "@/lib/tutor/store";
+import { db } from "@/lib/db";
+import { noteTutorHint, type AppDb } from "@/lib/learn/store";
 import { tutorTurn } from "@/lib/tutor/tutor";
 
 /** A hint is drafted, checked and sometimes redrafted before it is sent. */
@@ -17,6 +19,7 @@ const bodySchema = z.object({
   scope: z.discriminatedUnion("kind", [
     z.object({ kind: z.literal("question"), lessonId: id, questionId: id }),
     z.object({ kind: z.literal("lesson"), lessonId: id }),
+    z.object({ kind: z.literal("capstone"), capstoneId: id, partId: id }),
   ]),
   message: z.string().trim().min(1).max(MESSAGE_LIMIT),
   /** A code question's code as it stands in the editor. */
@@ -108,6 +111,10 @@ export async function POST(request: Request) {
           { content: result.reply, hintLevel: result.hintLevel, leakCheck: result.leakCheck },
           now,
         );
+        // A hint from the tutor costs credit, as one from the Hint button does.
+        if (scope.kind === "question" && result.hintLevel) {
+          await noteTutorHint(db() as unknown as AppDb, scope.questionId, result.hintLevel);
+        }
         send({
           type: "done",
           id: saved.id,

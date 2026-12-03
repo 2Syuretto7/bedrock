@@ -1,0 +1,122 @@
+/**
+ * Short ways to write bank generators, so each one is its question and
+ * little else: quick() for a timed fluency question, slow() for an untimed
+ * reasoning one, and builders for each kind of answer. The content tests
+ * check every generator against real Python (tests/unit/bank.test.ts).
+ * proof() writes a proof question, graded against its rubric.
+ */
+import { CRITERIA } from "@/engine/assess/rubric";
+import type { Anchor, CodeItem, Generator, QuickItem, RubricLine, WrittenItem } from "@/engine/learn/items";
+import type { Rng } from "@/engine/review/random";
+import type { ReviewRun } from "@/engine/review/types";
+import type { Form } from "@/engine/assess/expression-forms";
+
+type Base = { id: string; concept: string; slot: string; difficulty?: number; version?: string };
+
+/** A quick question: fluency, timed against a target, 45 seconds unless said otherwise. */
+export function quick(b: Base & { seconds?: number; make: (rng: Rng) => QuickItem }): Generator {
+  return { mode: "fluency", difficulty: 0, seconds: 45, version: "1", ...b };
+}
+
+/** A slow question: reasoning, untimed. */
+export function slow(b: Base & { make: (rng: Rng) => QuickItem | CodeItem }): Generator {
+  return { mode: "reasoning", difficulty: 0.5, version: "1", ...b };
+}
+
+/** Why the answer is right, and up to three hints that never give it away. */
+type Words = { explanation: string; hints: string[] };
+type Checked = { code?: string; run?: ReviewRun; check?: string };
+
+const extras = ({ run, check }: Checked) => ({ ...(run ? { run } : {}), ...(check ? { check } : {}) });
+
+/** Read the code and type exactly what it prints. */
+export function output(code: string, expected: string, w: Words, prompt = "What does this program print?"): QuickItem {
+  return { prompt, question: { kind: "output", code }, key: { kind: "output", expected }, ...w };
+}
+
+/** A number for an answer; with code, `run` says how a real run checks it, and otherwise `check` works it out another way. */
+export function number(prompt: string, value: number, w: Words & Checked): QuickItem {
+  const { code, run, check, explanation, hints } = w;
+  return {
+    prompt,
+    question: code ? { kind: "number", code } : { kind: "number" },
+    key: { kind: "number", value },
+    explanation,
+    hints,
+    ...extras({ run, check }),
+  };
+}
+
+/** One right option among two or three wrong ones, in a random order. Options are plain text with `code`. */
+export function choice(rng: Rng, prompt: string, right: string, wrong: string[], w: Words & Checked): QuickItem {
+  const others = [...new Set(wrong.filter((o) => o !== right))].slice(0, 3);
+  if (others.length < 2) throw new Error(`A choice needs two wrong options besides ${right}`);
+  const options = rng.shuffle([right, ...others]);
+  const { code, run, check, explanation, hints } = w;
+  return {
+    prompt,
+    question: code ? { kind: "choice", options, code } : { kind: "choice", options },
+    key: { kind: "choice", correct: options.indexOf(right), options: options.length },
+    explanation,
+    hints,
+    ...extras({ run, check }),
+  };
+}
+
+/**
+ * A maths answer, typed in the maths field and compared as an expression.
+ * `check` is a Python expression for it: a number, or for algebra the same
+ * expression in its single-letter unknowns, which the tests compare at
+ * several points. `form` says how it must be written, such as "expanded".
+ */
+export function expression(prompt: string, expected: string, w: Words & { check?: string; form?: Form }): QuickItem {
+  const { check, form, explanation, hints } = w;
+  return {
+    prompt,
+    question: { kind: "expression" },
+    key: form ? { kind: "expression", expected, form } : { kind: "expression", expected },
+    explanation,
+    hints,
+    ...extras({ check }),
+  };
+}
+
+/** A linear expression for LaTeX, such as 3x-12 or -x+5, with terms that are 0 left out. */
+export function linear(coefficient: number, unknown: string, constant: number): string {
+  const lead = coefficient === 0 ? "" : coefficient === 1 ? unknown : coefficient === -1 ? `-${unknown}` : `${coefficient}${unknown}`;
+  if (constant === 0) return lead || "0";
+  if (!lead) return String(constant);
+  return `${lead}${constant < 0 ? "-" : "+"}${Math.abs(constant)}`;
+}
+
+/** A program to write, marked by its tests in the browser. */
+export function program(
+  prompt: string,
+  task: { fileName: string; starterCode: string; tests: string },
+  solution: string,
+  hints: string[],
+): CodeItem {
+  return { prompt, question: { kind: "code", ...task }, solution, hints };
+}
+
+/**
+ * A proof to write, graded against its rubric by the AI grader, as in Axiom.
+ * The rubric picks two to six of the shared criteria (engine/assess/rubric.ts)
+ * and says what full marks look like on this question; the learner sees only
+ * the criteria's names. The anchors are example answers with the marks they
+ * should get, never shown to the grader.
+ */
+export function proof(
+  prompt: string,
+  p: { rubric: RubricLine[]; solution: string; alternatives?: string[]; anchors: Anchor[]; hints: string[] },
+): WrittenItem {
+  return {
+    prompt,
+    question: { kind: "written", genre: "proof", criteria: p.rubric.map((r) => CRITERIA.proof[r.criterion]?.label ?? r.criterion) },
+    rubric: p.rubric,
+    solution: p.solution,
+    alternatives: p.alternatives ?? [],
+    anchors: p.anchors,
+    hints: p.hints,
+  };
+}

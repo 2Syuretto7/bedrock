@@ -1,19 +1,20 @@
 /**
  * The Map's view of the curriculum, as Axiom's: every idea in the order it
  * is taught, where the learner stands with it, what it builds on and what it
- * opens the way to. Pure: it reads the content and a learner's progress, and
- * the pages load the progress.
+ * opens the way to. Pure: it reads the content and a learner's standing,
+ * and the pages load the standing (lib/learn/map-state.ts).
  */
 import { allModules, moduleOf, SEQUENCE } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
 import type { Concept, LessonSpec, Module, Track } from "@/content/types";
-import { DAY, memoryNow, type Memory } from "@/engine/review/memory";
-import type { LessonProgress } from "@/lib/progress";
+import { dueAt, isSolid, MASTERY, memoryNow, type ConceptProgress } from "@/engine/learn/mastery";
 
 /**
- * Where the learner stands with an idea, in Axiom's words: mastered once
- * every question of the lesson that teaches it is solved, and due for
- * review once its predicted recall has faded to 90 per cent.
+ * Where the learner stands with an idea, in Axiom's words and by its rules:
+ * mastered once the mastery model says so, due for review once its
+ * predicted recall has faded to 90 per cent, learning once its lesson is
+ * started or it has been practised, and ready once every idea it builds on
+ * is mastered and still remembered.
  */
 export type ConceptStatus = "mastered" | "review" | "learning" | "ready" | "locked";
 
@@ -35,16 +36,15 @@ export const STATUS_SHORT: Record<ConceptStatus, string> = {
   locked: "Locked",
 };
 
-/** Recall at or below this is due for review, as in Axiom: on the FSRS curve, after S days. */
-export const REVIEW_AT = 0.9;
+/** Where the learner stands: each idea's progress, which lessons are started, and when it is read. */
+export type Standing = {
+  progress: Map<string, ConceptProgress>;
+  lessons: Map<string, "started" | "completed">;
+  now: Date;
+};
 
-/** Each idea's memory and the moment it is read at, once the learner has practised it. */
-export type Recall = { memories: Map<string, Memory>; now: Date };
-
-/** When an idea's recall falls to the review line: S days after it was last practised. */
-export const dueAt = (memory: Memory) => new Date(memory.lastReviewedAt.getTime() + memory.stability * DAY);
-
-export type Progress = Record<string, LessonProgress>;
+/** No progress at all: every idea as it stands before the first lesson. */
+export const NO_STANDING: Standing = { progress: new Map(), lessons: new Map(), now: new Date(0) };
 
 type Taught = { concept: Concept; lesson: LessonSpec };
 
@@ -61,20 +61,13 @@ function taught(): Map<string, Taught> {
   return index;
 }
 
-export function conceptStatus(id: string, progress: Progress, recall?: Recall): ConceptStatus {
+export function conceptStatus(id: string, s: Standing): ConceptStatus {
+  const p = s.progress.get(id);
+  if (p?.masteredAt) return memoryNow(p.memory, s.now) <= MASTERY.reviewAt ? "review" : "mastered";
   const entry = taught().get(id);
   if (!entry) return "locked";
-  const state = progress[entry.lesson.id]?.state;
-  if (state === "done") {
-    const memory = recall?.memories.get(id);
-    return memory && memoryNow(memory, recall!.now) <= REVIEW_AT ? "review" : "mastered";
-  }
-  if (state === "started") return "learning";
-  const ready = entry.lesson.requires.every((needed) => {
-    const before = taught().get(needed);
-    return before !== undefined && progress[before.lesson.id]?.state === "done";
-  });
-  return ready ? "ready" : "locked";
+  if (s.lessons.has(entry.lesson.id) || (p && p.fluencyAttempts + p.reasoningAttempts > 0)) return "learning";
+  return entry.lesson.requires.every((needed) => isSolid(s.progress.get(needed), s.now)) ? "ready" : "locked";
 }
 
 /**
@@ -98,7 +91,7 @@ export type MapConcept = {
 export type MapModule = { module: Module; track: Track; concepts: MapConcept[] };
 
 /** The modules with written lessons, in the order they are taught, each with its ideas. */
-export function mapModules(progress: Progress, recall?: Recall): MapModule[] {
+export function mapModules(s: Standing): MapModule[] {
   const order = (module: Module) => {
     const first = module.lessons.map((id) => SEQUENCE.indexOf(id)).filter((i) => i >= 0);
     return first.length > 0 ? Math.min(...first) : SEQUENCE.length;
@@ -116,7 +109,7 @@ export function mapModules(progress: Progress, recall?: Recall): MapModule[] {
             title: concept.title,
             subject: subjectOf(track, module),
             lessonId: id,
-            status: conceptStatus(concept.id, progress, recall),
+            status: conceptStatus(concept.id, s),
           })),
         );
       return { module, track, concepts };
@@ -126,9 +119,9 @@ export function mapModules(progress: Progress, recall?: Recall): MapModule[] {
 export type Connection = { id: string; title: string; status: ConceptStatus };
 
 /** An idea's memory as Axiom's concept page shows it, once mastered: recall today and the next review. */
-function memoryOf(memory: Memory | undefined, recall: Recall | undefined) {
-  if (!memory || !recall) return { recall: null, nextReview: null };
-  return { recall: memoryNow(memory, recall.now), nextReview: dueAt(memory) };
+function memoryOf(p: ConceptProgress | undefined, now: Date) {
+  if (!p?.masteredAt || !p.memory) return { recall: null, nextReview: null };
+  return { recall: memoryNow(p.memory, now), nextReview: dueAt(p.memory) };
 }
 
 export type ConceptDetail = MapConcept & {
@@ -151,7 +144,7 @@ export type ConceptDetail = MapConcept & {
   related: (Connection & { direction: "from" | "to" })[];
 };
 
-export function conceptDetail(id: string, progress: Progress, recall?: Recall): ConceptDetail | null {
+export function conceptDetail(id: string, s: Standing): ConceptDetail | null {
   const all = taught();
   const entry = all.get(id);
   if (!entry) return null;
@@ -159,17 +152,17 @@ export function conceptDetail(id: string, progress: Progress, recall?: Recall): 
   if (!place) return null;
   const connection = (other: string): Connection | null => {
     const found = all.get(other);
-    return found ? { id: other, title: found.concept.title, status: conceptStatus(other, progress, recall) } : null;
+    return found ? { id: other, title: found.concept.title, status: conceptStatus(other, s) } : null;
   };
   const lessons = Object.values(LESSONS);
-  const status = conceptStatus(id, progress, recall);
+  const status = conceptStatus(id, s);
   return {
     id,
     title: entry.concept.title,
     subject: subjectOf(place.track, place.module),
     lessonId: entry.lesson.id,
     status,
-    ...memoryOf(status === "mastered" || status === "review" ? recall?.memories.get(id) : undefined, recall),
+    ...memoryOf(s.progress.get(id), s.now),
     module: place.module,
     track: place.track,
     lesson: entry.lesson,

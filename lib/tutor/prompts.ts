@@ -56,23 +56,29 @@ Set gives_answer to true if the draft states, confirms or strongly implies the a
 export type QuestionMaterial = {
   /** What the page shows: the prompt, any code, the options, or a code question's starter code and tests. */
   prompt: string;
-  kind: "number" | "expression" | "choice" | "output" | "code";
-  /** A quick question's key; null for a code question, which its tests mark. */
+  kind: "number" | "expression" | "choice" | "output" | "code" | "written";
+  /** A quick question's key; null for a code question, which its tests mark, or a proof, which its rubric does. */
   key: AnswerKey | null;
   /** A choice question's options, as the page shows them. */
   options?: string[];
-  /** The explanation of a quick question, or the reference solution of a code question. */
+  /** The explanation of a quick question, or the reference solution of a code question or a proof. */
   solution: string;
   /** A code question's starter code. */
   starterCode?: string;
+  /** A proof's rubric: what it is marked on, and what full marks look like. */
+  rubric?: string[];
   hints: string[];
 };
 
 const fence = (code: string, language = "python") => `\`\`\`${language}\n${code.replace(/\n+$/, "")}\n\`\`\``;
 
 /** The answer key in words, for the tutor and the leak check. Never shown to the learner. */
-export function describeKey(q: Pick<QuestionMaterial, "key" | "options" | "solution" | "kind">): string {
+export function describeKey(q: Pick<QuestionMaterial, "key" | "options" | "solution" | "kind" | "rubric">): string {
   const key = q.key;
+  if (q.kind === "written") {
+    const rubric = q.rubric?.length ? `\nIt is marked on:\n${q.rubric.map((r) => `- ${r}`).join("\n")}` : "";
+    return `The learner writes a proof, graded against a rubric by a grader.${rubric}\nA reference proof:\n${q.solution.trim()}`;
+  }
   if (!key) return `The learner writes code until every test passes. A reference solution:\n${fence(q.solution)}`;
   switch (key.kind) {
     case "number":
@@ -93,6 +99,8 @@ export type CodeAttempt = { kind: "code"; passed: number; total: number; code: s
 /** A learner's answer in words, for the tutor. */
 export function describeAnswer(answer: Answer | CodeAttempt, options?: string[]): string {
   switch (answer.kind) {
+    case "written":
+      return `\n${answer.text.trim()}\n`;
     case "number":
       return answer.text;
     case "expression":
@@ -122,7 +130,7 @@ export function questionContext(q: QuestionMaterial, lesson: LessonMaterial | nu
   parts.push(
     `<question label="${label}" kind="${q.kind}">\n${q.prompt.trim()}\n</question>`,
     `<answer_key confidential="true">\n${describeKey(q)}\n</answer_key>`,
-    `<worked_solution confidential="true">\n${(q.key ? q.solution : fence(q.solution)).trim()}\n</worked_solution>`,
+    `<worked_solution confidential="true">\n${(q.kind === "code" ? fence(q.solution) : q.solution).trim()}\n</worked_solution>`,
   );
   if (q.hints.length)
     parts.push(`<authored_hints>\n${q.hints.map((h, i) => `${i + 1}. ${h}`).join("\n")}\n</authored_hints>`);

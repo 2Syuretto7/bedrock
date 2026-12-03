@@ -1,7 +1,8 @@
-import { Definition, Example, Gap, Table } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Table } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
-import { CodeQuestion, TryIt } from "@/components/lesson/code-question";
-import { Question } from "@/components/lesson/question";
+import { TryIt } from "@/components/lesson/code-question";
+import { Slot } from "@/components/lesson/slot";
+import { MethodChain } from "@/components/viz/method-chain";
 
 /** Python 2, lesson 4: methods, the everyday string methods, and in. */
 export default function Body() {
@@ -28,18 +29,14 @@ export default function Body() {
       <TryIt id="me-try-methods">
         <p>Run it. Then try title.capitalize() and title.swapcase().</p>
       </TryIt>
-      <Question id="me-case" hints={["upper and lower change letters only.", "Does replace change s itself?"]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="me-case" />
       <Gap>
         <p>
           Forgetting the brackets does not call the method. Python treats <Code>name.upper</Code> as the method itself,
           a value like any other, and carries on without an error, which makes this slip easy to miss.
         </p>
       </Gap>
-      <Question id="me-brackets" hints={["What makes a function run?", "Without brackets, what is name.upper?"]}>
-        <p>What happens when this runs?</p>
-      </Question>
+      <Slot id="me-brackets" />
 
       <h2 className="text-h4">A toolbox for text</h2>
       <p>These are the string methods you will use most. Each gives back a new value and leaves the string alone.</p>
@@ -57,21 +54,14 @@ export default function Body() {
           [<Code key="m">isdigit()</Code>, "Whether every character is a digit", <Code key="e">&quot;42&quot;.isdigit()</Code>, <Code key="r">True</Code>],
         ]}
       />
-      <Question id="me-strip" hints={["strip removes whitespace from both ends.", "A new line counts as whitespace."]}>
-        <p>What does this print?</p>
-      </Question>
-      <Question id="me-search" hints={["Indexes count from 0.", "What does find give when the piece is missing?"]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="me-strip" />
 
       <h2 className="text-h4">Methods make new strings</h2>
       <p>
         Strings are immutable, so a method such as <Code>upper</Code> cannot change the string it is called on. It
         builds a new string and gives it back. If nothing keeps that new string, it is simply lost.
       </p>
-      <Question id="me-unchanged" hints={["Does the second line change word?", "Which line gives word a new value?"]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="me-unchanged" />
       <p>
         Because each method gives back a string, you can call another method straight on the result. A chain like this
         reads left to right, one step at a time, and is how most text cleaning is written.
@@ -82,9 +72,14 @@ raw.strip()                     # "Hello World"
 raw.strip().lower()             # "hello world"
 raw.strip().lower().replace(" ", "_")   # "hello_world"`}</CodeBlock>
       </Example>
-      <Question id="me-chain" hints={["Work left to right.", "strip first, then lower, then replace."]}>
-        <p>What does this print?</p>
-      </Question>
+      <Interactive name="A chain of methods">
+        <p className="text-body text-ink-secondary">
+          Build a chain a call at a time. Each call works on the string the last one gave back, and raw itself never
+          changes.
+        </p>
+        <MethodChain />
+      </Interactive>
+      <Slot id="me-chain" />
 
       <h2 className="text-h4">Is it in there?</h2>
       <p>
@@ -98,36 +93,15 @@ raw.strip().lower().replace(" ", "_")   # "hello_world"`}</CodeBlock>
           False.
         </p>
       </Definition>
-      <Question id="me-in" hints={["Look for each piece in the address.", "The third line searches the address in capitals."]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="me-in" />
       <p>
         Methods that start with <Code>is</Code> ask a question and give a bool. They make good guards: check that text
         is all digits before you <Code>int</Code> it, and a <Code>ValueError</Code> never happens.
       </p>
-      <Question id="me-digits" hints={["Is a point a digit?", "Does an empty string have any digits?"]}>
-        <p>What does this print?</p>
-      </Question>
+      <Slot id="me-digits" />
 
       <h2 className="text-h4">Write it</h2>
-      <CodeQuestion id="me-write-greet">
-        <p>
-          Set <Code>clean</Code> to the name without the spaces at its ends and with each word capitalised properly,
-          then print <Code>Hello, Ada Lovelace!</Code> from it.
-        </p>
-      </CodeQuestion>
-      <CodeQuestion id="me-write-extension">
-        <p>
-          Set <Code>extension</Code> to everything after the dot, using <Code>find</Code> and a slice, then print{" "}
-          <Code>Extension: safetensors</Code>. Another file name with one dot should work too.
-        </p>
-      </CodeQuestion>
-      <CodeQuestion id="me-write-vowels">
-        <p>
-          Set <Code>vowels</Code> to the number of vowels (a, e, i, o and u) in the title, counting capitals too, then
-          print <Code>Vowels: 10</Code> from it.
-        </p>
-      </CodeQuestion>
+      <Slot id="me-write-greet" />
 
       <h2 className="text-h4">What this opens</h2>
       <p>

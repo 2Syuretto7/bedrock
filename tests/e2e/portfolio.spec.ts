@@ -13,10 +13,10 @@ test("says what will be kept there, and leads back to Learn", async ({ page }) =
   await expect(empty.getByRole("link", { name: "Back to Learn" })).toHaveAttribute("href", "/");
 });
 
-test("is on the top bar, between Progress and Career", async ({ page, viewport }) => {
+test("is on the top bar, between the Map and Settings, as in Axiom", async ({ page, viewport }) => {
   test.skip((viewport?.width ?? 0) < 768, "Phones use Menu");
   await page.goto("/portfolio");
   const links = page.getByTestId("top-bar").getByRole("navigation", { name: "Main" }).getByRole("link");
-  await expect(links).toHaveText(["Lab", "Map", "Progress", "Portfolio", "Career", "Settings"]);
+  await expect(links).toHaveText(["Map", "Portfolio", "Settings"]);
   await expect(links.filter({ hasText: "Portfolio" })).toHaveAttribute("aria-current", "page");
 });

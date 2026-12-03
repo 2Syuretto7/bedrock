@@ -18,6 +18,8 @@ export type ReviewRun =
   | "error"
   /** The key's number is the line the error points to. */
   | "line"
+  /** The key's number is how many lines the code prints. */
+  | "lines"
   /** After the code runs, this Python expression equals the key's number. */
   | { value: string };
 

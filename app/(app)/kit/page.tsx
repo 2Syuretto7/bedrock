@@ -90,7 +90,7 @@ export default function KitPage() {
       </PageSection>
 
       <PageSection title="Links">
-        <ArrowLink href="/progress">See your progress</ArrowLink>
+        <ArrowLink href="/portfolio">See your portfolio</ArrowLink>
       </PageSection>
 
       <PageSection title="Inputs">

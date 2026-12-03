@@ -1,7 +1,9 @@
-import { Definition, Example, Gap, Picture, WideTable } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture, WideTable } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
-import { CodeQuestion, TryIt } from "@/components/lesson/code-question";
-import { Question } from "@/components/lesson/question";
+import { TryIt } from "@/components/lesson/code-question";
+import { Slot } from "@/components/lesson/slot";
+import { NameTrace } from "@/components/viz/name-trace";
+import { TRACE } from "@/lib/viz/programs";
 
 function TraceTable({ rows }: { rows: [string, string, string][] }) {
   return (
@@ -90,11 +92,7 @@ count = count + 1    # right side: 1 + 1, so count is now 2`}</CodeBlock>
         <Code>count = count + 1</Code>, and the same works for the other operators: <Code>-=</Code>, <Code>*=</Code>,{" "}
         <Code>/=</Code>, <Code>{"//="}</Code>.
       </p>
-      <Question id="var-update" hints={["Follow x line by line, writing its value after each.", "x -= 6 means x = x - 6."]}>
-        <p>
-          What is the value of <Code>x</Code> after this program runs?
-        </p>
-      </Question>
+      <Slot id="var-update" />
 
       <h2 className="text-h4">Tracing</h2>
       <p>
@@ -127,12 +125,14 @@ b = b - a`}</CodeBlock>
           so changing a afterwards leaves b alone.
         </p>
       </Gap>
-      <Question id="var-trace" hints={["Write down a and b after every line.", "Does b change when a is given a new value?"]}>
-        <p>What does this program print?</p>
-      </Question>
-      <Question id="var-swap" hints={["Trace it: what are a and b after the third line?", "Where did the 1 go?"]}>
-        <p>This program tries to swap a and b. What does it actually print?</p>
-      </Question>
+      <Interactive name="A trace">
+        <p className="text-body text-ink-secondary">
+          Run the program a line at a time. On each line the right side is worked out first, with the values the names
+          have then. Watch total when price changes.
+        </p>
+        <NameTrace program={TRACE} />
+      </Interactive>
+      <Slot id="var-trace" />
 
       <h2 className="text-h4">What a name may be</h2>
       <p>
@@ -142,49 +142,19 @@ b = b - a`}</CodeBlock>
         case, with underscores between words: <Code>learning_rate</Code>, <Code>max_steps</Code>. A good name says
         what the value means, not what kind of value it is.
       </p>
-      <Question id="var-names" hints={["Can a name start with a digit?", "What would Python make of a minus sign in the middle of a name?"]}>
-        <p>Which of these can be used as a variable name?</p>
-      </Question>
-      <Question id="var-name-error" hints={["Look closely at the capital letters."]}>
-        <p>What happens when this runs?</p>
-      </Question>
+      <Slot id="var-names" />
 
       <h2 className="text-h4">Write it</h2>
       <p>
         From here, the tests can look inside your program: they check the values your variables hold at the end, as well
         as what it prints.
       </p>
-      <CodeQuestion id="var-write-celsius">
-        <p>
-          A body temperature of 37 degrees Celsius. Set <Code>fahrenheit</Code> from <Code>celsius</Code>, using{" "}
-          <em>F = C × 9 / 5 + 32</em>, and print it. Do not type the answer in: if <Code>celsius</Code> changed, your
-          program should still be right.
-        </p>
-      </CodeQuestion>
-      <CodeQuestion id="var-write-swap">
-        <p>
-          Swap the values of <Code>a</Code> and <Code>b</Code>, so a ends up holding <Code>&quot;right&quot;</Code> and
-          b holds <Code>&quot;left&quot;</Code>. Use assignment, and no new text.
-        </p>
-      </CodeQuestion>
+      <Slot id="var-write-celsius" />
       <p>
         Python also has a neat way to do this in one line, <Code>a, b = b, a</Code>, which works out both values on the
         right before assigning either. You will see why it works when you meet tuples. Now the training update itself.
       </p>
-      <CodeQuestion id="var-write-steps">
-        <p>
-          A weight <Code>w</Code> starts at 2.0. Apply the update <Code>w = w - lr * grad</Code> three times, printing
-          w after each step. The gradient stays at 0.5 throughout. Look closely at the last number printed, and remember
-          what you learnt about floats.
-        </p>
-      </CodeQuestion>
-      <CodeQuestion id="var-write-digits">
-        <p>
-          Set <Code>ones</Code>, <Code>tens</Code>, <Code>hundreds</Code> and <Code>thousands</Code> to the digits of{" "}
-          <Code>n</Code>, using <Code>{"//"}</Code> and <Code>%</Code> on n rather than typing the digits. Dividing by 10
-          shifts every digit one place to the right, and <Code>% 10</Code> keeps only the last one.
-        </p>
-      </CodeQuestion>
+      <Slot id="var-write-steps" />
 
       <h2 className="text-h4">What this opens</h2>
       <p>

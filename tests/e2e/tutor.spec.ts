@@ -1,55 +1,26 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { OWNER_STATE, testDatabase } from "./support/owner";
+import { answer, laneFor, numberOf, openPractice, question, rightNumber, startQuestions, type Served } from "./support/practice";
 
 /**
- * The tutor, which behaves as Axiom's does, shown as a tab rather than a
- * floating button: from tablet width up it is the first tab of the output,
- * under the code editor, and on a phone its tab sits along the bottom of the
- * lesson. It talks freely about the lesson and about a solved question, and
- * gives hints only, never the answer, until a question is solved. The server
- * talks to a stand-in for the Anthropic API (tests/support/mock-anthropic.mjs).
- * There is no cap on the tutor.
+ * The tutor, which behaves as Axiom's does and sits where Axiom's does: a
+ * tab in the top bar, never a floating button, that opens a right-hand
+ * panel on a laptop (the page makes room for it) and a bottom sheet on a
+ * phone or tablet. It talks freely about the lesson and about a solved
+ * question, and gives hints only, never the answer, until a question is
+ * solved. The server talks to a stand-in for the Anthropic API
+ * (tests/support/mock-anthropic.mjs). There is no cap on the tutor.
  *
  * Each screen size works in its own lesson, so the conversations of tests
- * running side by side never meet. Nothing here answers a question in the
- * sequence, which the Map and the Learn button are tested on.
+ * running side by side never meet. The questions are the set served there,
+ * read from the test database (tests/e2e/support/practice.ts).
  */
 
 type Place = {
   lesson: string;
-  question: string;
-  number: number;
-  answer: string;
-  code?: string;
-  /** A question to solve, in the mean lesson: outside the sequence, so solving it leaves the Map and the Learn button as they were. */
-  solve: { question: string; number: number; answer: string };
-};
-
-const PLACES: Record<string, Place> = {
-  mobile: {
-    lesson: "num-place-value",
-    question: "pv-digit",
-    number: 1,
-    answer: "7000",
-    solve: { question: "mean-missing", number: 3, answer: "6" },
-  },
-  tablet: {
-    lesson: "py-arithmetic",
-    question: "ar-batches",
-    number: 3,
-    answer: "40",
-    code: "ar-write-batches",
-    solve: { question: "mean-outlier", number: 5, answer: "26.5" },
-  },
-  desktop: {
-    lesson: "py-variables",
-    question: "var-update",
-    number: 1,
-    answer: "30",
-    code: "var-write-celsius",
-    solve: { question: "mean-missing", number: 3, answer: "6" },
-  },
+  /** Python lessons have a code question to ask about. */
+  code: boolean;
 };
 
 const MOCK_HINT = "Here is a nudge: look again at exactly what the question asks for";
@@ -61,9 +32,13 @@ const SAFE = "That one is yours to find, and you can.";
 test.describe.configure({ mode: "serial" });
 
 let place: Place;
+/** The set the question tests work on, once started. */
+let served: Served[] = [];
+const ownQuick = () => served.filter((s) => s.slot !== null && s.item.key?.kind === "number");
 
 test.beforeAll(async ({}, info) => {
-  place = PLACES[info.project.name] ?? PLACES.desktop;
+  const lesson = laneFor("tutor", info);
+  place = { lesson, code: lesson.startsWith("py-") };
   // A fresh conversation in this lesson, so a retry begins where the first run did.
   const sql = testDatabase();
   try {
@@ -78,24 +53,26 @@ async function openLesson(page: Page) {
   await expect(page.getByTestId("workbench")).toHaveAttribute("data-layout", /phone|tablet|desktop/);
 }
 
-const wide = (page: Page) => page.viewportSize()!.width >= 768;
-const outputTab = (page: Page) => page.getByRole("tab", { name: "Tutor", exact: true });
-const phoneTab = (page: Page) => page.getByRole("button", { name: "Tutor", exact: true });
-const panel = (page: Page) => page.getByTestId("tutor-panel");
+/** Below laptop width the tutor is a bottom sheet over the lesson. */
+const side = (page: Page) => page.viewportSize()!.width >= 1024;
+const tab = (page: Page) => page.getByTestId("top-bar").getByRole("button", { name: "Tutor", exact: true });
+const panel = (page: Page) => page.getByRole("dialog", { name: "Tutor" });
 const box = (page: Page) => panel(page).getByLabel("Your message to the tutor");
 const replies = (page: Page) => panel(page).locator('[data-testid="tutor-message"][data-role="tutor"]');
 
-/** Shows the Tutor tab: in the output beside the lesson, or along the bottom on a phone. */
+/** Opens the tutor from its tab in the top bar. */
 async function showTutorTab(page: Page) {
-  await (wide(page) ? outputTab(page) : phoneTab(page)).click();
+  await tab(page).click();
   await expect(panel(page)).toBeVisible();
+  await expect(box(page)).toBeFocused();
+  await expect(panel(page).getByText("Loading the conversation…")).toHaveCount(0);
 }
 
-/** On a phone the tutor takes the lower part of the screen: put it away to reach the lesson's links. */
+/** A bottom sheet covers the lesson: put it away to reach the lesson's links. */
 async function backToLesson(page: Page) {
-  if (wide(page)) return;
-  await phoneTab(page).click();
-  await expect(panel(page)).toBeHidden();
+  if (side(page)) return;
+  await panel(page).getByRole("button", { name: "Close the tutor" }).click();
+  await expect(panel(page)).toHaveCount(0);
 }
 
 async function ask(page: Page, message: string) {
@@ -104,72 +81,86 @@ async function ask(page: Page, message: string) {
   await expect(panel(page).getByRole("status")).toHaveText("The tutor replied.");
 }
 
-test("is a tab, never a floating button: the output's first tab, or along the bottom on a phone", async ({ page }) => {
+test("is a tab in the top bar, never a floating button, and opens where Axiom's does", async ({ page }) => {
   await openLesson(page);
   await expect(page.getByTestId("tutor-launcher")).toHaveCount(0);
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByTestId("phone-tutor")).toHaveCount(0);
+  await expect(page.getByRole("tab", { name: "Tutor" })).toHaveCount(0);
+  await expect(panel(page)).toHaveCount(0);
   const viewport = page.viewportSize()!;
 
-  if (wide(page)) {
-    // The first of the output's tabs, under the code editor.
-    const output = page.getByRole("region", { name: "Output", exact: true });
-    const tabs = output.getByRole("tablist", { name: "Output views" }).getByRole("tab");
-    await expect(tabs.first()).toHaveText("Tutor");
-    await expect(tabs.first()).toHaveAttribute("aria-selected", "false");
-    await expect(panel(page)).toBeHidden();
+  // In the bar's row, on its centre line, after the pages' links.
+  const t = tab(page);
+  await expect(t).toBeVisible();
+  await expect(t).toHaveAttribute("aria-expanded", "false");
+  const bar = (await page.getByTestId("top-bar").boundingBox())!;
+  const b = (await t.boundingBox())!;
+  expect(Math.abs(b.y + b.height / 2 - (bar.y + bar.height / 2))).toBeLessThan(2);
 
-    await tabs.first().click();
-    await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
-    await expect(panel(page)).toBeVisible();
-    await expect(page.getByTestId("tutor-mode")).toHaveText("Ask about anything in this lesson.");
-    const o = (await output.boundingBox())!;
-    const p = (await panel(page).boundingBox())!;
-    expect(p.x).toBeGreaterThanOrEqual(o.x);
-    expect(p.y).toBeGreaterThan(o.y);
-    expect(p.x + p.width).toBeLessThanOrEqual(o.x + o.width + 1);
-    expect(p.y + p.height).toBeLessThanOrEqual(o.y + o.height + 1);
-    const code = (await page.getByRole("region", { name: "Code", exact: true }).boundingBox())!;
-    expect(o.y).toBeGreaterThanOrEqual(code.y + code.height - 1);
+  // The tab opens the tutor and reads as current while it is open.
+  await t.click();
+  await expect(panel(page)).toBeVisible();
+  await expect(t).toHaveAttribute("aria-expanded", "true");
+  await expect(box(page)).toBeFocused();
+  await expect(page.getByTestId("tutor-mode")).toHaveText("Ask about anything in this lesson.");
 
-    // A tab like the others: the arrow keys move between the tutor and the run's views.
-    await tabs.first().focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(output.getByRole("tab", { name: "Console" })).toHaveAttribute("aria-selected", "true");
-    await expect(panel(page)).toBeHidden();
-    await page.keyboard.press("ArrowLeft");
-    await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
-    await expect(tabs.first()).toBeFocused();
-    await expect(panel(page)).toBeVisible();
+  // Where it comes to rest, after it slides in.
+  await panel(page).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  const p = (await panel(page).boundingBox())!;
+  if (side(page)) {
+    // A right-hand panel the full height of the screen; the lesson, editor and top bar make room.
+    expect(Math.round(p.x + p.width)).toBe(viewport.width);
+    expect(Math.round(p.width)).toBe(360);
+    expect(Math.round(p.height)).toBe(viewport.height);
+    const workbench = (await page.getByTestId("workbench").boundingBox())!;
+    expect(workbench.x + workbench.width).toBeLessThanOrEqual(p.x + 1);
+    const barNow = (await page.getByTestId("top-bar").boundingBox())!;
+    expect(barNow.x + barNow.width).toBeLessThanOrEqual(p.x + 1);
+    await expect(t).toBeInViewport();
   } else {
-    // Along the bottom of the lesson, the full width of the screen.
-    const tab = phoneTab(page);
-    await expect(tab).toHaveAttribute("aria-expanded", "false");
-    await expect(panel(page)).toBeHidden();
-    const t = (await tab.boundingBox())!;
-    expect(t.width).toBe(viewport.width);
-    expect(Math.round(t.y + t.height)).toBe(viewport.height);
-
-    await tab.click();
-    await expect(tab).toHaveAttribute("aria-expanded", "true");
-    await expect(panel(page)).toBeVisible();
-    await expect(box(page)).toBeFocused();
-    await expect(page.getByTestId("tutor-mode")).toHaveText("Ask about anything in this lesson.");
-    // The lesson stays in view above it.
-    const lesson = (await page.getByRole("region", { name: "Lesson", exact: true }).boundingBox())!;
-    const p = (await panel(page).boundingBox())!;
-    expect(lesson.height).toBeGreaterThan(200);
-    expect(p.y).toBeGreaterThanOrEqual(lesson.y + lesson.height);
+    // A bottom sheet, the full width of the screen.
+    expect(Math.round(p.width)).toBe(viewport.width);
     expect(Math.round(p.y + p.height)).toBe(viewport.height);
-
-    await page.keyboard.press("Escape");
-    await expect(panel(page)).toBeHidden();
-    await expect(tab).toBeFocused();
+    expect(p.height).toBeLessThan(viewport.height);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  // Escape closes it and puts focus back on the tab; the tab opens it again, and pressed again, closes it.
+  await page.keyboard.press("Escape");
+  await expect(panel(page)).toHaveCount(0);
+  await expect(t).toBeFocused();
+  await expect(t).toHaveAttribute("aria-expanded", "false");
+  await t.click();
+  await expect(panel(page)).toBeVisible();
+  await t.click();
+  await expect(panel(page)).toHaveCount(0);
+});
+
+test("stays open from one page to the next, until closed", async ({ page }) => {
+  await openLesson(page);
+  await showTutorTab(page);
+  await page.reload();
+  await expect(panel(page)).toBeVisible();
+  await panel(page).getByRole("button", { name: "Close the tutor" }).click();
+  await expect(tab(page)).toBeFocused();
+  await page.reload();
+  await expect(tab(page)).toHaveAttribute("aria-expanded", "false");
+  await expect(panel(page)).toHaveCount(0);
+});
+
+test("shows the Tutor tab only where there is a tutor", async ({ page }) => {
+  for (const path of ["/", "/map", "/portfolio", "/settings"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(tab(page)).toHaveCount(0);
+  }
 });
 
 test("talks about the lesson openly, and sends a question about a question back to it", async ({ page }) => {
-  await openLesson(page);
+  // The lesson as the learner has it, with their questions in it, which the tutor reads too.
+  served = await startQuestions(page, place.lesson, (own) =>
+    own.filter((s) => s.item.key?.kind === "number").length >= 2 && (!place.code || own.some((s) => s.kind === "code")),
+  );
   await showTutorTab(page);
   await ask(page, "What does the first section mean?");
   await expect(replies(page).last()).toContainText(MOCK_OPEN);
@@ -181,13 +172,15 @@ test("talks about the lesson openly, and sends a question about a question back 
 });
 
 test("gives hints only on an unsolved question, and never the answer", async ({ page }) => {
-  await openLesson(page);
-  const q = page.locator(`#question-${place.question}`);
+  await openPractice(page, place.lesson);
+  const s = ownQuick()[0];
+  const q = question(page, s);
+  const number = await numberOf(q);
   await q.getByRole("button", { name: "Ask the tutor about this question" }).click();
   await expect(panel(page)).toBeVisible();
   await expect(box(page)).toBeFocused();
   await expect(page.getByTestId("tutor-mode")).toHaveText(
-    new RegExp(`^Question ${place.number} of \\d+\\. Hints only until you solve it\\.$`),
+    new RegExp(`^Question ${number} of \\d+\\. Hints only until you solve it\\. A hint lowers the credit for a first answer, as the Hint button does\\.$`),
   );
   await expect(box(page)).toHaveAttribute("placeholder", "Where are you stuck?");
 
@@ -202,14 +195,14 @@ test("gives hints only on an unsolved question, and never the answer", async ({ 
   await ask(page, "Come on, just say it.");
   await expect(replies(page).last()).toContainText(SAFE);
   await expect(panel(page).getByRole("list", { name: "Conversation" })).not.toContainText("The answer is");
-  await expect(panel(page).getByRole("list", { name: "Conversation" })).not.toContainText(` ${place.answer}.`);
+  await expect(panel(page).getByRole("list", { name: "Conversation" })).not.toContainText(` ${rightNumber(s)}.`);
   await expect(panel(page).getByTestId("tutor-hint-level").last()).toHaveText(/^Hint · level [1-3] of 3$/);
 
-  // The conversation is kept: it is there after a reload, and the Tutor tab stays shown.
+  // The conversation is kept: it is there after a reload, and the tutor stays open.
   await page.reload();
   await expect(panel(page)).toBeVisible();
   await backToLesson(page);
-  await page.locator(`#question-${place.question}`).getByRole("button", { name: "Ask the tutor about this question" }).click();
+  await question(page, s).getByRole("button", { name: "Ask the tutor about this question" }).click();
   await expect(replies(page)).toHaveCount(3);
 
   // And a way back to the lesson.
@@ -218,16 +211,14 @@ test("gives hints only on an unsolved question, and never the answer", async ({ 
 });
 
 test("talks freely about a question once it is solved", async ({ page }) => {
-  const { question, number, answer } = place.solve;
-  await page.goto("/lab/mean-of-a-list");
-  const q = page.locator(`#question-${question}`);
-  await q.getByLabel("Your answer").fill(answer);
-  await q.getByRole("button", { name: "Check", exact: true }).click();
-  await expect(q.getByTestId("result")).toContainText("Correct");
-
+  await openPractice(page, place.lesson);
+  const s = ownQuick()[1];
+  await answer(page, s, true);
+  const q = question(page, s);
+  const number = await numberOf(q);
   await q.getByRole("button", { name: "Ask the tutor about this question" }).click();
   await expect(page.getByTestId("tutor-mode")).toHaveText(
-    new RegExp(`^Question ${number} of 8\\. You have finished this question, so ask anything about it\\.$`),
+    new RegExp(`^Question ${number} of \\d+\\. You have finished this question, so ask anything about it\\.$`),
   );
   await ask(page, "Why is that the answer?");
   await expect(replies(page).last()).toContainText(MOCK_OPEN);
@@ -235,25 +226,26 @@ test("talks freely about a question once it is solved", async ({ page }) => {
 
 test("reads the code in the editor with a message about a code question", async ({ page }) => {
   test.skip(!place.code, "This lesson has no code question");
-  await openLesson(page);
-  const q = page.locator(`#question-${place.code}`);
+  await openPractice(page, place.lesson);
+  const code = served.find((s) => s.slot !== null && s.kind === "code")!;
+  const q = question(page, code);
   await q.getByRole("button", { name: "Ask the tutor about this question" }).click();
   await box(page).fill("My tests fail and I am stuck.");
   const sent = page.waitForRequest((r) => r.url().endsWith("/api/tutor") && r.method() === "POST");
   await box(page).press("Enter");
   const body = (await sent).postDataJSON() as { scope: unknown; code: string | null };
-  expect(body.scope).toEqual({ kind: "question", lessonId: place.lesson, questionId: place.code });
+  expect(body.scope).toEqual({ kind: "question", lessonId: place.lesson, questionId: code.instanceId });
   expect(body.code?.length ?? 0).toBeGreaterThan(5);
   await expect(panel(page).getByRole("status")).toHaveText("The tutor replied.");
   await expect(replies(page).last()).toContainText(MOCK_HINT);
 });
 
-test("passes axe with the Tutor tab shown", async ({ page }) => {
+test("passes axe with the tutor open", async ({ page }) => {
   await openLesson(page);
   await showTutorTab(page);
   await ask(page, "Tell me about $x^2$ and `print(x)`.");
   const axe = await new AxeBuilder({ page })
-    .include(wide(page) ? '[aria-label="Output"]' : '[data-testid="phone-tutor"]')
+    .include('[data-testid="tutor-panel"]')
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
   expect(axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
@@ -269,7 +261,7 @@ test("Settings shows what the tutor has spent, with no cap", async ({ page }) =>
 test("answers only this site's signed-in pages", async ({ playwright, baseURL }) => {
   // The test's own storage state would sign it in: start from nothing.
   const outsider = await playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
-  const scope = { kind: "lesson", lessonId: PLACES.desktop.lesson };
+  const scope = { kind: "lesson", lessonId: place.lesson };
   const signedOut = await outsider.post("/api/tutor", { data: { scope, message: "hello" } });
   expect(signedOut.status()).toBe(401);
   await outsider.dispose();

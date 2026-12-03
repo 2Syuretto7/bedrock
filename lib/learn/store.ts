@@ -1,0 +1,1052 @@
+/**
+ * The database side of learning, as in Axiom: progress on each idea,
+ * practice sets, answers and the Learn decisions. It takes the database as
+ * an argument and is free of Next.js, so it is tested against PGlite.
+ *
+ * Only the first answer to a quick question or a proof moves the ability
+ * estimate: a learner who answers again after seeing what was wrong is no
+ * longer telling us what they knew. A code question is written and run
+ * until its tests pass, so it counts once, when it is solved or its
+ * solution shown. A proof is graded before it reaches this file, which
+ * keeps the grading with the answer, and its one appeal.
+ */
+import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, lt, sql } from "drizzle-orm";
+import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
+import {
+  capstoneSubmissions,
+  conceptState,
+  itemAttempts,
+  itemInstances,
+  learnDecisions,
+  lessonProgress,
+  practiceSets,
+  problemReports,
+  users,
+  variants,
+  type UserSettings,
+} from "@/db/schema";
+import type * as schema from "@/db/schema";
+import { checkAnswer, type Answer, type CheckResult } from "@/engine/assess/answers";
+import type { Decision, LearnerSnapshot, LessonState } from "@/engine/learn/engine";
+import { isCode, isWritten, type BankItem, type BankTemplate, type Mode, type QuickItem } from "@/engine/learn/items";
+import { isStoredGrading, type Grade, type StoredGrading } from "@/lib/assess/grade";
+import { standingsOf } from "@/lib/capstone/state";
+import {
+  applyAttempt,
+  applyCorrection,
+  applyReview,
+  creditedScore,
+  dueAt,
+  freshProgress,
+  withdrawAttempt,
+  type ConceptProgress,
+  type TypicalDifficulty,
+} from "@/engine/learn/mastery";
+import { chooseReviewItems, reviewOrder } from "@/engine/learn/review";
+import { chooseItems, type SetPurpose } from "@/engine/learn/select";
+import { DEFAULT_TIME_ZONE, isTimeZone, startOfDay } from "@/engine/learn/time";
+import { itemFingerprint } from "@/engine/learn/fingerprint";
+import { seeded } from "@/engine/review/random";
+
+export type AppDb = PgDatabase<PgQueryResultHKT, typeof schema>;
+type Tx = Parameters<Parameters<AppDb["transaction"]>[0]>[0];
+
+export const DEFAULT_DAILY_NEW_LESSONS = 2;
+/** Longest time an answer is credited with: beyond this the learner had stepped away. */
+const MAX_DURATION_MS = 30 * 60 * 1000;
+/** Seeds tried for a question not served before. */
+const SEED_TRIES = 200;
+
+export class NotFound extends Error {}
+export class NotAllowed extends Error {}
+
+// ---------------------------------------------------------------------------
+// Progress
+
+type ConceptRow = typeof conceptState.$inferSelect;
+
+function toProgress(row: ConceptRow): ConceptProgress {
+  return {
+    fluencyTheta: row.fluencyTheta,
+    reasoningTheta: row.reasoningTheta,
+    fluencyAttempts: row.fluencyAttempts,
+    reasoningAttempts: row.reasoningAttempts,
+    recentHints: row.recentHints,
+    memory:
+      row.stability !== null && row.difficulty !== null && row.lastReviewedAt
+        ? { stability: row.stability, difficulty: row.difficulty, lastReviewedAt: row.lastReviewedAt }
+        : null,
+    masteredAt: row.masteredAt,
+  };
+}
+
+function fromProgress(p: ConceptProgress, now: Date) {
+  return {
+    fluencyTheta: p.fluencyTheta,
+    reasoningTheta: p.reasoningTheta,
+    fluencyAttempts: p.fluencyAttempts,
+    reasoningAttempts: p.reasoningAttempts,
+    recentHints: p.recentHints,
+    stability: p.memory?.stability ?? null,
+    difficulty: p.memory?.difficulty ?? null,
+    lastReviewedAt: p.memory?.lastReviewedAt ?? null,
+    dueAt: p.memory ? dueAt(p.memory) : null,
+    masteredAt: p.masteredAt,
+    updatedAt: now,
+  };
+}
+
+export async function loadProgress(db: AppDb): Promise<Map<string, ConceptProgress>> {
+  const rows = await db.select().from(conceptState);
+  return new Map(rows.map((r) => [r.conceptId, toProgress(r)]));
+}
+
+async function saveProgress(db: AppDb | Tx, conceptId: string, p: ConceptProgress, now: Date) {
+  const values = fromProgress(p, now);
+  await db
+    .insert(conceptState)
+    .values({ conceptId, ...values })
+    .onConflictDoUpdate({ target: conceptState.conceptId, set: values });
+}
+
+async function lockProgress(tx: Tx, conceptId: string): Promise<ConceptRow | undefined> {
+  const [row] = await tx.select().from(conceptState).where(eq(conceptState.conceptId, conceptId)).for("update");
+  return row;
+}
+
+export async function learnerSettings(db: AppDb): Promise<UserSettings> {
+  const [row] = await db.select({ settings: users.settings }).from(users).where(eq(users.id, 1));
+  return row?.settings ?? {};
+}
+
+/** Remembers the browser's time zone, so that "today" starts at the learner's midnight. */
+export async function saveTimeZone(db: AppDb, timeZone: unknown) {
+  if (!isTimeZone(timeZone)) return;
+  await db
+    .update(users)
+    .set({ settings: sql`${users.settings} || ${JSON.stringify({ timeZone })}::jsonb` })
+    .where(and(eq(users.id, 1), sql`${users.settings}->>'timeZone' is distinct from ${timeZone}`));
+}
+
+function countSets(sets: string[][]): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const ids of sets) for (const c of ids) out.set(c, (out.get(c) ?? 0) + 1);
+  return out;
+}
+
+export async function loadSnapshot(db: AppDb, now = new Date()): Promise<LearnerSnapshot> {
+  const settings = await learnerSettings(db);
+  const today = startOfDay(now, settings.timeZone ?? DEFAULT_TIME_ZONE);
+
+  const [progress, lessonRows, open, setCounts, todayRows, capstoneRows] = await Promise.all([
+    loadProgress(db),
+    db.select().from(lessonProgress),
+    db.select().from(practiceSets).where(isNull(practiceSets.completedAt)).orderBy(desc(practiceSets.createdAt)).limit(1),
+    db.select({ conceptIds: practiceSets.conceptIds }).from(practiceSets).where(isNotNull(practiceSets.completedAt)),
+    db.select({ n: count() }).from(lessonProgress).where(gte(lessonProgress.startedAt, today)),
+    db.select().from(capstoneSubmissions),
+  ]);
+
+  const lessons = new Map<string, LessonState>(
+    lessonRows.map((r) => [r.lessonId, { status: r.status, startedAt: r.startedAt, completedAt: r.completedAt }]),
+  );
+  const openRow = open[0];
+  return {
+    now,
+    progress,
+    lessons,
+    openSet: openRow
+      ? { id: String(openRow.id), context: openRow.context, lessonId: openRow.lessonId, conceptIds: openRow.conceptIds }
+      : null,
+    setsByConcept: countSets(setCounts.map((r) => r.conceptIds)),
+    newLessonsToday: todayRows[0]?.n ?? 0,
+    dailyNewLessons: settings.dailyNewLessons ?? DEFAULT_DAILY_NEW_LESSONS,
+    capstones: standingsOf(capstoneRows, now),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Decisions and lessons
+
+export async function recordDecision(db: AppDb, d: Decision, now = new Date()) {
+  const lessonId =
+    d.action === "lesson" || d.action === "review"
+      ? d.lessonId
+      : d.action === "resume" && d.kind === "lesson"
+        ? d.lessonId
+        : null;
+  await db.insert(learnDecisions).values({
+    action: d.action,
+    lessonId,
+    previousLessonId: d.action === "lesson" ? d.previousLessonId : null,
+    reason: d.reason,
+    scores:
+      d.action === "lesson"
+        ? d.scores
+        : d.action === "review"
+          ? { purpose: d.purpose, conceptIds: d.conceptIds }
+          : d.action === "milestone"
+            ? { capstoneId: d.capstoneId, resume: d.resume }
+            : null,
+    decidedAt: now,
+  });
+}
+
+export async function startLesson(db: AppDb, lessonId: string, now = new Date()) {
+  await db.insert(lessonProgress).values({ lessonId, status: "started", startedAt: now }).onConflictDoNothing();
+}
+
+export async function lessonStatus(db: AppDb, lessonId: string): Promise<"started" | "completed" | null> {
+  const [row] = await db
+    .select({ status: lessonProgress.status })
+    .from(lessonProgress)
+    .where(eq(lessonProgress.lessonId, lessonId));
+  return row?.status ?? null;
+}
+
+/** Every lesson begun, with its state. */
+export async function lessonStates(db: AppDb): Promise<Map<string, "started" | "completed">> {
+  const rows = await db.select({ lessonId: lessonProgress.lessonId, status: lessonProgress.status }).from(lessonProgress);
+  return new Map(rows.map((r) => [r.lessonId, r.status]));
+}
+
+// ---------------------------------------------------------------------------
+// Practice sets
+
+export type SetRequest = {
+  context: "lesson" | "review";
+  purpose: SetPurpose;
+  lessonId: string;
+  conceptIds: string[];
+  /**
+   * The set opens with three spaced review questions on earlier ideas
+   * (engine/learn/review.ts): every idea but these, the lesson's own.
+   */
+  reviewsBesides?: string[];
+};
+
+/** The open set on a lesson's page, if there is one. */
+export async function openSet(db: AppDb, lessonId: string) {
+  const [row] = await db
+    .select()
+    .from(practiceSets)
+    .where(and(eq(practiceSets.lessonId, lessonId), isNull(practiceSets.completedAt)))
+    .orderBy(desc(practiceSets.createdAt))
+    .limit(1);
+  return row ?? null;
+}
+
+type Served = {
+  template: BankTemplate;
+  item: BankItem;
+  seed: number | null;
+  fingerprint: string;
+  /** The checked AI-written variant served in place of the written question, if one was. */
+  variantId: string | null;
+};
+
+/** A checked AI-written variant of a written question, ready to serve (lib/variants/nightly.ts). */
+export type PoolVariant = { id: string; templateId: string; item: BankItem; fingerprint: string };
+
+/**
+ * The question a template serves now, as in Axiom: always one the learner
+ * has not met, where there is one. A generated one is made from a fresh
+ * seed, trying seeds until it is a question never served before. A written
+ * one is served as written the first time, and after that as a checked
+ * AI-written variant from the pool, while one is left. Only when none of
+ * these is new does a question repeat.
+ */
+export function serve(template: BankTemplate, seen: Set<string>, random: () => number, pool: PoolVariant[] = []): Served {
+  if (template.fixed) {
+    const item = template.make(seeded(0));
+    const written = { template, item, seed: null, fingerprint: itemFingerprint(item), variantId: null };
+    if (!seen.has(written.fingerprint)) return written;
+    const fresh = pool.find((v) => v.templateId === template.id && !seen.has(v.fingerprint));
+    return fresh ? { template, item: fresh.item, seed: null, fingerprint: fresh.fingerprint, variantId: fresh.id } : written;
+  }
+  let first: Served | null = null;
+  // Each try moves on by a prime, so even a source that repeats itself reaches new seeds.
+  const start = Math.floor(random() * 2 ** 31);
+  for (let i = 0; i < SEED_TRIES; i++) {
+    const seed = (start + i * 7919) % 2 ** 31;
+    const item = template.make(seeded(seed));
+    const print = itemFingerprint(item);
+    const made = { template, item, seed, fingerprint: print, variantId: null };
+    if (!seen.has(print)) return made;
+    first ??= made;
+  }
+  return first!;
+}
+
+/**
+ * Starts a practice set and serves its questions. Returns null when there
+ * is nothing to practise. An open set on the same lesson is closed first,
+ * so a lesson's page holds one set at a time, as in Axiom. Unlike Axiom, a
+ * set left open on another lesson stays open, and Learn comes back to it.
+ */
+export async function createPracticeSet(
+  db: AppDb,
+  request: SetRequest,
+  deps: {
+    itemsByConcept: Map<string, BankTemplate[]>;
+    typical: Map<string, TypicalDifficulty>;
+    random?: () => number;
+  },
+  now = new Date(),
+): Promise<string | null> {
+  const random = deps.random ?? Math.random;
+  const [served, progress, seenRows, poolRows] = await Promise.all([
+    db
+      .select({ templateId: itemInstances.templateId, n: count() })
+      .from(itemInstances)
+      .groupBy(itemInstances.templateId),
+    loadProgress(db),
+    db.select({ fingerprint: itemInstances.fingerprint }).from(itemInstances),
+    db
+      .select({
+        id: variants.id,
+        templateId: variants.templateId,
+        templateVersion: variants.templateVersion,
+        item: variants.item,
+        fingerprint: variants.fingerprint,
+      })
+      .from(variants)
+      .where(eq(variants.status, "ready"))
+      .orderBy(asc(variants.createdAt)),
+  ]);
+  // Only a variant of the template as it stands now.
+  const versions = new Map([...deps.itemsByConcept.values()].flat().map((t) => [t.id, t.version]));
+  const pool: PoolVariant[] = poolRows
+    .filter((v) => versions.get(v.templateId) === v.templateVersion)
+    .map((v) => ({ id: v.id, templateId: v.templateId, item: v.item as BankItem, fingerprint: v.fingerprint }));
+  const pooled = new Set(pool.map((v) => v.templateId));
+  const servedCounts = new Map(served.map((s) => [s.templateId, s.n]));
+  const practice = chooseItems({
+    purpose: request.purpose,
+    conceptIds: request.conceptIds,
+    itemsByConcept: deps.itemsByConcept,
+    served: servedCounts,
+    progress,
+    typical: deps.typical,
+    random,
+  });
+  if (practice.length === 0) return null;
+  // The spaced review questions come first, and are always fresh: quick questions made
+  // afresh in code, or written ones with a checked variant waiting in the pool.
+  const reviews = request.reviewsBesides
+    ? chooseReviewItems({
+        order: reviewOrder(progress, request.reviewsBesides, now),
+        itemsByConcept: new Map(
+          [...deps.itemsByConcept].map(([c, ts]) => [c, ts.filter((t) => t.mode === "fluency" && (!t.fixed || pooled.has(t.id)))]),
+        ),
+        served: servedCounts,
+        random,
+      })
+    : [];
+
+  const seen = new Set(seenRows.map((r) => r.fingerprint));
+  const chosen = [...reviews.map((t) => ({ t, review: true })), ...practice.map((t) => ({ t, review: false }))].map(
+    ({ t, review }) => {
+      const s = serve(t, seen, random, pool);
+      seen.add(s.fingerprint);
+      return { ...s, review };
+    },
+  );
+  const used = chosen.flatMap((c) => (c.variantId ? [c.variantId] : []));
+
+  return db.transaction(async (tx) => {
+    await tx
+      .update(practiceSets)
+      .set({ completedAt: now })
+      .where(and(eq(practiceSets.lessonId, request.lessonId), isNull(practiceSets.completedAt)));
+    const [set] = await tx
+      .insert(practiceSets)
+      .values({
+        context: request.context,
+        purpose: request.purpose === "recall" ? "deepen" : request.purpose,
+        lessonId: request.lessonId,
+        conceptIds: request.conceptIds,
+        createdAt: now,
+      })
+      .returning({ id: practiceSets.id });
+    await tx.insert(itemInstances).values(
+      chosen.map((c, position) => ({
+        setId: set.id,
+        position,
+        templateId: c.template.id,
+        templateVersion: c.template.version,
+        seed: c.seed,
+        variantId: c.variantId,
+        concept: c.template.concept,
+        mode: c.template.mode,
+        difficulty: c.template.difficulty,
+        seconds: c.template.mode === "fluency" ? (c.template.seconds ?? null) : null,
+        slot: c.review ? null : c.template.slot,
+        kind: c.item.question.kind,
+        fingerprint: c.fingerprint,
+        item: c.item,
+        createdAt: now,
+      })),
+    );
+    // A variant is served once.
+    if (used.length) await tx.update(variants).set({ status: "served", servedAt: now }).where(inArray(variants.id, used));
+    return String(set.id);
+  });
+}
+
+export type SetItemState = {
+  instanceId: string;
+  templateId: string;
+  position: number;
+  concept: string;
+  mode: Mode;
+  seconds: number | null;
+  /** The slot it follows in the lesson; null for a spaced review question. */
+  slot: string | null;
+  item: BankItem;
+  hintsShown: number;
+  attempts: number;
+  /** The credited score of the first answer, once there is one. */
+  firstScore: number | null;
+  /** Whether the first answer was right, once there is one: a proof is right at less than full marks. */
+  firstCorrect: boolean | null;
+  /** The latest answer, as sent, so a finished question can show it again. */
+  lastAnswer: unknown;
+  /** A proof's latest grading, so the page can show it again. */
+  lastGrading: StoredGrading | null;
+  /** A proof has had its one fresh grading. */
+  appealed: boolean;
+  solved: boolean;
+  revealed: boolean;
+  voided: boolean;
+};
+
+export type SetState = {
+  id: string;
+  context: "lesson" | "review";
+  purpose: "lesson" | "mastery" | "deepen";
+  lessonId: string;
+  conceptIds: string[];
+  createdAt: Date;
+  completedAt: Date | null;
+  items: SetItemState[];
+};
+
+/** The newest practice set on a lesson's page, open or finished, if there is one. */
+export async function latestLessonSetId(db: AppDb, lessonId: string): Promise<string | null> {
+  const [row] = await db
+    .select({ id: practiceSets.id })
+    .from(practiceSets)
+    .where(eq(practiceSets.lessonId, lessonId))
+    .orderBy(desc(practiceSets.createdAt), desc(practiceSets.id))
+    .limit(1);
+  return row ? String(row.id) : null;
+}
+
+const asId = (id: string | number): number | null => {
+  const n = typeof id === "number" ? id : /^\d{1,15}$/.test(id) ? Number(id) : NaN;
+  return Number.isSafeInteger(n) && n > 0 ? n : null;
+};
+
+export async function readSet(db: AppDb, setId: string): Promise<SetState | null> {
+  const id = asId(setId);
+  if (id === null) return null;
+  const [set] = await db.select().from(practiceSets).where(eq(practiceSets.id, id));
+  if (!set) return null;
+  const instances = await db
+    .select()
+    .from(itemInstances)
+    .where(eq(itemInstances.setId, id))
+    .orderBy(asc(itemInstances.position));
+  const attempts = instances.length
+    ? await db
+        .select({
+          instanceId: itemAttempts.instanceId,
+          score: itemAttempts.score,
+          answer: itemAttempts.answer,
+          correct: itemAttempts.correct,
+          feedback: itemAttempts.feedback,
+        })
+        .from(itemAttempts)
+        .where(
+          inArray(
+            itemAttempts.instanceId,
+            instances.map((i) => i.id),
+          ),
+        )
+        .orderBy(asc(itemAttempts.submittedAt), asc(itemAttempts.id))
+    : [];
+  return {
+    id: String(set.id),
+    context: set.context,
+    purpose: set.purpose,
+    lessonId: set.lessonId,
+    conceptIds: set.conceptIds,
+    createdAt: set.createdAt,
+    completedAt: set.completedAt,
+    items: instances.map((i) => {
+      const mine = attempts.filter((a) => a.instanceId === i.id);
+      const item = i.item as BankItem;
+      return {
+        instanceId: String(i.id),
+        templateId: i.templateId,
+        position: i.position,
+        concept: i.concept,
+        mode: i.mode,
+        seconds: i.seconds,
+        slot: i.slot,
+        item,
+        hintsShown: i.hintsShown,
+        attempts: mine.length,
+        firstScore: isCode(item) ? null : (mine[0]?.score ?? null),
+        firstCorrect: isCode(item) ? null : (mine[0]?.correct ?? null),
+        lastAnswer: mine.at(-1)?.answer ?? null,
+        lastGrading: isStoredGrading(mine.at(-1)?.feedback) ? (mine.at(-1)!.feedback as StoredGrading) : null,
+        appealed: mine.some((a) => isStoredGrading(a.feedback) && a.feedback.appeal !== undefined),
+        solved: i.solvedAt !== null,
+        revealed: i.revealedAt !== null,
+        voided: i.voidedAt !== null,
+      };
+    }),
+  };
+}
+
+type InstanceRow = typeof itemInstances.$inferSelect;
+
+/** Solved, shown, or set aside as faulty: nothing more to do on it. */
+const isFinished = (i: { solvedAt: Date | null; revealedAt: Date | null; voidedAt: Date | null }) =>
+  i.solvedAt !== null || i.revealedAt !== null || i.voidedAt !== null;
+
+/** Locks a question of an open set, or refuses. */
+async function lockOpenItem(tx: Tx, instanceId: string): Promise<InstanceRow> {
+  const id = asId(instanceId);
+  if (id === null) throw new NotFound("No such question");
+  const [row] = await tx
+    .select({ instance: itemInstances, setCompletedAt: practiceSets.completedAt })
+    .from(itemInstances)
+    .innerJoin(practiceSets, eq(itemInstances.setId, practiceSets.id))
+    .where(eq(itemInstances.id, id))
+    .for("update", { of: itemInstances });
+  if (!row) throw new NotFound("No such question");
+  if (row.setCompletedAt) throw new NotAllowed("This practice set is finished");
+  return row.instance;
+}
+
+export type ItemPeek = {
+  instanceId: string;
+  lessonId: string;
+  templateId: string;
+  item: BankItem;
+  mode: Mode;
+  concept: string;
+  hintsShown: number;
+  tutorHintLevel: number;
+  finished: boolean;
+  /** Its set is still open, so it can still be answered. */
+  open: boolean;
+  solved: boolean;
+  /** Its worked solution has been shown. */
+  revealed: boolean;
+  /** Its place in the set, as the page names it: "Question 3 of 9" or "Review 2 of 3". */
+  label: string;
+  attempts: { id: string; answer: unknown; correct: boolean; score: number; grading: StoredGrading | null }[];
+  /** A proof has had its one fresh grading. */
+  appealed: boolean;
+};
+
+/** Reads a question as it stands, without locking it, for the tutor and for the page. */
+export async function peekItem(db: AppDb, instanceId: string): Promise<ItemPeek> {
+  const id = asId(instanceId);
+  if (id === null) throw new NotFound("No such question");
+  const [row] = await db
+    .select({ instance: itemInstances, lessonId: practiceSets.lessonId, setCompletedAt: practiceSets.completedAt })
+    .from(itemInstances)
+    .innerJoin(practiceSets, eq(itemInstances.setId, practiceSets.id))
+    .where(eq(itemInstances.id, id));
+  if (!row) throw new NotFound("No such question");
+  const i = row.instance;
+  const [attempts, siblings] = await Promise.all([
+    db
+      .select({
+        id: itemAttempts.id,
+        answer: itemAttempts.answer,
+        correct: itemAttempts.correct,
+        score: itemAttempts.score,
+        feedback: itemAttempts.feedback,
+      })
+      .from(itemAttempts)
+      .where(eq(itemAttempts.instanceId, id))
+      .orderBy(asc(itemAttempts.submittedAt), asc(itemAttempts.id)),
+    db
+      .select({ id: itemInstances.id, slot: itemInstances.slot })
+      .from(itemInstances)
+      .where(eq(itemInstances.setId, i.setId))
+      .orderBy(asc(itemInstances.position)),
+  ]);
+  const review = i.slot === null;
+  const group = siblings.filter((s) => (s.slot === null) === review);
+  const label = `${review ? "Review" : "Question"} ${group.findIndex((s) => s.id === id) + 1} of ${group.length}`;
+  return {
+    instanceId: String(i.id),
+    lessonId: row.lessonId,
+    templateId: i.templateId,
+    item: i.item as BankItem,
+    mode: i.mode,
+    concept: i.concept,
+    hintsShown: i.hintsShown,
+    tutorHintLevel: i.tutorHintLevel,
+    finished: isFinished(i),
+    open: row.setCompletedAt === null,
+    solved: i.solvedAt !== null,
+    revealed: i.revealedAt !== null,
+    label,
+    attempts: attempts.map((a) => ({
+      id: String(a.id),
+      answer: a.answer,
+      correct: a.correct,
+      score: a.score,
+      grading: isStoredGrading(a.feedback) ? a.feedback : null,
+    })),
+    appealed: attempts.some((a) => isStoredGrading(a.feedback) && a.feedback.appeal !== undefined),
+  };
+}
+
+/** The tutor gave a hint at this level: it costs credit, as a hint from the Hint button does. */
+export async function noteTutorHint(db: AppDb, instanceId: string, level: number) {
+  const id = asId(instanceId);
+  if (id === null) return;
+  await db
+    .update(itemInstances)
+    .set({ tutorHintLevel: sql`greatest(${itemInstances.tutorHintLevel}, ${Math.min(3, Math.max(0, level))})` })
+    .where(and(eq(itemInstances.id, id), isNull(itemInstances.solvedAt), isNull(itemInstances.revealedAt)));
+}
+
+/** Shows the next hint. Returns every hint shown so far. */
+export async function revealHint(db: AppDb, instanceId: string): Promise<string[]> {
+  return db.transaction(async (tx) => {
+    const instance = await lockOpenItem(tx, instanceId);
+    const hints = (instance.item as BankItem).hints;
+    if (isFinished(instance)) return hints.slice(0, instance.hintsShown);
+    const shown = Math.min(hints.length, instance.hintsShown + 1);
+    if (shown !== instance.hintsShown) {
+      await tx.update(itemInstances).set({ hintsShown: shown }).where(eq(itemInstances.id, instance.id));
+    }
+    return hints.slice(0, shown);
+  });
+}
+
+export type Submission = {
+  result: CheckResult & { score: number };
+  /** True when this was the first answer, the one that counts. */
+  first: boolean;
+  solved: boolean;
+  setFinished: boolean;
+};
+
+/** The hint level an answer is credited at: from the Hint button or the tutor, whichever went further. */
+const hintLevelOf = (i: InstanceRow) => Math.min(3, Math.max(i.hintsShown, i.tutorHintLevel));
+
+async function applyFirst(tx: Tx, instance: InstanceRow, score: number, hintLevel: number, typical: Map<string, TypicalDifficulty>, now: Date) {
+  const row = await lockProgress(tx, instance.concept);
+  const progress = row ? toProgress(row) : freshProgress();
+  const next = applyAttempt(
+    progress,
+    { mode: instance.mode, difficulty: instance.difficulty, score, hintLevel },
+    typical.get(instance.concept) ?? { fluency: 0, reasoning: 0 },
+    now,
+  );
+  await saveProgress(tx, instance.concept, next, now);
+}
+
+/**
+ * A proof's grading, made before the answer is recorded (lib/assess/grade.ts):
+ * the shown grade's verdict and mark, and everything kept about it.
+ */
+export type Marked = { correct: boolean; message: string; feedback: StoredGrading };
+
+/**
+ * Marks an answer, on the server, and records it: a quick question against
+ * its key, a proof by the grading it was given.
+ */
+export async function submitAnswer(
+  db: AppDb,
+  instanceId: string,
+  answer: Answer,
+  durationMs: number | null,
+  deps: { typical: Map<string, TypicalDifficulty>; marked?: Marked },
+  now = new Date(),
+): Promise<Submission> {
+  return db.transaction(async (tx) => {
+    const instance = await lockOpenItem(tx, instanceId);
+    const item = instance.item as BankItem;
+    if (isFinished(instance)) throw new NotAllowed("This question is finished");
+    if (isCode(item)) throw new NotAllowed("A code question is answered by its tests");
+    if (isWritten(item) !== Boolean(deps.marked)) throw new NotAllowed("A proof is answered through its grader");
+
+    const result: CheckResult = deps.marked
+      ? { correct: deps.marked.correct, message: deps.marked.message }
+      : checkAnswer((item as QuickItem).key, answer);
+    const raw = deps.marked ? deps.marked.feedback.rawScore : result.correct ? 1 : 0;
+    const hintLevel = hintLevelOf(instance);
+    const [{ n: before }] = await tx
+      .select({ n: count() })
+      .from(itemAttempts)
+      .where(eq(itemAttempts.instanceId, instance.id));
+    const first = before === 0;
+    const duration =
+      durationMs !== null && Number.isFinite(durationMs) ? Math.round(Math.max(0, Math.min(MAX_DURATION_MS, durationMs))) : null;
+    const score = creditedScore({
+      score: raw,
+      hintLevel,
+      mode: instance.mode,
+      durationMs: duration,
+      targetSeconds: instance.seconds,
+    });
+
+    await tx.insert(itemAttempts).values({
+      instanceId: instance.id,
+      answer,
+      score,
+      correct: result.correct,
+      hintLevel,
+      durationMs: duration,
+      feedback: deps.marked?.feedback ?? null,
+      submittedAt: now,
+    });
+    if (first) await applyFirst(tx, instance, score, hintLevel, deps.typical, now);
+    if (deps.marked) await reviewWeakConcepts(tx, deps.marked.feedback.weakConcepts, instance.concept, now);
+
+    let setFinished = false;
+    if (result.correct) {
+      await tx.update(itemInstances).set({ solvedAt: now }).where(eq(itemInstances.id, instance.id));
+      setFinished = await finishIfDone(tx, instance.setId, now);
+    }
+    return { result: { ...result, score }, first, solved: result.correct, setFinished };
+  });
+}
+
+/** Mastered ideas a proof's rubric found missing come back for review soon, as in Axiom. */
+async function reviewWeakConcepts(tx: Tx, concepts: string[], practised: string, now: Date) {
+  for (const conceptId of concepts) {
+    if (conceptId === practised) continue;
+    const row = await lockProgress(tx, conceptId);
+    if (!row?.masteredAt) continue;
+    await saveProgress(tx, conceptId, applyReview(toProgress(row), 0, now), now);
+  }
+}
+
+/**
+ * Ideas a capstone's criteria found short of full marks go back into review,
+ * the weaker the sooner, as in Axiom. Only mastered ideas have a memory to
+ * review.
+ */
+export async function reviewConcepts(db: AppDb, concepts: Array<{ conceptId: string; mean: number }>, now = new Date()) {
+  if (concepts.length === 0) return;
+  await db.transaction(async (tx) => {
+    for (const { conceptId, mean } of concepts) {
+      const row = await lockProgress(tx, conceptId);
+      if (!row?.masteredAt) continue;
+      await saveProgress(tx, conceptId, applyReview(toProgress(row), mean, now), now);
+    }
+  });
+}
+
+export type AppealOutcome = {
+  /** The fresh grading raised the mark. */
+  raised: boolean;
+  /** The appealed answer's credited score now. */
+  credited: number;
+  solved: boolean;
+  setFinished: boolean;
+  /** The grading the learner now sees. */
+  shown: StoredGrading;
+};
+
+/**
+ * "I think this is right": a proof's latest answer, graded afresh at higher
+ * effort with the learner's note, once per question, as in Axiom. A higher
+ * mark replaces the old one; if the appealed answer was the first, ability
+ * moves by the difference. Right now means solved.
+ */
+export async function recordAppeal(
+  db: AppDb,
+  instanceId: string,
+  attemptId: string,
+  appeal: { note: string; grade: Grade },
+  deps: { typical: Map<string, TypicalDifficulty> },
+  now = new Date(),
+): Promise<AppealOutcome> {
+  return db.transaction(async (tx) => {
+    const instance = await lockOpenItem(tx, instanceId);
+    if (!isWritten(instance.item as BankItem)) throw new NotAllowed("Only a proof can be graded afresh");
+    if (isFinished(instance)) throw new NotAllowed("This question is finished");
+
+    const attempts = await tx
+      .select()
+      .from(itemAttempts)
+      .where(eq(itemAttempts.instanceId, instance.id))
+      .orderBy(asc(itemAttempts.submittedAt), asc(itemAttempts.id));
+    const target = attempts.find((a) => String(a.id) === attemptId);
+    if (!target || !isStoredGrading(target.feedback)) throw new NotFound("No such grading");
+    if (attempts.some((a) => isStoredGrading(a.feedback) && a.feedback.appeal)) {
+      throw new NotAllowed("This question has had its fresh grading");
+    }
+    const stored = target.feedback;
+    if (stored.correct) throw new NotAllowed("This answer is already right");
+
+    const raised = appeal.grade.correct !== stored.correct ? appeal.grade.correct : appeal.grade.score > stored.rawScore;
+    const record = { note: appeal.note, grade: appeal.grade, outcome: raised ? ("raised" as const) : ("upheld" as const), at: now.toISOString() };
+
+    if (!raised) {
+      const kept: StoredGrading = { ...stored, appeal: record };
+      await tx.update(itemAttempts).set({ feedback: kept }).where(eq(itemAttempts.id, target.id));
+      return { raised, credited: target.score, solved: false, setFinished: false, shown: kept };
+    }
+
+    const credited = creditedScore({
+      score: appeal.grade.score,
+      hintLevel: target.hintLevel,
+      mode: instance.mode,
+      durationMs: target.durationMs,
+      targetSeconds: instance.seconds,
+    });
+    const feedback: StoredGrading = {
+      ...stored,
+      rawScore: appeal.grade.score,
+      correct: appeal.grade.correct,
+      shown: appeal.grade,
+      appeal: record,
+    };
+    await tx
+      .update(itemAttempts)
+      .set({ score: credited, correct: appeal.grade.correct, feedback })
+      .where(eq(itemAttempts.id, target.id));
+
+    // Only the first answer moved ability, so only its correction does.
+    if (attempts[0]?.id === target.id) {
+      const row = await lockProgress(tx, instance.concept);
+      if (row) {
+        const [{ n: before }] = await tx
+          .select({ n: sql<number>`count(distinct ${itemInstances.id})::int` })
+          .from(itemInstances)
+          .innerJoin(itemAttempts, eq(itemAttempts.instanceId, itemInstances.id))
+          .where(
+            and(
+              eq(itemInstances.concept, instance.concept),
+              eq(itemInstances.mode, instance.mode),
+              // Through the column, so the time reaches the driver as the column stores it.
+              lt(itemAttempts.submittedAt, target.submittedAt),
+            ),
+          );
+        const typical = deps.typical.get(instance.concept) ?? { fluency: 0, reasoning: 0 };
+        const next = applyCorrection(
+          toProgress(row),
+          { mode: instance.mode, delta: credited - target.score, attemptsBefore: Number(before) },
+          typical,
+          now,
+        );
+        await saveProgress(tx, instance.concept, next, now);
+      }
+    }
+
+    let setFinished = false;
+    if (appeal.grade.correct) {
+      await tx.update(itemInstances).set({ solvedAt: now }).where(eq(itemInstances.id, instance.id));
+      setFinished = await finishIfDone(tx, instance.setId, now);
+    }
+    return { raised, credited, solved: appeal.grade.correct, setFinished, shown: feedback };
+  });
+}
+
+export type CodeRun = { passed: number; total: number; code: string };
+
+/**
+ * A code question's test run, as the browser ran it. Every run is kept;
+ * the question counts once, when every test passes.
+ */
+export async function submitCodeRun(
+  db: AppDb,
+  instanceId: string,
+  run: CodeRun,
+  deps: { typical: Map<string, TypicalDifficulty> },
+  now = new Date(),
+): Promise<{ solved: boolean; setFinished: boolean }> {
+  return db.transaction(async (tx) => {
+    const instance = await lockOpenItem(tx, instanceId);
+    if (!isCode(instance.item as BankItem)) throw new NotAllowed("Not a code question");
+    if (isFinished(instance)) return { solved: instance.solvedAt !== null, setFinished: false };
+    const all = run.total > 0 && run.passed === run.total;
+    const hintLevel = hintLevelOf(instance);
+    await tx.insert(itemAttempts).values({
+      instanceId: instance.id,
+      answer: { kind: "code", passed: run.passed, total: run.total, code: run.code },
+      score: run.total > 0 ? run.passed / run.total : 0,
+      correct: all,
+      hintLevel,
+      submittedAt: now,
+    });
+    if (!all) return { solved: false, setFinished: false };
+    const score = creditedScore({ score: 1, hintLevel, mode: instance.mode });
+    await applyFirst(tx, instance, score, hintLevel, deps.typical, now);
+    await tx.update(itemInstances).set({ solvedAt: now }).where(eq(itemInstances.id, instance.id));
+    return { solved: true, setFinished: await finishIfDone(tx, instance.setId, now) };
+  });
+}
+
+/**
+ * After at least one answer, or one test run of code, the worked solution
+ * can be shown, and the question is closed. A code question shown before it
+ * passed counts as not solved.
+ */
+export async function revealSolution(
+  db: AppDb,
+  instanceId: string,
+  deps: {
+    typical: Map<string, TypicalDifficulty>;
+    /** A proof that cannot be graded just now may show its solution unanswered, as in Axiom. */
+    allowUnanswered?: boolean;
+  },
+  now = new Date(),
+): Promise<{ item: BankItem; setFinished: boolean }> {
+  return db.transaction(async (tx) => {
+    const instance = await lockOpenItem(tx, instanceId);
+    const item = instance.item as BankItem;
+    if (isFinished(instance)) return { item, setFinished: false };
+    const [{ n }] = await tx.select({ n: count() }).from(itemAttempts).where(eq(itemAttempts.instanceId, instance.id));
+    if (n === 0 && !(deps.allowUnanswered && isWritten(item))) throw new NotAllowed("Answer once before seeing the solution");
+    if (isCode(item)) await applyFirst(tx, instance, 0, hintLevelOf(instance), deps.typical, now);
+    await tx.update(itemInstances).set({ revealedAt: now }).where(eq(itemInstances.id, instance.id));
+    return { item, setFinished: await finishIfDone(tx, instance.setId, now) };
+  });
+}
+
+/**
+ * "Report a problem": the question is set aside and its answers stop
+ * counting. The first answer's effect on ability is taken back and it no
+ * longer counts as an attempt; a review that ends with it leaves it out.
+ * The report is kept, so a faulty template can be fixed.
+ */
+export async function reportProblem(
+  db: AppDb,
+  instanceId: string,
+  note: string | null,
+  now = new Date(),
+): Promise<{ setFinished: boolean }> {
+  return db.transaction(async (tx) => {
+    const instance = await lockOpenItem(tx, instanceId);
+    if (instance.voidedAt) return { setFinished: false };
+    const item = instance.item as BankItem;
+    await tx.update(itemInstances).set({ voidedAt: now }).where(eq(itemInstances.id, instance.id));
+    await tx.insert(problemReports).values({
+      instanceId: instance.id,
+      templateId: instance.templateId,
+      templateVersion: instance.templateVersion,
+      seed: instance.seed,
+      variantId: instance.variantId,
+      note: note?.trim().slice(0, 2000) || null,
+      createdAt: now,
+    });
+    // An AI-written variant reported as a problem is retired for good, as in Axiom.
+    if (instance.variantId) {
+      await tx
+        .update(variants)
+        .set({ status: "retired", reason: "Reported as a problem." })
+        .where(eq(variants.id, instance.variantId));
+    }
+
+    // What counted: a quick question's first answer, or a code question once solved or shown.
+    const [first] = await tx
+      .select({ score: itemAttempts.score })
+      .from(itemAttempts)
+      .where(eq(itemAttempts.instanceId, instance.id))
+      .orderBy(asc(itemAttempts.submittedAt), asc(itemAttempts.id))
+      .limit(1);
+    const counted = isCode(item)
+      ? instance.solvedAt || instance.revealedAt
+        ? { score: instance.solvedAt ? 1 : 0 }
+        : null
+      : first;
+    if (counted) {
+      const row = await lockProgress(tx, instance.concept);
+      if (row) {
+        const next = withdrawAttempt(toProgress(row), {
+          mode: instance.mode,
+          difficulty: instance.difficulty,
+          score: counted.score,
+        });
+        await saveProgress(tx, instance.concept, next, now);
+      }
+    }
+    return { setFinished: await finishIfDone(tx, instance.setId, now) };
+  });
+}
+
+/**
+ * Closes a set once every question is solved, shown or set aside. Ideas
+ * already mastered when the set began, the ones its spaced review questions
+ * asked about included, count it as a review of memory, once, from the mean
+ * of their first answers; a lesson's first set completes the lesson.
+ */
+async function finishIfDone(tx: Tx, setId: number, now: Date): Promise<boolean> {
+  const instances = await tx
+    .select({
+      id: itemInstances.id,
+      concept: itemInstances.concept,
+      kind: itemInstances.kind,
+      solvedAt: itemInstances.solvedAt,
+      revealedAt: itemInstances.revealedAt,
+      voidedAt: itemInstances.voidedAt,
+    })
+    .from(itemInstances)
+    .where(eq(itemInstances.setId, setId));
+  if (instances.some((i) => !isFinished(i))) return false;
+
+  const [set] = await tx
+    .update(practiceSets)
+    .set({ completedAt: now })
+    .where(and(eq(practiceSets.id, setId), isNull(practiceSets.completedAt)))
+    .returning();
+  if (!set) return false;
+
+  const attempts = await tx
+    .select({ instanceId: itemAttempts.instanceId, score: itemAttempts.score })
+    .from(itemAttempts)
+    .where(
+      inArray(
+        itemAttempts.instanceId,
+        instances.map((i) => i.id),
+      ),
+    )
+    .orderBy(asc(itemAttempts.submittedAt), asc(itemAttempts.id));
+  const firstScore = new Map<number, number>();
+  for (const a of attempts) if (!firstScore.has(a.instanceId)) firstScore.set(a.instanceId, a.score);
+  // A code question counts as solved or not.
+  for (const i of instances) if (i.kind === "code") firstScore.set(i.id, i.solvedAt ? 1 : 0);
+
+  const concepts = new Set([...set.conceptIds, ...instances.map((i) => i.concept)]);
+  for (const conceptId of concepts) {
+    const row = await lockProgress(tx, conceptId);
+    if (!row?.masteredAt || row.masteredAt >= set.createdAt) continue;
+    // Questions reported as faulty say nothing about memory.
+    const scores = instances
+      .filter((i) => i.concept === conceptId && firstScore.has(i.id) && !i.voidedAt)
+      .map((i) => firstScore.get(i.id)!);
+    if (scores.length === 0) continue;
+    const mean = scores.reduce((a, b) => a + b, 0) / scores.length;
+    await saveProgress(tx, conceptId, applyReview(toProgress(row), mean, now), now);
+  }
+
+  if (set.context === "lesson") {
+    await tx
+      .update(lessonProgress)
+      .set({ status: "completed", completedAt: now })
+      .where(and(eq(lessonProgress.lessonId, set.lessonId), eq(lessonProgress.status, "started")));
+  }
+  return true;
+}
+
+/** How many ideas are mastered, for the home page. */
+export async function masteredCount(db: AppDb): Promise<number> {
+  const [row] = await db.select({ n: count() }).from(conceptState).where(isNotNull(conceptState.masteredAt));
+  return row?.n ?? 0;
+}

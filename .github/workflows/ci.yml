@@ -33,7 +33,8 @@ jobs:
   e2e:
     name: Build and end-to-end
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Every page test runs at three sizes on one worker: about 20 minutes, so room to spare.
+    timeout-minutes: 35
     services:
       postgres:
         image: postgres:17

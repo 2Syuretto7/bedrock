@@ -1,7 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { lesson } from "@/content/lessons/mean-of-a-list/lesson";
-import type { CodeQuestionSpec } from "@/content/types";
+import { bankTemplate } from "@/content/bank";
+import { isCode, type CodeTask } from "@/engine/learn/items";
+import { seeded } from "@/engine/review/random";
 import type { RunReport } from "@/runners/python/protocol";
 import { HARNESS_SOURCE } from "@/runners/python/harness";
 
@@ -22,7 +23,11 @@ sys.stdout.flush()
 sys.__stdout__.write("${MARKER}" + report)
 `;
 
-const codeQuestion = (id: string) => lesson.questions.find((q) => q.id === id) as CodeQuestionSpec;
+function codeQuestion(id: string): CodeTask {
+  const item = bankTemplate(id)?.make(seeded(1));
+  if (!item || !isCode(item)) throw new Error(`${id} is not a code question in the bank`);
+  return item.question;
+}
 const MEAN_QUESTION = codeQuestion("lab-mean");
 const RUNNING_MEAN_QUESTION = codeQuestion("lab-running-mean");
 

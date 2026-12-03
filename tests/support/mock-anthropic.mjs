@@ -11,6 +11,13 @@
  * see the leak guard hold it back. Its leak check passes anything that does
  * not read like the answer key. Its tutor checks that the server sent the
  * lesson's text, and says so if not.
+ *
+ * Its grader passes a proof that is the reference proof, line for line, and
+ * fails anything else at its second line. A proof with "borderline" in it is
+ * graded right but unsure the first time and wrong the second, so the two
+ * gradings disagree; an appeal whose note asks to "look again" passes.
+ * A capstone's part takes it a few seconds, as the real grader takes
+ * minutes, so that the page shows the grading under way before the grade.
  */
 import { createServer } from "node:http";
 
@@ -58,6 +65,8 @@ const MOCK_OPEN =
 function readsLesson(body) {
   const context = body.system?.[1]?.text ?? "";
   const lesson = /<lesson title="[^"]*">\n([\s\S]*?)\n<\/lesson>/.exec(context)?.[1] ?? "";
+  // On a capstone, the brief stands for the lesson, with the part being written.
+  if (/<question label="Part \d+ of \d+, /.test(context)) return lesson.length > 1000;
   return lesson.length > 1000 && lesson.includes('<question number="1" of="');
 }
 
@@ -72,6 +81,49 @@ function tutorReply(body) {
     return MOCK_HINT;
   }
   return MOCK_OPEN;
+}
+
+/** A proof's lines as the grader numbers them: blank lines left out, spacing evened. */
+const linesOf = (text) =>
+  text
+    .split(/\r?\n/)
+    .map((l) => l.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+
+/** How long a capstone's part takes to grade: capstones are graded at the highest effort. */
+const CAPSTONE_GRADING_MS = 4000;
+
+/** Gradings of each answer so far, so a borderline one can come out differently the second time. */
+const gradedBefore = new Map();
+
+function grade(body) {
+  const criteria = Object.keys(body.output_config?.format?.schema?.properties?.criteria?.properties ?? {});
+  const reference = /<reference_solution>\n([\s\S]*?)\n<\/reference_solution>/.exec(body.system?.[1]?.text ?? "")?.[1] ?? "";
+  const turn = textOf(body.messages?.at(-1)?.content);
+  const answer = (/<answer>\n([\s\S]*?)\n<\/answer>/.exec(turn)?.[1] ?? "").replace(/^\d+: /gm, "");
+  const note = /<learner_note>\n([\s\S]*?)\n<\/learner_note>/.exec(turn)?.[1];
+  const lines = linesOf(answer);
+  const all = (score, reason) => Object.fromEntries(criteria.map((c) => [c, { score, reason }]));
+  const pass = (confidence) => ({
+    criteria: all(2, "Fully met."),
+    failure: null,
+    summary: "Every step follows, and the conclusion is the claim.",
+    confidence,
+  });
+  const gap = {
+    criteria: Object.fromEntries(criteria.map((c, i) => [c, i === criteria.length - 1 ? { score: 0, reason: "Not met." } : { score: 1, reason: "Partly met." }])),
+    failure: { line: Math.min(2, Math.max(1, lines.length)), kind: "unjustified-step", why: "This line needs a reason: say what it follows from." },
+    summary: "The proof has a gap.",
+    confidence: "high",
+  };
+  if (note !== undefined) return /look again/i.test(note) ? pass("high") : gap;
+  if (/borderline/i.test(answer)) {
+    const n = (gradedBefore.get(answer) ?? 0) + 1;
+    gradedBefore.set(answer, n);
+    return n % 2 === 1 ? pass("low") : gap;
+  }
+  const same = lines.length > 0 && lines.join("\n") === linesOf(reference).join("\n");
+  return same ? pass("high") : gap;
 }
 
 /** Splits text into about n pieces at spaces, so a reply arrives a few words at a time. */
@@ -137,9 +189,14 @@ createServer((req, res) => {
     const model = body.model ?? "claude-sonnet-5-5";
     const schema = body.output_config?.format?.schema?.properties ?? {};
     const tutor = textOf(body.system?.[0]?.text).startsWith("You are the tutor in Bedrock");
+    const grader = textOf(body.system?.[0]?.text).startsWith("You grade written proofs for Bedrock");
     res.writeHead(200, { "content-type": "text/event-stream", "request-id": "req_mock" });
     if ("intent" in schema) res.end(stream(model, JSON.stringify(intent(body))));
     else if ("gives_answer" in schema) res.end(stream(model, JSON.stringify(leakCheck(body))));
+    else if (grader) {
+      const reply = stream(model, JSON.stringify(grade(body)));
+      setTimeout(() => res.end(reply), body.output_config?.effort === "max" ? CAPSTONE_GRADING_MS : 0);
+    }
     else if (tutor) res.end(stream(model, tutorReply(body), 6));
     else res.end(stream(model, "{}"));
   });

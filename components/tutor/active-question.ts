@@ -15,6 +15,8 @@ export type QuestionStatus = {
   finished: boolean;
   /** A code question, whose code in the editor goes with each message. */
   code: boolean;
+  /** Answers or test runs so far: after three, the tutor offers a worked example. */
+  attempts: number;
 };
 
 type State = { active: string | null; questions: Record<string, QuestionStatus> };
@@ -33,7 +35,14 @@ const EMPTY: State = { active: null, questions: {} };
 /** A question reports how it stands, whenever that changes. */
 export function reportQuestion(id: string, status: QuestionStatus) {
   const was = state.questions[id];
-  if (was && was.label === status.label && was.finished === status.finished && was.code === status.code) return;
+  if (
+    was &&
+    was.label === status.label &&
+    was.finished === status.finished &&
+    was.code === status.code &&
+    was.attempts === status.attempts
+  )
+    return;
   state = { ...state, questions: { ...state.questions, [id]: status } };
   emit();
 }

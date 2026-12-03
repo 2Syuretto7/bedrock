@@ -22,3 +22,10 @@ export function renderMarkdown(source: string): string {
     ],
   });
 }
+
+/** One line of a proof, typeset: Markdown with $maths$, without the paragraph around it. */
+export function renderInline(line: string): string {
+  return renderMarkdown(line)
+    .trim()
+    .replace(/^<p>([\s\S]*)<\/p>$/, "$1");
+}

@@ -2,14 +2,12 @@ import { Badge } from "@/components/ui/badge";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { CheckIcon } from "@/components/ui/icons";
 import { mapModules } from "@/lib/map";
-import { lessonProgress } from "@/lib/progress";
-import { conceptMemories } from "@/lib/review";
+import { standing } from "@/lib/learn/standing";
 import { ConceptList } from "./concept-list";
 
 /** Every module written so far, in the order it is taught, with its ideas. As Axiom lists its batches. */
 export async function MapBody() {
-  const [progress, memories] = await Promise.all([lessonProgress(), conceptMemories()]);
-  const modules = mapModules(progress, { memories, now: new Date() });
+  const modules = mapModules(await standing());
   const all = modules.flatMap((entry) => entry.concepts);
   // Due for review is still mastered, as Axiom counts it.
   const mastered = all.filter((idea) => idea.status === "mastered" || idea.status === "review").length;

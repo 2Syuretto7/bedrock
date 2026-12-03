@@ -1,0 +1,146 @@
+/**
+ * The bank of questions, as in Axiom: every idea has a bank of at least
+ * twelve templates, quick ones (fluency, timed) and slow ones (reasoning,
+ * untimed), and practice sets are drawn from it. A template is written once
+ * and served as it is, or generated afresh from a seed, with its answer
+ * worked out in code, so "Practise again" and the spaced reviews always
+ * have a question not seen before.
+ */
+import type { AnswerKey } from "@/engine/assess/answers";
+import type { CriterionScore, FailureKind, Genre } from "@/engine/assess/rubric";
+import type { Rng } from "@/engine/review/random";
+import type { ReviewQuestion, ReviewRun } from "@/engine/review/types";
+
+export type Mode = "fluency" | "reasoning";
+
+/** Write code in the editor until every test passes. */
+export type CodeTask = { kind: "code"; fileName: string; starterCode: string; tests: string };
+
+/**
+ * Write a proof, graded against a rubric by the AI grader, as in Axiom.
+ * What the browser sees: the criteria it is marked on, by name, and never
+ * what full marks look like.
+ */
+export type WrittenTask = { kind: "written"; genre: Genre; criteria: string[] };
+
+export type BankQuestion = ReviewQuestion | CodeTask | WrittenTask;
+
+/** A question with an answer typed or chosen, marked on the server. */
+export type QuickItem = {
+  /** Markdown: `code` between backticks, $maths$ between dollar signs, fenced code blocks. */
+  prompt: string;
+  question: ReviewQuestion;
+  key: AnswerKey;
+  /** Why the answer is right: plain text with `code`. Shown once it is solved or shown. */
+  explanation: string;
+  /** Shown one at a time on request; never the answer. Plain text with `code`. */
+  hints: string[];
+  /** How the content tests check the key against a real run of the code. */
+  run?: ReviewRun;
+  /** For maths: a Python expression that works the answer out another way. */
+  check?: string;
+};
+
+/** A question answered by writing code until every test passes. */
+export type CodeItem = {
+  prompt: string;
+  question: CodeTask;
+  /** A model answer, which passes every test; shown as the worked solution. */
+  solution: string;
+  hints: string[];
+};
+
+/** One line of a proof's rubric. */
+export type RubricLine = {
+  /** One of the shared criteria for the genre (engine/assess/rubric.ts). */
+  criterion: string;
+  /** What full marks look like on this question. Seen by the grader, never the learner. */
+  guide: string;
+  /** Mastered ideas this criterion exercises: a zero here sends them back into review. */
+  concepts?: string[];
+};
+
+/**
+ * A graded example answer, as in Axiom: what the grader should give it. The
+ * grader never sees these; they are the test set it is held to, and the
+ * content tests check each one is consistent with its rubric.
+ */
+export type Anchor = {
+  /** A few words on what it shows, such as "complete" or "assumes what is to be shown". */
+  label: string;
+  answer: string;
+  /** The mark for each criterion of the rubric, by criterion id. */
+  scores: Record<string, CriterionScore>;
+  /** The first line, numbered as the grader sees them, where the reasoning fails. */
+  failsAt: number | null;
+  failure?: FailureKind;
+};
+
+/** A proof, written in words and maths and graded against its rubric. */
+export type WrittenItem = {
+  /** Markdown with $maths$. */
+  prompt: string;
+  question: WrittenTask;
+  rubric: RubricLine[];
+  /** A model proof, in Markdown with $maths$: shown as the worked solution. */
+  solution: string;
+  /** Other approaches known to work, so the grader accepts them too. */
+  alternatives: string[];
+  anchors: Anchor[];
+  /** Shown one at a time on request; never the proof. Plain text with `code`. */
+  hints: string[];
+};
+
+export type BankItem = QuickItem | CodeItem | WrittenItem;
+
+export const isCode = (item: BankItem): item is CodeItem => item.question.kind === "code";
+export const isWritten = (item: BankItem): item is WrittenItem => item.question.kind === "written";
+/** Marked exactly, on the server, against a key. */
+export const isQuick = (item: BankItem): item is QuickItem => !isCode(item) && !isWritten(item);
+
+export type BankTemplate = {
+  /** Stable: served questions and reports keep it. */
+  id: string;
+  /** The idea it practises. */
+  concept: string;
+  mode: Mode;
+  /** On ability's scale: about −3 (easy) to 3 (hard). */
+  difficulty: number;
+  /** A quick question's target time, in seconds. Slower answers earn part credit. */
+  seconds?: number;
+  /** Where it sits in the lesson: just after this `<Slot id>` in the body. */
+  slot: string;
+  /** Bump when what a seed makes changes, so served questions stay traceable. */
+  version: string;
+  /** Written once and served as written; otherwise each seed makes a fresh question. */
+  fixed: boolean;
+  /** A proof, graded against a rubric: a set carries one at most. */
+  proof?: boolean;
+  make(rng: Rng): BankItem;
+};
+
+/** A generated template, as a lesson's generators.ts writes it. */
+export type Generator = Omit<BankTemplate, "fixed">;
+
+export function generated(templates: Generator[]): BankTemplate[] {
+  return templates.map((t) => ({ ...t, fixed: false }));
+}
+
+type WrittenCommon = {
+  id: string;
+  concept: string;
+  mode: Mode;
+  difficulty: number;
+  seconds?: number;
+  slot: string;
+  version?: string;
+};
+
+/** A question written once, as a lesson's questions.ts writes it. */
+export type Written = WrittenCommon & BankItem;
+
+export function written(w: Written): BankTemplate {
+  const { id, concept, mode, difficulty, seconds, slot, version = "1", ...item } = w;
+  const fixed = item as BankItem;
+  return { id, concept, mode, difficulty, seconds, slot, version, fixed: true, ...(isWritten(fixed) ? { proof: true } : {}), make: () => fixed };
+}

@@ -93,6 +93,8 @@ export type GuardKey = {
   solution: string;
   /** A code question's starter code: lines the learner already has. */
   starterCode?: string;
+  /** A proof, whose reference proof's lines are guarded as a code question's are. */
+  proof?: boolean;
 };
 
 /**
@@ -147,7 +149,16 @@ export function codeLeak(draft: string, key: GuardKey, prompt = ""): string | nu
     }
   }
 
-  if (!spec) {
+  if (!spec && key.proof) {
+    // A proof: no line of the reference proof, unless the question itself says it.
+    const asked = compact(prompt);
+    for (const line of key.solution.split("\n")) {
+      // A proof's lines end in a full stop or a comma that a quote need not keep.
+      const text = compact(line).replace(/[.,;:]+$/, "");
+      if (text.length < SOLUTION_LINE || asked.includes(text)) continue;
+      if (tight.includes(text)) return "copies a line of the reference proof";
+    }
+  } else if (!spec) {
     // A code question: no line of the reference solution the learner was not given.
     const given = new Set((key.starterCode ?? "").split("\n").map(compact));
     for (const line of key.solution.split("\n")) {

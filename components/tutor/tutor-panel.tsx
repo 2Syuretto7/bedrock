@@ -2,14 +2,17 @@
 
 import "katex/dist/katex.min.css";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { loadTutorThread } from "@/app/(lesson)/lab/tutor-actions";
+import { loadTutorThread, showWorkedExample } from "@/app/(lesson)/lab/tutor-actions";
 import { Button } from "@/components/ui/button";
+import { CloseIcon } from "@/components/ui/icons";
 import { CODE_LIMIT, MESSAGE_LIMIT, type TutorEvent, type TutorScope } from "@/lib/tutor/events";
-import { takeFocusRequest, useTutorOpen } from "./tutor-state";
+import { WORKED_EXAMPLE_AFTER } from "@/lib/tutor/ladder";
+import { closeTutor, takeFocusOnOpen, TUTOR_PANEL_ID, useRegisterDock, useTutorOpen } from "./tutor-state";
 
 type Line = {
   id: string;
   role: "learner" | "tutor";
+  kind?: "message" | "worked_example";
   /** Typeset HTML once the message is saved; plain text while it streams. */
   html?: string;
   text?: string;
@@ -51,9 +54,16 @@ function Html({ html }: { html: string }) {
 }
 
 function Message({ line }: { line: Line }) {
+  const example = line.kind === "worked_example";
+  const label = line.role === "learner" ? "You" : example ? "Worked example · a question like yours" : "Tutor";
   return (
-    <li className="space-y-1.5 text-small" data-role={line.role} data-testid="tutor-message">
-      <p className="font-mono text-mono-label text-ink-faint uppercase">{line.role === "learner" ? "You" : "Tutor"}</p>
+    <li
+      className={`space-y-1.5 text-small ${example ? "border-l border-accent-500 pl-3" : ""}`}
+      data-role={line.role}
+      data-kind={line.kind ?? "message"}
+      data-testid="tutor-message"
+    >
+      <p className="font-mono text-mono-label text-ink-faint uppercase">{label}</p>
       <div className={line.role === "learner" ? "text-ink-secondary" : "text-ink"}>
         {line.html !== undefined ? <Html html={line.html} /> : <p className="whitespace-pre-wrap">{line.text}</p>}
       </div>
@@ -67,24 +77,33 @@ function Message({ line }: { line: Line }) {
 }
 
 /**
- * The tutor's conversation, shown in the Tutor tab. It behaves as Axiom's
- * tutor does: it talks freely about the lesson and about a solved question,
- * and before a question is solved every reply is a hint, chosen and checked
- * on the server. Axiom opens it from a round launcher; Bedrock shows it as a
- * tab beside the output, so nothing floats over the lesson.
+ * The tutor, as in Axiom: the Tutor tab in the top bar (./tutor-state) opens
+ * it as a right-hand panel on a laptop, where the page makes room for it,
+ * and as a bottom sheet on a phone or tablet. There is no floating button.
+ * It talks freely about the lesson and about a solved question, and before
+ * a question is solved every reply is a hint, chosen and checked on the
+ * server. A hint costs credit on a first answer, as the Hint button does,
+ * and after three different attempts it offers a worked example of a
+ * question like the learner's.
  */
 export function TutorPanel({
   scope,
   finished = false,
   questionLabel,
+  partTitle,
+  attempts = 0,
   codeOf,
   aside,
 }: {
   scope: TutorScope;
   /** The question is solved: open for discussion. */
   finished?: boolean;
+  /** Answers or test runs made on the question so far. */
+  attempts?: number;
   /** Which question this is, such as "Question 3 of 9". */
   questionLabel?: string;
+  /** On a capstone: the part the hints are about, such as "part 2, Signs". */
+  partTitle?: string;
   /** On a code question: the code in the editor now, sent with each message. */
   codeOf?: () => string | null;
   /** A control under the mode line, such as a way back to talking about the lesson. */
@@ -98,10 +117,28 @@ export function TutorPanel({
   const [notice, setNotice] = useState<string | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLElement>(null);
   const ids = useId();
-  const scopeKey = scope.kind === "question" ? `${scope.lessonId}/${scope.questionId}` : scope.lessonId;
+  const scopeKey =
+    scope.kind === "question"
+      ? `${scope.lessonId}/${scope.questionId}`
+      : scope.kind === "capstone"
+        ? `capstone/${scope.capstoneId}/${scope.partId}`
+        : scope.lessonId;
 
-  // The conversation so far, once the tab first shows in this place.
+  // While it is on the page, the top bar's Tutor tab is available.
+  useRegisterDock();
+
+  // The page makes room for the panel on a laptop.
+  useEffect(() => {
+    if (!open) return;
+    document.documentElement.dataset.tutor = "open";
+    return () => {
+      delete document.documentElement.dataset.tutor;
+    };
+  }, [open]);
+
+  // The conversation so far, once the panel is open in this place.
   useEffect(() => {
     if (!open || lines !== null) return;
     let live = true;
@@ -128,9 +165,12 @@ export function TutorPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, lines, scopeKey]);
 
-  // Shown from a question's own link: ready to type.
+  // Opened just now, from the tab or a question: it slides in, ready to type. Restored on a
+  // new page, it is simply there.
   useLayoutEffect(() => {
-    if (open && takeFocusRequest()) input.current?.focus();
+    if (!open || !takeFocusOnOpen()) return;
+    panel.current?.classList.add("tutor-panel");
+    input.current?.focus();
   }, [open]);
 
   useEffect(() => {
@@ -194,16 +234,66 @@ export function TutorPanel({
     }
   }, [draft, pending, scope, codeOf]);
 
-  const hintMode = scope.kind === "question" && !finished;
+  const example = async () => {
+    if (scope.kind !== "question" || pending) return;
+    setPending(true);
+    setNotice(null);
+    try {
+      const r = await showWorkedExample(scope.questionId);
+      if (r.ok) setLines((l) => [...(l ?? []).filter((x) => x.id !== r.message.id), r.message]);
+      else setNotice(r.message);
+    } catch {
+      setNotice("The worked example could not be loaded. Try again.");
+    } finally {
+      setPending(false);
+    }
+  };
+
+  const hintMode = (scope.kind === "question" && !finished) || scope.kind === "capstone";
+  // On a capstone, worked examples never appear, as in Axiom: the work is the learner's own.
+  const exampleShown = lines?.some((l) => l.kind === "worked_example") ?? false;
+  const canAskExample = scope.kind === "question" && hintMode && attempts >= WORKED_EXAMPLE_AFTER && !exampleShown;
   const modeLine =
     scope.kind === "lesson"
       ? "Ask about anything in this lesson."
-      : `${questionLabel ? `${questionLabel}. ` : ""}${
-          finished ? "You have finished this question, so ask anything about it." : "Hints only until you solve it."
-        }`;
+      : scope.kind === "capstone"
+        ? `Hints only${partTitle ? `, on ${partTitle}` : ""}. The tutor can point you to an idea or an approach, and never writes any part for you.`
+        : `${questionLabel ? `${questionLabel}. ` : ""}${
+            finished
+              ? "You have finished this question, so ask anything about it."
+              : "Hints only until you solve it. A hint lowers the credit for a first answer, as the Hint button does."
+          }`;
 
+  if (!open) return null;
   return (
-    <div data-testid="tutor-panel" className="flex h-full min-h-0 flex-col bg-canvas text-ink">
+    <section
+      id={TUTOR_PANEL_ID}
+      ref={panel}
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby={`${ids}-title`}
+      data-testid="tutor-panel"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") closeTutor();
+      }}
+      className={
+        "fixed inset-x-0 bottom-0 z-40 flex h-[85dvh] flex-col border-t border-hairline bg-canvas text-ink " +
+        "lg:inset-x-auto lg:top-0 lg:right-0 lg:h-dvh lg:w-tutor lg:border-t-0 lg:border-l"
+      }
+    >
+      <header className="flex h-topbar shrink-0 items-center justify-between border-b border-hairline px-4">
+        <h2 id={`${ids}-title`} className="font-mono text-mono-section text-ink uppercase">
+          Tutor
+        </h2>
+        <button
+          type="button"
+          onClick={closeTutor}
+          className="-mr-2 flex size-10 items-center justify-center rounded-control text-ink-secondary hover:text-ink"
+        >
+          <CloseIcon size={16} />
+          <span className="sr-only">Close the tutor</span>
+        </button>
+      </header>
       <p className="shrink-0 border-b border-hairline px-4 py-3 text-small text-ink-secondary" data-testid="tutor-mode">
         {modeLine}
       </p>
@@ -248,6 +338,11 @@ export function TutorPanel({
           void send();
         }}
       >
+        {canAskExample ? (
+          <Button type="button" variant="secondary" onClick={example} disabled={pending} className="w-full">
+            Show me a worked example
+          </Button>
+        ) : null}
         <label htmlFor={`${ids}-input`} className="sr-only">
           Your message to the tutor
         </label>
@@ -274,6 +369,6 @@ export function TutorPanel({
           </Button>
         </div>
       </form>
-    </div>
+    </section>
   );
 }

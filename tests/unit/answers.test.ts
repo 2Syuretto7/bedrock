@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkAnswer, parseAnswer, readNumber } from "@/engine/assess/answers";
+import { checkAnswer, MAX_WRITTEN, parseAnswer, readNumber } from "@/engine/assess/answers";
 
 describe("reading a typed number", () => {
   it("reads whole numbers, decimals, minus signs and digit groups", () => {
@@ -52,7 +52,11 @@ describe("answers from the browser", () => {
     expect(parseAnswer({ kind: "choice", selected: 2 })).toEqual({ kind: "choice", selected: 2 });
     expect(parseAnswer({ kind: "choice", selected: "2" })).toBeNull();
     expect(parseAnswer({ kind: "number", text: "x".repeat(501) })).toBeNull();
-    expect(parseAnswer({ kind: "written", text: "because" })).toBeNull();
+    // A proof, for the grader: any text up to its limit.
+    expect(parseAnswer({ kind: "written", text: "Because." })).toEqual({ kind: "written", text: "Because." });
+    expect(parseAnswer({ kind: "written", text: "x".repeat(MAX_WRITTEN + 1) })).toBeNull();
+    expect(parseAnswer({ kind: "written", text: 3 })).toBeNull();
+    expect(parseAnswer({ kind: "essay", text: "because" })).toBeNull();
     expect(parseAnswer(null)).toBeNull();
   });
 });

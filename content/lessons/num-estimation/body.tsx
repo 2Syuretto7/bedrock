@@ -1,7 +1,8 @@
-import { Definition, Example, Gap, Picture, WideTable } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture, WideTable } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
-import { Question } from "@/components/lesson/question";
 import { Tex, TexBlock } from "@/components/maths/tex";
+import { Slot } from "@/components/lesson/slot";
+import { SigFigs } from "@/components/viz/sig-figs";
 
 function PrefixRow({ prefix, symbol, power, example }: { prefix: string; symbol: string; power: string; example: string }) {
   return (
@@ -46,9 +47,13 @@ export default function Body() {
           becomes 0.0046: the zeros at the front are not significant, they only place the 4.
         </p>
       </Example>
-      <Question id="est-sigfig" hints={["Find the first digit that is not zero.", "Keep two digits from there, and look at the next one."]}>
-        <p>Round 0.0034172 to 2 significant figures.</p>
-      </Question>
+      <Interactive name="Significant figures">
+        <p className="text-body text-ink-secondary">
+          Choose a number and how many significant figures to keep. Watch which zeros count, and which digit decides.
+        </p>
+        <SigFigs />
+      </Interactive>
+      <Slot id="est-sigfig" />
 
       <h2 className="text-h4">Scientific notation</h2>
       <p>
@@ -69,23 +74,14 @@ export default function Body() {
         <Tex>{"n"}</Tex> says how many places the point has moved, the same place value idea as in the first maths
         lesson, seen from further away.
       </p>
-      <Question id="est-exponent" hints={["Move the point until one digit, not zero, is in front of it.", "Moving it to the right makes the power negative."]}>
-        <p>
-          0.00052 written as <Tex>{"a \\times 10^{n}"}</Tex>: what is <Tex>{"n"}</Tex>?
-        </p>
-      </Question>
+      <Slot id="est-exponent" />
       <p>
         Multiplying is where the notation shines. By the commutative and associative laws you can multiply the numbers
         and the powers of ten separately, and multiplying powers of ten adds their exponents, because{" "}
         <Tex>{"10^{4} \\times 10^{5}"}</Tex> is four tens times five tens, nine tens in all:
       </p>
       <TexBlock>{"(2 \\times 10^{4}) \\times (3 \\times 10^{5}) = (2 \\times 3) \\times (10^{4} \\times 10^{5}) = 6 \\times 10^{9}."}</TexBlock>
-      <Question id="est-product" hints={["Multiply 3 by 4 and add the powers.", "Is the number in front still less than 10?"]}>
-        <p>
-          <Tex>{"(3 \\times 10^{4}) \\times (4 \\times 10^{5})"}</Tex> in scientific notation is{" "}
-          <Tex>{"a \\times 10^{n}"}</Tex>. What is <Tex>{"n"}</Tex>?
-        </p>
-      </Question>
+      <Slot id="est-product" />
       <p>The prefixes on units are powers of ten with names, and the four big ones are worth knowing by heart:</p>
       <WideTable label="Prefixes">
         <table className="w-full min-w-[440px] border-y border-hairline text-left">
@@ -106,17 +102,13 @@ export default function Body() {
           </tbody>
         </table>
       </WideTable>
-      <Question id="est-gpu" hints={["Multiply 7 × 10⁹ by 2.", "Which prefix means 10⁹?"]}>
-        <p>A model has 7 billion parameters, each stored in 2 bytes. Roughly how much memory do the parameters need?</p>
-      </Question>
+      <Slot id="est-gpu" />
       <p>
         Python understands the notation too: <Code>7e9</Code> is <Tex>{"7 \\times 10^{9}"}</Tex>, always a float, and
         the format <Code>.1e</Code> prints one. Built-in <Code>round</Code> takes a negative number of digits to round
         to tens, hundreds or thousands.
       </p>
-      <Question id="est-python" hints={["round(x, −3) rounds to the nearest thousand.", "7e9 is a float, so the product is too."]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="est-python" />
 
       <h2 className="text-h4">Orders of magnitude</h2>
       <p>
@@ -130,12 +122,7 @@ export default function Body() {
           typed in by mistake.
         </p>
       </Example>
-      <Question id="est-year" hints={["Round 365, 24 and 3,600 to one significant figure each.", "Multiply, then find the nearest power of ten."]}>
-        <p>
-          Roughly how many seconds are there in a year? Give the nearest power of ten as <Tex>{"10^{n}"}</Tex>: what is{" "}
-          <Tex>{"n"}</Tex>?
-        </p>
-      </Question>
+      <Slot id="est-year" />
       <p>
         Powers of two have their own shortcut, the most useful estimate in computing:{" "}
         <Tex>{"2^{10} = 1024 \\approx 10^{3}"}</Tex>. So <Tex>{"2^{20} \\approx 10^{6}"}</Tex>,{" "}
@@ -143,13 +130,7 @@ export default function Body() {
         patterns, can take about 4 billion values. That is why a 32-bit computer could address only about 4 GB of
         memory.
       </p>
-      <Question id="est-prime" hints={["2¹⁰⁰⁰ is 100 copies of 2¹⁰ multiplied together.", "Each copy is about 10³. Multiplying adds the powers."]}>
-        <p>
-          RSA keys are built from primes of about 1,000 bits, so each is roughly <Tex>{"2^{1000}"}</Tex>. Using{" "}
-          <Tex>{"2^{10} \\approx 10^{3}"}</Tex>, write <Tex>{"2^{1000}"}</Tex> as roughly <Tex>{"10^{n}"}</Tex>. What
-          is <Tex>{"n"}</Tex>?
-        </p>
-      </Question>
+      <Slot id="est-prime" />
       <Picture>
         <p>
           A number near <Tex>{"10^{300}"}</Tex> has about 300 digits. For comparison, there are thought to be about{" "}
@@ -169,12 +150,7 @@ export default function Body() {
       <p>
         The product above was off by 20,064, which sounds like a lot until you divide: about 0.013, or 1.3 per cent.
       </p>
-      <Question id="est-error" hints={["Find the absolute error first.", "Divide it by 31,536,000, then multiply by 100."]}>
-        <p>
-          You estimate a year as 30,000,000 seconds. The true number is 31,536,000. What is the relative error, in per
-          cent, to the nearest whole number?
-        </p>
-      </Question>
+      <Slot id="est-error" />
       <Gap>
         <p>
           Rounding many numbers on the way can let errors add up, and an estimate built from ten rough steps can be off

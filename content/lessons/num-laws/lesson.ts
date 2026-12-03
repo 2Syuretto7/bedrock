@@ -29,36 +29,4 @@ export const lesson = defineLesson({
       code: "print((0.1 + 0.2) + 0.3)\nprint(0.1 + (0.2 + 0.3))\n",
     },
   ],
-  questions: [
-    { id: "laws-99", kind: "number" },
-    { id: "laws-25", kind: "number" },
-    { id: "laws-expand", kind: "expression" },
-    {
-      id: "laws-which-law",
-      kind: "choice",
-      options: [
-        "The commutative law",
-        "The associative law",
-        "The distributive law",
-        "Zero times anything is zero",
-      ],
-    },
-    { id: "laws-order", kind: "number" },
-    { id: "laws-squares", kind: "number" },
-    {
-      id: "laws-associative",
-      kind: "choice",
-      options: [
-        "Subtraction",
-        "Division",
-        "Multiplication",
-        "Raising to a power",
-      ],
-    },
-    {
-      id: "laws-python",
-      kind: "output",
-      code: "print(8 - 4 - 2)\nprint(2 ** 3 ** 2)\nprint((2 ** 3) ** 2)\nprint(100 / 10 / 5)\n",
-    },
-  ],
 });

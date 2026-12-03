@@ -151,6 +151,8 @@
 
   /* Fixed chrome */
   --spacing-topbar: 56px;
+  /* The tutor's panel on a laptop, as Axiom's. */
+  --spacing-tutor: 360px;
 
   /* Square and engineered: 0 on app surfaces, 2 px on controls. */
   --radius-app: 0px;
@@ -281,6 +283,30 @@
   --scrollbar-thumb: var(--color-gray-500);
   --scrollbar-thumb-hover: var(--color-gray-300);
   color-scheme: dark;
+}
+
+/* Printed, as in Axiom, a page is dark ink on white paper whatever the theme. */
+@media print {
+  :root.dark {
+    --canvas: var(--color-white);
+    --raised: var(--color-white);
+    --hairline: var(--color-gray-100);
+    --input: var(--color-gray-200);
+    --ink: var(--color-gray-900);
+    --ink-secondary: var(--color-gray-600);
+    --ink-faint: var(--color-gray-500);
+    --link: var(--color-gray-900);
+    --badge: var(--color-gray-900);
+    --badge-fill: var(--color-white);
+    --tag: #0d0d0d24;
+    --success: #0b7d55;
+    --success-fill: #e3f5ec;
+    --success-ink: #075e40;
+    --error: #b8323b;
+    --warning: #7a5d00;
+    --idle: #5f5d58;
+    color-scheme: light;
+  }
 }
 
 @theme inline {
@@ -675,6 +701,55 @@
 }
 
 /*
+ * The tutor, as in Axiom. On a laptop it sits in a right-hand panel and the
+ * page makes room for it, the fixed top bar included; on a phone or tablet
+ * it rises as a bottom sheet over the page.
+ */
+@media (min-width: 1024px) {
+  html[data-tutor="open"] body {
+    padding-right: var(--spacing-tutor);
+  }
+
+  html[data-tutor="open"] [data-testid="top-bar"] {
+    right: var(--spacing-tutor);
+  }
+}
+
+@keyframes tutor-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tutor-slide {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tutor-panel {
+    animation: tutor-rise 350ms var(--ease-out-expo) both;
+  }
+
+  @media (min-width: 1024px) {
+    .tutor-panel {
+      animation-name: tutor-slide;
+    }
+  }
+}
+
+/*
  * No focus indicators anywhere: no focus rings, and nothing else that
  * changes when a control takes focus. Arnav asked for none. This sits
  * outside every layer, so it wins over any utility that would draw one,
@@ -693,4 +768,21 @@
 
 [data-separator="focus"] {
   background-color: var(--hairline);
+}
+
+/*
+ * Printing, as in Axiom. Pages print as plain typeset documents: the app's
+ * navigation and tutor stay on screen, and a piece of work never splits its
+ * heading from its first lines.
+ */
+@media print {
+  .print-avoid-break {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
 }

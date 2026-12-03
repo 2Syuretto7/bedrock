@@ -9,15 +9,19 @@ import "server-only";
 import { AiRefusal, AiTruncated, AiUnavailable } from "@/lib/ai/call";
 import { hasAi } from "@/lib/ai/client";
 import { LESSONS, lessonSpec } from "@/content/lessons";
-import { BODIES } from "@/content/lessons/bodies";
-import { KEYS } from "@/content/lessons/keys";
-import type { LessonSpec } from "@/content/types";
-import { conceptStatus } from "@/lib/map";
-import { lessonProgress } from "@/lib/progress";
+import { isCodePart, type CapstoneSpec } from "@/content/capstones/types";
+import { capstoneState } from "@/lib/capstone/store";
+import { openCapstone } from "@/lib/learn/graph";
+import { isSolid } from "@/engine/learn/mastery";
+import { CRITERIA } from "@/engine/assess/rubric";
+import { isCode, isWritten, type BankItem } from "@/engine/learn/items";
+import { db } from "@/lib/db";
+import { latestLessonSetId, lessonStates, loadProgress, NotFound, peekItem, readSet, type AppDb } from "@/lib/learn/store";
+import { inLessonOrder } from "@/lib/learn/view";
 import type { TutorScope } from "./events";
-import { lessonText, type LessonText } from "./lesson-text";
+import { lessonTextOf, lessonTextWith, type LessonText } from "./lesson-text";
 import type { LessonMaterial, QuestionMaterial } from "./prompts";
-import { questionRecord } from "./store";
+import { capstoneHints, questionRecord } from "./store";
 import type { TutorContext } from "./tutor";
 
 /** Whether this deployment can reach Claude at all: it has an API key. */
@@ -26,19 +30,6 @@ export const tutorAvailable = (): boolean => hasAi();
 /** What the learner is told if the deployment has no key, which the health check also reports. */
 export const UNCONFIGURED = "The tutor is not set up on this deployment: its Anthropic API key is missing.";
 
-/** Each lesson's text is the same for every turn, so it is read once per server. */
-const texts = new Map<string, LessonText>();
-
-function readLesson(lesson: LessonSpec): LessonText | null {
-  const cached = texts.get(lesson.id);
-  if (cached) return cached;
-  const Body = BODIES[lesson.id];
-  if (!Body) return null;
-  const text = lessonText(lesson, Body as () => React.ReactNode);
-  texts.set(lesson.id, text);
-  return text;
-}
-
 /** Every idea's title, by id. */
 const titles = new Map(Object.values(LESSONS).flatMap((lesson) => lesson.teaches.map((c) => [c.id, c.title] as const)));
 
@@ -46,64 +37,178 @@ export class TutorNotFound extends Error {}
 
 export type Placed = { context: TutorContext; taught: string[] };
 
-/** Everything the tutor may know in this place, read fresh for each turn. */
-export async function placeTutor(scope: TutorScope, code: string | null = null): Promise<Placed> {
-  const lesson = lessonSpec(scope.lessonId);
-  const text = lesson ? readLesson(lesson) : null;
-  if (!lesson || !text) throw new TutorNotFound();
-  const material: LessonMaterial = { title: lesson.title, body: text.body };
+const fence = (code: string) => `\`\`\`python\n${code.replace(/\n+$/, "")}\n\`\`\``;
 
-  const progress = await lessonProgress();
-  // Ideas from lessons the learner has opened, and what this one builds on and teaches.
+/** A question as the page shows it, in Markdown: the prompt, then any code, or a code question's tests. */
+function shownPrompt(item: BankItem): string {
+  if (isCode(item)) return `${item.prompt}\n\nThe tests it must pass:\n\n${fence(item.question.tests)}`;
+  const code = "code" in item.question ? item.question.code : undefined;
+  return code ? `${item.prompt}\n\n${fence(code)}` : item.prompt;
+}
+
+function questionMaterial(item: BankItem): QuestionMaterial {
+  if (isCode(item)) {
+    return { prompt: shownPrompt(item), kind: "code", key: null, solution: item.solution, starterCode: item.question.starterCode, hints: item.hints };
+  }
+  if (isWritten(item)) {
+    const criteria = CRITERIA[item.question.genre];
+    return {
+      prompt: shownPrompt(item),
+      kind: "written",
+      key: null,
+      solution: item.solution,
+      rubric: item.rubric.map((r) => `${criteria[r.criterion]?.label ?? r.criterion}: ${r.guide}`),
+      hints: item.hints,
+    };
+  }
+  return {
+    prompt: shownPrompt(item),
+    kind: item.question.kind,
+    key: item.key,
+    options: item.question.kind === "choice" ? item.question.options : undefined,
+    solution: item.explanation,
+    hints: item.hints,
+  };
+}
+
+const KIND_LABEL: Record<string, string> = {
+  number: "a number",
+  expression: "a formula",
+  choice: "choose one",
+  output: "what it prints",
+  code: "write the code",
+  written: "write a proof",
+};
+
+const asked = (attrs: string, item: BankItem) =>
+  `<question ${attrs} kind="${KIND_LABEL[item.question.kind] ?? item.question.kind}">\n${shownPrompt(item)}\n</question>`;
+
+/**
+ * The lesson as the learner sees it now: its text with their questions in
+ * place, numbered as the page numbers them, and the spaced review questions
+ * that open them. Prompts only: the answers stay with the question's own
+ * tutor, which knows whether it may talk about them.
+ */
+async function bodyWithQuestions(store: AppDb, lessonId: string, text: LessonText): Promise<string> {
+  const setId = await latestLessonSetId(store, lessonId);
+  const set = setId ? await readSet(store, setId) : null;
+  if (!set || set.items.length === 0) return text.body;
+  const { reviews, own, slots } = inLessonOrder(lessonId, set.items);
+  const bySlot = new Map<string, string[]>();
+  const after: string[] = [];
+  own.forEach((i, n) => {
+    const block = asked(`number="${n + 1}" of="${own.length}"`, i.item);
+    if (i.slot && slots.includes(i.slot)) bySlot.set(i.slot, [...(bySlot.get(i.slot) ?? []), block]);
+    else after.push(block);
+  });
+  const parts = [
+    reviews.length
+      ? `Spaced review questions on earlier ideas, at the top of the page:\n\n${reviews.map((i, n) => asked(`review="${n + 1}" of="${reviews.length}"`, i.item)).join("\n\n")}`
+      : "",
+    lessonTextWith(text, (slot) => bySlot.get(slot)?.join("\n\n") ?? null),
+    after.length ? `More questions, after the lesson:\n\n${after.join("\n\n")}` : "",
+  ];
+  return parts.filter(Boolean).join("\n\n");
+}
+
+/** Every idea from the lessons the learner has opened, with any more this place adds, by title. */
+async function taughtWith(store: AppDb, more: string[]): Promise<string[]> {
+  const lessons = await lessonStates(store);
   const met = new Set<string>();
   for (const other of Object.values(LESSONS)) {
-    if (progress[other.id]?.state !== "new") other.teaches.forEach((c) => met.add(c.id));
+    if (lessons.has(other.id)) other.teaches.forEach((c) => met.add(c.id));
   }
-  lesson.requires.forEach((id) => met.add(id));
-  lesson.teaches.forEach((c) => met.add(c.id));
-  const taught = [...met].map((id) => titles.get(id) ?? id).slice(-80);
+  more.forEach((id) => met.add(id));
+  return [...met].map((id) => titles.get(id) ?? id).slice(-80);
+}
 
-  if (scope.kind === "lesson") return { context: { kind: "lesson", lesson: material }, taught };
-
-  const index = lesson.questions.findIndex((q) => q.id === scope.questionId);
-  const spec = lesson.questions[index];
-  const entry = Object.hasOwn(KEYS, lesson.id) ? KEYS[lesson.id][scope.questionId] : undefined;
-  const shown = text.questions.get(scope.questionId);
-  if (!spec || !entry) throw new TutorNotFound();
-
-  const options = spec.kind === "choice" ? spec.options : undefined;
-  const question: QuestionMaterial =
-    "key" in entry
-      ? {
-          prompt: shown?.prompt ?? "",
-          kind: spec.kind,
-          key: entry.key,
-          options,
-          solution: entry.explanation,
-          hints: shown?.hints ?? [],
-        }
-      : {
-          prompt: shown?.prompt ?? "",
-          kind: "code",
-          key: null,
-          solution: entry.solution,
-          starterCode: spec.kind === "code" ? spec.starterCode : undefined,
-          hints: shown?.hints ?? [],
-        };
-
-  const record = await questionRecord(lesson.id, scope.questionId, options);
+/**
+ * A part of a capstone, as in Axiom: only one Learn has opened, only while
+ * it is being written, and only once every idea it brings together is
+ * mastered. Hints only, since a capstone part is never solved in the open.
+ */
+async function placeOnCapstone(scope: { capstoneId: string; partId: string }, code: string | null): Promise<Placed> {
+  const capstone: CapstoneSpec | undefined = openCapstone(scope.capstoneId);
+  const n = capstone ? capstone.parts.findIndex((p) => p.id === scope.partId) : -1;
+  if (!capstone || n < 0) throw new TutorNotFound();
+  const part = capstone.parts[n];
+  const store = db() as unknown as AppDb;
+  const now = new Date();
+  const [state, progress] = await Promise.all([capstoneState(store, capstone.id, now), loadProgress(store)]);
+  if (state.status !== "new" && state.status !== "writing") throw new TutorNotFound();
+  if (state.status === "new" && !capstone.closes.every((id) => !!progress.get(id)?.masteredAt)) throw new TutorNotFound();
+  const hints = await capstoneHints(scope);
+  const question: QuestionMaterial = isCodePart(part)
+    ? {
+        prompt: `${part.prompt}\n\nThe tests it must pass:\n\n${fence(part.answer.tests)}`,
+        kind: "code",
+        key: null,
+        solution: part.solution,
+        starterCode: part.answer.starterCode,
+        hints: [],
+      }
+    : {
+        prompt: part.prompt,
+        kind: "written",
+        key: null,
+        solution: part.solution,
+        rubric: part.answer.rubric.map((r) => `${CRITERIA[part.answer.genre][r.criterion]?.label ?? r.criterion}: ${r.guide}`),
+        hints: [],
+      };
   return {
     context: {
       kind: "question",
       question,
-      label: `Question ${index + 1} of ${lesson.questions.length}`,
-      finished: record.solved,
+      label: `Part ${n + 1} of ${capstone.parts.length}, ${part.title}`,
+      finished: false,
+      ladder: { ...hints, attempts: 0, scores: [], prerequisitesSolid: true },
+      attempts: [],
+      code: question.kind === "code" ? code : null,
+      lesson: { title: capstone.title, body: capstone.brief },
+      capstone: capstone.title,
+    },
+    taught: await taughtWith(store, capstone.closes),
+  };
+}
+
+/** Everything the tutor may know in this place, read fresh for each turn. */
+export async function placeTutor(scope: TutorScope, code: string | null = null): Promise<Placed> {
+  if (scope.kind === "capstone") return placeOnCapstone(scope, code);
+  const lesson = lessonSpec(scope.lessonId);
+  const text = lesson ? lessonTextOf(lesson.id) : null;
+  if (!lesson || !text) throw new TutorNotFound();
+  const store = db() as unknown as AppDb;
+  const material: LessonMaterial = { title: lesson.title, body: await bodyWithQuestions(store, lesson.id, text) };
+
+  // Ideas from lessons the learner has opened, and what this one builds on and teaches.
+  const [progress, taught] = await Promise.all([
+    loadProgress(store),
+    taughtWith(store, [...lesson.requires, ...lesson.teaches.map((c) => c.id)]),
+  ]);
+
+  if (scope.kind === "lesson") return { context: { kind: "lesson", lesson: material }, taught };
+
+  const peek = await peekItem(store, scope.questionId).catch((e) => {
+    if (e instanceof NotFound) throw new TutorNotFound();
+    throw e;
+  });
+  if (peek.lessonId !== lesson.id) throw new TutorNotFound();
+  const question = questionMaterial(peek.item);
+  const record = await questionRecord(lesson.id, peek.instanceId, peek.attempts, question.options);
+  const now = new Date();
+  return {
+    context: {
+      kind: "question",
+      question,
+      label: peek.label,
+      // Solved, or its worked solution already shown: the tutor may talk it through.
+      finished: peek.solved || peek.revealed,
       ladder: {
-        level: Math.min(3, Math.max(record.hintsShown, record.tutorLevel)),
+        level: Math.min(3, Math.max(peek.hintsShown, peek.tutorHintLevel)),
         asked: record.asked,
         attempts: record.scores.length,
         scores: record.scores,
-        prerequisitesSolid: lesson.requires.every((id) => conceptStatus(id, progress) === "mastered"),
+        prerequisitesSolid: lesson.requires.every((id) => isSolid(progress.get(id), now)),
       },
       attempts: record.attempts,
       code: question.kind === "code" ? code : null,

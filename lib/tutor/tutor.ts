@@ -15,7 +15,7 @@ import type { BetaMessageParam } from "@anthropic-ai/sdk/resources/beta/messages
 import { z } from "zod";
 import { AiRefusal, AiTruncated, AiUnavailable, callClaude, type CallDeps } from "@/lib/ai/call";
 import { codeLeak } from "./guard";
-import { allowedLevel, MAX_LEVEL, type HintLevel, type LadderState } from "./ladder";
+import { allowedLevel, CAPSTONE_MAX_LEVEL, MAX_LEVEL, type HintLevel, type LadderState } from "./ladder";
 import {
   describeKey,
   INTENT_INSTRUCTIONS,
@@ -47,6 +47,8 @@ export type TutorContext =
       /** A code question's code as it stands in the editor now, if the page sent it. */
       code: string | null;
       lesson: LessonMaterial | null;
+      /** For a part of a capstone, as in Axiom: its title. Hints there stop short of the shape of a step. */
+      capstone?: string;
     }
   | { kind: "lesson"; lesson: LessonMaterial };
 
@@ -121,7 +123,13 @@ export async function guardDraft(
 ): Promise<Verdict> {
   const leak = codeLeak(
     draft,
-    { answer: question.key, options: question.options, solution: question.solution, starterCode: question.starterCode },
+    {
+      answer: question.key,
+      options: question.options,
+      solution: question.solution,
+      starterCode: question.starterCode,
+      proof: question.kind === "written",
+    },
     question.prompt,
   );
   if (leak) return { ok: false, level: 4, reason: `The draft ${leak}.` };
@@ -206,6 +214,10 @@ async function draft(
 export const SAFE_HINT =
   "That one is yours to find, and you can. Look back at the part of the lesson just before this question, and at exactly what the question asks for.";
 
+/** The same, on a part of a capstone, which no one part of a lesson sits before. */
+export const SAFE_CAPSTONE_HINT =
+  "That one is yours to find, and you can. Look back at the lessons this capstone draws on, and at exactly what this part asks for.";
+
 /**
  * The reply to a request for the answer before the question is solved. Fixed
  * words, so it cannot carry any of the answer, and it says how to get help
@@ -213,6 +225,10 @@ export const SAFE_HINT =
  */
 export const DECLINE_ANSWER =
   "I won't hand you the answer, because finding it is the whole point, and you can. Ask me for a hint instead and I'll give you the next nudge, or look back at the part of the lesson just before this question.";
+
+/** The same, on a part of a capstone. */
+export const DECLINE_CAPSTONE_ANSWER =
+  "I won't hand you the answer, because finding it is the whole point, and you can. Ask me for a hint instead and I'll give you the next nudge, or look back at the lessons this capstone draws on.";
 
 export type TurnHooks = {
   /** The reply's text as it may be shown: streamed in open mode, whole once a hint has passed. */
@@ -230,7 +246,9 @@ export async function tutorTurn(deps: CallDeps, input: TurnInput, hooks: TurnHoo
   const ctx = input.context;
   const where =
     ctx.kind === "question"
-      ? `a question in the lesson "${ctx.lesson?.title ?? ""}": ${ctx.question.prompt.slice(0, 400)}`
+      ? ctx.capstone
+        ? `a part of the capstone "${ctx.capstone}": ${ctx.question.prompt.slice(0, 400)}`
+        : `a question in the lesson "${ctx.lesson?.title ?? ""}": ${ctx.question.prompt.slice(0, 400)}`
       : `the lesson "${ctx.lesson.title}"`;
   const { intent, seeksAnswer } = await readMessage(deps, input.message, where, input.taught);
 
@@ -255,13 +273,14 @@ export async function tutorTurn(deps: CallDeps, input: TurnInput, hooks: TurnHoo
   // Asked to hand over the answer, the tutor declines in fixed words: no
   // draft is written, so nothing about the question can slip out.
   if (seeksAnswer) {
+    const reply = ctx.capstone ? DECLINE_CAPSTONE_ANSWER : DECLINE_ANSWER;
     onMode?.("hint");
-    onText?.(DECLINE_ANSWER);
-    return { intent, reply: DECLINE_ANSWER, mode: "hint", hintLevel: 1, leakCheck: null };
+    onText?.(reply);
+    return { intent, reply, mode: "hint", hintLevel: 1, leakCheck: null };
   }
 
   const allowed = Math.min(
-    MAX_LEVEL,
+    ctx.capstone ? CAPSTONE_MAX_LEVEL : MAX_LEVEL,
     intent === "current_question" ? allowedLevel(ctx.ladder) : Math.min(3, Math.max(1, ctx.ladder.level)),
   ) as HintLevel;
   const state: TurnState = { mode: "hint", level: allowed, intent };
@@ -282,6 +301,7 @@ export async function tutorTurn(deps: CallDeps, input: TurnInput, hooks: TurnHoo
     return { intent, reply: second, mode: "hint", hintLevel: v2.level as HintLevel, leakCheck: "rewritten" };
   }
 
-  onText?.(SAFE_HINT);
-  return { intent, reply: SAFE_HINT, mode: "hint", hintLevel: 1, leakCheck: "blocked" };
+  const safe = ctx.capstone ? SAFE_CAPSTONE_HINT : SAFE_HINT;
+  onText?.(safe);
+  return { intent, reply: safe, mode: "hint", hintLevel: 1, leakCheck: "blocked" };
 }

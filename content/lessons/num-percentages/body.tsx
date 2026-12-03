@@ -1,7 +1,8 @@
-import { Definition, Example, Gap, Picture, Table } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture, Table } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
-import { Question } from "@/components/lesson/question";
 import { Tex, TexBlock } from "@/components/maths/tex";
+import { Slot } from "@/components/lesson/slot";
+import { CompoundGrowth } from "@/components/viz/compound-growth";
 
 /** Maths 2, lesson 5: percentages, percentage change, multipliers and compound growth. */
 export default function Body() {
@@ -33,27 +34,12 @@ export default function Body() {
           [<Tex key="p">{"33.\\overline{3}\\%"}</Tex>, <Tex key="f">{"\\tfrac{1}{3}"}</Tex>, <Tex key="d">{"0.\\overline{3}"}</Tex>],
         ]}
       />
-      <Question id="pc-to-fraction" hints={["35% is 35 over 100.", "Simplify by the gcd."]}>
-        <p>Write 35% as a fraction in simplest form.</p>
-      </Question>
-      <Question id="pc-left" hints={["Add 3/8 and 1/4 to find what is spent.", "Take it from 1, then multiply by 100."]}>
-        <p>
-          A team spends <Tex>{"\\tfrac{3}{8}"}</Tex> of its compute budget on training and <Tex>{"\\tfrac{1}{4}"}</Tex>{" "}
-          on evaluation. What percentage of the budget is left?
-        </p>
-      </Question>
-      <Question id="pc-sixth" hints={["Work out 100 ÷ 6.", "Does it stop or recur? Round to 1 decimal place."]}>
-        <p>
-          Write <Tex>{"\\tfrac{1}{6}"}</Tex> as a percentage, to 1 decimal place.
-        </p>
-      </Question>
+      <Slot id="pc-to-fraction" />
       <p>
         A percentage <em>of</em> an amount is the fraction times the amount. In your head, build it from 10% (divide by
         10) and 1% (divide by 100).
       </p>
-      <Question id="pc-of" hints={["10% of 2,450 is 245.", "18% is 10% plus 8%."]}>
-        <p>What is 18% of 2,450?</p>
-      </Question>
+      <Slot id="pc-of" />
 
       <h2 className="text-h4">Percentage change</h2>
       <p>
@@ -64,9 +50,7 @@ export default function Body() {
         <TexBlock>{"\\text{percentage change} = \\frac{\\text{new} - \\text{old}}{\\text{old}} \\times 100"}</TexBlock>
         <p>A positive answer is an increase and a negative one a decrease. Always divide by the old value.</p>
       </Definition>
-      <Question id="pc-change" hints={["Find the fall first.", "Divide by the starting loss."]}>
-        <p>A model&apos;s loss falls from 2.5 to 2.1. What is the percentage decrease?</p>
-      </Question>
+      <Slot id="pc-change" />
       <Gap>
         <p>
           When the quantity is itself a percentage, &ldquo;up 12%&rdquo; is ambiguous. The plain difference between two
@@ -74,9 +58,7 @@ export default function Body() {
           which you mean, and be suspicious of anyone who does not.
         </p>
       </Gap>
-      <Question id="pc-points" hints={["Subtract for percentage points.", "Divide that by the starting value for per cent."]}>
-        <p>A model&apos;s accuracy rises from 80% to 92%. Which statement is right?</p>
-      </Question>
+      <Slot id="pc-points" />
 
       <h2 className="text-h4">Multipliers</h2>
       <p>
@@ -89,19 +71,12 @@ export default function Body() {
           <Tex>{"1 - \\tfrac{p}{100}"}</Tex>. A 20% discount multiplies by 0.8; a 5% rise by 1.05.
         </p>
       </Definition>
-      <Question id="pc-multiplier" hints={["The multiplier for an 8% rise is 1.08."]}>
-        <p>A cloud plan costs ₹1,250 a month and the price rises by 8%. What is the new price, in rupees?</p>
-      </Question>
+      <Slot id="pc-multiplier" />
       <p>
         Multipliers make it easy to go backwards. If the original times 0.8 gave the new price, the original is the new
         price divided by 0.8. This is a reverse percentage, and the usual mistake is to add the percentage back on.
       </p>
-      <Question id="pc-reverse" hints={["What is the multiplier for a 20% discount?", "Divide by it to undo it."]}>
-        <p>After a 20% discount, a laptop costs ₹56,000. What was its price before the discount, in rupees?</p>
-      </Question>
-      <Question id="pc-up-down" hints={["Write each change as a multiplier.", "Multiply the two multipliers."]}>
-        <p>A share price rises by 10% one day and falls by 10% the next. Where does it end?</p>
-      </Question>
+      <Slot id="pc-reverse" />
 
       <h2 className="text-h4">Compound growth</h2>
       <p>
@@ -120,18 +95,13 @@ export default function Body() {
           Growth of p% each period for n periods multiplies the starting amount by <Tex>{"\\left(1 + \\tfrac{p}{100}\\right)^{n}"}</Tex>.
         </p>
       </Definition>
-      <Question id="pc-compound" hints={["The multiplier for one year is 1.08.", "Use it three times: 1.08³."]}>
-        <p>
-          ₹10,000 is put in a deposit paying 8% a year, compounded each year. What is it worth after 3 years, to the
-          nearest rupee?
+      <Interactive name="Compound growth">
+        <p className="text-body text-ink-secondary">
+          Choose a yearly change and a number of years, and compare compounding with the same amount added each year.
         </p>
-      </Question>
-      <Question id="pc-times-four" hints={["Multiplying by 4 is multiplying by 1 + something.", "What percentage is that something?"]}>
-        <p>
-          The compute used to train frontier models has grown about 4 times each year. What percentage increase per
-          year is that?
-        </p>
-      </Question>
+        <CompoundGrowth />
+      </Interactive>
+      <Slot id="pc-compound" />
       <Picture>
         <p>
           Compounding is why small rates matter so much. 4 times a year for 5 years is <Tex>{"4^{5} = 1024"}</Tex>,
@@ -144,9 +114,7 @@ export default function Body() {
         Python computes all of this directly, and has a format for showing percentages. In an f-string,{" "}
         <Code>.1%</Code> multiplies by 100, adds a per cent sign and keeps 1 decimal place.
       </p>
-      <Question id="pc-python" hints={["10,000 × 1.08³ is the compound total.", "0.375 × 100 is 37.5."]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="pc-python" />
 
       <h2 className="text-h4">What this opens</h2>
       <p>

@@ -23,27 +23,4 @@ export const lesson = defineLesson({
     "num.place-value",
     "py.variables",
   ],
-  questions: [
-    { id: "div-remainder", kind: "number" },
-    { id: "div-negative", kind: "number" },
-    {
-      id: "div-python",
-      kind: "output",
-      code: "print(-7 // 2, -7 % 2)\nprint(divmod(100, 7))\n",
-    },
-    {
-      id: "div-identity",
-      kind: "choice",
-      options: [
-        "`a == (a // b) * b + a % b`",
-        "`a == (a % b) * b + a // b`",
-        "`a // b == a / b`",
-        "`a % b == a - b`",
-      ],
-    },
-    { id: "div-digit-sum", kind: "number" },
-    { id: "div-missing-digit", kind: "number" },
-    { id: "div-clock", kind: "number" },
-    { id: "div-last-digit", kind: "number" },
-  ],
 });

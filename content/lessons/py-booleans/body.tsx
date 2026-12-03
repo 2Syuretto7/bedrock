@@ -1,7 +1,8 @@
-import { Definition, Example, Gap, Picture, Table } from "@/components/lesson/blocks";
-import { Code, CodeBlock } from "@/components/lesson/code-block";
-import { CodeQuestion, TryIt } from "@/components/lesson/code-question";
-import { Question } from "@/components/lesson/question";
+import { Definition, Example, Gap, Interactive, Picture, Table } from "@/components/lesson/blocks";
+import { Code } from "@/components/lesson/code-block";
+import { TryIt } from "@/components/lesson/code-question";
+import { Slot } from "@/components/lesson/slot";
+import { LogicTable } from "@/components/viz/logic-table";
 
 /** Python 2, lesson 1: comparisons, the bool type, and, or and not. */
 export default function Body() {
@@ -42,9 +43,7 @@ export default function Body() {
           aloud as &ldquo;becomes&rdquo; or &ldquo;equals?&rdquo;.
         </p>
       </Gap>
-      <Question id="bo-compare" hints={["== compares numbers by value, whatever their type.", "Work out 2 * 5 before comparing."]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="bo-compare" />
       <Example name="Divisibility as a comparison">
         <p>
           In the division lesson, d divides n exactly when the remainder is 0. In Python that is a comparison:{" "}
@@ -52,9 +51,7 @@ export default function Body() {
           whether it is a multiple of 3.
         </p>
       </Example>
-      <Question id="bo-even" hints={["Work out 17 % 2 first.", "Then compare it with 0, and with 1."]}>
-        <p>What does this print?</p>
-      </Question>
+      <Slot id="bo-even" />
 
       <h2 className="text-h4">Comparing text</h2>
       <p>
@@ -77,17 +74,13 @@ export default function Body() {
           as numbers.
         </p>
       </Gap>
-      <Question id="bo-strings" hints={["Compare the first characters; move on only if they are the same.", "Capitals come before small letters, and digits before both."]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="bo-strings" />
       <p>
         Comparing values of different kinds is a trap. <Code>==</Code> between text and a number is allowed and simply
         False: <Code>&quot;5&quot; == 5</Code> is False, because text is never a number. But Python refuses to say which
         comes first.
       </p>
-      <Question id="bo-mixed" hints={['What type is the value "17"?', "Can text be ordered against a number?"]}>
-        <p>What happens when this runs?</p>
-      </Question>
+      <Slot id="bo-mixed" />
 
       <h2 className="text-h4">and, or and not</h2>
       <p>Most real questions have more than one part. Three words combine bools into new ones.</p>
@@ -107,31 +100,30 @@ export default function Body() {
           [<Code key="a">False</Code>, <Code key="b">False</Code>, <Code key="and">False</Code>, <Code key="or">False</Code>],
         ]}
       />
-      <Question id="bo-logic" hints={["and needs both; or needs one.", "Work out the bracket before the not."]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="bo-logic" />
       <p>
         Is x between 10 and 20? In mathematics you would write <Code>{"10 ≤ x < 20"}</Code>, and Python lets you write
         exactly that: <Code>{"10 <= x < 20"}</Code> means <Code>{"10 <= x and x < 20"}</Code>.
       </p>
-      <Question id="bo-range" hints={["A chain of comparisons is true only if every link is.", "Work out 15 % 4."]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="bo-range" />
       <p>
         Like the arithmetic operators, these have an order. Arithmetic comes first, then comparisons, then{" "}
         <Code>not</Code>, then <Code>and</Code>, and <Code>or</Code> last, just as × comes before +.
       </p>
-      <Question id="bo-precedence" hints={["Which is done first, and or or?", "Put brackets round the part done first."]}>
-        <p>What does this print?</p>
-      </Question>
+      <Slot id="bo-precedence" />
       <p>
         Python also stops as soon as it knows the answer. If the left of an <Code>and</Code> is False, the whole is
         False whatever is on the right, so the right is never worked out. The same holds for an <Code>or</Code> whose
         left is True. Programmers lean on this to put a safety check first.
       </p>
-      <Question id="bo-short-circuit" hints={["What is count != 0?", "Does Python need to look at the right-hand side?"]}>
-        <p>What happens when this runs?</p>
-      </Question>
+      <Interactive name="Truth table">
+        <p className="text-body text-ink-secondary">
+          Choose an expression and the values of a and b. The table marks the row you are on, and says when Python never
+          looks at b.
+        </p>
+        <LogicTable />
+      </Interactive>
+      <Slot id="bo-short-circuit" />
 
       <Picture>
         <p>
@@ -140,30 +132,10 @@ export default function Body() {
           prediction with the right answer, add up the Trues, and divide by how many there were.
         </p>
       </Picture>
-      <Question id="bo-count" hints={["True counts as 1 and False as 0.", "Work out each comparison, then add."]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="bo-count" />
 
       <h2 className="text-h4">Write it</h2>
-      <CodeQuestion id="bo-fix-vote">
-        <p>This program says an 18-year-old cannot vote. Fix the comparison.</p>
-      </CodeQuestion>
-      <CodeQuestion id="bo-write-leap">
-        <p>
-          Set <Code>is_leap</Code> to whether <Code>year</Code> is a leap year, as a bool, then print{" "}
-          <Code>1900 is a leap year: False</Code> from it. Your rule should work for any year: 2024 and 2000 are leap
-          years, and 1900 and 2023 are not.
-        </p>
-        <CodeBlock>{`# You might start from these three questions:
-year % 4 == 0      # divides by 4?
-year % 100 != 0    # not a century?
-year % 400 == 0    # divides by 400?`}</CodeBlock>
-      </CodeQuestion>
-      <CodeQuestion id="bo-write-ready">
-        <p>
-          Set <Code>ready</Code> to whether all three conditions hold, then print <Code>Ready: True</Code> from it.
-        </p>
-      </CodeQuestion>
+      <Slot id="bo-fix-vote" />
 
       <h2 className="text-h4">What this opens</h2>
       <p>

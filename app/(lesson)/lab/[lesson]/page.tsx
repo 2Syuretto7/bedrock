@@ -1,23 +1,36 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { LessonHeader } from "@/components/lesson/blocks";
 import { LessonProvider } from "@/components/lesson/lesson-context";
-import { LessonEnd, PracticeNote } from "@/components/lesson/lesson-progress";
-import { LessonReview } from "@/components/lesson/review";
+import { LessonEnd, OpeningReview, PracticeNote } from "@/components/practice/lesson-practice";
+import { PracticeData } from "@/components/practice/practice-data";
 import { PageTutor } from "@/components/tutor/page-tutor";
+import { Eyebrow } from "@/components/ui/eyebrow";
 import { Workbench, type WorkbenchItem } from "@/components/workbench/workbench";
-import { moduleOf, SEQUENCE } from "@/content/curriculum";
+import { moduleOf } from "@/content/curriculum";
 import { LESSONS, lessonSpec } from "@/content/lessons";
 import { BODIES } from "@/content/lessons/bodies";
 import type { LessonSpec } from "@/content/types";
+import { db } from "@/lib/db";
+import type { AppDb } from "@/lib/learn/store";
+import { lessonPractice } from "@/lib/learn/view";
+import { lessonTextOf } from "@/lib/tutor/lesson-text";
 
 /*
  * A lesson: one page in one flow, as in Axiom, with the editor beside it.
- * Lessons are content, written ahead of time, so each page is built once.
- * Answers stay on the server (content/lessons/keys.ts) and are marked by
- * the actions in ../actions.ts. The page opens with three review questions
- * on earlier lessons, chosen for this learner on each visit.
+ * The lesson is content, written ahead of time, so each page is built once.
+ * Its practice is this learner's, now: a set of questions served from the
+ * bank (content/bank.ts), each just after the part of the lesson it asks
+ * about, with three spaced review questions at the top. That streams in
+ * separately and is read by the parts of the page that show it. Answers
+ * are marked by the actions in ../actions.ts and never reach the browser
+ * before the question is the learner's.
  */
+
+/** Grading a proof, with a second opinion or on appeal, can take a minute or two, as in Axiom. */
+export const maxDuration = 300;
 
 export function generateStaticParams() {
   return Object.keys(LESSONS).map((lesson) => ({ lesson }));
@@ -28,58 +41,67 @@ export async function generateMetadata({ params }: PageProps<"/lab/[lesson]">): 
   return { title: lesson?.title ?? "Lesson" };
 }
 
-/** What the editor can hold, in the order the page shows it: code to try first, then the code questions. */
+/** The code to try, which the editor holds from the start; code questions join it as they appear. */
 function editorItems(lesson: LessonSpec): WorkbenchItem[] {
-  const tries = (lesson.tries ?? []).map((item) => ({
-    id: item.id,
-    fileName: item.fileName,
-    starterCode: item.code,
-    tests: "",
-  }));
-  const questions = lesson.questions.flatMap((question, index) =>
-    question.kind === "code"
-      ? [
-          {
-            id: question.id,
-            fileName: question.fileName,
-            starterCode: question.starterCode,
-            tests: question.tests,
-            number: index + 1,
-          },
-        ]
-      : [],
-  );
-  return [...tries, ...questions];
+  return (lesson.tries ?? []).map((item) => ({ id: item.id, fileName: item.fileName, starterCode: item.code, tests: "" }));
 }
 
-export default async function LessonPage({ params }: PageProps<"/lab/[lesson]">) {
+/** This learner's practice on the lesson, read fresh for each request. */
+async function Practice({ lessonId }: { lessonId: string }) {
+  await connection();
+  const practice = await lessonPractice(db() as unknown as AppDb, lessonId);
+  const firstSlot = lessonTextOf(lessonId)?.slots[0] ?? null;
+  return <PracticeData value={{ ...practice, lessonId, firstSlot }} />;
+}
+
+/**
+ * When Learn arrives here from another lesson, a sentence on how this one
+ * builds on it: the lesson's bridge from that lesson, or its general bridge.
+ */
+async function Bridge({ lesson, searchParams }: { lesson: LessonSpec; searchParams: PageProps<"/lab/[lesson]">["searchParams"] }) {
+  const { from } = await searchParams;
+  if (typeof from !== "string" || !Object.hasOwn(LESSONS, from)) return null;
+  const text = lesson.bridges?.[from] ?? lesson.bridge;
+  if (!text) return null;
+  return (
+    <aside className="mt-8 border-t border-accent-500 pt-4" data-testid="bridge">
+      <Eyebrow>From {LESSONS[from].title}</Eyebrow>
+      <p className="mt-2 text-body text-ink-secondary">{text}</p>
+    </aside>
+  );
+}
+
+export default async function LessonPage({ params, searchParams }: PageProps<"/lab/[lesson]">) {
   const { lesson: id } = await params;
   const lesson = lessonSpec(id);
   const Body = BODIES[id];
   if (!lesson || !Body) notFound();
-  const index = SEQUENCE.indexOf(id);
-  const following = index >= 0 && index + 1 < SEQUENCE.length ? LESSONS[SEQUENCE[index + 1]] : null;
   const place = moduleOf(id);
   const eyebrow = place
     ? `${place.module.label} · Lesson ${place.module.lessons.indexOf(id) + 1} · ${lesson.minutes} min`
     : `${lesson.minutes} min`;
 
   return (
-    <LessonProvider lessonId={lesson.id} questions={lesson.questions} tries={lesson.tries ?? []}>
+    <LessonProvider lessonId={lesson.id} tries={lesson.tries ?? []}>
+      <Suspense fallback={null}>
+        <Practice lessonId={lesson.id} />
+      </Suspense>
       <Workbench
-        lessonId={lesson.id}
         questions={editorItems(lesson)}
         tutor={<PageTutor lessonId={lesson.id} />}
         lesson={
           <article>
             <LessonHeader eyebrow={eyebrow} title={lesson.title} dek={lesson.dek}>
-              <PracticeNote />
+              <Suspense fallback={null}>
+                <Bridge lesson={lesson} searchParams={searchParams} />
+              </Suspense>
+              <PracticeNote lessonId={lesson.id} />
             </LessonHeader>
+            <OpeningReview lessonId={lesson.id} />
             <div className="lesson-body pt-5 text-reading text-ink">
-              <LessonReview lessonId={lesson.id} />
               <Body />
             </div>
-            <LessonEnd next={following ? { href: `/lab/${following.id}`, title: following.title } : null} />
+            <LessonEnd lessonId={lesson.id} />
           </article>
         }
       />

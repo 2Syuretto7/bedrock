@@ -2,9 +2,10 @@ import { Suspense, type CSSProperties } from "react";
 import { Frame } from "@/components/shell/frame";
 import { TopBar } from "@/components/shell/top-bar";
 import { BurnHeadline } from "@/components/ui/burn-headline";
-import { ButtonLink } from "@/components/ui/button";
+import { LearnForm } from "@/components/learn/learn-button";
+import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import { nextStep, studyStats } from "@/lib/next-step";
+import { moduleLabel, nextStep, studyStats } from "@/lib/learn/next";
 
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
 
@@ -12,36 +13,47 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
 
 /** The module the Learn button opens, above the headline. */
 async function ModuleLine() {
-  const next = await nextStep();
-  return <Eyebrow>{next.module}</Eyebrow>;
+  return <Eyebrow>{moduleLabel(await nextStep())}</Eyebrow>;
 }
 
-/** The Learn button and the line under it naming the lesson it opens and why. */
-async function Learn() {
-  const next = await nextStep();
-  return (
-    <>
-      <div className="follow-in mt-10 short:mt-6" style={delay(520)}>
-        <ButtonLink href={next.href} data-testid="learn">
-          Learn
-        </ButtonLink>
-      </div>
-      <p data-testid="learn-line" className="follow-in mt-4 text-small text-ink-faint" style={delay(620)}>
-        {next.title}: {next.reason}
-      </p>
-    </>
+/**
+ * Learn works from the first paint, before the learner's state has loaded,
+ * as in Axiom: the button decides on the server when it is pressed. Only
+ * when there is nothing to do now is it set aside.
+ */
+async function LearnControl() {
+  const step = await nextStep();
+  return step.action !== "rest" ? (
+    <LearnForm />
+  ) : (
+    <Button disabled data-testid="learn">
+      Learn
+    </Button>
   );
 }
 
-/** While progress loads: the same button, opening the Lab, which goes to the same place. */
-function LearnFallback() {
+async function LearnLine() {
+  return (await nextStep()).line;
+}
+
+/**
+ * Learn, and one quiet line saying what it will do and why. The two arrive
+ * once, and only what is inside them streams in, so nothing on the page
+ * vanishes and fades in again when the learner's state arrives.
+ */
+function Learn() {
   return (
     <>
-      <div className="mt-10 short:mt-6">
-        <ButtonLink href="/lab">Learn</ButtonLink>
+      <div className="follow-in mt-10 short:mt-6" style={delay(520)}>
+        <Suspense fallback={<LearnForm />}>
+          <LearnControl />
+        </Suspense>
       </div>
-      <p aria-hidden="true" className="mt-4 text-small text-ink-faint">
-        &nbsp;
+      {/* A no-break space holds the line's height while it loads. */}
+      <p data-testid="learn-line" className="follow-in mt-4 text-small text-ink-faint" style={delay(620)}>
+        <Suspense fallback={"\u00a0"}>
+          <LearnLine />
+        </Suspense>
       </p>
     </>
   );
@@ -84,9 +96,7 @@ export default function Home() {
           >
             Mathematics, code and machine learning, taught from first principles up to the work of a frontier AI lab.
           </p>
-          <Suspense fallback={<LearnFallback />}>
-            <Learn />
-          </Suspense>
+          <Learn />
         </Frame>
       </main>
       <footer>

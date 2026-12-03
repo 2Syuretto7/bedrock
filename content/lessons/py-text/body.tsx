@@ -1,7 +1,8 @@
-import { Definition, Example, Gap, Picture, WideTable } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture, WideTable } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
-import { CodeQuestion, TryIt } from "@/components/lesson/code-question";
-import { Question } from "@/components/lesson/question";
+import { TryIt } from "@/components/lesson/code-question";
+import { Slot } from "@/components/lesson/slot";
+import { TextOrNumber } from "@/components/viz/text-or-number";
 
 function FormatRow({ spec, value, shows, means }: { spec: string; value: string; shows: string; means: string }) {
   return (
@@ -35,9 +36,7 @@ print("Loss: " + loss)`}</CodeBlock>
         <em>escape</em>: <Code>\n</Code> is a new line, <Code>\t</Code> a tab, <Code>\&quot;</Code> a double quote and{" "}
         <Code>\\</Code> a backslash itself. Each escape is a single character in the string.
       </p>
-      <Question id="tx-escape" hints={["\\n is a single character: a line break.", "Single quotes inside double quotes are just characters."]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="tx-escape" />
       <p>
         Two operators work on strings. <Code>+</Code> joins two strings end to end, which programmers call{" "}
         <em>concatenation</em>, and <Code>*</Code> repeats a string a whole number of times. The built-in{" "}
@@ -49,9 +48,7 @@ print("Hello, " + name + "!")   # Hello, Bedrock!
 print("-" * 12)                  # ------------
 print(len(name))                 # 7`}</CodeBlock>
       </Example>
-      <Question id="tx-join" hints={["+ joins, * repeats.", "How many characters are in a + b?"]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="tx-join" />
 
       <h2 className="text-h4">Text is not a number</h2>
       <p>
@@ -61,9 +58,7 @@ print(len(name))                 # 7`}</CodeBlock>
         meant, joining or adding, and it will not guess. It stops with a <Code>TypeError</Code>: the types do not fit
         the operation. That is the error in the log line above.
       </p>
-      <Question id="tx-type-error" hints={["What is the type of loss?", "Can + join text to a number?"]}>
-        <p>What happens when this runs?</p>
-      </Question>
+      <Slot id="tx-type-error" />
       <p>
         The cure is to convert. <Code>str(x)</Code> turns any value into text; <Code>int(s)</Code> and{" "}
         <Code>float(s)</Code> read text as a number. Conversion matters most at the edges of a program, because
@@ -83,12 +78,14 @@ print(len(name))                 # 7`}</CodeBlock>
           only when a negative number turns up. On the number line: int moves towards 0, and // moves left.
         </p>
       </Gap>
-      <Question id="tx-convert" hints={["int() of a float moves towards zero.", "str(7) is text, so + joins."]}>
-        <p>What does this program print?</p>
-      </Question>
-      <Question id="tx-value-error" hints={["Is \"2.5\" written as a whole number?"]}>
-        <p>What happens when this runs?</p>
-      </Question>
+      <Interactive name="Text or number">
+        <p className="text-body text-ink-secondary">
+          Put two values either side of + or *, converting either one first if you like. Find the pairs that work, and
+          read the errors of the ones that do not.
+        </p>
+        <TextOrNumber />
+      </Interactive>
+      <Slot id="tx-convert" />
 
       <h2 className="text-h4">f-strings</h2>
       <p>
@@ -126,9 +123,7 @@ print(len(name))                 # 7`}</CodeBlock>
       <p>
         Formatting changes only how a value is shown, never the value itself. The variable still holds every digit.
       </p>
-      <Question id="tx-fstring" hints={[".3f rounds to 3 digits after the point.", ", groups the digits in threes."]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="tx-fstring" />
       <Picture>
         <p>
           The <Code>e-04</Code> in <Code>3.0e-04</Code> means &ldquo;times ten to the minus four&rdquo;, so it is 0.0003.
@@ -138,30 +133,7 @@ print(len(name))                 # 7`}</CodeBlock>
       </Picture>
 
       <h2 className="text-h4">Write it</h2>
-      <CodeQuestion id="tx-write-banner">
-        <p>
-          Print a banner: a line of exactly 20 equals signs, then <Code>Training report</Code>, then another line of 20.
-          Do not type twenty signs: let <Code>*</Code> do it.
-        </p>
-      </CodeQuestion>
-      <CodeQuestion id="tx-write-log">
-        <p>
-          Print the log line <Code>step 300 | loss 1.988 | lr 3.0e-04</Code> with a single f-string, built from the
-          variables. Keep the variables as they are.
-        </p>
-      </CodeQuestion>
-      <CodeQuestion id="tx-write-receipt">
-        <p>
-          Set <Code>total</Code> to the price times the quantity, then print <Code>Total: ₹4,498.50</Code>, formatted
-          from <Code>total</Code> with commas and two decimal places.
-        </p>
-      </CodeQuestion>
-      <CodeQuestion id="tx-write-parse">
-        <p>
-          The two settings arrived as text. Set <Code>result</Code> to the count times the rate, as a number. It should
-          be a float.
-        </p>
-      </CodeQuestion>
+      <Slot id="tx-write-banner" />
 
       <h2 className="text-h4">What this opens</h2>
       <p>

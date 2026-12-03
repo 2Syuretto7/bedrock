@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 /** Appearance, as in Axiom: dark by default, light on request, or matching the device. */
 
-const PAGES = ["/", "/lab", "/map", "/progress", "/portfolio", "/career", "/settings", "/kit"];
+const PAGES = ["/", "/lab", "/map", "/portfolio", "/settings", "/kit"];
 
 test.describe("appearance", () => {
   test("switches to light, remembers it, and back to dark", async ({ page }) => {

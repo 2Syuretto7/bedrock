@@ -1,9 +1,9 @@
-import { Definition, Example, Gap, Picture } from "@/components/lesson/blocks";
+import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
-import { CodeQuestion } from "@/components/lesson/code-question";
-import { Question } from "@/components/lesson/question";
 import { RunningYourCode } from "@/components/lesson/running-your-code";
 import { Tex, TexBlock } from "@/components/maths/tex";
+import { Slot } from "@/components/lesson/slot";
+import { FairShares } from "@/components/viz/fair-shares";
 
 /** The mean of a list: each idea, then a question on it, then the next idea. */
 export default function Body() {
@@ -31,12 +31,7 @@ export default function Body() {
             the spread changed. Six is the <em>fair share</em>, and the fair share is the mean.
           </p>
         </Picture>
-        <Question
-          id="mean-share"
-          hints={["Pool them first: how many sweets are there altogether?", "Then deal the pool out equally between the three friends."]}
-        >
-          <p>Three friends have 2, 7 and 9 sweets. They pool them and share them out equally. How many sweets does each friend get?</p>
-        </Question>
+        <Slot id="mean-share" />
 
         <h2 className="text-h4">The definition</h2>
         <p>
@@ -56,14 +51,14 @@ export default function Body() {
           to <Tex>{"n"}</Tex>. Then <Tex>{"\\frac{1}{n}"}</Tex> divides the total by the count. The notation says
           nothing the sweets did not.
         </p>
-        <Question
-          id="mean-formula"
-          hints={["Add the three numbers first.", "Then divide by how many numbers there are."]}
-        >
-          <p>
-            Write the mean of the three numbers <Tex>{"a"}</Tex>, <Tex>{"b"}</Tex> and <Tex>{"c"}</Tex>.
+        <Interactive name="Fair shares">
+          <p className="text-body text-ink-secondary">
+            Give the friends more or fewer sweets, or add a friend. The line is the fair share, and what sits above it
+            always fills the gaps below.
           </p>
-        </Question>
+          <FairShares />
+        </Interactive>
+        <Slot id="mean-formula" />
 
         <h2 className="text-h4">Worked examples</h2>
         <Example name="Three numbers">
@@ -85,14 +80,7 @@ export default function Body() {
             numbers. Use that in the next question.
           </p>
         </Example>
-        <Question
-          id="mean-missing"
-          hints={["If three numbers have a mean of 6, what must they add up to?", "Subtract the two numbers you know from that sum."]}
-        >
-          <p>
-            The mean of 4, 8 and <Tex>{"x"}</Tex> is 6. What is <Tex>{"x"}</Tex>?
-          </p>
-        </Question>
+        <Slot id="mean-missing" />
 
         <h2 className="text-h4">The mean in Python</h2>
         <p>
@@ -105,12 +93,7 @@ print(sum(xs) / len(xs))`}</CodeBlock>
           The sum is 15 and the count is 3. Before you run anything, read the next piece of code and decide exactly what
           it prints, down to the last character.
         </p>
-        <Question
-          id="mean-print"
-          hints={["Work out sum(xs) and len(xs) first.", "Think about what kind of number the / operator gives in Python 3."]}
-        >
-          <p>What does this print?</p>
-        </Question>
+        <Slot id="mean-print" />
 
         <h2 className="text-h4">Where it breaks</h2>
         <p>
@@ -118,12 +101,7 @@ print(sum(xs) / len(xs))`}</CodeBlock>
           say. Salaries are the classic case. If a company has nine people on modest pay and one founder on a fortune,
           the mean salary describes nobody who works there.
         </p>
-        <Question
-          id="mean-outlier"
-          hints={["Add the four numbers.", "Divide by four. The answer need not be a whole number."]}
-        >
-          <p>What is the mean of 1, 2, 3 and 100?</p>
-        </Question>
+        <Slot id="mean-outlier" />
         <p>
           The median, the middle number once the list is sorted, is not dragged this way. A later lesson on describing
           data takes it up. For now, when a mean looks surprising, look for one number far from the rest.
@@ -135,12 +113,7 @@ print(sum(xs) / len(xs))`}</CodeBlock>
             choice is to refuse.
           </p>
         </Gap>
-        <Question
-          id="mean-empty"
-          hints={["What are sum([]) and len([])?"]}
-        >
-          <p>What happens when this runs?</p>
-        </Question>
+        <Slot id="mean-empty" />
 
         <h2 className="text-h4">Write it</h2>
         <p>
@@ -149,24 +122,13 @@ print(sum(xs) / len(xs))`}</CodeBlock>
           confusing division error.
         </p>
         <RunningYourCode />
-        <CodeQuestion id="lab-mean">
-          <p>
-            Complete <Code>mean(xs)</Code> so that it returns the mean of the numbers in <Code>xs</Code>. If{" "}
-            <Code>xs</Code> is empty, raise <Code>ValueError</Code>.
-          </p>
-        </CodeQuestion>
+        <Slot id="lab-mean" />
         <p>
           Back to the training runs. A single run logs its loss after every step, and step to step the numbers jump
           about. To see the trend, people plot the <em>running mean</em>: after each step, the mean of every loss so
           far. Each new point moves it a little, so the curve is smooth where the raw losses are noisy.
         </p>
-        <CodeQuestion id="lab-running-mean">
-          <p>
-            Complete <Code>running_mean(xs)</Code> so that it returns a new list whose item <Code>i</Code> is the mean of
-            the first <Code>i + 1</Code> numbers. For <Code>[2, 4, 9]</Code> that is <Code>[2, 3, 5]</Code>. An empty
-            list gives an empty list, and <Code>xs</Code> itself must not change.
-          </p>
-        </CodeQuestion>
+        <Slot id="lab-running-mean" />
 
         <h2 className="text-h4">What this opens</h2>
         <p>

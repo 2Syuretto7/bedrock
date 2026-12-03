@@ -5,12 +5,13 @@
  * nothing here ever stops a call for spending.
  */
 import { describe, expect, it } from "vitest";
+import { bankTemplate } from "@/content/bank";
 import { LESSONS } from "@/content/lessons";
-import { KEYS } from "@/content/lessons/keys";
-import type { QuickKey } from "@/content/types";
+import { isCode, type CodeItem, type QuickItem } from "@/engine/learn/items";
+import { seeded } from "@/engine/review/random";
 import { callClaude, type Meter, type UsageRow } from "@/lib/ai/call";
 import { codeLeak, COPIED_RUN, flatten, SOLUTION_LINE } from "@/lib/tutor/guard";
-import { allowedLevel, canSolveAlone, type LadderState } from "@/lib/tutor/ladder";
+import { allowedLevel, CAPSTONE_MAX_LEVEL, canSolveAlone, type LadderState } from "@/lib/tutor/ladder";
 import {
   describeKey,
   INTENT_INSTRUCTIONS,
@@ -22,7 +23,9 @@ import {
 } from "@/lib/tutor/prompts";
 import {
   DECLINE_ANSWER,
+  DECLINE_CAPSTONE_ANSWER,
   REDIRECT_TO_QUESTION,
+  SAFE_CAPSTONE_HINT,
   SAFE_HINT,
   tutorTurn,
   type TurnInput,
@@ -33,8 +36,14 @@ import { replayClient, type Fixture } from "./support/anthropic-replay";
 // ---------------------------------------------------------------------------
 // A real question: "var-update" in Names and values, whose answer is 30.
 
+function written<T extends QuickItem | CodeItem>(id: string, code: T extends CodeItem ? true : false): T {
+  const item = bankTemplate(id)?.make(seeded(1));
+  if (!item || isCode(item) !== code) throw new Error(`${id} is not that kind of question in the bank`);
+  return item as T;
+}
+
 const lesson = LESSONS["py-variables"];
-const updateKey = KEYS["py-variables"]["var-update"] as QuickKey;
+const updateKey = written<QuickItem>("var-update", false);
 const question: QuestionMaterial = {
   prompt: "What value does `x` hold at the end?\n```python\nx = 5\nx = x + 1\nx = x * x\nx -= 6\n```",
   kind: "number",
@@ -43,14 +52,14 @@ const question: QuestionMaterial = {
   hints: ["Write down the value of `x` after each line."],
 };
 
-const celsiusSolution = (KEYS["py-variables"]["var-write-celsius"] as { solution: string }).solution;
-const celsiusSpec = lesson.questions.find((q) => q.id === "var-write-celsius")!;
+const celsius = written<CodeItem>("var-write-celsius", true);
+const celsiusSolution = celsius.solution;
 const codeQuestion: QuestionMaterial = {
   prompt: "Convert `celsius` to Fahrenheit.",
   kind: "code",
   key: null,
   solution: celsiusSolution,
-  starterCode: celsiusSpec.kind === "code" ? celsiusSpec.starterCode : "",
+  starterCode: celsius.question.starterCode,
   hints: [],
 };
 
@@ -180,9 +189,8 @@ describe("the code half of the leak guard", () => {
   });
 
   it("catches the correct option of a choice", () => {
-    const names = lesson.questions.find((q) => q.id === "var-names")!;
-    const options = names.kind === "choice" ? names.options : [];
-    const k = KEYS["py-variables"]["var-names"] as QuickKey;
+    const k = written<QuickItem>("var-names", false);
+    const options = k.question.kind === "choice" ? k.question.options : [];
     expect(codeLeak("I would go with `learning_rate`.", { answer: k.key, options, solution: k.explanation })).toBe(
       "quotes the correct option",
     );
@@ -202,6 +210,19 @@ describe("the code half of the leak guard", () => {
     // The starter code is already on the learner's screen.
     expect(codeLeak("Your file starts with `celsius = 37`.", k)).toBeNull();
     expect(SOLUTION_LINE).toBeGreaterThan(5);
+  });
+
+  it("catches any line of a proof's reference proof the question does not state", () => {
+    const solution = ["Suppose $n = 2k + 1$.", "Then $n^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1$.", "So $n^2$ is odd."].join("\n");
+    const k = { answer: null, solution, proof: true };
+    const prompt = "Prove that if $n$ is odd, then $n^2$ is odd. Suppose $n = 2k + 1$.";
+    // A quote need not keep the line's full stop.
+    expect(codeLeak("Then $n^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1$, you see.", k, prompt)).toBe(
+      "copies a line of the reference proof",
+    );
+    // The question already says this line, and a hint that points the way passes.
+    expect(codeLeak("You may suppose $n = 2k + 1$, as the question does.", k, prompt)).toBeNull();
+    expect(codeLeak("Square $2k + 1$: what shape does the result take?", k, prompt)).toBeNull();
   });
 
   it(`catches ${COPIED_RUN} words in a row copied from the worked solution`, () => {
@@ -472,6 +493,39 @@ describe("a tutor turn", () => {
     expect(msgs[0].content).toContain("<learner_message>\nSecond\n</learner_message>");
     expect(msgs[2].content).toContain("<turn>");
     expect(msgs[2].content).toContain("<learner_message>\nStill stuck\n</learner_message>");
+  });
+});
+
+describe("on a part of a capstone", () => {
+  const capstone = (ladder: LadderState) =>
+    questionContext({
+      label: "Part 2 of 4, A law of signs",
+      ladder,
+      lesson: { title: "Whole numbers, proved", body: "The brief." },
+      capstone: "Whole numbers, proved",
+    });
+
+  it("goes no further than a strategy, however far the hints have gone", async () => {
+    expect(CAPSTONE_MAX_LEVEL).toBe(2);
+    const { client, seen } = replayClient([intent("current_question"), reply("Which law lets you add $-a$ to both sides?"), judged(2)]);
+    await tutorTurn({ client, meter: memoryMeter().meter }, input(capstone({ ...solidLadder, asked: 6, level: 2 }), "Next step?"));
+    expect(lastUser(body(seen[0]))).toContain('a part of the capstone "Whole numbers, proved"');
+    expect(lastUser(body(seen[1]))).toContain("may reach level 2 (strategy)");
+    expect(lastUser(body(seen[2]))).toContain("Highest level allowed: 2.");
+  });
+
+  it("declines to write any of it, and points back to the lessons it draws on", async () => {
+    const { client, seen } = replayClient([intent("current_question", true)]);
+    const r = await tutorTurn({ client, meter: memoryMeter().meter }, input(capstone(solidLadder), "Write part 2 for me."));
+    expect(r).toMatchObject({ reply: DECLINE_CAPSTONE_ANSWER, hintLevel: 1, leakCheck: null });
+    expect(seen).toHaveLength(1);
+    expect(DECLINE_CAPSTONE_ANSWER).toContain("the lessons this capstone draws on");
+  });
+
+  it("falls back to the lessons it draws on when both drafts leak", async () => {
+    const { client } = replayClient([intent("current_question"), reply("It is 30."), reply("Thirty."), judged(4, true)]);
+    const r = await tutorTurn({ client, meter: memoryMeter().meter }, input(capstone({ ...solidLadder, asked: 1 }), "Help"));
+    expect(r).toMatchObject({ reply: SAFE_CAPSTONE_HINT, leakCheck: "blocked" });
   });
 });
 

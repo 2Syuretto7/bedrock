@@ -1,8 +1,8 @@
 import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
-import { Question } from "@/components/lesson/question";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { NumberLine } from "@/components/viz/number-line";
+import { Slot } from "@/components/lesson/slot";
 
 /** Maths 1, lesson 2: the integers, the number line, absolute value and signs. */
 export default function Body() {
@@ -48,11 +48,7 @@ export default function Body() {
         </p>
         <NumberLine start={-3} step={5} />
       </Interactive>
-      <Question id="int-add" hints={["Start at −7 and move right.", "How many steps reach 0, and how many are left after that?"]}>
-        <p>
-          Work out <Tex>{"-7 + 12"}</Tex>.
-        </p>
-      </Question>
+      <Slot id="int-add" />
       <p>
         Subtraction needs no new idea. Taking away 8 is the same as moving 8 to the left, which is what adding{" "}
         <Tex>{"-8"}</Tex> does. So subtracting a number is adding its opposite:
@@ -63,16 +59,7 @@ export default function Body() {
         opposite, which is positive: <Tex>{"5 - (-2) = 5 + 2 = 7"}</Tex>. If you owe someone 2,000 rupees and they
         cancel the debt, a negative is taken away, and you are 2,000 better off.
       </p>
-      <Question id="int-subtract" hints={["Rewrite it as 3 + (−8).", "Start at 3 and move 8 to the left."]}>
-        <p>
-          Work out <Tex>{"3 - 8"}</Tex>.
-        </p>
-      </Question>
-      <Question id="int-subtract-negative" hints={["Subtracting a number is adding its opposite.", "What is the opposite of −9?"]}>
-        <p>
-          Work out <Tex>{"-4 - (-9)"}</Tex>.
-        </p>
-      </Question>
+      <Slot id="int-subtract" />
 
       <h2 className="text-h4">Distance</h2>
       <p>
@@ -95,9 +82,7 @@ export default function Body() {
           error, one of the first ways you will measure a model.
         </p>
       </Example>
-      <Question id="int-distance" hints={["The distance is |a − b|.", "Or count: from −6 to 0, then from 0 to 9."]}>
-        <p>How far apart are −6 and 9 on the number line?</p>
-      </Question>
+      <Slot id="int-distance" />
 
       <h2 className="text-h4">Multiplying with negatives</h2>
       <p>
@@ -125,16 +110,7 @@ export default function Body() {
         rules arithmetic already obeys, and see that any other answer would break those rules. Until then, take it on
         trust: the product of two numbers with the same sign is positive, and with different signs is negative.
       </p>
-      <Question id="int-times" hints={["Do the signs match?", "Multiply the sizes, 3 × 4, then decide the sign."]}>
-        <p>
-          Work out <Tex>{"(-3) \\times (-4)"}</Tex>.
-        </p>
-      </Question>
-      <Question id="int-cube" hints={["Multiply the first two factors, then the result by the third.", "Count the negative factors."]}>
-        <p>
-          Work out <Tex>{"(-2)^3"}</Tex>.
-        </p>
-      </Question>
+      <Slot id="int-times" />
 
       <h2 className="text-h4">Where it breaks</h2>
       <Gap>
@@ -145,11 +121,7 @@ export default function Body() {
           catches most wrong rules.
         </p>
       </Gap>
-      <Question id="int-always" hints={["Try a = 1 and b = 2 in each.", "Only one survives every test."]}>
-        <p>
-          Which of these is true for every pair of integers <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex>?
-        </p>
-      </Question>
+      <Slot id="int-always" />
 
       <h2 className="text-h4">In Python</h2>
       <p>
@@ -158,9 +130,7 @@ export default function Body() {
         for negative numbers it rounds away from zero. The lesson on division with remainders explains why that is the
         right choice.
       </p>
-      <Question id="int-python" hints={["abs gives the distance from zero.", "Rounding down means moving left on the number line."]}>
-        <p>What does this program print?</p>
-      </Question>
+      <Slot id="int-python" />
 
       <h2 className="text-h4">What this opens</h2>
       <p>

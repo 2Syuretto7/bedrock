@@ -3,15 +3,24 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import {
+  closeTutor,
+  openTutor,
+  TUTOR_PANEL_ID,
+  TUTOR_TAB_ID,
+  useTutorDocked,
+  useTutorOpen,
+} from "@/components/tutor/tutor-state";
 import { Wordmark } from "@/components/wordmark";
 import { Frame } from "./frame";
 import { NAV_ITEMS, isActive } from "./nav";
 
 /**
  * The top bar, the only navigation in Bedrock. As in Axiom: the name on the
- * left, plain text links on the right, evenly spaced, and a hairline under
- * them within the page's gutters. It is fixed: it never moves when the page
+ * left, then Map, Portfolio and Settings as evenly spaced text links in one
+ * style, and Tutor on a page that has the tutor, with a hairline under them
+ * within the page's gutters. It is fixed: it never moves when the page
  * scrolls, and pages pad their content by `pt-topbar` to clear it.
  */
 
@@ -35,33 +44,76 @@ function BarShell({ children, wide = false }: { children: React.ReactNode; wide?
 }
 
 /**
- * Every page from tablet width up; Menu on phones, where six links do not
- * fit beside the name. `wide` is for the lab, whose panes run edge to edge.
+ * Every page. From tablet width up the pages' links sit beside the name; on
+ * a phone, where they do not all fit, Tutor stays and Menu drops the pages
+ * down from the bar. `wide` is for a lesson, whose panes run edge to edge;
+ * `tutor` is for a page that has the tutor.
  */
-export function TopBar({ wide = false }: { wide?: boolean }) {
+export function TopBar({ wide = false, tutor = false }: { wide?: boolean; tutor?: boolean }) {
   const pathname = usePathname();
-  // Home is the wordmark, so the links start at the Lab.
+  // Home is the wordmark, so the links start at the Map.
   const links = NAV_ITEMS.filter((item) => item.href !== "/");
   return (
     <BarShell wide={wide}>
       <Wordmark current={pathname === "/"} />
-      <nav aria-label="Main" className="hidden items-center gap-6 md:flex">
-        {links.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={isActive(pathname, item.href) ? "page" : undefined}
-            data-part="bar-link"
-            className={barLinkClass}
-          >
-            {item.label}
-          </Link>
-        ))}
-      </nav>
-      <div className="flex items-center md:hidden">
-        <PhoneMenu />
+      <div className="flex items-center gap-6">
+        <nav aria-label="Main" className="hidden items-center gap-6 md:flex">
+          {links.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={isActive(pathname, item.href) ? "page" : undefined}
+              data-part="bar-link"
+              className={barLinkClass}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        {tutor ? <TutorTab /> : null}
+        <div className="flex items-center md:hidden">
+          <PhoneMenu />
+        </div>
       </div>
     </BarShell>
+  );
+}
+
+/**
+ * The tutor is a tab in the top bar, never a floating button, as in Axiom.
+ * It is there on a page that has the tutor, opens and closes its panel, and
+ * reads as current while the panel is open. Where the tutor is not on hand
+ * just then, it stays in place, unavailable.
+ */
+function TutorTab() {
+  const docked = useTutorDocked();
+  const open = useTutorOpen();
+  // The tutor loads with the rest of the page, a moment after the bar. Until it
+  // has had that moment the tab is ready (pressed early, the tutor opens as soon
+  // as it is there), so the tab looks the same from the first paint.
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setWaited(true), 2000);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const here = docked || !waited;
+  return (
+    <button
+      id={TUTOR_TAB_ID}
+      type="button"
+      data-part="bar-link"
+      onClick={() => {
+        if (!here) return;
+        if (open) closeTutor();
+        else openTutor();
+      }}
+      aria-disabled={here ? undefined : true}
+      aria-expanded={here ? open : undefined}
+      aria-controls={here && open ? TUTOR_PANEL_ID : undefined}
+      className={`${barLinkClass} aria-expanded:text-ink aria-expanded:no-underline aria-disabled:cursor-default aria-disabled:text-disabled aria-disabled:no-underline`}
+    >
+      Tutor
+    </button>
   );
 }
 

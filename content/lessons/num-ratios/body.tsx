@@ -1,6 +1,7 @@
-import { Definition, Example, Gap, Picture } from "@/components/lesson/blocks";
-import { Question } from "@/components/lesson/question";
+import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
 import { Tex, TexBlock } from "@/components/maths/tex";
+import { Slot } from "@/components/lesson/slot";
+import { RatioSplitter } from "@/components/viz/ratio-splitter";
 
 /** Maths 2, lesson 4: ratios, sharing in a ratio, unit rates and proportion. */
 export default function Body() {
@@ -22,11 +23,7 @@ export default function Body() {
           by their gcd.
         </p>
       </Definition>
-      <Question id="ra-simplify" hints={["Find gcd(18, 24).", "Divide both parts by it, keeping the order."]}>
-        <p>
-          Which is <Tex>{"18 : 24"}</Tex> in simplest form?
-        </p>
-      </Question>
+      <Slot id="ra-simplify" />
       <p>
         A ratio can compare more than two things, as in <Tex>{"8 : 1 : 1"}</Tex>, and its parts need not be whole:{" "}
         <Tex>{"1.5 : 2"}</Tex> doubles to <Tex>{"3 : 4"}</Tex>.
@@ -38,11 +35,7 @@ export default function Body() {
           the whole first.
         </p>
       </Gap>
-      <Question id="ra-part-whole" hints={["For every 3 cats there are 5 dogs: how many animals is that?", "What fraction of those are cats?"]}>
-        <p>
-          A shelter has cats and dogs in the ratio <Tex>{"3 : 5"}</Tex>. What fraction of the animals are cats?
-        </p>
-      </Question>
+      <Slot id="ra-part-whole" />
 
       <h2 className="text-h4">Sharing in a ratio</h2>
       <p>To share an amount in a ratio, count the parts, find what one part is worth, then hand out the parts.</p>
@@ -52,26 +45,18 @@ export default function Body() {
           and <Tex>{"2 \\times 300 = 600"}</Tex>. Check: 300 + 600 = 900, and 300 : 600 = 1 : 2.
         </p>
       </Example>
-      <Question id="ra-share" hints={["How many parts are there altogether?", "Find one part, then the largest share."]}>
-        <p>
-          ₹1,200 is shared in the ratio <Tex>{"2 : 3 : 5"}</Tex>. How many rupees is the largest share?
+      <Interactive name="Sharing">
+        <p className="text-body text-ink-secondary">
+          Choose a ratio and an amount. Count the parts, find what one part is worth, then hand the parts out.
         </p>
-      </Question>
-      <Question id="ra-reverse" hints={["How many parts does the ratio have, and how many is the test set?", "If one part is 5,000, what is the whole?"]}>
-        <p>
-          A dataset is split into training, validation and test sets in the ratio <Tex>{"8 : 1 : 1"}</Tex>. The test set
-          has 5,000 examples. How many examples are there in all?
-        </p>
-      </Question>
+        <RatioSplitter />
+      </Interactive>
+      <Slot id="ra-share" />
       <p>
         Writing a ratio as <Tex>{"1 : n"}</Tex> makes ratios easy to compare. Divide both parts by the first, and the
         second tells you how many for each one.
       </p>
-      <Question id="ra-unit-ratio" hints={["Divide both parts by 4."]}>
-        <p>
-          Write <Tex>{"4 : 10"}</Tex> in the form <Tex>{"1 : n"}</Tex>. What is n?
-        </p>
-      </Question>
+      <Slot id="ra-unit-ratio" />
 
       <h2 className="text-h4">Proportion</h2>
       <p>
@@ -89,15 +74,7 @@ export default function Body() {
         Most proportion problems fall to one move: find the unit rate, then multiply. Going through one unit is called
         the unitary method.
       </p>
-      <Question id="ra-rate" hints={["How many images in one minute?", "Multiply by 15."]}>
-        <p>A GPU labels 1,800 images in 4 minutes. At the same rate, how many does it label in 15 minutes?</p>
-      </Question>
-      <Question id="ra-best-buy" hints={["Work out the price of one kilogram of each.", "750 g is 0.75 kg."]}>
-        <p>Which pack of rice is cheaper per gram?</p>
-      </Question>
-      <Question id="ra-proportional" hints={["Work out y ÷ x for each pair.", "In direct proportion, it is the same every time."]}>
-        <p>In which of these is y directly proportional to x?</p>
-      </Question>
+      <Slot id="ra-rate" />
       <Gap>
         <p>
           Not every pair of quantities that move together is in direct proportion. Some move in opposite directions:
@@ -106,23 +83,14 @@ export default function Body() {
           give more or less of the other.
         </p>
       </Gap>
-      <Question id="ra-inverse" hints={["How many machine-hours does the whole job take?", "Share that among 15 machines."]}>
-        <p>
-          Six machines finish a job in 10 hours. How many hours would 15 machines take, working at the same rate?
-        </p>
-      </Question>
+      <Slot id="ra-inverse" />
 
       <h2 className="text-h4">Scale</h2>
       <p>
         A map, a model and a scaled drawing all keep every length in the same ratio to the real thing. A scale of{" "}
         <Tex>{"1 : 50{,}000"}</Tex> means 1 unit on the map is 50,000 of the same unit on the ground.
       </p>
-      <Question id="ra-scale" hints={["Multiply the map length by 50,000.", "100 cm make a metre and 1,000 m make a kilometre."]}>
-        <p>
-          On a map with scale <Tex>{"1 : 50{,}000"}</Tex>, two villages are 3.2 cm apart. How many kilometres apart are
-          they?
-        </p>
-      </Question>
+      <Slot id="ra-scale" />
       <Picture>
         <p>
           Proportion is the first model of the world you can write down, and it is everywhere in machine learning
