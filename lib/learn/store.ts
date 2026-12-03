@@ -60,6 +60,7 @@ import { chooseReviewItems, reviewMode, reviewOrder } from "@/engine/learn/revie
 import { chooseItems, type SetPurpose } from "@/engine/learn/select";
 import { isTimeZone } from "@/engine/learn/time";
 import { itemFingerprint } from "@/engine/learn/fingerprint";
+import { asChoiceFor } from "@/engine/learn/choices";
 import { seeded } from "@/engine/review/random";
 
 export type AppDb = PgDatabase<PgQueryResultHKT, typeof schema>;
@@ -272,6 +273,21 @@ export type PoolVariant = { id: string; templateId: string; item: BankItem; fing
  * these is new does a question repeat.
  */
 export function serve(template: BankTemplate, seen: Set<string>, random: () => number, pool: PoolVariant[] = []): Served {
+  return asServed(template, chosen(template, seen, random, pool));
+}
+
+/**
+ * System 1 is a choice of four, System 2 typed (engine/learn/choices.ts): a
+ * quick question, written and checked as a typed answer, is served as its
+ * answer among three wrong ones. Its fingerprint stays the typed question's,
+ * and the same question always shows the same options in the same order.
+ */
+function asServed(template: BankTemplate, served: Served): Served {
+  if (template.mode !== "fluency") return served;
+  return { ...served, item: asChoiceFor(served.item, served.fingerprint) };
+}
+
+function chosen(template: BankTemplate, seen: Set<string>, random: () => number, pool: PoolVariant[]): Served {
   if (template.fixed) {
     const item = template.make(seeded(0));
     const written = { template, item, seed: null, fingerprint: itemFingerprint(item), variantId: null };

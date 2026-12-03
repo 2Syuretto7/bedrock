@@ -459,6 +459,7 @@ function initialDraft(kind: ReviewQuestion["kind"], answer: Answer | null): Answ
   if (kind === "number") return { kind: "number", text: "" };
   if (kind === "expression") return { kind: "expression", latex: "" };
   if (kind === "output") return { kind: "output", text: "" };
+  if (kind === "word") return { kind: "word", text: "" };
   return { kind: "choice", selected: -1 };
 }
 
@@ -581,6 +582,27 @@ function QuickQuestion({
           </div>
         ) : null}
 
+        {current.kind === "word" ? (
+          <div className="flex max-w-[320px] flex-col gap-2">
+            <label htmlFor={`${formId}-word`} className="block font-mono text-mono-label text-ink-faint uppercase">
+              Your answer
+            </label>
+            <Input
+              id={`${formId}-word`}
+              autoComplete="off"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              value={current.text}
+              readOnly={locked}
+              aria-invalid={result?.correct === false ? true : undefined}
+              aria-describedby={resultId}
+              onChange={(event) => edit({ kind: "word", text: event.target.value })}
+            />
+            <p className="text-small text-ink-faint">A word or a name.</p>
+          </div>
+        ) : null}
+
         {current.kind === "output" ? (
           <div className="flex flex-col gap-2">
             <label htmlFor={`${formId}-output`} className="block font-mono text-mono-label text-ink-faint uppercase">
@@ -633,12 +655,20 @@ function QuickQuestion({
                     type="radio"
                     name={`${formId}-choice`}
                     checked={checked}
+                    aria-label={view.choices?.[index]?.label}
                     onChange={() => edit({ kind: "choice", selected: index })}
                     className="mt-1 size-4 shrink-0 cursor-pointer appearance-none rounded-control border border-input bg-clip-content p-[3px] checked:border-focus checked:bg-focus"
                   />
-                  <span>
-                    <InlineCode text={option} />
-                  </span>
+                  {view.choices?.[index] !== undefined ? (
+                    <Html
+                      html={view.choices[index].html}
+                      className="min-w-0 [&_code]:border [&_code]:border-hairline [&_code]:bg-raised [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.9em] [&_code]:text-ink [&_pre]:m-0 [&_pre]:overflow-x-auto [&_pre]:font-mono [&_pre]:text-log [&_pre>code]:border-0 [&_pre>code]:bg-transparent [&_pre>code]:p-0 [&_pre>code]:text-[1em]"
+                    />
+                  ) : (
+                    <span>
+                      <InlineCode text={option} />
+                    </span>
+                  )}
                 </label>
               );
             })}
@@ -881,7 +911,7 @@ function CoveredQuestion({ view, onStart }: { view: QuestionView; onStart: (show
     startTransition(async () => {
       try {
         const r = await startPracticeItem(id);
-        if (r.ok) onStart({ ...view, covered: false, promptHtml: r.promptHtml, question: r.question, clock: r.clock });
+        if (r.ok) onStart({ ...view, covered: false, promptHtml: r.promptHtml, question: r.question, choices: r.choices, clock: r.clock });
         else setNotice(r.message);
       } catch (error) {
         if (!reloadIfStale(error)) setNotice("That did not reach Bedrock. Check your connection and try again.");

@@ -59,6 +59,8 @@ export function writerFormat(item: BankItem) {
       return z.object({ ...base, ...code, options: z.array(z.string()), correct: z.number().int() });
     case "output":
       return z.object({ ...base, code: z.string(), expected: z.string() });
+    case "word":
+      return z.object({ ...base, ...code, expected: z.string(), accept: z.array(z.string()) });
   }
 }
 
@@ -75,6 +77,8 @@ export function solverFormat(item: BankItem) {
       return z.object({ working: z.string(), chosen: z.number().int() });
     case "output":
       return z.object({ working: z.string(), printed: z.string() });
+    case "word":
+      return z.object({ working: z.string(), answer: z.string() });
   }
 }
 
@@ -101,6 +105,8 @@ function describeAnswer(item: QuickItem | WrittenItem): string {
     }
     case "output":
       return `It prints exactly:\n${key.expected}`;
+    case "word":
+      return `Answer, a word or a name: ${key.expected}${key.accept?.length ? ` (also accepted: ${key.accept.join(", ")})` : ""}`;
   }
 }
 
@@ -143,5 +149,7 @@ export function questionBlock(item: BankItem): string {
       return `${body}\n\nOptions, numbered from 0:\n${q.options.map((o, i) => `${i}. ${o}`).join("\n")}\n</question>\n\nChoose the one correct option, by its number.`;
     case "output":
       return `${body}\n</question>\n\nGive exactly what the code prints, line by line.`;
+    case "word":
+      return `${body}\n</question>\n\nGive the answer as a single word or name.`;
   }
 }

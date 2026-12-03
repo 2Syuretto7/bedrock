@@ -22,6 +22,7 @@ print(7 * 6)
       expected: `7 * 6
 42`,
     },
+    wrong: ["42\n42", "7 * 6\n7 * 6", "\"7 * 6\"\n42"],
     explanation: "Inside quotes, `7 * 6` is text, and print shows text exactly as written. Without quotes it is a calculation, which Python works out before printing, so the second line is 42.",
     hints: [
       "One of the two prints has quotes inside its brackets and one does not.",
@@ -49,6 +50,7 @@ print("done")
 
 done`,
     },
+    wrong: ["Total:100\n\ndone", "Total: 4 * 25\n\ndone", "Total: 100\ndone"],
     explanation: "print puts one space between the values it is given, so the first line is `Total: 100`. An empty `print()` prints an empty line. Then `done`.",
     hints: [
       "print puts one space between the values it is given.",
@@ -75,6 +77,7 @@ print("three")  # print("four")
       expected: `one
 three`,
     },
+    wrong: ["one\nthree\nfour", "one\ntwo\nthree\nfour", "one\ntwo\nthree"],
     explanation: "Everything from `#` to the end of its line is a comment, and Python skips it. The second line is all comment, and the third line's comment starts after its print, so only one and three appear.",
     hints: [
       "Find every # and cross out from there to the end of its line.",

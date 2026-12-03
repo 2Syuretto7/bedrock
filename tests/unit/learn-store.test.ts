@@ -74,6 +74,8 @@ function rightAnswer(key: AnswerKey): Answer {
       return { kind: "choice", selected: key.correct };
     case "output":
       return { kind: "output", text: key.expected };
+    case "word":
+      return { kind: "word", text: key.expected };
   }
 }
 
@@ -87,6 +89,8 @@ function wrongAnswer(key: AnswerKey): Answer {
       return { kind: "choice", selected: (key.correct + 1) % key.options };
     case "output":
       return { kind: "output", text: "not what it prints" };
+    case "word":
+      return { kind: "word", text: "not the word" };
   }
 }
 

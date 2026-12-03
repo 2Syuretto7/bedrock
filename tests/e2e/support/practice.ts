@@ -21,6 +21,7 @@ export type ServedItem = {
   question:
     | { kind: "number" | "expression" }
     | { kind: "output"; code: string }
+    | { kind: "word"; code?: string }
     | { kind: "choice"; options: string[]; code?: string }
     | { kind: "code"; fileName: string; starterCode: string; tests: string }
     | { kind: "written"; genre: "proof"; criteria: string[] };
@@ -28,7 +29,10 @@ export type ServedItem = {
     | { kind: "number"; value: number; tolerance?: number }
     | { kind: "expression"; expected: string }
     | { kind: "output"; expected: string }
+    | { kind: "word"; expected: string; accept?: string[] }
     | { kind: "choice"; correct: number; options: number };
+  /** A quick question served as a choice of four: its answer as written, typed (engine/learn/choices.ts). */
+  typed?: { key: { kind: string; value?: number } };
   /** A code question's reference code, or a proof's reference proof. */
   solution?: string;
   explanation?: string;
@@ -143,6 +147,14 @@ export function rightNumber(s: Served): string {
   return String(key.value);
 }
 
+/** The number a question's answer is: a slow one typed, or a quick one served as a choice made from a typed number. */
+export function numberAnswer(s: Served): number | null {
+  const key = s.item.key;
+  if (key?.kind === "number") return key.value;
+  const typed = s.item.typed?.key;
+  return typed?.kind === "number" && typed.value !== undefined ? typed.value : null;
+}
+
 /** The maths as a learner types it: 7/20 for a fraction, which the field turns into one. */
 export function typedMaths(latex: string): string {
   return latex.replace(/\\frac\{(\d+)\}\{(\d+)\}/g, "$1/$2");
@@ -183,6 +195,9 @@ export async function answer(page: Page, s: Served, right: boolean) {
       break;
     case "output":
       await q.getByLabel("What it prints").fill(right ? key.expected : `${key.expected}0`);
+      break;
+    case "word":
+      await q.getByLabel("Your answer").fill(right ? key.expected : `${key.expected}x`);
       break;
     case "choice":
       await q.getByRole("radio").nth(right ? key.correct : (key.correct + 1) % key.options).check();

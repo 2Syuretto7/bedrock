@@ -17,6 +17,9 @@ export type SolutionView =
 /** A proof's grading as the learner sees it: the verdict, the grader's summary and the rubric's marks. */
 export type GradedView = { correct: boolean; message: string; rubric: RubricFeedback };
 
+/** One option of a choice, as the page shows it. */
+export type ChoiceView = { html: string; label: string };
+
 export type QuestionView = {
   instanceId: string;
   /** Which template it came from: shown to tests, never the answer. */
@@ -38,6 +41,12 @@ export type QuestionView = {
   promptHtml: string;
   /** Null while covered. */
   question: BankQuestion | null;
+  /**
+   * A choice's options, typeset on the server, each with a plain name for
+   * its radio button, since a typeset formula gives it none; null for any
+   * other kind, or while covered.
+   */
+  choices: ChoiceView[] | null;
   /** The hints shown so far. */
   hints: string[];
   hintsTotal: number;

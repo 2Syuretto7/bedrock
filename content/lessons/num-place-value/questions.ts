@@ -13,6 +13,7 @@ export const questions = [
     prompt: "In the number 47,302, how much is the digit 7 worth?",
     question: { kind: "number" },
     key: { kind: "number", value: 7000 },
+    wrong: ["7", "700", "70000"],
     explanation: "In 47,302 the 7 sits in the thousands place, four places from the right, so it stands for 7 × 1000 = 7000.",
     hints: [
       "Count the places from the right: ones, tens, hundreds, and so on.",
@@ -29,6 +30,7 @@ export const questions = [
     prompt: "Write $3 \\times 10^4 + 5 \\times 10^2 + 9$ as an ordinary number.",
     question: { kind: "number" },
     key: { kind: "number", value: 30509 },
+    wrong: ["3509", "30059", "305009"],
     explanation: "3 ten-thousands, no thousands, 5 hundreds, no tens and 9 ones. The empty places still need a digit, 0, which gives 30509.",
     hints: [
       "Which places are missing from the sum? They still need a digit.",
@@ -45,6 +47,7 @@ export const questions = [
     prompt: "What is $101101_2$ in decimal?",
     question: { kind: "number" },
     key: { kind: "number", value: 45 },
+    wrong: ["101101", "53", "22"],
     explanation: "Reading from the right, the places are 1, 2, 4, 8, 16 and 32. The 1s sit on 32, 8, 4 and 1, and 32 + 8 + 4 + 1 = 45.",
     hints: [
       "Write the place values above the bits, starting with 1 on the right.",
@@ -61,6 +64,7 @@ export const questions = [
     prompt: "Write 13 in binary. Type the bits only, such as 101.",
     question: { kind: "number" },
     key: { kind: "number", value: 1101 },
+    wrong: ["1011", "1100", "111"],
     explanation: "13 = 8 + 4 + 1. That uses the 8, the 4 and the 1 but not the 2, so the bits from the 8 down are 1, 1, 0, 1: 1101.",
     hints: [
       "Which powers of two add up to 13?",
@@ -77,6 +81,7 @@ export const questions = [
     prompt: "What is the largest whole number 8 bits can hold?",
     question: { kind: "number" },
     key: { kind: "number", value: 255 },
+    wrong: ["256", "128", "127"],
     explanation: "With every bit on, 8 bits make 128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = 255, one less than 2⁸ = 256.",
     hints: ["Switch every bit on.", "Or: how many patterns are there, and where does counting start?"],
   }),
@@ -105,6 +110,7 @@ export const questions = [
     prompt: "What is $2A_{16}$ in decimal?",
     question: { kind: "number" },
     key: { kind: "number", value: 42 },
+    wrong: ["210", "12", "32"],
     explanation: "In base sixteen the places are 16 and 1. 2A means 2 sixteens and A, which is ten, ones: 32 + 10 = 42.",
     hints: ["In base sixteen, the places are 16 and 1.", "A stands for ten."],
   }),
@@ -129,6 +135,7 @@ print(1_000_000)
 31
 1000000`,
     },
+    wrong: ["0b1011\n0x1f\n1_000_000", "1011\n1f\n1000000", "11\n31\n1_000_000"],
     explanation: "Python reads `0b1011` as binary, 8 + 2 + 1 = 11, and `0x1f` as hexadecimal, 16 + 15 = 31. Underscores are only for reading, like the commas in 1,000,000. print always shows numbers in decimal.",
     hints: ["Convert each one to decimal.", "Underscores in a number are ignored."],
   }),
@@ -138,17 +145,16 @@ print(1_000_000)
     mode: "reasoning",
     difficulty: 0.5,
     slot: "pv-literals",
+    version: "2",
     prompt: "What does this print?",
     question: {
-      kind: "choice",
-      options: ["`8`", "`0b1000`", "`1000`", "`200`"],
+      kind: "output",
       code: `print(0b100 + 0b100)
 `,
     },
-    key: { kind: "choice", correct: 0, options: 4 },
+    key: { kind: "output", expected: "8" },
     explanation: "`0b100` is just another way of writing 4. Python adds the numbers, 4 + 4 = 8, and prints the result in decimal. How a number was written does not change what it is.",
     hints: ["What number is 0b100?", "print shows numbers in decimal, whatever base they were written in."],
-    run: "stdout",
   }),
   written({
     id: "pv-leading-zero",
@@ -156,14 +162,14 @@ print(1_000_000)
     mode: "reasoning",
     difficulty: 1,
     slot: "pv-leading-zero",
-    prompt: "What happens when this runs?",
+    version: "2",
+    prompt: "What happens when this runs? Type what it prints, or the name of the error it stops with.",
     question: {
-      kind: "choice",
-      options: ["It prints `12`", "It prints `012`", "It prints `10`", "It stops with `SyntaxError`"],
+      kind: "word",
       code: `print(012)
 `,
     },
-    key: { kind: "choice", correct: 3, options: 4 },
+    key: { kind: "word", expected: "SyntaxError" },
     explanation: "A decimal number with a leading zero is not valid Python 3. Older languages read 012 as base eight, and Python refuses rather than guess which you meant; write `0o12` for base eight.",
     hints: ["Is a leading zero allowed in a decimal number in Python 3?"],
     run: "error",

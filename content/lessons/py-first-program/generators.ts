@@ -611,14 +611,14 @@ const more: Generator[] = [
     concept: "py.literals",
     slot: "fp-name-error",
     difficulty: 0.5,
+    version: "2",
     make(rng) {
       const x = rng.int(2, 9);
       const y = rng.int(2, 9);
-      const text = `${x} times ${y}`;
-      const right = `print("${text}")`;
-      return choice(rng, `Which line prints exactly \`${text}\`?`, `\`${right}\``, [`\`print(${text})\``, `\`print("${x}" times "${y}")\``, `\`print(${x} * ${y})\``], {
-        explanation: `Only a string can hold the word times, so the whole text goes between one pair of quotes. Without quotes, Python would read times as a name, or work out ${x} * ${y}.`,
-        hints: ["Which line keeps all of the text inside one pair of quotes?", "times without quotes is a name Python does not know."],
+      const code = lines([`print("${x} times ${y}")`, `print("${x} * ${y}")`, `print(${x} * ${y})`]);
+      return output(code, `${x} times ${y}\n${x} * ${y}\n${x * y}`, {
+        explanation: `Text in quotes is printed exactly as it is written, so the first two lines print their text, the * included. Only the last line has no quotes, so Python works out ${x} * ${y} and prints ${x * y}.`,
+        hints: ["Which lines have their text inside quotes?", "Python works out a calculation only when it is not in quotes."],
       });
     },
   }),

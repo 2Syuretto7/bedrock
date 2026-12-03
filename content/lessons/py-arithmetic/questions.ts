@@ -26,6 +26,7 @@ print(7 % 2)
 3
 1`,
     },
+    wrong: ["3.5\n2\n3\n1", "3.5\n2.0\n3.5\n0.5", "3\n2\n3\n1"],
     explanation: "`/` always gives a float, even when the division is exact, so 6 / 3 is 2.0. `//` gives the whole number of times 2 goes into 7, which is 3, and `%` gives what is left over, 1.",
     hints: ["/ always gives a float.", "// is the whole number of times; % is what is left."],
   }),
@@ -58,6 +59,7 @@ print(7 % 2)
     prompt: "Back to the puzzle. With 1,000 examples in batches of 64, how many examples are left over?",
     question: { kind: "number" },
     key: { kind: "number", value: 40 },
+    wrong: ["15", "24", "15.625"],
     explanation: "64 goes into 1000 fifteen times, using 15 × 64 = 960 examples. That leaves 1000 − 960 = 40, which is 1000 % 64.",
     hints: ["How many 64s fit in 1000? Try 15 × 64.", "What is left after taking those away?"],
   }),

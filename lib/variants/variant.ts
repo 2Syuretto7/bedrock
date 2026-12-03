@@ -131,6 +131,17 @@ export function toVariant(template: BankItem, out: Record<string, unknown>): Ban
       made = { ...common, question: { kind: "output", code }, key: { kind: "output", expected } };
       break;
     }
+    case "word": {
+      const expected = str(out.expected);
+      if (!expected || template.key.kind !== "word") return "The answer is missing.";
+      const accept = strings(out.accept);
+      made = {
+        ...common,
+        question: { kind: "word", ...(code !== undefined ? { code } : {}) },
+        key: { kind: "word", expected, ...(accept.length ? { accept } : {}) },
+      };
+      break;
+    }
   }
   return made;
 }
@@ -160,6 +171,10 @@ export function agrees(item: BankItem, solved: Record<string, unknown>): { ok: b
     case "output":
       said = JSON.stringify(String(solved.printed ?? ""));
       answer = { kind: "output", text: String(solved.printed ?? "") };
+      break;
+    case "word":
+      said = JSON.stringify(str(solved.answer));
+      answer = { kind: "word", text: str(solved.answer) };
       break;
   }
   return checkAnswer(item.key, answer).correct

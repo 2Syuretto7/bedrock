@@ -26,6 +26,7 @@ print(type(Fraction(7, 2)))
 <class 'str'> <class 'bool'>
 <class 'fractions.Fraction'>`,
     },
+    wrong: ["<class 'int'> <class 'int'>\n<class 'str'> <class 'bool'>\n<class 'fractions.Fraction'>", "<class 'int'> <class 'float'>\n<class 'int'> <class 'bool'>\n<class 'fractions.Fraction'>", "<class 'int'> <class 'float'>\n<class 'str'> <class 'bool'>\n<class 'float'>"],
     explanation: "7 is an int and 7.0 a float. Anything in quotes is a str, and a comparison gives a bool. Fraction is a type too, and its full name includes the module it comes from.",
     hints: ["Quotes make a str whatever is inside.", "What type does a comparison give?"],
   }),
@@ -50,6 +51,7 @@ print(type(x))
       expected: `<class 'int'>
 <class 'str'>`,
     },
+    wrong: ["<class 'int'>\n<class 'int'>", "int\nstr", "5\nfive"],
     explanation: "Types belong to values, not to names. x first refers to the int 5, then to the str five, and type reports the type of whatever x refers to at that moment.",
     hints: ["What does x refer to when each type is asked for?"],
   }),
@@ -119,6 +121,7 @@ print(result)
       expected: `hi
 None`,
     },
+    wrong: ["hi\nhi", "hi", "None"],
     explanation: "print shows hi, then gives back None, because it has no result to give. So result is None, and printing it shows None.",
     hints: ["What does print show?", "What does print give back?"],
   }),
@@ -154,18 +157,17 @@ print(shout.lower())
     mode: "reasoning",
     difficulty: 0,
     slot: "ty-is-none",
+    version: "2",
     prompt: "What does this print?",
     question: {
-      kind: "choice",
-      options: ["`True False`", "`True True`", "`False False`", "`None None`"],
+      kind: "output",
       code: `best = None
 print(best is None, best == 0)
 `,
     },
-    key: { kind: "choice", correct: 0, options: 4 },
+    key: { kind: "output", expected: "True False" },
     explanation: "best is None, so best is None is True. None means no value, which is not the same as the number 0, so best == 0 is False.",
     hints: ["Is no value the same as zero?"],
-    run: "stdout",
   }),
   written({
     id: "ty-truthy",
@@ -188,6 +190,7 @@ print(bool(None), bool(0.0))
 False True True
 False False`,
     },
+    wrong: ["False True False\nFalse True True\nFalse False", "False True True\nFalse False True\nFalse False", "False True True\nFalse True False\nFalse False"],
     explanation: "Zero, the empty string and None count as false; every other number and every non-empty string counts as true. A space is a character, so \" \" is not empty, and \"0\" is text holding one character.",
     hints: ["Only zero and empty values are falsy.", "Is a string holding a space empty?"],
   }),

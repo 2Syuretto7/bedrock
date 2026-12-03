@@ -23,6 +23,7 @@ print(len(word), word[len(word) - 1])
       expected: `p h n
 6 n`,
     },
+    wrong: ["p t n\n6 n", "p h o\n6 n", "p h n\n5 n"],
     explanation: "Positions count from 0: p is 0, y is 1, t is 2, h is 3. Index −1 is the last character, n. The string has 6 characters, so the last is at 6 − 1 = 5, which is n again.",
     hints: ["Count from 0: p is at 0.", "Index −1 is the last character."],
   }),
@@ -70,6 +71,7 @@ rock
 bed
 bdok`,
     },
+    wrong: ["bedr\nrock\nbed\nbdok", "bed\nrock\nbedr\nbdok", "bed\nrock\nbed\nedrc"],
     explanation: "s[0:3] runs from 0 up to but not including 3: bed. s[3:] runs from 3 to the end: rock. s[:-4] stops 4 from the end, at position 3: bed again. s[::2] takes every second character: b, d, o, k.",
     hints: [
       "The stop index is not included.",
@@ -125,19 +127,18 @@ print(int(code[2:], 2))
     mode: "reasoning",
     difficulty: 1,
     slot: "ix-wrap",
+    version: "2",
     prompt: "The string holds the first letter of each day, Monday first. What does this print?",
     question: {
-      kind: "choice",
-      options: ["`T`", "`W`", "`S`", "`F`"],
+      kind: "output",
       code: `days = "MTWTFSS"
 start = 5
 print(days[(start + 10) % 7])
 `,
     },
-    key: { kind: "choice", correct: 0, options: 4 },
+    key: { kind: "output", expected: "T" },
     explanation: "Position 5 is Saturday. Ten days later is position 15, past the end, and 15 % 7 = 1 wraps it round to position 1, which is T for Tuesday.",
     hints: ["Work out (5 + 10) % 7.", "Which letter is at that index?"],
-    run: "stdout",
   }),
   written({
     id: "ix-check",

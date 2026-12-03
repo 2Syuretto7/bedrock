@@ -13,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { BANK, BANKS } from "@/content/bank";
 import { aiUsage, conceptState, itemInstances, problemReports, variantBatches, variants } from "@/db/schema";
 import { checkAnswer } from "@/engine/assess/answers";
+import { asChoiceFor } from "@/engine/learn/choices";
 import { itemFingerprint } from "@/engine/learn/fingerprint";
 import { isCode, isTimed, isWritten, type BankItem, type BankTemplate, type QuickItem, type WrittenItem } from "@/engine/learn/items";
 import { seeded } from "@/engine/review/random";
@@ -238,6 +239,8 @@ describe("the night", () => {
         return { ...base, options: (q.question as { options: string[] }).options.map((_, i) => `Take ${n + 1}, choice ${i}`), correct: 0 };
       case "output":
         return { ...base, code: `print(${n})`, expected: String(n) };
+      case "word":
+        return { ...base, ...("code" in q.question ? { code: `print(${n})` } : {}), expected: `Take${n + 1}Error`, accept: [] };
     }
   }
 
@@ -274,6 +277,8 @@ describe("the night", () => {
         return { json: { working: "w", chosen: right ? 0 : 1 } };
       case "output":
         return { json: { working: "w", printed: right ? String(made.n) : "nothing" } };
+      case "word":
+        return { json: { working: "w", answer: right ? `Take${made.n + 1}Error` : "nothing" } };
     }
   }
 
@@ -380,12 +385,14 @@ describe("serving a variant", () => {
     return { id, templateId: template.id, item: made, fingerprint: itemFingerprint(made) };
   };
   const pool = [v("a", "A first fresh version of the question, about tulips."), v("b", "A second fresh version, about marbles.")];
+  /** A quick question as it is served: a choice of four, made from the typed question as written (engine/learn/choices.ts). */
+  const shown = (i: BankItem) => asChoiceFor(i, itemFingerprint(i));
 
   it("serves a written question as written first, then each checked variant once, then repeats", () => {
     expect(serve(template, new Set(), Math.random, pool)).toMatchObject({ variantId: null, fingerprint: written });
     const seen = new Set([written]);
     const first = serve(template, seen, Math.random, pool);
-    expect(first).toMatchObject({ variantId: "a", item: pool[0].item });
+    expect(first).toMatchObject({ variantId: "a", item: shown(pool[0].item) });
     seen.add(first.fingerprint);
     expect(serve(template, seen, Math.random, pool).variantId).toBe("b");
     seen.add(pool[1].fingerprint);
@@ -403,7 +410,7 @@ describe("serving a variant", () => {
       const servedIn = async (setId: string | null) => (await readSet(db, setId!))!.items.find((i) => i.templateId === template.id)!;
 
       // Met once, as written.
-      expect((await servedIn(await createPracticeSet(db, request, deps))).item).toEqual(item);
+      expect((await servedIn(await createPracticeSet(db, request, deps))).item).toEqual(shown(item));
       const made = { ...item, prompt: "A fresh version of the question, about a tailor's ribbons." } as BankItem;
       const row = {
         templateId: template.id,
@@ -422,7 +429,7 @@ describe("serving a variant", () => {
 
       // Then fresh, as the checked variant, once.
       const served = await servedIn(await createPracticeSet(db, request, deps));
-      expect(served.item).toEqual(made);
+      expect(served.item).toEqual(shown(made));
       const [instance] = await db.select().from(itemInstances).where(eq(itemInstances.id, Number(served.instanceId)));
       expect(instance.variantId).toBe(ready.id);
       expect((await db.select().from(variants).where(eq(variants.id, ready.id)))[0]).toMatchObject({ status: "served" });
@@ -435,7 +442,7 @@ describe("serving a variant", () => {
       expect(report.variantId).toBe(ready.id);
 
       // With the pool used up, it repeats as written.
-      expect((await servedIn(await createPracticeSet(db, request, deps))).item).toEqual(item);
+      expect((await servedIn(await createPracticeSet(db, request, deps))).item).toEqual(shown(item));
     } finally {
       await close();
     }

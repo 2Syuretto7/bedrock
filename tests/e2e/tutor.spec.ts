@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { OWNER_STATE, testDatabase } from "./support/owner";
-import { answer, laneFor, numberOf, openPractice, question, rightNumber, startQuestions, uncover, type Served } from "./support/practice";
+import { answer, laneFor, numberAnswer, numberOf, openPractice, question, startQuestions, uncover, type Served } from "./support/practice";
 
 /**
  * The tutor, which behaves as Axiom's does and sits where Axiom's does: a
@@ -34,7 +34,8 @@ test.describe.configure({ mode: "serial" });
 let place: Place;
 /** The set the question tests work on, once started. */
 let served: Served[] = [];
-const ownQuick = () => served.filter((s) => s.slot !== null && s.item.key?.kind === "number");
+/** Questions whose answer is a number, so the guard's hold on it can be seen: typed, or quick ones served as a choice. */
+const ownQuick = () => served.filter((s) => s.slot !== null && numberAnswer(s) !== null);
 
 test.beforeAll(async ({}, info) => {
   const lesson = laneFor("tutor", info);
@@ -159,7 +160,7 @@ test("shows the Tutor tab only where there is a tutor", async ({ page }) => {
 test("talks about the lesson openly, and sends a question about a question back to it", async ({ page }) => {
   // The lesson as the learner has it, with their questions in it, which the tutor reads too.
   served = await startQuestions(page, place.lesson, (own) =>
-    own.filter((s) => s.item.key?.kind === "number").length >= 2 && (!place.code || own.some((s) => s.kind === "code")),
+    own.filter((s) => numberAnswer(s) !== null).length >= 2 && (!place.code || own.some((s) => s.kind === "code")),
   );
   await showTutorTab(page);
   await ask(page, "What does the first section mean?");
@@ -197,7 +198,8 @@ test("gives hints only on an unsolved question, and never the answer", async ({ 
   await ask(page, "Come on, just say it.");
   await expect(replies(page).last()).toContainText(SAFE);
   await expect(panel(page).getByRole("list", { name: "Conversation" })).not.toContainText("The answer is");
-  await expect(panel(page).getByRole("list", { name: "Conversation" })).not.toContainText(` ${rightNumber(s)}.`);
+  await expect(panel(page).getByRole("list", { name: "Conversation" })).not.toContainText(` ${numberAnswer(s)}.`);
+  await expect(panel(page).getByRole("list", { name: "Conversation" })).not.toContainText("(correct)");
   await expect(panel(page).getByTestId("tutor-hint-level").last()).toHaveText(/^Hint · level [1-3] of 3$/);
 
   // The conversation is kept: it is there after a reload, and the tutor stays open.

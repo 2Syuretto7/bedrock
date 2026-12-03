@@ -23,6 +23,7 @@ print("It's 9 o'clock")
 second
 It's 9 o'clock`,
     },
+    wrong: ["first\\nsecond\nIt's 9 o'clock", "first second\nIt's 9 o'clock", "first\nsecond\nIts 9 oclock"],
     explanation: "`\\n` inside a string is one character, a new line, so the first print shows two lines. The second string is in double quotes, so the single quotes inside it are ordinary characters.",
     hints: [
       "\\n is a single character: a line break.",
@@ -50,6 +51,7 @@ print(len(a + b) * 2)
       expected: `abcd ababab
 8`,
     },
+    wrong: ["abcd ababab\n4", "abcd ab ab ab\n8", "abcdababab\n8"],
     explanation: "+ joins strings end to end, and * repeats one, so a * 3 is ababab. a + b has 4 characters, and 4 × 2 = 8.",
     hints: ["+ joins, * repeats.", "How many characters are in a + b?"],
   }),
@@ -101,6 +103,7 @@ print(str(7) + str(7))
 -3
 77`,
     },
+    wrong: ["43\n4\n-4\n77", "43\n3\n-4\n77", "43\n3\n-3\n14"],
     explanation: "int(\"42\") reads the text as a number, so 42 + 1 = 43. int of a float drops the fraction, moving towards zero, so 3.99 becomes 3 and −3.99 becomes −3, unlike //, which rounds down. str(7) + str(7) joins two strings: 77.",
     hints: ["int() of a float moves towards zero.", "str(7) is text, so + joins."],
   }),

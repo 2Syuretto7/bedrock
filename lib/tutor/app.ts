@@ -76,6 +76,7 @@ function questionMaterial(item: BankItem): QuestionMaterial {
     kind: item.question.kind,
     key: item.key,
     options: item.question.kind === "choice" ? item.question.options : undefined,
+    ...(item.typed ? { typedKey: item.typed.key } : {}),
     solution: item.explanation,
     hints: item.hints,
   };
@@ -86,6 +87,7 @@ const KIND_LABEL: Record<string, string> = {
   expression: "a formula",
   choice: "choose one",
   output: "what it prints",
+  word: "a word or a name",
   code: "write the code",
   written: "write a proof",
 };

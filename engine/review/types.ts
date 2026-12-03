@@ -8,13 +8,15 @@ export type ReviewQuestion =
   /** Options are plain text; text between backticks is shown as code. */
   | { kind: "choice"; options: string[]; code?: string }
   /** Read the code and type exactly what it prints. */
-  | { kind: "output"; code: string };
+  | { kind: "output"; code: string }
+  /** A word or a name, typed: the error the code stops with, or the law a step uses. */
+  | { kind: "word"; code?: string };
 
 /** How the content tests check a generated item against a real run of its code. */
 export type ReviewRun =
-  /** The correct option, between its backticks, is what the code prints. */
+  /** The correct option, between its backticks, or the typed word, is what the code prints. */
   | "stdout"
-  /** The correct option, between its backticks, is the error the code stops with. */
+  /** The correct option, between its backticks, or the typed word, is the error the code stops with. */
   | "error"
   /** The key's number is the line the error points to. */
   | "line"

@@ -39,6 +39,16 @@ export type QuickItem = {
   run?: ReviewRun;
   /** For maths: a Python expression that works the answer out another way. */
   check?: string;
+  /**
+   * Mistakes a learner makes on this question, typed as they would type
+   * them: the first wrong options when it is served as a choice (./choices).
+   */
+  wrong?: string[];
+  /**
+   * The question as written, typed, when it is served as a choice of four
+   * (./choices): its answer as a number, a formula or what the code prints.
+   */
+  typed?: { question: ReviewQuestion; key: AnswerKey };
 };
 
 /** A question answered by writing code until every test passes. */

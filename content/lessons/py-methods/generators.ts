@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, number, output, program, quick, slow } from "@/content/make";
+import { choice, number, output, program, quick, slow, word } from "@/content/make";
 import { prints, stops, two, WORDS } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 
@@ -461,6 +461,7 @@ const more: Generator[] = [
     id: "py.membership.guard",
     concept: "py.membership",
     slot: "me-digits",
+    version: "2",
     make(rng) {
       const n = rng.int(1, 99);
       const text = rng.pick([String(n), `${n}.5`, `-${n}`, `${n}a`]);
@@ -468,11 +469,7 @@ const more: Generator[] = [
       const k = rng.int(1, 99);
       const guarded = rng.next() < 0.6;
       const negative = text.startsWith("-");
-      const right = digits
-        ? prints(n > k ? "True" : "False")
-        : guarded || negative
-          ? prints("False")
-          : stops("ValueError");
+      const right = digits ? (n > k ? "True" : "False") : guarded || negative ? "False" : "ValueError";
       const why = digits
         ? `It is all digits, so int gives ${n}, and ${n} > ${k} is ${n > k ? "True" : "False"}.`
         : guarded
@@ -480,9 +477,9 @@ const more: Generator[] = [
           : negative
             ? `int is called first and reads it as −${n}, which is not more than ${k}, so and stops at that False.`
             : "int is called first, before any check, and cannot read it as a whole number, so it stops with ValueError.";
-      return choice(rng, "What happens when this runs?", right, [prints("True"), prints("False"), stops("ValueError"), stops("TypeError")], {
+      return word("What happens when this runs? Type what it prints, or the name of the error it stops with.", right, {
         code: `text = "${text}"\n${guarded ? `print(text.isdigit() and int(text) > ${k})` : `print(int(text) > ${k} and text.isdigit())`}\n`,
-        run: right.startsWith("It stops") ? "error" : "stdout",
+        run: right === "ValueError" ? "error" : "stdout",
         explanation: `The text is "${text}". ${why}`,
         hints: ["Is every character of the text a digit?", "and stops at the first False: which side is worked out first?"],
       });

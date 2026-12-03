@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, number, output, program, quick, slow } from "@/content/make";
+import { choice, number, output, program, quick, slow, word } from "@/content/make";
 import { prints, pyFloat, stops, two, WORDS } from "@/content/shared";
 import { shuffled } from "@/engine/review/types";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -437,6 +437,7 @@ const more: Generator[] = [
     id: "py.error-types.trace-to-error",
     concept: "py.error-types",
     slot: "err-cause",
+    version: "2",
     difficulty: 1,
     make(rng) {
       const x = rng.int(2, 9);
@@ -446,7 +447,7 @@ const more: Generator[] = [
         { code: [`a = ${x}`, `b = str(a) * 2`, `c = b + ${x}`, `print(c)`], end: "TypeError", why: `b is text, "${x}${x}", and + cannot join text and a number.` },
         { code: [`a = "${x}"`, `b = a * 2`, `c = b * 2 + d`, `print(c)`], end: "NameError", why: "d is never given a value, so line 3 fails." },
       ]);
-      return choice(rng, "Trace the values. Which error does this program stop with?", stops(form.end), ["ZeroDivisionError", "ValueError", "TypeError", "NameError"].map(stops), {
+      return word("Trace the values. Which error does this program stop with? Type its name.", form.end, {
         code: lines(form.code),
         run: "error",
         explanation: form.why,
