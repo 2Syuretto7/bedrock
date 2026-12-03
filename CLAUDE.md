@@ -23,7 +23,7 @@ A pull request merges only when all of these hold for its head commit:
 
 Run `node scripts/merge-gate.mjs <pr>` to see the gates, and `node scripts/merge-gate.mjs <pr> --merge --preview-healthy <sha>` to squash-merge once they pass. Never skip, disable or weaken a test to get green. After merging, confirm the production deployment is READY and healthy.
 
-CI runs in about six minutes: `Build and end-to-end` is green only when all five end-to-end machines pass (`.github/workflows/ci.yml`), and main skips a run whose code its pull request already tested (`scripts/already-tested.mjs`). When a pull request closes, `.github/workflows/preview-cleanup.yml` removes its Vercel previews, so Neon deletes their database branches (it needs the `VERCEL_TOKEN` repository secret).
+CI runs in about six minutes: `Build and end-to-end` is green only when all six end-to-end machines pass (`.github/workflows/ci.yml`), and main skips a run whose code its pull request already tested (`scripts/already-tested.mjs`). When a pull request closes, `.github/workflows/preview-cleanup.yml` removes its Vercel previews, so Neon deletes their database branches (it needs the `VERCEL_TOKEN` repository secret).
 
 ## Commands
 
