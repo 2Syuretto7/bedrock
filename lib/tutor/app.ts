@@ -17,7 +17,7 @@ import { CRITERIA } from "@/engine/assess/rubric";
 import { isCode, isWritten, type BankItem } from "@/engine/learn/items";
 import { db } from "@/lib/db";
 import { latestLessonSetId, lessonStates, loadProgress, NotFound, peekItem, readSet, type AppDb } from "@/lib/learn/store";
-import { inLessonOrder } from "@/lib/learn/view";
+import { inLessonOrder, pageLabels } from "@/lib/learn/view";
 import type { TutorScope } from "./events";
 import { lessonTextOf, lessonTextWith, type LessonText } from "./lesson-text";
 import type { LessonMaterial, QuestionMaterial } from "./prompts";
@@ -83,32 +83,45 @@ const KIND_LABEL: Record<string, string> = {
 const asked = (attrs: string, item: BankItem) =>
   `<question ${attrs} kind="${KIND_LABEL[item.question.kind] ?? item.question.kind}">\n${shownPrompt(item)}\n</question>`;
 
+/** A question's place as the page names it, as attributes: "Question 3 of 9", or "Question 3 again" in place of a shown solution. */
+function placeOf(label: string | undefined): string {
+  const [, word, n, of] = /^(Question|Review) (\d+) (?:of (\d+)|again)$/.exec(label ?? "") ?? [];
+  if (!word) return "";
+  const name = word === "Review" ? "review" : "number";
+  return of ? `${name}="${n}" of="${of}"` : `${name}="${n}" again="true"`;
+}
+
 /**
  * The lesson as the learner sees it now: its text with their questions in
  * place, numbered as the page numbers them, and the spaced review questions
  * that open them. Prompts only: the answers stay with the question's own
  * tutor, which knows whether it may talk about them.
  */
-async function bodyWithQuestions(store: AppDb, lessonId: string, text: LessonText): Promise<string> {
+async function bodyWithQuestions(
+  store: AppDb,
+  lessonId: string,
+  text: LessonText,
+): Promise<{ body: string; labels: Map<string, string> }> {
   const setId = await latestLessonSetId(store, lessonId);
   const set = setId ? await readSet(store, setId) : null;
-  if (!set || set.items.length === 0) return text.body;
+  if (!set || set.items.length === 0) return { body: text.body, labels: new Map() };
   const { reviews, own, slots } = inLessonOrder(lessonId, set.items);
+  const labels = pageLabels(lessonId, set.items);
   const bySlot = new Map<string, string[]>();
   const after: string[] = [];
-  own.forEach((i, n) => {
-    const block = asked(`number="${n + 1}" of="${own.length}"`, i.item);
+  own.forEach((i) => {
+    const block = asked(placeOf(labels.get(i.instanceId)), i.item);
     if (i.slot && slots.includes(i.slot)) bySlot.set(i.slot, [...(bySlot.get(i.slot) ?? []), block]);
     else after.push(block);
   });
   const parts = [
     reviews.length
-      ? `Spaced review questions on earlier ideas, at the top of the page:\n\n${reviews.map((i, n) => asked(`review="${n + 1}" of="${reviews.length}"`, i.item)).join("\n\n")}`
+      ? `Spaced review questions on earlier ideas, at the top of the page:\n\n${reviews.map((i) => asked(placeOf(labels.get(i.instanceId)), i.item)).join("\n\n")}`
       : "",
     lessonTextWith(text, (slot) => bySlot.get(slot)?.join("\n\n") ?? null),
     after.length ? `More questions, after the lesson:\n\n${after.join("\n\n")}` : "",
   ];
-  return parts.filter(Boolean).join("\n\n");
+  return { body: parts.filter(Boolean).join("\n\n"), labels };
 }
 
 /** Every idea from the lessons the learner has opened, with any more this place adds, by title. */
@@ -178,7 +191,8 @@ export async function placeTutor(scope: TutorScope, code: string | null = null):
   const text = lesson ? lessonTextOf(lesson.id) : null;
   if (!lesson || !text) throw new TutorNotFound();
   const store = db() as unknown as AppDb;
-  const material: LessonMaterial = { title: lesson.title, body: await bodyWithQuestions(store, lesson.id, text) };
+  const { body, labels } = await bodyWithQuestions(store, lesson.id, text);
+  const material: LessonMaterial = { title: lesson.title, body };
 
   // Ideas from lessons the learner has opened, and what this one builds on and teaches.
   const [progress, taught] = await Promise.all([
@@ -200,7 +214,8 @@ export async function placeTutor(scope: TutorScope, code: string | null = null):
     context: {
       kind: "question",
       question,
-      label: peek.label,
+      // As the page names it, in the order the page shows the questions.
+      label: labels.get(peek.instanceId) ?? peek.label,
       // Solved, or its worked solution already shown: the tutor may talk it through.
       finished: peek.solved || peek.revealed,
       ladder: {

@@ -6,11 +6,13 @@ import { answer, question, questions, servedIn, type Served } from "./support/pr
 
 /**
  * A new learner's journey, pressing Learn as they go: the first lesson, one
- * question answered wrong and put right, every other question answered, one
- * left wrong at the end, and on. A lesson is completed once, when every
- * question in it has been answered; Learn then goes on to the next lesson
- * and never back to one already learnt. It runs after every page test, on a
- * learner who starts afresh, so what Learn chooses is known.
+ * question answered wrong and put right, one whose solution is shown and a
+ * fresh one in its place answered, every other question answered right but
+ * one left wrong, and on. A lesson is completed only once every question in
+ * it is right: until then Learn brings the learner back to it. Then Learn
+ * goes on to the next lesson and never back to one already learnt. It runs
+ * after every page test, on a learner who starts afresh, so what Learn
+ * chooses is known.
  */
 
 test.describe.configure({ mode: "serial" });
@@ -20,7 +22,10 @@ const first = LESSONS[SEQUENCE[0]];
 let served: Served[] = [];
 /** The question answered wrong and put right at once. */
 let corrected: Served;
-/** The question answered wrong last of all, which completes the lesson. */
+/** The question whose solution is shown, and the fresh one served in its place. */
+let shown: Served;
+let fresh: Served;
+/** The question left wrong when every other one is right. */
 let leftWrong: Served;
 let next = "";
 
@@ -67,27 +72,54 @@ test("a new learner: Learn opens the first lesson, with its questions and no rev
   served = await servedIn(first.id);
   await expect(questions(page)).toHaveCount(served.length);
   await expect(page.getByTestId("spaced-review")).toHaveCount(0);
-  await expect(note(page)).toContainText(new RegExp(`No of ${served.length} questions answered\\. Go to question 1$`));
+  await expect(page.getByTestId("practice-note")).toContainText("The lesson is complete once every one is right");
+  await expect(note(page)).toContainText(new RegExp(`None of ${served.length} questions right yet\\. Go to question 1$`));
 });
 
-test("a wrong answer counts as answering, and the question stays open to put right", async ({ page }) => {
+test("a wrong answer is not right, and the question stays open to put right", async ({ page }) => {
   await page.goto(`/lab/${first.id}`);
   const quick = served.filter(simple);
-  corrected = quick[0];
+  [corrected, shown] = quick;
   leftWrong = quick.at(-1)!;
-  expect(leftWrong).not.toBe(corrected);
+  expect(new Set([corrected, shown, leftWrong]).size).toBe(3);
 
   await answer(page, corrected, false);
-  await expect(note(page)).toContainText(new RegExp(`One of ${served.length} questions answered\\.`));
+  await expect(note(page)).toContainText(new RegExp(`None of ${served.length} questions right yet\\.`));
   const q = question(page, corrected);
   await expect(q.getByRole("button", { name: "Check", exact: true })).toBeVisible();
   await expect(q).not.toHaveAttribute("data-done", "true");
 
-  // Put right: solved, its solution shown, and still one answered.
+  // Put right: solved, its solution shown, and one right.
   await answer(page, corrected, true);
   await expect(q).toHaveAttribute("data-done", "true");
   await expect(q.getByTestId("solution")).toBeVisible();
-  await expect(note(page)).toContainText(new RegExp(`One of ${served.length} questions answered\\.`));
+  await expect(note(page)).toContainText(new RegExp(`One of ${served.length} questions right\\.`));
+});
+
+test("a shown solution brings a fresh question like it, straight after, to get right", async ({ page }) => {
+  await page.goto(`/lab/${first.id}`);
+  const q = question(page, shown);
+  const number = /^Question (\d+) of \d+$/.exec(((await q.getByRole("heading", { level: 3 }).textContent()) ?? "").trim())![1];
+  await answer(page, shown, false);
+  await q.getByRole("button", { name: "Show solution" }).click();
+  await expect(q.getByTestId("solution")).toBeVisible();
+  const pointer = q.getByTestId("fresh-one");
+  await expect(pointer).toContainText("A fresh question like this one follows, to get right before the lesson is complete.");
+  await expect(pointer.getByRole("link")).toHaveText(`Go to question ${number} again`);
+
+  const now = await servedIn(first.id);
+  expect(now).toHaveLength(served.length + 1);
+  fresh = now.find((s) => !served.some((t) => t.instanceId === s.instanceId))!;
+  expect(fresh).toMatchObject({ templateId: shown.templateId, slot: shown.slot });
+  await expect(pointer.getByRole("link")).toHaveAttribute("href", `#question-${fresh.instanceId}`);
+  // Straight after the one shown, named after it, and counting in its place.
+  const order = await questions(page).evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-question")));
+  expect(order[order.indexOf(shown.instanceId) + 1]).toBe(fresh.instanceId);
+  await expect(question(page, fresh).getByRole("heading", { level: 3 })).toHaveText(`Question ${number} again`);
+  await expect(note(page)).toContainText(new RegExp(`One of ${served.length} questions right\\.`));
+
+  await answer(page, fresh, true);
+  await expect(note(page)).toContainText(new RegExp(`Two of ${served.length} questions right\\.`));
 });
 
 test("a reload mid-lesson keeps every answer, and Learn brings the learner back to the same lesson", async ({ page }) => {
@@ -95,45 +127,51 @@ test("a reload mid-lesson keeps every answer, and Learn brings the learner back 
   await expect(question(page, corrected).getByTestId("result")).toContainText("Correct");
   await page.reload();
   await expect(question(page, corrected).getByTestId("result")).toContainText("Correct");
-  await expect(note(page)).toContainText(new RegExp(`One of ${served.length} questions answered\\.`));
+  await expect(question(page, shown).getByTestId("solution")).toBeVisible();
+  await expect(question(page, fresh).getByTestId("result")).toContainText("Correct");
+  await expect(note(page)).toContainText(new RegExp(`Two of ${served.length} questions right\\.`));
 
   await page.goto("/");
   await expect(page.getByTestId("learn-line")).toHaveText(`${first.title}: finish the lesson`);
   await page.getByRole("main").getByRole("button", { name: "Learn" }).click();
   await expect(page).toHaveURL(new RegExp(`/lab/${first.id}$`));
   // The same questions, not a new set.
-  expect((await servedIn(first.id)).map((s) => s.instanceId)).toEqual(served.map((s) => s.instanceId));
+  expect((await servedIn(first.id)).map((s) => s.instanceId)).toEqual([...served, fresh].map((s) => s.instanceId));
 });
 
-test("answering every question completes the lesson, even with the last one wrong", async ({ page }) => {
+test("every question right but one: the lesson is not complete, and Learn comes back to it", async ({ page }) => {
   await page.goto(`/lab/${first.id}`);
   await expect(questions(page).first()).toBeAttached();
   for (const s of served) {
-    if (s === corrected || s === leftWrong) continue;
+    if (s === corrected || s === shown || s === leftWrong) continue;
     if (s.kind === "code") await solveCode(page, s);
     else await answer(page, s, true);
-    expect(await lessonStatus(first.id)).toBe("started");
   }
-  await expect(note(page)).toContainText(new RegExp(`${served.length - 1} of ${served.length} questions answered\\.`));
-  await expect(page.getByTestId("summary")).toHaveCount(0);
-
   await answer(page, leftWrong, false);
-  const summary = page.getByTestId("summary");
-  await expect(summary.getByRole("heading", { level: 2 })).toHaveText("Lesson complete");
-  await expect(summary).toContainText(`${served.length - 2} of ${served.length} right first time.`);
-  await expect(page.getByTestId("still-open")).toContainText("One question is still open to get right if you wish");
-  await expect(page.getByTestId("still-open").getByRole("link")).toHaveAttribute("href", `#question-${leftWrong.instanceId}`);
-  expect(await lessonStatus(first.id)).toBe("completed");
-  // The question left wrong can still be put right.
-  await expect(question(page, leftWrong).getByRole("button", { name: "Check", exact: true })).toBeVisible();
+  await expect(note(page)).toContainText(new RegExp(`${served.length - 1} of ${served.length} questions right\\. Go to question \\d+$`));
+  await expect(note(page).getByRole("link")).toHaveAttribute("href", `#question-${leftWrong.instanceId}`);
+  await expect(page.getByTestId("summary")).toHaveCount(0);
+  expect(await lessonStatus(first.id)).toBe("started");
+
+  await page.reload();
+  await expect(page.getByTestId("summary")).toHaveCount(0);
+  await page.goto("/");
+  await expect(page.getByTestId("learn-line")).toHaveText(`${first.title}: finish the lesson`);
+  await page.getByRole("main").getByRole("button", { name: "Learn" }).click();
+  await expect(page).toHaveURL(new RegExp(`/lab/${first.id}$`));
+  expect(await lessonStatus(first.id)).toBe("started");
 });
 
-test("the lesson stays complete on a reload, and the question left open can be put right", async ({ page }) => {
+test("putting the last question right completes the lesson, and it stays complete", async ({ page }) => {
   await page.goto(`/lab/${first.id}`);
-  await expect(page.getByTestId("summary").getByRole("heading", { level: 2 })).toHaveText("Lesson complete");
   await answer(page, leftWrong, true);
-  await expect(page.getByTestId("still-open")).toHaveCount(0);
-  await expect(page.getByTestId("summary").getByRole("heading", { level: 2 })).toHaveText("Lesson complete");
+  const summary = page.getByTestId("summary");
+  await expect(summary.getByRole("heading", { level: 2 })).toHaveText("Lesson complete");
+  // Only first answers count here: the slip, the solution shown and the one left wrong were not right first time.
+  await expect(summary).toContainText(`${served.length - 3} of ${served.length} right first time.`);
+  await expect(note(page)).not.toContainText("questions right");
+  expect(await lessonStatus(first.id)).toBe("completed");
+
   await page.reload();
   await expect(page.getByTestId("summary").getByRole("heading", { level: 2 })).toHaveText("Lesson complete");
   await expect(page.getByRole("button", { name: "Practise again" })).toBeVisible();
@@ -180,7 +218,7 @@ test("revisiting the finished lesson: Practise again is the learner's own, and L
 test("the Map shows the first lesson's ideas mastered where every answer was right first time", async ({ page }) => {
   await page.goto("/map");
   const map = page.getByTestId("map");
-  const wrong = new Set([corrected.concept, leftWrong.concept]);
+  const wrong = new Set([corrected.concept, shown.concept, leftWrong.concept]);
   for (const idea of first.teaches) {
     await expect(map.locator(`[data-concept="${idea.id}"]`)).toContainText(wrong.has(idea.id) ? "Learning" : "Mastered");
   }

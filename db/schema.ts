@@ -280,6 +280,11 @@ export const itemInstances = pgTable(
     revealedAt: timestamptz("revealed_at"),
     /** Reported as a problem and set aside. */
     voidedAt: timestamptz("voided_at"),
+    /**
+     * In a lesson's own set, the question whose solution was shown, whose
+     * place this fresh question takes: the lesson completes once it is right.
+     */
+    replaces: bigint("replaces", { mode: "number" }),
     createdAt: timestamptz("created_at").notNull().defaultNow(),
   },
   (table) => [

@@ -315,6 +315,14 @@ function Frame({
           ) : (
             <CodeBlock>{solution.code}</CodeBlock>
           )}
+          {view.freshOne && !solved ? (
+            <p data-testid="fresh-one" className="max-w-measure text-body text-ink-secondary">
+              A fresh question like this one follows, to get right before the lesson is complete.{" "}
+              <a href={`#question-${view.freshOne.instanceId}`} className="text-link underline underline-offset-4">
+                Go to {view.freshOne.label.toLowerCase()}
+              </a>
+            </p>
+          ) : null}
         </div>
       ) : view.closed ? (
         <p data-testid="unanswered" className="border-t border-hairline pt-5 text-body text-ink-secondary">
@@ -447,7 +455,7 @@ function QuickQuestion({ view, question }: { view: QuestionView; question: Revie
       state.setSolved(true);
       state.setSolution(r.solution);
     }
-    // Any answer moves the page on: the count, and the summary once the lesson's questions are all answered.
+    // Any answer moves the page on: the count, and the summary once every question is right.
     state.finished();
   };
 

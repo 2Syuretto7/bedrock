@@ -61,8 +61,9 @@ export async function pressLearn(db: AppDb, now = new Date()): Promise<Decision>
     decision.action === "resume" &&
     decision.kind === "lesson" &&
     isOpenLesson(decision.lessonId) &&
-    !(await openSet(db, decision.lessonId))
+    (await openSet(db, decision.lessonId))?.context !== "lesson"
   ) {
+    // The lesson's own questions: practice of another kind left open on it gives way to them.
     await startLessonSet(db, decision.lessonId, now);
   }
   return decision;

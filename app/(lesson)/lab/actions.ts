@@ -238,7 +238,13 @@ export async function showPracticeSolution(
     // A proof that cannot be graded, here or any more, may show its solution unanswered.
     const peek = await peekItem(store(), id);
     const allowUnanswered = isWritten(peek.item) && (!hasAi() || peek.attempts.length >= MAX_GRADINGS);
-    const r = await revealSolution(store(), id, { typical: learning().graph.typical, allowUnanswered });
+    const { graph, itemsByConcept } = learning();
+    // A fresh question takes its place in the lesson, unless it is a proof and proofs cannot be graded here at all.
+    const r = await revealSolution(store(), id, {
+      typical: graph.typical,
+      itemsByConcept: isWritten(peek.item) && !hasAi() ? undefined : itemsByConcept,
+      allowUnanswered,
+    });
     return { ok: true, solution: solutionOf(r.item), setFinished: r.setFinished };
   } catch (e) {
     if (e instanceof NotAllowed) return { ok: false, message: "Answer once first; then the solution is yours." };
