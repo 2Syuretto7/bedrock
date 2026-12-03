@@ -28,6 +28,7 @@ import { EditorSlot, turnEditorOnClick } from "@/components/lesson/code-question
 import { MathsField } from "@/components/maths/maths-field";
 import { activateQuestion, forgetQuestion, reportQuestion } from "@/components/tutor/active-question";
 import { openTutor } from "@/components/tutor/tutor-state";
+import { KEPT_NOTICE, reloadIfStale, useKeptDraft } from "@/components/shell/stale";
 import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Input } from "@/components/ui/input";
@@ -145,29 +146,46 @@ function useQuestionState(view: QuestionView) {
   /** Finishing a question moves the page on: the count and, at the end, the summary. */
   const finished = () => startTransition(() => router.refresh());
 
+  /** A call that did not reach Bedrock: the page reloads if Bedrock was updated, and otherwise says so. */
+  const failed = (error: unknown) => {
+    if (!reloadIfStale(error)) setNotice("That did not reach Bedrock. Check your connection and try again.");
+  };
+
   const hint = () =>
     startTransition(async () => {
-      const r = await showPracticeHint(view.instanceId);
-      if (r.ok) setHints(r.hints);
-      else setNotice(r.message);
+      try {
+        const r = await showPracticeHint(view.instanceId);
+        if (r.ok) setHints(r.hints);
+        else setNotice(r.message);
+      } catch (error) {
+        failed(error);
+      }
     });
 
   const reveal = () =>
     startTransition(async () => {
-      const r = await showPracticeSolution(view.instanceId);
-      if (r.ok) {
-        setSolution(r.solution);
-        finished();
-      } else setNotice(r.message);
+      try {
+        const r = await showPracticeSolution(view.instanceId);
+        if (r.ok) {
+          setSolution(r.solution);
+          finished();
+        } else setNotice(r.message);
+      } catch (error) {
+        failed(error);
+      }
     });
 
   const report = (note: string) =>
     startTransition(async () => {
-      const r = await reportPracticeProblem(view.instanceId, note);
-      if (r.ok) {
-        setVoided(true);
-        finished();
-      } else setNotice(r.message);
+      try {
+        const r = await reportPracticeProblem(view.instanceId, note);
+        if (r.ok) {
+          setVoided(true);
+          finished();
+        } else setNotice(r.message);
+      } catch (error) {
+        failed(error);
+      }
     });
 
   return {
@@ -181,6 +199,7 @@ function useQuestionState(view: QuestionView) {
     voided,
     notice,
     setNotice,
+    failed,
     canReveal,
     setCanReveal,
     pending,
@@ -398,9 +417,26 @@ function QuickQuestion({ view, question }: { view: QuestionView; question: Revie
     if (result && !result.correct) setResult(null);
   };
 
+  // Kept through a reload, should Bedrock be updated while the question is open.
+  useKeptDraft(
+    `answer:${view.instanceId}`,
+    current,
+    (kept) => {
+      setDraft(kept);
+      state.setNotice(KEPT_NOTICE);
+    },
+    !locked,
+  );
+
   const check = async () => {
     if (locked || state.pending) return;
-    const r = await answerPracticeItem(view.instanceId, current, elapsed());
+    let r: Awaited<ReturnType<typeof answerPracticeItem>>;
+    try {
+      r = await answerPracticeItem(view.instanceId, current, elapsed());
+    } catch (error) {
+      state.failed(error);
+      return;
+    }
     if (!r.ok) {
       setResult({ correct: false, message: r.message });
       return;
@@ -550,6 +586,17 @@ function WrittenQuestion({ view, question }: { view: QuestionView; question: Wri
   const resultId = `${formId}-result`;
   const { setAttempts, setSolved, setSolution, finished, setNotice, setCanReveal } = state;
 
+  // Kept through a reload, should Bedrock be updated while the proof is being written.
+  useKeptDraft(
+    `proof:${view.instanceId}`,
+    text,
+    (kept) => {
+      setText(kept);
+      setNotice(KEPT_NOTICE);
+    },
+    !locked,
+  );
+
   const settle = (r: Awaited<ReturnType<typeof answerPracticeItem>>, counted: boolean) => {
     if (!r.ok) {
       setNotice(r.message);
@@ -575,8 +622,8 @@ function WrittenQuestion({ view, question }: { view: QuestionView; question: Wri
     startChecking(async () => {
       try {
         settle(await answerPracticeItem(view.instanceId, { kind: "written", text }, null), true);
-      } catch {
-        setNotice("The grader could not be reached. Try again.");
+      } catch (error) {
+        if (!reloadIfStale(error)) setNotice("The grader could not be reached. Try again.");
       }
     });
   };
@@ -584,8 +631,8 @@ function WrittenQuestion({ view, question }: { view: QuestionView; question: Wri
   const appeal = async (note: string) => {
     try {
       settle(await appealPracticeItem(view.instanceId, note), false);
-    } catch {
-      setNotice("The fresh grading could not be made. Try again.");
+    } catch (error) {
+      if (!reloadIfStale(error)) setNotice("The fresh grading could not be made. Try again.");
     }
   };
 
@@ -651,7 +698,7 @@ function CodeQuestion({ view, question }: { view: QuestionView; question: CodeTa
   const phone = layout === "phone";
   const active = activeId === editorId;
   const [lastRun, setLastRun] = useState<TestRun | null>(null);
-  const { setAttempts, setSolved, setSolution, finished, setNotice } = state;
+  const { setAttempts, setSolved, setSolution, finished, setNotice, failed } = state;
   const over = state.over;
 
   // Each test run comes back here. Held in a ref, so registering with the editor
@@ -664,6 +711,7 @@ function CodeQuestion({ view, question }: { view: QuestionView; question: CodeTa
       setLastRun(run);
       if (over) return;
       setAttempts((n) => n + 1);
+      // The code itself is kept in the editor's storage, so a reload for an update loses nothing.
       void recordPracticeCodeRun(view.instanceId, run).then((r) => {
         if (!r.ok) setNotice(r.message);
         else if (r.solved) {
@@ -671,7 +719,7 @@ function CodeQuestion({ view, question }: { view: QuestionView; question: CodeTa
           setSolution(r.solution);
           finished();
         }
-      });
+      }, failed);
     };
   });
 

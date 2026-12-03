@@ -70,6 +70,37 @@ test("Start the questions puts a set among the lesson's parts, each just after i
   await expect(page.getByTestId("lesson-end")).toContainText(new RegExp(`No of ${COUNT} questions done\\. Go to review 1$`));
 });
 
+test("a page left open across an update of Bedrock reloads itself and keeps the answer", async ({ page }) => {
+  await openPractice(page, lesson);
+  const s = ofKind("number");
+  const typed = String(Number(rightNumber(s)) + 7);
+  await question(page, s).getByLabel("Your answer").fill(typed);
+
+  // As after an update: the server no longer has the action this page was built with.
+  let replaced = false;
+  await page.route(`**/lab/${lesson}`, async (route) => {
+    const request = route.request();
+    if (replaced || request.method() !== "POST" || !request.headers()["next-action"]) return route.fallback();
+    replaced = true;
+    await route.continue({ headers: { ...request.headers(), "next-action": "00".repeat(21) } });
+  });
+  const reloaded = page.waitForEvent("load");
+  await question(page, s).getByRole("button", { name: "Check", exact: true }).click();
+  await reloaded;
+  expect(replaced).toBe(true);
+
+  // The newer page, with the answer as it was typed, not yet marked.
+  const q = question(page, s);
+  await expect(q.getByLabel("Your answer")).toHaveValue(typed);
+  await expect(q.getByText("Bedrock was updated while this page was open, so the page reloaded.")).toBeVisible();
+  await expect(q.getByTestId("result")).not.toContainText(/Correct|Not yet/);
+  await page.unroute(`**/lab/${lesson}`);
+
+  // Kept once: a later visit starts empty.
+  await page.reload();
+  await expect(question(page, s).getByLabel("Your answer")).toHaveValue("");
+});
+
 test("a number question says not yet, gives hints, then shows its solution once right", async ({ page }) => {
   await openPractice(page, lesson);
   const s = ofKind("number");

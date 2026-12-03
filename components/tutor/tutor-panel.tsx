@@ -3,6 +3,7 @@
 import "katex/dist/katex.min.css";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { loadTutorThread, showWorkedExample } from "@/app/(lesson)/lab/tutor-actions";
+import { reloadIfStale } from "@/components/shell/stale";
 import { Button } from "@/components/ui/button";
 import { CloseIcon } from "@/components/ui/icons";
 import { CODE_LIMIT, MESSAGE_LIMIT, type TutorEvent, type TutorScope } from "@/lib/tutor/events";
@@ -153,8 +154,8 @@ export function TutorPanel({
           setNotice(r.message);
         }
       })
-      .catch(() => {
-        if (!live) return;
+      .catch((error: unknown) => {
+        if (!live || reloadIfStale(error)) return;
         setLines([]);
         setNotice("The conversation could not be loaded.");
       });
@@ -242,8 +243,8 @@ export function TutorPanel({
       const r = await showWorkedExample(scope.questionId);
       if (r.ok) setLines((l) => [...(l ?? []).filter((x) => x.id !== r.message.id), r.message]);
       else setNotice(r.message);
-    } catch {
-      setNotice("The worked example could not be loaded. Try again.");
+    } catch (error) {
+      if (!reloadIfStale(error)) setNotice("The worked example could not be loaded. Try again.");
     } finally {
       setPending(false);
     }
