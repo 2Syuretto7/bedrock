@@ -76,6 +76,7 @@ function questionMaterial(item: BankItem): QuestionMaterial {
     kind: item.question.kind,
     key: item.key,
     options: item.question.kind === "choice" ? item.question.options : undefined,
+    ...(item.typed ? { typedKey: item.typed.key } : {}),
     solution: item.explanation,
     hints: item.hints,
   };

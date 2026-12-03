@@ -27,7 +27,7 @@ import {
   type SetItemState,
   type SetState,
 } from "./store";
-import type { LessonPractice, QuestionView, SolutionView, SummaryView } from "./view-types";
+import type { ChoiceView, LessonPractice, QuestionView, SolutionView, SummaryView } from "./view-types";
 
 export type { LessonPractice, QuestionView, SolutionView, SummaryView } from "./view-types";
 
@@ -75,9 +75,36 @@ export function publicQuestion(item: BankItem): BankQuestion {
   return item.question;
 }
 
-/** A choice's options, typeset: text with `code`, $maths$, or printed output as a block. */
-export function optionsHtml(item: BankItem): string[] | null {
-  return item.question.kind === "choice" ? item.question.options.map(renderInline) : null;
+/** A choice's options, typeset: text with `code`, $maths$, or printed output as a block; each with a plain name. */
+export function choicesOf(item: BankItem): ChoiceView[] | null {
+  return item.question.kind === "choice" ? item.question.options.map((o) => ({ html: renderInline(o), label: plainOption(o) })) : null;
+}
+
+/**
+ * An option in plain words, as a screen reader names its radio button:
+ * code without its backticks, printed lines one after another, and a
+ * formula as it is typed, 3/8 for a fraction.
+ */
+export function plainOption(option: string): string {
+  return option
+    .replace(/```\w*\n?([\s\S]*?)\n?```/g, (_, code: string) =>
+      code
+        .split("\n")
+        .map((line) => (line.trim() === "" ? "an empty line" : line))
+        .join(", then "),
+    )
+    .replace(/\$([^$]+)\$/g, (_, tex: string) =>
+      tex
+        .replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, "$1/$2")
+        .replace(/\\times/g, "×")
+        .replace(/\\div/g, "÷")
+        .replace(/\\cdot/g, "·")
+        .replace(/\\(left|right|big|Big)/g, "")
+        .replace(/\\([a-zA-Z]+)/g, "$1")
+        .replace(/[{}]/g, ""),
+    )
+    .replace(/`/g, "")
+    .trim();
 }
 
 /** A timed question's clock as the page draws it: see QuestionView. */
@@ -113,7 +140,7 @@ export function questionView(
     covered,
     promptHtml: covered ? "" : renderMarkdown(i.item.prompt),
     question: covered ? null : publicQuestion(i.item),
-    optionsHtml: covered ? null : optionsHtml(i.item),
+    choices: covered ? null : choicesOf(i.item),
     hints: covered ? [] : i.item.hints.slice(0, i.hintsShown),
     hintsTotal: i.item.hints.length,
     attempts: i.attempts,

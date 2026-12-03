@@ -126,6 +126,7 @@ export async function guardDraft(
     {
       answer: question.key,
       options: question.options,
+      typed: question.typedKey,
       solution: question.solution,
       starterCode: question.starterCode,
       proof: question.kind === "written",

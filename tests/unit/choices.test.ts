@@ -5,7 +5,7 @@ import { asChoice, chooseNotType, isWrong, OPTIONS, optionText, typedText, wrong
 import { itemFingerprint } from "@/engine/learn/fingerprint";
 import { isCode, isQuick, isWritten, type QuickItem } from "@/engine/learn/items";
 import { seeded } from "@/engine/review/random";
-import { answerMarkdown, optionsHtml } from "@/lib/learn/view";
+import { answerMarkdown, choicesOf, plainOption } from "@/lib/learn/view";
 import { serve } from "@/lib/learn/store";
 
 /**
@@ -59,8 +59,12 @@ describe("every quick question, served as a choice of four", () => {
         // Nothing is left telling the learner to type.
         expect(served.prompt, template.id).not.toMatch(/\bType (it|the|every|each|one|an)\b/);
         for (const hint of served.hints) expect(hint, template.id).not.toMatch(/^\s*Type\b/);
-        // Each option typesets, and the solution still gives the answer as written.
-        expect(optionsHtml(served)?.every((html) => html.length > 0), template.id).toBe(true);
+        // Each option typesets, and has a plain name for its radio button, with no markup left in it.
+        for (const choice of choicesOf(served) ?? []) {
+          expect(choice.html.length, template.id).toBeGreaterThan(0);
+          expect(choice.label.trim(), template.id).not.toBe("");
+          expect(choice.label, template.id).not.toMatch(/```|\$|\\(frac|times)/);
+        }
         expect(answerMarkdown(served), template.id).toBe(answerMarkdown(item));
         // The same question always shows the same options in the same order.
         expect(asChoice(item, seeded(seed + 5)), template.id).toEqual(served);
@@ -115,6 +119,17 @@ describe("wrong options", () => {
     expect(chooseNotType("What does this program print? Type every line it prints, in order.")).toBe("What does this program print?");
     expect(chooseNotType("Work out 3 × 4. Type it.")).toBe("Work out 3 × 4.");
     expect(chooseNotType("What type is `x`?")).toBe("What type is `x`?");
+  });
+});
+
+describe("the plain name of an option", () => {
+  it("reads code, printed lines and formulas as they are typed", () => {
+    expect(plainOption("`ZeroDivisionError`")).toBe("ZeroDivisionError");
+    expect(plainOption("```\n3\nhello\n```")).toBe("3, then hello");
+    expect(plainOption("```\nTotal: 100\n\ndone\n```")).toBe("Total: 100, then an empty line, then done");
+    expect(plainOption("$-\\frac{5}{12}$")).toBe("-5/12");
+    expect(plainOption("$0 = (-24) \\times 0$")).toBe("0 = (-24) × 0");
+    expect(plainOption("It prints `12`")).toBe("It prints 12");
   });
 });
 

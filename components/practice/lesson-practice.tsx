@@ -34,7 +34,7 @@ const rightOf = (right: number, total: number) =>
 
 const RULE = "The lesson is complete once every one is right, and only your first answer to each counts towards mastery.";
 /** How a quick question is timed, said once, before any is answered. */
-const TIMED = "Quick ones are timed: each stays covered until you press Start, and its clock starts as it shows.";
+const TIMED = "Quick ones are a choice of four, timed: each stays covered until you press Start, and its clock starts as it shows. Slow ones are typed, with no clock.";
 
 /**
  * At the top of the lesson: the three spaced repetition review questions on

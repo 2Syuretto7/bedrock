@@ -89,6 +89,8 @@ export type GuardKey = {
   answer: AnswerKey | null;
   /** The options of a choice question, as the page shows them. */
   options?: string[];
+  /** A quick question served as a choice: its answer as written, typed, held back as well (engine/learn/choices.ts). */
+  typed?: AnswerKey;
   /** The explanation of a quick question, or the reference solution of a code question. */
   solution: string;
   /** A code question's starter code: lines the learner already has. */
@@ -103,6 +105,11 @@ export type GuardKey = {
  * the solution or copy the explanation.
  */
 export function codeLeak(draft: string, key: GuardKey, prompt = ""): string | null {
+  // A choice of four made from a typed question: "it is 7000" gives it away as surely as quoting the option.
+  if (key.typed) {
+    const leak = codeLeak(draft, { ...key, answer: key.typed, typed: undefined, options: undefined }, prompt);
+    if (leak) return leak;
+  }
   const flat = flatten(draft);
   const tight = compact(draft);
   const question = flatten(prompt);
@@ -120,6 +127,14 @@ export function codeLeak(draft: string, key: GuardKey, prompt = ""): string | nu
       if (leak) return leak;
     } else if (expected.length >= 2 && tight.includes(expected)) {
       return `states the answer ${spec.expected}`;
+    }
+  }
+
+  if (spec?.kind === "word") {
+    // A word or a name, such as the error a program stops with, unless the question itself says it.
+    for (const said of [spec.expected, ...(spec.accept ?? [])]) {
+      const word = flatten(said).trim();
+      if (word.length >= 3 && new RegExp(`\\b${escape(word)}\\b`).test(flat) && !question.includes(word)) return `states the answer ${spec.expected}`;
     }
   }
 

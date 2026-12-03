@@ -196,6 +196,26 @@ describe("the code half of the leak guard", () => {
     );
   });
 
+  it("catches the answer of a quick question served as a choice, by its option or its value", () => {
+    const choice = {
+      answer: { kind: "choice" as const, correct: 2, options: 4 },
+      options: ["`6990`", "`700`", "`7000`", "`70000`"],
+      typed: { kind: "number" as const, value: 7000 },
+      solution: "x",
+    };
+    expect(codeLeak("It is worth 7000.", choice)).toMatch(/states the answer 7000/);
+    expect(codeLeak("Count the places from the right.", choice)).toBeNull();
+  });
+
+  it("catches a word or a name, unless the question says it", () => {
+    const error = { answer: { kind: "word" as const, expected: "ZeroDivisionError" }, solution: "x" };
+    expect(codeLeak("It stops with a ZeroDivisionError.", error)).toMatch(/states the answer ZeroDivisionError/);
+    expect(codeLeak("What is len([])?", error)).toBeNull();
+    const law = { answer: { kind: "word" as const, expected: "distributive law", accept: ["distributive"] }, solution: "x" };
+    expect(codeLeak("This is the distributive one.", law)).toMatch(/states the answer/);
+    expect(codeLeak("Which law splits a product over a sum?", law)).toBeNull();
+  });
+
   it("catches what the code prints, line by line, unless the question shows it", () => {
     const trace = { answer: { kind: "output" as const, expected: "10 6" }, solution: "x" };
     expect(codeLeak("It prints 10 6.", trace)).toBe("states what the code prints");
