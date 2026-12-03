@@ -25,18 +25,22 @@ export function BitToggles({ bits = 8, initial = 0 }: { bits?: number; initial?:
           const on = (value >> place) & 1;
           const worth = 2 ** place;
           return (
+            // The bit shows over its worth, but its name gives the worth
+            // first, then the bit (with a space between, so they read as two
+            // words), so what is on screen is in the name, in the same order:
+            // "Bit worth 128, 1".
             <button
               key={place}
               type="button"
               aria-pressed={on === 1}
-              aria-label={`Bit worth ${worth}`}
+              aria-label={`Bit worth ${worth}, ${on}`}
               onClick={() => setValue((current) => current ^ worth)}
-              className={`flex flex-col items-center gap-1 border-r border-b border-hairline py-2 transition-colors duration-150 ease-standard ${
+              className={`flex flex-col-reverse items-center gap-1 border-r border-b border-hairline py-2 transition-colors duration-150 ease-standard ${
                 on ? "bg-active-fill text-active-ink" : "text-ink-secondary hover:bg-raised"
               }`}
             >
+              <span className="font-mono text-mono-label text-ink-faint">{worth}</span>{" "}
               <span className="font-mono text-h5">{on}</span>
-              <span className="font-mono text-mono-label text-ink-faint">{worth}</span>
             </button>
           );
         })}
