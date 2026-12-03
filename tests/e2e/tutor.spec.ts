@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { OWNER_STATE, testDatabase } from "./support/owner";
-import { answer, laneFor, numberOf, openPractice, question, rightNumber, startQuestions, type Served } from "./support/practice";
+import { answer, laneFor, numberOf, openPractice, question, rightNumber, startQuestions, uncover, type Served } from "./support/practice";
 
 /**
  * The tutor, which behaves as Axiom's does and sits where Axiom's does: a
@@ -174,6 +174,8 @@ test("talks about the lesson openly, and sends a question about a question back 
 test("gives hints only on an unsolved question, and never the answer", async ({ page }) => {
   await openPractice(page, place.lesson);
   const s = ownQuick()[0];
+  // A timed question is shown, and so open to the tutor, only once it is started.
+  await uncover(page, s);
   const q = question(page, s);
   const number = await numberOf(q);
   await q.getByRole("button", { name: "Ask the tutor about this question" }).click();

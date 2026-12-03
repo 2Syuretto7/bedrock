@@ -26,8 +26,18 @@ export type QuestionView = {
   review: boolean;
   mode: Mode;
   seconds: number | null;
+  /**
+   * A timed question's clock, as System 1 is timed: its target in seconds,
+   * how long since Start when the page was drawn (null while covered), and
+   * how long the first answer took, once there is one. Null on a slow question.
+   */
+  clock: { seconds: number; elapsedMs: number | null; answeredMs: number | null } | null;
+  /** A timed question not yet started: its prompt and question stay on the server until Start. */
+  covered: boolean;
+  /** Empty while covered. */
   promptHtml: string;
-  question: BankQuestion;
+  /** Null while covered. */
+  question: BankQuestion | null;
   /** The hints shown so far. */
   hints: string[];
   hintsTotal: number;

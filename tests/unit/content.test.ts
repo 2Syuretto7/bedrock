@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { allModules, moduleOf, SEQUENCE, TRACKS } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
 import { BANK, BANKS } from "@/content/bank";
-import { isCode } from "@/engine/learn/items";
+import { isCode, isTimed, isWritten } from "@/engine/learn/items";
 import { seeded } from "@/engine/review/random";
 import { lessonTextOf } from "@/lib/tutor/lesson-text";
 
@@ -162,6 +162,9 @@ describe("each lesson", () => {
       expect(Math.abs(t.difficulty), t.id).toBeLessThanOrEqual(3);
       const item = t.make(seeded(1));
       if (isCode(item)) expect(t.mode, `${t.id}: writing code is slow`).toBe("reasoning");
+      if (isWritten(item)) expect(t.mode, `${t.id}: a proof is slow`).toBe("reasoning");
+      // A quick question is timed from Start, so it is answered by typing or choosing.
+      if (t.mode === "fluency") expect(isTimed(t.mode, item), t.id).toBe(true);
     }
   });
 

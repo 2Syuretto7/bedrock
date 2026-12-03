@@ -285,6 +285,11 @@ export const itemInstances = pgTable(
      * place this fresh question takes: the lesson completes once it is right.
      */
     replaces: bigint("replaces", { mode: "number" }),
+    /**
+     * A quick question's clock: when the learner pressed Start and it was
+     * uncovered. Its first answer is timed from here, on the server.
+     */
+    startedAt: timestamptz("started_at"),
     createdAt: timestamptz("created_at").notNull().defaultNow(),
   },
   (table) => [

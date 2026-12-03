@@ -16,7 +16,17 @@ import { isSolid } from "@/engine/learn/mastery";
 import { CRITERIA } from "@/engine/assess/rubric";
 import { isCode, isWritten, type BankItem } from "@/engine/learn/items";
 import { db } from "@/lib/db";
-import { latestLessonSetId, lessonStates, loadProgress, NotFound, peekItem, readSet, type AppDb } from "@/lib/learn/store";
+import {
+  isCovered,
+  latestLessonSetId,
+  lessonStates,
+  loadProgress,
+  NotFound,
+  peekItem,
+  readSet,
+  type AppDb,
+  type SetItemState,
+} from "@/lib/learn/store";
 import { inLessonOrder, pageLabels } from "@/lib/learn/view";
 import type { TutorScope } from "./events";
 import { lessonTextOf, lessonTextWith, type LessonText } from "./lesson-text";
@@ -83,6 +93,13 @@ const KIND_LABEL: Record<string, string> = {
 const asked = (attrs: string, item: BankItem) =>
   `<question ${attrs} kind="${KIND_LABEL[item.question.kind] ?? item.question.kind}">\n${shownPrompt(item)}\n</question>`;
 
+/** A timed question not yet started, as the tutor reads it: covered on the page, so its prompt is not the tutor's either. */
+const covered = (attrs: string) =>
+  `<question ${attrs} kind="timed">\nA timed question, still covered: the learner has not pressed Start, so neither of you can see it yet.\n</question>`;
+
+/** A question as the tutor reads it in the lesson: its prompt, unless it is still covered. */
+const inLesson = (attrs: string, i: SetItemState) => (isCovered(i, i.attempts) ? covered(attrs) : asked(attrs, i.item));
+
 /** A question's place as the page names it, as attributes: "Question 3 of 9", or "Question 3 again" in place of a shown solution. */
 function placeOf(label: string | undefined): string {
   const [, word, n, of] = /^(Question|Review) (\d+) (?:of (\d+)|again)$/.exec(label ?? "") ?? [];
@@ -110,13 +127,13 @@ async function bodyWithQuestions(
   const bySlot = new Map<string, string[]>();
   const after: string[] = [];
   own.forEach((i) => {
-    const block = asked(placeOf(labels.get(i.instanceId)), i.item);
+    const block = inLesson(placeOf(labels.get(i.instanceId)), i);
     if (i.slot && slots.includes(i.slot)) bySlot.set(i.slot, [...(bySlot.get(i.slot) ?? []), block]);
     else after.push(block);
   });
   const parts = [
     reviews.length
-      ? `Spaced review questions on earlier ideas, at the top of the page:\n\n${reviews.map((i) => asked(placeOf(labels.get(i.instanceId)), i.item)).join("\n\n")}`
+      ? `Spaced review questions on earlier ideas, at the top of the page:\n\n${reviews.map((i) => inLesson(placeOf(labels.get(i.instanceId)), i)).join("\n\n")}`
       : "",
     lessonTextWith(text, (slot) => bySlot.get(slot)?.join("\n\n") ?? null),
     after.length ? `More questions, after the lesson:\n\n${after.join("\n\n")}` : "",
@@ -206,7 +223,8 @@ export async function placeTutor(scope: TutorScope, code: string | null = null):
     if (e instanceof NotFound) throw new TutorNotFound();
     throw e;
   });
-  if (peek.lessonId !== lesson.id) throw new TutorNotFound();
+  // A covered question is not on the page yet: the tutor waits for Start, as the learner does.
+  if (peek.lessonId !== lesson.id || peek.covered) throw new TutorNotFound();
   const question = questionMaterial(peek.item);
   const record = await questionRecord(lesson.id, peek.instanceId, peek.attempts, question.options);
   const now = new Date();

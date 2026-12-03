@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { LESSONS } from "@/content/lessons";
-import { laneFor, openPractice, question, startQuestions, type Served } from "./support/practice";
+import { laneFor, openPractice, question, startQuestions, uncover, type Served } from "./support/practice";
 
 /**
  * The lesson workbench: Python runs in the browser, tests report
@@ -449,6 +449,7 @@ test.describe("scrolling", () => {
     const workbench = page.getByTestId("workbench");
     await expect(workbench).toHaveAttribute("data-layout", "desktop");
     const s = set.find((x) => x.slot !== null && x.item.question.kind === "output")!;
+    await uncover(page, s);
     const q = question(page, s);
     const field = q.getByLabel("What it prints");
     const heading = q.getByRole("heading", { level: 3 });

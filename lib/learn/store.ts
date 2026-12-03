@@ -32,7 +32,16 @@ import {
 import type * as schema from "@/db/schema";
 import { checkAnswer, type Answer, type CheckResult } from "@/engine/assess/answers";
 import type { Decision, LearnerSnapshot, LessonState } from "@/engine/learn/engine";
-import { isCode, isWritten, type BankItem, type BankTemplate, type Mode, type QuickItem } from "@/engine/learn/items";
+import {
+  isCode,
+  isTimed,
+  isWritten,
+  targetSeconds,
+  type BankItem,
+  type BankTemplate,
+  type Mode,
+  type QuickItem,
+} from "@/engine/learn/items";
 import { isStoredGrading, type Grade, type StoredGrading } from "@/lib/assess/grade";
 import { standingsOf } from "@/lib/capstone/state";
 import {
@@ -63,6 +72,8 @@ const SEED_TRIES = 200;
 
 export class NotFound extends Error {}
 export class NotAllowed extends Error {}
+/** A timed question asked about before Start was pressed: it is still covered. */
+export class NotStarted extends Error {}
 
 // ---------------------------------------------------------------------------
 // Progress
@@ -436,6 +447,10 @@ export type SetItemState = {
   voided: boolean;
   /** The question whose solution was shown, whose place this fresh one takes, in a lesson's own set. */
   replaces: string | null;
+  /** A timed question: when Start was pressed, or null while it is covered. */
+  startedAt: Date | null;
+  /** How long the first answer took, as recorded: from Start, on the server, for a timed question. */
+  firstDurationMs: number | null;
 };
 
 export type SetState = {
@@ -487,6 +502,7 @@ export async function readSet(db: AppDb, setId: string): Promise<SetState | null
           answer: itemAttempts.answer,
           correct: itemAttempts.correct,
           feedback: itemAttempts.feedback,
+          durationMs: itemAttempts.durationMs,
         })
         .from(itemAttempts)
         .where(
@@ -528,6 +544,8 @@ export async function readSet(db: AppDb, setId: string): Promise<SetState | null
         revealed: i.revealedAt !== null,
         voided: i.voidedAt !== null,
         replaces: i.replaces === null ? null : String(i.replaces),
+        startedAt: i.startedAt,
+        firstDurationMs: isCode(item) ? null : (mine[0]?.durationMs ?? null),
       };
     }),
   };
@@ -538,6 +556,42 @@ type InstanceRow = typeof itemInstances.$inferSelect;
 /** Solved, shown, or set aside as faulty: nothing more to do on it. */
 const isFinished = (i: { solvedAt: Date | null; revealedAt: Date | null; voidedAt: Date | null }) =>
   i.solvedAt !== null || i.revealedAt !== null || i.voidedAt !== null;
+
+/**
+ * Still covered: a timed question whose Start has not been pressed. One
+ * answered before questions had a Start button is not, since it was seen.
+ */
+export const isCovered = (i: { mode: Mode; item: unknown; startedAt: Date | null }, attempts: number) =>
+  isTimed(i.mode, i.item as BankItem) && i.startedAt === null && attempts === 0;
+
+/** Refuses anything but Start on a covered question: its hints, solution and report would uncover it. */
+async function requireStarted(tx: Tx, instance: InstanceRow) {
+  if (!isTimed(instance.mode, instance.item as BankItem) || instance.startedAt !== null) return;
+  const [{ n }] = await tx.select({ n: count() }).from(itemAttempts).where(eq(itemAttempts.instanceId, instance.id));
+  if (isCovered(instance, n)) throw new NotStarted("Press Start first");
+}
+
+/**
+ * Start, on a timed question: uncovers it and starts its clock, once.
+ * Pressing it again, as after a reload, keeps the first press, so leaving
+ * the page never stops the clock or starts it afresh.
+ */
+export async function startItem(
+  db: AppDb,
+  instanceId: string,
+  now = new Date(),
+): Promise<{ startedAt: Date; item: BankItem; seconds: number }> {
+  return db.transaction(async (tx) => {
+    const instance = await lockOpenItem(tx, instanceId);
+    const item = instance.item as BankItem;
+    if (!isTimed(instance.mode, item)) throw new NotAllowed("Only a quick question is timed");
+    if (isFinished(instance)) throw new NotAllowed("This question is finished");
+    const seconds = targetSeconds(instance.seconds);
+    if (instance.startedAt) return { startedAt: instance.startedAt, item, seconds };
+    await tx.update(itemInstances).set({ startedAt: now }).where(eq(itemInstances.id, instance.id));
+    return { startedAt: now, item, seconds };
+  });
+}
 
 /** Locks a question of an open set, or refuses. */
 async function lockOpenItem(tx: Tx, instanceId: string): Promise<InstanceRow> {
@@ -600,6 +654,11 @@ export type ItemPeek = {
   attempts: { id: string; answer: unknown; correct: boolean; score: number; grading: StoredGrading | null }[];
   /** A proof has had its one fresh grading. */
   appealed: boolean;
+  /** A timed question not yet started: its prompt is not the learner's to see, nor the tutor's to talk about. */
+  covered: boolean;
+  /** Timed, as System 1 is, with its target in seconds. */
+  timed: boolean;
+  seconds: number;
 };
 
 /** Reads a question as it stands, without locking it, for the tutor and for the page. */
@@ -657,6 +716,9 @@ export async function peekItem(db: AppDb, instanceId: string): Promise<ItemPeek>
       grading: isStoredGrading(a.feedback) ? a.feedback : null,
     })),
     appealed: attempts.some((a) => isStoredGrading(a.feedback) && a.feedback.appeal !== undefined),
+    covered: isCovered(i, attempts.length),
+    timed: isTimed(i.mode, i.item as BankItem),
+    seconds: targetSeconds(i.seconds),
   };
 }
 
@@ -676,6 +738,7 @@ export async function revealHint(db: AppDb, instanceId: string): Promise<string[
     const instance = await lockOpenItem(tx, instanceId);
     const hints = (instance.item as BankItem).hints;
     if (isFinished(instance)) return hints.slice(0, instance.hintsShown);
+    await requireStarted(tx, instance);
     const shown = Math.min(hints.length, instance.hintsShown + 1);
     if (shown !== instance.hintsShown) {
       await tx.update(itemInstances).set({ hintsShown: shown }).where(eq(itemInstances.id, instance.id));
@@ -686,6 +749,8 @@ export async function revealHint(db: AppDb, instanceId: string): Promise<string[
 
 export type Submission = {
   result: CheckResult & { score: number };
+  /** How long the answer took, in milliseconds, as recorded. */
+  durationMs: number | null;
   /** True when this was the first answer, the one that counts. */
   first: boolean;
   solved: boolean;
@@ -742,14 +807,18 @@ export async function submitAnswer(
       .from(itemAttempts)
       .where(eq(itemAttempts.instanceId, instance.id));
     const first = before === 0;
+    const timed = isTimed(instance.mode, item);
+    if (timed && isCovered(instance, before)) throw new NotStarted("Press Start first");
+    // A timed question is timed here, from the press of Start: never by the browser's word.
+    const measured = timed && instance.startedAt ? now.getTime() - instance.startedAt.getTime() : durationMs;
     const duration =
-      durationMs !== null && Number.isFinite(durationMs) ? Math.round(Math.max(0, Math.min(MAX_DURATION_MS, durationMs))) : null;
+      measured !== null && Number.isFinite(measured) ? Math.round(Math.max(0, Math.min(MAX_DURATION_MS, measured))) : null;
     const score = creditedScore({
       score: raw,
       hintLevel,
       mode: instance.mode,
       durationMs: duration,
-      targetSeconds: instance.seconds,
+      targetSeconds: timed ? targetSeconds(instance.seconds) : instance.seconds,
     });
 
     await tx.insert(itemAttempts).values({
@@ -769,7 +838,7 @@ export async function submitAnswer(
     if (result.correct) await tx.update(itemInstances).set({ solvedAt: now }).where(eq(itemInstances.id, instance.id));
     // A right answer can finish the set, and with it the lesson.
     const setFinished = result.correct ? await settle(tx, instance.setId, now) : false;
-    return { result: { ...result, score }, first, solved: result.correct, setFinished };
+    return { result: { ...result, score }, durationMs: duration, first, solved: result.correct, setFinished };
   });
 }
 
@@ -973,6 +1042,7 @@ export async function revealSolution(
     const instance = await lockOpenItem(tx, instanceId);
     const item = instance.item as BankItem;
     if (isFinished(instance)) return { item, setFinished: false, fresh: null };
+    await requireStarted(tx, instance);
     const [{ n }] = await tx.select({ n: count() }).from(itemAttempts).where(eq(itemAttempts.instanceId, instance.id));
     if (n === 0 && !(deps.allowUnanswered && isWritten(item))) throw new NotAllowed("Answer once before seeing the solution");
     if (isCode(item) && instance.replaces === null) await applyFirst(tx, instance, 0, hintLevelOf(instance), deps.typical, now);
@@ -1047,6 +1117,7 @@ export async function reportProblem(
   return db.transaction(async (tx) => {
     const instance = await lockOpenItem(tx, instanceId);
     if (instance.voidedAt) return { setFinished: false };
+    await requireStarted(tx, instance);
     const item = instance.item as BankItem;
     await tx.update(itemInstances).set({ voidedAt: now }).where(eq(itemInstances.id, instance.id));
     await tx.insert(problemReports).values({

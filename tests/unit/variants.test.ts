@@ -14,11 +14,11 @@ import { BANK, BANKS } from "@/content/bank";
 import { aiUsage, conceptState, itemInstances, problemReports, variantBatches, variants } from "@/db/schema";
 import { checkAnswer } from "@/engine/assess/answers";
 import { itemFingerprint } from "@/engine/learn/fingerprint";
-import { isCode, isWritten, type BankItem, type BankTemplate, type QuickItem, type WrittenItem } from "@/engine/learn/items";
+import { isCode, isTimed, isWritten, type BankItem, type BankTemplate, type QuickItem, type WrittenItem } from "@/engine/learn/items";
 import { seeded } from "@/engine/review/random";
 import { ROUTES } from "@/lib/ai/models";
 import { buildGraph } from "@/lib/learn/graph";
-import { createPracticeSet, readSet, reportProblem, serve, type AppDb, type PoolVariant } from "@/lib/learn/store";
+import { createPracticeSet, readSet, reportProblem, serve, startItem, type AppDb, type PoolVariant } from "@/lib/learn/store";
 import { demand, MAX_PER_NIGHT, PER_TEMPLATE, runNightly } from "@/lib/variants/nightly";
 import { PROOF_CHECK_INSTRUCTIONS, SOLVER_INSTRUCTIONS, WRITER_INSTRUCTIONS, questionBlock, templateBlock } from "@/lib/variants/prompts";
 import { agrees, similarity, toVariant, tooClose } from "@/lib/variants/variant";
@@ -427,7 +427,8 @@ describe("serving a variant", () => {
       expect(instance.variantId).toBe(ready.id);
       expect((await db.select().from(variants).where(eq(variants.id, ready.id)))[0]).toMatchObject({ status: "served" });
 
-      // Reported as a problem, the variant is retired for good, and the report keeps it.
+      // Reported as a problem, the variant is retired for good, and the report keeps it. A timed question is started first, as it must be to be seen.
+      if (isTimed(served.mode, served.item)) await startItem(db, served.instanceId);
       await reportProblem(db, served.instanceId, "The numbers do not add up.");
       expect((await db.select().from(variants).where(eq(variants.id, ready.id)))[0]).toMatchObject({ status: "retired" });
       const [report] = await db.select().from(problemReports);
