@@ -18,6 +18,10 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // CI's end-to-end machines build only to run the browser tests; the lint,
+  // types and unit tests job type-checks the same code (.github/workflows/ci.yml).
+  // Every other build, Vercel's included, type-checks as usual.
+  typescript: { ignoreBuildErrors: process.env.NEXT_SKIP_TYPECHECK === "1" },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

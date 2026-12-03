@@ -13,8 +13,32 @@ permissions:
   contents: read
 
 jobs:
+  # A squash merge whose code is exactly what its pull request tested has
+  # nothing new to check, so main skips the run instead of repeating it.
+  already-tested:
+    name: Already tested
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+    outputs:
+      skip: ${{ steps.compare.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+      - id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/already-tested.mjs "${{ github.repository }}" "${{ github.sha }}" >> "$GITHUB_OUTPUT"
+
   checks:
     name: Lint, types and unit tests
+    needs: already-tested
+    if: ${{ !cancelled() && needs.already-tested.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -30,11 +54,27 @@ jobs:
       # The schema and the committed SQL migrations must agree.
       - run: npm run db:check
 
+  # The browser tests, split between machines that run at once. Each has its
+  # own local Postgres, never a Neon branch, and its own learner: the page
+  # tests are divided four ways, and the capstones and the account tests,
+  # which change what the pages show, run on a machine of their own
+  # (tests/e2e/support/parts.ts).
   e2e:
-    name: Build and end-to-end
+    name: End-to-end (${{ matrix.name }})
+    needs: already-tested
+    if: ${{ !cancelled() && needs.already-tested.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
-    # Every page test runs at three sizes on one worker: about 20 minutes, so room to spare.
-    timeout-minutes: 35
+    timeout-minutes: 20
+    strategy:
+      # Let every machine finish, so one run shows every failure.
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "pages 1 of 4", part: pages, shard: 1/4 }
+          - { name: "pages 2 of 4", part: pages, shard: 2/4 }
+          - { name: "pages 3 of 4", part: pages, shard: 3/4 }
+          - { name: "pages 4 of 4", part: pages, shard: 4/4 }
+          - { name: "capstones and account", part: account, shard: "", save-cache: true }
     services:
       postgres:
         image: postgres:17
@@ -46,9 +86,9 @@ jobs:
           - 5432:5432
         options: >-
           --health-cmd "pg_isready -U bedrock"
-          --health-interval 5s
+          --health-interval 2s
           --health-timeout 5s
-          --health-retries 10
+          --health-retries 20
     env:
       # Throwaway values: CI needs every variable present, never real keys.
       DATABASE_URL: postgres://bedrock:bedrock@localhost:5432/bedrock
@@ -61,6 +101,10 @@ jobs:
       CLAIM_TOKEN_HASH: 2fd09247278d1a4ffb3d5c341fdb00b0000da6b12341dff98bf175070cc56265
       E2E_CLAIM_CODE: ci-claim-code
       E2E_EXPECT_HEALTHY: "1"
+      E2E_PART: ${{ matrix.part }}
+      # The lint, types and unit tests job type-checks; the build need not again.
+      NEXT_SKIP_TYPECHECK: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -68,12 +112,63 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+
+      # The browser is kept between runs; only its system libraries install each time.
+      - id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - id: browsers
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - if: steps.browsers.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.browsers.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      # Turbopack keeps its work in .next/cache, so a build after a small
+      # change reuses most of the last one. One machine saves it.
+      - uses: actions/cache/restore@v5
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
       - run: npm run build
-      - run: npm run test:e2e
+      - if: matrix.save-cache
+        uses: actions/cache/save@v5
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+
+      # Two runners per machine: the tests wait on the server and on Python
+      # much of the time, so two keep both cores busy.
+      - run: npx playwright test --workers=2 ${{ matrix.shard && format('--shard={0}', matrix.shard) || '' }}
       - uses: actions/upload-artifact@v5
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.part }}-${{ strategy.job-index }}
           path: playwright-report/
           retention-days: 7
+
+  # The one check the merge gate reads (scripts/merge-gate.mjs): green only
+  # when every end-to-end machine passed.
+  e2e-result:
+    name: Build and end-to-end
+    needs: [already-tested, e2e]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          TESTED: ${{ needs.already-tested.outputs.skip }}
+          RESULT: ${{ needs.e2e.result }}
+        run: |
+          if [ "$TESTED" = "true" ]; then
+            echo "Main's code is exactly what its pull request tested: nothing new to run."
+          elif [ "$RESULT" = "success" ]; then
+            echo "Every end-to-end machine passed."
+          else
+            echo "::error::The end-to-end tests did not all pass ($RESULT)."
+            exit 1
+          fi

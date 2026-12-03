@@ -2,6 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 // The setup project claims Bedrock once and saves the owner's session;
 // every page test then runs signed in.
 import { OWNER_STATE } from "./tests/e2e/support/owner";
+// CI splits the run between machines (E2E_PART); see tests/e2e/support/parts.ts.
+import { forPart } from "./tests/e2e/support/parts";
 
 const port = Number(process.env.E2E_PORT ?? 3100);
 // The tutor talks to a stand-in for the Anthropic API (tests/support/mock-anthropic.mjs).
@@ -23,7 +25,7 @@ export default defineConfig({
     trace: "retain-on-failure",
     ...(channel ? { channel } : {}),
   },
-  projects: [
+  projects: forPart([
     {
       name: "setup",
       testMatch: /auth\.setup\.ts/,
@@ -98,7 +100,7 @@ export default defineConfig({
         storageState: OWNER_STATE,
       },
     },
-  ],
+  ], process.env.E2E_PART),
   // Tests run against a production build: `npm run build` first.
   webServer: process.env.E2E_BASE_URL
     ? undefined
