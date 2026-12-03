@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { practiseLesson } from "@/app/(lesson)/lab/actions";
 import { Button } from "@/components/ui/button";
+import { reloadIfStale } from "@/components/shell/stale";
 import type { PracticeState } from "./practice-store";
 
 const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
@@ -34,7 +35,13 @@ export function PractiseLessonButton({
   const start = () =>
     startTransition(async () => {
       setNotice(null);
-      const r = await practiseLesson(lessonId);
+      let r: Awaited<ReturnType<typeof practiseLesson>>;
+      try {
+        r = await practiseLesson(lessonId);
+      } catch (error) {
+        if (!reloadIfStale(error)) setNotice("That did not reach Bedrock. Check your connection and try again.");
+        return;
+      }
       if (!r.ok) {
         setNotice(r.message);
         return;

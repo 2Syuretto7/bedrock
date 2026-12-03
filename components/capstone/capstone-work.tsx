@@ -15,6 +15,7 @@ import { numberLines, type RubricFeedback } from "@/engine/assess/rubric";
 import type { CodeRun, CodeTestResult } from "@/lib/capstone/grade";
 import type { CapstoneStatus } from "@/lib/capstone/state";
 import { renderInline } from "@/lib/markdown";
+import { reloadIfStale, useKeptDraft } from "@/components/shell/stale";
 
 export type PartView = {
   id: string;
@@ -139,6 +140,19 @@ export function CapstoneWork({
     latest.current = answers;
   }, [answers]);
 
+  // Kept through a reload, should Bedrock be updated while the capstone is being written;
+  // put back as unsaved, so that it saves at once.
+  useKeptDraft(
+    `capstone:${capstoneId}`,
+    answers,
+    (kept) => {
+      dirty.current = true;
+      setAnswers(kept);
+      setProblem("Bedrock was updated while this page was open, so the page reloaded. Your answers are kept.");
+    },
+    writing,
+  );
+
   const save = useCallback(async () => {
     if (!dirty.current) return true;
     dirty.current = false;
@@ -153,8 +167,9 @@ export function CapstoneWork({
       setProblem(null);
       setSaved({ state: "saved", at: r.savedAt });
       return true;
-    } catch {
+    } catch (error) {
       dirty.current = true;
+      if (reloadIfStale(error)) return false;
       setSaved({ state: "idle" });
       setProblem("Your latest changes could not be saved. Check your connection; saving retries as you type.");
       return false;
@@ -192,8 +207,8 @@ export function CapstoneWork({
       const r = await run();
       if (!r.ok) setProblem(r.message ?? "That did not work. Try again.");
       else router.refresh();
-    } catch {
-      setProblem("That did not reach Bedrock. Check your connection and try again.");
+    } catch (error) {
+      if (!reloadIfStale(error)) setProblem("That did not reach Bedrock. Check your connection and try again.");
     } finally {
       setPending(false);
     }
