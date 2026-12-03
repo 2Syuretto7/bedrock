@@ -9,10 +9,11 @@ import "server-only";
 import { LESSONS } from "@/content/lessons";
 import { parseAnswer } from "@/engine/assess/answers";
 import { isCode, isTimed, isWritten, targetSeconds, type BankItem, type BankQuestion } from "@/engine/learn/items";
+import { optionText } from "@/engine/learn/choices";
 import { feedbackOf } from "@/lib/assess/grade";
 import { REVIEWS_PER_LESSON, reviewOrder } from "@/engine/learn/review";
 import { setShape } from "@/engine/learn/select";
-import { renderMarkdown } from "@/lib/markdown";
+import { renderInline, renderMarkdown } from "@/lib/markdown";
 import { lessonTextOf } from "@/lib/tutor/lesson-text";
 import { conceptTitles, isOpenLesson, learning } from "./graph";
 import {
@@ -43,6 +44,8 @@ const isReplaced = (i: SetItemState, items: SetItemState[]) =>
 /** A quick question's answer, in Markdown; nothing for code or a proof, whose solution is the answer. */
 export function answerMarkdown(item: BankItem): string {
   if (isCode(item) || isWritten(item)) return "";
+  // A choice made from a typed question: its answer as written, a number, a formula or what the code prints.
+  if (item.typed) return answerMarkdown({ ...item, question: item.typed.question, key: item.typed.key, typed: undefined });
   const key = item.key;
   switch (key.kind) {
     case "number":
@@ -55,6 +58,8 @@ export function answerMarkdown(item: BankItem): string {
     }
     case "output":
       return `It prints:\n\n\`\`\`\n${key.expected}\n\`\`\``;
+    case "word":
+      return `The answer is ${optionText("word", key.expected)}.`;
   }
 }
 
@@ -68,6 +73,11 @@ export function solutionOf(item: BankItem): SolutionView {
 /** The question as the browser may see it: never its key. */
 export function publicQuestion(item: BankItem): BankQuestion {
   return item.question;
+}
+
+/** A choice's options, typeset: text with `code`, $maths$, or printed output as a block. */
+export function optionsHtml(item: BankItem): string[] | null {
+  return item.question.kind === "choice" ? item.question.options.map(renderInline) : null;
 }
 
 /** A timed question's clock as the page draws it: see QuestionView. */
@@ -103,6 +113,7 @@ export function questionView(
     covered,
     promptHtml: covered ? "" : renderMarkdown(i.item.prompt),
     question: covered ? null : publicQuestion(i.item),
+    optionsHtml: covered ? null : optionsHtml(i.item),
     hints: covered ? [] : i.item.hints.slice(0, i.hintsShown),
     hintsTotal: i.item.hints.length,
     attempts: i.attempts,

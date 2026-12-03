@@ -56,7 +56,7 @@ Set gives_answer to true if the draft states, confirms or strongly implies the a
 export type QuestionMaterial = {
   /** What the page shows: the prompt, any code, the options, or a code question's starter code and tests. */
   prompt: string;
-  kind: "number" | "expression" | "choice" | "output" | "code" | "written";
+  kind: "number" | "expression" | "choice" | "output" | "word" | "code" | "written";
   /** A quick question's key; null for a code question, which its tests mark, or a proof, which its rubric does. */
   key: AnswerKey | null;
   /** A choice question's options, as the page shows them. */
@@ -91,6 +91,8 @@ export function describeKey(q: Pick<QuestionMaterial, "key" | "options" | "solut
         .join("\n")}`;
     case "output":
       return `The code prints exactly:\n${fence(key.expected, "")}`;
+    case "word":
+      return `The answer is ${key.expected}${key.accept?.length ? ` (also accepted: ${key.accept.join(", ")})` : ""}.`;
   }
 }
 
@@ -109,6 +111,8 @@ export function describeAnswer(answer: Answer | CodeAttempt, options?: string[])
       return `"${options?.[answer.selected] ?? answer.selected}"`;
     case "output":
       return `\n${fence(answer.text, "")}\n`;
+    case "word":
+      return answer.text;
     case "code":
       return `\n${fence(answer.code)}\n(${answer.passed} of ${answer.total} tests passed)`;
   }

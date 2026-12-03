@@ -66,6 +66,8 @@ function keyAnswer(key: AnswerKey, right: boolean): Answer {
       return { kind: "choice", selected: right ? key.correct : (key.correct + 1) % key.options };
     case "output":
       return { kind: "output", text: right ? key.expected : "not what it prints" };
+    case "word":
+      return { kind: "word", text: right ? key.expected : "not the word" };
   }
 }
 

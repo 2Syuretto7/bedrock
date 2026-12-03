@@ -374,25 +374,25 @@ const more: Generator[] = [
     id: "num.identities.zero-proof",
     concept: "num.identities",
     slot: "laws-which-law",
+    version: "2",
     make(rng) {
       const a = rng.int(2, 99);
-      const steps = [
-        { tex: "0 = 0 + 0", why: "Adding 0 changes nothing" },
-        { tex: `${a} \\times 0 = ${a} \\times (0 + 0)`, why: "Adding 0 changes nothing" },
-        { tex: `${a} \\times (0 + 0) = ${a} \\times 0 + ${a} \\times 0`, why: "The distributive law" },
-        { tex: `${a} \\times 0 = 0`, why: "Every number has an opposite" },
-      ];
-      const at = rng.int(1, 3);
-      const step = steps[at];
-      return choice(rng, `A proof that $${a} \\times 0 = 0$ runs: $0 = 0 + 0$, so $${a} \\times 0 = ${a} \\times (0 + 0) = ${a} \\times 0 + ${a} \\times 0$, and adding the opposite of $${a} \\times 0$ to both sides gives $0 = ${a} \\times 0$. What justifies the step $${step.tex}$?`, step.why, ["Adding 0 changes nothing", "The distributive law", "Every number has an opposite", "The commutative law", "Multiplying by 1 changes nothing"], {
-        explanation: [
-          "",
-          `0 + 0 is just 0, because adding 0 changes nothing, so ${a} × 0 can be written ${a} × (0 + 0).`,
-          `Multiplying ${a} by the sum 0 + 0 and splitting it into two products is the distributive law.`,
-          `${a} × 0 is unchanged when ${a} × 0 is added to it. Adding the opposite of ${a} × 0 to both sides cancels it, using the fact that a number plus its opposite is 0.`,
-        ][at],
-        hints: ["Compare the two sides of the step: what changed?", "Was a 0 rewritten, a product split over a sum, or something cancelled?"],
-      });
+      const proofLines = ["0 = 0 + 0", `${a} \\times 0 = ${a} \\times (0 + 0)`, `${a} \\times (0 + 0) = ${a} \\times 0 + ${a} \\times 0`, `0 = ${a} \\times 0`];
+      const asked = rng.pick([
+        { law: "the fact that adding 0 changes nothing", line: 1, why: "Line 1 says 0 = 0 + 0, which holds because adding 0 to a number changes nothing. Line 2 then uses line 1 to rewrite the 0." },
+        { law: "the distributive law", line: 3, why: `Line 3 multiplies ${a} by the sum 0 + 0 and splits it into two products, ${a} × 0 + ${a} × 0: that is the distributive law, a(b + c) = ab + ac.` },
+        { law: "the fact that every number has an opposite", line: 4, why: `Line 4 adds the opposite of ${a} × 0 to both sides of line 3. A number plus its opposite is 0, so one side becomes 0 and the other ${a} × 0.` },
+      ]);
+      const listed = proofLines.map((tex, i) => `${i + 1}. $${tex}$`).join("\n");
+      return number(
+        `Here is a proof that $${a} \\times 0 = 0$, one step to a line:\n\n${listed}\n\nLine 4 adds the opposite of $${a} \\times 0$ to both sides of line 3. Which line is the first to use ${asked.law}? Type its number.`,
+        asked.line,
+        {
+          check: String(asked.line),
+          explanation: asked.why,
+          hints: ["Compare each line with the one before it: what changed?", "Was a 0 rewritten, a product split over a sum, or something cancelled?"],
+        },
+      );
     },
   }),
   slow({

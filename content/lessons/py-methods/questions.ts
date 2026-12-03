@@ -27,6 +27,7 @@ hello, world
 Hello, Python
 Hello, World`,
     },
+    wrong: ["HELLO, WORLD\nhello, world\nHello, Python\nHello, Python", "HELLO, WORLD\nhello, world\nHello, Python\nHELLO, WORLD", "HELLO, WORLD\nhello, world\nhello, Python\nhello, world"],
     explanation: "upper and lower change the case of every letter and leave the comma and space alone. replace swaps every World for Python. Each makes a new string, so s itself is unchanged on the last line.",
     hints: ["upper and lower change letters only.", "Does replace change s itself?"],
   }),
@@ -97,6 +98,7 @@ print(text.startswith("ban"), text.endswith("na"))
 -1
 True True`,
     },
+    wrong: ["3\n3\n-1\nTrue True", "3\n2\n0\nTrue True", "3\n2\nNone\nTrue True"],
     explanation: "banana has three a's. find gives the index of the first n, which is 2. When the text is not there at all, find gives −1. It starts with ban and ends with na.",
     hints: ["Indexes count from 0.", "What does find give when the piece is missing?"],
   }),
@@ -164,6 +166,7 @@ False
 True
 True`,
     },
+    wrong: ["True\nFalse\nFalse\nTrue", "True\nFalse\nTrue\nFalse", "True\nTrue\nTrue\nTrue"],
     explanation: "The address contains an @, so the first is True. It does not contain gmail. In capitals it is ADA@EXAMPLE.COM, which contains ADA. And there is no z in it, so not in is True.",
     hints: ["Look for each piece in the address.", "The third line searches the address in capitals."],
   }),
@@ -181,6 +184,7 @@ True`,
 `,
     },
     key: { kind: "output", expected: "True False False" },
+    wrong: ["True False True", "True True False", "True True True"],
     explanation: "isdigit is True only if the string has at least one character and every character is a digit. The point in 20.5 is not a digit, and the empty string has no characters at all.",
     hints: ["Is a point a digit?", "Does an empty string have any digits?"],
   }),

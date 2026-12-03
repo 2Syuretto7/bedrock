@@ -86,6 +86,7 @@ const KIND_LABEL: Record<string, string> = {
   expression: "a formula",
   choice: "choose one",
   output: "what it prints",
+  word: "a word or a name",
   code: "write the code",
   written: "write a proof",
 };

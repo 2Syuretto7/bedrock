@@ -44,6 +44,8 @@ function rightAnswer(key: AnswerKey): Answer {
       return { kind: "choice", selected: key.correct };
     case "output":
       return { kind: "output", text: key.expected };
+    case "word":
+      return { kind: "word", text: key.expected };
   }
 }
 
@@ -67,7 +69,9 @@ function checkQuick(label: string, item: QuickItem, generated: boolean) {
   }
   if (item.question.kind === "output") expect(normaliseOutput(item.question.code).length, label).toBeGreaterThan(0);
   // A generated question about code is checked against a run of it; a written one may show a traceback instead.
-  if (generated && item.question.kind === "number" && item.question.code) expect(item.run, `${label} checks its code`).toBeDefined();
+  if (generated && (item.question.kind === "number" || item.question.kind === "word") && item.question.code) expect(item.run, `${label} checks its code`).toBeDefined();
+  // A typed word is a word or a name, a few words at most, never a sentence.
+  if (item.key.kind === "word") expect(item.key.expected.trim().split(/\s+/).length, label).toBeLessThanOrEqual(4);
   if (item.run) expect("code" in item.question && item.question.code, `${label} checks a run of no code`).toBeTruthy();
   if (item.key.kind === "output") expect(normaliseOutput(item.key.expected).length, label).toBeGreaterThan(0);
   expect(checkAnswer(item.key, rightAnswer(item.key)).correct, label).toBe(true);
@@ -139,6 +143,8 @@ describe("each question in the bank", () => {
         if (isCode(item)) checkCode(label, item);
         else if (isWritten(item)) checkWritten(label, template, item);
         else checkQuick(label, item, !template.fixed);
+        // System 2 is typed, a short answer or a long one, never a choice; System 1 is a choice (./choices.test.ts).
+        if (template.mode === "reasoning") expect(item.question.kind, `${label} is slow, so typed`).not.toBe("choice");
       }
     });
 
@@ -203,8 +209,17 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
         id,
         job: typeof run === "object" ? { code, value: run.value } : { code },
         verify: ({ report, printed, value }) => {
-          if (run === "stdout" || run === "error") {
-            if (q.kind !== "choice" || item.key.kind !== "choice") throw new Error(`${id}: ${run} needs a choice`);
+          if ((run === "stdout" || run === "error") && item.key.kind === "word") {
+            // A typed word: what the code prints, or the name of the error it stops with.
+            if (run === "stdout") {
+              expect(report.status, `${id}\n${code}`).toBe("ok");
+              expect(normaliseOutput(printed), `${id}\n${code}`).toBe(item.key.expected);
+            } else {
+              expect(report.status, `${id}\n${code}`).toBe("error");
+              expect(report.error?.type, `${id}\n${code}`).toBe(item.key.expected);
+            }
+          } else if (run === "stdout" || run === "error") {
+            if (q.kind !== "choice" || item.key.kind !== "choice") throw new Error(`${id}: ${run} needs a choice or a word`);
             const option = between(q.options[item.key.correct]);
             expect(option, `${id}: the right option names its answer between backticks`).not.toBeNull();
             if (run === "stdout") {

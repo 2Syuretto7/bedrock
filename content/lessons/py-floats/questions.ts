@@ -28,11 +28,17 @@ export const questions = [
     mode: "reasoning",
     difficulty: 0.5,
     slot: "fl-sum",
-    prompt: "Which of these decimals can a float hold exactly?",
-    question: { kind: "choice", options: ["0.1", "0.3", "0.75", "0.2"] },
-    key: { kind: "choice", correct: 2, options: 4 },
-    explanation: "0.75 is 3/4, and 4 is a power of 2, so in binary it is 0.11 exactly. 0.1, 0.2 and 0.3 have a 5 in their denominators (1/10, 1/5, 3/10), so their binary digits repeat for ever and must be rounded.",
-    hints: ["Write each as a fraction in simplest form.", "Which one has a power of 2 as its denominator?"],
+    version: "2",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `print(0.5 + 0.125 == 0.625)
+print(0.3 + 0.6 == 0.9)
+`,
+    },
+    key: { kind: "output", expected: "True\nFalse" },
+    explanation: "0.5, 0.125 and 0.625 are 1/2, 1/8 and 5/8, whose denominators are powers of 2, so a float holds each exactly and the sum is exact: True. 0.3, 0.6 and 0.9 have a 5 in their denominators (3/10, 3/5, 9/10), so their binary digits repeat for ever and each is stored a hair off; 0.3 + 0.6 lands on a different float from 0.9, so the second line prints False.",
+    hints: ["Write each as a fraction in simplest form.", "Which have a power of 2 as their denominator?"],
   }),
   written({
     id: "fl-figures",
@@ -78,6 +84,7 @@ print(2.5e-3 * 4)
 1.23456789e+18
 0.01`,
     },
+    wrong: ["0.00001\n1.23456789e+18\n0.01", "1e-05\n1234567890000000000.0\n0.01", "1e-5\n1.23456789e+18\n0.01"],
     explanation: "Python prints very small and very large floats in scientific notation, with e for × 10 to the power: 1e-05 is 1 × 10⁻⁵. 2.5 × 10⁻³ × 4 = 10 × 10⁻³ = 0.01, which is printed plainly.",
     hints: ["e-05 means times 10 to the power −5.", "Work out 2.5 × 10⁻³ × 4 before deciding how it prints."],
   }),
@@ -105,6 +112,7 @@ print(abs(a - 0.3) < 1e-9)
 True
 True`,
     },
+    wrong: ["True\nTrue\nTrue", "False\nFalse\nFalse", "False\nTrue\nFalse"],
     explanation: "a is 0.30000000000000004, so == is False. But it is within a billionth of 0.3, relatively and absolutely, so both the isclose test and the hand-written tolerance test say True.",
     hints: ["What is 0.1 + 0.2 as a float?", "How far is it from 0.3?"],
   }),
@@ -127,6 +135,7 @@ print(1e20 + 1)
       expected: `100000000000000000001
 1e+20`,
     },
+    wrong: ["100000000000000000001\n100000000000000000001", "1e+20\n1e+20", "100000000000000000001\n1.00000000000000000001e+20"],
     explanation: "An int is exact at any size, so 10²⁰ + 1 keeps its last 1. The float 1e20 keeps only about 16 significant figures, so adding 1 changes nothing, and the result prints as 1e+20.",
     hints: ["An int keeps every digit.", "How many significant figures does a float keep?"],
   }),
@@ -154,6 +163,7 @@ print(Fraction(84, 126))
 True
 2/3`,
     },
+    wrong: ["0.3\nTrue\n2/3", "3/10\nFalse\n2/3", "3/10\nTrue\n84/126"],
     explanation: "Fractions are exact, so a tenth plus two tenths is exactly three tenths, printed as 3/10, and it equals Fraction(3, 10). A Fraction is always kept in simplest form, so 84/126 is stored and printed as 2/3.",
     hints: ["Fractions add exactly, as on paper.", "A Fraction is always kept in simplest form."],
   }),
@@ -163,18 +173,19 @@ True
     mode: "reasoning",
     difficulty: 0.5,
     slot: "fl-true-value",
-    prompt: "The denominator this prints is a very large number. What kind of number is it?",
+    version: "2",
+    prompt: "What does this program print?",
     question: {
-      kind: "choice",
-      options: ["A power of 2", "A power of 10", "A power of 5", "A multiple of 3"],
+      kind: "output",
       code: `from fractions import Fraction
 
-print(Fraction(0.1))
+print(Fraction(0.375))
+print(Fraction(0.1) == Fraction(1, 10))
 `,
     },
-    key: { kind: "choice", correct: 0, options: 4 },
-    explanation: "Fraction(0.1) shows the exact value the float holds: 3602879701896397/36028797018963968. The denominator is 2⁵⁵, because a float is always a whole number over a power of 2. That value is very near a tenth, but not a tenth.",
-    hints: ["What kinds of denominator can a float have?", "A float is a whole number times a power of 2."],
+    key: { kind: "output", expected: "3/8\nFalse" },
+    explanation: "Fraction of a float shows the exact value the float holds, which is always a whole number over a power of 2. 0.375 is 3/8, and 8 is a power of 2, so the float holds it exactly and Fraction gives 3/8. A tenth is not: the float written 0.1 holds 3602879701896397/36028797018963968, whose denominator is 2⁵⁵. That is very near a tenth, but not a tenth, so the comparison is False.",
+    hints: ["What kinds of denominator can a float have?", "Is 1/10 a whole number over a power of 2?"],
   }),
   written({
     id: "fl-fix-balance",

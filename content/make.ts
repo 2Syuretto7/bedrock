@@ -47,6 +47,25 @@ export function number(prompt: string, value: number, w: Words & Checked): Quick
   };
 }
 
+/**
+ * A word or a name for an answer, typed: the error a program stops with,
+ * or the law a step uses. `accept` lists other ways of writing it that are
+ * just as right; case, quotes, a full stop and a leading "the" never
+ * matter. With code, `run` says how a real run checks it: "error" for the
+ * error it stops with, "stdout" for what it prints.
+ */
+export function word(prompt: string, expected: string, w: Words & Checked & { accept?: string[] }): QuickItem {
+  const { code, run, check, accept, explanation, hints } = w;
+  return {
+    prompt,
+    question: code ? { kind: "word", code } : { kind: "word" },
+    key: accept?.length ? { kind: "word", expected, accept } : { kind: "word", expected },
+    explanation,
+    hints,
+    ...extras({ run, check }),
+  };
+}
+
 /** One right option among two or three wrong ones, in a random order. Options are plain text with `code`. */
 export function choice(rng: Rng, prompt: string, right: string, wrong: string[], w: Words & Checked): QuickItem {
   const others = [...new Set(wrong.filter((o) => o !== right))].slice(0, 3);

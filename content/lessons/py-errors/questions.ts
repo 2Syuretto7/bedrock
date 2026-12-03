@@ -20,6 +20,7 @@ TypeError: can only concatenate str (not "int") to str
 `,
     },
     key: { kind: "number", value: 7 },
+    wrong: ["1", "4", "6"],
     explanation: "The line just above the error names the file and the line: line 7 of train.py. Below it, Python shows that line of code, and the last line says what went wrong there.",
     hints: ["Look just above the code line in the traceback.", "It names a file and a line number."],
   }),
@@ -45,6 +46,7 @@ print("end")
       expected: `start
 14`,
     },
+    wrong: ["start\n14\nend", "start", "start\n7"],
     explanation: "Python runs line by line. The first three lines run and print start and 14. Line 4 cannot read \"seven\" as a number and stops the program with ValueError, so the last line never runs.",
     hints: [
       "Trace it line by line, as Python does.",
@@ -114,6 +116,7 @@ print("Total: " + total)
 `,
     },
     key: { kind: "number", value: 4 },
+    wrong: ["3", "1", "2"],
     explanation: "Lines 1 to 3 are fine: total becomes 1000, an int. Line 4 tries to join a string and an int with +, and stops with TypeError.",
     hints: ["Trace the type of total after line 3.", "Can + join text and an int?"],
     run: "line",

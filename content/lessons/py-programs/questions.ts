@@ -24,6 +24,7 @@ print(round(3.14159, 2))
 9 3
 3.14`,
     },
+    wrong: ["7 -7\n9 3\n3.14", "7 7\n9 3\n3.1", "7 7\n3 9\n3.14"],
     explanation: "abs gives the distance from 0, so abs(−7) and abs(3 − 10) are both 7. max and min pick the largest and smallest of their values. round(x, 2) keeps 2 digits after the point.",
     hints: ["abs gives the distance from 0.", "round(x, 2) keeps two digits after the point."],
   }),
@@ -89,6 +90,7 @@ print(math.gcd(360, 84))
       expected: `360
 12`,
     },
+    wrong: ["2880\n12", "360\n6", "360\n24"],
     explanation: "2³ × 3² × 5 = 8 × 9 × 5 = 360. And 84 = 2² × 3 × 7, so the primes shared with 360 are 2² and 3, and the gcd is 4 × 3 = 12.",
     hints: ["Work out the powers first.", "Factorise 84 and keep the primes it shares with 360."],
   }),
@@ -136,6 +138,7 @@ print(f"{5:08b}")
 255
 00000101`,
     },
+    wrong: ["ff\n1010\n255\n00000101", "0xff\n0b1010\n255\n101", "0xFF\n0b1010\n255\n00000101"],
     explanation: "hex and bin write a number in base 16 and base 2, with 0x and 0b in front. int(\"ff\", 16) reads text as base 16: 15 × 16 + 15 = 255. The format 08b shows 5 in binary, padded with zeros to 8 digits.",
     hints: ["hex(255) is two hex digits, both f.", "int(text, 16) reads the text as base 16."],
   }),

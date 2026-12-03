@@ -17,6 +17,8 @@ export type Answer =
   | { kind: "choice"; selected: number }
   /** What a piece of code prints, typed out. */
   | { kind: "output"; text: string }
+  /** A word or a name, typed: the error a program stops with, or the law a step uses. */
+  | { kind: "word"; text: string }
   /** A proof in words and maths, graded against its rubric by the AI grader. */
   | { kind: "written"; text: string };
 
@@ -25,7 +27,9 @@ export type AnswerKey =
   | { kind: "expression"; expected: string; form?: Form }
   | { kind: "choice"; correct: number; options: number }
   /** Exactly what the code prints, line by line. */
-  | { kind: "output"; expected: string };
+  | { kind: "output"; expected: string }
+  /** A word or a name, with any other ways of writing it that are just as right. */
+  | { kind: "word"; expected: string; accept?: string[] };
 
 export type CheckResult = { correct: boolean; message: string };
 
@@ -52,6 +56,10 @@ export function parseAnswer(value: unknown): Answer | null {
     case "output":
       return typeof answer.text === "string" && answer.text.length <= MAX_OUTPUT
         ? { kind: "output", text: answer.text }
+        : null;
+    case "word":
+      return typeof answer.text === "string" && answer.text.length <= MAX_TEXT
+        ? { kind: "word", text: answer.text }
         : null;
     case "written":
       return typeof answer.text === "string" && answer.text.length <= MAX_WRITTEN
@@ -83,6 +91,24 @@ export function normaliseOutput(text: string): string {
     .join("\n")
     .replace(/^\n+|\n+$/g, "");
 }
+
+/**
+ * A typed word as it is compared: case, quotes, backticks, a full stop and
+ * a leading "the" or "a" make no difference, so "the Distributive law."
+ * reads as "distributive law".
+ */
+export function normaliseWord(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[`'"\u2018\u2019\u201c\u201d]/g, "")
+    .replace(/[.!]+\s*$/, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^(the|a|an) /, "");
+}
+
+/** The longest typed word or name that reads as one: a few words, never a sentence. */
+const MAX_WORDS = 4;
 
 export function checkAnswer(key: AnswerKey, answer: Answer): CheckResult {
   if (answer.kind !== key.kind) return { correct: false, message: "Answer this question in its own box." };
@@ -122,6 +148,16 @@ export function checkAnswer(key: AnswerKey, answer: Answer): CheckResult {
         return { correct: false, message: "Not yet. Count how many lines the code prints." };
       }
       return { correct: false, message: "Not yet. Check each line, character by character." };
+    }
+    case "word": {
+      if (answer.kind !== "word") break;
+      const given = normaliseWord(answer.text);
+      if (given === "") return { correct: false, message: "Write an answer first." };
+      if (given.split(" ").length > MAX_WORDS) return { correct: false, message: "Type just the word or the name, not a sentence." };
+      const right = [key.expected, ...(key.accept ?? [])].map(normaliseWord);
+      return right.includes(given)
+        ? { correct: true, message: "Correct." }
+        : { correct: false, message: "Not yet. Check your working and try again." };
     }
   }
   return { correct: false, message: "Answer this question in its own box." };

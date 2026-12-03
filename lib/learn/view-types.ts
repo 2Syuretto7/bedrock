@@ -38,6 +38,8 @@ export type QuestionView = {
   promptHtml: string;
   /** Null while covered. */
   question: BankQuestion | null;
+  /** A choice's options, typeset on the server; null for any other kind, or while covered. */
+  optionsHtml: string[] | null;
   /** The hints shown so far. */
   hints: string[];
   hintsTotal: number;

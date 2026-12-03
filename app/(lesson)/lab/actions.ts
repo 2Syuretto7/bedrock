@@ -46,7 +46,7 @@ import {
   type AppDb,
 } from "@/lib/learn/store";
 import { pressLearn, startLessonSet } from "@/lib/learn/press";
-import { inLessonOrder, publicQuestion, solutionOf, type SolutionView } from "@/lib/learn/view";
+import { inLessonOrder, optionsHtml, publicQuestion, solutionOf, type SolutionView } from "@/lib/learn/view";
 import { renderMarkdown } from "@/lib/markdown";
 
 const store = () => db() as unknown as AppDb;
@@ -121,7 +121,13 @@ function refusal(e: unknown): { ok: false; message: string } {
 }
 
 export type StartedQuestion =
-  | { ok: true; promptHtml: string; question: BankQuestion; clock: { seconds: number; elapsedMs: number; answeredMs: null } }
+  | {
+      ok: true;
+      promptHtml: string;
+      question: BankQuestion;
+      optionsHtml: string[] | null;
+      clock: { seconds: number; elapsedMs: number; answeredMs: null };
+    }
   | { ok: false; message: string };
 
 /**
@@ -140,6 +146,7 @@ export async function startPracticeItem(instanceId: unknown): Promise<StartedQue
       ok: true,
       promptHtml: renderMarkdown(item.prompt),
       question: publicQuestion(item),
+      optionsHtml: optionsHtml(item),
       clock: { seconds, elapsedMs: Math.max(0, now.getTime() - startedAt.getTime()), answeredMs: null },
     };
   } catch (e) {

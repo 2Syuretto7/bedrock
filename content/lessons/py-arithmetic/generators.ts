@@ -422,16 +422,13 @@ const more: Generator[] = [
     id: "py.int-float.hair-off",
     concept: "py.int-float",
     slot: "ar-zero",
+    version: "2",
     make(rng) {
       const a = rng.int(1, 9);
       const b = rng.int(1, 9);
       const shown = pyFloat(a / 10 + b / 10);
       const exact = pyFloat((a + b) / 10);
-      const below = pyFloat((a + b - 1) / 10);
-      const candidates = [exact, `${exact}0000000000000004`, `${below}9999999999999999`];
-      return choice(rng, "What does this program print?", prints(shown), candidates.map(prints), {
-        code: `print(0.${a} + 0.${b})\n`,
-        run: "stdout",
+      return output(`print(0.${a} + 0.${b})\n`, shown, {
         explanation:
           shown === exact
             ? `Most decimals have no exact binary form, so 0.${a} and 0.${b} are each stored a hair off. Here the errors cancel, the sum is stored as the same float as ${exact}, and Python prints ${exact}.`
