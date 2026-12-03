@@ -379,6 +379,15 @@ describe("a lesson completed by an earlier version of Bedrock with a question st
     expect(v).toMatchObject({ setId: set.id, own: true, closed: false, lessonDone: false });
     expect(v.next?.instanceId).toBe(last.instanceId);
     expect(await pressLearn(db, tick())).toMatchObject({ action: "resume", kind: "practice", lessonId: fourth, setId: set.id });
+
+    // Put right, it completes, and its page shows how its own questions went, not the practice closed on it.
+    const item = last.item as BankItem;
+    if (isCode(item)) await submitCodeRun(db, last.instanceId, { passed: 3, total: 3, code: item.solution }, marking, tick());
+    else await answer(last, true);
+    expect(await statusOf(fourth)).toBe("completed");
+    const done = await view(fourth);
+    expect(done).toMatchObject({ setId: set.id, own: true, closed: true, lessonDone: true });
+    expect(done.summary).toMatchObject({ complete: true, lesson: true });
   });
 });
 

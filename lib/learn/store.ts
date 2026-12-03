@@ -449,13 +449,17 @@ export type SetState = {
   items: SetItemState[];
 };
 
-/** The practice set on a lesson's page: the open one, or else the newest, if there is one. */
+/**
+ * The practice set on a lesson's page: the open one, or else the one that
+ * ended last (a lesson opened again by settleLessons ends after practice
+ * begun on it later), if there is one.
+ */
 export async function latestLessonSetId(db: AppDb, lessonId: string): Promise<string | null> {
   const [row] = await db
     .select({ id: practiceSets.id })
     .from(practiceSets)
     .where(eq(practiceSets.lessonId, lessonId))
-    .orderBy(sql`${practiceSets.completedAt} is null desc`, desc(practiceSets.createdAt), desc(practiceSets.id))
+    .orderBy(sql`${practiceSets.completedAt} desc nulls first`, desc(practiceSets.createdAt), desc(practiceSets.id))
     .limit(1);
   return row ? String(row.id) : null;
 }
