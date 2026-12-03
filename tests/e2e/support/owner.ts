@@ -45,6 +45,16 @@ export async function resetAccount() {
   }
 }
 
+/** Forgets all learning, keeping the account and its sessions: Bedrock as a new learner meets it. */
+export async function resetLearning() {
+  const sql = testDatabase();
+  try {
+    await sql`truncate concept_state, lesson_progress, practice_sets, learn_decisions, capstone_submissions cascade`;
+  } finally {
+    await sql.end();
+  }
+}
+
 /** A made-up client address, so throttling tests never share a network. */
 export function fakeAddress(seed: string) {
   let hash = 0;

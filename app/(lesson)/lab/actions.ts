@@ -11,7 +11,6 @@ import { redirect } from "next/navigation";
 import { LESSONS } from "@/content/lessons";
 import { parseAnswer, type CheckResult } from "@/engine/assess/answers";
 import type { RubricFeedback } from "@/engine/assess/rubric";
-import { decide } from "@/engine/learn/engine";
 import { isWritten } from "@/engine/learn/items";
 import { AiRefusal, AiTruncated, AiUnavailable } from "@/lib/ai/call";
 import { aiClient, hasAi } from "@/lib/ai/client";
@@ -29,95 +28,38 @@ import { requireSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { isOpenLesson, learning } from "@/lib/learn/graph";
 import {
-  createPracticeSet,
-  lessonStatus,
-  loadSnapshot,
   NotAllowed,
   NotFound,
   openSet,
   peekItem,
   readSet,
   recordAppeal,
-  recordDecision,
   reportProblem,
   revealHint,
   revealSolution,
   saveTimeZone,
-  startLesson,
   submitAnswer,
   submitCodeRun,
   type AppDb,
 } from "@/lib/learn/store";
+import { pressLearn, startLessonSet } from "@/lib/learn/press";
 import { inLessonOrder, solutionOf, type SolutionView } from "@/lib/learn/view";
 
 const store = () => db() as unknown as AppDb;
 
 /**
- * A lesson's questions: its practice set, while the lesson is being learnt,
- * or a fresh set to deepen it once it is done. Either way it belongs to the
- * lesson, so its questions appear among the lesson's sections, after three
- * spaced review questions at the top of the page.
+ * The Learn button: decides what comes next, records why, and goes there.
+ * It goes forward: to the unfinished lesson, a capstone, or the next lesson,
+ * never back to a lesson already learnt (engine/learn/engine.ts).
  */
-async function startLessonSet(lessonId: string, now = new Date()): Promise<string | null> {
-  const lesson = LESSONS[lessonId];
-  const teaches = lesson.teaches.map((c) => c.id);
-  const done = (await lessonStatus(store(), lessonId)) === "completed";
-  if (!done) await startLesson(store(), lessonId, now);
-  const { graph, itemsByConcept } = learning();
-  return createPracticeSet(
-    store(),
-    {
-      ...(done ? { context: "review" as const, purpose: "deepen" as const } : { context: "lesson" as const, purpose: "lesson" as const }),
-      lessonId,
-      conceptIds: teaches,
-      reviewsBesides: teaches,
-    },
-    { itemsByConcept, typical: graph.typical },
-    now,
-  );
-}
-
-/** The Learn button: decides what comes next, records why, and goes there. */
 export async function learn(form: FormData) {
   await requireSession();
   await saveTimeZone(store(), form.get("tz"));
-  const { graph, itemsByConcept } = learning();
-  const now = new Date();
-  const snapshot = await loadSnapshot(store(), now);
-  const decision = decide(graph, snapshot);
-  await recordDecision(store(), decision, now);
-
+  const decision = await pressLearn(store());
   switch (decision.action) {
-    case "resume": {
-      if (decision.kind === "practice") {
-        return redirect(snapshot.openSet ? `/lab/${snapshot.openSet.lessonId}` : "/");
-      }
-      if (isOpenLesson(decision.lessonId) && !(await openSet(store(), decision.lessonId))) {
-        await startLessonSet(decision.lessonId, now);
-      }
+    case "resume":
       return redirect(`/lab/${decision.lessonId}`);
-    }
-    case "review": {
-      // More practice sits on the page of the lesson that teaches it, among its
-      // sections and after three spaced review questions, never on a page of its own.
-      const lesson = LESSONS[decision.lessonId];
-      if (!lesson) return redirect("/");
-      await createPracticeSet(
-        store(),
-        {
-          context: "review",
-          purpose: decision.purpose,
-          lessonId: lesson.id,
-          conceptIds: decision.conceptIds,
-          reviewsBesides: lesson.teaches.map((c) => c.id),
-        },
-        { itemsByConcept, typical: graph.typical },
-        now,
-      );
-      return redirect(`/lab/${lesson.id}`);
-    }
     case "lesson": {
-      await startLessonSet(decision.lessonId, now);
       const from = decision.previousLessonId;
       return redirect(from ? `/lab/${decision.lessonId}?from=${encodeURIComponent(from)}` : `/lab/${decision.lessonId}`);
     }
@@ -139,7 +81,7 @@ export async function practiseLesson(lessonId: unknown): Promise<StartOutcome> {
   const id = typeof lessonId === "string" && Object.hasOwn(LESSONS, lessonId) ? lessonId : null;
   if (!id || !isOpenLesson(id)) return { ok: false, message: "This lesson has no practice yet." };
   const open = await openSet(store(), id);
-  const setId = open ? String(open.id) : await startLessonSet(id);
+  const setId = open ? String(open.id) : await startLessonSet(store(), id);
   if (!setId) return { ok: false, message: "There is nothing to practise here just now. Try again later." };
   // The first question a reader meets, a spaced review if there is one, for the page to go to.
   const set = await readSet(store(), setId);

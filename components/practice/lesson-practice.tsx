@@ -28,6 +28,22 @@ function GoTo({ next }: { next: { instanceId: string; label: string } }) {
   );
 }
 
+/** Links to the questions still open, as "question 4 and question 9". */
+function StillOpen({ items }: { items: { instanceId: string; label: string }[] }) {
+  return (
+    <>
+      {items.map((q, index) => (
+        <span key={q.instanceId}>
+          {index === 0 ? "" : index === items.length - 1 ? " and " : ", "}
+          <a href={`#question-${q.instanceId}`} className="text-link underline underline-offset-4">
+            {q.label.replace(/ of \d+$/, "").toLowerCase()}
+          </a>
+        </span>
+      ))}
+    </>
+  );
+}
+
 /**
  * At the top of the lesson: the three spaced repetition review questions on
  * earlier ideas that open its practice. None before anything has been learnt.
@@ -53,27 +69,39 @@ export function OpeningReview({ lessonId }: { lessonId: string }) {
 /** Under the lesson's title: how many questions the lesson holds, and where to pick up. */
 export function PracticeNote({ lessonId }: { lessonId: string }) {
   const p = usePractice(lessonId);
-  if (p?.kind !== "set" || !p.next) return null;
+  if (p?.kind !== "set") return null;
+  // A finished lesson stays finished: questions on it now are practice the learner chose.
+  const extra =
+    p.lessonDone && !p.own ? (
+      <p className="mt-6 text-body text-ink-secondary" data-testid="extra-practice">
+        You have completed this lesson. {p.summary ? "This was" : "These questions are"} extra practice on it, which
+        changes nothing about the lesson.
+      </p>
+    ) : null;
+  if (!p.next) return extra;
   return (
-    <p className="mt-6 text-body text-ink-secondary" data-testid="practice-note">
-      {p.finished === 0 ? (
-        p.reviews.length > 0 ? (
-          <>
-            {Say(p.reviews.length)} spaced review questions open this lesson, and {say(p.total - p.reviews.length)} more sit
-            in it, each just after the part it asks about. Only your first answer to each one counts.
-          </>
+    <>
+      {extra}
+      <p className="mt-6 text-body text-ink-secondary" data-testid="practice-note">
+        {p.finished === 0 ? (
+          p.reviews.length > 0 ? (
+            <>
+              {Say(p.reviews.length)} spaced review questions open this lesson, and {say(p.total - p.reviews.length)} more sit
+              in it, each just after the part it asks about. Only your first answer to each one counts.
+            </>
+          ) : (
+            <>
+              {Say(p.total)} questions sit in this lesson, each just after the part it asks about. Only your first answer to
+              each one counts.
+            </>
+          )
         ) : (
           <>
-            {Say(p.total)} questions sit in this lesson, each just after the part it asks about. Only your first answer to
-            each one counts.
+            {Say(p.finished)} of {say(p.total)} questions answered. <GoTo next={p.next} />
           </>
-        )
-      ) : (
-        <>
-          {Say(p.finished)} of {say(p.total)} questions done. <GoTo next={p.next} />
-        </>
-      )}
-    </p>
+        )}
+      </p>
+    </>
   );
 }
 
@@ -83,7 +111,7 @@ function PracticeSummary({ setId, summary }: { setId: string; summary: SummaryVi
     <section className="flex flex-col gap-8" aria-labelledby={`summary-${setId}`} data-testid="summary">
       <div>
         <h2 id={`summary-${setId}`} className="text-h3">
-          {summary.complete ? "Practice done" : "Practice ended"}
+          {!summary.complete ? "Practice ended" : summary.lesson ? "Lesson complete" : "Practice done"}
         </h2>
         <p className="mt-4 text-lead text-ink-secondary">
           {summary.right} of {summary.counted} right first time.
@@ -102,7 +130,7 @@ function PracticeSummary({ setId, summary }: { setId: string; summary: SummaryVi
       <p className="max-w-measure text-body text-ink-secondary">
         {summary.concepts.every((c) => c.mastered)
           ? "Learn will bring these back just before you would start to forget them."
-          : "Learn will bring a little more practice before anything builds on this."}
+          : "Ideas not yet mastered come back in the review questions that open your next lessons. Learn takes you on."}
       </p>
       <LearnForm className="flex flex-wrap items-center gap-4">
         <Link href="/" className={LINK}>
@@ -134,6 +162,13 @@ export function LessonEnd({ lessonId }: { lessonId: string }) {
         {p.summary ? (
           <div className="flex flex-col gap-10">
             <PracticeSummary setId={p.setId} summary={p.summary} />
+            {p.unfinished.length > 0 ? (
+              <p className="max-w-measure text-body text-ink-secondary" data-testid="still-open">
+                {p.unfinished.length === 1 ? "One question is" : `${Say(p.unfinished.length)} questions are`} still open to get
+                right if you wish: <StillOpen items={p.unfinished} />. Your first answer is the one that counted, so the
+                lesson is complete either way.
+              </p>
+            ) : null}
             {p.lessonDone ? (
               <div className="flex flex-col gap-4">
                 <p className="max-w-measure text-body text-ink-secondary">
@@ -158,7 +193,7 @@ export function LessonEnd({ lessonId }: { lessonId: string }) {
           <div className="flex flex-col gap-3">
             <Eyebrow>Practice</Eyebrow>
             <p className="text-body text-ink-secondary">
-              {Say(p.finished)} of {say(p.total)} questions done.
+              {Say(p.finished)} of {say(p.total)} questions answered.
               {p.next ? (
                 <>
                   {" "}
