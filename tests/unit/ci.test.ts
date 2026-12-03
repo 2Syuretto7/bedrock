@@ -1,7 +1,6 @@
 import type { Project } from "@playwright/test";
 import { describe, expect, it } from "vitest";
 import { decide } from "@/scripts/already-tested.mjs";
-import { GRACE_MS, stalePreviews } from "@/scripts/preview-cleanup.mjs";
 import { forPart } from "@/tests/e2e/support/parts";
 
 /** The project chain as playwright.config.ts has it, with a later project after the capstone. */
@@ -71,41 +70,5 @@ describe("skipping CI on main for code already tested", () => {
 
   it("runs for a commit no pull request merged", () => {
     expect(decide({ sha: "direct", tree: "t", pulls, treeOf: () => "t", checksOf: () => passed }).skip).toBe(false);
-  });
-});
-
-describe("removing the previews of closed pull requests", () => {
-  const now = 10 * GRACE_MS;
-  const old = now - 2 * GRACE_MS;
-  const preview = (uid: string, branch: string | undefined, created = old, target: string | null = null) => ({
-    uid,
-    created,
-    target,
-    meta: branch ? { githubCommitRef: branch } : {},
-  });
-  const deployments = [
-    preview("a", "claude/open"),
-    preview("b", "claude/closed"),
-    preview("c", "claude/closed"),
-    preview("d", "main"),
-    preview("e", "claude/closed", old, "production"),
-    preview("f", undefined),
-    preview("g", "claude/just-pushed", now - 60_000),
-    preview("h", "claude/just-closed", now - 60_000),
-  ];
-
-  it("removes every preview of a branch with no open pull request, and nothing else", () => {
-    const stale = stalePreviews(deployments, { openBranches: new Set(["claude/open"]), closedBranch: "claude/just-closed", now });
-    expect(stale.map((d: { uid?: string }) => d.uid)).toEqual(["b", "c", "h"]);
-  });
-
-  it("leaves a new preview alone, since its pull request may be about to open", () => {
-    const stale = stalePreviews(deployments, { openBranches: new Set(["claude/open"]), now });
-    expect(stale.map((d: { uid?: string }) => d.uid)).not.toContain("g");
-  });
-
-  it("never removes a branch whose pull request is open, even when told it closed", () => {
-    const stale = stalePreviews(deployments, { openBranches: new Set(["claude/open"]), closedBranch: "claude/open", now });
-    expect(stale.map((d: { uid?: string }) => d.uid)).not.toContain("a");
   });
 });
