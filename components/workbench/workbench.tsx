@@ -6,16 +6,19 @@ import {
   useContext,
   useEffect,
   useRef,
+  useLayoutEffect,
   useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import { Group, Panel, Separator, useDefaultLayout } from "react-resizable-panels";
 import { useIsApple } from "@/lib/client/use-is-apple";
 import { Button } from "@/components/ui/button";
 import { CloseIcon, PlayIcon, StopIcon } from "@/components/ui/icons";
 import type { RunnerState } from "@/runners/python/client";
 import { CodeEditor, PhoneKeys, type CodeEditorHandle } from "./code-editor";
+import { makeLessonScroller, type LessonScroller } from "./lesson-scroller";
 import { OutputPane, testSummary, type OutputTab } from "./output-pane";
 import { useIsolated, useRunner, type RunMode, type RunRecord } from "./use-runner";
 
@@ -154,6 +157,11 @@ export function Workbench({ lesson, questions: tries, tutor }: WorkbenchProps) {
   const [outputTab, setOutputTab] = useState<OutputTab>("console");
   const [announcement, setAnnouncement] = useState("");
   const pendingFocus = useRef(false);
+  // The lesson's own scrolling box, made once (never on the server) and moved
+  // whole between layouts, so the lesson stays mounted and the reader keeps
+  // their place: see ./lesson-scroller.ts.
+  const [lessonScroller] = useState(() => (typeof document === "undefined" ? null : makeLessonScroller()));
+  useEffect(() => lessonScroller?.watch(), [lessonScroller]);
 
   const currentCode = useCallback(() => {
     if (!codes.current.has(id)) codes.current.set(id, readStoredCode(storageKey) ?? starterCode);
@@ -273,7 +281,7 @@ export function Workbench({ lesson, questions: tries, tutor }: WorkbenchProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [run, stop]);
 
-  if (layout === null) {
+  if (layout === null || lessonScroller === null) {
     return <div className="h-full" aria-busy="true" />;
   }
 
@@ -372,15 +380,6 @@ export function Workbench({ lesson, questions: tries, tutor }: WorkbenchProps) {
     </div>
   ) : null;
 
-  const lessonPane = (
-    <section aria-label="Lesson" className="flex h-full min-h-0 flex-col bg-canvas">
-      <div tabIndex={0} className="min-h-0 flex-1 overflow-y-auto">
-        {/* Left-aligned in the page gutter, so the lesson starts under the wordmark. */}
-        <div className="max-w-reading px-4 py-8 sm:px-8 md:py-10">{lesson}</div>
-      </div>
-    </section>
-  );
-
   return (
     <WorkbenchContext.Provider value={{ layout, activeId: id, activate, inlineWork, codeOf, addItem }}>
       <div
@@ -394,14 +393,36 @@ export function Workbench({ lesson, questions: tries, tutor }: WorkbenchProps) {
           {announcement}
         </p>
         {phone ? (
-          lessonPane
+          <LessonPane scroller={lessonScroller} />
         ) : (
-          <SplitLayout key={layout} layout={layout} lesson={lessonPane} editor={editorPane} output={outputPane} />
+          <SplitLayout
+            key={layout}
+            layout={layout}
+            lesson={<LessonPane scroller={lessonScroller} />}
+            editor={editorPane}
+            output={outputPane}
+          />
         )}
       </div>
+      {/* After the panes, so the lesson's box is in place before anything in the lesson measures itself. */}
+      {createPortal(
+        // Left-aligned in the page gutter, so the lesson starts under the wordmark.
+        <div className="max-w-reading px-4 py-8 sm:px-8 md:py-10">{lesson}</div>,
+        lessonScroller.element,
+      )}
       {tutor}
     </WorkbenchContext.Provider>
   );
+}
+
+/**
+ * The lesson's pane in a layout. The lesson itself is rendered once, into
+ * its scrolling box, and each layout's pane holds that box (./lesson-scroller.ts).
+ */
+function LessonPane({ scroller }: { scroller: LessonScroller }) {
+  const pane = useRef<HTMLElement>(null);
+  useLayoutEffect(() => scroller.mount(pane.current!), [scroller]);
+  return <section ref={pane} aria-label="Lesson" className="flex h-full min-h-0 flex-col bg-canvas" />;
 }
 
 function RuntimeStatus({

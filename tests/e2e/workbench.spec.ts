@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { LESSONS } from "@/content/lessons";
 import { laneFor, openPractice, question, startQuestions, type Served } from "./support/practice";
 
@@ -41,11 +41,18 @@ const testCount = (s: Served) => task(s).tests.match(/^def test_/gm)?.length ?? 
 
 /**
  * A test that compares everything the program printed with what it should
- * print, so a program printing something else fails it with both values to show.
+ * print, written out in full, so a program printing something else fails it
+ * with both values to show. One whose expected value names something from
+ * the program, such as `title + "\n"`, stops with a NameError instead once
+ * the program is replaced, so it will not do.
  */
-// One that compares the output with a literal, so a program that prints something else fails it
-// rather than raising an error (a test that also reads the program's own names would raise one).
-const printedTest = (s: Served) => /^def (test_\w+)\(\):\n {4}expect_equal\(output\(\), ["']/m.exec(task(s).tests)?.[1] ?? null;
+const printedTest = (s: Served) => {
+  for (const [, name, expected] of task(s).tests.matchAll(/^def (test_\w+)\(\):\n {4}expect_equal\(output\(\), (.*)\)$/gm)) {
+    const outsideStrings = expected.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, "");
+    if (!/[A-Za-z_]/.test(outsideStrings)) return name;
+  }
+  return null;
+};
 
 /** The code question with such a test, and another to turn the editor between. */
 const withPrinted = () => codeQuestions().find((s) => printedTest(s))!;
@@ -347,5 +354,184 @@ test.describe("code questions in the lesson", () => {
     await expect(page.getByRole("region", { name: "Test results" })).toContainText(`All ${testCount(s)} tests passed`);
     await expect(question(page, s)).toHaveAttribute("data-done", "true");
     await expect(page.getByTestId("practice-note")).toContainText(/^Two of (\d+|[a-z]+) questions answered\./);
+  });
+});
+
+/**
+ * The lesson scrolls on its own and the page never does. Beside the editor,
+ * scrolling past the end of the lesson leaves the editor in the top half of
+ * the right side and the output in the bottom half; on phones the lesson is
+ * the page, and it too stays under the top bar. Hidden labels for screen
+ * readers sit all through a set of questions, and once one of them reached
+ * past the screen and made the page itself as long as the lesson, so that
+ * scrolling on past the end carried the editor and output away.
+ */
+test.describe("scrolling", () => {
+  /** Where the page and its panes are now. */
+  function where(page: Page) {
+    return page.evaluate(() => {
+      const box = (selector: string) => {
+        const rect = document.querySelector(selector)?.getBoundingClientRect();
+        return rect ? { top: Math.round(rect.top), bottom: Math.round(rect.bottom) } : null;
+      };
+      return {
+        pageScroll: window.scrollY,
+        pageHeight: document.documentElement.scrollHeight,
+        mainScroll: document.querySelector("main")!.scrollTop,
+        lesson: box("section[aria-label=Lesson]"),
+        code: box("section[aria-label=Code]"),
+      };
+    });
+  }
+
+  test("the lesson scrolls on its own to its end, and the page never moves", async ({ page }, info) => {
+    await openPractice(page, lesson);
+    const workbench = page.getByTestId("workbench");
+    await expect(workbench).toHaveAttribute("data-layout", /phone|tablet|desktop/);
+    const pane = page.getByTestId("lesson-scroll");
+    const height = page.viewportSize()!.height;
+
+    // A hidden label at the very end of the lesson, as each question has its own.
+    await pane.evaluate((element) => {
+      const label = document.createElement("span");
+      label.className = "sr-only";
+      label.textContent = "The end of the lesson";
+      element.querySelector("article")!.append(label);
+    });
+
+    // The page is exactly the screen, and nothing can scroll it.
+    await page.evaluate(() => {
+      window.scrollTo(0, 100_000);
+      document.querySelector("main")!.scrollTop = 100_000;
+    });
+    const atStart = await where(page);
+    expect(atStart.pageHeight).toBe(height);
+    expect(atStart.pageScroll).toBe(0);
+    expect(atStart.mainScroll).toBe(0);
+    expect(atStart.lesson).toEqual({ top: 56, bottom: height });
+
+    // Scroll the lesson with the wheel, as a mouse or trackpad does, to its end.
+    const lessonBox = (await page.getByRole("region", { name: "Lesson", exact: true }).boundingBox())!;
+    await page.mouse.move(lessonBox.x + lessonBox.width / 2, lessonBox.y + lessonBox.height / 2);
+    await expect(async () => {
+      await page.mouse.wheel(0, 5000);
+      expect(await pane.evaluate((element) => element.scrollHeight - element.clientHeight - element.scrollTop)).toBeLessThanOrEqual(1);
+    }).toPass();
+    await expect(pane.getByTestId("lesson-end")).toBeInViewport();
+
+    // Then on past it, in a fresh gesture: nothing else moves.
+    await page.waitForTimeout(400);
+    for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 2000);
+    await page.waitForTimeout(400);
+    const atEnd = await where(page);
+    expect(atEnd.pageScroll).toBe(0);
+    expect(atEnd.mainScroll).toBe(0);
+    expect(atEnd.pageHeight).toBe(height);
+    expect(atEnd.lesson).toEqual({ top: 56, bottom: height });
+    if (!isPhone(info)) {
+      // The editor holds the top half of the right side, the output the bottom half.
+      expect(atEnd.code).toEqual(atStart.code);
+      expect(atEnd.code!.top).toBe(56);
+      const output = (await page.getByRole("region", { name: "Output", exact: true }).boundingBox())!;
+      expect(Math.round(output.y + output.height)).toBe(height);
+    }
+  });
+
+  /** How far an element sits below the top of the lesson's pane. */
+  const fromTop = (element: Locator) =>
+    element.evaluate((el) => Math.round(el.getBoundingClientRect().top - el.closest("[data-testid=lesson-scroll]")!.getBoundingClientRect().top));
+  /** After two frames, once the pane's scroll has been noted. */
+  const settled = (page: Page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+
+  test("keeps the reader's place, and what they typed, through every layout and the tutor", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "Resizes from a laptop's window through every layout");
+    const set = await openPractice(page, lesson);
+    const workbench = page.getByTestId("workbench");
+    await expect(workbench).toHaveAttribute("data-layout", "desktop");
+    const s = set.find((x) => x.slot !== null && x.item.question.kind === "output")!;
+    const q = question(page, s);
+    const field = q.getByLabel("What it prints");
+    const heading = q.getByRole("heading", { level: 3 });
+
+    // An answer typed but not yet checked, with the question's heading at the top of the pane.
+    await field.fill("typed, not yet checked");
+    await heading.evaluate((el) => {
+      const pane = el.closest("[data-testid=lesson-scroll]")!;
+      pane.scrollTop += el.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+    });
+    await settled(page);
+    expect(await fromTop(heading)).toBe(0);
+    expect(await page.getByTestId("lesson-scroll").evaluate((el) => el.scrollTop)).toBeGreaterThan(1000);
+
+    const stays = async (where: string) => {
+      await expect.poll(async () => Math.abs(await fromTop(heading)), { message: where }).toBeLessThanOrEqual(2);
+      await expect(field, where).toHaveValue("typed, not yet checked");
+      await expect(field, where).toBeFocused();
+      expect(await page.evaluate(() => window.scrollY), where).toBe(0);
+    };
+
+    // Narrower, to a tablet's layout, a phone's (across the phone's own breakpoint too), and back.
+    for (const [width, height, layout] of [
+      [1000, 768, "tablet"],
+      [700, 900, "phone"],
+      [375, 812, "phone"],
+      [820, 1180, "tablet"],
+      [1440, 900, "desktop"],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await expect(workbench).toHaveAttribute("data-layout", layout);
+      await stays(`${width} by ${height}`);
+    }
+
+    // The tutor opening and closing narrows and widens the lesson.
+    const tab = page.getByTestId("top-bar").getByRole("button", { name: "Tutor", exact: true });
+    await tab.click();
+    await expect(page.locator("#tutor-panel")).toBeVisible();
+    await expect.poll(async () => Math.abs(await fromTop(heading)), { message: "tutor open" }).toBeLessThanOrEqual(2);
+    await tab.click();
+    await expect.poll(async () => Math.abs(await fromTop(heading)), { message: "tutor closed" }).toBeLessThanOrEqual(2);
+    await expect(field).toHaveValue("typed, not yet checked");
+  });
+
+  test("a long run's output scrolls in its own pane, and the lesson and editor stay put", async ({ page }, info) => {
+    test.skip(isPhone(info), "On phones the output sits inside the lesson");
+    await openLab(page);
+    const lessonPane = page.getByTestId("lesson-scroll");
+    await lessonPane.evaluate((el) => el.scrollTo(0, 2000));
+    await settled(page);
+    const before = await where(page);
+
+    await setCode(page, 'for i in range(2000):\n    print(i, "long line " * 30)\n');
+    await runButton(page).click();
+    await expect(consoleLog(page)).toContainText(/Finished in/, { timeout: 30_000 });
+
+    // Up through the output to its start, and on down past its end.
+    const log = (await consoleLog(page).boundingBox())!;
+    await page.mouse.move(log.x + log.width / 2, log.y + Math.min(40, log.height / 2));
+    const scroller = consoleLog(page);
+    const outputTop = () => scroller.evaluate((el) => {
+      let box: Element | null = el;
+      while (box && !(box.scrollHeight > box.clientHeight && getComputedStyle(box).overflowY === "auto")) box = box.parentElement;
+      return box!.scrollTop;
+    });
+    await expect(async () => {
+      await page.mouse.wheel(0, -20_000);
+      expect(await outputTop()).toBe(0);
+    }).toPass();
+    await expect(async () => {
+      await page.mouse.wheel(0, 20_000);
+      expect(await outputTop()).toBeGreaterThan(10_000);
+    }).toPass();
+    await page.waitForTimeout(400);
+    for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 5000);
+    await page.waitForTimeout(400);
+
+    const after = await where(page);
+    expect(after.pageScroll).toBe(0);
+    expect(after.pageHeight).toBe(page.viewportSize()!.height);
+    expect(after.code).toEqual(before.code);
+    expect(await lessonPane.evaluate((el) => el.scrollTop)).toBe(2000);
+    // Long lines scroll sideways inside the output, never the page.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   });
 });
