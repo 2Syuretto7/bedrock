@@ -348,6 +348,9 @@
 @layer base {
   html {
     background-color: var(--canvas);
+    /* Type is set as Axiom sets it. */
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
     /* The top bar is fixed, so anchors must land below it. */
     scroll-padding-top: var(--spacing-topbar);
     /* The page's scrollbar is always there, empty when the page fits the
@@ -746,6 +749,27 @@
     .tutor-panel {
       animation-name: tutor-slide;
     }
+  }
+}
+
+/*
+ * The phone menu drops down from the top bar, as in Axiom; it never slides
+ * in from the side.
+ */
+@keyframes menu-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-panel {
+    animation: menu-drop 350ms var(--ease-out-expo) both;
   }
 }
 

@@ -39,7 +39,7 @@ function Block({
           tone === "warning" ? "text-warning" : "text-ink-faint"
         }`}
       >
-        {tone === "warning" ? <AlertIcon size={14} className="shrink-0" /> : null}
+        {tone === "warning" ? <AlertIcon className="shrink-0" /> : null}
         <span>{label}</span>
         {name ? <span className="text-ink-secondary normal-case">· {name}</span> : null}
       </p>

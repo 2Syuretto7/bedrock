@@ -93,7 +93,10 @@ export default async function LessonPage({ params, searchParams }: PageProps<"/l
         questions={editorItems(lesson)}
         tutor={<PageTutor lessonId={lesson.id} />}
         lesson={
-          <article>
+          // The lesson's pane pads it by 32 px (40 from tablet width); this brings the
+          // space above and below the lesson to Axiom's, 48 px on a phone and 80 px
+          // from 640 px up, so the eyebrow sits as far under the top bar as there.
+          <article className="py-4 sm:py-12 md:py-10">
             <LessonHeader eyebrow={eyebrow} title={lesson.title} dek={lesson.dek}>
               <Suspense fallback={null}>
                 <Bridge lesson={lesson} searchParams={searchParams} />

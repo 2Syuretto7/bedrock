@@ -2,18 +2,18 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import { ArrowRightIcon } from "./icons";
 
-/** An inline link that names its destination, with an arrow that nudges on hover. */
+/**
+ * An inline link that names its destination, as Axiom's arrow link: the link
+ * colour, underlined on hover, with an arrow that nudges right.
+ */
 export function ArrowLink({ children, className = "", ...props }: ComponentProps<typeof Link>) {
   return (
     <Link
-      className={`group inline-flex items-center gap-1.5 text-link transition-colors hover:text-ink ${className}`}
+      className={`group/link inline-flex items-center gap-1 text-link underline-offset-4 hover:underline ${className}`.trim()}
       {...props}
     >
       <span>{children}</span>
-      <ArrowRightIcon
-        size={16}
-        className="shrink-0 transition-transform duration-150 ease-standard motion-safe:group-hover:translate-x-1"
-      />
+      <ArrowRightIcon className="shrink-0 motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover/link:translate-x-1" />
     </Link>
   );
 }

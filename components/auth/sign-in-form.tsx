@@ -30,6 +30,7 @@ export function SignInForm() {
           autoCorrect="off"
           spellCheck={false}
           required
+          placeholder="seven words with spaces between"
           aria-invalid={state.error ? true : undefined}
           aria-describedby={state.error ? "passphrase-error" : undefined}
         />

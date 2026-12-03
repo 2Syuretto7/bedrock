@@ -55,8 +55,15 @@ test("the home page offers the first lesson, with nothing mastered", async ({ pa
   const main = page.getByRole("main");
   await expect(main.getByText("Python 1", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("From first code to the frontier.");
-  await expect(page.getByTestId("learn-line")).toHaveText(new RegExp(`^${first.title}: where it all starts`));
-  await expect(page.getByRole("contentinfo")).toHaveText(/^\d+ concepts · 0 mastered$/i);
+  // One short line, as Axiom's: the lesson, and where it stands.
+  await expect(page.getByTestId("learn-line")).toHaveText(`${first.title}: where it all starts`);
+  const footer = (await page.getByRole("contentinfo").textContent()) ?? "";
+  expect(footer).toMatch(/^\d+ concepts · 0 mastered$/i);
+
+  // The footer counts the ideas the Map lists, as Axiom's does.
+  await page.goto("/map");
+  const total = (await page.getByTestId("map-totals").textContent())?.match(/0 of (\d+) mastered/)?.[1];
+  expect(footer).toMatch(new RegExp(`^${total} concepts`, "i"));
 });
 
 test("Learn opens the first lesson with its questions, and no review before anything is learnt", async ({ page }) => {

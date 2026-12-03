@@ -71,7 +71,7 @@ export function TopBar({ wide = false, tutor = false }: { wide?: boolean; tutor?
           ))}
         </nav>
         {tutor ? <TutorTab /> : null}
-        <div className="flex items-center md:hidden">
+        <div className="flex items-center gap-6 md:hidden">
           <PhoneMenu />
         </div>
       </div>
@@ -139,20 +139,20 @@ function PhoneMenu() {
         Menu
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-canvas/70 motion-safe:data-[state=open]:animate-fade-in" />
-        <Dialog.Content aria-describedby={undefined} className="fixed inset-x-0 top-0 z-50 focus:outline-none">
-          <div className="bg-canvas">
-            <Frame>
-              <div className="flex h-topbar items-center justify-between gap-6 border-b border-hairline">
-                <Dialog.Title asChild>
-                  <span className="font-mono text-mono-section text-ink uppercase">Menu</span>
-                </Dialog.Title>
-                <Dialog.Close className={barLinkClass}>Close</Dialog.Close>
-              </div>
-            </Frame>
-          </div>
-          <nav aria-label="Main" className="border-b border-hairline bg-raised py-2 shadow-menu">
-            <Frame>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-canvas/70 md:hidden print:hidden" />
+        {/* As in Axiom: one panel on the canvas, ruled off below, that drops down from the bar. */}
+        <Dialog.Content
+          aria-describedby={undefined}
+          className="menu-panel fixed inset-x-0 top-0 z-50 border-b border-hairline bg-canvas focus:outline-none md:hidden print:hidden"
+        >
+          <Frame>
+            <div className="flex h-topbar items-center justify-between gap-6 border-b border-hairline">
+              <Dialog.Title asChild>
+                <span className="font-mono text-mono-section text-ink uppercase">Menu</span>
+              </Dialog.Title>
+              <Dialog.Close className={barLinkClass}>Close</Dialog.Close>
+            </div>
+            <nav aria-label="Main" className="py-2">
               <ul>
                 {NAV_ITEMS.map((item) => {
                   const active = isActive(pathname, item.href);
@@ -162,8 +162,8 @@ function PhoneMenu() {
                         href={item.href}
                         onClick={() => setOpen(false)}
                         aria-current={active ? "page" : undefined}
-                        className={`-mx-3 flex items-baseline justify-between gap-4 px-3 py-2.5 text-body ${
-                          active ? "bg-active-fill text-active-ink" : "text-ink hover:bg-canvas"
+                        className={`-mx-3 flex h-11 items-center justify-between gap-4 px-3 text-body ${
+                          active ? "bg-active-fill text-active-ink" : "text-ink hover:bg-raised"
                         }`}
                       >
                         <span>{item.label}</span>
@@ -177,8 +177,8 @@ function PhoneMenu() {
                   );
                 })}
               </ul>
-            </Frame>
-          </nav>
+            </nav>
+          </Frame>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

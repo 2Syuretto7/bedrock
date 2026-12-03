@@ -11,11 +11,17 @@
  * none in Bedrock, so tests/e2e/focus.spec.ts checks there are none.
  */
 
-/** The screen sizes of the end-to-end projects. */
+/**
+ * The screen sizes of the end-to-end projects, and a short laptop window
+ * (1280 by 638, a 1920 by 1080 screen at 150 per cent with the browser's
+ * bars showing), where the home page sets its type for a short screen. The
+ * desktop project measures that one too.
+ */
 export const SIZES = {
   mobile: { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 },
   tablet: { viewport: { width: 1024, height: 768 } },
   desktop: { viewport: { width: 1440, height: 900 } },
+  short: { viewport: { width: 1280, height: 638 } },
 };
 
 /** The same page in each app. */
@@ -31,6 +37,8 @@ export const PAGES = {
   portfolio: { axiom: "/portfolio", bedrock: "/portfolio", signedIn: true },
   // The first lesson of each, with its questions in the flow: the fresh project leaves Bedrock's open.
   lesson: { axiom: "/lessons/f1.counting", bedrock: "/lab/py-first-program", signedIn: true },
+  // A mini-capstone before it opens: the first of each.
+  capstone: { axiom: "/capstones/f1.mini-1", bedrock: "/capstones/python-1", signedIn: true },
   // The tutor on a lesson, open as it stays between pages.
   tutor: {
     axiom: "/lessons/f1.counting",
@@ -262,6 +270,7 @@ export const ELEMENTS = [
   { id: "portfolio empty", page: "portfolio", axiom: "[data-testid=portfolio-empty]", bedrock: "[data-testid=portfolio-empty]", props: ["maxWidth"] },
   { id: "text link", page: "portfolio", axiom: "[data-testid=portfolio-empty] a", bedrock: "[data-testid=portfolio-empty] a", props: [...TYPE, "textDecorationLine"] },
   // A lesson.
+  { id: "lesson bar", page: "lesson", axiom: "body header >> nth=0", bedrock: "[data-part=bar]", props: [] },
   { id: "lesson eyebrow", page: "lesson", axiom: "article header p >> nth=0", bedrock: "article header [data-part=eyebrow]", props: [...TYPE, ...INK] },
   { id: "lesson title", page: "lesson", axiom: "article h1", bedrock: "article h1", props: [...TYPE, ...INK] },
   { id: "lesson dek", page: "lesson", axiom: "article header p.text-lead", bedrock: "article header [data-part=lead]", props: [...TYPE, ...INK] },
@@ -275,6 +284,20 @@ export const ELEMENTS = [
     props: ["paddingTop", "paddingBottom", "paddingLeft", "borderTopWidth", "borderTopStyle", "borderLeftWidth", ...FILL],
   },
   { id: "question label", page: "lesson", axiom: ".lesson-frame > p.font-mono >> nth=0", bedrock: ".lesson-frame[data-question] h3 >> nth=0", props: [...TYPE, ...INK] },
+  // A mini-capstone, closed until its ideas are mastered.
+  { id: "capstone bar", page: "capstone", axiom: "body header >> nth=0", bedrock: "[data-part=bar]", props: [] },
+  { id: "capstone eyebrow", page: "capstone", axiom: "main article header p >> nth=0", bedrock: "main article header [data-part=eyebrow]", props: [...TYPE, ...INK] },
+  { id: "capstone title", page: "capstone", axiom: "main article h1", bedrock: "main article h1", props: [...TYPE, ...INK] },
+  { id: "capstone dek", page: "capstone", axiom: "main article header p.text-lead", bedrock: "main article header p.text-lead", props: [...TYPE, ...INK, "maxWidth"] },
+  { id: "capstone meta", page: "capstone", axiom: "[data-testid=capstone-meta]", bedrock: "[data-testid=capstone-meta]", props: [...TYPE, ...INK] },
+  { id: "brief section", page: "capstone", axiom: "main article section >> nth=0", bedrock: "main article section >> nth=0", props: ["paddingTop", ...RULE_ABOVE] },
+  { id: "brief label", page: "capstone", axiom: "#brief", bedrock: "#brief", props: [...TYPE, ...INK] },
+  { id: "brief text", page: "capstone", axiom: "[data-testid=brief] p >> nth=0", bedrock: "[data-testid=brief] p >> nth=0", props: [...TYPE, ...INK, "marginTop", "marginBottom"] },
+  { id: "brief list", page: "capstone", axiom: "[data-testid=brief] ol >> nth=0", bedrock: "[data-testid=brief] ol >> nth=0", props: ["listStyleType", "paddingLeft", "marginTop"] },
+  { id: "closed section", page: "capstone", axiom: "[data-testid=capstone-locked]", bedrock: "[data-testid=capstone-locked]", props: ["paddingTop", ...RULE_ABOVE] },
+  { id: "closed title", page: "capstone", axiom: "[data-testid=capstone-locked] h2", bedrock: "[data-testid=capstone-locked] h2", props: [...TYPE, ...INK] },
+  { id: "closed note", page: "capstone", axiom: "[data-testid=capstone-locked] p", bedrock: "[data-testid=capstone-locked] p", props: [...TYPE, ...INK, "maxWidth"] },
+  { id: "closed link", page: "capstone", axiom: "[data-testid=capstone-locked] a", bedrock: "[data-testid=capstone-locked] a", props: [...TYPE, "textDecorationLine"] },
   // The tutor, opened from the Tutor tab in the top bar: a panel beside the page on a laptop,
   // a sheet over it below.
   {
@@ -339,6 +362,7 @@ export const GAPS = [
   { id: "page eyebrow to title", page: "settings", from: "page eyebrow", to: "page title" },
   { id: "page title to first section", page: "settings", from: "page title", to: "section" },
   { id: "section label to content", page: "settings", from: "section label", to: "segmented option" },
+  { id: "bar to lesson eyebrow", page: "lesson", from: "lesson bar", to: "lesson eyebrow" },
   { id: "lesson eyebrow to title", page: "lesson", from: "lesson eyebrow", to: "lesson title" },
   { id: "lesson title to dek", page: "lesson", from: "lesson title", to: "lesson dek" },
   { id: "tutor header to mode line", page: "tutor", from: "tutor header", to: "tutor mode line" },
@@ -355,6 +379,14 @@ export const GAPS = [
   { id: "concept lead to button", page: "concept", from: "concept lead", to: "secondary link button" },
   { id: "concept button to connections", page: "concept", from: "secondary link button", to: "connections label" },
   { id: "connections label to list", page: "concept", from: "connections label", to: "connections empty" },
+  { id: "bar to capstone eyebrow", page: "capstone", from: "capstone bar", to: "capstone eyebrow" },
+  { id: "capstone eyebrow to title", page: "capstone", from: "capstone eyebrow", to: "capstone title" },
+  { id: "capstone title to dek", page: "capstone", from: "capstone title", to: "capstone dek" },
+  { id: "capstone dek to meta", page: "capstone", from: "capstone dek", to: "capstone meta" },
+  { id: "capstone meta to brief", page: "capstone", from: "capstone meta", to: "brief section" },
+  { id: "brief label to text", page: "capstone", from: "brief label", to: "brief text" },
+  { id: "closed title to note", page: "capstone", from: "closed title", to: "closed note" },
+  { id: "closed note to link", page: "capstone", from: "closed note", to: "closed link" },
   { id: "portfolio eyebrow to title", page: "portfolio", from: "portfolio eyebrow", to: "portfolio title" },
   { id: "portfolio title to description", page: "portfolio", from: "portfolio title", to: "portfolio description" },
   { id: "portfolio description to note", page: "portfolio", from: "portfolio description", to: "portfolio note" },

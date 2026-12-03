@@ -98,6 +98,16 @@ export type MapConcept = {
 
 export type MapModule = { module: Module; track: Track; concepts: MapConcept[] };
 
+/**
+ * How many ideas the Map lists: every idea of every written lesson. The home
+ * page's footer counts the same ideas, so its "69 concepts" and the Map's
+ * "0 of 69 mastered" always agree, as Axiom's do.
+ */
+export function mapIdeaCount(): number {
+  const written = new Set(allModules().flatMap((module) => module.lessons.filter((id) => Object.hasOwn(LESSONS, id))));
+  return [...written].reduce((n, id) => n + LESSONS[id].teaches.length, 0);
+}
+
 /** The modules with written lessons, in the order they are taught, each with its ideas. */
 export function mapModules(s: Standing): MapModule[] {
   const order = (module: Module) => {

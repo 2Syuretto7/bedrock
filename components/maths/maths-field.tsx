@@ -3,6 +3,7 @@
 import "katex/dist/katex.min.css";
 import type { MathfieldElement } from "mathlive";
 import { useEffect, useId, useRef, useState } from "react";
+import { FormError } from "@/components/ui/form-error";
 
 let loading: Promise<typeof import("mathlive")> | null = null;
 
@@ -89,11 +90,11 @@ export function MathsField({ label, defaultValue = "", onChange, onSubmit, hint,
 
   return (
     <div className="flex flex-col gap-2">
-      <span id={labelId} className="text-small font-medium text-ink-secondary">
+      <span id={labelId} className="block font-mono text-mono-label text-ink-faint uppercase">
         {label}
       </span>
       {status === "failed" ? (
-        <p className="text-small text-error">The maths keyboard did not load. Reload the page to try again.</p>
+        <FormError>The maths keyboard did not load. Reload the page to try again.</FormError>
       ) : null}
       {/* MathLive's element is added here by hand, so React renders no children inside. */}
       <div ref={host} data-testid="maths-field" data-status={status} hidden={status === "failed"} />
