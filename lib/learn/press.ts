@@ -14,7 +14,7 @@ import {
   loadSnapshot,
   openSet,
   recordDecision,
-  settleOpenLessons,
+  settleLessons,
   startLesson,
   type AppDb,
 } from "./store";
@@ -52,7 +52,7 @@ export async function startLessonSet(db: AppDb, lessonId: string, now = new Date
  * already learnt.
  */
 export async function pressLearn(db: AppDb, now = new Date()): Promise<Decision> {
-  await settleOpenLessons(db, now);
+  await settleLessons(db, now);
   const decision = decide(learning().graph, await loadSnapshot(db, now));
   await recordDecision(db, decision, now);
   if (decision.action === "lesson") {

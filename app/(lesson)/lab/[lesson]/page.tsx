@@ -14,7 +14,7 @@ import { LESSONS, lessonSpec } from "@/content/lessons";
 import { BODIES } from "@/content/lessons/bodies";
 import type { LessonSpec } from "@/content/types";
 import { db } from "@/lib/db";
-import { settleOpenLessons, type AppDb } from "@/lib/learn/store";
+import { settleLessons, type AppDb } from "@/lib/learn/store";
 import { lessonPractice } from "@/lib/learn/view";
 import { lessonTextOf } from "@/lib/tutor/lesson-text";
 
@@ -51,7 +51,7 @@ async function Practice({ lessonId }: { lessonId: string }) {
   await connection();
   const store = db() as unknown as AppDb;
   // A lesson whose questions were all answered before that completed it completes now.
-  await settleOpenLessons(store, new Date(), lessonId);
+  await settleLessons(store, new Date(), lessonId);
   const practice = await lessonPractice(store, lessonId);
   const firstSlot = lessonTextOf(lessonId)?.slots[0] ?? null;
   return <PracticeData value={{ ...practice, lessonId, firstSlot }} />;

@@ -11,12 +11,12 @@ import { moduleOf, SEQUENCE } from "@/content/curriculum";
 import { decide, type Decision } from "@/engine/learn/engine";
 import { db } from "@/lib/db";
 import { learning } from "./graph";
-import { loadSnapshot, masteredCount, settleOpenLessons, type AppDb } from "./store";
+import { loadSnapshot, masteredCount, settleLessons, type AppDb } from "./store";
 
 export const nextStep = cache(async (): Promise<Decision> => {
   await connection();
   const store = db() as unknown as AppDb;
-  await settleOpenLessons(store);
+  await settleLessons(store);
   return decide(learning().graph, await loadSnapshot(store));
 });
 

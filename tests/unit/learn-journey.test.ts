@@ -6,11 +6,11 @@
  * lesson is mastered there, and one with a slip comes back in the three
  * spaced review questions that open later lessons.
  */
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { BANK } from "@/content/bank";
 import { LESSONS } from "@/content/lessons";
-import { itemAttempts, lessonProgress, practiceSets } from "@/db/schema";
+import { conceptState, itemAttempts, lessonProgress, practiceSets } from "@/db/schema";
 import type { Answer, AnswerKey } from "@/engine/assess/answers";
 import type { Decision } from "@/engine/learn/engine";
 import { isCode, isWritten, type BankItem, type BankTemplate, type QuickItem } from "@/engine/learn/items";
@@ -21,7 +21,7 @@ import {
   loadProgress,
   openSet,
   readSet,
-  settleOpenLessons,
+  settleLessons,
   submitAnswer,
   submitCodeRun,
   type AppDb,
@@ -289,11 +289,32 @@ describe("a lesson left at every question answered by an earlier version of Bedr
     expect(await statusOf(third)).toBe("started");
 
     // Opening the lesson's page settles it; so does Learn.
-    await settleOpenLessons(db, tick(), "some-other-lesson");
+    await settleLessons(db, tick(), "some-other-lesson");
     expect(await statusOf(third)).toBe("started");
     const next = await pressLearn(db, tick());
     expect(await statusOf(third)).toBe("completed");
     expect(next.action).toBe("lesson");
     expect([first, second, third]).not.toContain(lessonOf(next));
+  });
+});
+
+describe("a lesson completed by an earlier version of Bedrock, right first time", () => {
+  it("masters its ideas as of when it was done, once Learn or its page reads it", async () => {
+    // As an earlier version left it: complete, every answer right first time, nothing mastered.
+    const ideas = LESSONS[second].teaches.map((c) => c.id);
+    await db.update(conceptState).set({ masteredAt: null, stability: null, difficulty: null, lastReviewedAt: null }).where(inArray(conceptState.conceptId, ideas));
+    const [row] = await db.select().from(lessonProgress).where(eq(lessonProgress.lessonId, second));
+    expect(row.status).toBe("completed");
+
+    await settleLessons(db, tick(), second);
+    const progress = await loadProgress(db);
+    for (const c of ideas) {
+      expect(progress.get(c)?.masteredAt, c).toEqual(row.completedAt);
+      expect(progress.get(c)?.memory?.lastReviewedAt).toEqual(row.completedAt);
+    }
+    // The idea with a slip in the first lesson is left to its review questions: the lesson does not master it.
+    const before = (await loadProgress(db)).get(slipped)?.masteredAt ?? null;
+    await settleLessons(db, tick());
+    expect((await loadProgress(db)).get(slipped)?.masteredAt ?? null).toEqual(before);
   });
 });

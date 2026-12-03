@@ -1059,21 +1059,8 @@ async function masterCleanIdeas(
   }
 }
 
-/**
- * After every answer, test run, solution shown or report: what the set has
- * now settled. Returns whether the set closed.
- *
- * A lesson's own set completes the lesson, once, as soon as every question
- * has been answered at least once (or shown, or set aside): only the first
- * answer to each counts, so nothing after it changes how the lesson went.
- * A question answered but not yet right stays open to finish, and Learn
- * goes on to what comes next. The lesson is never made incomplete again.
- *
- * The set closes once every question is solved, shown or set aside.
- */
-async function settle(tx: Tx, setId: number, now: Date): Promise<boolean> {
-  const [set] = await tx.select().from(practiceSets).where(eq(practiceSets.id, setId));
-  if (!set || set.completedAt) return false;
+/** A set's questions, with the first answer to each, as settling them needs. */
+async function settling(tx: Tx, setId: number): Promise<{ instances: SettledInstance[]; first: Map<number, FirstAnswer> }> {
   const instances: SettledInstance[] = await tx
     .select({
       id: itemInstances.id,
@@ -1100,7 +1087,25 @@ async function settle(tx: Tx, setId: number, now: Date): Promise<boolean> {
     : [];
   const first = new Map<number, FirstAnswer>();
   for (const a of attempts) if (!first.has(a.instanceId)) first.set(a.instanceId, { score: a.score, correct: a.correct });
+  return { instances, first };
+}
 
+/**
+ * After every answer, test run, solution shown or report: what the set has
+ * now settled. Returns whether the set closed.
+ *
+ * A lesson's own set completes the lesson, once, as soon as every question
+ * has been answered at least once (or shown, or set aside): only the first
+ * answer to each counts, so nothing after it changes how the lesson went.
+ * A question answered but not yet right stays open to finish, and Learn
+ * goes on to what comes next. The lesson is never made incomplete again.
+ *
+ * The set closes once every question is solved, shown or set aside.
+ */
+async function settle(tx: Tx, setId: number, now: Date): Promise<boolean> {
+  const [set] = await tx.select().from(practiceSets).where(eq(practiceSets.id, setId));
+  if (!set || set.completedAt) return false;
+  const { instances, first } = await settling(tx, setId);
   if (set.context === "lesson" && instances.every((i) => isFinished(i) || first.has(i.id))) {
     const completed = await tx
       .update(lessonProgress)
@@ -1125,13 +1130,16 @@ async function settle(tx: Tx, setId: number, now: Date): Promise<boolean> {
 }
 
 /**
- * Settles the open sets of unfinished lessons, as an answer would: a lesson
- * whose every question was answered before answering completed a lesson
- * (or while an answer could not settle it) completes now. Idempotent, so
- * Learn and the pages that show a lesson's state can call it before reading.
+ * Brings what is recorded up to date with how lessons are settled now. Idempotent,
+ * so Learn and the pages that show where the learner stands call it before reading.
+ *
+ * An unfinished lesson whose every question has been answered completes, as an
+ * answer would have completed it. A lesson completed before a lesson answered
+ * right first time mastered its ideas masters them now, as of when it was done.
  */
-export async function settleOpenLessons(db: AppDb, now = new Date(), lessonId?: string) {
-  const rows = await db
+export async function settleLessons(db: AppDb, now = new Date(), lessonId?: string) {
+  const forLesson = lessonId === undefined ? undefined : eq(practiceSets.lessonId, lessonId);
+  const open = await db
     .select({ id: practiceSets.id })
     .from(practiceSets)
     .innerJoin(lessonProgress, eq(lessonProgress.lessonId, practiceSets.lessonId))
@@ -1140,10 +1148,35 @@ export async function settleOpenLessons(db: AppDb, now = new Date(), lessonId?: 
         isNull(practiceSets.completedAt),
         eq(practiceSets.context, "lesson"),
         eq(lessonProgress.status, "started"),
-        lessonId === undefined ? undefined : eq(practiceSets.lessonId, lessonId),
+        forLesson,
       ),
     );
-  for (const { id } of rows) await db.transaction((tx) => settle(tx, id, now));
+  for (const { id } of open) await db.transaction((tx) => settle(tx, id, now));
+
+  const done = await db
+    .select({
+      id: practiceSets.id,
+      lessonId: practiceSets.lessonId,
+      conceptIds: practiceSets.conceptIds,
+      completedAt: lessonProgress.completedAt,
+    })
+    .from(practiceSets)
+    .innerJoin(lessonProgress, eq(lessonProgress.lessonId, practiceSets.lessonId))
+    .where(and(eq(practiceSets.context, "lesson"), eq(lessonProgress.status, "completed"), forLesson))
+    .orderBy(desc(practiceSets.createdAt), desc(practiceSets.id));
+  if (done.length === 0) return;
+  const progress = await loadProgress(db);
+  const seen = new Set<string>();
+  for (const set of done) {
+    // The newest of a lesson's own sets is the one that completed it.
+    if (seen.has(set.lessonId)) continue;
+    seen.add(set.lessonId);
+    if (set.conceptIds.every((c) => progress.get(c)?.masteredAt)) continue;
+    await db.transaction(async (tx) => {
+      const { instances, first } = await settling(tx, set.id);
+      await masterCleanIdeas(tx, set, instances, first, set.completedAt ?? now);
+    });
+  }
 }
 
 /** How many ideas are mastered, for the home page. */
