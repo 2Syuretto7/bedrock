@@ -287,7 +287,7 @@ describe("the Learn engine", () => {
   it("starts with a root, and says why in one line", () => {
     const d = decide(g, snapshot());
     expect(d).toMatchObject({ action: "lesson", lessonId: "l-a", bridge: false });
-    expect(d.line).toBe("A: where it all starts, unlocks B");
+    expect(d.line).toBe("A: where it all starts");
   });
 
   it("finishes an unfinished lesson first, with its questions", () => {

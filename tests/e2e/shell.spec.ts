@@ -158,10 +158,10 @@ test.describe("menu on phones", () => {
     const menu = page.getByRole("dialog", { name: "Menu" });
     for (const label of ["Learn", ...PAGE_LINKS]) await expect(menu.getByRole("link", { name: new RegExp(label) })).toBeVisible();
 
-    // From the top, full width: not a drawer from the side.
+    // From the top, full width: not a drawer from the side. It drops 8 px into place, as Axiom's does.
+    await expect.poll(async () => (await menu.boundingBox())?.y).toBe(0);
     const box = (await menu.boundingBox())!;
     expect(box.x).toBe(0);
-    expect(box.y).toBe(0);
     expect(Math.round(box.width)).toBe(page.viewportSize()!.width);
 
     await page.keyboard.press("Escape");

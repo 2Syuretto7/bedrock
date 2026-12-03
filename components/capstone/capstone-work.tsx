@@ -16,6 +16,8 @@ import type { CodeRun, CodeTestResult } from "@/lib/capstone/grade";
 import type { CapstoneStatus } from "@/lib/capstone/state";
 import { renderInline } from "@/lib/markdown";
 import { reloadIfStale, useKeptDraft } from "@/components/shell/stale";
+import { FormError } from "@/components/ui/form-error";
+import { PROSE } from "./prose";
 
 export type PartView = {
   id: string;
@@ -46,11 +48,6 @@ const SAVE_AFTER_MS = 1200;
 /** How often the page looks for the grade while grading runs. */
 const POLL_MS = 8000;
 
-export const PROSE =
-  "text-body text-ink [&_blockquote]:my-4 [&_blockquote]:border-l-2 [&_blockquote]:border-hairline [&_blockquote]:pl-4 [&_blockquote]:text-ink-secondary " +
-  "[&_li]:my-1.5 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6 [&_p]:my-3 [&_p:first-child]:mt-0 [&_strong]:font-medium " +
-  "[&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden " +
-  "[&_pre]:my-4 [&_pre]:overflow-x-auto [&_pre]:border [&_pre]:border-hairline [&_pre]:px-4 [&_pre]:py-3 [&_pre]:text-log";
 
 const percent = (x: number) => `${Math.round(x * 100)} per cent`;
 
@@ -241,8 +238,8 @@ export function CapstoneWork({
   const activePart = parts.find((p) => p.id === active);
 
   return (
-    <div className="flex flex-col">
-      <section aria-labelledby={`${id}-status`} className="flex flex-col gap-4 border-t border-hairline py-10" data-testid="capstone-status">
+    <div className="space-y-12">
+      <section aria-labelledby={`${id}-status`} className="flex flex-col gap-4 border-t border-hairline pt-8" data-testid="capstone-status">
         <h2 id={`${id}-status`} className="sr-only">
           Where you are
         </h2>
@@ -304,9 +301,7 @@ export function CapstoneWork({
           </div>
         ) : null}
         {problem ? (
-          <p role="alert" className="max-w-measure text-small text-error">
-            {problem}
-          </p>
+          <FormError className="max-w-measure">{problem}</FormError>
         ) : null}
       </section>
 
@@ -316,7 +311,7 @@ export function CapstoneWork({
           <section
             key={part.id}
             aria-labelledby={`${id}-${part.id}`}
-            className="flex flex-col gap-5 border-t border-hairline py-10"
+            className="flex flex-col gap-5 border-t border-hairline pt-8"
             data-testid={`part-${part.id}`}
             onFocus={() => setActive(part.id)}
           >
@@ -384,7 +379,7 @@ export function CapstoneWork({
       })}
 
       {writing ? (
-        <section className="flex flex-col gap-4 border-t border-hairline py-10" aria-label="Submit">
+        <section className="flex flex-col gap-4 border-t border-hairline pt-8" aria-label="Submit">
           <p className="text-small text-ink-secondary" role="status" data-testid="save-state">
             {saved.state === "saving"
               ? "Saving…"

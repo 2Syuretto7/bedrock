@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { ArrowRightIcon, CheckIcon, ClockIcon, CloseIcon, LockIcon } from "./icons";
+import { ArrowRightIcon, CheckIcon, ClockIcon, CloseIcon, LockIcon, PauseIcon } from "./icons";
 
 /**
  * Status tags. Status is never shown by colour alone: every tag carries an
- * icon and a word. Square, 28 px tall.
+ * icon and a word. Square, 24 px tall, with Axiom's 16 px icons.
  */
 export type Status =
   // System states
@@ -28,7 +28,7 @@ function Spinner() {
       stroke="currentColor"
       strokeWidth={1.5}
       aria-hidden="true"
-      className="size-3.5 shrink-0 motion-safe:animate-spin-status"
+      className="size-4 shrink-0 motion-safe:animate-spin-status"
     >
       <path d="M8 2a6 6 0 1 0 6 6" />
     </svg>
@@ -37,36 +37,29 @@ function Spinner() {
 
 function HalfCircle() {
   return (
-    <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5 shrink-0">
+    <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4 shrink-0">
       <circle cx="8" cy="8" r="5.25" fill="none" stroke="currentColor" strokeWidth={1.5} />
       <path d="M8 2.75a5.25 5.25 0 0 1 0 10.5z" fill="currentColor" />
     </svg>
   );
 }
 
-function PauseBars() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true" className="size-3.5 shrink-0">
-      <path d="M6 4v8M10 4v8" />
-    </svg>
-  );
-}
 
 /*
  * As in Axiom: a 24 px bordered tag in dense text. Only success has a fill;
  * the other states colour the icon and word.
  */
 const config: Record<Status, { word: string; style: string; icon: ReactNode }> = {
-  live: { word: "Live", style: "bg-success-fill text-success-ink", icon: <CheckIcon size={14} /> },
+  live: { word: "Live", style: "bg-success-fill text-success-ink", icon: <CheckIcon /> },
   building: { word: "Building", style: "text-ink-secondary", icon: <Spinner /> },
-  failed: { word: "Failed", style: "text-error", icon: <CloseIcon size={14} /> },
-  idle: { word: "Idle", style: "text-ink-faint", icon: <PauseBars /> },
-  passed: { word: "Passed", style: "bg-success-fill text-success-ink", icon: <CheckIcon size={14} /> },
-  mastered: { word: "Mastered", style: "bg-success-fill text-success-ink", icon: <CheckIcon size={14} /> },
-  ready: { word: "Ready to learn", style: "text-ink", icon: <ArrowRightIcon size={14} /> },
+  failed: { word: "Failed", style: "text-error", icon: <CloseIcon /> },
+  idle: { word: "Idle", style: "text-ink-faint", icon: <PauseIcon /> },
+  passed: { word: "Passed", style: "bg-success-fill text-success-ink", icon: <CheckIcon /> },
+  mastered: { word: "Mastered", style: "bg-success-fill text-success-ink", icon: <CheckIcon /> },
+  ready: { word: "Ready to learn", style: "text-ink", icon: <ArrowRightIcon /> },
   learning: { word: "Learning", style: "text-ink-secondary", icon: <HalfCircle /> },
-  due: { word: "Due", style: "text-warning", icon: <ClockIcon size={14} /> },
-  locked: { word: "Locked", style: "text-ink-faint", icon: <LockIcon size={14} /> },
+  due: { word: "Due", style: "text-warning", icon: <ClockIcon /> },
+  locked: { word: "Locked", style: "text-ink-faint", icon: <LockIcon /> },
 };
 
 /** An icon and a word for a state. `children` replaces the word, as in "Under the cap". */

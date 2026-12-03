@@ -138,6 +138,13 @@ test("the lesson stays complete on a reload, and the question left open can be p
   await expect(page.getByTestId("summary").getByRole("heading", { level: 2 })).toHaveText("Lesson complete");
   await expect(page.getByRole("button", { name: "Practise again" })).toBeVisible();
   expect(await lessonStatus(first.id)).toBe("completed");
+
+  // Home names the next lesson and the one it builds on, in one short line, as Axiom's does.
+  // The line streams in after the page, so wait for it rather than read the placeholder.
+  await page.goto("/");
+  const learnLine = page.getByTestId("learn-line");
+  await expect(learnLine).toHaveText(new RegExp(`^[^:]+(: [^:]+)?: builds on ${first.title}$`));
+  expect(((await learnLine.textContent()) ?? "").length).toBeLessThan(80);
 });
 
 test("Learn goes on to the next lesson, never back, and it opens with three review questions", async ({ page }) => {

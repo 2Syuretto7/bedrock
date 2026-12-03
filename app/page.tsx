@@ -89,9 +89,12 @@ export default function Home() {
             text="From first code to the frontier."
             className="mt-4 max-w-[12em] text-h3-lg sm:text-h2-sm lg:text-display"
           />
+          {/* Set as Axiom sets its lead, at every size. Bedrock's sentence is a line
+              longer, so only on the smallest phones (under 360 px wide and short)
+              does it drop to body text, to keep the page on one screen there. */}
           <p
             data-part="lead"
-            className="follow-in mt-6 max-w-measure text-lead text-ink-secondary short:mt-4 short:text-body"
+            className="follow-in mt-6 max-w-measure text-lead text-ink-secondary short:mt-4 short:max-[359px]:text-body"
             style={delay(420)}
           >
             Mathematics, code and machine learning, taught from first principles up to the work of a frontier AI lab.

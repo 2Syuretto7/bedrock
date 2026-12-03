@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useSyncExternalStore } from "react";
 import { PassphraseChooser } from "@/components/auth/passphrase-chooser";
 import { Button } from "@/components/ui/button";
+import { FormError } from "@/components/ui/form-error";
 import { claim, type FormState } from "@/lib/auth/actions";
 
 const initial: FormState = {};
@@ -53,14 +54,14 @@ export function ClaimForm() {
       </p>
       <PassphraseChooser legend="Your passphrase" />
       {state.error ? (
-        <p role="alert" className="text-small text-error">
+        <FormError>
           {state.error}{" "}
           {state.claimed ? (
             <Link href="/sign-in" className="text-link underline underline-offset-4">
               Go to sign in
             </Link>
           ) : null}
-        </p>
+        </FormError>
       ) : null}
       <div>
         <Button type="submit" disabled={pending} data-testid="claim">

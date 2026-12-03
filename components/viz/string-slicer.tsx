@@ -74,7 +74,7 @@ export function StringSlicer() {
             value={word}
             maxLength={12}
             onChange={(event) => setWord(event.target.value)}
-            className="h-10 w-full border border-input bg-transparent px-3 font-mono text-small text-ink hover:border-control-hover"
+            className="h-10 w-full border border-input bg-transparent px-3 font-mono text-small text-ink"
           />
         </label>
         <Choice label="Take" options={["s[i]", "s[start:stop:step]"] as const} value={mode} onChange={setMode} />

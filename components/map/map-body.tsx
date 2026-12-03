@@ -15,7 +15,7 @@ export async function MapBody() {
   return (
     <div data-testid="map">
       <div className="mt-4 flex flex-wrap gap-2" data-testid="map-totals">
-        <Badge tone={mastered > 0 ? "strong" : "neutral"} icon={<CheckIcon size={14} className="size-3.5" />}>
+        <Badge tone={mastered > 0 ? "strong" : "neutral"} icon={<CheckIcon />}>
           {mastered} of {all.length} mastered
         </Badge>
         <Badge>

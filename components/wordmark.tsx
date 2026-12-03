@@ -9,7 +9,7 @@ export function Wordmark({ current = false }: { current?: boolean }) {
     <Link
       href="/"
       aria-current={current ? "page" : undefined}
-      className="font-mono text-mono-section text-ink uppercase transition-colors hover:text-ink-secondary"
+      className="font-mono text-mono-section text-ink uppercase"
     >
       Bedrock
     </Link>

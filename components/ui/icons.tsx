@@ -1,8 +1,10 @@
 import type { SVGProps } from "react";
 
 /**
- * Bedrock's line icons: 20 px grid, 1.5 px stroke, square caps.
- * Drawn for Bedrock; decorative by default (aria-hidden).
+ * Line icons: 1.5 px stroke, square caps; decorative by default (aria-hidden).
+ * Every icon Axiom also has is Axiom's own drawing on its 16 px grid
+ * (`Glyph`), so a chevron, tick or lock looks exactly as it does there.
+ * Icons Axiom has no need of are drawn for Bedrock on a 20 px grid.
  */
 type IconProps = SVGProps<SVGSVGElement> & { size?: number };
 
@@ -12,6 +14,26 @@ function Icon({ size = 20, children, ...props }: IconProps) {
       width={size}
       height={size}
       viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="square"
+      aria-hidden="true"
+      focusable="false"
+      {...props}
+    >
+      {children}
+    </svg>
+  );
+}
+
+/** Axiom's grid: 16 px, drawn at 16 px unless sized, as Axiom draws its icons. */
+function Glyph({ size = 16, children, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
       fill="none"
       stroke="currentColor"
       strokeWidth={1.5}
@@ -78,15 +100,15 @@ export const SearchIcon = (p: IconProps) => (
 );
 
 export const CloseIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="M5 5l10 10M15 5L5 15" />
-  </Icon>
+  <Glyph {...p}>
+    <path d="M4 4l8 8M12 4l-8 8" />
+  </Glyph>
 );
 
 export const ChevronRightIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="M8 5l5 5-5 5" />
-  </Icon>
+  <Glyph {...p}>
+    <path d="M6 3.5 10.5 8 6 12.5" />
+  </Glyph>
 );
 
 export const ChevronDownIcon = (p: IconProps) => (
@@ -96,15 +118,15 @@ export const ChevronDownIcon = (p: IconProps) => (
 );
 
 export const ArrowRightIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="M3.5 10h12M11 5.5l4.5 4.5-4.5 4.5" />
-  </Icon>
+  <Glyph {...p}>
+    <path d="M2.5 8h10M9 4.5 12.5 8 9 11.5" />
+  </Glyph>
 );
 
 export const CheckIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="M4 10.5l4 4 8-9" />
-  </Icon>
+  <Glyph {...p}>
+    <path d="M3 8.5 6.5 12 13 4.5" />
+  </Glyph>
 );
 
 export const PlayIcon = (p: IconProps) => (
@@ -139,24 +161,24 @@ export const StopIcon = (p: IconProps) => (
 );
 
 export const LockIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <rect x="4.25" y="8.75" width="11.5" height="8.5" />
-    <path d="M6.75 8.75v-2.5a3.25 3.25 0 0 1 6.5 0v2.5" />
-  </Icon>
+  <Glyph {...p}>
+    <path d="M3.5 7.5h9v6h-9z" />
+    <path d="M5.5 7.5V5.25a2.5 2.5 0 0 1 5 0V7.5" />
+  </Glyph>
 );
 
 export const ClockIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <circle cx="10" cy="10" r="7.25" />
-    <path d="M10 6v4.25l2.75 1.75" />
-  </Icon>
+  <Glyph {...p}>
+    <circle cx="8" cy="8" r="5.5" />
+    <path d="M8 5v3.25l2 1.25" />
+  </Glyph>
 );
 
 export const BookIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="M10 5.5c-1.5-1.25-4-1.75-7-1.75v12c3 0 5.5.5 7 1.75 1.5-1.25 4-1.75 7-1.75v-12c-3 0-5.5.5-7 1.75z" />
-    <path d="M10 5.5v11.75" />
-  </Icon>
+  <Glyph {...p}>
+    <path d="M8 4.5C6.5 3.25 4.5 3 2.5 3v9c2 0 4 .25 5.5 1.5 1.5-1.25 3.5-1.5 5.5-1.5V3c-2 0-4 .25-5.5 1.5Z" />
+    <path d="M8 4.5v9" />
+  </Glyph>
 );
 
 export const SignOutIcon = (p: IconProps) => (
@@ -166,8 +188,16 @@ export const SignOutIcon = (p: IconProps) => (
 );
 
 export const AlertIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="M10 3.5L17 16H3z" strokeLinejoin="miter" />
-    <path d="M10 8.5v3.5M10 13.75v.25" />
-  </Icon>
+  <Glyph {...p}>
+    <path d="M8 2.5 14 13H2L8 2.5Z" strokeLinejoin="miter" />
+    <path d="M8 6.5v3M8 11.25v.25" />
+  </Glyph>
+);
+
+/** Paused or idle: two bars in a circle, as Axiom draws it. */
+export const PauseIcon = (p: IconProps) => (
+  <Glyph {...p}>
+    <circle cx="8" cy="8" r="5.5" />
+    <path d="M6.75 6v4M9.25 6v4" />
+  </Glyph>
 );

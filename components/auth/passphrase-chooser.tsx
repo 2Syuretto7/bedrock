@@ -102,7 +102,8 @@ export function PassphraseChooser({ legend }: { legend: string }) {
 
   return (
     <fieldset className="flex flex-col gap-4">
-      <legend className="mb-4 text-small font-medium text-ink-secondary">{legend}</legend>
+      {/* Labelled as Axiom labels a passphrase and every field: mono capitals. */}
+      <legend className="mb-3 font-mono text-mono-label text-ink-faint uppercase">{legend}</legend>
 
       {usingOwn ? (
         <>
@@ -136,7 +137,7 @@ export function PassphraseChooser({ legend }: { legend: string }) {
           <output
             data-testid="generated-passphrase"
             aria-live="polite"
-            className="block min-h-20 border border-hairline bg-raised px-4 py-4 font-mono text-h5 break-words text-ink"
+            className="block border border-hairline bg-raised px-4 py-4 font-mono text-lead break-words text-ink"
           >
             {passphrase ?? "Making your passphrase"}
           </output>
@@ -159,7 +160,7 @@ export function PassphraseChooser({ legend }: { legend: string }) {
           name="saved"
           type="checkbox"
           required
-          className="mt-0.5 size-4 shrink-0 accent-accent-500"
+          className="mt-0.5 size-4 shrink-0 cursor-pointer appearance-none rounded-control border border-input bg-clip-content p-[3px] checked:border-focus checked:bg-focus"
         />
         <span>I have saved this passphrase in my password manager or notes.</span>
       </label>

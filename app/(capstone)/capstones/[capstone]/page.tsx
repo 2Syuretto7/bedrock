@@ -1,11 +1,13 @@
 import "katex/dist/katex.min.css";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { CapstoneWork, PROSE, type PartView, type ResultView } from "@/components/capstone/capstone-work";
-import { ArrowLink } from "@/components/ui/arrow-link";
-import { PageHeader, PageSection } from "@/components/ui/page";
+import { CapstoneWork, type PartView, type ResultView } from "@/components/capstone/capstone-work";
+import { PROSE } from "@/components/capstone/prose";
+import { Eyebrow } from "@/components/ui/eyebrow";
+import { SectionTitle } from "@/components/ui/page";
 import { CAPSTONES } from "@/content/capstones";
 import { isCodePart, type CapstoneSpec } from "@/content/capstones/types";
 import { CRITERIA } from "@/engine/assess/rubric";
@@ -68,13 +70,15 @@ async function Work({ capstone }: { capstone: CapstoneSpec }) {
 
   if (locked) {
     return (
-      <section className="flex flex-col items-start gap-4 border-t border-hairline py-10" data-testid="capstone-locked">
+      <section className="space-y-4 border-t border-hairline pt-8" data-testid="capstone-locked">
         <h2 className="text-section-title">Not open yet</h2>
         <p className="max-w-measure text-body text-ink-secondary">
           It opens once every idea it brings together is mastered. Still to master: {conceptTitles(notYet)}. Learn brings
           you here as soon as it opens.
         </p>
-        <ArrowLink href="/">Back to Learn</ArrowLink>
+        <Link href="/" className="inline-flex items-center gap-1 text-link underline-offset-4 hover:underline">
+          Back to Learn
+        </Link>
       </section>
     );
   }
@@ -151,20 +155,25 @@ export default async function CapstonePage({ params }: PageProps<"/capstones/[ca
   const capstone = openCapstone((await params).capstone);
   if (!capstone) notFound();
   return (
-    <article className="max-w-reading">
-      <PageHeader eyebrow={capstoneEyebrow(capstone)} title={capstone.title} description={capstone.dek} flush />
-      <p className="mt-4 pb-10 font-mono text-mono-label text-ink-faint uppercase" data-testid="capstone-meta">
-        {duration(capstone.minutes)} · {capstone.parts.length} parts · {marking(capstone)}
-      </p>
-      <PageSection title="The brief" id="brief">
+    <article className="mx-auto max-w-reading space-y-12">
+      <header className="space-y-4">
+        <Eyebrow>{capstoneEyebrow(capstone)}</Eyebrow>
+        <h1 className="text-h3 sm:text-h3-lg">{capstone.title}</h1>
+        <p className="max-w-measure text-lead text-ink-secondary">{capstone.dek}</p>
+        <p className="font-mono text-mono-label text-ink-faint uppercase" data-testid="capstone-meta">
+          {duration(capstone.minutes)} · {capstone.parts.length} parts · {marking(capstone)}
+        </p>
+      </header>
+      <section aria-labelledby="brief" className="border-t border-hairline pt-8">
+        <SectionTitle id="brief">The brief</SectionTitle>
         <div
-          className={`max-w-measure ${PROSE}`}
+          className={`mt-4 max-w-measure ${PROSE}`}
           data-testid="brief"
           // Rendered on the server by renderMarkdown, which escapes raw HTML.
           dangerouslySetInnerHTML={{ __html: renderMarkdown(capstone.brief) }}
         />
-      </PageSection>
-      <Suspense fallback={<p className="border-t border-hairline py-10 text-body text-ink-faint">Loading your capstone…</p>}>
+      </section>
+      <Suspense fallback={<p className="text-body text-ink-faint">Loading your capstone…</p>}>
         <Work capstone={capstone} />
       </Suspense>
     </article>

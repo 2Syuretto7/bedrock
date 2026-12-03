@@ -59,9 +59,9 @@ export function WrittenEditor({
           }
         }}
         placeholder="Write in words, with maths between dollar signs: $x^2 \ge 0$"
-        className="block min-h-40 w-full resize-y border border-input bg-transparent px-3 py-2.5 font-mono text-small text-ink transition-colors placeholder:text-ink-faint hover:border-control-hover aria-invalid:border-error"
+        className="block min-h-40 w-full resize-y border border-input bg-transparent px-3 py-2.5 font-mono text-small text-ink placeholder:text-disabled aria-invalid:border-error"
       />
-      <p id={hintId} className="text-small text-ink-faint">
+      <p id={hintId} className="text-caption text-ink-faint">
         One step to a line, with its reason. Maths between $ signs, such as $2k + 1$.
       </p>
       <section aria-label="Preview" className="border-t border-hairline pt-3">

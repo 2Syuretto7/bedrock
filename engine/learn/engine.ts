@@ -281,6 +281,29 @@ function milestone(s: LearnerSnapshot, capstone: EngineCapstone, mastered: boole
   };
 }
 
+/**
+ * The one lesson the home page's line says the next lesson builds on: the
+ * lesson just learnt when it teaches a prerequisite, and otherwise the
+ * prerequisite's lesson learnt most recently. Axiom's line names an idea a
+ * side because each of its lessons teaches one; Bedrock's teach several
+ * ideas, stated as sentences, so the line names a lesson, and only one,
+ * to stay one short line ("Arithmetic in Python: builds on Your first program").
+ */
+function buildsOnLesson(
+  graph: EngineGraph,
+  s: LearnerSnapshot,
+  pre: string[],
+  prev: EngineLesson | null,
+): EngineLesson | null {
+  const lessons = graph.lessons.filter((l) => l.teaches.some((c) => pre.includes(c)));
+  if (prev && lessons.includes(prev)) return prev;
+  const learnt = (l: EngineLesson) => {
+    const st = s.lessons.get(l.id);
+    return st ? (st.completedAt ?? st.startedAt).getTime() : -Infinity;
+  };
+  return lessons.reduce<EngineLesson | null>((best, l) => (!best || learnt(l) > learnt(best) ? l : best), null);
+}
+
 /** The lesson to teach next from those that can come next, with why. */
 function chooseLesson(
   graph: EngineGraph,
@@ -363,13 +386,9 @@ function chooseLesson(
   scored.sort((a, b) => b.total - a.total || a.order - b.order);
   const choice = scored[0].lesson;
   const pre = prerequisitesOf(graph, choice);
-  const opens = unlocks(graph, s, choice);
-  const builds = pre.length
-    ? `builds on ${listTitles(pre.map((p) => title(graph, p)))}`
-    : "where it all starts";
-  const line = opens.length
-    ? `${choice.title}: ${builds}, unlocks ${listTitles([...new Set(opens)].map((c) => title(graph, c)))}`
-    : `${choice.title}: ${builds}`;
+  const base = buildsOnLesson(graph, s, pre, prev);
+  const builds = base ? base.title : pre.length ? title(graph, pre[0]) : null;
+  const line = `${choice.title}: ${builds ? `builds on ${builds}` : "where it all starts"}`;
   const weak = pre.filter((p) => !isSolid(s.progress.get(p), s.now));
   return {
     action: "lesson",
