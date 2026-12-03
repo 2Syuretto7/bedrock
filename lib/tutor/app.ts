@@ -83,6 +83,14 @@ const KIND_LABEL: Record<string, string> = {
 const asked = (attrs: string, item: BankItem) =>
   `<question ${attrs} kind="${KIND_LABEL[item.question.kind] ?? item.question.kind}">\n${shownPrompt(item)}\n</question>`;
 
+/** A question's place as the page names it, as attributes: "Question 3 of 9", or "Question 3 again" in place of a shown solution. */
+function placeOf(label: string | undefined): string {
+  const [, word, n, of] = /^(Question|Review) (\d+) (?:of (\d+)|again)$/.exec(label ?? "") ?? [];
+  if (!word) return "";
+  const name = word === "Review" ? "review" : "number";
+  return of ? `${name}="${n}" of="${of}"` : `${name}="${n}" again="true"`;
+}
+
 /**
  * The lesson as the learner sees it now: its text with their questions in
  * place, numbered as the page numbers them, and the spaced review questions
@@ -102,13 +110,13 @@ async function bodyWithQuestions(
   const bySlot = new Map<string, string[]>();
   const after: string[] = [];
   own.forEach((i) => {
-    const block = asked(`label="${labels.get(i.instanceId)}"`, i.item);
+    const block = asked(placeOf(labels.get(i.instanceId)), i.item);
     if (i.slot && slots.includes(i.slot)) bySlot.set(i.slot, [...(bySlot.get(i.slot) ?? []), block]);
     else after.push(block);
   });
   const parts = [
     reviews.length
-      ? `Spaced review questions on earlier ideas, at the top of the page:\n\n${reviews.map((i) => asked(`label="${labels.get(i.instanceId)}"`, i.item)).join("\n\n")}`
+      ? `Spaced review questions on earlier ideas, at the top of the page:\n\n${reviews.map((i) => asked(placeOf(labels.get(i.instanceId)), i.item)).join("\n\n")}`
       : "",
     lessonTextWith(text, (slot) => bySlot.get(slot)?.join("\n\n") ?? null),
     after.length ? `More questions, after the lesson:\n\n${after.join("\n\n")}` : "",
