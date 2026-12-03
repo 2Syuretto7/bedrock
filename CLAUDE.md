@@ -23,11 +23,13 @@ A pull request merges only when all of these hold for its head commit:
 
 Run `node scripts/merge-gate.mjs <pr>` to see the gates, and `node scripts/merge-gate.mjs <pr> --merge --preview-healthy <sha>` to squash-merge once they pass. Never skip, disable or weaken a test to get green. After merging, confirm the production deployment is READY and healthy.
 
+CI runs in about six minutes: `Build and end-to-end` is green only when all six end-to-end machines pass (`.github/workflows/ci.yml`), and main skips a run whose code its pull request already tested (`scripts/already-tested.mjs`). When a pull request closes, `.github/workflows/preview-cleanup.yml` removes its Vercel previews, so Neon deletes their database branches (it needs the `VERCEL_TOKEN` repository secret).
+
 ## Commands
 
 - `npm run dev`: local development server.
 - `npm run check`: lint, typecheck and unit tests.
-- `npm run build && npm run test:e2e`: production build and Playwright at 375, 1024 and 1440 px. Locally, set `PW_CHANNEL=chrome` to use the installed Chrome.
+- `npm run build && npm run test:e2e`: production build and Playwright at 375, 1024 and 1440 px. Locally, set `PW_CHANNEL=chrome` to use the installed Chrome. CI splits the run between machines, each with its own local database, never a Neon branch: `E2E_PART=pages` with `--shard`, and `E2E_PART=account` for the capstones and account tests (`tests/e2e/support/parts.ts`). A new project after the three screen sizes belongs to the account part on its own.
 - `npm run db:generate`: write a SQL migration after changing `db/schema.ts`. Builds apply migrations (`scripts/migrate.mjs`); previews migrate only their own Neon branch, never production. A preview or local database that recorded a branch's migration before it was renumbered after main's catches up first (`db/catch-up.mjs`), so regenerate a migration after merging main rather than editing the old one. `npm run db:check` fails if the schema and migrations disagree.
 - End-to-end tests claim Bedrock afresh in a local database (`tests/e2e/auth.setup.ts`) and run signed in. The server needs `CLAIM_TOKEN_HASH` set to the SHA-256 of `E2E_CLAIM_CODE` (CI sets both). The `fresh` project (`tests/e2e/fresh.spec.ts`) then meets Bedrock as a new learner on the first lesson, before the three screen sizes run. Questions are served at random, so a test reads what was served, answer key and all, from the local database (`tests/e2e/support/practice.ts`), and each kind of test practises in lessons of its own at each size (`laneFor`), since a lesson has one set open at a time.
 
