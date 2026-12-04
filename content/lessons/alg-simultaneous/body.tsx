@@ -160,12 +160,12 @@ export default function Body() {
 
       <Next>
         <p>
-          <strong>Functions and graphs.</strong> Each linear equation in <Tex>{"x"}</Tex> and <Tex>{"y"}</Tex> is a
+          <strong className="font-medium">Functions and graphs.</strong> Each linear equation in <Tex>{"x"}</Tex> and <Tex>{"y"}</Tex> is a
           straight line, and the solution of a pair is the point where the two lines cross. A pair with no solution is
           two parallel lines; infinitely many is the same line twice.
         </p>
         <p>
-          <strong>Linear algebra.</strong> A model can have thousands of equations in thousands of unknowns. Gaussian
+          <strong className="font-medium">Linear algebra.</strong> A model can have thousands of equations in thousands of unknowns. Gaussian
           elimination, the workhorse for solving them, is the elimination you did here, organised so that a computer can
           do it, and matrices are the notation that keeps it tidy.
         </p>

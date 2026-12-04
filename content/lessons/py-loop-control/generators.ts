@@ -171,15 +171,16 @@ const templates: Generator[] = [
     slot: "lc-any",
     make(rng) {
       const text = rng.pick([`${rng.pick(WORDS)}${rng.int(0, 99)}`, rng.pick(WORDS), `${rng.pick(WORDS)} ${rng.pick(WORDS)}`]);
+      const letter = rng.pick(["z", "x", "e", "q"]);
       const kind = rng.pick([
-        { test: "ch.isdigit()", ok: (c: string) => /[0-9]/.test(c), name: "has_digit", what: "a digit" },
-        { test: 'ch == " "', ok: (c: string) => c === " ", name: "has_space", what: "a space" },
-        { test: `ch == "${rng.pick(["z", "x", "e", "q"])}"`, ok: null, name: "found", what: "that letter" },
+        { test: "ch.isdigit()", ok: (c: string) => /[0-9]/.test(c), name: "has_digit", what: "a digit", none: "no digit" },
+        { test: 'ch == " "', ok: (c: string) => c === " ", name: "has_space", what: "a space", none: "no space" },
+        { test: `ch == "${letter}"`, ok: null, name: "found", what: `the letter ${letter}`, none: `no ${letter}` },
       ]);
       const ok = kind.ok ?? ((c: string) => c === kind.test.slice(7, 8));
       const any = text.split("").some(ok);
       const item = output(lines([`text = "${text}"`, `${kind.name} = False`, "for ch in text:", `    if ${kind.test}:`, `        ${kind.name} = True`, "        break", `print(${kind.name})`]), any ? "True" : "False", {
-        explanation: `${kind.name} starts False, the answer if nothing matches. ${any ? `The text holds ${kind.what}, so it becomes True and the loop stops there.` : `The text holds no ${kind.what.replace(/^an? |^that /, "")}, so it stays False.`}`,
+        explanation: `${kind.name} starts False, the answer if nothing matches. ${any ? `The text holds ${kind.what}, so it becomes True and the loop stops there.` : `The text holds ${kind.none}, so it stays False.`}`,
         hints: [`Does the text hold ${kind.what}?`, `What does ${kind.name} start as, and when does it change?`],
       });
       return { ...item, wrong: any ? ["False", "None", "1"] : ["True", "None", "0"] };

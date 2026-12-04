@@ -194,12 +194,12 @@ export default function Body() {
 
       <Next>
         <p>
-          <strong>Formulas and inequalities.</strong> A formula is an equation with several letters, and the same moves
+          <strong className="font-medium">Formulas and inequalities.</strong> A formula is an equation with several letters, and the same moves
           rearrange it to give any one of them. An inequality is an equation&rsquo;s cousin, with one twist when you
           multiply by a negative number.
         </p>
         <p>
-          <strong>Simultaneous equations.</strong> Problems with two unknowns need two equations, solved together. The
+          <strong className="font-medium">Simultaneous equations.</strong> Problems with two unknowns need two equations, solved together. The
           method builds directly on this one: turn the pair into a single linear equation, and solve that.
         </p>
       </Next>

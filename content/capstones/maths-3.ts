@@ -59,12 +59,12 @@ export const maths3: CapstoneSpec = {
           },
           {
             criterion: "conclusion",
-            guide: "States that the difference is always a multiple of $8$, and settles the second claim with one difference equal to $8$, such as $3^2 - 1^2 = 8$: a number that divides every difference divides $8$. Leaving the second claim out scores 1.",
+            guide: "States that the difference is always a multiple of $8$, and settles the second claim with one difference equal to $8$, such as $3^2 - 1^2 = 8$: a number that divides every difference divides $8$. Leaving the second claim out scores 0.",
           },
         ],
       },
       solution: [
-        "Two consecutive odd numbers differ by $2$, so they can be written $2n - 1$ and $2n + 1$ for a whole number $n$.",
+        "Two consecutive odd numbers differ by $2$, so they can be written $2n - 1$ and $2n + 1$ for a whole number $n \\geq 1$.",
         "By the difference of two squares, $(2n + 1)^2 - (2n - 1)^2 = \\big((2n + 1) - (2n - 1)\\big)\\big((2n + 1) + (2n - 1)\\big)$.",
         "The first bracket is $2$ and the second is $4n$, so the difference is $8n$.",
         "Since $n$ is a whole number, $8n$ is a multiple of $8$.",
@@ -90,7 +90,7 @@ export const maths3: CapstoneSpec = {
             "By the difference of two squares, $(2n + 1)^2 - (2n - 1)^2 = 2 \\times 4n = 8n$.",
             "So the difference is always a multiple of $8$.",
           ].join("\n"),
-          scores: { definitions: 2, justified: 2, conclusion: 1 },
+          scores: { definitions: 2, justified: 2, conclusion: 0 },
           failsAt: null,
         },
         {
@@ -113,7 +113,7 @@ export const maths3: CapstoneSpec = {
       id: "pens",
       title: "Pens and notebooks",
       prompt:
-        "Pens cost Rs $12$ each and notebooks Rs $30$ each. Meera buys $5$ more pens than notebooks and spends Rs $312$. Form an equation, solve it, and prove that there is only one number of notebooks she could have bought. Then prove that no purchase of the same kind, $5$ more pens than notebooks, costs exactly Rs $300$.",
+        "Pens cost ₹12 each and notebooks ₹30 each. Meera buys $5$ more pens than notebooks and spends ₹312. Form an equation, solve it, and prove that there is only one number of notebooks she could have bought. Then prove that no purchase of the same kind, $5$ more pens than notebooks, costs exactly ₹300.",
       answer: {
         kind: "written",
         genre: "proof",
@@ -125,12 +125,12 @@ export const maths3: CapstoneSpec = {
           },
           {
             criterion: "justified",
-            guide: "Solves $42n + 60 = 312$ by doing the same to both sides, says why $n = 6$ is the only solution (any solution must pass through the same steps, or each step can be undone), and checks that $6$ notebooks and $11$ pens cost $312$. For Rs $300$, finds $n = \\frac{40}{7}$ and says why that rules it out: a number of notebooks is a whole number. Finding $n = 6$ with no word on why it is the only one scores 1.",
+            guide: "Solves $42n + 60 = 312$ by doing the same to both sides, says why $n = 6$ is the only solution (any solution must pass through the same steps, or each step can be undone), and checks that $6$ notebooks and $11$ pens cost $312$. For ₹300, finds $n = \\frac{40}{7}$ and says why that rules it out: a number of notebooks is a whole number. Finding $n = 6$ with no word on why it is the only one scores 1.",
             concepts: ["alg.linear-equations"],
           },
           {
             criterion: "conclusion",
-            guide: "States both results: $6$ notebooks and $11$ pens is the only possibility, and no such purchase costs exactly Rs $300$.",
+            guide: "States both results: $6$ notebooks and $11$ pens is the only possibility, and no such purchase costs exactly ₹300.",
           },
         ],
       },
@@ -139,8 +139,8 @@ export const maths3: CapstoneSpec = {
         "The cost in rupees is $30n + 12(n + 5) = 30n + 12n + 60 = 42n + 60$.",
         "So $42n + 60 = 312$. Taking $60$ from both sides gives $42n = 252$, and dividing both sides by $42$ gives $n = 6$.",
         "Every solution of the equation passes through these steps, so every solution has $n = 6$: there is only one. And $n = 6$ works: $6$ notebooks and $11$ pens cost $180 + 132 = 312$.",
-        "For Rs $300$, the same steps give $42n = 240$, so $n = \\frac{240}{42} = \\frac{40}{7}$.",
-        "$\\frac{40}{7}$ is not a whole number, since $7$ does not divide $40$, and a number of notebooks is whole, so no such purchase costs exactly Rs $300$.",
+        "For ₹300, the same steps give $42n = 240$, so $n = \\frac{240}{42} = \\frac{40}{7}$.",
+        "$\\frac{40}{7}$ is not a whole number, since $7$ does not divide $40$, and a number of notebooks is whole, so no such purchase costs exactly ₹300.",
       ].join("\n"),
       anchors: [
         {
@@ -150,15 +150,15 @@ export const maths3: CapstoneSpec = {
             "The cost is $30n + 12(n + 5) = 42n + 60$.",
             "$42n + 60 = 312$, so $42n = 252$ and $n = 6$, taking $60$ from both sides and then dividing both by $42$.",
             "Any solution must reach $n = 6$ by these steps, so it is the only one; and $6$ notebooks and $11$ pens cost $180 + 132 = 312$.",
-            "For Rs $300$, the same steps give $42n = 240$, so $n = \\frac{40}{7}$, which is not a whole number.",
-            "A number of notebooks must be whole, so Rs $300$ is impossible.",
+            "For ₹300, the same steps give $42n = 240$, so $n = \\frac{40}{7}$, which is not a whole number.",
+            "A number of notebooks must be whole, so ₹300 is impossible.",
           ].join("\n"),
           scores: { strategy: 2, justified: 2, conclusion: 2 },
           failsAt: null,
         },
         {
           label: "trial and error",
-          answer: "Try $5$ notebooks: $150 + 120 = 270$. Try $6$: $180 + 132 = 312$.\nSo she bought $6$ notebooks and $11$ pens.\nRs $300$ did not come up in my tries, so it is impossible.",
+          answer: "Try $5$ notebooks: $150 + 120 = 270$. Try $6$: $180 + 132 = 312$.\nSo she bought $6$ notebooks and $11$ pens.\n₹300 did not come up in my tries, so it is impossible.",
           scores: { strategy: 0, justified: 0, conclusion: 1 },
           failsAt: 3,
           failure: "quantifier-slip",
@@ -316,7 +316,7 @@ export const maths3: CapstoneSpec = {
         {
           label: "a picture",
           answer: "The lines $x + 2y = 4$ and $3x + ky = 12$ both pass through $(4, 0)$.\nTwo lines cross at one point, so there is one solution.\nWhen $k = 6$ they are the same line.",
-          scores: { strategy: 1, justified: 0, cases: 1, conclusion: 1 },
+          scores: { strategy: 0, justified: 0, cases: 1, conclusion: 1 },
           failsAt: 2,
           failure: "unjustified-step",
         },

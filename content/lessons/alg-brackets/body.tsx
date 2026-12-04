@@ -171,11 +171,11 @@ export default function Body() {
 
       <Next>
         <p>
-          <strong>Equations.</strong> Many equations come with brackets, and the first move in solving them is to
+          <strong className="font-medium">Equations.</strong> Many equations come with brackets, and the first move in solving them is to
           expand. After that, collecting like terms and doing the same to both sides finishes the job.
         </p>
         <p>
-          <strong>Quadratics, in Functions and graphs.</strong> Expanding two brackets gives an expression with an{" "}
+          <strong className="font-medium">Quadratics, in Functions and graphs.</strong> Expanding two brackets gives an expression with an{" "}
           <Tex>{"x^2"}</Tex> term. Factorising one back into two brackets is how you find where its graph crosses the
           axis, and the difference of two squares is the first case of it.
         </p>

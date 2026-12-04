@@ -115,9 +115,9 @@ while d * d <= n:
     d = d + 1
 print(prime, d)`}</CodeBlock>
         <p>
-          The primes lesson showed that a number with a divisor has one no bigger than its square root, so the loop
-          stops once d × d passes n. For 221 it finds 13, since 13 × 17 = 221, and prints <Code>False 13</Code>. For a
-          prime, every d fails and the answer stays True.
+          The primes lesson showed that a number that is not prime has a divisor other than 1 no bigger than its square
+          root, so the loop stops once d × d passes n. For 221 it finds 13, since 13 × 17 = 221, and prints{" "}
+          <Code>False 13</Code>. For a prime, every d fails and the answer stays True.
         </p>
       </Example>
       <Slot id="lc-any" />

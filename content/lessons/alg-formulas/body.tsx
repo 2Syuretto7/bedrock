@@ -124,8 +124,8 @@ export default function Body() {
       </Interactive>
       <Example name="Two inequalities">
         <p>
-          <Tex>{"3x - 5 < 13"}</Tex>: add 5, <Tex>{"3x < 18"}</Tex>; divide by 3, <Tex>{"x < 6"}</Tex>. The largest whole
-          number that works is 5.
+          <Tex>{"3x - 5 < 13"}</Tex>: add 5, <Tex>{"3x < 18"}</Tex>; divide by 3, <Tex>{"x < 6"}</Tex>. The largest
+          integer that works is 5.
         </p>
         <p>
           <Tex>{"5 - 3x \\leq 11"}</Tex>: take 5, <Tex>{"-3x \\leq 6"}</Tex>; divide by <Tex>{"-3"}</Tex> and turn the
@@ -149,8 +149,8 @@ export default function Body() {
       <Slot id="in-flip" />
       <p>
         Two inequalities at once, such as <Tex>{"-3 < 2x + 1 \\leq 9"}</Tex>, are solved together by doing the same to
-        all three parts: take 1, <Tex>{"-4 < 2x \\leq 8"}</Tex>; divide by 2, <Tex>{"-2 < x \\leq 4"}</Tex>. The whole
-        numbers in it are <Tex>{"-1, 0, 1, 2, 3"}</Tex> and 4: six of them, since <Tex>{"-2"}</Tex> is left out and 4 is
+        all three parts: take 1, <Tex>{"-4 < 2x \\leq 8"}</Tex>; divide by 2, <Tex>{"-2 < x \\leq 4"}</Tex>. The integers
+        in it are <Tex>{"-1, 0, 1, 2, 3"}</Tex> and 4: six of them, since <Tex>{"-2"}</Tex> is left out and 4 is
         let in.
       </p>
       <Gap>
@@ -162,7 +162,7 @@ export default function Body() {
       </Gap>
       <Slot id="in-double" />
       <p>
-        In Python, a <Code>for</Code> loop with an <Code>if</Code> can count the whole numbers in a range that satisfy an
+        In Python, a <Code>for</Code> loop with an <Code>if</Code> can count the integers in a range that satisfy an
         inequality, and <Code>break</Code> can stop at the first one. Solving it by algebra first tells you what the loop
         should find.
       </p>
@@ -170,11 +170,11 @@ export default function Body() {
 
       <Next>
         <p>
-          <strong>Simultaneous equations.</strong> Rearranging one equation to make a letter its subject is the first
+          <strong className="font-medium">Simultaneous equations.</strong> Rearranging one equation to make a letter its subject is the first
           step of solving two equations together by substitution.
         </p>
         <p>
-          <strong>Optimisation, later on.</strong> Inequalities describe limits, such as a budget or a capacity. Much of
+          <strong className="font-medium">Optimisation, later on.</strong> Inequalities describe limits, such as a budget or a capacity. Much of
           optimisation, including how a model is trained within constraints, is finding the best point that satisfies a
           set of inequalities.
         </p>

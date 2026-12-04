@@ -282,7 +282,7 @@ while n <= 4:
     mode: "reasoning",
     difficulty: 0.5,
     slot: "br-factor",
-    prompt: "Factorise $24a^2b - 36ab^2$ fully. What goes in front of the bracket?",
+    prompt: "Factorise $24a^2b - 36ab^2$ fully. What is the highest common factor that goes in front of the bracket?",
     question: { kind: "expression" },
     key: { kind: "expression", expected: "12ab" },
     explanation: "The highest common factor of 24 and 36 is 12. Both terms contain at least one a and at least one b, so the factor is 12ab, and 24a²b − 36ab² = 12ab(2a − 3b).",
@@ -365,7 +365,7 @@ print(6 * x ** 2 - 9 * x, 3 * x * (2 * x - 3))
       anchors: [
         {
           label: "complete",
-          answer: ["The numbers are $n$ to $n + 4$.", "They add to $5n + 10 = 5(n + 2)$.", "So the sum is a multiple of 5."].join("\n"),
+          answer: ["The numbers are $n$ to $n + 4$, for a whole number $n$.", "They add to $5n + 10 = 5(n + 2)$.", "$n + 2$ is a whole number, so the sum is a multiple of 5."].join("\n"),
           scores: { strategy: 2, justified: 2, conclusion: 2 },
           failsAt: null,
         },

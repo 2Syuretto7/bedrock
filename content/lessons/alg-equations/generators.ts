@@ -76,7 +76,7 @@ const templates: Generator[] = [
       const denominator = p - r;
       const answer = fraction(numerator, denominator);
       const right = r === 1 ? `(${texSpaced([[1, x], [s, ""]])})` : `${r}(${texSpaced([[1, x], [s, ""]])})`;
-      return expression(`Solve $${p}(${texSpaced([[1, x], [q, ""]])}) = ${right}$. Give $${x}$ exactly, as a whole number or a fraction.`, answer, {
+      return expression(`Solve $${p}(${texSpaced([[1, x], [q, ""]])}) = ${right}$. Give $${x}$ exactly, as an integer or a fraction.`, answer, {
         explanation: `Expand: ${plain(texSpaced([[p, x], [p * q, ""]]))} = ${plain(texSpaced([[r, x], [r * s, ""]]))}. Gather the ${x} terms on one side and the numbers on the other: ${plain(tex([[p - r, x]]))} = ${plain(String(numerator))}, so ${x} = ${plain(String(numerator))} ÷ ${plain(String(denominator))}.`,
         hints: ["Expand both brackets first.", "The answer need not be a whole number."],
         check: `__import__("fractions").Fraction(${numerator}, ${denominator})`,
@@ -166,7 +166,8 @@ const templates: Generator[] = [
         ["A father", "his daughter", "he"],
       ]);
       const k = rng.int(3, 6);
-      const b = rng.int(3, 12);
+      // The older one is b(2k − 2) when the years have passed: keep that at 80 or under.
+      const b = rng.int(3, Math.min(12, Math.floor(80 / (2 * k - 2))));
       const t = b * (k - 2);
       const them = older.startsWith("A ") ? older.toLowerCase() : older;
       return number(

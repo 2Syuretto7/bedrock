@@ -313,21 +313,21 @@ print(f"Smallest factor of {n}: {factor}")
     question: {
       kind: "code",
       fileName: "first_vowel.py",
-      starterCode: `word = "rhythm"
+      starterCode: `word = "stratum"
 `,
       tests: `def test_word_unchanged():
-    expect_equal(word, "rhythm")
+    expect_equal(word, "stratum")
 
 
 def test_first_vowel():
-    expect_equal(first_vowel, None)
+    expect_equal(first_vowel, "a")
 
 
 def test_line():
-    expect_equal(output(), "None\\n")
+    expect_equal(output(), "a\\n")
 `,
     },
-    solution: `word = "rhythm"
+    solution: `word = "stratum"
 first_vowel = None
 for ch in word:
     if ch in "aeiou":

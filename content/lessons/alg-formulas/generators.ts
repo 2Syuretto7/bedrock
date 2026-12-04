@@ -28,7 +28,7 @@ const holds = (left: number, sign: Sign, right: number) =>
   sign === "<" ? left < right : sign === "<=" ? left <= right : sign === ">" ? left > right : left >= right;
 const turned: Record<Sign, Sign> = { "<": ">", "<=": ">=", ">": "<", ">=": "<=" };
 const words: Record<Sign, string> = { "<": "<", "<=": "≤", ">": ">", ">=": "≥" };
-const WHOLE = Array.from({ length: 201 }, (_, k) => k - 100);
+const INTEGERS = Array.from({ length: 201 }, (_, k) => k - 100);
 
 const templates: Generator[] = [
   // Changing the subject.
@@ -142,13 +142,13 @@ const templates: Generator[] = [
       const b = nonZero(rng, -15, 15);
       const c = rng.int(-20, 30);
       const sign = rng.pick(["<", "<=", ">", ">="] as const);
-      const solutions = WHOLE.filter((x) => holds(a * x + b, sign, c));
+      const solutions = INTEGERS.filter((x) => holds(a * x + b, sign, c));
       // Solutions run off one end: ask for the end they stop at.
       const upward = solutions.includes(100);
       const answer = upward ? Math.min(...solutions) : Math.max(...solutions);
       const flipped = a < 0 ? turned[sign] : sign;
-      const item = number(`What is the ${upward ? "smallest" : "largest"} whole number $x$ for which $${a}x ${b < 0 ? "-" : "+"} ${Math.abs(b)} ${signs[sign]} ${c}$?`, answer, {
-        explanation: `${b < 0 ? `Add ${-b} to` : `Take ${b} from`} both sides: ${plain(String(a))}x ${words[sign]} ${plain(String(c - b))}. Divide by ${plain(String(a))}${a < 0 ? ", turning the sign round" : ""}: x ${words[flipped]} ${plain(String(Math.round(((c - b) / a) * 100) / 100))}. The ${upward ? "smallest" : "largest"} whole number that fits is ${plain(String(answer))}.`,
+      const item = number(`What is the ${upward ? "smallest" : "largest"} integer $x$ for which $${a}x ${b < 0 ? "-" : "+"} ${Math.abs(b)} ${signs[sign]} ${c}$?`, answer, {
+        explanation: `${b < 0 ? `Add ${-b} to` : `Take ${b} from`} both sides: ${plain(String(a))}x ${words[sign]} ${plain(String(c - b))}. Divide by ${plain(String(a))}${a < 0 ? ", turning the sign round" : ""}: x ${words[flipped]} ${plain(String(Math.round(((c - b) / a) * 100) / 100))}. The ${upward ? "smallest" : "largest"} integer that fits is ${plain(String(answer))}.`,
         hints: [a < 0 ? "Dividing by a negative number turns the sign round." : "Solve it as you would an equation, keeping the sign.", "Is the boundary itself allowed?"],
         check: `${upward ? "min" : "max"}(x for x in range(-100, 101) if ${a}*x + (${b}) ${sign} ${c})`,
       });
@@ -171,9 +171,9 @@ const templates: Generator[] = [
         ["<=", "<="],
         ["<", "<"],
       ] as const);
-      const count = WHOLE.filter((x) => holds(low, left, a * x + b) && holds(a * x + b, right, high)).length;
-      const item = number(`How many whole numbers $x$ satisfy $${low} ${signs[left]} ${a}x ${b < 0 ? "-" : "+"} ${Math.abs(b)} ${signs[right]} ${high}$?`.replace(" + 0 ", " "), count, {
-        explanation: `Take ${plain(String(b))} from all three parts and divide all three by ${a}: ${plain(String(Math.round(((low - b) / a) * 100) / 100))} ${words[left]} x ${words[right]} ${plain(String(Math.round(((high - b) / a) * 100) / 100))}. Count the whole numbers in that stretch, watching which ends are let in: there are ${count}.`,
+      const count = INTEGERS.filter((x) => holds(low, left, a * x + b) && holds(a * x + b, right, high)).length;
+      const item = number(`How many integers $x$ satisfy $${low} ${signs[left]} ${a}x ${b < 0 ? "-" : "+"} ${Math.abs(b)} ${signs[right]} ${high}$?`.replace(" + 0 ", " "), count, {
+        explanation: `${b > 0 ? `Take ${b} from all three parts and divide` : b < 0 ? `Add ${-b} to all three parts and divide` : "Divide"} all three by ${a}:${plain(String(Math.round(((low - b) / a) * 100) / 100))} ${words[left]} x ${words[right]} ${plain(String(Math.round(((high - b) / a) * 100) / 100))}. Count the integers in that stretch, watching which ends are let in: there are ${count}.`,
         hints: ["Do the same to all three parts.", "Which ends are included, ≤, and which are not, <?"],
         check: `len([x for x in range(-100, 101) if ${low} ${left} ${a}*x + (${b}) ${right} ${high}])`,
       });
@@ -191,12 +191,12 @@ const templates: Generator[] = [
       const b = nonZero(rng, -15, 15);
       const d = nonZero(rng, -15, 15);
       const sign = rng.pick(["<", "<=", ">", ">="] as const);
-      const solutions = WHOLE.filter((x) => holds(a * x + b, sign, c * x + d));
+      const solutions = INTEGERS.filter((x) => holds(a * x + b, sign, c * x + d));
       const upward = solutions.includes(100);
       const answer = upward ? Math.min(...solutions) : Math.max(...solutions);
       const side = (k: number, m: number) => `${k === 1 ? "" : k}x ${m < 0 ? "-" : "+"} ${Math.abs(m)}`;
-      return number(`What is the ${upward ? "smallest" : "largest"} whole number $x$ for which $${side(a, b)} ${signs[sign]} ${side(c, d)}$?`, answer, {
-        explanation: `Gather the x terms on one side and the numbers on the other. If that means dividing by a negative number, turn the sign round. Then find the ${upward ? "smallest" : "largest"} whole number on the right side of the boundary: ${plain(String(answer))}.`,
+      return number(`What is the ${upward ? "smallest" : "largest"} integer $x$ for which $${side(a, b)} ${signs[sign]} ${side(c, d)}$?`, answer, {
+        explanation: `Gather the x terms on one side and the numbers on the other. If that means dividing by a negative number, turn the sign round. Then find the ${upward ? "smallest" : "largest"} integer on the right side of the boundary: ${plain(String(answer))}.`,
         hints: ["Take the smaller multiple of x from both sides, so you never divide by a negative.", "Is the boundary itself allowed?"],
         check: `${upward ? "min" : "max"}(x for x in range(-100, 101) if ${a}*x + (${b}) ${sign} ${c}*x + (${d}))`,
       });

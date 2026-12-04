@@ -23,13 +23,13 @@ export const python3: CapstoneSpec = {
     "py.loop-counting",
   ],
   minutes: 75,
-  dek: "Price electricity in slabs, follow a number all the way down to 1, read a sensor that misses readings, and find the number with the most divisors.",
+  dek: "Price electricity in slabs, count the months to a savings goal, read a sensor that misses readings, and find the number with the most divisors.",
   brief: [
     "This mini-capstone closes Python 3. It asks you to write, unaided, four small programs that use what the module taught: choosing a path with if, elif and else, repeating with while and for, counting with range, skipping with continue, stopping early with break, searching, and loops inside loops.",
     "There are four parts:",
     [
       "1. **A bill in slabs.** if, elif and else, inside a for loop over a range.",
-      "2. **Down to 1.** A while loop that cannot know in advance how long it will run, with a counter and a record kept as it goes.",
+      "2. **Saving up.** A while loop that cannot know in advance how long it will run, with running totals kept as it goes.",
       "3. **A sensor with gaps.** continue to skip what is missing, a running total, the best so far, and break at the first match.",
       "4. **The most divisors.** A loop inside a loop, and a count of how many times the inner one ran.",
     ].join("\n"),
@@ -95,52 +95,52 @@ for units in range(0, 401, 50):
 `,
     },
     {
-      id: "down",
-      title: "Down to 1",
+      id: "saving",
+      title: "Saving up",
       prompt: [
-        "Start from `start` and repeat one rule: halve the number when it is even, and otherwise multiply it by 3 and add 1. Nobody has proved that every start reaches 1, but 27 does. With a while loop, follow it until it reaches 1, keeping `steps`, the number of times the rule was applied, and `highest`, the largest number met on the way. Leave the number you end on in `n`. Then print:",
-        "```\n27 reaches 1 in 111 steps, peaking at 9232.\n```",
-        "Work everything out from `start`: a different start should give its own line. Keep the numbers whole, with `//` for halving.",
+        "Priya saves `first` rupees in her first month, and each month after that she saves `rise` rupees more than the month before. With a while loop, find how many months it takes for her savings to reach at least `goal`. Keep `months`, the number of months, `total`, what she has saved by then, and `last_saving`, what she saved in the last of those months. Then print:",
+        "```\nRs 21000 saved in 21 months. The last month's saving was Rs 1500.\n```",
+        "Work everything out from the three amounts: different amounts should give their own line.",
       ].join("\n\n"),
       answer: {
         kind: "code",
-        fileName: "down.py",
-        starterCode: `# Where the journey begins.
-start = 27
+        fileName: "saving.py",
+        starterCode: `# What Priya saves, in rupees.
+first = 500
+rise = 50
+goal = 20000
 `,
-        tests: `def test_start_unchanged():
-    expect_equal(start, 27)
+        tests: `def test_amounts_unchanged():
+    expect_equal((first, rise, goal), (500, 50, 20000))
 
 
-def test_end():
-    expect_equal(n, 1)
-    expect_equal(type(n), int)
+def test_months_and_total():
+    expect_equal((months, total), (21, 21000))
 
 
-def test_steps_and_highest():
-    expect_equal((steps, highest), (111, 9232))
+def test_last_saving():
+    expect_equal(last_saving, 1500)
 
 
 def test_line():
-    expect_equal(output(), "27 reaches 1 in 111 steps, peaking at 9232.\\n")
+    expect_equal(output(), "Rs 21000 saved in 21 months. The last month's saving was Rs 1500.\\n")
 `,
-        concepts: ["py.while", "py.accumulator", "py.if"],
+        concepts: ["py.while", "py.accumulator"],
       },
-      solution: `# Where the journey begins.
-start = 27
+      solution: `# What Priya saves, in rupees.
+first = 500
+rise = 50
+goal = 20000
 
-n = start
-steps = 0
-highest = n
-while n != 1:
-    if n % 2 == 0:
-        n = n // 2
-    else:
-        n = 3 * n + 1
-    steps = steps + 1
-    if n > highest:
-        highest = n
-print(f"{start} reaches 1 in {steps} steps, peaking at {highest}.")
+months = 0
+total = 0
+saving = first
+while total < goal:
+    total = total + saving
+    last_saving = saving
+    saving = saving + rise
+    months = months + 1
+print(f"Rs {total} saved in {months} months. The last month's saving was Rs {last_saving}.")
 `,
     },
     {

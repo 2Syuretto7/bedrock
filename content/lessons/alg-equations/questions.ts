@@ -186,7 +186,7 @@ print(x)
           label: "one example",
           answer: "Take $2x + 1 = x + 4$. Then $x = 3$, and that is the only answer.\nSo the equation has exactly one solution.",
           scores: { justified: 0, cases: 0, conclusion: 0 },
-          failsAt: 1,
+          failsAt: 2,
           failure: "quantifier-slip",
         },
       ],

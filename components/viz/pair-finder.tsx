@@ -17,10 +17,10 @@ const eq = (text: string, left: (x: number, y: number) => number, right: number)
 });
 
 const PAIRS: Record<string, Pair> = {
-  "x + y = 7 and x − y = 1": {
-    first: eq("x + y = 7", (x, y) => x + y, 7),
-    second: eq("x − y = 1", (x, y) => x - y, 1),
-    about: "Each equation alone has many whole-number solutions, in a line across the grid. The lines cross once, at (4, 3): the one pair that solves both.",
+  "x + y = 8 and x − y = 2": {
+    first: eq("x + y = 8", (x, y) => x + y, 8),
+    second: eq("x − y = 2", (x, y) => x - y, 2),
+    about: "Each equation alone has many whole-number solutions, in a line across the grid. The lines cross once, at (5, 3): the one pair that solves both.",
   },
   "2x + y = 10 and x + 3y = 15": {
     first: eq("2x + y = 10", (x, y) => 2 * x + y, 10),
@@ -51,7 +51,7 @@ const CELL = 26;
  */
 export function PairFinder() {
   const [x, setX] = useState(2);
-  const [y, setY] = useState(5);
+  const [y, setY] = useState(6);
   const [name, setName] = useState<Name>(NAMES[0]);
   const { first, second, about } = PAIRS[name];
   const one = first.holds(x, y);

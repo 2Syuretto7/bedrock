@@ -28,13 +28,14 @@ export default function Body() {
     print(ch, "is a letter")`}</CodeBlock>
         <p>
           This prints three lines: <Code>G is a letter</Code>, then the same for P and U. The name <Code>ch</Code> is an
-          ordinary variable, set by the loop; any name will do.
+          ordinary variable, set by the loop; any name will do. When the loop ends, <Code>ch</Code> keeps the last value
+          it was given, here <Code>{`"U"`}</Code>.
         </p>
       </Example>
       <Slot id="for-chars" />
       <p>
-        The accumulator pattern works just as it did with while, and reads better. Here is the vowel count from the last
-        lesson again, with nothing to go wrong in the counting:
+        The accumulator pattern works just as it did with while, and reads better. Here is a vowel count written with
+        for, with nothing to go wrong in the counting:
       </p>
       <CodeBlock>{`count = 0
 for letter in "education":
@@ -130,7 +131,8 @@ print(shout)`}</CodeBlock>
         <p>
           In a for loop, Python sets the loop variable afresh at the start of every pass. Changing it inside the body
           changes it for the rest of that pass only; it does not skip ahead or go back. A while loop is different: there,
-          the counter is yours, and changing it changes the loop.
+          the counter is yours, and changing it changes the loop. After a for loop ends, its variable keeps the last value
+          it was given.
         </p>
       </Gap>
       <Slot id="for-loopvar" />

@@ -147,8 +147,8 @@ print(3 * x - y, x ** 2 + 2 * x * y, -x ** 2)
         {
           label: "complete",
           answer: [
-            "Call the numbers $n$, $n + 1$, $n + 2$, $n + 3$.",
-            "Their sum is $4n + 6 = 4(n + 1) + 2$.",
+            "Call the numbers $n$, $n + 1$, $n + 2$, $n + 3$, for a whole number $n$.",
+            "Their sum is $4n + 6 = 4(n + 1) + 2$, and $n + 1$ is a whole number.",
             "That leaves remainder 2 on dividing by 4, so it is never a multiple of 4.",
           ].join("\n"),
           scores: { strategy: 2, justified: 2, conclusion: 2 },

@@ -70,8 +70,8 @@ print(n)`}</CodeBlock>
       </Theorem>
       <Proof>
         <p>
-          Say the number starts at N. Each pass takes at least 1 off it, so after N passes it would be at most 0, and
-          one more pass would take it below 0, which cannot happen. So the loop makes at most N + 1 passes, and stops.
+          Say the number starts at N. Each pass takes at least 1 off it, so after k passes it is at most N − k. It can
+          never be negative, so N − k is at least 0 and k is at most N. So the loop makes at most N passes, and stops.
         </p>
       </Proof>
       <p>

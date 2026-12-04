@@ -186,12 +186,12 @@ export default function Body() {
 
       <Next>
         <p>
-          <strong>Brackets.</strong> Expanding a bracket, and putting one back by factorising, are the distributive law
+          <strong className="font-medium">Brackets.</strong> Expanding a bracket, and putting one back by factorising, are the distributive law
           used on expressions. Together with collecting like terms they are the moves for rewriting any expression into
           the form you need.
         </p>
         <p>
-          <strong>Equations.</strong> An expression has a value for every number; an equation asks which numbers give a
+          <strong className="font-medium">Equations.</strong> An expression has a value for every number; an equation asks which numbers give a
           particular value. Solving one is a chain of the rewrites you met here, done to both sides at once.
         </p>
       </Next>
