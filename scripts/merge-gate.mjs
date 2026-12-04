@@ -4,7 +4,10 @@
  *
  *   1. The PR is open, not a draft, and mergeable.
  *   2. Every CI check run on the head commit has finished and passed,
- *      including the required jobs below.
+ *      including the required jobs below: lint, types and unit tests, the
+ *      end-to-end machines, and the grader and tutor evals. An eval the
+ *      change needed but that could not run, for want of the
+ *      ANTHROPIC_API_KEY secret, is reported on a line of its own.
  *   3. Vercel reports the preview deployment for the head commit as ready.
  *   4. The live preview's /api/health returned ok for the head commit.
  *      The sandbox cannot reach *.vercel.app, so this is checked through
@@ -18,7 +21,16 @@
  */
 import { execFileSync } from "node:child_process";
 
-const REQUIRED_CHECKS = ["Lint, types and unit tests", "Build and end-to-end"];
+const REQUIRED_CHECKS = [
+  "Lint, types and unit tests",
+  "Build and end-to-end",
+  // The real-API evals, as in Axiom: each fails when its eval ran and failed.
+  // Without the ANTHROPIC_API_KEY secret an eval a change needs does not run,
+  // and the gate says so plainly (scripts/eval-scope.mjs).
+  "Grader agrees with the anchored answers",
+  "Tutor leaks nothing and reads intent",
+];
+const EVAL_CHECKS = REQUIRED_CHECKS.slice(2);
 const PASSING = new Set(["success", "neutral", "skipped"]);
 
 function gh(path, ...args) {
@@ -74,6 +86,12 @@ function main() {
       run ? `${run.status}${run.conclusion ? `, ${run.conclusion}` : ""}` : "missing",
     );
   }
+  // An eval the change needed that did not run, for want of the secret: said plainly, every time.
+  const notRun = [];
+  for (const run of ciRuns.filter((r) => EVAL_CHECKS.includes(r.name))) {
+    const notes = gh(`repos/${repo}/check-runs/${run.id}/annotations`) ?? [];
+    for (const note of notes) if (/not run/i.test(note.title ?? "")) notRun.push(`${note.title}: ${note.message}`);
+  }
   const otherFailures = ciRuns.filter(
     (run) => !REQUIRED_CHECKS.includes(run.name) && (run.status !== "completed" || !PASSING.has(run.conclusion)),
   );
@@ -114,6 +132,7 @@ function main() {
   for (const { name, pass, detail } of gates) {
     console.log(`${pass ? "PASS" : "WAIT"}  ${name}  (${detail})`);
   }
+  for (const line of notRun) console.log(`NOTE  ${line}`);
 
   const ready = gates.every((g) => g.pass);
   if (!ready) {

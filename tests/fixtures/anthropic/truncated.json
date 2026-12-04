@@ -1,0 +1,27 @@
+{
+  "recorded": "2026-12-04",
+  "source": "Built to the documented response shape. Run scripts/record-ai-fixtures.mjs with a key to record it from the Messages API.",
+  "message": {
+    "id": "msg_01TruncatedBuiltToShape",
+    "model": "claude-sonnet-5-5",
+    "content": [
+      {
+        "type": "text",
+        "text": "Integer division answers a different question from ordinary division. It asks how many whole times one number fits into another, so"
+      }
+    ],
+    "stop_reason": "max_tokens",
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 24,
+      "output_tokens": 60,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "service_tier": "standard"
+    }
+  }
+}

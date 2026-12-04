@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+# what the real-API evals report (tests/eval/)
+/eval-results
 
 # next.js
 /.next/

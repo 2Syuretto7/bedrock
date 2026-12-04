@@ -1,0 +1,32 @@
+{
+  "recorded": "2026-12-04",
+  "source": "Built to the documented response shape. Run scripts/record-ai-fixtures.mjs with a key to record it from the Messages API.",
+  "message": {
+    "id": "msg_01TutorHintCachedBuiltToShape",
+    "model": "claude-sonnet-5-5",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "EsgBCkYICxgCKkB0ZXN0LXNpZ25hdHVyZQ"
+      },
+      {
+        "type": "text",
+        "text": "Look at the two kinds of division the lesson shows. Which one keeps only the whole batches, and which keeps the part of a batch left over?"
+      }
+    ],
+    "stop_reason": "end_turn",
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 212,
+      "output_tokens": 61,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1890,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "service_tier": "standard"
+    }
+  }
+}
