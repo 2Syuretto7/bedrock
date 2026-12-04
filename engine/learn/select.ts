@@ -2,11 +2,12 @@
  * Which items a practice set serves, and in what order. Pure, so it can be
  * tested without a database.
  *
- * A set mixes quick fluency items (System One) with slow reasoning items
- * (System Two), interleaved. Items the learner has seen least come first;
+ * A set mixes fluency items, System 1's choices, with reasoning items:
+ * System 1's short answers and System 2's long ones, proofs and programs.
+ * The two are interleaved. Items the learner has seen least come first;
  * among those, the ones nearest the right difficulty. A set with room for
- * slow questions carries one proof when its ideas have any, as in Axiom,
- * and never more, since each takes a while to write and to grade.
+ * reasoning carries one proof when its ideas have any, as in Axiom, and
+ * never more, since each takes a while to write and to grade.
  */
 import { STARTING_MARGIN, type ConceptProgress, type TypicalDifficulty } from "./mastery";
 
@@ -22,10 +23,10 @@ export type ItemInfo = {
   proof?: boolean;
 };
 
-/** Proofs a set carries: one where there is room for slow questions, none in a short recall set. */
+/** Proofs a set carries: one where there is room for reasoning, none in a short recall set. */
 const PROOFS: Record<SetPurpose, number> = { lesson: 1, mastery: 1, deepen: 1, recall: 0 };
 
-/** Items per concept in each mode. A lesson set is five quick and four slow. */
+/** Items per concept in each mode. A lesson set on one idea is five fluency and four reasoning. */
 export function setShape(
   purpose: SetPurpose,
   concepts: number,
@@ -44,7 +45,7 @@ export function setShape(
 
 type Pick<T> = { item: T; order: number };
 
-/** Alternates the two queues, quick first, until one runs out, then the rest. */
+/** Alternates the two queues, fluency first, until one runs out, then the rest. */
 function interleave<T>(fluency: T[], reasoning: T[]): T[] {
   const out: T[] = [];
   const f = [...fluency];
@@ -116,7 +117,7 @@ export function chooseItems<T extends ItemInfo>({
     }
   });
 
-  // The proof seen least, nearest its idea's target, takes the place of that idea's last slow pick.
+  // The proof seen least, nearest its idea's target, takes the place of that idea's last reasoning pick.
   const proof = proofs.sort(
     (a, b) =>
       (served.get(a.item.id) ?? 0) - (served.get(b.item.id) ?? 0) ||

@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, number, output, program, quick, slow } from "@/content/make";
+import { choice, number, output, program, quick, short, slow } from "@/content/make";
 import { commas, prints, pyFloat, stops, two, WORDS } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 
@@ -174,8 +174,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.strings.count",
+    seconds: 75,
     concept: "py.strings",
     slot: "tx-escape",
     make(rng) {
@@ -191,8 +192,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.strings.trace",
+    seconds: 120,
     concept: "py.strings",
     slot: "tx-join",
     make(rng) {
@@ -348,8 +350,9 @@ const more: Generator[] = [
       );
     },
   }),
-  slow({
+  short({
     id: "py.conversion.trace",
+    seconds: 120,
     concept: "py.conversion",
     slot: "tx-convert",
     make(rng) {
@@ -362,8 +365,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.conversion.towards-zero",
+    seconds: 120,
     concept: "py.conversion",
     slot: "tx-convert",
     difficulty: 1,
@@ -467,8 +471,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.f-strings.width",
+    seconds: 105,
     concept: "py.f-strings",
     slot: "tx-fstring",
     make(rng) {

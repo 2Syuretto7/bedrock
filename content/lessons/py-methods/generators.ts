@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, number, output, program, quick, slow, word } from "@/content/make";
+import { choice, number, output, program, quick, short, slow, word } from "@/content/make";
 import { prints, stops, two, WORDS } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 
@@ -204,8 +204,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.methods.trace",
+    seconds: 150,
     concept: "py.methods",
     slot: "me-chain",
     make(rng) {
@@ -323,8 +324,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.string-methods.parse",
+    seconds: 135,
     concept: "py.string-methods",
     slot: "me-strip",
     make(rng) {
@@ -457,8 +459,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.membership.guard",
+    seconds: 75,
     concept: "py.membership",
     slot: "me-digits",
     version: "2",
@@ -485,8 +488,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.membership.in-and-find",
+    seconds: 120,
     concept: "py.membership",
     slot: "me-in",
     make(rng) {

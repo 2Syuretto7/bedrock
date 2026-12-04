@@ -1,5 +1,5 @@
 import "server-only";
-import { number, quick, slow } from "@/content/make";
+import { number, quick, short } from "@/content/make";
 import { commas, texNumber } from "@/content/shared";
 import { shuffled } from "@/engine/review/types";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -235,8 +235,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.place-value.missing-digit",
+    seconds: 75,
     concept: "num.place-value",
     slot: "pv-leading-zero",
     make(rng) {
@@ -252,8 +253,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.place-value.write-in-base",
+    seconds: 75,
     concept: "num.place-value",
     slot: "pv-leading-zero",
     difficulty: 1,
@@ -267,8 +269,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.place-value.same-digit",
+    seconds: 75,
     concept: "num.place-value",
     slot: "pv-digit",
     make(rng) {
@@ -287,8 +290,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.place-value.base-sum",
+    seconds: 75,
     concept: "num.place-value",
     slot: "pv-leading-zero",
     difficulty: 1,
@@ -362,8 +366,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.binary.add",
+    seconds: 75,
     concept: "num.binary",
     slot: "pv-binary-read",
     make(rng) {
@@ -376,8 +381,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.binary.length",
+    seconds: 75,
     concept: "num.binary",
     slot: "pv-binary-write",
     make(rng) {
@@ -389,8 +395,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.binary.next",
+    seconds: 75,
     concept: "num.binary",
     slot: "pv-binary-write",
     difficulty: 1,
@@ -406,8 +413,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.binary.from-powers",
+    seconds: 75,
     concept: "num.binary",
     slot: "pv-binary-write",
     make(rng) {
@@ -500,8 +508,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.bit-patterns.decimal-digits",
+    seconds: 75,
     concept: "num.bit-patterns",
     slot: "pv-byte-max",
     make(rng) {
@@ -515,8 +524,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.bit-patterns.how-many-times",
+    seconds: 75,
     concept: "num.bit-patterns",
     slot: "pv-byte-max",
     make(rng) {
@@ -529,8 +539,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.bit-patterns.start-with-one",
+    seconds: 75,
     concept: "num.bit-patterns",
     slot: "pv-byte-max",
     difficulty: 1,
@@ -545,8 +556,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.bit-patterns.enough-bits",
+    seconds: 90,
     concept: "num.bit-patterns",
     slot: "pv-byte-max",
     difficulty: 1,
@@ -628,8 +640,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.hex.sum",
+    seconds: 75,
     concept: "num.hex",
     slot: "pv-literals",
     make(rng) {
@@ -642,8 +655,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.hex.three-digits",
+    seconds: 75,
     concept: "num.hex",
     slot: "pv-hex",
     difficulty: 1,
@@ -656,8 +670,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.hex.digits-to-bits",
+    seconds: 75,
     concept: "num.hex",
     slot: "pv-hex",
     make(rng) {
@@ -670,8 +685,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.hex.how-many-digits",
+    seconds: 75,
     concept: "num.hex",
     slot: "pv-hex",
     make(rng) {
@@ -683,8 +699,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.hex.bits-to-decimal",
+    seconds: 75,
     concept: "num.hex",
     slot: "pv-hex",
     difficulty: 1,

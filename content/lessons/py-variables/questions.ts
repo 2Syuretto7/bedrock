@@ -50,6 +50,7 @@ print(a, b)
     id: "var-swap",
     concept: "py.tracing",
     mode: "reasoning",
+    seconds: 120,
     difficulty: 0.5,
     slot: "var-trace",
     prompt: "This program tries to swap a and b. What does it actually print?",

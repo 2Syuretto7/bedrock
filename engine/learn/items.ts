@@ -1,10 +1,20 @@
 /**
  * The bank of questions, as in Axiom: every idea has a bank of at least
- * twelve templates, quick ones (fluency, timed) and slow ones (reasoning,
- * untimed), and practice sets are drawn from it. A template is written once
- * and served as it is, or generated afresh from a seed, with its answer
- * worked out in code, so "Practise again" and the spaced reviews always
- * have a question not seen before.
+ * twelve templates, and practice sets are drawn from it. A template is
+ * written once and served as it is, or generated afresh from a seed, with
+ * its answer worked out in code, so "Practise again" and the spaced reviews
+ * always have a question not seen before.
+ *
+ * Two Systems, as Arnav set them:
+ *
+ * - System 1 is quick and timed: a choice of four, or a short typed answer
+ *   (a number, a formula, what code prints, or a word). Fluency questions
+ *   are served as a choice (./choices); reasoning ones as a short answer.
+ * - System 2 is slow and untimed: a long answer, a proof graded against its
+ *   rubric or a program marked by its tests. Always reasoning.
+ *
+ * The mode says which ability a question measures (./mastery): fluency, or
+ * reasoning, which System 1's short answers and System 2's long ones share.
  */
 import type { AnswerKey } from "@/engine/assess/answers";
 import type { CriterionScore, FailureKind, Genre } from "@/engine/assess/rubric";
@@ -105,16 +115,20 @@ export type BankItem = QuickItem | CodeItem | WrittenItem;
 
 export const isCode = (item: BankItem): item is CodeItem => item.question.kind === "code";
 export const isWritten = (item: BankItem): item is WrittenItem => item.question.kind === "written";
-/** Marked exactly, on the server, against a key. */
+/** System 1: a choice or a short typed answer, marked exactly, on the server, against a key. */
 export const isQuick = (item: BankItem): item is QuickItem => !isCode(item) && !isWritten(item);
+/** System 2: a long answer, a proof or a program. */
+export const isLong = (item: BankItem): item is CodeItem | WrittenItem => !isQuick(item);
 
 /**
- * Timed, as System 1 is: a quick question with its answer typed or chosen.
- * It stays covered until the learner presses Start, and its first answer is
- * timed on the server from that press. Slow questions, proofs and programs
- * (System 2) have no clock.
+ * Timed, as System 1 is: a quick question, a choice or a short answer. It
+ * stays covered until the learner presses Start, and its first answer is
+ * timed on the server from that press. Proofs and programs (System 2) have
+ * no clock. A question is timed as it was served: a short answer served
+ * before short answers were timed has no target, and stays untimed.
  */
-export const isTimed = (mode: Mode, item: BankItem): boolean => mode === "fluency" && isQuick(item);
+export const isTimed = (i: { mode: Mode; seconds?: number | null; item: BankItem }): boolean =>
+  isQuick(i.item) && (i.mode === "fluency" || i.seconds != null);
 
 /** A timed question's target, in seconds: its own, or the builders' default (content/make.ts). */
 export const targetSeconds = (seconds: number | null | undefined): number => seconds ?? 45;
@@ -127,7 +141,7 @@ export type BankTemplate = {
   mode: Mode;
   /** On ability's scale: about −3 (easy) to 3 (hard). */
   difficulty: number;
-  /** A quick question's target time, in seconds. Slower answers earn part credit. */
+  /** A quick question's target time, in seconds: every System 1 question has one. Slower answers earn part credit. */
   seconds?: number;
   /** Where it sits in the lesson: just after this `<Slot id>` in the body. */
   slot: string;

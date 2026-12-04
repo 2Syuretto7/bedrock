@@ -1,5 +1,5 @@
 import "server-only";
-import { expression, number, output, quick, slow } from "@/content/make";
+import { expression, number, output, quick, short } from "@/content/make";
 import { gcd, lcm, plainFraction, texFraction } from "@/content/shared";
 import type { Rng } from "@/engine/review/random";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -185,8 +185,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.fraction-add.missing",
+    seconds: 105,
     concept: "num.fraction-add",
     slot: "fa-add",
     make(rng) {
@@ -205,8 +206,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.fraction-add.mixed-sum",
+    seconds: 105,
     concept: "num.fraction-add",
     slot: "fa-mixed",
     make(rng) {
@@ -226,8 +228,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.fraction-add.three",
+    seconds: 105,
     concept: "num.fraction-add",
     slot: "fa-wrong",
     make(rng) {
@@ -314,8 +317,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.fraction-multiply.area",
+    seconds: 105,
     concept: "num.fraction-multiply",
     slot: "fa-multiply",
     make(rng) {
@@ -329,8 +333,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.fraction-multiply.what-is-left",
+    seconds: 105,
     concept: "num.fraction-multiply",
     slot: "fa-multiply",
     make(rng) {
@@ -345,8 +350,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.fraction-multiply.smaller",
+    seconds: 75,
     concept: "num.fraction-multiply",
     slot: "fa-multiply",
     make(rng) {
@@ -365,8 +371,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.fraction-multiply.chain",
+    seconds: 105,
     concept: "num.fraction-multiply",
     slot: "fa-multiply",
     make(rng) {
@@ -381,8 +388,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.fraction-multiply.recipe",
+    seconds: 105,
     concept: "num.fraction-multiply",
     slot: "fa-multiply",
     make(rng) {
@@ -489,8 +497,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.fraction-divide.glasses",
+    seconds: 75,
     concept: "num.fraction-divide",
     slot: "fa-how-many",
     make(rng) {
@@ -507,8 +516,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.fraction-divide.missing-factor",
+    seconds: 105,
     concept: "num.fraction-divide",
     slot: "fa-divide",
     make(rng) {
@@ -522,8 +532,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.fraction-divide.speed",
+    seconds: 105,
     concept: "num.fraction-divide",
     slot: "fa-how-many",
     make(rng) {

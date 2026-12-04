@@ -54,6 +54,7 @@ export const questions = [
     id: "laws-which-law",
     concept: "num.sign-proof",
     mode: "reasoning",
+    seconds: 60,
     difficulty: 0.5,
     slot: "laws-which-law",
     version: "2",
@@ -104,6 +105,7 @@ export const questions = [
     id: "laws-associative",
     concept: "num.laws",
     mode: "reasoning",
+    seconds: 75,
     difficulty: 0.5,
     slot: "laws-associative",
     version: "2",
@@ -118,6 +120,7 @@ export const questions = [
     id: "laws-python",
     concept: "num.order-of-operations",
     mode: "reasoning",
+    seconds: 120,
     difficulty: 0.5,
     slot: "laws-associative",
     prompt: "What does this program print?",
@@ -275,5 +278,139 @@ print(100 / 10 / 5)
         ],
       },
     ),
+  }),
+  written({
+    id: "laws-proof-subtraction-brackets",
+    concept: "num.order-of-operations",
+    mode: "reasoning",
+    difficulty: 1.2,
+    slot: "laws-associative",
+    ...proof(
+      "Prove that $(a - b) - c = a - (b - c)$ holds exactly when $c = 0$, for integers $a$, $b$ and $c$. So for subtraction the brackets matter, and the order of operations has to say which subtraction comes first.",
+      {
+        rubric: [
+          {
+            criterion: "justified",
+            guide: "Takes away the brackets with reasons: $(a - b) - c = a - b - c$, and $a - (b - c) = a + \\big(-(b - c)\\big) = a - b + c$, since subtracting is adding the opposite and the opposite of $b - c$ is $-b + c$.",
+          },
+          {
+            criterion: "cases",
+            guide: "Proves both directions: if $c = 0$ the two sides are equal, and if the two sides are equal then $-c = c$, so $2c = 0$ and $c = 0$.",
+          },
+          {
+            criterion: "conclusion",
+            guide: "Concludes that the two groupings agree exactly when $c = 0$, so any $c \\ne 0$ shows subtraction is not associative.",
+          },
+        ],
+        solution: [
+          "$(a - b) - c = a - b - c$.",
+          "Subtracting is adding the opposite, and the opposite of $b - c$ is $-b + c$, so $a - (b - c) = a - b + c$.",
+          "If $c = 0$, both sides are $a - b$, so they are equal.",
+          "If they are equal, then $a - b - c = a - b + c$. Adding $b - a$ to both sides gives $-c = c$, so $2c = 0$ and $c = 0$.",
+          "So $(a - b) - c = a - (b - c)$ exactly when $c = 0$. For any other $c$ the two groupings differ, so subtraction is not associative.",
+        ].join("\n"),
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "$(a - b) - c = a - b - c$, and $a - (b - c) = a - b + c$, since taking away $b - c$ adds its opposite, $-b + c$.",
+              "If $c = 0$ both are $a - b$.",
+              "If they are equal, $-c = c$, so $2c = 0$ and $c = 0$.",
+              "So they are equal exactly when $c = 0$.",
+            ].join("\n"),
+            scores: { justified: 2, cases: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "one counterexample only",
+            answer: "$(8 - 4) - 2 = 2$, but $8 - (4 - 2) = 6$.\nSo the two are equal exactly when $c = 0$.",
+            scores: { justified: 0, cases: 0, conclusion: 1 },
+            failsAt: 2,
+            failure: "non-sequitur",
+          },
+          {
+            label: "one direction only",
+            answer: [
+              "$(a - b) - c = a - b - c$ and $a - (b - c) = a - b + c$.",
+              "When $c = 0$ both are $a - b$, so they are equal.",
+              "So they are equal exactly when $c = 0$.",
+            ].join("\n"),
+            scores: { justified: 2, cases: 0, conclusion: 1 },
+            failsAt: 3,
+            failure: "missing-case",
+          },
+        ],
+        hints: [
+          "Take away the brackets on each side. Subtracting b - c is adding its opposite.",
+          "Exactly when means two directions: c = 0 makes them equal, and equal forces c = 0.",
+          "If the two sides are equal, what is left once the parts they share are taken away?",
+        ],
+      },
+    ),
+  }),
+  written({
+    id: "laws-proof-one-opposite",
+    concept: "num.identities",
+    mode: "reasoning",
+    difficulty: 1.2,
+    slot: "laws-which-law",
+    ...proof("Prove that a number has only one opposite: if $a + x = 0$, then $x = -a$. Give the law or fact behind each step.", {
+      rubric: [
+        {
+          criterion: "strategy",
+          guide: "Starts from $x$ and writes 0 as $a + (-a)$, or adds $-a$ to both sides of $a + x = 0$: a route that ends at $x = -a$.",
+        },
+        {
+          criterion: "justified",
+          guide: "Names the reason for every step: adding 0 changes nothing, $a + (-a) = 0$, the associative and commutative laws, and the given $a + x = 0$.",
+        },
+        {
+          criterion: "conclusion",
+          guide: "Concludes $x = -a$: no number other than $-a$ adds to $a$ to make 0.",
+        },
+      ],
+      solution: [
+        "$x = x + 0$, since adding 0 changes nothing.",
+        "$x + 0 = x + \\big(a + (-a)\\big)$, since $a + (-a) = 0$.",
+        "$x + \\big(a + (-a)\\big) = (x + a) + (-a)$, by the associative law.",
+        "$(x + a) + (-a) = (a + x) + (-a)$, by the commutative law.",
+        "$(a + x) + (-a) = 0 + (-a)$, since $a + x = 0$.",
+        "$0 + (-a) = -a$, since adding 0 changes nothing. So $x = -a$.",
+      ].join("\n"),
+      alternatives: [
+        "Add $-a$ to both sides of $a + x = 0$: $(-a) + (a + x) = (-a) + 0 = -a$. By the associative law the left side is $\\big((-a) + a\\big) + x = 0 + x = x$, so $x = -a$.",
+      ],
+      anchors: [
+        {
+          label: "complete",
+          answer: [
+            "$x = x + 0 = x + (a + (-a))$ (adding 0; $a$ plus its opposite is 0).",
+            "$= (x + a) + (-a)$ (associative law) $= (a + x) + (-a)$ (commutative law).",
+            "$= 0 + (-a)$ (given $a + x = 0$) $= -a$ (adding 0).",
+          ].join("\n"),
+          scores: { strategy: 2, justified: 2, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "assumes the answer",
+          answer: "The opposite of $a$ is $-a$, and $x$ is an opposite of $a$.\nSo $x = -a$.",
+          scores: { strategy: 0, justified: 0, conclusion: 1 },
+          failsAt: 2,
+          failure: "circular-step",
+        },
+        {
+          label: "one example",
+          answer: "$3 + (-3) = 0$, and no other number added to 3 makes 0.\nSo every number has only one opposite.",
+          scores: { strategy: 0, justified: 0, conclusion: 1 },
+          failsAt: 2,
+          failure: "quantifier-slip",
+        },
+      ],
+      hints: [
+        "Start from x, and add 0 to it in a useful form.",
+        "0 can be written as a + (-a).",
+        "Regroup with the associative law, and use what you are told about a + x.",
+      ],
+    }),
   }),
 ];

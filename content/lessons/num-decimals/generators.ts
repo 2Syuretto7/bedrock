@@ -1,5 +1,5 @@
 import "server-only";
-import { expression, number, quick, slow } from "@/content/make";
+import { expression, number, quick, short } from "@/content/make";
 import { commas, gcd, plainFraction, texFraction } from "@/content/shared";
 import type { Rng } from "@/engine/review/random";
 import { shuffled } from "@/engine/review/types";
@@ -210,8 +210,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.fraction-decimal.round",
+    seconds: 75,
     concept: "num.fraction-decimal",
     slot: "de-to-fraction",
     make(rng) {
@@ -226,8 +227,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.fraction-decimal.order",
+    seconds: 75,
     concept: "num.fraction-decimal",
     slot: "de-to-decimal",
     make(rng) {
@@ -242,8 +244,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.fraction-decimal.remainder",
+    seconds: 75,
     concept: "num.fraction-decimal",
     slot: "de-to-decimal",
     make(rng) {
@@ -258,8 +261,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.fraction-decimal.sum",
+    seconds: 105,
     concept: "num.fraction-decimal",
     slot: "de-to-fraction",
     make(rng) {
@@ -275,8 +279,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.fraction-decimal.places",
+    seconds: 75,
     concept: "num.fraction-decimal",
     slot: "de-to-decimal",
     make(rng) {
@@ -373,8 +378,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.recurring-decimals.simplify-first",
+    seconds: 75,
     concept: "num.recurring-decimals",
     slot: "de-simplest",
     make(rng) {
@@ -387,8 +393,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.recurring-decimals.block-long",
+    seconds: 75,
     concept: "num.recurring-decimals",
     slot: "de-period",
     make(rng) {
@@ -480,8 +487,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.recurring-to-fraction.late-two",
+    seconds: 105,
     concept: "num.recurring-to-fraction",
     slot: "de-back-late",
     make(rng) {
@@ -497,8 +505,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.recurring-to-fraction.nines",
+    seconds: 75,
     concept: "num.recurring-to-fraction",
     slot: "de-back-late",
     make(rng) {
@@ -512,8 +521,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.recurring-to-fraction.sum",
+    seconds: 105,
     concept: "num.recurring-to-fraction",
     slot: "de-back",
     make(rng) {

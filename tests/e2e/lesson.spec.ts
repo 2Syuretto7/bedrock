@@ -180,7 +180,7 @@ test("a timed question stays covered until Start, and its clock runs on the serv
   await expect(question(page, first)).not.toHaveAttribute("data-covered", "true");
   await expect(question(page, first).getByTestId("clock")).toHaveText(/^Quick · (5 min|4 min \d+ s) over$/);
   await answer(page, first, true);
-  await expect(question(page, first).getByTestId("timing")).toHaveText(/^Right in 5 min( \d+ s)?, over the \d+ s, so it counts half towards fluency\.$/);
+  await expect(question(page, first).getByTestId("timing")).toHaveText(/^Right in 5 min( \d+ s)?, over the \d+ s, so it counts half towards mastery\.$/);
   await expect(question(page, first).getByTestId("clock")).toHaveText(/^Quick · 5 min( \d+ s)?, over \d+ s$/);
   await expect(question(page, first).getByTestId("solution")).toBeVisible();
 

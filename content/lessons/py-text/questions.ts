@@ -130,6 +130,7 @@ print(str(7) + str(7))
     id: "tx-fstring",
     concept: "py.f-strings",
     mode: "reasoning",
+    seconds: 105,
     difficulty: 0.5,
     slot: "tx-fstring",
     prompt: "What does this program print?",

@@ -1,5 +1,5 @@
 import "server-only";
-import { expression, number, output, quick, slow } from "@/content/make";
+import { expression, number, output, quick, short } from "@/content/make";
 import { gcd, lcm, plainFraction, texFraction } from "@/content/shared";
 import type { Rng } from "@/engine/review/random";
 import { shuffled } from "@/engine/review/types";
@@ -228,8 +228,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.fractions.reverse",
+    seconds: 75,
     concept: "num.fractions",
     slot: "fr-share",
     make(rng) {
@@ -243,8 +244,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.fractions.between",
+    seconds: 75,
     concept: "num.fractions",
     slot: "fr-improper",
     make(rng) {
@@ -261,8 +263,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.fractions.cross-multiply",
+    seconds: 135,
     concept: "num.fractions",
     slot: "fr-python",
     make(rng) {
@@ -283,8 +286,9 @@ const more: Generator[] = [
       }
     },
   }),
-  slow({
+  short({
     id: "num.fractions.mixed-in-python",
+    seconds: 135,
     concept: "num.fractions",
     slot: "fr-python",
     make(rng) {
@@ -366,8 +370,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.equivalent-fractions.count-simplest",
+    seconds: 75,
     concept: "num.equivalent-fractions",
     slot: "fr-simplify",
     make(rng) {
@@ -383,8 +388,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.equivalent-fractions.sum",
+    seconds: 75,
     concept: "num.equivalent-fractions",
     slot: "fr-missing",
     make(rng) {
@@ -398,8 +404,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.equivalent-fractions.how-many",
+    seconds: 75,
     concept: "num.equivalent-fractions",
     slot: "fr-missing",
     make(rng) {
@@ -413,8 +420,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.equivalent-fractions.python",
+    seconds: 135,
     concept: "num.equivalent-fractions",
     slot: "fr-simplify",
     make(rng) {
@@ -499,8 +507,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.lcm.meet-again",
+    seconds: 75,
     concept: "num.lcm",
     slot: "fr-lcm",
     make(rng) {
@@ -519,8 +528,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.lcm.find-other",
+    seconds: 75,
     concept: "num.lcm",
     slot: "fr-lcm",
     make(rng) {
@@ -535,8 +545,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.lcm.landmark",
+    seconds: 75,
     concept: "num.lcm",
     slot: "fr-order",
     make(rng) {

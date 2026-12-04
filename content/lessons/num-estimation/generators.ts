@@ -1,5 +1,5 @@
 import "server-only";
-import { number, output, program, quick, slow } from "@/content/make";
+import { number, output, program, quick, short, slow } from "@/content/make";
 import { commas, pyFloat, texNumber } from "@/content/shared";
 import type { Rng } from "@/engine/review/random";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -259,8 +259,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.rounding.relative-error",
+    seconds: 75,
     concept: "num.rounding",
     slot: "est-error",
     make(rng) {
@@ -280,8 +281,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.rounding.lowest",
+    seconds: 75,
     concept: "num.rounding",
     slot: "est-sigfig",
     make(rng) {
@@ -298,8 +300,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.rounding.drift",
+    seconds: 90,
     concept: "num.rounding",
     slot: "est-error",
     difficulty: 1,
@@ -396,8 +399,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.scientific-notation.divide",
+    seconds: 75,
     concept: "num.scientific-notation",
     slot: "est-product",
     make(rng) {
@@ -412,8 +416,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.scientific-notation.python",
+    seconds: 90,
     concept: "num.scientific-notation",
     slot: "est-python",
     make(rng) {
@@ -428,8 +433,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.scientific-notation.prefixes",
+    seconds: 75,
     concept: "num.scientific-notation",
     slot: "est-gpu",
     make(rng) {
@@ -450,8 +456,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.scientific-notation.per-hour",
+    seconds: 75,
     concept: "num.scientific-notation",
     slot: "est-product",
     make(rng) {
@@ -546,8 +553,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.estimation.gpus",
+    seconds: 75,
     concept: "num.estimation",
     slot: "est-gpu",
     make(rng) {
@@ -562,8 +570,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.estimation.relative",
+    seconds: 75,
     concept: "num.estimation",
     slot: "est-error",
     make(rng) {
@@ -583,8 +592,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.estimation.training-compute",
+    seconds: 90,
     concept: "num.estimation",
     slot: "est-gpu",
     difficulty: 1,

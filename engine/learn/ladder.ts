@@ -13,8 +13,9 @@
  *  3. Recall: two spaced recalls in a row, in the review questions that open
  *     later lessons (./review). The first counts on a day at least three days
  *     after Practice, the second on a day at least a week after the first.
- *     Each must be right first time, with no hint, and a quick one in its
- *     time. A recall missed restarts the count from the day of the miss.
+ *     Each must be right first time, with no hint, and in its time, as every
+ *     review question is System 1 and timed. A recall missed restarts the
+ *     count from the day of the miss.
  *  4. Mini-capstone: the one that closes its module has passed.
  *  5. Capstone: the one that closes its track has passed.
  *

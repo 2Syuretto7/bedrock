@@ -1,12 +1,12 @@
 import "server-only";
-import { number, output, program, quick, slow } from "@/content/make";
+import { number, output, program, quick, short, slow } from "@/content/make";
 import { pyFloat, signed } from "@/content/shared";
 import type { Rng } from "@/engine/review/random";
 import { generated, type Generator } from "@/engine/learn/items";
 
 const total = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 /** True when a ÷ b has at most two decimal places, so it can be typed exactly. */
-const short = (a: number, b: number) => (a * 100) % b === 0;
+const tidy = (a: number, b: number) => (a * 100) % b === 0;
 /** Numbers for prose: 2, 7, −3 and 9. */
 const listed = (xs: (number | string)[]) => {
   const words = xs.map((x) => (typeof x === "number" ? signed(x) : x));
@@ -16,7 +16,7 @@ const listed = (xs: (number | string)[]) => {
 function list(rng: Rng, n: number, lo: number, hi: number): number[] {
   for (;;) {
     const xs = Array.from({ length: n }, () => rng.int(lo, hi));
-    if (short(total(xs), n)) return xs;
+    if (tidy(total(xs), n)) return xs;
   }
 }
 /** Losses in tenths, shown as 2.4 and 1.9. */
@@ -86,8 +86,9 @@ const templates: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "stats.mean.missing",
+    seconds: 75,
     concept: "stats.mean",
     slot: "mean-missing",
     make(rng) {
@@ -114,8 +115,9 @@ const templates: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "stats.mean.remove-one",
+    seconds: 75,
     concept: "stats.mean",
     slot: "mean-outlier",
     make(rng) {
@@ -125,7 +127,7 @@ const templates: Generator[] = [
         rest = rng.int(5, 30);
         glitch = rng.next() < 0.7 ? rest + rng.int(20, 150) : 0;
         sum = (n - 1) * rest + glitch;
-      } while (!short(sum, n));
+      } while (!tidy(sum, n));
       const m = sum / n;
       const [what, one] = rng.pick([
         ["A sensor logs", "reading"],
@@ -178,7 +180,7 @@ const templates: Generator[] = [
         n = rng.int(4, 6);
         k = rng.int(2, n);
         ts = Array.from({ length: n }, () => rng.int(12, 35));
-      } while (!short(total(ts.slice(0, k)), 10 * k));
+      } while (!tidy(total(ts.slice(0, k)), 10 * k));
       const first = ts.slice(0, k);
       const value = total(first) / (10 * k);
       return number(`A training run logs these losses at steps 1 to ${n}: ${listed(ts.map(tenths))}. What is the running mean after step ${k}?`, value, {
@@ -249,7 +251,7 @@ const templates: Generator[] = [
         n = rng.int(4, 6);
         k = rng.int(2, n);
         xs = Array.from({ length: n }, () => rng.int(0, 30));
-      } while (!short(total(xs.slice(0, k)), k));
+      } while (!tidy(total(xs.slice(0, k)), k));
       const first = xs.slice(0, k);
       const shown = pyFloat(total(first) / k);
       return output(`${name} = [${xs.join(", ")}]\nprint(sum(${name}[:${k}]) / ${k})\n`, shown, {
@@ -258,8 +260,9 @@ const templates: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "stats.running-mean.value-at-step",
+    seconds: 75,
     concept: "stats.running-mean",
     slot: "lab-running-mean",
     make(rng) {
@@ -268,7 +271,7 @@ const templates: Generator[] = [
       do {
         n = rng.int(3, 5);
         xs = Array.from({ length: n }, () => rng.int(0, 20));
-      } while (!xs.every((_, i) => short(prefix(i + 1), i + 1)));
+      } while (!xs.every((_, i) => tidy(prefix(i + 1), i + 1)));
       const means = xs.map((_, i) => prefix(i + 1) / (i + 1));
       const [last, before] = [means[n - 1], means[n - 2]];
       return number(`A run's running means after steps 1 to ${n} are ${listed(means)}. What value was logged at step ${n}?`, xs[n - 1], {
@@ -278,8 +281,9 @@ const templates: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "stats.running-mean.needed",
+    seconds: 75,
     concept: "stats.running-mean",
     slot: "lab-running-mean",
     make(rng) {
@@ -296,8 +300,9 @@ const templates: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "stats.running-mean.change",
+    seconds: 75,
     concept: "stats.running-mean",
     slot: "lab-running-mean",
     make(rng) {
@@ -319,8 +324,9 @@ const templates: Generator[] = [
       );
     },
   }),
-  slow({
+  short({
     id: "stats.running-mean.python-split",
+    seconds: 135,
     concept: "stats.running-mean",
     slot: "lab-running-mean",
     make(rng) {
@@ -330,7 +336,7 @@ const templates: Generator[] = [
         n = rng.int(5, 6);
         k = rng.int(2, n - 2);
         xs = Array.from({ length: n }, () => rng.int(0, 20));
-      } while (!short(total(xs.slice(0, k)), k) || !short(total(xs.slice(k)), n - k) || !short(total(xs), n));
+      } while (!tidy(total(xs.slice(0, k)), k) || !tidy(total(xs.slice(k)), n - k) || !tidy(total(xs), n));
       const [a, b, c] = [total(xs.slice(0, k)) / k, total(xs.slice(k)) / (n - k), total(xs) / n];
       return output(
         `${name} = [${xs.join(", ")}]\nk = ${k}\nprint(sum(${name}[:k]) / k)\nprint(sum(${name}[k:]) / len(${name}[k:]))\nprint(sum(${name}) / len(${name}))\n`,

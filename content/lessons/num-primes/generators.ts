@@ -1,5 +1,5 @@
 import "server-only";
-import { number, quick, slow } from "@/content/make";
+import { number, quick, short } from "@/content/make";
 import { commas, gcd, isPrime, texNumber } from "@/content/shared";
 import { shuffled } from "@/engine/review/types";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -219,8 +219,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.primes.euclid-remainder",
+    seconds: 75,
     concept: "num.primes",
     slot: "pr-euclid-number",
     make(rng) {
@@ -234,8 +235,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.primes.new-prime",
+    seconds: 90,
     concept: "num.primes",
     slot: "pr-euclid-number",
     difficulty: 1,
@@ -251,8 +253,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.primes.trials",
+    seconds: 75,
     concept: "num.primes",
     slot: "pr-test-limit",
     make(rng) {
@@ -339,8 +342,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.prime-factorisation.divisors",
+    seconds: 75,
     concept: "num.prime-factorisation",
     slot: "pr-divisors",
     make(rng) {
@@ -353,8 +357,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.prime-factorisation.largest-power",
+    seconds: 75,
     concept: "num.prime-factorisation",
     slot: "pr-divisors",
     make(rng) {
@@ -367,8 +372,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.prime-factorisation.missing",
+    seconds: 75,
     concept: "num.prime-factorisation",
     slot: "pr-largest-factor",
     make(rng) {
@@ -383,8 +389,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.prime-factorisation.make-square",
+    seconds: 75,
     concept: "num.prime-factorisation",
     slot: "pr-divisors",
     difficulty: 1,
@@ -475,8 +482,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.gcd.steps",
+    seconds: 75,
     concept: "num.gcd",
     slot: "pr-why-euclid",
     make(rng) {
@@ -495,8 +503,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.gcd.screen",
+    seconds: 75,
     concept: "num.gcd",
     slot: "pr-why-euclid",
     make(rng) {
@@ -518,8 +527,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.gcd.three",
+    seconds: 75,
     concept: "num.gcd",
     slot: "pr-why-euclid",
     make(rng) {

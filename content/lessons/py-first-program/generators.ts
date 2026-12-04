@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, number, output, program, quick, slow } from "@/content/make";
+import { choice, number, output, program, quick, short, slow } from "@/content/make";
 import { prints, stops, two, WORDS } from "@/content/shared";
 import { shuffled } from "@/engine/review/types";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -234,8 +234,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.program.trace-long",
+    seconds: 180,
     concept: "py.program",
     slot: "fp-fix",
     difficulty: 1,
@@ -260,8 +261,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.program.first-error",
+    seconds: 135,
     concept: "py.program",
     slot: "fp-fix",
     difficulty: 1,
@@ -448,8 +450,9 @@ const more: Generator[] = [
       );
     },
   }),
-  slow({
+  short({
     id: "py.print.sep-and-end",
+    seconds: 120,
     concept: "py.print",
     slot: "fp-sep-end",
     difficulty: 1,
@@ -590,8 +593,9 @@ const more: Generator[] = [
       );
     },
   }),
-  slow({
+  short({
     id: "py.literals.mixed",
+    seconds: 135,
     concept: "py.literals",
     slot: "fp-quotes",
     difficulty: 1,
@@ -606,8 +610,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.literals.which-prints",
+    seconds: 105,
     concept: "py.literals",
     slot: "fp-name-error",
     difficulty: 0.5,
@@ -731,8 +736,9 @@ const more: Generator[] = [
       );
     },
   }),
-  slow({
+  short({
     id: "py.comments.trace",
+    seconds: 150,
     concept: "py.comments",
     slot: "fp-order",
     difficulty: 1,
@@ -746,8 +752,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.comments.count-skipped",
+    seconds: 120,
     concept: "py.comments",
     slot: "fp-order",
     difficulty: 0.5,

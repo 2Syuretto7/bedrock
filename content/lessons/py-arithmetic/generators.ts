@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, number, output, program, quick, slow } from "@/content/make";
+import { choice, number, output, program, quick, short, slow } from "@/content/make";
 import { commas, prints, pyFloat, stops } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 
@@ -190,8 +190,9 @@ const more: Generator[] = [
       );
     },
   }),
-  slow({
+  short({
     id: "py.operators.digits",
+    seconds: 105,
     concept: "py.operators",
     slot: "ar-zero",
     make(rng) {
@@ -209,8 +210,9 @@ const more: Generator[] = [
       }, "This program pulls digits out of a number. What does it print?");
     },
   }),
-  slow({
+  short({
     id: "py.operators.trace",
+    seconds: 120,
     concept: "py.operators",
     slot: "ar-zero",
     difficulty: 1,
@@ -366,8 +368,9 @@ const more: Generator[] = [
       );
     },
   }),
-  slow({
+  short({
     id: "py.int-float.trace",
+    seconds: 105,
     concept: "py.int-float",
     slot: "ar-zero",
     make(rng) {
@@ -388,8 +391,9 @@ const more: Generator[] = [
       }, "Some of these lines print an int and some a float. What does the program print?");
     },
   }),
-  slow({
+  short({
     id: "py.int-float.count-floats",
+    seconds: 120,
     concept: "py.int-float",
     slot: "ar-zero",
     make(rng) {
@@ -418,8 +422,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.int-float.hair-off",
+    seconds: 75,
     concept: "py.int-float",
     slot: "ar-zero",
     version: "2",
@@ -556,8 +561,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.precedence.long",
+    seconds: 105,
     concept: "py.precedence",
     slot: "ar-precedence",
     difficulty: 1,

@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, number, output, program, quick, slow } from "@/content/make";
+import { choice, number, output, program, quick, short, slow } from "@/content/make";
 import { gcd, prints, pyFloat, stops } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 
@@ -178,8 +178,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.builtins.round-column",
+    seconds: 75,
     concept: "py.builtins",
     slot: "pp-round",
     make(rng) {
@@ -400,8 +401,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.bases.colour",
+    seconds: 105,
     concept: "py.bases",
     slot: "pp-bases",
     make(rng) {
@@ -412,8 +414,9 @@ const more: Generator[] = [
       }, "This program prints a web colour code. What does it print?");
     },
   }),
-  slow({
+  short({
     id: "py.bases.round-trip",
+    seconds: 105,
     concept: "py.bases",
     slot: "pp-bases",
     make(rng) {
@@ -462,8 +465,9 @@ const more: Generator[] = [
       );
     },
   }),
-  slow({
+  short({
     id: "py.bases.hex-sum",
+    seconds: 105,
     concept: "py.bases",
     slot: "pp-bases",
     make(rng) {

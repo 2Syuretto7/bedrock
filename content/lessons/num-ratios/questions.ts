@@ -52,6 +52,7 @@ export const questions = [
     id: "ra-reverse",
     concept: "num.sharing",
     mode: "reasoning",
+    seconds: 75,
     difficulty: 0,
     slot: "ra-share",
     prompt: "A dataset is split into training, validation and test sets in the ratio $8 : 1 : 1$. The test set has 5,000 examples. How many examples are there in all?",
@@ -95,6 +96,7 @@ export const questions = [
     id: "ra-best-buy",
     concept: "num.proportion",
     mode: "reasoning",
+    seconds: 75,
     difficulty: 0,
     slot: "ra-rate",
     version: "2",
@@ -109,6 +111,7 @@ export const questions = [
     id: "ra-proportional",
     concept: "num.proportion",
     mode: "reasoning",
+    seconds: 75,
     difficulty: 0.5,
     slot: "ra-rate",
     version: "2",
@@ -123,6 +126,7 @@ export const questions = [
     id: "ra-inverse",
     concept: "num.proportion",
     mode: "reasoning",
+    seconds: 75,
     difficulty: 0.5,
     slot: "ra-inverse",
     prompt: "Six machines finish a job in 10 hours. How many hours would 15 machines take, working at the same rate?",
@@ -135,6 +139,7 @@ export const questions = [
     id: "ra-scale",
     concept: "num.ratios",
     mode: "reasoning",
+    seconds: 75,
     difficulty: 0.5,
     slot: "ra-scale",
     prompt: "On a map with scale $1 : 50{,}000$, two villages are 3.2 cm apart. How many kilometres apart are they?",
@@ -260,5 +265,68 @@ export const questions = [
         "Rearrange k × (mx) so that kx appears.",
       ],
     }),
+  }),
+  written({
+    id: "ra-proof-shares",
+    concept: "num.sharing",
+    mode: "reasoning",
+    difficulty: 1,
+    slot: "ra-share",
+    ...proof(
+      "An amount $T > 0$ is shared in the ratio $a : b$, where $a$ and $b$ are whole numbers greater than 0. Prove that the shares are $\\tfrac{a}{a + b} \\times T$ and $\\tfrac{b}{a + b} \\times T$, and check that they add up to $T$ and are in the ratio $a : b$.",
+      {
+        rubric: [
+          {
+            criterion: "definitions",
+            guide: "Uses what sharing in the ratio $a : b$ means: $T$ is cut into $a + b$ equal parts, $a$ of them to the first share and $b$ to the second.",
+          },
+          {
+            criterion: "justified",
+            guide: "Finds one part, $\\tfrac{T}{a + b}$, and the shares as $a$ and $b$ times it: $\\tfrac{aT}{a + b}$ and $\\tfrac{bT}{a + b}$.",
+          },
+          {
+            criterion: "conclusion",
+            guide: "Checks both: the shares add to $\\tfrac{(a + b)T}{a + b} = T$, and dividing both by one part, which is not 0, gives $a : b$.",
+          },
+        ],
+        solution: [
+          "Sharing in the ratio $a : b$ means cutting $T$ into $a + b$ equal parts and giving $a$ of them to the first share and $b$ to the second.",
+          "One part is $\\tfrac{T}{a + b}$, so the shares are $a \\times \\tfrac{T}{a + b} = \\tfrac{a}{a + b} \\times T$ and $b \\times \\tfrac{T}{a + b} = \\tfrac{b}{a + b} \\times T$.",
+          "They add up to $\\tfrac{aT + bT}{a + b} = \\tfrac{(a + b)T}{a + b} = T$.",
+          "One part is not 0, since $T > 0$. Dividing both shares by it gives $a$ and $b$, so the shares are in the ratio $a : b$.",
+        ].join("\n"),
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "The ratio $a : b$ splits $T$ into $a + b$ equal parts, each $\\tfrac{T}{a + b}$.",
+              "So the shares are $\\tfrac{aT}{a + b}$ and $\\tfrac{bT}{a + b}$.",
+              "They add to $\\tfrac{(a + b)T}{a + b} = T$, and divided by one part they are $a$ and $b$, so the ratio is $a : b$.",
+            ].join("\n"),
+            scores: { definitions: 2, justified: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "shares as a fraction of each other",
+            answer: "The first person gets $\\tfrac{a}{b}$ of $T$ and the second gets the rest.\nSo the shares are $\\tfrac{a}{b}T$ and $T - \\tfrac{a}{b}T$.",
+            scores: { definitions: 0, justified: 0, conclusion: 0 },
+            failsAt: 1,
+            failure: "non-sequitur",
+          },
+          {
+            label: "finds the shares but checks nothing",
+            answer: "There are $a + b$ equal parts, each $\\tfrac{T}{a + b}$.\nSo the shares are $\\tfrac{aT}{a + b}$ and $\\tfrac{bT}{a + b}$.",
+            scores: { definitions: 2, justified: 2, conclusion: 0 },
+            failsAt: 2,
+            failure: "missing-case",
+          },
+        ],
+        hints: [
+          "How many equal parts does the ratio a : b cut the amount into?",
+          "How big is one part? How many parts does each share get?",
+          "Add the two shares, then divide each by one part.",
+        ],
+      },
+    ),
   }),
 ];

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { allModules, moduleOf, SEQUENCE, TRACKS } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
 import { BANK, BANKS } from "@/content/bank";
-import { isCode, isTimed, isWritten } from "@/engine/learn/items";
+import { isCode, isLong, isQuick, isTimed } from "@/engine/learn/items";
 import { seeded } from "@/engine/review/random";
 import { lessonTextOf } from "@/lib/tutor/lesson-text";
 
@@ -142,29 +142,39 @@ describe("each lesson", () => {
     }
   });
 
-  it("has a bank of twelve questions or more for every idea, quick and slow, as in Axiom", () => {
+  it("has a bank of twelve questions or more for every idea, in both Systems, as in Axiom", () => {
     for (const lesson of lessons) {
       for (const { id } of lesson.teaches) {
         const bank = BANK.filter((t) => t.concept === id);
         expect(bank.length, `${id} has ${bank.length} questions`).toBeGreaterThanOrEqual(12);
-        expect(bank.filter((t) => t.mode === "fluency").length, `${id} quick`).toBeGreaterThanOrEqual(5);
-        expect(bank.filter((t) => t.mode === "reasoning").length, `${id} slow`).toBeGreaterThanOrEqual(4);
+        expect(bank.filter((t) => t.mode === "fluency").length, `${id} choices`).toBeGreaterThanOrEqual(5);
+        expect(bank.filter((t) => t.mode === "reasoning").length, `${id} reasoning`).toBeGreaterThanOrEqual(4);
+        // System 2 on every idea: a long answer, a proof or a program, as well as System 1's quick ones.
+        expect(bank.filter((t) => isLong(t.make(seeded(1)))).length, `${id} long answers`).toBeGreaterThanOrEqual(1);
         // Spaced review asks only fresh questions, so every idea needs generators.
         expect(bank.filter((t) => !t.fixed && t.mode === "fluency").length, `${id} generators`).toBeGreaterThanOrEqual(2);
       }
     }
   });
 
-  it("times quick questions and leaves slow ones untimed", () => {
+  it("times System 1, choices and short answers, and leaves System 2, proofs and programs, untimed", () => {
     for (const t of BANK) {
-      if (t.mode === "fluency") expect(t.seconds, t.id).toBeGreaterThanOrEqual(15);
-      else expect(t.seconds, t.id).toBeUndefined();
       expect(Math.abs(t.difficulty), t.id).toBeLessThanOrEqual(3);
-      const item = t.make(seeded(1));
-      if (isCode(item)) expect(t.mode, `${t.id}: writing code is slow`).toBe("reasoning");
-      if (isWritten(item)) expect(t.mode, `${t.id}: a proof is slow`).toBe("reasoning");
-      // A quick question is timed from Start, so it is answered by typing or choosing.
-      if (t.mode === "fluency") expect(isTimed(t.mode, item), t.id).toBe(true);
+      // A template makes one kind of question whatever its seed.
+      const items = t.fixed ? [t.make(seeded(1))] : [1, 2, 3, 4, 5].map((n) => t.make(seeded(n * 7919)));
+      expect(new Set(items.map(isQuick)).size, `${t.id} is one System`).toBe(1);
+      const item = items[0];
+      if (isQuick(item)) {
+        // Timed from Start, with a target that leaves time to read it, work it out and answer.
+        expect(t.seconds, t.id).toBeGreaterThanOrEqual(15);
+        expect(isTimed({ mode: t.mode, seconds: t.seconds, item }), t.id).toBe(true);
+        // A short answer is typed, so it is given longer than a choice.
+        if (t.mode === "reasoning") expect(t.seconds, `${t.id}: a short answer`).toBeGreaterThanOrEqual(45);
+      } else {
+        expect(t.seconds, `${t.id}: a long answer has no clock`).toBeUndefined();
+        expect(t.mode, `${t.id}: a long answer is reasoning`).toBe("reasoning");
+        expect(isTimed({ mode: t.mode, seconds: t.seconds, item }), t.id).toBe(false);
+      }
     }
   });
 

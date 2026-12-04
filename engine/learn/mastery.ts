@@ -1,8 +1,9 @@
 /**
  * The mastery model: three numbers per concept.
  *
- * Fluency (System One) and reasoning (System Two) are ability estimates θ,
- * updated after every graded attempt by an Elo-style rule:
+ * Fluency and reasoning are ability estimates θ, updated after every graded
+ * attempt by an Elo-style rule. Fluency is measured by System 1's choices;
+ * reasoning by its short answers and by System 2's proofs and programs:
  *
  *   p = 1 / (1 + e^-(θ - b)),   θ ← θ + K (s - p)
  *
@@ -58,10 +59,10 @@ export function updateTheta(
 }
 
 /**
- * A quick question is timed, as System 1 is: covered until the learner
- * presses Start, then timed on the server from that press to the first
- * answer. A right answer over its target time still solves the question,
- * and counts half.
+ * A quick question is timed, as System 1 is, whether a choice or a short
+ * answer: covered until the learner presses Start, then timed on the server
+ * from that press to the first answer. A right answer over its target time
+ * still solves the question, and counts half.
  */
 export const TIMING = {
   /** Allowed for the network between the press of Start and the answer reaching Bedrock. */
@@ -75,24 +76,24 @@ export const isOverTime = (durationMs: number, targetSeconds: number) =>
   durationMs > targetSeconds * 1000 + TIMING.graceMs;
 
 /**
- * The score that counts: each hint level used takes off 15 per cent, and in
- * fluency mode an answer over its target time counts half.
+ * The score that counts: each hint level used takes off 15 per cent, and a
+ * timed answer (System 1, with a target) over its target time counts half.
+ * An untimed one, a proof or a program, has no target.
  */
 export function creditedScore({
   score,
   hintLevel,
-  mode,
   durationMs,
   targetSeconds,
 }: {
   score: number;
   hintLevel: number;
-  mode: Mode;
   durationMs?: number | null;
+  /** The target of a timed question; null or left out for an untimed one. */
   targetSeconds?: number | null;
 }): number {
   let s = score * (1 - MASTERY.hintPenalty * Math.max(0, Math.min(3, hintLevel)));
-  if (mode === "fluency" && targetSeconds && durationMs != null && isOverTime(durationMs, targetSeconds)) {
+  if (targetSeconds && durationMs != null && isOverTime(durationMs, targetSeconds)) {
     s *= TIMING.overtimeCredit;
   }
   return Math.max(0, Math.min(1, s));

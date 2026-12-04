@@ -435,7 +435,7 @@ describe("serving a variant", () => {
       expect((await db.select().from(variants).where(eq(variants.id, ready.id)))[0]).toMatchObject({ status: "served" });
 
       // Reported as a problem, the variant is retired for good, and the report keeps it. A timed question is started first, as it must be to be seen.
-      if (isTimed(served.mode, served.item)) await startItem(db, served.instanceId);
+      if (isTimed(served)) await startItem(db, served.instanceId);
       await reportProblem(db, served.instanceId, "The numbers do not add up.");
       expect((await db.select().from(variants).where(eq(variants.id, ready.id)))[0]).toMatchObject({ status: "retired" });
       const [report] = await db.select().from(problemReports);

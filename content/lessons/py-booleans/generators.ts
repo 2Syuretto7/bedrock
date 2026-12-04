@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, number, output, program, quick, slow } from "@/content/make";
+import { choice, number, output, program, quick, short, slow } from "@/content/make";
 import { prints, stops, two, WORDS } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 
@@ -151,8 +151,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.comparisons.text-order",
+    seconds: 120,
     concept: "py.comparisons",
     slot: "bo-strings",
     make(rng) {

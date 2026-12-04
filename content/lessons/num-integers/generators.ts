@@ -1,5 +1,5 @@
 import "server-only";
-import { number, output, quick, slow } from "@/content/make";
+import { number, output, quick, short } from "@/content/make";
 import { commas, pyDiv, signed } from "@/content/shared";
 import { shuffled } from "@/engine/review/types";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -228,8 +228,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.integers.count-range",
+    seconds: 75,
     concept: "num.integers",
     slot: "int-subtract",
     make(rng) {
@@ -246,8 +247,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.integers.python-floor",
+    seconds: 105,
     concept: "num.integers",
     slot: "int-python",
     make(rng) {
@@ -265,8 +267,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.integers.sum-run",
+    seconds: 75,
     concept: "num.integers",
     slot: "int-subtract",
     make(rng) {
@@ -281,8 +284,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.integers.balance",
+    seconds: 75,
     concept: "num.integers",
     slot: "int-subtract",
     make(rng) {
@@ -361,8 +365,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.number-line.midpoint",
+    seconds: 75,
     concept: "num.number-line",
     slot: "int-subtract",
     make(rng) {
@@ -378,8 +383,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.number-line.repeat",
+    seconds: 75,
     concept: "num.number-line",
     slot: "int-add",
     make(rng) {
@@ -394,8 +400,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.number-line.chain",
+    seconds: 75,
     concept: "num.number-line",
     slot: "int-subtract",
     difficulty: 1,
@@ -413,8 +420,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.number-line.start",
+    seconds: 75,
     concept: "num.number-line",
     slot: "int-subtract",
     make(rng) {
@@ -429,8 +437,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.number-line.unknown",
+    seconds: 75,
     concept: "num.number-line",
     slot: "int-subtract",
     make(rng) {
@@ -522,8 +531,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.absolute-value.mae",
+    seconds: 90,
     concept: "num.absolute-value",
     slot: "int-always",
     difficulty: 1,
@@ -539,8 +549,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.absolute-value.solutions",
+    seconds: 75,
     concept: "num.absolute-value",
     slot: "int-always",
     make(rng) {
@@ -556,8 +567,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.absolute-value.split",
+    seconds: 75,
     concept: "num.absolute-value",
     slot: "int-always",
     make(rng) {
@@ -572,8 +584,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.absolute-value.walk",
+    seconds: 75,
     concept: "num.absolute-value",
     slot: "int-distance",
     make(rng) {
@@ -651,8 +664,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.negative-multiplication.pattern",
+    seconds: 75,
     concept: "num.negative-multiplication",
     slot: "int-times",
     make(rng) {
@@ -669,8 +683,9 @@ const more: Generator[] = [
       );
     },
   }),
-  slow({
+  short({
     id: "num.negative-multiplication.distribute",
+    seconds: 75,
     concept: "num.negative-multiplication",
     slot: "int-times",
     make(rng) {
@@ -685,8 +700,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.negative-multiplication.mixed",
+    seconds: 75,
     concept: "num.negative-multiplication",
     slot: "int-times",
     difficulty: 1,
@@ -700,8 +716,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.negative-multiplication.count",
+    seconds: 75,
     concept: "num.negative-multiplication",
     slot: "int-always",
     make(rng) {
@@ -715,8 +732,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.negative-multiplication.python",
+    seconds: 105,
     concept: "num.negative-multiplication",
     slot: "int-python",
     make(rng) {

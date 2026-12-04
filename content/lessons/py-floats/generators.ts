@@ -1,5 +1,5 @@
 import "server-only";
-import { number, output, program, quick, slow } from "@/content/make";
+import { number, output, program, quick, short, slow } from "@/content/make";
 import { commas, gcd, pyFloat, two } from "@/content/shared";
 import { shuffled } from "@/engine/review/types";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -233,8 +233,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.float-representation.count-exact",
+    seconds: 75,
     concept: "py.float-representation",
     slot: "fl-sum",
     make(rng) {
@@ -260,8 +261,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.float-representation.binary-places",
+    seconds: 75,
     concept: "py.float-representation",
     slot: "fl-sum",
     make(rng) {
@@ -275,8 +277,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.float-representation.fifty-three",
+    seconds: 105,
     concept: "py.float-representation",
     slot: "fl-figures",
     make(rng) {
@@ -590,8 +593,9 @@ const more: Generator[] = [
       );
     },
   }),
-  slow({
+  short({
     id: "py.exact-fractions.true-value",
+    seconds: 135,
     concept: "py.exact-fractions",
     slot: "fl-true-value",
     make(rng) {
@@ -609,6 +613,28 @@ const more: Generator[] = [
         explanation: `Fraction of a float shows exactly what the float holds. ${k / 2 ** m} is ${k}/${2 ** m}, with a power of 2 below the line, so it is held exactly. 0.${t} is not: the float holds a fraction over a power of 2 that is very near ${t}/10, so the two Fractions differ.`,
         hints: ["Write each decimal as a fraction in simplest form.", "Which of them has a power of 2 below the line?"],
       });
+    },
+  }),
+  // A long answer on what a float holds: a program, as System 2 is.
+  slow({
+    id: "py.float-representation.show-sum",
+    concept: "py.float-representation",
+    slot: "fl-sum",
+    make(rng) {
+      const x = rng.int(1, 8);
+      const y = rng.int(1, 9 - x);
+      const [a, b, c] = [String(x / 10), String(y / 10), String((x + y) / 10)];
+      const places = rng.pick([17, 18, 20] as const);
+      return program(
+        `Show what the float \`a + b\` really holds: print it to ${places} decimal places with the format \`.${places}f\`. Then, on the next line, print whether \`a + b == c\`.`,
+        {
+          fileName: "tenths.py",
+          starterCode: `a = ${a}\nb = ${b}\nc = ${c}\n`,
+          tests: `def test_values_unchanged():\n    expect_equal((a, b, c), (${a}, ${b}, ${c}))\n\n\ndef test_digits():\n    expect_equal(output().split("\\n")[0], f"{${a} + ${b}:.${places}f}")\n\n\ndef test_equal():\n    expect_equal(output().split("\\n")[1], str(${a} + ${b} == ${c}))\n`,
+        },
+        `a = ${a}\nb = ${b}\nc = ${c}\nprint(f"{a + b:.${places}f}")\nprint(a + b == c)\n`,
+        [`An f-string can show a float to ${places} places: put :.${places}f after the value inside the braces.`, "Compare with == and print the result: it is True or False."],
+      );
     },
   }),
 ];

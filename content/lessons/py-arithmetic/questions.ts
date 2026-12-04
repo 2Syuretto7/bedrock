@@ -67,6 +67,7 @@ print(7 % 2)
     id: "ar-precedence",
     concept: "py.precedence",
     mode: "reasoning",
+    seconds: 120,
     difficulty: 0.5,
     slot: "ar-precedence",
     prompt: "What does this program print?",
