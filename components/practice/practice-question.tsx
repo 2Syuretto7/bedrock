@@ -342,7 +342,14 @@ function Frame({
             <Eyebrow>{solved ? "Solution" : "Worked solution"}</Eyebrow>
             {earlier ? (
               <StatusTag status={solved ? "passed" : "idle"}>
-                {solved ? (view.rightFirstTime ? "Right first time" : "Solved") : "Solution shown"}
+                {solved
+                  ? view.rightFirstTime
+                    ? "Right first time"
+                    : "Solved"
+                  : view.review
+                    ? // A recall question answered wrong shows its solution at once: missed, not shown.
+                      "Missed"
+                    : "Solution shown"}
               </StatusTag>
             ) : null}
           </div>

@@ -89,5 +89,8 @@ test("a review question is marked on the server, and the same five stay on reloa
   await expect(question(page, hit).getByTestId("solution")).toBeVisible();
   await expect(question(page, missed)).toHaveAttribute("data-done", "true");
   await expect(question(page, missed).getByTestId("solution")).toBeVisible();
+  // Missed, as Axiom says, never "Solution shown": the learner answered it and pressed nothing more.
+  await expect(question(page, missed).getByTestId("solution")).toContainText("Missed");
+  await expect(question(page, missed).getByTestId("solution")).not.toContainText("Solution shown");
   await expect(question(page, missed).getByTestId("missed-recall")).toBeVisible();
 });
