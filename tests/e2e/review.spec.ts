@@ -20,7 +20,7 @@ test.beforeAll(({}, info) => {
 });
 
 test("the questions open with exactly five review questions, all before the lesson's own", async ({ page }) => {
-  await page.goto(`/lab/${lesson}`);
+  await page.goto(`/lessons/${lesson}`);
   // Before they start, the way to start them says so.
   const start = page.getByTestId("start-questions");
   if ((await start.count()) > 0)

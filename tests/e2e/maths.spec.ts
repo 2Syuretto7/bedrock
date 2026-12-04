@@ -8,14 +8,14 @@ import { expect, test } from "@playwright/test";
 test.describe("maths rendering", () => {
   test("formulas are typeset on the server, with MathML for screen readers", async ({ page }) => {
     // Without running any script, the formulas are already in the HTML.
-    const html = await (await page.request.get("/kit")).text();
+    const html = await (await page.request.get("/design")).text();
     expect(html).toContain('class="katex"');
     expect(html).toContain("<math");
     expect(html).toContain('display="block"');
   });
 
   test("lessons show their formulas", async ({ page }) => {
-    await page.goto("/lab/mean-of-a-list");
+    await page.goto("/lessons/mean-of-a-list");
     await expect(page.locator(".tex-block .katex-display").first()).toBeVisible();
     await expect(page.locator(".tex-block math").first()).toHaveAttribute("display", "block");
     // KaTeX itself never ships to the browser.
@@ -36,7 +36,7 @@ test.describe("maths rendering", () => {
     page.on("response", (response) => {
       if (/KaTeX_.*\.woff2/.test(response.url())) fonts.push(`${response.status()} ${new URL(response.url()).origin}`);
     });
-    await page.goto("/kit");
+    await page.goto("/design");
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(() => document.fonts.check("20px KaTeX_Main"))).toBe(true);
     expect(fonts.length).toBeGreaterThan(0);
@@ -47,7 +47,7 @@ test.describe("maths rendering", () => {
 
 test.describe("maths answer field", () => {
   test("turns typing into LaTeX", async ({ page }) => {
-    await page.goto("/kit");
+    await page.goto("/design");
     await expect(page.getByTestId("maths-field")).toHaveAttribute("data-status", "ready");
     const field = page.locator("math-field");
     await field.click();
@@ -60,7 +60,7 @@ test.describe("maths answer field", () => {
   });
 
   test("is labelled for screen readers", async ({ page }) => {
-    await page.goto("/kit");
+    await page.goto("/design");
     const field = page.locator("math-field");
     await expect(field).toHaveAttribute("aria-labelledby", /.+/);
     const labelId = await field.getAttribute("aria-labelledby");
@@ -69,7 +69,7 @@ test.describe("maths answer field", () => {
 
   test("opens a maths keyboard on touch screens", async ({ page, isMobile }) => {
     test.skip(!isMobile, "The keyboard opens by itself on touch screens only");
-    await page.goto("/kit");
+    await page.goto("/design");
     await expect(page.getByTestId("maths-field")).toHaveAttribute("data-status", "ready");
     const field = page.locator("math-field");
     await field.scrollIntoViewIfNeeded();

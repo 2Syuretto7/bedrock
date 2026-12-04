@@ -39,7 +39,7 @@ const PAGES: Budgeted[] = [
   { path: "/settings" },
   { path: "/portfolio" },
   {
-    path: "/lab/py-first-program",
+    path: "/lessons/py-first-program",
     // Measured December 2026: about 415 KB of script and 600 in all at laptop size.
     scriptKb: 450,
     totalKb: 650,

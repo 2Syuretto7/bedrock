@@ -7,6 +7,7 @@ import {
   answer,
   isTimedServed,
   laneFor,
+  newestSet,
   openPractice,
   question,
   questions,
@@ -79,6 +80,19 @@ test("Start the questions puts a set among the lesson's parts, each just after i
   );
 });
 
+test("a practice set's address opens its lesson's page, as Axiom's does, and an unknown one is not found", async ({
+  page,
+}) => {
+  await page.goto(`/practice/${await newestSet(lesson)}`);
+  await expect(page).toHaveURL(new RegExp(`/lessons/${lesson}$`));
+  await expect(questions(page)).toHaveCount(served.length);
+  for (const unknown of ["999999999", "not-a-set"]) {
+    await page.goto(`/practice/${unknown}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing here.");
+    await expect(page.getByTestId("top-bar")).toHaveCount(1);
+  }
+});
+
 test("a page left open across an update of Bedrock reloads itself and keeps the answer", async ({ page }) => {
   await openPractice(page, lesson);
   const s = ofKind("number");
@@ -88,7 +102,7 @@ test("a page left open across an update of Bedrock reloads itself and keeps the 
 
   // As after an update: the server no longer has the action this page was built with.
   let replaced = false;
-  await page.route(`**/lab/${lesson}`, async (route) => {
+  await page.route(`**/lessons/${lesson}`, async (route) => {
     const request = route.request();
     if (replaced || request.method() !== "POST" || !request.headers()["next-action"]) return route.fallback();
     replaced = true;
@@ -104,7 +118,7 @@ test("a page left open across an update of Bedrock reloads itself and keeps the 
   await expect(q.getByLabel("Your answer")).toHaveValue(typed);
   await expect(q.getByText("Bedrock was updated while this page was open, so the page reloaded.")).toBeVisible();
   await expect(q.getByTestId("result")).not.toContainText(/Correct|Not yet/);
-  await page.unroute(`**/lab/${lesson}`);
+  await page.unroute(`**/lessons/${lesson}`);
 
   // Kept once: a later visit starts empty, and a timed question stays started.
   await page.reload();

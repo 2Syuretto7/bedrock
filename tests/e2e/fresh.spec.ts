@@ -77,7 +77,7 @@ test("the home page offers the first lesson, with nothing mastered", async ({ pa
 test("Learn opens the first lesson with its questions, and no review before anything is learnt", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("main").getByRole("button", { name: "Learn" }).click();
-  await expect(page).toHaveURL(new RegExp(`/lab/${first.id}$`));
+  await expect(page).toHaveURL(new RegExp(`/lessons/${first.id}$`));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(first.title);
 
   // Learn starts the questions: they sit among the lesson's parts, with no spaced review at the top.
@@ -94,8 +94,8 @@ test("Learn opens the first lesson with its questions, and no review before anyt
 });
 
 test("the Lab picks the lesson up, and a right answer is the first thing learnt", async ({ page }) => {
-  await page.goto("/lab");
-  await expect(page).toHaveURL(new RegExp(`/lab/${first.id}$`));
+  await page.goto("/lessons");
+  await expect(page).toHaveURL(new RegExp(`/lessons/${first.id}$`));
   await expect(questions(page).first()).toBeAttached();
 
   const served = await servedIn(first.id);

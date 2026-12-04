@@ -42,7 +42,7 @@ async function outlinesWhileTabbing(page: Page, steps: number) {
   return seen;
 }
 
-for (const path of ["/", "/map", "/portfolio", "/settings", "/lab/py-first-program"]) {
+for (const path of ["/", "/map", "/portfolio", "/settings", "/lessons/py-first-program"]) {
   test(`${path} draws no focus ring anywhere while tabbing`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

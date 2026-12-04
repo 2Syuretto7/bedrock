@@ -30,8 +30,8 @@ test.describe("home page", () => {
   });
 
   test("shows status with an icon and a word", async ({ page }) => {
-    // The home page carries no status; the design kit shows every tag.
-    await page.goto("/kit");
+    // The home page carries no status; the design system shows every tag.
+    await page.goto("/design");
     const word = page.getByText("Building", { exact: true });
     await expect(word).toBeVisible();
     await expect(word.locator("xpath=..").locator("svg")).toHaveCount(1);

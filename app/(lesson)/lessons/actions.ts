@@ -63,11 +63,11 @@ export async function learn(form: FormData) {
   const decision = await pressLearn(store());
   switch (decision.action) {
     case "resume":
-      return redirect(`/lab/${decision.lessonId}`);
+      return redirect(`/lessons/${decision.lessonId}`);
     case "lesson": {
       const from = decision.previousLessonId;
       return redirect(
-        from ? `/lab/${decision.lessonId}?from=${encodeURIComponent(from)}` : `/lab/${decision.lessonId}`,
+        from ? `/lessons/${decision.lessonId}?from=${encodeURIComponent(from)}` : `/lessons/${decision.lessonId}`,
       );
     }
     case "milestone":

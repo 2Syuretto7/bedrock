@@ -23,7 +23,7 @@ async function refusedAttempt(page: Page, passphrase: string) {
 }
 
 test.describe("signed out", () => {
-  for (const path of ["/", "/lab", "/kit", "/settings"]) {
+  for (const path of ["/", "/lessons", "/design", "/settings"]) {
     test(`${path} sends you to sign in first`, async ({ page }) => {
       await page.goto(path);
       await expect(page).toHaveURL(/\/sign-in(\?|$)/);
@@ -61,11 +61,11 @@ test.describe("signed out", () => {
 
 test.describe("signing in", () => {
   test("returns you to the page you asked for", async ({ page }) => {
-    await page.goto("/kit");
+    await page.goto("/design");
     await expect(page).toHaveURL(/\/sign-in/);
     await signIn(page, ownerPassphrase());
-    await expect(page).toHaveURL("/kit");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Design kit");
+    await expect(page).toHaveURL("/design");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Design system");
 
     // Signed in, the sign-in page sends you home.
     await page.goto("/sign-in");

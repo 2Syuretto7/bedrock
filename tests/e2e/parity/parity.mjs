@@ -36,15 +36,15 @@ export const PAGES = {
   concept: { axiom: "/map/f1.counting", bedrock: "/map/py.program", signedIn: true, fresh: true },
   portfolio: { axiom: "/portfolio", bedrock: "/portfolio", signedIn: true },
   // The first lesson of each, with its questions in the flow: the fresh project leaves Bedrock's open.
-  lesson: { axiom: "/lessons/f1.counting", bedrock: "/lab/py-first-program", signedIn: true },
+  lesson: { axiom: "/lessons/f1.counting", bedrock: "/lessons/py-first-program", signedIn: true },
   // A lesson with a theorem and its proof: Axiom's first has both, and Bedrock's laws of arithmetic.
-  proof: { axiom: "/lessons/f1.counting", bedrock: "/lab/num-laws", signedIn: true },
+  proof: { axiom: "/lessons/f1.counting", bedrock: "/lessons/num-laws", signedIn: true },
   // A mini-capstone before it opens: the first of each.
   capstone: { axiom: "/capstones/f1.mini-1", bedrock: "/capstones/python-1", signedIn: true },
   // The tutor on a lesson, open as it stays between pages.
   tutor: {
     axiom: "/lessons/f1.counting",
-    bedrock: "/lab/py-first-program",
+    bedrock: "/lessons/py-first-program",
     signedIn: true,
     session: { axiom: { "axiom.tutor.open": "1" }, bedrock: { "bedrock.tutor.open": "1" } },
   },

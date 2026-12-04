@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { practiseLesson } from "@/app/(lesson)/lab/actions";
+import { practiseLesson } from "@/app/(lesson)/lessons/actions";
 import { Button } from "@/components/ui/button";
 import { reloadIfStale } from "@/components/shell/stale";
 import type { PracticeState } from "./practice-store";

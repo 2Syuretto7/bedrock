@@ -17,7 +17,7 @@ const WRITTEN = Object.keys(LESSONS);
 
 test.describe("the curriculum", () => {
   test("an unknown lesson says it is not found", async ({ page }) => {
-    await page.goto("/lab/no-such-lesson");
+    await page.goto("/lessons/no-such-lesson");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing here.");
     await expect(page.getByTestId("top-bar")).toHaveCount(1);
     await expect(page.getByTestId("workbench")).toHaveCount(0);
@@ -53,6 +53,28 @@ test.describe("the curriculum", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Map");
   });
 
+  test("the old addresses open the new ones for good: /lab is /lessons and /kit is /design, as in Axiom", async ({
+    page,
+  }) => {
+    const id = SEQUENCE[0];
+    for (const [from, to] of [
+      [`/lab/${id}`, `/lessons/${id}`],
+      [`/lab/${id}?from=${SEQUENCE[1]}`, `/lessons/${id}?from=${SEQUENCE[1]}`],
+      ["/lab", "/lessons"],
+      ["/kit", "/design"],
+    ]) {
+      const response = await page.request.get(from, { maxRedirects: 0 });
+      expect(response.status(), from).toBe(308);
+      expect(response.headers().location, from).toBe(to);
+    }
+    await page.goto(`/lab/${id}`);
+    await expect(page).toHaveURL(new RegExp(`/lessons/${id}$`));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(LESSONS[id].title);
+    await page.goto("/kit");
+    await expect(page).toHaveURL(/\/design$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Design system");
+  });
+
   test("an idea's page says what it builds on and what it opens the way to", async ({ page }) => {
     const first = LESSONS[SEQUENCE[0]];
     const idea = first.teaches.find((concept) => LESSONS[SEQUENCE[1]].requires.includes(concept.id))!;
@@ -66,7 +88,7 @@ test.describe("the curriculum", () => {
       "href",
       `/map/${opened.id}`,
     );
-    await expect(page.getByRole("link", { name: "Open the lesson" })).toHaveAttribute("href", `/lab/${first.id}`);
+    await expect(page.getByRole("link", { name: "Open the lesson" })).toHaveAttribute("href", `/lessons/${first.id}`);
 
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(
@@ -118,7 +140,7 @@ test.describe("the curriculum", () => {
   test("a theorem is stated, then proved, and its proof ends with the mark a reader hears as the end", async ({
     page,
   }) => {
-    await page.goto("/lab/num-laws");
+    await page.goto("/lessons/num-laws");
     const region = page.getByRole("region", { name: "Lesson", exact: true });
     const label = (text: string) => region.locator("section.lesson-frame > [data-part=block-label]", { hasText: text });
     await expect(label("Principle").first()).toContainText("The laws of arithmetic");
@@ -134,7 +156,7 @@ test.describe("the curriculum", () => {
     test(`${id} renders whole, in order, and passes axe`, async ({ page }) => {
       const lesson = LESSONS[id];
       await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.goto(`/lab/${id}`);
+      await page.goto(`/lessons/${id}`);
       await expect(page.getByTestId("workbench")).toHaveAttribute("data-layout", /phone|tablet|desktop/);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(lesson.title);
 

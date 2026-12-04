@@ -178,7 +178,7 @@ async function Concept({ id }: { id: string }) {
       <p className="mt-5 max-w-measure text-lead text-ink-secondary">{idea.lesson.dek}</p>
       {idea.status !== "locked" ? (
         <div className="mt-8">
-          <ButtonLink href={`/lab/${idea.lessonId}`} variant="secondary">
+          <ButtonLink href={`/lessons/${idea.lessonId}`} variant="secondary">
             Open the lesson
           </ButtonLink>
         </div>

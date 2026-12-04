@@ -9,7 +9,7 @@ import { PageHeader, PageSection } from "@/components/ui/page";
 import { Kbd, StatusTag, Tag, type Status } from "@/components/ui/status-tag";
 import { MathsFieldDemo } from "./maths-demo";
 
-export const metadata: Metadata = { title: "Design kit" };
+export const metadata: Metadata = { title: "Design system" };
 
 const typeScale = [
   ["text-display", "Display", "md:text-display text-h3-lg"],
@@ -40,13 +40,13 @@ const swatches = [
 
 const statuses: Status[] = ["mastered", "learning", "due", "locked", "live", "building", "failed", "idle"];
 
-export default function KitPage() {
+export default function DesignPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Reference"
-        title="Design kit"
-        description="Every token and component Bedrock is built from, in one place."
+        eyebrow="Reference · Tokens and components"
+        title="Design system"
+        description="Every colour, size and control in Bedrock comes from this page. If something here looks wrong, it is wrong everywhere."
       />
 
       <PageSection title="Type">

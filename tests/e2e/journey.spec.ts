@@ -67,7 +67,7 @@ test("a new learner: Learn opens the first lesson, with its questions and no rev
   await page.goto("/");
   await expect(page.getByTestId("learn-line")).toHaveText(new RegExp(`^${first.title}: where it all starts`));
   await page.getByRole("main").getByRole("button", { name: "Learn" }).click();
-  await expect(page).toHaveURL(new RegExp(`/lab/${first.id}$`));
+  await expect(page).toHaveURL(new RegExp(`/lessons/${first.id}$`));
   await expect(questions(page).first()).toBeAttached();
   served = await servedIn(first.id);
   await expect(questions(page)).toHaveCount(served.length);
@@ -81,7 +81,7 @@ test("a new learner: Learn opens the first lesson, with its questions and no rev
 });
 
 test("a wrong answer is not right, and the question stays open to put right", async ({ page }) => {
-  await page.goto(`/lab/${first.id}`);
+  await page.goto(`/lessons/${first.id}`);
   const quick = served.filter(simple);
   [corrected, shown] = quick;
   leftWrong = quick.at(-1)!;
@@ -101,7 +101,7 @@ test("a wrong answer is not right, and the question stays open to put right", as
 });
 
 test("a shown solution brings a fresh question like it, straight after, to get right", async ({ page }) => {
-  await page.goto(`/lab/${first.id}`);
+  await page.goto(`/lessons/${first.id}`);
   const q = question(page, shown);
   const number = /^Question (\d+) of \d+$/.exec(
     ((await q.getByRole("heading", { level: 3 }).textContent()) ?? "").trim(),
@@ -133,7 +133,7 @@ test("a shown solution brings a fresh question like it, straight after, to get r
 test("a reload mid-lesson keeps every answer, and Learn brings the learner back to the same lesson", async ({
   page,
 }) => {
-  await page.goto(`/lab/${first.id}`);
+  await page.goto(`/lessons/${first.id}`);
   await expect(question(page, corrected).getByTestId("result")).toContainText("Correct");
   await page.reload();
   await expect(question(page, corrected).getByTestId("result")).toContainText("Correct");
@@ -144,13 +144,13 @@ test("a reload mid-lesson keeps every answer, and Learn brings the learner back 
   await page.goto("/");
   await expect(page.getByTestId("learn-line")).toHaveText(`${first.title}: finish the lesson`);
   await page.getByRole("main").getByRole("button", { name: "Learn" }).click();
-  await expect(page).toHaveURL(new RegExp(`/lab/${first.id}$`));
+  await expect(page).toHaveURL(new RegExp(`/lessons/${first.id}$`));
   // The same questions, not a new set.
   expect((await servedIn(first.id)).map((s) => s.instanceId)).toEqual([...served, fresh].map((s) => s.instanceId));
 });
 
 test("every question right but one: the lesson is not complete, and Learn comes back to it", async ({ page }) => {
-  await page.goto(`/lab/${first.id}`);
+  await page.goto(`/lessons/${first.id}`);
   await expect(questions(page).first()).toBeAttached();
   for (const s of served) {
     if (s === corrected || s === shown || s === leftWrong) continue;
@@ -172,12 +172,12 @@ test("every question right but one: the lesson is not complete, and Learn comes 
   await page.goto("/");
   await expect(page.getByTestId("learn-line")).toHaveText(`${first.title}: finish the lesson`);
   await page.getByRole("main").getByRole("button", { name: "Learn" }).click();
-  await expect(page).toHaveURL(new RegExp(`/lab/${first.id}$`));
+  await expect(page).toHaveURL(new RegExp(`/lessons/${first.id}$`));
   expect(await lessonStatus(first.id)).toBe("started");
 });
 
 test("putting the last question right completes the lesson, and it stays complete", async ({ page }) => {
-  await page.goto(`/lab/${first.id}`);
+  await page.goto(`/lessons/${first.id}`);
   await answer(page, leftWrong, true);
   const summary = page.getByTestId("summary");
   await expect(summary.getByRole("heading", { level: 2 })).toHaveText("Lesson complete");
@@ -211,9 +211,9 @@ test("putting the last question right completes the lesson, and it stays complet
 });
 
 test("Learn goes on to the next lesson, never back, and it opens with five review questions", async ({ page }) => {
-  await page.goto(`/lab/${first.id}`);
+  await page.goto(`/lessons/${first.id}`);
   await page.getByTestId("summary").getByRole("button", { name: "Learn" }).click();
-  await expect(page).toHaveURL(new RegExp(`/lab/(?!${first.id})[a-z-]+\\?from=${first.id}$`));
+  await expect(page).toHaveURL(new RegExp(`/lessons/(?!${first.id})[a-z-]+\\?from=${first.id}$`));
   next = new URL(page.url()).pathname.split("/").pop()!;
   expect(next).not.toBe(first.id);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(LESSONS[next].title);
@@ -225,7 +225,7 @@ test("Learn goes on to the next lesson, never back, and it opens with five revie
 test("revisiting the finished lesson: Practise again is the learner's own, and Learn still goes forward", async ({
   page,
 }) => {
-  await page.goto(`/lab/${first.id}`);
+  await page.goto(`/lessons/${first.id}`);
   await expect(page.getByTestId("summary").getByRole("heading", { level: 2 })).toHaveText("Lesson complete");
   await page.getByRole("button", { name: "Practise again" }).click();
   await expect(page.getByTestId("summary")).toHaveCount(0);
@@ -239,7 +239,7 @@ test("revisiting the finished lesson: Practise again is the learner's own, and L
   await page.goto("/");
   await expect(page.getByTestId("learn-line")).toHaveText(`${LESSONS[next].title}: finish the lesson`);
   await page.getByRole("main").getByRole("button", { name: "Learn" }).click();
-  await expect(page).toHaveURL(new RegExp(`/lab/${next}$`));
+  await expect(page).toHaveURL(new RegExp(`/lessons/${next}$`));
 });
 
 test("the Map shows the first lesson's ideas practised where every answer was right first time, and none mastered yet", async ({

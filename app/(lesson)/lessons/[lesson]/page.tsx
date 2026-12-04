@@ -36,7 +36,7 @@ export function generateStaticParams() {
   return Object.keys(LESSONS).map((lesson) => ({ lesson }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/lab/[lesson]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/lessons/[lesson]">): Promise<Metadata> {
   const lesson = lessonSpec((await params).lesson);
   return { title: lesson?.title ?? "Lesson" };
 }
@@ -71,7 +71,7 @@ async function Bridge({
   searchParams,
 }: {
   lesson: LessonSpec;
-  searchParams: PageProps<"/lab/[lesson]">["searchParams"];
+  searchParams: PageProps<"/lessons/[lesson]">["searchParams"];
 }) {
   const { from } = await searchParams;
   if (typeof from !== "string" || !Object.hasOwn(LESSONS, from)) return null;
@@ -85,7 +85,7 @@ async function Bridge({
   );
 }
 
-export default async function LessonPage({ params, searchParams }: PageProps<"/lab/[lesson]">) {
+export default async function LessonPage({ params, searchParams }: PageProps<"/lessons/[lesson]">) {
   const { lesson: id } = await params;
   const lesson = lessonSpec(id);
   const Body = BODIES[id];

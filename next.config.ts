@@ -33,11 +33,15 @@ const nextConfig: NextConfig = {
     },
   },
   async redirects() {
-    // Spending moved into Settings, where the caps are.
     return [
+      // Spending moved into Settings, where the caps are.
       { source: "/costs", destination: "/settings#ai-spending", permanent: true },
       // The Graph is called the Map, as in Axiom.
       { source: "/graph", destination: "/map", permanent: true },
+      // Lessons live at /lessons/<id> and the design system at /design, as in Axiom.
+      { source: "/lab", destination: "/lessons", permanent: true },
+      { source: "/lab/:lesson", destination: "/lessons/:lesson", permanent: true },
+      { source: "/kit", destination: "/design", permanent: true },
     ];
   },
   async headers() {

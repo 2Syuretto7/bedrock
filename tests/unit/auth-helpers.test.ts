@@ -86,8 +86,8 @@ describe("deviceLabel", () => {
 
 describe("safeNextPath", () => {
   it("keeps paths on this site", () => {
-    expect(safeNextPath("/lab")).toBe("/lab");
-    expect(safeNextPath("/kit?tab=maths")).toBe("/kit?tab=maths");
+    expect(safeNextPath("/lessons")).toBe("/lessons");
+    expect(safeNextPath("/design?tab=maths")).toBe("/design?tab=maths");
   });
 
   it("refuses other origins and odd values", () => {

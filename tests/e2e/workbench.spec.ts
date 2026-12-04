@@ -61,7 +61,7 @@ const withPrinted = () => codeQuestions().find((s) => printedTest(s))!;
 const other = () => codeQuestions().find((s) => s.instanceId !== withPrinted().instanceId)!;
 
 async function openLab(page: Page) {
-  await page.goto(`/lab/${lesson}`);
+  await page.goto(`/lessons/${lesson}`);
   const workbench = page.getByTestId("workbench");
   await expect(workbench).toHaveAttribute("data-layout", /phone|tablet|desktop/);
   // Python loads while the learner reads; wait for it so timings are fair.

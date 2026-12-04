@@ -3,7 +3,7 @@ import "server-only";
  * What a press of Learn would do now, as Axiom's home page reads it: the
  * engine's decision (engine/learn/engine.ts) on this learner's snapshot,
  * worked out once per request. The button itself decides afresh on the
- * server when it is pressed (app/(lesson)/lab/actions.ts).
+ * server when it is pressed (app/(lesson)/lessons/actions.ts).
  */
 import { connection } from "next/server";
 import { cache } from "react";
