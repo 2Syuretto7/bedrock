@@ -29,11 +29,14 @@ function GoTo({ next }: { next: { instanceId: string; label: string } }) {
   );
 }
 
-/** How many of the questions are right: the lesson is complete once all are. */
-const rightOf = (right: number, total: number) =>
-  right === 0 ? `None of ${say(total)} questions right yet.` : `${Say(right)} of ${say(total)} questions right.`;
+/** How many of the questions are done, as Axiom says it: the set is over once all are. */
+const doneOf = (finished: number, total: number) =>
+  finished === 0 ? `None of ${say(total)} questions done yet.` : `${Say(finished)} of ${say(total)} questions done.`;
 
 const RULE =
+  "The lesson is complete once its own are all right, and only your first answer to each counts towards mastery.";
+/** The same, before a lesson with no recall questions. */
+const RULE_ALONE =
   "The lesson is complete once every one is right, and only your first answer to each counts towards mastery.";
 /** How a quick question is timed, said once, before any is answered. */
 const TIMED =
@@ -55,7 +58,9 @@ export function OpeningReview({ lessonId }: { lessonId: string }) {
         Spaced review
       </h2>
       <p className="mt-3 text-body text-ink-secondary">
-        {Say(served)} questions on earlier ideas, the ones you are weakest on, before the lesson begins.
+        {Say(served)} questions on earlier ideas, the ones due and the ones you are weakest on, before the lesson
+        begins. They never hold this lesson back: each needs an answer, not a right one, and a wrong answer shows its
+        worked solution at once.
       </p>
       {p.reviews.map((q) => (
         <PracticeQuestion key={q.instanceId} lessonId={lessonId} view={q} />
@@ -108,12 +113,12 @@ export function PracticeNote({ lessonId }: { lessonId: string }) {
           ) : (
             <>
               {Say(p.total)} questions sit in this lesson, each just after the part it asks about.{" "}
-              {p.own ? RULE : "Only your first answer to each one counts."} {TIMED}
+              {p.own ? RULE_ALONE : "Only your first answer to each one counts."} {TIMED}
             </>
           )
         ) : (
           <>
-            {rightOf(p.right, p.total)} <GoTo next={p.next} />
+            {doneOf(p.finished, p.total)} <GoTo next={p.next} />
           </>
         )}
       </p>
@@ -210,7 +215,7 @@ export function LessonEnd({ lessonId }: { lessonId: string }) {
           <div className="flex flex-col gap-3">
             <Eyebrow>Practice</Eyebrow>
             <p className="text-body text-ink-secondary">
-              {rightOf(p.right, p.total)}
+              {doneOf(p.finished, p.total)}
               {p.next ? (
                 <>
                   {" "}

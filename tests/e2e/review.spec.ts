@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { answer, laneFor, openPractice, question, questions, startQuestions, type Served } from "./support/practice";
+import { answer, laneFor, openPractice, question, questions, startQuestions } from "./support/practice";
 
 /**
  * Every lesson's questions open with exactly five spaced-repetition review
@@ -44,7 +44,7 @@ test("the questions open with exactly five review questions, all before the less
     await expect(shown.nth(n - 1).getByRole("heading", { level: 3 })).toHaveText(`Review ${n} of 5`);
   }
   await expect(page.getByTestId("spaced-review")).toContainText(
-    "Five questions on earlier ideas, the ones you are weakest on",
+    "Five questions on earlier ideas, the ones due and the ones you are weakest on, before the lesson begins. They never hold this lesson back: each needs an answer, not a right one, and a wrong answer shows its worked solution at once.",
   );
   const order = await questions(page).evaluateAll((nodes) =>
     nodes.map((node) => (node.hasAttribute("data-review") ? "review" : "own")),
@@ -57,17 +57,26 @@ test("the questions open with exactly five review questions, all before the less
 test("a review question is marked on the server, and the same five stay on reload", async ({ page }) => {
   const served = await openPractice(page, lesson);
   const reviews = served.filter((s) => s.slot === null);
-  // A typed or chosen answer, which every kind of quick question takes the same way.
-  const r: Served = reviews.find((s) => s.item.key?.kind !== "expression") ?? reviews[0];
-  const q = question(page, r);
+  // Typed or chosen answers, which every kind of quick question takes the same way.
+  const simple = reviews.filter((s) => s.item.key?.kind !== "expression");
+  const [missed, hit] = simple.length >= 2 ? simple : reviews;
+  const q = question(page, missed);
 
-  await answer(page, r, false);
-  await expect(q.getByTestId("solution")).toHaveCount(0);
-  await q.getByRole("button", { name: "Hint", exact: true }).click();
-  await expect(q.getByRole("list", { name: "Hints" })).toBeVisible();
-  await answer(page, r, true);
+  // A wrong answer needs nothing more: its worked solution shows at once, and the question is done.
+  await answer(page, missed, false);
   await expect(q.getByTestId("solution")).toBeVisible();
+  await expect(q.getByTestId("missed-recall")).toHaveText(
+    "A recall question needs an answer, not a right one, so this one is done.",
+  );
   await expect(q).toHaveAttribute("data-done", "true");
+  await expect(q.getByRole("button", { name: "Check", exact: true })).toHaveCount(0);
+
+  // A right one is solved, its solution shown too.
+  const h = question(page, hit);
+  await answer(page, hit, true);
+  await expect(h.getByTestId("solution")).toBeVisible();
+  await expect(h).toHaveAttribute("data-done", "true");
+  await expect(h.getByTestId("missed-recall")).toHaveCount(0);
 
   await page.reload();
   const again = page.locator("[data-review]");
@@ -75,7 +84,10 @@ test("a review question is marked on the server, and the same five stay on reloa
   expect(await again.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-question")))).toEqual(
     reviews.map((s) => s.instanceId),
   );
-  await expect(question(page, r)).toHaveAttribute("data-done", "true");
-  await expect(question(page, r).getByTestId("result")).toContainText("Correct");
-  await expect(question(page, r).getByTestId("solution")).toBeVisible();
+  await expect(question(page, hit)).toHaveAttribute("data-done", "true");
+  await expect(question(page, hit).getByTestId("result")).toContainText("Correct");
+  await expect(question(page, hit).getByTestId("solution")).toBeVisible();
+  await expect(question(page, missed)).toHaveAttribute("data-done", "true");
+  await expect(question(page, missed).getByTestId("solution")).toBeVisible();
+  await expect(question(page, missed).getByTestId("missed-recall")).toBeVisible();
 });

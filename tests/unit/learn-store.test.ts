@@ -538,13 +538,16 @@ describe("the next lesson", () => {
     expect(answers.at(-1)).toEqual({ at: new Date(at.getTime() + 10 * 60_000), right: false, due: true });
   });
 
-  it("times every answer to a timed question from Start, and counts a right one after a wrong one as a miss", async () => {
+  it("times every answer to a timed question from Start, and counts only the first", async () => {
     const setId = (await latestLessonSetId(db, second))!;
-    const retried = (await readSet(db, setId))!.items.find((i) => i.slot === null && i.attempts === 0)!;
+    const retried = (await readSet(db, setId))!.items.find(
+      (i) => i.slot !== null && i.attempts === 0 && isTimed(i) && !isCode(i.item as BankItem),
+    )!;
     const key = (retried.item as { key: AnswerKey }).key;
     const at = new Date("2026-12-04T13:00:00Z");
     await startItem(db, retried.instanceId, at);
-    const progress = (await loadProgress(db)).get(retried.concept)!;
+    const progress = (await loadProgress(db)).get(retried.concept);
+    const attemptsOf = (p: typeof progress) => (p ? p.fluencyAttempts + p.reasoningAttempts : 0);
 
     // Wrong at 11 s, wrong again at 20 s, then right at 31 s: each timed from Start, and only the first counts.
     const wrong = await submitAnswer(
@@ -555,9 +558,16 @@ describe("the next lesson", () => {
       marking,
       new Date(at.getTime() + 11_000),
     );
-    expect(wrong).toMatchObject({ solved: false, durationMs: 11_000, fromStart: true, attempt: 1, counts: true });
+    expect(wrong).toMatchObject({
+      solved: false,
+      revealed: false,
+      durationMs: 11_000,
+      fromStart: true,
+      attempt: 1,
+      counts: true,
+    });
     const moved = (await loadProgress(db)).get(retried.concept)!;
-    expect(moved.fluencyTheta).toBeLessThan(progress.fluencyTheta);
+    expect(attemptsOf(moved)).toBe(attemptsOf(progress) + 1);
     const again = await submitAnswer(
       db,
       retried.instanceId,
@@ -578,18 +588,46 @@ describe("the next lesson", () => {
     expect(right).toMatchObject({ solved: true, durationMs: 31_000, fromStart: true, attempt: 3, counts: false });
     expect((await loadProgress(db)).get(retried.concept)).toEqual(moved);
 
-    // A miss, not a recall: when it was first answered, and wrong.
-    expect((await loadRecallAnswers(db)).get(retried.concept)).toContainEqual({
-      at: new Date(at.getTime() + 11_000),
-      right: false,
-      due: true,
-    });
     // The page keeps the first answer's time, and that it was not right; the question is solved, not right first time.
     const view = await lessonPractice(db, second, new Date(at.getTime() + 60_000));
     if (view.kind !== "set") throw new Error("expected a set");
-    const shown = view.reviews.find((q) => q.instanceId === retried.instanceId)!;
+    const shown = [...view.reviews, ...Object.values(view.bySlot).flat(), ...view.leftover].find(
+      (q) => q.instanceId === retried.instanceId,
+    )!;
     expect(shown).toMatchObject({ solved: true, rightFirstTime: false, attempts: 3 });
     expect(shown.clock).toMatchObject({ answeredMs: 11_000, answeredRight: false });
+  });
+
+  it("needs a recall question answered, not right: a wrong one shows its worked solution at once and is done", async () => {
+    const setId = (await latestLessonSetId(db, second))!;
+    const missed = (await readSet(db, setId))!.items.find((i) => i.slot === null && i.attempts === 0)!;
+    const key = (missed.item as { key: AnswerKey }).key;
+    const at = new Date("2026-12-04T14:00:00Z");
+    await startItem(db, missed.instanceId, at);
+    const r = await submitAnswer(
+      db,
+      missed.instanceId,
+      wrongAnswer(key),
+      null,
+      marking,
+      new Date(at.getTime() + 5_000),
+    );
+    expect(r).toMatchObject({ solved: false, revealed: true, counts: true });
+    // Done: no second try, and its worked solution on show.
+    await expect(
+      submitAnswer(db, missed.instanceId, rightAnswer(key), null, marking, new Date(at.getTime() + 9_000)),
+    ).rejects.toBeInstanceOf(NotAllowed);
+    const view = await lessonPractice(db, second, new Date(at.getTime() + 60_000));
+    if (view.kind !== "set") throw new Error("expected a set");
+    const shown = view.reviews.find((q) => q.instanceId === missed.instanceId)!;
+    expect(shown).toMatchObject({ solved: false, revealed: true, rightFirstTime: false });
+    expect(shown.solution).not.toBeNull();
+    // A miss, as first answered.
+    expect((await loadRecallAnswers(db)).get(missed.concept)).toContainEqual({
+      at: new Date(at.getTime() + 5_000),
+      right: false,
+      due: true,
+    });
   });
 
   it("never serves the same generated question twice", async () => {

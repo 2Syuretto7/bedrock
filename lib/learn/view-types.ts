@@ -123,11 +123,16 @@ export type LessonPractice =
       leftover: QuestionView[];
       /** The questions that count: not set aside, and a fresh one in place of each shown solution. */
       total: number;
-      /** Of those, the ones answered right: the lesson is complete once all are. */
+      /** Of those, the ones answered right. */
       right: number;
+      /**
+       * Of those, the ones done: right, or a recall question answered, which
+       * shows its worked solution if wrong. The set is over once all are.
+       */
+      finished: number;
       /** Any question answered yet. */
       begun: boolean;
-      /** The first question not yet right, unanswered or wrong. */
+      /** The first question not yet done: unanswered, or one of the lesson's own still wrong. */
       next: { instanceId: string; label: string } | null;
       /** How it went, once the set is over: for a lesson's own set, once every question is right. */
       summary: SummaryView | null;

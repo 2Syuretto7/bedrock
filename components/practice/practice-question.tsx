@@ -266,7 +266,7 @@ function Frame({
 }) {
   const [reporting, setReporting] = useState(false);
   const [note, setNote] = useState("");
-  const { over, voided, done, solution, solved, earlier, notice } = state;
+  const { over, voided, done, solution, solved, earlier, notice, attempts } = state;
   const askTutor = () => {
     activateQuestion(view.instanceId);
     openTutor();
@@ -368,11 +368,17 @@ function Frame({
                 Go to {view.freshOne.label.toLowerCase()}
               </a>
             </p>
+          ) : view.review && !solved ? (
+            <p data-testid="missed-recall" className="max-w-measure text-body text-ink-secondary">
+              A recall question needs an answer, not a right one, so this one is done.
+            </p>
           ) : null}
         </div>
       ) : view.closed ? (
         <p data-testid="unanswered" className="border-t border-hairline pt-5 text-body text-ink-secondary">
-          Not answered: this practice ended before it was.
+          {attempts > 0
+            ? "Not yet right: this practice ended before it was."
+            : "Not answered: this practice ended before it was."}
         </p>
       ) : null}
 
@@ -525,11 +531,10 @@ function QuickQuestion({
     setResult(r.result);
     setTiming(r.timing ?? null);
     if (r.timing?.attempt === 1) setFirst({ ms: r.timing.ms, right: r.result.correct });
-    if (r.solved) {
-      state.setSolved(true);
-      state.setSolution(r.solution);
-    }
-    // Any answer moves the page on: the count, and the summary once every question is right.
+    if (r.solved) state.setSolved(true);
+    // Solved, or a recall question answered wrong, which shows its worked solution at once.
+    if (r.solution) state.setSolution(r.solution);
+    // Any answer moves the page on: the count, and the summary once every question is done.
     state.finished();
   };
 
