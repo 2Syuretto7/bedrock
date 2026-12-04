@@ -445,10 +445,13 @@ test.describe("scrolling", () => {
 
   test("keeps the reader's place, and what they typed, through every layout and the tutor", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "Resizes from a laptop's window through every layout");
-    const set = await openPractice(page, lesson);
+    // A slow question on what code prints, typed. Not every set holds one, so start one that does if need be.
+    const typedOutput = (x: Served) => x.slot !== null && x.item.question.kind === "output";
+    let set = await openPractice(page, lesson);
+    if (!set.some(typedOutput)) set = await startQuestions(page, lesson, (own) => own.some(typedOutput));
     const workbench = page.getByTestId("workbench");
     await expect(workbench).toHaveAttribute("data-layout", "desktop");
-    const s = set.find((x) => x.slot !== null && x.item.question.kind === "output")!;
+    const s = set.find(typedOutput)!;
     await uncover(page, s);
     const q = question(page, s);
     const field = q.getByLabel("What it prints");
