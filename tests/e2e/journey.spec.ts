@@ -266,7 +266,7 @@ test("the Map shows the first lesson's ideas practised where every answer was ri
   await expect(ladder.locator('[data-stage="theory"]')).toContainText("Passed");
   await expect(ladder.locator('[data-stage="practice"]')).toContainText("Passed");
   await expect(ladder.locator('[data-stage="recall"]')).toContainText("0 of 2");
-  await expect(ladder.locator('[data-stage="recall"]')).toContainText("The next counts from");
+  await expect(ladder.locator('[data-stage="recall"]')).toContainText("The next recall date is");
 
   // Home counts the same.
   await page.goto("/");
