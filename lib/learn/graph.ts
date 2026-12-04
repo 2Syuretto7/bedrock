@@ -13,7 +13,7 @@ import "server-only";
 import { BANK } from "@/content/bank";
 import { CAPSTONES } from "@/content/capstones";
 import type { CapstoneSpec } from "@/content/capstones/types";
-import { TRACKS, SEQUENCE } from "@/content/curriculum";
+import { draftsVisible, lessonOpen, SEQUENCE, TRACKS } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
 import type { EngineConcept, EngineEdge, EngineGraph } from "@/engine/learn/engine";
 import type { BankTemplate } from "@/engine/learn/items";
@@ -52,16 +52,23 @@ function subjectOf(lessonId: string): EngineConcept["subject"] {
 }
 
 /**
- * A lesson is open once every idea it teaches has questions in both modes,
- * so mastery can be reached.
+ * A lesson is open once its module is (published, or drafts are visible, as
+ * in Axiom) and every idea it teaches has questions in both modes, so
+ * mastery can be reached. A draft module's ideas are left out altogether.
  */
-export function buildGraph(bank: BankTemplate[] = BANK, capstones: CapstoneSpec[] = CAPSTONES): EngineGraph {
+export function buildGraph(
+  bank: BankTemplate[] = BANK,
+  capstones: CapstoneSpec[] = CAPSTONES,
+  { drafts = draftsVisible() }: { drafts?: boolean } = {},
+): EngineGraph {
   const byConcept = templatesByConcept(bank);
   const practised = (c: string) => {
     const items = byConcept.get(c) ?? [];
     return items.some((i) => i.mode === "fluency") && items.some((i) => i.mode === "reasoning");
   };
-  const ordered = SEQUENCE.filter((id) => Object.hasOwn(LESSONS, id)).map((id) => LESSONS[id]);
+  const ordered = SEQUENCE.filter((id) => Object.hasOwn(LESSONS, id) && lessonOpen(id, drafts)).map(
+    (id) => LESSONS[id],
+  );
   const concepts = new Map<string, EngineConcept>();
   const edges: EngineEdge[] = [];
   for (const lesson of ordered) {

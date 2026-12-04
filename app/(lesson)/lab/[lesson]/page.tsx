@@ -9,7 +9,7 @@ import { PracticeData } from "@/components/practice/practice-data";
 import { PageTutor } from "@/components/tutor/page-tutor";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Workbench, type WorkbenchItem } from "@/components/workbench/workbench";
-import { moduleOf } from "@/content/curriculum";
+import { lessonOpen, moduleOf } from "@/content/curriculum";
 import { LESSONS, lessonSpec } from "@/content/lessons";
 import { BODIES } from "@/content/lessons/bodies";
 import type { LessonSpec } from "@/content/types";
@@ -89,7 +89,8 @@ export default async function LessonPage({ params, searchParams }: PageProps<"/l
   const { lesson: id } = await params;
   const lesson = lessonSpec(id);
   const Body = BODIES[id];
-  if (!lesson || !Body) notFound();
+  // A draft module's lessons are open in previews, development and tests, never in production.
+  if (!lesson || !Body || !lessonOpen(id)) notFound();
   const place = moduleOf(id);
   const eyebrow = place
     ? `${place.module.label} · Lesson ${place.module.lessons.indexOf(id) + 1} · ${lesson.minutes} min`
