@@ -96,22 +96,24 @@ export function normaliseOutput(text: string): string {
 }
 
 /**
- * A typed word as it is compared: case, quotes, backticks, a full stop and
- * a leading "the" or "a" make no difference, so "the Distributive law."
- * reads as "distributive law".
+ * A typed word as it is compared, as Axiom compares it (its lib/assess/word.ts):
+ * case, quotes, backticks, closing punctuation, hyphens and dashes, and a
+ * leading "the", "a" or "an" make no difference, so "the Distributive law."
+ * reads as "distributive law" and "The slippery-slope?" as "slippery slope".
  */
 export function normaliseWord(text: string): string {
   return text
     .toLowerCase()
     .replace(/[`'"\u2018\u2019\u201c\u201d]/g, "")
-    .replace(/[.!]+\s*$/, "")
+    .replace(/[.!?,;:]+\s*$/, "")
+    .replace(/[-\u2010-\u2014]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
     .replace(/^(the|a|an) /, "");
 }
 
-/** The longest typed word or name that reads as one: a few words, never a sentence. */
-const MAX_WORDS = 4;
+/** The longest typed word or name that reads as one: a few words, never a sentence. As in Axiom. */
+export const MAX_WORDS = 6;
 
 export function checkAnswer(key: AnswerKey, answer: Answer): CheckResult {
   if (answer.kind !== key.kind) return { correct: false, message: "Answer this question in its own box." };
@@ -157,11 +159,11 @@ export function checkAnswer(key: AnswerKey, answer: Answer): CheckResult {
       const given = normaliseWord(answer.text);
       if (given === "") return { correct: false, message: "Write an answer first." };
       if (given.split(" ").length > MAX_WORDS)
-        return { correct: false, message: "Type just the word or the name, not a sentence." };
+        return { correct: false, message: "Write just the word or the name, not a sentence." };
       const right = [key.expected, ...(key.accept ?? [])].map(normaliseWord);
       return right.includes(given)
         ? { correct: true, message: "Correct." }
-        : { correct: false, message: "Not yet. Check your working and try again." };
+        : { correct: false, message: "Not yet. That is not the word asked for." };
     }
   }
   return { correct: false, message: "Answer this question in its own box." };
