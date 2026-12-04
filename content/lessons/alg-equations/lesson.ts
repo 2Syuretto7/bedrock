@@ -22,4 +22,12 @@ export const lesson = defineLesson({
     "py.range",
     "py.if",
   ],
+  links: [
+    {
+      type: "contrasts",
+      from: "py.search",
+      to: "alg.linear-equations",
+      note: "A loop can find a whole-number solution by trying values one at a time; solving the equation finds the solution exactly, whole number or not, in a few steps.",
+    },
+  ],
 });

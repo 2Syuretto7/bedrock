@@ -115,6 +115,18 @@ describe("the Map", () => {
     );
   });
 
+  it("shows an idea's links of every kind, in Axiom's words, with their notes, both ways", () => {
+    const lesson = SEQUENCE.map((id) => LESSONS[id]).find((l) => (l.links ?? []).length > 0);
+    expect(lesson).toBeDefined();
+    const link = lesson!.links![0];
+    expect(conceptDetail(link.to, NO_STANDING)!.related).toContainEqual(
+      expect.objectContaining({ id: link.from, direction: "from", type: link.type, note: link.note }),
+    );
+    expect(conceptDetail(link.from, NO_STANDING)!.related).toContainEqual(
+      expect.objectContaining({ id: link.to, direction: "to", type: link.type, note: link.note }),
+    );
+  });
+
   it("says an idea is due for review once its recall fades to 90 per cent, as Axiom does", () => {
     const idea = LESSONS[first].teaches[0].id;
     const { stability } = firstMemory(3, learnt);

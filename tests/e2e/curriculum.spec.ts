@@ -79,6 +79,36 @@ test.describe("the curriculum", () => {
     await expect(page.getByRole("link", { name: "Open the lesson" })).toHaveCount(0);
   });
 
+  test("an idea's page shows its links of every kind under Connections, with their notes, as Axiom's does", async ({
+    page,
+  }) => {
+    const WORDS = {
+      formalises: ["Makes exact", "Is made exact in"],
+      applies: ["Puts to use", "Is put to use in"],
+      contrasts: ["Contrasts with", "Contrasts with"],
+    } as const;
+    const title = (idea: string) =>
+      Object.values(LESSONS)
+        .flatMap((lesson) => lesson.teaches)
+        .find((concept) => concept.id === idea)!.title;
+    for (const link of SEQUENCE.flatMap((id) => LESSONS[id].links ?? [])) {
+      for (const [here, there, words] of [
+        [link.to, link.from, WORDS[link.type][0]],
+        [link.from, link.to, WORDS[link.type][1]],
+      ] as const) {
+        await page.goto(`/map/${here}`);
+        const connections = page.getByRole("region", { name: "Connections" });
+        const item = connections.getByRole("listitem").filter({ hasText: `${words} ${title(there)}` });
+        await expect(item).toHaveCount(1);
+        await expect(item.getByRole("link", { name: title(there), exact: true })).toHaveAttribute(
+          "href",
+          `/map/${there}`,
+        );
+        if (link.note) await expect(item).toContainText(link.note);
+      }
+    }
+  });
+
   test("an unknown idea says it is not found", async ({ page }) => {
     await page.goto("/map/no.such-idea");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing here.");

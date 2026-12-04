@@ -69,6 +69,22 @@ export type Track = {
   }[];
 };
 
+/**
+ * How two ideas are linked besides requires and revisits, read from `to`'s
+ * side: `to` makes `from` exact (formalises), puts it to use (applies), or
+ * contrasts with it (contrasts).
+ */
+export type LinkType = "formalises" | "applies" | "contrasts";
+export const LINK_TYPES: readonly LinkType[] = ["formalises", "applies", "contrasts"];
+
+export type IdeaLink = {
+  type: LinkType;
+  from: string;
+  to: string;
+  /** A sentence on the link, for the idea's page. */
+  note?: string;
+};
+
 /** One concept at one depth: a node of the graph. */
 export type Concept = {
   /** Stable and namespaced, such as "py.print" or "num.place-value". */
@@ -92,6 +108,13 @@ export type LessonSpec = {
   requires: string[];
   /** Earlier concepts it deliberately exercises again. */
   revisits?: string[];
+  /**
+   * Optional links between ideas, as Axiom's: one end is an idea this lesson
+   * teaches, the other any idea, earlier or later, in either strand. They
+   * show on an idea's page and weigh in Learn's link scores, but only
+   * `requires` gates.
+   */
+  links?: IdeaLink[];
   /** Code to try in the editor, in the order the page shows it. */
   tries?: TryItSpec[];
   /**
