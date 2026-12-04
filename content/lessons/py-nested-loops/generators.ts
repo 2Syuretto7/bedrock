@@ -1,5 +1,5 @@
 import "server-only";
-import { number, output, program, quick, slow } from "@/content/make";
+import { number, output, program, quick, short, slow } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
 
 const lines = (xs: string[]) => xs.join("\n") + "\n";
@@ -79,8 +79,9 @@ const templates: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.nested-loops.inner-break",
+    seconds: 210,
     concept: "py.nested-loops",
     slot: "nl-break",
     make(rng) {
@@ -191,8 +192,9 @@ const templates: Generator[] = [
       return { ...item, wrong: [...new Set([String(count + 1), String(count - 1), String(stop - start)])].filter((w) => w !== String(count) && w !== "0") };
     },
   }),
-  slow({
+  short({
     id: "py.loop-counting.triangle",
+    seconds: 105,
     concept: "py.loop-counting",
     slot: "nl-triangle",
     make(rng) {
@@ -208,8 +210,9 @@ const templates: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.loop-counting.halving",
+    seconds: 120,
     concept: "py.loop-counting",
     slot: "nl-count",
     make(rng) {

@@ -1,5 +1,5 @@
 import "server-only";
-import { number, output, program, quick, slow } from "@/content/make";
+import { number, output, program, quick, short, slow } from "@/content/make";
 import { isPrime, WORDS } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 
@@ -79,8 +79,9 @@ const templates: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.break-continue.mixed",
+    seconds: 150,
     concept: "py.break-continue",
     slot: "lc-continue",
     make(rng) {
@@ -186,8 +187,9 @@ const templates: Generator[] = [
       return { ...item, wrong: any ? ["False", "None", "1"] : ["True", "None", "0"] };
     },
   }),
-  slow({
+  short({
     id: "py.search.best",
+    seconds: 120,
     concept: "py.search",
     slot: "lc-best",
     make(rng) {

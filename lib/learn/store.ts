@@ -1263,7 +1263,7 @@ function rightFirstTime(i: SettledInstance, first: FirstAnswer | undefined): boo
 
 /**
  * A lesson answered right first time masters its ideas: each idea whose
- * every question in the lesson's own set, quick and slow, was right first
+ * every question in the lesson's own set, fluency and reasoning, was right first
  * time. Its memory starts now. An idea with a slip is left to the spaced
  * review questions that open later lessons (engine/learn/review.ts).
  */

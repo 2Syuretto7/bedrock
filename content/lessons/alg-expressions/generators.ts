@@ -1,6 +1,6 @@
 import "server-only";
 import { collect, mistakes, nonZero, plain, put, python, tex, texSpaced, type Term } from "@/content/algebra";
-import { expression, number, quick, slow } from "@/content/make";
+import { expression, number, quick, short } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
 
 const LETTER_PAIRS = [
@@ -63,8 +63,9 @@ const templates: Generator[] = [
       return { ...item, wrong: mistakes(form.right, form.wrong) };
     },
   }),
-  slow({
+  short({
     id: "alg.expressions.two-letters",
+    seconds: 75,
     concept: "alg.expressions",
     slot: "ex-substitute",
     make(rng) {
@@ -86,8 +87,9 @@ const templates: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "alg.expressions.formula",
+    seconds: 75,
     concept: "alg.expressions",
     slot: "ex-substitute",
     make(rng) {
@@ -207,8 +209,9 @@ const templates: Generator[] = [
       };
     },
   }),
-  slow({
+  short({
     id: "alg.like-terms.squares",
+    seconds: 105,
     concept: "alg.like-terms",
     slot: "ex-like",
     make(rng) {
@@ -236,8 +239,9 @@ const templates: Generator[] = [
       };
     },
   }),
-  slow({
+  short({
     id: "alg.like-terms.perimeter",
+    seconds: 105,
     concept: "alg.like-terms",
     slot: "ex-like",
     make(rng) {

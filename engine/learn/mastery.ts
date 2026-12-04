@@ -11,7 +11,7 @@
  * from 1 to 0.1 as attempts build up. A concept's ability starts where a
  * typical item would be answered correctly three times in four, the fair
  * expectation for someone who has met every prerequisite and read the lesson.
- * With these values one clean practice set (five quick and four slow items)
+ * With these values one clean practice set (five fluency and four reasoning items)
  * reaches mastery, and after a slip about six right answers in a row restore
  * it, which is what 85 per cent means. The plan's first guess, K from 0.4,
  * needed twenty or more perfect answers.

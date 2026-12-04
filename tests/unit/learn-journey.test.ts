@@ -140,7 +140,7 @@ describe("a new learner", () => {
 describe("a wrong answer", () => {
   it("is not right: the count stays, and the question stays open to get right", async () => {
     const set = await setOf(first);
-    // A slow question with a key: the learner slips on its idea's reasoning.
+    // A short answer, timed as System 1 is: the learner slips on its idea's reasoning.
     const target = set.items.find((i) => isQuick(i) && i.mode === "reasoning")!;
     slipped = target.concept;
 

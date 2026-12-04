@@ -1,6 +1,6 @@
 import "server-only";
 import { mistakes, nonZero, plain, python, tex, texSpaced, type Term } from "@/content/algebra";
-import { expression, number, quick, slow } from "@/content/make";
+import { expression, number, quick, short } from "@/content/make";
 import { gcd } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 
@@ -69,8 +69,9 @@ const templates: Generator[] = [
       };
     },
   }),
-  slow({
+  short({
     id: "alg.expand.general",
+    seconds: 105,
     concept: "alg.expand",
     slot: "br-double",
     make(rng) {
@@ -95,8 +96,9 @@ const templates: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "alg.expand.simplify",
+    seconds: 105,
     concept: "alg.expand",
     slot: "br-simplify",
     make(rng) {
@@ -172,8 +174,9 @@ const templates: Generator[] = [
       return { ...item, wrong: mistakes(answer, [String(g), tex([[g, power(high)]]), tex([[g * Math.min(m, n), power(low)]]), tex([[g * m * n, power(high)]])]).filter((w) => w !== tex([[g, power(low)]])) };
     },
   }),
-  slow({
+  short({
     id: "alg.factorise.x-factor",
+    seconds: 105,
     concept: "alg.factorise",
     slot: "br-factor",
     make(rng) {
@@ -198,8 +201,9 @@ const templates: Generator[] = [
       );
     },
   }),
-  slow({
+  short({
     id: "alg.factorise.number",
+    seconds: 75,
     concept: "alg.factorise",
     slot: "br-factor",
     make(rng) {

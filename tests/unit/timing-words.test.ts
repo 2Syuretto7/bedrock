@@ -30,7 +30,7 @@ describe("the note under a right answer", () => {
   it("gives a first answer's time, and what it counts for", () => {
     expect(timingNote({ ...timing, ms: 9_000 })).toBe("Right in 9 s, inside the 45 s.");
     expect(timingNote({ ...timing, ms: 5 * 60_000 + 4_000, over: true })).toBe(
-      "Right in 5 min 4 s, over the 45 s, so it counts half towards fluency.",
+      "Right in 5 min 4 s, over the 45 s, so it counts half towards mastery.",
     );
   });
 

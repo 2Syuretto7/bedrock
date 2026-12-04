@@ -9,16 +9,17 @@ import { answerMarkdown, choicesOf, plainOption } from "@/lib/learn/view";
 import { serve } from "@/lib/learn/store";
 
 /**
- * System 1 is a choice of four, as Arnav set: every quick question in the
- * bank, written and checked as a typed answer, is served as its own answer
- * among three wrong ones. These check every one of them, at several seeds.
+ * System 1 is a choice of four or a short answer, as Arnav set: every
+ * fluency question in the bank, written and checked as a typed answer, is
+ * served as its own answer among three wrong ones. These check every one of
+ * them, at several seeds.
  */
 const SEEDS = 4;
 const fluency = BANK.filter((t) => t.mode === "fluency");
 
 type TypedKey = Exclude<AnswerKey, { kind: "choice" }>;
 
-describe("every quick question, served as a choice of four", () => {
+describe("every fluency question, served as a choice of four", () => {
   for (const template of fluency) {
     it(`${template.id}: has four different options, one right and three wrong`, () => {
       for (const seed of template.fixed ? [1] : Array.from({ length: SEEDS }, (_, s) => s * 7919 + 13)) {
@@ -143,7 +144,7 @@ describe("serving", () => {
     expect(serve(template, new Set(), () => 0.25).item).toEqual(served.item);
   });
 
-  it("serves a slow question typed, as written", () => {
+  it("serves a reasoning question as a short answer, typed as written", () => {
     const template = BANK.find((t) => t.mode === "reasoning" && !t.fixed && isQuick(t.make(seeded(1))))!;
     const served = serve(template, new Set(), () => 0.25);
     expect(served.item).toEqual(template.make(seeded(served.seed ?? 0)));

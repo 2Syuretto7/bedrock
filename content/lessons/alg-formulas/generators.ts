@@ -1,6 +1,6 @@
 import "server-only";
 import { mistakes, nonZero, plain } from "@/content/algebra";
-import { expression, number, quick, slow } from "@/content/make";
+import { expression, number, quick, short } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
 
 /** Pairs of letters for y = ax + b, the subject first. */
@@ -74,8 +74,9 @@ const templates: Generator[] = [
       return { ...item, wrong: mistakes(right, [`\\frac{${k}${given}}{${divisor}}`, `\\frac{${divisor}}{${k}${given}}`, `${given}-${k}${divisor}`, `\\frac{${given}}{${divisor}}`]) };
     },
   }),
-  slow({
+  short({
     id: "alg.rearrange.bracket",
+    seconds: 105,
     concept: "alg.rearrange",
     slot: "rf-twice",
     make(rng) {
@@ -90,8 +91,9 @@ const templates: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "alg.rearrange.use",
+    seconds: 75,
     concept: "alg.rearrange",
     slot: "rf-use",
     make(rng) {
@@ -180,8 +182,9 @@ const templates: Generator[] = [
       return { ...item, wrong: mistakes(String(count), [String(count + 1), String(count - 1), String(count + 2)]).filter((w) => w !== "-1") };
     },
   }),
-  slow({
+  short({
     id: "alg.inequalities.both-sides",
+    seconds: 75,
     concept: "alg.inequalities",
     slot: "in-flip",
     make(rng) {
@@ -202,8 +205,9 @@ const templates: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "alg.inequalities.word",
+    seconds: 75,
     concept: "alg.inequalities",
     slot: "in-solve",
     make(rng) {
