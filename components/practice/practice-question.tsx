@@ -23,7 +23,6 @@ import {
   showPracticeHint,
   showPracticeSolution,
   startPracticeItem,
-  type Timing,
 } from "@/app/(lesson)/lab/actions";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { EditorSlot, turnEditorOnClick } from "@/components/lesson/code-question";
@@ -39,9 +38,9 @@ import { useWorkbench, type TestRun } from "@/components/workbench/workbench";
 import { editorIdOf } from "./practice-store";
 import type { Answer } from "@/engine/assess/answers";
 import type { CodeTask, WrittenTask } from "@/engine/learn/items";
-import { isOverTime } from "@/engine/learn/mastery";
 import type { ReviewQuestion } from "@/engine/review/types";
-import type { GradedView, QuestionView, SolutionView } from "@/lib/learn/view-types";
+import type { GradedView, QuestionView, SolutionView, Timing } from "@/lib/learn/view-types";
+import { clockLine, timingNote, type FirstAnswer } from "./timing-words";
 
 // A proof's editor and its grading are typeset with KaTeX in the browser, so they load on demand, as in Axiom.
 const WrittenEditor = dynamic(() => import("./written-editor").then((m) => m.WrittenEditor), {
@@ -127,15 +126,6 @@ function modeLine(view: QuestionView): string {
   return view.mode === "fluency" ? `Quick · about ${view.seconds ?? 45} s` : "Slow · take your time";
 }
 
-/** A length of time in words: "18 s", "2 min 5 s". */
-export function timeWords(ms: number): string {
-  const seconds = Math.max(0, Math.round(ms / 1000));
-  if (seconds < 60) return `${seconds} s`;
-  const minutes = Math.floor(seconds / 60);
-  if (minutes >= 60) return "over an hour";
-  return seconds % 60 === 0 ? `${minutes} min` : `${minutes} min ${seconds % 60} s`;
-}
-
 /**
  * A timed question's clock, counting from the server's start: the time so
  * far, in milliseconds, ticking while it runs. The server's figure is taken
@@ -152,23 +142,6 @@ function useClock(elapsedMs: number | null, running: boolean): number | null {
     return () => window.clearInterval(timer);
   }, [base, running]);
   return now;
-}
-
-/** The clock's words: the time left, or how far over, while it runs; how long the first answer took, after. */
-function clockLine(seconds: number, elapsed: number | null, answered: number | null): string {
-  if (answered !== null) {
-    return isOverTime(answered, seconds) ? `Quick · ${timeWords(answered)}, over ${seconds} s` : `Quick · answered in ${timeWords(answered)}`;
-  }
-  if (elapsed === null) return `Quick · ${seconds} s`;
-  const left = seconds * 1000 - elapsed;
-  return left > 0 ? `Quick · ${Math.ceil(left / 1000)} s left` : `Quick · ${timeWords(-left)} over`;
-}
-
-/** What a timed first answer's time means, in a sentence, once it is right. */
-function timingNote(t: Timing): string {
-  return t.over
-    ? `Right in ${timeWords(t.ms)}, over the ${t.seconds} s, so it counts half towards fluency.`
-    : `Right in ${timeWords(t.ms)}, inside the ${t.seconds} s.`;
 }
 
 /** What every question does around its answer: hints, solution, report, and the tutor. */
@@ -483,8 +456,11 @@ function QuickQuestion({
   const [result, setResult] = useState<Result | null>(null);
   const elapsed = useTimeOnScreen(frame, !state.over);
   // A timed question's clock runs from Start until the first answer, which is the one that counts.
+  const [first, setFirst] = useState<FirstAnswer | null>(null);
+  const answered: FirstAnswer | null =
+    first ?? (view.clock?.answeredMs != null ? { ms: view.clock.answeredMs, right: view.clock.answeredRight !== false } : null);
+  // The latest answer's time, from Start: the note under a right answer is about that answer, never an earlier one.
   const [timing, setTiming] = useState<Timing | null>(null);
-  const answeredMs = timing?.ms ?? view.clock?.answeredMs ?? null;
   const clockNow = useClock(view.clock?.elapsedMs ?? null, view.clock !== null && state.attempts === 0 && !state.over);
 
   useEffect(() => {
@@ -527,7 +503,8 @@ function QuickQuestion({
     }
     state.setAttempts((n) => n + 1);
     setResult(r.result);
-    if (r.timing) setTiming(r.timing);
+    setTiming(r.timing ?? null);
+    if (r.timing?.attempt === 1) setFirst({ ms: r.timing.ms, right: r.result.correct });
     if (r.solved) {
       state.setSolved(true);
       state.setSolution(r.solution);
@@ -551,9 +528,9 @@ function QuickQuestion({
   };
 
   const clock = view.clock ? (
-    <span role="timer" data-testid="clock" aria-label={clockLine(view.clock.seconds, clockNow, answeredMs).replace("Quick · ", "Timed: ")}>
+    <span role="timer" data-testid="clock" aria-label={clockLine(view.clock.seconds, clockNow, answered).replace("Quick · ", "Timed: ")}>
       <Eyebrow as="span" className="text-ink-secondary">
-        {clockLine(view.clock.seconds, clockNow, answeredMs)}
+        {clockLine(view.clock.seconds, clockNow, answered)}
       </Eyebrow>
     </span>
   ) : undefined;

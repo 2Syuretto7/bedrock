@@ -211,11 +211,11 @@ describe("the first lesson", () => {
     const before = p && p[attempts] > 0 ? p[theta] : graph.typical.get(quick.concept)![quick.mode] + STARTING_MARGIN;
     await begin(quick);
     const wrong = await submitAnswer(db, quick.instanceId, wrongAnswer(key), 4_000, marking);
-    expect(wrong).toMatchObject({ first: true, solved: false });
+    expect(wrong).toMatchObject({ first: true, attempt: 1, counts: true, solved: false });
     const after = (await loadProgress(db)).get(quick.concept)!;
     expect(after[theta]).toBeLessThan(before);
     const right = await submitAnswer(db, quick.instanceId, rightAnswer(key), 4_000, marking);
-    expect(right).toMatchObject({ first: false, solved: true });
+    expect(right).toMatchObject({ first: false, attempt: 2, counts: false, solved: true });
     expect((await loadProgress(db)).get(quick.concept)![theta]).toBe(after[theta]);
     await expect(submitAnswer(db, quick.instanceId, rightAnswer(key), 4_000, marking)).rejects.toBeInstanceOf(NotAllowed);
   });
@@ -234,7 +234,13 @@ describe("the first lesson", () => {
 
     // Covered: neither its prompt nor its question reaches the browser, and nothing but Start uncovers it.
     const covered = await shown(inTime.instanceId);
-    expect(covered).toMatchObject({ covered: true, promptHtml: "", question: null, hints: [], clock: { seconds, elapsedMs: null, answeredMs: null } });
+    expect(covered).toMatchObject({
+      covered: true,
+      promptHtml: "",
+      question: null,
+      hints: [],
+      clock: { seconds, elapsedMs: null, answeredMs: null, answeredRight: null },
+    });
     expect(JSON.stringify(covered)).not.toContain((inTime.item as BankItem).prompt.slice(0, 20));
     expect((await peekItem(db, inTime.instanceId)).covered).toBe(true);
     await expect(revealHint(db, inTime.instanceId)).rejects.toBeInstanceOf(NotStarted);
@@ -257,7 +263,7 @@ describe("the first lesson", () => {
     const quick = await submitAnswer(db, inTime.instanceId, rightAnswer(key(inTime)), 999_999, marking, new Date(t0.getTime() + 9_000));
     expect(quick).toMatchObject({ solved: true, durationMs: 9_000 });
     expect(quick.result.score).toBe(1);
-    expect((await shown(inTime.instanceId)).clock?.answeredMs).toBe(9_000);
+    expect((await shown(inTime.instanceId)).clock).toMatchObject({ answeredMs: 9_000, answeredRight: true });
 
     // Over time, beyond the grace for the network: right, so solved, but it counts half.
     const t1 = new Date("2026-12-01T10:05:00Z");
@@ -310,6 +316,12 @@ describe("the first lesson", () => {
     const fresh = (await readSet(db, setId))!.items.find((i) => i.instanceId === shown.fresh)!;
     expect(fresh).toMatchObject({ templateId: toReveal.templateId, slot: toReveal.slot, replaces: toReveal.instanceId, solved: false });
     expect((await peekItem(db, fresh.instanceId)).label).toMatch(/^Question \d+ again$/);
+    // Its first answer puts the lesson right, and counts towards nothing: the learner has just seen how it goes.
+    if (!isCode(bank)) {
+      const progress = (await loadProgress(db)).get(fresh.concept);
+      expect(await solve(fresh)).toMatchObject({ first: true, attempt: 1, counts: false, solved: true });
+      expect((await loadProgress(db)).get(fresh.concept)).toEqual(progress);
+    }
 
     await reportProblem(db, toReport.instanceId, "The options look wrong.");
     const [report] = await db.select().from(problemReports);
@@ -416,6 +428,35 @@ describe("the next lesson", () => {
     expect(r.solved).toBe(true);
     const answers = (await loadRecallAnswers(db)).get(late.concept)!;
     expect(answers.at(-1)).toEqual({ at: new Date(at.getTime() + 10 * 60_000), right: false });
+  });
+
+  it("times every answer to a timed question from Start, and counts a right one after a wrong one as a miss", async () => {
+    const setId = (await latestLessonSetId(db, second))!;
+    const retried = (await readSet(db, setId))!.items.find((i) => i.slot === null && i.attempts === 0)!;
+    const key = (retried.item as { key: AnswerKey }).key;
+    const at = new Date("2026-12-04T13:00:00Z");
+    await startItem(db, retried.instanceId, at);
+    const progress = (await loadProgress(db)).get(retried.concept)!;
+
+    // Wrong at 11 s, wrong again at 20 s, then right at 31 s: each timed from Start, and only the first counts.
+    const wrong = await submitAnswer(db, retried.instanceId, wrongAnswer(key), 999, marking, new Date(at.getTime() + 11_000));
+    expect(wrong).toMatchObject({ solved: false, durationMs: 11_000, fromStart: true, attempt: 1, counts: true });
+    const moved = (await loadProgress(db)).get(retried.concept)!;
+    expect(moved.fluencyTheta).toBeLessThan(progress.fluencyTheta);
+    const again = await submitAnswer(db, retried.instanceId, wrongAnswer(key), 999, marking, new Date(at.getTime() + 20_000));
+    expect(again).toMatchObject({ solved: false, durationMs: 20_000, attempt: 2, counts: false });
+    const right = await submitAnswer(db, retried.instanceId, rightAnswer(key), 999, marking, new Date(at.getTime() + 31_000));
+    expect(right).toMatchObject({ solved: true, durationMs: 31_000, fromStart: true, attempt: 3, counts: false });
+    expect((await loadProgress(db)).get(retried.concept)).toEqual(moved);
+
+    // A miss, not a recall: when it was first answered, and wrong.
+    expect((await loadRecallAnswers(db)).get(retried.concept)).toContainEqual({ at: new Date(at.getTime() + 11_000), right: false });
+    // The page keeps the first answer's time, and that it was not right; the question is solved, not right first time.
+    const view = await lessonPractice(db, second, new Date(at.getTime() + 60_000));
+    if (view.kind !== "set") throw new Error("expected a set");
+    const shown = view.reviews.find((q) => q.instanceId === retried.instanceId)!;
+    expect(shown).toMatchObject({ solved: true, rightFirstTime: false, attempts: 3 });
+    expect(shown.clock).toMatchObject({ answeredMs: 11_000, answeredRight: false });
   });
 
   it("never serves the same generated question twice", async () => {
