@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { decideMigration, hostFingerprint } from "@/db/guard.mjs";
 
-const PRODUCTION = "postgres://u:p@ep-quiet-lake-a1b2c3-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require";
-const PRODUCTION_DIRECT = "postgres://u:p@ep-quiet-lake-a1b2c3.ap-southeast-1.aws.neon.tech/neondb?sslmode=require";
-const BRANCH = "postgres://u:p@ep-bold-river-d4e5f6-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require";
+const PRODUCTION = "postgres://u:p@ep-quiet-lake-a1b2c3-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require"; // secret-check: made up
+const PRODUCTION_DIRECT = "postgres://u:p@ep-quiet-lake-a1b2c3.ap-southeast-1.aws.neon.tech/neondb?sslmode=require"; // secret-check: made up
+const BRANCH = "postgres://u:p@ep-bold-river-d4e5f6-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require"; // secret-check: made up
 
 describe("hostFingerprint", () => {
   it("gives the pooled and direct hosts of one endpoint the same fingerprint", () => {
@@ -15,7 +15,7 @@ describe("hostFingerprint", () => {
   });
 
   it("ignores credentials, database name and letter case", () => {
-    const other = "postgres://someone:else@EP-QUIET-LAKE-A1B2C3-POOLER.ap-southeast-1.aws.neon.tech/other";
+    const other = "postgres://someone:else@EP-QUIET-LAKE-A1B2C3-POOLER.ap-southeast-1.aws.neon.tech/other"; // secret-check: made up
     expect(hostFingerprint(other)).toBe(hostFingerprint(PRODUCTION));
   });
 

@@ -88,7 +88,7 @@ describe("buildHealthReport", () => {
 
   it("never leaks probe errors or values into the report", async () => {
     const report = await buildHealthReport({
-      env: { ...fullEnv, DATABASE_URL: "postgres://user:secret@host/db" },
+      env: { ...fullEnv, DATABASE_URL: "postgres://user:secret@host/db" }, // secret-check: made up
       probeDatabase: async () => {
         throw new Error("password authentication failed for secret");
       },

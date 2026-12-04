@@ -50,6 +50,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
+      # No key in the repository; the build checks the browser bundle (npm run postbuild).
+      - run: npm run check:secrets
       - run: npm run typecheck
       - run: npm test
       # The schema and the committed SQL migrations must agree.
