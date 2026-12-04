@@ -19,6 +19,14 @@ export const lesson = defineLesson({
     "py.precedence",
     "py.comparisons",
   ],
+  links: [
+    {
+      type: "contrasts",
+      from: "py.assignment",
+      to: "alg.expressions",
+      note: "In Python, x = x + 1 makes x name a new value; in algebra a letter stands for one number throughout, so x = x + 1 is an equation with no solution.",
+    },
+  ],
   tries: [
     {
       id: "ex-try-minus",

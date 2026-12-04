@@ -20,6 +20,14 @@ export const lesson = defineLesson({
     "num.scientific-notation",
     "num.estimation",
   ],
+  links: [
+    {
+      type: "applies",
+      from: "num.bit-patterns",
+      to: "py.loop-counting",
+      note: "Two nested loops over b values each run their body b × b times, as there are b × b two-digit patterns in base b: the outer loop picks the first digit, and the inner loop runs through every second one.",
+    },
+  ],
   tries: [
     {
       id: "nl-try-grid",

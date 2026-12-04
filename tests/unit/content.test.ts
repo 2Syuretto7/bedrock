@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { allModules, moduleOf, SEQUENCE, TRACKS } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
+import { lessonLinks } from "@/content/links";
+import { LINK_TYPES } from "@/content/types";
 import { BANK, BANKS } from "@/content/bank";
 import { isCode, isLong, isQuick, isTimed } from "@/engine/learn/items";
 import { seeded } from "@/engine/review/random";
@@ -77,6 +79,30 @@ describe("the concept graph", () => {
         expect(SEQUENCE.indexOf(teacher!), `${id} needs ${concept} before it is taught`).toBeLessThan(index);
       }
     }
+  });
+
+  it("links ideas besides requires and revisits as Axiom does: a known kind, one end its own, never twice", () => {
+    const seen = new Set<string>();
+    for (const lesson of lessons) {
+      const own = new Set(lesson.teaches.map((concept) => concept.id));
+      for (const link of lesson.links ?? []) {
+        const name = `${lesson.id}: ${link.from} ${link.type} ${link.to}`;
+        expect(LINK_TYPES, name).toContain(link.type);
+        expect(taughtBy.has(link.from), `${name}: no lesson teaches ${link.from}`).toBe(true);
+        expect(taughtBy.has(link.to), `${name}: no lesson teaches ${link.to}`).toBe(true);
+        expect(link.from, `${name} links an idea to itself`).not.toBe(link.to);
+        expect(own.has(link.from) || own.has(link.to), `${name}: neither end is the lesson's own`).toBe(true);
+        if (link.note !== undefined) expect(link.note, name).toMatch(/^[A-Z].*\.$/);
+      }
+      for (const link of lessonLinks(lesson)) {
+        const key = `${link.from}>${link.to}>${link.type}`;
+        expect(seen.has(key), `${key} appears twice`).toBe(false);
+        seen.add(key);
+      }
+    }
+    // The links written so far cross the strands, and use every kind.
+    const links = lessons.flatMap((lesson) => lesson.links ?? []);
+    expect(new Set(links.map((link) => link.type))).toEqual(new Set(LINK_TYPES));
   });
 
   it("connects every lesson after the first to an earlier one", () => {

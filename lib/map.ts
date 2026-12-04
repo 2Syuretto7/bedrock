@@ -6,6 +6,7 @@
  */
 import { allModules, lessonOpen, moduleOf, moduleOpen, SEQUENCE } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
+import { lessonLinks, type HorizontalLink } from "@/content/links";
 import type { Concept, LessonSpec, Module, Track } from "@/content/types";
 import {
   groupMastered,
@@ -251,11 +252,12 @@ export type ConceptDetail = MapConcept & {
   buildsOn: Connection[];
   opens: Connection[];
   /**
-   * Links of the other kind, either way, as Axiom's "Connections": the
-   * earlier ideas its lesson comes back to, and the later ideas whose
-   * lessons come back to it.
+   * Links of the other kinds, either way, as Axiom's "Connections": the
+   * ideas its lesson comes back to, makes exact, puts to use or contrasts
+   * with ("from"), and those whose lessons do so to it ("to"), each with its
+   * note.
    */
-  related: (Connection & { direction: "from" | "to" })[];
+  related: (Connection & { direction: "from" | "to"; type: HorizontalLink["type"]; note: string | null })[];
 };
 
 export function conceptDetail(id: string, s: Standing): ConceptDetail | null {
@@ -298,16 +300,15 @@ export function conceptDetail(id: string, s: Standing): ConceptDetail | null {
       .filter((lesson) => lesson.requires.includes(id))
       .flatMap((lesson) => lesson.teaches.map((concept) => connection(concept.id)))
       .filter((c): c is Connection => c !== null),
-    related: [
-      ...(entry.lesson.revisits ?? [])
-        .map((other) => connection(other))
-        .flatMap((c) => (c ? [{ ...c, direction: "from" as const }] : [])),
-      ...lessons
-        .filter((lesson) => lesson.revisits?.includes(id))
-        .sort((a, b) => SEQUENCE.indexOf(a.id) - SEQUENCE.indexOf(b.id))
-        .flatMap((lesson) => lesson.teaches.map((concept) => connection(concept.id)))
-        .flatMap((c) => (c ? [{ ...c, direction: "to" as const }] : [])),
-    ],
+    related: [...lessons]
+      .sort((a, b) => SEQUENCE.indexOf(a.id) - SEQUENCE.indexOf(b.id))
+      .flatMap(lessonLinks)
+      .filter((link) => link.from === id || link.to === id)
+      .flatMap((link) => {
+        const direction = link.to === id ? ("from" as const) : ("to" as const);
+        const c = connection(direction === "from" ? link.from : link.to);
+        return c ? [{ ...c, direction, type: link.type, note: link.note }] : [];
+      }),
   };
 }
 

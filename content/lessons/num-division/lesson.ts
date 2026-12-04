@@ -18,4 +18,12 @@ export const lesson = defineLesson({
   ],
   requires: ["num.laws", "num.integers", "py.operators"],
   revisits: ["num.sign-proof", "num.negative-multiplication", "num.place-value", "py.variables"],
+  links: [
+    {
+      type: "formalises",
+      from: "py.operators",
+      to: "num.division-algorithm",
+      note: "Python's // and % give the quotient and the remainder; a = qb + r with 0 ≤ r < b says exactly what they are, and why -7 // 2 is -4 with remainder 1.",
+    },
+  ],
 });

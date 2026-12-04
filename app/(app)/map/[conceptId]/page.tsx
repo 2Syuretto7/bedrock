@@ -27,8 +27,13 @@ export async function generateMetadata({ params }: PageProps<"/map/[conceptId]">
   return { title: titleOf((await params).conceptId) ?? "Concept" };
 }
 
-/** How a connection reads, from this idea's side, as Axiom words its "revisits" links. */
-const LINK_WORDS = { from: "Comes back to", to: "Is revisited in" } as const;
+/** How each kind of link reads, from this idea's side, in Axiom's words. */
+const LINK_WORDS: Record<ConceptDetail["related"][number]["type"], { from: string; to: string }> = {
+  revisits: { from: "Comes back to", to: "Is revisited in" },
+  applies: { from: "Puts to use", to: "Is put to use in" },
+  formalises: { from: "Makes exact", to: "Is made exact in" },
+  contrasts: { from: "Contrasts with", to: "Contrasts with" },
+};
 
 const linkClass = "text-ink underline-offset-4 hover:underline";
 
@@ -203,13 +208,14 @@ async function Concept({ id }: { id: string }) {
           </div>
           <ul className="border-t border-hairline">
             {idea.related.map((item) => (
-              <li key={`${item.direction}-${item.id}`} className="border-b border-hairline py-3">
+              <li key={`${item.type}-${item.direction}-${item.id}`} className="border-b border-hairline py-3">
                 <p className="text-small text-ink-secondary">
-                  {LINK_WORDS[item.direction]}{" "}
+                  {LINK_WORDS[item.type][item.direction]}{" "}
                   <Link href={`/map/${item.id}`} className={linkClass}>
                     {item.title}
                   </Link>
                 </p>
+                {item.note ? <p className="mt-1 text-body text-ink">{item.note}</p> : null}
               </li>
             ))}
           </ul>

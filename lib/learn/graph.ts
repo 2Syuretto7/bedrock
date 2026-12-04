@@ -6,8 +6,9 @@ import "server-only";
  * per server.
  *
  * A lesson's `requires` are the hard prerequisites of every idea it
- * teaches; its `revisits` are horizontal edges, which the engine's spiral
- * and link scores read. A capstone is open once every idea it closes is
+ * teaches; its `revisits` and its optional `links` (formalises, applies,
+ * contrasts) are horizontal edges, which the engine's spiral and link scores
+ * read, and never gate. A capstone is open once every idea it closes is
  * taught by an open lesson.
  */
 import { BANK } from "@/content/bank";
@@ -15,6 +16,7 @@ import { CAPSTONES } from "@/content/capstones";
 import type { CapstoneSpec } from "@/content/capstones/types";
 import { draftsVisible, lessonOpen, SEQUENCE, TRACKS } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
+import { lessonLinks } from "@/content/links";
 import type { EngineConcept, EngineEdge, EngineGraph } from "@/engine/learn/engine";
 import type { BankTemplate } from "@/engine/learn/items";
 import type { TypicalDifficulty } from "@/engine/learn/mastery";
@@ -76,8 +78,12 @@ export function buildGraph(
     for (const c of lesson.teaches) concepts.set(c.id, { id: c.id, title: c.title, subject });
     for (const c of lesson.teaches) {
       for (const r of lesson.requires) edges.push({ from: r, to: c.id, type: "requires" });
-      for (const r of lesson.revisits ?? []) edges.push({ from: r, to: c.id, type: "revisits" });
     }
+  }
+  // Revisits, and links that may reach a later idea or the other strand:
+  // kept once both ends are open.
+  for (const link of ordered.flatMap(lessonLinks)) {
+    if (concepts.has(link.from) && concepts.has(link.to)) edges.push({ from: link.from, to: link.to, type: link.type });
   }
   const lessons = ordered
     .filter((l) => l.teaches.every((c) => practised(c.id)))
