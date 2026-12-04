@@ -41,7 +41,15 @@ export type Module = {
   mode: ModuleMode;
   /** The lessons written so far, in order. An empty list means the module is planned. */
   lessons: string[];
+  /**
+   * Published modules are open everywhere; a draft is open only in previews,
+   * development and tests, so work in progress can be tried end to end, as
+   * Axiom's draft batches are (`draftsVisible` in content/curriculum.ts).
+   */
+  status: ModuleStatus;
 };
+
+export type ModuleStatus = "draft" | "published";
 
 export type Track = {
   id: TrackId;

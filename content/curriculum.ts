@@ -16,6 +16,7 @@ const planned = (label: string, id: string, title: string, mode: ModuleMode = "s
   title,
   mode,
   lessons: [],
+  status: "draft",
 });
 
 /** Planned modules of a track, numbered from 1 under one label. */
@@ -41,17 +42,21 @@ const PYTHON: Module[] = modules(
   ],
   { 1: "parallel", 2: "parallel", 3: "parallel", 4: "parallel", 5: "parallel" },
 );
+PYTHON[0].status = "published";
 PYTHON[0].lessons = ["py-first-program", "py-arithmetic", "py-variables", "py-text", "py-errors", "py-programs"];
 PYTHON[0].summary =
   "What a program is and how Python runs it, arithmetic, names and values, text and f-strings, reading error messages, and whole programs from Python's toolbox.";
+PYTHON[1].status = "published";
 PYTHON[1].lessons = ["py-booleans", "py-floats", "py-indexing", "py-methods", "py-types"];
 PYTHON[1].summary =
   "True and false with comparisons and logic, floats and the numbers that stay exact, taking text apart, string methods, and every value's type, None and truth.";
+PYTHON[2].status = "published";
 PYTHON[2].lessons = ["py-if", "py-while", "py-for", "py-loop-control", "py-nested-loops"];
 PYTHON[2].summary =
   "Choosing with if, elif and else, repeating with while and for, range, stopping early with break and continue, searching, and loops inside loops with a count of how many times they run.";
-// Written early, as the workbench's first sample. It joins the sequence when
-// its module is written, after functions, lists and errors.
+// Written early, as the workbench's first sample, and still a draft: open in
+// previews, development and tests, never in production. It joins the
+// sequence when its module is written, after functions, lists and errors.
 PYTHON[4].lessons = ["mean-of-a-list"];
 PYTHON[4].summary =
   "The mean of a list, written early as the workbench's first sample, with your first functions and tests.";
@@ -72,12 +77,15 @@ const MATHS: Module[] = modules(
   ],
   { 1: "parallel", 2: "parallel", 3: "parallel", 4: "parallel", 5: "spiral" },
 );
+MATHS[0].status = "published";
 MATHS[0].lessons = ["num-place-value", "num-integers", "num-laws", "num-division", "num-primes", "num-estimation"];
 MATHS[0].summary =
   "Place value and binary, the integers, the laws of arithmetic, division with remainders, primes and the greatest common divisor, and estimation.";
+MATHS[1].status = "published";
 MATHS[1].lessons = ["num-fractions", "num-fraction-arithmetic", "num-decimals", "num-ratios", "num-percentages"];
 MATHS[1].summary =
   "Fractions as equal shares and their arithmetic, decimals that stop or recur, ratios and proportion, and percentages through to compound growth.";
+MATHS[2].status = "published";
 MATHS[2].lessons = ["alg-expressions", "alg-brackets", "alg-equations", "alg-formulas", "alg-simultaneous"];
 MATHS[2].summary =
   "Letters for numbers and like terms, expanding and factorising brackets, solving and forming linear equations, rearranging formulas and solving inequalities, and simultaneous equations.";
@@ -348,6 +356,29 @@ export const SEQUENCE: string[] = [
   "py-nested-loops",
   "alg-simultaneous",
 ];
+
+/**
+ * Draft modules are open in previews, in development and in tests, so work in
+ * progress can be tried end to end; production opens published modules only,
+ * as Axiom does with AXIOM_CONTENT. BEDROCK_CONTENT=all opens drafts anywhere
+ * (CI's production build sets it), and BEDROCK_CONTENT=published shows what
+ * production shows.
+ */
+export function draftsVisible(env: Record<string, string | undefined> = process.env): boolean {
+  if (env.BEDROCK_CONTENT === "published") return false;
+  return env.BEDROCK_CONTENT === "all" || env.VERCEL_ENV === "preview" || env.NODE_ENV !== "production";
+}
+
+/** A module the learner may meet: written, and published unless drafts are visible. */
+export function moduleOpen(module: Module, drafts = draftsVisible()): boolean {
+  return module.lessons.length > 0 && (module.status === "published" || drafts);
+}
+
+/** A lesson the learner may meet: in a module that is open. */
+export function lessonOpen(lessonId: string, drafts = draftsVisible()): boolean {
+  const place = moduleOf(lessonId);
+  return !!place && moduleOpen(place.module, drafts);
+}
 
 export function allModules(): Module[] {
   return TRACKS.flatMap((track) => track.strands.flatMap((strand) => strand.modules));

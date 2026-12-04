@@ -4,7 +4,7 @@
  * opens the way to. Pure: it reads the content and a learner's standing,
  * and the pages load the standing (lib/learn/standing.ts).
  */
-import { allModules, moduleOf, SEQUENCE } from "@/content/curriculum";
+import { allModules, lessonOpen, moduleOf, moduleOpen, SEQUENCE } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
 import type { Concept, LessonSpec, Module, Track } from "@/content/types";
 import {
@@ -91,11 +91,11 @@ type Taught = { concept: Concept; lesson: LessonSpec };
 
 let index: Map<string, Taught> | undefined;
 
-/** Every idea a written lesson teaches, by id, with the lesson that teaches it. */
+/** Every idea an open lesson teaches, by id, with the lesson that teaches it: a draft module's are left out. */
 function taught(): Map<string, Taught> {
   if (!index) {
     index = new Map();
-    for (const lesson of Object.values(LESSONS)) {
+    for (const lesson of Object.values(LESSONS).filter((l) => lessonOpen(l.id))) {
       for (const concept of lesson.teaches) index.set(concept.id, { concept, lesson });
     }
   }
@@ -197,7 +197,7 @@ export function mapModules(s: Standing): MapModule[] {
     return first.length > 0 ? Math.min(...first) : SEQUENCE.length;
   };
   return allModules()
-    .filter((module) => module.lessons.some((id) => Object.hasOwn(LESSONS, id)))
+    .filter((module) => moduleOpen(module) && module.lessons.some((id) => Object.hasOwn(LESSONS, id)))
     .sort((a, b) => order(a) - order(b))
     .map((module) => {
       const track = moduleOf(module.lessons[0])!.track;
@@ -268,7 +268,7 @@ export function conceptDetail(id: string, s: Standing): ConceptDetail | null {
     const found = all.get(other);
     return found ? { id: other, title: found.concept.title, status: conceptStatus(other, s) } : null;
   };
-  const lessons = Object.values(LESSONS);
+  const lessons = Object.values(LESSONS).filter((l) => lessonOpen(l.id));
   const status = conceptStatus(id, s);
   const closed = (m: Map<string, Date | null>, key: string) => (m.has(key) ? { passedAt: m.get(key) ?? null } : null);
   return {

@@ -134,6 +134,8 @@ export default defineConfig({
           env: {
             ANTHROPIC_BASE_URL: `http://127.0.0.1:${mockAiPort}`,
             ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY || "mock-key-for-browser-tests",
+            // Draft modules open, as in a preview: build with the same (content/curriculum.ts).
+            BEDROCK_CONTENT: process.env.BEDROCK_CONTENT ?? "all",
           },
           reuseExistingServer: !process.env.CI,
           timeout: 60_000,

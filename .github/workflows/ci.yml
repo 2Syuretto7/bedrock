@@ -106,6 +106,8 @@ jobs:
       E2E_CLAIM_CODE: ci-claim-code
       E2E_EXPECT_HEALTHY: "1"
       E2E_PART: ${{ matrix.part }}
+      # A production build, with draft modules open, as a preview has them (content/curriculum.ts).
+      BEDROCK_CONTENT: all
       # --shard splits by count of tests, in order, but the later files (the
       # editor's, at laptop size) take longer each: these weights even out
       # the five page machines' times. Measured December 2026.

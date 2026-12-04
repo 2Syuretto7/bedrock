@@ -8,6 +8,7 @@ import "server-only";
  */
 import { AiRefusal, AiTruncated, AiUnavailable } from "@/lib/ai/call";
 import { hasAi } from "@/lib/ai/client";
+import { lessonOpen } from "@/content/curriculum";
 import { LESSONS, lessonSpec } from "@/content/lessons";
 import { isCodePart, type CapstoneSpec } from "@/content/capstones/types";
 import { capstoneState } from "@/lib/capstone/store";
@@ -218,7 +219,7 @@ export async function placeTutor(scope: TutorScope, code: string | null = null):
   if (scope.kind === "capstone") return placeOnCapstone(scope, code);
   const lesson = lessonSpec(scope.lessonId);
   const text = lesson ? lessonTextOf(lesson.id) : null;
-  if (!lesson || !text) throw new TutorNotFound();
+  if (!lesson || !text || !lessonOpen(lesson.id)) throw new TutorNotFound();
   const store = db() as unknown as AppDb;
   const { body, labels } = await bodyWithQuestions(store, lesson.id, text);
   const material: LessonMaterial = { title: lesson.title, body };
