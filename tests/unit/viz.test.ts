@@ -1,4 +1,22 @@
 import { describe, expect, it } from "vitest";
+import {
+  CHAINS,
+  chainLines,
+  INNER,
+  type InnerRange,
+  LOOPS,
+  nestedLines,
+  nestedPasses,
+  rangeCall,
+  rangeValues,
+  runChain,
+  SKIP_RULES,
+  SKIP_TEXTS,
+  type SkipRule,
+  skipLines,
+  skipRun,
+  traceLoop,
+} from "@/lib/viz/control";
 import { CRASHES, FIRST_PROGRAM, TRACE, tracebackParts } from "@/lib/viz/programs";
 import {
   arithmetic,
@@ -415,6 +433,87 @@ for case in ${JSON.stringify(cases)}:
       expect(parts[0].part).toBe("header");
       expect(parts.at(-1)).toEqual({ text: expect.stringMatching(new RegExp(`^${crash.error}: `)), part: "error" });
       expect(parts.filter((p) => p.part === "where")).toHaveLength(1);
+    }
+  });
+
+  it("runs the branch of a chain that Python runs, at every mark", () => {
+    const jobs = Object.values(CHAINS).flatMap((chain) =>
+      Array.from({ length: 101 }, (_, mark) => ({ chain, mark, code: [`mark = ${mark}`, ...chainLines(chain)].join("\n") })),
+    );
+    const results = runPython(jobs.map(({ code }) => ({ code })));
+    for (const [k, { chain, mark }] of jobs.entries()) {
+      const { checked, taken } = runChain(chain, mark);
+      expect(results[k].printed, `mark ${mark}`).toBe(`${chain[taken].prints}\n`);
+      // Every condition before the branch taken was checked and false; none after it was reached.
+      expect(checked.slice(0, taken).every((c) => c === false)).toBe(true);
+      expect(checked.slice(taken + 1).every((c) => c === null)).toBe(true);
+      expect(checked[taken]).toBe(chain[taken].keyword === "else" ? null : true);
+    }
+  });
+
+  it("traces each while loop pass by pass as Python runs it", () => {
+    const starts: Record<keyof typeof LOOPS, number[]> = {
+      "Digit sum": [1, 5, 9, 10, 19, 99, 100, 505, 1000, 4072, 9999],
+      Halving: [...Array.from({ length: 40 }, (_, k) => k + 1), 100, 999, 1000],
+      "Three or half": Array.from({ length: 20 }, (_, k) => k + 1),
+    };
+    const jobs = Object.entries(LOOPS).flatMap(([name, program]) =>
+      starts[name as keyof typeof LOOPS].map((start) => {
+        const code = program.code(start);
+        const at = code.findIndex((l) => l.startsWith("while "));
+        const record = `_rows.append([${program.names.join(", ")}])`;
+        const instrumented = ["_rows = []", ...code.slice(0, at + 1), `    ${record}`, ...code.slice(at + 1, -1), record, code.at(-1)!];
+        expect(code[at]).toBe(`while ${program.condition}:`);
+        return { program, start, plain: code.join("\n"), instrumented: instrumented.join("\n") };
+      }),
+    );
+    const plain = runPython(jobs.map(({ plain }) => ({ code: plain })));
+    const traced = runPython(jobs.map(({ instrumented }) => ({ code: instrumented, value: "_rows" })));
+    for (const [k, { program, start }] of jobs.entries()) {
+      const { rows, printed } = traceLoop(program, start);
+      expect(plain[k].printed, `start ${start}`).toBe(printed);
+      expect(traced[k].value, `start ${start}`).toEqual({ ok: true, json: rows });
+    }
+  });
+
+  it("gives the numbers range() gives, and writes the call as Python would", () => {
+    const steps = [-3, -2, -1, 1, 2, 3, 5];
+    const grid: Array<[number, number, number]> = [];
+    for (let a = -10; a <= 20; a++) for (let b = -10; b <= 20; b++) for (const s of steps) grid.push([a, b, s]);
+    const wanted = python<number[][]>(`grid = ${JSON.stringify(grid)}`, "[list(range(a, b, s)) for a, b, s in grid]");
+    expect(grid.map(([a, b, s]) => rangeValues(a, b, s))).toEqual(wanted);
+    const calls = grid.map(([a, b, s]) => rangeCall(a, b, s));
+    const same = python<boolean[]>(`grid = ${JSON.stringify(grid)}\ncalls = ${JSON.stringify(calls)}`, "[eval(c) == range(a, b, s) for c, (a, b, s) in zip(calls, grid)]");
+    expect(same.every(Boolean)).toBe(true);
+  });
+
+  it("lets through what break and continue let through", () => {
+    const cases = (Object.keys(SKIP_RULES) as SkipRule[]).flatMap((rule) => SKIP_TEXTS.map((text) => ({ rule, text })));
+    const printed = runPython(cases.map(({ rule, text }) => ({ code: skipLines(rule, text).join("\n") })));
+    const tests = runPython(cases.map(({ rule, text }) => ({ code: `text = ${JSON.stringify(text)}`, value: `[bool(${SKIP_RULES[rule].test}) for ch in text]` })));
+    for (const [k, { rule, text }] of cases.entries()) {
+      const { fates, kept } = skipRun(rule, text);
+      expect(printed[k].printed, `${rule} on ${text}`).toBe(`${kept}\n`);
+      const hits = (tests[k].value as { ok: true; json: boolean[] }).json;
+      const first = hits.indexOf(true);
+      const expected = hits.map((hit, i) =>
+        SKIP_RULES[rule].word === "continue" ? (hit ? "skipped" : "kept") : first === -1 || i < first ? "kept" : i === first ? "stopped" : "never reached",
+      );
+      expect(fates, `${rule} on ${text}`).toEqual(expected);
+      // Every rule meets something in every text, so each shows what it does.
+      expect(first).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it("makes the passes a nested loop makes, and counts them by its formula", () => {
+    const cases = (Object.keys(INNER) as InnerRange[]).flatMap((inner) => Array.from({ length: 8 }, (_, k) => ({ inner, n: k + 1 })));
+    const printed = runPython(cases.map(({ inner, n }) => ({ code: nestedLines(n, inner).join("\n") })));
+    const pairs = runPython(cases.map(({ inner, n }) => ({ code: `n = ${n}`, value: `[[i, j] for i in range(n) for j in ${inner}]` })));
+    for (const [k, { inner, n }] of cases.entries()) {
+      const passes = nestedPasses(n, inner);
+      expect(pairs[k].value, `${inner} with n = ${n}`).toEqual({ ok: true, json: passes });
+      expect(printed[k].printed).toBe(`${passes.length}\n`);
+      expect(INNER[inner].count(n)).toBe(passes.length);
     }
   });
 });

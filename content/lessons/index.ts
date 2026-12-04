@@ -4,6 +4,11 @@
  * server only; the pages themselves are in ./bodies.tsx.
  */
 import type { LessonSpec } from "@/content/types";
+import { lesson as algBrackets } from "./alg-brackets/lesson";
+import { lesson as algEquations } from "./alg-equations/lesson";
+import { lesson as algExpressions } from "./alg-expressions/lesson";
+import { lesson as algFormulas } from "./alg-formulas/lesson";
+import { lesson as algSimultaneous } from "./alg-simultaneous/lesson";
 import { lesson as meanOfAList } from "./mean-of-a-list/lesson";
 import { lesson as numDecimals } from "./num-decimals/lesson";
 import { lesson as numDivision } from "./num-division/lesson";
@@ -21,12 +26,17 @@ import { lesson as pyBooleans } from "./py-booleans/lesson";
 import { lesson as pyErrors } from "./py-errors/lesson";
 import { lesson as pyFirstProgram } from "./py-first-program/lesson";
 import { lesson as pyFloats } from "./py-floats/lesson";
+import { lesson as pyFor } from "./py-for/lesson";
+import { lesson as pyIf } from "./py-if/lesson";
 import { lesson as pyIndexing } from "./py-indexing/lesson";
+import { lesson as pyLoopControl } from "./py-loop-control/lesson";
 import { lesson as pyMethods } from "./py-methods/lesson";
+import { lesson as pyNestedLoops } from "./py-nested-loops/lesson";
 import { lesson as pyPrograms } from "./py-programs/lesson";
 import { lesson as pyText } from "./py-text/lesson";
 import { lesson as pyTypes } from "./py-types/lesson";
 import { lesson as pyVariables } from "./py-variables/lesson";
+import { lesson as pyWhile } from "./py-while/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -51,6 +61,16 @@ const ALL: LessonSpec[] = [
   numRatios,
   pyTypes,
   numPercentages,
+  pyIf,
+  algExpressions,
+  pyWhile,
+  algBrackets,
+  pyFor,
+  algEquations,
+  pyLoopControl,
+  algFormulas,
+  pyNestedLoops,
+  algSimultaneous,
   meanOfAList,
 ];
 

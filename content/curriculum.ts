@@ -45,6 +45,9 @@ PYTHON[0].summary =
 PYTHON[1].lessons = ["py-booleans", "py-floats", "py-indexing", "py-methods", "py-types"];
 PYTHON[1].summary =
   "True and false with comparisons and logic, floats and the numbers that stay exact, taking text apart, string methods, and every value's type, None and truth.";
+PYTHON[2].lessons = ["py-if", "py-while", "py-for", "py-loop-control", "py-nested-loops"];
+PYTHON[2].summary =
+  "Choosing with if, elif and else, repeating with while and for, range, stopping early with break and continue, searching, and loops inside loops with a count of how many times they run.";
 // Written early, as the workbench's first sample. It joins the sequence when
 // its module is written, after functions, lists and errors.
 PYTHON[4].lessons = ["mean-of-a-list"];
@@ -79,6 +82,9 @@ MATHS[0].summary =
 MATHS[1].lessons = ["num-fractions", "num-fraction-arithmetic", "num-decimals", "num-ratios", "num-percentages"];
 MATHS[1].summary =
   "Fractions as equal shares and their arithmetic, decimals that stop or recur, ratios and proportion, and percentages through to compound growth.";
+MATHS[2].lessons = ["alg-expressions", "alg-brackets", "alg-equations", "alg-formulas", "alg-simultaneous"];
+MATHS[2].summary =
+  "Letters for numbers and like terms, expanding and factorising brackets, solving and forming linear equations, rearranging formulas and solving inequalities, and simultaneous equations.";
 
 export const TRACKS: Track[] = [
   {
@@ -335,6 +341,16 @@ export const SEQUENCE: string[] = [
   "num-ratios",
   "py-types",
   "num-percentages",
+  "py-if",
+  "alg-expressions",
+  "py-while",
+  "alg-brackets",
+  "py-for",
+  "alg-equations",
+  "py-loop-control",
+  "alg-formulas",
+  "py-nested-loops",
+  "alg-simultaneous",
 ];
 
 export function allModules(): Module[] {
