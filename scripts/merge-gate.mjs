@@ -4,7 +4,8 @@
  *
  *   1. The PR is open, not a draft, and mergeable.
  *   2. Every CI check run on the head commit has finished and passed,
- *      including the required jobs below.
+ *      including the required jobs below: lint, types and unit tests, the
+ *      end-to-end machines, and the grader and tutor evals.
  *   3. Vercel reports the preview deployment for the head commit as ready.
  *   4. The live preview's /api/health returned ok for the head commit.
  *      The sandbox cannot reach *.vercel.app, so this is checked through
@@ -18,7 +19,15 @@
  */
 import { execFileSync } from "node:child_process";
 
-const REQUIRED_CHECKS = ["Lint, types and unit tests", "Build and end-to-end"];
+const REQUIRED_CHECKS = [
+  "Lint, types and unit tests",
+  "Build and end-to-end",
+  // The real-API evals, as in Axiom: each passes when its change needs no eval
+  // or the eval passed, and fails when one is needed but cannot run for want
+  // of the ANTHROPIC_API_KEY secret (scripts/eval-scope.mjs).
+  "Grader agrees with the anchored answers",
+  "Tutor leaks nothing and reads intent",
+];
 const PASSING = new Set(["success", "neutral", "skipped"]);
 
 function gh(path, ...args) {

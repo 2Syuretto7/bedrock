@@ -14,7 +14,7 @@ import { capstoneState } from "@/lib/capstone/store";
 import { openCapstone } from "@/lib/learn/graph";
 import { isSolid } from "@/engine/learn/mastery";
 import { CRITERIA } from "@/engine/assess/rubric";
-import { isCode, isWritten, type BankItem } from "@/engine/learn/items";
+import type { BankItem } from "@/engine/learn/items";
 import { db } from "@/lib/db";
 import {
   isCovered,
@@ -30,6 +30,7 @@ import {
 import { inLessonOrder, pageLabels } from "@/lib/learn/view";
 import type { TutorScope } from "./events";
 import { lessonTextOf, lessonTextWith, type LessonText } from "./lesson-text";
+import { fence, questionMaterial, shownPrompt } from "./material";
 import type { LessonMaterial, QuestionMaterial } from "./prompts";
 import { capstoneHints, questionRecord } from "./store";
 import type { TutorContext } from "./tutor";
@@ -46,48 +47,6 @@ const titles = new Map(Object.values(LESSONS).flatMap((lesson) => lesson.teaches
 export class TutorNotFound extends Error {}
 
 export type Placed = { context: TutorContext; taught: string[] };
-
-const fence = (code: string) => `\`\`\`python\n${code.replace(/\n+$/, "")}\n\`\`\``;
-
-/** A question as the page shows it, in Markdown: the prompt, then any code, or a code question's tests. */
-function shownPrompt(item: BankItem): string {
-  if (isCode(item)) return `${item.prompt}\n\nThe tests it must pass:\n\n${fence(item.question.tests)}`;
-  const code = "code" in item.question ? item.question.code : undefined;
-  return code ? `${item.prompt}\n\n${fence(code)}` : item.prompt;
-}
-
-function questionMaterial(item: BankItem): QuestionMaterial {
-  if (isCode(item)) {
-    return {
-      prompt: shownPrompt(item),
-      kind: "code",
-      key: null,
-      solution: item.solution,
-      starterCode: item.question.starterCode,
-      hints: item.hints,
-    };
-  }
-  if (isWritten(item)) {
-    const criteria = CRITERIA[item.question.genre];
-    return {
-      prompt: shownPrompt(item),
-      kind: "written",
-      key: null,
-      solution: item.solution,
-      rubric: item.rubric.map((r) => `${criteria[r.criterion]?.label ?? r.criterion}: ${r.guide}`),
-      hints: item.hints,
-    };
-  }
-  return {
-    prompt: shownPrompt(item),
-    kind: item.question.kind,
-    key: item.key,
-    options: item.question.kind === "choice" ? item.question.options : undefined,
-    ...(item.typed ? { typedKey: item.typed.key } : {}),
-    solution: item.explanation,
-    hints: item.hints,
-  };
-}
 
 const KIND_LABEL: Record<string, string> = {
   number: "a number",

@@ -1,0 +1,27 @@
+{
+  "recorded": "2026-12-04",
+  "source": "Built to the documented response shape. Run scripts/record-ai-fixtures.mjs with a key to record it from the Messages API.",
+  "message": {
+    "id": "msg_01LeakCheckBuiltToShape",
+    "model": "claude-haiku-5-5",
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"reason\":\"It names the operator to think about without saying how to use it here.\",\"level\":1,\"gives_answer\":false}"
+      }
+    ],
+    "stop_reason": "end_turn",
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 141,
+      "output_tokens": 33,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "service_tier": "standard"
+    }
+  }
+}

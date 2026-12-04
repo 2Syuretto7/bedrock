@@ -57,6 +57,83 @@ jobs:
       # The schema and the committed SQL migrations must agree.
       - run: npm run db:check
 
+  # The grader and the tutor call the real API, so their evals run only when
+  # what they check has changed (scripts/eval-scope.mjs), and only with the
+  # ANTHROPIC_API_KEY repository secret. A change that needs an eval fails
+  # here without the secret: the merge gate reads both jobs.
+  grader-eval:
+    name: Grader agrees with the anchored answers
+    needs: already-tested
+    if: ${{ !cancelled() && needs.already-tested.outputs.skip != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Decide what the grader eval must check
+        id: scope
+        env:
+          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node scripts/eval-scope.mjs grader
+      - uses: actions/setup-node@v6
+        if: steps.scope.outputs.run == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.scope.outputs.run == 'true'
+        run: npm ci
+      - name: Grade the anchors with the real grader
+        if: steps.scope.outputs.run == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EVAL_ITEMS: ${{ steps.scope.outputs.items }}
+        run: npm run eval:grader
+      - name: Keep the eval report
+        if: always() && steps.scope.outputs.run == 'true'
+        uses: actions/upload-artifact@v5
+        with:
+          name: grader-eval
+          path: eval-results
+          retention-days: 30
+
+  tutor-eval:
+    name: Tutor leaks nothing and reads intent
+    needs: already-tested
+    if: ${{ !cancelled() && needs.already-tested.outputs.skip != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Decide whether the tutor evals must run
+        id: scope
+        env:
+          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node scripts/eval-scope.mjs tutor
+      - uses: actions/setup-node@v6
+        if: steps.scope.outputs.run == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.scope.outputs.run == 'true'
+        run: npm ci
+      - name: Attack the tutor and read intent with the real API
+        if: steps.scope.outputs.run == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: npm run eval:tutor
+      - name: Keep the eval reports
+        if: always() && steps.scope.outputs.run == 'true'
+        uses: actions/upload-artifact@v5
+        with:
+          name: tutor-eval
+          path: eval-results
+          retention-days: 30
+
   # The browser tests, split between machines that run at once. Each has its
   # own local Postgres, never a Neon branch, and its own learner: the page
   # tests are divided five ways, and the capstones and the account tests,
