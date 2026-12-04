@@ -262,7 +262,7 @@ print(-7 // 2)
     mode: "reasoning",
     difficulty: 1,
     slot: "int-always",
-    ...proof("Prove that $|-a| = |a|$ for every integer $a$, using the definition of absolute value.", {
+    ...proof("Prove that $|{-a}| = |a|$ for every integer $a$, using the definition of absolute value.", {
       rubric: [
         {
           criterion: "definitions",
@@ -278,26 +278,26 @@ print(-7 // 2)
         },
         {
           criterion: "conclusion",
-          guide: "Concludes that the two sides agree in every case, so $|-a| = |a|$ for every integer $a$.",
+          guide: "Concludes that the two sides agree in every case, so $|{-a}| = |a|$ for every integer $a$.",
         },
       ],
       solution: [
-        "If $a > 0$: then $-a < 0$, so $|-a| = -(-a) = a$. And $|a| = a$, since $a \\ge 0$. They are equal.",
-        "If $a < 0$: then $-a > 0$, so $|-a| = -a$. And $|a| = -a$, since $a < 0$. They are equal.",
+        "If $a > 0$: then $-a < 0$, so $|{-a}| = -(-a) = a$. And $|a| = a$, since $a \\ge 0$. They are equal.",
+        "If $a < 0$: then $-a > 0$, so $|{-a}| = -a$. And $|a| = -a$, since $a < 0$. They are equal.",
         "If $a = 0$: then $-a = 0$, and both sides are $|0| = 0$.",
-        "Every integer is positive, negative or 0, so $|-a| = |a|$ for every integer $a$.",
+        "Every integer is positive, negative or 0, so $|{-a}| = |a|$ for every integer $a$.",
       ].join("\n"),
       alternatives: [
-        "By distance: $|x|$ is the distance of $x$ from 0, and $-a$ is by definition the same distance from 0 as $a$, on the other side, so $|-a| = |a|$.",
+        "By distance: $|x|$ is the distance of $x$ from 0, and $-a$ is by definition the same distance from 0 as $a$, on the other side, so $|{-a}| = |a|$.",
       ],
       anchors: [
         {
           label: "complete",
           answer: [
-            "Case $a > 0$: $-a < 0$, so $|-a| = -(-a) = a = |a|$.",
-            "Case $a < 0$: $-a > 0$, so $|-a| = -a$, and $|a| = -a$ too.",
+            "Case $a > 0$: $-a < 0$, so $|{-a}| = -(-a) = a = |a|$.",
+            "Case $a < 0$: $-a > 0$, so $|{-a}| = -a$, and $|a| = -a$ too.",
             "Case $a = 0$: both are 0.",
-            "So $|-a| = |a|$ for every integer.",
+            "So $|{-a}| = |a|$ for every integer.",
           ].join("\n"),
           scores: { definitions: 2, cases: 2, justified: 2, conclusion: 2 },
           failsAt: null,
@@ -305,9 +305,9 @@ print(-7 // 2)
         {
           label: "misses the negative case",
           answer: [
-            "If $a > 0$, then $-a < 0$, so $|-a| = -(-a) = a = |a|$.",
+            "If $a > 0$, then $-a < 0$, so $|{-a}| = -(-a) = a = |a|$.",
             "If $a = 0$, both sides are 0.",
-            "So $|-a| = |a|$ for every integer $a$.",
+            "So $|{-a}| = |a|$ for every integer $a$.",
           ].join("\n"),
           scores: { definitions: 2, cases: 0, justified: 2, conclusion: 1 },
           failsAt: 3,
@@ -315,7 +315,7 @@ print(-7 // 2)
         },
         {
           label: "examples only",
-          answer: "$|-3| = 3 = |3|$ and $|-(-4)| = 4 = |-4|$.\nSo it is always true.",
+          answer: "$|{-3}| = 3 = |3|$ and $|{-(-4)}| = 4 = |{-4}|$.\nSo it is always true.",
           scores: { definitions: 0, cases: 0, justified: 0, conclusion: 1 },
           failsAt: 2,
           failure: "quantifier-slip",
