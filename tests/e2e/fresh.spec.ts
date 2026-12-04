@@ -102,7 +102,7 @@ test("the Lab picks the lesson up, and a right answer is the first thing learnt"
   const quick = served.find((s) => s.item.key && s.item.key.kind !== "expression");
   expect(quick, "a question with a typed or chosen answer").toBeDefined();
   await answer(page, quick!, true);
-  await expect(page.getByTestId("practice-note")).toContainText(/^One of (\d+|[a-z]+) questions right\./);
+  await expect(page.getByTestId("practice-note")).toContainText(/^One of (\d+|[a-z]+) questions done\./);
 
   await page.goto("/map");
   await expect(page.getByTestId("map").locator(`[data-concept="${quick!.concept}"]`)).toContainText(

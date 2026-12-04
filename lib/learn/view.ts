@@ -307,6 +307,7 @@ export async function lessonPractice(db: AppDb, lessonId: string, now = new Date
     leftover,
     total: counting.length,
     right: counting.filter((i) => i.solved).length,
+    finished: counting.filter(isDone).length,
     begun: ordered.some(isAnswered),
     next: nextIndex >= 0 ? at(nextIndex) : null,
     summary: closed ? await summaryOf(db, set) : null,

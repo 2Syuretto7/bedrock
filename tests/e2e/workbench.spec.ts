@@ -346,7 +346,7 @@ test.describe("code questions in the lesson", () => {
     const q = question(page, s);
     await expect(q).toHaveAttribute("data-done", "true");
     await expect(q.getByText("Every test passes")).toBeVisible();
-    await expect(page.getByTestId("practice-note")).toContainText(/^One of (\d+|[a-z]+) questions right\./);
+    await expect(page.getByTestId("practice-note")).toContainText(/^One of (\d+|[a-z]+) questions done\./);
   });
 
   test("the other code question passes its tests with its own correct answer", async ({ page }, info) => {
@@ -357,7 +357,7 @@ test.describe("code questions in the lesson", () => {
     await page.getByRole("button", { name: "Run tests" }).click();
     await expect(page.getByRole("region", { name: "Test results" })).toContainText(`All ${testCount(s)} tests passed`);
     await expect(question(page, s)).toHaveAttribute("data-done", "true");
-    await expect(page.getByTestId("practice-note")).toContainText(/^Two of (\d+|[a-z]+) questions right\./);
+    await expect(page.getByTestId("practice-note")).toContainText(/^Two of (\d+|[a-z]+) questions done\./);
   });
 });
 

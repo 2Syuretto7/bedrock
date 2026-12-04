@@ -75,7 +75,7 @@ test("Start the questions puts a set among the lesson's parts, each just after i
   await expect(page.getByRole("tablist")).toHaveCount(1);
   await expect(page.getByRole("tablist", { name: "Output views" })).toHaveCount(1);
   await expect(page.getByTestId("lesson-end")).toContainText(
-    new RegExp(`None of ${COUNT} questions right yet\\. Go to review 1$`),
+    new RegExp(`None of ${COUNT} questions done yet\\. Go to review 1$`),
   );
 });
 
@@ -142,7 +142,7 @@ test("a number question says not yet, gives hints, then shows its solution once 
   await expect(q.getByRole("button", { name: "Check", exact: true })).toHaveCount(0);
   await expect(q).toHaveAttribute("data-done", "true");
   await expect(page.getByTestId("practice-note")).toContainText(
-    new RegExp(`^One of ${COUNT} questions right\\. Go to `),
+    new RegExp(`^One of ${COUNT} questions done\\. Go to `),
   );
 
   // Solved stays solved after a reload.

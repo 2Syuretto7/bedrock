@@ -76,7 +76,7 @@ test("a new learner: Learn opens the first lesson, with its questions and no rev
   await expect(page.getByTestId("lesson-state")).toHaveText("Incomplete");
   await expect(page.getByTestId("practice-note")).toContainText("The lesson is complete once every one is right");
   await expect(note(page)).toContainText(
-    new RegExp(`None of ${served.length} questions right yet\\. Go to question 1$`),
+    new RegExp(`None of ${served.length} questions done yet\\. Go to question 1$`),
   );
 });
 
@@ -88,7 +88,7 @@ test("a wrong answer is not right, and the question stays open to put right", as
   expect(new Set([corrected, shown, leftWrong]).size).toBe(3);
 
   await answer(page, corrected, false);
-  await expect(note(page)).toContainText(new RegExp(`None of ${served.length} questions right yet\\.`));
+  await expect(note(page)).toContainText(new RegExp(`None of ${served.length} questions done yet\\.`));
   const q = question(page, corrected);
   await expect(q.getByRole("button", { name: "Check", exact: true })).toBeVisible();
   await expect(q).not.toHaveAttribute("data-done", "true");
@@ -97,7 +97,7 @@ test("a wrong answer is not right, and the question stays open to put right", as
   await answer(page, corrected, true);
   await expect(q).toHaveAttribute("data-done", "true");
   await expect(q.getByTestId("solution")).toBeVisible();
-  await expect(note(page)).toContainText(new RegExp(`One of ${served.length} questions right\\.`));
+  await expect(note(page)).toContainText(new RegExp(`One of ${served.length} questions done\\.`));
 });
 
 test("a shown solution brings a fresh question like it, straight after, to get right", async ({ page }) => {
@@ -124,10 +124,10 @@ test("a shown solution brings a fresh question like it, straight after, to get r
   const order = await questions(page).evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-question")));
   expect(order[order.indexOf(shown.instanceId) + 1]).toBe(fresh.instanceId);
   await expect(question(page, fresh).getByRole("heading", { level: 3 })).toHaveText(`Question ${number} again`);
-  await expect(note(page)).toContainText(new RegExp(`One of ${served.length} questions right\\.`));
+  await expect(note(page)).toContainText(new RegExp(`One of ${served.length} questions done\\.`));
 
   await answer(page, fresh, true);
-  await expect(note(page)).toContainText(new RegExp(`Two of ${served.length} questions right\\.`));
+  await expect(note(page)).toContainText(new RegExp(`Two of ${served.length} questions done\\.`));
 });
 
 test("a reload mid-lesson keeps every answer, and Learn brings the learner back to the same lesson", async ({
@@ -139,7 +139,7 @@ test("a reload mid-lesson keeps every answer, and Learn brings the learner back 
   await expect(question(page, corrected).getByTestId("result")).toContainText("Correct");
   await expect(question(page, shown).getByTestId("solution")).toBeVisible();
   await expect(question(page, fresh).getByTestId("result")).toContainText("Correct");
-  await expect(note(page)).toContainText(new RegExp(`Two of ${served.length} questions right\\.`));
+  await expect(note(page)).toContainText(new RegExp(`Two of ${served.length} questions done\\.`));
 
   await page.goto("/");
   await expect(page.getByTestId("learn-line")).toHaveText(`${first.title}: finish the lesson`);
@@ -159,7 +159,7 @@ test("every question right but one: the lesson is not complete, and Learn comes 
   }
   await answer(page, leftWrong, false);
   await expect(note(page)).toContainText(
-    new RegExp(`${served.length - 1} of ${served.length} questions right\\. Go to question \\d+$`),
+    new RegExp(`${served.length - 1} of ${served.length} questions done\\. Go to question \\d+$`),
   );
   await expect(note(page).getByRole("link")).toHaveAttribute("href", `#question-${leftWrong.instanceId}`);
   await expect(page.getByTestId("summary")).toHaveCount(0);
@@ -183,7 +183,7 @@ test("putting the last question right completes the lesson, and it stays complet
   await expect(summary.getByRole("heading", { level: 2 })).toHaveText("Lesson complete");
   // Only first answers count here: the slip, the solution shown and the one left wrong were not right first time.
   await expect(summary).toContainText(`${served.length - 3} of ${served.length} right first time.`);
-  await expect(note(page)).not.toContainText("questions right");
+  await expect(note(page)).not.toContainText("questions done");
   expect(await lessonStatus(first.id)).toBe("completed");
   // Complete, and never mastered on the day it is learnt: each idea right first time throughout is
   // practised just now, and waits for its spaced recalls.

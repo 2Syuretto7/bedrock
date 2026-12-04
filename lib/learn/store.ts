@@ -14,7 +14,7 @@
  * question takes the place of one whose solution was shown, and moves
  * nothing, since the learner has just seen how it goes.
  */
-import { and, asc, count, desc, eq, inArray, isNotNull, isNull, lt, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import {
   capstoneSubmissions,
@@ -824,6 +824,8 @@ export type Submission = {
   /** It moved ability: the first answer, on a question first served rather than in place of a shown solution. */
   counts: boolean;
   solved: boolean;
+  /** A recall question answered wrong: its worked solution shows at once, and it needs nothing more. */
+  revealed: boolean;
   setFinished: boolean;
 };
 
@@ -922,8 +924,11 @@ export async function submitAnswer(
     if (deps.marked) await reviewWeakConcepts(tx, deps.marked.feedback.weakConcepts, instance.concept, now);
 
     if (result.correct) await tx.update(itemInstances).set({ solvedAt: now }).where(eq(itemInstances.id, instance.id));
-    // A right answer can finish the set, and with it the lesson.
-    const setFinished = result.correct ? await settle(tx, instance.setId, now) : false;
+    // A recall question needs an answer, not a right one: a wrong one shows its worked solution at once, as in Axiom.
+    const revealed = !result.correct && instance.slot === null;
+    if (revealed) await tx.update(itemInstances).set({ revealedAt: now }).where(eq(itemInstances.id, instance.id));
+    // A right answer, or a recall question answered, can finish the set, and with it the lesson.
+    const setFinished = result.correct || revealed ? await settle(tx, instance.setId, now) : false;
     return {
       result: { ...result, score },
       durationMs: duration,
@@ -932,6 +937,7 @@ export async function submitAnswer(
       attempt: before + 1,
       counts,
       solved: result.correct,
+      revealed,
       setFinished,
     };
   });
@@ -1173,6 +1179,8 @@ async function serveInPlaceOf(
     .from(practiceSets)
     .where(eq(practiceSets.id, instance.setId));
   if (set?.context !== "lesson") return null;
+  // A recall question needs an answer, not a right one: none takes its place.
+  if (instance.slot === null) return null;
   const template = itemsByConcept.get(instance.concept)?.find((t) => t.id === instance.templateId);
   if (!template) return null;
   const seenRows = await tx.select({ fingerprint: itemInstances.fingerprint }).from(itemInstances);
@@ -1286,6 +1294,8 @@ type SettledInstance = {
   voidedAt: Date | null;
   /** Set on a fresh question served in place of one whose solution was shown. */
   replaces: number | null;
+  /** The part of the lesson it follows; null for a recall question. */
+  slot: string | null;
 };
 
 /**
@@ -1365,6 +1375,7 @@ async function settling(
       revealedAt: itemInstances.revealedAt,
       voidedAt: itemInstances.voidedAt,
       replaces: itemInstances.replaces,
+      slot: itemInstances.slot,
     })
     .from(itemInstances)
     .where(eq(itemInstances.setId, setId));
@@ -1387,20 +1398,40 @@ async function settling(
 }
 
 /**
- * After every right answer, passing run, solution shown or report: closes
- * the set once every question in it is done (right, or set aside as faulty,
- * or its solution shown). Returns whether the set closed.
+ * After every right answer, recall answered, passing run, solution shown or
+ * report: closes the set once every question in it is done (right, or set
+ * aside as faulty, or its solution shown). Returns whether the set closed.
+ * As Axiom's lib/learn/settle.ts:
  *
- * A lesson's own set completes the lesson as it closes: only once every
- * question is right. A wrong answer leaves its question open to put right,
- * and a shown solution brings a fresh question in its place (revealSolution),
- * so a lesson never completes with a question wrong or unanswered. Only the
- * first answer to each question counts towards mastery and the summary.
+ * - The recall questions that open a set must be answered, but need not be
+ *   right: a slip on an old idea never holds a new lesson back. A wrong
+ *   answer shows the worked solution at once, which closes the question.
+ * - The lesson's own questions must all be right. A wrong answer leaves its
+ *   question open to put right, and a shown solution brings a fresh question
+ *   in its place (revealSolution), so a lesson never completes with one of
+ *   its own questions wrong or unanswered.
+ *
+ * A lesson's own set completes the lesson as it closes. Only the first
+ * answer to each question counts towards mastery and the summary.
  */
 async function settle(tx: Tx, setId: number, now: Date): Promise<boolean> {
   const [set] = await tx.select().from(practiceSets).where(eq(practiceSets.id, setId));
   if (!set || set.completedAt) return false;
   const { instances, first } = await settling(tx, setId);
+  // A recall question answered wrong before its solution showed at once, as an earlier version left it: shown now.
+  const missed = instances.filter((i) => i.slot === null && !isFinished(i) && first.has(i.id));
+  if (missed.length > 0) {
+    await tx
+      .update(itemInstances)
+      .set({ revealedAt: now })
+      .where(
+        inArray(
+          itemInstances.id,
+          missed.map((i) => i.id),
+        ),
+      );
+    for (const i of missed) i.revealedAt = now;
+  }
   if (instances.some((i) => !isFinished(i))) return false;
   const [closed] = await tx
     .update(practiceSets)
@@ -1426,10 +1457,13 @@ async function settle(tx: Tx, setId: number, now: Date): Promise<boolean> {
  * Brings what is recorded up to date with how lessons are settled now. Idempotent,
  * so Learn and the pages that show where the learner stands call it before reading.
  *
- * - A lesson completed while a question in it was still wrong, as an earlier
- *   version allowed, is not complete: it opens again, with its own questions,
- *   for the learner to put right. Any practice opened on it since is closed.
- * - An unfinished lesson whose every question is done completes.
+ * - A lesson completed while one of its own questions was still wrong, as an
+ *   earlier version allowed, is not complete: it opens again, with its own
+ *   questions, for the learner to put right. Any practice opened on it since
+ *   is closed. A recall question answered wrong never reopens one.
+ * - An unfinished lesson whose every question is done completes, a lesson
+ *   held open only by a wrong recall answer among them: that answer's worked
+ *   solution shows, as a wrong recall answer's now does at once.
  * - A lesson completed before a lesson answered right first time mastered its
  *   ideas masters them now, as of when it was done.
  */
@@ -1453,7 +1487,8 @@ export async function settleLessons(db: AppDb, now = new Date(), lessonId?: stri
   const newest = new Map<string, (typeof owned)[number]>();
   for (const set of owned) if (!newest.has(set.lessonId)) newest.set(set.lessonId, set);
 
-  // Sets with a question left wrong or unanswered, among the own sets of completed lessons.
+  // Sets with one of the lesson's own questions left wrong or unanswered, or a recall question
+  // unanswered, among the own sets of completed lessons.
   const left = await db
     .selectDistinct({ setId: itemInstances.setId })
     .from(itemInstances)
@@ -1466,6 +1501,10 @@ export async function settleLessons(db: AppDb, now = new Date(), lessonId?: stri
         isNull(itemInstances.solvedAt),
         isNull(itemInstances.revealedAt),
         isNull(itemInstances.voidedAt),
+        or(
+          isNotNull(itemInstances.slot),
+          sql`not exists (select 1 from ${itemAttempts} where ${itemAttempts.instanceId} = ${itemInstances.id})`,
+        ),
         forLesson,
       ),
     );

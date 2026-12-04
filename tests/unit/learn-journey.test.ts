@@ -308,14 +308,30 @@ describe("the next lesson", () => {
     }
   });
 
-  it("counts a wrong review question as wrong too: the lesson waits for it", async () => {
+  it("needs a recall question answered, not right: a wrong one shows its worked solution, and the lesson completes", async () => {
     const set = await setOf(second);
-    const [review] = set.items.filter((i) => i.slot === null);
-    for (const i of set.items) await answer(i, i.instanceId !== review.instanceId);
+    const [review, ...otherRecalls] = set.items.filter((i) => i.slot === null);
+    const own = set.items.filter((i) => i.slot !== null);
+    // The recall question wrong, as the first answer: it needs nothing more, and shows its solution.
+    expect(await answer(review, false)).toMatchObject({ solved: false, revealed: true, setFinished: false });
+    const shown = (await readSet(db, set.id))!.items.find((i) => i.instanceId === review.instanceId)!;
+    expect(shown).toMatchObject({ solved: false, revealed: true });
+    // No fresh question takes its place.
+    expect((await readSet(db, set.id))!.items.filter((i) => i.replaces === review.instanceId)).toEqual([]);
+    // The lesson's own questions must still all be right (as the first lesson showed); here they are.
+    const [last, ...rest] = [...otherRecalls, ...own].reverse();
+    for (const i of rest) await answer(i, true);
     expect(await statusOf(second)).toBe("started");
-    expect((await view(second)).next?.instanceId).toBe(review.instanceId);
-    expect(await answer(review, true)).toMatchObject({ solved: true, setFinished: true });
+    expect((await view(second)).next?.instanceId).toBe(last.instanceId);
+    expect(await answer(last, true)).toMatchObject({ solved: true, setFinished: true });
     expect(await statusOf(second)).toBe("completed");
+    // Its page counts every question done, and the recall question as not right first time.
+    const done = await view(second);
+    expect(done).toMatchObject({ closed: true, finished: done.total });
+    expect(done.reviews.find((q) => q.instanceId === review.instanceId)).toMatchObject({
+      revealed: true,
+      rightFirstTime: false,
+    });
   });
 
   it("leaves practice on a finished lesson the learner's own: finishing it changes nothing about the lesson", async () => {
@@ -413,6 +429,53 @@ describe("a lesson completed by an earlier version of Bedrock with a question st
     const done = await view(fourth);
     expect(done).toMatchObject({ setId: set.id, own: true, closed: true, lessonDone: true });
     expect(done.summary).toMatchObject({ complete: true, lesson: true });
+  });
+});
+
+describe("a lesson held open only by a wrong recall answer, as an earlier version left it", () => {
+  it("settles now: the recall answer's worked solution shows, and the lesson completes", async () => {
+    const lessonId = lessonOf(await pressLearn(db, tick()))!;
+    const set = await setOf(lessonId);
+    const recalls = set.items.filter((i) => i.slot === null);
+    expect(recalls.length).toBeGreaterThan(0);
+    const [missed] = recalls;
+    // As before: the miss recorded with no solution shown, every other question right, the lesson still open.
+    await db.insert(itemAttempts).values({
+      instanceId: Number(missed.instanceId),
+      answer: { kind: "number", text: "0" },
+      score: 0,
+      correct: false,
+      hintLevel: 0,
+      submittedAt: tick(),
+    });
+    for (const i of set.items) if (i.instanceId !== missed.instanceId) await answer(i, true);
+    // Answering the last right settles the set at once.
+    expect(await statusOf(lessonId)).toBe("completed");
+    const after = (await readSet(db, set.id))!.items.find((i) => i.instanceId === missed.instanceId)!;
+    expect(after).toMatchObject({ solved: false, revealed: true });
+  });
+
+  it("settles when Learn reads it, and a completed lesson with a wrong recall answer never opens again", async () => {
+    const lessonId = lessonOf(await pressLearn(db, tick()))!;
+    const set = await setOf(lessonId);
+    const [missed] = set.items.filter((i) => i.slot === null);
+    for (const i of set.items) if (i.instanceId !== missed.instanceId) await answer(i, true);
+    // An earlier version: the recall miss left open, with the lesson waiting for it.
+    await db.insert(itemAttempts).values({
+      instanceId: Number(missed.instanceId),
+      answer: { kind: "number", text: "0" },
+      score: 0,
+      correct: false,
+      hintLevel: 0,
+      submittedAt: tick(),
+    });
+    expect(await statusOf(lessonId)).toBe("started");
+    await settleLessons(db, tick());
+    expect(await statusOf(lessonId)).toBe("completed");
+    // And settled, it stays complete.
+    await settleLessons(db, tick());
+    expect(await statusOf(lessonId)).toBe("completed");
+    expect(lessonOf(await pressLearn(db, tick()))).not.toBe(lessonId);
   });
 });
 

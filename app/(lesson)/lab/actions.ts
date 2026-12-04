@@ -198,7 +198,8 @@ export async function answerPracticeItem(
     const peek = await peekItem(store(), id);
     if (!isWritten(peek.item)) {
       const r = await submitAnswer(store(), id, answer, duration, { typical });
-      const solution = r.solved ? await solutionFor(id) : null;
+      // Solved, or a recall question answered wrong: its worked solution shows at once.
+      const solution = r.solved || r.revealed ? await solutionFor(id) : null;
       // Every answer to a timed question is timed from Start; only the first, on a question first served, counts.
       const timing: Timing | null =
         r.fromStart && r.durationMs !== null
