@@ -90,7 +90,10 @@ Chrome.
   solution never reaches the browser before the question is solved.
 - A number, a formula (`engine/assess/expression.ts`, on the CortexJS Compute Engine, exact where
   it can be and otherwise checked at many points, with forms such as expanded or simplest checked as
-  written), a word such as an error's name, or what a piece of code prints, line by line.
+  written), a word such as an error's name, or what a piece of code prints, line by line. A word
+  is marked as Axiom marks one: case, quotes, closing punctuation, hyphens and a leading article
+  make no difference, and seven words or more is a sentence. `tests/unit/marker-agreement.test.ts`
+  holds both apps to the same table of cases.
 - A fluency question is served as a choice of four (`engine/learn/choices.ts`): its own answer and
   three wrong ones, the mistakes it names in `wrong` first, then near misses worked out from the
   answer. Every wrong option is marked wrong by the typed question's own marker, and the same
