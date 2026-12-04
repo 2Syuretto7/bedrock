@@ -1,5 +1,5 @@
 import "server-only";
-import { output, program, quick, slow, word } from "@/content/make";
+import { output, program, quick, short, slow, word } from "@/content/make";
 import { WORDS } from "@/content/shared";
 import type { Rng } from "@/engine/review/random";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -119,8 +119,9 @@ const templates: Generator[] = [
       };
     },
   }),
-  slow({
+  short({
     id: "py.if.sequence",
+    seconds: 150,
     concept: "py.if",
     slot: "if-else",
     make(rng) {
@@ -249,8 +250,9 @@ const templates: Generator[] = [
       );
     },
   }),
-  slow({
+  short({
     id: "py.elif.no-else",
+    seconds: 150,
     concept: "py.elif",
     slot: "elif-chain",
     make(rng) {

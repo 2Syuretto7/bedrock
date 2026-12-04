@@ -1,13 +1,13 @@
 import "server-only";
 import { mistakes, nonZero, plain, tex, texSpaced } from "@/content/algebra";
-import { expression, number, quick, slow } from "@/content/make";
+import { expression, number, quick, short } from "@/content/make";
 import { commas, gcd, lcm } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 
 const LETTERS = ["x", "y", "t", "n", "a"] as const;
 
 /** A number as a short decimal, for named mistakes that need not be whole. */
-const short = (v: number) => String(Math.round(v * 100) / 100);
+const brief = (v: number) => String(Math.round(v * 100) / 100);
 
 /** A fraction in lowest terms for LaTeX, or a whole number. */
 function fraction(p: number, q: number): string {
@@ -37,7 +37,7 @@ const templates: Generator[] = [
         hints: [`Undo the ${b > 0 ? `+ ${b}` : `− ${-b}`} first.`, `Then divide both sides by ${a}.`],
         check: `((${c}) - (${b}))/${a}`,
       });
-      return { ...item, wrong: mistakes(String(v), [short((c + b) / a), String(c - b), short(c / a - b), String(-v)]) };
+      return { ...item, wrong: mistakes(String(v), [brief((c + b) / a), String(c - b), brief(c / a - b), String(-v)]) };
     },
   }),
   quick({
@@ -57,11 +57,12 @@ const templates: Generator[] = [
         hints: [`Take ${c === 1 ? x : `${c}${x}`} from both sides, so ${x} is on one side only.`, "Then solve as a two-step equation."],
         check: `((${d}) - (${b}))/(${a} - ${c})`,
       });
-      return { ...item, wrong: mistakes(String(v), [short((d - b) / (a + c)), short((d + b) / (a - c)), String(d - b), String(-v)]) };
+      return { ...item, wrong: mistakes(String(v), [brief((d - b) / (a + c)), brief((d + b) / (a - c)), String(d - b), String(-v)]) };
     },
   }),
-  slow({
+  short({
     id: "alg.linear-equations.brackets",
+    seconds: 105,
     concept: "alg.linear-equations",
     slot: "eq-brackets",
     make(rng) {
@@ -84,8 +85,9 @@ const templates: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "alg.linear-equations.fractions",
+    seconds: 75,
     concept: "alg.linear-equations",
     slot: "eq-fractions",
     make(rng) {
@@ -154,8 +156,9 @@ const templates: Generator[] = [
       return { ...item, wrong: mistakes(String(answer), [String(ask === "wide" ? l : w), String(perimeter / 4), String(perimeter / 2 - answer), String(answer + 1)]) };
     },
   }),
-  slow({
+  short({
     id: "alg.forming-equations.ages",
+    seconds: 75,
     concept: "alg.forming-equations",
     slot: "fe-numbers",
     make(rng) {
@@ -181,8 +184,9 @@ const templates: Generator[] = [
       );
     },
   }),
-  slow({
+  short({
     id: "alg.forming-equations.sharing",
+    seconds: 75,
     concept: "alg.forming-equations",
     slot: "fe-numbers",
     make(rng) {

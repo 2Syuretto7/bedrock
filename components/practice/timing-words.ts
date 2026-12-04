@@ -53,6 +53,6 @@ export function timingNote(t: Timing): string {
     return `Right in ${timeWords(t.ms)}. It takes the place of a question whose solution was shown, so it does not count towards mastery.`;
   }
   return t.over
-    ? `Right in ${timeWords(t.ms)}, over the ${t.seconds} s, so it counts half towards fluency.`
+    ? `Right in ${timeWords(t.ms)}, over the ${t.seconds} s, so it counts half towards mastery.`
     : `Right in ${timeWords(t.ms)}, inside the ${t.seconds} s.`;
 }

@@ -64,6 +64,7 @@ export const questions = [
     id: "de-digit",
     concept: "num.recurring-decimals",
     mode: "reasoning",
+    seconds: 75,
     difficulty: 0.5,
     slot: "de-period",
     prompt: "What is the 20th digit after the point in $\\tfrac{1}{7}$?",
@@ -89,6 +90,7 @@ export const questions = [
     id: "de-simplest",
     concept: "num.recurring-decimals",
     mode: "reasoning",
+    seconds: 75,
     difficulty: 0.5,
     slot: "de-simplest",
     version: "2",
@@ -117,6 +119,7 @@ export const questions = [
     id: "de-back-late",
     concept: "num.recurring-to-fraction",
     mode: "reasoning",
+    seconds: 105,
     difficulty: 0.5,
     slot: "de-back-late",
     prompt: "Write $0.1\\overline{6} = 0.1666\\ldots$ as a fraction in simplest form.",
@@ -129,6 +132,7 @@ export const questions = [
     id: "de-nines",
     concept: "num.recurring-to-fraction",
     mode: "reasoning",
+    seconds: 75,
     difficulty: 0.5,
     slot: "de-back-late",
     version: "2",
@@ -143,6 +147,7 @@ export const questions = [
     id: "de-binary",
     concept: "num.recurring-decimals",
     mode: "reasoning",
+    seconds: 75,
     difficulty: 1,
     slot: "de-binary",
     version: "2",
@@ -275,5 +280,68 @@ export const questions = [
         "Make the powers of 2 and of 5 equal.",
       ],
     }),
+  }),
+  written({
+    id: "de-proof-over-power",
+    concept: "num.fraction-decimal",
+    mode: "reasoning",
+    difficulty: 1.1,
+    slot: "de-to-fraction",
+    ...proof(
+      "Prove that every decimal between 0 and 1 with $k$ digits after the point is a fraction with denominator $10^k$: that $0.d_1 d_2 \\ldots d_k = \\tfrac{N}{10^k}$, where $N$ is the whole number whose digits are $d_1 d_2 \\ldots d_k$.",
+      {
+        rubric: [
+          {
+            criterion: "definitions",
+            guide: "Writes the decimal by place value, $\\tfrac{d_1}{10} + \\tfrac{d_2}{10^2} + \\cdots + \\tfrac{d_k}{10^k}$: the $i$th digit after the point is worth $\\tfrac{1}{10^i}$ of it.",
+          },
+          {
+            criterion: "justified",
+            guide: "Puts every term over the common denominator $10^k$, using $\\tfrac{d_i}{10^i} = \\tfrac{d_i \\times 10^{k-i}}{10^k}$, and adds the numerators.",
+          },
+          {
+            criterion: "conclusion",
+            guide: "Recognises the numerator $d_1 \\times 10^{k-1} + \\cdots + d_{k-1} \\times 10 + d_k$ as the place-value form of $N$, so the decimal is $\\tfrac{N}{10^k}$.",
+          },
+        ],
+        solution: [
+          "By place value, $0.d_1 d_2 \\ldots d_k = \\tfrac{d_1}{10} + \\tfrac{d_2}{10^2} + \\cdots + \\tfrac{d_k}{10^k}$.",
+          "Multiplying the top and bottom of $\\tfrac{d_i}{10^i}$ by $10^{k-i}$ gives the equivalent fraction $\\tfrac{d_i \\times 10^{k-i}}{10^k}$.",
+          "So the decimal is $\\tfrac{d_1 \\times 10^{k-1} + d_2 \\times 10^{k-2} + \\cdots + d_k}{10^k}$.",
+          "By place value, the top is the whole number with digits $d_1 d_2 \\ldots d_k$, which is $N$. So $0.d_1 d_2 \\ldots d_k = \\tfrac{N}{10^k}$.",
+        ].join("\n"),
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "$0.d_1 \\ldots d_k = \\tfrac{d_1}{10} + \\cdots + \\tfrac{d_k}{10^k}$.",
+              "Over $10^k$: $\\tfrac{d_i}{10^i} = \\tfrac{d_i 10^{k-i}}{10^k}$, so the sum is $\\tfrac{d_1 10^{k-1} + \\cdots + d_k}{10^k}$.",
+              "The top is $N$ written by place value, so the decimal is $\\tfrac{N}{10^k}$.",
+            ].join("\n"),
+            scores: { definitions: 2, justified: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "skips the common denominator",
+            answer: "$0.d_1 \\ldots d_k = \\tfrac{d_1}{10} + \\cdots + \\tfrac{d_k}{10^k}$.\nSo it is $\\tfrac{N}{10^k}$.",
+            scores: { definitions: 2, justified: 0, conclusion: 1 },
+            failsAt: 2,
+            failure: "unjustified-step",
+          },
+          {
+            label: "one example",
+            answer: "$0.375 = \\tfrac{375}{1000} = \\tfrac{375}{10^3}$.\nSo every decimal with $k$ places is $\\tfrac{N}{10^k}$.",
+            scores: { definitions: 0, justified: 0, conclusion: 1 },
+            failsAt: 2,
+            failure: "quantifier-slip",
+          },
+        ],
+        hints: [
+          "Write the decimal by place value: tenths, hundredths and so on.",
+          "Put every term over the same denominator, 10 to the k.",
+          "Read the numerator you get as a whole number. Which one is it?",
+        ],
+      },
+    ),
   }),
 ];

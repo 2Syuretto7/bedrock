@@ -83,7 +83,7 @@ async function answer(i: SetItemState, right: boolean) {
   if (isWritten(item)) throw new Error("These lessons have no proofs");
   const at = tick();
   // A timed question is answered four seconds after Start, as the clock on the server measures it.
-  if (isTimed(i.mode, item)) await startItem(db, i.instanceId, new Date(at.getTime() - 4_000));
+  if (isTimed(i)) await startItem(db, i.instanceId, new Date(at.getTime() - 4_000));
   return submitAnswer(db, i.instanceId, keyAnswer((item as QuickItem).key, right), 4_000, marking, at);
 }
 
@@ -140,7 +140,7 @@ describe("a new learner", () => {
 describe("a wrong answer", () => {
   it("is not right: the count stays, and the question stays open to get right", async () => {
     const set = await setOf(first);
-    // A slow question with a key: the learner slips on its idea's reasoning.
+    // A short answer, timed as System 1 is: the learner slips on its idea's reasoning.
     const target = set.items.find((i) => isQuick(i) && i.mode === "reasoning")!;
     slipped = target.concept;
 

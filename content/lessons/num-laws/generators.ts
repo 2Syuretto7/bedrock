@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, expression, linear, number, quick, slow } from "@/content/make";
+import { choice, expression, linear, number, quick, short } from "@/content/make";
 import { signed } from "@/content/shared";
 import { shuffled } from "@/engine/review/types";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -200,8 +200,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.laws.factor-out",
+    seconds: 75,
     concept: "num.laws",
     slot: "laws-99",
     make(rng) {
@@ -216,8 +217,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.laws.expand-two",
+    seconds: 105,
     concept: "num.laws",
     slot: "laws-expand",
     difficulty: 1,
@@ -240,8 +242,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.laws.regroup-fails",
+    seconds: 75,
     concept: "num.laws",
     slot: "laws-associative",
     make(rng) {
@@ -255,8 +258,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.laws.box",
+    seconds: 75,
     concept: "num.laws",
     slot: "laws-expand",
     make(rng) {
@@ -370,8 +374,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.identities.zero-proof",
+    seconds: 90,
     concept: "num.identities",
     slot: "laws-which-law",
     version: "2",
@@ -395,8 +400,9 @@ const more: Generator[] = [
       );
     },
   }),
-  slow({
+  short({
     id: "num.identities.chain",
+    seconds: 75,
     concept: "num.identities",
     slot: "laws-which-law",
     make(rng) {
@@ -408,8 +414,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.identities.opposites-sum",
+    seconds: 75,
     concept: "num.identities",
     slot: "laws-which-law",
     make(rng) {
@@ -421,8 +428,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.identities.simplify",
+    seconds: 105,
     concept: "num.identities",
     slot: "laws-which-law",
     make(rng) {
@@ -499,8 +507,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.order-of-operations.best-brackets",
+    seconds: 90,
     concept: "num.order-of-operations",
     slot: "laws-order",
     difficulty: 1,
@@ -515,8 +524,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.order-of-operations.polynomial",
+    seconds: 75,
     concept: "num.order-of-operations",
     slot: "laws-order",
     make(rng) {
@@ -531,8 +541,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.order-of-operations.nested",
+    seconds: 75,
     concept: "num.order-of-operations",
     slot: "laws-associative",
     make(rng) {
@@ -545,8 +556,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.order-of-operations.long",
+    seconds: 75,
     concept: "num.order-of-operations",
     slot: "laws-order",
     make(rng) {
@@ -659,8 +671,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.identities.undo",
+    seconds: 75,
     concept: "num.identities",
     slot: "laws-which-law",
     make(rng) {
@@ -672,8 +685,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.sign-proof.bracket-value",
+    seconds: 75,
     concept: "num.sign-proof",
     slot: "laws-which-law",
     make(rng) {
@@ -685,8 +699,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.sign-proof.what-if",
+    seconds: 90,
     concept: "num.sign-proof",
     slot: "laws-which-law",
     difficulty: 1,
@@ -699,8 +714,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.sign-proof.expand",
+    seconds: 105,
     concept: "num.sign-proof",
     slot: "laws-which-law",
     make(rng) {
@@ -715,8 +731,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.sign-proof.take-away-bracket",
+    seconds: 105,
     concept: "num.sign-proof",
     slot: "laws-which-law",
     make(rng) {

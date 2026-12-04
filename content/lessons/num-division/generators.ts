@@ -1,5 +1,5 @@
 import "server-only";
-import { number, output, program, quick, slow } from "@/content/make";
+import { number, output, program, quick, short, slow } from "@/content/make";
 import { commas, pyDiv, pyMod, signed } from "@/content/shared";
 import { shuffled } from "@/engine/review/types";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -182,8 +182,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.division-algorithm.count",
+    seconds: 75,
     concept: "num.division-algorithm",
     slot: "div-remainder",
     make(rng) {
@@ -198,8 +199,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.division-algorithm.other-languages",
+    seconds: 75,
     concept: "num.division-algorithm",
     slot: "div-identity",
     make(rng) {
@@ -213,8 +215,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.division-algorithm.post",
+    seconds: 75,
     concept: "num.division-algorithm",
     slot: "div-negative",
     make(rng) {
@@ -307,8 +310,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.divisibility.huge",
+    seconds: 75,
     concept: "num.divisibility",
     slot: "div-digit-sum",
     make(rng) {
@@ -321,8 +325,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.divisibility.nines",
+    seconds: 75,
     concept: "num.divisibility",
     slot: "div-digit-sum",
     difficulty: 1,
@@ -336,8 +341,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.divisibility.other-base",
+    seconds: 75,
     concept: "num.divisibility",
     slot: "div-digit-sum",
     make(rng) {
@@ -447,8 +453,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.modular.power",
+    seconds: 75,
     concept: "num.modular",
     slot: "div-last-digit",
     difficulty: 1,
@@ -463,8 +470,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.modular.product",
+    seconds: 75,
     concept: "num.modular",
     slot: "div-last-digit",
     make(rng) {
@@ -478,8 +486,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.modular.negative",
+    seconds: 75,
     concept: "num.modular",
     slot: "div-clock",
     make(rng) {
@@ -492,8 +501,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.modular.python",
+    seconds: 120,
     concept: "num.modular",
     slot: "div-last-digit",
     make(rng) {

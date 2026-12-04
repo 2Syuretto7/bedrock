@@ -13,12 +13,12 @@
  * ideas, the questions go round them again, each one fresh. Before anything
  * has been learnt (the very first lesson) there is nothing to review.
  *
- * Which kind: an idea past Practice is recalled with a quick question. An
- * idea not yet past it is practised where it falls furthest short of
- * mastery, so a slow question when its reasoning lags: Learn never sends the
- * learner back to a finished lesson, so these questions are how it gets
- * there. Never a proof or a program. These are the recalls that master an
- * idea over time (./ladder).
+ * Which kind: always System 1, timed, and never a proof or a program. An
+ * idea past Practice is recalled with a choice. An idea not yet past it is
+ * practised where it falls furthest short of mastery, so a short answer
+ * when its reasoning lags: Learn never sends the learner back to a finished
+ * lesson, so these questions are how it gets there. These are the recalls
+ * that master an idea over time (./ladder).
  */
 import {
   STARTING_MARGIN,
@@ -83,7 +83,7 @@ export function reviewMode(p: ConceptProgress | undefined, typical: TypicalDiffi
 
 /**
  * The review questions: one from each of the weakest ideas in turn, of the
- * kind that idea needs (quick recall unless `prefer` says otherwise), the
+ * kind that idea needs (a choice unless `prefer` says otherwise), the
  * least served first, never the same question twice. Exactly `n` whenever
  * any earlier idea has a question.
  */

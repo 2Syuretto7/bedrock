@@ -103,7 +103,8 @@ export type LessonPractice =
       done: boolean;
       /** Incomplete, complete once every question in it is right, mastered once every idea it teaches is. */
       state: LessonMastery;
-      count: { quick: number; slow: number };
+      /** How many questions the lesson's own set will hold, besides the reviews. */
+      count: number;
       /** Five spaced review questions will open them, or none before anything is learnt. */
       reviews: number;
     }

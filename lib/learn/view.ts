@@ -110,7 +110,7 @@ export function plainOption(option: string): string {
 
 /** A timed question's clock as the page draws it: see QuestionView. */
 export function clockOf(i: SetItemState, now: Date): QuestionView["clock"] {
-  if (!isTimed(i.mode, i.item)) return null;
+  if (!isTimed(i)) return null;
   return {
     seconds: targetSeconds(i.seconds),
     elapsedMs: i.startedAt ? Math.max(0, now.getTime() - i.startedAt.getTime()) : null,
@@ -260,7 +260,7 @@ export async function lessonPractice(db: AppDb, lessonId: string, now = new Date
       done: lessonDone,
       state,
       reviews: earlier.length > 0 ? REVIEWS_PER_LESSON : 0,
-      count: { quick: shape.fluency * teaches.length, slow: shape.reasoning * teaches.length },
+      count: (shape.fluency + shape.reasoning) * teaches.length,
     };
   }
 

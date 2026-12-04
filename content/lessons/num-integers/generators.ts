@@ -1,5 +1,5 @@
 import "server-only";
-import { number, output, quick, slow } from "@/content/make";
+import { number, output, quick, short } from "@/content/make";
 import { commas, pyDiv, signed } from "@/content/shared";
 import { shuffled } from "@/engine/review/types";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -94,7 +94,7 @@ const templates: Generator[] = [
       const c = a < 0 ? a : -rng.int(1, 40);
       const value = Math.abs(c) - Math.abs(b);
       return {
-        prompt: `Work out $|${c}| - |${b}|$.`,
+        prompt: `Work out $|{${c}}| - |{${b}}|$.`,
         question: { kind: "number" },
         key: { kind: "number", value },
         explanation: `The absolute value of a number is its distance from 0: |${signed(c)}| = ${Math.abs(c)} and |${signed(b)}| = ${Math.abs(b)}. Then ${Math.abs(c)} − ${Math.abs(b)} = ${signed(value)}.`,
@@ -228,8 +228,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.integers.count-range",
+    seconds: 75,
     concept: "num.integers",
     slot: "int-subtract",
     make(rng) {
@@ -246,8 +247,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.integers.python-floor",
+    seconds: 105,
     concept: "num.integers",
     slot: "int-python",
     make(rng) {
@@ -265,8 +267,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.integers.sum-run",
+    seconds: 75,
     concept: "num.integers",
     slot: "int-subtract",
     make(rng) {
@@ -281,8 +284,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.integers.balance",
+    seconds: 75,
     concept: "num.integers",
     slot: "int-subtract",
     make(rng) {
@@ -361,8 +365,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.number-line.midpoint",
+    seconds: 75,
     concept: "num.number-line",
     slot: "int-subtract",
     make(rng) {
@@ -378,8 +383,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.number-line.repeat",
+    seconds: 75,
     concept: "num.number-line",
     slot: "int-add",
     make(rng) {
@@ -394,8 +400,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.number-line.chain",
+    seconds: 75,
     concept: "num.number-line",
     slot: "int-subtract",
     difficulty: 1,
@@ -413,8 +420,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.number-line.start",
+    seconds: 75,
     concept: "num.number-line",
     slot: "int-subtract",
     make(rng) {
@@ -429,8 +437,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.number-line.unknown",
+    seconds: 75,
     concept: "num.number-line",
     slot: "int-subtract",
     make(rng) {
@@ -454,7 +463,7 @@ const more: Generator[] = [
     make(rng) {
       const a = rng.int(-40, -1);
       const b = nonzero(rng, -30, 30);
-      return number(`Work out $|${a}| + |${b}|$.`, Math.abs(a) + Math.abs(b), {
+      return number(`Work out $|{${a}}| + |{${b}}|$.`, Math.abs(a) + Math.abs(b), {
         explanation: `Each absolute value is a distance from 0, so never negative: ${Math.abs(a)} + ${Math.abs(b)} = ${Math.abs(a) + Math.abs(b)}.`,
         hints: ["Work out each absolute value first.", "An absolute value is never negative."],
         check: `abs(${a}) + abs(${b})`,
@@ -468,7 +477,7 @@ const more: Generator[] = [
     seconds: 30,
     make(rng) {
       const [a, b] = distinct(rng, 2, -30, 30);
-      return number(`Work out $|${a} - ${br(b)}|$.`, Math.abs(a - b), {
+      return number(`Work out $|{${a} - ${br(b)}}|$.`, Math.abs(a - b), {
         explanation: `Work inside the bars first: ${signed(a)} − ${b < 0 ? `(${signed(b)})` : b} = ${signed(a - b)}. Its distance from 0 is ${Math.abs(a - b)}.`,
         hints: ["Work out the subtraction inside the bars first.", "Then take its distance from 0."],
         check: `abs(${a} - (${b}))`,
@@ -522,8 +531,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.absolute-value.mae",
+    seconds: 90,
     concept: "num.absolute-value",
     slot: "int-always",
     difficulty: 1,
@@ -539,8 +549,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.absolute-value.solutions",
+    seconds: 75,
     concept: "num.absolute-value",
     slot: "int-always",
     make(rng) {
@@ -556,8 +567,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.absolute-value.split",
+    seconds: 75,
     concept: "num.absolute-value",
     slot: "int-always",
     make(rng) {
@@ -565,15 +577,16 @@ const more: Generator[] = [
       const b = -rng.int(3, 30);
       const [x, y] = rng.shuffle([a, b]);
       const value = Math.abs(x) + Math.abs(y) - Math.abs(x + y);
-      return number(`Work out $|${x}| + |${y}| - |${x} + ${br(y)}|$.`, value, {
+      return number(`Work out $|{${x}}| + |{${y}}| - |{${x} + ${br(y)}}|$.`, value, {
         explanation: `|${signed(x)}| + |${signed(y)}| = ${Math.abs(x) + Math.abs(y)}, but ${signed(x)} + ${y < 0 ? `(${signed(y)})` : y} = ${signed(x + y)}, whose absolute value is ${Math.abs(x + y)}. The difference is ${value}: absolute value does not split over addition when the signs differ.`,
         hints: ["Work out each of the three absolute values separately.", "For the last one, add first, then take the absolute value."],
         check: `abs(${x}) + abs(${y}) - abs(${x} + (${y}))`,
       });
     },
   }),
-  slow({
+  short({
     id: "num.absolute-value.walk",
+    seconds: 75,
     concept: "num.absolute-value",
     slot: "int-distance",
     make(rng) {
@@ -651,8 +664,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.negative-multiplication.pattern",
+    seconds: 75,
     concept: "num.negative-multiplication",
     slot: "int-times",
     make(rng) {
@@ -669,8 +683,9 @@ const more: Generator[] = [
       );
     },
   }),
-  slow({
+  short({
     id: "num.negative-multiplication.distribute",
+    seconds: 75,
     concept: "num.negative-multiplication",
     slot: "int-times",
     make(rng) {
@@ -685,8 +700,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.negative-multiplication.mixed",
+    seconds: 75,
     concept: "num.negative-multiplication",
     slot: "int-times",
     difficulty: 1,
@@ -700,8 +716,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.negative-multiplication.count",
+    seconds: 75,
     concept: "num.negative-multiplication",
     slot: "int-always",
     make(rng) {
@@ -715,8 +732,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.negative-multiplication.python",
+    seconds: 105,
     concept: "num.negative-multiplication",
     slot: "int-python",
     make(rng) {

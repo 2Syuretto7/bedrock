@@ -123,7 +123,8 @@ function modeLine(view: QuestionView): string {
   if (view.question?.kind === "code") return "Slow · write the code";
   if (view.question?.kind === "written") return "Slow · write a proof";
   if (view.clock) return `Quick · ${view.clock.seconds} s`;
-  return view.mode === "fluency" ? `Quick · about ${view.seconds ?? 45} s` : "Slow · take your time";
+  // A short answer served before short answers were timed keeps the pace it was served with.
+  return view.mode === "fluency" ? `Quick · about ${view.seconds ?? 45} s` : "Short answer · no clock";
 }
 
 /**

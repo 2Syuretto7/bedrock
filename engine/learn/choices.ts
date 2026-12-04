@@ -1,9 +1,10 @@
 /**
- * System 1 questions are multiple choice, and System 2 questions typed, as
- * Arnav set. Every quick question in the bank is written, and checked
- * against real Python, as a typed answer: a number, a formula or what code
- * prints. When one is served it becomes a choice of four: its own answer
- * and three wrong ones.
+ * System 1 questions are a choice of four or a short typed answer, and
+ * System 2 questions a long answer, as Arnav set (./items). Every quick
+ * question in the bank is written, and checked against real Python, as a
+ * typed answer: a number, a formula or what code prints. A fluency one is
+ * served as a choice of four: its own answer and three wrong ones. A
+ * reasoning one is served as written, a short answer.
  *
  * Wrong options are the mistakes a learner makes. A question can name its
  * own (`wrong` on the item: answers typed as a learner would type them),

@@ -1,9 +1,15 @@
 /**
  * Short ways to write bank generators, so each one is its question and
- * little else: quick() for a timed fluency question, slow() for an untimed
- * reasoning one, and builders for each kind of answer. The content tests
- * check every generator against real Python (tests/unit/bank.test.ts).
- * proof() writes a proof question, graded against its rubric.
+ * little else, by System, as Arnav set them:
+ *
+ * - System 1, quick and timed: quick() for a fluency question, served as a
+ *   choice of four, and short() for a reasoning one, served as a short typed
+ *   answer.
+ * - System 2, slow and untimed: slow() for a program, and proof() for a
+ *   proof graded against its rubric, written once with written().
+ *
+ * Then builders for each kind of answer. The content tests check every
+ * generator against real Python (tests/unit/bank.test.ts).
  */
 import { CRITERIA } from "@/engine/assess/rubric";
 import type { Anchor, CodeItem, Generator, QuickItem, RubricLine, WrittenItem } from "@/engine/learn/items";
@@ -13,13 +19,22 @@ import type { Form } from "@/engine/assess/expression-forms";
 
 type Base = { id: string; concept: string; slot: string; difficulty?: number; version?: string };
 
-/** A quick question: fluency, timed against a target, 45 seconds unless said otherwise. */
+/** A quick question, System 1: fluency, served as a choice of four, timed against a target, 45 seconds unless said otherwise. */
 export function quick(b: Base & { seconds?: number; make: (rng: Rng) => QuickItem }): Generator {
   return { mode: "fluency", difficulty: 0, seconds: 45, version: "1", ...b };
 }
 
-/** A slow question: reasoning, untimed. */
-export function slow(b: Base & { make: (rng: Rng) => QuickItem | CodeItem }): Generator {
+/**
+ * A short answer, System 1: reasoning, typed, and timed against its target,
+ * which says how long a learner who knows the idea takes to work it out and
+ * type it, as a short answer takes longer than a choice.
+ */
+export function short(b: Base & { seconds: number; make: (rng: Rng) => QuickItem }): Generator {
+  return { mode: "reasoning", difficulty: 0.5, version: "1", ...b };
+}
+
+/** A long answer, System 2: a program, reasoning, untimed. */
+export function slow(b: Base & { make: (rng: Rng) => CodeItem }): Generator {
   return { mode: "reasoning", difficulty: 0.5, version: "1", ...b };
 }
 

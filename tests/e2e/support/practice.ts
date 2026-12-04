@@ -167,8 +167,8 @@ export function typeable(s: Served): boolean {
   return /^(\d+|\\frac\{\d+\}\{\d+\}|[0-9a-z][0-9a-z+-]*)$/.test(key.expected);
 }
 
-/** Timed, as System 1 is: a quick question, covered until Start. */
-export const isTimedServed = (s: Served) => s.mode === "fluency" && s.item.question.kind !== "code" && s.item.question.kind !== "written";
+/** Timed, as System 1 is: a choice or a short answer, covered until Start. A proof or a program, System 2, is not. */
+export const isTimedServed = (s: Served) => s.item.question.kind !== "code" && s.item.question.kind !== "written";
 
 /** Presses Start on a timed question still covered, as the learner must before it shows; nothing on any other. */
 export async function uncover(page: Page, s: Served) {

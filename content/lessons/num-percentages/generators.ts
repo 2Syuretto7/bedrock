@@ -1,5 +1,5 @@
 import "server-only";
-import { expression, number, output, quick, slow } from "@/content/make";
+import { expression, number, output, quick, short } from "@/content/make";
 import { commas, gcd, plainFraction, signed, texFraction } from "@/content/shared";
 import { generated, type Generator, type QuickItem } from "@/engine/learn/items";
 
@@ -185,8 +185,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.percentages.what-is-left",
+    seconds: 75,
     concept: "num.percentages",
     slot: "pc-to-fraction",
     make(rng) {
@@ -207,8 +208,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.percentages.of-a-percentage",
+    seconds: 75,
     concept: "num.percentages",
     slot: "pc-of",
     make(rng) {
@@ -227,8 +229,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.percentages.find-whole",
+    seconds: 75,
     concept: "num.percentages",
     slot: "pc-of",
     make(rng) {
@@ -248,8 +251,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.percentages.swap",
+    seconds: 75,
     concept: "num.percentages",
     slot: "pc-of",
     make(rng) {
@@ -354,8 +358,9 @@ const more: Generator[] = [
       );
     },
   }),
-  slow({
+  short({
     id: "num.percentage-change.reverse-saving",
+    seconds: 75,
     concept: "num.percentage-change",
     slot: "pc-reverse",
     make(rng) {
@@ -379,8 +384,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.percentage-change.successive",
+    seconds: 75,
     concept: "num.percentage-change",
     slot: "pc-multiplier",
     make(rng) {
@@ -396,8 +402,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.percentage-change.back-to-start",
+    seconds: 75,
     concept: "num.percentage-change",
     slot: "pc-reverse",
     make(rng) {
@@ -519,8 +526,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.compound.versus-simple",
+    seconds: 75,
     concept: "num.compound",
     slot: "pc-compound",
     make(rng) {
@@ -548,8 +556,9 @@ const more: Generator[] = [
       );
     },
   }),
-  slow({
+  short({
     id: "num.compound.years-to-pass",
+    seconds: 75,
     concept: "num.compound",
     slot: "pc-compound",
     make(rng) {
@@ -575,8 +584,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.compound.python-round",
+    seconds: 105,
     concept: "num.compound",
     slot: "pc-python",
     make(rng) {

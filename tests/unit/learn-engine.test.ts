@@ -61,9 +61,9 @@ describe("the mastery model", () => {
   });
 
   it("takes 15 per cent per hint level, and counts a quick answer over its time half", () => {
-    expect(creditedScore({ score: 1, hintLevel: 0, mode: "reasoning" })).toBe(1);
-    expect(creditedScore({ score: 1, hintLevel: 2, mode: "reasoning" })).toBeCloseTo(0.7);
-    const quick = (durationMs: number) => creditedScore({ score: 1, hintLevel: 0, mode: "fluency", durationMs, targetSeconds: 10 });
+    expect(creditedScore({ score: 1, hintLevel: 0 })).toBe(1);
+    expect(creditedScore({ score: 1, hintLevel: 2 })).toBeCloseTo(0.7);
+    const quick = (durationMs: number) => creditedScore({ score: 1, hintLevel: 0, durationMs, targetSeconds: 10 });
     expect(quick(5_000)).toBe(1);
     // Two seconds' grace for the network between Start and the answer arriving.
     expect(TIMING.graceMs).toBe(2_000);
@@ -73,9 +73,10 @@ describe("the mastery model", () => {
     expect(isOverTime(12_000, 10)).toBe(false);
     expect(isOverTime(12_001, 10)).toBe(true);
     // A hint and overtime both count.
-    expect(creditedScore({ score: 1, hintLevel: 1, mode: "fluency", durationMs: 20_000, targetSeconds: 10 })).toBeCloseTo(0.425);
-    // A slow question has no clock.
-    expect(creditedScore({ score: 1, hintLevel: 0, mode: "reasoning", durationMs: 600_000, targetSeconds: 10 })).toBe(1);
+    expect(creditedScore({ score: 1, hintLevel: 1, durationMs: 20_000, targetSeconds: 10 })).toBeCloseTo(0.425);
+    // A proof or a program, System 2, has no clock, so no target: however long it takes, it counts in full.
+    expect(creditedScore({ score: 1, hintLevel: 0, durationMs: 600_000, targetSeconds: null })).toBe(1);
+    expect(creditedScore({ score: 1, hintLevel: 0, durationMs: 600_000 })).toBe(1);
   });
 
   it("takes an attempt back exactly when it was the latest, and closely otherwise", () => {
@@ -716,7 +717,7 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
       const b = (mode === "fluency" ? typical.fluency : typical.reasoning) + (rand() - 0.5);
       const correct = rand() < predictSuccess(learner.ability, b);
       const hintLevel = rand() < 0.15 ? 1 + Math.floor(rand() * 2) : 0;
-      const score = creditedScore({ score: correct ? 1 : 0, hintLevel, mode });
+      const score = creditedScore({ score: correct ? 1 : 0, hintLevel });
       if (!review && score < 0.999) clean.set(c, false);
       const before = s.progress.get(c) ?? freshProgress();
       const wasMastered = !!before.masteredAt;

@@ -66,6 +66,7 @@ export const questions = [
     id: "fr-coprime",
     concept: "num.equivalent-fractions",
     mode: "reasoning",
+    seconds: 75,
     difficulty: 0.5,
     slot: "fr-simplify",
     prompt: "After you divide a numerator and a denominator by their gcd, what is the gcd of the two new numbers? (This is why the gcd always lands on the simplest form in one step.)",
@@ -92,6 +93,7 @@ export const questions = [
     id: "fr-lcm-primes",
     concept: "num.lcm",
     mode: "reasoning",
+    seconds: 75,
     difficulty: 0.5,
     slot: "fr-lcm",
     prompt: "What is $\\operatorname{lcm}(84, 120)$?",
@@ -117,6 +119,7 @@ export const questions = [
     id: "fr-order",
     concept: "num.lcm",
     mode: "reasoning",
+    seconds: 105,
     difficulty: 0.5,
     slot: "fr-order",
     version: "2",
@@ -130,6 +133,7 @@ export const questions = [
     id: "fr-python",
     concept: "num.fractions",
     mode: "reasoning",
+    seconds: 60,
     difficulty: 0,
     slot: "fr-python",
     version: "2",
@@ -204,5 +208,139 @@ export const questions = [
         "Exactly when means two directions. Does your argument work both ways?",
       ],
     }),
+  }),
+  written({
+    id: "fr-proof-mixed",
+    concept: "num.fractions",
+    mode: "reasoning",
+    difficulty: 1.2,
+    slot: "fr-improper",
+    ...proof(
+      "Let $n$ and $d$ be whole numbers with $d \\ge 1$, and let $n = qd + r$ with $0 \\le r < d$, by the division theorem. Prove that $\\tfrac{n}{d} = q + \\tfrac{r}{d}$, and that $q \\le \\tfrac{n}{d} < q + 1$, so $q$ is the whole part of the mixed number.",
+      {
+        rubric: [
+          {
+            criterion: "justified",
+            guide: "Shows $\\tfrac{n}{d} = q + \\tfrac{r}{d}$: by sharing $qd + r$ things equally among $d$, each getting $q$ and a $d$th share of the $r$ left over, or by checking $d \\times \\big(q + \\tfrac{r}{d}\\big) = qd + r = n$.",
+          },
+          {
+            criterion: "definitions",
+            guide: "Uses that $\\tfrac{r}{d}$ means $r \\div d$, so $0 \\le r < d$ gives $0 \\le \\tfrac{r}{d} < 1$.",
+          },
+          {
+            criterion: "conclusion",
+            guide: "Adds $q$ to get $q \\le \\tfrac{n}{d} < q + 1$, so $q$ is the whole part.",
+          },
+        ],
+        solution: [
+          "A fraction is a division: $\\tfrac{n}{d}$ is $n$ shared equally into $d$ parts.",
+          "Share $n = qd + r$ things among $d$: the $qd$ things give each part $q$, and the $r$ left over give each part $\\tfrac{r}{d}$ more. So $\\tfrac{n}{d} = q + \\tfrac{r}{d}$.",
+          "As a check, $d \\times \\big(q + \\tfrac{r}{d}\\big) = qd + r = n$.",
+          "Since $0 \\le r < d$, sharing $r$ into $d$ parts gives at least 0 and less than 1 each: $0 \\le \\tfrac{r}{d} < 1$.",
+          "Adding $q$, $q \\le \\tfrac{n}{d} < q + 1$, so $q$ is the whole part of the mixed number.",
+        ].join("\n"),
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "$\\tfrac{n}{d} = \\tfrac{qd + r}{d}$: sharing $qd$ among $d$ gives $q$ each, and the $r$ left gives $\\tfrac{r}{d}$ each, so $\\tfrac{n}{d} = q + \\tfrac{r}{d}$.",
+              "$0 \\le r < d$ means $0 \\le \\tfrac{r}{d} < 1$.",
+              "So $q \\le \\tfrac{n}{d} < q + 1$.",
+            ].join("\n"),
+            scores: { justified: 2, definitions: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "assumes the split",
+            answer: "The whole part of $\\tfrac{n}{d}$ is $q$ and what is left is $\\tfrac{r}{d}$.\nSo $\\tfrac{n}{d} = q + \\tfrac{r}{d}$ and $q \\le \\tfrac{n}{d} < q + 1$.",
+            scores: { justified: 0, definitions: 0, conclusion: 1 },
+            failsAt: 1,
+            failure: "circular-step",
+          },
+          {
+            label: "one example",
+            answer: "$\\tfrac{7}{2} = 3 + \\tfrac{1}{2}$, since $7 = 3 \\times 2 + 1$, and $3 \\le 3.5 < 4$.\nSo every fraction works the same way.",
+            scores: { justified: 0, definitions: 0, conclusion: 1 },
+            failsAt: 2,
+            failure: "quantifier-slip",
+          },
+        ],
+        hints: [
+          "A fraction is a division. Share qd + r things equally among d.",
+          "How much does each part get from the qd, and how much from the r left over?",
+          "What does 0 ≤ r < d tell you about r over d?",
+        ],
+      },
+    ),
+  }),
+  written({
+    id: "fr-proof-lcm-divides",
+    concept: "num.lcm",
+    mode: "reasoning",
+    difficulty: 1.4,
+    slot: "fr-lcm",
+    ...proof(
+      "Let $a$ and $b$ be whole numbers greater than 0, and $L = \\operatorname{lcm}(a, b)$. Prove that every common multiple of $a$ and $b$ is a multiple of $L$.",
+      {
+        rubric: [
+          {
+            criterion: "strategy",
+            guide: "Divides a common multiple $m$ by $L$ with the division theorem: $m = qL + r$ with $0 \\le r < L$.",
+          },
+          {
+            criterion: "justified",
+            guide: "Shows $r = m - qL$ is a common multiple of $a$ and $b$: $m$ and $qL$ are both multiples of $a$, so their difference is, and the same for $b$.",
+          },
+          {
+            criterion: "cases",
+            guide: "Rules out $0 < r < L$: $r$ would then be a positive common multiple smaller than the lowest one, $L$. So $r = 0$.",
+          },
+          {
+            criterion: "conclusion",
+            guide: "Concludes $m = qL$, a multiple of $L$.",
+          },
+        ],
+        solution: [
+          "Let $m$ be a common multiple of $a$ and $b$. By the division theorem, $m = qL + r$ with $0 \\le r < L$.",
+          "Then $r = m - qL$. Since $a$ divides $m$ and $a$ divides $L$, write $m = sa$ and $L = ta$; then $r = (s - qt)a$, a multiple of $a$. In the same way $r$ is a multiple of $b$.",
+          "If $r > 0$, it would be a positive common multiple of $a$ and $b$ smaller than $L$, which is impossible, since $L$ is the smallest.",
+          "So $r = 0$, and $m = qL$ is a multiple of $L$.",
+        ].join("\n"),
+        alternatives: [
+          "By prime factors: a common multiple of $a$ and $b$ has every prime of $a$ and of $b$ to at least the higher of its two powers, which is its power in $L$, so by unique factorisation $L$ divides it.",
+        ],
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "Take a common multiple $m$ and write $m = qL + r$ with $0 \\le r < L$.",
+              "$a$ divides $m$ and $qL$, so it divides $r = m - qL$; so does $b$.",
+              "If $r > 0$ it would be a common multiple below $L$, the lowest, which cannot be. So $r = 0$ and $m = qL$.",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 2, cases: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "assumes the remainder is 0",
+            answer: "Write $m = qL + r$ with $0 \\le r < L$.\nThe remainder is 0, because $L$ divides $m$.\nSo $m$ is a multiple of $L$.",
+            scores: { strategy: 2, justified: 0, cases: 0, conclusion: 1 },
+            failsAt: 2,
+            failure: "circular-step",
+          },
+          {
+            label: "one example",
+            answer: "$\\operatorname{lcm}(4, 6) = 12$, and the common multiples 12, 24 and 36 are all multiples of 12.\nSo it always holds.",
+            scores: { strategy: 0, justified: 0, cases: 0, conclusion: 1 },
+            failsAt: 2,
+            failure: "quantifier-slip",
+          },
+        ],
+        hints: [
+          "Divide the common multiple by L with the division theorem.",
+          "Is the remainder a multiple of a? Of b?",
+          "L is the lowest positive common multiple. What does that say about a remainder smaller than L?",
+        ],
+      },
+    ),
   }),
 ];

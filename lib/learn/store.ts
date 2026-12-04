@@ -34,6 +34,7 @@ import { checkAnswer, type Answer, type CheckResult } from "@/engine/assess/answ
 import type { Decision, LearnerSnapshot, LessonState } from "@/engine/learn/engine";
 import {
   isCode,
+  isQuick,
   isTimed,
   isWritten,
   targetSeconds,
@@ -278,10 +279,12 @@ export function serve(template: BankTemplate, seen: Set<string>, random: () => n
 }
 
 /**
- * System 1 is a choice of four, System 2 typed (engine/learn/choices.ts): a
- * quick question, written and checked as a typed answer, is served as its
- * answer among three wrong ones. Its fingerprint stays the typed question's,
- * and the same question always shows the same options in the same order.
+ * System 1 is a choice of four or a short typed answer, System 2 a long
+ * answer (engine/learn/items.ts). A fluency question, written and checked as
+ * a typed answer, is served as its answer among three wrong ones
+ * (engine/learn/choices.ts); a reasoning one stays typed. Its fingerprint
+ * stays the typed question's, and the same question always shows the same
+ * options in the same order.
  */
 function asServed(template: BankTemplate, served: Served): Served {
   if (template.mode !== "fluency") return served;
@@ -308,6 +311,14 @@ function chosen(template: BankTemplate, seen: Set<string>, random: () => number,
     first ??= made;
   }
   return first!;
+}
+
+/**
+ * The target a question is served with: every System 1 question, a choice or
+ * a short answer, is timed against its own; a proof or a program has none.
+ */
+function servedSeconds(template: BankTemplate, item: BankItem): number | null {
+  return isQuick(item) ? targetSeconds(template.seconds) : null;
 }
 
 /** The checked AI-written variants ready to serve, of templates as they stand now. */
@@ -368,8 +379,8 @@ export async function createPracticeSet(
   });
   if (practice.length === 0) return null;
   // The spaced review questions come first, and are always fresh: questions made afresh
-  // in code, or written ones with a checked variant waiting in the pool. Quick recall,
-  // or a slow question (never a proof or a program) for an idea whose reasoning lags.
+  // in code, or written ones with a checked variant waiting in the pool. Always System 1:
+  // a choice, or a short answer for an idea whose reasoning lags, never a proof or a program.
   const reviews = request.reviewsBesides
     ? chooseReviewItems({
         order: reviewOrder(progress, request.reviewsBesides, now, deps.typical),
@@ -423,7 +434,7 @@ export async function createPracticeSet(
         concept: c.template.concept,
         mode: c.template.mode,
         difficulty: c.template.difficulty,
-        seconds: c.template.mode === "fluency" ? (c.template.seconds ?? null) : null,
+        seconds: servedSeconds(c.template, c.item),
         slot: c.review ? null : c.template.slot,
         kind: c.item.question.kind,
         fingerprint: c.fingerprint,
@@ -578,12 +589,16 @@ const isFinished = (i: { solvedAt: Date | null; revealedAt: Date | null; voidedA
  * Still covered: a timed question whose Start has not been pressed. One
  * answered before questions had a Start button is not, since it was seen.
  */
-export const isCovered = (i: { mode: Mode; item: unknown; startedAt: Date | null }, attempts: number) =>
-  isTimed(i.mode, i.item as BankItem) && i.startedAt === null && attempts === 0;
+export const isCovered = (i: { mode: Mode; seconds: number | null; item: unknown; startedAt: Date | null }, attempts: number) =>
+  isTimed({ mode: i.mode, seconds: i.seconds, item: i.item as BankItem }) && i.startedAt === null && attempts === 0;
+
+/** Timed, as it was served (engine/learn/items.ts). */
+const timedRow = (i: { mode: Mode; seconds: number | null; item: unknown }) =>
+  isTimed({ mode: i.mode, seconds: i.seconds, item: i.item as BankItem });
 
 /** Refuses anything but Start on a covered question: its hints, solution and report would uncover it. */
 async function requireStarted(tx: Tx, instance: InstanceRow) {
-  if (!isTimed(instance.mode, instance.item as BankItem) || instance.startedAt !== null) return;
+  if (!timedRow(instance) || instance.startedAt !== null) return;
   const [{ n }] = await tx.select({ n: count() }).from(itemAttempts).where(eq(itemAttempts.instanceId, instance.id));
   if (isCovered(instance, n)) throw new NotStarted("Press Start first");
 }
@@ -601,7 +616,7 @@ export async function startItem(
   return db.transaction(async (tx) => {
     const instance = await lockOpenItem(tx, instanceId);
     const item = instance.item as BankItem;
-    if (!isTimed(instance.mode, item)) throw new NotAllowed("Only a quick question is timed");
+    if (!timedRow(instance)) throw new NotAllowed("Only a quick question is timed");
     if (isFinished(instance)) throw new NotAllowed("This question is finished");
     const seconds = targetSeconds(instance.seconds);
     if (instance.startedAt) return { startedAt: instance.startedAt, item, seconds };
@@ -734,7 +749,7 @@ export async function peekItem(db: AppDb, instanceId: string): Promise<ItemPeek>
     })),
     appealed: attempts.some((a) => isStoredGrading(a.feedback) && a.feedback.appeal !== undefined),
     covered: isCovered(i, attempts.length),
-    timed: isTimed(i.mode, i.item as BankItem),
+    timed: timedRow(i),
     seconds: targetSeconds(i.seconds),
   };
 }
@@ -830,7 +845,7 @@ export async function submitAnswer(
       .from(itemAttempts)
       .where(eq(itemAttempts.instanceId, instance.id));
     const first = before === 0;
-    const timed = isTimed(instance.mode, item);
+    const timed = timedRow(instance);
     if (timed && isCovered(instance, before)) throw new NotStarted("Press Start first");
     // A timed question is timed here, from the press of Start: never by the browser's word. Every answer is, not only the first.
     const fromStart = timed && instance.startedAt !== null;
@@ -840,9 +855,8 @@ export async function submitAnswer(
     const score = creditedScore({
       score: raw,
       hintLevel,
-      mode: instance.mode,
       durationMs: duration,
-      targetSeconds: timed ? targetSeconds(instance.seconds) : instance.seconds,
+      targetSeconds: timed ? targetSeconds(instance.seconds) : null,
     });
 
     await tx.insert(itemAttempts).values({
@@ -954,13 +968,8 @@ export async function recordAppeal(
       return { raised, credited: target.score, solved: false, setFinished: false, shown: kept };
     }
 
-    const credited = creditedScore({
-      score: appeal.grade.score,
-      hintLevel: target.hintLevel,
-      mode: instance.mode,
-      durationMs: target.durationMs,
-      targetSeconds: instance.seconds,
-    });
+    // A proof is untimed, as System 2 is.
+    const credited = creditedScore({ score: appeal.grade.score, hintLevel: target.hintLevel });
     const feedback: StoredGrading = {
       ...stored,
       rawScore: appeal.grade.score,
@@ -1038,7 +1047,7 @@ export async function submitCodeRun(
     });
     // A run that falls short leaves the question open to get right.
     if (!all) return { solved: false, setFinished: false };
-    const score = creditedScore({ score: 1, hintLevel, mode: instance.mode });
+    const score = creditedScore({ score: 1, hintLevel });
     if (instance.replaces === null) await applyFirst(tx, instance, score, hintLevel, deps.typical, now);
     await tx.update(itemInstances).set({ solvedAt: now }).where(eq(itemInstances.id, instance.id));
     return { solved: true, setFinished: await settle(tx, instance.setId, now) };
@@ -1123,7 +1132,7 @@ async function serveInPlaceOf(
       concept: template.concept,
       mode: template.mode,
       difficulty: template.difficulty,
-      seconds: template.mode === "fluency" ? (template.seconds ?? null) : null,
+      seconds: servedSeconds(template, s.item),
       slot: instance.slot,
       kind: s.item.question.kind,
       fingerprint: s.fingerprint,
@@ -1254,7 +1263,7 @@ function rightFirstTime(i: SettledInstance, first: FirstAnswer | undefined): boo
 
 /**
  * A lesson answered right first time masters its ideas: each idea whose
- * every question in the lesson's own set, quick and slow, was right first
+ * every question in the lesson's own set, fluency and reasoning, was right first
  * time. Its memory starts now. An idea with a slip is left to the spaced
  * review questions that open later lessons (engine/learn/review.ts).
  */

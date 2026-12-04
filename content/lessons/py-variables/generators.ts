@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, number, output, program, quick, slow } from "@/content/make";
+import { choice, number, output, program, quick, short, slow } from "@/content/make";
 import { prints, pyFloat, stops, two, WORDS } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 
@@ -194,8 +194,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.variables.error-line",
+    seconds: 120,
     concept: "py.variables",
     slot: "var-names",
     make(rng) {
@@ -262,8 +263,9 @@ const more: Generator[] = [
       );
     },
   }),
-  slow({
+  short({
     id: "py.variables.case",
+    seconds: 120,
     concept: "py.variables",
     slot: "var-names",
     make(rng) {
@@ -357,8 +359,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.assignment.weight",
+    seconds: 105,
     concept: "py.assignment",
     slot: "var-update",
     make(rng) {
@@ -494,8 +497,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.tracing.three-names",
+    seconds: 150,
     concept: "py.tracing",
     slot: "var-trace",
     difficulty: 1,
@@ -541,8 +545,9 @@ const more: Generator[] = [
       );
     },
   }),
-  slow({
+  short({
     id: "py.tracing.descend",
+    seconds: 135,
     concept: "py.tracing",
     slot: "var-write-steps",
     make(rng) {

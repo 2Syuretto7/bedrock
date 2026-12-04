@@ -1,5 +1,5 @@
 import "server-only";
-import { number, output, program, quick, slow } from "@/content/make";
+import { number, output, program, quick, short, slow } from "@/content/make";
 import { WORDS } from "@/content/shared";
 import type { Rng } from "@/engine/review/random";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -81,8 +81,9 @@ const templates: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.for.build",
+    seconds: 120,
     concept: "py.for",
     slot: "for-count",
     make(rng) {
@@ -187,8 +188,9 @@ const templates: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.range.every-other",
+    seconds: 120,
     concept: "py.range",
     slot: "for-index",
     make(rng) {

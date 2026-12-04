@@ -1,5 +1,5 @@
 import "server-only";
-import { number, output, program, quick, slow } from "@/content/make";
+import { number, output, program, quick, short, slow } from "@/content/make";
 import { gcd, WORDS } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 
@@ -83,8 +83,9 @@ const templates: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.while.digits",
+    seconds: 150,
     concept: "py.while",
     slot: "wh-digits",
     make(rng) {
@@ -103,8 +104,9 @@ const templates: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.while.euclid",
+    seconds: 165,
     concept: "py.while",
     slot: "wh-digits",
     make(rng) {
@@ -213,8 +215,9 @@ const templates: Generator[] = [
       );
     },
   }),
-  slow({
+  short({
     id: "py.accumulator.product",
+    seconds: 120,
     concept: "py.accumulator",
     slot: "wh-total",
     make(rng) {

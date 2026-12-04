@@ -128,7 +128,7 @@ function marked(item: WrittenItem, grade: Grade) {
 
 /** Presses Start on a timed question, as the learner must before it shows: nothing for a slow one. */
 async function begin(item: SetItemState, at?: Date) {
-  if (isTimed(item.mode, item.item as BankItem)) await startItem(db, item.instanceId, at);
+  if (isTimed(item)) await startItem(db, item.instanceId, at);
 }
 
 /** Answers a question right: the key for a quick one, a full test run for code, a passing grade for a proof. */
@@ -222,7 +222,7 @@ describe("the first lesson", () => {
 
   it("covers a timed question until Start, and times its first answer on the server from that press", async () => {
     const set = (await readSet(db, setId))!;
-    const timed = set.items.filter((i) => isTimed(i.mode, i.item as BankItem) && i.attempts === 0 && !i.solved);
+    const timed = set.items.filter((i) => isTimed(i) && i.attempts === 0 && !i.solved);
     expect(timed.length).toBeGreaterThanOrEqual(2);
     const [inTime, overTime] = timed;
     const seconds = inTime.seconds ?? 45;
@@ -274,8 +274,8 @@ describe("the first lesson", () => {
     expect(slow.result.score).toBe(0.5);
     expect((await shown(overTime.instanceId)).rightFirstTime).toBe(false);
 
-    // A slow question has no clock and no cover.
-    const untimed = set.items.find((i) => !isTimed(i.mode, i.item as BankItem));
+    // A proof or a program, System 2, has no clock and no cover.
+    const untimed = set.items.find((i) => !isTimed(i));
     if (untimed) {
       await expect(startItem(db, untimed.instanceId)).rejects.toBeInstanceOf(NotAllowed);
       expect(await shown(untimed.instanceId)).toMatchObject({ covered: false, clock: null });

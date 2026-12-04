@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, number, output, program, quick, slow } from "@/content/make";
+import { choice, number, output, program, quick, short, slow } from "@/content/make";
 import { prints, stops, two, WORDS } from "@/content/shared";
 import { shuffled } from "@/engine/review/types";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -208,8 +208,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.indexing.wrap",
+    seconds: 105,
     concept: "py.indexing",
     slot: "ix-wrap",
     make(rng) {
@@ -344,8 +345,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.slicing.extension",
+    seconds: 120,
     concept: "py.slicing",
     slot: "ix-wrap",
     make(rng) {
@@ -468,8 +470,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.immutability.rotate",
+    seconds: 135,
     concept: "py.immutability",
     slot: "ix-immutable",
     make(rng) {

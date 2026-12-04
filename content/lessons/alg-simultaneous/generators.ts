@@ -1,6 +1,6 @@
 import "server-only";
 import { mistakes, nonZero } from "@/content/algebra";
-import { number, quick, slow } from "@/content/make";
+import { number, quick, short } from "@/content/make";
 import { commas } from "@/content/shared";
 import type { Rng } from "@/engine/review/random";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -71,8 +71,9 @@ const templates: Generator[] = [
       return { ...item, wrong: mistakes(String(y), [String(x), String(-y), String(y + 1), String(e - a * x)]) };
     },
   }),
-  slow({
+  short({
     id: "alg.substitution.rearrange",
+    seconds: 75,
     concept: "alg.substitution",
     slot: "si-sub",
     make(rng) {
@@ -85,8 +86,9 @@ const templates: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "alg.substitution.word",
+    seconds: 75,
     concept: "alg.substitution",
     slot: "si-form",
     make(rng) {
@@ -163,8 +165,9 @@ const templates: Generator[] = [
       return { ...item, wrong: mistakes(String(x), [String(y), String(-x), String(e - f), String(Math.round(((e + f) / (a + c)) * 100) / 100)]) };
     },
   }),
-  slow({
+  short({
     id: "alg.elimination.scale",
+    seconds: 75,
     concept: "alg.elimination",
     slot: "si-scale",
     make(rng) {
@@ -177,8 +180,9 @@ const templates: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "alg.elimination.word",
+    seconds: 75,
     concept: "alg.elimination",
     slot: "si-form",
     make(rng) {

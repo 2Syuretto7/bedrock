@@ -1,5 +1,5 @@
 import "server-only";
-import { expression, number, quick, slow } from "@/content/make";
+import { expression, number, quick, short } from "@/content/make";
 import { commas, gcd, texFraction, texNumber } from "@/content/shared";
 import type { Rng } from "@/engine/review/random";
 import { shuffled } from "@/engine/review/types";
@@ -179,8 +179,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.ratios.decimal-parts",
+    seconds: 75,
     concept: "num.ratios",
     slot: "ra-simplify",
     make(rng) {
@@ -195,8 +196,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.ratios.map-length",
+    seconds: 75,
     concept: "num.ratios",
     slot: "ra-scale",
     make(rng) {
@@ -210,8 +212,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.ratios.add-to-change",
+    seconds: 75,
     concept: "num.ratios",
     slot: "ra-part-whole",
     make(rng) {
@@ -227,8 +230,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.ratios.model",
+    seconds: 75,
     concept: "num.ratios",
     slot: "ra-scale",
     make(rng) {
@@ -324,8 +328,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.sharing.from-part",
+    seconds: 75,
     concept: "num.sharing",
     slot: "ra-share",
     make(rng) {
@@ -339,8 +344,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.sharing.from-difference",
+    seconds: 75,
     concept: "num.sharing",
     slot: "ra-share",
     make(rng) {
@@ -354,8 +360,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.sharing.middle-share",
+    seconds: 75,
     concept: "num.sharing",
     slot: "ra-share",
     make(rng) {
@@ -369,8 +376,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.sharing.fraction",
+    seconds: 105,
     concept: "num.sharing",
     slot: "ra-share",
     make(rng) {
@@ -461,8 +469,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.proportion.cheaper",
+    seconds: 75,
     concept: "num.proportion",
     slot: "ra-rate",
     make(rng) {
@@ -477,8 +486,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "num.proportion.speed",
+    seconds: 75,
     concept: "num.proportion",
     slot: "ra-inverse",
     make(rng) {

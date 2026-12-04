@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, number, output, program, quick, slow } from "@/content/make";
+import { choice, number, output, program, quick, short, slow } from "@/content/make";
 import { stops, WORDS } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 
@@ -211,8 +211,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.types.mixed",
+    seconds: 105,
     concept: "py.types",
     slot: "ty-isinstance",
     make(rng) {
@@ -320,8 +321,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.none.best-so-far",
+    seconds: 135,
     concept: "py.none",
     slot: "ty-is-none",
     make(rng) {
@@ -447,8 +449,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.truthiness.zero-trap",
+    seconds: 120,
     concept: "py.truthiness",
     slot: "ty-or-default",
     make(rng) {
@@ -466,8 +469,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.truthiness.chain-or",
+    seconds: 75,
     concept: "py.truthiness",
     slot: "ty-or-default",
     make(rng) {

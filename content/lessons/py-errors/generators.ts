@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, number, output, program, quick, slow, word } from "@/content/make";
+import { choice, number, output, program, quick, short, slow, word } from "@/content/make";
 import { prints, pyFloat, stops, two, WORDS } from "@/content/shared";
 import { shuffled } from "@/engine/review/types";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -224,8 +224,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.tracebacks.two-mistakes",
+    seconds: 135,
     concept: "py.tracebacks",
     slot: "err-syntax",
     difficulty: 1,
@@ -248,8 +249,9 @@ const more: Generator[] = [
       });
     },
   }),
-  slow({
+  short({
     id: "py.tracebacks.long-partial",
+    seconds: 135,
     concept: "py.tracebacks",
     slot: "err-partial",
     make(rng) {
@@ -433,8 +435,9 @@ const more: Generator[] = [
       );
     },
   }),
-  slow({
+  short({
     id: "py.error-types.trace-to-error",
+    seconds: 105,
     concept: "py.error-types",
     slot: "err-cause",
     version: "2",

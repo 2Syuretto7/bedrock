@@ -143,8 +143,8 @@ describe("each question in the bank", () => {
         if (isCode(item)) checkCode(label, item);
         else if (isWritten(item)) checkWritten(label, template, item);
         else checkQuick(label, item, !template.fixed);
-        // System 2 is typed, a short answer or a long one, never a choice; System 1 is a choice (./choices.test.ts).
-        if (template.mode === "reasoning") expect(item.question.kind, `${label} is slow, so typed`).not.toBe("choice");
+        // A reasoning question is a short answer (System 1) or a long one (System 2), never a choice; a fluency one is served as a choice (./choices.test.ts).
+        if (template.mode === "reasoning") expect(item.question.kind, `${label} is reasoning, so typed`).not.toBe("choice");
       }
     });
 

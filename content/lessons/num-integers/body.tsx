@@ -78,7 +78,7 @@ export default function Body() {
       <h2 className="text-h4">Distance</h2>
       <p>
         How far is a number from zero, ignoring which side it is on? That is its <em>absolute value</em>, written
-        between two bars: <Tex>{"|-7| = 7"}</Tex> and <Tex>{"|7| = 7"}</Tex>. More useful still, the distance between
+        between two bars: <Tex>{"|{-7}| = 7"}</Tex> and <Tex>{"|7| = 7"}</Tex>. More useful still, the distance between
         any two numbers <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex> is <Tex>{"|a - b|"}</Tex>, the size of the move from one
         to the other, whichever way it goes.
       </p>
@@ -92,7 +92,7 @@ export default function Body() {
       <Example name="Error">
         <p>
           A model predicts a temperature of 31 degrees and the truth is 34. The error is <Tex>{"31 - 34 = -3"}</Tex>{" "}
-          and its size is <Tex>{"|-3| = 3"}</Tex>. Averaging these sizes over many predictions gives the mean absolute
+          and its size is <Tex>{"|{-3}| = 3"}</Tex>. Averaging these sizes over many predictions gives the mean absolute
           error, one of the first ways you will measure a model.
         </p>
       </Example>
@@ -100,7 +100,7 @@ export default function Body() {
         <p>Which integers are exactly 3 away from <Tex>{"-1"}</Tex> on the number line?</p>
         <Answer>
           <p>
-            <Tex>{"-4"}</Tex> and 2, one on each side: <Tex>{"|-4 - (-1)| = |-3| = 3"}</Tex> and{" "}
+            <Tex>{"-4"}</Tex> and 2, one on each side: <Tex>{"|{-4 - (-1)}| = |{-3}| = 3"}</Tex> and{" "}
             <Tex>{"|2 - (-1)| = |3| = 3"}</Tex>.
           </p>
         </Answer>
