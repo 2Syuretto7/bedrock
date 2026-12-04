@@ -267,7 +267,7 @@ test("the Map shows the first lesson's ideas practised where every answer was ri
   const ladder = page.getByTestId("ladder");
   await expect(ladder.locator("[data-stage]")).toHaveCount(5);
   await expect(ladder).toContainText(
-    "An idea is mastered once it is past its first three stages. That takes ten days at the earliest.",
+    "An idea is mastered once it is past its first four stages. That takes ten days at the earliest.",
   );
   await expect(ladder.locator('[data-stage="theory"]')).toContainText("Passed");
   await expect(ladder.locator('[data-stage="practice"]')).toContainText("Passed");

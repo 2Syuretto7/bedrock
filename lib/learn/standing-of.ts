@@ -1,18 +1,18 @@
 /**
  * Reads where the learner stands, as the Map, an idea's page, a lesson's
  * page and the home page show it: each idea's progress and spaced recalls,
- * which lessons are complete, and the capstones written and passed. Free of
- * Next.js, so it is tested against PGlite; ./standing.ts reads it once per
- * request.
+ * which lessons are complete and when, and the capstones written and passed.
+ * Free of Next.js, so it is tested against PGlite; ./standing.ts reads it
+ * once per request.
  */
 import { CAPSTONES } from "@/content/capstones";
-import { capstoneSubmissions } from "@/db/schema";
+import { capstoneSubmissions, lessonProgress } from "@/db/schema";
 import { TRACKS } from "@/content/curriculum";
 import { recallState } from "@/engine/learn/ladder";
 import { DEFAULT_TIME_ZONE } from "@/engine/learn/time";
 import { standingsOf } from "@/lib/capstone/state";
 import type { Standing } from "@/lib/map";
-import { learnerSettings, lessonStates, loadProgress, loadRecallAnswers, type AppDb } from "./store";
+import { learnerSettings, loadProgress, loadRecallAnswers, type AppDb } from "./store";
 
 /** The track a module sits in, or the track itself when a capstone names one. */
 function trackOf(id: string): string | null {
@@ -24,26 +24,39 @@ function trackOf(id: string): string | null {
 }
 
 export async function loadStanding(db: AppDb, now = new Date()): Promise<Standing> {
-  const [progress, lessons, answers, settings, submissions] = await Promise.all([
+  const [progress, lessonRows, answers, settings, submissions] = await Promise.all([
     loadProgress(db),
-    lessonStates(db),
+    db
+      .select({
+        lessonId: lessonProgress.lessonId,
+        status: lessonProgress.status,
+        completedAt: lessonProgress.completedAt,
+      })
+      .from(lessonProgress),
     loadRecallAnswers(db),
     learnerSettings(db),
     db.select().from(capstoneSubmissions),
   ]);
+  const lessons = new Map(lessonRows.map((r) => [r.lessonId, r.status]));
+  const completedAt = new Map(
+    lessonRows.flatMap((r) =>
+      r.status === "completed" && r.completedAt ? [[r.lessonId, r.completedAt] as const] : [],
+    ),
+  );
   const capstones = standingsOf(submissions, now);
   const timeZone = settings.timeZone ?? DEFAULT_TIME_ZONE;
   const recalls = new Map(
     [...progress].map(([id, p]) => [id, recallState(p.masteredAt, answers.get(id) ?? [], timeZone)] as const),
   );
-  const closing: Standing["closing"] = { modules: new Map(), tracks: new Map() };
+  const closing: Standing["closing"] = { ideas: new Map(), tracks: new Map() };
   for (const capstone of CAPSTONES) {
     const passedAt = capstones.get(capstone.id)?.passedAt ?? null;
-    if (capstone.kind === "mini") closing.modules.set(capstone.module, passedAt);
+    // A mini-capstone's pass marks every idea it closes, as in Axiom.
+    if (capstone.kind === "mini") for (const id of capstone.closes) closing.ideas.set(id, passedAt);
     else {
       const track = trackOf(capstone.module);
       if (track) closing.tracks.set(track, passedAt);
     }
   }
-  return { progress, lessons, recalls, closing, now };
+  return { progress, lessons, completedAt, recalls, closing, now };
 }

@@ -2,18 +2,18 @@
  * Mastery over time, as Arnav set it: an idea is never mastered on the day
  * it is learnt. Pure, so it can be tested without a database. Axiom's
  * lib/learn/ladder.ts was modelled on this file; its recall dates are ported
- * back here.
+ * back here, and so is its rule for when an idea is mastered, so that
+ * mastered means the same in both apps.
  *
- * An idea climbs five stages, the first three its own and the last two its
- * module's and its track's:
+ * An idea climbs five stages:
  *
  *  1. Theory: its lesson is complete, every one of the lesson's own
- *     questions right.
+ *     questions right. Dated by when the lesson was completed.
  *  2. Practice: every question on it in its lesson right first time, with at
  *     least one choice and one typed answer among them (`cleanPractice`), or
  *     the mastery model's bar (./mastery `meetsMastery`). Recorded as
- *     `masteredAt` on its progress. Learn builds on this stage, so the
- *     stricter word below never holds the learner up.
+ *     `masteredAt` on its progress. Learn and the capstones build on this
+ *     stage, so the stricter word below never holds the learner up.
  *  3. Recall: two recalls in a row, in the recall questions that open later
  *     lessons (./review), each right first time on or after its recall date:
  *     with no hint, and in its time, as every recall question is System 1
@@ -23,14 +23,15 @@
  *     count; a miss on or after it restarts the count, and the next date is
  *     three days after the miss. Once Recall is passed, only a miss while the
  *     idea's spaced review is due takes it back to 0 of 2.
- *  4. Mini-capstone: the one that closes its module has passed.
- *  5. Capstone: the one that closes its track has passed.
+ *  4. Mini-capstone: the one that closes its module has passed. A pass marks
+ *     every idea it closes, whichever order the stages pass in.
+ *  5. Capstone: the one that closes its track has passed. This masters the
+ *     track, not single ideas.
  *
- * An idea is mastered once it passes Theory, Practice and Recall. A lesson
- * is incomplete until every one of its own questions is right, complete once
- * they are, and mastered once every idea it teaches is. A module is mastered
- * once every idea in it is and its mini-capstone has passed, and a track
- * once every idea in it is and its capstone has passed.
+ * An idea is mastered once it has passed the first four, as in Axiom. A
+ * lesson is Incomplete, Complete, or Mastered once every idea it teaches is;
+ * it never drops below Complete. A module is mastered once every idea in it
+ * is, and a track once every idea in it is and its capstone has passed.
  *
  * Days are the learner's calendar days, so a recall three days on counts
  * whatever the hour.
@@ -133,40 +134,22 @@ export function cleanPractice(answers: Array<{ choice: boolean; right: boolean }
   return answers.some((a) => a.choice) && answers.some((a) => !a.choice) && answers.every((a) => a.right);
 }
 
-/** Mastered over time: Theory, Practice and two spaced recalls in a row. */
-export function ideaMastered(taught: boolean, practisedAt: Date | null, recall: RecallState): boolean {
-  return taught && practisedAt !== null && recall.passed >= RECALL.needed;
-}
-
-export type LessonMastery = "incomplete" | "complete" | "mastered";
-
-/**
- * A lesson's state: incomplete until every question in it is right
- * (`completed`), then complete, and mastered once every idea it teaches is.
- * Mastered is always complete as well; complete is not always mastered.
- */
-export function lessonMastery(
-  completed: boolean,
-  teaches: string[],
-  mastered: (conceptId: string) => boolean,
-): LessonMastery {
-  if (!completed) return "incomplete";
-  return teaches.length > 0 && teaches.every(mastered) ? "mastered" : "complete";
-}
-
-/** A module or a track: every idea in it mastered, and the capstone that closes it passed. */
-export function groupMastered(
-  ideas: string[],
-  mastered: (conceptId: string) => boolean,
-  capstonePassed: boolean,
-): boolean {
-  return ideas.length > 0 && ideas.every(mastered) && capstonePassed;
-}
+/** What the ladder needs to know about one idea. */
+export type IdeaFacts = {
+  /** When its lesson was completed, or null. */
+  theoryAt: Date | null;
+  practisedAt: Date | null;
+  recall: RecallState;
+  /** The mini-capstone that closes its module, or null if none is written. */
+  mini: { passedAt: Date | null } | null;
+  /** The capstone that closes its track, or null if none is written. */
+  capstone: { passedAt: Date | null } | null;
+};
 
 export type StageId = "theory" | "practice" | "recall" | "mini" | "capstone";
 
 export type Stage =
-  /** Passed, and when, if known. */
+  /** Passed, and when. */
   | { id: StageId; state: "passed"; at: Date | null }
   /** Recall only: some way up, the next recall counting from `from`. */
   | { id: "recall"; state: "climbing"; passed: number; from: Date }
@@ -177,35 +160,68 @@ export type Stage =
   /** No capstone has been written for it yet. */
   | { id: StageId; state: "unwritten" };
 
-export type LadderInput = {
-  /** The idea's lesson is complete. */
-  taught: boolean;
-  practisedAt: Date | null;
-  recall: RecallState;
-  /** The mini-capstone that closes the idea's module, or null if none is written. */
-  mini: { passedAt: Date | null } | null;
-  /** The capstone that closes the idea's track, or null if none is written. */
-  capstone: { passedAt: Date | null } | null;
-};
+/** Mastered: Theory, Practice, Recall and the mini-capstone all passed. */
+export function ideaMastered(f: IdeaFacts): boolean {
+  return !!f.theoryAt && !!f.practisedAt && f.recall.passed >= RECALL.needed && !!f.mini?.passedAt;
+}
+
+/** When the idea became mastered: the last of its first four stages to pass. */
+export function masteredAt(f: IdeaFacts): Date | null {
+  if (!ideaMastered(f)) return null;
+  const times = [f.theoryAt!, f.practisedAt!, f.recall.passedAt.at(-1)!, f.mini!.passedAt!];
+  return new Date(Math.max(...times.map((t) => t.getTime())));
+}
 
 /** The five stages of one idea, in order. */
-export function ladder({ taught, practisedAt, recall, mini, capstone }: LadderInput): Stage[] {
-  const theory: Stage = taught ? { id: "theory", state: "passed", at: null } : { id: "theory", state: "open" };
-  const practice: Stage = practisedAt
-    ? { id: "practice", state: "passed", at: practisedAt }
-    : { id: "practice", state: taught ? "open" : "waiting" };
-  const recallStage: Stage =
-    recall.passed >= RECALL.needed
-      ? { id: "recall", state: "passed", at: recall.passedAt.at(-1) ?? null }
-      : practisedAt && recall.nextFrom
-        ? { id: "recall", state: "climbing", passed: recall.passed, from: recall.nextFrom }
+export function stages(f: IdeaFacts): Stage[] {
+  const theory: Stage = f.theoryAt
+    ? { id: "theory", state: "passed", at: f.theoryAt }
+    : { id: "theory", state: "open" };
+  const practice: Stage = f.practisedAt
+    ? { id: "practice", state: "passed", at: f.practisedAt }
+    : { id: "practice", state: f.theoryAt ? "open" : "waiting" };
+  const recall: Stage =
+    f.recall.passed >= RECALL.needed
+      ? { id: "recall", state: "passed", at: f.recall.passedAt.at(-1) ?? null }
+      : f.practisedAt && f.recall.nextFrom
+        ? { id: "recall", state: "climbing", passed: f.recall.passed, from: f.recall.nextFrom }
         : { id: "recall", state: "waiting" };
-  // A capstone opens once its ideas pass Practice, as Learn offers it (./engine).
+  // A capstone opens once the ideas it closes have passed Practice, as Learn offers it (./engine).
   const milestone = (id: StageId, m: { passedAt: Date | null } | null): Stage =>
     !m
       ? { id, state: "unwritten" }
       : m.passedAt
         ? { id, state: "passed", at: m.passedAt }
-        : { id, state: practisedAt ? "open" : "waiting" };
-  return [theory, practice, recallStage, milestone("mini", mini), milestone("capstone", capstone)];
+        : { id, state: f.practisedAt ? "open" : "waiting" };
+  return [theory, practice, recall, milestone("mini", f.mini), milestone("capstone", f.capstone)];
+}
+
+export type LessonMastery = "incomplete" | "complete" | "mastered";
+
+/**
+ * A lesson's state from its own questions and the ideas it teaches, never
+ * from how its recall questions went: Incomplete until it is Complete, and
+ * Mastered while every idea it teaches is. Once Complete it never drops
+ * below Complete.
+ */
+export function lessonMastery(
+  completed: boolean,
+  teaches: string[],
+  mastered: (conceptId: string) => boolean,
+): LessonMastery {
+  if (!completed) return "incomplete";
+  return teaches.length > 0 && teaches.every(mastered) ? "mastered" : "complete";
+}
+
+/**
+ * A module, or a track with its capstone: every idea in it mastered, and the
+ * capstone passed. A module's mini-capstone is already in each idea's
+ * mastery.
+ */
+export function groupMastered(
+  ideas: string[],
+  mastered: (conceptId: string) => boolean,
+  capstonePassed = true,
+): boolean {
+  return ideas.length > 0 && ideas.every(mastered) && capstonePassed;
 }

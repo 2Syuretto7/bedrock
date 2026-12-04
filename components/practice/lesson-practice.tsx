@@ -73,8 +73,9 @@ const LESSON_WORD = { incomplete: "Incomplete", complete: "Complete", mastered: 
 
 /**
  * Under the lesson's title: its state. Incomplete until every question in it
- * is right, complete once they are, mastered once every idea it teaches has
- * passed its spaced recalls (engine/learn/ladder.ts).
+ * is right, complete once they are, and mastered while every idea it teaches
+ * is: past its spaced recalls and its module's mini-capstone
+ * (engine/learn/ladder.ts). Once complete, never below it.
  */
 export function LessonStateTag({ lessonId }: { lessonId: string }) {
   const p = usePractice(lessonId);
@@ -158,7 +159,7 @@ function PracticeSummary({ setId, summary }: { setId: string; summary: SummaryVi
         {summary.concepts.every((c) => c.stage === "mastered")
           ? "Learn will bring these back just before you would start to forget them."
           : summary.concepts.every((c) => c.stage !== "learning")
-            ? "Recall questions will bring these back on spaced days. An idea is mastered after two recalls in a row."
+            ? "Recall questions will bring these back on spaced days. An idea is mastered after two recalls in a row and its module's mini-capstone."
             : "Learn will bring a little more practice in the recall questions that open your next lessons."}
       </p>
       <LearnForm className="flex flex-wrap items-center gap-4">

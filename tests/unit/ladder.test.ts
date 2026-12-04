@@ -1,14 +1,17 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   cleanPractice,
   groupMastered,
   ideaMastered,
   isRightFirstTime,
-  ladder,
   lessonMastery,
+  masteredAt,
   recallState,
   RECALL,
+  stages,
   windowOpen,
+  type IdeaFacts,
   type RecallAnswer,
 } from "@/engine/learn/ladder";
 import { dayBegins, localDay } from "@/engine/learn/time";
@@ -112,15 +115,78 @@ describe("spaced recall", () => {
   });
 });
 
-describe("mastered over time", () => {
-  const two = { passed: 2, passedAt: [on(3), on(10)], nextFrom: null, lostAt: null };
-  const one = { passed: 1, passedAt: [on(3)], nextFrom: on(10), lostAt: null };
+describe("mastered over time, by Axiom's rule", () => {
+  /** An idea past every stage it needs: its lesson complete the day it was practised, two recalls, its mini-capstone. */
+  const facts = (over: Partial<IdeaFacts> = {}): IdeaFacts => ({
+    theoryAt: practised,
+    practisedAt: practised,
+    recall: recallState(practised, [right(on(3)), right(on(10))], TZ),
+    mini: { passedAt: on(5) },
+    capstone: null,
+    ...over,
+  });
 
-  it("an idea: Theory, Practice and Recall all passed", () => {
-    expect(ideaMastered(true, practised, two)).toBe(true);
-    expect(ideaMastered(true, practised, one)).toBe(false);
-    expect(ideaMastered(false, practised, two)).toBe(false);
-    expect(ideaMastered(true, null, two)).toBe(false);
+  it("an idea: Theory, Practice, Recall and its module's mini-capstone all passed, dated by the last of them", () => {
+    expect(ideaMastered(facts())).toBe(true);
+    expect(masteredAt(facts())).toEqual(on(10));
+    expect(ideaMastered(facts({ theoryAt: null }))).toBe(false);
+    expect(ideaMastered(facts({ practisedAt: null }))).toBe(false);
+    expect(ideaMastered(facts({ recall: recallState(practised, [right(on(3))], TZ) }))).toBe(false);
+    // Theory, Practice and Recall alone no longer master an idea: its mini-capstone must pass too.
+    expect(ideaMastered(facts({ mini: { passedAt: null } }))).toBe(false);
+    expect(ideaMastered(facts({ mini: null }))).toBe(false);
+    expect(masteredAt(facts({ mini: { passedAt: null } }))).toBeNull();
+    // The mini-capstone passed last: that is when the idea was mastered.
+    expect(masteredAt(facts({ mini: { passedAt: on(20) } }))).toEqual(on(20));
+  });
+
+  it("keeps a mini-capstone passed before Recall: the idea is mastered the day Recall passes", () => {
+    // The mini-capstone opens on Practice, so it often passes first. Its pass still counts.
+    const before = facts({ recall: recallState(practised, [right(on(3))], TZ), mini: { passedAt: on(4) } });
+    expect(ideaMastered(before)).toBe(false);
+    const after = facts({ mini: { passedAt: on(4) } });
+    expect(ideaMastered(after)).toBe(true);
+    expect(masteredAt(after)).toEqual(on(10));
+  });
+
+  it("is lost on a miss while its review is due, and won back, while Theory, Practice and the mini-capstone stay", () => {
+    const lost = facts({ recall: recallState(practised, [right(on(3)), right(on(10)), wrong(on(30), true)], TZ) });
+    expect(ideaMastered(lost)).toBe(false);
+    expect(stages(lost).map((x) => x.state)).toEqual(["passed", "passed", "climbing", "passed", "unwritten"]);
+    const back = facts({
+      recall: recallState(
+        practised,
+        [right(on(3)), right(on(10)), wrong(on(30), true), right(on(33)), right(on(40))],
+        TZ,
+      ),
+    });
+    expect(ideaMastered(back)).toBe(true);
+    expect(masteredAt(back)).toEqual(on(40));
+  });
+
+  it("the ladder passes each stage in turn, each with its day", () => {
+    expect(stages(facts({ mini: { passedAt: on(20) } }))).toEqual([
+      { id: "theory", state: "passed", at: practised },
+      { id: "practice", state: "passed", at: practised },
+      { id: "recall", state: "passed", at: on(10) },
+      { id: "mini", state: "passed", at: on(20) },
+      { id: "capstone", state: "unwritten" },
+    ]);
+    const fresh = stages(
+      facts({ theoryAt: null, practisedAt: null, recall: recallState(null, [], TZ), mini: { passedAt: null } }),
+    );
+    expect(fresh.map((x) => x.state)).toEqual(["open", "waiting", "waiting", "waiting", "unwritten"]);
+    const taught = stages(facts({ practisedAt: null, recall: recallState(null, [], TZ), mini: { passedAt: null } }));
+    expect(taught.map((x) => x.state)).toEqual(["passed", "open", "waiting", "waiting", "unwritten"]);
+    const climbing = stages(facts({ recall: recallState(practised, [right(on(3))], TZ), mini: { passedAt: null } }));
+    expect(climbing[2]).toMatchObject({ id: "recall", state: "climbing", passed: 1 });
+    // A capstone opens on Practice, so the stricter word never holds the learner up.
+    expect(climbing[3]).toEqual({ id: "mini", state: "open" });
+    expect(stages(facts({ capstone: { passedAt: on(40) } }))[4]).toEqual({
+      id: "capstone",
+      state: "passed",
+      at: on(40),
+    });
   });
 
   it("a lesson: incomplete, complete, or mastered once every idea it teaches is", () => {
@@ -133,37 +199,28 @@ describe("mastered over time", () => {
     expect(lessonMastery(false, ["a"], is)).toBe("incomplete");
   });
 
-  it("a module or track: every idea mastered and its capstone passed", () => {
-    const is = (id: string) => id !== "c";
-    expect(groupMastered(["a", "b"], is, true)).toBe(true);
-    expect(groupMastered(["a", "b"], is, false)).toBe(false);
-    expect(groupMastered(["a", "c"], is, true)).toBe(false);
-    expect(groupMastered([], is, true)).toBe(false);
+  it("a complete lesson never drops below Complete, whatever happens to its ideas (property)", () => {
+    fc.assert(
+      fc.property(
+        fc.array(fc.array(fc.boolean(), { minLength: 1, maxLength: 4 }), { minLength: 1, maxLength: 20 }),
+        (history) => {
+          for (const mastered of history) {
+            const teaches = mastered.map((_, i) => `c${i}`);
+            expect(lessonMastery(true, teaches, (id) => mastered[Number(id.slice(1))])).not.toBe("incomplete");
+          }
+        },
+      ),
+      { numRuns: 500 },
+    );
   });
 
-  it("the ladder passes each stage in turn", () => {
-    const stages = ladder({
-      taught: true,
-      practisedAt: practised,
-      recall: two,
-      mini: { passedAt: on(20) },
-      capstone: null,
-    });
-    expect(stages).toEqual([
-      { id: "theory", state: "passed", at: null },
-      { id: "practice", state: "passed", at: practised },
-      { id: "recall", state: "passed", at: on(10) },
-      { id: "mini", state: "passed", at: on(20) },
-      { id: "capstone", state: "unwritten" },
-    ]);
-    const fresh = ladder({
-      taught: true,
-      practisedAt: null,
-      recall: recallState(null, [], TZ),
-      mini: { passedAt: null },
-      capstone: null,
-    });
-    expect(fresh.map((s) => s.state)).toEqual(["passed", "open", "waiting", "waiting", "unwritten"]);
+  it("a module once every idea in it is mastered; a track only with its capstone passed as well", () => {
+    const is = (id: string) => id !== "c";
+    expect(groupMastered(["a", "b"], is)).toBe(true);
+    expect(groupMastered(["a", "c"], is)).toBe(false);
+    expect(groupMastered([], is)).toBe(false);
+    expect(groupMastered(["a", "b"], is, true)).toBe(true);
+    expect(groupMastered(["a", "b"], is, false)).toBe(false);
   });
 });
 

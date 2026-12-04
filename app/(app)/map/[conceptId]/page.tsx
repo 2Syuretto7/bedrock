@@ -109,21 +109,16 @@ function stageWords(stage: Stage, now: Date): { tag: Status; word: string; line:
 /**
  * The five stages to mastery: Theory, Practice and Recall on the idea, then
  * the mini-capstone and capstone that close its module and track. Mastered
- * once the first three are passed (engine/learn/ladder.ts).
+ * once the first four are passed, as in Axiom (engine/learn/ladder.ts).
  */
 function Ladder({ idea }: { idea: ConceptDetail }) {
-  // Mastered once Recall, the third stage, is passed: on the day it was.
-  const recall = idea.stages.find((stage) => stage.id === "recall");
-  const masteredAt = idea.mastered && recall?.state === "passed" ? recall.at : null;
   return (
     <section aria-labelledby="ladder" className="mt-12" data-testid="ladder">
       <SectionTitle id="ladder">Mastery</SectionTitle>
       <p className="mt-2 max-w-measure text-small text-ink-secondary">
-        {idea.mastered
-          ? masteredAt
-            ? `Mastered on ${day.format(masteredAt)}: past its first three stages.`
-            : "Mastered: past its first three stages."
-          : "An idea is mastered once it is past its first three stages. That takes ten days at the earliest."}
+        {idea.mastered && idea.masteredAt
+          ? `Mastered on ${day.format(idea.masteredAt)}: past its first four stages.`
+          : "An idea is mastered once it is past its first four stages. That takes ten days at the earliest."}
         {idea.lostAt
           ? ` A recall missed on ${day.format(idea.lostAt)}, while its review was due, took Recall back to the start.`
           : null}

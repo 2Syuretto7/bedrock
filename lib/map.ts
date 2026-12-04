@@ -11,8 +11,10 @@ import type { Concept, LessonSpec, Module, Track } from "@/content/types";
 import {
   groupMastered,
   ideaMastered,
-  ladder,
   lessonMastery,
+  masteredAt,
+  stages,
+  type IdeaFacts,
   type LessonMastery,
   type RecallState,
   type Stage,
@@ -23,12 +25,12 @@ import { recallWanted } from "@/engine/learn/review";
 /**
  * Where the learner stands with an idea, in Axiom's words and by its rules,
  * with mastery over time (engine/learn/ladder.ts): mastered once it has
- * passed Theory, Practice and two spaced recalls; practised once it has
- * passed Practice and its recalls are still to come; due for review, either
- * way, while a recall is wanted (its recall date has come, or, past Recall,
- * its predicted recall has faded to 90 per cent); learning once its
- * lesson is started or it has been practised; and ready once every idea it
- * builds on is taught.
+ * passed Theory, Practice, two spaced recalls and its module's
+ * mini-capstone; practised once it has passed Practice and the rest is still
+ * to come; due for review, either way, while a recall is wanted (its recall
+ * date has come, or, past Recall, its predicted recall has faded to 90 per
+ * cent); learning once its lesson is started or it has been practised; and
+ * ready once every idea it builds on is taught.
  */
 export type ConceptStatus = "mastered" | "practised" | "review" | "learning" | "ready" | "locked";
 
@@ -61,19 +63,22 @@ export const LESSON_LABEL: Record<LessonMastery, string> = {
 
 /**
  * Where the learner stands: each idea's progress and spaced recalls, which
- * lessons are started or complete, the capstones written and passed, and
- * when it is read.
+ * lessons are started or complete and when each was completed, the
+ * capstones written and passed, and when it is read.
  */
 export type Standing = {
   progress: Map<string, ConceptProgress>;
   lessons: Map<string, "started" | "completed">;
+  /** When each complete lesson was completed: the day its ideas passed Theory. */
+  completedAt: Map<string, Date>;
   /** Each idea's spaced recalls since Practice (engine/learn/ladder.ts). */
   recalls: Map<string, RecallState>;
   /**
-   * The capstones written, by the module (a mini-capstone) or track (a
-   * capstone) each closes, with when it passed, or null if not yet.
+   * The capstones written, with when each passed, or null if not yet: a
+   * mini-capstone under every idea it closes, since a pass marks each of
+   * them, and a capstone under the track it closes.
    */
-  closing: { modules: Map<string, Date | null>; tracks: Map<string, Date | null> };
+  closing: { ideas: Map<string, Date | null>; tracks: Map<string, Date | null> };
   now: Date;
 };
 
@@ -81,8 +86,9 @@ export type Standing = {
 export const NO_STANDING: Standing = {
   progress: new Map(),
   lessons: new Map(),
+  completedAt: new Map(),
   recalls: new Map(),
-  closing: { modules: new Map(), tracks: new Map() },
+  closing: { ideas: new Map(), tracks: new Map() },
   now: new Date(0),
 };
 
@@ -110,15 +116,34 @@ function taughtFor(id: string, s: Standing): boolean {
   return lesson !== undefined && s.lessons.get(lesson) === "completed";
 }
 
-/** Its lesson is complete: Theory passed. */
-function lessonDone(id: string, s: Standing): boolean {
+/** When its lesson was completed: Theory passed, and when. */
+function theoryAt(id: string, s: Standing): Date | null {
   const lesson = taught().get(id)?.lesson.id;
-  return lesson !== undefined && s.lessons.get(lesson) === "completed";
+  return lesson !== undefined && s.lessons.get(lesson) === "completed" ? (s.completedAt.get(lesson) ?? null) : null;
 }
 
-/** Mastered over time: Theory, Practice and two spaced recalls in a row. */
+/** The track an idea is taught in. */
+function trackOfIdea(id: string): Track | null {
+  const lesson = taught().get(id)?.lesson.id;
+  return lesson ? (moduleOf(lesson)?.track ?? null) : null;
+}
+
+/** What the ladder needs to know about an idea (engine/learn/ladder.ts). */
+function factsOf(id: string, s: Standing): IdeaFacts {
+  const closed = (m: Map<string, Date | null>, key: string | undefined) =>
+    key !== undefined && m.has(key) ? { passedAt: m.get(key) ?? null } : null;
+  return {
+    theoryAt: theoryAt(id, s),
+    practisedAt: s.progress.get(id)?.masteredAt ?? null,
+    recall: s.recalls.get(id) ?? NO_RECALL,
+    mini: closed(s.closing.ideas, id),
+    capstone: closed(s.closing.tracks, trackOfIdea(id)?.id),
+  };
+}
+
+/** Mastered over time: Theory, Practice, two spaced recalls in a row and its module's mini-capstone. */
 export function isMastered(id: string, s: Standing): boolean {
-  return ideaMastered(lessonDone(id, s), s.progress.get(id)?.masteredAt ?? null, s.recalls.get(id) ?? NO_RECALL);
+  return ideaMastered(factsOf(id, s));
 }
 
 export function conceptStatus(id: string, s: Standing): ConceptStatus {
@@ -135,7 +160,10 @@ export function conceptStatus(id: string, s: Standing): ConceptStatus {
   return entry.lesson.requires.every((needed) => taughtFor(needed, s)) ? "ready" : "locked";
 }
 
-/** A lesson's state: incomplete, complete once every question in it is right, mastered once every idea it teaches is. */
+/**
+ * A lesson's state: incomplete, complete once every question in it is right,
+ * and mastered while every idea it teaches is. Once complete, never below it.
+ */
 export function lessonState(lessonId: string, s: Standing): LessonMastery {
   const lesson = Object.hasOwn(LESSONS, lessonId) ? LESSONS[lessonId] : null;
   return lessonMastery(s.lessons.get(lessonId) === "completed", lesson?.teaches.map((c) => c.id) ?? [], (id) =>
@@ -150,9 +178,9 @@ function moduleIdeas(module: Module): string[] {
     .flatMap((id) => LESSONS[id].teaches.map((c) => c.id));
 }
 
-/** A module is mastered once every idea in it is and its mini-capstone has passed. */
+/** A module is mastered once every idea in it is: its mini-capstone is in each idea's mastery. */
 export function moduleMastered(module: Module, s: Standing): boolean {
-  return groupMastered(moduleIdeas(module), (id) => isMastered(id, s), !!s.closing.modules.get(module.id));
+  return groupMastered(moduleIdeas(module), (id) => isMastered(id, s));
 }
 
 /** A track is mastered once every idea in it is and its capstone has passed. */
@@ -177,7 +205,7 @@ export type MapConcept = {
   subject: string;
   lessonId: string;
   status: ConceptStatus;
-  /** Mastered over time, even when a review has fallen due. */
+  /** Mastered: past Theory, Practice, Recall and its mini-capstone, even when a review has fallen due. */
   mastered: boolean;
 };
 
@@ -185,7 +213,7 @@ export type MapModule = {
   module: Module;
   track: Track;
   concepts: MapConcept[];
-  /** Every idea mastered and the mini-capstone passed. */
+  /** Once every idea in it is mastered, its mini-capstone included. */
   mastered: boolean;
   /** Its lessons, each with its state. */
   lessons: { id: string; state: LessonMastery }[];
@@ -236,6 +264,8 @@ export type ConceptDetail = MapConcept & {
   lessonState: LessonMastery;
   /** The five stages to mastery: Theory, Practice, Recall, Mini-capstone and Capstone. */
   stages: Stage[];
+  /** When it became mastered: the last of its first four stages to pass. */
+  masteredAt: Date | null;
   /** Chance of recall today, once mastered. */
   recall: number | null;
   /** When it is next due for review, once mastered. */
@@ -272,22 +302,17 @@ export function conceptDetail(id: string, s: Standing): ConceptDetail | null {
   };
   const lessons = Object.values(LESSONS).filter((l) => lessonOpen(l.id));
   const status = conceptStatus(id, s);
-  const closed = (m: Map<string, Date | null>, key: string) => (m.has(key) ? { passedAt: m.get(key) ?? null } : null);
+  const facts = factsOf(id, s);
   return {
     id,
     title: entry.concept.title,
     subject: subjectOf(place.track, place.module),
     lessonId: entry.lesson.id,
     status,
-    mastered: isMastered(id, s),
+    mastered: ideaMastered(facts),
     lessonState: lessonState(entry.lesson.id, s),
-    stages: ladder({
-      taught: lessonDone(id, s),
-      practisedAt: s.progress.get(id)?.masteredAt ?? null,
-      recall: s.recalls.get(id) ?? NO_RECALL,
-      mini: closed(s.closing.modules, place.module.id),
-      capstone: closed(s.closing.tracks, place.track.id),
-    }),
+    stages: stages(facts),
+    masteredAt: masteredAt(facts),
     ...memoryOf(s.progress.get(id), s.now),
     lostAt: s.recalls.get(id)?.lostAt ?? null,
     now: s.now,

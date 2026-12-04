@@ -100,7 +100,7 @@ export type LessonPractice =
   | {
       kind: "start";
       done: boolean;
-      /** Incomplete, complete once every question in it is right, mastered once every idea it teaches is. */
+      /** Incomplete, complete once every question in it is right, mastered while every idea it teaches is. */
       state: LessonMastery;
       /** How many questions the lesson's own set will hold, besides the reviews. */
       count: number;
@@ -110,7 +110,7 @@ export type LessonPractice =
   | {
       kind: "set";
       setId: string;
-      /** Incomplete, complete once every question in it is right, mastered once every idea it teaches is. */
+      /** Incomplete, complete once every question in it is right, mastered while every idea it teaches is. */
       state: LessonMastery;
       /** The lesson's own set, whose answers complete the lesson, rather than practice after it. */
       own: boolean;
