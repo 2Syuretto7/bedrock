@@ -73,6 +73,11 @@ const MATHS: Module[] = modules(
     "Geometry and trigonometry",
     "Sequences and series",
     "Counting and chance",
+    // When Maths 9 is written, bring over Axiom's logic tools with it, which
+    // Bedrock does not have yet: truth tables, the validity check and the
+    // Fitch-style proof checker (Axiom's lib/assess/logic/, with their
+    // truth-table, validity and proof-editor inputs), and its argument and
+    // objection kinds of written answer, each with its rubric.
     "Logic and first proofs",
   ],
   { 1: "parallel", 2: "parallel", 3: "parallel", 4: "parallel", 5: "spiral" },

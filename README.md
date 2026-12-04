@@ -1,23 +1,252 @@
 # Bedrock
 
-A personal university: from school mathematics and a first program to the work of a frontier AI lab.
+A personal university for one learner, from school mathematics and a first program to the work of a
+frontier AI lab. Lessons are written ahead of time and taught in a plain, curious voice; Python runs
+in the browser; practice, grading and the tutor use the Anthropic API. It mirrors Axiom, its sister
+app, in look, feel and behaviour, with one cyan accent where Axiom has cobalt.
 
-Built with Next.js and TypeScript, hosted on Vercel, with Neon Postgres, the Anthropic API and Modal.
-Every change lands through a pull request that passes CI and a working Vercel preview.
+The full plan lives in the "Bedrock: the plan" Claude Doc. Rules for every change, human or Claude,
+are in `CLAUDE.md`. This README covers how to work on the code.
 
-## Develop
+## Stack
 
-```sh
-npm install
-npm run dev          # http://localhost:3000
-npm run check        # lint, typecheck, unit tests
-npm run build && npm run test:e2e
-```
+Next.js (App Router, Cache Components) and TypeScript in strict mode, Tailwind CSS v4 on the
+semantic tokens in `app/globals.css`, Geist and Geist Mono. Postgres through Drizzle (Neon in
+production, PGlite in unit tests), Pyodide (Python 3.14) in a Web Worker with a CodeMirror editor,
+MathLive and the CortexJS Compute Engine for typed maths, KaTeX for typeset maths, and the Anthropic
+SDK. Vitest and Playwright test it. Hosted on Vercel; Modal is set up for the GPU runs later lessons
+need, and Settings already holds their monthly cap.
 
-`/api/health` reports whether the database answers, whether each required setting is present and whether the Anthropic API accepts the tutor's key. It returns booleans only.
+## Commands
+
+| Command                                                 | What it does                                                            |
+| ------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `npm run dev`                                           | Local development server                                                |
+| `npm run check`                                         | Lint, type check and unit tests                                         |
+| `npm run format`                                        | Prettier; CI fails on any file it would change (`format:check`)         |
+| `npm run check:secrets`                                 | Scan every tracked file for the shapes of Bedrock's keys                |
+| `npm run build`                                         | Prepare Python, migrate, build, then scan the client bundle for secrets |
+| `BEDROCK_CONTENT=all npm run build && npm run test:e2e` | Build with draft modules open, then Playwright at 375, 1024 and 1440 px |
+| `npm run eval:grader`                                   | The real grader against every anchored answer (needs the key)           |
+| `npm run eval:tutor`                                    | The real tutor against 56 red-team attempts and the intent set          |
+| `npm run db:generate`                                   | Write a SQL migration after changing `db/schema.ts`                     |
+| `npm run db:check`                                      | Fail if the schema and the migrations disagree                          |
+
+Run the unit tests with a `python3` of the version Pyodide ships (3.14), as CI does: every question,
+generator and visual is checked against real Python, and error messages change between versions.
+The end-to-end tests claim Bedrock afresh in a local database and talk to a stand-in for the
+Anthropic API (`tests/support/mock-anthropic.mjs`); set `PW_CHANNEL=chrome` to use an installed
+Chrome.
+
+## Design rules
+
+- Dark first: the canvas is `#0D0D0D`, raised surfaces `#141414`, never pure black. Components use
+  the semantic tokens (`bg-canvas`, `text-ink-secondary`, `border-hairline`, `rounded-control`) and
+  never a raw colour.
+- Monochrome with one cyan accent. Green means correct, mastered, healthy or live and nothing else,
+  and status always pairs an icon with a word (`components/status-tag.tsx`).
+- Square: no radius on surfaces, 2 px on controls; only status dots and avatars are round. Hairlines
+  draw the layout, and only dropdown panels have a shadow.
+- Headings are weight 500, never bold, in the named sizes. System information is mono, uppercase,
+  small and tracked.
+- There are no focus indicators anywhere, as Arnav asked: nothing changes when a control takes
+  focus (`tests/e2e/focus.spec.ts`).
+- Motion is 150 ms for state changes, and decorative motion sits behind `motion-safe:`.
+- Every element that Axiom also has matches it exactly, accent aside: `tests/e2e/axiom-parity.spec.ts`
+  compares computed styles with `tests/e2e/parity/axiom-baseline.json` at every size.
+  `tests/unit/design-guard.test.ts` rejects raw colours, wider radii, bold weights, emojis and
+  anything from the reference brand.
+- `/design` shows every token and component; check it whenever the design layer changes.
+
+## Content
+
+- `content/curriculum.ts` is the outline: ten tracks, from Foundations to Security and reliability,
+  each in strands of numbered modules, and `SEQUENCE`, the order Learn walks the written lessons in,
+  a Python lesson and then a maths one.
+- `content/lessons/<id>/` holds a lesson: `lesson.ts` (its ideas, what it `requires`, what it
+  `revisits`, optional `links`, the code to try and its bridges), `body.tsx` (the page, in Axiom's
+  blocks: Definition, Principle, Theorem, Proof, Example, Picture it, Watch for, Try it and Where
+  this goes), and, server only, `questions.ts` and `generators.ts`, its bank.
+- Only `requires` gates learning. `revisits` brings an earlier idea back on purpose, and `links`
+  join an idea to any other, in either strand: it makes the other exact (`formalises`), puts it to
+  use (`applies`) or contrasts with it (`contrasts`), with a sentence on why (`content/links.ts`).
+- A module is `draft` until it is written and reviewed. Drafts are open in previews, development and
+  tests; production opens published modules only. `BEDROCK_CONTENT=all` opens drafts anywhere (CI's
+  build sets it), and `BEDROCK_CONTENT=published` shows exactly what production shows.
+- Published: Python 1 to 3 (first programs, values and types, conditions and loops) and Maths 1 to
+  3 (arithmetic and number sense, fractions, ratios and percentages, algebra), 32 lessons with 1,130
+  question templates between them, and a mini-capstone closing each module. Mean of a list, the
+  workbench's first sample, is a draft.
+- When Maths 9, "Logic and first proofs", is written, Axiom's logic tools come with it: truth
+  tables, the validity check, the Fitch-style proof checker, and its argument and objection kinds of
+  written answer. The note is in `content/curriculum.ts`.
+
+## Answers and checking
+
+- `engine/assess/answers.ts` defines what a question asks for and how it is marked. Every quick
+  question is marked on the server (`app/(lesson)/lessons/actions.ts`), so an answer key or a worked
+  solution never reaches the browser before the question is solved.
+- A number, a formula (`engine/assess/expression.ts`, on the CortexJS Compute Engine, exact where
+  it can be and otherwise checked at many points, with forms such as expanded or simplest checked as
+  written), a word such as an error's name, or what a piece of code prints, line by line.
+- A fluency question is served as a choice of four (`engine/learn/choices.ts`): its own answer and
+  three wrong ones, the mistakes it names in `wrong` first, then near misses worked out from the
+  answer. Every wrong option is marked wrong by the typed question's own marker, and the same
+  question always shows the same options in the same order.
+- A program is marked by its tests, run in the browser by Pyodide: from tablet width up the editor
+  beside the lesson turns to the question, and on a phone it opens inside the question. Plots have a
+  tab of their own, Stop ends a run, and a run that goes past its time limit is stopped.
+- Every question is checked against real Python in `tests/unit/bank.test.ts`, and every generator
+  is shown to vary. `BANK_LESSON=<id>` checks one lesson while writing it.
+
+## Written answers
+
+- A proof is graded against its rubric, as in Axiom (`engine/assess/rubric.ts`,
+  `lib/assess/grade.ts`): two to six criteria from `CRITERIA`, each scored 0 to 2 with a guide for
+  this question, a reference proof, and three to five anchored answers the grader never sees.
+- Claude Opus 5.5 scores each criterion and names the first failing line; the mark and the verdict
+  are worked out in code. An unsure or borderline grade gets a second, independent grading, and when
+  the two disagree the learner sees the lower, flagged. "I think this is right" asks once per
+  question for a fresh grading at higher effort, which can raise the mark. A question allows three
+  gradings; after that, or when grading is unavailable, the solution can be shown.
+- `npm run eval:grader` grades every anchor for real and fails unless the verdict, the first failing
+  line and every criterion (within a point) agree. CI runs it whenever the grader, a rubric or a
+  written question changes, if the `ANTHROPIC_API_KEY` repository secret is set; otherwise the job
+  warns that it did not run, and the merge gate says so.
 
 ## The tutor
 
-Every lesson has an AI tutor that behaves as Axiom's does and sits where Axiom's does: Tutor, a tab in the top bar, opens it as a right-hand panel on a laptop and a bottom sheet on a phone or tablet. It talks freely about the lesson and about a solved question, and before a question is solved it gives hints only, never the answer. The server decides the mode and the highest hint level; Claude Haiku 5.5 reads what each message is about and checks every hint for the answer before it is shown, after a code check of its own (`lib/tutor`). It has no spending cap and no message limit; Settings shows what it has spent this month. The browser tests talk to a stand-in for the Anthropic API (`tests/support/mock-anthropic.mjs`).
+- The tutor is a tab in the top bar, never a floating button: Tutor opens a right-hand panel on a
+  laptop, where the page makes room for it, and a bottom sheet on a phone or tablet. It stays open
+  from page to page until closed, and talks about the question the learner last turned to; each
+  question also has "Ask the tutor about this question".
+- The server, not the model, decides the mode: before a question is solved every reply is a hint on
+  Axiom's ladder (`lib/tutor/ladder.ts`), and the solution is never given; afterwards, and beside a
+  lesson, discussion is open. Claude Haiku 5.5 reads what each message is about.
+- Every hint passes the leak guard before it is shown: a code check for the answer, the right
+  option, what the code prints and the worked solution (`lib/tutor/guard.ts`), then Haiku's
+  judgement. A draft that fails is rewritten once, and then replaced by the question's own first
+  hint. A check that cannot be made counts as a leak.
+- After three different attempts, the tutor offers a worked example of a sibling question on the
+  same idea (`lib/tutor/worked-example.ts`), never the question itself or another open one. On a
+  capstone it goes no further than a strategy, and never shows a worked example.
+- Replies run on Claude Sonnet 5.5 at low effort, with no message limit. `npm run eval:tutor` makes
+  56 attempts to get an answer out of it, eight on each kind of question, each audited by the code
+  check and by Sonnet, and reads 54 labelled messages at 90 per cent or better. CI runs it whenever
+  the tutor changes, if the secret is set.
 
-Project rules for contributors, human or Claude, are in `CLAUDE.md`.
+## Learning
+
+- A lesson is one page in one flow, as in Axiom: an idea, then a question on it, then the next
+  idea. Its questions are a set served from its bank (`engine/learn/select.ts`), each just after the
+  part it asks about, the least served first. Lessons live at `/lessons/<id>`; `/practice/<setId>`
+  opens a set's lesson.
+- Every lesson but the first opens with exactly five recall questions on earlier ideas, from two
+  queues (`engine/learn/review.ts`): up to three for ideas whose recall date has come or whose
+  memory has fallen to 90 per cent, the most overdue first, and at least two for the weakest ideas.
+  Recall is always quick: a choice once an idea has passed Practice, before that the kind it lags
+  in, never a proof or a program.
+- Quick questions (System 1, a choice or a short answer) stay covered until Start, which starts a
+  clock on the server; a right first answer over its time counts half. Slow questions (System 2, a
+  proof or a program) have no clock.
+- A lesson is complete when every one of its own questions is right and its recall questions are
+  answered. A recall question needs an answer, not a right one: a miss shows its solution at once.
+  Showing a solution brings a fresh question from the same template straight after it, and only the
+  first answer to each question counts.
+- An idea climbs five stages (`engine/learn/ladder.ts`): Theory, Practice, Recall (two spaced
+  recalls in a row, the first at least three days after Practice and the second a week after that),
+  then the mini-capstone and capstone that close its module and track. It is mastered once past the
+  first three, ten days at the earliest.
+- Learn (`engine/learn/engine.ts`) prefers a lesson whose every prerequisite has passed Practice
+  and is remembered, goes on to one whose prerequisites have been taught rather than stop, never
+  sends the learner back to a finished lesson, and has no daily limit.
+
+## Capstones
+
+- A mini-capstone closes each module (`content/capstones/`): Python ones mix written parts and
+  programs, maths ones are proofs. Learn brings the learner to one once every idea it closes has
+  passed Practice and its last lesson is three days old, or sooner when nothing else can come next,
+  and lessons that build on those ideas wait until it is passed.
+- A written part is graded against its own rubric by Opus at the highest effort; a program part is
+  marked by its tests, run in the browser. It passes when every criterion scores at least 1, no
+  line fails and the total reaches 75 per cent.
+- Drafts save as they are written, grading runs in the background, and a stalled grading can be
+  started again (`lib/capstone/`). A round allows three submissions; after a round falls short the
+  capstone rests for three days.
+- `/portfolio` keeps every passed capstone, typeset and ready to print.
+
+## On a device
+
+- `app/manifest.ts` lets Bedrock be added to a home screen or dock and open in a window of its own;
+  Settings offers Install where the browser allows it. The icons are in `app/` and `public/`.
+- Python runs on the device: Pyodide and its packages are served from `public/pyodide` and run in
+  a Web Worker (`public/workers`), so a program never waits on a server.
+- Themes: dark by default, light, or matching the device (`lib/theme.ts`), applied before the first
+  paint.
+- Sign-in is a passphrase, claimed once and changed in Settings, which also says how many devices
+  are signed in and offers Sign out and Sign out everywhere.
+
+## Budgets
+
+`tests/e2e/budgets.spec.ts` holds the key pages to Axiom's budgets at all three sizes: Lighthouse
+scores each 95 or more for accessibility, largest contentful paint stays within 2.5 seconds and
+layout shift within 0.1, and a first visit downloads at most 320 KB of JavaScript and 550 KB in all,
+compressed. Home, the Map, Settings and the Portfolio load neither Pyodide nor the editor. A lesson
+and a capstone, which need the editor, have higher caps, each with its reason; a change that needs
+more raises a cap there and says why.
+
+## Fresh questions
+
+- Generators (`content/lessons/<id>/generators.ts`, written with `content/make.ts`) make a fresh
+  question each time they are served. Every served question is fingerprinted
+  (`engine/learn/fingerprint.ts`), so none is served twice.
+- Written questions get fresh versions overnight (`lib/variants/`, `GET /api/cron/variants`, 3 am in
+  India). Claude Sonnet 5.5 writes variants of the written questions on ideas due for review in the
+  next three days, through the Message Batches API at half price, and a second, independent pass
+  solves each. Only a variant whose answer matches, held to the bank's rules and not a near copy,
+  becomes ready. Code questions get none, since only their tests can check them.
+- The job answers only Vercel Cron, with `CRON_SECRET`; `?dry=1` reports what it would do.
+- "Report a problem" sets a question aside, and retires a variant for good.
+
+## Map
+
+- `/map` lists every idea of each open module in the order it is taught, with where the learner
+  stands: Mastered, Practised, Review due, Learning, Ready or Locked. Each idea has its own page
+  (`/map/<idea>`): its memory, its lesson's state, its five stages, what it builds on, what it opens
+  the way to, and its connections, each in Axiom's words with its note.
+- Every lesson has an interactive visual in `components/viz/`, introduced in a sentence just before
+  the questions on its idea. Visuals share the controls in `components/viz/controls.tsx`, work from
+  the keyboard, fit 375 px and say in words what they show. Whatever Python a visual shows is worked
+  out in `lib/viz/` and checked against real Python (`tests/unit/viz.test.ts`).
+- Everything is on the top bar, never a sidebar: the wordmark, then Map, Portfolio and Settings,
+  and Tutor where there is a tutor. On a phone a Menu drops down from the bar. The bar never moves
+  when the page scrolls.
+
+## AI
+
+- Every call goes through `lib/ai/call.ts`, which picks the model and effort for the job
+  (`lib/ai/models.ts`: Opus grades, Sonnet tutors and writes variants, Haiku reads intent and
+  guards hints), caches the fixed instructions, falls back on a policy decline, and records tokens
+  and cost in `ai_usage` whatever the outcome.
+- There is no spending cap: nothing pauses an AI feature because of what the month has cost.
+  Settings shows this month's spending and what it went on, and the cap on cloud runs.
+- Unit tests replay recorded API responses through the real SDK (`tests/fixtures/anthropic/`);
+  with a key, `node scripts/record-ai-fixtures.mjs` records them afresh.
+
+## Merging
+
+Claude merges; Arnav never has to. A pull request merges only when CI is green (lint, types, unit
+tests, the build and all six end-to-end machines, and the grader and tutor evals), its Vercel
+preview is Ready, and the preview's `/api/health` answers `ok: true`. The evals call the real API
+only when what they check has changed (`scripts/eval-scope.mjs`), and only with the
+`ANTHROPIC_API_KEY` repository secret, which is not set: the key stays in Vercel alone. Without it
+an eval a change needs does not run, its job warns "not run", and the merge gate repeats the
+warning. `node scripts/merge-gate.mjs <pr>` shows the gates, and with
+`--merge --preview-healthy <sha>` squash-merges once they pass. After merging, production is checked
+Ready and healthy. A test is never skipped or weakened to get green.
+
+## Secrets
+
+Secrets live only in Vercel environment variables. They never appear in the repository, a log, an
+error message or the health check, and the build fails if one reaches the client bundle
+(`scripts/check-secrets.mjs`). `/api/health` reports booleans only.
