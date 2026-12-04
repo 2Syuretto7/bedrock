@@ -22,7 +22,7 @@ export const python3: CapstoneSpec = {
     "py.nested-loops",
     "py.loop-counting",
   ],
-  minutes: 75,
+  minutes: 60,
   dek: "Price electricity in slabs, count the months to a savings goal, read a sensor that misses readings, and find the number with the most divisors.",
   brief: [
     "This mini-capstone closes Python 3. It asks you to write, unaided, four small programs that use what the module taught: choosing a path with if, elif and else, repeating with while and for, counting with range, skipping with continue, stopping early with break, searching, and loops inside loops.",
@@ -33,7 +33,7 @@ export const python3: CapstoneSpec = {
       "3. **A sensor with gaps.** continue to skip what is missing, a running total, the best so far, and break at the first match.",
       "4. **The most divisors.** A loop inside a loop, and a count of how many times the inner one ran.",
     ].join("\n"),
-    "Set aside about an hour and a quarter. Your programs save as you write, so you can leave and come back. Each part shows the tests it must pass, and **Run tests** runs them as often as you like.",
+    "Set aside about an hour. Your programs save as you write, so you can leave and come back. Each part shows the tests it must pass, and **Run tests** runs them as often as you like.",
     "**How it is marked.** When you submit, every program's tests run once more on the code you submit. A part passes when all its tests pass, and the capstone passes when every part does.",
     "**If it does not pass yet.** You see which tests failed, part by part, and you can revise and submit again, up to two times. The ideas behind a program that fell short go back into review either way, so Learn helps you make them solid.",
     "**Help.** The tutor gives hints only. It can point you to the idea that matters or suggest an approach, and it never writes any of your code.",

@@ -14,6 +14,7 @@ import { CRITERIA } from "@/engine/assess/rubric";
 import { DEFAULT_TIME_ZONE } from "@/engine/learn/time";
 import { partFeedback, TESTS_CRITERION } from "@/lib/capstone/grade";
 import { capstoneEyebrow } from "@/lib/capstone/label";
+import { mayBegin, notYetPractised } from "@/lib/capstone/open";
 import { capstoneState } from "@/lib/capstone/store";
 import { db } from "@/lib/db";
 import { conceptTitles, openCapstone } from "@/lib/learn/graph";
@@ -64,8 +65,8 @@ async function Work({ capstone }: { capstone: CapstoneSpec }) {
         timeZone: settings.timeZone ?? DEFAULT_TIME_ZONE,
       }).format(state.restUntil)
     : null;
-  const notYet = capstone.closes.filter((id) => !progress.get(id)?.masteredAt);
-  const locked = state.status === "new" && notYet.length > 0;
+  const notYet = notYetPractised(capstone, progress);
+  const locked = state.status === "new" && !(await mayBegin(store, capstone, progress));
   const writing = state.status === "new" || state.status === "writing";
 
   if (locked) {

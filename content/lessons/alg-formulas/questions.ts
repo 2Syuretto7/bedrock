@@ -276,6 +276,81 @@ print(count)
     check: "min(x for x in range(-100, 100) if 5 <= 3 - 2*x < 11)",
   }),
   written({
+    id: "rf-proof",
+    concept: "alg.rearrange",
+    mode: "reasoning",
+    difficulty: 1,
+    slot: "rf-twice",
+    ...proof("Let $x \\neq 1$ and $y = \\frac{x}{x - 1}$. Prove that $y$ is never $1$, and that $x = \\frac{y}{y - 1}$.", {
+      rubric: [
+        {
+          criterion: "strategy",
+          guide: "Clears the fraction by multiplying both sides by $x - 1$, gathers the terms in $x$ on one side and takes $x$ out as a factor, reaching $x(y - 1) = y$.",
+          concepts: ["alg.rearrange", "alg.factorise"],
+        },
+        {
+          criterion: "justified",
+          guide: "Says why multiplying by $x - 1$ is allowed ($x \\neq 1$, so it is not zero), and why dividing by $y - 1$ is ($y \\neq 1$); each step does the same to both sides, and the expansion is right.",
+          concepts: ["alg.rearrange", "alg.expand"],
+        },
+        {
+          criterion: "cases",
+          guide: "Deals with $y = 1$ before dividing: then $x(y - 1) = y$ would read $0 = 1$, which is false, so $y$ is never $1$. Dividing by $y - 1$ with no word on it scores 0.",
+        },
+        {
+          criterion: "conclusion",
+          guide: "States both results: $y$ is never $1$, and $x = \\frac{y}{y - 1}$.",
+        },
+      ],
+      solution: [
+        "Multiply both sides of $y = \\frac{x}{x - 1}$ by $x - 1$, which is not zero since $x \\neq 1$: $y(x - 1) = x$.",
+        "Expanding, $xy - y = x$. Taking $x$ from both sides and adding $y$ to both, $xy - x = y$.",
+        "Taking out the common factor $x$: $x(y - 1) = y$.",
+        "If $y = 1$, this reads $x \\times 0 = 1$, that is $0 = 1$, which is false. So $y$ is never $1$.",
+        "So $y - 1 \\neq 0$, and dividing both sides by it gives $x = \\frac{y}{y - 1}$.",
+      ].join("\n"),
+      anchors: [
+        {
+          label: "complete",
+          answer: [
+            "Multiply by $x - 1$, which is not zero: $xy - y = x$.",
+            "So $xy - x = y$, and $x(y - 1) = y$.",
+            "If $y = 1$ this says $0 = 1$, impossible, so $y \\neq 1$.",
+            "Dividing by $y - 1$, which is not zero, $x = \\frac{y}{y - 1}$.",
+          ].join("\n"),
+          scores: { strategy: 2, justified: 2, cases: 2, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "divides without asking",
+          answer: ["$y(x - 1) = x$, so $xy - x = y$ and $x(y - 1) = y$.", "So $x = \\frac{y}{y - 1}$."].join("\n"),
+          scores: { strategy: 2, justified: 1, cases: 0, conclusion: 1 },
+          failsAt: 2,
+          failure: "missing-case",
+        },
+        {
+          label: "one example",
+          answer: "Take $x = 3$: $y = \\frac{3}{2}$, and $\\frac{y}{y - 1} = 3$.\nSo $x = \\frac{y}{y - 1}$ always, and $y$ is never $1$.",
+          scores: { strategy: 0, justified: 0, cases: 0, conclusion: 1 },
+          failsAt: 2,
+          failure: "quantifier-slip",
+        },
+        {
+          label: "expands wrongly",
+          answer: "$y(x - 1) = x$ gives $xy - 1 = x$.\nSo $x(y - 1) = 1$ and $x = \\frac{1}{y - 1}$.",
+          scores: { strategy: 1, justified: 0, cases: 0, conclusion: 0 },
+          failsAt: 1,
+          failure: "unjustified-step",
+        },
+      ],
+      hints: [
+        "What can you multiply both sides by to clear the fraction, and why is that allowed?",
+        "Gather the terms with x on one side, then take x out as a factor.",
+        "Before dividing, ask what happens when y − 1 is zero.",
+      ],
+    }),
+  }),
+  written({
     id: "in-proof",
     concept: "alg.inequalities",
     mode: "reasoning",

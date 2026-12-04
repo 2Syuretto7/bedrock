@@ -13,7 +13,7 @@ import { CAPSTONES, capstoneSpec } from "@/content/capstones";
 import { isCodePart, type CapstoneSpec, type CodePart, type WrittenPart } from "@/content/capstones/types";
 import { allModules } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
-import { capstoneSubmissions, conceptState } from "@/db/schema";
+import { capstoneSubmissions, conceptState, lessonProgress } from "@/db/schema";
 import { CRITERIA, FAILURE_KINDS, GENRES, numberLines, rubricVerdict } from "@/engine/assess/rubric";
 import { decide } from "@/engine/learn/engine";
 import { MODELS, ROUTES } from "@/lib/ai/models";
@@ -32,6 +32,7 @@ import {
   type PartGrade,
 } from "@/lib/capstone/grade";
 import { capstoneEyebrow } from "@/lib/capstone/label";
+import { mayBegin, notYetPractised } from "@/lib/capstone/open";
 import { runGrading } from "@/lib/capstone/run";
 import { STALLED_AFTER_MS, stateOf, type Answers, type Submission } from "@/lib/capstone/state";
 import { cleanRuns, STOPPED, testNames } from "@/lib/capstone/tests";
@@ -594,5 +595,54 @@ describe("where the learner stands", () => {
 
   it("is passed for good once any submission passes", () => {
     expect(stateOf([sub(1, "graded", { feedback: { passed: true } })], t0).status).toBe("passed");
+  });
+});
+
+describe("opening a capstone", () => {
+  const t0 = new Date("2026-12-02T09:00:00Z");
+  const idea = (conceptId: string, practised: boolean) => ({
+    conceptId,
+    fluencyTheta: 2,
+    reasoningTheta: 2,
+    fluencyAttempts: 8,
+    reasoningAttempts: 6,
+    stability: 20,
+    difficulty: 5,
+    lastReviewedAt: t0,
+    dueAt: new Date(t0.getTime() + 20 * DAY),
+    masteredAt: practised ? t0 : null,
+  });
+
+  it("opens once every idea it closes has passed Practice, or when Learn brings the learner to it because no lesson can come next", async () => {
+    const { db, close } = await freshDatabase();
+    try {
+      const python3 = capstoneSpec("python-3")!;
+      const [slipped] = python3.closes;
+      // Every lesson learnt and every capstone before it passed: only Python 3's and Maths 3's remain.
+      const now = new Date(t0.getTime() + DAY);
+      await db.insert(lessonProgress).values(Object.keys(LESSONS).map((lessonId) => ({ lessonId, status: "completed" as const, startedAt: t0, completedAt: t0 })));
+      await db.insert(conceptState).values(BANK.map((t) => t.concept).filter((c, i, all) => all.indexOf(c) === i).map((c) => idea(c, c !== slipped)));
+      await db.insert(capstoneSubmissions).values(
+        CAPSTONES.filter((c) => !["python-3", "maths-3"].includes(c.id)).map((c) => ({
+          capstoneId: c.id,
+          draft: 1,
+          status: "graded" as const,
+          feedback: { passed: true },
+          gradedAt: t0,
+        })),
+      );
+      const progress = await loadProgress(db);
+      expect(notYetPractised(python3, progress)).toEqual([slipped]);
+      // Maths 3 has every idea past Practice: it comes first, and Python 3 waits.
+      expect(decide(buildGraph(), await loadSnapshot(db, now))).toMatchObject({ action: "milestone", capstoneId: "maths-3" });
+      expect(await mayBegin(db, capstoneSpec("maths-3")!, progress, now)).toBe(true);
+      expect(await mayBegin(db, python3, progress, now)).toBe(false);
+      // Once Maths 3 is passed, nothing else can come next: Learn brings the learner to Python 3, and it opens.
+      await db.insert(capstoneSubmissions).values({ capstoneId: "maths-3", draft: 1, status: "graded", feedback: { passed: true }, gradedAt: now });
+      expect(decide(buildGraph(), await loadSnapshot(db, now))).toMatchObject({ action: "milestone", capstoneId: "python-3" });
+      expect(await mayBegin(db, python3, progress, now)).toBe(true);
+    } finally {
+      await close();
+    }
   });
 });
