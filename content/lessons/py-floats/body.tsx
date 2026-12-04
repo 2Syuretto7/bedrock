@@ -1,4 +1,4 @@
-import { Definition, Example, Gap, Interactive, Picture, Table } from "@/components/lesson/blocks";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Proof, Table, Theorem } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Tex } from "@/components/maths/tex";
@@ -37,6 +37,30 @@ export default function Body() {
         ever makes it exactly. Its binary digits go on for ever, <Code>0.000110011001100...</Code>, just as{" "}
         <Tex>{"\\tfrac{1}{3}"}</Tex> is 0.333... in decimal. Something has to give.
       </p>
+      <Theorem name="A tenth in binary">
+        <p>
+          <Tex>{"\\tfrac{1}{10}"}</Tex> has no finite binary form.
+        </p>
+      </Theorem>
+      <Proof>
+        <p>
+          A binary form with <Tex>{"n"}</Tex> places after the point is a whole number of{" "}
+          <Tex>{"\\tfrac{1}{2^n}"}</Tex>s, say <Tex>{"\\tfrac{k}{2^n}"}</Tex>. If{" "}
+          <Tex>{"\\tfrac{1}{10} = \\tfrac{k}{2^n}"}</Tex>, then <Tex>{"2^n = 10k"}</Tex>, so 5 divides{" "}
+          <Tex>{"2^n"}</Tex>. But the only prime factor of <Tex>{"2^n"}</Tex> is 2, and a number has only one prime
+          factorisation, so 5 does not divide it. So no finite binary form equals <Tex>{"\\tfrac{1}{10}"}</Tex>.
+        </p>
+      </Proof>
+      <Check>
+        <p>Which of 0.875, 0.4 and 0.0625 can a float store exactly?</p>
+        <Answer>
+          <p>
+            0.875 and 0.0625. As fractions in simplest form they are <Tex>{"\\tfrac{7}{8}"}</Tex> and{" "}
+            <Tex>{"\\tfrac{1}{16}"}</Tex>, with powers of 2 below. 0.4 is <Tex>{"\\tfrac{2}{5}"}</Tex>, and the 5 makes
+            its binary digits go on for ever.
+          </p>
+        </Answer>
+      </Check>
       <Definition term="Float">
         <p>
           A float stores a number as scientific notation in base 2: a whole number of 53 binary digits, times a power
@@ -81,6 +105,20 @@ export default function Body() {
           <Code>math.isclose(a, b, rel_tol=1e-6)</Code> for agreement to about six significant figures.
         </p>
       </Definition>
+      <Check>
+        <p>What does this program print?</p>
+        <CodeBlock>{`import math
+
+print(math.isclose(1e10, 1e10 + 1))
+print(abs(1e10 - (1e10 + 1)) < 1e-9)`}</CodeBlock>
+        <Answer>
+          <p>
+            <Code>True</Code>, then <Code>False</Code>. The two numbers differ by 1, which is a ten-billionth of their
+            size, so they agree well within <Code>isclose</Code>&apos;s billionth. The fixed gap of{" "}
+            <Code>1e-9</Code> asks them to agree to nine places after the point, which numbers this size cannot do.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="fl-isclose" />
       <Gap>
         <p>
@@ -125,12 +163,17 @@ print(third + third + third)        # 1`}</CodeBlock>
       <h2 className="text-h4">Write it</h2>
       <Slot id="fl-fix-balance" />
 
-      <h2 className="text-h4">What this opens</h2>
-      <p>
-        You now know what a float is, why it drifts, and how to compare and avoid it. The numerical methods module
-        will go much further, into how errors grow through a long calculation and why 16-bit training needs care. Next
-        in maths: adding, multiplying and dividing fractions, and <Code>Fraction</Code> can check every answer.
-      </p>
+      <Next>
+        <p>
+          <strong className="font-medium">Arithmetic with fractions.</strong> Next in maths: adding, multiplying and
+          dividing fractions, and <Code>Fraction</Code> can check every answer.
+        </p>
+        <p>
+          <strong className="font-medium">Numerical methods.</strong> You now know what a float is, why it drifts, and
+          how to compare and avoid it. The numerical methods module goes much further, into how errors grow through a
+          long calculation and why 16-bit training needs care.
+        </p>
+      </Next>
     </>
   );
 }

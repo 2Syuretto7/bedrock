@@ -1,4 +1,4 @@
-import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Proof, Theorem } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
@@ -94,10 +94,28 @@ export default function Body() {
       <p>
         To test whether a number <Tex>{"n"}</Tex> is prime, you do not need to try every number below it. If{" "}
         <Tex>{"n = a \\times b"}</Tex>, then <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex> cannot both be bigger than{" "}
-        <Tex>{"\\sqrt{n}"}</Tex>, since then their product would be bigger than <Tex>{"n"}</Tex>. So if{" "}
-        <Tex>{"n"}</Tex> has any divisor, it has one no bigger than <Tex>{"\\sqrt{n}"}</Tex>, and it is enough to try
-        the primes up to there.
+        <Tex>{"\\sqrt{n}"}</Tex>, since then their product would be bigger than <Tex>{"n"}</Tex>.
       </p>
+      <Theorem name="Testing for primes">
+        <p>
+          If a whole number <Tex>{"n"}</Tex> is composite, its smallest divisor greater than 1 is a prime no bigger
+          than <Tex>{"\\sqrt{n}"}</Tex>. So to test <Tex>{"n"}</Tex>, it is enough to try the primes up to{" "}
+          <Tex>{"\\sqrt{n}"}</Tex>.
+        </p>
+      </Theorem>
+      <Proof>
+        <p>
+          Let <Tex>{"d"}</Tex> be the smallest divisor of <Tex>{"n"}</Tex> greater than 1. Any divisor of{" "}
+          <Tex>{"d"}</Tex> greater than 1 also divides <Tex>{"n"}</Tex>, so it cannot be smaller than <Tex>{"d"}</Tex>:
+          the only one is <Tex>{"d"}</Tex> itself, and <Tex>{"d"}</Tex> is prime.
+        </p>
+        <p>
+          Since <Tex>{"n"}</Tex> is composite, <Tex>{"d"}</Tex> is smaller than <Tex>{"n"}</Tex>, so{" "}
+          <Tex>{"n = d \\times e"}</Tex> for a whole number <Tex>{"e"}</Tex> greater than 1. That <Tex>{"e"}</Tex>{" "}
+          divides <Tex>{"n"}</Tex> too, so <Tex>{"e \\ge d"}</Tex>. Then{" "}
+          <Tex>{"d \\times d \\le d \\times e = n"}</Tex>, so <Tex>{"d \\le \\sqrt{n}"}</Tex>.
+        </p>
+      </Proof>
       <Example name="Is 97 prime?">
         <p>
           <Tex>{"10 \\times 10 = 100"}</Tex> is past 97, so try the primes below 10: 2, 3, 5 and 7. None of them divides
@@ -128,17 +146,27 @@ export default function Body() {
           three 2s, two 3s and one 5.
         </p>
       </Picture>
-      <Definition term="The fundamental theorem of arithmetic">
+      <Theorem name="The fundamental theorem of arithmetic">
         <p>
           Every whole number greater than 1 is a product of primes, and in only one way, apart from the order of the
           factors.
         </p>
-      </Definition>
+      </Theorem>
       <p>
         The splitting argument above proves the first half. The second half, that there is only one way, is harder and
         is proved in the number theory module. It is what makes the primes the atoms of arithmetic: a number&apos;s
         prime factorisation is like a fingerprint, and it tells you everything about which numbers divide it.
       </p>
+      <Check>
+        <p>Write 84 as a product of primes.</p>
+        <Answer>
+          <p>
+            <Tex>{"84 = 2^2 \\times 3 \\times 7"}</Tex>. One tree: <Tex>{"84 = 4 \\times 21"}</Tex>, then{" "}
+            <Tex>{"4 = 2 \\times 2"}</Tex> and <Tex>{"21 = 3 \\times 7"}</Tex>. Any other first split ends in the
+            same primes.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="pr-largest-factor" />
       <p>
         Here is the fingerprint at work. Every divisor of <Tex>{"72 = 2^3 \\times 3^2"}</Tex> is built from the same
@@ -153,7 +181,10 @@ export default function Body() {
         near a billion. Do they stop altogether? Euclid proved that they do not, with an argument that is still one of
         the most admired in mathematics.
       </p>
-      <Definition term="Proof that there are infinitely many primes">
+      <Theorem name="Euclid">
+        <p>There are infinitely many primes.</p>
+      </Theorem>
+      <Proof>
         <p>
           Suppose the primes were a finite list <Tex>{"p_1, p_2, \\ldots, p_k"}</Tex>. Make the number
         </p>
@@ -164,7 +195,7 @@ export default function Body() {
           least one prime factor, and that prime is not on the list. So the list was not all the primes, whatever list
           we started with.
         </p>
-      </Definition>
+      </Proof>
       <Slot id="pr-euclid-number" />
       <Gap>
         <p>
@@ -206,6 +237,17 @@ export default function Body() {
         </TexBlock>
         <p>The last remainder before 0 is 120, as before, in four divisions and with no factorising.</p>
       </Example>
+      <Check>
+        <p>
+          Find <Tex>{"\\gcd(84, 36)"}</Tex> with Euclid&apos;s algorithm.
+        </p>
+        <Answer>
+          <p>
+            12. <Tex>{"84 = 2 \\times 36 + 12"}</Tex>, then <Tex>{"36 = 3 \\times 12 + 0"}</Tex>. The last remainder
+            before 0 is 12.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="pr-gcd" />
       <p>
         Why does it work? The division theorem gives <Tex>{"a = qb + r"}</Tex>. The whole algorithm rests on one step:
@@ -218,14 +260,22 @@ export default function Body() {
       </p>
       <Slot id="pr-python" />
 
-      <h2 className="text-h4">What this opens</h2>
-      <p>
-        The gap you met here, that multiplying two primes is easy while splitting the product back into them is very
-        hard, is the lock on most of the internet. RSA encryption builds its keys from two primes hundreds of digits
-        long, and its safety rests on nobody being able to factorise their product. Euclid&apos;s algorithm, extended a
-        little, finds the keys. Next in Python: whole programs, built with Python&apos;s library of ready-made tools,
-        where <Code>math.gcd</Code> finds 16:9 for you.
-      </p>
+      <Next>
+        <p>
+          <strong className="font-medium">Whole programs.</strong> Next in Python: whole programs, built with
+          Python&apos;s library of ready-made tools, where <Code>math.gcd</Code> finds 16:9 for you.
+        </p>
+        <p>
+          <strong className="font-medium">Cryptography.</strong> The gap you met here, that multiplying two primes is
+          easy while splitting the product back into them is very hard, is the lock on most of the internet. RSA
+          encryption builds its keys from two primes hundreds of digits long, and Euclid&apos;s algorithm, extended a
+          little, finds the keys.
+        </p>
+        <p>
+          <strong className="font-medium">Number theory.</strong> The number theory module proves the second half of
+          the fundamental theorem: that a number splits into primes in only one way.
+        </p>
+      </Next>
     </>
   );
 }

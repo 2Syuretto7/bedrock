@@ -1,5 +1,5 @@
-import { Definition, Example, Gap, Interactive, Picture, Table } from "@/components/lesson/blocks";
-import { Code } from "@/components/lesson/code-block";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Principle, Table } from "@/components/lesson/blocks";
+import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { LogicTable } from "@/components/viz/logic-table";
@@ -51,6 +51,17 @@ export default function Body() {
           whether it is a multiple of 3.
         </p>
       </Example>
+      <Check>
+        <p>What does this line print?</p>
+        <CodeBlock>{`print(2 ** 10 % 3 == 1)`}</CodeBlock>
+        <Answer>
+          <p>
+            <Code>True</Code>. Arithmetic comes before the comparison, and the power before the remainder:{" "}
+            <Code>2 ** 10</Code> is 1024, which is <Code>341 * 3 + 1</Code>, so <Code>1024 % 3</Code> is 1, and 1 equals
+            1.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="bo-even" />
 
       <h2 className="text-h4">Comparing text</h2>
@@ -106,10 +117,24 @@ export default function Body() {
         exactly that: <Code>{"10 <= x < 20"}</Code> means <Code>{"10 <= x and x < 20"}</Code>.
       </p>
       <Slot id="bo-range" />
-      <p>
-        Like the arithmetic operators, these have an order. Arithmetic comes first, then comparisons, then{" "}
-        <Code>not</Code>, then <Code>and</Code>, and <Code>or</Code> last, just as × comes before +.
-      </p>
+      <p>Like the arithmetic operators, these have an order, just as × comes before +.</p>
+      <Principle name="Precedence, with logic">
+        <p>
+          Arithmetic comes first, then comparisons, then <Code>not</Code>, then <Code>and</Code>, and <Code>or</Code>{" "}
+          last.
+        </p>
+      </Principle>
+      <Check>
+        <p>What does this line print?</p>
+        <CodeBlock>{`print(not 3 > 5 and 2 + 2 == 4)`}</CodeBlock>
+        <Answer>
+          <p>
+            <Code>True</Code>. The arithmetic and comparisons go first: <Code>3 {">"} 5</Code> is False and{" "}
+            <Code>2 + 2 == 4</Code> is True. Then <Code>not</Code> turns the False into True, and{" "}
+            <Code>True and True</Code> is True.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="bo-precedence" />
       <p>
         Python also stops as soon as it knows the answer. If the left of an <Code>and</Code> is False, the whole is
@@ -137,13 +162,18 @@ export default function Body() {
       <h2 className="text-h4">Write it</h2>
       <Slot id="bo-fix-vote" />
 
-      <h2 className="text-h4">What this opens</h2>
-      <p>
-        Comparisons and bools are the raw material of every decision a program makes. In Python 3, <Code>if</Code>{" "}
-        runs code only when a bool is True and <Code>while</Code> repeats code for as long as one is, and the logic you
-        practised here goes straight into them. Next in maths: fractions, where comparing two values turns out to need a
-        little cleverness.
-      </p>
+      <Next>
+        <p>
+          <strong className="font-medium">Fractions.</strong> Next in maths: fractions, where comparing two values
+          turns out to need a little cleverness.
+        </p>
+        <p>
+          <strong className="font-medium">Decisions and loops.</strong> Comparisons and bools are the raw material of
+          every decision a program makes. In Python 3, <Code>if</Code> runs code only when a bool is True and{" "}
+          <Code>while</Code> repeats code for as long as one is, and the logic you practised here goes straight into
+          them.
+        </p>
+      </Next>
     </>
   );
 }

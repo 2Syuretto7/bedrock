@@ -1,4 +1,4 @@
-import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Proof, Theorem } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { BitToggles } from "@/components/viz/bit-toggles";
@@ -62,6 +62,17 @@ export default function Body() {
           after the number: <Tex>{"101_2"}</Tex> is 101 in base two, which is five.
         </p>
       </Definition>
+      <Check>
+        <p>
+          What is <Tex>{"243_5"}</Tex>, the number 243 in base five, in ordinary decimal?
+        </p>
+        <Answer>
+          <p>
+            73. The places in base five are 25, 5 and 1, so{" "}
+            <Tex>{"243_5 = 2 \times 25 + 4 \times 5 + 3 = 50 + 20 + 3 = 73"}</Tex>.
+          </p>
+        </Answer>
+      </Check>
 
       <h2 className="text-h4">Binary</h2>
       <p>
@@ -106,13 +117,35 @@ export default function Body() {
       <p>
         Now the puzzle. How many different patterns can a row of bits make? One bit makes two: 0 and 1. Add a second
         bit, and each of those two patterns can be followed by a 0 or by a 1, so there are four. Every extra bit
-        doubles the count again. So <Tex>{"n"}</Tex> bits make <Tex>{"2^n"}</Tex> patterns, and the same argument
-        shows that <Tex>{"n"}</Tex> digits in base <Tex>{"b"}</Tex> make <Tex>{"b^n"}</Tex>.
+        doubles the count again. The same is true in any base, with &ldquo;doubles&rdquo; replaced by &ldquo;multiplies
+        by the base&rdquo;.
       </p>
+      <Theorem name="How many values fit">
+        <p>
+          A row of <Tex>{"n"}</Tex> digits in base <Tex>{"b"}</Tex> can make <Tex>{"b^n"}</Tex> different patterns, and
+          the largest number it can write is <Tex>{"b^n - 1"}</Tex>.
+        </p>
+      </Theorem>
+      <Proof>
+        <p>
+          One digit can be any of the <Tex>{"b"}</Tex> digits from 0 to <Tex>{"b - 1"}</Tex>: that is{" "}
+          <Tex>{"b"}</Tex> patterns. Every pattern of one more digit is a shorter pattern with a digit added on the
+          left, and that digit can be any of the <Tex>{"b"}</Tex> choices whatever the rest is. So each extra digit
+          multiplies the count by <Tex>{"b"}</Tex>, and <Tex>{"n"}</Tex> digits make{" "}
+          <Tex>{"b \times b \times \cdots \times b = b^n"}</Tex> patterns.
+        </p>
+        <p>
+          The largest number puts the largest digit, <Tex>{"b - 1"}</Tex>, in every place. Add 1 to it. The ones place
+          reaches <Tex>{"b"}</Tex>, which is one bundle of the next size, so it becomes 0 and carries 1 to the left.
+          That place reaches <Tex>{"b"}</Tex> too, and carries again, and so on through all <Tex>{"n"}</Tex> places.
+          What is left is a 1 followed by <Tex>{"n"}</Tex> zeros, which is <Tex>{"b^n"}</Tex>. So the largest number
+          is one less: <Tex>{"b^n - 1"}</Tex>.
+        </p>
+      </Proof>
       <p>
         Eight bits make <Tex>{"2^8 = 256"}</Tex> patterns. Counting starts at 0, which uses up one pattern, so the
-        largest is 255: that is the byte&apos;s limit, and it is the same reason three decimal digits go up to 999 and
-        not 1000. Try it in the bits above.
+        largest is <Tex>{"2^8 - 1 = 255"}</Tex>: that is the byte&apos;s limit, and it is the same reason three decimal
+        digits go up to <Tex>{"10^3 - 1 = 999"}</Tex> and not 1000. Try it in the bits above.
       </p>
       <Slot id="pv-byte-max" />
 
@@ -131,6 +164,19 @@ export default function Body() {
           grey that is nearly black.
         </p>
       </Example>
+      <Check>
+        <p>
+          <Tex>{"FF_{16}"}</Tex> is the largest number two hex digits can write. What is{" "}
+          <Tex>{"FF_{16} + 1"}</Tex>, written in hex, and what is it in decimal?
+        </p>
+        <Answer>
+          <p>
+            <Tex>{"100_{16}"}</Tex>, which is <Tex>{"16^2 = 256"}</Tex>. Adding 1 to F in the ones place makes sixteen,
+            which carries; the sixteens place is F too, so it carries again. It is the same as{" "}
+            <Tex>{"999 + 1 = 1000"}</Tex> in decimal.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="pv-hex" />
 
       <h2 className="text-h4">Bases in Python</h2>
@@ -155,14 +201,22 @@ print(65_536)       # 65536`}</CodeBlock>
       </Gap>
       <Slot id="pv-leading-zero" />
 
-      <h2 className="text-h4">What this opens</h2>
-      <p>
-        Place value is the reason long multiplication and division work, which the next lessons use. Binary returns
-        when you study how computers store numbers that are not whole, where a fixed number of bits must stand for
-        values as small as an atom and as large as a galaxy: the formats called fp32, fp16 and bf16 that decide how
-        fast a model trains. And counting patterns, <Tex>{"b^n"}</Tex>, is the first result of the counting and chance
-        module. Next in Python: arithmetic, and what Python does when a division is not exact.
-      </p>
+      <Next>
+        <p>
+          <strong className="font-medium">Arithmetic in Python.</strong> Next, what Python does with numbers, and what
+          it does when a division is not exact. Place value is also the reason long multiplication and division work,
+          which the lessons after it use.
+        </p>
+        <p>
+          <strong className="font-medium">Floating point.</strong> Binary returns when you study how computers store
+          numbers that are not whole, where a fixed number of bits must stand for values as small as an atom and as
+          large as a galaxy: the formats called fp32, fp16 and bf16 that decide how fast a model trains.
+        </p>
+        <p>
+          <strong className="font-medium">Counting.</strong> Counting patterns, <Tex>{"b^n"}</Tex>, is the first
+          result of the counting and chance module.
+        </p>
+      </Next>
     </>
   );
 }

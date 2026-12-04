@@ -1,4 +1,4 @@
-import { Definition, Example, Gap, Interactive, Picture, WideTable } from "@/components/lesson/blocks";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Proof, Theorem, WideTable } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
@@ -47,6 +47,15 @@ export default function Body() {
           becomes 0.0046: the zeros at the front are not significant, they only place the 4.
         </p>
       </Example>
+      <Check>
+        <p>The radius of the Earth is about 6,371 km. Round it to 1 significant figure, and then to 2.</p>
+        <Answer>
+          <p>
+            6,000 km to 1 significant figure: keep the 6, and the next digit, 3, rounds down. 6,400 km to 2: keep 6 and
+            3, and the next digit, 7, rounds the 3 up to 4.
+          </p>
+        </Answer>
+      </Check>
       <Interactive name="Significant figures">
         <p className="text-body text-ink-secondary">
           Choose a number and how many significant figures to keep. Watch which zeros count, and which digit decides.
@@ -77,9 +86,22 @@ export default function Body() {
       <Slot id="est-exponent" />
       <p>
         Multiplying is where the notation shines. By the commutative and associative laws you can multiply the numbers
-        and the powers of ten separately, and multiplying powers of ten adds their exponents, because{" "}
-        <Tex>{"10^{4} \\times 10^{5}"}</Tex> is four tens times five tens, nine tens in all:
+        and the powers of ten separately, and multiplying powers of ten adds their exponents.
       </p>
+      <Theorem name="Multiplying powers of ten">
+        <p>
+          For whole numbers <Tex>{"m"}</Tex> and <Tex>{"n"}</Tex>, <Tex>{"10^{m} \\times 10^{n} = 10^{m + n}"}</Tex>.
+        </p>
+      </Theorem>
+      <Proof>
+        <p>
+          <Tex>{"10^{m}"}</Tex> is <Tex>{"m"}</Tex> tens multiplied together, and <Tex>{"10^{n}"}</Tex> is{" "}
+          <Tex>{"n"}</Tex> tens. By the associative law, multiplying the two products is the same as multiplying all{" "}
+          <Tex>{"m + n"}</Tex> tens together, which is <Tex>{"10^{m + n}"}</Tex>. So{" "}
+          <Tex>{"10^{4} \\times 10^{5}"}</Tex> is four tens times five tens, nine tens in all.
+        </p>
+      </Proof>
+      <p>So the numbers and the powers can be multiplied apart:</p>
       <TexBlock>{"(2 \\times 10^{4}) \\times (3 \\times 10^{5}) = (2 \\times 3) \\times (10^{4} \\times 10^{5}) = 6 \\times 10^{9}."}</TexBlock>
       <Slot id="est-product" />
       <p>The prefixes on units are powers of ten with names, and the four big ones are worth knowing by heart:</p>
@@ -122,6 +144,18 @@ export default function Body() {
           typed in by mistake.
         </p>
       </Example>
+      <Check>
+        <p>
+          Estimate <Tex>{"38 \\times 2150 \\times 0.49"}</Tex> by rounding each number to one significant figure.
+        </p>
+        <Answer>
+          <p>
+            <Tex>{"40 \\times 2000 \\times 0.5 = 40{,}000"}</Tex>. The exact answer is 40,033, so the estimate is off
+            by less than a tenth of one per cent: two of the roundings went up and one went down, and they nearly
+            cancelled.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="est-year" />
       <p>
         Powers of two have their own shortcut, the most useful estimate in computing:{" "}
@@ -159,13 +193,20 @@ export default function Body() {
         </p>
       </Gap>
 
-      <h2 className="text-h4">What this opens</h2>
-      <p>
-        That completes Maths 1. You can now work with whole numbers, negatives, the laws of arithmetic, remainders,
-        primes and powers of ten, and prove things about them. Estimation becomes a daily tool from here: sizing a
-        dataset, the memory a model needs, the compute a training run costs. Maths 2 moves from whole numbers to
-        fractions, ratios and percentages, the language of every probability you will ever meet.
-      </p>
+      <Next>
+        <p>
+          That completes Maths 1. You can now work with whole numbers, negatives, the laws of arithmetic, remainders,
+          primes and powers of ten, and prove things about them.
+        </p>
+        <p>
+          <strong className="font-medium">Fractions, ratios and percentages.</strong> Maths 2 moves from whole numbers
+          to fractions, ratios and percentages, the language of every probability you will ever meet.
+        </p>
+        <p>
+          <strong className="font-medium">Sizing a model.</strong> Estimation becomes a daily tool from here: sizing a
+          dataset, the memory a model needs, the compute a training run costs.
+        </p>
+      </Next>
     </>
   );
 }

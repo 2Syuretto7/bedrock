@@ -1,4 +1,4 @@
-import { Definition, Example, Gap, Interactive, Picture, WideTable } from "@/components/lesson/blocks";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Principle, WideTable } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -73,9 +73,14 @@ ZeroDivisionError: division by zero`}</CodeBlock>
       <p>
         There is one exception to &ldquo;everything above has run&rdquo;. Before running a single line, Python reads
         the whole file to check that it is written in Python at all: brackets closed, quotes matched, nothing out of
-        place. If that check fails, the error is a <Code>SyntaxError</Code> and nothing runs, not even the first line.
-        Every other error happens during the run, at the line where it happens.
+        place.
       </p>
+      <Principle name="When an error stops a program">
+        <p>
+          A <Code>SyntaxError</Code> is found before the run, so nothing runs, not even the first line. Every other
+          error happens during the run, at the line where it happens, after every line above it has run.
+        </p>
+      </Principle>
       <Slot id="err-syntax" />
 
       <h2 className="text-h4">The errors you will meet most</h2>
@@ -108,6 +113,18 @@ ZeroDivisionError: division by zero`}</CodeBlock>
         <Code>int(&quot;seven&quot;)</Code> has the right type of value and the wrong value: <Code>ValueError</Code>.{" "}
         <Code>len</Code> does not accept a number at all, so <Code>len(5)</Code> is a <Code>TypeError</Code>.
       </p>
+      <Check>
+        <p>Each of these lines stops with an error. Which type of error is each?</p>
+        <CodeBlock>{`int("3.5")
+"3" * "2"`}</CodeBlock>
+        <Answer>
+          <p>
+            The first is a <Code>ValueError</Code>: <Code>int</Code> accepts text, but only text that writes a whole
+            number. The second is a <Code>TypeError</Code>: a string can be repeated a whole number of times, but not
+            multiplied by another string.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="err-type" />
 
       <h2 className="text-h4">Where it crashed is not always where it went wrong</h2>
@@ -136,6 +153,19 @@ ZeroDivisionError: division by zero`}</CodeBlock>
           be, and checking it, is one of the most valuable habits in machine learning.
         </p>
       </Picture>
+      <Check>
+        <p>This program should print 12, and it runs to the end with no error. What does it print instead?</p>
+        <CodeBlock>{`a = "4"
+b = "8"
+print(a + b)`}</CodeBlock>
+        <Answer>
+          <p>
+            <Code>48</Code>. Both values are text, so <Code>+</Code> joins them instead of adding. Nothing crashes,
+            because joining two strings is a perfectly good thing to do. The fix is to make them numbers, with{" "}
+            <Code>int</Code>, where they are made.
+          </p>
+        </Answer>
+      </Check>
 
       <h2 className="text-h4">A method for any bug</h2>
       <Example name="From the crash to the fix">
@@ -170,13 +200,23 @@ ZeroDivisionError: division by zero`}</CodeBlock>
       </p>
       <Slot id="err-fix-temperature" />
 
-      <h2 className="text-h4">What this opens</h2>
-      <p>
-        From now on, a crash is information. You will see longer tracebacks once you write functions, one frame for
-        each, and in machine learning the most common crash of all is a shape mismatch: two arrays of the wrong sizes
-        meeting in one operation. It is read exactly the same way, from the bottom up. Next in maths: prime numbers,
-        the atoms that every whole number is built from.
-      </p>
+      <Next>
+        <p>
+          From now on, a crash is information, read from the bottom up.
+        </p>
+        <p>
+          <strong className="font-medium">Prime numbers.</strong> Next in maths: prime numbers, the atoms that every
+          whole number is built from.
+        </p>
+        <p>
+          <strong className="font-medium">Functions.</strong> You will see longer tracebacks once you write functions,
+          one frame for each function that was running.
+        </p>
+        <p>
+          <strong className="font-medium">Shape errors.</strong> In machine learning the most common crash of all is a
+          shape mismatch: two arrays of the wrong sizes meeting in one operation. It is read exactly the same way.
+        </p>
+      </Next>
     </>
   );
 }

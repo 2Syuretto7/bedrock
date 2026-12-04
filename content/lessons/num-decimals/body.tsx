@@ -1,4 +1,4 @@
-import { Definition, Example, Gap, Interactive, Picture, Table } from "@/components/lesson/blocks";
+import { Answer, Check, Example, Gap, Interactive, Next, Picture, Proof, Table, Theorem } from "@/components/lesson/blocks";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { LongDivision } from "@/components/viz/long-division";
@@ -35,6 +35,17 @@ export default function Body() {
           ten. <Tex>{"\\tfrac{3}{8} = \\tfrac{3 \\times 125}{8 \\times 125} = \\tfrac{375}{1000}"}</Tex>.
         </p>
       </Example>
+      <Check>
+        <p>
+          Write <Tex>{"\\tfrac{3}{20}"}</Tex> as a decimal, by the quicker route.
+        </p>
+        <Answer>
+          <p>
+            0.15. Multiply the top and the bottom by 5 to reach a power of ten:{" "}
+            <Tex>{"\\tfrac{3}{20} = \\tfrac{15}{100}"}</Tex>, which is 15 hundredths.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="de-to-decimal" />
       <p>
         The other way is place value read aloud. 0.36 is 36 hundredths, so it is <Tex>{"\\tfrac{36}{100}"}</Tex>, and then
@@ -60,14 +71,20 @@ export default function Body() {
         <Tex>{"\\tfrac{1}{7} = 0.142857142857\\ldots"}</Tex>. A bar over the block that repeats says this briefly:{" "}
         <Tex>{"0.\\overline{142857}"}</Tex>.
       </p>
-      <Definition term="Terminating and recurring decimals">
+      <Theorem name="Stop or repeat">
         <p>
-          Dividing by n can only leave the remainders 0 to n − 1. If a remainder is ever 0, the decimal{" "}
-          <em>terminates</em>. If not, some remainder must come back within n steps, and from then on the digits{" "}
-          <em>recur</em> in a repeating block. So every fraction is a decimal that stops or repeats; none wanders for
-          ever.
+          The decimal of every fraction either <em>terminates</em>, stopping after some number of places, or{" "}
+          <em>recurs</em>, repeating one block of digits for ever.
         </p>
-      </Definition>
+      </Theorem>
+      <Proof>
+        <p>
+          Dividing by n can only leave the remainders 0 to n − 1. If a remainder is ever 0, the division stops, and so
+          does the decimal. If not, there are only n − 1 remainders to choose from, so within n steps one must come
+          back. Each step depends only on the remainder before it, so from then on the steps, and the digits, repeat.
+          So every fraction is a decimal that stops or repeats; none wanders for ever.
+        </p>
+      </Proof>
       <Interactive name="Long division">
         <p className="text-body text-ink-secondary">
           Divide one whole number by another and watch the remainders. When one comes back, the digits repeat; when one
@@ -81,12 +98,26 @@ export default function Body() {
         a fraction over a power of ten. And <Tex>{"10^k = 2^k \\times 5^k"}</Tex> has no primes but 2 and 5. Unique
         factorisation does the rest.
       </p>
-      <Definition term="When a decimal stops">
+      <Theorem name="When a decimal stops">
         <p>
           A fraction in simplest form has a terminating decimal exactly when its denominator has no prime factors
           other than 2 and 5. Any other prime in the denominator makes it recur.
         </p>
-      </Definition>
+      </Theorem>
+      <Proof>
+        <p>
+          Take <Tex>{"\\tfrac{a}{b}"}</Tex> in simplest form. If its decimal stops after <Tex>{"k"}</Tex> places, it is
+          a whole number of <Tex>{"10^k"}</Tex>ths, <Tex>{"\\tfrac{a}{b} = \\tfrac{m}{10^k}"}</Tex>, so{" "}
+          <Tex>{"a \\times 10^k = m \\times b"}</Tex>. Every prime of <Tex>{"b"}</Tex> divides the left side, and
+          none divides <Tex>{"a"}</Tex>, since the fraction is in simplest form, so each divides <Tex>{"10^k"}</Tex>:
+          each is 2 or 5.
+        </p>
+        <p>
+          The other way, if <Tex>{"b = 2^i \\times 5^j"}</Tex>, multiply the top and the bottom by enough 2s or 5s to
+          make the two powers equal. The denominator becomes a power of ten, and a whole number of tenths, hundredths
+          or thousandths stops.
+        </p>
+      </Proof>
       <Slot id="de-which-stops" />
       <Gap>
         <p>
@@ -94,6 +125,20 @@ export default function Body() {
           denominator.
         </p>
       </Gap>
+      <Check>
+        <p>
+          Without dividing, which of <Tex>{"\\tfrac{7}{40}"}</Tex>, <Tex>{"\\tfrac{5}{12}"}</Tex> and{" "}
+          <Tex>{"\\tfrac{9}{75}"}</Tex> have terminating decimals?
+        </p>
+        <Answer>
+          <p>
+            <Tex>{"\\tfrac{7}{40}"}</Tex> and <Tex>{"\\tfrac{9}{75}"}</Tex>. <Tex>{"40 = 2^3 \\times 5"}</Tex>, so the
+            first stops, at 0.175. <Tex>{"12 = 2^2 \\times 3"}</Tex>, and the 3 makes the second recur.{" "}
+            <Tex>{"\\tfrac{9}{75}"}</Tex> is not in simplest form: it is <Tex>{"\\tfrac{3}{25}"}</Tex>, and{" "}
+            <Tex>{"25 = 5^2"}</Tex>, so it stops, at 0.12.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="de-simplest" />
 
       <h2 className="text-h4">Back to a fraction</h2>
@@ -123,12 +168,17 @@ export default function Body() {
       </Picture>
       <Slot id="de-binary" />
 
-      <h2 className="text-h4">What this opens</h2>
-      <p>
-        You can now move freely between fractions and decimals and say, before dividing, whether a decimal will end.
-        The trick of shifting and subtracting comes back in sequences and series, where it sums infinitely many terms.
-        Next in Python: the tools that strings carry with them.
-      </p>
+      <Next>
+        <p>
+          <strong className="font-medium">String methods.</strong> Next in Python: the tools that strings carry with
+          them.
+        </p>
+        <p>
+          <strong className="font-medium">Sequences and series.</strong> You can now move freely between fractions and
+          decimals and say, before dividing, whether a decimal will end. The trick of shifting and subtracting comes back
+          in sequences and series, where it sums infinitely many terms.
+        </p>
+      </Next>
     </>
   );
 }

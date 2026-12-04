@@ -1,4 +1,4 @@
-import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -28,6 +28,16 @@ export default function Body() {
           <Code>min(a, b, ...)</Code> give the largest and smallest of any number of values.
         </p>
       </Definition>
+      <Check>
+        <p>What does this line print?</p>
+        <CodeBlock>{`print(max(-3, -8), abs(min(-3, -8)))`}</CodeBlock>
+        <Answer>
+          <p>
+            <Code>-3 8</Code>. The larger of two negative numbers is the one nearer zero, so <Code>max</Code> gives{" "}
+            <Code>-3</Code>. <Code>min</Code> gives <Code>-8</Code>, and its distance from 0 is 8.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="pp-builtins" />
       <Gap>
         <p>
@@ -80,6 +90,16 @@ export default function Body() {
         zeros: <Code>{'f"{5:08b}"'}</Code> shows all eight bits of a byte, and <Code>{'f"{7:02d}"'}</Code> shows a
         whole number as at least two digits, <Code>07</Code>, as a clock does.
       </p>
+      <Check>
+        <p>The same two digits, read three ways. What does this line print?</p>
+        <CodeBlock>{`print(int("11", 2), int("11", 16), f"{11:b}")`}</CodeBlock>
+        <Answer>
+          <p>
+            <Code>3 17 1011</Code>. In binary, 11 is 2 + 1, which is 3; in hex it is 16 + 1, which is 17. The last one
+            goes the other way: eleven is 8 + 2 + 1, which is <Code>1011</Code> in binary.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="pp-bases" />
       <Picture>
         <p>
@@ -112,14 +132,24 @@ print(f"Finishes at {finish:02d}:00")`}</CodeBlock>
       <h2 className="text-h4">Write it</h2>
       <Slot id="pp-fix-import" />
 
-      <h2 className="text-h4">What this opens</h2>
-      <p>
-        That completes Python 1. You can write a program that names its values, works with numbers and text, prints
-        exactly what you want, uses the standard library, and gets fixed when it breaks. Every program so far runs
-        straight from top to bottom, once. Python 2 looks harder at values and their types, and then Python 3 gives
-        programs the power to decide and to repeat, which is where they start to do things no calculator can. Next in
-        maths: estimation, and how to tell in seconds whether a number is about right.
-      </p>
+      <Next>
+        <p>
+          That completes Python 1. You can write a program that names its values, works with numbers and text, prints
+          exactly what you want, uses the standard library, and gets fixed when it breaks.
+        </p>
+        <p>
+          <strong className="font-medium">Estimation.</strong> Next in maths: how to tell in seconds whether a number is
+          about right.
+        </p>
+        <p>
+          <strong className="font-medium">Values and types.</strong> Every program so far runs straight from top to
+          bottom, once. Python 2 looks harder at values and their types.
+        </p>
+        <p>
+          <strong className="font-medium">Decisions and loops.</strong> Python 3 gives programs the power to decide and
+          to repeat, which is where they start to do things no calculator can.
+        </p>
+      </Next>
     </>
   );
 }

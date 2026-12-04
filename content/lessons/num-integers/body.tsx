@@ -1,4 +1,4 @@
-import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Principle } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { NumberLine } from "@/components/viz/number-line";
@@ -51,14 +51,28 @@ export default function Body() {
       <Slot id="int-add" />
       <p>
         Subtraction needs no new idea. Taking away 8 is the same as moving 8 to the left, which is what adding{" "}
-        <Tex>{"-8"}</Tex> does. So subtracting a number is adding its opposite:
+        <Tex>{"-8"}</Tex> does. So subtracting a number is adding its opposite.
       </p>
-      <TexBlock>{"a - b = a + (-b)."}</TexBlock>
+      <Principle name="Subtracting is adding the opposite">
+        <p>For all integers <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex>,</p>
+        <TexBlock>{"a - b = a + (-b)."}</TexBlock>
+      </Principle>
       <p>
         That one line handles every case, including the one people find strange. Subtracting a negative number adds its
         opposite, which is positive: <Tex>{"5 - (-2) = 5 + 2 = 7"}</Tex>. If you owe someone 2,000 rupees and they
         cancel the debt, a negative is taken away, and you are 2,000 better off.
       </p>
+      <Check>
+        <p>
+          At 6 am the temperature is <Tex>{"-4"}</Tex> degrees. By noon it is 7 degrees. Write the rise as a
+          subtraction, and work it out.
+        </p>
+        <Answer>
+          <p>
+            <Tex>{"7 - (-4) = 7 + 4 = 11"}</Tex>, so it rose by 11 degrees: 4 degrees to get up to 0, then 7 more.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="int-subtract" />
 
       <h2 className="text-h4">Distance</h2>
@@ -82,6 +96,15 @@ export default function Body() {
           error, one of the first ways you will measure a model.
         </p>
       </Example>
+      <Check>
+        <p>Which integers are exactly 3 away from <Tex>{"-1"}</Tex> on the number line?</p>
+        <Answer>
+          <p>
+            <Tex>{"-4"}</Tex> and 2, one on each side: <Tex>{"|-4 - (-1)| = |-3| = 3"}</Tex> and{" "}
+            <Tex>{"|2 - (-1)| = |3| = 3"}</Tex>.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="int-distance" />
 
       <h2 className="text-h4">Multiplying with negatives</h2>
@@ -132,13 +155,25 @@ export default function Body() {
       </p>
       <Slot id="int-python" />
 
-      <h2 className="text-h4">What this opens</h2>
-      <p>
-        Signed numbers are everywhere in machine learning: a model&apos;s weights are positive and negative, and
-        training nudges each one left or right along its own number line, by a step whose sign says which way reduces
-        the error. Distance, <Tex>{"|a - b|"}</Tex>, grows into the length of a vector and the loss functions that
-        measure how wrong a model is. Next in Python: names for values, so a program can remember and update them.
-      </p>
+      <Next>
+        <p>
+          <strong className="font-medium">Variables.</strong> Next in Python: names for values, so a program can
+          remember and update them.
+        </p>
+        <p>
+          <strong className="font-medium">The laws of arithmetic.</strong> The next maths lesson proves that a minus
+          times a minus is a plus, from the rules arithmetic already obeys.
+        </p>
+        <p>
+          <strong className="font-medium">Training a model.</strong> A model&apos;s weights are positive and negative,
+          and training nudges each one left or right along its own number line, by a step whose sign says which way
+          reduces the error.
+        </p>
+        <p>
+          <strong className="font-medium">Vectors and loss.</strong> Distance, <Tex>{"|a - b|"}</Tex>, grows into the
+          length of a vector and the loss functions that measure how wrong a model is.
+        </p>
+      </Next>
     </>
   );
 }

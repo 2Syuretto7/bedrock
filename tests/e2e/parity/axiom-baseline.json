@@ -780,6 +780,122 @@
         "textTransform": "uppercase",
         "color": "rgb(179, 179, 179)"
       },
+      "principle frame": {
+        "paddingTop": "20px",
+        "paddingBottom": "20px",
+        "paddingLeft": "0px",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "principle label": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "principle name": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)"
+      },
+      "principle text": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "400",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "try it frame": {
+        "paddingTop": "20px",
+        "paddingBottom": "20px",
+        "paddingLeft": "0px",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgb(39, 39, 39)",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "borderBottomColor": "rgb(39, 39, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "try it label": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "try it text": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "400",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "show answer": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "listStyleType": "none",
+        "cursor": "pointer"
+      },
+      "where this goes frame": {
+        "paddingTop": "20px",
+        "paddingBottom": "20px",
+        "paddingLeft": "0px",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgb(39, 39, 39)",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "borderBottomColor": "rgb(39, 39, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "where this goes label": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "where this goes text": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "400",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "where this goes name": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "500",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
       "gap: bar to lesson eyebrow": {
         "gap": "48px"
       },
@@ -788,6 +904,15 @@
       },
       "gap: lesson title to dek": {
         "gap": "16px"
+      },
+      "gap: principle label to text": {
+        "gap": "12px"
+      },
+      "gap: try it label to text": {
+        "gap": "12px"
+      },
+      "gap: where this goes label to text": {
+        "gap": "12px"
       }
     },
     "capstone": {
@@ -1040,6 +1165,80 @@
       },
       "gap: tutor header to mode line": {
         "gap": "0px"
+      }
+    },
+    "proof": {
+      "proof bar": {},
+      "theorem frame": {
+        "paddingTop": "20px",
+        "paddingBottom": "20px",
+        "paddingLeft": "0px",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "theorem label": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "theorem name": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)"
+      },
+      "proof frame": {
+        "paddingTop": "20px",
+        "paddingBottom": "20px",
+        "paddingLeft": "0px",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgb(39, 39, 39)",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "borderBottomColor": "rgb(39, 39, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "proof label": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "proof last line": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "400",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "proof end": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "400",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(179, 179, 179)",
+        "textAlign": "right"
+      },
+      "gap: proof last line to end": {
+        "gap": "20px"
       }
     }
   },
@@ -1824,6 +2023,122 @@
         "textTransform": "uppercase",
         "color": "rgb(179, 179, 179)"
       },
+      "principle frame": {
+        "paddingTop": "20px",
+        "paddingBottom": "20px",
+        "paddingLeft": "0px",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "principle label": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "principle name": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)"
+      },
+      "principle text": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "400",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "try it frame": {
+        "paddingTop": "20px",
+        "paddingBottom": "20px",
+        "paddingLeft": "0px",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgb(39, 39, 39)",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "borderBottomColor": "rgb(39, 39, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "try it label": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "try it text": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "400",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "show answer": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "listStyleType": "none",
+        "cursor": "pointer"
+      },
+      "where this goes frame": {
+        "paddingTop": "20px",
+        "paddingBottom": "20px",
+        "paddingLeft": "0px",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgb(39, 39, 39)",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "borderBottomColor": "rgb(39, 39, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "where this goes label": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "where this goes text": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "400",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "where this goes name": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "500",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
       "gap: bar to lesson eyebrow": {
         "gap": "80px"
       },
@@ -1832,6 +2147,15 @@
       },
       "gap: lesson title to dek": {
         "gap": "16px"
+      },
+      "gap: principle label to text": {
+        "gap": "12px"
+      },
+      "gap: try it label to text": {
+        "gap": "12px"
+      },
+      "gap: where this goes label to text": {
+        "gap": "12px"
       }
     },
     "capstone": {
@@ -2084,6 +2408,80 @@
       },
       "gap: tutor header to mode line": {
         "gap": "0px"
+      }
+    },
+    "proof": {
+      "proof bar": {},
+      "theorem frame": {
+        "paddingTop": "20px",
+        "paddingBottom": "20px",
+        "paddingLeft": "0px",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "theorem label": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "theorem name": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)"
+      },
+      "proof frame": {
+        "paddingTop": "20px",
+        "paddingBottom": "20px",
+        "paddingLeft": "0px",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgb(39, 39, 39)",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "borderBottomColor": "rgb(39, 39, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "proof label": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "proof last line": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "400",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "proof end": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "400",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(179, 179, 179)",
+        "textAlign": "right"
+      },
+      "gap: proof last line to end": {
+        "gap": "20px"
       }
     }
   },
@@ -2868,6 +3266,122 @@
         "textTransform": "uppercase",
         "color": "rgb(179, 179, 179)"
       },
+      "principle frame": {
+        "paddingTop": "20px",
+        "paddingBottom": "20px",
+        "paddingLeft": "0px",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "principle label": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "principle name": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)"
+      },
+      "principle text": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "400",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "try it frame": {
+        "paddingTop": "20px",
+        "paddingBottom": "20px",
+        "paddingLeft": "0px",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgb(39, 39, 39)",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "borderBottomColor": "rgb(39, 39, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "try it label": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "try it text": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "400",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "show answer": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "listStyleType": "none",
+        "cursor": "pointer"
+      },
+      "where this goes frame": {
+        "paddingTop": "20px",
+        "paddingBottom": "20px",
+        "paddingLeft": "0px",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgb(39, 39, 39)",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "borderBottomColor": "rgb(39, 39, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "where this goes label": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "where this goes text": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "400",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "where this goes name": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "500",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
       "gap: bar to lesson eyebrow": {
         "gap": "80px"
       },
@@ -2876,6 +3390,15 @@
       },
       "gap: lesson title to dek": {
         "gap": "16px"
+      },
+      "gap: principle label to text": {
+        "gap": "12px"
+      },
+      "gap: try it label to text": {
+        "gap": "12px"
+      },
+      "gap: where this goes label to text": {
+        "gap": "12px"
       }
     },
     "capstone": {
@@ -3128,6 +3651,80 @@
       },
       "gap: tutor header to mode line": {
         "gap": "0px"
+      }
+    },
+    "proof": {
+      "proof bar": {},
+      "theorem frame": {
+        "paddingTop": "20px",
+        "paddingBottom": "20px",
+        "paddingLeft": "0px",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "theorem label": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "theorem name": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)"
+      },
+      "proof frame": {
+        "paddingTop": "20px",
+        "paddingBottom": "20px",
+        "paddingLeft": "0px",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgb(39, 39, 39)",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "borderBottomColor": "rgb(39, 39, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "proof label": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "proof last line": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "400",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "proof end": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "400",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(179, 179, 179)",
+        "textAlign": "right"
+      },
+      "gap: proof last line to end": {
+        "gap": "20px"
       }
     }
   },
@@ -3912,6 +4509,122 @@
         "textTransform": "uppercase",
         "color": "rgb(179, 179, 179)"
       },
+      "principle frame": {
+        "paddingTop": "20px",
+        "paddingBottom": "20px",
+        "paddingLeft": "0px",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "principle label": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "principle name": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)"
+      },
+      "principle text": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "400",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "try it frame": {
+        "paddingTop": "20px",
+        "paddingBottom": "20px",
+        "paddingLeft": "0px",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgb(39, 39, 39)",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "borderBottomColor": "rgb(39, 39, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "try it label": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "try it text": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "400",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "show answer": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "listStyleType": "none",
+        "cursor": "pointer"
+      },
+      "where this goes frame": {
+        "paddingTop": "20px",
+        "paddingBottom": "20px",
+        "paddingLeft": "0px",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgb(39, 39, 39)",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "borderBottomColor": "rgb(39, 39, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "where this goes label": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "where this goes text": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "400",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "where this goes name": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "500",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
       "gap: bar to lesson eyebrow": {
         "gap": "80px"
       },
@@ -3920,6 +4633,15 @@
       },
       "gap: lesson title to dek": {
         "gap": "16px"
+      },
+      "gap: principle label to text": {
+        "gap": "12px"
+      },
+      "gap: try it label to text": {
+        "gap": "12px"
+      },
+      "gap: where this goes label to text": {
+        "gap": "12px"
       }
     },
     "capstone": {
@@ -4172,6 +4894,80 @@
       },
       "gap: tutor header to mode line": {
         "gap": "0px"
+      }
+    },
+    "proof": {
+      "proof bar": {},
+      "theorem frame": {
+        "paddingTop": "20px",
+        "paddingBottom": "20px",
+        "paddingLeft": "0px",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "theorem label": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "theorem name": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "none",
+        "color": "rgb(227, 227, 227)"
+      },
+      "proof frame": {
+        "paddingTop": "20px",
+        "paddingBottom": "20px",
+        "paddingLeft": "0px",
+        "borderTopWidth": "1px",
+        "borderTopStyle": "solid",
+        "borderTopColor": "rgb(39, 39, 39)",
+        "borderBottomWidth": "1px",
+        "borderBottomStyle": "solid",
+        "borderBottomColor": "rgb(39, 39, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "proof label": {
+        "fontFamily": "geist mono",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": "400",
+        "letterSpacing": "0.24px",
+        "textTransform": "uppercase",
+        "color": "rgb(179, 179, 179)"
+      },
+      "proof last line": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "400",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(255, 255, 255)"
+      },
+      "proof end": {
+        "fontFamily": "geist",
+        "fontSize": "18px",
+        "lineHeight": "30px",
+        "fontWeight": "400",
+        "letterSpacing": "0.09px",
+        "textTransform": "none",
+        "color": "rgb(179, 179, 179)",
+        "textAlign": "right"
+      },
+      "gap: proof last line to end": {
+        "gap": "20px"
       }
     }
   }

@@ -1,4 +1,4 @@
-import { Definition, Example, Gap, Interactive, Picture, Table } from "@/components/lesson/blocks";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Proof, Table, Theorem } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
@@ -39,6 +39,14 @@ export default function Body() {
         A percentage <em>of</em> an amount is the fraction times the amount. In your head, build it from 10% (divide by
         10) and 1% (divide by 100).
       </p>
+      <Check>
+        <p>Work out 15% of 360 in your head.</p>
+        <Answer>
+          <p>
+            54. 10% of 360 is 36, and 5% is half of that, 18. So 15% is <Tex>{"36 + 18 = 54"}</Tex>.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="pc-of" />
 
       <h2 className="text-h4">Percentage change</h2>
@@ -76,6 +84,15 @@ export default function Body() {
         Multipliers make it easy to go backwards. If the original times 0.8 gave the new price, the original is the new
         price divided by 0.8. This is a reverse percentage, and the usual mistake is to add the percentage back on.
       </p>
+      <Check>
+        <p>After a rise of 25%, a price is ₹500. What was it before the rise?</p>
+        <Answer>
+          <p>
+            ₹400. The rise multiplied the old price by 1.25, so the old price is <Tex>{"500 \\div 1.25 = 400"}</Tex>.
+            Taking 25% off ₹500 gives ₹375, which is wrong: the 25% was of the old price, not the new one.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="pc-reverse" />
 
       <h2 className="text-h4">Compound growth</h2>
@@ -90,11 +107,18 @@ export default function Body() {
         </p>
         <TexBlock>{"10{,}000 \\times 1.1^{n}"}</TexBlock>
       </Example>
-      <Definition term="Compound growth">
+      <Theorem name="Compound growth">
         <p>
           Growth of p% each period for n periods multiplies the starting amount by <Tex>{"\\left(1 + \\tfrac{p}{100}\\right)^{n}"}</Tex>.
         </p>
-      </Definition>
+      </Theorem>
+      <Proof>
+        <p>
+          Each period multiplies the amount at its start by the multiplier <Tex>{"1 + \\tfrac{p}{100}"}</Tex>, and each
+          period starts where the last one ended. So after n periods the starting amount has been multiplied by the
+          multiplier n times over, and n equal factors multiplied together make the n-th power.
+        </p>
+      </Proof>
       <Interactive name="Compound growth">
         <p className="text-body text-ink-secondary">
           Choose a yearly change and a number of years, and compare compounding with the same amount added each year.
@@ -116,12 +140,24 @@ export default function Body() {
       </p>
       <Slot id="pc-python" />
 
-      <h2 className="text-h4">What this opens</h2>
-      <p>
-        That completes Maths 2. You can now move between fractions, decimals, ratios and percentages, and reason about
-        change and growth. Fractions turn into algebra in Maths 3, where the same rules work on letters, and
-        percentages and ratios return in probability, which is fractions of certainty.
-      </p>
+      <Next>
+        <p>
+          That completes Maths 2. You can now move between fractions, decimals, ratios and percentages, and reason about
+          change and growth.
+        </p>
+        <p>
+          <strong className="font-medium">Algebra.</strong> Fractions turn into algebra in Maths 3, where the same rules
+          work on letters.
+        </p>
+        <p>
+          <strong className="font-medium">Probability.</strong> Percentages and ratios return in probability, which is
+          fractions of certainty.
+        </p>
+        <p>
+          <strong className="font-medium">Exponents and logarithms.</strong> Compound growth is repeated
+          multiplication, the subject of Maths 5, where &ldquo;how long until it doubles?&rdquo; becomes easy to answer.
+        </p>
+      </Next>
     </>
   );
 }

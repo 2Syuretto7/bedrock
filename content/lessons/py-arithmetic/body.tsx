@@ -1,4 +1,4 @@
-import { Definition, Example, Gap, Interactive, Picture, WideTable } from "@/components/lesson/blocks";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Principle, WideTable } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Tex } from "@/components/maths/tex";
@@ -61,6 +61,18 @@ export default function Body() {
         For now, check it on small numbers: 7 is three 2s and one more, so <Code>7 // 2</Code> is 3 and{" "}
         <Code>7 % 2</Code> is 1.
       </p>
+      <Check>
+        <p>
+          50 sweets are shared equally among 7 children, and the sweets that will not share out are kept back. Which
+          Python expressions give how many each child gets, and how many are kept back? What does each give?
+        </p>
+        <Answer>
+          <p>
+            <Code>50 // 7</Code> is 7 sweets each, and <Code>50 % 7</Code> is 1 kept back. They fit together:{" "}
+            <Code>7 * 7 + 1</Code> is 50.
+          </p>
+        </Answer>
+      </Check>
 
       <h2 className="text-h4">Two kinds of number</h2>
       <p>
@@ -96,21 +108,23 @@ print(type(7.0))    # <class 'float'>`}</CodeBlock>
       <h2 className="text-h4">Who goes first</h2>
       <p>
         <Code>2 + 3 * 4</Code> could mean 20 or 14, depending on which operation happens first. Python, like
-        mathematics, has fixed rules, called <em>precedence</em>, so that it always means 14:
+        mathematics, has fixed rules, called <em>precedence</em>, so that it always means 14.
       </p>
-      <ol className="ml-5 list-decimal">
-        <li>Brackets first, innermost first.</li>
-        <li>
-          Then <Code>**</Code>, which works from right to left.
-        </li>
-        <li>Then a minus sign in front of a number.</li>
-        <li>
-          Then <Code>*</Code>, <Code>/</Code>, <Code>{"//"}</Code> and <Code>%</Code>, from left to right.
-        </li>
-        <li>
-          Then <Code>+</Code> and <Code>-</Code>, from left to right.
-        </li>
-      </ol>
+      <Principle name="Precedence in Python">
+        <ol className="ml-5 list-decimal">
+          <li>Brackets first, innermost first.</li>
+          <li>
+            Then <Code>**</Code>, which works from right to left.
+          </li>
+          <li>Then a minus sign in front of a number.</li>
+          <li>
+            Then <Code>*</Code>, <Code>/</Code>, <Code>{"//"}</Code> and <Code>%</Code>, from left to right.
+          </li>
+          <li>
+            Then <Code>+</Code> and <Code>-</Code>, from left to right.
+          </li>
+        </ol>
+      </Principle>
       <p>
         Two rules surprise people. Powers stack from the right, so <Code>2 ** 3 ** 2</Code> is{" "}
         <Tex>{"2^{(3^2)} = 2^9"}</Tex>, matching how <Tex>{"2^{3^2}"}</Tex> is read in mathematics. And{" "}
@@ -118,6 +132,16 @@ print(type(7.0))    # <class 'float'>`}</CodeBlock>
         negative of <Tex>{"x^2"}</Tex>. A coming maths lesson shows why these conventions, and not others, were chosen.
         When in doubt, add brackets. They cost nothing and say what you mean.
       </p>
+      <Check>
+        <p>What does this line print?</p>
+        <CodeBlock>{`print(10 - 2 * 3 ** 2)`}</CodeBlock>
+        <Answer>
+          <p>
+            <Code>-8</Code>. The power goes first: <Code>3 ** 2</Code> is 9. Then the multiplication:{" "}
+            <Code>2 * 9</Code> is 18. Last the subtraction: <Code>10 - 18</Code> is -8.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="ar-precedence" />
 
       <h2 className="text-h4">Worked examples</h2>
@@ -174,14 +198,25 @@ print(type(7.0))    # <class 'float'>`}</CodeBlock>
       <p>Each program below prints its answer, and the tests compare what it prints with what is asked.</p>
       <Slot id="ar-write-batches" />
 
-      <h2 className="text-h4">What this opens</h2>
-      <p>
-        <Code>{"//"}</Code> and <Code>%</Code> come back constantly: splitting data into batches, wrapping around the end of
-        a list, extracting digits, and in the maths lesson on division, where the remainder becomes a tool for proving
-        things. Powers are the start of exponential growth and of logarithms, which undo them. The rounding error in{" "}
-        <Code>0.1 + 0.2</Code> is the first sign of a deep subject that decides how fast and how stably large models
-        train. Next in Python: giving values names, so a program can remember them.
-      </p>
+      <Next>
+        <p>
+          <strong className="font-medium">Variables.</strong> Next in Python: giving values names, so a program can
+          remember them.
+        </p>
+        <p>
+          <strong className="font-medium">Division with remainders.</strong> <Code>{"//"}</Code> and <Code>%</Code>{" "}
+          come back constantly: splitting data into batches, wrapping around the end of a list, extracting digits, and
+          in the maths lesson on division, where the remainder becomes a tool for proving things.
+        </p>
+        <p>
+          <strong className="font-medium">Exponentials and logarithms.</strong> Powers are the start of exponential
+          growth, and of logarithms, which undo them.
+        </p>
+        <p>
+          <strong className="font-medium">Floating point.</strong> The rounding error in <Code>0.1 + 0.2</Code> is the
+          first sign of a deep subject that decides how fast and how stably large models train.
+        </p>
+      </Next>
     </>
   );
 }

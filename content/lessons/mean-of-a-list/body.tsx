@@ -1,4 +1,4 @@
-import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Proof, Theorem } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { RunningYourCode } from "@/components/lesson/running-your-code";
 import { Tex, TexBlock } from "@/components/maths/tex";
@@ -51,6 +51,19 @@ export default function Body() {
           to <Tex>{"n"}</Tex>. Then <Tex>{"\\frac{1}{n}"}</Tex> divides the total by the count. The notation says
           nothing the sweets did not.
         </p>
+        <Theorem name="The mean balances">
+          <p>
+            The distances above the mean and below it cancel exactly:{" "}
+            <Tex>{"\\sum_{i=1}^{n} (x_i - \\bar{x}) = 0"}</Tex>.
+          </p>
+        </Theorem>
+        <Proof>
+          <p>
+            Split the sum in two. Adding up <Tex>{"x_i"}</Tex> gives the total, which is <Tex>{"n \\bar{x}"}</Tex> by
+            the definition of the mean. Adding up <Tex>{"\\bar{x}"}</Tex> once for each of the <Tex>{"n"}</Tex> numbers
+            gives <Tex>{"n \\bar{x}"}</Tex> too. So the sum is <Tex>{"n \\bar{x} - n \\bar{x} = 0"}</Tex>.
+          </p>
+        </Proof>
         <Interactive name="Fair shares">
           <p className="text-body text-ink-secondary">
             Give the friends more or fewer sweets, or add a friend. The line is the fair share, and what sits above it
@@ -80,6 +93,15 @@ export default function Body() {
             numbers. Use that in the next question.
           </p>
         </Example>
+        <Check>
+          <p>Four test scores have a mean of 70. A fifth score, 95, is added. What is the mean of all five?</p>
+          <Answer>
+            <p>
+              75. The four add up to <Tex>{"4 \\times 70 = 280"}</Tex>, so the five add up to{" "}
+              <Tex>{"280 + 95 = 375"}</Tex>, and <Tex>{"375 \\div 5 = 75"}</Tex>.
+            </p>
+          </Answer>
+        </Check>
         <Slot id="mean-missing" />
 
         <h2 className="text-h4">The mean in Python</h2>
@@ -101,6 +123,18 @@ print(sum(xs) / len(xs))`}</CodeBlock>
           say. Salaries are the classic case. If a company has nine people on modest pay and one founder on a fortune,
           the mean salary describes nobody who works there.
         </p>
+        <Check>
+          <p>
+            Nine people at a company earn ₹20,000 a month each, and the founder earns ₹2,00,000. What is the mean
+            monthly pay?
+          </p>
+          <Answer>
+            <p>
+              ₹38,000. The total is <Tex>{"9 \\times 20{,}000 + 2{,}00{,}000 = 3{,}80{,}000"}</Tex>, shared among 10.
+              That is nearly twice what nine of the ten earn, and a fifth of what the tenth earns.
+            </p>
+          </Answer>
+        </Check>
         <Slot id="mean-outlier" />
         <p>
           The median, the middle number once the list is sorted, is not dragged this way. A later lesson on describing
@@ -130,12 +164,22 @@ print(sum(xs) / len(xs))`}</CodeBlock>
         </p>
         <Slot id="lab-running-mean" />
 
-        <h2 className="text-h4">What this opens</h2>
-        <p>
-          The mean comes back everywhere. Variance is the mean of squared distances from the mean. The loss most models
-          are trained on, mean squared error, is a mean. Batch normalisation subtracts a mean inside the network, and
-          every training log you read is smoothed by a running mean like the one you just wrote.
-        </p>
+        <Next>
+          <p>The mean comes back everywhere.</p>
+          <p>
+            <strong className="font-medium">Variance.</strong> Variance is the mean of squared distances from the mean:
+            how far, on average, the numbers sit from their fair share.
+          </p>
+          <p>
+            <strong className="font-medium">Mean squared error.</strong> The loss most models are trained on, mean
+            squared error, is a mean.
+          </p>
+          <p>
+            <strong className="font-medium">Normalisation and training logs.</strong> Batch normalisation subtracts a
+            mean inside the network, and every training log you read is smoothed by a running mean like the one you just
+            wrote.
+          </p>
+        </Next>
     </>
   );
 }

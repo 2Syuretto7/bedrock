@@ -1,4 +1,4 @@
-import { Definition, Example, Gap, Interactive, Picture, Table } from "@/components/lesson/blocks";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Table } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -36,6 +36,17 @@ export default function Body() {
       <TryIt id="ty-try-types">
         <p>Run it. Even a function such as print is a value with a type.</p>
       </TryIt>
+      <Check>
+        <p>What does this line print?</p>
+        <CodeBlock>{`print(type(3 + 4.0), type(7 // 2), type(7 / 7))`}</CodeBlock>
+        <Answer>
+          <p>
+            <Code>{"<class 'float'> <class 'int'> <class 'float'>"}</Code>. An int plus a float gives a float.{" "}
+            <Code>{"//"}</Code> on two ints gives an int, and <Code>/</Code> always gives a float, even when the
+            division is exact.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="ty-types" />
       <Definition term="Dynamic typing">
         <p>
@@ -90,6 +101,16 @@ export default function Body() {
           value that counts as true is called <em>truthy</em>, and one that counts as false <em>falsy</em>.
         </p>
       </Definition>
+      <Check>
+        <p>What does this line print?</p>
+        <CodeBlock>{`print(bool("False"), bool(-0.5), bool(10 - 10))`}</CodeBlock>
+        <Answer>
+          <p>
+            <Code>True True False</Code>. <Code>&quot;False&quot;</Code> is a string of five characters, not empty, so it
+            counts as true, whatever it says. -0.5 is not zero. <Code>10 - 10</Code> is 0, which counts as false.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="ty-truthy" />
       <p>
         <Code>and</Code> and <Code>or</Code> use truthiness, and they give back one of their two values, not always a
@@ -120,13 +141,21 @@ print(city or "Unknown")      # Pune`}</CodeBlock>
       <h2 className="text-h4">Write it</h2>
       <Slot id="ty-fix-print" />
 
-      <h2 className="text-h4">What this opens</h2>
-      <p>
-        That completes Python 2. You know the values Python works with, how exact each is, how to take text apart and
-        clean it, and how Python decides what is true. Python 3 brings conditions and loops: <Code>if</Code> will choose
-        between paths using exactly these truth values, and loops will repeat work until a condition fails. Next in
-        maths: percentages.
-      </p>
+      <Next>
+        <p>
+          That completes Python 2. You know the values Python works with, how exact each is, how to take text apart and
+          clean it, and how Python decides what is true.
+        </p>
+        <p>
+          <strong className="font-medium">Percentages.</strong> Next in maths: percentages, which are ratios out of a
+          hundred.
+        </p>
+        <p>
+          <strong className="font-medium">Conditions and loops.</strong> Python 3 brings conditions and loops:{" "}
+          <Code>if</Code> will choose between paths using exactly these truth values, and loops will repeat work until a
+          condition fails.
+        </p>
+      </Next>
     </>
   );
 }

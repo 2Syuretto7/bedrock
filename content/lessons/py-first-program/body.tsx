@@ -1,4 +1,4 @@
-import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Principle } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { RunningYourCode } from "@/components/lesson/running-your-code";
@@ -77,14 +77,29 @@ export default function Body() {
           text, a space, and the number. The space comes from <Code>print</Code>, not from the text.
         </p>
       </Example>
+      <Check>
+        <p>What does this line print?</p>
+        <CodeBlock>{`print("7 + 1", 7 + 1)`}</CodeBlock>
+        <Answer>
+          <p>
+            <Code>7 + 1 8</Code>. The first value is in quotes, so it is text and is printed as written. The second is
+            a calculation, which Python works out first. <Code>print</Code> puts one space between the two.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="fp-two-values" />
 
       <h2 className="text-h4">Top to bottom, one line at a time</h2>
+      <Principle name="How Python runs a program">
+        <p>
+          Python runs a program from the first line to the last, one line at a time, finishing each line before it
+          starts the next.
+        </p>
+      </Principle>
       <p>
-        Python runs a program from the first line to the last, one line at a time, finishing each before it starts the
-        next. This sounds too obvious to say, but it is the whole model of what a program does, and almost every bug
-        you will meet in your first months is a moment when the program did something in a different order from the
-        one you pictured.
+        This sounds too obvious to say, but it is the whole model of what a program does, and almost every bug you will
+        meet in your first months is a moment when the program did something in a different order from the one you
+        pictured.
       </p>
       <p>
         One kind of line is skipped. Everything from a <Code>#</Code> to the end of its line is a <em>comment</em>, a
@@ -122,6 +137,20 @@ print("!")`}</CodeBlock>
           <Code>print</Code> on that line ended with nothing at all, so the next one carried on where it stopped.
         </p>
       </Example>
+      <Check>
+        <p>What does this program print? Give every line.</p>
+        <CodeBlock>{`print("A", end=" ")
+print("B", end=" ")
+print("C")
+print("D", "E", sep="")`}</CodeBlock>
+        <Answer>
+          <p>
+            Two lines: <Code>A B C</Code>, then <Code>DE</Code>. The first two <Code>print</Code>s end with a space
+            instead of a new line, so <Code>B</Code> and <Code>C</Code> carry on along the same line. The last one puts
+            nothing between its two values.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="fp-sep-end" />
 
       <h2 className="text-h4">Where it breaks</h2>
@@ -161,13 +190,20 @@ print("!")`}</CodeBlock>
       </p>
       <Slot id="fp-fix" />
 
-      <h2 className="text-h4">What this opens</h2>
-      <p>
-        Everything you write from here is built from what you have just used: values, things done to values, and output
-        you can check against what you expected. The next Python lesson turns <Code>*</Code> into a whole set of
-        arithmetic, with a few surprises about division. Before that, the maths strand looks at the numbers themselves,
-        starting with how we write them down and why a computer writes them in twos.
-      </p>
+      <Next>
+        <p>
+          Everything you write from here is built from what you have just used: values, things done to values, and
+          output you can check against what you expected.
+        </p>
+        <p>
+          <strong className="font-medium">Place value.</strong> The maths strand looks at the numbers themselves next:
+          how we write them down, and why a computer writes them in twos.
+        </p>
+        <p>
+          <strong className="font-medium">Arithmetic in Python.</strong> The next Python lesson turns <Code>*</Code>{" "}
+          into a whole set of arithmetic, with a few surprises about division.
+        </p>
+      </Next>
     </>
   );
 }

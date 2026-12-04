@@ -1,4 +1,4 @@
-import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
+import { Answer, Check, Example, Gap, Interactive, Next, Picture, Principle, Proof, Theorem } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Tex, TexBlock } from "@/components/maths/tex";
@@ -43,7 +43,7 @@ export default function Body() {
         that hold for every number, and that is why a computer, or a person, can calculate in any order that is
         convenient and still get the same answer.
       </p>
-      <Definition term="The laws of arithmetic">
+      <Principle name="The laws of arithmetic">
         <p>
           For all numbers <Tex>{"a"}</Tex>, <Tex>{"b"}</Tex> and <Tex>{"c"}</Tex>:
         </p>
@@ -52,7 +52,7 @@ export default function Body() {
             "\\begin{aligned} &\\text{Commutative:} && a + b = b + a, \\quad ab = ba \\\\ &\\text{Associative:} && (a + b) + c = a + (b + c), \\quad (ab)c = a(bc) \\\\ &\\text{Distributive:} && a(b + c) = ab + ac \\end{aligned}"
           }
         </TexBlock>
-      </Definition>
+      </Principle>
       <p>
         The first two say that order and grouping do not matter for adding, or for multiplying. The third ties the two
         operations together, and it does most of the work.
@@ -86,6 +86,17 @@ export default function Body() {
         The same law works with letters standing for numbers, which is the whole of algebra in one move. Multiplying out
         a bracket is called <em>expanding</em>: <Tex>{"2(x + 5) = 2x + 10"}</Tex>.
       </p>
+      <Check>
+        <p>
+          Work out <Tex>{"4 \\times 17 \\times 25"}</Tex> in your head, and name the laws that let you.
+        </p>
+        <Answer>
+          <p>
+            1700. The commutative law swaps 17 and 25, and the associative law groups the first two:{" "}
+            <Tex>{"4 \\times 17 \\times 25 = (4 \\times 25) \\times 17 = 100 \\times 17 = 1700"}</Tex>.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="laws-expand" />
 
       <h2 className="text-h4">Zero, one and opposites</h2>
@@ -97,18 +108,33 @@ export default function Body() {
       </p>
       <p>
         You might think <Tex>{"a \\times 0 = 0"}</Tex> needs to be added to the list. It does not: it follows from the
-        others. Since <Tex>{"0 = 0 + 0"}</Tex>, the distributive law gives
+        others.
       </p>
-      <TexBlock>{"a \\times 0 = a \\times (0 + 0) = a \\times 0 + a \\times 0."}</TexBlock>
+      <Theorem name="Zero times anything">
+        <p>
+          For every number <Tex>{"a"}</Tex>, <Tex>{"a \\times 0 = 0"}</Tex>.
+        </p>
+      </Theorem>
+      <Proof>
+        <p>Since <Tex>{"0 = 0 + 0"}</Tex>, the distributive law gives</p>
+        <TexBlock>{"a \\times 0 = a \\times (0 + 0) = a \\times 0 + a \\times 0."}</TexBlock>
+        <p>
+          So the number <Tex>{"a \\times 0"}</Tex> is unchanged when <Tex>{"a \\times 0"}</Tex> is added to it. Add its
+          opposite to both sides, and <Tex>{"0 = a \\times 0"}</Tex>.
+        </p>
+      </Proof>
       <p>
-        So the number <Tex>{"a \\times 0"}</Tex> is unchanged when <Tex>{"a \\times 0"}</Tex> is added to it. Add its
-        opposite to both sides, and <Tex>{"0 = a \\times 0"}</Tex>. That is a proof: each step follows from a law, and
-        nothing was taken on trust.
+        That is a proof: each step follows from a law, and nothing was taken on trust.
       </p>
 
       <h2 className="text-h4">Why a minus times a minus is a plus</h2>
-      <p>Now the promise. We prove that <Tex>{"(-1) \\times (-1) = 1"}</Tex>, using only the laws above.</p>
-      <Definition term="Proof">
+      <p>Now the promise, proved using only the laws above.</p>
+      <Theorem name="A minus times a minus">
+        <p>
+          <Tex>{"(-1) \\times (-1) = 1"}</Tex>.
+        </p>
+      </Theorem>
+      <Proof>
         <TexBlock>
           {
             "\\begin{aligned} 0 &= (-1) \\times 0 && \\text{zero times anything is zero} \\\\ &= (-1) \\times \\big(1 + (-1)\\big) && \\text{since } 1 + (-1) = 0 \\\\ &= (-1) \\times 1 + (-1) \\times (-1) && \\text{distributive law} \\\\ &= -1 + (-1) \\times (-1) && \\text{multiplying by 1} \\end{aligned}"
@@ -118,7 +144,7 @@ export default function Body() {
           So <Tex>{"(-1) \\times (-1)"}</Tex> is a number that adds to <Tex>{"-1"}</Tex> to make 0. The only such number
           is the opposite of <Tex>{"-1"}</Tex>, which is 1. So <Tex>{"(-1) \\times (-1) = 1"}</Tex>.
         </p>
-      </Definition>
+      </Proof>
       <p>
         Look at what this says. If you wanted a minus times a minus to be negative, you would have to give up the
         distributive law, and with it long multiplication, expanding brackets and nearly all of algebra. Nobody chose
@@ -151,6 +177,17 @@ export default function Body() {
           them, and why <Code>2 ** 3 ** 2</Code> needed a rule about which side goes first.
         </p>
       </Gap>
+      <Check>
+        <p>
+          Is raising to a power associative? Work out <Tex>{"(2^3)^2"}</Tex> and <Tex>{"2^{(3^2)}"}</Tex>.
+        </p>
+        <Answer>
+          <p>
+            No. <Tex>{"(2^3)^2 = 8^2 = 64"}</Tex>, but <Tex>{"2^{(3^2)} = 2^9 = 512"}</Tex>. One example where the two
+            groupings differ is enough to show a law fails.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="laws-associative" />
       <p>
         One last surprise, and it matters a great deal in machine learning. The laws hold for numbers, but floats are
@@ -165,13 +202,24 @@ export default function Body() {
         two training runs with identical settings can drift apart. The numerical methods module returns to this.
       </p>
 
-      <h2 className="text-h4">What this opens</h2>
-      <p>
-        These laws are the rules of algebra, which you will use to rearrange every formula from here to the transformer.
-        Later, matrices will obey the associative and distributive laws but not the commutative one, and that single
-        missing law shapes how neural networks are computed. And the proof above is your first: a chain of steps, each
-        justified by something already known. Next in Python: text, and how to print numbers exactly as you want them.
-      </p>
+      <Next>
+        <p>
+          <strong className="font-medium">Text in Python.</strong> Next in Python: text, and how to print numbers
+          exactly as you want them.
+        </p>
+        <p>
+          <strong className="font-medium">Algebra.</strong> These laws are the rules of algebra, which you will use to
+          rearrange every formula from here to the transformer.
+        </p>
+        <p>
+          <strong className="font-medium">Matrices.</strong> Matrices obey the associative and distributive laws but
+          not the commutative one, and that single missing law shapes how neural networks are computed.
+        </p>
+        <p>
+          <strong className="font-medium">Proof.</strong> The proofs above are your first: chains of steps, each
+          justified by something already known. Every later proof is built the same way.
+        </p>
+      </Next>
     </>
   );
 }

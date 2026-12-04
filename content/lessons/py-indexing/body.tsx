@@ -1,4 +1,4 @@
-import { Definition, Example, Gap, Interactive, Picture, Table } from "@/components/lesson/blocks";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Table } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -40,6 +40,18 @@ export default function Body() {
       <TryIt id="ix-try-index">
         <p>Run it, then try word[5] and word[-6].</p>
       </TryIt>
+      <Check>
+        <p>What does this program print?</p>
+        <CodeBlock>{`s = "machine"
+print(s[2], s[-2], s[len(s) // 2])`}</CodeBlock>
+        <Answer>
+          <p>
+            <Code>c n h</Code>. Index 2 is the third character, <Code>c</Code>. Index -2 is the second from the end,{" "}
+            <Code>n</Code>. The string has 7 characters, so <Code>len(s) // 2</Code> is 3, the middle one,{" "}
+            <Code>h</Code>.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="ix-index" />
       <Picture>
         <p>
@@ -75,6 +87,17 @@ s[:3] + s[3:] == s   # True: the pieces fit together exactly`}</CodeBlock>
           the same index fit together with no gap and no overlap.
         </p>
       </Example>
+      <Check>
+        <p>What does this line print?</p>
+        <CodeBlock>{`print("learning"[-3:], "learning"[1:6:2])`}</CodeBlock>
+        <Answer>
+          <p>
+            <Code>ing eri</Code>. A slice from -3 to the end takes the last three characters. The second slice starts at
+            index 1 and takes every second index before 6: 1, 3 and 5, which hold <Code>e</Code>, <Code>r</Code> and{" "}
+            <Code>i</Code>.
+          </p>
+        </Answer>
+      </Check>
       <Interactive name="Indexes and slices">
         <p className="text-body text-ink-secondary">
           Type any string, then pick out one character or a slice. Try a negative step, and an index one past the end.
@@ -115,12 +138,20 @@ s[:3] + s[3:] == s   # True: the pieces fit together exactly`}</CodeBlock>
       <h2 className="text-h4">Write it</h2>
       <Slot id="ix-write-initials" />
 
-      <h2 className="text-h4">What this opens</h2>
-      <p>
-        Indexing and slicing work on every sequence in Python, not just strings: the lists of Python 5 use exactly the
-        same brackets, and so do the arrays and tensors that hold a model&apos;s data. Next in maths: fractions as
-        decimals, and why some of them never end.
-      </p>
+      <Next>
+        <p>
+          <strong className="font-medium">Decimals.</strong> Next in maths: fractions as decimals, and why some of them
+          never end.
+        </p>
+        <p>
+          <strong className="font-medium">Lists.</strong> Indexing and slicing work on every sequence in Python, not
+          just strings: the lists of Python 5 use exactly the same brackets.
+        </p>
+        <p>
+          <strong className="font-medium">Arrays and tensors.</strong> So do the arrays and tensors that hold a
+          model&apos;s data, with an index for each direction.
+        </p>
+      </Next>
     </>
   );
 }
