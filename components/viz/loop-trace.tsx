@@ -22,7 +22,10 @@ export function LoopTrace() {
   const over = step >= rows.length;
   const values = rows[shown];
   const holds = program.holds(values);
-  const condition = program.names.reduce<string>((text, n, i) => text.replace(new RegExp(`\\b${n}\\b`), String(values[i])), program.condition);
+  const condition = program.names.reduce<string>(
+    (text, n, i) => text.replace(new RegExp(`\\b${n}\\b`), String(values[i])),
+    program.condition,
+  );
   const code = program.code(start);
   const whileLine = code.findIndex((line) => line.startsWith("while"));
 
@@ -68,7 +71,11 @@ export function LoopTrace() {
           <thead>
             <tr className="border-b border-hairline">
               {["Pass", ...program.names, program.condition].map((heading) => (
-                <th key={heading} scope="col" className="py-2 pr-4 font-mono text-mono-label font-normal text-ink-faint">
+                <th
+                  key={heading}
+                  scope="col"
+                  className="py-2 pr-4 font-mono text-mono-label font-normal text-ink-faint"
+                >
                   {heading}
                 </th>
               ))}

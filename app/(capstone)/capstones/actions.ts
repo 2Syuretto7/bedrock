@@ -55,7 +55,8 @@ function refused(e: unknown): { ok: false; message: string } {
 /** What the learner reads when a grading run cannot finish. Anything unexpected is rethrown, and logged by the run. */
 function describeFailure(e: unknown): string {
   const kept = "Your answers are kept, and any part already graded keeps its grade.";
-  if (e instanceof AiRefusal) return `The grader declined to mark one of the parts. ${kept} Start the grading again, or revise that part first.`;
+  if (e instanceof AiRefusal)
+    return `The grader declined to mark one of the parts. ${kept} Start the grading again, or revise that part first.`;
   if (e instanceof AiUnavailable || e instanceof AiTruncated)
     return `The grader could not be reached just now. ${kept} Start the grading again in a moment.`;
   throw e;
@@ -90,7 +91,11 @@ export async function saveCapstoneDraft(capstoneId: unknown, raw: unknown): Prom
 }
 
 /** Submits the draft: programs are marked by the tests just run, and written parts are graded in the background. */
-export async function submitCapstone(capstoneId: unknown, raw: unknown, rawRuns: unknown = null): Promise<CapstoneOutcome> {
+export async function submitCapstone(
+  capstoneId: unknown,
+  raw: unknown,
+  rawRuns: unknown = null,
+): Promise<CapstoneOutcome> {
   await requireSession();
   const capstone = capstoneOf(capstoneId);
   if (!capstone) return { ok: false, message: NOT_OPEN };
@@ -104,7 +109,8 @@ export async function submitCapstone(capstoneId: unknown, raw: unknown, rawRuns:
     await saveDraft(store(), capstone.id, answers).catch(() => null);
     return {
       ok: false,
-      message: "The grader is not available just now, so your capstone cannot be submitted yet. Your answers are saved.",
+      message:
+        "The grader is not available just now, so your capstone cannot be submitted yet. Your answers are saved.",
     };
   }
   try {
@@ -116,7 +122,8 @@ export async function submitCapstone(capstoneId: unknown, raw: unknown, rawRuns:
     }
     // Programs alone are marked at once, by their tests; written parts go to the grader in the background.
     if (needsGrader(capstone)) gradeLater(capstone, submission);
-    else await runGrading({ client: null, meter: databaseMeter, db: store() }, capstone, submission.id, describeFailure);
+    else
+      await runGrading({ client: null, meter: databaseMeter, db: store() }, capstone, submission.id, describeFailure);
     return { ok: true, savedAt: new Date().toISOString() };
   } catch (e) {
     return refused(e);
@@ -141,7 +148,8 @@ export async function regradeCapstone(capstoneId: unknown): Promise<CapstoneOutc
   await requireSession();
   const capstone = capstoneOf(capstoneId);
   if (!capstone) return { ok: false, message: NOT_OPEN };
-  if (needsGrader(capstone) && !hasAi()) return { ok: false, message: "The grader is not available just now. Try again later." };
+  if (needsGrader(capstone) && !hasAi())
+    return { ok: false, message: "The grader is not available just now. Try again later." };
   try {
     const submission = await restartGrading(store(), capstone.id);
     gradeLater(capstone, submission);

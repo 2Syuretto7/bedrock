@@ -72,7 +72,10 @@ export function parseAnswer(value: unknown): Answer | null {
 
 /** Reads a typed number: digits, one point, an optional minus sign, and spaces or commas between digit groups. */
 export function readNumber(text: string): number | null {
-  const cleaned = text.trim().replace(/(\d)[\s,](?=\d{3}\b)/g, "$1").replace(/^−/, "-");
+  const cleaned = text
+    .trim()
+    .replace(/(\d)[\s,](?=\d{3}\b)/g, "$1")
+    .replace(/^−/, "-");
   if (!/^-?(\d+(\.\d*)?|\.\d+)$/.test(cleaned)) return null;
   const value = Number(cleaned);
   return Number.isFinite(value) ? value : null;
@@ -153,7 +156,8 @@ export function checkAnswer(key: AnswerKey, answer: Answer): CheckResult {
       if (answer.kind !== "word") break;
       const given = normaliseWord(answer.text);
       if (given === "") return { correct: false, message: "Write an answer first." };
-      if (given.split(" ").length > MAX_WORDS) return { correct: false, message: "Type just the word or the name, not a sentence." };
+      if (given.split(" ").length > MAX_WORDS)
+        return { correct: false, message: "Type just the word or the name, not a sentence." };
       const right = [key.expected, ...(key.accept ?? [])].map(normaliseWord);
       return right.includes(given)
         ? { correct: true, message: "Correct." }

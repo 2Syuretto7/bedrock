@@ -99,8 +99,13 @@ export function toVariant(template: BankItem, out: Record<string, unknown>): Ban
   switch (q.kind) {
     case "number": {
       const value = out.value;
-      if (typeof value !== "number" || !Number.isFinite(value) || template.key.kind !== "number") return "The answer is not a number.";
-      made = { ...common, question: { kind: "number", ...(code !== undefined ? { code } : {}) }, key: { ...template.key, value } };
+      if (typeof value !== "number" || !Number.isFinite(value) || template.key.kind !== "number")
+        return "The answer is not a number.";
+      made = {
+        ...common,
+        question: { kind: "number", ...(code !== undefined ? { code } : {}) },
+        key: { ...template.key, value },
+      };
       break;
     }
     case "expression": {

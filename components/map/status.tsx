@@ -3,17 +3,26 @@ import { ArrowRightIcon, BookIcon, CheckIcon, ClockIcon, LockIcon } from "@/comp
 import { STATUS_LABEL, STATUS_SHORT, type ConceptStatus } from "@/lib/map";
 
 /** Each status has an icon and a word as well as a colour, never colour alone. As in Axiom. */
-const STATUS_LOOK: Record<ConceptStatus, { icon: ComponentType<{ size?: number; className?: string }>; text: string }> = {
-  mastered: { icon: CheckIcon, text: "text-success" },
-  practised: { icon: CheckIcon, text: "text-ink" },
-  review: { icon: ClockIcon, text: "text-warning" },
-  learning: { icon: BookIcon, text: "text-link" },
-  ready: { icon: ArrowRightIcon, text: "text-ink" },
-  locked: { icon: LockIcon, text: "text-ink-faint" },
-};
+const STATUS_LOOK: Record<ConceptStatus, { icon: ComponentType<{ size?: number; className?: string }>; text: string }> =
+  {
+    mastered: { icon: CheckIcon, text: "text-success" },
+    practised: { icon: CheckIcon, text: "text-ink" },
+    review: { icon: ClockIcon, text: "text-warning" },
+    learning: { icon: BookIcon, text: "text-link" },
+    ready: { icon: ArrowRightIcon, text: "text-ink" },
+    locked: { icon: LockIcon, text: "text-ink-faint" },
+  };
 
 /** Where the learner stands with an idea, in mono capitals: the Map's rows and an idea's own page. */
-export function StatusLabel({ status, short, className = "" }: { status: ConceptStatus; short?: boolean; className?: string }) {
+export function StatusLabel({
+  status,
+  short,
+  className = "",
+}: {
+  status: ConceptStatus;
+  short?: boolean;
+  className?: string;
+}) {
   const look = STATUS_LOOK[status];
   const Icon = look.icon;
   return (

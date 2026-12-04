@@ -46,7 +46,8 @@ export const questions = [
     question: { kind: "expression" },
     key: { kind: "expression", expected: "x^2+10x+24", form: "expanded" },
     wrong: ["x^2+24", "x^2+10x+10", "x^2+24x+10"],
-    explanation: "Every term times every term: x × x = x², x × 6 = 6x, 4 × x = 4x and 4 × 6 = 24. The middle terms make 10x.",
+    explanation:
+      "Every term times every term: x × x = x², x × 6 = 6x, 4 × x = 4x and 4 × 6 = 24. The middle terms make 10x.",
     hints: ["There are four products to find.", "The two middle products are like terms."],
     check: "x**2 + 10*x + 24",
   }),
@@ -61,7 +62,8 @@ export const questions = [
     question: { kind: "expression" },
     key: { kind: "expression", expected: "4x^2-12x+9", form: "expanded" },
     wrong: ["4x^2+9", "4x^2-9", "4x^2-6x+9"],
-    explanation: "(2x − 3)² = (2x − 3)(2x − 3) = 4x² − 6x − 6x + 9 = 4x² − 12x + 9. Squaring each term alone misses the middle.",
+    explanation:
+      "(2x − 3)² = (2x − 3)(2x − 3) = 4x² − 6x − 6x + 9 = 4x² − 12x + 9. Squaring each term alone misses the middle.",
     hints: ["Write the square as two brackets multiplied.", "There are two middle terms, and they are equal."],
     check: "4*x**2 - 12*x + 9",
   }),
@@ -75,7 +77,8 @@ export const questions = [
     prompt: "Expand and simplify $5 - 2(x - 3)$.",
     question: { kind: "expression" },
     key: { kind: "expression", expected: "11-2x", form: "expanded" },
-    explanation: "The −2 multiplies both terms in the bracket: −2 × x = −2x and −2 × (−3) = +6. So 5 − 2x + 6 = 11 − 2x.",
+    explanation:
+      "The −2 multiplies both terms in the bracket: −2 × x = −2x and −2 × (−3) = +6. So 5 − 2x + 6 = 11 − 2x.",
     hints: ["The minus sign belongs to the 2: multiply the bracket by −2.", "−2 times −3 is positive."],
     check: "11 - 2*x",
   }),
@@ -90,7 +93,10 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 9991 },
     explanation: "103 = 100 + 3 and 97 = 100 − 3, so 103 × 97 = 100² − 3² = 10,000 − 9 = 9,991.",
-    hints: ["Both numbers are the same distance from a round number.", "Which a and b make 103 = a + b and 97 = a − b?"],
+    hints: [
+      "Both numbers are the same distance from a round number.",
+      "Which a and b make 103 = a + b and 97 = a − b?",
+    ],
     check: "103*97",
   }),
   written({
@@ -100,10 +106,12 @@ export const questions = [
     seconds: 105,
     difficulty: 0.5,
     slot: "br-double",
-    prompt: "A square photo $x$ cm wide sits in a frame 2 cm wide all the way round it. Write the area of the frame alone, in square centimetres, as simply as you can.",
+    prompt:
+      "A square photo $x$ cm wide sits in a frame 2 cm wide all the way round it. Write the area of the frame alone, in square centimetres, as simply as you can.",
     question: { kind: "expression" },
     key: { kind: "expression", expected: "8x+16", form: "expanded" },
-    explanation: "With the frame, the square is x + 4 wide, since the frame adds 2 cm on each side. The frame is the big square take away the photo: (x + 4)² − x² = x² + 8x + 16 − x² = 8x + 16.",
+    explanation:
+      "With the frame, the square is x + 4 wide, since the frame adds 2 cm on each side. The frame is the big square take away the photo: (x + 4)² − x² = x² + 8x + 16 − x² = 8x + 16.",
     hints: ["How wide is the photo with its frame?", "Take the photo's area from the whole area."],
     check: "8*x + 16",
   }),
@@ -124,7 +132,8 @@ while n <= 4:
 `,
     },
     key: { kind: "output", expected: "3 3\n5 5\n7 7\n9 9" },
-    explanation: "For n = 1 to 4 the loop prints (n + 1)² − n² beside 2n + 1: 4 − 1 = 3 beside 3, 9 − 4 = 5 beside 5, and so on. The two always match, because (n + 1)² − n² expands to 2n + 1.",
+    explanation:
+      "For n = 1 to 4 the loop prints (n + 1)² − n² beside 2n + 1: 4 − 1 = 3 beside 3, 9 − 4 = 5 beside 5, and so on. The two always match, because (n + 1)² − n² expands to 2n + 1.",
     hints: ["Work out the first pass with n = 1.", "When does the loop stop?"],
   }),
   written({
@@ -139,7 +148,8 @@ while n <= 4:
         rubric: [
           {
             criterion: "justified",
-            guide: "Expands $(n + 1)^2$ correctly as $(n + 1)(n + 1) = n^2 + 2n + 1$, and simplifies $(n + 1)^2 - n^2$ to $2n + 1$.",
+            guide:
+              "Expands $(n + 1)^2$ correctly as $(n + 1)(n + 1) = n^2 + 2n + 1$, and simplifies $(n + 1)^2 - n^2$ to $2n + 1$.",
             concepts: ["alg.expand", "alg.like-terms"],
           },
           {
@@ -149,7 +159,8 @@ while n <= 4:
           },
           {
             criterion: "conclusion",
-            guide: "Concludes that every odd number $2n + 1$ equals $(n + 1)^2 - n^2$, the difference of the consecutive squares of $n + 1$ and $n$.",
+            guide:
+              "Concludes that every odd number $2n + 1$ equals $(n + 1)^2 - n^2$, the difference of the consecutive squares of $n + 1$ and $n$.",
           },
         ],
         solution: [
@@ -158,7 +169,9 @@ while n <= 4:
           "Every odd number can be written as $2n + 1$ for some whole number $n$.",
           "By the identity, that odd number equals $(n + 1)^2 - n^2$, the difference of the squares of the consecutive numbers $n + 1$ and $n$.",
         ].join("\n"),
-        alternatives: ["Use the difference of two squares: $(n + 1)^2 - n^2 = \\big((n + 1) + n\\big)\\big((n + 1) - n\\big) = (2n + 1) \\times 1$."],
+        alternatives: [
+          "Use the difference of two squares: $(n + 1)^2 - n^2 = \\big((n + 1) + n\\big)\\big((n + 1) - n\\big) = (2n + 1) \\times 1$.",
+        ],
         anchors: [
           {
             label: "complete",
@@ -172,14 +185,21 @@ while n <= 4:
           },
           {
             label: "squares each term",
-            answer: ["$(n + 1)^2 = n^2 + 1$.", "So $(n + 1)^2 - n^2 = 1$.", "That is not $2n + 1$, so the claim is wrong."].join("\n"),
+            answer: [
+              "$(n + 1)^2 = n^2 + 1$.",
+              "So $(n + 1)^2 - n^2 = 1$.",
+              "That is not $2n + 1$, so the claim is wrong.",
+            ].join("\n"),
             scores: { justified: 0, definitions: 0, conclusion: 0 },
             failsAt: 1,
             failure: "unjustified-step",
           },
           {
             label: "the identity only",
-            answer: ["$(n + 1)^2 = n^2 + 2n + 1$.", "So $(n + 1)^2 - n^2 = 2n + 1$, which is what we had to show."].join("\n"),
+            answer: [
+              "$(n + 1)^2 = n^2 + 2n + 1$.",
+              "So $(n + 1)^2 - n^2 = 2n + 1$, which is what we had to show.",
+            ].join("\n"),
             scores: { justified: 2, definitions: 0, conclusion: 0 },
             failsAt: 2,
             failure: "missing-case",
@@ -216,7 +236,8 @@ while n <= 4:
     question: { kind: "expression" },
     key: { kind: "expression", expected: "6x" },
     wrong: ["6", "3x", "6x^2"],
-    explanation: "The highest common factor of 12 and 18 is 6. 12x² is 12 × x × x and 18x is 18 × x, so they share one x. Together, 6x.",
+    explanation:
+      "The highest common factor of 12 and 18 is 6. 12x² is 12 × x × x and 18x is 18 × x, so they share one x. Together, 6x.",
     hints: ["Find the highest common factor of 12 and 18.", "How many x's do both terms contain?"],
     check: "6*x",
   }),
@@ -290,7 +311,8 @@ while n <= 4:
     prompt: "Factorise $24a^2b - 36ab^2$ fully. What is the highest common factor that goes in front of the bracket?",
     question: { kind: "expression" },
     key: { kind: "expression", expected: "12ab" },
-    explanation: "The highest common factor of 24 and 36 is 12. Both terms contain at least one a and at least one b, so the factor is 12ab, and 24a²b − 36ab² = 12ab(2a − 3b).",
+    explanation:
+      "The highest common factor of 24 and 36 is 12. Both terms contain at least one a and at least one b, so the factor is 12ab, and 24a²b − 36ab² = 12ab(2a − 3b).",
     hints: ["Find the highest common factor of 24 and 36.", "How many a's and b's do both terms share?"],
     check: "12*a*b",
   }),
@@ -318,7 +340,8 @@ while n <= 4:
     prompt: "Complete the factorisation $x^2 - 49 = (x + 7)(\\ldots)$. What goes in the second bracket?",
     question: { kind: "expression" },
     key: { kind: "expression", expected: "x-7", form: "expanded" },
-    explanation: "x² − 49 is a difference of two squares, x² − 7², so it factorises as (x + 7)(x − 7). Check: the middle terms −7x and 7x cancel.",
+    explanation:
+      "x² − 49 is a difference of two squares, x² − 7², so it factorises as (x + 7)(x − 7). Check: the middle terms −7x and 7x cancel.",
     hints: ["49 is a square number.", "Which theorem turns a² − b² into two brackets?"],
     check: "x - 7",
   }),
@@ -337,7 +360,8 @@ print(6 * x ** 2 - 9 * x, 3 * x * (2 * x - 3))
 `,
     },
     key: { kind: "output", expected: "231 231" },
-    explanation: "6 × 49 − 63 = 294 − 63 = 231, and 3 × 7 × (14 − 3) = 21 × 11 = 231. They agree because 3x(2x − 3) is 6x² − 9x factorised.",
+    explanation:
+      "6 × 49 − 63 = 294 − 63 = 231, and 3 × 7 × (14 − 3) = 21 × 11 = 231. They agree because 3x(2x − 3) is 6x² − 9x factorised.",
     hints: ["Work out each side with x = 7.", "Powers first, then multiplying, then taking away."],
   }),
   written({
@@ -350,17 +374,20 @@ print(6 * x ** 2 - 9 * x, 3 * x * (2 * x - 3))
       rubric: [
         {
           criterion: "strategy",
-          guide: "Names the numbers with one letter for a general whole number, such as $n, n + 1, \\ldots, n + 4$, or $n - 2, \\ldots, n + 2$. Checking examples earns nothing.",
+          guide:
+            "Names the numbers with one letter for a general whole number, such as $n, n + 1, \\ldots, n + 4$, or $n - 2, \\ldots, n + 2$. Checking examples earns nothing.",
           concepts: ["alg.expressions"],
         },
         {
           criterion: "justified",
-          guide: "Collects like terms correctly, to $5n + 10$ (or $5n$ with the middle number named $n$), and factorises it as $5(n + 2)$.",
+          guide:
+            "Collects like terms correctly, to $5n + 10$ (or $5n$ with the middle number named $n$), and factorises it as $5(n + 2)$.",
           concepts: ["alg.like-terms", "alg.factorise"],
         },
         {
           criterion: "conclusion",
-          guide: "Concludes that, as $n + 2$ is a whole number, the sum is 5 times a whole number, so a multiple of 5, for every $n$.",
+          guide:
+            "Concludes that, as $n + 2$ is a whole number, the sum is 5 times a whole number, so a multiple of 5, for every $n$.",
         },
       ],
       solution: [
@@ -373,13 +400,21 @@ print(6 * x ** 2 - 9 * x, 3 * x * (2 * x - 3))
       anchors: [
         {
           label: "complete",
-          answer: ["The numbers are $n$ to $n + 4$, for a whole number $n$.", "They add to $5n + 10 = 5(n + 2)$.", "$n + 2$ is a whole number, so the sum is a multiple of 5."].join("\n"),
+          answer: [
+            "The numbers are $n$ to $n + 4$, for a whole number $n$.",
+            "They add to $5n + 10 = 5(n + 2)$.",
+            "$n + 2$ is a whole number, so the sum is a multiple of 5.",
+          ].join("\n"),
           scores: { strategy: 2, justified: 2, conclusion: 2 },
           failsAt: null,
         },
         {
           label: "middle number, neat",
-          answer: ["Call the middle number $n$, so the numbers are $n - 2, n - 1, n, n + 1, n + 2$.", "The ones and twos cancel, leaving $5n$.", "$5n$ is 5 times a whole number, so it is a multiple of 5."].join("\n"),
+          answer: [
+            "Call the middle number $n$, so the numbers are $n - 2, n - 1, n, n + 1, n + 2$.",
+            "The ones and twos cancel, leaving $5n$.",
+            "$5n$ is 5 times a whole number, so it is a multiple of 5.",
+          ].join("\n"),
           scores: { strategy: 2, justified: 2, conclusion: 2 },
           failsAt: null,
         },
@@ -392,7 +427,11 @@ print(6 * x ** 2 - 9 * x, 3 * x * (2 * x - 3))
         },
         {
           label: "wrong sum",
-          answer: ["The numbers are $n, n + 1, n + 2, n + 3, n + 4$.", "Their sum is $5n + 4$.", "$5n$ is a multiple of 5, so the sum is too."].join("\n"),
+          answer: [
+            "The numbers are $n, n + 1, n + 2, n + 3, n + 4$.",
+            "Their sum is $5n + 4$.",
+            "$5n$ is a multiple of 5, so the sum is too.",
+          ].join("\n"),
           scores: { strategy: 2, justified: 0, conclusion: 0 },
           failsAt: 2,
           failure: "unjustified-step",

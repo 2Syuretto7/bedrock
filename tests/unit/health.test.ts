@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  buildHealthReport,
-  configPresence,
-  probeWithin,
-  REQUIRED_CONFIG,
-} from "@/lib/health";
+import { buildHealthReport, configPresence, probeWithin, REQUIRED_CONFIG } from "@/lib/health";
 
 const fullEnv = Object.fromEntries(
   Object.values(REQUIRED_CONFIG)

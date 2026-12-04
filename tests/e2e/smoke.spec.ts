@@ -18,18 +18,14 @@ test.describe("home page", () => {
 
   test("never scrolls sideways", async ({ page }) => {
     await page.goto("/");
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    );
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
   test("uses the dark theme on a near-black canvas", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveClass(/\bdark\b/);
-    const background = await page.evaluate(
-      () => getComputedStyle(document.body).backgroundColor,
-    );
+    const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     expect(background).toBe("rgb(13, 13, 13)");
   });
 

@@ -9,11 +9,10 @@ export default function Body() {
   return (
     <>
       <p>
-        This module has been about values: numbers that are exact or nearly so, text you can take apart, and the
-        answers True and False. Each kind of value is a <em>type</em>, and the type decides everything a value can do:
-        which operators work on it, which methods it carries, how it prints. This last lesson of the module looks at
-        types themselves, at the strange value that stands for nothing, and at how Python decides what counts as
-        true.
+        This module has been about values: numbers that are exact or nearly so, text you can take apart, and the answers
+        True and False. Each kind of value is a <em>type</em>, and the type decides everything a value can do: which
+        operators work on it, which methods it carries, how it prints. This last lesson of the module looks at types
+        themselves, at the strange value that stands for nothing, and at how Python decides what counts as true.
       </p>
 
       <h2 className="text-h4">Every value has a type</h2>
@@ -22,16 +21,24 @@ export default function Body() {
         columns={["Type", "Holds", "Examples"]}
         rows={[
           [<Code key="t">int</Code>, "Exact whole numbers, of any size", <Code key="e">7, -3, 10 ** 20</Code>],
-          [<Code key="t">float</Code>, "Numbers with about 16 significant figures", <Code key="e">7.0, 0.1, 1e-5</Code>],
-          [<Code key="t">str</Code>, "Text: a sequence of characters", <Code key="e">&quot;7&quot;, &quot;&quot;</Code>],
+          [
+            <Code key="t">float</Code>,
+            "Numbers with about 16 significant figures",
+            <Code key="e">7.0, 0.1, 1e-5</Code>,
+          ],
+          [
+            <Code key="t">str</Code>,
+            "Text: a sequence of characters",
+            <Code key="e">&quot;7&quot;, &quot;&quot;</Code>,
+          ],
           [<Code key="t">bool</Code>, "True or False", <Code key="e">True, 3 &gt; 2</Code>],
           [<Code key="t">Fraction</Code>, "Exact fractions", <Code key="e">Fraction(7, 2)</Code>],
           [<Code key="t">NoneType</Code>, "Only None: no value", <Code key="e">None</Code>],
         ]}
       />
       <p>
-        The built-in <Code>type</Code> tells you the type of any value. You met it in your first module; now it has
-        more to report.
+        The built-in <Code>type</Code> tells you the type of any value. You met it in your first module; now it has more
+        to report.
       </p>
       <TryIt id="ty-try-types">
         <p>Run it. Even a function such as print is a value with a type.</p>
@@ -50,9 +57,9 @@ export default function Body() {
       <Slot id="ty-types" />
       <Definition term="Dynamic typing">
         <p>
-          In Python, types belong to values, not to names. A name can refer to an int now and a str later; the name
-          has no type of its own. Languages that work this way are called <em>dynamically typed</em>. Others, such as
-          C and TypeScript, fix a type for each name in advance, and you will meet them later.
+          In Python, types belong to values, not to names. A name can refer to an int now and a str later; the name has
+          no type of its own. Languages that work this way are called <em>dynamically typed</em>. Others, such as C and
+          TypeScript, fix a type for each name in advance, and you will meet them later.
         </p>
       </Definition>
       <Slot id="ty-names" />
@@ -70,8 +77,8 @@ export default function Body() {
       <Definition term="None">
         <p>
           <Code>None</Code> is a value that means &ldquo;nothing here&rdquo;. It is the only value of its type,{" "}
-          <Code>NoneType</Code>, it has almost no methods, and it prints as <Code>None</Code>. A function with no
-          result to give, such as <Code>print</Code>, gives back None.
+          <Code>NoneType</Code>, it has almost no methods, and it prints as <Code>None</Code>. A function with no result
+          to give, such as <Code>print</Code>, gives back None.
         </p>
       </Definition>
       <Slot id="ty-print-none" />
@@ -91,8 +98,8 @@ export default function Body() {
 
       <h2 className="text-h4">What counts as true</h2>
       <p>
-        Python will treat any value as a bool when it needs one, and <Code>bool(value)</Code> shows the verdict. The rule
-        is short.
+        Python will treat any value as a bool when it needs one, and <Code>bool(value)</Code> shows the verdict. The
+        rule is short.
       </p>
       <Definition term="Truthiness">
         <p>
@@ -106,8 +113,8 @@ export default function Body() {
         <CodeBlock>{`print(bool("False"), bool(-0.5), bool(10 - 10))`}</CodeBlock>
         <Answer>
           <p>
-            <Code>True True False</Code>. <Code>&quot;False&quot;</Code> is a string of five characters, not empty, so it
-            counts as true, whatever it says. -0.5 is not zero. <Code>10 - 10</Code> is 0, which counts as false.
+            <Code>True True False</Code>. <Code>&quot;False&quot;</Code> is a string of five characters, not empty, so
+            it counts as true, whatever it says. -0.5 is not zero. <Code>10 - 10</Code> is 0, which counts as false.
           </p>
         </Answer>
       </Check>
@@ -132,8 +139,8 @@ print(city or "Unknown")      # Pune`}</CodeBlock>
       <Slot id="ty-or-default" />
       <Picture>
         <p>
-          The last line is a real bug in waiting. If a count of 0 is a genuine answer, <Code>count or 10</Code>{" "}
-          silently replaces it. When 0 or the empty string are possible, ask the precise question, such as{" "}
+          The last line is a real bug in waiting. If a count of 0 is a genuine answer, <Code>count or 10</Code> silently
+          replaces it. When 0 or the empty string are possible, ask the precise question, such as{" "}
           <Code>count is None</Code>, instead of relying on truthiness.
         </p>
       </Picture>

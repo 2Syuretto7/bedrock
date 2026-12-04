@@ -3,13 +3,7 @@
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentWithTab, redo, undo } from "@codemirror/commands";
 import { python } from "@codemirror/lang-python";
-import {
-  bracketMatching,
-  HighlightStyle,
-  indentOnInput,
-  indentUnit,
-  syntaxHighlighting,
-} from "@codemirror/language";
+import { bracketMatching, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language";
 import { EditorSelection, EditorState } from "@codemirror/state";
 import {
   drawSelection,
@@ -73,7 +67,10 @@ const theme = EditorView.theme(
 );
 
 const highlight = HighlightStyle.define([
-  { tag: [t.keyword, t.controlKeyword, t.operatorKeyword, t.definitionKeyword, t.moduleKeyword], color: "var(--color-code-keyword)" },
+  {
+    tag: [t.keyword, t.controlKeyword, t.operatorKeyword, t.definitionKeyword, t.moduleKeyword],
+    color: "var(--color-code-keyword)",
+  },
   { tag: [t.string, t.special(t.string)], color: "var(--color-code-string)" },
   { tag: [t.number, t.bool, t.null], color: "var(--color-code-number)" },
   { tag: [t.comment, t.lineComment], color: "var(--color-code-muted)", fontStyle: "italic" },
@@ -214,7 +211,7 @@ export function PhoneKeys({ editor }: { editor: React.RefObject<CodeEditorHandle
     { label: "[", name: "Open square bracket", press: () => editor.current?.insert("[") },
     { label: "]", name: "Close square bracket", press: () => editor.current?.insert("]") },
     { label: ":", name: "Colon", press: () => editor.current?.insert(":") },
-    { label: "\"", name: "Double quote", press: () => editor.current?.insert("\"") },
+    { label: '"', name: "Double quote", press: () => editor.current?.insert('"') },
     { label: "'", name: "Single quote", press: () => editor.current?.insert("'") },
     { label: "=", name: "Equals", press: () => editor.current?.insert("=") },
     { label: "←", name: "Cursor left", press: () => editor.current?.moveCursor(-1) },

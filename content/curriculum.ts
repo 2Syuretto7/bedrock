@@ -20,7 +20,9 @@ const planned = (label: string, id: string, title: string, mode: ModuleMode = "s
 
 /** Planned modules of a track, numbered from 1 under one label. */
 function modules(label: string, prefix: string, titles: string[], modes: Partial<Record<number, ModuleMode>> = {}) {
-  return titles.map((title, index) => planned(`${label} ${index + 1}`, `${prefix}-${index + 1}`, title, modes[index + 1]));
+  return titles.map((title, index) =>
+    planned(`${label} ${index + 1}`, `${prefix}-${index + 1}`, title, modes[index + 1]),
+  );
 }
 
 const PYTHON: Module[] = modules(
@@ -51,7 +53,8 @@ PYTHON[2].summary =
 // Written early, as the workbench's first sample. It joins the sequence when
 // its module is written, after functions, lists and errors.
 PYTHON[4].lessons = ["mean-of-a-list"];
-PYTHON[4].summary = "The mean of a list, written early as the workbench's first sample, with your first functions and tests.";
+PYTHON[4].summary =
+  "The mean of a list, written early as the workbench's first sample, with your first functions and tests.";
 
 const MATHS: Module[] = modules(
   "Maths",
@@ -69,14 +72,7 @@ const MATHS: Module[] = modules(
   ],
   { 1: "parallel", 2: "parallel", 3: "parallel", 4: "parallel", 5: "spiral" },
 );
-MATHS[0].lessons = [
-  "num-place-value",
-  "num-integers",
-  "num-laws",
-  "num-division",
-  "num-primes",
-  "num-estimation",
-];
+MATHS[0].lessons = ["num-place-value", "num-integers", "num-laws", "num-division", "num-primes", "num-estimation"];
 MATHS[0].summary =
   "Place value and binary, the integers, the laws of arithmetic, division with remainders, primes and the greatest common divisor, and estimation.";
 MATHS[1].lessons = ["num-fractions", "num-fraction-arithmetic", "num-decimals", "num-ratios", "num-percentages"];

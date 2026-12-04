@@ -82,7 +82,14 @@ export function TryIt({ id, children }: { id: string; /** What to try. */ childr
       </p>
       {children ? <div className="flex flex-col gap-3 text-body text-ink">{children}</div> : null}
       {phone && active ? null : <CodeBlock label={spec.fileName}>{spec.code}</CodeBlock>}
-      <EditorSlot id={id} phone={phone} active={active} activate={activate} inlineWork={inlineWork} phoneLabel="Run it here" />
+      <EditorSlot
+        id={id}
+        phone={phone}
+        active={active}
+        activate={activate}
+        inlineWork={inlineWork}
+        phoneLabel="Run it here"
+      />
     </section>
   );
 }

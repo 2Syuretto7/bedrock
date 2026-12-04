@@ -100,7 +100,9 @@ test("I think this is right asks once for a fresh grading, which can raise the m
   await page.goto(`/lab/${lesson}`);
   const q = question(page, proof);
   await q.getByRole("button", { name: "I think this is right" }).click();
-  await q.getByLabel("What did the grader miss? Optional, and a sentence is plenty.").fill("Please look again at line 2.");
+  await q
+    .getByLabel("What did the grader miss? Optional, and a sentence is plenty.")
+    .fill("Please look again at line 2.");
   await q.getByRole("button", { name: "Ask for a fresh grading" }).click();
   await expect(q.getByTestId("appeal-raised")).toBeVisible();
   await expect(result(page)).toContainText("Correct");
@@ -120,7 +122,9 @@ test("two gradings that disagree are flagged, and the lower one shows", async ({
   await expect(q.getByRole("button", { name: "I think this is right" })).toBeVisible();
 
   const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
-  expect(axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+  expect(axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual(
+    [],
+  );
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
   // A proof that follows is right, and shows the reference proof beside it.
@@ -131,7 +135,9 @@ test("two gradings that disagree are flagged, and the lower one shows", async ({
   await expect(q.getByTestId("grading-flagged")).toHaveCount(0);
 });
 
-test("after three different attempts, the tutor offers a worked example; after three gradings, the solution", async ({ page }) => {
+test("after three different attempts, the tutor offers a worked example; after three gradings, the solution", async ({
+  page,
+}) => {
   proof = await freshProof(page);
   const q = question(page, proof);
   for (const n of ["one", "two", "three"]) {
@@ -148,7 +154,9 @@ test("after three different attempts, the tutor offers a worked example; after t
   const panel = page.getByRole("dialog", { name: "Tutor" });
   await expect(panel).toBeVisible();
   await expect(page.getByTestId("tutor-mode")).toHaveText(
-    new RegExp(`^Question ${number} of \\d+\\. Hints only until you solve it\\. A hint lowers the credit for a first answer, as the Hint button does\\.$`),
+    new RegExp(
+      `^Question ${number} of \\d+\\. Hints only until you solve it\\. A hint lowers the credit for a first answer, as the Hint button does\\.$`,
+    ),
   );
   await panel.getByRole("button", { name: "Show me a worked example" }).click();
   const example = panel.locator('[data-kind="worked_example"]');

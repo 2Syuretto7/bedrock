@@ -13,8 +13,7 @@ export const lesson = defineLesson({
     },
     {
       id: "py.bases",
-      title:
-        "Binary and hex in Python: bin, hex, int with a base, and padded formats",
+      title: "Binary and hex in Python: bin, hex, int with a base, and padded formats",
     },
   ],
   requires: ["py.f-strings", "py.variables", "py.operators"],

@@ -43,7 +43,8 @@ print(a, b)
     },
     key: { kind: "output", expected: "10 6" },
     wrong: ["10 20", "3 6", "a b"],
-    explanation: "b = a * 2 works out a * 2 when that line runs, while a is 3, and gives b the value 6. Giving a a new value later does not reach back and change b.",
+    explanation:
+      "b = a * 2 works out a * 2 when that line runs, while a is 3, and gives b the value 6. Giving a a new value later does not reach back and change b.",
     hints: ["Write down a and b after every line.", "Does b change when a is given a new value?"],
   }),
   written({
@@ -64,7 +65,8 @@ print(a, b)
 `,
     },
     key: { kind: "output", expected: "2 2" },
-    explanation: "After `a = b`, a is 2 and the 1 is gone: nothing refers to it any more. So `b = a` gives b the 2 as well. A swap needs somewhere to keep the old value first.",
+    explanation:
+      "After `a = b`, a is 2 and the 1 is gone: nothing refers to it any more. So `b = a` gives b the 2 as well. A swap needs somewhere to keep the old value first.",
     hints: ["Trace it: what are a and b after the third line?", "Where did the 1 go?"],
   }),
   written({
@@ -77,11 +79,9 @@ print(a, b)
     prompt: "Which of these can be used as a variable name?",
     question: { kind: "choice", options: ["`2nd_place`", "`total-cost`", "`learning_rate`", "`class`"] },
     key: { kind: "choice", correct: 2, options: 4 },
-    explanation: "A name can hold letters, digits and underscores but cannot start with a digit, so `2nd_place` fails. `total-cost` reads as total minus cost. `class` is one of Python's reserved words. `learning_rate` is fine.",
-    hints: [
-      "Can a name start with a digit?",
-      "What would Python make of a minus sign in the middle of a name?",
-    ],
+    explanation:
+      "A name can hold letters, digits and underscores but cannot start with a digit, so `2nd_place` fails. `total-cost` reads as total minus cost. `class` is one of Python's reserved words. `learning_rate` is fine.",
+    hints: ["Can a name start with a digit?", "What would Python make of a minus sign in the middle of a name?"],
   }),
   written({
     id: "var-name-error",
@@ -99,7 +99,8 @@ print(Total)
 `,
     },
     key: { kind: "choice", correct: 2, options: 4 },
-    explanation: "Names are case-sensitive: total and Total are different names, and Total was never given a value, so Python stops with NameError.",
+    explanation:
+      "Names are case-sensitive: total and Total are different names, and Total was never given a value, so Python stops with NameError.",
     hints: ["Look closely at the capital letters."],
     run: "error",
   }),
@@ -109,7 +110,8 @@ print(Total)
     mode: "reasoning",
     difficulty: -0.5,
     slot: "var-write-celsius",
-    prompt: "A body temperature of 37 degrees Celsius. Set `fahrenheit` from `celsius`, using F = C × 9 / 5 + 32, and print it. Do not type the answer in: if `celsius` changed, your program should still be right.",
+    prompt:
+      "A body temperature of 37 degrees Celsius. Set `fahrenheit` from `celsius`, using F = C × 9 / 5 + 32, and print it. Do not type the answer in: if `celsius` changed, your program should still be right.",
     question: {
       kind: "code",
       fileName: "fever.py",
@@ -144,7 +146,8 @@ print(fahrenheit)
     mode: "reasoning",
     difficulty: 0.5,
     slot: "var-write-celsius",
-    prompt: "Swap the values of `a` and `b`, so a ends up holding `\"right\"` and b holds `\"left\"`. Use assignment, and no new text.",
+    prompt:
+      'Swap the values of `a` and `b`, so a ends up holding `"right"` and b holds `"left"`. Use assignment, and no new text.',
     question: {
       kind: "code",
       fileName: "swap.py",
@@ -181,7 +184,8 @@ print(a, b)
     mode: "reasoning",
     difficulty: 0.5,
     slot: "var-write-steps",
-    prompt: "A weight `w` starts at 2.0. Apply the update `w = w - lr * grad` three times, printing w after each step. The gradient stays at 0.5 throughout. Look closely at the last number printed, and remember what you learnt about floats.",
+    prompt:
+      "A weight `w` starts at 2.0. Apply the update `w = w - lr * grad` three times, printing w after each step. The gradient stays at 0.5 throughout. Look closely at the last number printed, and remember what you learnt about floats.",
     question: {
       kind: "code",
       fileName: "steps.py",
@@ -212,10 +216,7 @@ print(w)
 w = w - lr * grad
 print(w)
 `,
-    hints: [
-      "Each step is the same line: w = w - lr * grad.",
-      "Print w after each step, not only at the end.",
-    ],
+    hints: ["Each step is the same line: w = w - lr * grad.", "Print w after each step, not only at the end."],
   }),
   written({
     id: "var-write-digits",
@@ -223,7 +224,8 @@ print(w)
     mode: "reasoning",
     difficulty: 1,
     slot: "var-write-steps",
-    prompt: "Set `ones`, `tens`, `hundreds` and `thousands` to the digits of `n`, using `//` and `%` on n rather than typing the digits. Dividing by 10 shifts every digit one place to the right, and `% 10` keeps only the last one.",
+    prompt:
+      "Set `ones`, `tens`, `hundreds` and `thousands` to the digits of `n`, using `//` and `%` on n rather than typing the digits. Dividing by 10 shifts every digit one place to the right, and `% 10` keeps only the last one.",
     question: {
       kind: "code",
       fileName: "digits.py",
@@ -257,9 +259,6 @@ hundreds = n // 100 % 10
 thousands = n // 1000 % 10
 print(thousands, hundreds, tens, ones)
 `,
-    hints: [
-      "n % 10 is the last digit of n.",
-      "n // 10 drops the last digit; then % 10 gives the tens digit.",
-    ],
+    hints: ["n % 10 is the last digit of n.", "n // 10 drops the last digit; then % 10 gives the tens digit."],
   }),
 ];

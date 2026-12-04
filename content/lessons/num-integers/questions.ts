@@ -71,7 +71,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 12 },
     wrong: ["-12", "-7", "7"],
-    explanation: "Two negatives make a positive: (−3) × (−4) = 12. The pattern forces it, since each step down in the second number adds 3, and the next lesson proves it from the distributive law.",
+    explanation:
+      "Two negatives make a positive: (−3) × (−4) = 12. The pattern forces it, since each step down in the second number adds 3, and the next lesson proves it from the distributive law.",
     hints: ["Do the signs match?", "Multiply the sizes, 3 × 4, then decide the sign."],
   }),
   written({
@@ -85,7 +86,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: -8 },
     wrong: ["8", "-6", "6"],
-    explanation: "(−2)³ = (−2) × (−2) × (−2). The first two make 4, and 4 × (−2) = −8. An odd number of negative factors leaves a negative.",
+    explanation:
+      "(−2)³ = (−2) × (−2) × (−2). The first two make 4, and 4 × (−2) = −8. An odd number of negative factors leaves a negative.",
     hints: ["Multiply the first two factors, then the result by the third.", "Count the negative factors."],
   }),
   written({
@@ -96,12 +98,17 @@ export const questions = [
     difficulty: 0.5,
     slot: "int-always",
     version: "2",
-    prompt: "Someone claims that $|a - b| = |a| - |b|$ for every pair of integers. Test the claim with $a = -5$ and $b = 3$: what is $|a - b| - (|a| - |b|)$?",
+    prompt:
+      "Someone claims that $|a - b| = |a| - |b|$ for every pair of integers. Test the claim with $a = -5$ and $b = 3$: what is $|a - b| - (|a| - |b|)$?",
     question: { kind: "number" },
     key: { kind: "number", value: 6 },
     check: "abs(-5 - 3) - (abs(-5) - abs(3))",
-    explanation: "a − b = −5 − 3 = −8, so |a − b| = 8. But |a| − |b| = 5 − 3 = 2. The two sides differ by 6, so the claim is false: the distance between two numbers is not the difference of their distances from 0.",
-    hints: ["Work out a − b first, then take its absolute value.", "Then work out |a| and |b| on their own, and subtract."],
+    explanation:
+      "a − b = −5 − 3 = −8, so |a − b| = 8. But |a| − |b| = 5 − 3 = 2. The two sides differ by 6, so the claim is false: the distance between two numbers is not the difference of their distances from 0.",
+    hints: [
+      "Work out a − b first, then take its absolute value.",
+      "Then work out |a| and |b| on their own, and subtract.",
+    ],
   }),
   written({
     id: "int-python",
@@ -124,7 +131,8 @@ print(-7 // 2)
 7
 -4`,
     },
-    explanation: "`abs` gives the distance from zero, so 3 + 4 = 7. `5 - -2` subtracts −2, which adds 2, giving 7. And `//` rounds down, towards the left of the number line, so −7 // 2 is −4, not −3.",
+    explanation:
+      "`abs` gives the distance from zero, so 3 + 4 = 7. `5 - -2` subtracts −2, which adds 2, giving 7. And `//` rounds down, towards the left of the number line, so −7 // 2 is −4, not −3.",
     hints: ["abs gives the distance from zero.", "Rounding down means moving left on the number line."],
   }),
   written({
@@ -133,63 +141,68 @@ print(-7 // 2)
     mode: "reasoning",
     difficulty: 1,
     slot: "int-subtract",
-    ...proof("Prove that for every integer $a$ and every whole number $n \\ge 1$, the number $a - (-n)$ is $n$ steps to the right of $a$ on the number line.", {
-      rubric: [
-        {
-          criterion: "definitions",
-          guide: "Uses the principle that subtracting is adding the opposite, $a - b = a + (-b)$, with $b = -n$.",
-        },
-        {
-          criterion: "justified",
-          guide: "Shows that the opposite of $-n$ is $n$: $-n$ sits $n$ steps to the left of 0, and the opposite is the number the same distance from 0 on the other side.",
-        },
-        {
-          criterion: "conclusion",
-          guide: "Concludes $a - (-n) = a + n$, and that adding the positive number $n$ is a move of $n$ steps to the right.",
-        },
-      ],
-      solution: [
-        "Subtracting is adding the opposite, so $a - (-n) = a + \\big(-(-n)\\big)$.",
-        "$-n$ sits $n$ steps to the left of 0. Its opposite is the number the same distance from 0 on the other side, which is $n$. So $-(-n) = n$.",
-        "So $a - (-n) = a + n$.",
-        "Adding a positive number is a move to the right, so $a + n$ is $n$ steps to the right of $a$.",
-      ].join("\n"),
-      anchors: [
-        {
-          label: "complete",
-          answer: [
-            "$a - (-n) = a + (-(-n))$, because subtracting is adding the opposite.",
-            "$-n$ is $n$ steps left of 0, so its opposite, the same distance on the other side, is $n$.",
-            "So $a - (-n) = a + n$, and adding $n > 0$ moves $n$ steps to the right of $a$.",
-          ].join("\n"),
-          scores: { definitions: 2, justified: 2, conclusion: 2 },
-          failsAt: null,
-        },
-        {
-          label: "two minuses make a plus",
-          answer: "Two minuses make a plus, so $a - (-n) = a + n$.\nSo it is $n$ to the right of $a$.",
-          scores: { definitions: 0, justified: 0, conclusion: 1 },
-          failsAt: 1,
-          failure: "unjustified-step",
-        },
-        {
-          label: "skips the opposite of the opposite",
-          answer: [
-            "Subtracting is adding the opposite, so $a - (-n) = a + (-(-n))$.",
-            "So $a - (-n) = a + n$.",
-            "Adding $n$ moves $n$ steps right, so $a - (-n)$ is $n$ steps to the right of $a$.",
-          ].join("\n"),
-          scores: { definitions: 2, justified: 0, conclusion: 2 },
-          failsAt: 2,
-          failure: "unjustified-step",
-        },
-      ],
-      hints: [
-        "Write the subtraction as adding the opposite.",
-        "What is the opposite of -n? Where does -n sit on the line?",
-        "Which way does adding a positive number move you?",
-      ],
-    }),
+    ...proof(
+      "Prove that for every integer $a$ and every whole number $n \\ge 1$, the number $a - (-n)$ is $n$ steps to the right of $a$ on the number line.",
+      {
+        rubric: [
+          {
+            criterion: "definitions",
+            guide: "Uses the principle that subtracting is adding the opposite, $a - b = a + (-b)$, with $b = -n$.",
+          },
+          {
+            criterion: "justified",
+            guide:
+              "Shows that the opposite of $-n$ is $n$: $-n$ sits $n$ steps to the left of 0, and the opposite is the number the same distance from 0 on the other side.",
+          },
+          {
+            criterion: "conclusion",
+            guide:
+              "Concludes $a - (-n) = a + n$, and that adding the positive number $n$ is a move of $n$ steps to the right.",
+          },
+        ],
+        solution: [
+          "Subtracting is adding the opposite, so $a - (-n) = a + \\big(-(-n)\\big)$.",
+          "$-n$ sits $n$ steps to the left of 0. Its opposite is the number the same distance from 0 on the other side, which is $n$. So $-(-n) = n$.",
+          "So $a - (-n) = a + n$.",
+          "Adding a positive number is a move to the right, so $a + n$ is $n$ steps to the right of $a$.",
+        ].join("\n"),
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "$a - (-n) = a + (-(-n))$, because subtracting is adding the opposite.",
+              "$-n$ is $n$ steps left of 0, so its opposite, the same distance on the other side, is $n$.",
+              "So $a - (-n) = a + n$, and adding $n > 0$ moves $n$ steps to the right of $a$.",
+            ].join("\n"),
+            scores: { definitions: 2, justified: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "two minuses make a plus",
+            answer: "Two minuses make a plus, so $a - (-n) = a + n$.\nSo it is $n$ to the right of $a$.",
+            scores: { definitions: 0, justified: 0, conclusion: 1 },
+            failsAt: 1,
+            failure: "unjustified-step",
+          },
+          {
+            label: "skips the opposite of the opposite",
+            answer: [
+              "Subtracting is adding the opposite, so $a - (-n) = a + (-(-n))$.",
+              "So $a - (-n) = a + n$.",
+              "Adding $n$ moves $n$ steps right, so $a - (-n)$ is $n$ steps to the right of $a$.",
+            ].join("\n"),
+            scores: { definitions: 2, justified: 0, conclusion: 2 },
+            failsAt: 2,
+            failure: "unjustified-step",
+          },
+        ],
+        hints: [
+          "Write the subtraction as adding the opposite.",
+          "What is the opposite of -n? Where does -n sit on the line?",
+          "Which way does adding a positive number move you?",
+        ],
+      },
+    ),
   }),
   written({
     id: "int-proof-order-flips",
@@ -203,15 +216,18 @@ print(-7 // 2)
         rubric: [
           {
             criterion: "definitions",
-            guide: "Turns $a < b$ into a move: the move from $a$ to $b$ is $b - a$, and it is positive, say $k$ steps to the right.",
+            guide:
+              "Turns $a < b$ into a move: the move from $a$ to $b$ is $b - a$, and it is positive, say $k$ steps to the right.",
           },
           {
             criterion: "justified",
-            guide: "Works out the move from $-b$ to $-a$, $(-a) - (-b) = -a + b = b - a$, with a reason for each step: subtracting is adding the opposite, the opposite of $-b$ is $b$, and the order of adding does not matter.",
+            guide:
+              "Works out the move from $-b$ to $-a$, $(-a) - (-b) = -a + b = b - a$, with a reason for each step: subtracting is adding the opposite, the opposite of $-b$ is $b$, and the order of adding does not matter.",
           },
           {
             criterion: "conclusion",
-            guide: "Concludes that the move from $-b$ to $-a$ is the same positive amount, so $-a$ is to the right of $-b$: $-b < -a$.",
+            guide:
+              "Concludes that the move from $-b$ to $-a$ is the same positive amount, so $-a$ is to the right of $-b$: $-b < -a$.",
           },
         ],
         solution: [
@@ -266,7 +282,8 @@ print(-7 // 2)
       rubric: [
         {
           criterion: "definitions",
-          guide: "Uses the definition exactly: $|x| = x$ when $x \\ge 0$ and $|x| = -x$ when $x < 0$, applied both to $x = -a$ and to $x = a$.",
+          guide:
+            "Uses the definition exactly: $|x| = x$ when $x \\ge 0$ and $|x| = -x$ when $x < 0$, applied both to $x = -a$ and to $x = a$.",
         },
         {
           criterion: "cases",
@@ -274,7 +291,8 @@ print(-7 // 2)
         },
         {
           criterion: "justified",
-          guide: "Gives the facts each case uses: $-a$ is negative when $a$ is positive and positive when $a$ is negative, and $-(-a) = a$.",
+          guide:
+            "Gives the facts each case uses: $-a$ is negative when $a$ is positive and positive when $a$ is negative, and $-(-a) = a$.",
         },
         {
           criterion: "conclusion",
@@ -340,19 +358,23 @@ print(-7 // 2)
         rubric: [
           {
             criterion: "strategy",
-            guide: "Pairs off the negative factors, or brings them in one at a time, so that only the rules for two factors are needed.",
+            guide:
+              "Pairs off the negative factors, or brings them in one at a time, so that only the rules for two factors are needed.",
           },
           {
             criterion: "justified",
-            guide: "Uses that the order and grouping of factors do not change a product, that each pair of negative factors makes a positive, and that a product of positive numbers is positive.",
+            guide:
+              "Uses that the order and grouping of factors do not change a product, that each pair of negative factors makes a positive, and that a product of positive numbers is positive.",
           },
           {
             criterion: "cases",
-            guide: "Deals with both an even number of negative factors, none at all included, and an odd number, where one negative factor is left over and a positive times it is negative.",
+            guide:
+              "Deals with both an even number of negative factors, none at all included, and an odd number, where one negative factor is left over and a positive times it is negative.",
           },
           {
             criterion: "conclusion",
-            guide: "Concludes the sign rule for every product: positive for an even number of negative factors, negative for an odd number.",
+            guide:
+              "Concludes the sign rule for every product: positive for an even number of negative factors, negative for an odd number.",
           },
         ],
         solution: [
@@ -387,7 +409,8 @@ print(-7 // 2)
           },
           {
             label: "examples only",
-            answer: "$(-1)(-2)(-3) = -6$ has three negatives and is negative; $(-1)(-2) = 2$ has two and is positive.\nSo odd means negative and even means positive.",
+            answer:
+              "$(-1)(-2)(-3) = -6$ has three negatives and is negative; $(-1)(-2) = 2$ has two and is positive.\nSo odd means negative and even means positive.",
             scores: { strategy: 0, justified: 0, cases: 0, conclusion: 1 },
             failsAt: 2,
             failure: "quantifier-slip",

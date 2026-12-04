@@ -27,7 +27,11 @@ function mastered(lessonIds: string[], now = new Date(learnt.getTime() + DAY), r
       // Its memory as the last recall left it.
       const at = passedAt.at(-1) ?? learnt;
       progress.set(c.id, { ...freshProgress(), masteredAt: learnt, memory: firstMemory(3, at) });
-      recalled.set(c.id, { passed: recalls, passedAt, nextFrom: recalls >= 2 ? null : new Date(learnt.getTime() + 3 * DAY) });
+      recalled.set(c.id, {
+        passed: recalls,
+        passedAt,
+        nextFrom: recalls >= 2 ? null : new Date(learnt.getTime() + 3 * DAY),
+      });
     }
   }
   return {
@@ -68,7 +72,10 @@ describe("the Map", () => {
 
   it("calls an idea learning once it has been practised, before its lesson is done", () => {
     const idea = LESSONS[first].teaches[0].id;
-    const practised: Standing = { ...NO_STANDING, progress: new Map([[idea, { ...freshProgress(), fluencyAttempts: 2 }]]) };
+    const practised: Standing = {
+      ...NO_STANDING,
+      progress: new Map([[idea, { ...freshProgress(), fluencyAttempts: 2 }]]),
+    };
     expect(conceptStatus(idea, practised)).toBe("learning");
   });
 
@@ -99,8 +106,12 @@ describe("the Map", () => {
     expect(lesson).toBeDefined();
     const earlier = lesson!.revisits![0];
     const later = lesson!.teaches[0].id;
-    expect(conceptDetail(later, NO_STANDING)!.related).toContainEqual(expect.objectContaining({ id: earlier, direction: "from" }));
-    expect(conceptDetail(earlier, NO_STANDING)!.related).toContainEqual(expect.objectContaining({ id: later, direction: "to" }));
+    expect(conceptDetail(later, NO_STANDING)!.related).toContainEqual(
+      expect.objectContaining({ id: earlier, direction: "from" }),
+    );
+    expect(conceptDetail(earlier, NO_STANDING)!.related).toContainEqual(
+      expect.objectContaining({ id: later, direction: "to" }),
+    );
   });
 
   it("says an idea is due for review once its recall fades to 90 per cent, as Axiom does", () => {
@@ -139,7 +150,10 @@ describe("the Map", () => {
     // One idea short of its recalls keeps the lesson complete, never incomplete.
     const s = mastered([first], later, 2);
     const one = LESSONS[first].teaches[0].id;
-    const missed: Standing = { ...s, recalls: new Map([...s.recalls, [one, { passed: 0, passedAt: [], nextFrom: later }]]) };
+    const missed: Standing = {
+      ...s,
+      recalls: new Map([...s.recalls, [one, { passed: 0, passedAt: [], nextFrom: later }]]),
+    };
     expect(lessonState(first, missed)).toBe("complete");
   });
 
@@ -165,7 +179,10 @@ describe("the Map", () => {
       ["capstone", "unwritten"],
     ]);
     const firstModule = mapModules(NO_STANDING)[0].module.id;
-    const s: Standing = { ...mastered([first], learnt, 1), closing: { modules: new Map([[firstModule, null]]), tracks: new Map() } };
+    const s: Standing = {
+      ...mastered([first], learnt, 1),
+      closing: { modules: new Map([[firstModule, null]]), tracks: new Map() },
+    };
     expect(conceptDetail(idea, s)!.stages).toEqual([
       { id: "theory", state: "passed", at: null },
       { id: "practice", state: "passed", at: learnt },

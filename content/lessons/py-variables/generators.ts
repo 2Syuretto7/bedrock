@@ -119,7 +119,8 @@ const templates: Generator[] = [
         prompt: "What is the value of `total` after this runs?",
         question: { kind: "number", code },
         key: { kind: "number", value: traced },
-        explanation: "Trace it line by line, keeping a table of each name's value: each line works out its right side with the values so far, then updates total.",
+        explanation:
+          "Trace it line by line, keeping a table of each name's value: each line works out its right side with the values so far, then updates total.",
         hints: ["Write down total after every line.", "// rounds down to a whole number."],
         run: { value: "total" },
       };
@@ -140,10 +141,14 @@ const more: Generator[] = [
       const [p, q] = rng.pick(PAIRS);
       const a = rng.int(2, 30);
       const b = rng.int(2, 12);
-      return output(lines([`${p} = ${a}`, `${q} = ${b}`, `print(${p} * ${q})`, `print("${p}", ${p})`]), `${a * b}\n${p} ${a}`, {
-        explanation: `Without quotes, ${p} is a name, and Python uses the value it refers to, ${a}. With quotes, "${p}" is just the text ${p}.`,
-        hints: ["Which words are names, and which are text in quotes?", "A name is replaced by its value."],
-      });
+      return output(
+        lines([`${p} = ${a}`, `${q} = ${b}`, `print(${p} * ${q})`, `print("${p}", ${p})`]),
+        `${a * b}\n${p} ${a}`,
+        {
+          explanation: `Without quotes, ${p} is a name, and Python uses the value it refers to, ${a}. With quotes, "${p}" is just the text ${p}.`,
+          hints: ["Which words are names, and which are text in quotes?", "A name is replaced by its value."],
+        },
+      );
     },
   }),
   quick({
@@ -151,14 +156,25 @@ const more: Generator[] = [
     concept: "py.variables",
     slot: "var-names",
     make(rng) {
-      const good = rng.shuffle(["max_steps", "_total", "layer2", "learning_rate", "x1", "Total", "batch_size"]).slice(0, rng.int(1, 4));
-      const bad = rng.shuffle(["2nd_layer", "max-steps", "learning rate", "for", "class", "3d", "total$", "if"]).slice(0, 5 - good.length);
+      const good = rng
+        .shuffle(["max_steps", "_total", "layer2", "learning_rate", "x1", "Total", "batch_size"])
+        .slice(0, rng.int(1, 4));
+      const bad = rng
+        .shuffle(["2nd_layer", "max-steps", "learning rate", "for", "class", "3d", "total$", "if"])
+        .slice(0, 5 - good.length);
       const names = rng.shuffle([...good, ...bad]);
-      return number(`How many of these are allowed as Python names? ${names.map((n) => `\`${n}\``).join(", ")}`, good.length, {
-        explanation: `Names are made of letters, digits and underscores, must not start with a digit, and must not be a reserved word such as for, if or class. The allowed ones are ${good.join(", ")}.`,
-        hints: ["Look for characters other than letters, digits and underscores.", "Does any start with a digit, or is any a word Python keeps for itself?"],
-        check: `sum(n.isidentifier() and not __import__("keyword").iskeyword(n) for n in ${JSON.stringify(names)})`,
-      });
+      return number(
+        `How many of these are allowed as Python names? ${names.map((n) => `\`${n}\``).join(", ")}`,
+        good.length,
+        {
+          explanation: `Names are made of letters, digits and underscores, must not start with a digit, and must not be a reserved word such as for, if or class. The allowed ones are ${good.join(", ")}.`,
+          hints: [
+            "Look for characters other than letters, digits and underscores.",
+            "Does any start with a digit, or is any a word Python keeps for itself?",
+          ],
+          check: `sum(n.isidentifier() and not __import__("keyword").iskeyword(n) for n in ${JSON.stringify(names)})`,
+        },
+      );
     },
   }),
   quick({
@@ -171,14 +187,23 @@ const more: Generator[] = [
       const capital = name[0].toUpperCase() + name.slice(1);
       const wrongCase = rng.next() < 0.6;
       const right = wrongCase ? stops("NameError") : prints(String(n));
-      return choice(rng, "How does this program end?", right, [stops("NameError"), prints(String(n)), prints(name), stops("SyntaxError")], {
-        code: lines([`${wrongCase ? capital : name} = ${n}`, `print(${name})`]),
-        run: wrongCase ? "error" : "stdout",
-        explanation: wrongCase
-          ? `Capitals count: ${capital} and ${name} are different names. Only ${capital} was given a value, so print(${name}) stops with NameError.`
-          : `The name is spelt the same way on both lines, so print shows the value it refers to, ${n}.`,
-        hints: ["Compare the two names letter by letter, capitals included.", "Does Python treat Total and total as the same name?"],
-      });
+      return choice(
+        rng,
+        "How does this program end?",
+        right,
+        [stops("NameError"), prints(String(n)), prints(name), stops("SyntaxError")],
+        {
+          code: lines([`${wrongCase ? capital : name} = ${n}`, `print(${name})`]),
+          run: wrongCase ? "error" : "stdout",
+          explanation: wrongCase
+            ? `Capitals count: ${capital} and ${name} are different names. Only ${capital} was given a value, so print(${name}) stops with NameError.`
+            : `The name is spelt the same way on both lines, so print shows the value it refers to, ${n}.`,
+          hints: [
+            "Compare the two names letter by letter, capitals included.",
+            "Does Python treat Total and total as the same name?",
+          ],
+        },
+      );
     },
   }),
   quick({
@@ -188,10 +213,20 @@ const more: Generator[] = [
     make(rng) {
       const [w, v] = two(rng, WORDS);
       const name = rng.pick(["name", "word", "label", "title"]);
-      return output(lines([`${name} = "${w}"`, `print(${name})`, `print("${name}")`, `${name} = "${v}"`, `print(${name}, "${name}")`]), `${w}\n${name}\n${v} ${name}`, {
-        explanation: `${name} without quotes is the name, so print shows the text it refers to at that moment. "${name}" in quotes is just the word ${name}. Assigning again makes ${name} refer to "${v}".`,
-        hints: ["Quotes make text; no quotes make a name.", "Which value does the name refer to on each line?"],
-      });
+      return output(
+        lines([
+          `${name} = "${w}"`,
+          `print(${name})`,
+          `print("${name}")`,
+          `${name} = "${v}"`,
+          `print(${name}, "${name}")`,
+        ]),
+        `${w}\n${name}\n${v} ${name}`,
+        {
+          explanation: `${name} without quotes is the name, so print shows the text it refers to at that moment. "${name}" in quotes is just the word ${name}. Assigning again makes ${name} refer to "${v}".`,
+          hints: ["Quotes make text; no quotes make a name.", "Which value does the name refer to on each line?"],
+        },
+      );
     },
   }),
   short({
@@ -234,7 +269,13 @@ const more: Generator[] = [
           starterCode: lines([`width = ${w}`, `height = ${h}`, `area = 0`, `perimeter = 0`, `print(area, perimeter)`]),
           tests: `def test_area():\n    expect_equal(area, ${w * h})\n\n\ndef test_perimeter():\n    expect_equal(perimeter, ${2 * (w + h)})\n\n\ndef test_prints_them():\n    expect_equal(output(), "${w * h} ${2 * (w + h)}\\n")\n`,
         },
-        lines([`width = ${w}`, `height = ${h}`, `area = width * height`, `perimeter = 2 * (width + height)`, `print(area, perimeter)`]),
+        lines([
+          `width = ${w}`,
+          `height = ${h}`,
+          `area = width * height`,
+          `perimeter = 2 * (width + height)`,
+          `print(area, perimeter)`,
+        ]),
         ["Area is width times height.", "The perimeter is two widths and two heights."],
       );
     },
@@ -244,22 +285,35 @@ const more: Generator[] = [
     concept: "py.variables",
     slot: "var-names",
     make(rng) {
-      const [first, second] = rng.shuffle([
-        { bad: "learning rate", good: "learning_rate", value: rng.pick(["0.1", "0.5", "0.25"]) },
-        { bad: "max-steps", good: "max_steps", value: String(rng.int(2, 9) * 100) },
-        { bad: "batch size", good: "batch_size", value: String(rng.pick([16, 32, 64, 128])) },
-        { bad: "2nd_size", good: "second_size", value: String(rng.int(2, 99)) },
-      ]).slice(0, 2);
+      const [first, second] = rng
+        .shuffle([
+          { bad: "learning rate", good: "learning_rate", value: rng.pick(["0.1", "0.5", "0.25"]) },
+          { bad: "max-steps", good: "max_steps", value: String(rng.int(2, 9) * 100) },
+          { bad: "batch size", good: "batch_size", value: String(rng.pick([16, 32, 64, 128])) },
+          { bad: "2nd_size", good: "second_size", value: String(rng.int(2, 99)) },
+        ])
+        .slice(0, 2);
       const product = Number(first.value) * Number(second.value);
       return program(
         `Python cannot run this program, because two of its names are not allowed. Rename them \`${first.good}\` and \`${second.good}\`, everywhere they appear, so that it runs.`,
         {
           fileName: "names.py",
-          starterCode: lines([`${first.bad} = ${first.value}`, `${second.bad} = ${second.value}`, `print(${first.bad} * ${second.bad})`]),
+          starterCode: lines([
+            `${first.bad} = ${first.value}`,
+            `${second.bad} = ${second.value}`,
+            `print(${first.bad} * ${second.bad})`,
+          ]),
           tests: `def test_first_name():\n    expect_close(${first.good}, ${first.value})\n\n\ndef test_second_name():\n    expect_close(${second.good}, ${second.value})\n\n\ndef test_prints_product():\n    expect_close(float(output()), ${product})\n`,
         },
-        lines([`${first.good} = ${first.value}`, `${second.good} = ${second.value}`, `print(${first.good} * ${second.good})`]),
-        ["Names may hold letters, digits and underscores only, and must not start with a digit.", "Use an underscore wherever there is a space or a hyphen."],
+        lines([
+          `${first.good} = ${first.value}`,
+          `${second.good} = ${second.value}`,
+          `print(${first.good} * ${second.good})`,
+        ]),
+        [
+          "Names may hold letters, digits and underscores only, and must not start with a digit.",
+          "Use an underscore wherever there is a space or a hyphen.",
+        ],
       );
     },
   }),
@@ -273,10 +327,20 @@ const more: Generator[] = [
       const [a, b, c] = [rng.int(1, 9), rng.int(10, 50), rng.int(100, 500)];
       const upper = name.toUpperCase();
       const title = name[0].toUpperCase() + name.slice(1);
-      return output(lines([`${name} = ${a}`, `${title} = ${b}`, `${upper} = ${c}`, `${name} = ${name} + ${title}`, `print(${name}, ${upper})`]), `${a + b} ${c}`, {
-        explanation: `${name}, ${title} and ${upper} are three different names, because capitals count. ${name} becomes ${a} + ${b} = ${a + b}, and ${upper} still refers to ${c}.`,
-        hints: ["Are these one name or three?", "Keep a separate note for each spelling."],
-      });
+      return output(
+        lines([
+          `${name} = ${a}`,
+          `${title} = ${b}`,
+          `${upper} = ${c}`,
+          `${name} = ${name} + ${title}`,
+          `print(${name}, ${upper})`,
+        ]),
+        `${a + b} ${c}`,
+        {
+          explanation: `${name}, ${title} and ${upper} are three different names, because capitals count. ${name} becomes ${a} + ${b} = ${a + b}, and ${upper} still refers to ${c}.`,
+          hints: ["Are these one name or three?", "Keep a separate note for each spelling."],
+        },
+      );
     },
   }),
 
@@ -320,12 +384,15 @@ const more: Generator[] = [
     slot: "var-update",
     make(rng) {
       const start = rng.int(0, 10);
-      const ups = Array.from({ length: rng.int(3, 6) }, () => rng.pick(["count = count + 1", "count += 1", "count += 2", "count = count - 1"]));
+      const ups = Array.from({ length: rng.int(3, 6) }, () =>
+        rng.pick(["count = count + 1", "count += 1", "count += 2", "count = count - 1"]),
+      );
       const value = ups.reduce((c, line) => c + (line.endsWith("- 1") ? -1 : line.endsWith("2") ? 2 : 1), start);
       return number("What is `count` after this runs?", value, {
         code: lines([`count = ${start}`, ...ups]),
         run: { value: "count" },
-        explanation: "Each line works out the right side with the value count has now, then makes count refer to the result. += and -= are shorthand for the same thing.",
+        explanation:
+          "Each line works out the right side with the value count has now, then makes count refer to the result. += and -= are shorthand for the same thing.",
         hints: ["Keep a running note of count.", "count += 2 adds 2 to whatever count is now."],
       });
     },
@@ -353,10 +420,14 @@ const more: Generator[] = [
       const b = rng.int(2, 9);
       const a = rng.int(2, 9);
       const c = rng.int(5, 40);
-      return output(lines([`x = ${a * b}`, `x /= ${b}`, `y = ${c}`, `y //= 2`, `print(x, y)`]), `${pyFloat(a)} ${Math.floor(c / 2)}`, {
-        explanation: `x /= ${b} is x = x / ${b}, and / always gives a float, so x becomes ${pyFloat(a)}. y //= 2 keeps an int: ${Math.floor(c / 2)}.`,
-        hints: ["Which operator is hiding in /= and in //=?", "Does / ever give an int?"],
-      });
+      return output(
+        lines([`x = ${a * b}`, `x /= ${b}`, `y = ${c}`, `y //= 2`, `print(x, y)`]),
+        `${pyFloat(a)} ${Math.floor(c / 2)}`,
+        {
+          explanation: `x /= ${b} is x = x / ${b}, and / always gives a float, so x becomes ${pyFloat(a)}. y //= 2 keeps an int: ${Math.floor(c / 2)}.`,
+          hints: ["Which operator is hiding in /= and in //=?", "Does / ever give an int?"],
+        },
+      );
     },
   }),
   short({
@@ -387,10 +458,24 @@ const more: Generator[] = [
         `Update \`score\` in three steps, each a line that changes it: add \`bonus\` to it, then double it, then take \`penalty\` away. Print it at the end.`,
         {
           fileName: "score.py",
-          starterCode: lines([`score = ${s}`, `bonus = ${b}`, `penalty = ${p}`, `# Update score here.`, `print(score)`]),
+          starterCode: lines([
+            `score = ${s}`,
+            `bonus = ${b}`,
+            `penalty = ${p}`,
+            `# Update score here.`,
+            `print(score)`,
+          ]),
           tests: `def test_score():\n    expect_equal(score, ${(s + b) * 2 - p})\n\n\ndef test_others_unchanged():\n    expect_equal((bonus, penalty), (${b}, ${p}))\n\n\ndef test_prints_score():\n    expect_equal(output(), "${(s + b) * 2 - p}\\n")\n`,
         },
-        lines([`score = ${s}`, `bonus = ${b}`, `penalty = ${p}`, `score += bonus`, `score *= 2`, `score -= penalty`, `print(score)`]),
+        lines([
+          `score = ${s}`,
+          `bonus = ${b}`,
+          `penalty = ${p}`,
+          `score += bonus`,
+          `score *= 2`,
+          `score -= penalty`,
+          `print(score)`,
+        ]),
         ["score += bonus adds bonus to score.", "Each step starts from the value the step before left."],
       );
     },
@@ -410,7 +495,10 @@ const more: Generator[] = [
           tests: `def test_a():\n    expect_equal(a, "${y}")\n\n\ndef test_b():\n    expect_equal(b, "${z}")\n\n\ndef test_c():\n    expect_equal(c, "${x}")\n`,
         },
         lines([`a = "${x}"`, `b = "${y}"`, `c = "${z}"`, `old_a = a`, `a = b`, `b = c`, `c = old_a`, `print(a, b, c)`]),
-        ["Once a is given b's value, its old value is gone unless another name still refers to it.", "Keep a's value in a new name first."],
+        [
+          "Once a is given b's value, its old value is gone unless another name still refers to it.",
+          "Keep a's value in a new name first.",
+        ],
       );
     },
   }),
@@ -442,10 +530,14 @@ const more: Generator[] = [
       const k = rng.int(2, 4);
       const b = rng.int(1, 15);
       const steps = [a, a * k, a * k - b];
-      return output(lines([`x = ${a}`, `print(x)`, `x = x * ${k}`, `print(x)`, `x = x - ${b}`, `print(x)`]), steps.join("\n"), {
-        explanation: `Each print shows x as it is at that moment: ${steps.join(", then ")}.`,
-        hints: ["What is x at each print?", "Each update starts from the value x has just before it."],
-      });
+      return output(
+        lines([`x = ${a}`, `print(x)`, `x = x * ${k}`, `print(x)`, `x = x - ${b}`, `print(x)`]),
+        steps.join("\n"),
+        {
+          explanation: `Each print shows x as it is at that moment: ${steps.join(", then ")}.`,
+          hints: ["What is x at each print?", "Each update starts from the value x has just before it."],
+        },
+      );
     },
   }),
   quick({
@@ -454,10 +546,14 @@ const more: Generator[] = [
     slot: "var-trace",
     make(rng) {
       const [p, q] = two(rng, WORDS);
-      return output(lines([`a = "${p}"`, `b = "${q}"`, `t = a`, `a = b`, `b = t`, `print(a, b, t)`]), `${q} ${p} ${p}`, {
-        explanation: `t keeps a's first value, ${p}. a then takes b's value, ${q}, and b takes t's, ${p}. t itself still refers to ${p}.`,
-        hints: ["Trace three columns: a, b and t.", "Does t change after line 3?"],
-      });
+      return output(
+        lines([`a = "${p}"`, `b = "${q}"`, `t = a`, `a = b`, `b = t`, `print(a, b, t)`]),
+        `${q} ${p} ${p}`,
+        {
+          explanation: `t keeps a's first value, ${p}. a then takes b's value, ${q}, and b takes t's, ${p}. t itself still refers to ${p}.`,
+          hints: ["Trace three columns: a, b and t.", "Does t change after line 3?"],
+        },
+      );
     },
   }),
   quick({
@@ -487,7 +583,15 @@ const more: Generator[] = [
     make(rng) {
       const s = rng.int(0, 20);
       const k = rng.int(1, 5);
-      const code = [`count = ${s}`, `step = ${k}`, `count = count + step`, `step = step * 2`, `count = count + step`, `step = step * 2`, `count = count + step`];
+      const code = [
+        `count = ${s}`,
+        `step = ${k}`,
+        `count = count + step`,
+        `step = step * 2`,
+        `count = count + step`,
+        `step = step * 2`,
+        `count = count + step`,
+      ];
       const value = s + k + 2 * k + 4 * k;
       return number("What is `count` after this runs?", value, {
         code: lines(code),
@@ -537,11 +641,19 @@ const more: Generator[] = [
         `This program should split \`total\` minutes into whole \`hours\` and the \`minutes\` left over, but two of its lines are in the wrong order. Put them right.`,
         {
           fileName: "order.py",
-          starterCode: lines([`total = ${total}`, `minutes = total - hours * 60`, `hours = total // 60`, `print(hours, minutes)`]),
+          starterCode: lines([
+            `total = ${total}`,
+            `minutes = total - hours * 60`,
+            `hours = total // 60`,
+            `print(hours, minutes)`,
+          ]),
           tests: `def test_hours():\n    expect_equal(hours, ${hours})\n\n\ndef test_minutes():\n    expect_equal(minutes, ${minutes})\n\n\ndef test_prints_both():\n    expect_equal(output(), "${hours} ${minutes}\\n")\n`,
         },
         lines([`total = ${total}`, `hours = total // 60`, `minutes = total - hours * 60`, `print(hours, minutes)`]),
-        ["Trace it: which name is used before it has a value?", "A line can only use names that earlier lines have set."],
+        [
+          "Trace it: which name is used before it has a value?",
+          "A line can only use names that earlier lines have set.",
+        ],
       );
     },
   }),

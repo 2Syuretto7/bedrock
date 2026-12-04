@@ -1,4 +1,16 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Proof, Table, Theorem } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Picture,
+  Proof,
+  Table,
+  Theorem,
+} from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
@@ -18,8 +30,8 @@ export default function Body() {
       <Definition term="Percentage">
         <p>
           <em>Per cent</em> means per hundred, and <Tex>{"p\\%"}</Tex> means <Tex>{"\\tfrac{p}{100}"}</Tex>. So 35% is{" "}
-          <Tex>{"\\tfrac{35}{100}"}</Tex>, which is 0.35. To turn a fraction or decimal into a percentage, multiply it by
-          100.
+          <Tex>{"\\tfrac{35}{100}"}</Tex>, which is 0.35. To turn a fraction or decimal into a percentage, multiply it
+          by 100.
         </p>
       </Definition>
       <Table
@@ -31,7 +43,11 @@ export default function Body() {
           ["20%", <Tex key="f">{"\\tfrac{1}{5}"}</Tex>, "0.2"],
           ["12.5%", <Tex key="f">{"\\tfrac{1}{8}"}</Tex>, "0.125"],
           ["10%", <Tex key="f">{"\\tfrac{1}{10}"}</Tex>, "0.1"],
-          [<Tex key="p">{"33.\\overline{3}\\%"}</Tex>, <Tex key="f">{"\\tfrac{1}{3}"}</Tex>, <Tex key="d">{"0.\\overline{3}"}</Tex>],
+          [
+            <Tex key="p">{"33.\\overline{3}\\%"}</Tex>,
+            <Tex key="f">{"\\tfrac{1}{3}"}</Tex>,
+            <Tex key="d">{"0.\\overline{3}"}</Tex>,
+          ],
         ]}
       />
       <Slot id="pc-to-fraction" />
@@ -97,19 +113,20 @@ export default function Body() {
 
       <h2 className="text-h4">Compound growth</h2>
       <p>
-        When a change repeats, each one acts on the result of the last. That is compounding, and with multipliers it
-        is just a power.
+        When a change repeats, each one acts on the result of the last. That is compounding, and with multipliers it is
+        just a power.
       </p>
       <Example name="Interest on interest">
         <p>
-          ₹10,000 earns 10% a year, added each year. After one year it is <Tex>{"10{,}000 \\times 1.1 = 11{,}000"}</Tex>.
-          The second year&apos;s 10% is of ₹11,000, so it adds ₹1,100, not ₹1,000. After n years:
+          ₹10,000 earns 10% a year, added each year. After one year it is <Tex>{"10{,}000 \\times 1.1 = 11{,}000"}</Tex>
+          . The second year&apos;s 10% is of ₹11,000, so it adds ₹1,100, not ₹1,000. After n years:
         </p>
         <TexBlock>{"10{,}000 \\times 1.1^{n}"}</TexBlock>
       </Example>
       <Theorem name="Compound growth">
         <p>
-          Growth of p% each period for n periods multiplies the starting amount by <Tex>{"\\left(1 + \\tfrac{p}{100}\\right)^{n}"}</Tex>.
+          Growth of p% each period for n periods multiplies the starting amount by{" "}
+          <Tex>{"\\left(1 + \\tfrac{p}{100}\\right)^{n}"}</Tex>.
         </p>
       </Theorem>
       <Proof>
@@ -135,8 +152,8 @@ export default function Body() {
         </p>
       </Picture>
       <p>
-        Python computes all of this directly, and has a format for showing percentages. In an f-string,{" "}
-        <Code>.1%</Code> multiplies by 100, adds a per cent sign and keeps 1 decimal place.
+        Python computes all of this directly, and has a format for showing percentages. In an f-string, <Code>.1%</Code>{" "}
+        multiplies by 100, adds a per cent sign and keeps 1 decimal place.
       </p>
       <Slot id="pc-python" />
 
@@ -154,8 +171,8 @@ export default function Body() {
           fractions of certainty.
         </p>
         <p>
-          <strong className="font-medium">Exponents and logarithms.</strong> Compound growth is repeated
-          multiplication, the subject of Maths 5, where &ldquo;how long until it doubles?&rdquo; becomes easy to answer.
+          <strong className="font-medium">Exponents and logarithms.</strong> Compound growth is repeated multiplication,
+          the subject of Maths 5, where &ldquo;how long until it doubles?&rdquo; becomes easy to answer.
         </p>
       </Next>
     </>

@@ -32,14 +32,20 @@ export type ChainName = keyof typeof CHAINS;
 
 /** The chain as Python code: two lines to a branch, its test and its print. */
 export function chainLines(chain: readonly ChainBranch[]): string[] {
-  return chain.flatMap((b) => [b.keyword === "else" ? "else:" : `${b.keyword} mark >= ${b.at}:`, `    print("${b.prints}")`]);
+  return chain.flatMap((b) => [
+    b.keyword === "else" ? "else:" : `${b.keyword} mark >= ${b.at}:`,
+    `    print("${b.prints}")`,
+  ]);
 }
 
 /**
  * Python's walk down a chain: each condition it checks and what it gave,
  * null for those it never reaches, and the branch it runs.
  */
-export function runChain(chain: readonly ChainBranch[], mark: number): { checked: Array<boolean | null>; taken: number } {
+export function runChain(
+  chain: readonly ChainBranch[],
+  mark: number,
+): { checked: Array<boolean | null>; taken: number } {
   const checked: Array<boolean | null> = chain.map(() => null);
   for (const [i, b] of chain.entries()) {
     if (b.at === null) return { checked, taken: i };
@@ -74,7 +80,14 @@ export type LoopProgram = {
 
 export const LOOPS = {
   "Digit sum": {
-    code: (start) => [`n = ${start}`, "total = 0", "while n > 0:", "    total = total + n % 10", "    n = n // 10", "print(total)"],
+    code: (start) => [
+      `n = ${start}`,
+      "total = 0",
+      "while n > 0:",
+      "    total = total + n % 10",
+      "    n = n // 10",
+      "print(total)",
+    ],
     names: ["n", "total"],
     first: (start) => [start, 0],
     condition: "n > 0",
@@ -86,7 +99,14 @@ export const LOOPS = {
     start: 4072,
   },
   Halving: {
-    code: (start) => [`n = ${start}`, "steps = 0", "while n > 1:", "    n = n // 2", "    steps = steps + 1", "print(steps)"],
+    code: (start) => [
+      `n = ${start}`,
+      "steps = 0",
+      "while n > 1:",
+      "    n = n // 2",
+      "    steps = steps + 1",
+      "print(steps)",
+    ],
     names: ["n", "steps"],
     first: (start) => [start, 0],
     condition: "n > 1",
@@ -163,7 +183,15 @@ export const SKIP_TEXTS = ["code 42 now", "R2 D2 is here", "loop 3 times"] as co
 
 export function skipLines(rule: SkipRule, text: string): string[] {
   const { test, word } = SKIP_RULES[rule];
-  return [`text = "${text}"`, 'kept = ""', "for ch in text:", `    if ${test}:`, `        ${word}`, "    kept = kept + ch", "print(kept)"];
+  return [
+    `text = "${text}"`,
+    'kept = ""',
+    "for ch in text:",
+    `    if ${test}:`,
+    `        ${word}`,
+    "    kept = kept + ch",
+    "print(kept)",
+  ];
 }
 
 const matches = (rule: SkipRule, ch: string) => {
@@ -204,14 +232,31 @@ export function skipRun(rule: SkipRule, text: string): { fates: CharFate[]; kept
 export const INNER = {
   "range(n)": { count: (n: number) => n * n, formula: "n × n", from: () => 0, to: (_i: number, n: number) => n },
   "range(i)": { count: (n: number) => (n * (n - 1)) / 2, formula: "n(n − 1) ÷ 2", from: () => 0, to: (i: number) => i },
-  "range(i + 1)": { count: (n: number) => (n * (n + 1)) / 2, formula: "n(n + 1) ÷ 2", from: () => 0, to: (i: number) => i + 1 },
-  "range(i, n)": { count: (n: number) => (n * (n + 1)) / 2, formula: "n(n + 1) ÷ 2", from: (i: number) => i, to: (_i: number, n: number) => n },
+  "range(i + 1)": {
+    count: (n: number) => (n * (n + 1)) / 2,
+    formula: "n(n + 1) ÷ 2",
+    from: () => 0,
+    to: (i: number) => i + 1,
+  },
+  "range(i, n)": {
+    count: (n: number) => (n * (n + 1)) / 2,
+    formula: "n(n + 1) ÷ 2",
+    from: (i: number) => i,
+    to: (_i: number, n: number) => n,
+  },
 } as const;
 
 export type InnerRange = keyof typeof INNER;
 
 export function nestedLines(n: number, inner: InnerRange): string[] {
-  return [`n = ${n}`, "count = 0", "for i in range(n):", `    for j in ${inner}:`, "        count = count + 1", "print(count)"];
+  return [
+    `n = ${n}`,
+    "count = 0",
+    "for i in range(n):",
+    `    for j in ${inner}:`,
+    "        count = count + 1",
+    "print(count)",
+  ];
 }
 
 /** Every pass of the inner body, in the order Python makes them, as [i, j]. */

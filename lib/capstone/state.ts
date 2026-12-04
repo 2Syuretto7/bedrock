@@ -95,11 +95,17 @@ export function stateOf(rows: Submission[], now: Date): CapstoneState {
     return { ...base, status: "passed", submittedThisRound: position, submissionsLeft: 0 };
   }
   if (current.status === "draft") {
-    return { ...base, status: "writing", submittedThisRound: position - 1, submissionsLeft: MAX_SUBMISSIONS - position + 1 };
+    return {
+      ...base,
+      status: "writing",
+      submittedThisRound: position - 1,
+      submissionsLeft: MAX_SUBMISSIONS - position + 1,
+    };
   }
   if (current.status === "submitted") {
     const stalled =
-      !!current.feedback.error || now.getTime() - (current.submittedAt ?? current.createdAt).getTime() > STALLED_AFTER_MS;
+      !!current.feedback.error ||
+      now.getTime() - (current.submittedAt ?? current.createdAt).getTime() > STALLED_AFTER_MS;
     return {
       ...base,
       status: stalled ? "stalled" : "grading",

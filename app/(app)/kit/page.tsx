@@ -110,7 +110,11 @@ export default function KitPage() {
             Inline maths sits in a sentence, such as <Tex>{"e^{i\\pi} + 1 = 0"}</Tex> or the derivative{" "}
             <Tex>{"\\tfrac{d}{dx} x^n = n x^{n-1}"}</Tex>.
           </p>
-          <TexBlock>{"\\mathbf{A}\\mathbf{v} = \\lambda \\mathbf{v}, \\qquad \\operatorname{softmax}(z)_i = \\frac{e^{z_i}}{\\sum_{j} e^{z_j}}"}</TexBlock>
+          <TexBlock>
+            {
+              "\\mathbf{A}\\mathbf{v} = \\lambda \\mathbf{v}, \\qquad \\operatorname{softmax}(z)_i = \\frac{e^{z_i}}{\\sum_{j} e^{z_j}}"
+            }
+          </TexBlock>
           <TexBlock>{"\\int_0^1 x^2 \\, dx = \\left[ \\frac{x^3}{3} \\right]_0^1 = \\frac{1}{3}"}</TexBlock>
         </div>
         <div className="mt-8">

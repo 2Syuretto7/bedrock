@@ -1,4 +1,15 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Proof, Theorem } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Picture,
+  Proof,
+  Theorem,
+} from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
@@ -78,15 +89,15 @@ export default function Body() {
       <h2 className="text-h4">Primes</h2>
       <Definition term="Prime number">
         <p>
-          A <em>prime</em> is a whole number greater than 1 whose only positive divisors are 1 and itself. A whole number
-          greater than 1 that is not prime is <em>composite</em>: it can be written as a product of two smaller whole
-          numbers.
+          A <em>prime</em> is a whole number greater than 1 whose only positive divisors are 1 and itself. A whole
+          number greater than 1 that is not prime is <em>composite</em>: it can be written as a product of two smaller
+          whole numbers.
         </p>
       </Definition>
       <p>
-        The primes begin 2, 3, 5, 7, 11, 13, 17, 19, 23, 29. Two is the only even one, since every other even number
-        has 2 as a divisor. And 1 is not prime, by choice and for a good reason: multiplying by 1 changes nothing, so if
-        1 counted, 6 could be written as <Tex>{"2 \\times 3"}</Tex>, <Tex>{"1 \\times 2 \\times 3"}</Tex>,{" "}
+        The primes begin 2, 3, 5, 7, 11, 13, 17, 19, 23, 29. Two is the only even one, since every other even number has
+        2 as a divisor. And 1 is not prime, by choice and for a good reason: multiplying by 1 changes nothing, so if 1
+        counted, 6 could be written as <Tex>{"2 \\times 3"}</Tex>, <Tex>{"1 \\times 2 \\times 3"}</Tex>,{" "}
         <Tex>{"1 \\times 1 \\times 2 \\times 3"}</Tex> and so on for ever. Leaving it out is what makes the theorem
         below true.
       </p>
@@ -98,8 +109,8 @@ export default function Body() {
       </p>
       <Theorem name="Testing for primes">
         <p>
-          If a whole number <Tex>{"n"}</Tex> is composite, its smallest divisor greater than 1 is a prime no bigger
-          than <Tex>{"\\sqrt{n}"}</Tex>. So to test <Tex>{"n"}</Tex>, it is enough to try the primes up to{" "}
+          If a whole number <Tex>{"n"}</Tex> is composite, its smallest divisor greater than 1 is a prime no bigger than{" "}
+          <Tex>{"\\sqrt{n}"}</Tex>. So to test <Tex>{"n"}</Tex>, it is enough to try the primes up to{" "}
           <Tex>{"\\sqrt{n}"}</Tex>.
         </p>
       </Theorem>
@@ -112,8 +123,8 @@ export default function Body() {
         <p>
           Since <Tex>{"n"}</Tex> is composite, <Tex>{"d"}</Tex> is smaller than <Tex>{"n"}</Tex>, so{" "}
           <Tex>{"n = d \\times e"}</Tex> for a whole number <Tex>{"e"}</Tex> greater than 1. That <Tex>{"e"}</Tex>{" "}
-          divides <Tex>{"n"}</Tex> too, so <Tex>{"e \\ge d"}</Tex>. Then{" "}
-          <Tex>{"d \\times d \\le d \\times e = n"}</Tex>, so <Tex>{"d \\le \\sqrt{n}"}</Tex>.
+          divides <Tex>{"n"}</Tex> too, so <Tex>{"e \\ge d"}</Tex>. Then <Tex>{"d \\times d \\le d \\times e = n"}</Tex>
+          , so <Tex>{"d \\le \\sqrt{n}"}</Tex>.
         </p>
       </Proof>
       <Example name="Is 97 prime?">
@@ -133,9 +144,9 @@ export default function Body() {
 
       <h2 className="text-h4">The building blocks</h2>
       <p>
-        Take any composite number and split it into two smaller factors. Split those that are still composite, and
-        keep going. The numbers get smaller at every split, so the splitting must stop, and when it does, every piece
-        is prime.
+        Take any composite number and split it into two smaller factors. Split those that are still composite, and keep
+        going. The numbers get smaller at every split, so the splitting must stop, and when it does, every piece is
+        prime.
       </p>
       <Picture>
         <FactorTree />
@@ -162,8 +173,8 @@ export default function Body() {
         <Answer>
           <p>
             <Tex>{"84 = 2^2 \\times 3 \\times 7"}</Tex>. One tree: <Tex>{"84 = 4 \\times 21"}</Tex>, then{" "}
-            <Tex>{"4 = 2 \\times 2"}</Tex> and <Tex>{"21 = 3 \\times 7"}</Tex>. Any other first split ends in the
-            same primes.
+            <Tex>{"4 = 2 \\times 2"}</Tex> and <Tex>{"21 = 3 \\times 7"}</Tex>. Any other first split ends in the same
+            primes.
           </p>
         </Answer>
       </Check>
@@ -200,8 +211,9 @@ export default function Body() {
       <Gap>
         <p>
           The proof does not say that <Tex>{"N"}</Tex> itself is prime, only that its prime factors are new. Often it is
-          prime, as here, but not always: <Tex>{"2 \\times 3 \\times 5 \\times 7 \\times 11 \\times 13 + 1 = 30031"}</Tex>
-          , which is <Tex>{"59 \\times 509"}</Tex>. Both 59 and 509 are new primes, just as the proof promises.
+          prime, as here, but not always:{" "}
+          <Tex>{"2 \\times 3 \\times 5 \\times 7 \\times 11 \\times 13 + 1 = 30031"}</Tex>, which is{" "}
+          <Tex>{"59 \\times 509"}</Tex>. Both 59 and 509 are new primes, just as the proof promises.
         </p>
       </Gap>
 
@@ -219,8 +231,8 @@ export default function Body() {
       </p>
       <p>
         That works, but only because these numbers are easy to factorise. For numbers with hundreds of digits, nobody
-        knows a fast way to factorise at all. Euclid found a way to get the gcd without factorising anything, using
-        only remainders.
+        knows a fast way to factorise at all. Euclid found a way to get the gcd without factorising anything, using only
+        remainders.
       </p>
       <Definition term="Euclid's algorithm">
         <p>
@@ -272,8 +284,8 @@ export default function Body() {
           little, finds the keys.
         </p>
         <p>
-          <strong className="font-medium">Number theory.</strong> The number theory module proves the second half of
-          the fundamental theorem: that a number splits into primes in only one way.
+          <strong className="font-medium">Number theory.</strong> The number theory module proves the second half of the
+          fundamental theorem: that a number splits into primes in only one way.
         </p>
       </Next>
     </>

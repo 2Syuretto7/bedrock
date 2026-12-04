@@ -30,13 +30,21 @@ test("the Map has the first lesson's ideas ready and the next lesson's locked", 
   await expect(map.locator(`[data-concept="${LESSONS[SEQUENCE[1]].teaches[0].id}"]`)).toContainText("Locked");
 });
 
-test("the Map and an idea's page match Axiom's at every size, before anything is learnt, as its baseline was", async ({ browser, baseURL }) => {
+test("the Map and an idea's page match Axiom's at every size, before anything is learnt, as its baseline was", async ({
+  browser,
+  baseURL,
+}) => {
   type Measured = Record<string, Record<string, string> | null>;
   const fresh = Object.entries(PAGES).filter(([, paths]) => "fresh" in paths);
   expect(fresh.map(([name]) => name)).toEqual(["map", "concept"]);
   const found: string[] = [];
   for (const [size, options] of Object.entries(SIZES)) {
-    const context = await browser.newContext({ ...options, baseURL, reducedMotion: "reduce", storageState: OWNER_STATE });
+    const context = await browser.newContext({
+      ...options,
+      baseURL,
+      reducedMotion: "reduce",
+      storageState: OWNER_STATE,
+    });
     const page = await context.newPage();
     for (const [name, paths] of fresh) {
       await page.goto(paths.bedrock);
@@ -97,5 +105,7 @@ test("the Lab picks the lesson up, and a right answer is the first thing learnt"
   await expect(page.getByTestId("practice-note")).toContainText(/^One of (\d+|[a-z]+) questions right\./);
 
   await page.goto("/map");
-  await expect(page.getByTestId("map").locator(`[data-concept="${quick!.concept}"]`)).toContainText(/Learning|Practised/);
+  await expect(page.getByTestId("map").locator(`[data-concept="${quick!.concept}"]`)).toContainText(
+    /Learning|Practised/,
+  );
 });

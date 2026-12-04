@@ -78,7 +78,13 @@ const isQuick = (i: SetItemState) => !isCode(i.item as BankItem) && !isWritten(i
 async function answer(i: SetItemState, right: boolean) {
   const item = i.item as BankItem;
   if (isCode(item)) {
-    return submitCodeRun(db, i.instanceId, right ? { passed: 3, total: 3, code: item.solution } : { passed: 1, total: 3, code: "pass" }, marking, tick());
+    return submitCodeRun(
+      db,
+      i.instanceId,
+      right ? { passed: 3, total: 3, code: item.solution } : { passed: 1, total: 3, code: "pass" },
+      marking,
+      tick(),
+    );
   }
   if (isWritten(item)) throw new Error("These lessons have no proofs");
   const at = tick();
@@ -297,7 +303,8 @@ describe("the next lesson", () => {
     const fresh = (t: BankTemplate) => !t.fixed && !t.proof && !isCode(t.make(seeded(0)));
     for (const r of reviews) {
       const wanted = reviewMode(progress.get(r.concept), graph.typical.get(r.concept));
-      if (BANK.some((t) => t.concept === r.concept && t.mode === wanted && fresh(t))) expect(r.mode, r.concept).toBe(wanted);
+      if (BANK.some((t) => t.concept === r.concept && t.mode === wanted && fresh(t)))
+        expect(r.mode, r.concept).toBe(wanted);
     }
   });
 
@@ -346,7 +353,10 @@ describe("a lesson completed by an earlier version of Bedrock with a question st
       hintLevel: 0,
       submittedAt: tick(),
     });
-    await db.update(lessonProgress).set({ status: "completed", completedAt: tick() }).where(eq(lessonProgress.lessonId, lessonId));
+    await db
+      .update(lessonProgress)
+      .set({ status: "completed", completedAt: tick() })
+      .where(eq(lessonProgress.lessonId, lessonId));
     return { set, last };
   }
 
@@ -365,7 +375,8 @@ describe("a lesson completed by an earlier version of Bedrock with a question st
     expect((await view(third)).next?.instanceId).toBe(last.instanceId);
 
     const item = last.item as BankItem;
-    if (isCode(item)) await submitCodeRun(db, last.instanceId, { passed: 3, total: 3, code: item.solution }, marking, tick());
+    if (isCode(item))
+      await submitCodeRun(db, last.instanceId, { passed: 3, total: 3, code: item.solution }, marking, tick());
     else await answer(last, true);
     expect(await statusOf(third)).toBe("completed");
     expect(lessonOf(await pressLearn(db, tick()))).not.toBe(third);
@@ -386,11 +397,17 @@ describe("a lesson completed by an earlier version of Bedrock with a question st
     const v = await view(fourth);
     expect(v).toMatchObject({ setId: set.id, own: true, closed: false, lessonDone: false });
     expect(v.next?.instanceId).toBe(last.instanceId);
-    expect(await pressLearn(db, tick())).toMatchObject({ action: "resume", kind: "practice", lessonId: fourth, setId: set.id });
+    expect(await pressLearn(db, tick())).toMatchObject({
+      action: "resume",
+      kind: "practice",
+      lessonId: fourth,
+      setId: set.id,
+    });
 
     // Put right, it completes, and its page shows how its own questions went, not the practice closed on it.
     const item = last.item as BankItem;
-    if (isCode(item)) await submitCodeRun(db, last.instanceId, { passed: 3, total: 3, code: item.solution }, marking, tick());
+    if (isCode(item))
+      await submitCodeRun(db, last.instanceId, { passed: 3, total: 3, code: item.solution }, marking, tick());
     else await answer(last, true);
     expect(await statusOf(fourth)).toBe("completed");
     const done = await view(fourth);
@@ -403,7 +420,10 @@ describe("a lesson completed by an earlier version of Bedrock, right first time"
   it("masters its ideas as of when it was done, once Learn or its page reads it", async () => {
     // As an earlier version left it: complete, every answer right first time, nothing mastered.
     const ideas = LESSONS[second].teaches.map((c) => c.id);
-    await db.update(conceptState).set({ masteredAt: null, stability: null, difficulty: null, lastReviewedAt: null }).where(inArray(conceptState.conceptId, ideas));
+    await db
+      .update(conceptState)
+      .set({ masteredAt: null, stability: null, difficulty: null, lastReviewedAt: null })
+      .where(inArray(conceptState.conceptId, ideas));
     const [row] = await db.select().from(lessonProgress).where(eq(lessonProgress.lessonId, second));
     expect(row.status).toBe("completed");
 
@@ -420,7 +440,9 @@ describe("a lesson completed by an earlier version of Bedrock, right first time"
   });
 
   it("never serves the same generated question twice, fresh ones in place of a shown solution included", async () => {
-    const rows = await db.select({ fingerprint: itemInstances.fingerprint, seed: itemInstances.seed }).from(itemInstances);
+    const rows = await db
+      .select({ fingerprint: itemInstances.fingerprint, seed: itemInstances.seed })
+      .from(itemInstances);
     const generated = rows.filter((r) => r.seed !== null).map((r) => r.fingerprint);
     expect(new Set(generated).size).toBe(generated.length);
   });

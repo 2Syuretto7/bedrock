@@ -1,4 +1,16 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Proof, Table, Theorem } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Picture,
+  Proof,
+  Table,
+  Theorem,
+} from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Tex } from "@/components/maths/tex";
@@ -18,8 +30,8 @@ export default function Body() {
 
       <h2 className="text-h4">How a float stores a number</h2>
       <p>
-        Decimals use places worth tenths, hundredths and thousandths. Floats use binary, so their places after the
-        point are worth halves, quarters, eighths and so on, each half the one before.
+        Decimals use places worth tenths, hundredths and thousandths. Floats use binary, so their places after the point
+        are worth halves, quarters, eighths and so on, each half the one before.
       </p>
       <Table
         label="Binary places after the point"
@@ -44,11 +56,11 @@ export default function Body() {
       </Theorem>
       <Proof>
         <p>
-          A binary form with <Tex>{"n"}</Tex> places after the point is a whole number of{" "}
-          <Tex>{"\\tfrac{1}{2^n}"}</Tex>s, say <Tex>{"\\tfrac{k}{2^n}"}</Tex>. If{" "}
-          <Tex>{"\\tfrac{1}{10} = \\tfrac{k}{2^n}"}</Tex>, then <Tex>{"2^n = 10k"}</Tex>, so 5 divides{" "}
-          <Tex>{"2^n"}</Tex>. But the only prime factor of <Tex>{"2^n"}</Tex> is 2, and a number has only one prime
-          factorisation, so 5 does not divide it. So no finite binary form equals <Tex>{"\\tfrac{1}{10}"}</Tex>.
+          A binary form with <Tex>{"n"}</Tex> places after the point is a whole number of <Tex>{"\\tfrac{1}{2^n}"}</Tex>
+          s, say <Tex>{"\\tfrac{k}{2^n}"}</Tex>. If <Tex>{"\\tfrac{1}{10} = \\tfrac{k}{2^n}"}</Tex>, then{" "}
+          <Tex>{"2^n = 10k"}</Tex>, so 5 divides <Tex>{"2^n"}</Tex>. But the only prime factor of <Tex>{"2^n"}</Tex> is
+          2, and a number has only one prime factorisation, so 5 does not divide it. So no finite binary form equals{" "}
+          <Tex>{"\\tfrac{1}{10}"}</Tex>.
         </p>
       </Proof>
       <Check>
@@ -63,8 +75,8 @@ export default function Body() {
       </Check>
       <Definition term="Float">
         <p>
-          A float stores a number as scientific notation in base 2: a whole number of 53 binary digits, times a power
-          of 2. Fifty-three binary digits are worth about 16 significant decimal figures. A number that needs more is
+          A float stores a number as scientific notation in base 2: a whole number of 53 binary digits, times a power of
+          2. Fifty-three binary digits are worth about 16 significant decimal figures. A number that needs more is
           rounded to the nearest float, and the result is printed as the shortest decimal that rounds back to it.
         </p>
       </Definition>
@@ -93,10 +105,10 @@ export default function Body() {
 
       <h2 className="text-h4">Comparing floats</h2>
       <p>
-        Since tiny errors are normal, <Code>==</Code> on floats asks the wrong question. The right question is
-        whether two floats are close enough. You can write that test yourself, as{" "}
-        <Code>{"abs(a - b) < 1e-9"}</Code>, but a fixed gap like that is too strict for huge numbers and too loose for
-        tiny ones. The <Code>math</Code> module has a better test.
+        Since tiny errors are normal, <Code>==</Code> on floats asks the wrong question. The right question is whether
+        two floats are close enough. You can write that test yourself, as <Code>{"abs(a - b) < 1e-9"}</Code>, but a
+        fixed gap like that is too strict for huge numbers and too loose for tiny ones. The <Code>math</Code> module has
+        a better test.
       </p>
       <Definition term="math.isclose">
         <p>
@@ -114,24 +126,24 @@ print(abs(1e10 - (1e10 + 1)) < 1e-9)`}</CodeBlock>
         <Answer>
           <p>
             <Code>True</Code>, then <Code>False</Code>. The two numbers differ by 1, which is a ten-billionth of their
-            size, so they agree well within <Code>isclose</Code>&apos;s billionth. The fixed gap of{" "}
-            <Code>1e-9</Code> asks them to agree to nine places after the point, which numbers this size cannot do.
+            size, so they agree well within <Code>isclose</Code>&apos;s billionth. The fixed gap of <Code>1e-9</Code>{" "}
+            asks them to agree to nine places after the point, which numbers this size cannot do.
           </p>
         </Answer>
       </Check>
       <Slot id="fl-isclose" />
       <Gap>
         <p>
-          A relative tolerance breaks down at zero, because a billionth of zero is zero. To ask whether a float is
-          close to 0, give an absolute tolerance instead: <Code>math.isclose(x, 0, abs_tol=1e-12)</Code>.
+          A relative tolerance breaks down at zero, because a billionth of zero is zero. To ask whether a float is close
+          to 0, give an absolute tolerance instead: <Code>math.isclose(x, 0, abs_tol=1e-12)</Code>.
         </p>
       </Gap>
 
       <h2 className="text-h4">Numbers that stay exact</h2>
       <p>
         Sometimes a hair&apos;s error is not acceptable: money, counting, cryptography, or checking a mathematical
-        claim. Python has exact types for these. The first you know already: an int is exact at any size, because
-        Python gives it as many digits as it needs.
+        claim. Python has exact types for these. The first you know already: an int is exact at any size, because Python
+        gives it as many digits as it needs.
       </p>
       <Slot id="fl-big" />
       <p>
@@ -155,8 +167,8 @@ print(third + third + third)        # 1`}</CodeBlock>
         <p>
           Floats are fast because the chip does their arithmetic directly, billions of times a second; fractions are
           slow because every step needs a gcd. So computing runs on floats, and machine learning often runs on shorter
-          ones, 16 or even 8 bits in all instead of 64, and learns to live with the rounding. Money takes another
-          route: banks count whole paise as ints, so there is nothing to round.
+          ones, 16 or even 8 bits in all instead of 64, and learns to live with the rounding. Money takes another route:
+          banks count whole paise as ints, so there is nothing to round.
         </p>
       </Picture>
 

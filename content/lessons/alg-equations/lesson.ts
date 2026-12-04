@@ -10,5 +10,16 @@ export const lesson = defineLesson({
     { id: "alg.forming-equations", title: "Forming an equation from a problem, then solving it" },
   ],
   requires: ["alg.expand", "alg.like-terms", "alg.expressions"],
-  revisits: ["alg.factorise", "num.fraction-add", "num.lcm", "num.percentages", "num.percentage-change", "num.sharing", "py.while", "py.for", "py.range", "py.if"],
+  revisits: [
+    "alg.factorise",
+    "num.fraction-add",
+    "num.lcm",
+    "num.percentages",
+    "num.percentage-change",
+    "num.sharing",
+    "py.while",
+    "py.for",
+    "py.range",
+    "py.if",
+  ],
 });

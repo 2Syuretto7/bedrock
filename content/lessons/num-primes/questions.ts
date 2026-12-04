@@ -14,7 +14,8 @@ export const questions = [
     prompt: "Which of these is prime?",
     question: { kind: "choice", options: ["51", "57", "61", "91"] },
     key: { kind: "choice", correct: 2, options: 4 },
-    explanation: "51 = 3 × 17, 57 = 3 × 19 and 91 = 7 × 13. 61 is not divisible by 2, 3, 5 or 7, and 8 × 8 = 64 is already past it, so 61 is prime.",
+    explanation:
+      "51 = 3 × 17, 57 = 3 × 19 and 91 = 7 × 13. 61 is not divisible by 2, 3, 5 or 7, and 8 × 8 = 64 is already past it, so 61 is prime.",
     hints: ["Try dividing each by 3, then by 7.", "Only one has no divisor between 2 and itself."],
   }),
   written({
@@ -27,11 +28,9 @@ export const questions = [
     prompt: "To test whether 211 is prime, what is the largest prime you need to try as a divisor?",
     question: { kind: "number" },
     key: { kind: "number", value: 13 },
-    explanation: "14 × 14 = 196 and 15 × 15 = 225, so the square root of 211 is between 14 and 15. If 211 had a divisor, one of the pair would be at most 14, and the largest prime up to 14 is 13.",
-    hints: [
-      "Between which two whole numbers is the square root of 211?",
-      "Which is the largest prime up to there?",
-    ],
+    explanation:
+      "14 × 14 = 196 and 15 × 15 = 225, so the square root of 211 is between 14 and 15. If 211 had a divisor, one of the pair would be at most 14, and the largest prime up to 14 is 13.",
+    hints: ["Between which two whole numbers is the square root of 211?", "Which is the largest prime up to there?"],
   }),
   written({
     id: "pr-largest-factor",
@@ -57,7 +56,8 @@ export const questions = [
     prompt: "How many positive divisors does 72 have, counting 1 and 72?",
     question: { kind: "number" },
     key: { kind: "number", value: 12 },
-    explanation: "72 = 2³ × 3². A divisor takes 0, 1, 2 or 3 twos (4 choices) and 0, 1 or 2 threes (3 choices), so there are 4 × 3 = 12 divisors.",
+    explanation:
+      "72 = 2³ × 3². A divisor takes 0, 1, 2 or 3 twos (4 choices) and 0, 1 or 2 threes (3 choices), so there are 4 × 3 = 12 divisors.",
     hints: [
       "How many choices are there for the power of 2? For the power of 3?",
       "Each pair of choices gives one divisor.",
@@ -73,7 +73,8 @@ export const questions = [
     prompt: "Run the argument with the list 2, 3, 5 and 7. What is $N$?",
     question: { kind: "number" },
     key: { kind: "number", value: 211 },
-    explanation: "Multiplication comes before addition: 2 × 3 × 5 × 7 = 210, and 210 + 1 = 211. It leaves remainder 1 on division by each of 2, 3, 5 and 7.",
+    explanation:
+      "Multiplication comes before addition: 2 × 3 × 5 × 7 = 210, and 210 + 1 = 211. It leaves remainder 1 on division by each of 2, 3, 5 and 7.",
     hints: ["Multiply first, then add.", "2 × 3 × 5 × 7 = 210."],
   }),
   written({
@@ -87,7 +88,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 18 },
     wrong: ["6", "9", "36"],
-    explanation: "252 mod 198 = 54, 198 mod 54 = 36, 54 mod 36 = 18, and 36 mod 18 = 0. The last remainder that is not 0 is 18.",
+    explanation:
+      "252 mod 198 = 54, 198 mod 54 = 36, 54 mod 36 = 18, and 36 mod 18 = 0. The last remainder that is not 0 is 18.",
     hints: ["Start with 252 mod 198.", "Keep replacing the pair by the smaller number and the remainder."],
   }),
   written({
@@ -98,11 +100,13 @@ export const questions = [
     difficulty: 0.5,
     slot: "pr-why-euclid",
     version: "2",
-    prompt: "Why does a common divisor of $b$ and $r$ divide $a = qb + r$ too? Take $1071 = 2 \\times 462 + 147$, where $462 = 21 \\times 22$ and $147 = 21 \\times 7$. Then $1071 = 21 \\times k$ for a whole number $k$. Without dividing 1071, what is $k$?",
+    prompt:
+      "Why does a common divisor of $b$ and $r$ divide $a = qb + r$ too? Take $1071 = 2 \\times 462 + 147$, where $462 = 21 \\times 22$ and $147 = 21 \\times 7$. Then $1071 = 21 \\times k$ for a whole number $k$. Without dividing 1071, what is $k$?",
     question: { kind: "number" },
     key: { kind: "number", value: 51 },
     check: "2 * 22 + 7",
-    explanation: "1071 = 2 × (21 × 22) + 21 × 7 = 21 × (2 × 22 + 7) = 21 × 51. Taking out the common factor is why Euclid's step works: a number that divides b and r divides qb + r, which is a, and in the same way a number that divides a and b divides a − qb, which is r. So (a, b) and (b, r) have exactly the same common divisors, and the same greatest one.",
+    explanation:
+      "1071 = 2 × (21 × 22) + 21 × 7 = 21 × (2 × 22 + 7) = 21 × 51. Taking out the common factor is why Euclid's step works: a number that divides b and r divides qb + r, which is a, and in the same way a number that divides a and b divides a − qb, which is r. So (a, b) and (b, r) have exactly the same common divisors, and the same greatest one.",
     hints: ["Put 21 × 22 and 21 × 7 in place of 462 and 147.", "Take 21 out as a common factor."],
   }),
   written({
@@ -115,7 +119,8 @@ export const questions = [
     prompt: "A phone photo is 4,032 by 3,024 pixels. Written in simplest form as $a : b$, what is $a$?",
     question: { kind: "number" },
     key: { kind: "number", value: 4 },
-    explanation: "Euclid: 4032 mod 3024 = 1008, and 3024 mod 1008 = 0, so the gcd is 1008. Dividing both by it gives 4032 : 3024 = 4 : 3.",
+    explanation:
+      "Euclid: 4032 mod 3024 = 1008, and 3024 mod 1008 = 0, so the gcd is 1008. Dividing both by it gives 4032 : 3024 = 4 : 3.",
     hints: ["Find the gcd of 4,032 and 3,024 with Euclid.", "Divide both by it."],
   }),
   written({
@@ -140,7 +145,8 @@ print(147 % 21)
 0`,
     },
     wrong: ["2\n3\n7", "147\n21\n7", "147\n21\n21"],
-    explanation: "1071 = 2 × 462 + 147, 462 = 3 × 147 + 21 and 147 = 7 × 21 + 0. These are the steps of Euclid's algorithm, so gcd(1071, 462) = 21.",
+    explanation:
+      "1071 = 2 × 462 + 147, 462 = 3 × 147 + 21 and 147 = 7 × 21 + 0. These are the steps of Euclid's algorithm, so gcd(1071, 462) = 21.",
     hints: ["Work out each remainder in turn.", "Each line uses the numbers from the line before."],
   }),
   written({
@@ -155,15 +161,18 @@ print(147 % 21)
         rubric: [
           {
             criterion: "cases",
-            guide: "Proves both directions: a common divisor of $a$ and $b$ divides $r$, and a common divisor of $b$ and $r$ divides $a$.",
+            guide:
+              "Proves both directions: a common divisor of $a$ and $b$ divides $r$, and a common divisor of $b$ and $r$ divides $a$.",
           },
           {
             criterion: "justified",
-            guide: "Each direction writes the numbers as multiples of the divisor and uses $r = a - qb$ or $a = qb + r$, taking out the divisor as a factor.",
+            guide:
+              "Each direction writes the numbers as multiples of the divisor and uses $r = a - qb$ or $a = qb + r$, taking out the divisor as a factor.",
           },
           {
             criterion: "conclusion",
-            guide: "Concludes that the two pairs have the same common divisors, so the same greatest one: $\\gcd(a, b) = \\gcd(b, r)$.",
+            guide:
+              "Concludes that the two pairs have the same common divisors, so the same greatest one: $\\gcd(a, b) = \\gcd(b, r)$.",
           },
         ],
         solution: [
@@ -224,11 +233,13 @@ print(147 % 21)
       rubric: [
         {
           criterion: "strategy",
-          guide: "Uses the division theorem to write the prime as $6q + r$ with $0 \\le r < 6$, or another route that works.",
+          guide:
+            "Uses the division theorem to write the prime as $6q + r$ with $0 \\le r < 6$, or another route that works.",
         },
         {
           criterion: "cases",
-          guide: "Deals with every remainder: shows that $r = 0, 2, 4$ make the number even and $r = 3$ makes it a multiple of 3, and that either way it is too big to be 2 or 3, so it is not prime.",
+          guide:
+            "Deals with every remainder: shows that $r = 0, 2, 4$ make the number even and $r = 3$ makes it a multiple of 3, and that either way it is too big to be 2 or 3, so it is not prime.",
         },
         {
           criterion: "conclusion",
@@ -257,7 +268,8 @@ print(147 % 21)
         },
         {
           label: "examples only",
-          answer: "$5 = 6 - 1$, $7 = 6 + 1$, $11 = 12 - 1$ and $13 = 12 + 1$.\nSo every prime above 3 is next to a multiple of 6.",
+          answer:
+            "$5 = 6 - 1$, $7 = 6 + 1$, $11 = 12 - 1$ and $13 = 12 + 1$.\nSo every prime above 3 is next to a multiple of 6.",
           scores: { strategy: 0, cases: 0, conclusion: 0 },
           failsAt: 2,
           failure: "quantifier-slip",
@@ -291,11 +303,13 @@ print(147 % 21)
       rubric: [
         {
           criterion: "strategy",
-          guide: "Turns ending in 0 into being a multiple of 10, and so into having the prime 5 in its prime factorisation, since $10 = 2 \\times 5$.",
+          guide:
+            "Turns ending in 0 into being a multiple of 10, and so into having the prime 5 in its prime factorisation, since $10 = 2 \\times 5$.",
         },
         {
           criterion: "justified",
-          guide: "Writes $12^n = 2^{2n} \\times 3^{n}$, a prime factorisation with no 5, and uses that a number has only one prime factorisation, so no factorisation of $12^n$ can contain a 5.",
+          guide:
+            "Writes $12^n = 2^{2n} \\times 3^{n}$, a prime factorisation with no 5, and uses that a number has only one prime factorisation, so no factorisation of $12^n$ can contain a 5.",
         },
         {
           criterion: "conclusion",

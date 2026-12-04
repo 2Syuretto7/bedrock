@@ -96,13 +96,21 @@ export type LessonMastery = "incomplete" | "complete" | "mastered";
  * (`completed`), then complete, and mastered once every idea it teaches is.
  * Mastered is always complete as well; complete is not always mastered.
  */
-export function lessonMastery(completed: boolean, teaches: string[], mastered: (conceptId: string) => boolean): LessonMastery {
+export function lessonMastery(
+  completed: boolean,
+  teaches: string[],
+  mastered: (conceptId: string) => boolean,
+): LessonMastery {
   if (!completed) return "incomplete";
   return teaches.length > 0 && teaches.every(mastered) ? "mastered" : "complete";
 }
 
 /** A module or a track: every idea in it mastered, and the capstone that closes it passed. */
-export function groupMastered(ideas: string[], mastered: (conceptId: string) => boolean, capstonePassed: boolean): boolean {
+export function groupMastered(
+  ideas: string[],
+  mastered: (conceptId: string) => boolean,
+  capstonePassed: boolean,
+): boolean {
   return ideas.length > 0 && ideas.every(mastered) && capstonePassed;
 }
 

@@ -44,7 +44,8 @@ export function templatesByConcept(bank: BankTemplate[]): Map<string, BankTempla
 function subjectOf(lessonId: string): EngineConcept["subject"] {
   for (const track of TRACKS) {
     for (const strand of track.strands) {
-      if (strand.modules.some((m) => m.lessons.includes(lessonId))) return strand.id === "python" ? "python" : "mathematics";
+      if (strand.modules.some((m) => m.lessons.includes(lessonId)))
+        return strand.id === "python" ? "python" : "mathematics";
     }
   }
   return "mathematics";

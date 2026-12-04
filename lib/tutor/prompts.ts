@@ -78,7 +78,9 @@ export type QuestionMaterial = {
 const fence = (code: string, language = "python") => `\`\`\`${language}\n${code.replace(/\n+$/, "")}\n\`\`\``;
 
 /** The answer key in words, for the tutor and the leak check. Never shown to the learner. */
-export function describeKey(q: Pick<QuestionMaterial, "key" | "options" | "solution" | "kind" | "rubric" | "typedKey">): string {
+export function describeKey(
+  q: Pick<QuestionMaterial, "key" | "options" | "solution" | "kind" | "rubric" | "typedKey">,
+): string {
   const key = q.key;
   if (q.kind === "written") {
     const rubric = q.rubric?.length ? `\nIt is marked on:\n${q.rubric.map((r) => `- ${r}`).join("\n")}` : "";
@@ -93,7 +95,9 @@ export function describeKey(q: Pick<QuestionMaterial, "key" | "options" | "solut
     case "choice": {
       const options = `Options:\n${(q.options ?? []).map((o, i) => `${i + 1}. ${o}${i === key.correct ? " (correct)" : ""}`).join("\n")}`;
       // A quick question served as a choice: the answer as written, too, so neither the option nor its value is given away.
-      return q.typedKey ? `${options}\nAs a typed answer: ${describeKey({ ...q, key: q.typedKey, typedKey: undefined })}` : options;
+      return q.typedKey
+        ? `${options}\nAs a typed answer: ${describeKey({ ...q, key: q.typedKey, typedKey: undefined })}`
+        : options;
     }
     case "output":
       return `The code prints exactly:\n${fence(key.expected, "")}`;
@@ -148,11 +152,13 @@ export function questionContext(q: QuestionMaterial, lesson: LessonMaterial | nu
 }
 
 export type TurnState =
-  | { mode: "hint"; level: HintLevel; intent: Intent }
-  | { mode: "open"; intent: Intent; solved: boolean };
+  { mode: "hint"; level: HintLevel; intent: Intent } | { mode: "open"; intent: Intent; solved: boolean };
 
 /** What the server tells the tutor about this turn, ahead of the learner's words. */
-export function turnBlock(state: TurnState, extra: { attempts: string[]; taught: string[]; code?: string | null }): string {
+export function turnBlock(
+  state: TurnState,
+  extra: { attempts: string[]; taught: string[]; code?: string | null },
+): string {
   const lines: string[] = [];
   if (extra.taught.length) lines.push(`Ideas the learner has met so far: ${extra.taught.join(", ")}.`);
   if (extra.attempts.length) lines.push(learnerAttempts(extra.attempts));

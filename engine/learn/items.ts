@@ -177,5 +177,16 @@ export type Written = WrittenCommon & BankItem;
 export function written(w: Written): BankTemplate {
   const { id, concept, mode, difficulty, seconds, slot, version = "1", ...item } = w;
   const fixed = item as BankItem;
-  return { id, concept, mode, difficulty, seconds, slot, version, fixed: true, ...(isWritten(fixed) ? { proof: true } : {}), make: () => fixed };
+  return {
+    id,
+    concept,
+    mode,
+    difficulty,
+    seconds,
+    slot,
+    version,
+    fixed: true,
+    ...(isWritten(fixed) ? { proof: true } : {}),
+    make: () => fixed,
+  };
 }

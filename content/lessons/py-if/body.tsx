@@ -1,4 +1,14 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Principle } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Picture,
+  Principle,
+} from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -18,8 +28,9 @@ export default function Body() {
       <h2 className="text-h4">if</h2>
       <Definition term="if">
         <p>
-          <Code>if condition:</Code> followed by an indented block runs the block only when the condition counts as true.
-          When it counts as false, Python skips the whole block. Either way, the lines after the block run as usual.
+          <Code>if condition:</Code> followed by an indented block runs the block only when the condition counts as
+          true. When it counts as false, Python skips the whole block. Either way, the lines after the block run as
+          usual.
         </p>
       </Definition>
       <Example name="A warning">
@@ -50,8 +61,8 @@ if stock > 0:
     print("In stock")`}</CodeBlock>
         <Answer>
           <p>
-            <Code>Sold out</Code>, then <Code>Order again</Code>. The first condition is True, so its block runs. The line
-            with no indent sits outside both blocks, so it always runs. The second condition is False, so{" "}
+            <Code>Sold out</Code>, then <Code>Order again</Code>. The first condition is True, so its block runs. The
+            line with no indent sits outside both blocks, so it always runs. The second condition is False, so{" "}
             <Code>In stock</Code> is skipped.
           </p>
         </Answer>
@@ -59,9 +70,9 @@ if stock > 0:
       <Slot id="if-block" />
       <Gap>
         <p>
-          The colon and the indent are easy to forget. Leave out the colon and Python stops with a SyntaxError. Leave out
-          the indent, or indent the lines of one block by different amounts, and it stops with an IndentationError, a
-          kind of SyntaxError about where lines start. Either way nothing runs at all, because Python reads the whole
+          The colon and the indent are easy to forget. Leave out the colon and Python stops with a SyntaxError. Leave
+          out the indent, or indent the lines of one block by different amounts, and it stops with an IndentationError,
+          a kind of SyntaxError about where lines start. Either way nothing runs at all, because Python reads the whole
           program before it runs any of it.
         </p>
       </Gap>

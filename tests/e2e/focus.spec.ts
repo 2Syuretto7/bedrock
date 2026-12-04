@@ -6,7 +6,15 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
  * shows changes when it takes focus. Keyboard use itself still works.
  */
 
-const LOOK = ["outlineStyle", "outlineWidth", "borderTopColor", "backgroundColor", "backgroundSize", "color", "boxShadow"] as const;
+const LOOK = [
+  "outlineStyle",
+  "outlineWidth",
+  "borderTopColor",
+  "backgroundColor",
+  "backgroundSize",
+  "color",
+  "boxShadow",
+] as const;
 
 async function look(target: Locator) {
   return target.evaluate(
@@ -24,7 +32,10 @@ async function outlinesWhileTabbing(page: Page, steps: number) {
       await page.evaluate(() => {
         const node = document.activeElement as HTMLElement;
         const style = getComputedStyle(node);
-        return { tag: `${node.tagName.toLowerCase()} ${node.textContent?.trim().slice(0, 30) ?? ""}`, outline: `${style.outlineStyle} ${style.outlineWidth}` };
+        return {
+          tag: `${node.tagName.toLowerCase()} ${node.textContent?.trim().slice(0, 30) ?? ""}`,
+          outline: `${style.outlineStyle} ${style.outlineWidth}`,
+        };
       }),
     );
   }

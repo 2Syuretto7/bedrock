@@ -150,7 +150,11 @@ export function Table({ label, columns, rows }: { label: string; columns: string
         <thead>
           <tr className="border-b border-hairline">
             {columns.map((heading) => (
-              <th key={heading} scope="col" className="py-2 pr-4 font-mono text-mono-label font-normal text-ink-faint uppercase">
+              <th
+                key={heading}
+                scope="col"
+                className="py-2 pr-4 font-mono text-mono-label font-normal text-ink-faint uppercase"
+              >
                 {heading}
               </th>
             ))}

@@ -50,7 +50,15 @@ export function RangeExplorer() {
         {values.map((v) => (
           <circle key={v} cx={x(v)} cy={32} r={5} className="fill-current text-link" />
         ))}
-        <line x1={x(stop)} x2={x(stop)} y1={12} y2={44} strokeWidth={2} strokeDasharray="3 3" className="stroke-current text-ink" />
+        <line
+          x1={x(stop)}
+          x2={x(stop)}
+          y1={12}
+          y2={44}
+          strokeWidth={2}
+          strokeDasharray="3 3"
+          className="stroke-current text-ink"
+        />
         <text x={x(stop)} y={9} textAnchor="middle" className="fill-current font-mono text-mono-label text-ink">
           stop
         </text>

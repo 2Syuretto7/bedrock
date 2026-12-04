@@ -1,4 +1,14 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Principle } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Picture,
+  Principle,
+} from "@/components/lesson/blocks";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { RatioSplitter } from "@/components/viz/ratio-splitter";
@@ -8,19 +18,19 @@ export default function Body() {
   return (
     <>
       <p>
-        A dataset is split 80 per cent for training, 10 for validation and 10 for testing. A screen is 16 by 9. A
-        recipe needs two cups of rice for every three of water. Each of these compares amounts with one another rather
-        than with a whole, and that is what a ratio does. Ratios lead straight to proportion, the simplest and most
-        useful kind of relationship between two quantities.
+        A dataset is split 80 per cent for training, 10 for validation and 10 for testing. A screen is 16 by 9. A recipe
+        needs two cups of rice for every three of water. Each of these compares amounts with one another rather than
+        with a whole, and that is what a ratio does. Ratios lead straight to proportion, the simplest and most useful
+        kind of relationship between two quantities.
       </p>
 
       <h2 className="text-h4">Ratios</h2>
       <Definition term="Ratio">
         <p>
-          A <em>ratio</em> <Tex>{"a : b"}</Tex>, read &ldquo;a to b&rdquo;, says there are a of one thing for every b
-          of another. Like a fraction, it keeps its meaning when both parts are multiplied or divided by the same number,
-          so <Tex>{"2 : 3 = 4 : 6 = 20 : 30"}</Tex>. Its simplest form uses the smallest whole numbers: divide both parts
-          by their gcd.
+          A <em>ratio</em> <Tex>{"a : b"}</Tex>, read &ldquo;a to b&rdquo;, says there are a of one thing for every b of
+          another. Like a fraction, it keeps its meaning when both parts are multiplied or divided by the same number,
+          so <Tex>{"2 : 3 = 4 : 6 = 20 : 30"}</Tex>. Its simplest form uses the smallest whole numbers: divide both
+          parts by their gcd.
         </p>
       </Definition>
       <Slot id="ra-simplify" />
@@ -31,8 +41,8 @@ export default function Body() {
       <Gap>
         <p>
           A ratio compares parts with each other; a fraction compares a part with the whole. If cats and dogs are in the
-          ratio <Tex>{"3 : 5"}</Tex>, the cats are not <Tex>{"\\tfrac{3}{5}"}</Tex> of the animals. Add the parts to find
-          the whole first.
+          ratio <Tex>{"3 : 5"}</Tex>, the cats are not <Tex>{"\\tfrac{3}{5}"}</Tex> of the animals. Add the parts to
+          find the whole first.
         </p>
       </Gap>
       <Slot id="ra-part-whole" />
@@ -46,7 +56,9 @@ export default function Body() {
         </p>
       </Example>
       <Check>
-        <p>Share 56 sweets in the ratio <Tex>{"3 : 4"}</Tex>.</p>
+        <p>
+          Share 56 sweets in the ratio <Tex>{"3 : 4"}</Tex>.
+        </p>
         <Answer>
           <p>
             24 and 32. There are <Tex>{"3 + 4 = 7"}</Tex> parts, so one part is <Tex>{"56 \\div 7 = 8"}</Tex>. The
@@ -82,8 +94,8 @@ export default function Body() {
       <p>Most proportion problems fall to one move.</p>
       <Principle name="The unitary method">
         <p>
-          When two quantities are in direct proportion, find the unit rate, the amount for one unit, then multiply it
-          by the number of units you want.
+          When two quantities are in direct proportion, find the unit rate, the amount for one unit, then multiply it by
+          the number of units you want.
         </p>
       </Principle>
       <Slot id="ra-rate" />
@@ -96,14 +108,12 @@ export default function Body() {
         </p>
       </Gap>
       <Check>
-        <p>
-          A taxi charges ₹50 to start and then ₹20 a kilometre. Is the fare directly proportional to the distance?
-        </p>
+        <p>A taxi charges ₹50 to start and then ₹20 a kilometre. Is the fare directly proportional to the distance?</p>
         <Answer>
           <p>
             No. 1 km costs ₹70 and 2 km costs ₹90, not twice as much: the fare to distance ratio changes, from 70 to 45
-            rupees a kilometre. The starting charge breaks the proportion. Only the ₹20 a kilometre part is
-            proportional to the distance.
+            rupees a kilometre. The starting charge breaks the proportion. Only the ₹20 a kilometre part is proportional
+            to the distance.
           </p>
         </Answer>
       </Check>
@@ -119,8 +129,8 @@ export default function Body() {
         <p>
           Proportion is the first model of the world you can write down, and it is everywhere in machine learning
           engineering. Training time is roughly proportional to the number of tokens; memory to the number of
-          parameters. The famous scaling laws go one step further: they say how loss changes as a model grows, and
-          they start from the same question you asked here, what happens to one quantity when another is multiplied.
+          parameters. The famous scaling laws go one step further: they say how loss changes as a model grows, and they
+          start from the same question you asked here, what happens to one quantity when another is multiplied.
         </p>
         <TexBlock>{"\\text{time} \\approx \\frac{\\text{tokens}}{\\text{tokens per second}}"}</TexBlock>
       </Picture>

@@ -43,7 +43,12 @@ export async function generateMetadata({ params }: PageProps<"/lab/[lesson]">): 
 
 /** The code to try, which the editor holds from the start; code questions join it as they appear. */
 function editorItems(lesson: LessonSpec): WorkbenchItem[] {
-  return (lesson.tries ?? []).map((item) => ({ id: item.id, fileName: item.fileName, starterCode: item.code, tests: "" }));
+  return (lesson.tries ?? []).map((item) => ({
+    id: item.id,
+    fileName: item.fileName,
+    starterCode: item.code,
+    tests: "",
+  }));
 }
 
 /** This learner's practice on the lesson, read fresh for each request. */
@@ -61,7 +66,13 @@ async function Practice({ lessonId }: { lessonId: string }) {
  * When Learn arrives here from another lesson, a sentence on how this one
  * builds on it: the lesson's bridge from that lesson, or its general bridge.
  */
-async function Bridge({ lesson, searchParams }: { lesson: LessonSpec; searchParams: PageProps<"/lab/[lesson]">["searchParams"] }) {
+async function Bridge({
+  lesson,
+  searchParams,
+}: {
+  lesson: LessonSpec;
+  searchParams: PageProps<"/lab/[lesson]">["searchParams"];
+}) {
   const { from } = await searchParams;
   if (typeof from !== "string" || !Object.hasOwn(LESSONS, from)) return null;
   const text = lesson.bridges?.[from] ?? lesson.bridge;

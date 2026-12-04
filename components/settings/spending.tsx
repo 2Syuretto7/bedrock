@@ -39,7 +39,9 @@ export async function AiSpending() {
         </ul>
       ) : null}
       {hasAi() ? null : (
-        <p className="text-small text-ink-faint">The Anthropic API key is not set yet. AI features turn on once it is.</p>
+        <p className="text-small text-ink-faint">
+          The Anthropic API key is not set yet. AI features turn on once it is.
+        </p>
       )}
     </div>
   );

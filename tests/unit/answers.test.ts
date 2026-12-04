@@ -23,7 +23,9 @@ describe("marking", () => {
     expect(checkAnswer(key, { kind: "number", text: "26.5" }).correct).toBe(true);
     expect(checkAnswer(key, { kind: "number", text: "26.50" }).correct).toBe(true);
     expect(checkAnswer(key, { kind: "number", text: "26" }).correct).toBe(false);
-    expect(checkAnswer({ kind: "number", value: 1 / 3, tolerance: 0.005 }, { kind: "number", text: "0.333" }).correct).toBe(true);
+    expect(
+      checkAnswer({ kind: "number", value: 1 / 3, tolerance: 0.005 }, { kind: "number", text: "0.333" }).correct,
+    ).toBe(true);
   });
 
   it("marks formulas by value, whatever their form", () => {

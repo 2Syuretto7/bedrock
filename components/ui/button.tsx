@@ -82,11 +82,7 @@ export function Button({
 }: Common & ComponentProps<"button">) {
   const showChevron = chevron ?? variant === "primary";
   return (
-    <button
-      type={type}
-      className={buttonClasses({ variant, size, className })}
-      {...props}
-    >
+    <button type={type} className={buttonClasses({ variant, size, className })} {...props}>
       {icon}
       <Label roll={variant === "primary" || variant === "secondary"}>{children}</Label>
       {showChevron ? <ChevronRightIcon size={16} className="-mr-0.5 shrink-0" /> : null}

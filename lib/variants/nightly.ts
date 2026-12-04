@@ -135,7 +135,11 @@ function writable(bank: BankTemplate[]): Map<string, { template: BankTemplate; i
 }
 
 /** Written questions on ideas that come up for review within the pool's window, short of variants. */
-export async function demand(db: AppDb, bank: BankTemplate[], now: Date): Promise<Array<{ templateId: string; want: number }>> {
+export async function demand(
+  db: AppDb,
+  bank: BankTemplate[],
+  now: Date,
+): Promise<Array<{ templateId: string; want: number }>> {
   const horizon = new Date(now.getTime() + POOL_DAYS * DAY);
   const states = await db.select().from(conceptState);
   // The same test as a review's, applied at the far end of the window.
@@ -144,19 +148,31 @@ export async function demand(db: AppDb, bank: BankTemplate[], now: Date): Promis
       .filter((s) => s.masteredAt && s.lastReviewedAt && s.stability !== null)
       .filter(
         (s) =>
-          memoryNow({ stability: s.stability!, difficulty: s.difficulty ?? 5, lastReviewedAt: s.lastReviewedAt! }, horizon) <=
-          MASTERY.reviewAt,
+          memoryNow(
+            { stability: s.stability!, difficulty: s.difficulty ?? 5, lastReviewedAt: s.lastReviewedAt! },
+            horizon,
+          ) <= MASTERY.reviewAt,
       )
       .map((s) => s.conceptId),
   );
-  const wanted = [...writable(bank).values()].filter(({ template }) => due.has(template.concept)).map(({ template }) => template);
+  const wanted = [...writable(bank).values()]
+    .filter(({ template }) => due.has(template.concept))
+    .map(({ template }) => template);
   if (wanted.length === 0) return [];
 
   const [have, out] = await Promise.all([
     db
       .select({ templateId: variants.templateId, templateVersion: variants.templateVersion })
       .from(variants)
-      .where(and(inArray(variants.templateId, wanted.map((t) => t.id)), inArray(variants.status, ["unverified", "ready"]))),
+      .where(
+        and(
+          inArray(
+            variants.templateId,
+            wanted.map((t) => t.id),
+          ),
+          inArray(variants.status, ["unverified", "ready"]),
+        ),
+      ),
     db
       .select()
       .from(variantBatches)
@@ -164,7 +180,8 @@ export async function demand(db: AppDb, bank: BankTemplate[], now: Date): Promis
   ]);
   const version = new Map(wanted.map((t) => [t.id, t.version]));
   const count = new Map<string, number>();
-  for (const v of have) if (version.get(v.templateId) === v.templateVersion) count.set(v.templateId, (count.get(v.templateId) ?? 0) + 1);
+  for (const v of have)
+    if (version.get(v.templateId) === v.templateVersion) count.set(v.templateId, (count.get(v.templateId) ?? 0) + 1);
   for (const b of out) for (const t of b.templateIds) count.set(t, (count.get(t) ?? 0) + 1);
   return wanted
     .map((t) => ({ templateId: t.id, want: Math.max(0, PER_TEMPLATE - (count.get(t.id) ?? 0)) }))
@@ -199,7 +216,10 @@ async function collectGenerated(deps: NightlyDeps, batch: typeof variantBatches.
       rejected++;
       continue;
     }
-    const siblings = await db.select({ item: variants.item }).from(variants).where(eq(variants.templateId, found.template.id));
+    const siblings = await db
+      .select({ item: variants.item })
+      .from(variants)
+      .where(eq(variants.templateId, found.template.id));
     if (tooClose(made, found.item) || siblings.some((s) => tooClose(made, s.item as BankItem))) {
       rejected++;
       continue;
@@ -275,7 +295,8 @@ export async function runNightly(deps: NightlyDeps, opts: { dryRun?: boolean } =
       report.stillRunning++;
       continue;
     }
-    const counts = b.phase === "generate" ? await collectGenerated(deps, b, now) : await collectVerified(deps, b.id, now);
+    const counts =
+      b.phase === "generate" ? await collectGenerated(deps, b, now) : await collectVerified(deps, b.id, now);
     await db.update(variantBatches).set({ status: "collected", collectedAt: now }).where(eq(variantBatches.id, b.id));
     report.collected.push({ batchId: b.id, phase: b.phase, ...counts });
   }
@@ -306,7 +327,12 @@ export async function runNightly(deps: NightlyDeps, opts: { dryRun?: boolean } =
     await db
       .update(variants)
       .set({ verifyBatchId: batch.id })
-      .where(inArray(variants.id, verifyRequests.map((r) => r.custom_id)));
+      .where(
+        inArray(
+          variants.id,
+          verifyRequests.map((r) => r.custom_id),
+        ),
+      );
     report.sent.verify.batchId = batch.id;
   }
 

@@ -68,7 +68,15 @@ export async function servedIn(lessonId: string): Promise<Served[]> {
   const sql = testDatabase();
   try {
     const rows = await sql<
-      { id: string; template_id: string; concept: string; kind: string; mode: "fluency" | "reasoning"; slot: string | null; item: ServedItem }[]
+      {
+        id: string;
+        template_id: string;
+        concept: string;
+        kind: string;
+        mode: "fluency" | "reasoning";
+        slot: string | null;
+        item: ServedItem;
+      }[]
     >`
       select i.id::text as id, i.template_id, i.concept, i.kind, i.mode, i.slot, i.item
       from item_instances i
@@ -111,7 +119,11 @@ export const isProof = (s: Served) => s.item.question.kind === "written";
  * until the set has what the test needs: sets are drawn at random, and the
  * least served questions come first, so a few tries see every kind.
  */
-export async function startQuestions(page: Page, lessonId: string, wanted?: (own: Served[]) => boolean): Promise<Served[]> {
+export async function startQuestions(
+  page: Page,
+  lessonId: string,
+  wanted?: (own: Served[]) => boolean,
+): Promise<Served[]> {
   for (let attempt = 0; attempt < 15; attempt++) {
     await clearPractice(lessonId);
     await page.goto(`/lab/${lessonId}`);
@@ -200,7 +212,10 @@ export async function answer(page: Page, s: Served, right: boolean) {
       await q.getByLabel("Your answer").fill(right ? key.expected : `${key.expected}x`);
       break;
     case "choice":
-      await q.getByRole("radio").nth(right ? key.correct : (key.correct + 1) % key.options).check();
+      await q
+        .getByRole("radio")
+        .nth(right ? key.correct : (key.correct + 1) % key.options)
+        .check();
       break;
     case "expression": {
       await expect(q.getByTestId("maths-field")).toHaveAttribute("data-status", "ready");

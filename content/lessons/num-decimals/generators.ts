@@ -35,7 +35,10 @@ const templates: Generator[] = [
           question: { kind: "number" },
           key: { kind: "number", value: p / q },
           explanation: `Divide ${p} by ${q}, or make the denominator a power of 10: ${p}/${q} = ${p / q}.`,
-          hints: [`Can you scale ${q} up to 10, 100, 1000 or 10,000?`, "Or divide the numerator by the denominator, adding zeros after the point."],
+          hints: [
+            `Can you scale ${q} up to 10, 100, 1000 or 10,000?`,
+            "Or divide the numerator by the denominator, adding zeros after the point.",
+          ],
           check: `${p} / ${q}`,
         };
       }
@@ -48,7 +51,10 @@ const templates: Generator[] = [
         question: { kind: "expression" },
         key: { kind: "expression", expected: texFraction(n, 10 ** places), form: "fraction" },
         explanation: `${decimal} is ${n}/${10 ** places}. Dividing the top and bottom by their gcd, ${gcd(n, 10 ** places)}, gives ${plainFraction(n, 10 ** places)}.`,
-        hints: [`The last digit is in the ${places === 2 ? "hundredths" : "thousandths"} place.`, "Then simplify with the gcd."],
+        hints: [
+          `The last digit is in the ${places === 2 ? "hundredths" : "thousandths"} place.`,
+          "Then simplify with the gcd.",
+        ],
         check: fraction(n, 10 ** places),
       };
     },
@@ -130,7 +136,10 @@ const templates: Generator[] = [
         question: { kind: "expression" },
         key: { kind: "expression", expected: texFraction(top, 90), form: "fraction" },
         explanation: `Let x = 0.${a}${b}${b}${b}... Then 100x = ${a}${b}.${b}${b}... and 10x = ${a}.${b}${b}..., so 90x = ${10 * a + b} − ${a} = ${top}, and x = ${top}/90${gcd(top, 90) > 1 ? `, which is ${plainFraction(top, 90)}` : ""}.`,
-        hints: ["Multiply by 10 to bring the repeating part to just after the point, and by 100 to move one repeat past it.", "Subtract the two so the tails cancel."],
+        hints: [
+          "Multiply by 10 to bring the repeating part to just after the point, and by 100 to move one repeat past it.",
+          "Subtract the two so the tails cancel.",
+        ],
         check: fraction(top, 90),
       };
     },
@@ -150,7 +159,7 @@ function over(rng: Rng, denominators: number[]): [number, number] {
 /** Digits a terminating p/q has after the point. */
 function places(p: number, q: number): number {
   let k = 0;
-  while (((p * 10 ** k) % q) !== 0) k += 1;
+  while ((p * 10 ** k) % q !== 0) k += 1;
   return k;
 }
 /** The length of the repeating block of 1/q, for q with no factor 2 or 5. */
@@ -237,11 +246,15 @@ const more: Generator[] = [
       const x = hundredths / 100;
       const fractions = Array.from({ length: 5 }, () => over(rng, [4, 5, 8, 20, 25]));
       const count = fractions.filter(([p, q]) => p * 100 > hundredths * q).length;
-      return number(`How many of these fractions are bigger than ${x}? $${fractions.map(([p, q]) => `\\frac{${p}}{${q}}`).join(",\\ ")}$`, count, {
-        explanation: `As decimals they are ${fractions.map(([p, q]) => `${p}/${q} = ${p / q}`).join(", ")}. So ${count} ${count === 1 ? "is" : "are"} bigger than ${x}.`,
-        hints: ["Turn each fraction into a decimal.", `Compare each with ${x}, place by place.`],
-        check: `sum(1 for p, q in ${JSON.stringify(fractions)} if ${FRACTION}(p, q) > ${FRACTION}("${x}"))`,
-      });
+      return number(
+        `How many of these fractions are bigger than ${x}? $${fractions.map(([p, q]) => `\\frac{${p}}{${q}}`).join(",\\ ")}$`,
+        count,
+        {
+          explanation: `As decimals they are ${fractions.map(([p, q]) => `${p}/${q} = ${p / q}`).join(", ")}. So ${count} ${count === 1 ? "is" : "are"} bigger than ${x}.`,
+          hints: ["Turn each fraction into a decimal.", `Compare each with ${x}, place by place.`],
+          check: `sum(1 for p, q in ${JSON.stringify(fractions)} if ${FRACTION}(p, q) > ${FRACTION}("${x}"))`,
+        },
+      );
     },
   }),
   short({
@@ -254,11 +267,18 @@ const more: Generator[] = [
       let p = rng.int(1, q - 1);
       while (gcd(p, q) !== 1) p = rng.int(1, q - 1);
       const k = rng.int(2, 4);
-      return number(`In the long division of ${p} by ${q}, what is the remainder after the ${k === 2 ? "second" : k === 3 ? "third" : "fourth"} digit after the point?`, (p * 10 ** k) % q, {
-        explanation: `Each step brings down a 0, so it divides the last remainder times ten by ${q}. After ${k} digits the remainder is ${p} × 10 to the ${k}, mod ${q}, which is ${(p * 10 ** k) % q}.`,
-        hints: ["Start from the remainder " + p + ". Each step: times ten, divide, keep the remainder.", `Do it ${k} times.`],
-        check: `${p} * 10 ** ${k} % ${q}`,
-      });
+      return number(
+        `In the long division of ${p} by ${q}, what is the remainder after the ${k === 2 ? "second" : k === 3 ? "third" : "fourth"} digit after the point?`,
+        (p * 10 ** k) % q,
+        {
+          explanation: `Each step brings down a 0, so it divides the last remainder times ten by ${q}. After ${k} digits the remainder is ${p} × 10 to the ${k}, mod ${q}, which is ${(p * 10 ** k) % q}.`,
+          hints: [
+            "Start from the remainder " + p + ". Each step: times ten, divide, keep the remainder.",
+            `Do it ${k} times.`,
+          ],
+          check: `${p} * 10 ** ${k} % ${q}`,
+        },
+      );
     },
   }),
   short({
@@ -289,7 +309,10 @@ const more: Generator[] = [
       const k = places(p, q);
       return number(`$${tf(p, q)}$ is a decimal that stops. How many digits does it have after the point?`, k, {
         explanation: `${q} divides 10 to the ${k} but no smaller power of ten, so ${p}/${q} is a whole number of ${k === 1 ? "tenths" : k === 2 ? "hundredths" : k === 3 ? "thousandths" : `parts in ${commas(10 ** k)}`}: ${p / q}.`,
-        hints: [`What is the smallest power of ten that ${q} divides?`, `Count the 2s and the 5s in ${q}: the larger count is the answer.`],
+        hints: [
+          `What is the smallest power of ten that ${q} divides?`,
+          `Count the 2s and the 5s in ${q}: the larger count is the answer.`,
+        ],
         check: `next(k for k in range(12) if 10 ** k * ${p} % ${q} == 0)`,
       });
     },
@@ -308,11 +331,15 @@ const more: Generator[] = [
         return [p, q] as [number, number];
       });
       const count = fractions.filter(([p, q]) => terminates(p, q)).length;
-      return number(`How many of these fractions give a decimal that stops? $${fractions.map(([p, q]) => `\\frac{${p}}{${q}}`).join(",\\ ")}$`, count, {
-        explanation: `Each is in simplest form, so look only at the denominators: ${fractions.map(([, q]) => `${q} ${terminates(1, q) ? "has only 2s and 5s" : "has another prime"}`).join(", ")}. So ${count} ${count === 1 ? "stops" : "stop"}.`,
-        hints: ["Is each fraction in its simplest form?", "Does the denominator have any prime factor but 2 and 5?"],
-        check: `sum(1 for p, q in ${JSON.stringify(fractions)} if 10 ** 30 * p % q == 0)`,
-      });
+      return number(
+        `How many of these fractions give a decimal that stops? $${fractions.map(([p, q]) => `\\frac{${p}}{${q}}`).join(",\\ ")}$`,
+        count,
+        {
+          explanation: `Each is in simplest form, so look only at the denominators: ${fractions.map(([, q]) => `${q} ${terminates(1, q) ? "has only 2s and 5s" : "has another prime"}`).join(", ")}. So ${count} ${count === 1 ? "stops" : "stop"}.`,
+          hints: ["Is each fraction in its simplest form?", "Does the denominator have any prime factor but 2 and 5?"],
+          check: `sum(1 for p, q in ${JSON.stringify(fractions)} if 10 ** 30 * p % q == 0)`,
+        },
+      );
     },
   }),
   quick({
@@ -327,7 +354,10 @@ const more: Generator[] = [
       const digit = Number(block[(n - 1) % length]);
       return number(`What is digit number ${n} after the point in $0.\\overline{${block}}$?`, digit, {
         explanation: `The block ${block} has ${length} digits. ${n} = ${Math.floor((n - 1) / length)} × ${length} + ${((n - 1) % length) + 1}, so digit ${n} is digit ${((n - 1) % length) + 1} of the block, ${digit}.`,
-        hints: [`The block has ${length} digits.`, `Divide ${n} by ${length}: the remainder says which digit of the block it is.`],
+        hints: [
+          `The block has ${length} digits.`,
+          `Divide ${n} by ${length}: the remainder says which digit of the block it is.`,
+        ],
         check: `int(("${block}" * 200)[${n} - 1])`,
       });
     },
@@ -339,11 +369,15 @@ const more: Generator[] = [
     make(rng) {
       const q = rng.pick([3, 7, 9, 11, 13, 17, 19, 21]);
       const r = rng.int(1, q - 1);
-      return number(`In the long division of 1 by ${q}, one step leaves remainder ${r}. What remainder does the next step leave?`, (r * 10) % q, {
-        explanation: `The next step divides ${r} × 10 = ${r * 10} by ${q}: ${r * 10} = ${Math.floor((r * 10) / q)} × ${q} + ${(r * 10) % q}. So the next remainder is ${(r * 10) % q}, and the next digit is ${Math.floor((r * 10) / q)}.`,
-        hints: ["Bring down a 0: multiply the remainder by 10.", `Then divide by ${q} and keep what is left over.`],
-        check: `${r} * 10 % ${q}`,
-      });
+      return number(
+        `In the long division of 1 by ${q}, one step leaves remainder ${r}. What remainder does the next step leave?`,
+        (r * 10) % q,
+        {
+          explanation: `The next step divides ${r} × 10 = ${r * 10} by ${q}: ${r * 10} = ${Math.floor((r * 10) / q)} × ${q} + ${(r * 10) % q}. So the next remainder is ${(r * 10) % q}, and the next digit is ${Math.floor((r * 10) / q)}.`,
+          hints: ["Bring down a 0: multiply the remainder by 10.", `Then divide by ${q} and keep what is left over.`],
+          check: `${r} * 10 % ${q}`,
+        },
+      );
     },
   }),
   quick({
@@ -386,11 +420,15 @@ const more: Generator[] = [
     make(rng) {
       const [p, q] = over(rng, [4, 5, 8, 16, 20, 25, 40]);
       const k = rng.pick([3, 7, 9, 11, 21]);
-      return number(`$\\frac{${p * k}}{${q * k}}$ is a decimal that stops. How many digits does it have after the point?`, places(p, q), {
-        explanation: `${p * k}/${q * k} simplifies to ${p}/${q}: the factor ${k} cancels. Only 2s and 5s are left below, and ${p}/${q} = ${p / q}, with ${places(p, q)} digits after the point.`,
-        hints: ["Simplify first.", "Then find the smallest power of ten the denominator divides."],
-        check: `next(k for k in range(12) if 10 ** k * ${p * k} % ${q * k} == 0)`,
-      });
+      return number(
+        `$\\frac{${p * k}}{${q * k}}$ is a decimal that stops. How many digits does it have after the point?`,
+        places(p, q),
+        {
+          explanation: `${p * k}/${q * k} simplifies to ${p}/${q}: the factor ${k} cancels. Only 2s and 5s are left below, and ${p}/${q} = ${p / q}, with ${places(p, q)} digits after the point.`,
+          hints: ["Simplify first.", "Then find the smallest power of ten the denominator divides."],
+          check: `next(k for k in range(12) if 10 ** k * ${p * k} % ${q * k} == 0)`,
+        },
+      );
     },
   }),
   short({
@@ -404,7 +442,10 @@ const more: Generator[] = [
       while (gcd(p, q) !== 1) p = rng.int(1, q - 1);
       return number(`How many digits are in the repeating block of $${tf(p, q)}$?`, period(q), {
         explanation: `The long division repeats as soon as a remainder comes back. Dividing by ${q}, the remainders return after ${period(q)} steps, so the block has ${period(q)} digits. It can never be longer than ${q - 1}, the number of non-zero remainders.`,
-        hints: ["Follow the remainders, not the digits.", "Multiply each remainder by 10 and divide again, until one repeats."],
+        hints: [
+          "Follow the remainders, not the digits.",
+          "Multiply each remainder by 10 and divide again, until one repeats.",
+        ],
         check: `next(k for k in range(1, 200) if (10 ** k - 1) % ${q} == 0)`,
       });
     },
@@ -449,11 +490,15 @@ const more: Generator[] = [
       const length = rng.int(1, 4);
       let block = DIGITS(rng, length);
       while (new Set(block).size < Math.min(2, length) || Number(block) === 0) block = DIGITS(rng, length);
-      return number(`To turn $x = 0.\\overline{${block}}$ into a fraction, you multiply x by a power of ten so that the repeating tails line up. Which power of ten?`, 10 ** length, {
-        explanation: `The block ${block} has ${length} digit${length === 1 ? "" : "s"}, so multiply by 10 to the ${length}, which is ${commas(10 ** length)}. Then ${commas(10 ** length)}x and x have the same tail, and subtracting cancels it.`,
-        hints: ["How many digits are in the repeating block?", "Multiplying by 10 moves the point one place."],
-        check: `10 ** len("${block}")`,
-      });
+      return number(
+        `To turn $x = 0.\\overline{${block}}$ into a fraction, you multiply x by a power of ten so that the repeating tails line up. Which power of ten?`,
+        10 ** length,
+        {
+          explanation: `The block ${block} has ${length} digit${length === 1 ? "" : "s"}, so multiply by 10 to the ${length}, which is ${commas(10 ** length)}. Then ${commas(10 ** length)}x and x have the same tail, and subtracting cancels it.`,
+          hints: ["How many digits are in the repeating block?", "Multiplying by 10 moves the point one place."],
+          check: `10 ** len("${block}")`,
+        },
+      );
     },
   }),
   quick({
@@ -478,13 +523,21 @@ const more: Generator[] = [
       const [before, repeating] = [rng.int(1, 2), rng.int(1, 2)];
       const lead = DIGITS(rng, before);
       let block = DIGITS(rng, repeating);
-      while (block[0] === lead.at(-1) || new Set(block).size < repeating || Number(block) === 0) block = DIGITS(rng, repeating);
+      while (block[0] === lead.at(-1) || new Set(block).size < repeating || Number(block) === 0)
+        block = DIGITS(rng, repeating);
       const den = 10 ** before * (10 ** repeating - 1);
-      return number(`The shift-and-subtract trick turns $0.${lead}\\overline{${block}}$ into a fraction. Before simplifying, what is its denominator?`, den, {
-        explanation: `Multiply by 10 to the ${before} to bring the repeating part to the point, and by 10 to the ${before + repeating} to move one block past it. Subtracting gives (${commas(10 ** (before + repeating))} − ${commas(10 ** before)})x, so the denominator is ${commas(den)}.`,
-        hints: ["How many digits come before the repeating part, and how many repeat?", "Subtract the two shifts: the denominator is their difference."],
-        check: `10 ** ${before + repeating} - 10 ** ${before}`,
-      });
+      return number(
+        `The shift-and-subtract trick turns $0.${lead}\\overline{${block}}$ into a fraction. Before simplifying, what is its denominator?`,
+        den,
+        {
+          explanation: `Multiply by 10 to the ${before} to bring the repeating part to the point, and by 10 to the ${before + repeating} to move one block past it. Subtracting gives (${commas(10 ** (before + repeating))} − ${commas(10 ** before)})x, so the denominator is ${commas(den)}.`,
+          hints: [
+            "How many digits come before the repeating part, and how many repeat?",
+            "Subtract the two shifts: the denominator is their difference.",
+          ],
+          check: `10 ** ${before + repeating} - 10 ** ${before}`,
+        },
+      );
     },
   }),
   short({
@@ -500,7 +553,10 @@ const more: Generator[] = [
       return expression(`Write $0.${a}\\overline{${bc}}$ as a fraction in its simplest form.`, tf(top, 990), {
         form: "fraction",
         explanation: `Let x = 0.${a}${bc}${bc}... Then 1000x = ${a}${bc}.${bc}... and 10x = ${a}.${bc}..., which share a tail. So 990x = ${a * 100 + bc} − ${a} = ${top}, and x = ${top}/990${gcd(top, 990) > 1 ? `, which simplifies to ${plainFraction(top, 990)}` : ""}.`,
-        hints: ["Multiply by 10 to bring the repeating part to the point.", "Multiply by 1000 to move one block past it, then subtract."],
+        hints: [
+          "Multiply by 10 to bring the repeating part to the point.",
+          "Multiply by 1000 to move one block past it, then subtract.",
+        ],
         check: `${fraction(a, 10)} + ${fraction(bc, 990)}`,
       });
     },
@@ -530,12 +586,16 @@ const more: Generator[] = [
       let [ab, cd] = [rng.int(10, 98), rng.int(10, 98)];
       while (ab % 11 === 0) ab = rng.int(10, 98);
       while (cd % 11 === 0) cd = rng.int(10, 98);
-      return expression(`Work out $0.\\overline{${ab}} + 0.\\overline{${cd}}$ as a fraction in its simplest form.`, tf(ab + cd, 99), {
-        form: "fraction",
-        explanation: `Each is its block over 99: ${ab}/99 and ${cd}/99. Their sum is ${ab + cd}/99${gcd(ab + cd, 99) > 1 ? `, which simplifies to ${plainFraction(ab + cd, 99)}` : ""}.`,
-        hints: ["Turn each into a fraction first.", "They share the denominator 99."],
-        check: `${fraction(ab, 99)} + ${fraction(cd, 99)}`,
-      });
+      return expression(
+        `Work out $0.\\overline{${ab}} + 0.\\overline{${cd}}$ as a fraction in its simplest form.`,
+        tf(ab + cd, 99),
+        {
+          form: "fraction",
+          explanation: `Each is its block over 99: ${ab}/99 and ${cd}/99. Their sum is ${ab + cd}/99${gcd(ab + cd, 99) > 1 ? `, which simplifies to ${plainFraction(ab + cd, 99)}` : ""}.`,
+          hints: ["Turn each into a fraction first.", "They share the denominator 99."],
+          check: `${fraction(ab, 99)} + ${fraction(cd, 99)}`,
+        },
+      );
     },
   }),
 ];

@@ -28,7 +28,9 @@ export type FirstAnswer = { ms: number; right: boolean };
 export function clockLine(seconds: number, elapsed: number | null, first: FirstAnswer | null): string {
   if (first) {
     if (!first.right) return `Quick · first answer in ${timeWords(first.ms)}`;
-    return isOverTime(first.ms, seconds) ? `Quick · ${timeWords(first.ms)}, over ${seconds} s` : `Quick · answered in ${timeWords(first.ms)}`;
+    return isOverTime(first.ms, seconds)
+      ? `Quick · ${timeWords(first.ms)}, over ${seconds} s`
+      : `Quick · answered in ${timeWords(first.ms)}`;
   }
   if (elapsed === null) return `Quick · ${seconds} s`;
   const left = seconds * 1000 - elapsed;

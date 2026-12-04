@@ -98,9 +98,7 @@ export class FakeBatches {
   }
 
   private async fetch(input: string | URL | Request, init?: RequestInit): Promise<Response> {
-    const url = new URL(
-      typeof input === "string" ? input : input instanceof URL ? input : input.url,
-    );
+    const url = new URL(typeof input === "string" ? input : input instanceof URL ? input : input.url);
     const method = init?.method ?? "GET";
     this.calls.push(`${method} ${url.pathname}`);
     const json = (body: unknown) =>

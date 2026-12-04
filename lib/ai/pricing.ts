@@ -46,8 +46,7 @@ export function priceOf(model: string | null | undefined): Price {
 export function costOf(model: string | null | undefined, t: TokenCounts, batch = false): number {
   const base = priceOf(model);
   const prompt = t.input + t.cacheRead + t.cacheWrite5m + t.cacheWrite1h;
-  const p =
-    base.longContext && prompt > base.longContext.above ? { ...base, ...base.longContext } : base;
+  const p = base.longContext && prompt > base.longContext.above ? { ...base, ...base.longContext } : base;
   const usd =
     (t.input * p.input +
       t.output * p.output +
@@ -106,14 +105,9 @@ export function costOfUsage(
   batch = false,
 ): { usd: number; tokens: TokenCounts } {
   const total = counts(usage);
-  const priced = (usage.iterations ?? []).filter(
-    (i) => i.type === "message" || i.type === "fallback_message",
-  );
+  const priced = (usage.iterations ?? []).filter((i) => i.type === "message" || i.type === "fallback_message");
   if (priced.length === 0) return { usd: costOf(requestedModel, total, batch), tokens: total };
-  const usd = priced.reduce(
-    (sum, i) => sum + costOf(i.model ?? requestedModel, counts(i), batch),
-    0,
-  );
+  const usd = priced.reduce((sum, i) => sum + costOf(i.model ?? requestedModel, counts(i), batch), 0);
   const tokens = priced.map(counts).reduce(
     (a, b) => ({
       input: a.input + b.input,

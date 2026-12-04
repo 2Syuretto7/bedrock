@@ -1,4 +1,14 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, WideTable } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Picture,
+  WideTable,
+} from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -26,7 +36,10 @@ export default function Body() {
       </p>
       <CodeBlock>{`loss = 2.31
 print("Loss: " + loss)`}</CodeBlock>
-      <p>stops with an error. By the end of the lesson you will know why, and how to print any number exactly as you want it.</p>
+      <p>
+        stops with an error. By the end of the lesson you will know why, and how to print any number exactly as you want
+        it.
+      </p>
 
       <h2 className="text-h4">Strings, closer up</h2>
       <p>
@@ -41,8 +54,8 @@ print("Loss: " + loss)`}</CodeBlock>
         <CodeBlock>{`print(len("a\\tb\\n"))`}</CodeBlock>
         <Answer>
           <p>
-            <Code>4</Code>. The string holds four characters: <Code>a</Code>, a tab, <Code>b</Code> and a new line.
-            Each escape is written with two characters but stands for one.
+            <Code>4</Code>. The string holds four characters: <Code>a</Code>, a tab, <Code>b</Code> and a new line. Each
+            escape is written with two characters but stands for one.
           </p>
         </Answer>
       </Check>
@@ -99,9 +112,9 @@ print(len(name))                 # 7`}</CodeBlock>
 
       <h2 className="text-h4">f-strings</h2>
       <p>
-        Converting and joining every piece by hand is clumsy. An <em>f-string</em>, a string with an{" "}
-        <Code>f</Code> just before its opening quote, lets you write the line as it should look and put any expression
-        inside curly braces. Python works out each expression and puts its value in place.
+        Converting and joining every piece by hand is clumsy. An <em>f-string</em>, a string with an <Code>f</Code> just
+        before its opening quote, lets you write the line as it should look and put any expression inside curly braces.
+        Python works out each expression and puts its value in place.
       </p>
       <TryIt id="tx-try-log">
         <p>Run it, then change the 3 to a 1 and run it again.</p>
@@ -115,7 +128,11 @@ print(len(name))                 # 7`}</CodeBlock>
           <thead>
             <tr className="border-b border-hairline">
               {["Format", "Value", "Shows", "Means"].map((heading) => (
-                <th key={heading} scope="col" className="py-2 pr-4 font-mono text-mono-label font-normal text-ink-faint uppercase">
+                <th
+                  key={heading}
+                  scope="col"
+                  className="py-2 pr-4 font-mono text-mono-label font-normal text-ink-faint uppercase"
+                >
                   {heading}
                 </th>
               ))}
@@ -130,9 +147,7 @@ print(len(name))                 # 7`}</CodeBlock>
           </tbody>
         </table>
       </WideTable>
-      <p>
-        Formatting changes only how a value is shown, never the value itself. The variable still holds every digit.
-      </p>
+      <p>Formatting changes only how a value is shown, never the value itself. The variable still holds every digit.</p>
       <Check>
         <p>What does this line print?</p>
         <CodeBlock>{`print(f"{2 / 3:.2f} or {2 / 3:.0%}")`}</CodeBlock>
@@ -146,9 +161,9 @@ print(len(name))                 # 7`}</CodeBlock>
       <Slot id="tx-fstring" />
       <Picture>
         <p>
-          The <Code>e-04</Code> in <Code>3.0e-04</Code> means &ldquo;times ten to the minus four&rdquo;, so it is 0.0003.
-          The maths lesson on estimation explains why scientists and training logs write small and large numbers this
-          way.
+          The <Code>e-04</Code> in <Code>3.0e-04</Code> means &ldquo;times ten to the minus four&rdquo;, so it is
+          0.0003. The maths lesson on estimation explains why scientists and training logs write small and large numbers
+          this way.
         </p>
       </Picture>
 
@@ -166,8 +181,8 @@ print(len(name))                 # 7`}</CodeBlock>
         </p>
         <p>
           <strong className="font-medium">Tokenisers.</strong> Text is how programs talk to people and to each other:
-          logs, files, web pages, and in the end the training data of language models, which is text turned into
-          numbers by a tokeniser you will one day build.
+          logs, files, web pages, and in the end the training data of language models, which is text turned into numbers
+          by a tokeniser you will one day build.
         </p>
       </Next>
     </>

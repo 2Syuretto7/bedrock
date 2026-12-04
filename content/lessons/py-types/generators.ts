@@ -35,13 +35,15 @@ const templates: Generator[] = [
     make(rng) {
       const [first, second] = rng.shuffle(VALUES.filter((v) => v.type !== "NoneType"));
       const n = rng.int(2, 9);
-      const lines = rng.shuffle([
-        { code: `print(type(${first.code}))`, out: `<class '${first.type}'>` },
-        { code: `print(type(${second.code}))`, out: `<class '${second.type}'>` },
-        { code: `print(isinstance(${n}.0, int), isinstance(${n}.0, float))`, out: "False True" },
-        { code: `print(isinstance(True, int), type(True) == int)`, out: "True False" },
-        { code: `print(type("${n}") == str, type(${n} / 1))`, out: "True <class 'float'>" },
-      ]).slice(0, 3);
+      const lines = rng
+        .shuffle([
+          { code: `print(type(${first.code}))`, out: `<class '${first.type}'>` },
+          { code: `print(type(${second.code}))`, out: `<class '${second.type}'>` },
+          { code: `print(isinstance(${n}.0, int), isinstance(${n}.0, float))`, out: "False True" },
+          { code: `print(isinstance(True, int), type(True) == int)`, out: "True False" },
+          { code: `print(type("${n}") == str, type(${n} / 1))`, out: "True <class 'float'>" },
+        ])
+        .slice(0, 3);
       return {
         prompt: "What does this program print?",
         question: { kind: "output", code: lines.map((l) => l.code).join("\n") + "\n" },
@@ -104,7 +106,10 @@ const templates: Generator[] = [
       };
       const lines = [
         { code: `print(bool(${a.code}), bool(${b.code}))`, out: `${py(a.truthy)} ${py(b.truthy)}` },
-        { code: `print(${c.code === "3 > 2" ? "(3 > 2)" : c.code} or ${fallback})`, out: c.truthy ? show(c) : fallback.slice(1, -1) },
+        {
+          code: `print(${c.code === "3 > 2" ? "(3 > 2)" : c.code} or ${fallback})`,
+          out: c.truthy ? show(c) : fallback.slice(1, -1),
+        },
       ];
       return {
         prompt: "What does this program print?",
@@ -112,7 +117,10 @@ const templates: Generator[] = [
         key: { kind: "output", expected: lines.map((l) => l.out).join("\n") },
         explanation:
           'Zero, empty and None values are falsy: 0, 0.0, "", None and False. Everything else is truthy, including " ", "0" and "False", which are text that is not empty. a or b gives a when a is truthy, and b otherwise.',
-        hints: ["Only zero, empty text, None and False are falsy.", "or gives back one of its two values, not always a bool."],
+        hints: [
+          "Only zero, empty text, None and False are falsy.",
+          "or gives back one of its two values, not always a bool.",
+        ],
       };
     },
   },
@@ -120,7 +128,10 @@ const templates: Generator[] = [
 
 const lines = (xs: string[]) => xs.join("\n") + "\n";
 type Row = { code: string; out: string };
-const run = (rows: Row[]) => ({ code: lines(rows.map((r) => `print(${r.code})`)), out: rows.map((r) => r.out).join("\n") });
+const run = (rows: Row[]) => ({
+  code: lines(rows.map((r) => `print(${r.code})`)),
+  out: rows.map((r) => r.out).join("\n"),
+});
 type Value = (typeof VALUES)[number];
 /** How print shows a value from the list; never used for the lone space or the empty string. */
 const printed = (v: Value) => (v.code === "3 > 2" ? "True" : v.code.startsWith('"') ? v.code.slice(1, -1) : v.code);
@@ -138,17 +149,22 @@ const more: Generator[] = [
     make(rng) {
       const [a, b] = [rng.int(2, 30), rng.int(2, 9)];
       const word = rng.pick(WORDS);
-      const { code, out } = run(rng.shuffle([
-        { code: `type(${a} / ${b})`, out: "<class 'float'>" },
-        { code: `type(${a} // ${b})`, out: "<class 'int'>" },
-        { code: `type("${a}" + "${b}")`, out: "<class 'str'>" },
-        { code: `type(${a} > ${b})`, out: "<class 'bool'>" },
-        { code: `type(${a} * 1.0)`, out: "<class 'float'>" },
-        { code: `type(len("${word}"))`, out: "<class 'int'>" },
-        { code: `type(str(${a}))`, out: "<class 'str'>" },
-      ]).slice(0, 3));
+      const { code, out } = run(
+        rng
+          .shuffle([
+            { code: `type(${a} / ${b})`, out: "<class 'float'>" },
+            { code: `type(${a} // ${b})`, out: "<class 'int'>" },
+            { code: `type("${a}" + "${b}")`, out: "<class 'str'>" },
+            { code: `type(${a} > ${b})`, out: "<class 'bool'>" },
+            { code: `type(${a} * 1.0)`, out: "<class 'float'>" },
+            { code: `type(len("${word}"))`, out: "<class 'int'>" },
+            { code: `type(str(${a}))`, out: "<class 'str'>" },
+          ])
+          .slice(0, 3),
+      );
       return output(code, out, {
-        explanation: "/ always gives a float and // between ints gives an int. Quotes make a str, a comparison gives a bool, and len gives an int. type prints as <class 'name'>.",
+        explanation:
+          "/ always gives a float and // between ints gives an int. Quotes make a str, a comparison gives a bool, and len gives an int. type prints as <class 'name'>.",
         hints: ["Work out what kind of value each expression gives.", "Does / ever give an int?"],
       });
     },
@@ -176,16 +192,21 @@ const more: Generator[] = [
     slot: "ty-isinstance",
     make(rng) {
       const n = rng.int(1, 99);
-      const { code, out } = run(rng.shuffle([
-        { code: `isinstance(${n}, int)`, out: "True" },
-        { code: `isinstance(${n}, float)`, out: "False" },
-        { code: `isinstance("${n}", int)`, out: "False" },
-        { code: `isinstance(True, int)`, out: "True" },
-        { code: `isinstance(${n} / 1, float)`, out: "True" },
-        { code: `isinstance(${n} > 0, bool)`, out: "True" },
-      ]).slice(0, 3));
+      const { code, out } = run(
+        rng
+          .shuffle([
+            { code: `isinstance(${n}, int)`, out: "True" },
+            { code: `isinstance(${n}, float)`, out: "False" },
+            { code: `isinstance("${n}", int)`, out: "False" },
+            { code: `isinstance(True, int)`, out: "True" },
+            { code: `isinstance(${n} / 1, float)`, out: "True" },
+            { code: `isinstance(${n} > 0, bool)`, out: "True" },
+          ])
+          .slice(0, 3),
+      );
       return output(code, out, {
-        explanation: "isinstance asks whether a value is of a type, or of a kind of it. A whole number is an int, not a float; text is a str whatever it holds; / gives a float; and a bool is a kind of int.",
+        explanation:
+          "isinstance asks whether a value is of a type, or of a kind of it. A whole number is an int, not a float; text is a str whatever it holds; / gives a float; and a bool is a kind of int.",
         hints: ["What type is each value?", "A bool counts as a kind of int."],
       });
     },
@@ -197,16 +218,21 @@ const more: Generator[] = [
     make(rng) {
       const n = rng.int(1, 99);
       const f = `${rng.int(0, 9)}.${rng.int(1, 9)}`;
-      const { code, out } = run(rng.shuffle([
-        { code: `type(int("${n}"))`, out: "<class 'int'>" },
-        { code: `type(float(${n}))`, out: "<class 'float'>" },
-        { code: `type(str(${f}))`, out: "<class 'str'>" },
-        { code: `float(${n})`, out: `${n}.0` },
-        { code: `int(${f})`, out: f.split(".")[0] },
-        { code: `str(${n}) + "${n}"`, out: `${n}${n}` },
-      ]).slice(0, 3));
+      const { code, out } = run(
+        rng
+          .shuffle([
+            { code: `type(int("${n}"))`, out: "<class 'int'>" },
+            { code: `type(float(${n}))`, out: "<class 'float'>" },
+            { code: `type(str(${f}))`, out: "<class 'str'>" },
+            { code: `float(${n})`, out: `${n}.0` },
+            { code: `int(${f})`, out: f.split(".")[0] },
+            { code: `str(${n}) + "${n}"`, out: `${n}${n}` },
+          ])
+          .slice(0, 3),
+      );
       return output(code, out, {
-        explanation: "int, float and str each make a new value of their type from the one they are given: int drops the fractional part, float adds .0 to a whole number, and str gives text that joins with +.",
+        explanation:
+          "int, float and str each make a new value of their type from the one they are given: int drops the fractional part, float adds .0 to a whole number, and str gives text that joins with +.",
         hints: ["What type does each conversion give?", "int of a float drops what is after the point."],
       });
     },
@@ -219,14 +245,19 @@ const more: Generator[] = [
     make(rng) {
       const [a, b, k] = [rng.int(1, 20), rng.int(1, 20), rng.int(2, 4)];
       const word = rng.pick(WORDS);
-      const { code, out } = run(rng.shuffle([
-        { code: `type(${a} + ${b}.0), ${a} + ${b}.0`, out: `<class 'float'> ${a + b}.0` },
-        { code: `type(${a} * True), ${a} * True`, out: `<class 'int'> ${a}` },
-        { code: `type("${word}" * ${k}), len("${word}" * ${k})`, out: `<class 'str'> ${word.length * k}` },
-        { code: `type(True + True), True + True`, out: "<class 'int'> 2" },
-      ]).slice(0, 3));
+      const { code, out } = run(
+        rng
+          .shuffle([
+            { code: `type(${a} + ${b}.0), ${a} + ${b}.0`, out: `<class 'float'> ${a + b}.0` },
+            { code: `type(${a} * True), ${a} * True`, out: `<class 'int'> ${a}` },
+            { code: `type("${word}" * ${k}), len("${word}" * ${k})`, out: `<class 'str'> ${word.length * k}` },
+            { code: `type(True + True), True + True`, out: "<class 'int'> 2" },
+          ])
+          .slice(0, 3),
+      );
       return output(code, out, {
-        explanation: "An int and a float give a float. A bool in arithmetic acts as the int 1 or 0, so the answer is an int. A string times a whole number repeats it and is still a str.",
+        explanation:
+          "An int and a float give a float. A bool in arithmetic acts as the int 1 or 0, so the answer is an int. A string times a whole number repeats it and is still a str.",
         hints: ["What happens when an int meets a float?", "In arithmetic, True counts as 1."],
       });
     },
@@ -236,10 +267,18 @@ const more: Generator[] = [
     concept: "py.types",
     slot: "ty-fix-print",
     make(rng) {
-      const value = rng.pick([String(rng.int(0, 99)), `${rng.int(0, 9)}.${rng.int(1, 9)}`, `"${rng.int(0, 99)}"`, `"${rng.pick(WORDS)}"`, "None"]);
+      const value = rng.pick([
+        String(rng.int(0, 99)),
+        `${rng.int(0, 9)}.${rng.int(1, 9)}`,
+        `"${rng.int(0, 99)}"`,
+        `"${rng.pick(WORDS)}"`,
+        "None",
+      ]);
       const isNumber = !value.startsWith('"') && value !== "None" ? "True" : "False";
       return program(
-        "Set `is_number` to whether `value` is an int or a float, using `isinstance`, then print `Number: " + isNumber + "` from it.",
+        "Set `is_number` to whether `value` is an int or a float, using `isinstance`, then print `Number: " +
+          isNumber +
+          "` from it.",
         {
           fileName: "number.py",
           starterCode: `value = ${value}\n`,
@@ -260,10 +299,14 @@ const more: Generator[] = [
     make(rng) {
       const word = rng.pick(WORDS);
       const name = rng.pick(["x", "result", "shown", "out"]);
-      return output(`${name} = print("${word}")\nprint(${name})\nprint(type(${name}))\n`, `${word}\nNone\n<class 'NoneType'>`, {
-        explanation: `print shows ${word}, but gives back None, so ${name} holds None. None prints as None, and its type is NoneType.`,
-        hints: ["What does print show, and what does it give back?", "What is the type of None?"],
-      });
+      return output(
+        `${name} = print("${word}")\nprint(${name})\nprint(type(${name}))\n`,
+        `${word}\nNone\n<class 'NoneType'>`,
+        {
+          explanation: `print shows ${word}, but gives back None, so ${name} holds None. None prints as None, and its type is NoneType.`,
+          hints: ["What does print show, and what does it give back?", "What is the type of None?"],
+        },
+      );
     },
   }),
   quick({
@@ -274,15 +317,20 @@ const more: Generator[] = [
       const name = rng.pick(["best", "found", "answer", "match"]);
       const n = rng.int(0, 9);
       const word = rng.pick(WORDS);
-      const { code, out } = run(rng.shuffle([
-        { code: `${name} is None`, out: "True" },
-        { code: `${name} == ${n}`, out: "False" },
-        { code: `${name} == ""`, out: "False" },
-        { code: `${name} == "${word}"`, out: "False" },
-        { code: `${name} == None`, out: "True" },
-      ]).slice(0, 3));
+      const { code, out } = run(
+        rng
+          .shuffle([
+            { code: `${name} is None`, out: "True" },
+            { code: `${name} == ${n}`, out: "False" },
+            { code: `${name} == ""`, out: "False" },
+            { code: `${name} == "${word}"`, out: "False" },
+            { code: `${name} == None`, out: "True" },
+          ])
+          .slice(0, 3),
+      );
       return output(`${name} = None\n${code}`, out, {
-        explanation: "None is no value at all: it is not 0, not empty text and not any word, so it equals only itself. is None is the usual way to ask.",
+        explanation:
+          "None is no value at all: it is not 0, not empty text and not any word, so it equals only itself. is None is the usual way to ask.",
         hints: ["Is no value the same as 0, or as empty text?", "There is only one None."],
       });
     },
@@ -300,12 +348,21 @@ const more: Generator[] = [
         { code: "x.strip()", error: "AttributeError" },
         { code: "x * 2", error: "TypeError" },
       ]);
-      return choice(rng, "What error does this stop with, after printing its first line?", stops(form.error), [stops("TypeError"), stops("AttributeError"), stops("NameError"), stops("ValueError")], {
-        code: `x = print("${word}")\nprint(${form.code})\n`,
-        run: "error",
-        explanation: `x is None, because print gives back None. ${form.error === "AttributeError" ? "None has no such method, so Python stops with AttributeError." : "None cannot take part in arithmetic or have a length, so Python stops with TypeError."}`,
-        hints: ["What does x hold after the first line?", "Is it a missing method, or an operation that does not suit the type?"],
-      });
+      return choice(
+        rng,
+        "What error does this stop with, after printing its first line?",
+        stops(form.error),
+        [stops("TypeError"), stops("AttributeError"), stops("NameError"), stops("ValueError")],
+        {
+          code: `x = print("${word}")\nprint(${form.code})\n`,
+          run: "error",
+          explanation: `x is None, because print gives back None. ${form.error === "AttributeError" ? "None has no such method, so Python stops with AttributeError." : "None cannot take part in arithmetic or have a length, so Python stops with TypeError."}`,
+          hints: [
+            "What does x hold after the first line?",
+            "Is it a missing method, or an operation that does not suit the type?",
+          ],
+        },
+      );
     },
   }),
   quick({
@@ -314,7 +371,11 @@ const more: Generator[] = [
     slot: "ty-print-none",
     make(rng) {
       const n = rng.int(0, 99);
-      const [a, b] = rng.pick([["x", "y"], ["total", "shown"], ["score", "result"]]);
+      const [a, b] = rng.pick([
+        ["x", "y"],
+        ["total", "shown"],
+        ["score", "result"],
+      ]);
       return output(`${a} = ${n}\n${b} = print(${a})\nprint(${b} is None)\nprint(${a})\n`, `${n}\nTrue\n${n}`, {
         explanation: `print(${a}) shows ${n} and gives back None, so ${b} is None. ${a} still holds ${n}: printing a value never changes it.`,
         hints: [`What does print(${a}) show, and what does it give back?`, `Does printing change ${a}?`],
@@ -385,10 +446,17 @@ const more: Generator[] = [
     difficulty: -0.5,
     make(rng) {
       const picks = rng.shuffle([...VALUES]).slice(0, 3);
-      return output(`print(${picks.map((v) => `bool(${v.code})`).join(", ")})\n`, picks.map((v) => (v.truthy ? "True" : "False")).join(" "), {
-        explanation: `Zero, empty text, None and False are falsy; everything else is truthy. ${picks.map((v) => `${v.code} is ${v.truthy ? "truthy" : "falsy"}`).join(", ")}.`,
-        hints: ["Only zero, empty text, None and False are falsy.", "Text that is not empty is truthy, whatever it says."],
-      });
+      return output(
+        `print(${picks.map((v) => `bool(${v.code})`).join(", ")})\n`,
+        picks.map((v) => (v.truthy ? "True" : "False")).join(" "),
+        {
+          explanation: `Zero, empty text, None and False are falsy; everything else is truthy. ${picks.map((v) => `${v.code} is ${v.truthy ? "truthy" : "falsy"}`).join(", ")}.`,
+          hints: [
+            "Only zero, empty text, None and False are falsy.",
+            "Text that is not empty is truthy, whatever it says.",
+          ],
+        },
+      );
     },
   }),
   quick({
@@ -400,10 +468,14 @@ const more: Generator[] = [
       const fallback = rng.pick(["Unknown", "Guest", "Untitled", "None given"]);
       const word = rng.pick(WORDS);
       const empty = rng.next() < 0.5;
-      return output(`${name} = "${empty ? "" : word}"\nprint(${name} or "${fallback}")\n${name} = "${empty ? word : ""}"\nprint(${name} or "${fallback}")\n`, empty ? `${fallback}\n${word}` : `${word}\n${fallback}`, {
-        explanation: `a or b gives a when a is truthy and b otherwise. Empty text is falsy, so it gives way to "${fallback}"; ${word} is truthy, so it is kept.`,
-        hints: ["Is the text empty or not?", "or gives back one of its two values."],
-      });
+      return output(
+        `${name} = "${empty ? "" : word}"\nprint(${name} or "${fallback}")\n${name} = "${empty ? word : ""}"\nprint(${name} or "${fallback}")\n`,
+        empty ? `${fallback}\n${word}` : `${word}\n${fallback}`,
+        {
+          explanation: `a or b gives a when a is truthy and b otherwise. Empty text is falsy, so it gives way to "${fallback}"; ${word} is truthy, so it is kept.`,
+          hints: ["Is the text empty or not?", "or gives back one of its two values."],
+        },
+      );
     },
   }),
   quick({
@@ -418,7 +490,8 @@ const more: Generator[] = [
       });
       const { code, out } = run(rows);
       return output(code, out, {
-        explanation: "a and b gives a when a is falsy, without looking at b, and b otherwise. So a 0 on the left is given back as it is, and any other number hands over to the right.",
+        explanation:
+          "a and b gives a when a is falsy, without looking at b, and b otherwise. So a 0 on the left is given back as it is, and any other number hands over to the right.",
         hints: ["Is the left value falsy?", "and gives back one of its two values, not always a bool."],
       });
     },
@@ -443,10 +516,14 @@ const more: Generator[] = [
     slot: "ty-truthy",
     make(rng) {
       const picks = rng.shuffle([...VALUES]).slice(0, 3);
-      return output(`print(${picks.map((v) => `not ${inList(v)}`).join(", ")})\n`, picks.map((v) => (v.truthy ? "False" : "True")).join(" "), {
-        explanation: `not gives True for a falsy value and False for a truthy one. ${picks.map((v) => `${v.code} is ${v.truthy ? "truthy" : "falsy"}`).join(", ")}.`,
-        hints: ["Is each value truthy or falsy?", "not flips the verdict."],
-      });
+      return output(
+        `print(${picks.map((v) => `not ${inList(v)}`).join(", ")})\n`,
+        picks.map((v) => (v.truthy ? "False" : "True")).join(" "),
+        {
+          explanation: `not gives True for a falsy value and False for a truthy one. ${picks.map((v) => `${v.code} is ${v.truthy ? "truthy" : "falsy"}`).join(", ")}.`,
+          hints: ["Is each value truthy or falsy?", "not flips the verdict."],
+        },
+      );
     },
   }),
   short({
@@ -457,12 +534,16 @@ const more: Generator[] = [
     make(rng) {
       const d = rng.int(5, 50);
       const n = rng.int(1, 9);
-      const { code, out } = run(rng.shuffle([
-        { code: `count or ${d}`, out: String(d) },
-        { code: "count is None", out: "False" },
-        { code: `${n} or ${d}`, out: String(n) },
-        { code: "count == 0", out: "True" },
-      ]).slice(0, 3));
+      const { code, out } = run(
+        rng
+          .shuffle([
+            { code: `count or ${d}`, out: String(d) },
+            { code: "count is None", out: "False" },
+            { code: `${n} or ${d}`, out: String(n) },
+            { code: "count == 0", out: "True" },
+          ])
+          .slice(0, 3),
+      );
       return output(`count = 0\n${code}`, out, {
         explanation: `0 is falsy, so count or ${d} gives ${d}, even though 0 is a real count, not a missing one. count is None asks the precise question, and the answer is False.`,
         hints: ["Is 0 truthy or falsy?", "Is 0 the same as None?"],
@@ -481,7 +562,8 @@ const more: Generator[] = [
       const chain = rng.shuffle([falsy, ...picks]);
       const first = [...chain, last].find((v) => v.truthy) ?? last;
       return output(`print(${[...chain, last].map(inList).join(" or ")})\n`, printed(first), {
-        explanation: "A chain of or works from the left and gives back the first truthy value. If none is truthy, it gives back the last value.",
+        explanation:
+          "A chain of or works from the left and gives back the first truthy value. If none is truthy, it gives back the last value.",
         hints: ["Check each value from the left: is it truthy?", "or gives back a value, not always True or False."],
       });
     },
@@ -491,7 +573,14 @@ const more: Generator[] = [
     concept: "py.truthiness",
     slot: "ty-fix-print",
     make(rng) {
-      const comment = rng.pick(["", "   ", ` ${rng.pick(WORDS)} `, rng.pick(WORDS), `  ${rng.int(0, 99)}  `, `${rng.pick(WORDS)} ${rng.pick(WORDS)}`]);
+      const comment = rng.pick([
+        "",
+        "   ",
+        ` ${rng.pick(WORDS)} `,
+        rng.pick(WORDS),
+        `  ${rng.int(0, 99)}  `,
+        `${rng.pick(WORDS)} ${rng.pick(WORDS)}`,
+      ]);
       const name = rng.pick(["comment", "note", "reply", "caption"]);
       const has = comment.trim() ? "True" : "False";
       return program(

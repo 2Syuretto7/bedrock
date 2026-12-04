@@ -30,12 +30,20 @@ const templates: Generator[] = [
       const value = a * k * k + b * k + c;
       const item = number(`Work out $${texSpaced(terms)}$ when $x = ${k}$.`, value, {
         explanation: `Put ${put(k)} in for x and square it before multiplying: ${a} × ${k * k} = ${a * k * k}. Then ${b} × ${put(k)} = ${b * k}, and ${a * k * k} + ${put(b * k)} + ${put(c)} = ${value}.`,
-        hints: [k < 0 ? "Put the negative number in brackets before squaring it." : `Square ${k} before multiplying by ${a}.`, "Work out each term, keeping its sign, then add them."],
+        hints: [
+          k < 0 ? "Put the negative number in brackets before squaring it." : `Square ${k} before multiplying by ${a}.`,
+          "Work out each term, keeping its sign, then add them.",
+        ],
         check: `${a}*(${k})**2 + ${b}*(${k}) + ${c}`,
       });
       return {
         ...item,
-        wrong: mistakes(String(value), [String((a * k) ** 2 + b * k + c), String(a * k * k - b * k + c), String(a * 2 * k + b * k + c), String(-a * k * k + b * k + c)]),
+        wrong: mistakes(String(value), [
+          String((a * k) ** 2 + b * k + c),
+          String(a * k * k - b * k + c),
+          String(a * 2 * k + b * k + c),
+          String(-a * k * k + b * k + c),
+        ]),
       };
     },
   }),
@@ -48,11 +56,41 @@ const templates: Generator[] = [
       const b = rng.int(2, 9);
       const n = rng.pick(["n", "x", "k", "m"]);
       const forms = [
-        { words: `${a} more than ${b} times a number $${n}$`, right: `${b}${n}+${a}`, check: `${b}*${n} + ${a}`, wrong: [`${a}${n}+${b}`, `${b}(${n}+${a})`, `${b}${n}-${a}`], why: `${b} times the number is ${b}${n}, and ${a} more adds ${a}.` },
-        { words: `${a} less than ${b} times a number $${n}$`, right: `${b}${n}-${a}`, check: `${b}*${n} - ${a}`, wrong: [`${a}-${b}${n}`, `${b}(${n}-${a})`, `${b}${n}+${a}`], why: `${b} times the number is ${b}${n}, and ${a} less takes ${a} away from it.` },
-        { words: `${b} times the sum of a number $${n}$ and ${a}`, right: `${b}(${n}+${a})`, check: `${b}*(${n} + ${a})`, wrong: [`${b}${n}+${a}`, `${n}+${a * b}`, `${b}+${n}+${a}`], why: `The sum comes first, so it goes in a bracket: (${n} + ${a}), then times ${b}.` },
-        { words: `the square of a number $${n}$, take away ${a}`, right: `${n}^2-${a}`, check: `${n}**2 - ${a}`, wrong: [`(${n}-${a})^2`, `2${n}-${a}`, `${a}-${n}^2`], why: `The square of the number is ${n}², and taking away ${a} gives ${n}² − ${a}.` },
-        { words: `half of the sum of a number $${n}$ and ${a}`, right: `\\frac{${n}+${a}}{2}`, check: `(${n} + ${a})/2`, wrong: [`\\frac{${n}}{2}+${a}`, `2(${n}+${a})`, `\\frac{${n}+2}{${a}}`], why: `The sum is ${n} + ${a}, and half of all of it is the sum over 2.` },
+        {
+          words: `${a} more than ${b} times a number $${n}$`,
+          right: `${b}${n}+${a}`,
+          check: `${b}*${n} + ${a}`,
+          wrong: [`${a}${n}+${b}`, `${b}(${n}+${a})`, `${b}${n}-${a}`],
+          why: `${b} times the number is ${b}${n}, and ${a} more adds ${a}.`,
+        },
+        {
+          words: `${a} less than ${b} times a number $${n}$`,
+          right: `${b}${n}-${a}`,
+          check: `${b}*${n} - ${a}`,
+          wrong: [`${a}-${b}${n}`, `${b}(${n}-${a})`, `${b}${n}+${a}`],
+          why: `${b} times the number is ${b}${n}, and ${a} less takes ${a} away from it.`,
+        },
+        {
+          words: `${b} times the sum of a number $${n}$ and ${a}`,
+          right: `${b}(${n}+${a})`,
+          check: `${b}*(${n} + ${a})`,
+          wrong: [`${b}${n}+${a}`, `${n}+${a * b}`, `${b}+${n}+${a}`],
+          why: `The sum comes first, so it goes in a bracket: (${n} + ${a}), then times ${b}.`,
+        },
+        {
+          words: `the square of a number $${n}$, take away ${a}`,
+          right: `${n}^2-${a}`,
+          check: `${n}**2 - ${a}`,
+          wrong: [`(${n}-${a})^2`, `2${n}-${a}`, `${a}-${n}^2`],
+          why: `The square of the number is ${n}², and taking away ${a} gives ${n}² − ${a}.`,
+        },
+        {
+          words: `half of the sum of a number $${n}$ and ${a}`,
+          right: `\\frac{${n}+${a}}{2}`,
+          check: `(${n} + ${a})/2`,
+          wrong: [`\\frac{${n}}{2}+${a}`, `2(${n}+${a})`, `\\frac{${n}+2}{${a}}`],
+          why: `The sum is ${n} + ${a}, and half of all of it is the sum over 2.`,
+        },
       ];
       const form = rng.pick(forms);
       const item = expression(`Write an expression for ${form.words}.`, form.right, {
@@ -76,13 +114,20 @@ const templates: Generator[] = [
       const forms = [
         { tex: `${p}a^2 - ${q}b`, value: p * a * a - q * b, check: `${p}*(${a})**2 - ${q}*(${b})` },
         { tex: `${p}(a - b)^2`, value: p * (a - b) ** 2, check: `${p}*((${a}) - (${b}))**2` },
-        { tex: `a^2 - b^2 + ${q}ab`, value: a * a - b * b + q * a * b, check: `(${a})**2 - (${b})**2 + ${q}*(${a})*(${b})` },
+        {
+          tex: `a^2 - b^2 + ${q}ab`,
+          value: a * a - b * b + q * a * b,
+          check: `(${a})**2 - (${b})**2 + ${q}*(${a})*(${b})`,
+        },
         { tex: `${p}ab - a + b`, value: p * a * b - a + b, check: `${p}*(${a})*(${b}) - (${a}) + (${b})` },
       ];
       const form = rng.pick(forms);
       return number(`Work out $${form.tex}$ when $a = ${a}$ and $b = ${b}$.`, form.value, {
         explanation: `Put ${put(a)} in for a and ${put(b)} in for b, in brackets, then follow the order of operations: brackets, then powers, then multiplying, then adding and taking away. The value is ${form.value}.`,
-        hints: ["Write every multiplication sign back in, and put the numbers in brackets.", "Powers before multiplying, and keep each term's sign."],
+        hints: [
+          "Write every multiplication sign back in, and put the numbers in brackets.",
+          "Powers before multiplying, and keep each term's sign.",
+        ],
         check: form.check,
       });
     },
@@ -98,40 +143,56 @@ const templates: Generator[] = [
           const d = rng.int(2, 30);
           const base = rng.pick([40, 50, 60]);
           const rate = rng.pick([12, 15, 18, 20]);
-          return number(`A taxi ride of $d$ km costs $C = ${base} + ${rate}d$ rupees. What does a ride of ${d} km cost, in rupees?`, base + rate * d, {
-            explanation: `${rate}d means ${rate} × d, so C = ${base} + ${rate} × ${d} = ${base} + ${rate * d} = ${base + rate * d}.`,
-            hints: [`Put ${d} in place of d.`, "Multiply before adding."],
-            check: `${base} + ${rate}*${d}`,
-          });
+          return number(
+            `A taxi ride of $d$ km costs $C = ${base} + ${rate}d$ rupees. What does a ride of ${d} km cost, in rupees?`,
+            base + rate * d,
+            {
+              explanation: `${rate}d means ${rate} × d, so C = ${base} + ${rate} × ${d} = ${base} + ${rate * d} = ${base + rate * d}.`,
+              hints: [`Put ${d} in place of d.`, "Multiply before adding."],
+              check: `${base} + ${rate}*${d}`,
+            },
+          );
         },
         () => {
           const c = rng.int(-8, 20) * 5;
-          return number(`A temperature of $C$ degrees Celsius is $F = 1.8C + 32$ degrees Fahrenheit. What is ${c} degrees Celsius in Fahrenheit?`, Math.round((1.8 * c + 32) * 10) / 10, {
-            explanation: `F = 1.8 × ${put(c)} + 32 = ${Math.round(1.8 * c * 10) / 10} + 32 = ${Math.round((1.8 * c + 32) * 10) / 10}.`,
-            hints: [`Put ${c} in place of C.`, "Multiply by 1.8 before adding 32."],
-            check: `1.8*(${c}) + 32`,
-          });
+          return number(
+            `A temperature of $C$ degrees Celsius is $F = 1.8C + 32$ degrees Fahrenheit. What is ${c} degrees Celsius in Fahrenheit?`,
+            Math.round((1.8 * c + 32) * 10) / 10,
+            {
+              explanation: `F = 1.8 × ${put(c)} + 32 = ${Math.round(1.8 * c * 10) / 10} + 32 = ${Math.round((1.8 * c + 32) * 10) / 10}.`,
+              hints: [`Put ${c} in place of C.`, "Multiply by 1.8 before adding 32."],
+              check: `1.8*(${c}) + 32`,
+            },
+          );
         },
         () => {
           const u = rng.int(0, 10);
           const a = rng.pick([2, 4, 6, 10]);
           const t = rng.int(2, 8);
           const s = u * t + (a * t * t) / 2;
-          return number(`Something starts at $u = ${u}$ m/s and speeds up by $a = ${a}$ m/s every second. After $t$ seconds it has gone $s = ut + \\frac{1}{2}at^2$ metres. How far has it gone after ${t} seconds?`, s, {
-            explanation: `ut = ${u} × ${t} = ${u * t}, and ½at² = ½ × ${a} × ${t * t} = ${(a * t * t) / 2}. Together s = ${s}.`,
-            hints: [`Put u = ${u}, a = ${a} and t = ${t} in.`, "Square t before multiplying."],
-            check: `${u}*${t} + ${a}*${t}**2/2`,
-          });
+          return number(
+            `Something starts at $u = ${u}$ m/s and speeds up by $a = ${a}$ m/s every second. After $t$ seconds it has gone $s = ut + \\frac{1}{2}at^2$ metres. How far has it gone after ${t} seconds?`,
+            s,
+            {
+              explanation: `ut = ${u} × ${t} = ${u * t}, and ½at² = ½ × ${a} × ${t * t} = ${(a * t * t) / 2}. Together s = ${s}.`,
+              hints: [`Put u = ${u}, a = ${a} and t = ${t} in.`, "Square t before multiplying."],
+              check: `${u}*${t} + ${a}*${t}**2/2`,
+            },
+          );
         },
         () => {
           const [a, b] = [rng.int(2, 12), rng.int(2, 12)];
           const h = rng.int(2, 10);
           const area = ((a + b) * h) / 2;
-          return number(`A trapezium with parallel sides $a$ and $b$, a distance $h$ apart, has area $A = \\frac{1}{2}(a + b)h$. What is its area when $a = ${a}$, $b = ${b}$ and $h = ${h}$?`, area, {
-            explanation: `The bracket first: a + b = ${a + b}. Half of ${a + b} is ${(a + b) / 2}, and times ${h} gives ${area}.`,
-            hints: ["Work out the bracket first.", "Then halve and multiply by h."],
-            check: `(${a} + ${b})*${h}/2`,
-          });
+          return number(
+            `A trapezium with parallel sides $a$ and $b$, a distance $h$ apart, has area $A = \\frac{1}{2}(a + b)h$. What is its area when $a = ${a}$, $b = ${b}$ and $h = ${h}$?`,
+            area,
+            {
+              explanation: `The bracket first: a + b = ${a + b}. Half of ${a + b} is ${(a + b) / 2}, and times ${h} gives ${area}.`,
+              hints: ["Work out the bracket first.", "Then halve and multiply by h."],
+              check: `(${a} + ${b})*${h}/2`,
+            },
+          );
         },
       ];
       return rng.pick(forms)();
@@ -173,8 +234,14 @@ const templates: Generator[] = [
         key: { kind: "expression", expected: answer, form: "expanded" },
         wrong: mistakes(answer, [
           tex([[cx + cy, `${x}${y}`]]),
-          tex([[xs[0] - xs[1], x], [cy, y]]),
-          tex([[cx, x], [ys[0] - ys[1], y]]),
+          tex([
+            [xs[0] - xs[1], x],
+            [cy, y],
+          ]),
+          tex([
+            [cx, x],
+            [ys[0] - ys[1], y],
+          ]),
           tex([[cx + cy, x]]),
         ]),
       };
@@ -195,7 +262,10 @@ const templates: Generator[] = [
       const second = tex([[q, same ? x : y]]);
       const item = expression(`Simplify $${first} \\times ${second}$.`, right, {
         explanation: `Gather the numbers and the letters: ${plain(String(p))} × ${q} = ${plain(String(p * q))}, and ${same ? `${x} × ${x} = ${x}²` : `${x} × ${y} = ${x}${y}`}.`,
-        hints: ["Multiply the numbers, then the letters.", same ? `What is ${x} × ${x}?` : "Two different letters multiplied sit side by side."],
+        hints: [
+          "Multiply the numbers, then the letters.",
+          same ? `What is ${x} × ${x}?` : "Two different letters multiplied sit side by side.",
+        ],
         check: same ? `${p * q}*${x}**2` : `${p * q}*${x}*${y}`,
       });
       return {
@@ -203,7 +273,12 @@ const templates: Generator[] = [
         wrong: mistakes(right, [
           same ? tex([[p + q, `${x}^2`]]) : tex([[p + q, `${x}${y}`]]),
           tex([[p * q, x]]),
-          same ? tex([[p + q, x]]) : tex([[p, x], [q, y]]),
+          same
+            ? tex([[p + q, x]])
+            : tex([
+                [p, x],
+                [q, y],
+              ]),
           tex([[-p * q, same ? `${x}^2` : `${x}${y}`]]),
         ]).filter((w) => w !== "0"),
       };
@@ -232,7 +307,10 @@ const templates: Generator[] = [
       return {
         ...expression(`Simplify $${texSpaced(terms)}$.`, tex(right), {
           explanation: `Sort the terms into three kinds, ${x}², ${x} and plain numbers, and add the coefficients of each kind. ${x}² and ${x} are different kinds, so they never combine.`,
-          hints: [`List the ${x}² terms, the ${x} terms and the numbers separately.`, "Each term keeps the sign in front of it."],
+          hints: [
+            `List the ${x}² terms, the ${x} terms and the numbers separately.`,
+            "Each term keeps the sign in front of it.",
+          ],
           check: python(right),
         }),
         key: { kind: "expression", expected: tex(right), form: "expanded" },
@@ -254,7 +332,10 @@ const templates: Generator[] = [
       const shape = sides.length === 3 ? "triangle" : "four-sided field";
       return {
         ...expression(
-          `A ${shape} has sides ${sides.map((s) => `$${texSpaced(s)}$`).join(", ").replace(/, ([^,]*)$/, " and $1")} metres long. Write its perimeter in metres, as simply as you can.`,
+          `A ${shape} has sides ${sides
+            .map((s) => `$${texSpaced(s)}$`)
+            .join(", ")
+            .replace(/, ([^,]*)$/, " and $1")} metres long. Write its perimeter in metres, as simply as you can.`,
           tex(right),
           {
             explanation: `The perimeter is the sum of the sides. Collect the ${x} terms and the numbers separately to get ${plain(texSpaced(right))}.`,

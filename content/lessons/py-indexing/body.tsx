@@ -12,8 +12,8 @@ export default function Body() {
     <>
       <p>
         So far you have treated a string as one whole: printed it, joined it, measured its length. But a file name has
-        an extension at the end, a date has a year at the front, and a model reads text as a row of small pieces.
-        This lesson takes strings apart: one character at a time, or a piece at a time.
+        an extension at the end, a date has a year at the front, and a model reads text as a row of small pieces. This
+        lesson takes strings apart: one character at a time, or a piece at a time.
       </p>
 
       <h2 className="text-h4">Indexing</h2>
@@ -55,9 +55,9 @@ print(s[2], s[-2], s[len(s) // 2])`}</CodeBlock>
       <Slot id="ix-index" />
       <Picture>
         <p>
-          Why count from 0? Think of the index as how many steps from the start: the first character is 0 steps in.
-          Then the character i steps in is <Code>s[i]</Code>, and a string of length n has indexes 0 to n − 1. Almost
-          every programming language counts this way, and so does the hardware underneath.
+          Why count from 0? Think of the index as how many steps from the start: the first character is 0 steps in. Then
+          the character i steps in is <Code>s[i]</Code>, and a string of length n has indexes 0 to n − 1. Almost every
+          programming language counts this way, and so does the hardware underneath.
         </p>
       </Picture>
       <Gap>
@@ -72,8 +72,8 @@ print(s[2], s[-2], s[len(s) // 2])`}</CodeBlock>
       <p>A slice cuts out a whole piece of a string at once.</p>
       <Definition term="Slice">
         <p>
-          <Code>s[start:stop]</Code> is the piece from index start up to, but not including, index stop. Leave out
-          start to begin at the beginning, and leave out stop to run to the end. A third number,{" "}
+          <Code>s[start:stop]</Code> is the piece from index start up to, but not including, index stop. Leave out start
+          to begin at the beginning, and leave out stop to run to the end. A third number,{" "}
           <Code>s[start:stop:step]</Code>, takes every step-th character.
         </p>
       </Definition>
@@ -83,8 +83,8 @@ s[0:3]   # "bed": indexes 0, 1 and 2
 s[3:7]   # "rock": indexes 3 to 6
 s[:3] + s[3:] == s   # True: the pieces fit together exactly`}</CodeBlock>
         <p>
-          Leaving out the stop index means <Code>s[a:b]</Code> has exactly b − a characters, and slices that meet at
-          the same index fit together with no gap and no overlap.
+          Leaving out the stop index means <Code>s[a:b]</Code> has exactly b − a characters, and slices that meet at the
+          same index fit together with no gap and no overlap.
         </p>
       </Example>
       <Check>
@@ -116,23 +116,23 @@ s[:3] + s[3:] == s   # True: the pieces fit together exactly`}</CodeBlock>
       </p>
       <Slot id="ix-binary" />
       <p>
-        Indexes are whole numbers, so arithmetic can choose them. Taking the remainder on division by the length
-        wraps an index round from the end back to the start, exactly as a clock does.
+        Indexes are whole numbers, so arithmetic can choose them. Taking the remainder on division by the length wraps
+        an index round from the end back to the start, exactly as a clock does.
       </p>
       <Slot id="ix-wrap" />
 
       <h2 className="text-h4">Strings never change</h2>
       <p>
-        You can read any character of a string, but you cannot change one. Strings are <em>immutable</em>: once made,
-        a string stays exactly as it is. Every operation that seems to change a string, joining, slicing or repeating,
+        You can read any character of a string, but you cannot change one. Strings are <em>immutable</em>: once made, a
+        string stays exactly as it is. Every operation that seems to change a string, joining, slicing or repeating,
         really makes a new one.
       </p>
       <Slot id="ix-immutable" />
       <p>
         To &ldquo;change&rdquo; a string, build the new one and give the name to it:{" "}
-        <Code>name = &quot;B&quot; + name[1:]</Code>. The old string is not altered; the name simply moves to the new one,
-        as with any reassignment. That guarantee is useful: a string you hand to another part of a program can never be
-        altered behind your back.
+        <Code>name = &quot;B&quot; + name[1:]</Code>. The old string is not altered; the name simply moves to the new
+        one, as with any reassignment. That guarantee is useful: a string you hand to another part of a program can
+        never be altered behind your back.
       </p>
 
       <h2 className="text-h4">Write it</h2>

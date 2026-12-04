@@ -42,22 +42,21 @@ export default function Body() {
       <p>
         Two puzzles. Today is a Wednesday; what day of the week will it be in 1,000 days? And a trick from school: a
         number divides by 9 exactly when the sum of its digits does. Is that a coincidence of our number system, or can
-        it be proved? Both answers come from looking hard at the remainder, the part of a division usually thrown
-        away.
+        it be proved? Both answers come from looking hard at the remainder, the part of a division usually thrown away.
       </p>
 
       <h2 className="text-h4">Quotient and remainder</h2>
       <p>
-        Share 23 sweets between 5 children and each gets 4, with 3 left over: <Tex>{"23 = 4 \\times 5 + 3"}</Tex>. The
-        4 is the <em>quotient</em> and the 3 the <em>remainder</em>. The remainder is always smaller than 5, because if
-        5 or more were left you could give everyone another.
+        Share 23 sweets between 5 children and each gets 4, with 3 left over: <Tex>{"23 = 4 \\times 5 + 3"}</Tex>. The 4
+        is the <em>quotient</em> and the 3 the <em>remainder</em>. The remainder is always smaller than 5, because if 5
+        or more were left you could give everyone another.
       </p>
       <Picture>
         <FencePosts />
         <p>
           Mark the multiples of 5 on the number line, like fence posts: 0, 5, 10, 15, 20, 25. Every number lands either
-          on a post or between two neighbouring posts. 23 lands after the post at 20, which is <Tex>{"4 \\times 5"}</Tex>
-          , and the remainder is the distance past that post, 3.
+          on a post or between two neighbouring posts. 23 lands after the post at 20, which is{" "}
+          <Tex>{"4 \\times 5"}</Tex>, and the remainder is the distance past that post, 3.
         </p>
       </Picture>
       <Theorem name="The division theorem">
@@ -70,11 +69,10 @@ export default function Body() {
       <p>The picture is the proof.</p>
       <Proof>
         <p>
-          The posts <Tex>{"\\ldots, -b, 0, b, 2b, \\ldots"}</Tex> are <Tex>{"b"}</Tex> apart and go on for ever in
-          both directions, so <Tex>{"a"}</Tex> lies at or after exactly one post <Tex>{"qb"}</Tex> and before the next
-          one, <Tex>{"(q + 1)b"}</Tex>. Then <Tex>{"r = a - qb"}</Tex> is how far past the post <Tex>{"a"}</Tex> is,
-          which is at least 0 and less than the gap <Tex>{"b"}</Tex>. And there is only one such post, so only one
-          pair.
+          The posts <Tex>{"\\ldots, -b, 0, b, 2b, \\ldots"}</Tex> are <Tex>{"b"}</Tex> apart and go on for ever in both
+          directions, so <Tex>{"a"}</Tex> lies at or after exactly one post <Tex>{"qb"}</Tex> and before the next one,{" "}
+          <Tex>{"(q + 1)b"}</Tex>. Then <Tex>{"r = a - qb"}</Tex> is how far past the post <Tex>{"a"}</Tex> is, which is
+          at least 0 and less than the gap <Tex>{"b"}</Tex>. And there is only one such post, so only one pair.
         </p>
       </Proof>
       <Slot id="div-remainder" />
@@ -83,8 +81,8 @@ export default function Body() {
       <p>
         The theorem says <Tex>{"a"}</Tex> may be negative, and the rule <Tex>{"0 \\le r < b"}</Tex> decides what
         happens. For <Tex>{"-7"}</Tex> divided by 2, the post at or before <Tex>{"-7"}</Tex> is{" "}
-        <Tex>{"-8 = (-4) \\times 2"}</Tex>, so <Tex>{"-7 = (-4) \\times 2 + 1"}</Tex>: the quotient is{" "}
-        <Tex>{"-4"}</Tex> and the remainder 1. The sign rule you proved last lesson is doing quiet work here.
+        <Tex>{"-8 = (-4) \\times 2"}</Tex>, so <Tex>{"-7 = (-4) \\times 2 + 1"}</Tex>: the quotient is <Tex>{"-4"}</Tex>{" "}
+        and the remainder 1. The sign rule you proved last lesson is doing quiet work here.
       </p>
       <p>
         This is exactly what Python does, and now you can see why <Code>{"//"}</Code> rounds down. Python promises that{" "}
@@ -115,9 +113,8 @@ export default function Body() {
       <Gap>
         <p>
           Not every language agrees. In C, Java and JavaScript, <Code>-7 % 2</Code> is <Code>-1</Code>, because their
-          division rounds towards zero instead. Code that checks whether a number is odd with{" "}
-          <Code>x % 2 == 1</Code> then silently fails for negative odd numbers in those languages. Python&apos;s rule
-          is the theorem&apos;s.
+          division rounds towards zero instead. Code that checks whether a number is odd with <Code>x % 2 == 1</Code>{" "}
+          then silently fails for negative odd numbers in those languages. Python&apos;s rule is the theorem&apos;s.
         </p>
       </Gap>
       <Slot id="div-identity" />
@@ -128,13 +125,11 @@ export default function Body() {
         <Tex>{"b \\mid a"}</Tex>: then <Tex>{"a = qb"}</Tex> exactly. Even numbers are those 2 divides, and in Python{" "}
         <Code>a % b == 0</Code> is the test.
       </p>
-      <p>
-        Now the digit trick. Take any number, say 4,572, and write it by place value:
-      </p>
+      <p>Now the digit trick. Take any number, say 4,572, and write it by place value:</p>
       <TexBlock>{"4572 = 4 \\times 1000 + 5 \\times 100 + 7 \\times 10 + 2."}</TexBlock>
       <p>
-        Each power of ten is one more than a string of nines: <Tex>{"1000 = 999 + 1"}</Tex>,{" "}
-        <Tex>{"100 = 99 + 1"}</Tex>, <Tex>{"10 = 9 + 1"}</Tex>. Use the distributive law to split each term:
+        Each power of ten is one more than a string of nines: <Tex>{"1000 = 999 + 1"}</Tex>, <Tex>{"100 = 99 + 1"}</Tex>
+        , <Tex>{"10 = 9 + 1"}</Tex>. Use the distributive law to split each term:
       </p>
       <TexBlock>{"4572 = (4 \\times 999 + 5 \\times 99 + 7 \\times 9) + (4 + 5 + 7 + 2)."}</TexBlock>
       <p>
@@ -155,10 +150,9 @@ export default function Body() {
         </p>
         <TexBlock>{"d_k (10^k - 1) + \\cdots + d_1 (10 - 1) + (d_k + \\cdots + d_1 + d_0),"}</TexBlock>
         <p>
-          a multiple of 9 plus the digit sum. If the digit sum is <Tex>{"9q + r"}</Tex> with{" "}
-          <Tex>{"0 \\le r < 9"}</Tex>, the number is <Tex>{"9q' + r"}</Tex> for some whole number{" "}
-          <Tex>{"q'"}</Tex>, with the same <Tex>{"r"}</Tex>. The division theorem says the remainder is unique, so{" "}
-          <Tex>{"r"}</Tex> is the remainder of both.
+          a multiple of 9 plus the digit sum. If the digit sum is <Tex>{"9q + r"}</Tex> with <Tex>{"0 \\le r < 9"}</Tex>
+          , the number is <Tex>{"9q' + r"}</Tex> for some whole number <Tex>{"q'"}</Tex>, with the same <Tex>{"r"}</Tex>
+          . The division theorem says the remainder is unique, so <Tex>{"r"}</Tex> is the remainder of both.
         </p>
       </Proof>
       <p>
@@ -176,17 +170,17 @@ export default function Body() {
       </p>
       <Example name="The day in 1,000 days">
         <p>
-          The days of the week repeat every 7, so only <Tex>{"1000 \\bmod 7"}</Tex> matters. <Tex>{"1000 = 142 \\times 7 + 6"}</Tex>
-          , so 1,000 days from Wednesday is the same weekday as 6 days from Wednesday: Tuesday.
+          The days of the week repeat every 7, so only <Tex>{"1000 \\bmod 7"}</Tex> matters.{" "}
+          <Tex>{"1000 = 142 \\times 7 + 6"}</Tex>, so 1,000 days from Wednesday is the same weekday as 6 days from
+          Wednesday: Tuesday.
         </p>
       </Example>
       <Slot id="div-clock" />
       <p>
         The powerful fact is that remainders can be added and multiplied on their own: the remainder of a sum or a
-        product depends only on the remainders of the parts. To see why for a product, write{" "}
-        <Tex>{"a = qn + r"}</Tex> and <Tex>{"c = pn + s"}</Tex> and expand <Tex>{"ac"}</Tex>: every term except{" "}
-        <Tex>{"rs"}</Tex> has a factor of <Tex>{"n"}</Tex>. So you can reduce at every step and never handle a big
-        number at all.
+        product depends only on the remainders of the parts. To see why for a product, write <Tex>{"a = qn + r"}</Tex>{" "}
+        and <Tex>{"c = pn + s"}</Tex> and expand <Tex>{"ac"}</Tex>: every term except <Tex>{"rs"}</Tex> has a factor of{" "}
+        <Tex>{"n"}</Tex>. So you can reduce at every step and never handle a big number at all.
       </p>
       <Check>
         <p>
@@ -203,12 +197,12 @@ export default function Body() {
 
       <Next>
         <p>
-          <strong className="font-medium">Reading errors.</strong> Next in Python: reading error messages properly, so
-          a crash tells you exactly what to fix.
+          <strong className="font-medium">Reading errors.</strong> Next in Python: reading error messages properly, so a
+          crash tells you exactly what to fix.
         </p>
         <p>
-          <strong className="font-medium">Primes and common divisors.</strong> The division theorem is the engine of
-          the next maths lesson, where it gives the fastest way ever found to compute a greatest common divisor.
+          <strong className="font-medium">Primes and common divisors.</strong> The division theorem is the engine of the
+          next maths lesson, where it gives the fastest way ever found to compute a greatest common divisor.
         </p>
         <p>
           <strong className="font-medium">Hashing and cryptography.</strong> Modular arithmetic runs through computing:

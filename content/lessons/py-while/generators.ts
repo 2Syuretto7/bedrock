@@ -22,9 +22,12 @@ const templates: Generator[] = [
       const passes = rng.int(2, 5);
       // A limit that the counter reaches exactly or overshoots, so <= and < both matter.
       const exact = rng.next() < 0.5;
-      const limit = up ? s + d * passes + (exact ? 0 : rng.int(1, d - 1)) : s - d * passes - (exact ? 0 : rng.int(1, d - 1));
+      const limit = up
+        ? s + d * passes + (exact ? 0 : rng.int(1, d - 1))
+        : s - d * passes - (exact ? 0 : rng.int(1, d - 1));
       const op = up ? rng.pick(["<", "<="]) : rng.pick([">", ">="]);
-      const holds = (n: number) => (op === "<" ? n < limit : op === "<=" ? n <= limit : op === ">" ? n > limit : n >= limit);
+      const holds = (n: number) =>
+        op === "<" ? n < limit : op === "<=" ? n <= limit : op === ">" ? n > limit : n >= limit;
       const printed: number[] = [];
       let n = s;
       while (holds(n)) {
@@ -32,7 +35,13 @@ const templates: Generator[] = [
         n = up ? n + d : n - d;
       }
       return output(
-        lines([`n = ${s}`, `while n ${op} ${limit}:`, "    print(n)", `    n = n ${up ? "+" : "-"} ${d}`, 'print("end", n)']),
+        lines([
+          `n = ${s}`,
+          `while n ${op} ${limit}:`,
+          "    print(n)",
+          `    n = n ${up ? "+" : "-"} ${d}`,
+          'print("end", n)',
+        ]),
         [...printed.map(String), `end ${n}`].join("\n"),
         {
           explanation: `n takes the values ${[...printed, n].join(", ")}. The body runs for each value that passes n ${op} ${limit}, and the first that fails ends the loop; it is still in n when end prints.`,
@@ -93,10 +102,21 @@ const templates: Generator[] = [
       const sum = rng.next() < 0.5;
       const ds = digitsFromRight(n);
       if (sum) {
-        return output(lines([`n = ${n}`, "total = 0", "while n > 0:", "    total = total + n % 10", "    n = n // 10", "print(total)"]), String(ds.reduce((a, b) => a + b, 0)), {
-          explanation: `n % 10 is the last digit and n // 10 drops it, so the loop adds the digits ${ds.join(", ")} one by one, from the right, and stops when n reaches 0.`,
-          hints: ["What are n % 10 and n // 10 for a whole number?", "So what does each pass add?"],
-        });
+        return output(
+          lines([
+            `n = ${n}`,
+            "total = 0",
+            "while n > 0:",
+            "    total = total + n % 10",
+            "    n = n // 10",
+            "print(total)",
+          ]),
+          String(ds.reduce((a, b) => a + b, 0)),
+          {
+            explanation: `n % 10 is the last digit and n // 10 drops it, so the loop adds the digits ${ds.join(", ")} one by one, from the right, and stops when n reaches 0.`,
+            hints: ["What are n % 10 and n // 10 for a whole number?", "So what does each pass add?"],
+          },
+        );
       }
       return output(lines([`n = ${n}`, "while n > 0:", "    print(n % 10)", "    n = n // 10"]), ds.join("\n"), {
         explanation: `n % 10 is the last digit and n // 10 is everything before it, so the loop prints the digits of ${n} from the right, one to a line, and stops when n reaches 0.`,
@@ -123,7 +143,16 @@ const templates: Generator[] = [
         rows.push(`${a} ${b}`);
       }
       return output(
-        lines([`a = ${a0}`, `b = ${b0}`, "while b != 0:", "    r = a % b", "    a = b", "    b = r", "    print(a, b)", 'print("gcd:", a)']),
+        lines([
+          `a = ${a0}`,
+          `b = ${b0}`,
+          "while b != 0:",
+          "    r = a % b",
+          "    a = b",
+          "    b = r",
+          "    print(a, b)",
+          'print("gcd:", a)',
+        ]),
         [...rows, `gcd: ${a}`].join("\n"),
         {
           explanation: `This is Euclid's algorithm: each pass replaces a and b by b and a % b, and prints them. The remainders shrink until b is 0, and then a is the greatest common divisor, ${a}.`,
@@ -168,7 +197,10 @@ const templates: Generator[] = [
           tests: `def test_digits():\n    expect_equal(digits, ${count})\n\n\ndef test_line():\n    expect_equal(output(), "${n} has ${count} digits\\n")\n`,
         },
         `n = ${n}\ndigits = 0\nm = n\nwhile m > 0:\n    m = m // 10\n    digits = digits + 1\nprint(f"{n} has {digits} digits")\n`,
-        ["n // 10 drops the last digit.", "Count the passes until nothing is left, working on a copy so n keeps its value for the print."],
+        [
+          "n // 10 drops the last digit.",
+          "Count the passes until nothing is left, working on a copy so n keeps its value for the print.",
+        ],
       );
     },
   }),
@@ -188,7 +220,14 @@ const templates: Generator[] = [
       for (let i = a; i <= b; i += d) values.push(i);
       const total = values.reduce((s, v) => s + v, 0);
       return output(
-        lines(["total = 0", `i = ${a}`, `while i <= ${b}:`, "    total = total + i", `    i = i + ${d}`, "print(total)"]),
+        lines([
+          "total = 0",
+          `i = ${a}`,
+          `while i <= ${b}:`,
+          "    total = total + i",
+          `    i = i + ${d}`,
+          "print(total)",
+        ]),
         String(total),
         {
           explanation: `i takes the values ${values.join(", ")}, and each is added to total, which started at 0: ${values.join(" + ")} = ${total}.`,
@@ -206,7 +245,16 @@ const templates: Generator[] = [
       const letter = rng.pick([...new Set(word.split(""))].concat(["z", "q"]));
       const count = word.split("").filter((c) => c === letter).length;
       return output(
-        lines([`word = "${word}"`, "count = 0", "i = 0", "while i < len(word):", `    if word[i] == "${letter}":`, "        count = count + 1", "    i = i + 1", "print(count)"]),
+        lines([
+          `word = "${word}"`,
+          "count = 0",
+          "i = 0",
+          "while i < len(word):",
+          `    if word[i] == "${letter}":`,
+          "        count = count + 1",
+          "    i = i + 1",
+          "print(count)",
+        ]),
         String(count),
         {
           explanation: `i runs over every index of ${word}, and count goes up by 1 each time the letter there is ${letter}. ${word} has ${count} of them.`,
@@ -229,7 +277,13 @@ const templates: Generator[] = [
       for (let i = a; i <= b; i += step) values.push(i);
       const product = values.reduce((x, y) => x * y, 1);
       return number(`What number does \`${name}\` hold after this runs?`, product, {
-        code: lines([`${name} = 1`, `i = ${a}`, `while i <= ${b}:`, `    ${name} = ${name} * i`, `    i = i + ${step}`]),
+        code: lines([
+          `${name} = 1`,
+          `i = ${a}`,
+          `while i <= ${b}:`,
+          `    ${name} = ${name} * i`,
+          `    i = i + ${step}`,
+        ]),
         run: { value: name },
         explanation: `${name} starts at 1, the value that leaves a product unchanged, and is multiplied by each of ${values.join(", ")}: the answer is ${values.join(" × ")} = ${product}.`,
         hints: ["Which values of i does the body see?", "Multiply them together, starting from 1."],
@@ -253,7 +307,10 @@ const templates: Generator[] = [
           tests: `def test_n_unchanged():\n    expect_equal(n, ${n})\n\n\ndef test_total():\n    expect_equal(total, ${total})\n\n\ndef test_line():\n    expect_equal(output(), "Total: ${total}\\n")\n`,
         },
         `n = ${n}\ntotal = 0\nm = ${k}\nwhile m <= n:\n    total = total + m\n    m = m + ${k}\nprint(f"Total: {total}")\n`,
-        ["Start total at 0 before the loop.", `Step through ${k}, ${2 * k}, ${3 * k} and so on while you are at most n, adding each.`],
+        [
+          "Start total at 0 before the loop.",
+          `Step through ${k}, ${2 * k}, ${3 * k} and so on while you are at most n, adding each.`,
+        ],
       );
     },
   }),
@@ -274,7 +331,10 @@ const templates: Generator[] = [
           tests: `def test_text_unchanged():\n    expect_equal(text, "${text}")\n\n\ndef test_found():\n    expect_equal(found, ${count})\n\n\ndef test_line():\n    expect_equal(output(), "${letter}: ${count}\\n")\n`,
         },
         `text = "${text}"\nfound = 0\ni = 0\nwhile i < len(text):\n    if text[i] == "${letter}":\n        found = found + 1\n    i = i + 1\nprint(f"${letter}: {found}")\n`,
-        ["Start a counter at 0, and an index at 0.", "While the index is below len(text), look at text[i], then move on by 1."],
+        [
+          "Start a counter at 0, and an index at 0.",
+          "While the index is below len(text), look at text[i], then move on by 1.",
+        ],
       );
     },
   }),

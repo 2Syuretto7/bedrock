@@ -16,7 +16,12 @@ import { loadSnapshot, type AppDb } from "@/lib/learn/store";
 export const notYetPractised = (capstone: CapstoneSpec, progress: Map<string, ConceptProgress>) =>
   capstone.closes.filter((id) => !progress.get(id)?.masteredAt);
 
-export async function mayBegin(db: AppDb, capstone: CapstoneSpec, progress: Map<string, ConceptProgress>, now = new Date()) {
+export async function mayBegin(
+  db: AppDb,
+  capstone: CapstoneSpec,
+  progress: Map<string, ConceptProgress>,
+  now = new Date(),
+) {
   if (notYetPractised(capstone, progress).length === 0) return true;
   const next = decide(learning().graph, await loadSnapshot(db, now));
   return next.action === "milestone" && next.capstoneId === capstone.id;

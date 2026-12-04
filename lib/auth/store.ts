@@ -40,11 +40,7 @@ export async function createAccount(passphraseHash: string): Promise<boolean> {
 
 export type NewSession = { id: string; token: string; expiresAt: Date };
 
-export async function createSession(
-  userId: number,
-  deviceLabel: string,
-  now: Date = new Date(),
-): Promise<NewSession> {
+export async function createSession(userId: number, deviceLabel: string, now: Date = new Date()): Promise<NewSession> {
   const token = newSessionToken();
   const expiresAt = new Date(now.getTime() + SESSION_TTL_MS);
   // Housekeeping: drop sessions that have run out.
@@ -71,10 +67,7 @@ export type ValidSession = {
   renewed: boolean;
 };
 
-export async function validateSession(
-  token: string | undefined,
-  now: Date = new Date(),
-): Promise<ValidSession | null> {
+export async function validateSession(token: string | undefined, now: Date = new Date()): Promise<ValidSession | null> {
   if (!isWellFormedToken(token)) return null;
   const [row] = await db()
     .select()
@@ -88,10 +81,7 @@ export async function validateSession(
   }
   if (now.getTime() - row.lastSeenAt.getTime() >= SESSION_RENEW_AFTER_MS) {
     const expiresAt = new Date(now.getTime() + SESSION_TTL_MS);
-    await db()
-      .update(sessions)
-      .set({ lastSeenAt: now, expiresAt })
-      .where(eq(sessions.id, row.id));
+    await db().update(sessions).set({ lastSeenAt: now, expiresAt }).where(eq(sessions.id, row.id));
     return { id: row.id, userId: row.userId, expiresAt, renewed: true };
   }
   return { id: row.id, userId: row.userId, expiresAt: row.expiresAt, renewed: false };
@@ -99,7 +89,9 @@ export async function validateSession(
 
 export async function deleteSessionByToken(token: string | undefined): Promise<void> {
   if (!isWellFormedToken(token)) return;
-  await db().delete(sessions).where(eq(sessions.tokenHash, hashSessionToken(token)));
+  await db()
+    .delete(sessions)
+    .where(eq(sessions.tokenHash, hashSessionToken(token)));
 }
 
 export async function deleteAllSessions(userId: number): Promise<void> {
@@ -116,28 +108,15 @@ export async function liveSessionCount(userId: number, now = new Date()): Promis
 }
 
 /** Replaces the passphrase hash and signs out every other device, together. */
-export async function replacePassphrase(
-  userId: number,
-  passphraseHash: string,
-  keepSessionId: string,
-): Promise<void> {
+export async function replacePassphrase(userId: number, passphraseHash: string, keepSessionId: string): Promise<void> {
   await db().transaction(async (tx) => {
-    await tx
-      .update(users)
-      .set({ passphraseHash, passphraseChangedAt: new Date() })
-      .where(eq(users.id, userId));
-    await tx
-      .delete(sessions)
-      .where(and(eq(sessions.userId, userId), ne(sessions.id, keepSessionId)));
+    await tx.update(users).set({ passphraseHash, passphraseChangedAt: new Date() }).where(eq(users.id, userId));
+    await tx.delete(sessions).where(and(eq(sessions.userId, userId), ne(sessions.id, keepSessionId)));
   });
 }
 
 async function readThrottle(networkHash: string): Promise<ThrottleState | null> {
-  const [row] = await db()
-    .select()
-    .from(authAttempts)
-    .where(eq(authAttempts.networkHash, networkHash))
-    .limit(1);
+  const [row] = await db().select().from(authAttempts).where(eq(authAttempts.networkHash, networkHash)).limit(1);
   return row ?? null;
 }
 
@@ -149,11 +128,7 @@ export async function throttleWaitMs(networkHash: string, now: Date = new Date()
 /** Records a failed attempt and returns the new lock, in milliseconds (0 if none). */
 export async function recordFailure(networkHash: string, now: Date = new Date()): Promise<number> {
   return db().transaction(async (tx) => {
-    const [row] = await tx
-      .select()
-      .from(authAttempts)
-      .where(eq(authAttempts.networkHash, networkHash))
-      .for("update");
+    const [row] = await tx.select().from(authAttempts).where(eq(authAttempts.networkHash, networkHash)).for("update");
     const next = afterFailure(row ?? null, now);
     await tx
       .insert(authAttempts)

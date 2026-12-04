@@ -16,12 +16,18 @@ const row = (id: number, hash: string, createdAt: number) => ({ id, hash, create
 
 describe("planCatchUp", () => {
   it("re-dates a renumbered migration and applies the one main gained before it", () => {
-    const plan = planCatchUp([AUTH, ATTEMPTS, TUTOR, REVIEW], [row(1, "auth", 100), row(2, "attempts", 200), row(3, "review", 400)]);
+    const plan = planCatchUp(
+      [AUTH, ATTEMPTS, TUTOR, REVIEW],
+      [row(1, "auth", 100), row(2, "attempts", 200), row(3, "review", 400)],
+    );
     expect(plan).toEqual({ redate: [{ id: 3, to: 500 }], apply: [2] });
   });
 
   it("leaves a branch made from production to Drizzle", () => {
-    const plan = planCatchUp([AUTH, ATTEMPTS, TUTOR, REVIEW], [row(1, "auth", 100), row(2, "attempts", 200), row(3, "tutor", 300)]);
+    const plan = planCatchUp(
+      [AUTH, ATTEMPTS, TUTOR, REVIEW],
+      [row(1, "auth", 100), row(2, "attempts", 200), row(3, "tutor", 300)],
+    );
     expect(plan).toEqual({ redate: [], apply: [] });
   });
 

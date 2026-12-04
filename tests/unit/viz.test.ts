@@ -438,7 +438,11 @@ for case in ${JSON.stringify(cases)}:
 
   it("runs the branch of a chain that Python runs, at every mark", () => {
     const jobs = Object.values(CHAINS).flatMap((chain) =>
-      Array.from({ length: 101 }, (_, mark) => ({ chain, mark, code: [`mark = ${mark}`, ...chainLines(chain)].join("\n") })),
+      Array.from({ length: 101 }, (_, mark) => ({
+        chain,
+        mark,
+        code: [`mark = ${mark}`, ...chainLines(chain)].join("\n"),
+      })),
     );
     const results = runPython(jobs.map(({ code }) => ({ code })));
     for (const [k, { chain, mark }] of jobs.entries()) {
@@ -462,7 +466,14 @@ for case in ${JSON.stringify(cases)}:
         const code = program.code(start);
         const at = code.findIndex((l) => l.startsWith("while "));
         const record = `_rows.append([${program.names.join(", ")}])`;
-        const instrumented = ["_rows = []", ...code.slice(0, at + 1), `    ${record}`, ...code.slice(at + 1, -1), record, code.at(-1)!];
+        const instrumented = [
+          "_rows = []",
+          ...code.slice(0, at + 1),
+          `    ${record}`,
+          ...code.slice(at + 1, -1),
+          record,
+          code.at(-1)!,
+        ];
         expect(code[at]).toBe(`while ${program.condition}:`);
         return { program, start, plain: code.join("\n"), instrumented: instrumented.join("\n") };
       }),
@@ -483,21 +494,37 @@ for case in ${JSON.stringify(cases)}:
     const wanted = python<number[][]>(`grid = ${JSON.stringify(grid)}`, "[list(range(a, b, s)) for a, b, s in grid]");
     expect(grid.map(([a, b, s]) => rangeValues(a, b, s))).toEqual(wanted);
     const calls = grid.map(([a, b, s]) => rangeCall(a, b, s));
-    const same = python<boolean[]>(`grid = ${JSON.stringify(grid)}\ncalls = ${JSON.stringify(calls)}`, "[eval(c) == range(a, b, s) for c, (a, b, s) in zip(calls, grid)]");
+    const same = python<boolean[]>(
+      `grid = ${JSON.stringify(grid)}\ncalls = ${JSON.stringify(calls)}`,
+      "[eval(c) == range(a, b, s) for c, (a, b, s) in zip(calls, grid)]",
+    );
     expect(same.every(Boolean)).toBe(true);
   });
 
   it("lets through what break and continue let through", () => {
     const cases = (Object.keys(SKIP_RULES) as SkipRule[]).flatMap((rule) => SKIP_TEXTS.map((text) => ({ rule, text })));
     const printed = runPython(cases.map(({ rule, text }) => ({ code: skipLines(rule, text).join("\n") })));
-    const tests = runPython(cases.map(({ rule, text }) => ({ code: `text = ${JSON.stringify(text)}`, value: `[bool(${SKIP_RULES[rule].test}) for ch in text]` })));
+    const tests = runPython(
+      cases.map(({ rule, text }) => ({
+        code: `text = ${JSON.stringify(text)}`,
+        value: `[bool(${SKIP_RULES[rule].test}) for ch in text]`,
+      })),
+    );
     for (const [k, { rule, text }] of cases.entries()) {
       const { fates, kept } = skipRun(rule, text);
       expect(printed[k].printed, `${rule} on ${text}`).toBe(`${kept}\n`);
       const hits = (tests[k].value as { ok: true; json: boolean[] }).json;
       const first = hits.indexOf(true);
       const expected = hits.map((hit, i) =>
-        SKIP_RULES[rule].word === "continue" ? (hit ? "skipped" : "kept") : first === -1 || i < first ? "kept" : i === first ? "stopped" : "never reached",
+        SKIP_RULES[rule].word === "continue"
+          ? hit
+            ? "skipped"
+            : "kept"
+          : first === -1 || i < first
+            ? "kept"
+            : i === first
+              ? "stopped"
+              : "never reached",
       );
       expect(fates, `${rule} on ${text}`).toEqual(expected);
       // Every rule meets something in every text, so each shows what it does.
@@ -506,9 +533,13 @@ for case in ${JSON.stringify(cases)}:
   });
 
   it("makes the passes a nested loop makes, and counts them by its formula", () => {
-    const cases = (Object.keys(INNER) as InnerRange[]).flatMap((inner) => Array.from({ length: 8 }, (_, k) => ({ inner, n: k + 1 })));
+    const cases = (Object.keys(INNER) as InnerRange[]).flatMap((inner) =>
+      Array.from({ length: 8 }, (_, k) => ({ inner, n: k + 1 })),
+    );
     const printed = runPython(cases.map(({ inner, n }) => ({ code: nestedLines(n, inner).join("\n") })));
-    const pairs = runPython(cases.map(({ inner, n }) => ({ code: `n = ${n}`, value: `[[i, j] for i in range(n) for j in ${inner}]` })));
+    const pairs = runPython(
+      cases.map(({ inner, n }) => ({ code: `n = ${n}`, value: `[[i, j] for i in range(n) for j in ${inner}]` })),
+    );
     for (const [k, { inner, n }] of cases.entries()) {
       const passes = nestedPasses(n, inner);
       expect(pairs[k].value, `${inner} with n = ${n}`).toEqual({ ok: true, json: passes });

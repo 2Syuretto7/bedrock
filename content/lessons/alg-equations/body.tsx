@@ -1,4 +1,15 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle, Proof, Theorem } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Principle,
+  Proof,
+  Theorem,
+} from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
@@ -36,9 +47,7 @@ export default function Body() {
           <Tex>{"0 = 0"}</Tex>, which is true for every number, and the information is gone.
         </p>
       </Principle>
-      <p>
-        The aim is to end with the unknown alone on one side. Undo what was done to it, the last thing first:
-      </p>
+      <p>The aim is to end with the unknown alone on one side. Undo what was done to it, the last thing first:</p>
       <TexBlock>
         {
           "\\begin{aligned} 4x - 7 &= 21 && \\\\ 4x &= 28 && \\text{add 7 to both sides} \\\\ x &= 7 && \\text{divide both sides by 4} \\end{aligned}"
@@ -63,8 +72,8 @@ export default function Body() {
       </p>
       <Interactive name="The balance">
         <p className="text-body text-ink-secondary">
-          Try values of x and watch the balance tip until it levels at the solution. Then step through the working: every
-          move does the same to both sides.
+          Try values of x and watch the balance tip until it levels at the solution. Then step through the working:
+          every move does the same to both sides.
         </p>
         <BalanceSolver />
       </Interactive>
@@ -72,16 +81,16 @@ export default function Body() {
 
       <h2 className="text-h4">Brackets and fractions</h2>
       <p>With brackets, expand them first. Then collect like terms and solve as before.</p>
-      <TexBlock>
-        {"3(x - 4) = 2(x + 1) \\;\\Rightarrow\\; 3x - 12 = 2x + 2 \\;\\Rightarrow\\; x = 14."}
-      </TexBlock>
+      <TexBlock>{"3(x - 4) = 2(x + 1) \\;\\Rightarrow\\; 3x - 12 = 2x + 2 \\;\\Rightarrow\\; x = 14."}</TexBlock>
       <Slot id="eq-brackets" />
       <p>
         With fractions, multiply both sides by a common multiple of the denominators, the lowest one for the smallest
         numbers. Every fraction then becomes a whole number of x&rsquo;s.
       </p>
       <TexBlock>
-        {"\\frac{x}{3} + \\frac{x}{4} = 14 \\;\\Rightarrow\\; 4x + 3x = 168 \\;\\Rightarrow\\; 7x = 168 \\;\\Rightarrow\\; x = 24."}
+        {
+          "\\frac{x}{3} + \\frac{x}{4} = 14 \\;\\Rightarrow\\; 4x + 3x = 168 \\;\\Rightarrow\\; 7x = 168 \\;\\Rightarrow\\; x = 24."
+        }
       </TexBlock>
       <p>
         Here both sides were multiplied by 12, the lowest common multiple of 3 and 4. And a solution need not be a whole
@@ -102,7 +111,9 @@ export default function Body() {
       <Slot id="eq-fractions" />
 
       <h2 className="text-h4">One solution, none, or every number</h2>
-      <p>Every linear equation can be brought to the form <Tex>{"ax + b = c"}</Tex>, and then this settles it.</p>
+      <p>
+        Every linear equation can be brought to the form <Tex>{"ax + b = c"}</Tex>, and then this settles it.
+      </p>
       <Theorem name="Exactly one solution">
         <p>
           If <Tex>{"a \\neq 0"}</Tex>, the equation <Tex>{"ax + b = c"}</Tex> has exactly one solution,{" "}
@@ -167,9 +178,7 @@ export default function Body() {
       </Example>
       <Slot id="fe-numbers" />
       <Check>
-        <p>
-          A shirt costs ₹150 more than a cap, and together they cost ₹770. What does the cap cost?
-        </p>
+        <p>A shirt costs ₹150 more than a cap, and together they cost ₹770. What does the cap cost?</p>
         <Answer>
           <p>
             ₹310. Let the cap cost <Tex>{"c"}</Tex> rupees, so the shirt costs <Tex>{"c + 150"}</Tex> and{" "}
@@ -194,13 +203,14 @@ export default function Body() {
 
       <Next>
         <p>
-          <strong className="font-medium">Formulas and inequalities.</strong> A formula is an equation with several letters, and the same moves
-          rearrange it to give any one of them. An inequality is an equation&rsquo;s cousin, with one twist when you
-          multiply by a negative number.
+          <strong className="font-medium">Formulas and inequalities.</strong> A formula is an equation with several
+          letters, and the same moves rearrange it to give any one of them. An inequality is an equation&rsquo;s cousin,
+          with one twist when you multiply by a negative number.
         </p>
         <p>
-          <strong className="font-medium">Simultaneous equations.</strong> Problems with two unknowns need two equations, solved together. The
-          method builds directly on this one: turn the pair into a single linear equation, and solve that.
+          <strong className="font-medium">Simultaneous equations.</strong> Problems with two unknowns need two
+          equations, solved together. The method builds directly on this one: turn the pair into a single linear
+          equation, and solve that.
         </p>
       </Next>
     </>

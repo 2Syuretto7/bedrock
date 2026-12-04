@@ -61,7 +61,11 @@ const labelsOf = (part: WrittenPart) =>
   part.answer.rubric.map((r) => CRITERIA[part.answer.genre][r.criterion]?.label ?? r.criterion);
 
 /** A part as the grader sees a question: set in its capstone, on the capstone route. */
-export function partRequest(capstone: Pick<CapstoneSpec, "title" | "parts">, part: WrittenPart, text: string): GradeRequest {
+export function partRequest(
+  capstone: Pick<CapstoneSpec, "title" | "parts">,
+  part: WrittenPart,
+  text: string,
+): GradeRequest {
   const n = capstone.parts.findIndex((p) => p.id === part.id) + 1;
   const item: GradedQuestion = {
     prompt: `Part ${n} of ${capstone.parts.length} of the capstone "${capstone.title}": ${part.title}.\n\n${part.prompt.trim()}`,
@@ -111,7 +115,9 @@ export function codeGrade(run: CodeRun | null): PartGrade {
     criteria: [{ id: TESTS_CRITERION.id, label: TESTS_CRITERION.label, score: all ? 2 : 0, reason }],
     failure: null,
     confidence: "high",
-    summary: all ? "The program passes every test." : `The program does not pass every test yet: ${reason[0].toLowerCase()}${reason.slice(1)}`,
+    summary: all
+      ? "The program passes every test."
+      : `The program does not pass every test yet: ${reason[0].toLowerCase()}${reason.slice(1)}`,
     score: all ? 1 : 0,
     correct: all,
     model: "",
@@ -179,7 +185,9 @@ export function weakConcepts(
   for (const part of capstone.parts) {
     const g = parts[part.id]?.shown;
     if (!g) continue;
-    const lines = isCodePart(part) ? [{ criterion: TESTS_CRITERION.id, concepts: part.answer.concepts }] : part.answer.rubric;
+    const lines = isCodePart(part)
+      ? [{ criterion: TESTS_CRITERION.id, concepts: part.answer.concepts }]
+      : part.answer.rubric;
     for (const r of lines) {
       const score = g.criteria.find((c) => c.id === r.criterion)?.score ?? 0;
       for (const c of r.concepts ?? []) {

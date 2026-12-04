@@ -63,9 +63,14 @@ describe("skipping CI on main for code already tested", () => {
   });
 
   it("runs when a required check did not pass, going by its latest run", () => {
-    const rerunFailed = [...passed, { name: "Build and end-to-end", id: 3, status: "completed", conclusion: "failure" }];
+    const rerunFailed = [
+      ...passed,
+      { name: "Build and end-to-end", id: 3, status: "completed", conclusion: "failure" },
+    ];
     expect(decide({ sha: "main1", tree: "t", pulls, treeOf: () => "t", checksOf: () => rerunFailed }).skip).toBe(false);
-    expect(decide({ sha: "main1", tree: "t", pulls, treeOf: () => "t", checksOf: () => passed.slice(0, 1) }).skip).toBe(false);
+    expect(decide({ sha: "main1", tree: "t", pulls, treeOf: () => "t", checksOf: () => passed.slice(0, 1) }).skip).toBe(
+      false,
+    );
   });
 
   it("runs for a commit no pull request merged", () => {

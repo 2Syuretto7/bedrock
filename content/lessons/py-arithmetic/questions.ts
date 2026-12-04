@@ -27,7 +27,8 @@ print(7 % 2)
 1`,
     },
     wrong: ["3.5\n2\n3\n1", "3.5\n2.0\n3.5\n0.5", "3\n2\n3\n1"],
-    explanation: "`/` always gives a float, even when the division is exact, so 6 / 3 is 2.0. `//` gives the whole number of times 2 goes into 7, which is 3, and `%` gives what is left over, 1.",
+    explanation:
+      "`/` always gives a float, even when the division is exact, so 6 / 3 is 2.0. `//` gives the whole number of times 2 goes into 7, which is 3, and `%` gives what is left over, 1.",
     hints: ["/ always gives a float.", "// is the whole number of times; % is what is left."],
   }),
   written({
@@ -45,7 +46,8 @@ print(7 % 2)
 `,
     },
     key: { kind: "choice", correct: 1, options: 4 },
-    explanation: "`/` always produces a float, so `6 / 3` is 2.0, and `type` reports the kind of value, not the value: <class 'float'>.",
+    explanation:
+      "`/` always produces a float, so `6 / 3` is 2.0, and `type` reports the kind of value, not the value: <class 'float'>.",
     hints: ["Is the result of / ever an int?"],
     run: "stdout",
   }),
@@ -60,7 +62,8 @@ print(7 % 2)
     question: { kind: "number" },
     key: { kind: "number", value: 40 },
     wrong: ["15", "24", "15.625"],
-    explanation: "64 goes into 1000 fifteen times, using 15 × 64 = 960 examples. That leaves 1000 − 960 = 40, which is 1000 % 64.",
+    explanation:
+      "64 goes into 1000 fifteen times, using 15 × 64 = 960 examples. That leaves 1000 − 960 = 40, which is 1000 % 64.",
     hints: ["How many 64s fit in 1000? Try 15 × 64.", "What is left after taking those away?"],
   }),
   written({
@@ -86,7 +89,8 @@ print(-2 ** 2)
 512
 -4`,
     },
-    explanation: "`*` comes before `+`, so 2 + 12 = 14; brackets change that to 5 × 4 = 20. `**` works from the right, so 2 ** 3 ** 2 is 2 ** 9 = 512. And `**` binds more tightly than a minus sign in front, so -2 ** 2 is -(2 ** 2) = -4.",
+    explanation:
+      "`*` comes before `+`, so 2 + 12 = 14; brackets change that to 5 × 4 = 20. `**` works from the right, so 2 ** 3 ** 2 is 2 ** 9 = 512. And `**` binds more tightly than a minus sign in front, so -2 ** 2 is -(2 ** 2) = -4.",
     hints: [
       "Work line by line, applying the order above.",
       "** works from the right, and before a minus sign in front.",
@@ -107,7 +111,8 @@ print(-2 ** 2)
 `,
     },
     key: { kind: "choice", correct: 3, options: 4 },
-    explanation: "% gives the remainder after dividing, and there is no dividing by zero, so % by 0 stops with ZeroDivisionError, just as / and // do.",
+    explanation:
+      "% gives the remainder after dividing, and there is no dividing by zero, so % by 0 stops with ZeroDivisionError, just as / and // do.",
     hints: ["% is the remainder after a division.", "Can anything be divided by zero?"],
     run: "error",
   }),
@@ -117,7 +122,8 @@ print(-2 ** 2)
     mode: "reasoning",
     difficulty: -0.5,
     slot: "ar-write-batches",
-    prompt: "Print the number of full batches of 64 you can make from 1,000 examples on one line, and the number left over on the next. Use `//` and `%`.",
+    prompt:
+      "Print the number of full batches of 64 you can make from 1,000 examples on one line, and the number left over on the next. Use `//` and `%`.",
     question: {
       kind: "code",
       fileName: "batches.py",
@@ -147,7 +153,8 @@ print(1000 % 64)
     mode: "reasoning",
     difficulty: -0.5,
     slot: "ar-write-batches",
-    prompt: "A car travels 150 km in 2.5 hours. Print its average speed in km per hour, as Python works it out. Notice what kind of number you get.",
+    prompt:
+      "A car travels 150 km in 2.5 hours. Print its average speed in km per hour, as Python works it out. Notice what kind of number you get.",
     question: {
       kind: "code",
       fileName: "speed.py",
@@ -163,10 +170,7 @@ def test_speed():
     },
     solution: `print(150 / 2.5)
 `,
-    hints: [
-      "Speed is distance divided by time.",
-      "Which division operator keeps the part after the point?",
-    ],
+    hints: ["Speed is distance divided by time.", "Which division operator keeps the part after the point?"],
   }),
   written({
     id: "ar-write-minutes",
@@ -174,7 +178,8 @@ def test_speed():
     mode: "reasoning",
     difficulty: 0,
     slot: "ar-write-batches",
-    prompt: "A training run took 200 minutes. Print it as `3 hours 20 minutes`, letting Python work out the 3 and the 20.",
+    prompt:
+      "A training run took 200 minutes. Print it as `3 hours 20 minutes`, letting Python work out the 3 and the 20.",
     question: {
       kind: "code",
       fileName: "minutes.py",
@@ -202,7 +207,8 @@ def test_hours_and_minutes():
     mode: "reasoning",
     difficulty: 1,
     slot: "ar-write-batches",
-    prompt: "You put 10,000 rupees in a deposit that pays 8 per cent a year, added to the balance at the end of each year. Each year the balance is multiplied by 1.08. Print the balance after 3 years, rounded to 2 places.",
+    prompt:
+      "You put 10,000 rupees in a deposit that pays 8 per cent a year, added to the balance at the end of each year. Each year the balance is multiplied by 1.08. Print the balance after 3 years, rounded to 2 places.",
     question: {
       kind: "code",
       fileName: "interest.py",

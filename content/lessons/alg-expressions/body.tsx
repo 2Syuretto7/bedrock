@@ -1,4 +1,15 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle, Proof, Theorem } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Principle,
+  Proof,
+  Theorem,
+} from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Tex, TexBlock } from "@/components/maths/tex";
@@ -20,16 +31,16 @@ export default function Body() {
       <p>
         The trick works for every number, so to talk about every number at once we give it a name. Call the number{" "}
         <Tex>{"n"}</Tex>. Then the next one up is <Tex>{"n + 1"}</Tex>, twice it is <Tex>{"2n"}</Tex>, and the whole
-        trick is <Tex>{"n + (n + 1) + 9 - 2n"}</Tex>. A letter used like this is a variable, exactly as in Python: a name
-        that stands for a number.
+        trick is <Tex>{"n + (n + 1) + 9 - 2n"}</Tex>. A letter used like this is a variable, exactly as in Python: a
+        name that stands for a number.
       </p>
       <Definition term="Expression">
         <p>
           An <em>expression</em> is a calculation with letters standing for some of its numbers, such as{" "}
-          <Tex>{"3x^2 - 2x + 4"}</Tex>. Its <em>terms</em> are the parts added or taken away: here{" "}
-          <Tex>{"3x^2"}</Tex>, <Tex>{"-2x"}</Tex> and <Tex>{"4"}</Tex>, each keeping the sign in front of it. The number
-          multiplying the letters in a term is its <em>coefficient</em>: 3 in <Tex>{"3x^2"}</Tex> and <Tex>{"-2"}</Tex>{" "}
-          in <Tex>{"-2x"}</Tex>.
+          <Tex>{"3x^2 - 2x + 4"}</Tex>. Its <em>terms</em> are the parts added or taken away: here <Tex>{"3x^2"}</Tex>,{" "}
+          <Tex>{"-2x"}</Tex> and <Tex>{"4"}</Tex>, each keeping the sign in front of it. The number multiplying the
+          letters in a term is its <em>coefficient</em>: 3 in <Tex>{"3x^2"}</Tex> and <Tex>{"-2"}</Tex> in{" "}
+          <Tex>{"-2x"}</Tex>.
         </p>
       </Definition>
       <p>
@@ -105,9 +116,9 @@ export default function Body() {
         </p>
       </Principle>
       <p>
-        Unlike terms stay apart. <Tex>{"x + x^2"}</Tex> is already as simple as it can be: at <Tex>{"x = 3"}</Tex> the two
-        terms are 3 and 9, quite different amounts, and no single term in <Tex>{"x"}</Tex> or <Tex>{"x^2"}</Tex> gives 12
-        there and the right value everywhere else too.
+        Unlike terms stay apart. <Tex>{"x + x^2"}</Tex> is already as simple as it can be: at <Tex>{"x = 3"}</Tex> the
+        two terms are 3 and 9, quite different amounts, and no single term in <Tex>{"x"}</Tex> or <Tex>{"x^2"}</Tex>{" "}
+        gives 12 there and the right value everywhere else too.
       </p>
       <Interactive name="Like terms">
         <p className="text-body text-ink-secondary">
@@ -149,8 +160,8 @@ export default function Body() {
       </p>
       <TexBlock>{"n + (n + 1) + 9 - 2n = (1 + 1 - 2)n + (1 + 9) = 0n + 10 = 10."}</TexBlock>
       <p>
-        The <Tex>{"n"}</Tex> cancels, so the answer is 10 whatever <Tex>{"n"}</Tex> was. That is a proof: it covers every
-        number at once, which no list of examples can. The same idea proves facts about whole numbers.
+        The <Tex>{"n"}</Tex> cancels, so the answer is 10 whatever <Tex>{"n"}</Tex> was. That is a proof: it covers
+        every number at once, which no list of examples can. The same idea proves facts about whole numbers.
       </p>
       <Theorem name="Three in a row">
         <p>The sum of three consecutive whole numbers is three times the middle one.</p>
@@ -177,22 +188,23 @@ export default function Body() {
       <h2 className="text-h4">Expressions in Python</h2>
       <p>
         Python reads an expression with the same order of operations, but it never fills in a missing multiplication:{" "}
-        <Code>3x</Code> is a <Code>SyntaxError</Code>, and you must write <Code>3 * x</Code>. Once the names have values,
-        Python substitutes them for you, which makes it a quick way to test whether two expressions agree. It tests
-        particular values only, so a match is evidence and a mismatch is proof of a mistake, just as with the Try it
-        above.
+        <Code>3x</Code> is a <Code>SyntaxError</Code>, and you must write <Code>3 * x</Code>. Once the names have
+        values, Python substitutes them for you, which makes it a quick way to test whether two expressions agree. It
+        tests particular values only, so a match is evidence and a mismatch is proof of a mistake, just as with the Try
+        it above.
       </p>
       <Slot id="ex-python" />
 
       <Next>
         <p>
-          <strong className="font-medium">Brackets.</strong> Expanding a bracket, and putting one back by factorising, are the distributive law
-          used on expressions. Together with collecting like terms they are the moves for rewriting any expression into
-          the form you need.
+          <strong className="font-medium">Brackets.</strong> Expanding a bracket, and putting one back by factorising,
+          are the distributive law used on expressions. Together with collecting like terms they are the moves for
+          rewriting any expression into the form you need.
         </p>
         <p>
-          <strong className="font-medium">Equations.</strong> An expression has a value for every number; an equation asks which numbers give a
-          particular value. Solving one is a chain of the rewrites you met here, done to both sides at once.
+          <strong className="font-medium">Equations.</strong> An expression has a value for every number; an equation
+          asks which numbers give a particular value. Solving one is a chain of the rewrites you met here, done to both
+          sides at once.
         </p>
       </Next>
     </>

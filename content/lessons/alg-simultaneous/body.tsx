@@ -1,4 +1,15 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle, Proof, Theorem } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Principle,
+  Proof,
+  Theorem,
+} from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
@@ -44,8 +55,8 @@ export default function Body() {
       </TexBlock>
       <p>
         So the solution is <Tex>{"(4, 7)"}</Tex>. Check it in the equation you did not use last:{" "}
-        <Tex>{"3 \\times 4 + 7 = 19"}</Tex>. When neither equation has a letter on its own, rearrange one of them to make
-        a letter its subject first, as in the last lesson, and choose the letter that needs the least work.
+        <Tex>{"3 \\times 4 + 7 = 19"}</Tex>. When neither equation has a letter on its own, rearrange one of them to
+        make a letter its subject first, as in the last lesson, and choose the letter that needs the least work.
       </p>
       <Check>
         <p>
@@ -160,14 +171,14 @@ export default function Body() {
 
       <Next>
         <p>
-          <strong className="font-medium">Functions and graphs.</strong> Each linear equation in <Tex>{"x"}</Tex> and <Tex>{"y"}</Tex> is a
-          straight line, and the solution of a pair is the point where the two lines cross. A pair with no solution is
-          two parallel lines; infinitely many is the same line twice.
+          <strong className="font-medium">Functions and graphs.</strong> Each linear equation in <Tex>{"x"}</Tex> and{" "}
+          <Tex>{"y"}</Tex> is a straight line, and the solution of a pair is the point where the two lines cross. A pair
+          with no solution is two parallel lines; infinitely many is the same line twice.
         </p>
         <p>
-          <strong className="font-medium">Linear algebra.</strong> A model can have thousands of equations in thousands of unknowns. Gaussian
-          elimination, the workhorse for solving them, is the elimination you did here, organised so that a computer can
-          do it, and matrices are the notation that keeps it tidy.
+          <strong className="font-medium">Linear algebra.</strong> A model can have thousands of equations in thousands
+          of unknowns. Gaussian elimination, the workhorse for solving them, is the elimination you did here, organised
+          so that a computer can do it, and matrices are the notation that keeps it tidy.
         </p>
       </Next>
     </>

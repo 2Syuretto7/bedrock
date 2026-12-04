@@ -285,9 +285,9 @@ describe("what the learner sees of a grading", () => {
       lines: ["Line one.", "Line two."],
     });
     // A correct answer has nothing to appeal.
-    expect(toCheckResult(gradeOf([2, 2, 2]), "x", { flagged: false, appeal: null, appealable: true }).rubric.appealable).toBe(
-      false,
-    );
+    expect(
+      toCheckResult(gradeOf([2, 2, 2]), "x", { flagged: false, appeal: null, appealable: true }).rubric.appealable,
+    ).toBe(false);
   });
 
   it("after a reload: one appeal only, and a raised mark is no longer flagged", () => {
@@ -300,7 +300,10 @@ describe("what the learner sees of a grading", () => {
     expect(feedbackOf(upheld, "a", true).rubric).toMatchObject({ flagged: true, appeal: "upheld", appealable: false });
 
     const raised = { ...stored, shown: gradeOf([2, 2, 2]), correct: true };
-    const after = { ...raised, appeal: { note: "", grade: raised.shown, outcome: "raised" as const, at: "2026-12-02" } };
+    const after = {
+      ...raised,
+      appeal: { note: "", grade: raised.shown, outcome: "raised" as const, at: "2026-12-02" },
+    };
     expect(feedbackOf(after, "a", true)).toMatchObject({
       correct: true,
       rubric: { flagged: false, appeal: "raised", appealable: false },
@@ -318,15 +321,38 @@ describe("proofs in a set", () => {
   });
   // Two ideas, each with slow questions near the target and a hard proof or two far from it.
   const items = new Map([
-    ["a", [...[0, 1, 2, 3].map((n) => info(`a-q${n}`, "a", "fluency", 0)), ...[0, 1, 2, 3].map((n) => info(`a-r${n}`, "a", "reasoning", 0)), info("a-proof", "a", "reasoning", 2.5, true)]],
-    ["b", [...[0, 1, 2, 3].map((n) => info(`b-q${n}`, "b", "fluency", 0)), ...[0, 1, 2, 3].map((n) => info(`b-r${n}`, "b", "reasoning", 0)), info("b-proof", "b", "reasoning", 2, true), info("b-proof-2", "b", "reasoning", 2.2, true)]],
+    [
+      "a",
+      [
+        ...[0, 1, 2, 3].map((n) => info(`a-q${n}`, "a", "fluency", 0)),
+        ...[0, 1, 2, 3].map((n) => info(`a-r${n}`, "a", "reasoning", 0)),
+        info("a-proof", "a", "reasoning", 2.5, true),
+      ],
+    ],
+    [
+      "b",
+      [
+        ...[0, 1, 2, 3].map((n) => info(`b-q${n}`, "b", "fluency", 0)),
+        ...[0, 1, 2, 3].map((n) => info(`b-r${n}`, "b", "reasoning", 0)),
+        info("b-proof", "b", "reasoning", 2, true),
+        info("b-proof-2", "b", "reasoning", 2.2, true),
+      ],
+    ],
   ]);
   const typical = new Map([
     ["a", { fluency: 0, reasoning: 0 }],
     ["b", { fluency: 0, reasoning: 0 }],
   ]);
   const choose = (purpose: "lesson" | "recall" | "deepen", served = new Map<string, number>()) =>
-    chooseItems({ purpose, conceptIds: ["a", "b"], itemsByConcept: items, served, progress: new Map(), typical, random: () => 0.5 });
+    chooseItems({
+      purpose,
+      conceptIds: ["a", "b"],
+      itemsByConcept: items,
+      served,
+      progress: new Map(),
+      typical,
+      random: () => 0.5,
+    });
 
   it("carries exactly one, however far its difficulty, in place of a slow question", () => {
     const set = choose("lesson");
@@ -336,7 +362,11 @@ describe("proofs in a set", () => {
   });
 
   it("serves the proof seen least, and none in a recall set", () => {
-    expect(choose("lesson", new Map([["b-proof", 1]])).filter((i) => i.proof).map((i) => i.id)).toEqual(["b-proof-2"]);
+    expect(
+      choose("lesson", new Map([["b-proof", 1]]))
+        .filter((i) => i.proof)
+        .map((i) => i.id),
+    ).toEqual(["b-proof-2"]);
     expect(choose("recall").filter((i) => i.proof)).toEqual([]);
   });
 });
@@ -348,7 +378,12 @@ describe("a worked example", () => {
   });
 
   it("is a sibling on the same idea, never the question itself or one open now", () => {
-    const t = (id: string, kind: string, mode: "fluency" | "reasoning", difficulty: number) => ({ id, kind, mode, difficulty });
+    const t = (id: string, kind: string, mode: "fluency" | "reasoning", difficulty: number) => ({
+      id,
+      kind,
+      mode,
+      difficulty,
+    });
     const templates = [
       t("self", "number", "fluency", 0.5),
       t("open", "number", "fluency", 0.5),

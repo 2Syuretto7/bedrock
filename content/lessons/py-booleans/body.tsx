@@ -1,4 +1,15 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Principle, Table } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Picture,
+  Principle,
+  Table,
+} from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -10,8 +21,8 @@ export default function Body() {
     <>
       <p>
         Every program so far has worked something out and printed it. Real programs also have to decide: is the loss
-        still falling, is the password long enough, has the batch run out of examples? Each decision rests on a
-        question with only two possible answers. This lesson is about those questions and their answers, the values{" "}
+        still falling, is the password long enough, has the batch run out of examples? Each decision rests on a question
+        with only two possible answers. This lesson is about those questions and their answers, the values{" "}
         <Code>True</Code> and <Code>False</Code>, and the next module puts them to work.
       </p>
 
@@ -24,9 +35,19 @@ export default function Body() {
           [<Code key="op">==</Code>, "Equal?", <Code key="ex">2 + 2 == 4</Code>, <Code key="v">True</Code>],
           [<Code key="op">!=</Code>, "Not equal?", <Code key="ex">3 != 3</Code>, <Code key="v">False</Code>],
           [<Code key="op">{"<"}</Code>, "Less than?", <Code key="ex">{"2 < 5"}</Code>, <Code key="v">True</Code>],
-          [<Code key="op">{"<="}</Code>, "Less than or equal?", <Code key="ex">{"5 <= 5"}</Code>, <Code key="v">True</Code>],
+          [
+            <Code key="op">{"<="}</Code>,
+            "Less than or equal?",
+            <Code key="ex">{"5 <= 5"}</Code>,
+            <Code key="v">True</Code>,
+          ],
           [<Code key="op">{">"}</Code>, "Greater than?", <Code key="ex">{"2 > 5"}</Code>, <Code key="v">False</Code>],
-          [<Code key="op">{">="}</Code>, "Greater than or equal?", <Code key="ex">{"4 >= 9"}</Code>, <Code key="v">False</Code>],
+          [
+            <Code key="op">{">="}</Code>,
+            "Greater than or equal?",
+            <Code key="ex">{"4 >= 9"}</Code>,
+            <Code key="v">False</Code>,
+          ],
         ]}
       />
       <Definition term="bool">
@@ -80,9 +101,9 @@ export default function Body() {
       </p>
       <Gap>
         <p>
-          Numbers written as text compare as text, digit by digit. <Code>&quot;10&quot; {"<"} &quot;9&quot;</Code> is True,
-          because 1 comes before 9, which is why a folder of files named 1 to 10 often lists 10 second. Compare numbers
-          as numbers.
+          Numbers written as text compare as text, digit by digit. <Code>&quot;10&quot; {"<"} &quot;9&quot;</Code> is
+          True, because 1 comes before 9, which is why a folder of files named 1 to 10 often lists 10 second. Compare
+          numbers as numbers.
         </p>
       </Gap>
       <Slot id="bo-strings" />
@@ -97,18 +118,38 @@ export default function Body() {
       <p>Most real questions have more than one part. Three words combine bools into new ones.</p>
       <Definition term="and, or, not">
         <p>
-          <Code>a and b</Code> is True only when both are True. <Code>a or b</Code> is True when at least one is
-          True. <Code>not a</Code> is the opposite of <Code>a</Code>.
+          <Code>a and b</Code> is True only when both are True. <Code>a or b</Code> is True when at least one is True.{" "}
+          <Code>not a</Code> is the opposite of <Code>a</Code>.
         </p>
       </Definition>
       <Table
         label="What and and or give"
         columns={["First value", "Second value", "With and", "With or"]}
         rows={[
-          [<Code key="a">True</Code>, <Code key="b">True</Code>, <Code key="and">True</Code>, <Code key="or">True</Code>],
-          [<Code key="a">True</Code>, <Code key="b">False</Code>, <Code key="and">False</Code>, <Code key="or">True</Code>],
-          [<Code key="a">False</Code>, <Code key="b">True</Code>, <Code key="and">False</Code>, <Code key="or">True</Code>],
-          [<Code key="a">False</Code>, <Code key="b">False</Code>, <Code key="and">False</Code>, <Code key="or">False</Code>],
+          [
+            <Code key="a">True</Code>,
+            <Code key="b">True</Code>,
+            <Code key="and">True</Code>,
+            <Code key="or">True</Code>,
+          ],
+          [
+            <Code key="a">True</Code>,
+            <Code key="b">False</Code>,
+            <Code key="and">False</Code>,
+            <Code key="or">True</Code>,
+          ],
+          [
+            <Code key="a">False</Code>,
+            <Code key="b">True</Code>,
+            <Code key="and">False</Code>,
+            <Code key="or">True</Code>,
+          ],
+          [
+            <Code key="a">False</Code>,
+            <Code key="b">False</Code>,
+            <Code key="and">False</Code>,
+            <Code key="or">False</Code>,
+          ],
         ]}
       />
       <Slot id="bo-logic" />
@@ -164,8 +205,8 @@ export default function Body() {
 
       <Next>
         <p>
-          <strong className="font-medium">Fractions.</strong> Next in maths: fractions, where comparing two values
-          turns out to need a little cleverness.
+          <strong className="font-medium">Fractions.</strong> Next in maths: fractions, where comparing two values turns
+          out to need a little cleverness.
         </p>
         <p>
           <strong className="font-medium">Decisions and loops.</strong> Comparisons and bools are the raw material of

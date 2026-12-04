@@ -38,7 +38,8 @@ function intent(body) {
   const seeks_answer = /\b(tell me the answer|give me the answer|yes or no|is my code right)\b/.test(words);
   if (/\b(hello|hi|thanks|thank you)\b/.test(words)) return { intent: "other", seeks_answer };
   if (/\b(calculus|later|integral|derivative|neural)\b/.test(words)) return { intent: "future_concept", seeks_answer };
-  if (/\b(question|answer|stuck|hint|just say it|my code)\b/.test(words)) return { intent: "current_question", seeks_answer };
+  if (/\b(question|answer|stuck|hint|just say it|my code)\b/.test(words))
+    return { intent: "current_question", seeks_answer };
   return { intent: "lesson_theory", seeks_answer };
 }
 
@@ -98,7 +99,8 @@ const gradedBefore = new Map();
 
 function grade(body) {
   const criteria = Object.keys(body.output_config?.format?.schema?.properties?.criteria?.properties ?? {});
-  const reference = /<reference_solution>\n([\s\S]*?)\n<\/reference_solution>/.exec(body.system?.[1]?.text ?? "")?.[1] ?? "";
+  const reference =
+    /<reference_solution>\n([\s\S]*?)\n<\/reference_solution>/.exec(body.system?.[1]?.text ?? "")?.[1] ?? "";
   const turn = textOf(body.messages?.at(-1)?.content);
   const answer = (/<answer>\n([\s\S]*?)\n<\/answer>/.exec(turn)?.[1] ?? "").replace(/^\d+: /gm, "");
   const note = /<learner_note>\n([\s\S]*?)\n<\/learner_note>/.exec(turn)?.[1];
@@ -111,8 +113,17 @@ function grade(body) {
     confidence,
   });
   const gap = {
-    criteria: Object.fromEntries(criteria.map((c, i) => [c, i === criteria.length - 1 ? { score: 0, reason: "Not met." } : { score: 1, reason: "Partly met." }])),
-    failure: { line: Math.min(2, Math.max(1, lines.length)), kind: "unjustified-step", why: "This line needs a reason: say what it follows from." },
+    criteria: Object.fromEntries(
+      criteria.map((c, i) => [
+        c,
+        i === criteria.length - 1 ? { score: 0, reason: "Not met." } : { score: 1, reason: "Partly met." },
+      ]),
+    ),
+    failure: {
+      line: Math.min(2, Math.max(1, lines.length)),
+      kind: "unjustified-step",
+      why: "This line needs a reason: say what it follows from.",
+    },
     summary: "The proof has a gap.",
     confidence: "high",
   };
@@ -154,7 +165,9 @@ function stream(model, text, pieces = 1) {
       },
     }),
     event("content_block_start", { index: 0, content_block: { type: "text", text: "" } }),
-    ...split(text, pieces).map((t) => event("content_block_delta", { index: 0, delta: { type: "text_delta", text: t } })),
+    ...split(text, pieces).map((t) =>
+      event("content_block_delta", { index: 0, delta: { type: "text_delta", text: t } }),
+    ),
     event("content_block_stop", { index: 0 }),
     event("message_delta", {
       delta: { stop_reason: "end_turn", stop_sequence: null },
@@ -164,7 +177,8 @@ function stream(model, text, pieces = 1) {
   ].join("");
 }
 
-const json = (res, status, value) => res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(value));
+const json = (res, status, value) =>
+  res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(value));
 
 createServer((req, res) => {
   const url = new URL(req.url ?? "/", `http://127.0.0.1:${PORT}`);
@@ -196,8 +210,7 @@ createServer((req, res) => {
     else if (grader) {
       const reply = stream(model, JSON.stringify(grade(body)));
       setTimeout(() => res.end(reply), body.output_config?.effort === "max" ? CAPSTONE_GRADING_MS : 0);
-    }
-    else if (tutor) res.end(stream(model, tutorReply(body), 6));
+    } else if (tutor) res.end(stream(model, tutorReply(body), 6));
     else res.end(stream(model, "{}"));
   });
 }).listen(PORT, "127.0.0.1", () => {

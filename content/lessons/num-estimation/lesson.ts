@@ -20,12 +20,5 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["num.place-value", "num.laws", "py.f-strings"],
-  revisits: [
-    "num.gcd",
-    "num.primes",
-    "num.bit-patterns",
-    "num.absolute-value",
-    "py.int-float",
-    "py.builtins",
-  ],
+  revisits: ["num.gcd", "num.primes", "num.bit-patterns", "num.absolute-value", "py.int-float", "py.builtins"],
 });

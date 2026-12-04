@@ -21,12 +21,17 @@ const templates: Generator[] = [
       if (m % 10 === 5 || m % 10 === 0) m += 3;
       const x = m / 1000;
       const which = rng.pick(["max", "min"] as const);
-      const lines = rng.shuffle([
-        { code: `print(abs(-${a}), abs(${a - 60}))`, out: `${a} ${Math.abs(a - 60)}` },
-        { code: `print(${which}(${xs.join(", ")}))`, out: String(which === "max" ? Math.max(...xs) : Math.min(...xs)) },
-        { code: `print(round(${k}.5))`, out: String(k % 2 === 0 ? k : k + 1) },
-        { code: `print(round(${x}, 2))`, out: pyFloat(Math.round(m / 10) / 100) },
-      ]).slice(0, 3);
+      const lines = rng
+        .shuffle([
+          { code: `print(abs(-${a}), abs(${a - 60}))`, out: `${a} ${Math.abs(a - 60)}` },
+          {
+            code: `print(${which}(${xs.join(", ")}))`,
+            out: String(which === "max" ? Math.max(...xs) : Math.min(...xs)),
+          },
+          { code: `print(round(${k}.5))`, out: String(k % 2 === 0 ? k : k + 1) },
+          { code: `print(round(${x}, 2))`, out: pyFloat(Math.round(m / 10) / 100) },
+        ])
+        .slice(0, 3);
       return {
         prompt: "What does this program print?",
         question: { kind: "output", code: lines.map((l) => l.code).join("\n") + "\n" },
@@ -79,12 +84,14 @@ const templates: Generator[] = [
       const h = rng.int(26, 255);
       const bits = rng.int(9, 120).toString(2);
       const k = rng.int(1, 40);
-      const lines = rng.shuffle([
-        { code: `print(bin(${n}))`, out: `0b${n.toString(2)}` },
-        { code: `print(hex(${h}))`, out: `0x${h.toString(16)}` },
-        { code: `print(int("${bits}", 2))`, out: String(Number.parseInt(bits, 2)) },
-        { code: `print(f"{${k}:08b}")`, out: k.toString(2).padStart(8, "0") },
-      ]).slice(0, 3);
+      const lines = rng
+        .shuffle([
+          { code: `print(bin(${n}))`, out: `0b${n.toString(2)}` },
+          { code: `print(hex(${h}))`, out: `0x${h.toString(16)}` },
+          { code: `print(int("${bits}", 2))`, out: String(Number.parseInt(bits, 2)) },
+          { code: `print(f"{${k}:08b}")`, out: k.toString(2).padStart(8, "0") },
+        ])
+        .slice(0, 3);
       return {
         prompt: "What does this program print?",
         question: { kind: "output", code: lines.map((l) => l.code).join("\n") + "\n" },
@@ -99,7 +106,10 @@ const templates: Generator[] = [
 
 const lines = (xs: string[]) => xs.join("\n") + "\n";
 type Row = { code: string; out: string };
-const run = (rows: Row[]) => ({ code: lines(rows.map((r) => `print(${r.code})`)), out: rows.map((r) => r.out).join("\n") });
+const run = (rows: Row[]) => ({
+  code: lines(rows.map((r) => `print(${r.code})`)),
+  out: rows.map((r) => r.out).join("\n"),
+});
 /** Python's round of k + 0.5: the even neighbour. */
 const roundHalf = (k: number) => (k % 2 === 0 ? k : k + 1);
 const hex2 = (n: number) => n.toString(16).padStart(2, "0");
@@ -120,8 +130,12 @@ const more: Generator[] = [
         { code: `max(${ys.join(", ")}) - min(${ys.join(", ")})`, out: String(Math.max(...ys) - Math.min(...ys)) },
       ]);
       return output(code, out, {
-        explanation: "max gives the largest of its values and min the smallest, however many there are. Negative numbers are smaller the further they are from 0.",
-        hints: ["Which value is furthest right on the number line, and which furthest left?", "Work out max and min before subtracting."],
+        explanation:
+          "max gives the largest of its values and min the smallest, however many there are. Negative numbers are smaller the further they are from 0.",
+        hints: [
+          "Which value is furthest right on the number line, and which furthest left?",
+          "Work out max and min before subtracting.",
+        ],
       });
     },
   }),
@@ -145,13 +159,16 @@ const more: Generator[] = [
     make(rng) {
       const [a, b] = [rng.int(-20, 20), rng.int(-20, 20)];
       const c = rng.int(-99, -1);
-      const { code, out } = run(rng.shuffle([
-        { code: `abs(${a} - ${b < 0 ? `(${b})` : b})`, out: String(Math.abs(a - b)) },
-        { code: `abs(${c})`, out: String(-c) },
-        { code: `abs(${c}) + ${c}`, out: "0" },
-      ]));
+      const { code, out } = run(
+        rng.shuffle([
+          { code: `abs(${a} - ${b < 0 ? `(${b})` : b})`, out: String(Math.abs(a - b)) },
+          { code: `abs(${c})`, out: String(-c) },
+          { code: `abs(${c}) + ${c}`, out: "0" },
+        ]),
+      );
       return output(code, out, {
-        explanation: "abs gives the distance from 0, so it is never negative. A negative number plus its absolute value is 0.",
+        explanation:
+          "abs gives the distance from 0, so it is never negative. A negative number plus its absolute value is 0.",
         hints: ["Work out what is inside the brackets first.", "abs never gives a negative number."],
       });
     },
@@ -167,11 +184,13 @@ const more: Generator[] = [
       if (m % 1000 === 500) m += 7;
       const x = m / 1000;
       const c = rng.int(1, 12);
-      const { code, out } = run(rng.shuffle([
-        { code: `max(abs(-${a}), ${b})`, out: String(Math.max(a, b)) },
-        { code: `min(round(${x}), ${c})`, out: String(Math.min(Math.round(x), c)) },
-        { code: `abs(min(-${a}, -${b}))`, out: String(Math.max(a, b)) },
-      ]));
+      const { code, out } = run(
+        rng.shuffle([
+          { code: `max(abs(-${a}), ${b})`, out: String(Math.max(a, b)) },
+          { code: `min(round(${x}), ${c})`, out: String(Math.min(Math.round(x), c)) },
+          { code: `abs(min(-${a}, -${b}))`, out: String(Math.max(a, b)) },
+        ]),
+      );
       return output(code, out, {
         explanation: "Work from the inside out: the innermost function's result is the value the outer one is given.",
         hints: ["Start with the innermost brackets.", "round with no second number gives the nearest whole number."],
@@ -208,7 +227,11 @@ const more: Generator[] = [
           starterCode: lines([...xs.map((x, i) => `${names[i]} = ${x}`), `spread = 0`, `print(spread)`]),
           tests: `def test_spread():\n    expect_equal(spread, ${Math.max(...xs) - Math.min(...xs)})\n\n\ndef test_prints_it():\n    expect_equal(output(), "${Math.max(...xs) - Math.min(...xs)}\\n")\n`,
         },
-        lines([...xs.map((x, i) => `${names[i]} = ${x}`), `spread = max(a, b, c, d, e) - min(a, b, c, d, e)`, `print(spread)`]),
+        lines([
+          ...xs.map((x, i) => `${names[i]} = ${x}`),
+          `spread = max(a, b, c, d, e) - min(a, b, c, d, e)`,
+          `print(spread)`,
+        ]),
         ["max(a, b, c, d, e) gives the largest of the five.", "The spread is the largest minus the smallest."],
       );
     },
@@ -227,10 +250,15 @@ const more: Generator[] = [
         { code: `${n} // ${b}`, out: String(Math.floor(n / b)) },
         { code: `math.ceil(${n} / ${b})`, out: String(Math.ceil(n / b)) },
       ]);
-      return output(`import math\n\n${code}`, out, {
-        explanation: `${n} examples make ${Math.floor(n / b)} full batches of ${b} with ${n % b} left over. math.ceil rounds up, so it counts that last smaller batch too: ${Math.ceil(n / b)}.`,
-        hints: ["// gives only the full batches.", "math.ceil rounds up to the next whole number."],
-      }, `${n} examples go into batches of ${b}. What does this program print?`);
+      return output(
+        `import math\n\n${code}`,
+        out,
+        {
+          explanation: `${n} examples make ${Math.floor(n / b)} full batches of ${b} with ${n % b} left over. math.ceil rounds up, so it counts that last smaller batch too: ${Math.ceil(n / b)}.`,
+          hints: ["// gives only the full batches.", "math.ceil rounds up to the next whole number."],
+        },
+        `${n} examples go into batches of ${b}. What does this program print?`,
+      );
     },
   }),
   quick({
@@ -240,17 +268,43 @@ const more: Generator[] = [
     make(rng) {
       const n = rng.pick([4, 9, 16, 25, 36, 49, 64, 81, 100]);
       const form = rng.pick([
-        { code: [`import math`, `print(math.squareroot(${n}))`], end: stops("AttributeError"), run: "error" as const, why: "math has no attribute called squareroot: the name after the dot is wrong, so Python stops with AttributeError." },
-        { code: [`print(math.sqrt(${n}))`], end: stops("NameError"), run: "error" as const, why: "math was never imported, so the name math has no value: NameError." },
-        { code: [`import math`, `print(sqrt(${n}))`], end: stops("NameError"), run: "error" as const, why: "sqrt lives inside math, so it must be reached as math.sqrt. On its own, sqrt is a name with no value: NameError." },
-        { code: [`import math`, `print(math.sqrt(${n}))`], end: prints(pyFloat(Math.sqrt(n))), run: "stdout" as const, why: `math.sqrt gives a float, even for a perfect square: ${pyFloat(Math.sqrt(n))}.` },
+        {
+          code: [`import math`, `print(math.squareroot(${n}))`],
+          end: stops("AttributeError"),
+          run: "error" as const,
+          why: "math has no attribute called squareroot: the name after the dot is wrong, so Python stops with AttributeError.",
+        },
+        {
+          code: [`print(math.sqrt(${n}))`],
+          end: stops("NameError"),
+          run: "error" as const,
+          why: "math was never imported, so the name math has no value: NameError.",
+        },
+        {
+          code: [`import math`, `print(sqrt(${n}))`],
+          end: stops("NameError"),
+          run: "error" as const,
+          why: "sqrt lives inside math, so it must be reached as math.sqrt. On its own, sqrt is a name with no value: NameError.",
+        },
+        {
+          code: [`import math`, `print(math.sqrt(${n}))`],
+          end: prints(pyFloat(Math.sqrt(n))),
+          run: "stdout" as const,
+          why: `math.sqrt gives a float, even for a perfect square: ${pyFloat(Math.sqrt(n))}.`,
+        },
       ]);
-      return choice(rng, "How does this program end?", form.end, [stops("AttributeError"), stops("NameError"), prints(pyFloat(Math.sqrt(n))), prints(String(Math.sqrt(n)))], {
-        code: lines(form.code),
-        run: form.run,
-        explanation: form.why,
-        hints: ["Is math imported before it is used?", "Is the name after the dot one that math has?"],
-      });
+      return choice(
+        rng,
+        "How does this program end?",
+        form.end,
+        [stops("AttributeError"), stops("NameError"), prints(pyFloat(Math.sqrt(n))), prints(String(Math.sqrt(n)))],
+        {
+          code: lines(form.code),
+          run: form.run,
+          explanation: form.why,
+          hints: ["Is math imported before it is used?", "Is the name after the dot one that math has?"],
+        },
+      );
     },
   }),
   quick({
@@ -266,10 +320,19 @@ const more: Generator[] = [
         y = rng.int(2, 20);
       } while (x === y || gcd(x, y) !== 1);
       const [a, b] = [g * x, g * y];
-      return output(lines([`import math`, ``, `print(math.gcd(${a}, ${b}))`, `print(${a} // math.gcd(${a}, ${b}), ${b} // math.gcd(${a}, ${b}))`]), `${g}\n${x} ${y}`, {
-        explanation: `math.gcd gives the greatest common divisor, ${g}. Dividing both numbers by it puts the ratio in simplest form, ${x} : ${y}.`,
-        hints: ["What is the largest number dividing both?", "Divide each number by it."],
-      });
+      return output(
+        lines([
+          `import math`,
+          ``,
+          `print(math.gcd(${a}, ${b}))`,
+          `print(${a} // math.gcd(${a}, ${b}), ${b} // math.gcd(${a}, ${b}))`,
+        ]),
+        `${g}\n${x} ${y}`,
+        {
+          explanation: `math.gcd gives the greatest common divisor, ${g}. Dividing both numbers by it puts the ratio in simplest form, ${x} : ${y}.`,
+          hints: ["What is the largest number dividing both?", "Divide each number by it."],
+        },
+      );
     },
   }),
   quick({
@@ -279,10 +342,14 @@ const more: Generator[] = [
     make(rng) {
       const k = rng.int(1, 5);
       const r = rng.int(2, 9);
-      return output(lines([`import math`, ``, `print(round(math.pi, ${k}))`, `print(math.floor(math.pi * ${r}))`]), `${pyFloat(Number(Math.PI.toFixed(k)))}\n${Math.floor(Math.PI * r)}`, {
-        explanation: `math.pi is π to about 16 digits, 3.14159265…. Rounded to ${k} ${k === 1 ? "place" : "places"} it is ${pyFloat(Number(Math.PI.toFixed(k)))}. π × ${r} is about ${(Math.PI * r).toFixed(2)}, and math.floor rounds it down to ${Math.floor(Math.PI * r)}.`,
-        hints: ["π is 3.14159265…", "math.floor rounds down to a whole number."],
-      });
+      return output(
+        lines([`import math`, ``, `print(round(math.pi, ${k}))`, `print(math.floor(math.pi * ${r}))`]),
+        `${pyFloat(Number(Math.PI.toFixed(k)))}\n${Math.floor(Math.PI * r)}`,
+        {
+          explanation: `math.pi is π to about 16 digits, 3.14159265…. Rounded to ${k} ${k === 1 ? "place" : "places"} it is ${pyFloat(Number(Math.PI.toFixed(k)))}. π × ${r} is about ${(Math.PI * r).toFixed(2)}, and math.floor rounds it down to ${Math.floor(Math.PI * r)}.`,
+          hints: ["π is 3.14159265…", "math.floor rounds down to a whole number."],
+        },
+      );
     },
   }),
   slow({
@@ -332,12 +399,15 @@ const more: Generator[] = [
     make(rng) {
       const n = rng.int(2, 255);
       const m = rng.int(10, 4095);
-      const { code, out } = run(rng.shuffle([
-        { code: `bin(${n})`, out: `0b${n.toString(2)}` },
-        { code: `hex(${m})`, out: `0x${m.toString(16)}` },
-      ]));
+      const { code, out } = run(
+        rng.shuffle([
+          { code: `bin(${n})`, out: `0b${n.toString(2)}` },
+          { code: `hex(${m})`, out: `0x${m.toString(16)}` },
+        ]),
+      );
       return output(code, out, {
-        explanation: "bin gives the number in binary and hex in hex, both as text with a prefix: 0b for binary, 0x for hex. Hex digits above 9 are small letters.",
+        explanation:
+          "bin gives the number in binary and hex in hex, both as text with a prefix: 0b for binary, 0x for hex. Hex digits above 9 are small letters.",
         hints: ["Write the number as a sum of powers of 2, or of 16.", "Remember the prefix."],
       });
     },
@@ -349,13 +419,18 @@ const more: Generator[] = [
     make(rng) {
       const bits = rng.int(5, 255).toString(2);
       const hx = rng.int(16, 4095).toString(16);
-      const { code, out } = run(rng.shuffle([
-        { code: `int("${bits}", 2)`, out: String(Number.parseInt(bits, 2)) },
-        { code: `int("${hx}", 16)`, out: String(Number.parseInt(hx, 16)) },
-      ]));
+      const { code, out } = run(
+        rng.shuffle([
+          { code: `int("${bits}", 2)`, out: String(Number.parseInt(bits, 2)) },
+          { code: `int("${hx}", 16)`, out: String(Number.parseInt(hx, 16)) },
+        ]),
+      );
       return output(code, out, {
         explanation: `int(text, base) reads text written in that base. ${bits} in binary is ${Number.parseInt(bits, 2)}, and ${hx} in hex is ${Number.parseInt(hx, 16)}.`,
-        hints: ["Each binary place is worth twice the one to its right.", "Each hex place is worth 16 times the one to its right."],
+        hints: [
+          "Each binary place is worth twice the one to its right.",
+          "Each hex place is worth 16 times the one to its right.",
+        ],
       });
     },
   }),
@@ -367,10 +442,15 @@ const more: Generator[] = [
       const n = rng.int(2, 63);
       const m = rng.int(16, 255);
       const k = rng.int(0, 9);
-      return output(lines([`print(f"{${n}:b}")`, `print(f"{${m}:x}")`, `print(f"{${k}:02d}")`]), `${n.toString(2)}\n${m.toString(16)}\n${String(k).padStart(2, "0")}`, {
-        explanation: "In an f-string, :b shows a number in binary and :x in hex, with no prefix. :02d shows a whole number with at least two digits, padding with a zero.",
-        hints: [":b and :x leave out the 0b and 0x.", ":02d pads to two digits with zeros."],
-      });
+      return output(
+        lines([`print(f"{${n}:b}")`, `print(f"{${m}:x}")`, `print(f"{${k}:02d}")`]),
+        `${n.toString(2)}\n${m.toString(16)}\n${String(k).padStart(2, "0")}`,
+        {
+          explanation:
+            "In an f-string, :b shows a number in binary and :x in hex, with no prefix. :02d shows a whole number with at least two digits, padding with a zero.",
+          hints: [":b and :x leave out the 0b and 0x.", ":02d pads to two digits with zeros."],
+        },
+      );
     },
   }),
   quick({
@@ -381,10 +461,14 @@ const more: Generator[] = [
       const n = rng.int(1, 127);
       const m = rng.int(0, 15);
       const w = rng.pick([4, 8, 12]);
-      return output(lines([`print(f"{${n}:0${w}b}")`, `print(f"{${m}:02x}")`]), `${n.toString(2).padStart(w, "0")}\n${hex2(m)}`, {
-        explanation: `:0${w}b writes ${n} in binary, padded with zeros on the left to ${w} digits. :02x writes ${m} in hex as at least two digits.`,
-        hints: ["Write the number in binary first.", "Then add zeros on the left until it is wide enough."],
-      });
+      return output(
+        lines([`print(f"{${n}:0${w}b}")`, `print(f"{${m}:02x}")`]),
+        `${n.toString(2).padStart(w, "0")}\n${hex2(m)}`,
+        {
+          explanation: `:0${w}b writes ${n} in binary, padded with zeros on the left to ${w} digits. :02x writes ${m} in hex as at least two digits.`,
+          hints: ["Write the number in binary first.", "Then add zeros on the left until it is wide enough."],
+        },
+      );
     },
   }),
   quick({
@@ -408,10 +492,15 @@ const more: Generator[] = [
     slot: "pp-bases",
     make(rng) {
       const [r, g, b] = [rng.int(0, 255), rng.int(0, 255), rng.int(0, 255)];
-      return output(lines([`red = ${r}`, `green = ${g}`, `blue = ${b}`, `print(f"#{red:02x}{green:02x}{blue:02x}")`]), `#${hex2(r)}${hex2(g)}${hex2(b)}`, {
-        explanation: `Each byte, from 0 to 255, is two hex digits: ${r} is ${hex2(r)}, ${g} is ${hex2(g)} and ${b} is ${hex2(b)}. Together they make the web colour code.`,
-        hints: ["How many 16s fit into each number, and what is left?", "Digits above 9 are the letters a to f."],
-      }, "This program prints a web colour code. What does it print?");
+      return output(
+        lines([`red = ${r}`, `green = ${g}`, `blue = ${b}`, `print(f"#{red:02x}{green:02x}{blue:02x}")`]),
+        `#${hex2(r)}${hex2(g)}${hex2(b)}`,
+        {
+          explanation: `Each byte, from 0 to 255, is two hex digits: ${r} is ${hex2(r)}, ${g} is ${hex2(g)} and ${b} is ${hex2(b)}. Together they make the web colour code.`,
+          hints: ["How many 16s fit into each number, and what is left?", "Digits above 9 are the letters a to f."],
+        },
+        "This program prints a web colour code. What does it print?",
+      );
     },
   }),
   short({
@@ -422,10 +511,14 @@ const more: Generator[] = [
     make(rng) {
       const n = rng.int(5, 200);
       const m = rng.int(20, 999);
-      return output(lines([`a = bin(${n})`, `b = int(a, 2)`, `c = hex(${m})`, `print(a, b + 1, c)`]), `0b${n.toString(2)} ${n + 1} 0x${m.toString(16)}`, {
-        explanation: `a is the text 0b${n.toString(2)}. int reads it back as ${n}, prefix and all, so b + 1 is ${n + 1}. hex gives 0x${m.toString(16)}.`,
-        hints: ["Is a text or a number?", "int(text, 2) undoes bin."],
-      });
+      return output(
+        lines([`a = bin(${n})`, `b = int(a, 2)`, `c = hex(${m})`, `print(a, b + 1, c)`]),
+        `0b${n.toString(2)} ${n + 1} 0x${m.toString(16)}`,
+        {
+          explanation: `a is the text 0b${n.toString(2)}. int reads it back as ${n}, prefix and all, so b + 1 is ${n + 1}. hex gives 0x${m.toString(16)}.`,
+          hints: ["Is a text or a number?", "int(text, 2) undoes bin."],
+        },
+      );
     },
   }),
   slow({
@@ -477,7 +570,10 @@ const more: Generator[] = [
         code: lines([`a = int("${x.toString(16)}", 16)`, `b = int("${y.toString(16)}", 16)`, `total = a + b`]),
         run: { value: "total" },
         explanation: `${x.toString(16)} in hex is ${x} and ${y.toString(16)} is ${y}, so total is ${x + y}.`,
-        hints: ["Read each hex number: the left digit is worth 16s.", "a and b are ordinary numbers once int has read them."],
+        hints: [
+          "Read each hex number: the left digit is worth 16s.",
+          "a and b are ordinary numbers once int has read them.",
+        ],
       });
     },
   }),

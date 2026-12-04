@@ -20,7 +20,10 @@ test.describe("maths rendering", () => {
     await expect(page.locator(".tex-block math").first()).toHaveAttribute("display", "block");
     // KaTeX itself never ships to the browser.
     const scripts = await page.evaluate(() =>
-      performance.getEntriesByType("resource").map((entry) => entry.name).filter((name) => name.endsWith(".js")),
+      performance
+        .getEntriesByType("resource")
+        .map((entry) => entry.name)
+        .filter((name) => name.endsWith(".js")),
     );
     for (const url of scripts) {
       const body = await (await page.request.get(url)).text();

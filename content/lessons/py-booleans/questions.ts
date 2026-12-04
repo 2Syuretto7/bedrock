@@ -27,7 +27,8 @@ False
 <class 'bool'>`,
     },
     wrong: ["True\nFalse\nFalse\n<class 'bool'>", "True\nTrue\nTrue\n<class 'bool'>", "True\nTrue\nFalse\nbool"],
-    explanation: "3 is less than 5. 7 and 7.0 are the same number, so == is True even though one is an int and one a float. 2 * 5 is 10, so 10 != 10 is False. Every comparison gives a value of type bool.",
+    explanation:
+      "3 is less than 5. 7 and 7.0 are the same number, so == is True even though one is an int and one a float. 2 * 5 is 10, so 10 != 10 is False. Every comparison gives a value of type bool.",
     hints: ["== compares numbers by value, whatever their type.", "Work out 2 * 5 before comparing."],
   }),
   written({
@@ -46,7 +47,8 @@ print(n % 2 == 0, n % 2 == 1)
 `,
     },
     key: { kind: "choice", correct: 0, options: 4 },
-    explanation: "17 % 2 is the remainder on dividing 17 by 2, which is 1. So n % 2 == 0 is False and n % 2 == 1 is True: 17 is odd. A comparison prints as True or False, never as 1 or 0.",
+    explanation:
+      "17 % 2 is the remainder on dividing 17 by 2, which is 1. So n % 2 == 0 is False and n % 2 == 1 is True: 17 is odd. A comparison prints as True or False, never as 1 or 0.",
     hints: ["Work out 17 % 2 first.", "Then compare it with 0, and with 1."],
     run: "stdout",
   }),
@@ -73,7 +75,8 @@ True
 True
 False`,
     },
-    explanation: "Strings compare character by character, by code point. a comes before b. Every capital comes before every small letter, so \"Zebra\" < \"apple\". As text, \"10\" starts with 1, which comes before 9. And a capital C is a different character from c.",
+    explanation:
+      'Strings compare character by character, by code point. a comes before b. Every capital comes before every small letter, so "Zebra" < "apple". As text, "10" starts with 1, which comes before 9. And a capital C is a different character from c.',
     hints: [
       "Compare the first characters; move on only if they are the same.",
       "Capitals come before small letters, and digits before both.",
@@ -89,19 +92,15 @@ False`,
     prompt: "What happens when this runs?",
     question: {
       kind: "choice",
-      options: [
-        "It prints `True`",
-        "It prints `False`",
-        "It stops with `TypeError`",
-        "It stops with `ValueError`",
-      ],
+      options: ["It prints `True`", "It prints `False`", "It stops with `TypeError`", "It stops with `ValueError`"],
       code: `age = "17"
 print(age < 18)
 `,
     },
     key: { kind: "choice", correct: 2, options: 4 },
-    explanation: "age holds the text \"17\", not a number, and Python will not order text against a number: < between a str and an int stops with TypeError. Convert first, with int(age) < 18.",
-    hints: ["What type is the value \"17\"?", "Can text be ordered against a number?"],
+    explanation:
+      'age holds the text "17", not a number, and Python will not order text against a number: < between a str and an int stops with TypeError. Convert first, with int(age) < 18.',
+    hints: ['What type is the value "17"?', "Can text be ordered against a number?"],
     run: "error",
   }),
   written({
@@ -130,7 +129,8 @@ False
 True`,
     },
     wrong: ["True\nTrue\nFalse\nFalse", "False\nTrue\nFalse\nFalse", "False\nFalse\nFalse\nTrue"],
-    explanation: "and is True only when both sides are. or is True when at least one side is. not flips a value. ready and checked is False, so not of it is True.",
+    explanation:
+      "and is True only when both sides are. or is True when at least one side is. not flips a value. ready and checked is False, so not of it is True.",
     hints: ["and needs both; or needs one.", "Work out the bracket before the not."],
   }),
   written({
@@ -156,7 +156,8 @@ False
 False`,
     },
     wrong: ["True\nTrue\nFalse", "True\nFalse\nTrue", "False\nFalse\nFalse"],
-    explanation: "10 <= x < 20 means 10 <= x and x < 20, both true for 15. 15 is neither below 10 nor above 20, so the or is False. 15 % 4 is 3, not 0, so the last and is False.",
+    explanation:
+      "10 <= x < 20 means 10 <= x and x < 20, both true for 15. 15 is neither below 10 nor above 20, so the or is False. 15 % 4 is 3, not 0, so the last and is False.",
     hints: ["A chain of comparisons is true only if every link is.", "Work out 15 % 4."],
   }),
   written({
@@ -174,7 +175,8 @@ False`,
 `,
     },
     key: { kind: "output", expected: "True" },
-    explanation: "and is done before or, as × is done before +. So this is True or (False and False), which is True or False, which is True. Reading left to right would give (True or False) and False, which is False: brackets make your meaning plain.",
+    explanation:
+      "and is done before or, as × is done before +. So this is True or (False and False), which is True or False, which is True. Reading left to right would give (True or False) and False, which is False: brackets make your meaning plain.",
     hints: ["Which is done first, and or or?", "Put brackets round the part done first."],
   }),
   written({
@@ -193,7 +195,8 @@ print(count != 0 and 100 / count > 5)
 `,
     },
     key: { kind: "word", expected: "False" },
-    explanation: "count != 0 is False, and False and anything is False, so Python never works out the right-hand side. The division by zero never happens. Putting the guard first is a common, deliberate pattern.",
+    explanation:
+      "count != 0 is False, and False and anything is False, so Python never works out the right-hand side. The division by zero never happens. Putting the guard first is a common, deliberate pattern.",
     hints: ["What is count != 0?", "Does Python need to look at the right-hand side?"],
     run: "stdout",
   }),
@@ -216,7 +219,8 @@ print((3 > 2) + (5 > 1) + (2 > 9))
       expected: `1 0
 2`,
     },
-    explanation: "A bool is a kind of int: True counts as 1 and False as 0. Adding three comparisons counts how many are true, here 3 > 2 and 5 > 1, so 2.",
+    explanation:
+      "A bool is a kind of int: True counts as 1 and False as 0. Adding three comparisons counts how many are true, here 3 > 2 and 5 > 1, so 2.",
     hints: ["True counts as 1 and False as 0.", "Work out each comparison, then add."],
   }),
   written({
@@ -251,10 +255,7 @@ age = 18
 can_vote = age >= 18
 print(can_vote)
 `,
-    hints: [
-      "Is 18 greater than 18?",
-      "Which comparison also allows the two sides to be equal?",
-    ],
+    hints: ["Is 18 greater than 18?", "Which comparison also allows the two sides to be equal?"],
   }),
   written({
     id: "bo-write-leap",

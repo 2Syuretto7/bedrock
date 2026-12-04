@@ -15,13 +15,35 @@ import { aiUsage, conceptState, itemInstances, problemReports, variantBatches, v
 import { checkAnswer } from "@/engine/assess/answers";
 import { asChoiceFor } from "@/engine/learn/choices";
 import { itemFingerprint } from "@/engine/learn/fingerprint";
-import { isCode, isTimed, isWritten, type BankItem, type BankTemplate, type QuickItem, type WrittenItem } from "@/engine/learn/items";
+import {
+  isCode,
+  isTimed,
+  isWritten,
+  type BankItem,
+  type BankTemplate,
+  type QuickItem,
+  type WrittenItem,
+} from "@/engine/learn/items";
 import { seeded } from "@/engine/review/random";
 import { ROUTES } from "@/lib/ai/models";
 import { buildGraph } from "@/lib/learn/graph";
-import { createPracticeSet, readSet, reportProblem, serve, startItem, type AppDb, type PoolVariant } from "@/lib/learn/store";
+import {
+  createPracticeSet,
+  readSet,
+  reportProblem,
+  serve,
+  startItem,
+  type AppDb,
+  type PoolVariant,
+} from "@/lib/learn/store";
 import { demand, MAX_PER_NIGHT, PER_TEMPLATE, runNightly } from "@/lib/variants/nightly";
-import { PROOF_CHECK_INSTRUCTIONS, SOLVER_INSTRUCTIONS, WRITER_INSTRUCTIONS, questionBlock, templateBlock } from "@/lib/variants/prompts";
+import {
+  PROOF_CHECK_INSTRUCTIONS,
+  SOLVER_INSTRUCTIONS,
+  WRITER_INSTRUCTIONS,
+  questionBlock,
+  templateBlock,
+} from "@/lib/variants/prompts";
 import { agrees, similarity, toVariant, tooClose } from "@/lib/variants/variant";
 import { FakeBatches, type Outcome, type SentRequest } from "./support/fake-batches";
 import { freshDatabase } from "./support/pglite";
@@ -81,12 +103,18 @@ describe("a variant as written", () => {
     if (typeof chose === "string") throw new Error(chose);
     expect(quick(chose).key).toEqual({ kind: "choice", correct: n - 1, options: n });
     // The same number of options, each different, and the right one in range.
-    expect(toVariant(choice.item, { prompt: `${story}?`, options: options.slice(1), correct: 0, hints: ["x"], explanation: "y".repeat(30) })).toBe(
-      "It has a different number of options.",
-    );
-    expect(toVariant(choice.item, { prompt: `${story}?`, options, correct: n, hints: ["x"], explanation: "y".repeat(30) })).toBe(
-      "Its correct option is out of range.",
-    );
+    expect(
+      toVariant(choice.item, {
+        prompt: `${story}?`,
+        options: options.slice(1),
+        correct: 0,
+        hints: ["x"],
+        explanation: "y".repeat(30),
+      }),
+    ).toBe("It has a different number of options.");
+    expect(
+      toVariant(choice.item, { prompt: `${story}?`, options, correct: n, hints: ["x"], explanation: "y".repeat(30) }),
+    ).toBe("Its correct option is out of range.");
 
     const expression = fixedOf(kindIs("expression"));
     const exp = toVariant(expression.item, {
@@ -101,22 +129,39 @@ describe("a variant as written", () => {
 
   it("keeps hints and explanations plain, and the maths in a question closed", () => {
     const number = fixedOf(kindIs("number", false)).item;
-    const base = { prompt: `A question of fair length?`, hints: ["Think."], explanation: "A long enough explanation of it.", value: 1 };
+    const base = {
+      prompt: `A question of fair length?`,
+      hints: ["Think."],
+      explanation: "A long enough explanation of it.",
+      value: 1,
+    };
     expect(toVariant(number, { ...base, hints: ["Use $x$."] })).toBe("A hint uses maths markup.");
-    expect(toVariant(number, { ...base, explanation: "Since \\frac{1}{2} is a half, it follows." })).toBe("The explanation uses maths markup.");
+    expect(toVariant(number, { ...base, explanation: "Since \\frac{1}{2} is a half, it follows." })).toBe(
+      "The explanation uses maths markup.",
+    );
     expect(toVariant(number, { ...base, prompt: "What is $2 + 3?" })).toBe("The maths in the question is not closed.");
     expect(toVariant(number, { ...base, value: "five" })).toBe("The answer is not a number.");
-    expect(toVariant(number, { ...base, hints: ["a", "b", "c", "d", "e"] })).toBe("It has more hints than the template.");
-    const output = fixedOf(kindIs("output", true)).item;
-    expect(toVariant(output, { prompt: "What does it print?", code: " ", expected: "1", hints: ["x"], explanation: "It prints the number one." })).toBe(
-      "The code is missing.",
+    expect(toVariant(number, { ...base, hints: ["a", "b", "c", "d", "e"] })).toBe(
+      "It has more hints than the template.",
     );
+    const output = fixedOf(kindIs("output", true)).item;
+    expect(
+      toVariant(output, {
+        prompt: "What does it print?",
+        code: " ",
+        expected: "1",
+        hints: ["x"],
+        explanation: "It prints the number one.",
+      }),
+    ).toBe("The code is missing.");
   });
 
   it("gives a proof its own marking guides, and no anchors for the grader to see", () => {
     const proof = fixedOf((t) => !!t.proof);
     const item = proof.item as WrittenItem;
-    const guides = Object.fromEntries(item.rubric.map((r) => [r.criterion, `Full marks on ${r.criterion}: every step named.`]));
+    const guides = Object.fromEntries(
+      item.rubric.map((r) => [r.criterion, `Full marks on ${r.criterion}: every step named.`]),
+    );
     const made = toVariant(item, {
       prompt: "Prove that the sum of two odd numbers is even.",
       solution: "Let the numbers be $2a + 1$ and $2b + 1$. Their sum is $2(a + b + 1)$, which is even.",
@@ -132,9 +177,9 @@ describe("a variant as written", () => {
     expect(written.rubric.map((r) => r.criterion)).toEqual(item.rubric.map((r) => r.criterion));
     expect(written.rubric[0].guide).toContain("every step named");
     expect(written.rubric[0].concepts).toEqual(item.rubric[0].concepts);
-    expect(toVariant(item, { prompt: "Prove something true.", solution: "Short.", hints: ["h"], guides, alternatives: [] })).toBe(
-      "The model proof is missing.",
-    );
+    expect(
+      toVariant(item, { prompt: "Prove something true.", solution: "Short.", hints: ["h"], guides, alternatives: [] }),
+    ).toBe("The model proof is missing.");
     // Code questions are checked by their tests, which the night cannot run.
     expect(toVariant(fixedOf((_, i) => isCode(i)).item, {})).toMatch(/tests/);
   });
@@ -151,14 +196,26 @@ describe("the independent check", () => {
   it("agrees only when it reaches the variant's own answer, marked as the learner's would be", () => {
     const number = { ...quick(fixedOf(kindIs("number", false)).item), key: { kind: "number" as const, value: 12 } };
     expect(agrees(number, { working: "w", value: 12 }).ok).toBe(true);
-    expect(agrees(number, { working: "w", value: 13 })).toEqual({ ok: false, why: "The independent solution gave 13." });
-    const output = { ...quick(fixedOf(kindIs("output", true)).item), key: { kind: "output" as const, expected: "a\nb" } };
+    expect(agrees(number, { working: "w", value: 13 })).toEqual({
+      ok: false,
+      why: "The independent solution gave 13.",
+    });
+    const output = {
+      ...quick(fixedOf(kindIs("output", true)).item),
+      key: { kind: "output" as const, expected: "a\nb" },
+    };
     expect(agrees(output, { working: "w", printed: "a  \nb\n" }).ok).toBe(true);
     expect(agrees(output, { working: "w", printed: "a b" }).ok).toBe(false);
-    const choice = { ...quick(fixedOf(kindIs("choice")).item), key: { kind: "choice" as const, correct: 1, options: 3 } };
+    const choice = {
+      ...quick(fixedOf(kindIs("choice")).item),
+      key: { kind: "choice" as const, correct: 1, options: 3 },
+    };
     expect(agrees(choice, { working: "w", chosen: 1 }).ok).toBe(true);
     expect(agrees(choice, { working: "w", chosen: 0 }).why).toBe("The independent solution gave option 0.");
-    const expression = { ...quick(fixedOf(kindIs("expression")).item), key: { kind: "expression" as const, expected: "4x+8" } };
+    const expression = {
+      ...quick(fixedOf(kindIs("expression")).item),
+      key: { kind: "expression" as const, expected: "4x+8" },
+    };
     expect(agrees(expression, { working: "w", answer_latex: "8+4x" }).ok).toBe(true);
     expect(agrees(expression, { working: "w", answer_latex: "4x+6" }).ok).toBe(false);
     const proof = fixedOf((t) => !!t.proof).item;
@@ -219,7 +276,11 @@ describe("the night", () => {
     const item = asWritten(template);
     const prompt = `${STORIES[n]}. Question ${template.id}, take ${n + 1}: what follows?`;
     written.set(prompt, { templateId: template.id, n });
-    const base = { prompt, hints: ["Take it one step at a time."], explanation: "Work through it in order, and the answer follows." };
+    const base = {
+      prompt,
+      hints: ["Take it one step at a time."],
+      explanation: "Work through it in order, and the answer follows.",
+    };
     if (isWritten(item)) {
       return {
         prompt,
@@ -236,11 +297,20 @@ describe("the night", () => {
       case "expression":
         return { ...base, expected: `${n + 2}x+${n + 3}` };
       case "choice":
-        return { ...base, options: (q.question as { options: string[] }).options.map((_, i) => `Take ${n + 1}, choice ${i}`), correct: 0 };
+        return {
+          ...base,
+          options: (q.question as { options: string[] }).options.map((_, i) => `Take ${n + 1}, choice ${i}`),
+          correct: 0,
+        };
       case "output":
         return { ...base, code: `print(${n})`, expected: String(n) };
       case "word":
-        return { ...base, ...("code" in q.question ? { code: `print(${n})` } : {}), expected: `Take${n + 1}Error`, accept: [] };
+        return {
+          ...base,
+          ...("code" in q.question ? { code: `print(${n})` } : {}),
+          expected: `Take${n + 1}Error`,
+          accept: [],
+        };
     }
   }
 
@@ -255,7 +325,8 @@ describe("the night", () => {
       const template = byId.get(id)!;
       const n = [...written.values()].filter((w) => w.templateId === id).length;
       // Among the first night's work: one near copy of its template, and one failure.
-      if (id === writable[0].id && n === 1) return { json: { ...writerOutput(template, n), prompt: asWritten(template).prompt } };
+      if (id === writable[0].id && n === 1)
+        return { json: { ...writerOutput(template, n), prompt: asWritten(template).prompt } };
       if (id === writable[1].id && n === 1) return { error: "Overloaded" };
       return { json: writerOutput(template, n) };
     }
@@ -263,7 +334,9 @@ describe("the night", () => {
     const right = !disagreeWith.has(made.templateId);
     const item = asWritten(byId.get(made.templateId)!);
     if (system === PROOF_CHECK_INSTRUCTIONS) {
-      return { json: { reason: right ? "Sound." : "Step 2 does not follow.", statement_true: true, solution_valid: right } };
+      return {
+        json: { reason: right ? "Sound." : "Step 2 does not follow.", statement_true: true, solution_valid: right },
+      };
     }
     expect(system).toBe(SOLVER_INSTRUCTIONS);
     expect(content).not.toContain("Work through it in order");
@@ -345,7 +418,9 @@ describe("the night", () => {
     api.end(api.batches[0].id);
     disagreeWith.add(writable[2].id);
     const report = await runNightly(deps());
-    expect(report.collected).toEqual([{ batchId: api.batches[0].id, phase: "generate", accepted: writable.length * 2 - 2, rejected: 2 }]);
+    expect(report.collected).toEqual([
+      { batchId: api.batches[0].id, phase: "generate", accepted: writable.length * 2 - 2, rejected: 2 },
+    ]);
     const waiting = await db.select().from(variants);
     expect(waiting).toHaveLength(writable.length * 2 - 2);
     expect(waiting.every((v) => v.status === "unverified" && v.verifyBatchId === api.batches[1].id)).toBe(true);
@@ -384,7 +459,10 @@ describe("serving a variant", () => {
     const made = { ...item, prompt } as BankItem;
     return { id, templateId: template.id, item: made, fingerprint: itemFingerprint(made) };
   };
-  const pool = [v("a", "A first fresh version of the question, about tulips."), v("b", "A second fresh version, about marbles.")];
+  const pool = [
+    v("a", "A first fresh version of the question, about tulips."),
+    v("b", "A second fresh version, about marbles."),
+  ];
   /** A quick question as it is served: a choice of four, made from the typed question as written (engine/learn/choices.ts). */
   const shown = (i: BankItem) => asChoiceFor(i, itemFingerprint(i));
 
@@ -404,10 +482,20 @@ describe("serving a variant", () => {
     try {
       const graph = buildGraph();
       // A bank of this one question, so each set serves it.
-      const deps = { itemsByConcept: new Map([[template.concept, [template]]]), typical: graph.typical, random: () => 0.5 };
+      const deps = {
+        itemsByConcept: new Map([[template.concept, [template]]]),
+        typical: graph.typical,
+        random: () => 0.5,
+      };
       const lessonId = Object.entries(BANKS).find(([, ts]) => ts.includes(template))![0];
-      const request = { context: "review" as const, purpose: "deepen" as const, lessonId, conceptIds: [template.concept] };
-      const servedIn = async (setId: string | null) => (await readSet(db, setId!))!.items.find((i) => i.templateId === template.id)!;
+      const request = {
+        context: "review" as const,
+        purpose: "deepen" as const,
+        lessonId,
+        conceptIds: [template.concept],
+      };
+      const servedIn = async (setId: string | null) =>
+        (await readSet(db, setId!))!.items.find((i) => i.templateId === template.id)!;
 
       // Met once, as written.
       expect((await servedIn(await createPracticeSet(db, request, deps))).item).toEqual(shown(item));
@@ -425,19 +513,28 @@ describe("serving a variant", () => {
       const [ready] = await db.insert(variants).values(row).returning();
       // A variant of an older version of the question is never served.
       const stale = { ...made, prompt: "An old version of the question, about a potter's bowls." } as BankItem;
-      await db.insert(variants).values({ ...row, item: stale, fingerprint: itemFingerprint(stale), templateVersion: "0" });
+      await db
+        .insert(variants)
+        .values({ ...row, item: stale, fingerprint: itemFingerprint(stale), templateVersion: "0" });
 
       // Then fresh, as the checked variant, once.
       const served = await servedIn(await createPracticeSet(db, request, deps));
       expect(served.item).toEqual(shown(made));
-      const [instance] = await db.select().from(itemInstances).where(eq(itemInstances.id, Number(served.instanceId)));
+      const [instance] = await db
+        .select()
+        .from(itemInstances)
+        .where(eq(itemInstances.id, Number(served.instanceId)));
       expect(instance.variantId).toBe(ready.id);
-      expect((await db.select().from(variants).where(eq(variants.id, ready.id)))[0]).toMatchObject({ status: "served" });
+      expect((await db.select().from(variants).where(eq(variants.id, ready.id)))[0]).toMatchObject({
+        status: "served",
+      });
 
       // Reported as a problem, the variant is retired for good, and the report keeps it. A timed question is started first, as it must be to be seen.
       if (isTimed(served)) await startItem(db, served.instanceId);
       await reportProblem(db, served.instanceId, "The numbers do not add up.");
-      expect((await db.select().from(variants).where(eq(variants.id, ready.id)))[0]).toMatchObject({ status: "retired" });
+      expect((await db.select().from(variants).where(eq(variants.id, ready.id)))[0]).toMatchObject({
+        status: "retired",
+      });
       const [report] = await db.select().from(problemReports);
       expect(report.variantId).toBe(ready.id);
 

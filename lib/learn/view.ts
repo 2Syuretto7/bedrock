@@ -46,7 +46,8 @@ const isReplaced = (i: SetItemState, items: SetItemState[]) =>
 export function answerMarkdown(item: BankItem): string {
   if (isCode(item) || isWritten(item)) return "";
   // A choice made from a typed question: its answer as written, a number, a formula or what the code prints.
-  if (item.typed) return answerMarkdown({ ...item, question: item.typed.question, key: item.typed.key, typed: undefined });
+  if (item.typed)
+    return answerMarkdown({ ...item, question: item.typed.question, key: item.typed.key, typed: undefined });
   const key = item.key;
   switch (key.kind) {
     case "number":
@@ -78,7 +79,9 @@ export function publicQuestion(item: BankItem): BankQuestion {
 
 /** A choice's options, typeset: text with `code`, $maths$, or printed output as a block; each with a plain name. */
 export function choicesOf(item: BankItem): ChoiceView[] | null {
-  return item.question.kind === "choice" ? item.question.options.map((o) => ({ html: renderInline(o), label: plainOption(o) })) : null;
+  return item.question.kind === "choice"
+    ? item.question.options.map((o) => ({ html: renderInline(o), label: plainOption(o) }))
+    : null;
 }
 
 /**
@@ -269,10 +272,17 @@ export async function lessonPractice(db: AppDb, lessonId: string, now = new Date
   const labels = pageLabels(lessonId, set.items);
   const ordered = [...reviewItems, ...own];
   const freshFor = new Map(
-    ordered.flatMap((i) => (i.replaces ? [[i.replaces, { instanceId: i.instanceId, label: labels.get(i.instanceId)! }] as const] : [])),
+    ordered.flatMap((i) =>
+      i.replaces ? [[i.replaces, { instanceId: i.instanceId, label: labels.get(i.instanceId)! }] as const] : [],
+    ),
   );
   const viewOf = (item: SetItemState) =>
-    questionView(item, { label: labels.get(item.instanceId)!, closed, freshOne: freshFor.get(item.instanceId) ?? null, now });
+    questionView(item, {
+      label: labels.get(item.instanceId)!,
+      closed,
+      freshOne: freshFor.get(item.instanceId) ?? null,
+      now,
+    });
   const reviews = reviewItems.map(viewOf);
   const views = own.map(viewOf);
   const bySlot: Record<string, QuestionView[]> = {};

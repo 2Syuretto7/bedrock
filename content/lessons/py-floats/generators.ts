@@ -57,7 +57,10 @@ const templates: Generator[] = [
         key: { kind: "output", expected: lines.map((l) => l.out).join("\n") },
         explanation:
           "Tenths are not exact in binary, so each is stored slightly off, and the sum may land on a float that prints with a long tail. Halves and quarters are exact, so their sums print cleanly. Python prints the shortest decimal that reads back as the same float.",
-        hints: [`Is 0.${a} stored exactly? Is 0.${c}?`, "A sum of slightly-off tenths need not land on the float nearest the true answer."],
+        hints: [
+          `Is 0.${a} stored exactly? Is 0.${c}?`,
+          "A sum of slightly-off tenths need not land on the float nearest the true answer.",
+        ],
       };
     },
   },
@@ -81,18 +84,26 @@ const templates: Generator[] = [
       const x = Number(`0.${a}`) + Number(`0.${b}`);
       const literal = String(total);
       const equal = x === Number(literal);
-      const lines = rng.shuffle([
-        { code: `print(x == ${literal})`, out: py(equal) },
-        { code: `print(math.isclose(x, ${literal}))`, out: "True" },
-        { code: `print(math.isclose(x - ${literal}, 0))`, out: py(equal) },
-        { code: `print(math.isclose(x - ${literal}, 0, abs_tol=1e-12))`, out: "True" },
-      ]).slice(0, 3);
+      const lines = rng
+        .shuffle([
+          { code: `print(x == ${literal})`, out: py(equal) },
+          { code: `print(math.isclose(x, ${literal}))`, out: "True" },
+          { code: `print(math.isclose(x - ${literal}, 0))`, out: py(equal) },
+          { code: `print(math.isclose(x - ${literal}, 0, abs_tol=1e-12))`, out: "True" },
+        ])
+        .slice(0, 3);
       return {
         prompt: "What does this program print?",
-        question: { kind: "output", code: `import math\n\nx = 0.${a} + 0.${b}\n${lines.map((l) => l.code).join("\n")}\n` },
+        question: {
+          kind: "output",
+          code: `import math\n\nx = 0.${a} + 0.${b}\n${lines.map((l) => l.code).join("\n")}\n`,
+        },
         key: { kind: "output", expected: lines.map((l) => l.out).join("\n") },
         explanation: `As a float, 0.${a} + 0.${b} is ${pyFloat(x)}, which ${equal ? "happens to be" : "is not"} exactly the float ${literal}. math.isclose allows a relative difference of a billionth, so it says True. Near 0 a relative tolerance is no help, because a billionth of 0 is 0: comparing with 0 needs abs_tol.`,
-        hints: [`What is 0.${a} + 0.${b} as a float?`, "math.isclose(a, 0) is True only when a is exactly 0, unless abs_tol is given."],
+        hints: [
+          `What is 0.${a} + 0.${b} as a float?`,
+          "math.isclose(a, 0) is True only when a is exactly 0, unless abs_tol is given.",
+        ],
       };
     },
   },
@@ -110,21 +121,28 @@ const templates: Generator[] = [
       const k = rng.int(2, 6);
       const [p, q] = [rng.int(1, 8), rng.int(2, 9)];
       const op = rng.pick(["+", "-", "*"] as const);
-      const [num, den] =
-        op === "+" ? [a * d + c * b, b * d] : op === "-" ? [a * d - c * b, b * d] : [a * c, b * d];
+      const [num, den] = op === "+" ? [a * d + c * b, b * d] : op === "-" ? [a * d - c * b, b * d] : [a * c, b * d];
       const power = rng.int(55, 70);
-      const lines = rng.shuffle([
-        { code: `print(Fraction(${a}, ${b}) ${op} Fraction(${c}, ${d}))`, out: fractionText(num, den) },
-        { code: `print(Fraction(${p * k}, ${q * k}))`, out: fractionText(p, q) },
-        { code: `print(2 ** ${power} + 1)`, out: String(BigInt(2) ** BigInt(power) + BigInt(1)) },
-      ]).slice(0, 2);
+      const lines = rng
+        .shuffle([
+          { code: `print(Fraction(${a}, ${b}) ${op} Fraction(${c}, ${d}))`, out: fractionText(num, den) },
+          { code: `print(Fraction(${p * k}, ${q * k}))`, out: fractionText(p, q) },
+          { code: `print(2 ** ${power} + 1)`, out: String(BigInt(2) ** BigInt(power) + BigInt(1)) },
+        ])
+        .slice(0, 2);
       return {
         prompt: "What does this program print?",
-        question: { kind: "output", code: `from fractions import Fraction\n\n${lines.map((l) => l.code).join("\n")}\n` },
+        question: {
+          kind: "output",
+          code: `from fractions import Fraction\n\n${lines.map((l) => l.code).join("\n")}\n`,
+        },
         key: { kind: "output", expected: lines.map((l) => l.out).join("\n") },
         explanation:
           "A Fraction keeps an exact numerator and denominator, always in simplest form, and prints as p/q, or as a whole number when the denominator is 1. An int is exact at any size: Python keeps every digit.",
-        hints: ["Work the fraction out exactly, as on paper, then simplify.", "An int never loses digits, however large."],
+        hints: [
+          "Work the fraction out exactly, as on paper, then simplify.",
+          "An int never loses digits, however large.",
+        ],
       };
     },
   },
@@ -133,7 +151,10 @@ const templates: Generator[] = [
 const F = '__import__("fractions").Fraction';
 const lines = (xs: string[]) => xs.join("\n") + "\n";
 type Row = { code: string; out: string };
-const run = (rows: Row[]) => ({ code: lines(rows.map((r) => `print(${r.code})`)), out: rows.map((r) => r.out).join("\n") });
+const run = (rows: Row[]) => ({
+  code: lines(rows.map((r) => `print(${r.code})`)),
+  out: rows.map((r) => r.out).join("\n"),
+});
 const ORDINAL = ["zeroth", "first", "second", "third", "fourth", "fifth", "sixth"];
 
 /** How Python prints any float, scientific notation included. */
@@ -171,15 +192,23 @@ const more: Generator[] = [
       const y = rng.int(1, 7) / 4;
       const z = rng.int(1, 5) / 2;
       const [X, Y, Z] = [x, y, z].map(pyFloat);
-      const { code, out } = run(rng.shuffle([
-        { code: `${X} + ${Y}`, out: pyFloat(x + y) },
-        { code: `${X} + ${Y} == ${pyFloat(x + y)}`, out: "True" },
-        { code: `${Z} - ${X}`, out: pyFloat(z - x) },
-        { code: `${X} * 4`, out: pyFloat(x * 4) },
-      ]).slice(0, 3));
+      const { code, out } = run(
+        rng
+          .shuffle([
+            { code: `${X} + ${Y}`, out: pyFloat(x + y) },
+            { code: `${X} + ${Y} == ${pyFloat(x + y)}`, out: "True" },
+            { code: `${Z} - ${X}`, out: pyFloat(z - x) },
+            { code: `${X} * 4`, out: pyFloat(x * 4) },
+          ])
+          .slice(0, 3),
+      );
       return output(code, out, {
-        explanation: "Halves, quarters and eighths have a power of 2 below the line, so a float stores each of them exactly. Sums, differences and small multiples of them are exact too, so every answer comes out exactly and prints as the plain decimal.",
-        hints: ["Is each number a whole number of eighths?", "Exact numbers give exact answers, so work them out as on paper."],
+        explanation:
+          "Halves, quarters and eighths have a power of 2 below the line, so a float stores each of them exactly. Sums, differences and small multiples of them are exact too, so every answer comes out exactly and prints as the plain decimal.",
+        hints: [
+          "Is each number a whole number of eighths?",
+          "Exact numbers give exact answers, so work them out as on paper.",
+        ],
       });
     },
   }),
@@ -189,10 +218,21 @@ const more: Generator[] = [
     slot: "fl-sci",
     make(rng) {
       const m = () => rng.pick(["1", "1.5", "2.5", "3", "4.2", "6.75", "8", "9.1"]);
-      const rows = [`${m()}e${rng.int(16, 25)}`, `${m()}e-${rng.int(5, 12)}`, `${m()}e${rng.int(2, 8)}`, `${m()}e-${rng.int(1, 3)}`];
-      const { code, out } = run(rng.shuffle(rows).slice(0, 3).map((literal) => ({ code: literal, out: pyRepr(Number(literal)) })));
+      const rows = [
+        `${m()}e${rng.int(16, 25)}`,
+        `${m()}e-${rng.int(5, 12)}`,
+        `${m()}e${rng.int(2, 8)}`,
+        `${m()}e-${rng.int(1, 3)}`,
+      ];
+      const { code, out } = run(
+        rng
+          .shuffle(rows)
+          .slice(0, 3)
+          .map((literal) => ({ code: literal, out: pyRepr(Number(literal)) })),
+      );
       return output(code, out, {
-        explanation: "Python prints a float plainly when it is at least 0.0001 and below 10 to the 16, with .0 after a whole number. Outside that range it uses scientific notation, with e+ or e- and at least two digits of power, such as 1e-05.",
+        explanation:
+          "Python prints a float plainly when it is at least 0.0001 and below 10 to the 16, with .0 after a whole number. Outside that range it uses scientific notation, with e+ or e- and at least two digits of power, such as 1e-05.",
         hints: ["Work out the size of each number first.", "Is it below 0.0001, or 10 to the 16 or more?"],
       });
     },
@@ -206,12 +246,16 @@ const more: Generator[] = [
       const k = rng.int(17, 20);
       const whole = `${d}${"0".repeat(k)}`;
       const float = `${d}e${k}`;
-      const { code, out } = run(rng.shuffle([
-        { code: `${whole} + 1`, out: `${d}${"0".repeat(k - 1)}1` },
-        { code: `${float} + 1 == ${float}`, out: Number(float) + 1 === Number(float) ? "True" : "False" },
-        { code: `${whole} + 1 == ${whole}`, out: "False" },
-        { code: `${float} + 1`, out: pyRepr(Number(float) + 1) },
-      ]).slice(0, 3));
+      const { code, out } = run(
+        rng
+          .shuffle([
+            { code: `${whole} + 1`, out: `${d}${"0".repeat(k - 1)}1` },
+            { code: `${float} + 1 == ${float}`, out: Number(float) + 1 === Number(float) ? "True" : "False" },
+            { code: `${whole} + 1 == ${whole}`, out: "False" },
+            { code: `${float} + 1`, out: pyRepr(Number(float) + 1) },
+          ])
+          .slice(0, 3),
+      );
       return output(code, out, {
         explanation: `${d} × 10 to the ${k} needs ${k + 1} significant figures once 1 is added, more than the 16 or so a float keeps, so as a float the 1 is lost. As an int, every digit is kept, so the 1 stays.`,
         hints: ["Which numbers are ints and which are floats?", "How many significant figures does a float keep?"],
@@ -254,11 +298,18 @@ const more: Generator[] = [
       const list = rng.shuffle([...Array.from({ length: many }, exact), ...Array.from({ length: 5 - many }, inexact)]);
       // A hundredth that is not a whole number of quarters keeps a 5 below the line, so only the first kind is exact.
       const count = many;
-      return number(`How many of these numbers can a float store exactly? ${list.map((s) => `\`${s}\``).join(", ")}`, count, {
-        explanation: `A float holds a whole number over a power of 2, so only fractions with a power of 2 below the line are exact. In simplest form: ${list.map((s) => `${s} = ${decimalFraction(s)}`).join(", ")}. So ${count} ${count === 1 ? "is" : "are"} exact.`,
-        hints: ["Write each as a fraction in its simplest form.", "Is the denominator a power of 2, or does it have a factor of 5?"],
-        check: `sum(1 for s in ${JSON.stringify(list)} if ${F}(s) == ${F}(float(s)))`,
-      });
+      return number(
+        `How many of these numbers can a float store exactly? ${list.map((s) => `\`${s}\``).join(", ")}`,
+        count,
+        {
+          explanation: `A float holds a whole number over a power of 2, so only fractions with a power of 2 below the line are exact. In simplest form: ${list.map((s) => `${s} = ${decimalFraction(s)}`).join(", ")}. So ${count} ${count === 1 ? "is" : "are"} exact.`,
+          hints: [
+            "Write each as a fraction in its simplest form.",
+            "Is the denominator a power of 2, or does it have a factor of 5?",
+          ],
+          check: `sum(1 for s in ${JSON.stringify(list)} if ${F}(s) == ${F}(float(s)))`,
+        },
+      );
     },
   }),
   short({
@@ -270,11 +321,15 @@ const more: Generator[] = [
       const m = rng.int(2, 6);
       let k = rng.int(1, 2 ** m - 1);
       if (k % 2 === 0) k += 1;
-      return number(`$${k / 2 ** m} = \\frac{${k}}{${2 ** m}}$. How many binary places after the point does it need?`, m, {
-        explanation: `Binary places are worth a half, a quarter, an eighth and so on, so the ${ORDINAL[m]} place is worth 1/${2 ** m}. ${k} is odd, so ${k}/${2 ** m} cannot be written with bigger pieces alone: it needs the place worth 1/${2 ** m}, the ${ORDINAL[m]}, and no more.`,
-        hints: ["What is each binary place after the point worth?", `Which place is worth 1/${2 ** m}?`],
-        check: `(${2 ** m}).bit_length() - 1`,
-      });
+      return number(
+        `$${k / 2 ** m} = \\frac{${k}}{${2 ** m}}$. How many binary places after the point does it need?`,
+        m,
+        {
+          explanation: `Binary places are worth a half, a quarter, an eighth and so on, so the ${ORDINAL[m]} place is worth 1/${2 ** m}. ${k} is odd, so ${k}/${2 ** m} cannot be written with bigger pieces alone: it needs the place worth 1/${2 ** m}, the ${ORDINAL[m]}, and no more.`,
+          hints: ["What is each binary place after the point worth?", `Which place is worth 1/${2 ** m}?`],
+          check: `(${2 ** m}).bit_length() - 1`,
+        },
+      );
     },
   }),
   short({
@@ -284,11 +339,13 @@ const more: Generator[] = [
     slot: "fl-figures",
     make(rng) {
       const [small, big] = [rng.int(30, 52), rng.int(54, 64)];
-      const { code, out } = run(rng.shuffle([
-        { code: `2.0 ** ${small} + 1 == 2.0 ** ${small}`, out: 2 ** small + 1 === 2 ** small ? "True" : "False" },
-        { code: `2.0 ** ${big} + 1 == 2.0 ** ${big}`, out: 2 ** big + 1 === 2 ** big ? "True" : "False" },
-        { code: `2 ** ${big} + 1 == 2 ** ${big}`, out: "False" },
-      ]));
+      const { code, out } = run(
+        rng.shuffle([
+          { code: `2.0 ** ${small} + 1 == 2.0 ** ${small}`, out: 2 ** small + 1 === 2 ** small ? "True" : "False" },
+          { code: `2.0 ** ${big} + 1 == 2.0 ** ${big}`, out: 2 ** big + 1 === 2 ** big ? "True" : "False" },
+          { code: `2 ** ${big} + 1 == 2 ** ${big}`, out: "False" },
+        ]),
+      );
       return output(code, out, {
         explanation: `A float keeps 53 binary digits. 2 to the ${small}, plus 1, needs ${small + 1} binary digits, which fit, so the 1 is kept. 2 to the ${big}, plus 1, needs ${big + 1}, so the float drops the 1 and is unchanged. An int keeps every digit, so it never drops the 1.`,
         hints: ["How many binary digits does a float keep?", "How many binary digits does 2 to the n, plus 1, need?"],
@@ -306,14 +363,22 @@ const more: Generator[] = [
       const n = rng.int(10 ** s, 2 * 10 ** s);
       let t = rng.int(2, 13);
       while (t === s) t = rng.int(2, 13);
-      const { code, out } = run(rng.shuffle([
-        { code: `math.isclose(${n}, ${n + 1})`, out: isclose(n, n + 1) ? "True" : "False" },
-        { code: `math.isclose(${n}, ${n + 1}, rel_tol=1e-${t})`, out: isclose(n, n + 1, Number(`1e-${t}`)) ? "True" : "False" },
-        { code: `math.isclose(${n}, ${n + 1}, abs_tol=1)`, out: "True" },
-      ]));
+      const { code, out } = run(
+        rng.shuffle([
+          { code: `math.isclose(${n}, ${n + 1})`, out: isclose(n, n + 1) ? "True" : "False" },
+          {
+            code: `math.isclose(${n}, ${n + 1}, rel_tol=1e-${t})`,
+            out: isclose(n, n + 1, Number(`1e-${t}`)) ? "True" : "False",
+          },
+          { code: `math.isclose(${n}, ${n + 1}, abs_tol=1)`, out: "True" },
+        ]),
+      );
       return output(`import math\n\n${code}`, out, {
         explanation: `The two numbers differ by 1, which is about 1 part in ${commas(n)}. math.isclose allows a billionth of the larger number unless rel_tol says otherwise, and abs_tol=1 allows a difference of 1 whatever the size.`,
-        hints: ["How big is a difference of 1, compared with the numbers?", "Compare that with the tolerance: a billionth, or 10 to the minus rel_tol's power."],
+        hints: [
+          "How big is a difference of 1, compared with the numbers?",
+          "Compare that with the tolerance: a billionth, or 10 to the minus rel_tol's power.",
+        ],
       });
     },
   }),
@@ -327,12 +392,16 @@ const more: Generator[] = [
       while (Math.abs(t - k) < 2) t = rng.int(6, 20);
       const x = Number(`${m}e-${k}`);
       const inside = isclose(x, 0, 1e-9, Number(`1e-${t}`));
-      const { code, out } = run(rng.shuffle([
-        { code: "x == 0", out: "False" },
-        { code: "math.isclose(x, 0)", out: "False" },
-        { code: `math.isclose(x, 0, abs_tol=1e-${t})`, out: inside ? "True" : "False" },
-        { code: `abs(x) < 1e-${t}`, out: inside ? "True" : "False" },
-      ]).slice(0, 3));
+      const { code, out } = run(
+        rng
+          .shuffle([
+            { code: "x == 0", out: "False" },
+            { code: "math.isclose(x, 0)", out: "False" },
+            { code: `math.isclose(x, 0, abs_tol=1e-${t})`, out: inside ? "True" : "False" },
+            { code: `abs(x) < 1e-${t}`, out: inside ? "True" : "False" },
+          ])
+          .slice(0, 3),
+      );
       return output(`import math\n\nx = ${m}e-${k}\n${code}`, out, {
         explanation: `A relative tolerance is no help near 0: a billionth of 0 is 0, so math.isclose(x, 0) is True only when x is exactly 0. abs_tol sets a fixed gap instead. x is ${m} × 10 to the −${k}, which is ${inside ? "inside" : "outside"} a gap of 10 to the −${t}.`,
         hints: ["What is a billionth of 0?", `Is ${m} × 10 to the −${k} smaller than 10 to the −${t}?`],
@@ -349,11 +418,18 @@ const more: Generator[] = [
       const t = rng.int(Math.max(1, s - 4), s + 2);
       const larger = d * 10 ** s;
       const gap = s >= t ? d * 10 ** (s - t) : d / 10 ** (t - s);
-      return number(`\`math.isclose(a, b, rel_tol=1e-${t})\` is True when a and b differ by at most $10^{-${t}}$ times the larger of them. If the larger is ${commas(larger)}, what is the biggest difference that still counts as close?`, gap, {
-        explanation: `10 to the −${t} of ${commas(larger)} is ${commas(larger)} ÷ ${commas(10 ** t)} = ${gap}.`,
-        hints: [`1e-${t} means 10 to the power −${t}.`, `Dividing by 10 to the ${t} moves the point ${t} places left.`],
-        check: `${larger} / 10 ** ${t}`,
-      });
+      return number(
+        `\`math.isclose(a, b, rel_tol=1e-${t})\` is True when a and b differ by at most $10^{-${t}}$ times the larger of them. If the larger is ${commas(larger)}, what is the biggest difference that still counts as close?`,
+        gap,
+        {
+          explanation: `10 to the −${t} of ${commas(larger)} is ${commas(larger)} ÷ ${commas(10 ** t)} = ${gap}.`,
+          hints: [
+            `1e-${t} means 10 to the power −${t}.`,
+            `Dividing by 10 to the ${t} moves the point ${t} places left.`,
+          ],
+          check: `${larger} / 10 ** ${t}`,
+        },
+      );
     },
   }),
   quick({
@@ -364,14 +440,22 @@ const more: Generator[] = [
       const [m1, m2] = two(rng, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
       const k = rng.int(12, 30);
       const [a, b] = [Number(`${m1}e-${k}`), Number(`${m2}e-${k}`)];
-      const { code, out } = run(rng.shuffle([
-        { code: `abs(${m1}e-${k} - ${m2}e-${k}) < 1e-9`, out: Math.abs(a - b) < 1e-9 ? "True" : "False" },
-        { code: `math.isclose(${m1}e-${k}, ${m2}e-${k})`, out: isclose(a, b) ? "True" : "False" },
-        { code: `math.isclose(${m1}e-${k}, ${m1}e-${k} * 1.000000000001)`, out: isclose(a, a * 1.000000000001) ? "True" : "False" },
-      ]));
+      const { code, out } = run(
+        rng.shuffle([
+          { code: `abs(${m1}e-${k} - ${m2}e-${k}) < 1e-9`, out: Math.abs(a - b) < 1e-9 ? "True" : "False" },
+          { code: `math.isclose(${m1}e-${k}, ${m2}e-${k})`, out: isclose(a, b) ? "True" : "False" },
+          {
+            code: `math.isclose(${m1}e-${k}, ${m1}e-${k} * 1.000000000001)`,
+            out: isclose(a, a * 1.000000000001) ? "True" : "False",
+          },
+        ]),
+      );
       return output(`import math\n\n${code}`, out, {
         explanation: `Numbers this small are far closer than 1e-9 to each other, so a fixed gap of 1e-9 calls ${m1}e-${k} and ${m2}e-${k} equal, although the larger is ${Math.max(m1, m2)}/${Math.min(m1, m2)} times the smaller. math.isclose measures the difference relative to the size, so it tells them apart, and still accepts a change of one part in a trillion.`,
-        hints: ["How big is 10 to the −" + k + " compared with 1e-9?", "Relative to their own size, how far apart are the two numbers?"],
+        hints: [
+          "How big is 10 to the −" + k + " compared with 1e-9?",
+          "Relative to their own size, how far apart are the two numbers?",
+        ],
       });
     },
   }),
@@ -389,11 +473,15 @@ const more: Generator[] = [
       });
       const close = pairs.map(([a, b]) => isclose(a, b, 0.1));
       const count = close.filter(Boolean).length;
-      return number(`Each pair is compared with \`math.isclose(a, b, rel_tol=0.1)\`. How many of the pairs count as close? ${pairs.map(([a, b]) => `(${a}, ${b})`).join(", ")}`, count, {
-        explanation: `rel_tol=0.1 allows a difference of up to a tenth of the larger number. ${pairs.map(([a, b], i) => `(${a}, ${b}) differ by ${Math.abs(a - b)}, against a tenth of ${Math.max(a, b)}, ${Math.max(a, b) / 10}: ${close[i] ? "close" : "not close"}`).join("; ")}. So ${count} ${count === 1 ? "is" : "are"} close.`,
-        hints: ["Work out a tenth of the larger number in each pair.", "Is the difference at most that much?"],
-        check: `sum(1 for a, b in ${JSON.stringify(pairs)} if __import__("math").isclose(a, b, rel_tol=0.1))`,
-      });
+      return number(
+        `Each pair is compared with \`math.isclose(a, b, rel_tol=0.1)\`. How many of the pairs count as close? ${pairs.map(([a, b]) => `(${a}, ${b})`).join(", ")}`,
+        count,
+        {
+          explanation: `rel_tol=0.1 allows a difference of up to a tenth of the larger number. ${pairs.map(([a, b], i) => `(${a}, ${b}) differ by ${Math.abs(a - b)}, against a tenth of ${Math.max(a, b)}, ${Math.max(a, b) / 10}: ${close[i] ? "close" : "not close"}`).join("; ")}. So ${count} ${count === 1 ? "is" : "are"} close.`,
+          hints: ["Work out a tenth of the larger number in each pair.", "Is the difference at most that much?"],
+          check: `sum(1 for a, b in ${JSON.stringify(pairs)} if __import__("math").isclose(a, b, rel_tol=0.1))`,
+        },
+      );
     },
   }),
   slow({
@@ -415,7 +503,10 @@ const more: Generator[] = [
           tests: `def test_values_unchanged():\n    expect_close(push, ${literal})\n    expect_equal(pull, ${literal})\n\n\ndef test_line():\n    expect_equal(output(), "Cancel: True\\n")\n`,
         },
         `import math\n\npush = ${a} + ${b}\npull = ${literal}\nnet = push - pull\nprint(f"Cancel: {math.isclose(net, 0, abs_tol=1e-9)}")\n`,
-        ["net is a tiny number, not exactly 0. What is a billionth of 0?", "Near 0, give math.isclose an absolute tolerance."],
+        [
+          "net is a tiny number, not exactly 0. What is a billionth of 0?",
+          "Near 0, give math.isclose an absolute tolerance.",
+        ],
       );
     },
   }),
@@ -449,7 +540,9 @@ const more: Generator[] = [
     make(rng) {
       const expected = rng.int(20, 90) * 10;
       const near = rng.next() < 0.5;
-      const tenths = near ? rng.int(1, Math.floor(expected * 0.04)) : rng.int(Math.ceil(expected * 0.2), Math.ceil(expected * 0.5));
+      const tenths = near
+        ? rng.int(1, Math.floor(expected * 0.04))
+        : rng.int(Math.ceil(expected * 0.2), Math.ceil(expected * 0.5));
       const measured = String((expected * 10 + (rng.next() < 0.5 ? tenths : -tenths)) / 10);
       const close = isclose(Number(measured), expected, 0.01) ? "True" : "False";
       return program(
@@ -472,12 +565,16 @@ const more: Generator[] = [
     slot: "fl-big",
     make(rng) {
       const [k, a] = [rng.int(17, 22), rng.int(1, 7)];
-      const { code, out } = run(rng.shuffle([
-        { code: `10 ** ${k} + ${a}`, out: `1${"0".repeat(k - 1)}${a}` },
-        { code: `1e${k} + ${a}`, out: pyRepr(Number(`1e${k}`) + a) },
-        { code: `10 ** ${k} + ${a} - 10 ** ${k}`, out: String(a) },
-        { code: `1e${k} + ${a} - 1e${k}`, out: pyRepr(Number(`1e${k}`) + a - Number(`1e${k}`)) },
-      ]).slice(0, 3));
+      const { code, out } = run(
+        rng
+          .shuffle([
+            { code: `10 ** ${k} + ${a}`, out: `1${"0".repeat(k - 1)}${a}` },
+            { code: `1e${k} + ${a}`, out: pyRepr(Number(`1e${k}`) + a) },
+            { code: `10 ** ${k} + ${a} - 10 ** ${k}`, out: String(a) },
+            { code: `1e${k} + ${a} - 1e${k}`, out: pyRepr(Number(`1e${k}`) + a - Number(`1e${k}`)) },
+          ])
+          .slice(0, 3),
+      );
       return output(code, out, {
         explanation: `10 ** ${k} is an int, and an int keeps every digit, so adding ${a} and taking 10 ** ${k} away again leaves ${a}. 1e${k} is a float, which keeps only about 16 significant figures, so the ${a} is lost when it is added.`,
         hints: ["Which numbers are ints and which are floats?", "Does a float have room for the last digit?"],
@@ -495,14 +592,19 @@ const more: Generator[] = [
       const k = rng.int(2, 6);
       const [c, d] = [rng.int(1, 9), rng.int(2, 9)];
       const [e, f] = [rng.int(1, 9), rng.int(2, 9)];
-      const { code, out } = run(rng.shuffle([
-        { code: `Fraction(${a}, ${q}) + Fraction(${b}, ${q})`, out: fractionText(a + b, q) },
-        { code: `Fraction(${c}, ${d}) * ${d}`, out: String(c) },
-        { code: `Fraction(${p * k}, ${r * k}) == Fraction(${p}, ${r})`, out: "True" },
-        { code: `Fraction(${c}, ${d}) < Fraction(${e}, ${f})`, out: c * f < e * d ? "True" : "False" },
-      ]).slice(0, 3));
+      const { code, out } = run(
+        rng
+          .shuffle([
+            { code: `Fraction(${a}, ${q}) + Fraction(${b}, ${q})`, out: fractionText(a + b, q) },
+            { code: `Fraction(${c}, ${d}) * ${d}`, out: String(c) },
+            { code: `Fraction(${p * k}, ${r * k}) == Fraction(${p}, ${r})`, out: "True" },
+            { code: `Fraction(${c}, ${d}) < Fraction(${e}, ${f})`, out: c * f < e * d ? "True" : "False" },
+          ])
+          .slice(0, 3),
+      );
       return output(`from fractions import Fraction\n\n${code}`, out, {
-        explanation: "Fraction arithmetic is exact, as on paper, and a Fraction is always kept in simplest form, printed as p/q or as a whole number when the denominator is 1. Comparisons between Fractions are exact too.",
+        explanation:
+          "Fraction arithmetic is exact, as on paper, and a Fraction is always kept in simplest form, printed as p/q or as a whole number when the denominator is 1. Comparisons between Fractions are exact too.",
         hints: ["Work each one out as you would on paper.", "Simplify, and remember a whole number prints on its own."],
       });
     },
@@ -517,11 +619,13 @@ const more: Generator[] = [
       if (k % 2 === 0) k += 1;
       let t = rng.int(1, 9);
       if (t === 5) t = rng.pick([3, 7]);
-      const { code, out } = run(rng.shuffle([
-        { code: `Fraction(${k}, ${2 ** m}) == ${k / 2 ** m}`, out: "True" },
-        { code: `Fraction(${t}, 10) == 0.${t}`, out: "False" },
-        { code: `Fraction(${k / 2 ** m})`, out: fractionText(k, 2 ** m) },
-      ]));
+      const { code, out } = run(
+        rng.shuffle([
+          { code: `Fraction(${k}, ${2 ** m}) == ${k / 2 ** m}`, out: "True" },
+          { code: `Fraction(${t}, 10) == 0.${t}`, out: "False" },
+          { code: `Fraction(${k / 2 ** m})`, out: fractionText(k, 2 ** m) },
+        ]),
+      );
       return output(`from fractions import Fraction\n\n${code}`, out, {
         explanation: `A Fraction compares with a float exactly. ${k / 2 ** m} has a power of 2 below the line, so the float holds exactly ${k}/${2 ** m}. 0.${t} needs a 5 below the line, so the float is only near ${t}/10, and the two are not equal.`,
         hints: ["Which of these numbers can a float hold exactly?", "Fraction compares exactly, with no tolerance."],
@@ -535,15 +639,22 @@ const more: Generator[] = [
     make(rng) {
       const [x, y] = [rng.int(105, 9999), rng.int(105, 9999)];
       const total = x + y;
-      const { code, out } = run(rng.shuffle([
-        { code: `${x} + ${y}`, out: String(total) },
-        { code: `(${x} + ${y}) // 100, (${x} + ${y}) % 100`, out: `${Math.floor(total / 100)} ${total % 100}` },
-        { code: `(${x} + ${y}) / 100`, out: pyFloat(total / 100) },
-      ]));
-      return output(code, out, {
-        explanation: `Counting in whole paise keeps the sum exact: ${x} + ${y} = ${total} paise, which is ${Math.floor(total / 100)} rupees and ${total % 100} paise. Only the last step, dividing by 100, gives a float, and it prints as the nearest short decimal.`,
-        hints: ["Add the paise as whole numbers first.", "// 100 gives the rupees and % 100 the paise left over."],
-      }, "Two prices are counted in whole paise. What does this program print?");
+      const { code, out } = run(
+        rng.shuffle([
+          { code: `${x} + ${y}`, out: String(total) },
+          { code: `(${x} + ${y}) // 100, (${x} + ${y}) % 100`, out: `${Math.floor(total / 100)} ${total % 100}` },
+          { code: `(${x} + ${y}) / 100`, out: pyFloat(total / 100) },
+        ]),
+      );
+      return output(
+        code,
+        out,
+        {
+          explanation: `Counting in whole paise keeps the sum exact: ${x} + ${y} = ${total} paise, which is ${Math.floor(total / 100)} rupees and ${total % 100} paise. Only the last step, dividing by 100, gives a float, and it prints as the nearest short decimal.`,
+          hints: ["Add the paise as whole numbers first.", "// 100 gives the rupees and % 100 the paise left over."],
+        },
+        "Two prices are counted in whole paise. What does this program print?",
+      );
     },
   }),
   slow({
@@ -604,11 +715,13 @@ const more: Generator[] = [
       if (k % 2 === 0) k += 1;
       let t = rng.int(1, 9);
       if (t === 5) t = rng.pick([1, 9]);
-      const { code, out } = run(rng.shuffle([
-        { code: `Fraction(${k / 2 ** m})`, out: fractionText(k, 2 ** m) },
-        { code: `Fraction(${k / 2 ** m}) == Fraction(${k}, ${2 ** m})`, out: "True" },
-        { code: `Fraction(0.${t}) == Fraction(${t}, 10)`, out: "False" },
-      ]));
+      const { code, out } = run(
+        rng.shuffle([
+          { code: `Fraction(${k / 2 ** m})`, out: fractionText(k, 2 ** m) },
+          { code: `Fraction(${k / 2 ** m}) == Fraction(${k}, ${2 ** m})`, out: "True" },
+          { code: `Fraction(0.${t}) == Fraction(${t}, 10)`, out: "False" },
+        ]),
+      );
       return output(`from fractions import Fraction\n\n${code}`, out, {
         explanation: `Fraction of a float shows exactly what the float holds. ${k / 2 ** m} is ${k}/${2 ** m}, with a power of 2 below the line, so it is held exactly. 0.${t} is not: the float holds a fraction over a power of 2 that is very near ${t}/10, so the two Fractions differ.`,
         hints: ["Write each decimal as a fraction in simplest form.", "Which of them has a power of 2 below the line?"],
@@ -633,7 +746,10 @@ const more: Generator[] = [
           tests: `def test_values_unchanged():\n    expect_equal((a, b, c), (${a}, ${b}, ${c}))\n\n\ndef test_digits():\n    expect_equal(output().split("\\n")[0], f"{${a} + ${b}:.${places}f}")\n\n\ndef test_equal():\n    expect_equal(output().split("\\n")[1], str(${a} + ${b} == ${c}))\n`,
         },
         `a = ${a}\nb = ${b}\nc = ${c}\nprint(f"{a + b:.${places}f}")\nprint(a + b == c)\n`,
-        [`An f-string can show a float to ${places} places: put :.${places}f after the value inside the braces.`, "Compare with == and print the result: it is True or False."],
+        [
+          `An f-string can show a float to ${places} places: put :.${places}f after the value inside the braces.`,
+          "Compare with == and print the result: it is True or False.",
+        ],
       );
     },
   }),

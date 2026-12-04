@@ -13,7 +13,8 @@ function range(start: number, stop: number, step: number): number[] {
   return out;
 }
 
-const call = (start: number, stop: number, step: number) => (step === 1 ? (start === 0 ? `range(${stop})` : `range(${start}, ${stop})`) : `range(${start}, ${stop}, ${step})`);
+const call = (start: number, stop: number, step: number) =>
+  step === 1 ? (start === 0 ? `range(${stop})` : `range(${start}, ${stop})`) : `range(${start}, ${stop}, ${step})`;
 
 /** A range that gives a few numbers, counting up or down. */
 function someRange(rng: Rng): [number, number, number] {
@@ -43,10 +44,14 @@ const templates: Generator[] = [
         { code: 'print("[" + ch + "]")', out: (c: string) => `[${c}]` },
       ]);
       const after = rng.pick(["done", "end", "finished"]);
-      return output(lines([`for ch in "${word}":`, `    ${form.code}`, `print("${after}")`]), [...word.split("").map(form.out), after].join("\n"), {
-        explanation: `The loop makes one pass for each of the ${word.length} characters of ${word}, and each pass runs ${form.code} with ch set to that character. The last line has no indent, so it prints once, after the loop.`,
-        hints: ["How many passes does the loop make?", "Is the last line inside the loop?"],
-      });
+      return output(
+        lines([`for ch in "${word}":`, `    ${form.code}`, `print("${after}")`]),
+        [...word.split("").map(form.out), after].join("\n"),
+        {
+          explanation: `The loop makes one pass for each of the ${word.length} characters of ${word}, and each pass runs ${form.code} with ch set to that character. The last line has no indent, so it prints once, after the loop.`,
+          hints: ["How many passes does the loop make?", "Is the last line inside the loop?"],
+        },
+      );
     },
   }),
   quick({
@@ -59,13 +64,28 @@ const templates: Generator[] = [
         { test: 'ch in "aeiou"', ok: (c: string) => VOWELS.includes(c), what: "vowel" },
         { test: "ch.isdigit()", ok: (c: string) => /[0-9]/.test(c), what: "digit" },
         { test: 'ch == " "', ok: (c: string) => c === " ", what: "space" },
-        { test: 'ch not in "aeiou "', ok: (c: string) => !VOWELS.includes(c) && c !== " ", what: "character that is neither a vowel nor a space" },
+        {
+          test: 'ch not in "aeiou "',
+          ok: (c: string) => !VOWELS.includes(c) && c !== " ",
+          what: "character that is neither a vowel nor a space",
+        },
       ]);
       const count = text.split("").filter(kind.ok).length;
-      return output(lines([`text = "${text}"`, "count = 0", "for ch in text:", `    if ${kind.test}:`, "        count = count + 1", "print(count)"]), String(count), {
-        explanation: `The loop looks at every character of the text, and count goes up by 1 for each ${kind.what}. There are ${count}.`,
-        hints: ["Go through the text one character at a time.", `Which characters pass ${kind.test}?`],
-      });
+      return output(
+        lines([
+          `text = "${text}"`,
+          "count = 0",
+          "for ch in text:",
+          `    if ${kind.test}:`,
+          "        count = count + 1",
+          "print(count)",
+        ]),
+        String(count),
+        {
+          explanation: `The loop looks at every character of the text, and count goes up by 1 for each ${kind.what}. There are ${count}.`,
+          hints: ["Go through the text one character at a time.", `Which characters pass ${kind.test}?`],
+        },
+      );
     },
   }),
   quick({
@@ -75,10 +95,14 @@ const templates: Generator[] = [
     make(rng) {
       const word = rng.pick(WORDS);
       const name = rng.pick(["ch", "letter", "c"]);
-      return output(lines(["n = 0", `for ${name} in "${word}":`, "    n = n + 1", `print(${name}, n)`]), `${word.at(-1)} ${word.length}`, {
-        explanation: `After the loop, ${name} keeps the value it had on the last pass, the last character of ${word}. The counter went up once for each of its ${word.length} characters.`,
-        hints: [`What is ${name} on the last pass?`, "How many passes are there?"],
-      });
+      return output(
+        lines(["n = 0", `for ${name} in "${word}":`, "    n = n + 1", `print(${name}, n)`]),
+        `${word.at(-1)} ${word.length}`,
+        {
+          explanation: `After the loop, ${name} keeps the value it had on the last pass, the last character of ${word}. The counter went up once for each of its ${word.length} characters.`,
+          hints: [`What is ${name} on the last pass?`, "How many passes are there?"],
+        },
+      );
     },
   }),
   short({
@@ -89,15 +113,46 @@ const templates: Generator[] = [
     make(rng) {
       const word = rng.pick(WORDS);
       const form = rng.pick([
-        { code: ["out = out + ch.upper()"], out: (w: string) => w.toUpperCase(), why: "adds each character in capitals to the end" },
-        { code: ["out = ch + out"], out: (w: string) => w.split("").reverse().join(""), why: "puts each character in front of what is already there, so the text is built in reverse" },
-        { code: ['if ch not in "aeiou":', "    out = out + ch"], out: (w: string) => w.split("").filter((c) => !VOWELS.includes(c)).join(""), why: "adds only the characters that are not vowels" },
-        { code: ['out = out + ch + "."'], out: (w: string) => w.split("").map((c) => `${c}.`).join(""), why: "adds each character followed by a full stop" },
+        {
+          code: ["out = out + ch.upper()"],
+          out: (w: string) => w.toUpperCase(),
+          why: "adds each character in capitals to the end",
+        },
+        {
+          code: ["out = ch + out"],
+          out: (w: string) => w.split("").reverse().join(""),
+          why: "puts each character in front of what is already there, so the text is built in reverse",
+        },
+        {
+          code: ['if ch not in "aeiou":', "    out = out + ch"],
+          out: (w: string) =>
+            w
+              .split("")
+              .filter((c) => !VOWELS.includes(c))
+              .join(""),
+          why: "adds only the characters that are not vowels",
+        },
+        {
+          code: ['out = out + ch + "."'],
+          out: (w: string) =>
+            w
+              .split("")
+              .map((c) => `${c}.`)
+              .join(""),
+          why: "adds each character followed by a full stop",
+        },
       ]);
-      return output(lines([`word = "${word}"`, 'out = ""', "for ch in word:", ...form.code.map((l) => `    ${l}`), "print(out)"]), form.out(word), {
-        explanation: `out starts empty, and each pass ${form.why}.`,
-        hints: ["Work through the first three passes by hand.", "Is each character added at the front or at the end?"],
-      });
+      return output(
+        lines([`word = "${word}"`, 'out = ""', "for ch in word:", ...form.code.map((l) => `    ${l}`), "print(out)"]),
+        form.out(word),
+        {
+          explanation: `out starts empty, and each pass ${form.why}.`,
+          hints: [
+            "Work through the first three passes by hand.",
+            "Is each character added at the front or at the end?",
+          ],
+        },
+      );
     },
   }),
   slow({
@@ -107,9 +162,24 @@ const templates: Generator[] = [
     make(rng) {
       const text = `${rng.pick(WORDS)} ${rng.int(1, 9999)} ${rng.pick(WORDS)} ${rng.int(0, 99)}`;
       const kind = rng.pick([
-        { what: "digits", test: "ch.isdigit()", ok: (c: string) => /[0-9]/.test(c), hint: "ch.isdigit() says whether a character is a digit." },
-        { what: "spaces", test: 'ch == " "', ok: (c: string) => c === " ", hint: 'A space is the one-character text " ".' },
-        { what: "vowels", test: 'ch in "aeiou"', ok: (c: string) => VOWELS.includes(c), hint: 'ch in "aeiou" says whether a character is a vowel.' },
+        {
+          what: "digits",
+          test: "ch.isdigit()",
+          ok: (c: string) => /[0-9]/.test(c),
+          hint: "ch.isdigit() says whether a character is a digit.",
+        },
+        {
+          what: "spaces",
+          test: 'ch == " "',
+          ok: (c: string) => c === " ",
+          hint: 'A space is the one-character text " ".',
+        },
+        {
+          what: "vowels",
+          test: 'ch in "aeiou"',
+          ok: (c: string) => VOWELS.includes(c),
+          hint: 'ch in "aeiou" says whether a character is a vowel.',
+        },
       ]);
       const count = text.split("").filter(kind.ok).length;
       return program(
@@ -130,7 +200,10 @@ const templates: Generator[] = [
     slot: "for-write",
     make(rng) {
       const word = `${rng.pick(WORDS)}${rng.pick(WORDS)}`;
-      const kept = word.split("").filter((c) => !VOWELS.includes(c)).join("");
+      const kept = word
+        .split("")
+        .filter((c) => !VOWELS.includes(c))
+        .join("");
       return program(
         `With a \`for\` loop, set \`kept\` to \`word\` with its vowels taken out, without using \`replace\`. Then print it.`,
         {
@@ -155,7 +228,10 @@ const templates: Generator[] = [
       const values = range(start, stop, step);
       return output(lines([`for i in ${call(start, stop, step)}:`, "    print(i)"]), values.join("\n"), {
         explanation: `${call(start, stop, step)} starts at ${start} and ${step > 0 ? "adds" : "takes off"} ${Math.abs(step)} each time: ${values.join(", ")}. The next, ${values.at(-1)! + step}, would be at or past ${stop}, and stop is never given.`,
-        hints: [`Start at ${start} and ${step > 0 ? "add" : "take off"} ${Math.abs(step)} each time.`, `Stop before you reach ${stop}.`],
+        hints: [
+          `Start at ${start} and ${step > 0 ? "add" : "take off"} ${Math.abs(step)} each time.`,
+          `Stop before you reach ${stop}.`,
+        ],
       });
     },
   }),
@@ -182,10 +258,14 @@ const templates: Generator[] = [
       const [start, stop, step] = someRange(rng);
       const values = range(start, stop, step);
       const total = values.reduce((s, v) => s + v, 0);
-      return output(lines(["total = 0", `for k in ${call(start, stop, step)}:`, "    total = total + k", "print(total)"]), String(total), {
-        explanation: `The range gives ${values.join(", ")}, and each is added to total: ${values.join(" + ")} = ${total}.`,
-        hints: ["List the numbers the range gives.", "Add them up, starting from 0."],
-      });
+      return output(
+        lines(["total = 0", `for k in ${call(start, stop, step)}:`, "    total = total + k", "print(total)"]),
+        String(total),
+        {
+          explanation: `The range gives ${values.join(", ")}, and each is added to total: ${values.join(" + ")} = ${total}.`,
+          hints: ["List the numbers the range gives.", "Add them up, starting from 0."],
+        },
+      );
     },
   }),
   short({
@@ -198,10 +278,20 @@ const templates: Generator[] = [
       const k = rng.int(2, 3);
       const from = rng.int(0, 1);
       const indexes = range(from, word.length, k);
-      return output(lines([`word = "${word}"`, 'out = ""', `for i in range(${from}, len(word), ${k}):`, "    out = out + word[i]", "print(out)"]), indexes.map((i) => word[i]).join(""), {
-        explanation: `len(word) is ${word.length}, so the range gives the indexes ${indexes.join(", ")}, and out collects the character at each: ${indexes.map((i) => word[i]).join("")}.`,
-        hints: ["What is len(word)?", "Which indexes does the range give?"],
-      });
+      return output(
+        lines([
+          `word = "${word}"`,
+          'out = ""',
+          `for i in range(${from}, len(word), ${k}):`,
+          "    out = out + word[i]",
+          "print(out)",
+        ]),
+        indexes.map((i) => word[i]).join(""),
+        {
+          explanation: `len(word) is ${word.length}, so the range gives the indexes ${indexes.join(", ")}, and out collects the character at each: ${indexes.map((i) => word[i]).join("")}.`,
+          hints: ["What is len(word)?", "Which indexes does the range give?"],
+        },
+      );
     },
   }),
   slow({

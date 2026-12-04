@@ -12,8 +12,7 @@ export const lesson = defineLesson({
     },
     {
       id: "py.error-types",
-      title:
-        "The common errors: SyntaxError, NameError, TypeError, ValueError, ZeroDivisionError",
+      title: "The common errors: SyntaxError, NameError, TypeError, ValueError, ZeroDivisionError",
     },
     {
       id: "py.debugging",
@@ -21,12 +20,7 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["py.strings", "py.conversion", "py.variables"],
-  revisits: [
-    "py.comments",
-    "py.tracing",
-    "py.f-strings",
-    "num.division-algorithm",
-  ],
+  revisits: ["py.comments", "py.tracing", "py.f-strings", "num.division-algorithm"],
   tries: [
     {
       id: "err-try-crash",

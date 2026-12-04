@@ -18,7 +18,8 @@ export type RecordedMessage = {
 };
 export type Fixture = { recorded: string; source: string; message: RecordedMessage };
 
-const event = (type: string, data: Record<string, unknown>) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
+const event = (type: string, data: Record<string, unknown>) =>
+  `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
 
 export function toEvents(m: RecordedMessage): string {
   const { output_tokens, ...startUsage } = m.usage;
@@ -45,7 +46,10 @@ export function toEvents(m: RecordedMessage): string {
       }
     } else if (block.type === "thinking") {
       out += event("content_block_start", { index, content_block: { type: "thinking", thinking: "", signature: "" } });
-      out += event("content_block_delta", { index, delta: { type: "signature_delta", signature: String(block.signature) } });
+      out += event("content_block_delta", {
+        index,
+        delta: { type: "signature_delta", signature: String(block.signature) },
+      });
     } else {
       out += event("content_block_start", { index, content_block: block });
     }
@@ -89,7 +93,9 @@ export function replayClient(fixtures: Array<Fixture | { status: number; error: 
  * A client that answers each request as it reads it, for calls made side by
  * side, whose order is not the test's to fix.
  */
-export function answeringClient(answer: (body: Record<string, unknown>) => Fixture | { status: number; error: string }) {
+export function answeringClient(
+  answer: (body: Record<string, unknown>) => Fixture | { status: number; error: string },
+) {
   const seen: SeenRequest[] = [];
   const fetch = async (input: string | URL | Request, init?: RequestInit) => {
     const url = String(input instanceof Request ? input.url : input);

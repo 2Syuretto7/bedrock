@@ -62,11 +62,16 @@ test.describe("the curriculum", () => {
     const builds = page.getByRole("region", { name: "Builds on" });
     await expect(builds).toContainText("Nothing: this is where it starts.");
     const opens = page.getByRole("region", { name: "Opens the way to" });
-    await expect(opens.getByRole("link", { name: opened.title, exact: true })).toHaveAttribute("href", `/map/${opened.id}`);
+    await expect(opens.getByRole("link", { name: opened.title, exact: true })).toHaveAttribute(
+      "href",
+      `/map/${opened.id}`,
+    );
     await expect(page.getByRole("link", { name: "Open the lesson" })).toHaveAttribute("href", `/lab/${first.id}`);
 
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
-    expect(axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+    expect(
+      axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
+    ).toEqual([]);
 
     // An idea that needs earlier ones says so, and offers no lesson yet.
     await page.goto(`/map/${opened.id}`);
@@ -80,7 +85,9 @@ test.describe("the curriculum", () => {
     await expect(page.getByTestId("top-bar")).toHaveCount(1);
   });
 
-  test("a theorem is stated, then proved, and its proof ends with the mark a reader hears as the end", async ({ page }) => {
+  test("a theorem is stated, then proved, and its proof ends with the mark a reader hears as the end", async ({
+    page,
+  }) => {
     await page.goto("/lab/num-laws");
     const region = page.getByRole("region", { name: "Lesson", exact: true });
     const label = (text: string) => region.locator("section.lesson-frame > [data-part=block-label]", { hasText: text });
@@ -129,7 +136,9 @@ test.describe("the curriculum", () => {
 
       // With an answer showing, so axe reads it too.
       const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
-      expect(axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+      expect(
+        axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
+      ).toEqual([]);
 
       // Every lesson has a visual of its own, and it answers the keyboard.
       const visual = region.locator("[data-interactive]").first();
@@ -141,7 +150,9 @@ test.describe("the curriculum", () => {
         await slider.focus();
         await page.keyboard.press(value === max ? "ArrowLeft" : "ArrowRight");
       } else {
-        const button = visual.locator('button[aria-pressed="false"], button:not([aria-pressed]):not([aria-disabled="true"])');
+        const button = visual.locator(
+          'button[aria-pressed="false"], button:not([aria-pressed]):not([aria-disabled="true"])',
+        );
         await button.first().focus();
         await page.keyboard.press("Enter");
       }

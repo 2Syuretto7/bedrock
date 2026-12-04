@@ -183,7 +183,13 @@ export function useRunner({ enabled = true }: { enabled?: boolean } = {}) {
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         setLoadError(message);
-        append({ kind: "note", id: lineId++, at: Date.now(), text: `Python could not start: ${message}`, tone: "error" });
+        append({
+          kind: "note",
+          id: lineId++,
+          at: Date.now(),
+          text: `Python could not start: ${message}`,
+          tone: "error",
+        });
         return null;
       } finally {
         if (number === runCount.current) setBusy(false);

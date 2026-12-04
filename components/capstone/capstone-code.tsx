@@ -106,7 +106,10 @@ export function ProgramEditor({
 
   return (
     <div className="flex flex-col">
-      <section aria-label={`Code for part ${n}`} className="dark flex flex-col border border-hairline bg-code-bg text-ink">
+      <section
+        aria-label={`Code for part ${n}`}
+        className="dark flex flex-col border border-hairline bg-code-bg text-ink"
+      >
         <div className="flex h-12 items-center justify-between gap-3 border-b border-hairline px-3">
           <span className="truncate font-mono text-mono-label text-ink-faint uppercase">{code.fileName}</span>
           <div className="flex items-center gap-2">

@@ -66,7 +66,9 @@ export async function learn(form: FormData) {
       return redirect(`/lab/${decision.lessonId}`);
     case "lesson": {
       const from = decision.previousLessonId;
-      return redirect(from ? `/lab/${decision.lessonId}?from=${encodeURIComponent(from)}` : `/lab/${decision.lessonId}`);
+      return redirect(
+        from ? `/lab/${decision.lessonId}?from=${encodeURIComponent(from)}` : `/lab/${decision.lessonId}`,
+      );
     }
     case "milestone":
       return redirect(`/capstones/${decision.capstoneId}`);
@@ -91,7 +93,9 @@ export async function practiseLesson(lessonId: unknown): Promise<StartOutcome> {
   // The first question a reader meets, a spaced review if there is one, for the page to go to.
   const set = await readSet(store(), setId);
   const ordered = set ? inLessonOrder(id, set.items) : null;
-  const first = ordered ? [...ordered.reviews, ...ordered.own].find((i) => !i.solved && !i.revealed && !i.voided) : null;
+  const first = ordered
+    ? [...ordered.reviews, ...ordered.own].find((i) => !i.solved && !i.revealed && !i.voided)
+    : null;
   return { ok: true, first: first?.instanceId ?? null, review: Boolean(first && ordered?.reviews.includes(first)) };
 }
 
@@ -145,7 +149,12 @@ export async function startPracticeItem(instanceId: unknown): Promise<StartedQue
       promptHtml: renderMarkdown(item.prompt),
       question: publicQuestion(item),
       choices: choicesOf(item),
-      clock: { seconds, elapsedMs: Math.max(0, now.getTime() - startedAt.getTime()), answeredMs: null, answeredRight: null },
+      clock: {
+        seconds,
+        elapsedMs: Math.max(0, now.getTime() - startedAt.getTime()),
+        answeredMs: null,
+        answeredRight: null,
+      },
     };
   } catch (e) {
     return refusal(e);
@@ -161,7 +170,8 @@ function gradingRefusal(e: unknown): { ok: false; message: string; canReveal?: b
       canReveal: true,
     };
   }
-  if (e instanceof AiRefusal) return { ok: false, message: "The grader declined to mark this answer. Reword it and check again." };
+  if (e instanceof AiRefusal)
+    return { ok: false, message: "The grader declined to mark this answer. Reword it and check again." };
   if (e instanceof AiUnavailable || e instanceof AiTruncated) {
     return { ok: false, message: "The grader could not be reached just now. Try again in a moment." };
   }
@@ -172,7 +182,11 @@ const aiDeps = () => ({ client: aiClient(), meter: databaseMeter });
 
 const asInstance = (value: unknown) => (typeof value === "string" && /^\d{1,15}$/.test(value) ? value : null);
 
-export async function answerPracticeItem(instanceId: unknown, raw: unknown, durationMs: unknown): Promise<PracticeOutcome> {
+export async function answerPracticeItem(
+  instanceId: unknown,
+  raw: unknown,
+  durationMs: unknown,
+): Promise<PracticeOutcome> {
   await requireSession();
   const id = asInstance(instanceId);
   const answer = parseAnswer(raw);
@@ -188,7 +202,13 @@ export async function answerPracticeItem(instanceId: unknown, raw: unknown, dura
       // Every answer to a timed question is timed from Start; only the first, on a question first served, counts.
       const timing: Timing | null =
         r.fromStart && r.durationMs !== null
-          ? { ms: r.durationMs, seconds: peek.seconds, over: isOverTime(r.durationMs, peek.seconds), attempt: r.attempt, counts: r.counts }
+          ? {
+              ms: r.durationMs,
+              seconds: peek.seconds,
+              over: isOverTime(r.durationMs, peek.seconds),
+              attempt: r.attempt,
+              counts: r.counts,
+            }
           : null;
       return {
         ok: true,
@@ -205,7 +225,11 @@ export async function answerPracticeItem(instanceId: unknown, raw: unknown, dura
     if (answer.kind !== "written") return { ok: false, message: "Write your proof in the box." };
     if (answer.text.trim() === "") return { ok: false, message: "Write an answer first." };
     if (peek.attempts.length >= MAX_GRADINGS) {
-      return { ok: false, message: `This question has had its ${MAX_GRADINGS} gradings. Show the solution to move on.`, canReveal: true };
+      return {
+        ok: false,
+        message: `This question has had its ${MAX_GRADINGS} gradings. Show the solution to move on.`,
+        canReveal: true,
+      };
     }
     if (!hasAi()) return gradingRefusal("unavailable");
     const item: GradedQuestion = peek.item;
@@ -215,7 +239,11 @@ export async function answerPracticeItem(instanceId: unknown, raw: unknown, dura
     } catch (e) {
       return gradingRefusal(e);
     }
-    const result = toCheckResult(grading.shown, answer.text, { flagged: grading.flagged, appeal: null, appealable: !peek.appealed });
+    const result = toCheckResult(grading.shown, answer.text, {
+      flagged: grading.flagged,
+      appeal: null,
+      appealable: !peek.appealed,
+    });
     const r = await submitAnswer(store(), id, answer, duration, {
       typical,
       marked: { correct: result.correct, message: result.message, feedback: storedGrading(item, grading) },
@@ -272,7 +300,9 @@ async function solutionFor(instanceId: string): Promise<SolutionView> {
   return solutionOf((await peekItem(store(), instanceId)).item);
 }
 
-export async function showPracticeHint(instanceId: unknown): Promise<{ ok: true; hints: string[] } | { ok: false; message: string }> {
+export async function showPracticeHint(
+  instanceId: unknown,
+): Promise<{ ok: true; hints: string[] } | { ok: false; message: string }> {
   await requireSession();
   const id = asInstance(instanceId);
   if (!id) return { ok: false, message: "This question is not part of your practice." };
@@ -324,13 +354,15 @@ export async function reportPracticeProblem(
 
 const MAX_CODE = 20_000;
 
-export type CodeRunOutcome = { ok: true; solved: boolean; solution: SolutionView | null; setFinished: boolean } | { ok: false; message: string };
+export type CodeRunOutcome =
+  { ok: true; solved: boolean; solution: SolutionView | null; setFinished: boolean } | { ok: false; message: string };
 
 /** A code question's test run, as the browser ran it: solved once every test passes. */
 export async function recordPracticeCodeRun(instanceId: unknown, run: unknown): Promise<CodeRunOutcome> {
   await requireSession();
   const id = asInstance(instanceId);
-  if (!id || typeof run !== "object" || run === null) return { ok: false, message: "This question is not part of your practice." };
+  if (!id || typeof run !== "object" || run === null)
+    return { ok: false, message: "This question is not part of your practice." };
   const { passed, total, code } = run as Record<string, unknown>;
   if (!Number.isInteger(passed) || !Number.isInteger(total) || typeof code !== "string") {
     return { ok: false, message: "The test run could not be read." };
@@ -340,8 +372,18 @@ export async function recordPracticeCodeRun(instanceId: unknown, run: unknown): 
     return { ok: false, message: "The test run could not be read." };
   }
   try {
-    const r = await submitCodeRun(store(), id, { ...counts, code: code.slice(0, MAX_CODE) }, { typical: learning().graph.typical });
-    return { ok: true, solved: r.solved, solution: r.solved ? await solutionFor(id) : null, setFinished: r.setFinished };
+    const r = await submitCodeRun(
+      store(),
+      id,
+      { ...counts, code: code.slice(0, MAX_CODE) },
+      { typical: learning().graph.typical },
+    );
+    return {
+      ok: true,
+      solved: r.solved,
+      solution: r.solved ? await solutionFor(id) : null,
+      setFinished: r.setFinished,
+    };
   } catch (e) {
     return refusal(e);
   }

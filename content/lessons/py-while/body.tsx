@@ -1,4 +1,16 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Principle, Proof, Theorem } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Picture,
+  Principle,
+  Proof,
+  Theorem,
+} from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -50,9 +62,9 @@ print(n)`}</CodeBlock>
       <h2 className="text-h4">Making it stop</h2>
       <Principle name="Something must change">
         <p>
-          The body of a while loop must change something the condition depends on, and move it towards False. If
-          nothing in the body changes the condition&apos;s answer, the loop never ends: an <em>infinite loop</em>. In
-          Bedrock the Stop button ends a program stuck in one.
+          The body of a while loop must change something the condition depends on, and move it towards False. If nothing
+          in the body changes the condition&apos;s answer, the loop never ends: an <em>infinite loop</em>. In Bedrock
+          the Stop button ends a program stuck in one.
         </p>
       </Principle>
       <Gap>
@@ -156,8 +168,8 @@ print(product)`}</CodeBlock>
           factors out of them, the distributive law put to work on letters.
         </p>
         <p>
-          <strong className="font-medium">Counting loops.</strong> Many loops here kept a counter by hand: start it, test
-          it, add 1. The next Python lesson hands that job to Python, with <Code>for</Code> and <Code>range</Code>.
+          <strong className="font-medium">Counting loops.</strong> Many loops here kept a counter by hand: start it,
+          test it, add 1. The next Python lesson hands that job to Python, with <Code>for</Code> and <Code>range</Code>.
         </p>
       </Next>
     </>

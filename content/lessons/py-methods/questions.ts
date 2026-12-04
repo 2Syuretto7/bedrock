@@ -27,8 +27,13 @@ hello, world
 Hello, Python
 Hello, World`,
     },
-    wrong: ["HELLO, WORLD\nhello, world\nHello, Python\nHello, Python", "HELLO, WORLD\nhello, world\nHello, Python\nHELLO, WORLD", "HELLO, WORLD\nhello, world\nhello, Python\nhello, world"],
-    explanation: "upper and lower change the case of every letter and leave the comma and space alone. replace swaps every World for Python. Each makes a new string, so s itself is unchanged on the last line.",
+    wrong: [
+      "HELLO, WORLD\nhello, world\nHello, Python\nHello, Python",
+      "HELLO, WORLD\nhello, world\nHello, Python\nHELLO, WORLD",
+      "HELLO, WORLD\nhello, world\nhello, Python\nhello, world",
+    ],
+    explanation:
+      "upper and lower change the case of every letter and leave the comma and space alone. replace swaps every World for Python. Each makes a new string, so s itself is unchanged on the last line.",
     hints: ["upper and lower change letters only.", "Does replace change s itself?"],
   }),
   written({
@@ -52,7 +57,8 @@ print(name.upper)
 `,
     },
     key: { kind: "choice", correct: 2, options: 4 },
-    explanation: "name.upper without brackets is the method itself, not a call to it, so print shows a description such as <built-in method upper of str object at 0x...>. The brackets are what make it run: name.upper().",
+    explanation:
+      "name.upper without brackets is the method itself, not a call to it, so print shows a description such as <built-in method upper of str object at 0x...>. The brackets are what make it run: name.upper().",
     hints: ["What makes a function run?", "Without brackets, what is name.upper?"],
   }),
   written({
@@ -70,7 +76,8 @@ print(name.upper)
 `,
     },
     key: { kind: "choice", correct: 0, options: 4 },
-    explanation: "strip removes spaces, tabs and new lines from both ends, leaving data, which has 4 characters. The string before stripping has 8: two spaces, four letters, a space and a new line.",
+    explanation:
+      "strip removes spaces, tabs and new lines from both ends, leaving data, which has 4 characters. The string before stripping has 8: two spaces, four letters, a space and a new line.",
     hints: ["strip removes whitespace from both ends.", "A new line counts as whitespace."],
     run: "stdout",
   }),
@@ -99,7 +106,8 @@ print(text.startswith("ban"), text.endswith("na"))
 True True`,
     },
     wrong: ["3\n3\n-1\nTrue True", "3\n2\n0\nTrue True", "3\n2\nNone\nTrue True"],
-    explanation: "banana has three a's. find gives the index of the first n, which is 2. When the text is not there at all, find gives −1. It starts with ban and ends with na.",
+    explanation:
+      "banana has three a's. find gives the index of the first n, which is 2. When the text is not there at all, find gives −1. It starts with ban and ends with na.",
     hints: ["Indexes count from 0.", "What does find give when the piece is missing?"],
   }),
   written({
@@ -124,7 +132,8 @@ print(word)
       expected: `draft
 DRAFT`,
     },
-    explanation: "word.upper() makes a new string, DRAFT, but nothing keeps it, so it is thrown away and word is still draft. Assigning the result to word is what makes the name refer to the new string.",
+    explanation:
+      "word.upper() makes a new string, DRAFT, but nothing keeps it, so it is thrown away and word is still draft. Assigning the result to word is what makes the name refer to the new string.",
     hints: ["Does the second line change word?", "Which line gives word a new value?"],
   }),
   written({
@@ -141,7 +150,8 @@ DRAFT`,
 `,
     },
     key: { kind: "output", expected: "model-v2.pt" },
-    explanation: "Each method works on the result of the one before, left to right: strip gives Model_V2.PT, lower gives model_v2.pt, and replace gives model-v2.pt.",
+    explanation:
+      "Each method works on the result of the one before, left to right: strip gives Model_V2.PT, lower gives model_v2.pt, and replace gives model-v2.pt.",
     hints: ["Work left to right.", "strip first, then lower, then replace."],
   }),
   written({
@@ -169,7 +179,8 @@ True
 True`,
     },
     wrong: ["True\nFalse\nFalse\nTrue", "True\nFalse\nTrue\nFalse", "True\nTrue\nTrue\nTrue"],
-    explanation: "The address contains an @, so the first is True. It does not contain gmail. In capitals it is ADA@EXAMPLE.COM, which contains ADA. And there is no z in it, so not in is True.",
+    explanation:
+      "The address contains an @, so the first is True. It does not contain gmail. In capitals it is ADA@EXAMPLE.COM, which contains ADA. And there is no z in it, so not in is True.",
     hints: ["Look for each piece in the address.", "The third line searches the address in capitals."],
   }),
   written({
@@ -187,7 +198,8 @@ True`,
     },
     key: { kind: "output", expected: "True False False" },
     wrong: ["True False True", "True True False", "True True True"],
-    explanation: "isdigit is True only if the string has at least one character and every character is a digit. The point in 20.5 is not a digit, and the empty string has no characters at all.",
+    explanation:
+      "isdigit is True only if the string has at least one character and every character is a digit. The point in 20.5 is not a digit, and the empty string has no characters at all.",
     hints: ["Is a point a digit?", "Does an empty string have any digits?"],
   }),
   written({
@@ -196,7 +208,8 @@ True`,
     mode: "reasoning",
     difficulty: 0,
     slot: "me-write-greet",
-    prompt: "Set `clean` to the name without the spaces at its ends and with each word capitalised properly, then print `Hello, Ada Lovelace!` from it.",
+    prompt:
+      "Set `clean` to the name without the spaces at its ends and with each word capitalised properly, then print `Hello, Ada Lovelace!` from it.",
     question: {
       kind: "code",
       fileName: "greet.py",
@@ -232,7 +245,8 @@ print(f"Hello, {clean}!")
     mode: "reasoning",
     difficulty: 0.5,
     slot: "me-write-greet",
-    prompt: "Set `extension` to everything after the dot, using `find` and a slice, then print `Extension: safetensors`. Another file name with one dot should work too.",
+    prompt:
+      "Set `extension` to everything after the dot, using `find` and a slice, then print `Extension: safetensors`. Another file name with one dot should work too.",
     question: {
       kind: "code",
       fileName: "extension.py",
@@ -256,10 +270,7 @@ filename = "weights.safetensors"
 extension = filename[filename.find(".") + 1:]
 print(f"Extension: {extension}")
 `,
-    hints: [
-      "find gives the index of the dot.",
-      "The extension starts one place after the dot and runs to the end.",
-    ],
+    hints: ["find gives the index of the dot.", "The extension starts one place after the dot and runs to the end."],
   }),
   written({
     id: "me-write-vowels",
@@ -267,7 +278,8 @@ print(f"Extension: {extension}")
     mode: "reasoning",
     difficulty: 0.5,
     slot: "me-write-greet",
-    prompt: "Set `vowels` to the number of vowels (a, e, i, o and u) in the title, counting capitals too, then print `Vowels: 10` from it.",
+    prompt:
+      "Set `vowels` to the number of vowels (a, e, i, o and u) in the title, counting capitals too, then print `Vowels: 10` from it.",
     question: {
       kind: "code",
       fileName: "vowels.py",

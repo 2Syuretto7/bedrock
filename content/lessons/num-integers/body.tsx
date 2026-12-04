@@ -1,4 +1,14 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Principle } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Picture,
+  Principle,
+} from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { NumberLine } from "@/components/viz/number-line";
@@ -54,7 +64,9 @@ export default function Body() {
         <Tex>{"-8"}</Tex> does. So subtracting a number is adding its opposite.
       </p>
       <Principle name="Subtracting is adding the opposite">
-        <p>For all integers <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex>,</p>
+        <p>
+          For all integers <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex>,
+        </p>
         <TexBlock>{"a - b = a + (-b)."}</TexBlock>
       </Principle>
       <p>
@@ -83,7 +95,9 @@ export default function Body() {
         to the other, whichever way it goes.
       </p>
       <Definition term="Absolute value">
-        <TexBlock>{"|a| = \\begin{cases} a & \\text{if } a \\ge 0, \\\\ -a & \\text{if } a < 0. \\end{cases}"}</TexBlock>
+        <TexBlock>
+          {"|a| = \\begin{cases} a & \\text{if } a \\ge 0, \\\\ -a & \\text{if } a < 0. \\end{cases}"}
+        </TexBlock>
         <p>
           For a negative <Tex>{"a"}</Tex>, the opposite <Tex>{"-a"}</Tex> is positive, so <Tex>{"|a|"}</Tex> is never
           negative.
@@ -91,13 +105,15 @@ export default function Body() {
       </Definition>
       <Example name="Error">
         <p>
-          A model predicts a temperature of 31 degrees and the truth is 34. The error is <Tex>{"31 - 34 = -3"}</Tex>{" "}
-          and its size is <Tex>{"|{-3}| = 3"}</Tex>. Averaging these sizes over many predictions gives the mean absolute
+          A model predicts a temperature of 31 degrees and the truth is 34. The error is <Tex>{"31 - 34 = -3"}</Tex> and
+          its size is <Tex>{"|{-3}| = 3"}</Tex>. Averaging these sizes over many predictions gives the mean absolute
           error, one of the first ways you will measure a model.
         </p>
       </Example>
       <Check>
-        <p>Which integers are exactly 3 away from <Tex>{"-1"}</Tex> on the number line?</p>
+        <p>
+          Which integers are exactly 3 away from <Tex>{"-1"}</Tex> on the number line?
+        </p>
         <Answer>
           <p>
             <Tex>{"-4"}</Tex> and 2, one on each side: <Tex>{"|{-4 - (-1)}| = |{-3}| = 3"}</Tex> and{" "}
@@ -148,10 +164,10 @@ export default function Body() {
 
       <h2 className="text-h4">In Python</h2>
       <p>
-        Python writes negative numbers with a minus sign, as you would. <Code>abs(x)</Code> gives the absolute value. One
-        detail matters for later: <Code>{"//"}</Code> always rounds <em>down</em>, towards the left of the number line, so
-        for negative numbers it rounds away from zero. The lesson on division with remainders explains why that is the
-        right choice.
+        Python writes negative numbers with a minus sign, as you would. <Code>abs(x)</Code> gives the absolute value.
+        One detail matters for later: <Code>{"//"}</Code> always rounds <em>down</em>, towards the left of the number
+        line, so for negative numbers it rounds away from zero. The lesson on division with remainders explains why that
+        is the right choice.
       </p>
       <Slot id="int-python" />
 

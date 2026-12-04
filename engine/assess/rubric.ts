@@ -26,7 +26,8 @@ export const CRITERIA: Record<Genre, Record<string, Criterion>> = {
     },
     justified: {
       label: "Every step justified",
-      describes: "Each step follows from earlier steps, definitions or results already proved, and the reason is given.",
+      describes:
+        "Each step follows from earlier steps, definitions or results already proved, and the reason is given.",
     },
     definitions: {
       label: "Definitions",

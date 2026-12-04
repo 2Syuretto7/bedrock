@@ -1,4 +1,15 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle, Proof, Theorem } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Principle,
+  Proof,
+  Theorem,
+} from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
@@ -19,15 +30,15 @@ export default function Body() {
       <Definition term="Subject">
         <p>
           The <em>subject</em> of a formula is the letter alone on one side, as <Tex>{"F"}</Tex> is in{" "}
-          <Tex>{"F = 1.8C + 32"}</Tex>. To <em>change the subject</em>, or rearrange the formula, is to rewrite it with a
-          different letter alone on one side.
+          <Tex>{"F = 1.8C + 32"}</Tex>. To <em>change the subject</em>, or rearrange the formula, is to rewrite it with
+          a different letter alone on one side.
         </p>
       </Definition>
       <Principle name="Rearrange as you solve">
         <p>
-          Rearranging uses exactly the moves for solving an equation: do the same to both sides, undoing what was done to
-          the new subject, the last thing first. The other letters are numbers whose values you happen not to know yet,
-          and they ride along unchanged.
+          Rearranging uses exactly the moves for solving an equation: do the same to both sides, undoing what was done
+          to the new subject, the last thing first. The other letters are numbers whose values you happen not to know
+          yet, and they ride along unchanged.
         </p>
       </Principle>
       <TexBlock>
@@ -75,9 +86,9 @@ export default function Body() {
       </Check>
       <Slot id="rf-twice" />
       <p>
-        Once rearranged, a formula is used like any other: put in the numbers you know. Python is good at this when there
-        are many values to put in, and a <Code>for</Code> loop over a <Code>range</Code> makes a conversion table in two
-        lines.
+        Once rearranged, a formula is used like any other: put in the numbers you know. Python is good at this when
+        there are many values to put in, and a <Code>for</Code> loop over a <Code>range</Code> makes a conversion table
+        in two lines.
       </p>
       <Slot id="rf-use" />
 
@@ -103,8 +114,8 @@ export default function Body() {
       </Theorem>
       <Proof>
         <p>
-          Since <Tex>{"a < b"}</Tex>, the difference <Tex>{"b - a"}</Tex> is positive. A negative number times a positive
-          one is negative, so <Tex>{"k(b - a) < 0"}</Tex>, that is <Tex>{"kb - ka < 0"}</Tex>. Adding{" "}
+          Since <Tex>{"a < b"}</Tex>, the difference <Tex>{"b - a"}</Tex> is positive. A negative number times a
+          positive one is negative, so <Tex>{"k(b - a) < 0"}</Tex>, that is <Tex>{"kb - ka < 0"}</Tex>. Adding{" "}
           <Tex>{"ka"}</Tex> to both sides, which keeps the order, gives <Tex>{"kb < ka"}</Tex>, or{" "}
           <Tex>{"ka > kb"}</Tex>. Dividing by a negative number is multiplying by its reciprocal, which is also
           negative, so it turns the order round too.
@@ -129,8 +140,8 @@ export default function Body() {
         </p>
         <p>
           <Tex>{"5 - 3x \\leq 11"}</Tex>: take 5, <Tex>{"-3x \\leq 6"}</Tex>; divide by <Tex>{"-3"}</Tex> and turn the
-          sign, <Tex>{"x \\geq -2"}</Tex>. Check with <Tex>{"x = 0"}</Tex>, which should work: <Tex>{"5 \\leq 11"}</Tex>,
-          true. And <Tex>{"x = -3"}</Tex>, which should not: <Tex>{"14 \\leq 11"}</Tex>, false.
+          sign, <Tex>{"x \\geq -2"}</Tex>. Check with <Tex>{"x = 0"}</Tex>, which should work: <Tex>{"5 \\leq 11"}</Tex>
+          , true. And <Tex>{"x = -3"}</Tex>, which should not: <Tex>{"14 \\leq 11"}</Tex>, false.
         </p>
       </Example>
       <Slot id="in-solve" />
@@ -140,18 +151,18 @@ export default function Body() {
         </p>
         <Answer>
           <p>
-            <Tex>{"x \\leq -2"}</Tex>. Take 4 from both sides: <Tex>{"-3x \\geq 6"}</Tex>. Divide by{" "}
-            <Tex>{"-3"}</Tex>, turning the sign round: <Tex>{"x \\leq -2"}</Tex>. Check <Tex>{"x = -2"}</Tex>:{" "}
-            <Tex>{"4 + 6 = 10"}</Tex>, which is at least 10.
+            <Tex>{"x \\leq -2"}</Tex>. Take 4 from both sides: <Tex>{"-3x \\geq 6"}</Tex>. Divide by <Tex>{"-3"}</Tex>,
+            turning the sign round: <Tex>{"x \\leq -2"}</Tex>. Check <Tex>{"x = -2"}</Tex>: <Tex>{"4 + 6 = 10"}</Tex>,
+            which is at least 10.
           </p>
         </Answer>
       </Check>
       <Slot id="in-flip" />
       <p>
         Two inequalities at once, such as <Tex>{"-3 < 2x + 1 \\leq 9"}</Tex>, are solved together by doing the same to
-        all three parts: take 1, <Tex>{"-4 < 2x \\leq 8"}</Tex>; divide by 2, <Tex>{"-2 < x \\leq 4"}</Tex>. The integers
-        in it are <Tex>{"-1, 0, 1, 2, 3"}</Tex> and 4: six of them, since <Tex>{"-2"}</Tex> is left out and 4 is
-        let in.
+        all three parts: take 1, <Tex>{"-4 < 2x \\leq 8"}</Tex>; divide by 2, <Tex>{"-2 < x \\leq 4"}</Tex>. The
+        integers in it are <Tex>{"-1, 0, 1, 2, 3"}</Tex> and 4: six of them, since <Tex>{"-2"}</Tex> is left out and 4
+        is let in.
       </p>
       <Gap>
         <p>
@@ -163,20 +174,20 @@ export default function Body() {
       <Slot id="in-double" />
       <p>
         In Python, a <Code>for</Code> loop with an <Code>if</Code> can count the integers in a range that satisfy an
-        inequality, and <Code>break</Code> can stop at the first one. Solving it by algebra first tells you what the loop
-        should find.
+        inequality, and <Code>break</Code> can stop at the first one. Solving it by algebra first tells you what the
+        loop should find.
       </p>
       <Slot id="in-python" />
 
       <Next>
         <p>
-          <strong className="font-medium">Simultaneous equations.</strong> Rearranging one equation to make a letter its subject is the first
-          step of solving two equations together by substitution.
+          <strong className="font-medium">Simultaneous equations.</strong> Rearranging one equation to make a letter its
+          subject is the first step of solving two equations together by substitution.
         </p>
         <p>
-          <strong className="font-medium">Optimisation, later on.</strong> Inequalities describe limits, such as a budget or a capacity. Much of
-          optimisation, including how a model is trained within constraints, is finding the best point that satisfies a
-          set of inequalities.
+          <strong className="font-medium">Optimisation, later on.</strong> Inequalities describe limits, such as a
+          budget or a capacity. Much of optimisation, including how a model is trained within constraints, is finding
+          the best point that satisfies a set of inequalities.
         </p>
       </Next>
     </>

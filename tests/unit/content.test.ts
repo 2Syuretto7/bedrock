@@ -17,8 +17,9 @@ const ROOT = join(process.cwd(), "content/lessons");
 const lessons = Object.values(LESSONS);
 const body = (id: string) => readFileSync(join(ROOT, id, "body.tsx"), "utf8");
 const strandOf = (id: string) =>
-  TRACKS.flatMap((track) => track.strands).find((strand) => strand.modules.some((module) => module.lessons.includes(id)))
-    ?.id;
+  TRACKS.flatMap((track) => track.strands).find((strand) =>
+    strand.modules.some((module) => module.lessons.includes(id)),
+  )?.id;
 
 describe("the curriculum map", () => {
   it("has ten tracks, numbered 0 to 9, each with modules", () => {
@@ -83,9 +84,7 @@ describe("the concept graph", () => {
   });
 
   it("returns to every concept in a later lesson, except at the frontier of each strand", () => {
-    const used = new Set(
-      SEQUENCE.flatMap((id) => [...LESSONS[id].requires, ...(LESSONS[id].revisits ?? [])]),
-    );
+    const used = new Set(SEQUENCE.flatMap((id) => [...LESSONS[id].requires, ...(LESSONS[id].revisits ?? [])]));
     // The newest lesson of each strand has nothing after it yet.
     const frontier = new Set<string>();
     for (const strand of TRACKS.flatMap((track) => track.strands)) {
@@ -130,7 +129,10 @@ describe("each lesson", () => {
       expect(slots.length, lesson.id).toBeGreaterThan(0);
       for (const t of BANKS[lesson.id]) expect(slots, `${t.id} follows no part of ${lesson.id}`).toContain(t.slot);
       for (const slot of slots) {
-        expect(BANKS[lesson.id].some((t) => t.slot === slot), `${lesson.id}: no question follows ${slot}`).toBe(true);
+        expect(
+          BANKS[lesson.id].some((t) => t.slot === slot),
+          `${lesson.id}: no question follows ${slot}`,
+        ).toBe(true);
       }
     }
   });
@@ -152,7 +154,9 @@ describe("each lesson", () => {
         // System 2 on every idea: a long answer, a proof or a program, as well as System 1's quick ones.
         expect(bank.filter((t) => isLong(t.make(seeded(1)))).length, `${id} long answers`).toBeGreaterThanOrEqual(1);
         // Spaced review asks only fresh questions, so every idea needs generators.
-        expect(bank.filter((t) => !t.fixed && t.mode === "fluency").length, `${id} generators`).toBeGreaterThanOrEqual(2);
+        expect(bank.filter((t) => !t.fixed && t.mode === "fluency").length, `${id} generators`).toBeGreaterThanOrEqual(
+          2,
+        );
       }
     }
   });
@@ -194,7 +198,8 @@ describe("each lesson", () => {
   });
 
   it("never asks the learner to explain or teach something back", () => {
-    const banned = /in your own words|explain (it |this )?back|teach (it |this )?back|explain to (a|your)|describe in words/i;
+    const banned =
+      /in your own words|explain (it |this )?back|teach (it |this )?back|explain to (a|your)|describe in words/i;
     for (const lesson of lessons) {
       expect(banned.test(body(lesson.id)), lesson.id).toBe(false);
       expect(banned.test(JSON.stringify(lesson)), lesson.id).toBe(false);
@@ -215,20 +220,28 @@ describe("each lesson", () => {
       );
     const serverOnly = (file: string) => readFileSync(file, "utf8").startsWith('import "server-only";');
     for (const lesson of lessons) {
-      for (const file of ["questions.ts", "generators.ts"]) expect(serverOnly(join(ROOT, lesson.id, file)), `${lesson.id}/${file}`).toBe(true);
+      for (const file of ["questions.ts", "generators.ts"])
+        expect(serverOnly(join(ROOT, lesson.id, file)), `${lesson.id}/${file}`).toBe(true);
     }
     expect(serverOnly(join(process.cwd(), "content/bank.ts"))).toBe(true);
     for (const dir of ["app", "components", "content", "lib", "engine"]) {
       for (const file of files(join(process.cwd(), dir))) {
         const source = readFileSync(file, "utf8");
         // Only the bank reads a lesson's questions and generators.
-        if (/from "(\.\/[^"]+\/)?(questions|generators)"|from "@\/content\/lessons\/[^"]+\/(questions|generators)"/.test(source)) {
+        if (
+          /from "(\.\/[^"]+\/)?(questions|generators)"|from "@\/content\/lessons\/[^"]+\/(questions|generators)"/.test(
+            source,
+          )
+        ) {
           expect(file.endsWith("content/bank.ts"), `${file} reads answers`).toBe(true);
         }
         // Only server-only code reads the bank, and no client file reaches the store or the bank.
         if (/from "@\/content\/bank"/.test(source)) expect(serverOnly(file), `${file} reads the bank`).toBe(true);
         if (source.startsWith('"use client"')) {
-          expect(/from "@\/(content\/bank|lib\/learn\/(store|graph|view))"/.test(source), `${file} is a client file`).toBe(false);
+          expect(
+            /from "@\/(content\/bank|lib\/learn\/(store|graph|view))"/.test(source),
+            `${file} is a client file`,
+          ).toBe(false);
         }
       }
     }
@@ -242,9 +255,13 @@ describe("each lesson", () => {
       for (const [block, name] of visuals) {
         expect(name.trim(), lesson.id).not.toBe("");
         // A visual is a component from components/viz, introduced in a sentence.
-        expect(block, `${lesson.id}: ${name}`).toMatch(/<p className="text-body text-ink-secondary">[\s\S]+<\/p>\s*<[A-Z]\w* /);
+        expect(block, `${lesson.id}: ${name}`).toMatch(
+          /<p className="text-body text-ink-secondary">[\s\S]+<\/p>\s*<[A-Z]\w* /,
+        );
         const component = block.match(/<\/p>\s*<([A-Z]\w*)/)![1];
-        expect(page, `${lesson.id}: ${component}`).toMatch(new RegExp(`import \\{[^}]*\\b${component}\\b[^}]*\\} from "@/components/viz/`));
+        expect(page, `${lesson.id}: ${component}`).toMatch(
+          new RegExp(`import \\{[^}]*\\b${component}\\b[^}]*\\} from "@/components/viz/`),
+        );
       }
     }
   });
@@ -254,7 +271,8 @@ describe("each lesson", () => {
       const page = body(lesson.id);
       const checks = [...page.matchAll(/<Check>([\s\S]*?)<\/Check>/g)].map((m) => m[1]);
       expect(checks.length, `${lesson.id} has no Try it`).toBeGreaterThanOrEqual(1);
-      for (const check of checks) expect(check.match(/<Answer>/g)?.length, `${lesson.id}: each Try it has one answer`).toBe(1);
+      for (const check of checks)
+        expect(check.match(/<Answer>/g)?.length, `${lesson.id}: each Try it has one answer`).toBe(1);
       expect(page.match(/<Answer>/g)?.length, `${lesson.id}: an answer outside a Try it`).toBe(checks.length);
       expect(page.match(/<Next>/g)?.length, `${lesson.id}: one Where this goes`).toBe(1);
       // Nothing comes after it: it closes the lesson.

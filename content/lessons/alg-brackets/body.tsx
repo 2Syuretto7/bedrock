@@ -1,4 +1,15 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle, Proof, Theorem } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Principle,
+  Proof,
+  Theorem,
+} from "@/components/lesson/blocks";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { ExpandGrid } from "@/components/viz/expand-grid";
@@ -9,8 +20,8 @@ export default function Body() {
     <>
       <p>
         Work out <Tex>{"51 \\times 49"}</Tex> without writing anything down. Most people start a long multiplication in
-        their head and lose track. With one fact from this lesson it is <Tex>{"2500 - 1 = 2499"}</Tex>, and the same fact
-        sits under a great deal of later mathematics. Brackets are where algebra starts to do real work.
+        their head and lose track. With one fact from this lesson it is <Tex>{"2500 - 1 = 2499"}</Tex>, and the same
+        fact sits under a great deal of later mathematics. Brackets are where algebra starts to do real work.
       </p>
 
       <h2 className="text-h4">One bracket</h2>
@@ -124,11 +135,10 @@ export default function Body() {
       </Definition>
       <Example name="Taking out the highest common factor">
         <p>
-          In <Tex>{"12x^2 + 18x"}</Tex>, the highest common factor of 12 and 18 is 6, and both terms contain at least one{" "}
-          <Tex>{"x"}</Tex>, so the highest common factor is <Tex>{"6x"}</Tex>. Divide each term by it:{" "}
-          <Tex>{"12x^2 + 18x = 6x(2x + 3)"}</Tex>. Taking out only <Tex>{"2x"}</Tex> gives{" "}
-          <Tex>{"2x(6x + 9)"}</Tex>, which is true but not fully factorised, since 3 still divides both terms left
-          inside.
+          In <Tex>{"12x^2 + 18x"}</Tex>, the highest common factor of 12 and 18 is 6, and both terms contain at least
+          one <Tex>{"x"}</Tex>, so the highest common factor is <Tex>{"6x"}</Tex>. Divide each term by it:{" "}
+          <Tex>{"12x^2 + 18x = 6x(2x + 3)"}</Tex>. Taking out only <Tex>{"2x"}</Tex> gives <Tex>{"2x(6x + 9)"}</Tex>,
+          which is true but not fully factorised, since 3 still divides both terms left inside.
         </p>
       </Example>
       <p>
@@ -171,13 +181,14 @@ export default function Body() {
 
       <Next>
         <p>
-          <strong className="font-medium">Equations.</strong> Many equations come with brackets, and the first move in solving them is to
-          expand. After that, collecting like terms and doing the same to both sides finishes the job.
+          <strong className="font-medium">Equations.</strong> Many equations come with brackets, and the first move in
+          solving them is to expand. After that, collecting like terms and doing the same to both sides finishes the
+          job.
         </p>
         <p>
-          <strong className="font-medium">Quadratics, in Functions and graphs.</strong> Expanding two brackets gives an expression with an{" "}
-          <Tex>{"x^2"}</Tex> term. Factorising one back into two brackets is how you find where its graph crosses the
-          axis, and the difference of two squares is the first case of it.
+          <strong className="font-medium">Quadratics, in Functions and graphs.</strong> Expanding two brackets gives an
+          expression with an <Tex>{"x^2"}</Tex> term. Factorising one back into two brackets is how you find where its
+          graph crosses the axis, and the difference of two squares is the first case of it.
         </p>
       </Next>
     </>

@@ -17,7 +17,9 @@ import { stateOf, toSubmission, type Answers, type CapstoneState, type StoredFee
 /** Only the capstone's own parts, each cut to the longest a part takes. */
 export function cleanAnswers(partIds: string[], raw: unknown): Answers {
   const given = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
-  return Object.fromEntries(partIds.map((id) => [id, typeof given[id] === "string" ? given[id].slice(0, PART_LIMIT) : ""]));
+  return Object.fromEntries(
+    partIds.map((id) => [id, typeof given[id] === "string" ? given[id].slice(0, PART_LIMIT) : ""]),
+  );
 }
 
 async function rowsFor(db: AppDb, capstoneId: string): Promise<Submission[]> {
@@ -37,7 +39,12 @@ export async function capstoneState(db: AppDb, capstoneId: string, now = new Dat
  * Saves the answers as they are written. Starts the first draft when there
  * is none; otherwise only an open draft can change.
  */
-export async function saveDraft(db: AppDb, capstoneId: string, answers: Answers, now = new Date()): Promise<Submission> {
+export async function saveDraft(
+  db: AppDb,
+  capstoneId: string,
+  answers: Answers,
+  now = new Date(),
+): Promise<Submission> {
   const state = await capstoneState(db, capstoneId, now);
   if (state.status === "new") {
     const [row] = await db
@@ -83,7 +90,12 @@ export async function startRevision(db: AppDb, capstoneId: string, now = new Dat
 }
 
 /** Submits the open draft with its final answers. Every part must have an answer. */
-export async function submitDraft(db: AppDb, capstoneId: string, answers: Answers, now = new Date()): Promise<Submission> {
+export async function submitDraft(
+  db: AppDb,
+  capstoneId: string,
+  answers: Answers,
+  now = new Date(),
+): Promise<Submission> {
   if (Object.values(answers).some((a) => a.trim() === "")) {
     throw new NotAllowed("Write an answer for every part before you submit.");
   }
@@ -116,7 +128,10 @@ export async function restartGrading(db: AppDb, capstoneId: string, now = new Da
 
 /** The submission being graded, for the grading run. */
 export async function submissionById(db: AppDb, id: string): Promise<Submission & { capstoneId: string }> {
-  const [row] = await db.select().from(capstoneSubmissions).where(eq(capstoneSubmissions.id, Number(id)));
+  const [row] = await db
+    .select()
+    .from(capstoneSubmissions)
+    .where(eq(capstoneSubmissions.id, Number(id)));
   if (!row) throw new NotFound("No such submission.");
   return { ...toSubmission(row), capstoneId: row.capstoneId };
 }
@@ -177,7 +192,9 @@ export async function portfolio(db: AppDb): Promise<PortfolioEntry[]> {
   const rows = await db
     .select()
     .from(capstoneSubmissions)
-    .where(and(eq(capstoneSubmissions.status, "graded"), sql`(${capstoneSubmissions.feedback}->>'passed')::boolean is true`))
+    .where(
+      and(eq(capstoneSubmissions.status, "graded"), sql`(${capstoneSubmissions.feedback}->>'passed')::boolean is true`),
+    )
     .orderBy(desc(capstoneSubmissions.gradedAt));
   const seen = new Set<string>();
   const out: PortfolioEntry[] = [];

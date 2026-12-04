@@ -20,7 +20,8 @@ export const questions = [
     },
     key: { kind: "output", expected: "0 0\n0 1\n0 2\n1 0\n1 1\n1 2" },
     wrong: ["0 0\n1 1", "0 0\n1 0\n0 1\n1 1\n0 2\n1 2", "0 0\n0 1\n0 2"],
-    explanation: "For each value of i, the inner loop runs all the way through j = 0, 1 and 2 before i moves on. So the pairs come out with j changing fastest: two passes of i, three of j each, six lines.",
+    explanation:
+      "For each value of i, the inner loop runs all the way through j = 0, 1 and 2 before i moves on. So the pairs come out with j changing fastest: two passes of i, three of j each, six lines.",
     hints: ["Which loop finishes first?", "Write out the pairs for i = 0, then for i = 1."],
   }),
   written({
@@ -42,7 +43,8 @@ export const questions = [
     },
     key: { kind: "output", expected: "*\n**\n***" },
     wrong: ["***\n***\n***", "*\n**", "**\n***\n****"],
-    explanation: "row takes the values 1, 2 and 3. For each, line starts empty and the inner loop adds one star per value of range(row), so the rows have 1, 2 and 3 stars.",
+    explanation:
+      "row takes the values 1, 2 and 3. For each, line starts empty and the inner loop adds one star per value of range(row), so the rows have 1, 2 and 3 stars.",
     hints: ["How many times does the inner loop run when row is 1? When it is 3?", "line starts empty on every row."],
   }),
   written({
@@ -63,7 +65,8 @@ export const questions = [
 `,
     },
     key: { kind: "output", expected: "2 3 4\n3 4 5\n4 5 6" },
-    explanation: "Each pass of the outer loop builds one row: a stays fixed while b runs through 1, 2 and 3, and each sum is added to the row. The row is printed once the inner loop is done, so there are three rows of three.",
+    explanation:
+      "Each pass of the outer loop builds one row: a stays fixed while b runs through 1, 2 and 3, and each sum is added to the row. The row is printed once the inner loop is done, so there are three rows of three.",
     hints: ["What is a on the first row? What values does b take?", "When is each row printed?"],
   }),
   written({
@@ -85,7 +88,8 @@ print("done")
 `,
     },
     key: { kind: "output", expected: "1 0\n2 0\n2 1\ndone" },
-    explanation: "break ends only the inner loop. When i is 0, j = 0 breaks at once. When i is 1, 1 0 prints, then j = 1 breaks. When i is 2, 2 0 and 2 1 print, then j = 2 breaks. The outer loop carries on each time.",
+    explanation:
+      "break ends only the inner loop. When i is 0, j = 0 breaks at once. When i is 1, 1 0 prints, then j = 1 breaks. When i is 2, 2 0 and 2 1 print, then j = 2 breaks. The outer loop carries on each time.",
     hints: ["Which loop does break end?", "Work through i = 0, 1 and 2 in turn."],
   }),
   written({
@@ -109,7 +113,8 @@ print(count, total)
     },
     key: { kind: "output", expected: "4 12" },
     wrong: ["12 12", "4 4", "3 12"],
-    explanation: "count starts again at 0 for each pass of the outer loop, so it only ever reaches 4. total is set before both loops, so it keeps growing: 4 + 4 + 4 = 12.",
+    explanation:
+      "count starts again at 0 for each pass of the outer loop, so it only ever reaches 4. total is set before both loops, so it keeps growing: 4 + 4 + 4 = 12.",
     hints: ["Where is each accumulator set to 0?", "How far does count get on one pass of the outer loop?"],
   }),
   written({
@@ -118,7 +123,8 @@ print(count, total)
     mode: "reasoning",
     difficulty: 0,
     slot: "nl-write",
-    prompt: "With two nested `for` loops, print `rows` lines, each made of `cols` copies of `#`. Build each line one character at a time with the inner loop, without multiplying text.",
+    prompt:
+      "With two nested `for` loops, print `rows` lines, each made of `cols` copies of `#`. Build each line one character at a time with the inner loop, without multiplying text.",
     question: {
       kind: "code",
       fileName: "grid.py",
@@ -141,7 +147,10 @@ for r in range(rows):
         line = line + "#"
     print(line)
 `,
-    hints: ["The outer loop makes the rows and the inner loop fills each one.", "Start each line as empty text inside the outer loop, and print it after the inner loop."],
+    hints: [
+      "The outer loop makes the rows and the inner loop fills each one.",
+      "Start each line as empty text inside the outer loop, and print it after the inner loop.",
+    ],
   }),
   written({
     id: "nl-write-dice",
@@ -149,7 +158,8 @@ for r in range(rows):
     mode: "reasoning",
     difficulty: 0.5,
     slot: "nl-write",
-    prompt: "Two dice each show 1 to 6. With two nested loops, set `ways` to how many of the 36 pairs (first, second) add up to `target`. Then print `Ways to make 7: 6` from it.",
+    prompt:
+      "Two dice each show 1 to 6. With two nested loops, set `ways` to how many of the 36 pairs (first, second) add up to `target`. Then print `Ways to make 7: 6` from it.",
     question: {
       kind: "code",
       fileName: "dice.py",
@@ -215,7 +225,8 @@ print(f"Ways to make {target}: {ways}")
     },
     key: { kind: "number", value: 15 },
     wrong: ["36", "21", "30"],
-    explanation: "The inner loop runs i times for each i from 0 to 5, so the total is 0 + 1 + 2 + 3 + 4 + 5 = 15, which is 6 × 5 ÷ 2.",
+    explanation:
+      "The inner loop runs i times for each i from 0 to 5, so the total is 0 + 1 + 2 + 3 + 4 + 5 = 15, which is 6 × 5 ÷ 2.",
     hints: ["How many times does the inner loop run when i is 0? When i is 5?", "Add the rows."],
     run: "lines",
   }),
@@ -246,10 +257,12 @@ print(f"Ways to make {target}: {ways}")
     seconds: 75,
     difficulty: 0.5,
     slot: "nl-triangle",
-    prompt: "A program compares every pair of different items once, with `for i in range(n):` and `for j in range(i):` inside it. How many comparisons does it make when n is 2,000?",
+    prompt:
+      "A program compares every pair of different items once, with `for i in range(n):` and `for j in range(i):` inside it. How many comparisons does it make when n is 2,000?",
     question: { kind: "number" },
     key: { kind: "number", value: 1999000 },
-    explanation: "The inner body runs 0 + 1 + … + 1999 times, which is n(n − 1) ÷ 2 = 2000 × 1999 ÷ 2 = 1,999,000: about two million, nearly half of 2000 × 2000.",
+    explanation:
+      "The inner body runs 0 + 1 + … + 1999 times, which is n(n − 1) ÷ 2 = 2000 × 1999 ÷ 2 = 1,999,000: about two million, nearly half of 2000 × 2000.",
     hints: ["How many times does the inner body run for each i?", "0 + 1 + … + (n − 1) is n(n − 1) ÷ 2."],
     check: "2000 * 1999 // 2",
   }),
@@ -271,7 +284,8 @@ while n > 1:
 `,
     },
     key: { kind: "number", value: 9 },
-    explanation: "n goes 1000, 500, 250, 125, 62, 31, 15, 7, 3, 1: nine halvings. Halving shrinks a number fast, so this loop makes few passes even for big n, about as many as n has binary digits.",
+    explanation:
+      "n goes 1000, 500, 250, 125, 62, 31, 15, 7, 3, 1: nine halvings. Halving shrinks a number fast, so this loop makes few passes even for big n, about as many as n has binary digits.",
     hints: ["Halve, dropping any half, until you reach 1.", "Count the halvings."],
     run: { value: "steps" },
   }),
@@ -281,7 +295,8 @@ while n > 1:
     mode: "reasoning",
     difficulty: 0,
     slot: "nl-write",
-    prompt: "Add an accumulator to this program so that `passes` holds how many times the inner body runs. Then print `Passes: 28` after both loops.",
+    prompt:
+      "Add an accumulator to this program so that `passes` holds how many times the inner body runs. Then print `Passes: 28` after both loops.",
     question: {
       kind: "code",
       fileName: "passes.py",
@@ -316,7 +331,8 @@ print(f"Passes: {passes}")
     mode: "reasoning",
     difficulty: 0.5,
     slot: "nl-write",
-    prompt: "With `for i in range(n):` and `for j in range(i):` inside it, set `counted` to how many times the inner body runs, counting with an accumulator. Set `formula` to `n * (n - 1) // 2`. Then print both, as `45 45`.",
+    prompt:
+      "With `for i in range(n):` and `for j in range(i):` inside it, set `counted` to how many times the inner body runs, counting with an accumulator. Set `formula` to `n * (n - 1) // 2`. Then print both, as `45 45`.",
     question: {
       kind: "code",
       fileName: "formula.py",

@@ -6,7 +6,14 @@
  */
 import { z } from "zod";
 import { CRITERIA } from "@/engine/assess/rubric";
-import { isCode, isWritten, type BankItem, type BankTemplate, type QuickItem, type WrittenItem } from "@/engine/learn/items";
+import {
+  isCode,
+  isWritten,
+  type BankItem,
+  type BankTemplate,
+  type QuickItem,
+  type WrittenItem,
+} from "@/engine/learn/items";
 
 export const WRITER_INSTRUCTIONS = `You write fresh practice questions for Bedrock, a private university that teaches one learner everything needed to work at a frontier AI lab, from school mathematics and a first Python program upwards.
 
@@ -45,7 +52,9 @@ export function writerFormat(item: BankItem) {
       prompt: z.string(),
       hints: z.array(z.string()),
       solution: z.string(),
-      guides: z.object(Object.fromEntries(item.rubric.map((r) => [r.criterion, z.string()])) as Record<string, z.ZodString>),
+      guides: z.object(
+        Object.fromEntries(item.rubric.map((r) => [r.criterion, z.string()])) as Record<string, z.ZodString>,
+      ),
       alternatives: z.array(z.string()),
     });
   }
@@ -67,7 +76,8 @@ export function writerFormat(item: BankItem) {
 /** What the independent solver returns, by the kind of the variant. */
 export function solverFormat(item: BankItem) {
   if (isCode(item)) return null;
-  if (isWritten(item)) return z.object({ reason: z.string(), statement_true: z.boolean(), solution_valid: z.boolean() });
+  if (isWritten(item))
+    return z.object({ reason: z.string(), statement_true: z.boolean(), solution_valid: z.boolean() });
   switch (item.question.kind) {
     case "number":
       return z.object({ working: z.string(), value: z.number() });
@@ -136,7 +146,8 @@ export function templateBlock(template: BankTemplate, item: BankItem, currentTop
 /** The variant, as the solver sees it: the question alone, never the answer. */
 export function questionBlock(item: BankItem): string {
   if (isCode(item)) throw new Error("Code questions have no AI variants.");
-  if (isWritten(item)) return `<question>\n${item.prompt.trim()}\n</question>\n\n<model_proof>\n${item.solution.trim()}\n</model_proof>`;
+  if (isWritten(item))
+    return `<question>\n${item.prompt.trim()}\n</question>\n\n<model_proof>\n${item.solution.trim()}\n</model_proof>`;
   const q = item.question;
   const code = "code" in q && q.code ? `\n\n${fence(q.code)}` : "";
   const body = `<question>\n${item.prompt.trim()}${code}`;

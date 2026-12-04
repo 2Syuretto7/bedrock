@@ -27,17 +27,16 @@ const templates: Generator[] = [
       const list = [...values];
       const smallest = rng.next() < 0.5;
       const right = smallest ? Math.min(...list) : Math.max(...list);
-      const { options, correct } = shuffled(
-        rng,
-        signed(right),
-        list.filter((v) => v !== right).map(signed),
-      );
+      const { options, correct } = shuffled(rng, signed(right), list.filter((v) => v !== right).map(signed));
       return {
         prompt: `Which of these numbers is the ${smallest ? "smallest" : "largest"}?`,
         question: { kind: "choice", options },
         key: { kind: "choice", correct, options: options.length },
         explanation: `On the number line, numbers grow from left to right, and a negative number is further left the bigger its size. ${signed(right)} is furthest ${smallest ? "left" : "right"}.`,
-        hints: ["Picture the numbers on a number line.", "Among negative numbers, the one with the bigger size is further left."],
+        hints: [
+          "Picture the numbers on a number line.",
+          "Among negative numbers, the one with the bigger size is further left.",
+        ],
       };
     },
   },
@@ -62,7 +61,10 @@ const templates: Generator[] = [
         key: { kind: "number", value },
         explanation:
           "Adding a positive number moves right and adding a negative moves left. Subtracting a number is adding its opposite, so subtracting a negative moves right. Work from left to right.",
-        hints: ["Subtracting a negative is the same as adding its opposite.", "Work from left to right, one move at a time."],
+        hints: [
+          "Subtracting a negative is the same as adding its opposite.",
+          "Work from left to right, one move at a time.",
+        ],
         check: `${a} ${first} ${br(b)} ${second} ${br(c)}`,
       };
     },
@@ -98,7 +100,10 @@ const templates: Generator[] = [
         question: { kind: "number" },
         key: { kind: "number", value },
         explanation: `The absolute value of a number is its distance from 0: |${signed(c)}| = ${Math.abs(c)} and |${signed(b)}| = ${Math.abs(b)}. Then ${Math.abs(c)} − ${Math.abs(b)} = ${signed(value)}.`,
-        hints: ["The absolute value of a number is its distance from 0, never negative.", "Work out each absolute value before subtracting."],
+        hints: [
+          "The absolute value of a number is its distance from 0, never negative.",
+          "Work out each absolute value before subtracting.",
+        ],
         check: `abs(${c}) - abs(${b})`,
       };
     },
@@ -122,7 +127,10 @@ const templates: Generator[] = [
           question: { kind: "number" },
           key: { kind: "number", value },
           explanation: `Multiply the sizes, ${xs.map((x) => Math.abs(x)).join(" × ")} = ${Math.abs(value)}. There ${negatives === 1 ? "is 1 negative factor" : `are ${negatives} negative factors`}, an ${negatives % 2 ? "odd" : "even"} number, so the product is ${value < 0 ? "negative" : "positive"}: ${signed(value)}.`,
-          hints: ["Multiply the sizes first.", "Count the negative factors: an even number of them gives a positive product."],
+          hints: [
+            "Multiply the sizes first.",
+            "Count the negative factors: an even number of them gives a positive product.",
+          ],
           check: xs.map((x) => `(${x})`).join(" * "),
         };
       }
@@ -163,7 +171,10 @@ const more: Generator[] = [
       const a = nonzero(rng, -60, 60);
       return number(`What number goes in the box? $${a} + \\square = 0$`, -a, {
         explanation: `The opposite of ${signed(a)} sits the same distance from 0 on the other side, and a number plus its opposite is 0. So the box holds ${signed(-a)}.`,
-        hints: ["A number plus its opposite is 0.", `Which number is as far from 0 as ${signed(a)}, on the other side?`],
+        hints: [
+          "A number plus its opposite is 0.",
+          `Which number is as far from 0 as ${signed(a)}, on the other side?`,
+        ],
         check: `-(${a})`,
       });
     },
@@ -206,11 +217,18 @@ const more: Generator[] = [
       const at = rng.int(1, 3);
       const word = ["first", "second", "third", "fourth"][at];
       const sorted = [...xs].sort((x, y) => x - y);
-      return number(`Put these numbers in order from smallest to largest: $${tex(xs)}$. Which number comes ${word}?`, sorted[at], {
-        explanation: `In order from smallest to largest they are ${sorted.map(signed).join(", ")}, so the ${word} is ${signed(sorted[at])}. The negative numbers come first, the biggest size first.`,
-        hints: ["Negative numbers come before 0 and the positive ones.", "Among negative numbers, the bigger the size, the further left."],
-        check: `sorted(${py(xs)})[${at}]`,
-      });
+      return number(
+        `Put these numbers in order from smallest to largest: $${tex(xs)}$. Which number comes ${word}?`,
+        sorted[at],
+        {
+          explanation: `In order from smallest to largest they are ${sorted.map(signed).join(", ")}, so the ${word} is ${signed(sorted[at])}. The negative numbers come first, the biggest size first.`,
+          hints: [
+            "Negative numbers come before 0 and the positive ones.",
+            "Among negative numbers, the bigger the size, the further left.",
+          ],
+          check: `sorted(${py(xs)})[${at}]`,
+        },
+      );
     },
   }),
   quick({
@@ -221,11 +239,18 @@ const more: Generator[] = [
       const a = rng.int(-5, 18);
       const b = rng.int(-25, -1);
       const city = rng.pick(["Leh", "Shimla", "Srinagar", "Manali", "Gangtok"]);
-      return number(`In ${city} the temperature fell from ${signed(a)} degrees at noon to ${signed(b)} degrees at midnight. By how many degrees did it fall?`, a - b, {
-        explanation: `The fall is the distance between the two temperatures: ${a > 0 ? `${a} degrees down to 0, then ${-b} more below it, ${a} + ${-b}` : `${signed(a)} − (${signed(b)})`} = ${a - b}.`,
-        hints: ["How far is it from the first temperature down to 0, and from 0 down to the second?", "The fall is the first temperature minus the second."],
-        check: `${a} - (${b})`,
-      });
+      return number(
+        `In ${city} the temperature fell from ${signed(a)} degrees at noon to ${signed(b)} degrees at midnight. By how many degrees did it fall?`,
+        a - b,
+        {
+          explanation: `The fall is the distance between the two temperatures: ${a > 0 ? `${a} degrees down to 0, then ${-b} more below it, ${a} + ${-b}` : `${signed(a)} − (${signed(b)})`} = ${a - b}.`,
+          hints: [
+            "How far is it from the first temperature down to 0, and from 0 down to the second?",
+            "The fall is the first temperature minus the second.",
+          ],
+          check: `${a} - (${b})`,
+        },
+      );
     },
   }),
   short({
@@ -240,11 +265,18 @@ const more: Generator[] = [
       const highStrict = rng.next() < 0.5;
       const lo = lowStrict ? a + 1 : a;
       const hi = highStrict ? b : b + 1;
-      return number(`How many integers $n$ satisfy $${a} ${lowStrict ? "<" : "\\le"} n ${highStrict ? "<" : "\\le"} ${b}$?`, hi - lo, {
-        explanation: `The integers run from ${signed(lo)} to ${signed(hi - 1)}. From one integer to another, counting both ends, there are (last − first) + 1 of them: ${signed(hi - 1)} − (${signed(lo)}) + 1 = ${hi - lo}.`,
-        hints: ["Write down the smallest and the largest integer that fit.", "Counting both ends, there are last − first + 1 integers."],
-        check: `len(range(${lo}, ${hi}))`,
-      });
+      return number(
+        `How many integers $n$ satisfy $${a} ${lowStrict ? "<" : "\\le"} n ${highStrict ? "<" : "\\le"} ${b}$?`,
+        hi - lo,
+        {
+          explanation: `The integers run from ${signed(lo)} to ${signed(hi - 1)}. From one integer to another, counting both ends, there are (last − first) + 1 of them: ${signed(hi - 1)} − (${signed(lo)}) + 1 = ${hi - lo}.`,
+          hints: [
+            "Write down the smallest and the largest integer that fit.",
+            "Counting both ends, there are last − first + 1 integers.",
+          ],
+          check: `len(range(${lo}, ${hi}))`,
+        },
+      );
     },
   }),
   short({
@@ -263,7 +295,10 @@ const more: Generator[] = [
       ]);
       return output(lines(rows.map((r) => `print(${r.code})`)), rows.map((r) => r.out).join("\n"), {
         explanation: `// always rounds down, towards the left of the number line. ${a} / ${b} is between ${pyDiv(a, b)} and ${pyDiv(a, b) + 1}, so ${a} // ${b} is ${pyDiv(a, b)}. −${a} / ${b} is between ${pyDiv(-a, b)} and ${pyDiv(-a, b) + 1}, and rounding down goes left, to ${pyDiv(-a, b)}. abs gives the distance from 0.`,
-        hints: ["Which way does // round: towards 0, or always to the left?", "For a negative answer, rounding down moves away from 0."],
+        hints: [
+          "Which way does // round: towards 0, or always to the left?",
+          "For a negative answer, rounding down moves away from 0.",
+        ],
       });
     },
   }),
@@ -294,11 +329,15 @@ const more: Generator[] = [
       const paid = 100 * rng.int(10, 60);
       const spent = 100 * rng.int(5, 50);
       const value = start + paid - spent;
-      return number(`Your account is overdrawn: its balance is ₹${commas(start).replace("-", "−")}. You are paid ₹${commas(paid)}, then spend ₹${commas(spent)}. What is the balance now, in rupees? Give a negative number if you still owe money.`, value, {
-        explanation: `Being paid moves the balance right and spending moves it left: ${signed(start)} + ${paid} − ${spent} = ${signed(value)}.`,
-        hints: ["An overdrawn balance is a negative number.", "Being paid adds; spending subtracts."],
-        check: `${start} + ${paid} - ${spent}`,
-      });
+      return number(
+        `Your account is overdrawn: its balance is ₹${commas(start).replace("-", "−")}. You are paid ₹${commas(paid)}, then spend ₹${commas(spent)}. What is the balance now, in rupees? Give a negative number if you still owe money.`,
+        value,
+        {
+          explanation: `Being paid moves the balance right and spending moves it left: ${signed(start)} + ${paid} − ${spent} = ${signed(value)}.`,
+          hints: ["An overdrawn balance is a negative number.", "Being paid adds; spending subtracts."],
+          check: `${start} + ${paid} - ${spent}`,
+        },
+      );
     },
   }),
 
@@ -314,11 +353,15 @@ const more: Generator[] = [
       const b = rng.int(2, 25);
       const right = rng.next() < 0.5;
       const value = right ? a + b : a - b;
-      return number(`Start at $${a}$ on the number line and move $${b}$ to the ${right ? "right" : "left"}. Where do you land?`, value, {
-        explanation: `Moving ${b} to the ${right ? "right adds" : "left subtracts"} ${b}: ${signed(a)} ${right ? "+" : "−"} ${b} = ${signed(value)}.`,
-        hints: ["Right is adding, left is subtracting.", "If you cross 0, count to 0 first, then the rest."],
-        check: `${a} ${right ? "+" : "-"} ${b}`,
-      });
+      return number(
+        `Start at $${a}$ on the number line and move $${b}$ to the ${right ? "right" : "left"}. Where do you land?`,
+        value,
+        {
+          explanation: `Moving ${b} to the ${right ? "right adds" : "left subtracts"} ${b}: ${signed(a)} ${right ? "+" : "−"} ${b} = ${signed(value)}.`,
+          hints: ["Right is adding, left is subtracting.", "If you cross 0, count to 0 first, then the rest."],
+          check: `${a} ${right ? "+" : "-"} ${b}`,
+        },
+      );
     },
   }),
   quick({
@@ -358,11 +401,15 @@ const more: Generator[] = [
       const up = rng.int(2, 12);
       const down = rng.int(3, 15);
       const value = a + up - down;
-      return number(`A lift starts on floor ${signed(a)}, where floors below the ground floor 0 are negative. It goes up ${up} floors, then down ${down}. Which floor does it stop on?`, value, {
-        explanation: `Up is adding and down is subtracting: ${signed(a)} + ${up} − ${down} = ${signed(value)}.`,
-        hints: ["Treat up as moving right and down as moving left.", "Do the two moves one at a time."],
-        check: `${a} + ${up} - ${down}`,
-      });
+      return number(
+        `A lift starts on floor ${signed(a)}, where floors below the ground floor 0 are negative. It goes up ${up} floors, then down ${down}. Which floor does it stop on?`,
+        value,
+        {
+          explanation: `Up is adding and down is subtracting: ${signed(a)} + ${up} − ${down} = ${signed(value)}.`,
+          hints: ["Treat up as moving right and down as moving left.", "Do the two moves one at a time."],
+          check: `${a} + ${up} - ${down}`,
+        },
+      );
     },
   }),
   short({
@@ -415,7 +462,10 @@ const more: Generator[] = [
       const value = a - b + -c - -d + e;
       return number(`Work out $${a} - ${b} + (-${c}) - (-${d}) + ${br(e)}$.`, value, {
         explanation: `Turn every subtraction into adding the opposite: ${signed(a)} + (−${b}) + (−${c}) + ${d} + ${e < 0 ? `(${signed(e)})` : e}. Then add from left to right to get ${signed(value)}.`,
-        hints: ["Rewrite each subtraction as adding the opposite.", "Then gather the positive moves and the negative moves."],
+        hints: [
+          "Rewrite each subtraction as adding the opposite.",
+          "Then gather the positive moves and the negative moves.",
+        ],
         check: `${a} - ${b} + (-${c}) - (-${d}) + ${br(e)}`,
       });
     },
@@ -430,11 +480,15 @@ const more: Generator[] = [
       const right = rng.int(2, 15);
       const end = nonzero(rng, -20, 20);
       const start = end + left - right;
-      return number(`You start somewhere on the number line, move ${left} to the left, then ${right} to the right, and land on ${signed(end)}. Where did you start?`, start, {
-        explanation: `Undo the moves backwards from ${signed(end)}: move ${right} left and ${left} right. ${signed(end)} − ${right} + ${left} = ${signed(start)}.`,
-        hints: ["Work backwards from where you landed.", "To undo a move, go the same distance the other way."],
-        check: `${end} - ${right} + ${left}`,
-      });
+      return number(
+        `You start somewhere on the number line, move ${left} to the left, then ${right} to the right, and land on ${signed(end)}. Where did you start?`,
+        start,
+        {
+          explanation: `Undo the moves backwards from ${signed(end)}: move ${right} left and ${left} right. ${signed(end)} − ${right} + ${left} = ${signed(start)}.`,
+          hints: ["Work backwards from where you landed.", "To undo a move, go the same distance the other way."],
+          check: `${end} - ${right} + ${left}`,
+        },
+      );
     },
   }),
   short({
@@ -492,12 +546,20 @@ const more: Generator[] = [
       const truth = rng.int(-15, 40);
       let guess = truth + nonzero(rng, -12, 12);
       if (guess === truth) guess += 3;
-      const what = rng.pick(["the temperature tomorrow, in degrees", "a profit, in thousands of rupees", "a change in price, in rupees"]);
-      return number(`A model predicts ${what}. It predicts ${signed(guess)} and the true value is ${signed(truth)}. What is the size of its error?`, Math.abs(guess - truth), {
-        explanation: `The error is prediction minus truth, ${signed(guess)} − (${signed(truth)}) = ${signed(guess - truth)}, and its size is the absolute value, ${Math.abs(guess - truth)}.`,
-        hints: ["Find the difference between the prediction and the truth.", "The size ignores which side it is on."],
-        check: `abs(${guess} - (${truth}))`,
-      });
+      const what = rng.pick([
+        "the temperature tomorrow, in degrees",
+        "a profit, in thousands of rupees",
+        "a change in price, in rupees",
+      ]);
+      return number(
+        `A model predicts ${what}. It predicts ${signed(guess)} and the true value is ${signed(truth)}. What is the size of its error?`,
+        Math.abs(guess - truth),
+        {
+          explanation: `The error is prediction minus truth, ${signed(guess)} − (${signed(truth)}) = ${signed(guess - truth)}, and its size is the absolute value, ${Math.abs(guess - truth)}.`,
+          hints: ["Find the difference between the prediction and the truth.", "The size ignores which side it is on."],
+          check: `abs(${guess} - (${truth}))`,
+        },
+      );
     },
   }),
   quick({
@@ -542,11 +604,18 @@ const more: Generator[] = [
       const guess = truth.map((t) => t + rng.int(-6, 6));
       const errors = guess.map((g, i) => Math.abs(g - truth[i]));
       const mean = errors.reduce((x, y) => x + y, 0) / 4;
-      return number(`A model makes four predictions: $${tex(guess)}$. The true values are $${tex(truth)}$, in the same order. What is its mean absolute error?`, mean, {
-        explanation: `The sizes of the errors are ${errors.join(", ")}. They add to ${errors.reduce((x, y) => x + y, 0)}, and dividing by 4 gives ${mean}.`,
-        hints: ["Find each prediction's error, then take its size.", "The mean is the total divided by how many there are."],
-        check: `sum(abs(g - t) for g, t in zip(${py(guess)}, ${py(truth)})) / 4`,
-      });
+      return number(
+        `A model makes four predictions: $${tex(guess)}$. The true values are $${tex(truth)}$, in the same order. What is its mean absolute error?`,
+        mean,
+        {
+          explanation: `The sizes of the errors are ${errors.join(", ")}. They add to ${errors.reduce((x, y) => x + y, 0)}, and dividing by 4 gives ${mean}.`,
+          hints: [
+            "Find each prediction's error, then take its size.",
+            "The mean is the total divided by how many there are.",
+          ],
+          check: `sum(abs(g - t) for g, t in zip(${py(guess)}, ${py(truth)})) / 4`,
+        },
+      );
     },
   }),
   short({
@@ -562,7 +631,10 @@ const more: Generator[] = [
       const inside = c === 0 ? "x" : `x ${c < 0 ? "+" : "-"} ${Math.abs(c)}`;
       return number(`How many integers $x$ satisfy $|${inside}| ${strict ? "<" : "\\le"} ${a}$?`, value, {
         explanation: `|${inside}| is the distance from x to ${signed(c)}. The integers ${strict ? "less than" : "at most"} ${a} away from ${signed(c)} run from ${signed(c - a + (strict ? 1 : 0))} to ${signed(c + a - (strict ? 1 : 0))}, which is ${value} integers.`,
-        hints: [`|x − c| is the distance between x and c.`, "List the integers that are close enough on each side, and count both ends."],
+        hints: [
+          `|x − c| is the distance between x and c.`,
+          "List the integers that are close enough on each side, and count both ends.",
+        ],
         check: `len([x for x in range(-100, 101) if abs(x - (${c})) ${strict ? "<" : "<="} ${a}])`,
       });
     },
@@ -579,7 +651,10 @@ const more: Generator[] = [
       const value = Math.abs(x) + Math.abs(y) - Math.abs(x + y);
       return number(`Work out $|{${x}}| + |{${y}}| - |{${x} + ${br(y)}}|$.`, value, {
         explanation: `|${signed(x)}| + |${signed(y)}| = ${Math.abs(x) + Math.abs(y)}, but ${signed(x)} + ${y < 0 ? `(${signed(y)})` : y} = ${signed(x + y)}, whose absolute value is ${Math.abs(x + y)}. The difference is ${value}: absolute value does not split over addition when the signs differ.`,
-        hints: ["Work out each of the three absolute values separately.", "For the last one, add first, then take the absolute value."],
+        hints: [
+          "Work out each of the three absolute values separately.",
+          "For the last one, add first, then take the absolute value.",
+        ],
         check: `abs(${x}) + abs(${y}) - abs(${x} + (${y}))`,
       });
     },
@@ -592,11 +667,15 @@ const more: Generator[] = [
     make(rng) {
       const [a, b, c] = distinct(rng, 3, -30, 30);
       const value = Math.abs(b - a) + Math.abs(c - b);
-      return number(`You walk along a number line from $${a}$ to $${b}$, then from there to $${c}$. How far do you walk in all?`, value, {
-        explanation: `Each leg is a distance, the absolute value of a difference: |${signed(b)} − (${signed(a)})| = ${Math.abs(b - a)} and |${signed(c)} − (${signed(b)})| = ${Math.abs(c - b)}. Together, ${value}.`,
-        hints: ["Find the length of each leg separately.", "A distance is never negative, whichever way you walk."],
-        check: `abs(${b} - (${a})) + abs(${c} - (${b}))`,
-      });
+      return number(
+        `You walk along a number line from $${a}$ to $${b}$, then from there to $${c}$. How far do you walk in all?`,
+        value,
+        {
+          explanation: `Each leg is a distance, the absolute value of a difference: |${signed(b)} − (${signed(a)})| = ${Math.abs(b - a)} and |${signed(c)} − (${signed(b)})| = ${Math.abs(c - b)}. Together, ${value}.`,
+          hints: ["Find the length of each leg separately.", "A distance is never negative, whichever way you walk."],
+          check: `abs(${b} - (${a})) + abs(${c} - (${b}))`,
+        },
+      );
     },
   }),
 
@@ -628,7 +707,10 @@ const more: Generator[] = [
       const n = one ? rng.int(10, 99) : rng.int(2, a <= 3 ? 7 : a <= 5 ? 4 : 3);
       return number(`Work out $(-${a})^{${n}}$.`, (-a) ** n, {
         explanation: `(−${a})^${n} is ${n} factors of −${a}. The size is ${a ** n}, and with ${n} negative factors, an ${n % 2 ? "odd" : "even"} number, the result is ${n % 2 ? "negative" : "positive"}: ${signed((-a) ** n)}.`,
-        hints: ["Write it out as a product of the same negative number.", "Is the number of negative factors odd or even?"],
+        hints: [
+          "Write it out as a product of the same negative number.",
+          "Is the number of negative factors odd or even?",
+        ],
         check: `(-${a}) ** ${n}`,
       });
     },
@@ -677,7 +759,10 @@ const more: Generator[] = [
         k * n,
         {
           explanation: `Past 0 the answers keep going up by ${k}: ${Array.from({ length: n }, (_, i) => k * (i + 1)).join(", ")}. So (−${k}) × (−${n}) = ${k * n}, positive, as two negatives always give.`,
-          hints: [`Write the next lines: (−${k}) × (−1), then (−${k}) × (−2).`, `Each answer is ${k} more than the one before.`],
+          hints: [
+            `Write the next lines: (−${k}) × (−1), then (−${k}) × (−2).`,
+            `Each answer is ${k} more than the one before.`,
+          ],
           check: `(-${k}) * (-${n})`,
         },
       );
@@ -722,12 +807,17 @@ const more: Generator[] = [
     concept: "num.negative-multiplication",
     slot: "int-always",
     make(rng) {
-      const products = Array.from({ length: 4 }, () => Array.from({ length: rng.int(2, 4) }, () => nonzero(rng, -9, 9)));
+      const products = Array.from({ length: 4 }, () =>
+        Array.from({ length: rng.int(2, 4) }, () => nonzero(rng, -9, 9)),
+      );
       const negative = products.filter((p) => p.reduce((x, y) => x * y, 1) < 0).length;
       const texts = products.map((p) => p.map(br).join(" \\times "));
       return number(`How many of these four products are negative? $${texts.join(", \\quad ")}$`, negative, {
         explanation: `A product is negative when it has an odd number of negative factors. Counting them in each product gives ${products.map((p) => p.filter((x) => x < 0).length).join(", ")}, so ${negative} of the products ${negative === 1 ? "is" : "are"} negative.`,
-        hints: ["You do not need to multiply anything out.", "Count the negative factors in each product: odd or even?"],
+        hints: [
+          "You do not need to multiply anything out.",
+          "Count the negative factors in each product: odd or even?",
+        ],
         check: `sum(1 for p in ${py(products.map((p) => p.reduce((x, y) => x * y, 1)))} if p < 0)`,
       });
     },
@@ -745,7 +835,8 @@ const more: Generator[] = [
         { code: `-${a} * ${b} * -${c} * -1`, out: String(-a * b * -c * -1) },
       ]);
       return output(lines(rows.map((r) => `print(${r.code})`)), rows.map((r) => r.out).join("\n"), {
-        explanation: "Python follows the same sign rule: multiply the sizes, then an even number of negative factors gives a positive result and an odd number a negative one.",
+        explanation:
+          "Python follows the same sign rule: multiply the sizes, then an even number of negative factors gives a positive result and an odd number a negative one.",
         hints: ["Count the minus signs in each product.", "(−c) ** 3 has three negative factors."],
       });
     },

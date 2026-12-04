@@ -34,7 +34,12 @@ test.describe("home page", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.reload();
     expect(await char.evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
-    expect(await page.locator(".follow-in").first().evaluate((element) => getComputedStyle(element).opacity)).toBe("1");
+    expect(
+      await page
+        .locator(".follow-in")
+        .first()
+        .evaluate((element) => getComputedStyle(element).opacity),
+    ).toBe("1");
   });
 });
 

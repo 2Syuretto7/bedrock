@@ -1,4 +1,14 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Principle } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Picture,
+  Principle,
+} from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { RunningYourCode } from "@/components/lesson/running-your-code";
@@ -22,9 +32,9 @@ export default function Body() {
 
       <h2 className="text-h4">A program is a list of instructions</h2>
       <p>
-        A computer does nothing on its own. It follows instructions, exactly and only as written, and a{" "}
-        <em>program</em> is a list of them in a language the computer can follow. We use Python, the language most
-        machine learning research is written in. Here is a whole program:
+        A computer does nothing on its own. It follows instructions, exactly and only as written, and a <em>program</em>{" "}
+        is a list of them in a language the computer can follow. We use Python, the language most machine learning
+        research is written in. Here is a whole program:
       </p>
       <TryIt id="fp-try-hello">
         <p>Open it in the editor and press Run. The words appear in the output below the editor.</p>
@@ -82,8 +92,8 @@ export default function Body() {
         <CodeBlock>{`print("7 + 1", 7 + 1)`}</CodeBlock>
         <Answer>
           <p>
-            <Code>7 + 1 8</Code>. The first value is in quotes, so it is text and is printed as written. The second is
-            a calculation, which Python works out first. <Code>print</Code> puts one space between the two.
+            <Code>7 + 1 8</Code>. The first value is in quotes, so it is text and is printed as written. The second is a
+            calculation, which Python works out first. <Code>print</Code> puts one space between the two.
           </p>
         </Answer>
       </Check>
@@ -124,9 +134,9 @@ export default function Body() {
 
       <h2 className="text-h4">Two settings for print</h2>
       <p>
-        <Code>print</Code> has two settings you can change by name inside its brackets. <Code>sep</Code> is what it
-        puts between values, a space unless you say otherwise. <Code>end</Code> is what it puts after the last value, a
-        new line unless you say otherwise.
+        <Code>print</Code> has two settings you can change by name inside its brackets. <Code>sep</Code> is what it puts
+        between values, a space unless you say otherwise. <Code>end</Code> is what it puts after the last value, a new
+        line unless you say otherwise.
       </p>
       <Example name="Changing sep and end">
         <CodeBlock>{`print("a", "b", "c", sep=", ")
@@ -156,8 +166,8 @@ print("D", "E", sep="")`}</CodeBlock>
       <h2 className="text-h4">Where it breaks</h2>
       <p>
         Python is strict, and that is a kindness. When it cannot follow an instruction it stops at once and says why,
-        rather than guessing. The message names the kind of error on its last line, and that name is the first thing
-        to read. Two kinds are worth knowing from day one.
+        rather than guessing. The message names the kind of error on its last line, and that name is the first thing to
+        read. Two kinds are worth knowing from day one.
       </p>
       <Gap>
         <p>

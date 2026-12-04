@@ -11,7 +11,9 @@ export type Term = readonly [coefficient: number, letters: string];
 
 /** A term's letters as LaTeX, and as a Python product: "x^2y" is x**2*y. */
 const pythonLetters = (letters: string) =>
-  [...letters.matchAll(/([a-z])(?:\^(\d+))?/g)].map(([, name, power]) => (power ? `${name}**${power}` : name)).join("*");
+  [...letters.matchAll(/([a-z])(?:\^(\d+))?/g)]
+    .map(([, name, power]) => (power ? `${name}**${power}` : name))
+    .join("*");
 
 /** The terms as LaTeX with 1x written x and terms that are 0 left out, such as 3x^2-x+4. */
 export function tex(terms: readonly Term[]): string {
@@ -50,11 +52,7 @@ export function collect(terms: readonly Term[]): Term[] {
 
 /** LaTeX from tex() as plain text for an explanation: x^2 as x², and minus signs as −. */
 export const plain = (latex: string) =>
-  latex
-    .replace(/\^2/g, "²")
-    .replace(/\^3/g, "³")
-    .replace(/\^4/g, "⁴")
-    .replace(/-/g, "−");
+  latex.replace(/\^2/g, "²").replace(/\^3/g, "³").replace(/\^4/g, "⁴").replace(/-/g, "−");
 
 /** A number put in for a letter, in brackets when it is negative: (−3). */
 export const put = (n: number) => (n < 0 ? `(${n})` : String(n));
@@ -68,4 +66,5 @@ export function nonZero(rng: Rng, lo: number, hi: number): number {
 }
 
 /** Distinct answers other than the right one, for a question's named mistakes. */
-export const mistakes = (right: string, wrong: string[]) => [...new Set(wrong)].filter((w) => w.replace(/\s/g, "") !== right.replace(/\s/g, ""));
+export const mistakes = (right: string, wrong: string[]) =>
+  [...new Set(wrong)].filter((w) => w.replace(/\s/g, "") !== right.replace(/\s/g, ""));

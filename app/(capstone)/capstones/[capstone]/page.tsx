@@ -119,14 +119,21 @@ async function Work({ capstone }: { capstone: CapstoneSpec }) {
               tests: { results: g?.tests ?? [], summary: g?.shown.summary ?? "The tests were not run." },
             };
           }
-          return { id: p.id, feedback: g ? partFeedback(g, graded.answers[p.id] ?? "") : null, correct: g?.shown.correct ?? false };
+          return {
+            id: p.id,
+            feedback: g ? partFeedback(g, graded.answers[p.id] ?? "") : null,
+            correct: g?.shown.correct ?? false,
+          };
         }),
       }
     : null;
 
   // A program starts from its starter code until something is written.
   const answers = Object.fromEntries(
-    capstone.parts.map((p) => [p.id, state.current?.answers[p.id] || (isCodePart(p) && writing ? p.answer.starterCode : "")]),
+    capstone.parts.map((p) => [
+      p.id,
+      state.current?.answers[p.id] || (isCodePart(p) && writing ? p.answer.starterCode : ""),
+    ]),
   );
 
   return (

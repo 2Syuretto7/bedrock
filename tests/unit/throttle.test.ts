@@ -117,10 +117,7 @@ describe("afterFailure", () => {
         (gaps, extra) => {
           const steps = play(gaps);
           const last = steps.at(-1)!.state!;
-          const quietFrom = Math.max(
-            last.lastFailureAt.getTime(),
-            last.lockedUntil?.getTime() ?? 0,
-          );
+          const quietFrom = Math.max(last.lastFailureAt.getTime(), last.lockedUntil?.getTime() ?? 0);
           const later = new Date(quietFrom + QUIET_RESET_MS + extra);
           expect(lockRemainingMs(last, later)).toBe(0);
           expect(afterFailure(last, later).failures).toBe(1);

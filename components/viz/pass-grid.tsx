@@ -37,10 +37,20 @@ export function PassGrid() {
         >
           {Array.from({ length: n }, (_, k) => (
             <g key={k}>
-              <text x={k * CELL + CELL / 2} y={-8} textAnchor="middle" className="fill-current font-mono text-mono-label">
+              <text
+                x={k * CELL + CELL / 2}
+                y={-8}
+                textAnchor="middle"
+                className="fill-current font-mono text-mono-label"
+              >
                 {k}
               </text>
-              <text x={-10} y={k * CELL + CELL / 2 + 4} textAnchor="middle" className="fill-current font-mono text-mono-label">
+              <text
+                x={-10}
+                y={k * CELL + CELL / 2 + 4}
+                textAnchor="middle"
+                className="fill-current font-mono text-mono-label"
+              >
                 {k}
               </text>
             </g>
@@ -59,7 +69,12 @@ export function PassGrid() {
                   className={on ? "fill-current text-link" : "fill-none"}
                 />
                 {on ? (
-                  <text x={j * CELL + CELL / 2} y={i * CELL + CELL / 2 + 4} textAnchor="middle" className="fill-canvas font-mono text-mono-label">
+                  <text
+                    x={j * CELL + CELL / 2}
+                    y={i * CELL + CELL / 2 + 4}
+                    textAnchor="middle"
+                    className="fill-canvas font-mono text-mono-label"
+                  >
                     {order.get(`${i},${j}`)}
                   </text>
                 ) : null}
@@ -76,8 +91,9 @@ export function PassGrid() {
         </Readout>
       </div>
       <p aria-live="polite" className="text-small text-ink-secondary">
-        Rows are values of i, columns values of j, and each lit cell is one pass of the inner body, numbered in the order
-        Python makes them. {inner === "range(n)"
+        Rows are values of i, columns values of j, and each lit cell is one pass of the inner body, numbered in the
+        order Python makes them.{" "}
+        {inner === "range(n)"
           ? "Every row is full: n passes of the outer loop, each with n inner passes."
           : inner === "range(i)"
             ? "Row i has i cells, so the rows hold 0, 1, 2 and so on: the cells below the diagonal."

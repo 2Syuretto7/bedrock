@@ -22,8 +22,9 @@ print(7 * 6)
       expected: `7 * 6
 42`,
     },
-    wrong: ["42\n42", "7 * 6\n7 * 6", "\"7 * 6\"\n42"],
-    explanation: "Inside quotes, `7 * 6` is text, and print shows text exactly as written. Without quotes it is a calculation, which Python works out before printing, so the second line is 42.",
+    wrong: ["42\n42", "7 * 6\n7 * 6", '"7 * 6"\n42'],
+    explanation:
+      "Inside quotes, `7 * 6` is text, and print shows text exactly as written. Without quotes it is a calculation, which Python works out before printing, so the second line is 42.",
     hints: [
       "One of the two prints has quotes inside its brackets and one does not.",
       "Text between quotes is shown exactly as written; a calculation is worked out first.",
@@ -51,7 +52,8 @@ print("done")
 done`,
     },
     wrong: ["Total:100\n\ndone", "Total: 4 * 25\n\ndone", "Total: 100\ndone"],
-    explanation: "print puts one space between the values it is given, so the first line is `Total: 100`. An empty `print()` prints an empty line. Then `done`.",
+    explanation:
+      "print puts one space between the values it is given, so the first line is `Total: 100`. An empty `print()` prints an empty line. Then `done`.",
     hints: [
       "print puts one space between the values it is given.",
       "An empty print() still prints a line: an empty one.",
@@ -78,11 +80,9 @@ print("three")  # print("four")
 three`,
     },
     wrong: ["one\nthree\nfour", "one\ntwo\nthree\nfour", "one\ntwo\nthree"],
-    explanation: "Everything from `#` to the end of its line is a comment, and Python skips it. The second line is all comment, and the third line's comment starts after its print, so only one and three appear.",
-    hints: [
-      "Find every # and cross out from there to the end of its line.",
-      "Then read what is left, top to bottom.",
-    ],
+    explanation:
+      "Everything from `#` to the end of its line is a comment, and Python skips it. The second line is all comment, and the third line's comment starts after its print, so only one and three appear.",
+    hints: ["Find every # and cross out from there to the end of its line.", "Then read what is left, top to bottom."],
   }),
   written({
     id: "fp-sep-end",
@@ -104,7 +104,8 @@ print("done")
       expected: `2026-12-02
 Loading...done`,
     },
-    explanation: "`sep` replaces the space between values, giving `2026-12-02`. `end` replaces the new line print adds at the end, so the next print carries on along the same line: `Loading...done`.",
+    explanation:
+      "`sep` replaces the space between values, giving `2026-12-02`. `end` replaces the new line print adds at the end, so the next print carries on along the same line: `Loading...done`.",
     hints: [
       "sep goes between the values; end goes after the last one.",
       "If end is not a new line, the next print continues on the same line.",
@@ -120,17 +121,13 @@ Loading...done`,
     prompt: "What happens when this program runs?",
     question: {
       kind: "choice",
-      options: [
-        "It prints `Hello`",
-        "It prints `hello`",
-        "It stops with `NameError`",
-        "It stops with `SyntaxError`",
-      ],
+      options: ["It prints `Hello`", "It prints `hello`", "It stops with `NameError`", "It stops with `SyntaxError`"],
       code: `print(Hello)
 `,
     },
     key: { kind: "choice", correct: 2, options: 4 },
-    explanation: "Without quotes, Python reads Hello as a name for something defined earlier. Nothing called Hello exists, so it stops with NameError: name 'Hello' is not defined.",
+    explanation:
+      "Without quotes, Python reads Hello as a name for something defined earlier. Nothing called Hello exists, so it stops with NameError: name 'Hello' is not defined.",
     hints: ["Is Hello in quotes?", "Without quotes, Python looks for something already named Hello."],
     run: "error",
   }),
@@ -144,17 +141,13 @@ Loading...done`,
     prompt: "And this one?",
     question: {
       kind: "choice",
-      options: [
-        "It prints `Hello`",
-        "It prints `Hello)`",
-        "It stops with `NameError`",
-        "It stops with `SyntaxError`",
-      ],
+      options: ["It prints `Hello`", "It prints `Hello)`", "It stops with `NameError`", "It stops with `SyntaxError`"],
       code: `print("Hello)
 `,
     },
     key: { kind: "choice", correct: 3, options: 4 },
-    explanation: "The text opens with a quote that never closes, so Python cannot even read the line as a program. Errors in how a program is written are SyntaxErrors, found before anything runs.",
+    explanation:
+      "The text opens with a quote that never closes, so Python cannot even read the line as a program. Errors in how a program is written are SyntaxErrors, found before anything runs.",
     hints: ["Count the quotation marks.", "Can Python tell where the text ends?"],
     run: "error",
   }),
@@ -188,10 +181,7 @@ def test_all_three_lines():
 print("Lesson 1")
 print("Ready")
 `,
-    hints: [
-      "Each print shows one line, then moves to the next.",
-      "Put each line of text in quotes, in its own print.",
-    ],
+    hints: ["Each print shows one line, then moves to the next.", "Put each line of text in quotes, in its own print."],
   }),
   written({
     id: "fp-write-seconds",
@@ -199,7 +189,8 @@ print("Ready")
     mode: "reasoning",
     difficulty: -0.5,
     slot: "fp-write-seconds",
-    prompt: "Print the number of seconds in one day, as a number on a line of its own. Let Python do the multiplying: there are 60 seconds in a minute, 60 minutes in an hour and 24 hours in a day.",
+    prompt:
+      "Print the number of seconds in one day, as a number on a line of its own. Let Python do the multiplying: there are 60 seconds in a minute, 60 minutes in an hour and 24 hours in a day.",
     question: {
       kind: "code",
       fileName: "seconds.py",

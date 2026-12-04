@@ -24,7 +24,9 @@ describe("every fluency question, served as a choice of four", () => {
     it(`${template.id}: has four different options, one right and three wrong`, () => {
       for (const seed of template.fixed ? [1] : Array.from({ length: SEEDS }, (_, s) => s * 7919 + 13)) {
         const made = template.make(seeded(seed));
-        expect(isCode(made) || isWritten(made), `${template.id} is quick, so it is not a program or a proof`).toBe(false);
+        expect(isCode(made) || isWritten(made), `${template.id} is quick, so it is not a program or a proof`).toBe(
+          false,
+        );
         if (!isQuick(made)) continue;
         const item: QuickItem = made;
         const served = asChoice(item, seeded(seed + 5));
@@ -48,15 +50,22 @@ describe("every fluency question, served as a choice of four", () => {
         expect(wrong, template.id).toHaveLength(OPTIONS - 1);
         const named = new Set(item.wrong ?? []);
         // A question written by hand names its own mistakes, all three; a generated one may lean on near misses.
-        if (template.fixed) expect(named.size, `${template.id} names three mistakes`).toBeGreaterThanOrEqual(OPTIONS - 1);
-        for (const w of wrong) expect(isWrong(key, w, named.has(w)), `${template.id}: ${JSON.stringify(w)} is wrong`).toBe(true);
+        if (template.fixed)
+          expect(named.size, `${template.id} names three mistakes`).toBeGreaterThanOrEqual(OPTIONS - 1);
+        for (const w of wrong)
+          expect(isWrong(key, w, named.has(w)), `${template.id}: ${JSON.stringify(w)} is wrong`).toBe(true);
         // Each named mistake is wrong as the question is marked, and they come first.
         for (const w of named) {
           expect(isWrong(key, w, true), `${template.id}: the named mistake ${JSON.stringify(w)} is wrong`).toBe(true);
           // One equal to the answer in value is wrong only where the question asks for its simplest form.
-          if (!isWrong(key, w)) expect(item.prompt, `${template.id}: ${JSON.stringify(w)} equals the answer`).toMatch(/simplest form|lowest terms/);
+          if (!isWrong(key, w))
+            expect(item.prompt, `${template.id}: ${JSON.stringify(w)} equals the answer`).toMatch(
+              /simplest form|lowest terms/,
+            );
         }
-        expect(wrong.slice(0, Math.min(named.size, OPTIONS - 1)), template.id).toEqual([...named].slice(0, OPTIONS - 1).map((w) => (key.kind === "output" ? w : w.trim())));
+        expect(wrong.slice(0, Math.min(named.size, OPTIONS - 1)), template.id).toEqual(
+          [...named].slice(0, OPTIONS - 1).map((w) => (key.kind === "output" ? w : w.trim())),
+        );
         // Nothing is left telling the learner to type.
         expect(served.prompt, template.id).not.toMatch(/\bType (it|the|every|each|one|an)\b/);
         for (const hint of served.hints) expect(hint, template.id).not.toMatch(/^\s*Type\b/);
@@ -111,13 +120,18 @@ describe("wrong options", () => {
   });
 
   it("offers other errors for an error's name", () => {
-    const item = { ...typed({ kind: "word", expected: "ZeroDivisionError" }), question: { kind: "word" as const, code: "print(1 / 0)" } };
+    const item = {
+      ...typed({ kind: "word", expected: "ZeroDivisionError" }),
+      question: { kind: "word" as const, code: "print(1 / 0)" },
+    };
     const served = asChoice(item, seeded(3));
     expect(served.question.kind === "choice" && served.question.options).toContain("`ZeroDivisionError`");
   });
 
   it("takes instructions about typing out of the prompt", () => {
-    expect(chooseNotType("What does this program print? Type every line it prints, in order.")).toBe("What does this program print?");
+    expect(chooseNotType("What does this program print? Type every line it prints, in order.")).toBe(
+      "What does this program print?",
+    );
     expect(chooseNotType("Work out 3 × 4. Type it.")).toBe("Work out 3 × 4.");
     expect(chooseNotType("What type is `x`?")).toBe("What type is `x`?");
   });

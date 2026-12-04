@@ -89,7 +89,12 @@ const SAFE_READING: Reading = { intent: "current_question", seeksAnswer: false }
  * answer. Falls back to a question about the question in front of them,
  * which goes through the guard, if the check fails.
  */
-export async function readMessage(deps: CallDeps, message: string, where: string, taught: string[] = []): Promise<Reading> {
+export async function readMessage(
+  deps: CallDeps,
+  message: string,
+  where: string,
+  taught: string[] = [],
+): Promise<Reading> {
   const met = taught.length ? `\nIdeas taught so far: ${taught.join(", ")}.` : "";
   try {
     const r = await callClaude(deps, {
@@ -260,7 +265,13 @@ export async function tutorTurn(deps: CallDeps, input: TurnInput, hooks: TurnHoo
       return { intent, reply: REDIRECT_TO_QUESTION, mode: "redirect", hintLevel: null, leakCheck: null };
     }
     onMode?.("open");
-    const reply = await draft(deps, input, lessonBlock(ctx.lesson), { mode: "open", intent, solved: false }, { onText });
+    const reply = await draft(
+      deps,
+      input,
+      lessonBlock(ctx.lesson),
+      { mode: "open", intent, solved: false },
+      { onText },
+    );
     return { intent, reply, mode: "open", hintLevel: null, leakCheck: null };
   }
 

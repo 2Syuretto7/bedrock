@@ -100,7 +100,9 @@ const criterionScore = z.union([z.literal(0), z.literal(1), z.literal(2)]);
 export function gradeFormat(item: Pick<GradedQuestion, "rubric">) {
   return z.object({
     criteria: z.object(
-      Object.fromEntries(item.rubric.map((r) => [r.criterion, z.object({ reason: z.string(), score: criterionScore })])),
+      Object.fromEntries(
+        item.rubric.map((r) => [r.criterion, z.object({ reason: z.string(), score: criterionScore })]),
+      ),
     ),
     failure: z.object({ line: z.number().int(), kind: z.enum(FAILURE_KINDS), why: z.string() }).nullable(),
     summary: z.string(),
@@ -192,7 +194,8 @@ export const needsSecondOpinion = (g: Grade) => g.confidence !== "high" || Math.
 export const disagree = (a: Grade, b: Grade) => a.correct !== b.correct || Math.abs(a.score - b.score) > BORDER;
 
 /** The lower of two grades: not yet beats correct, then the smaller mark. */
-export const lower = (a: Grade, b: Grade) => (a.correct !== b.correct ? (a.correct ? b : a) : a.score <= b.score ? a : b);
+export const lower = (a: Grade, b: Grade) =>
+  a.correct !== b.correct ? (a.correct ? b : a) : a.score <= b.score ? a : b;
 
 /**
  * Grades a written answer. Throws AiRefusal, AiTruncated or AiUnavailable
@@ -240,7 +243,11 @@ export function toFeedback(grade: Grade, text: string, extra: FeedbackExtra): Ru
 }
 
 /** What the learner is told: the verdict, the grader's summary, and the rubric's marks. */
-export function toCheckResult(grade: Grade, text: string, extra: FeedbackExtra): CheckResult & { rubric: RubricFeedback } {
+export function toCheckResult(
+  grade: Grade,
+  text: string,
+  extra: FeedbackExtra,
+): CheckResult & { rubric: RubricFeedback } {
   const lead = grade.correct ? "Correct." : "Not yet.";
   return {
     correct: grade.correct,
@@ -275,7 +282,11 @@ export function storedGrading(item: Pick<GradedQuestion, "rubric">, g: Grading):
 }
 
 /** A stored grading as the learner sees it again, after a reload. */
-export function feedbackOf(stored: StoredGrading, text: string, appealable: boolean): CheckResult & { rubric: RubricFeedback } {
+export function feedbackOf(
+  stored: StoredGrading,
+  text: string,
+  appealable: boolean,
+): CheckResult & { rubric: RubricFeedback } {
   return toCheckResult(stored.shown, text, {
     // A raised mark replaced the disagreeing pair it was flagged for.
     flagged: stored.appeal?.outcome === "raised" ? false : stored.flagged,

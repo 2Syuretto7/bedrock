@@ -1,10 +1,32 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Proof, Theorem, WideTable } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Picture,
+  Proof,
+  Theorem,
+  WideTable,
+} from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { SigFigs } from "@/components/viz/sig-figs";
 
-function PrefixRow({ prefix, symbol, power, example }: { prefix: string; symbol: string; power: string; example: string }) {
+function PrefixRow({
+  prefix,
+  symbol,
+  power,
+  example,
+}: {
+  prefix: string;
+  symbol: string;
+  power: string;
+  example: string;
+}) {
   return (
     <tr className="border-b border-hairline last:border-b-0">
       <td className="py-2 pr-4 text-small text-ink">{prefix}</td>
@@ -36,9 +58,9 @@ export default function Body() {
       </p>
       <Definition term="Significant figures">
         <p>
-          The <em>significant figures</em> of a number are its digits from the first one that is not zero. To round to
-          n significant figures, keep n of them and look at the next digit: 5 or more rounds up, less than 5 rounds
-          down. Zeros fill the places that are left, so the number keeps its size.
+          The <em>significant figures</em> of a number are its digits from the first one that is not zero. To round to n
+          significant figures, keep n of them and look at the next digit: 5 or more rounds up, less than 5 rounds down.
+          Zeros fill the places that are left, so the number keeps its size.
         </p>
       </Definition>
       <Example name="Two significant figures">
@@ -66,22 +88,22 @@ export default function Body() {
 
       <h2 className="text-h4">Scientific notation</h2>
       <p>
-        Numbers in computing and science run from the size of an atom to the number of operations in a training run,
-        and writing them out in full hides the one thing that matters most: how big they are. Scientific notation puts
-        that up front.
+        Numbers in computing and science run from the size of an atom to the number of operations in a training run, and
+        writing them out in full hides the one thing that matters most: how big they are. Scientific notation puts that
+        up front.
       </p>
       <Definition term="Scientific notation">
         <p>
-          A number in scientific notation is written <Tex>{"a \\times 10^{n}"}</Tex>, with{" "}
-          <Tex>{"1 \\le a < 10"}</Tex> and <Tex>{"n"}</Tex> a whole number. A negative <Tex>{"n"}</Tex> means dividing
-          by ten that many times: <Tex>{"10^{-3} = 0.001"}</Tex>.
+          A number in scientific notation is written <Tex>{"a \\times 10^{n}"}</Tex>, with <Tex>{"1 \\le a < 10"}</Tex>{" "}
+          and <Tex>{"n"}</Tex> a whole number. A negative <Tex>{"n"}</Tex> means dividing by ten that many times:{" "}
+          <Tex>{"10^{-3} = 0.001"}</Tex>.
         </p>
       </Definition>
       <p>
         So 7 billion is <Tex>{"7 \\times 10^{9}"}</Tex>, and a learning rate of 0.0003 is{" "}
-        <Tex>{"3 \\times 10^{-4}"}</Tex>, which training logs print as <Code>3.0e-04</Code>. The power{" "}
-        <Tex>{"n"}</Tex> says how many places the point has moved, the same place value idea as in the first maths
-        lesson, seen from further away.
+        <Tex>{"3 \\times 10^{-4}"}</Tex>, which training logs print as <Code>3.0e-04</Code>. The power <Tex>{"n"}</Tex>{" "}
+        says how many places the point has moved, the same place value idea as in the first maths lesson, seen from
+        further away.
       </p>
       <Slot id="est-exponent" />
       <p>
@@ -102,7 +124,11 @@ export default function Body() {
         </p>
       </Proof>
       <p>So the numbers and the powers can be multiplied apart:</p>
-      <TexBlock>{"(2 \\times 10^{4}) \\times (3 \\times 10^{5}) = (2 \\times 3) \\times (10^{4} \\times 10^{5}) = 6 \\times 10^{9}."}</TexBlock>
+      <TexBlock>
+        {
+          "(2 \\times 10^{4}) \\times (3 \\times 10^{5}) = (2 \\times 3) \\times (10^{4} \\times 10^{5}) = 6 \\times 10^{9}."
+        }
+      </TexBlock>
       <Slot id="est-product" />
       <p>The prefixes on units are powers of ten with names, and the four big ones are worth knowing by heart:</p>
       <WideTable label="Prefixes">
@@ -110,7 +136,11 @@ export default function Body() {
           <thead>
             <tr className="border-b border-hairline">
               {["Prefix", "Symbol", "Means", "For example"].map((heading) => (
-                <th key={heading} scope="col" className="py-2 pr-4 font-mono text-mono-label font-normal text-ink-faint uppercase">
+                <th
+                  key={heading}
+                  scope="col"
+                  className="py-2 pr-4 font-mono text-mono-label font-normal text-ink-faint uppercase"
+                >
                   {heading}
                 </th>
               ))}
@@ -150,8 +180,8 @@ export default function Body() {
         </p>
         <Answer>
           <p>
-            <Tex>{"40 \\times 2000 \\times 0.5 = 40{,}000"}</Tex>. The exact answer is 40,033, so the estimate is off
-            by less than a tenth of one per cent: two of the roundings went up and one went down, and they nearly
+            <Tex>{"40 \\times 2000 \\times 0.5 = 40{,}000"}</Tex>. The exact answer is 40,033, so the estimate is off by
+            less than a tenth of one per cent: two of the roundings went up and one went down, and they nearly
             cancelled.
           </p>
         </Answer>
@@ -188,8 +218,8 @@ export default function Body() {
       <Gap>
         <p>
           Rounding many numbers on the way can let errors add up, and an estimate built from ten rough steps can be off
-          by much more than any one of them. For a quick check that is fine: an order of magnitude is what you want.
-          For an answer someone will rely on, compute it exactly, then check it against the estimate.
+          by much more than any one of them. For a quick check that is fine: an order of magnitude is what you want. For
+          an answer someone will rely on, compute it exactly, then check it against the estimate.
         </p>
       </Gap>
 

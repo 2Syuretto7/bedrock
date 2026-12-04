@@ -134,16 +134,16 @@ export function conceptStatus(id: string, s: Standing): ConceptStatus {
 /** A lesson's state: incomplete, complete once every question in it is right, mastered once every idea it teaches is. */
 export function lessonState(lessonId: string, s: Standing): LessonMastery {
   const lesson = Object.hasOwn(LESSONS, lessonId) ? LESSONS[lessonId] : null;
-  return lessonMastery(
-    s.lessons.get(lessonId) === "completed",
-    lesson?.teaches.map((c) => c.id) ?? [],
-    (id) => isMastered(id, s),
+  return lessonMastery(s.lessons.get(lessonId) === "completed", lesson?.teaches.map((c) => c.id) ?? [], (id) =>
+    isMastered(id, s),
   );
 }
 
 /** The ideas of a module's written lessons. */
 function moduleIdeas(module: Module): string[] {
-  return module.lessons.filter((id) => Object.hasOwn(LESSONS, id)).flatMap((id) => LESSONS[id].teaches.map((c) => c.id));
+  return module.lessons
+    .filter((id) => Object.hasOwn(LESSONS, id))
+    .flatMap((id) => LESSONS[id].teaches.map((c) => c.id));
 }
 
 /** A module is mastered once every idea in it is and its mini-capstone has passed. */
@@ -290,7 +290,9 @@ export function conceptDetail(id: string, s: Standing): ConceptDetail | null {
       .flatMap((lesson) => lesson.teaches.map((concept) => connection(concept.id)))
       .filter((c): c is Connection => c !== null),
     related: [
-      ...(entry.lesson.revisits ?? []).map((other) => connection(other)).flatMap((c) => (c ? [{ ...c, direction: "from" as const }] : [])),
+      ...(entry.lesson.revisits ?? [])
+        .map((other) => connection(other))
+        .flatMap((c) => (c ? [{ ...c, direction: "from" as const }] : [])),
       ...lessons
         .filter((lesson) => lesson.revisits?.includes(id))
         .sort((a, b) => SEQUENCE.indexOf(a.id) - SEQUENCE.indexOf(b.id))

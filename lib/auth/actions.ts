@@ -14,18 +14,9 @@ import { redirect } from "next/navigation";
 import { deviceLabel } from "@/engine/auth/device";
 import { clientAddress, networkOf } from "@/engine/auth/network";
 import { safeNextPath } from "@/engine/auth/next-path";
-import {
-  checkPassphrase,
-  MAX_PASSPHRASE_LENGTH,
-  normalisePassphrase,
-} from "@/engine/auth/passphrase";
+import { checkPassphrase, MAX_PASSPHRASE_LENGTH, normalisePassphrase } from "@/engine/auth/passphrase";
 import { formatWait } from "@/engine/auth/throttle";
-import {
-  claimCodeMatches,
-  hashPassphrase,
-  networkFingerprint,
-  verifyPassphrase,
-} from "./crypto";
+import { claimCodeMatches, hashPassphrase, networkFingerprint, verifyPassphrase } from "./crypto";
 import { pepper, requireSession, SESSION_COOKIE, sessionCookie, sessionToken } from "./session";
 import {
   clearFailures,
@@ -141,10 +132,7 @@ export async function signOutEverywhere(): Promise<void> {
   redirect("/sign-in");
 }
 
-export async function changePassphrase(
-  _previous: FormState,
-  formData: FormData,
-): Promise<FormState> {
+export async function changePassphrase(_previous: FormState, formData: FormData): Promise<FormState> {
   const session = await requireSession();
   const current = normalisePassphrase(field(formData, "current"));
   if (!current) return { error: "Enter your current passphrase." };
