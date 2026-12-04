@@ -1,4 +1,4 @@
-import { Definition, Example, Gap, Interactive, Picture, WideTable } from "@/components/lesson/blocks";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, WideTable } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -36,6 +36,16 @@ print("Loss: " + loss)`}</CodeBlock>
         <em>escape</em>: <Code>\n</Code> is a new line, <Code>\t</Code> a tab, <Code>\&quot;</Code> a double quote and{" "}
         <Code>\\</Code> a backslash itself. Each escape is a single character in the string.
       </p>
+      <Check>
+        <p>What does this line print?</p>
+        <CodeBlock>{`print(len("a\\tb\\n"))`}</CodeBlock>
+        <Answer>
+          <p>
+            <Code>4</Code>. The string holds four characters: <Code>a</Code>, a tab, <Code>b</Code> and a new line.
+            Each escape is written with two characters but stands for one.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="tx-escape" />
       <p>
         Two operators work on strings. <Code>+</Code> joins two strings end to end, which programmers call{" "}
@@ -123,6 +133,16 @@ print(len(name))                 # 7`}</CodeBlock>
       <p>
         Formatting changes only how a value is shown, never the value itself. The variable still holds every digit.
       </p>
+      <Check>
+        <p>What does this line print?</p>
+        <CodeBlock>{`print(f"{2 / 3:.2f} or {2 / 3:.0%}")`}</CodeBlock>
+        <Answer>
+          <p>
+            <Code>0.67 or 67%</Code>. <Code>2 / 3</Code> is 0.666 and so on; <Code>.2f</Code> rounds it to two places
+            after the point, and <Code>.0%</Code> multiplies by 100 and shows no places after the point.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="tx-fstring" />
       <Picture>
         <p>
@@ -135,13 +155,21 @@ print(len(name))                 # 7`}</CodeBlock>
       <h2 className="text-h4">Write it</h2>
       <Slot id="tx-write-banner" />
 
-      <h2 className="text-h4">What this opens</h2>
-      <p>
-        Text is how programs talk to people and to each other: logs, files, web pages, and in the end the training data
-        of language models, which is text turned into numbers by a tokeniser you will one day build. Strings have many
-        more tools, such as cutting out pieces, searching and splitting, which arrive with lists. Next in maths:
-        division with remainders, where <Code>{"//"}</Code> and <Code>%</Code> get their proof.
-      </p>
+      <Next>
+        <p>
+          <strong className="font-medium">Division with remainders.</strong> Next in maths: division with remainders,
+          where <Code>{"//"}</Code> and <Code>%</Code> get their proof.
+        </p>
+        <p>
+          <strong className="font-medium">Indexing and string methods.</strong> Strings have many more tools, such as
+          cutting out pieces, searching and splitting, which arrive with lists.
+        </p>
+        <p>
+          <strong className="font-medium">Tokenisers.</strong> Text is how programs talk to people and to each other:
+          logs, files, web pages, and in the end the training data of language models, which is text turned into
+          numbers by a tokeniser you will one day build.
+        </p>
+      </Next>
     </>
   );
 }

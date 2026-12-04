@@ -239,6 +239,29 @@ describe("each lesson", () => {
     }
   });
 
+  it("has Axiom's lesson blocks: a Try it or more, each with its answer folded inside, and Where this goes to close", () => {
+    for (const lesson of lessons) {
+      const page = body(lesson.id);
+      const checks = [...page.matchAll(/<Check>([\s\S]*?)<\/Check>/g)].map((m) => m[1]);
+      expect(checks.length, `${lesson.id} has no Try it`).toBeGreaterThanOrEqual(1);
+      for (const check of checks) expect(check.match(/<Answer>/g)?.length, `${lesson.id}: each Try it has one answer`).toBe(1);
+      expect(page.match(/<Answer>/g)?.length, `${lesson.id}: an answer outside a Try it`).toBe(checks.length);
+      expect(page.match(/<Next>/g)?.length, `${lesson.id}: one Where this goes`).toBe(1);
+      // Nothing comes after it: it closes the lesson.
+      expect(page, `${lesson.id}: Where this goes comes last`).toMatch(/<\/Next>\s*<\/>\s*\);\s*\}\s*$/);
+    }
+  });
+
+  it("proves a theorem just after stating it", () => {
+    for (const lesson of lessons) {
+      const page = body(lesson.id);
+      const proofs = page.match(/<Proof>/g)?.length ?? 0;
+      // Each proof follows its theorem, with a sentence between at most.
+      const proved = page.match(/<\/Theorem>\s*(<p>[^<]*<\/p>\s*)?<Proof>/g)?.length ?? 0;
+      expect(proved, lesson.id).toBe(proofs);
+    }
+  });
+
   it("belongs to a module, so its page can say where it sits", () => {
     for (const lesson of lessons) expect(moduleOf(lesson.id), lesson.id).not.toBeNull();
   });

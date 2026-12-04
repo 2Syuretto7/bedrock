@@ -1,4 +1,4 @@
-import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Proof, Theorem } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
@@ -61,6 +61,17 @@ export default function Body() {
       <Example name="A half and a third">
         <TexBlock>{"\\frac{1}{2} + \\frac{1}{3} = \\frac{3}{6} + \\frac{2}{6} = \\frac{5}{6}"}</TexBlock>
       </Example>
+      <Check>
+        <p>
+          Work out <Tex>{"\\tfrac{3}{4} - \\tfrac{1}{6}"}</Tex>.
+        </p>
+        <Answer>
+          <p>
+            <Tex>{"\\tfrac{7}{12}"}</Tex>. The lcm of 4 and 6 is 12, so{" "}
+            <Tex>{"\\tfrac{3}{4} - \\tfrac{1}{6} = \\tfrac{9}{12} - \\tfrac{2}{12} = \\tfrac{7}{12}"}</Tex>.
+          </p>
+        </Answer>
+      </Check>
       <Interactive name="Common denominator">
         <p className="text-body text-ink-secondary">
           Choose two fractions. Both are cut again into pieces of one size, and then the pieces simply add.
@@ -110,11 +121,11 @@ export default function Body() {
         <Tex>{"\\tfrac{8}{5}"}</Tex>, or 4 and <Tex>{"\\tfrac{1}{4}"}</Tex>. Turning a fraction upside down gives its
         reciprocal, because <Tex>{"\\tfrac{c}{d} \\times \\tfrac{d}{c} = \\tfrac{cd}{dc} = 1"}</Tex>.
       </p>
-      <Definition term="Dividing by a fraction">
+      <Theorem name="Dividing by a fraction">
+        <p>To divide by a fraction, multiply by its reciprocal:</p>
         <TexBlock>{"\\frac{a}{b} \\div \\frac{c}{d} = \\frac{a}{b} \\times \\frac{d}{c}"}</TexBlock>
-        <p>To divide by a fraction, multiply by its reciprocal.</p>
-      </Definition>
-      <Example name="Why it works">
+      </Theorem>
+      <Proof>
         <p>
           A division keeps its answer when both numbers are multiplied by the same thing, just as{" "}
           <Tex>{"6 \\div 2 = 60 \\div 20"}</Tex>. Multiply both by <Tex>{"\\tfrac{d}{c}"}</Tex>, and the number you
@@ -122,13 +133,25 @@ export default function Body() {
         </p>
         <TexBlock>{"\\frac{a}{b} \\div \\frac{c}{d} = \\left(\\frac{a}{b} \\times \\frac{d}{c}\\right) \\div \\left(\\frac{c}{d} \\times \\frac{d}{c}\\right) = \\left(\\frac{a}{b} \\times \\frac{d}{c}\\right) \\div 1"}</TexBlock>
         <p>Dividing by 1 changes nothing, and what is left is the rule.</p>
-      </Example>
+      </Proof>
       <Slot id="fa-divide" />
       <p>
         Division asks how many of one thing fit into another. How many halves are there in 3? Six, and indeed{" "}
         <Tex>{"3 \\div \\tfrac{1}{2} = 3 \\times 2 = 6"}</Tex>. Dividing by a number less than 1 gives a bigger answer,
         which surprises people until they read it this way.
       </p>
+      <Check>
+        <p>
+          A ribbon <Tex>{"2\\tfrac{1}{2}"}</Tex> metres long is cut into pieces a quarter of a metre long. Write the
+          number of pieces as a division, and work it out.
+        </p>
+        <Answer>
+          <p>
+            10 pieces. <Tex>{"2\\tfrac{1}{2} \\div \\tfrac{1}{4} = \\tfrac{5}{2} \\times 4 = 10"}</Tex>: four
+            quarters in each whole metre, and two more in the half.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="fa-how-many" />
 
       <h2 className="text-h4">Check with Python</h2>
@@ -138,12 +161,20 @@ export default function Body() {
       </p>
       <Slot id="fa-python" />
 
-      <h2 className="text-h4">What this opens</h2>
-      <p>
-        You can now do arithmetic with fractions as readily as with whole numbers. The same rules come back in algebra,
-        where the numbers become letters, and in probability, where &ldquo;and&rdquo; multiplies chances. Next in
-        Python: text again, taken apart one character at a time.
-      </p>
+      <Next>
+        <p>
+          <strong className="font-medium">Indexing.</strong> Next in Python: text again, taken apart one character at a
+          time.
+        </p>
+        <p>
+          <strong className="font-medium">Algebra.</strong> You can now do arithmetic with fractions as readily as with
+          whole numbers. The same rules come back in algebra, where the numbers become letters.
+        </p>
+        <p>
+          <strong className="font-medium">Probability.</strong> In probability, &ldquo;and&rdquo; multiplies chances,
+          and every rule here is used on them.
+        </p>
+      </Next>
     </>
   );
 }

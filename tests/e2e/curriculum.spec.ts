@@ -6,7 +6,8 @@ import { LESSONS } from "@/content/lessons";
 /**
  * The curriculum as the learner meets it: the Map lists every idea module by
  * module, as Axiom's does, and every written lesson renders whole, in order,
- * with its maths typeset and its practice in place, at every size, with no
+ * with its maths typeset, its practice in place, a Try it whose answer opens
+ * from the keyboard and Where this goes at the end, at every size, with no
  * accessibility violations. What a new learner meets is in
  * tests/e2e/fresh.spec.ts, and the content itself is checked in
  * tests/unit/content.test.ts.
@@ -79,6 +80,19 @@ test.describe("the curriculum", () => {
     await expect(page.getByTestId("top-bar")).toHaveCount(1);
   });
 
+  test("a theorem is stated, then proved, and its proof ends with the mark a reader hears as the end", async ({ page }) => {
+    await page.goto("/lab/num-laws");
+    const region = page.getByRole("region", { name: "Lesson", exact: true });
+    const label = (text: string) => region.locator("section.lesson-frame > [data-part=block-label]", { hasText: text });
+    await expect(label("Principle").first()).toContainText("The laws of arithmetic");
+    const theorem = label("Theorem").first().locator("xpath=..");
+    await expect(theorem).toContainText("Zero times anything");
+    const proof = theorem.locator("xpath=following-sibling::*[1]");
+    await expect(proof.locator("> [data-part=block-label]")).toHaveText("Proof");
+    await expect(proof.locator("[data-part=proof-end]")).toHaveText("∎End of proof");
+    await expect(proof.locator("[data-part=proof-end] [aria-hidden=true]")).toHaveText("∎");
+  });
+
   for (const id of WRITTEN) {
     test(`${id} renders whole, in order, and passes axe`, async ({ page }) => {
       const lesson = LESSONS[id];
@@ -96,9 +110,24 @@ test.describe("the curriculum", () => {
       await expect(region.locator("[data-try]")).toHaveCount(lesson.tries?.length ?? 0);
       await expect(page.locator(".katex-error")).toHaveCount(0);
 
+      // A Try it keeps its answer folded away, as in Axiom, until the learner asks, from the keyboard too.
+      const tryIt = region.locator("section:has([data-part=answer])").first();
+      await expect(tryIt).toBeVisible();
+      const summary = tryIt.locator("[data-part=answer] > summary");
+      const answer = tryIt.locator("[data-part=answer] > summary + div");
+      await expect(summary).toHaveAccessibleName("Show answer");
+      await expect(answer).toBeHidden();
+      await summary.focus();
+      await page.keyboard.press("Enter");
+      await expect(answer).toBeVisible();
+      await expect(summary).toHaveAccessibleName("Hide answer");
+      // Where this goes closes the lesson: nothing of the lesson's own comes after it.
+      await expect(region.locator(".lesson-body > :last-child")).toContainText("Where this goes");
+
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow).toBeLessThanOrEqual(0);
 
+      // With an answer showing, so axe reads it too.
       const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
       expect(axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
 

@@ -1,4 +1,4 @@
-import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Principle } from "@/components/lesson/blocks";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { RatioSplitter } from "@/components/viz/ratio-splitter";
@@ -45,6 +45,15 @@ export default function Body() {
           and <Tex>{"2 \\times 300 = 600"}</Tex>. Check: 300 + 600 = 900, and 300 : 600 = 1 : 2.
         </p>
       </Example>
+      <Check>
+        <p>Share 56 sweets in the ratio <Tex>{"3 : 4"}</Tex>.</p>
+        <Answer>
+          <p>
+            24 and 32. There are <Tex>{"3 + 4 = 7"}</Tex> parts, so one part is <Tex>{"56 \\div 7 = 8"}</Tex>. The
+            shares are <Tex>{"3 \\times 8 = 24"}</Tex> and <Tex>{"4 \\times 8 = 32"}</Tex>, which add back to 56.
+          </p>
+        </Answer>
+      </Check>
       <Interactive name="Sharing">
         <p className="text-body text-ink-secondary">
           Choose a ratio and an amount. Count the parts, find what one part is worth, then hand the parts out.
@@ -70,10 +79,13 @@ export default function Body() {
           unit of x, k itself, is the <em>unit rate</em>: rupees per kilogram, images per minute, tokens per second.
         </p>
       </Definition>
-      <p>
-        Most proportion problems fall to one move: find the unit rate, then multiply. Going through one unit is called
-        the unitary method.
-      </p>
+      <p>Most proportion problems fall to one move.</p>
+      <Principle name="The unitary method">
+        <p>
+          When two quantities are in direct proportion, find the unit rate, the amount for one unit, then multiply it
+          by the number of units you want.
+        </p>
+      </Principle>
       <Slot id="ra-rate" />
       <Gap>
         <p>
@@ -83,6 +95,18 @@ export default function Body() {
           give more or less of the other.
         </p>
       </Gap>
+      <Check>
+        <p>
+          A taxi charges ₹50 to start and then ₹20 a kilometre. Is the fare directly proportional to the distance?
+        </p>
+        <Answer>
+          <p>
+            No. 1 km costs ₹70 and 2 km costs ₹90, not twice as much: the fare to distance ratio changes, from 70 to 45
+            rupees a kilometre. The starting charge breaks the proportion. Only the ₹20 a kilometre part is
+            proportional to the distance.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="ra-inverse" />
 
       <h2 className="text-h4">Scale</h2>
@@ -101,12 +125,19 @@ export default function Body() {
         <TexBlock>{"\\text{time} \\approx \\frac{\\text{tokens}}{\\text{tokens per second}}"}</TexBlock>
       </Picture>
 
-      <h2 className="text-h4">What this opens</h2>
-      <p>
-        You can now compare, share and scale. Direct proportion is the line <Tex>{"y = kx"}</Tex>, the first function
-        you will graph in Maths 4. Next in Python: the types underneath every value, and the value that stands for
-        nothing at all. Then percentages, which are ratios out of a hundred.
-      </p>
+      <Next>
+        <p>
+          <strong className="font-medium">Types.</strong> Next in Python: the types underneath every value, and the
+          value that stands for nothing at all.
+        </p>
+        <p>
+          <strong className="font-medium">Percentages.</strong> Then percentages, which are ratios out of a hundred.
+        </p>
+        <p>
+          <strong className="font-medium">Functions and graphs.</strong> You can now compare, share and scale. Direct
+          proportion is the line <Tex>{"y = kx"}</Tex>, the first function you will graph in Maths 4.
+        </p>
+      </Next>
     </>
   );
 }

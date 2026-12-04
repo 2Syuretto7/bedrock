@@ -37,6 +37,8 @@ export const PAGES = {
   portfolio: { axiom: "/portfolio", bedrock: "/portfolio", signedIn: true },
   // The first lesson of each, with its questions in the flow: the fresh project leaves Bedrock's open.
   lesson: { axiom: "/lessons/f1.counting", bedrock: "/lab/py-first-program", signedIn: true },
+  // A lesson with a theorem and its proof: Axiom's first has both, and Bedrock's laws of arithmetic.
+  proof: { axiom: "/lessons/f1.counting", bedrock: "/lab/num-laws", signedIn: true },
   // A mini-capstone before it opens: the first of each.
   capstone: { axiom: "/capstones/f1.mini-1", bedrock: "/capstones/python-1", signedIn: true },
   // The tutor on a lesson, open as it stays between pages.
@@ -98,6 +100,12 @@ const RULE_ABOVE = ["borderTopWidth", "borderTopStyle", "borderTopColor"];
 const RULE_BELOW = ["borderBottomWidth", "borderBottomStyle", "borderBottomColor"];
 const FILL = ["backgroundColor"];
 const LEFT = ["left"];
+
+/** A lesson block by its label, such as "Theorem": Axiom's carry no other mark, so both are found by it. */
+function block(label, app) {
+  const labelPart = app === "axiom" ? "p" : "[data-part=block-label]";
+  return `section.lesson-frame:has(> ${labelPart} > span:text-is("${label}"))`;
+}
 
 /**
  * Elements to compare. `axiom` and `bedrock` are Playwright selectors, and
@@ -284,6 +292,100 @@ export const ELEMENTS = [
     props: ["paddingTop", "paddingBottom", "paddingLeft", "borderTopWidth", "borderTopStyle", "borderLeftWidth", ...FILL],
   },
   { id: "question label", page: "lesson", axiom: ".lesson-frame > p.font-mono >> nth=0", bedrock: ".lesson-frame[data-question] h3 >> nth=0", props: [...TYPE, ...INK] },
+  // The lesson's blocks: a principle, a question to try with its answer folded away, and where the lesson goes.
+  {
+    id: "principle frame",
+    page: "lesson",
+    axiom: `${block("Principle", "axiom")} >> nth=0`,
+    bedrock: `${block("Principle", "bedrock")} >> nth=0`,
+    props: ["paddingTop", "paddingBottom", "paddingLeft", "borderTopWidth", "borderTopStyle", "borderBottomWidth", "borderBottomStyle", ...FILL],
+  },
+  { id: "principle label", page: "lesson", axiom: `${block("Principle", "axiom")} > p >> nth=0`, bedrock: `${block("Principle", "bedrock")} > p >> nth=0`, props: [...TYPE, ...INK] },
+  {
+    id: "principle name",
+    page: "lesson",
+    axiom: `${block("Principle", "axiom")} > p > span >> nth=1`,
+    bedrock: `${block("Principle", "bedrock")} > p > span >> nth=1`,
+    props: [...TYPE, ...INK],
+  },
+  { id: "principle text", page: "lesson", axiom: `${block("Principle", "axiom")} > div > :first-child >> nth=0`, bedrock: `${block("Principle", "bedrock")} > div > :first-child >> nth=0`, props: [...TYPE, ...INK] },
+  {
+    id: "try it frame",
+    page: "lesson",
+    axiom: "section.lesson-frame:has(details) >> nth=0",
+    bedrock: "section.lesson-frame:has([data-part=answer]) >> nth=0",
+    props: ["paddingTop", "paddingBottom", "paddingLeft", ...RULE_ABOVE, ...RULE_BELOW, ...FILL],
+  },
+  { id: "try it label", page: "lesson", axiom: "section.lesson-frame:has(details) > p >> nth=0", bedrock: "section.lesson-frame:has([data-part=answer]) > p >> nth=0", props: [...TYPE, ...INK] },
+  { id: "try it text", page: "lesson", axiom: "section.lesson-frame:has(details) > div > p >> nth=0", bedrock: "section.lesson-frame:has([data-part=answer]) > div > p >> nth=0", props: [...TYPE, ...INK] },
+  {
+    id: "show answer",
+    page: "lesson",
+    axiom: "section.lesson-frame details > summary >> nth=0",
+    bedrock: "[data-part=answer] > summary >> nth=0",
+    props: [...TYPE, "listStyleType", "cursor"],
+  },
+  {
+    id: "where this goes frame",
+    page: "lesson",
+    axiom: `${block("Where this goes", "axiom")} >> nth=0`,
+    bedrock: `${block("Where this goes", "bedrock")} >> nth=0`,
+    props: ["paddingTop", "paddingBottom", "paddingLeft", ...RULE_ABOVE, ...RULE_BELOW, ...FILL],
+  },
+  {
+    id: "where this goes label",
+    page: "lesson",
+    axiom: `${block("Where this goes", "axiom")} > p >> nth=0`,
+    bedrock: `${block("Where this goes", "bedrock")} > p >> nth=0`,
+    props: [...TYPE, ...INK],
+  },
+  {
+    id: "where this goes text",
+    page: "lesson",
+    axiom: `${block("Where this goes", "axiom")} > div > p >> nth=0`,
+    bedrock: `${block("Where this goes", "bedrock")} > div > p >> nth=0`,
+    props: [...TYPE, ...INK],
+  },
+  {
+    id: "where this goes name",
+    page: "lesson",
+    axiom: `${block("Where this goes", "axiom")} > div > p strong >> nth=0`,
+    bedrock: `${block("Where this goes", "bedrock")} > div > p strong >> nth=0`,
+    props: [...TYPE, ...INK],
+  },
+  // A theorem and its proof, closed by the end-of-proof mark.
+  { id: "proof bar", page: "proof", axiom: "body header >> nth=0", bedrock: "[data-part=bar]", props: [] },
+  {
+    id: "theorem frame",
+    page: "proof",
+    axiom: `${block("Theorem", "axiom")} >> nth=0`,
+    bedrock: `${block("Theorem", "bedrock")} >> nth=0`,
+    props: ["paddingTop", "paddingBottom", "paddingLeft", "borderTopWidth", "borderTopStyle", "borderBottomWidth", "borderBottomStyle", ...FILL],
+  },
+  { id: "theorem label", page: "proof", axiom: `${block("Theorem", "axiom")} > p >> nth=0`, bedrock: `${block("Theorem", "bedrock")} > p >> nth=0`, props: [...TYPE, ...INK] },
+  { id: "theorem name", page: "proof", axiom: `${block("Theorem", "axiom")} > p > span >> nth=1`, bedrock: `${block("Theorem", "bedrock")} > p > span >> nth=1`, props: [...TYPE, ...INK] },
+  {
+    id: "proof frame",
+    page: "proof",
+    axiom: `${block("Proof", "axiom")} >> nth=0`,
+    bedrock: `${block("Proof", "bedrock")} >> nth=0`,
+    props: ["paddingTop", "paddingBottom", "paddingLeft", ...RULE_ABOVE, ...RULE_BELOW, ...FILL],
+  },
+  { id: "proof label", page: "proof", axiom: `${block("Proof", "axiom")} > p >> nth=0`, bedrock: `${block("Proof", "bedrock")} > p >> nth=0`, props: [...TYPE, ...INK] },
+  {
+    id: "proof last line",
+    page: "proof",
+    axiom: `${block("Proof", "axiom")} > div > p:has(+ [aria-label='End of proof']) >> nth=0`,
+    bedrock: `${block("Proof", "bedrock")} > div > p:has(+ [data-part=proof-end]) >> nth=0`,
+    props: [...TYPE, ...INK],
+  },
+  {
+    id: "proof end",
+    page: "proof",
+    axiom: `${block("Proof", "axiom")} [aria-label='End of proof'] >> nth=0`,
+    bedrock: `${block("Proof", "bedrock")} [data-part=proof-end] >> nth=0`,
+    props: [...TYPE, ...INK, "textAlign"],
+  },
   // A mini-capstone, closed until its ideas are mastered.
   { id: "capstone bar", page: "capstone", axiom: "body header >> nth=0", bedrock: "[data-part=bar]", props: [] },
   { id: "capstone eyebrow", page: "capstone", axiom: "main article header p >> nth=0", bedrock: "main article header [data-part=eyebrow]", props: [...TYPE, ...INK] },
@@ -365,6 +467,10 @@ export const GAPS = [
   { id: "bar to lesson eyebrow", page: "lesson", from: "lesson bar", to: "lesson eyebrow" },
   { id: "lesson eyebrow to title", page: "lesson", from: "lesson eyebrow", to: "lesson title" },
   { id: "lesson title to dek", page: "lesson", from: "lesson title", to: "lesson dek" },
+  { id: "principle label to text", page: "lesson", from: "principle label", to: "principle text" },
+  { id: "try it label to text", page: "lesson", from: "try it label", to: "try it text" },
+  { id: "where this goes label to text", page: "lesson", from: "where this goes label", to: "where this goes text" },
+  { id: "proof last line to end", page: "proof", from: "proof last line", to: "proof end" },
   { id: "tutor header to mode line", page: "tutor", from: "tutor header", to: "tutor mode line" },
   { id: "map eyebrow to title", page: "map", from: "map eyebrow", to: "map title" },
   { id: "map title to description", page: "map", from: "map title", to: "map description" },

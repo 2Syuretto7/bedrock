@@ -1,4 +1,4 @@
-import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Proof, Theorem } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
@@ -106,6 +106,17 @@ export default function Body() {
           same place; the gcd just gets there in one step.
         </p>
       </Example>
+      <Check>
+        <p>
+          Write <Tex>{"\\tfrac{45}{60}"}</Tex> in its simplest form.
+        </p>
+        <Answer>
+          <p>
+            <Tex>{"\\tfrac{3}{4}"}</Tex>. The gcd of 45 and 60 is 15, and <Tex>{"45 \\div 15 = 3"}</Tex>,{" "}
+            <Tex>{"60 \\div 15 = 4"}</Tex>.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="fr-simplify" />
 
       <h2 className="text-h4">Comparing fractions</h2>
@@ -119,10 +130,25 @@ export default function Body() {
         <p>
           The <em>lowest common multiple</em> of a and b, written <Tex>{"\\operatorname{lcm}(a, b)"}</Tex>, is the
           smallest positive whole number that both a and b divide. In prime factors, it takes every prime at the
-          highest power it has in either number, while the gcd takes the lowest. So{" "}
-          <Tex>{"\\gcd(a, b) \\times \\operatorname{lcm}(a, b) = a \\times b"}</Tex>.
+          highest power it has in either number, while the gcd takes the lowest.
         </p>
       </Definition>
+      <Theorem name="The gcd and the lcm">
+        <p>
+          For whole numbers <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex> greater than 0,{" "}
+          <Tex>{"\\gcd(a, b) \\times \\operatorname{lcm}(a, b) = a \\times b"}</Tex>.
+        </p>
+      </Theorem>
+      <Proof>
+        <p>
+          Take any prime <Tex>{"p"}</Tex>, and say it appears <Tex>{"i"}</Tex> times in <Tex>{"a"}</Tex> and{" "}
+          <Tex>{"j"}</Tex> times in <Tex>{"b"}</Tex>. The gcd takes the smaller of <Tex>{"i"}</Tex> and{" "}
+          <Tex>{"j"}</Tex>, the lcm the larger, and the smaller plus the larger is <Tex>{"i + j"}</Tex>. So{" "}
+          <Tex>{"p"}</Tex> appears <Tex>{"i + j"}</Tex> times in <Tex>{"\\gcd(a, b) \\times \\operatorname{lcm}(a, b)"}</Tex>
+          , exactly as in <Tex>{"a \\times b"}</Tex>. Every prime appears the same number of times in the two products,
+          and a number has only one prime factorisation, so they are the same number.
+        </p>
+      </Proof>
       <Slot id="fr-lcm" />
       <Gap>
         <p>
@@ -138,14 +164,30 @@ export default function Body() {
         <Tex>{"c \\times b"}</Tex>, so compare those two products. This is called cross-multiplying, and it needs only
         whole numbers, which suits a computer perfectly.
       </p>
+      <Check>
+        <p>
+          Which is bigger, <Tex>{"\\tfrac{4}{7}"}</Tex> or <Tex>{"\\tfrac{5}{9}"}</Tex>? Cross-multiply.
+        </p>
+        <Answer>
+          <p>
+            <Tex>{"\\tfrac{4}{7}"}</Tex>, just. <Tex>{"4 \\times 9 = 36"}</Tex> and <Tex>{"5 \\times 7 = 35"}</Tex>, so
+            over the common denominator 63 the two are <Tex>{"\\tfrac{36}{63}"}</Tex> and <Tex>{"\\tfrac{35}{63}"}</Tex>.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="fr-python" />
 
-      <h2 className="text-h4">What this opens</h2>
-      <p>
-        You can now name a fraction in its simplest form and line fractions up by size. Next comes arithmetic with
-        them, where the lcm does the work of adding. In Python, fractions are a puzzle: <Code>1 / 3</Code> gives a
-        float, and a float cannot hold a third exactly. Next in Python you will see why, and meet a type that can.
-      </p>
+      <Next>
+        <p>
+          <strong className="font-medium">Floats.</strong> In Python, fractions are a puzzle: <Code>1 / 3</Code> gives a
+          float, and a float cannot hold a third exactly. Next in Python you will see why, and meet a type that can.
+        </p>
+        <p>
+          <strong className="font-medium">Arithmetic with fractions.</strong> You can now name a fraction in its
+          simplest form and line fractions up by size. Next in maths comes arithmetic with them, where the lcm does the
+          work of adding.
+        </p>
+      </Next>
     </>
   );
 }

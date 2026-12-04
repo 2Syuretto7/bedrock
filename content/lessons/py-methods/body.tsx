@@ -1,4 +1,4 @@
-import { Definition, Example, Gap, Interactive, Table } from "@/components/lesson/blocks";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle, Table } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -54,13 +54,29 @@ export default function Body() {
           [<Code key="m">isdigit()</Code>, "Whether every character is a digit", <Code key="e">&quot;42&quot;.isdigit()</Code>, <Code key="r">True</Code>],
         ]}
       />
+      <Check>
+        <p>What does this line print?</p>
+        <CodeBlock>{`print("hello world".title().replace("World", "Bedrock"))`}</CodeBlock>
+        <Answer>
+          <p>
+            <Code>Hello Bedrock</Code>. <Code>title</Code> gives <Code>Hello World</Code>, with a capital W, so{" "}
+            <Code>replace</Code> finds <Code>World</Code> and swaps it. Called on the original, with its small w, the
+            same <Code>replace</Code> would have found nothing.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="me-strip" />
 
       <h2 className="text-h4">Methods make new strings</h2>
       <p>
-        Strings are immutable, so a method such as <Code>upper</Code> cannot change the string it is called on. It
-        builds a new string and gives it back. If nothing keeps that new string, it is simply lost.
+        Strings are immutable, so a method such as <Code>upper</Code> cannot change the string it is called on.
       </p>
+      <Principle name="Methods make new strings">
+        <p>
+          A string method never changes the string it is called on. It builds a new string and gives it back, and if
+          no name keeps that new string, it is simply lost.
+        </p>
+      </Principle>
       <Slot id="me-unchanged" />
       <p>
         Because each method gives back a string, you can call another method straight on the result. A chain like this
@@ -93,6 +109,16 @@ raw.strip().lower().replace(" ", "_")   # "hello_world"`}</CodeBlock>
           False.
         </p>
       </Definition>
+      <Check>
+        <p>What does this line print?</p>
+        <CodeBlock>{`print("ai" in "Training", "T" in "training")`}</CodeBlock>
+        <Answer>
+          <p>
+            <Code>True False</Code>. The letters a and i sit side by side in Tr<em>ai</em>ning, so the first is True.
+            The second string has a small t, and <Code>in</Code> is exact about case.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="me-in" />
       <p>
         Methods that start with <Code>is</Code> ask a question and give a bool. They make good guards: check that text
@@ -103,12 +129,17 @@ raw.strip().lower().replace(" ", "_")   # "hello_world"`}</CodeBlock>
       <h2 className="text-h4">Write it</h2>
       <Slot id="me-write-greet" />
 
-      <h2 className="text-h4">What this opens</h2>
-      <p>
-        Every type in Python has methods: numbers, lists, dictionaries and files all carry their own, and you will
-        meet many more. Reading the methods a type offers is how you learn a new library. Next in maths: ratios, the
-        fractions that compare one amount with another.
-      </p>
+      <Next>
+        <p>
+          <strong className="font-medium">Ratios.</strong> Next in maths: ratios, the fractions that compare one amount
+          with another.
+        </p>
+        <p>
+          <strong className="font-medium">Methods of every type.</strong> Every type in Python has methods: numbers,
+          lists, dictionaries and files all carry their own. Reading the methods a type offers is how you learn a new
+          library.
+        </p>
+      </Next>
     </>
   );
 }

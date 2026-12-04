@@ -1,4 +1,4 @@
-import { Definition, Example, Gap, Interactive, Picture } from "@/components/lesson/blocks";
+import { Answer, Check, Example, Gap, Interactive, Next, Picture, Proof, Theorem } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
@@ -60,20 +60,23 @@ export default function Body() {
           , and the remainder is the distance past that post, 3.
         </p>
       </Picture>
-      <Definition term="The division theorem">
+      <Theorem name="The division theorem">
         <p>
           For any integer <Tex>{"a"}</Tex> and any whole number <Tex>{"b \\ge 1"}</Tex>, there is exactly one pair of
           integers <Tex>{"q"}</Tex> and <Tex>{"r"}</Tex> with
         </p>
         <TexBlock>{"a = qb + r \\quad \\text{and} \\quad 0 \\le r < b."}</TexBlock>
-      </Definition>
-      <p>
-        The picture is the proof. The posts <Tex>{"\\ldots, -b, 0, b, 2b, \\ldots"}</Tex> are <Tex>{"b"}</Tex> apart and
-        go on for ever in both directions, so <Tex>{"a"}</Tex> lies at or after exactly one post <Tex>{"qb"}</Tex> and
-        before the next one, <Tex>{"(q + 1)b"}</Tex>. Then <Tex>{"r = a - qb"}</Tex> is how far past the post{" "}
-        <Tex>{"a"}</Tex> is, which is at least 0 and less than the gap <Tex>{"b"}</Tex>. And there is only one such
-        post, so only one pair.
-      </p>
+      </Theorem>
+      <p>The picture is the proof.</p>
+      <Proof>
+        <p>
+          The posts <Tex>{"\\ldots, -b, 0, b, 2b, \\ldots"}</Tex> are <Tex>{"b"}</Tex> apart and go on for ever in
+          both directions, so <Tex>{"a"}</Tex> lies at or after exactly one post <Tex>{"qb"}</Tex> and before the next
+          one, <Tex>{"(q + 1)b"}</Tex>. Then <Tex>{"r = a - qb"}</Tex> is how far past the post <Tex>{"a"}</Tex> is,
+          which is at least 0 and less than the gap <Tex>{"b"}</Tex>. And there is only one such post, so only one
+          pair.
+        </p>
+      </Proof>
       <Slot id="div-remainder" />
 
       <h2 className="text-h4">Negative numbers, and Python&apos;s choice</h2>
@@ -89,6 +92,18 @@ export default function Body() {
         forced: it is the post at or below <Code>a</Code>, which means rounding down, even when that is away from zero.
         Python also has <Code>divmod(a, b)</Code>, which returns both numbers at once.
       </p>
+      <Check>
+        <p>
+          What do <Code>-20 // 6</Code> and <Code>-20 % 6</Code> give in Python?
+        </p>
+        <Answer>
+          <p>
+            <Code>-4</Code> and <Code>4</Code>. The post at or before <Tex>{"-20"}</Tex> is{" "}
+            <Tex>{"-24 = (-4) \\times 6"}</Tex>, and <Tex>{"-20"}</Tex> is 4 past it:{" "}
+            <Tex>{"-20 = (-4) \\times 6 + 4"}</Tex>.
+          </p>
+        </Answer>
+      </Check>
       <Interactive name="Fence posts">
         <p className="text-body text-ink-secondary">
           Move a, below zero too, and change the gap b. The remainder is always the distance back to the post at or
@@ -124,10 +139,31 @@ export default function Body() {
       <TexBlock>{"4572 = (4 \\times 999 + 5 \\times 99 + 7 \\times 9) + (4 + 5 + 7 + 2)."}</TexBlock>
       <p>
         The first bracket is a sum of multiples of 9, so 9 divides it. So 4,572 and its digit sum, 18, differ by a
-        multiple of 9, and leave the same remainder when divided by 9. The same argument works for every number, which
-        proves the trick: a number leaves the same remainder on division by 9 as its digit sum. Since 3 divides 9, the
-        same holds for 3. And it is a fact about base ten: in base <Tex>{"b"}</Tex>, the same trick works for{" "}
-        <Tex>{"b - 1"}</Tex>.
+        multiple of 9, and leave the same remainder when divided by 9. The same argument works for every number.
+      </p>
+      <Theorem name="The digit sum and 9">
+        <p>
+          Every whole number leaves the same remainder on division by 9 as the sum of its digits. So 9 divides a number
+          exactly when 9 divides its digit sum.
+        </p>
+      </Theorem>
+      <Proof>
+        <p>
+          Write the number by place value as <Tex>{"d_k 10^k + \\cdots + d_1 10 + d_0"}</Tex>. Each power of ten is one
+          more than a string of nines, <Tex>{"10^i = (10^i - 1) + 1"}</Tex>, and 9 divides <Tex>{"10^i - 1"}</Tex>. So
+          by the distributive law the number is
+        </p>
+        <TexBlock>{"d_k (10^k - 1) + \\cdots + d_1 (10 - 1) + (d_k + \\cdots + d_1 + d_0),"}</TexBlock>
+        <p>
+          a multiple of 9 plus the digit sum. If the digit sum is <Tex>{"9q + r"}</Tex> with{" "}
+          <Tex>{"0 \\le r < 9"}</Tex>, the number is <Tex>{"9q' + r"}</Tex> for some whole number{" "}
+          <Tex>{"q'"}</Tex>, with the same <Tex>{"r"}</Tex>. The division theorem says the remainder is unique, so{" "}
+          <Tex>{"r"}</Tex> is the remainder of both.
+        </p>
+      </Proof>
+      <p>
+        Since 3 divides 9, the same holds for 3. And it is a fact about base ten: in base <Tex>{"b"}</Tex>, the same
+        trick works for <Tex>{"b - 1"}</Tex>.
       </p>
       <Slot id="div-digit-sum" />
 
@@ -152,15 +188,34 @@ export default function Body() {
         <Tex>{"rs"}</Tex> has a factor of <Tex>{"n"}</Tex>. So you can reduce at every step and never handle a big
         number at all.
       </p>
+      <Check>
+        <p>
+          What is the remainder when <Tex>{"23 \\times 37"}</Tex> is divided by 5? Work from the remainders alone.
+        </p>
+        <Answer>
+          <p>
+            1. 23 leaves 3 and 37 leaves 2, so the product leaves the same as <Tex>{"3 \\times 2 = 6"}</Tex>, which
+            leaves 1. As a check, <Tex>{"23 \\times 37 = 851 = 170 \\times 5 + 1"}</Tex>.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="div-last-digit" />
 
-      <h2 className="text-h4">What this opens</h2>
-      <p>
-        The division theorem is the engine of the next lesson, where it gives the fastest way ever found to compute a
-        greatest common divisor. Modular arithmetic runs through computing: hash functions, which spread data evenly
-        across machines, are built on it, and so is the cryptography that keeps model weights and API keys secret.
-        Next in Python: reading error messages properly, so a crash tells you exactly what to fix.
-      </p>
+      <Next>
+        <p>
+          <strong className="font-medium">Reading errors.</strong> Next in Python: reading error messages properly, so
+          a crash tells you exactly what to fix.
+        </p>
+        <p>
+          <strong className="font-medium">Primes and common divisors.</strong> The division theorem is the engine of
+          the next maths lesson, where it gives the fastest way ever found to compute a greatest common divisor.
+        </p>
+        <p>
+          <strong className="font-medium">Hashing and cryptography.</strong> Modular arithmetic runs through computing:
+          hash functions, which spread data evenly across machines, are built on it, and so is the cryptography that
+          keeps model weights and API keys secret.
+        </p>
+      </Next>
     </>
   );
 }

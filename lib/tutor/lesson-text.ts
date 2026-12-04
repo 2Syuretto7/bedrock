@@ -10,7 +10,23 @@
  * are served into, so no answer can be here: they stay in the lesson's bank.
  */
 import { Fragment, isValidElement, type ReactElement, type ReactNode } from "react";
-import { Aside, Definition, Example, Gap, Interactive, Picture, Table, Task, WideTable } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Aside,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Picture,
+  Principle,
+  Proof,
+  Table,
+  Task,
+  Theorem,
+  WideTable,
+} from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { RunningYourCode } from "@/components/lesson/running-your-code";
 import { Tex, TexBlock } from "@/components/maths/tex";
@@ -44,6 +60,12 @@ const CLIENT_REFERENCE = Symbol.for("react.client.reference");
 /** Components whose meaning is known, by identity, so minified names do not matter. */
 const BLOCKS = new Map<unknown, (props: Props) => string>([
   [Definition, (p) => `Definition: ${String(p.term ?? "")}`],
+  [Principle, (p) => (p.name ? `Principle: ${String(p.name)}` : "Principle")],
+  [Theorem, (p) => (p.name ? `Theorem: ${String(p.name)}` : "Theorem")],
+  [Proof, () => "Proof"],
+  [Check, () => "Try it"],
+  [Answer, () => "Answer"],
+  [Next, () => "Where this goes"],
   [Example, (p) => (p.name ? `Example: ${String(p.name)}` : "Example")],
   [Picture, () => "Picture it"],
   [Gap, () => "Watch for"],

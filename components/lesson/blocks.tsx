@@ -5,8 +5,11 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 /*
  * The building blocks of a lesson, as in Axiom. Each is framed by hairline
  * rules above and below with a mono label, never a filled card (the frame
- * and its spacing are `.lesson-frame` in app/globals.css). Definitions and
- * the task carry an accent rule; "Watch for" names the usual mistake.
+ * and its spacing are `.lesson-frame` in app/globals.css). Definitions,
+ * principles, theorems and the task carry an accent rule and the rigour;
+ * pictures carry the intuition; "Watch for" names the usual mistake; "Try
+ * it" asks a question to answer before reading on, its answer folded away;
+ * and every lesson ends with "Where this goes".
  */
 
 type Tone = "plain" | "accent" | "warning";
@@ -54,6 +57,64 @@ export function Definition({ term, children }: { term: string; children: ReactNo
       {children}
     </Block>
   );
+}
+
+/** A rule the lesson works by, stated once and plainly. */
+export function Principle({ name, children }: { name?: string; children: ReactNode }) {
+  return (
+    <Block label="Principle" name={name} tone="accent">
+      {children}
+    </Block>
+  );
+}
+
+/** A claim that is proved, usually in a Proof just after it. */
+export function Theorem({ name, children }: { name?: string; children: ReactNode }) {
+  return (
+    <Block label="Theorem" name={name} tone="accent">
+      {children}
+    </Block>
+  );
+}
+
+/** The argument for the theorem before it, closed by the end-of-proof mark. */
+export function Proof({ children }: { children: ReactNode }) {
+  return (
+    <Block label="Proof">
+      {children}
+      <p data-part="proof-end" className="text-right text-ink-faint">
+        <span aria-hidden="true">∎</span>
+        <span className="sr-only">End of proof</span>
+      </p>
+    </Block>
+  );
+}
+
+/**
+ * A quick question to answer before reading on, with nothing to mark: put
+ * its answer in an Answer inside it. It is not a practice question, so it
+ * never repeats one from the lesson's bank.
+ */
+export function Check({ children }: { children: ReactNode }) {
+  return <Block label="Try it">{children}</Block>;
+}
+
+/** The answer to a Check, folded away until the learner asks for it. */
+export function Answer({ children }: { children: ReactNode }) {
+  return (
+    <details data-part="answer" className="group">
+      <summary className="cursor-pointer list-none font-mono text-mono-label text-link uppercase [&::-webkit-details-marker]:hidden">
+        <span className="group-open:hidden">Show answer</span>
+        <span className="hidden group-open:inline">Hide answer</span>
+      </summary>
+      <div className="mt-3 flex flex-col gap-5 text-ink-secondary">{children}</div>
+    </details>
+  );
+}
+
+/** What the lesson makes possible next: names the ideas it opens, one paragraph each. */
+export function Next({ children }: { children: ReactNode }) {
+  return <Block label="Where this goes">{children}</Block>;
 }
 
 export function Example({ name, children }: { name?: string; children: ReactNode }) {

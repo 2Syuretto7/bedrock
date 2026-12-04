@@ -1,4 +1,4 @@
-import { Definition, Example, Gap, Interactive, Picture, WideTable } from "@/components/lesson/blocks";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, WideTable } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -92,6 +92,20 @@ count = count + 1    # right side: 1 + 1, so count is now 2`}</CodeBlock>
         <Code>count = count + 1</Code>, and the same works for the other operators: <Code>-=</Code>, <Code>*=</Code>,{" "}
         <Code>/=</Code>, <Code>{"//="}</Code>.
       </p>
+      <Check>
+        <p>
+          Back to the training line. If <Code>w</Code> is 3.0, <Code>learning_rate</Code> is 0.1 and{" "}
+          <Code>gradient</Code> is 5.0, what does <Code>w</Code> refer to after this line runs?
+        </p>
+        <CodeBlock>{`w = w - learning_rate * gradient`}</CodeBlock>
+        <Answer>
+          <p>
+            2.5. The right side is worked out first, with the old <Code>w</Code>: <Code>0.1 * 5.0</Code> is 0.5, and{" "}
+            <Code>3.0 - 0.5</Code> is 2.5. Only then is <Code>w</Code> made to refer to 2.5. Run again, the line would
+            take <Code>w</Code> down to 2.0.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="var-update" />
 
       <h2 className="text-h4">Tracing</h2>
@@ -118,6 +132,19 @@ b = b - a`}</CodeBlock>
           and b = 5, and only then does a become 20.
         </p>
       </Example>
+      <Check>
+        <p>Trace this program. What do x and y refer to at the end?</p>
+        <CodeBlock>{`x = 1
+y = x + x
+x = y * y
+y = x - y`}</CodeBlock>
+        <Answer>
+          <p>
+            x is 4 and y is 2. After line 2, x is 1 and y is 2. Line 3 works out <Code>2 * 2</Code>, so x becomes 4.
+            Line 4 works out <Code>4 - 2</Code> with the new x, so y becomes 2 again.
+          </p>
+        </Answer>
+      </Check>
       <Gap>
         <p>
           The most common misreading of assignment is to think it creates a link. After <Code>b = a * 2</Code>, b holds
@@ -156,13 +183,21 @@ b = b - a`}</CodeBlock>
       </p>
       <Slot id="var-write-steps" />
 
-      <h2 className="text-h4">What this opens</h2>
-      <p>
-        Every program from now on keeps values in variables and updates them. When you meet loops, a variable updated on
-        each pass becomes a running total, a counter or a model&apos;s weight being trained. The label picture, a name
-        tied to a value, matters most when values can be changed in place, as lists can: two names can then share one
-        parcel. Next in maths: the laws arithmetic obeys, and the proof that a minus times a minus must be a plus.
-      </p>
+      <Next>
+        <p>
+          <strong className="font-medium">The laws of arithmetic.</strong> Next in maths: the laws arithmetic obeys, and
+          the proof that a minus times a minus must be a plus.
+        </p>
+        <p>
+          <strong className="font-medium">Loops.</strong> Every program from now on keeps values in variables and
+          updates them. In a loop, a variable updated on each pass becomes a running total, a counter or a
+          model&apos;s weight being trained.
+        </p>
+        <p>
+          <strong className="font-medium">Lists.</strong> The label picture, a name tied to a value, matters most when
+          values can be changed in place, as lists can: two names can then share one parcel.
+        </p>
+      </Next>
     </>
   );
 }
