@@ -16,12 +16,7 @@ import { readMigrationFiles } from "drizzle-orm/migrator";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { planCatchUp } from "../db/catch-up.mjs";
-import {
-  decideMigration,
-  hostFingerprint,
-  MARKER_KEY,
-  MARKER_TABLE,
-} from "../db/guard.mjs";
+import { decideMigration, hostFingerprint, MARKER_KEY, MARKER_TABLE } from "../db/guard.mjs";
 
 const databaseUrl = process.env.DATABASE_URL?.trim() || undefined;
 const directUrl = process.env.DATABASE_URL_UNPOOLED?.trim() || databaseUrl;
@@ -110,10 +105,7 @@ async function main() {
 
   try {
     const ownFingerprint = hostFingerprint(databaseUrl);
-    const productionFingerprint =
-      vercelEnv && vercelEnv !== "production"
-        ? await readProductionFingerprint(sql)
-        : null;
+    const productionFingerprint = vercelEnv && vercelEnv !== "production" ? await readProductionFingerprint(sql) : null;
     const decision = decideMigration({
       vercelEnv,
       hasDatabase: true,

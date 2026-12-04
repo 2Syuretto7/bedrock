@@ -16,7 +16,6 @@
 /* A short screen: a small phone with its toolbars showing, or a laptop at a large zoom. */
 @custom-variant short (@media (max-height: 40rem));
 
-
 @theme {
   /* Reset Tailwind's defaults so only Bedrock tokens exist. */
   --color-*: initial;

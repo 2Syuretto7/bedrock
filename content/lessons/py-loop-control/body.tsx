@@ -1,4 +1,14 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle, Table } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Principle,
+  Table,
+} from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { Slot } from "@/components/lesson/slot";
 import { BreakContinue } from "@/components/viz/break-continue";
@@ -41,8 +51,8 @@ print(name)`}</CodeBlock>
       <h2 className="text-h4">continue</h2>
       <Definition term="continue">
         <p>
-          <Code>continue</Code> ends the current pass only. Python skips the rest of the body and goes straight on to the
-          next pass; the loop itself carries on.
+          <Code>continue</Code> ends the current pass only. Python skips the rest of the body and goes straight on to
+          the next pass; the loop itself carries on.
         </p>
       </Definition>
       <Table
@@ -123,8 +133,8 @@ print(prime, d)`}</CodeBlock>
       <Slot id="lc-any" />
       <Slot id="lc-first" />
       <p>
-        <Code>None</Code> is the natural starting answer for &ldquo;where is the first?&rdquo;: if the loop ends with
-        it still None, there was no match, and <Code>where is None</Code> says so. Starting with 0 would be a bug, since 0
+        <Code>None</Code> is the natural starting answer for &ldquo;where is the first?&rdquo;: if the loop ends with it
+        still None, there was no match, and <Code>where is None</Code> says so. Starting with 0 would be a bug, since 0
         is a real position.
       </p>
       <Check>

@@ -44,10 +44,7 @@ export function configPresence(env: Env): Record<ConfigKey, boolean> {
  * Runs the probe and reports whether it succeeded within the time limit.
  * Any error or timeout counts as unhealthy; the error itself is discarded.
  */
-export async function probeWithin(
-  probe: () => Promise<unknown>,
-  timeoutMs: number,
-): Promise<boolean> {
+export async function probeWithin(probe: () => Promise<unknown>, timeoutMs: number): Promise<boolean> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<false>((resolve) => {
     timer = setTimeout(() => resolve(false), timeoutMs);
@@ -84,9 +81,7 @@ export async function buildHealthReport({
   timeoutMs?: number;
 }): Promise<HealthReport> {
   const config = configPresence(env);
-  const database = config.database
-    ? await probeWithin(probeDatabase, timeoutMs)
-    : false;
+  const database = config.database ? await probeWithin(probeDatabase, timeoutMs) : false;
   const schema = database ? await probeWithin(probeSchema, timeoutMs) : false;
   const hashing = await probeWithin(probeHashing, timeoutMs);
   const ai = config.anthropic ? await probeWithin(probeAi, timeoutMs) : false;

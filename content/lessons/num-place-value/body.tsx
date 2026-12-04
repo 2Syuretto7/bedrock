@@ -1,4 +1,15 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Proof, Theorem } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Picture,
+  Proof,
+  Theorem,
+} from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { BitToggles } from "@/components/viz/bit-toggles";
@@ -9,11 +20,11 @@ export default function Body() {
   return (
     <>
       <p>
-        In your first program you asked Python for the seconds in a day, and it printed <Code>86400</Code>. Five
-        digits, and you read them at once as eighty-six thousand four hundred. That ease hides one of the best ideas
-        people ever had, and the same idea, used with twos instead of tens, is how every number inside a computer is
-        stored. A model&apos;s weights, its training data and the program that trains it are all, in the end, long
-        rows of 0s and 1s.
+        In your first program you asked Python for the seconds in a day, and it printed <Code>86400</Code>. Five digits,
+        and you read them at once as eighty-six thousand four hundred. That ease hides one of the best ideas people ever
+        had, and the same idea, used with twos instead of tens, is how every number inside a computer is stored. A
+        model&apos;s weights, its training data and the program that trains it are all, in the end, long rows of 0s and
+        1s.
       </p>
       <p>
         Here is the puzzle to hold on to. A byte is eight binary digits, and it can hold every whole number from 0 to
@@ -22,10 +33,10 @@ export default function Body() {
 
       <h2 className="text-h4">Bundles of ten</h2>
       <p>
-        Imagine counting a big pile of matchsticks. Counting one by one is slow and easy to lose track of, so you
-        bundle them: every ten sticks get a rubber band. When you have ten bundles, you band those together into a
-        bundle of a hundred, and ten of those make a thousand. When you are done, you only need to say how many of
-        each size you have, and each count is at most nine, because ten of anything becomes one of the next size up.
+        Imagine counting a big pile of matchsticks. Counting one by one is slow and easy to lose track of, so you bundle
+        them: every ten sticks get a rubber band. When you have ten bundles, you band those together into a bundle of a
+        hundred, and ten of those make a thousand. When you are done, you only need to say how many of each size you
+        have, and each count is at most nine, because ten of anything becomes one of the next size up.
       </p>
       <Picture>
         <p>
@@ -35,11 +46,13 @@ export default function Body() {
         </p>
       </Picture>
       <p>Written out in full, with the size of each bundle as a power of ten:</p>
-      <TexBlock>{"86400 = 8 \\times 10^4 + 6 \\times 10^3 + 4 \\times 10^2 + 0 \\times 10^1 + 0 \\times 10^0"}</TexBlock>
+      <TexBlock>
+        {"86400 = 8 \\times 10^4 + 6 \\times 10^3 + 4 \\times 10^2 + 0 \\times 10^1 + 0 \\times 10^0"}
+      </TexBlock>
       <p>
         The power <Tex>{"10^n"}</Tex> means ten multiplied by itself <Tex>{"n"}</Tex> times, so{" "}
-        <Tex>{"10^3 = 1000"}</Tex>. The last place is <Tex>{"10^0"}</Tex>, and it is 1, not 0. Here is why. Each step
-        to the left multiplies the place by ten, so each step to the right divides by ten. Start at the hundreds,{" "}
+        <Tex>{"10^3 = 1000"}</Tex>. The last place is <Tex>{"10^0"}</Tex>, and it is 1, not 0. Here is why. Each step to
+        the left multiplies the place by ten, so each step to the right divides by ten. Start at the hundreds,{" "}
         <Tex>{"10^2 = 100"}</Tex>, and step right twice: 100, then 10, then 1. The exponent fell by one each time, from
         2 to 1 to 0, and the value landed on 1. Nothing else would keep the pattern.
       </p>
@@ -58,8 +71,8 @@ export default function Body() {
         </p>
         <TexBlock>{"d_{n-1} b^{n-1} + \\cdots + d_2 b^2 + d_1 b + d_0 = \\sum_{i=0}^{n-1} d_i\\, b^i."}</TexBlock>
         <p>
-          The digit on the right, <Tex>{"d_0"}</Tex>, counts ones. When the base is not clear, it is written small
-          after the number: <Tex>{"101_2"}</Tex> is 101 in base two, which is five.
+          The digit on the right, <Tex>{"d_0"}</Tex>, counts ones. When the base is not clear, it is written small after
+          the number: <Tex>{"101_2"}</Tex> is 101 in base two, which is five.
         </p>
       </Definition>
       <Check>
@@ -116,9 +129,9 @@ export default function Body() {
       <h2 className="text-h4">How many values fit</h2>
       <p>
         Now the puzzle. How many different patterns can a row of bits make? One bit makes two: 0 and 1. Add a second
-        bit, and each of those two patterns can be followed by a 0 or by a 1, so there are four. Every extra bit
-        doubles the count again. The same is true in any base, with &ldquo;doubles&rdquo; replaced by &ldquo;multiplies
-        by the base&rdquo;.
+        bit, and each of those two patterns can be followed by a 0 or by a 1, so there are four. Every extra bit doubles
+        the count again. The same is true in any base, with &ldquo;doubles&rdquo; replaced by &ldquo;multiplies by the
+        base&rdquo;.
       </p>
       <Theorem name="How many values fit">
         <p>
@@ -128,18 +141,18 @@ export default function Body() {
       </Theorem>
       <Proof>
         <p>
-          One digit can be any of the <Tex>{"b"}</Tex> digits from 0 to <Tex>{"b - 1"}</Tex>: that is{" "}
-          <Tex>{"b"}</Tex> patterns. Every pattern of one more digit is a shorter pattern with a digit added on the
-          left, and that digit can be any of the <Tex>{"b"}</Tex> choices whatever the rest is. So each extra digit
-          multiplies the count by <Tex>{"b"}</Tex>, and <Tex>{"n"}</Tex> digits make{" "}
-          <Tex>{"b \times b \times \cdots \times b = b^n"}</Tex> patterns.
+          One digit can be any of the <Tex>{"b"}</Tex> digits from 0 to <Tex>{"b - 1"}</Tex>: that is <Tex>{"b"}</Tex>{" "}
+          patterns. Every pattern of one more digit is a shorter pattern with a digit added on the left, and that digit
+          can be any of the <Tex>{"b"}</Tex> choices whatever the rest is. So each extra digit multiplies the count by{" "}
+          <Tex>{"b"}</Tex>, and <Tex>{"n"}</Tex> digits make <Tex>{"b \times b \times \cdots \times b = b^n"}</Tex>{" "}
+          patterns.
         </p>
         <p>
           The largest number puts the largest digit, <Tex>{"b - 1"}</Tex>, in every place. Add 1 to it. The ones place
           reaches <Tex>{"b"}</Tex>, which is one bundle of the next size, so it becomes 0 and carries 1 to the left.
           That place reaches <Tex>{"b"}</Tex> too, and carries again, and so on through all <Tex>{"n"}</Tex> places.
-          What is left is a 1 followed by <Tex>{"n"}</Tex> zeros, which is <Tex>{"b^n"}</Tex>. So the largest number
-          is one less: <Tex>{"b^n - 1"}</Tex>.
+          What is left is a 1 followed by <Tex>{"n"}</Tex> zeros, which is <Tex>{"b^n"}</Tex>. So the largest number is
+          one less: <Tex>{"b^n - 1"}</Tex>.
         </p>
       </Proof>
       <p>
@@ -166,8 +179,8 @@ export default function Body() {
       </Example>
       <Check>
         <p>
-          <Tex>{"FF_{16}"}</Tex> is the largest number two hex digits can write. What is{" "}
-          <Tex>{"FF_{16} + 1"}</Tex>, written in hex, and what is it in decimal?
+          <Tex>{"FF_{16}"}</Tex> is the largest number two hex digits can write. What is <Tex>{"FF_{16} + 1"}</Tex>,
+          written in hex, and what is it in decimal?
         </p>
         <Answer>
           <p>
@@ -181,10 +194,9 @@ export default function Body() {
 
       <h2 className="text-h4">Bases in Python</h2>
       <p>
-        Python lets you write a number in any of these bases. Start it with <Code>0b</Code> for binary,{" "}
-        <Code>0x</Code> for hex or <Code>0o</Code> for base eight, and you may put underscores between digits to make
-        long numbers readable. However it was written, it is the same number, and <Code>print</Code> shows it in
-        decimal.
+        Python lets you write a number in any of these bases. Start it with <Code>0b</Code> for binary, <Code>0x</Code>{" "}
+        for hex or <Code>0o</Code> for base eight, and you may put underscores between digits to make long numbers
+        readable. However it was written, it is the same number, and <Code>print</Code> shows it in decimal.
       </p>
       <CodeBlock>{`print(0b11111111)   # 255
 print(0xff)         # 255
@@ -213,8 +225,8 @@ print(65_536)       # 65536`}</CodeBlock>
           large as a galaxy: the formats called fp32, fp16 and bf16 that decide how fast a model trains.
         </p>
         <p>
-          <strong className="font-medium">Counting.</strong> Counting patterns, <Tex>{"b^n"}</Tex>, is the first
-          result of the counting and chance module.
+          <strong className="font-medium">Counting.</strong> Counting patterns, <Tex>{"b^n"}</Tex>, is the first result
+          of the counting and chance module.
         </p>
       </Next>
     </>

@@ -40,11 +40,13 @@ const templates: Generator[] = [
       const i = rng.int(0, word.length - 1);
       const j = -rng.int(1, word.length);
       const k = rng.int(1, word.length - 1);
-      const lines = rng.shuffle([
-        { code: `print(word[${i}], word[${j}])`, out: `${at(word, i)} ${at(word, j)}` },
-        { code: `print(word[len(word) - ${k}])`, out: at(word, word.length - k) },
-        { code: `print(word[0] + word[-1])`, out: word[0] + word.at(-1)! },
-      ]).slice(0, 2);
+      const lines = rng
+        .shuffle([
+          { code: `print(word[${i}], word[${j}])`, out: `${at(word, i)} ${at(word, j)}` },
+          { code: `print(word[len(word) - ${k}])`, out: at(word, word.length - k) },
+          { code: `print(word[0] + word[-1])`, out: word[0] + word.at(-1)! },
+        ])
+        .slice(0, 2);
       return {
         prompt: "What does this program print?",
         question: { kind: "output", code: `word = "${word}"\n${lines.map((l) => l.code).join("\n")}\n` },
@@ -98,7 +100,9 @@ const templates: Generator[] = [
       const letter = rng.pick(["B", "D", "M", "P", "T"]);
       const rebuilt = letter + word.slice(1);
       const broken = rng.next() < 0.5;
-      const code = broken ? `word = "${word}"\nword[0] = "${letter}"\nprint(word)\n` : `word = "${word}"\nword = "${letter}" + word[1:]\nprint(word)\n`;
+      const code = broken
+        ? `word = "${word}"\nword[0] = "${letter}"\nprint(word)\n`
+        : `word = "${word}"\nword = "${letter}" + word[1:]\nprint(word)\n`;
       const right = broken ? stops("TypeError") : prints(rebuilt);
       const { options, correct } = shuffled(rng, right, [
         broken ? prints(rebuilt) : stops("TypeError"),
@@ -112,7 +116,10 @@ const templates: Generator[] = [
         explanation: broken
           ? "Strings are immutable: no character of a string can be replaced. Assigning to word[0] stops with a TypeError. To change it, build a new string and give the name to it."
           : `Strings cannot be changed, but a name can move to a new string. "${letter}" + word[1:] builds a new string, "${rebuilt}", and word now refers to it.`,
-        hints: ["Can a character inside a string be replaced?", "Building a new string and reassigning the name is always allowed."],
+        hints: [
+          "Can a character inside a string be replaced?",
+          "Building a new string and reassigning the name is always allowed.",
+        ],
         run: broken ? "error" : "stdout",
       };
     },
@@ -121,7 +128,10 @@ const templates: Generator[] = [
 
 const lines = (xs: string[]) => xs.join("\n") + "\n";
 type Row = { code: string; out: string };
-const run = (rows: Row[]) => ({ code: lines(rows.map((r) => `print(${r.code})`)), out: rows.map((r) => r.out).join("\n") });
+const run = (rows: Row[]) => ({
+  code: lines(rows.map((r) => `print(${r.code})`)),
+  out: rows.map((r) => r.out).join("\n"),
+});
 const LETTERS = ["X", "Q", "Z", "K", "J"];
 const EXTENSIONS = ["csv", "txt", "png", "pdf", "json", "py"];
 
@@ -137,11 +147,13 @@ const more: Generator[] = [
       const n = word.length;
       const [i, k] = [rng.int(0, n - 1), rng.int(0, n - 1)];
       const j = rng.int(1, n);
-      const { code, out } = run(rng.shuffle([
-        { code: `word[${i}]`, out: at(word, i) },
-        { code: `word[-${j}]`, out: at(word, -j) },
-        { code: `word[${i}] + word[${k}]`, out: at(word, i) + at(word, k) },
-      ]));
+      const { code, out } = run(
+        rng.shuffle([
+          { code: `word[${i}]`, out: at(word, i) },
+          { code: `word[-${j}]`, out: at(word, -j) },
+          { code: `word[${i}] + word[${k}]`, out: at(word, i) + at(word, k) },
+        ]),
+      );
       return output(`word = "${word}"\n${code}`, out, {
         explanation: `"${word}" has ${n} characters, at indexes 0 to ${n - 1} from the front and −${n} to −1 from the back. word[${i}] is ${at(word, i)}, and word[−${j}] is ${at(word, -j)}.`,
         hints: ["Write the word out with its indexes under it, starting from 0.", "Index −1 is the last character."],
@@ -163,7 +175,10 @@ const more: Generator[] = [
         code: `word = "${word}"\nprint(word[${pick}])\n`,
         run: inside ? "stdout" : "error",
         explanation: `"${word}" has ${n} characters, so its indexes run from 0 to ${n - 1}, or from −${n} to −1 counting from the end. ${inside ? `${pick} is inside that range, so it picks out ${at(word, pick)}.` : `${pick} is outside it, so Python stops with IndexError.`}`,
-        hints: ["How many characters does the word have?", "What is the last index from the front, and the first from the back?"],
+        hints: [
+          "How many characters does the word have?",
+          "What is the last index from the front, and the first from the back?",
+        ],
       });
     },
   }),
@@ -175,11 +190,15 @@ const more: Generator[] = [
       const word = rng.pick(WORDS);
       const n = word.length;
       if (rng.next() < 0.5) {
-        return number(`\`word = "${word}"\`. What is the index of its last character, counting from the front?`, n - 1, {
-          explanation: `"${word}" has ${n} characters. Counting from 0, the last is at ${n} − 1 = ${n - 1}.`,
-          hints: ["Count the characters.", "Indexes start at 0, so the last is one less than the length."],
-          check: `len("${word}") - 1`,
-        });
+        return number(
+          `\`word = "${word}"\`. What is the index of its last character, counting from the front?`,
+          n - 1,
+          {
+            explanation: `"${word}" has ${n} characters. Counting from 0, the last is at ${n} − 1 = ${n - 1}.`,
+            hints: ["Count the characters.", "Indexes start at 0, so the last is one less than the length."],
+            check: `len("${word}") - 1`,
+          },
+        );
       }
       return number(`\`word = "${word}"\`. Which negative index picks out its first character?`, -n, {
         explanation: `Negative indexes count back from the end: −1 is the last character, so the first of ${n} is −${n}.`,
@@ -196,12 +215,16 @@ const more: Generator[] = [
       const word = rng.pick(WORDS);
       const n = word.length;
       const k = rng.int(2, n - 1);
-      const { code, out } = run(rng.shuffle([
-        { code: "len(word)", out: String(n) },
-        { code: "word[len(word) - 1]", out: word[n - 1] },
-        { code: "word[-len(word)]", out: word[0] },
-        { code: `word[len(word) - ${k}]`, out: word[n - k] },
-      ]).slice(0, 3));
+      const { code, out } = run(
+        rng
+          .shuffle([
+            { code: "len(word)", out: String(n) },
+            { code: "word[len(word) - 1]", out: word[n - 1] },
+            { code: "word[-len(word)]", out: word[0] },
+            { code: `word[len(word) - ${k}]`, out: word[n - k] },
+          ])
+          .slice(0, 3),
+      );
       return output(`word = "${word}"\n${code}`, out, {
         explanation: `len(word) is ${n}, so the indexes run from 0 to ${n - 1}. len(word) − 1 is the last index, and −len(word) counts all the way back to the first.`,
         hints: ["Work out len(word) first.", "Then work out the index before looking it up."],
@@ -217,10 +240,12 @@ const more: Generator[] = [
       const word = rng.pick(WORDS);
       const n = word.length;
       const [i, start, steps] = [rng.int(n, 3 * n), rng.int(0, n - 1), rng.int(n, 4 * n)];
-      const { code, out } = run(rng.shuffle([
-        { code: `word[${i} % len(word)]`, out: word[i % n] },
-        { code: `word[(${start} + ${steps}) % ${n}]`, out: word[(start + steps) % n] },
-      ]));
+      const { code, out } = run(
+        rng.shuffle([
+          { code: `word[${i} % len(word)]`, out: word[i % n] },
+          { code: `word[(${start} + ${steps}) % ${n}]`, out: word[(start + steps) % n] },
+        ]),
+      );
       return output(`word = "${word}"\n${code}`, out, {
         explanation: `The word has ${n} characters. ${i} % ${n} = ${i % n}, and (${start} + ${steps}) % ${n} = ${(start + steps) % n}. Taking the remainder wraps an index past the end back round to the start.`,
         hints: ["Work out each remainder first.", `The remainder on dividing by ${n} is always from 0 to ${n - 1}.`],
@@ -261,7 +286,10 @@ const more: Generator[] = [
           tests: `def test_word_unchanged():\n    expect_equal(word, "${word}")\n\n\ndef test_last():\n    expect_equal(last, "${last}")\n\n\ndef test_line():\n    expect_equal(output(), "${last}\\n")\n`,
         },
         `word = "${word}"\nlast = word[len(word) - 1]\nprint(last)\n`,
-        ["What are the smallest and largest indexes of a word with len(word) characters?", "There is no index len(word): the last is one before it."],
+        [
+          "What are the smallest and largest indexes of a word with len(word) characters?",
+          "There is no index len(word): the last is one before it.",
+        ],
       );
     },
   }),
@@ -278,12 +306,16 @@ const more: Generator[] = [
       const n = name.length;
       const [a, b] = [rng.int(0, 3), rng.int(5, n - 1)];
       const k = rng.int(2, n - 2);
-      const { code, out } = run(rng.shuffle([
-        { code: `name[${a}:${b}]`, out: slice(name, a, b) },
-        { code: `name[:${k}]`, out: slice(name, null, k) },
-        { code: `name[${k}:]`, out: slice(name, k, null) },
-        { code: `name[-${ext.length}:]`, out: ext },
-      ]).slice(0, 3));
+      const { code, out } = run(
+        rng
+          .shuffle([
+            { code: `name[${a}:${b}]`, out: slice(name, a, b) },
+            { code: `name[:${k}]`, out: slice(name, null, k) },
+            { code: `name[${k}:]`, out: slice(name, k, null) },
+            { code: `name[-${ext.length}:]`, out: ext },
+          ])
+          .slice(0, 3),
+      );
       return output(`name = "${name}"\n${code}`, out, {
         explanation: `name[a:b] runs from index a up to, but not including, index b. A missing start means the beginning, a missing stop means the end, and a negative start counts from the end.`,
         hints: ["Write the indexes under the characters, from 0.", "The stop index is not included."],
@@ -315,14 +347,19 @@ const more: Generator[] = [
     make(rng) {
       const word = rng.pick(WORDS);
       const k = rng.int(2, 4);
-      const { code, out } = run(rng.shuffle([
-        { code: "word[::-1]", out: slice(word, null, null, -1) },
-        { code: "word[::-2]", out: slice(word, null, null, -2) },
-        { code: `word[${k}::-1]`, out: slice(word, k, null, -1) },
-        { code: `word[::${k}]`, out: slice(word, null, null, k) },
-      ]).slice(0, 3));
+      const { code, out } = run(
+        rng
+          .shuffle([
+            { code: "word[::-1]", out: slice(word, null, null, -1) },
+            { code: "word[::-2]", out: slice(word, null, null, -2) },
+            { code: `word[${k}::-1]`, out: slice(word, k, null, -1) },
+            { code: `word[::${k}]`, out: slice(word, null, null, k) },
+          ])
+          .slice(0, 3),
+      );
       return output(`word = "${word}"\n${code}`, out, {
-        explanation: "A step takes every step-th character. A negative step walks backwards, so with no start and stop, word[::-1] is the whole word reversed and word[::-2] every second character from the end. word[k::-1] walks back from index k to the start.",
+        explanation:
+          "A step takes every step-th character. A negative step walks backwards, so with no start and stop, word[::-1] is the whole word reversed and word[::-2] every second character from the end. word[k::-1] walks back from index k to the start.",
         hints: ["Which end does a negative step start from?", "Write the indexes under the characters."],
       });
     },
@@ -333,12 +370,16 @@ const more: Generator[] = [
     slot: "ix-binary",
     make(rng) {
       const n = rng.int(5, 255);
-      const { code, out } = run(rng.shuffle([
-        { code: `bin(${n})[2:]`, out: n.toString(2) },
-        { code: `hex(${n})[2:]`, out: n.toString(16) },
-        { code: `len(bin(${n})) - 2`, out: String(n.toString(2).length) },
-        { code: `bin(${n})[:2]`, out: "0b" },
-      ]).slice(0, 3));
+      const { code, out } = run(
+        rng
+          .shuffle([
+            { code: `bin(${n})[2:]`, out: n.toString(2) },
+            { code: `hex(${n})[2:]`, out: n.toString(16) },
+            { code: `len(bin(${n})) - 2`, out: String(n.toString(2).length) },
+            { code: `bin(${n})[:2]`, out: "0b" },
+          ])
+          .slice(0, 3),
+      );
       return output(code, out, {
         explanation: `bin and hex put 0b and 0x in front of the digits, and slicing from index 2 drops those two characters. ${n} is ${n.toString(2)} in binary and ${n.toString(16)} in hex.`,
         hints: [`Write ${n} in binary and in hex.`, "The prefix is the first two characters."],
@@ -354,11 +395,13 @@ const more: Generator[] = [
       const [word, ext, other] = [rng.pick(WORDS), rng.pick(EXTENSIONS), rng.pick(EXTENSIONS)];
       const name = `${word}.${ext}`;
       const k = other.length + 1;
-      const { code, out } = run(rng.shuffle([
-        { code: `name[-${k}:] == ".${other}"`, out: name.slice(-k) === `.${other}` ? "True" : "False" },
-        { code: `name[:-${ext.length + 1}]`, out: word },
-        { code: `name[:-${ext.length + 1}] + ".${other}"`, out: `${word}.${other}` },
-      ]));
+      const { code, out } = run(
+        rng.shuffle([
+          { code: `name[-${k}:] == ".${other}"`, out: name.slice(-k) === `.${other}` ? "True" : "False" },
+          { code: `name[:-${ext.length + 1}]`, out: word },
+          { code: `name[:-${ext.length + 1}] + ".${other}"`, out: `${word}.${other}` },
+        ]),
+      );
       return output(`name = "${name}"\n${code}`, out, {
         explanation: `A negative index in a slice counts from the end. name[-${k}:] is the last ${k} characters, ${name.slice(-k)}. name[:-${ext.length + 1}] is everything but the last ${ext.length + 1}, which drops .${ext} and leaves ${word}.`,
         hints: ["name[-k:] is the last k characters.", "name[:-k] is everything except the last k."],
@@ -380,7 +423,10 @@ const more: Generator[] = [
           tests: `def test_name_unchanged():\n    expect_equal(name, "${name}")\n\n\ndef test_stem():\n    expect_equal(stem, "${word}")\n\n\ndef test_line():\n    expect_equal(output(), "${word}\\n")\n`,
         },
         `name = "${name}"\nstem = name[:-4]\nprint(stem)\n`,
-        ["How many characters does the dot and the extension take up?", "name[:-k] is everything except the last k characters."],
+        [
+          "How many characters does the dot and the extension take up?",
+          "name[:-k] is everything except the last k characters.",
+        ],
       );
     },
   }),
@@ -395,10 +441,17 @@ const more: Generator[] = [
       const i = rng.int(0, word.length - 1);
       const letter = rng.pick(LETTERS);
       const changed = word.slice(0, i) + letter + word.slice(i + 1);
-      return output(`s = "${word}"\nt = s[:${i}] + "${letter}" + s[${i + 1}:]\nprint(s)\nprint(t)\n`, `${word}\n${changed}`, {
-        explanation: `The slices and + build a new string, ${changed}, and t names it. s still names the original string, which never changed.`,
-        hints: ["Does anything change the string s names?", `s[:${i}] stops just before index ${i}, and s[${i + 1}:] starts just after it.`],
-      });
+      return output(
+        `s = "${word}"\nt = s[:${i}] + "${letter}" + s[${i + 1}:]\nprint(s)\nprint(t)\n`,
+        `${word}\n${changed}`,
+        {
+          explanation: `The slices and + build a new string, ${changed}, and t names it. s still names the original string, which never changed.`,
+          hints: [
+            "Does anything change the string s names?",
+            `s[:${i}] stops just before index ${i}, and s[${i + 1}:] starts just after it.`,
+          ],
+        },
+      );
     },
   }),
   quick({
@@ -411,16 +464,32 @@ const more: Generator[] = [
       const i = rng.int(1, word.length - 2);
       const form = rng.pick([
         { code: `word[${i}] = "${letter}"`, right: stops("TypeError") },
-        { code: `word = word[:${i}] + "${letter}" + word[${i + 1}:]`, right: prints(word.slice(0, i) + letter + word.slice(i + 1)) },
+        {
+          code: `word = word[:${i}] + "${letter}" + word[${i + 1}:]`,
+          right: prints(word.slice(0, i) + letter + word.slice(i + 1)),
+        },
         { code: `word = word + "${letter}"`, right: prints(word + letter) },
         { code: `word[-1] = "${letter}"`, right: stops("TypeError") },
       ]);
-      return choice(rng, "What happens when this runs?", form.right, [stops("TypeError"), stops("IndexError"), prints(word), prints(word.slice(0, i) + letter + word.slice(i + 1)), prints(word + letter)], {
-        code: `word = "${word}"\n${form.code}\nprint(word)\n`,
-        run: form.right.startsWith("It stops") ? "error" : "stdout",
-        explanation: "A string cannot be changed, so assigning to one of its characters stops with TypeError. Building a new string and giving the name to it is always allowed.",
-        hints: ["Is the program changing a string, or making a new one?", "Can you assign to word[i]?"],
-      });
+      return choice(
+        rng,
+        "What happens when this runs?",
+        form.right,
+        [
+          stops("TypeError"),
+          stops("IndexError"),
+          prints(word),
+          prints(word.slice(0, i) + letter + word.slice(i + 1)),
+          prints(word + letter),
+        ],
+        {
+          code: `word = "${word}"\n${form.code}\nprint(word)\n`,
+          run: form.right.startsWith("It stops") ? "error" : "stdout",
+          explanation:
+            "A string cannot be changed, so assigning to one of its characters stops with TypeError. Building a new string and giving the name to it is always allowed.",
+          hints: ["Is the program changing a string, or making a new one?", "Can you assign to word[i]?"],
+        },
+      );
     },
   }),
   quick({
@@ -431,10 +500,17 @@ const more: Generator[] = [
       const [a, b] = two(rng, ["first", "copy", "old", "name", "label", "tag"]);
       const word = rng.pick(WORDS);
       const extra = rng.pick(["s", "_v2", "!", "_old", "2"]);
-      return output(`${a} = "${word}"\n${b} = ${a}\n${a} = ${a} + "${extra}"\nprint(${a})\nprint(${b})\n`, `${word}${extra}\n${word}`, {
-        explanation: `${a} + "${extra}" makes a new string, and ${a} moves to it. ${b} still names the original string, which never changed, so it prints ${word}.`,
-        hints: [`What string does ${b} name after the second line?`, "Does the third line change a string, or make a new one?"],
-      });
+      return output(
+        `${a} = "${word}"\n${b} = ${a}\n${a} = ${a} + "${extra}"\nprint(${a})\nprint(${b})\n`,
+        `${word}${extra}\n${word}`,
+        {
+          explanation: `${a} + "${extra}" makes a new string, and ${a} moves to it. ${b} still names the original string, which never changed, so it prints ${word}.`,
+          hints: [
+            `What string does ${b} name after the second line?`,
+            "Does the third line change a string, or make a new one?",
+          ],
+        },
+      );
     },
   }),
   quick({
@@ -444,11 +520,15 @@ const more: Generator[] = [
     make(rng) {
       const word = rng.pick(WORDS);
       const k = rng.int(2, 4);
-      const { code, out } = run(rng.shuffle([
-        { code: "s[::-1]", out: slice(word, null, null, -1) },
-        { code: `s * ${k}`, out: word.repeat(k) },
-        { code: `s[:${k}] + s`, out: word.slice(0, k) + word },
-      ]).slice(0, 2));
+      const { code, out } = run(
+        rng
+          .shuffle([
+            { code: "s[::-1]", out: slice(word, null, null, -1) },
+            { code: `s * ${k}`, out: word.repeat(k) },
+            { code: `s[:${k}] + s`, out: word.slice(0, k) + word },
+          ])
+          .slice(0, 2),
+      );
       return output(`s = "${word}"\n${code}print(s)\n`, `${out}\n${word}`, {
         explanation: `Reversing, repeating and joining each make a new string; none of them changes s. So the last line still prints ${word}.`,
         hints: ["Work out each expression on its own.", "Does any line give s a new value?"],
@@ -464,10 +544,14 @@ const more: Generator[] = [
       const i = rng.int(0, word.length - 1);
       const letter = rng.pick(LETTERS);
       const changed = word.slice(0, i) + letter + word.slice(i + 1);
-      return output(`s = "${word}"\ns = s[:${i}] + "${letter}" + s[${i + 1}:]\nprint(s)\nprint(len(s))\n`, `${changed}\n${word.length}`, {
-        explanation: `The new string is s[:${i}], then ${letter}, then s[${i + 1}:]: the character at index ${i} is left out and ${letter} takes its place, so the length is unchanged.`,
-        hints: [`s[:${i}] is everything before index ${i}.`, `s[${i + 1}:] is everything after index ${i}.`],
-      });
+      return output(
+        `s = "${word}"\ns = s[:${i}] + "${letter}" + s[${i + 1}:]\nprint(s)\nprint(len(s))\n`,
+        `${changed}\n${word.length}`,
+        {
+          explanation: `The new string is s[:${i}], then ${letter}, then s[${i + 1}:]: the character at index ${i} is left out and ${letter} takes its place, so the length is unchanged.`,
+          hints: [`s[:${i}] is everything before index ${i}.`, `s[${i + 1}:] is everything after index ${i}.`],
+        },
+      );
     },
   }),
   short({
@@ -480,10 +564,14 @@ const more: Generator[] = [
       const times = rng.int(1, 3);
       let s = word;
       for (let i = 0; i < times; i++) s = s.slice(1) + s[0];
-      return output(`s = "${word}"\nt = s\n${"s = s[1:] + s[0]\n".repeat(times)}print(s)\nprint(t)\n`, `${s}\n${word}`, {
-        explanation: `Each s[1:] + s[0] builds a new string with the first character moved to the end, and s moves to it. t still names the first string, which never changed.`,
-        hints: ["What does s[1:] + s[0] do to a word?", "Does any line change the string t names?"],
-      });
+      return output(
+        `s = "${word}"\nt = s\n${"s = s[1:] + s[0]\n".repeat(times)}print(s)\nprint(t)\n`,
+        `${s}\n${word}`,
+        {
+          explanation: `Each s[1:] + s[0] builds a new string with the first character moved to the end, and s moves to it. t still names the first string, which never changed.`,
+          hints: ["What does s[1:] + s[0] do to a word?", "Does any line change the string t names?"],
+        },
+      );
     },
   }),
   slow({
@@ -502,7 +590,10 @@ const more: Generator[] = [
           tests: `def test_word():\n    expect_equal(word, "${fixed}")\n\n\ndef test_line():\n    expect_equal(output(), "${fixed}\\n")\n`,
         },
         `word = "${word}"\nword = "${letter}" + word[1:]\nprint(word)\n`,
-        ["A string cannot be changed, but the name can move to a new string.", `Build the new string from "${letter}" and a slice of word.`],
+        [
+          "A string cannot be changed, but the name can move to a new string.",
+          `Build the new string from "${letter}" and a slice of word.`,
+        ],
       );
     },
   }),
@@ -521,7 +612,10 @@ const more: Generator[] = [
           tests: `def test_word_unchanged():\n    expect_equal(word, "${word}")\n\n\ndef test_swapped():\n    expect_equal(swapped, "${swapped}")\n\n\ndef test_line():\n    expect_equal(output(), "${swapped}\\n")\n`,
         },
         `word = "${word}"\nswapped = word[-1] + word[1:-1] + word[0]\nprint(swapped)\n`,
-        ["Build the new string in three pieces: the last character, the middle, and the first.", "word[1:-1] is everything but the first and last characters."],
+        [
+          "Build the new string in three pieces: the last character, the middle, and the first.",
+          "word[1:-1] is everything but the first and last characters.",
+        ],
       );
     },
   }),

@@ -42,11 +42,15 @@ describe.each(Object.values(LESSONS))("the tutor's text of $id", (lesson) => {
   it("reads the lesson's blocks by name, Where this goes last", () => {
     expect(text.body).toContain("Try it");
     expect(text.body).toContain("Answer");
-    expect(text.body.lastIndexOf("Where this goes")).toBeGreaterThan(text.body.lastIndexOf("(Practice questions on the ideas so far sit here.)"));
+    expect(text.body.lastIndexOf("Where this goes")).toBeGreaterThan(
+      text.body.lastIndexOf("(Practice questions on the ideas so far sit here.)"),
+    );
   });
 
   it("asks nothing in a Try it that a practice question asks or answers", () => {
-    const checks = checksIn((BODIES[lesson.id] as () => ReactNode)()).map((check) => lessonText(lesson, () => check).body);
+    const checks = checksIn((BODIES[lesson.id] as () => ReactNode)()).map(
+      (check) => lessonText(lesson, () => check).body,
+    );
     expect(checks.length).toBeGreaterThan(0);
     for (const template of BANKS[lesson.id]) {
       for (let seed = 1; seed <= (template.fixed ? 1 : 20); seed++) {

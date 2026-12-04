@@ -11,7 +11,10 @@ export function BitToggles({ bits = 8, initial = 0 }: { bits?: number; initial?:
   const [value, setValue] = useState(initial);
   const places = Array.from({ length: bits }, (_, index) => bits - 1 - index);
   const binary = value.toString(2).padStart(bits, "0");
-  const hex = value.toString(16).toUpperCase().padStart(Math.ceil(bits / 4), "0");
+  const hex = value
+    .toString(16)
+    .toUpperCase()
+    .padStart(Math.ceil(bits / 4), "0");
 
   return (
     <div className="flex flex-col gap-4">

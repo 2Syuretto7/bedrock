@@ -10,7 +10,15 @@ export const lesson = defineLesson({
     { id: "alg.like-terms", title: "Collecting like terms to simplify an expression" },
   ],
   requires: ["num.laws", "num.order-of-operations", "num.negative-multiplication"],
-  revisits: ["num.integers", "num.identities", "num.divisibility", "py.variables", "py.operators", "py.precedence", "py.comparisons"],
+  revisits: [
+    "num.integers",
+    "num.identities",
+    "num.divisibility",
+    "py.variables",
+    "py.operators",
+    "py.precedence",
+    "py.comparisons",
+  ],
   tries: [
     {
       id: "ex-try-minus",

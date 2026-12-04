@@ -11,8 +11,7 @@ export const metadata: Metadata = {
     default: "Bedrock",
     template: "%s · Bedrock",
   },
-  description:
-    "A personal university, from school mathematics and a first program to the work of a frontier AI lab.",
+  description: "A personal university, from school mathematics and a first program to the work of a frontier AI lab.",
   robots: { index: false, follow: false },
 };
 

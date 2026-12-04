@@ -52,8 +52,7 @@ const isNumberLiteral = (j: Json): j is number | { num: string } =>
 
 const integerValue = (j: Json): bigint | null => {
   if (typeof j === "number") return Number.isInteger(j) ? BigInt(j) : null;
-  if (isNumberLiteral(j) && typeof j !== "number")
-    return /^-?\d+$/.test(j.num) ? BigInt(j.num) : null;
+  if (isNumberLiteral(j) && typeof j !== "number") return /^-?\d+$/.test(j.num) ? BigInt(j.num) : null;
   if (Array.isArray(j) && j[0] === "Negate" && j.length === 2) {
     const v = integerValue(j[1]);
     return v === null ? null : -v;
@@ -70,8 +69,7 @@ const gcd = (a: bigint, b: bigint): bigint => {
 
 function isFraction(j: Json): boolean {
   if (integerValue(j) !== null) return true;
-  if (Array.isArray(j) && j[0] === "Negate" && j.length === 2)
-    return isFraction(j[1]) && !isNegative(j[1]);
+  if (Array.isArray(j) && j[0] === "Negate" && j.length === 2) return isFraction(j[1]) && !isNegative(j[1]);
   if (Array.isArray(j) && (j[0] === "Divide" || j[0] === "Rational") && j.length === 3) {
     const p = integerValue(j[1]);
     const q = integerValue(j[2]);
@@ -86,8 +84,7 @@ const SUMS = new Set(["Add", "Subtract"]);
 const PRODUCTS = new Set(["Multiply", "InvisibleOperator", "Power", "Divide", "Negate"]);
 
 /** Strips the brackets the parser keeps as Delimiter nodes. */
-const unwrap = (j: Json): Json =>
-  Array.isArray(j) && j[0] === "Delimiter" && j.length === 2 ? unwrap(j[1]) : j;
+const unwrap = (j: Json): Json => (Array.isArray(j) && j[0] === "Delimiter" && j.length === 2 ? unwrap(j[1]) : j);
 
 /** No sum sits inside a product, power or quotient: nothing is left to multiply out. */
 function noBracketedSums(j: Json, insideProduct = false): boolean {
@@ -197,12 +194,7 @@ export function checkExpression(answer: string, spec: ExpressionSpec): Expressio
   // "x = 3" answers with what follows the equals sign.
   let latex = answer;
   const json = written.json;
-  if (
-    Array.isArray(json) &&
-    json[0] === "Equal" &&
-    json.length === 3 &&
-    typeof json[1] === "string"
-  ) {
+  if (Array.isArray(json) && json[0] === "Equal" && json.length === 3 && typeof json[1] === "string") {
     written = engine.box(json[2] as never, { form: "raw" });
     latex = written.latex;
   }

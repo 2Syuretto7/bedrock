@@ -41,7 +41,10 @@ const templates: Generator[] = [
         question: { kind: "expression" },
         key: { kind: "expression", expected: texFraction(num, den), form: "fraction" },
         explanation: `Rewrite both over the lowest common denominator, ${common}: ${(a * common) / b}/${common} ${subtract ? "−" : "+"} ${(c * common) / d}/${common} = ${subtract ? (a * common) / b - (c * common) / d : (a * common) / b + (c * common) / d}/${common}, which is ${plainFraction(num, den)} in simplest form.`,
-        hints: [`The lowest common multiple of ${b} and ${d} makes a good common denominator.`, "Once the denominators match, add or subtract the numerators, then simplify."],
+        hints: [
+          `The lowest common multiple of ${b} and ${d} makes a good common denominator.`,
+          "Once the denominators match, add or subtract the numerators, then simplify.",
+        ],
         check: `${fraction(a, b)} ${subtract ? "-" : "+"} ${fraction(c, d)}`,
       };
     },
@@ -74,7 +77,10 @@ const templates: Generator[] = [
         question: { kind: "expression" },
         key: { kind: "expression", expected: texFraction(a * c, b * d), form: "fraction" },
         explanation: `Multiply the tops and the bottoms: ${a * c}/${b * d}, which is ${plainFraction(a * c, b * d)} in simplest form. Cancelling common factors before multiplying gives the same answer with smaller numbers.`,
-        hints: ["Multiply numerator by numerator and denominator by denominator.", "Cancel any factor shared by a top and a bottom."],
+        hints: [
+          "Multiply numerator by numerator and denominator by denominator.",
+          "Cancel any factor shared by a top and a bottom.",
+        ],
         check: `${fraction(a, b)} * ${fraction(c, d)}`,
       };
     },
@@ -97,7 +103,10 @@ const templates: Generator[] = [
           question: { kind: "number" },
           key: { kind: "number", value },
           explanation: `That is ${whole} ÷ ${c}/${d}, and dividing by a fraction is multiplying by its reciprocal: ${whole} × ${d}/${c} = ${value}.`,
-          hints: ["How many times does the piece go into the whole length?", `Dividing by ${c}/${d} is multiplying by ${d}/${c}.`],
+          hints: [
+            "How many times does the piece go into the whole length?",
+            `Dividing by ${c}/${d} is multiplying by ${d}/${c}.`,
+          ],
           check: `${whole} * ${d} // ${c}`,
         };
       }
@@ -116,7 +125,21 @@ const templates: Generator[] = [
 
 const tf = texFraction;
 const FRACTION = '__import__("fractions").Fraction';
-const PIECES = ["", "", "halves", "thirds", "quarters", "fifths", "sixths", "sevenths", "eighths", "ninths", "tenths", "elevenths", "twelfths"];
+const PIECES = [
+  "",
+  "",
+  "halves",
+  "thirds",
+  "quarters",
+  "fifths",
+  "sixths",
+  "sevenths",
+  "eighths",
+  "ninths",
+  "tenths",
+  "elevenths",
+  "twelfths",
+];
 /** How Python prints a Fraction: p/q in simplest form, or a whole number. */
 function pyFraction(p: number, q: number): string {
   const g = gcd(p, q);
@@ -144,7 +167,10 @@ const more: Generator[] = [
       return expression(`Work out $${frac(a, n)} ${subtract ? "-" : "+"} ${frac(b, n)}$. ${SIMPLEST}`, tf(top, n), {
         form: "fraction",
         explanation: `The denominators already match, so ${subtract ? "subtract" : "add"} the numerators and keep the denominator: ${top}/${n}${simplifies(top, n)}.`,
-        hints: ["Are the pieces already the same size?", "Combine the numerators, keep the denominator, then simplify."],
+        hints: [
+          "Are the pieces already the same size?",
+          "Combine the numerators, keep the denominator, then simplify.",
+        ],
         check: `${fraction(a, n)} ${subtract ? "-" : "+"} ${fraction(b, n)}`,
       });
     },
@@ -220,12 +246,19 @@ const more: Generator[] = [
       const [first, second] = [u * b + a, v * d + c];
       const L = lcm(b, d);
       const top = subtract ? (first * L) / b - (second * L) / d : (first * L) / b + (second * L) / d;
-      return expression(`Work out $${u}\\tfrac{${a}}{${b}} ${subtract ? "-" : "+"} ${v}\\tfrac{${c}}{${d}}$. Give a single fraction in its simplest form.`, tf(top, L), {
-        form: "fraction",
-        explanation: `As single fractions these are ${first}/${b} and ${second}/${d}. Over the common denominator ${L} they are ${(first * L) / b}/${L} and ${(second * L) / d}/${L}, so the answer is ${top}/${L}${simplifies(top, L)}.`,
-        hints: ["Turn each mixed number into a single fraction first.", `Then use a common denominator, such as ${L}.`],
-        check: `(${u} + ${fraction(a, b)}) ${subtract ? "-" : "+"} (${v} + ${fraction(c, d)})`,
-      });
+      return expression(
+        `Work out $${u}\\tfrac{${a}}{${b}} ${subtract ? "-" : "+"} ${v}\\tfrac{${c}}{${d}}$. Give a single fraction in its simplest form.`,
+        tf(top, L),
+        {
+          form: "fraction",
+          explanation: `As single fractions these are ${first}/${b} and ${second}/${d}. Over the common denominator ${L} they are ${(first * L) / b}/${L} and ${(second * L) / d}/${L}, so the answer is ${top}/${L}${simplifies(top, L)}.`,
+          hints: [
+            "Turn each mixed number into a single fraction first.",
+            `Then use a common denominator, such as ${L}.`,
+          ],
+          check: `(${u} + ${fraction(a, b)}) ${subtract ? "-" : "+"} (${v} + ${fraction(c, d)})`,
+        },
+      );
     },
   }),
   short({
@@ -244,12 +277,19 @@ const more: Generator[] = [
       const L = lcm(lcm(ds[0], ds[1]), ds[2]);
       const parts = ns.map((n, i) => (n * L) / ds[i]);
       const top = parts[0] + parts[1] + (subtract ? -parts[2] : parts[2]);
-      return expression(`Work out $${frac(ns[0], ds[0])} + ${frac(ns[1], ds[1])} ${subtract ? "-" : "+"} ${frac(ns[2], ds[2])}$. ${SIMPLEST}`, tf(top, L), {
-        form: "fraction",
-        explanation: `The lcm of ${ds.join(", ")} is ${L}. Over ${L} the numerators are ${parts[0]}, ${parts[1]} and ${parts[2]}, so the answer is ${top}/${L}${simplifies(top, L)}.`,
-        hints: ["Find one denominator that all three divide.", "Rename each fraction over it, then combine the numerators."],
-        check: `${fraction(ns[0], ds[0])} + ${fraction(ns[1], ds[1])} ${subtract ? "-" : "+"} ${fraction(ns[2], ds[2])}`,
-      });
+      return expression(
+        `Work out $${frac(ns[0], ds[0])} + ${frac(ns[1], ds[1])} ${subtract ? "-" : "+"} ${frac(ns[2], ds[2])}$. ${SIMPLEST}`,
+        tf(top, L),
+        {
+          form: "fraction",
+          explanation: `The lcm of ${ds.join(", ")} is ${L}. Over ${L} the numerators are ${parts[0]}, ${parts[1]} and ${parts[2]}, so the answer is ${top}/${L}${simplifies(top, L)}.`,
+          hints: [
+            "Find one denominator that all three divide.",
+            "Rename each fraction over it, then combine the numerators.",
+          ],
+          check: `${fraction(ns[0], ds[0])} + ${fraction(ns[1], ds[1])} ${subtract ? "-" : "+"} ${fraction(ns[2], ds[2])}`,
+        },
+      );
     },
   }),
 
@@ -278,12 +318,19 @@ const more: Generator[] = [
       const [k, m] = [rng.int(2, 9), rng.int(2, 9)];
       const [p, q, r, s] = [rng.int(1, 5), rng.int(1, 5), rng.int(1, 5), rng.int(1, 5)];
       const [a, b, c, d] = [p * k, q * m, r * m, s * k];
-      return expression(`Work out $${frac(a, b)} \\times ${frac(c, d)}$, cancelling first. ${SIMPLEST}`, tf(a * c, b * d), {
-        form: "fraction",
-        explanation: `${k} divides ${a} and ${d}, and ${m} divides ${b} and ${c}. Cancelling them leaves ${p}/${q} × ${r}/${s} = ${p * r}/${q * s}${simplifies(p * r, q * s)}.`,
-        hints: ["Look for a factor shared by a top and the other fraction's bottom.", "Cancel it, then multiply what is left."],
-        check: `${fraction(a, b)} * ${fraction(c, d)}`,
-      });
+      return expression(
+        `Work out $${frac(a, b)} \\times ${frac(c, d)}$, cancelling first. ${SIMPLEST}`,
+        tf(a * c, b * d),
+        {
+          form: "fraction",
+          explanation: `${k} divides ${a} and ${d}, and ${m} divides ${b} and ${c}. Cancelling them leaves ${p}/${q} × ${r}/${s} = ${p * r}/${q * s}${simplifies(p * r, q * s)}.`,
+          hints: [
+            "Look for a factor shared by a top and the other fraction's bottom.",
+            "Cancel it, then multiply what is left.",
+          ],
+          check: `${fraction(a, b)} * ${fraction(c, d)}`,
+        },
+      );
     },
   }),
   quick({
@@ -325,12 +372,16 @@ const more: Generator[] = [
     make(rng) {
       const [a, b] = proper(rng, 9);
       const [c, d] = proper(rng, 9);
-      return expression(`A rectangle is $${frac(a, b)}$ of a metre long and $${frac(c, d)}$ of a metre wide. What is its area, in square metres? ${SIMPLEST}`, tf(a * c, b * d), {
-        form: "fraction",
-        explanation: `Area is length times width: ${a}/${b} × ${c}/${d} = ${a * c}/${b * d}${simplifies(a * c, b * d)}. It is the picture from the lesson: a block ${a} by ${c} cells, in a square metre cut into ${b} by ${d} cells.`,
-        hints: ["How do you find the area of a rectangle?", "Multiply the tops and the bottoms."],
-        check: `${fraction(a, b)} * ${fraction(c, d)}`,
-      });
+      return expression(
+        `A rectangle is $${frac(a, b)}$ of a metre long and $${frac(c, d)}$ of a metre wide. What is its area, in square metres? ${SIMPLEST}`,
+        tf(a * c, b * d),
+        {
+          form: "fraction",
+          explanation: `Area is length times width: ${a}/${b} × ${c}/${d} = ${a * c}/${b * d}${simplifies(a * c, b * d)}. It is the picture from the lesson: a block ${a} by ${c} cells, in a square metre cut into ${b} by ${d} cells.`,
+          hints: ["How do you find the area of a rectangle?", "Multiply the tops and the bottoms."],
+          check: `${fraction(a, b)} * ${fraction(c, d)}`,
+        },
+      );
     },
   }),
   short({
@@ -342,12 +393,19 @@ const more: Generator[] = [
       const [a, b] = proper(rng, 8);
       const [c, d] = proper(rng, 8);
       const [top, den] = [(b - a) * (d - c), b * d];
-      return expression(`You spend $${frac(a, b)}$ of your money on rent, then $${frac(c, d)}$ of what is left on food. What fraction of your money is left? ${SIMPLEST}`, tf(top, den), {
-        form: "fraction",
-        explanation: `After rent, ${b - a}/${b} of the money is left. Spending ${c}/${d} of that leaves ${d - c}/${d} of it, so ${d - c}/${d} × ${b - a}/${b} = ${top}/${den}${simplifies(top, den)} of the money is left.`,
-        hints: ["What fraction is left after the rent?", "What fraction of that is left after the food? Of means multiply."],
-        check: `(1 - ${fraction(a, b)}) * (1 - ${fraction(c, d)})`,
-      });
+      return expression(
+        `You spend $${frac(a, b)}$ of your money on rent, then $${frac(c, d)}$ of what is left on food. What fraction of your money is left? ${SIMPLEST}`,
+        tf(top, den),
+        {
+          form: "fraction",
+          explanation: `After rent, ${b - a}/${b} of the money is left. Spending ${c}/${d} of that leaves ${d - c}/${d} of it, so ${d - c}/${d} × ${b - a}/${b} = ${top}/${den}${simplifies(top, den)} of the money is left.`,
+          hints: [
+            "What fraction is left after the rent?",
+            "What fraction of that is left after the food? Of means multiply.",
+          ],
+          check: `(1 - ${fraction(a, b)}) * (1 - ${fraction(c, d)})`,
+        },
+      );
     },
   }),
   short({
@@ -364,11 +422,15 @@ const more: Generator[] = [
         return [p, q] as [number, number];
       });
       const count = fractions.filter(([p, q]) => p < q).length;
-      return number(`How many of these products are less than ${N}? $${fractions.map(([p, q]) => `${N} \\times ${frac(p, q)}`).join(",\\ ")}$`, count, {
-        explanation: `Multiplying by a number less than 1 makes ${N} smaller, and by a number more than 1 makes it bigger. ${fractions.map(([p, q]) => `${p}/${q} is ${p < q ? "less" : "more"} than 1`).join(", ")}. So ${count} ${count === 1 ? "is" : "are"} less than ${N}.`,
-        hints: ["You do not need to work any of them out.", "Is each fraction more or less than 1?"],
-        check: `sum(1 for p, q in ${JSON.stringify(fractions)} if ${N} * ${FRACTION}(p, q) < ${N})`,
-      });
+      return number(
+        `How many of these products are less than ${N}? $${fractions.map(([p, q]) => `${N} \\times ${frac(p, q)}`).join(",\\ ")}$`,
+        count,
+        {
+          explanation: `Multiplying by a number less than 1 makes ${N} smaller, and by a number more than 1 makes it bigger. ${fractions.map(([p, q]) => `${p}/${q} is ${p < q ? "less" : "more"} than 1`).join(", ")}. So ${count} ${count === 1 ? "is" : "are"} less than ${N}.`,
+          hints: ["You do not need to work any of them out.", "Is each fraction more or less than 1?"],
+          check: `sum(1 for p, q in ${JSON.stringify(fractions)} if ${N} * ${FRACTION}(p, q) < ${N})`,
+        },
+      );
     },
   }),
   short({
@@ -398,12 +460,16 @@ const more: Generator[] = [
       const p = rng.int(2, 8);
       let r = rng.int(2, 16);
       while (r === p) r = rng.int(2, 16);
-      return expression(`A recipe for ${p} people uses $${frac(a, b)}$ of a kilogram of flour. How much flour, in kilograms, is needed for ${r} people? ${SIMPLEST}`, tf(a * r, b * p), {
-        form: "fraction",
-        explanation: `${r} people need ${r}/${p} times as much as ${p} people: ${a}/${b} × ${r}/${p} = ${a * r}/${b * p}${simplifies(a * r, b * p)}.`,
-        hints: [`How many times as many people is ${r} as ${p}?`, "Multiply the flour by that fraction."],
-        check: `${fraction(a, b)} * ${fraction(r, p)}`,
-      });
+      return expression(
+        `A recipe for ${p} people uses $${frac(a, b)}$ of a kilogram of flour. How much flour, in kilograms, is needed for ${r} people? ${SIMPLEST}`,
+        tf(a * r, b * p),
+        {
+          form: "fraction",
+          explanation: `${r} people need ${r}/${p} times as much as ${p} people: ${a}/${b} × ${r}/${p} = ${a * r}/${b * p}${simplifies(a * r, b * p)}.`,
+          hints: [`How many times as many people is ${r} as ${p}?`, "Multiply the flour by that fraction."],
+          check: `${fraction(a, b)} * ${fraction(r, p)}`,
+        },
+      );
     },
   }),
 
@@ -415,21 +481,34 @@ const more: Generator[] = [
     difficulty: -0.5,
     make(rng) {
       const words = {
-        explanation: "The reciprocal is the number that multiplies by it to give 1, so turn the fraction upside down. A whole number n is n/1, and a mixed number must first become a single fraction.",
+        explanation:
+          "The reciprocal is the number that multiplies by it to give 1, so turn the fraction upside down. A whole number n is n/1, and a mixed number must first become a single fraction.",
         hints: ["What multiplies by it to make 1?", "Write it as a single fraction, then turn it upside down."],
       };
       const kind = rng.pick(["fraction", "whole", "mixed"] as const);
       if (kind === "fraction") {
         const [a, b] = proper(rng, 15);
-        return expression(`What is the reciprocal of $${frac(a, b)}$?`, tf(b, a), { ...words, form: "fraction", check: `1 / ${fraction(a, b)}` });
+        return expression(`What is the reciprocal of $${frac(a, b)}$?`, tf(b, a), {
+          ...words,
+          form: "fraction",
+          check: `1 / ${fraction(a, b)}`,
+        });
       }
       if (kind === "whole") {
         const n = rng.int(2, 20);
-        return expression(`What is the reciprocal of ${n}?`, tf(1, n), { ...words, form: "fraction", check: `${FRACTION}(1, ${n})` });
+        return expression(`What is the reciprocal of ${n}?`, tf(1, n), {
+          ...words,
+          form: "fraction",
+          check: `${FRACTION}(1, ${n})`,
+        });
       }
       const [r, q] = proper(rng, 9);
       const w = rng.int(1, 5);
-      return expression(`What is the reciprocal of $${w}\\tfrac{${r}}{${q}}$?`, tf(q, w * q + r), { ...words, form: "fraction", check: `1 / (${w} + ${fraction(r, q)})` });
+      return expression(`What is the reciprocal of $${w}\\tfrac{${r}}{${q}}$?`, tf(q, w * q + r), {
+        ...words,
+        form: "fraction",
+        check: `1 / (${w} + ${fraction(r, q)})`,
+      });
     },
   }),
   quick({
@@ -491,10 +570,14 @@ const more: Generator[] = [
         { code: `Fraction(${a}, ${b}) * Fraction(${d}, ${c})`, out: pyFraction(a * d, b * c) },
         { code: `1 / Fraction(${c}, ${d})`, out: pyFraction(d, c) },
       ]);
-      return output(`from fractions import Fraction\n\n${rows.map((r) => `print(${r.code})`).join("\n")}\n`, rows.map((r) => r.out).join("\n"), {
-        explanation: `Dividing by ${c}/${d} is multiplying by its reciprocal, ${d}/${c}, so the division and the multiplication give the same answer, ${pyFraction(a * d, b * c)}. 1 divided by a fraction is its reciprocal. A Fraction always prints in simplest form.`,
-        hints: [`What is the reciprocal of ${c}/${d}?`, "Work each one as on paper, then simplify."],
-      });
+      return output(
+        `from fractions import Fraction\n\n${rows.map((r) => `print(${r.code})`).join("\n")}\n`,
+        rows.map((r) => r.out).join("\n"),
+        {
+          explanation: `Dividing by ${c}/${d} is multiplying by its reciprocal, ${d}/${c}, so the division and the multiplication give the same answer, ${pyFraction(a * d, b * c)}. 1 divided by a fraction is its reciprocal. A Fraction always prints in simplest form.`,
+          hints: [`What is the reciprocal of ${c}/${d}?`, "Work each one as on paper, then simplify."],
+        },
+      );
     },
   }),
   short({
@@ -509,11 +592,15 @@ const more: Generator[] = [
       const top = (whole * d + c) * b;
       const den = d * a;
       const fit = Math.floor(top / den);
-      return number(`A jug holds $${whole}\\tfrac{${c}}{${d}}$ litres. How many glasses of $${frac(a, b)}$ of a litre can it fill completely?`, fit, {
-        explanation: `${whole} and ${c}/${d} is ${whole * d + c}/${d}. Dividing by ${a}/${b}: ${whole * d + c}/${d} × ${b}/${a} = ${plainFraction(top, den)}. So ${fit} glasses can be filled completely.`,
-        hints: ["How many times does a glass go into the jug?", "Divide, then keep only the whole glasses."],
-        check: `int((${whole} + ${fraction(c, d)}) / ${fraction(a, b)})`,
-      });
+      return number(
+        `A jug holds $${whole}\\tfrac{${c}}{${d}}$ litres. How many glasses of $${frac(a, b)}$ of a litre can it fill completely?`,
+        fit,
+        {
+          explanation: `${whole} and ${c}/${d} is ${whole * d + c}/${d}. Dividing by ${a}/${b}: ${whole * d + c}/${d} × ${b}/${a} = ${plainFraction(top, den)}. So ${fit} glasses can be filled completely.`,
+          hints: ["How many times does a glass go into the jug?", "Divide, then keep only the whole glasses."],
+          check: `int((${whole} + ${fraction(c, d)}) / ${fraction(a, b)})`,
+        },
+      );
     },
   }),
   short({
@@ -524,12 +611,16 @@ const more: Generator[] = [
     make(rng) {
       const [a, b] = proper(rng, 9);
       const [p, q] = proper(rng, 12);
-      return expression(`What goes in the box? $${frac(a, b)} \\times \\square = ${frac(p, q)}$. ${SIMPLEST}`, tf(p * b, q * a), {
-        form: "fraction",
-        explanation: `The box is ${p}/${q} ÷ ${a}/${b}, which is ${p}/${q} × ${b}/${a} = ${p * b}/${q * a}${simplifies(p * b, q * a)}.`,
-        hints: ["Undo a multiplication with a division.", "Divide by a fraction by multiplying by its reciprocal."],
-        check: `${fraction(p, q)} / ${fraction(a, b)}`,
-      });
+      return expression(
+        `What goes in the box? $${frac(a, b)} \\times \\square = ${frac(p, q)}$. ${SIMPLEST}`,
+        tf(p * b, q * a),
+        {
+          form: "fraction",
+          explanation: `The box is ${p}/${q} ÷ ${a}/${b}, which is ${p}/${q} × ${b}/${a} = ${p * b}/${q * a}${simplifies(p * b, q * a)}.`,
+          hints: ["Undo a multiplication with a division.", "Divide by a fraction by multiplying by its reciprocal."],
+          check: `${fraction(p, q)} / ${fraction(a, b)}`,
+        },
+      );
     },
   }),
   short({
@@ -542,12 +633,16 @@ const more: Generator[] = [
       const b = rng.int(2, 4);
       while (gcd(a, b) !== 1) a = rng.int(1, 11);
       const [c, d] = proper(rng, 6);
-      return expression(`You walk $${frac(a, b)}$ of a kilometre in $${frac(c, d)}$ of an hour. What is your speed, in kilometres per hour? ${SIMPLEST}`, tf(a * d, b * c), {
-        form: "fraction",
-        explanation: `Speed is distance ÷ time: ${a}/${b} ÷ ${c}/${d} = ${a}/${b} × ${d}/${c} = ${a * d}/${b * c}${simplifies(a * d, b * c)} kilometres per hour.`,
-        hints: ["Speed is distance divided by time.", "Divide by a fraction by multiplying by its reciprocal."],
-        check: `${fraction(a, b)} / ${fraction(c, d)}`,
-      });
+      return expression(
+        `You walk $${frac(a, b)}$ of a kilometre in $${frac(c, d)}$ of an hour. What is your speed, in kilometres per hour? ${SIMPLEST}`,
+        tf(a * d, b * c),
+        {
+          form: "fraction",
+          explanation: `Speed is distance ÷ time: ${a}/${b} ÷ ${c}/${d} = ${a}/${b} × ${d}/${c} = ${a * d}/${b * c}${simplifies(a * d, b * c)} kilometres per hour.`,
+          hints: ["Speed is distance divided by time.", "Divide by a fraction by multiplying by its reciprocal."],
+          check: `${fraction(a, b)} / ${fraction(c, d)}`,
+        },
+      );
     },
   }),
 ];

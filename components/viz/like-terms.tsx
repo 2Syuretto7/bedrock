@@ -43,7 +43,8 @@ function term(t: Term, lead: boolean): string {
 const written = (terms: Term[]) => (terms.length === 0 ? "0" : terms.map((t, i) => term(t, i === 0)).join(""));
 
 /** A term's value at x and y. */
-const valueOf = (t: Term, x: number, y: number) => t.c * (t.kind === "x" ? x : t.kind === "y" ? y : t.kind === "x²" ? x * x : 1);
+const valueOf = (t: Term, x: number, y: number) =>
+  t.c * (t.kind === "x" ? x : t.kind === "y" ? y : t.kind === "x²" ? x * x : 1);
 const shown = (t: Term, x: number, y: number) => {
   const v = t.kind === "x" ? x : t.kind === "y" ? y : x;
   const put = v < 0 ? `(${minus(v)})` : String(v);
@@ -51,7 +52,8 @@ const shown = (t: Term, x: number, y: number) => {
   const times = Math.abs(t.c) === 1 ? "" : `${Math.abs(t.c)} × `;
   return t.kind === "x²" ? `${times}${put}²` : `${times}${put}`;
 };
-const working = (terms: Term[], x: number, y: number) => terms.map((t, i) => `${i === 0 ? (t.c < 0 ? "−" : "") : t.c < 0 ? " − " : " + "}${shown(t, x, y)}`).join("");
+const working = (terms: Term[], x: number, y: number) =>
+  terms.map((t, i) => `${i === 0 ? (t.c < 0 ? "−" : "") : t.c < 0 ? " − " : " + "}${shown(t, x, y)}`).join("");
 
 /**
  * Collecting like terms: an expression's terms as tiles, sorted into
@@ -66,11 +68,17 @@ export function LikeTerms() {
   const [sorted, setSorted] = useState(false);
   const terms = EXPRESSIONS[name];
   const usesY = terms.some((t) => t.kind === "y");
-  const groups = KINDS.map((kind) => ({ kind, terms: terms.filter((t) => t.kind === kind) })).filter((g) => g.terms.length > 0);
-  const collected = groups.map((g) => ({ kind: g.kind, c: g.terms.reduce((s, t) => s + t.c, 0) })).filter((t) => t.c !== 0);
+  const groups = KINDS.map((kind) => ({ kind, terms: terms.filter((t) => t.kind === kind) })).filter(
+    (g) => g.terms.length > 0,
+  );
+  const collected = groups
+    .map((g) => ({ kind: g.kind, c: g.terms.reduce((s, t) => s + t.c, 0) }))
+    .filter((t) => t.c !== 0);
   const long = terms.reduce((s, t) => s + valueOf(t, x, y), 0);
   const short = collected.reduce((s, t) => s + valueOf(t, x, y), 0);
-  const tiles = sorted ? groups.flatMap((g) => g.terms.map((t) => ({ t, key: terms.indexOf(t) }))) : terms.map((t, key) => ({ t, key }));
+  const tiles = sorted
+    ? groups.flatMap((g) => g.terms.map((t) => ({ t, key: terms.indexOf(t) })))
+    : terms.map((t, key) => ({ t, key }));
 
   return (
     <div className="flex flex-col gap-4">
@@ -78,7 +86,15 @@ export function LikeTerms() {
         <Slider code label="x" value={x} min={-5} max={5} onChange={setX} display={minus(x)} />
         {usesY ? <Slider code label="y" value={y} min={-5} max={5} onChange={setY} display={minus(y)} /> : null}
       </div>
-      <Choice label="Expression" options={NAMES} value={name} onChange={(n) => { setName(n); setSorted(false); }} />
+      <Choice
+        label="Expression"
+        options={NAMES}
+        value={name}
+        onChange={(n) => {
+          setName(n);
+          setSorted(false);
+        }}
+      />
       <div className="flex flex-wrap items-center gap-3">
         <Toggle on={sorted} onClick={() => setSorted(!sorted)}>
           {sorted ? "Sorted into like terms" : "Sort into like terms"}
@@ -95,7 +111,9 @@ export function LikeTerms() {
               } ${t.kind === "x" || t.kind === "x²" ? "bg-raised" : ""}`}
             >
               <span className="text-small text-ink">{term(t, true)}</span>
-              <span className="text-mono-label text-ink-faint uppercase">{t.kind === "" ? "number" : `${t.kind} term`}</span>
+              <span className="text-mono-label text-ink-faint uppercase">
+                {t.kind === "" ? "number" : `${t.kind} term`}
+              </span>
             </li>
           );
         })}

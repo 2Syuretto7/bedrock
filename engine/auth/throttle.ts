@@ -39,10 +39,7 @@ export function lockRemainingMs(state: ThrottleState | null, now: Date): number 
 }
 
 function isQuiet(state: ThrottleState, now: Date): boolean {
-  const lastEvent = Math.max(
-    state.lastFailureAt.getTime(),
-    state.lockedUntil?.getTime() ?? 0,
-  );
+  const lastEvent = Math.max(state.lastFailureAt.getTime(), state.lockedUntil?.getTime() ?? 0);
   return now.getTime() - lastEvent >= QUIET_RESET_MS;
 }
 

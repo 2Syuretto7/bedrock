@@ -67,7 +67,13 @@ function answersFrom(capstone: CapstoneSpec, labels: Record<string, string> = {}
 
 /** A program's run as the page reports it: every test passing, or the first `failing` of them failing. */
 function runOf(part: CodePart, failing = 0) {
-  return { tests: testNames(part.answer.tests).map((name, i) => ({ name, passed: i >= failing, message: i < failing ? "AssertionError" : null })) };
+  return {
+    tests: testNames(part.answer.tests).map((name, i) => ({
+      name,
+      passed: i >= failing,
+      message: i < failing ? "AssertionError" : null,
+    })),
+  };
 }
 
 /** A grade as an anchor is marked, without the grader: for the pure functions. */
@@ -117,12 +123,19 @@ function anchorGrader(capstone: CapstoneSpec, opts: { unavailable?: string[] } =
     if (!part || isCodePart(part)) throw new Error("The request names no written part.");
     if (opts.unavailable?.includes(part.id)) return { status: 529, error: "overloaded_error" };
     const sent = String((body.messages as Array<{ content: string }>)[0].content);
-    const found = part.anchors.find((a) => numberLines(a.answer).every((line, i) => sent.includes(`${i + 1}: ${line}`)));
+    const found = part.anchors.find((a) =>
+      numberLines(a.answer).every((line, i) => sent.includes(`${i + 1}: ${line}`)),
+    );
     const scores = found?.scores ?? Object.fromEntries(part.answer.rubric.map((r) => [r.criterion, 0]));
     const failsAt = found ? found.failsAt : 1;
     const raw = {
-      criteria: Object.fromEntries(part.answer.rubric.map((r) => [r.criterion, { reason: `On ${r.criterion}.`, score: scores[r.criterion] }])),
-      failure: failsAt === null ? null : { line: failsAt, kind: found?.failure ?? "unjustified-step", why: "This line does not follow." },
+      criteria: Object.fromEntries(
+        part.answer.rubric.map((r) => [r.criterion, { reason: `On ${r.criterion}.`, score: scores[r.criterion] }]),
+      ),
+      failure:
+        failsAt === null
+          ? null
+          : { line: failsAt, kind: found?.failure ?? "unjustified-step", why: "This line does not follow." },
       summary: found ? `As the anchor "${found.label}".` : "Not one of the anchors.",
       confidence: "high",
     };
@@ -189,10 +202,16 @@ describe("each capstone", () => {
             { code: starterCode, tests, file: fileName },
           ]);
           expect(model.report.status, `${label} ${JSON.stringify(model.report.error)}`).toBe("ok");
-          expect(model.report.tests?.map((t) => t.name), `${label}: the runner reports the tests in order`).toEqual(names);
+          expect(
+            model.report.tests?.map((t) => t.name),
+            `${label}: the runner reports the tests in order`,
+          ).toEqual(names);
           const failing = model.report.tests?.filter((t) => t.status !== "passed");
           expect(failing, `${label} ${JSON.stringify(failing)}`).toEqual([]);
-          expect(starter.report.status !== "ok" || starter.report.tests?.some((t) => t.status !== "passed"), label).toBe(true);
+          expect(
+            starter.report.status !== "ok" || starter.report.tests?.some((t) => t.status !== "passed"),
+            label,
+          ).toBe(true);
         });
       }
 
@@ -207,7 +226,10 @@ describe("each capstone", () => {
           expect(new Set(ids).size, `${label}: each criterion once`).toBe(ids.length);
           for (const r of part.answer.rubric) {
             expect(Object.keys(shared), label).toContain(r.criterion);
-            expect(r.guide.trim().length, `${label}: ${r.criterion} says what full marks look like`).toBeGreaterThanOrEqual(10);
+            expect(
+              r.guide.trim().length,
+              `${label}: ${r.criterion} says what full marks look like`,
+            ).toBeGreaterThanOrEqual(10);
             for (const c of r.concepts ?? []) expect(IDEAS.has(c), `${label}: ${c} is an idea`).toBe(true);
           }
           expect(part.prompt.trim().length).toBeGreaterThan(40);
@@ -240,17 +262,25 @@ describe("a program part", () => {
   const bill = programs(python1)[0];
 
   it("finds a program's tests by name, in the order they are defined", () => {
-    expect(testNames("def test_a():\n    pass\n\n\ndef helper():\n    pass\n\nasync def test_b(x):\n    pass\n    def test_inner():\n        pass\n")).toEqual([
-      "test_a",
-      "test_b",
-    ]);
+    expect(
+      testNames(
+        "def test_a():\n    pass\n\n\ndef helper():\n    pass\n\nasync def test_b(x):\n    pass\n    def test_inner():\n        pass\n",
+      ),
+    ).toEqual(["test_a", "test_b"]);
     expect(testNames(bill.answer.tests)).toEqual(["test_bill_unchanged", "test_each", "test_left", "test_line"]);
   });
 
   it("meets its one criterion only when every test passes", () => {
     const all = codeGrade(runOf(bill));
-    expect(all.shown).toMatchObject({ correct: true, score: 1, failure: null, summary: "The program passes every test." });
-    expect(all.shown.criteria).toEqual([{ id: TESTS_CRITERION.id, label: "Passes every test", score: 2, reason: "All 4 tests passed." }]);
+    expect(all.shown).toMatchObject({
+      correct: true,
+      score: 1,
+      failure: null,
+      summary: "The program passes every test.",
+    });
+    expect(all.shown.criteria).toEqual([
+      { id: TESTS_CRITERION.id, label: "Passes every test", score: 2, reason: "All 4 tests passed." },
+    ]);
     expect(all.tests).toHaveLength(4);
     const some = codeGrade(runOf(bill, 1));
     expect(some.shown).toMatchObject({ correct: false, score: 0 });
@@ -269,14 +299,20 @@ describe("a program part", () => {
     expect(needsGrader(maths1)).toBe(true);
     // Without a grader, a program is still marked; a written part cannot be.
     expect((await gradePart({ client: null, meter }, python1, bill, "x")).shown.correct).toBe(false);
-    await expect(gradePart({ client: null, meter }, maths1, written(maths1)[0], "1. A line.")).rejects.toThrow("not configured");
+    await expect(gradePart({ client: null, meter }, maths1, written(maths1)[0], "1. A line.")).rejects.toThrow(
+      "not configured",
+    );
   });
 
   it("keeps only a run that reports each of the part's tests in order, or one that stopped before them", () => {
     const [first, second] = programs(python1);
     const runs = cleanRuns(python1, {
       [first.id]: runOf(first, 2),
-      [second.id]: { tests: [{ name: STOPPED, passed: false, message: "TypeError: can't multiply sequence by non-int of type 'str'" }] },
+      [second.id]: {
+        tests: [
+          { name: STOPPED, passed: false, message: "TypeError: can't multiply sequence by non-int of type 'str'" },
+        ],
+      },
       clock: { tests: [{ name: "test_parts", passed: true }] },
       number: { tests: [...runOf(programs(python1)[3]).tests].reverse() },
       stray: runOf(first),
@@ -285,7 +321,9 @@ describe("a program part", () => {
     expect(runs[first.id].tests.map((t) => t.passed)).toEqual([false, false, true, true]);
     expect(runs[second.id].tests[0].message).toContain("TypeError");
     // A stopped run passes nothing; names and messages are kept short.
-    expect(cleanRuns(python1, { [second.id]: { tests: [{ name: STOPPED, passed: true, message: null }] } })).toEqual({});
+    expect(cleanRuns(python1, { [second.id]: { tests: [{ name: STOPPED, passed: true, message: null }] } })).toEqual(
+      {},
+    );
     const long = cleanRuns(python1, {
       [first.id]: { tests: runOf(first).tests.map((t) => ({ ...t, passed: false, message: "x".repeat(10_000) })) },
     });
@@ -303,7 +341,11 @@ describe("a program part", () => {
     const order = programs(python1)[1];
     const short = { ...grades, [order.id]: codeGrade(runOf(order, 1)) };
     expect(capstoneVerdict(python1, short)).toEqual({ passed: false, score: 0.75 });
-    expect(weakConcepts(python1, short).map((w) => w.conceptId).sort()).toEqual([...order.answer.concepts].sort());
+    expect(
+      weakConcepts(python1, short)
+        .map((w) => w.conceptId)
+        .sort(),
+    ).toEqual([...order.answer.concepts].sort());
     // An idea a passing program also exercises fades less.
     const strings = weakConcepts(python1, short).find((w) => w.conceptId === "py.strings");
     expect(strings?.mean).toBe(0.5);
@@ -328,7 +370,10 @@ describe("the verdict", () => {
 
   it("does not pass with a criterion at zero, or a part not yet graded", () => {
     const grades = gradesFor(maths1, answersFrom(maths1));
-    grades.bits.shown = { ...grades.bits.shown, criteria: grades.bits.shown.criteria.map((c, i) => ({ ...c, score: i === 0 ? 0 : 2 })) };
+    grades.bits.shown = {
+      ...grades.bits.shown,
+      criteria: grades.bits.shown.criteria.map((c, i) => ({ ...c, score: i === 0 ? 0 : 2 })),
+    };
     expect(capstoneVerdict(maths1, grades).passed).toBe(false);
     const some = gradesFor(maths1, answersFrom(maths1));
     delete some.divisors;
@@ -338,7 +383,8 @@ describe("the verdict", () => {
   it("needs 75 per cent over every criterion of every part", () => {
     const grades = gradesFor(maths1, answersFrom(maths1));
     // Every criterion at 1 of 2, no failing line: met everywhere, but half the points.
-    for (const g of Object.values(grades)) g.shown = { ...g.shown, criteria: g.shown.criteria.map((c) => ({ ...c, score: 1 })) };
+    for (const g of Object.values(grades))
+      g.shown = { ...g.shown, criteria: g.shown.criteria.map((c) => ({ ...c, score: 1 })) };
     expect(capstoneVerdict(maths1, grades)).toEqual({ passed: false, score: 0.5 });
   });
 
@@ -360,7 +406,12 @@ describe("grading a part", () => {
     expect(g.shown.correct).toBe(true);
     expect(g.flagged).toBe(false);
     expect(seen).toHaveLength(1);
-    const body = seen[0].body as { model: string; max_tokens: number; output_config: { effort: string }; system: Array<{ text: string }> };
+    const body = seen[0].body as {
+      model: string;
+      max_tokens: number;
+      output_config: { effort: string };
+      system: Array<{ text: string }>;
+    };
     expect(body.model).toBe(ROUTES.capstone_grading.model);
     expect(body.output_config.effort).toBe("max");
     expect(body.max_tokens).toBe(ROUTES.capstone_grading.maxTokens);
@@ -440,7 +491,11 @@ describe("drafts and submissions", () => {
   it("go from a first draft, through grading and a revision, to a pass and the Portfolio", async () => {
     expect((await capstoneState(db, "maths-1", t0)).status).toBe("new");
     // Every idea it closes is mastered, so Learn brings the learner here.
-    expect(decide(buildGraph(), await loadSnapshot(db, t0))).toMatchObject({ action: "milestone", capstoneId: "maths-1", resume: false });
+    expect(decide(buildGraph(), await loadSnapshot(db, t0))).toMatchObject({
+      action: "milestone",
+      capstoneId: "maths-1",
+      resume: false,
+    });
 
     // A first draft saves as it is written, and stays one draft.
     const weak = answersFrom(maths1, { squares: "the odd case only" });
@@ -453,10 +508,18 @@ describe("drafts and submissions", () => {
     await expect(submitDraft(db, "maths-1", { ...weak, bits: "  " }, at(3))).rejects.toThrow(NotAllowed);
     const sub = await submitDraft(db, "maths-1", weak, at(3));
     expect(sub).toMatchObject({ status: "submitted" });
-    expect(await capstoneState(db, "maths-1", at(4))).toMatchObject({ status: "grading", submittedThisRound: 1, submissionsLeft: 2 });
+    expect(await capstoneState(db, "maths-1", at(4))).toMatchObject({
+      status: "grading",
+      submittedThisRound: 1,
+      submissionsLeft: 2,
+    });
     await expect(saveDraft(db, "maths-1", weak, at(4))).rejects.toThrow(NotAllowed);
     // Learn waits while it is graded.
-    expect((await loadSnapshot(db, at(4))).capstones?.get("maths-1")).toMatchObject({ started: true, waiting: true, passed: false });
+    expect((await loadSnapshot(db, at(4))).capstones?.get("maths-1")).toMatchObject({
+      started: true,
+      waiting: true,
+      passed: false,
+    });
 
     // Each part is graded side by side, and the verdict recorded once all are in.
     const { client, seen } = anchorGrader(maths1);
@@ -468,7 +531,10 @@ describe("drafts and submissions", () => {
     expect(Object.keys(graded.feedback.parts ?? {}).sort()).toEqual([...ids].sort());
     expect(graded.feedback.parts?.squares.shown.failure?.line).toBe(3);
     // A second run finds it graded and asks nothing more.
-    expect(await runGrading({ client, meter, db }, maths1, sub.id, () => "x")).toMatchObject({ done: true, passed: false });
+    expect(await runGrading({ client, meter, db }, maths1, sub.id, () => "x")).toMatchObject({
+      done: true,
+      passed: false,
+    });
     expect(seen).toHaveLength(4);
 
     // The ideas behind the weak criteria go back into review, the weaker the sooner.
@@ -489,7 +555,7 @@ describe("drafts and submissions", () => {
     const fixed = answersFrom(maths1);
     await saveDraft(db, "maths-1", fixed, at(9));
     const second = await submitDraft(db, "maths-1", fixed, at(10));
-    expect((await runGrading({ client, meter, db, now: () => at(12) }, maths1, second.id, () => "x"))).toEqual({
+    expect(await runGrading({ client, meter, db, now: () => at(12) }, maths1, second.id, () => "x")).toEqual({
       done: true,
       passed: true,
       score: 1,
@@ -518,7 +584,12 @@ describe("drafts and submissions", () => {
 
     // One part cannot be graded: the others keep their grades, and the error is noted.
     const down = anchorGrader(capstone, { unavailable: ["recurring"] });
-    const outcome = await runGrading({ client: down.client, meter, db }, capstone, sub.id, () => "The grader could not be reached.");
+    const outcome = await runGrading(
+      { client: down.client, meter, db },
+      capstone,
+      sub.id,
+      () => "The grader could not be reached.",
+    );
     expect(outcome).toEqual({ done: false, error: "The grader could not be reached." });
     const paused = await submissionById(db, sub.id);
     expect(Object.keys(paused.feedback.parts ?? {}).sort()).toEqual(["between", "rise", "simplest"]);
@@ -531,7 +602,9 @@ describe("drafts and submissions", () => {
     expect(again.status).toBe("grading");
     expect(again.current?.feedback.error).toBeUndefined();
     const up = anchorGrader(capstone);
-    expect(await runGrading({ client: up.client, meter, db, now: () => at(25) }, capstone, sub.id, () => "x")).toMatchObject({
+    expect(
+      await runGrading({ client: up.client, meter, db, now: () => at(25) }, capstone, sub.id, () => "x"),
+    ).toMatchObject({
       done: true,
       passed: true,
     });
@@ -544,7 +617,10 @@ describe("drafts and submissions", () => {
     const { db: fresh, close: done } = await freshDatabase();
     try {
       const answers = answersFrom(maths1);
-      const [a, b] = await Promise.all([saveDraft(fresh, "maths-1", answers, t0), saveDraft(fresh, "maths-1", answers, t0)]);
+      const [a, b] = await Promise.all([
+        saveDraft(fresh, "maths-1", answers, t0),
+        saveDraft(fresh, "maths-1", answers, t0),
+      ]);
       expect(a.id).toBe(b.id);
       const rows = await fresh.select().from(capstoneSubmissions).where(eq(capstoneSubmissions.capstoneId, "maths-1"));
       expect(rows).toHaveLength(1);
@@ -620,8 +696,19 @@ describe("opening a capstone", () => {
       const [slipped] = python3.closes;
       // Every lesson learnt and every capstone before it passed: only Python 3's and Maths 3's remain.
       const now = new Date(t0.getTime() + DAY);
-      await db.insert(lessonProgress).values(Object.keys(LESSONS).map((lessonId) => ({ lessonId, status: "completed" as const, startedAt: t0, completedAt: t0 })));
-      await db.insert(conceptState).values(BANK.map((t) => t.concept).filter((c, i, all) => all.indexOf(c) === i).map((c) => idea(c, c !== slipped)));
+      await db.insert(lessonProgress).values(
+        Object.keys(LESSONS).map((lessonId) => ({
+          lessonId,
+          status: "completed" as const,
+          startedAt: t0,
+          completedAt: t0,
+        })),
+      );
+      await db.insert(conceptState).values(
+        BANK.map((t) => t.concept)
+          .filter((c, i, all) => all.indexOf(c) === i)
+          .map((c) => idea(c, c !== slipped)),
+      );
       await db.insert(capstoneSubmissions).values(
         CAPSTONES.filter((c) => !["python-3", "maths-3"].includes(c.id)).map((c) => ({
           capstoneId: c.id,
@@ -634,12 +721,20 @@ describe("opening a capstone", () => {
       const progress = await loadProgress(db);
       expect(notYetPractised(python3, progress)).toEqual([slipped]);
       // Maths 3 has every idea past Practice: it comes first, and Python 3 waits.
-      expect(decide(buildGraph(), await loadSnapshot(db, now))).toMatchObject({ action: "milestone", capstoneId: "maths-3" });
+      expect(decide(buildGraph(), await loadSnapshot(db, now))).toMatchObject({
+        action: "milestone",
+        capstoneId: "maths-3",
+      });
       expect(await mayBegin(db, capstoneSpec("maths-3")!, progress, now)).toBe(true);
       expect(await mayBegin(db, python3, progress, now)).toBe(false);
       // Once Maths 3 is passed, nothing else can come next: Learn brings the learner to Python 3, and it opens.
-      await db.insert(capstoneSubmissions).values({ capstoneId: "maths-3", draft: 1, status: "graded", feedback: { passed: true }, gradedAt: now });
-      expect(decide(buildGraph(), await loadSnapshot(db, now))).toMatchObject({ action: "milestone", capstoneId: "python-3" });
+      await db
+        .insert(capstoneSubmissions)
+        .values({ capstoneId: "maths-3", draft: 1, status: "graded", feedback: { passed: true }, gradedAt: now });
+      expect(decide(buildGraph(), await loadSnapshot(db, now))).toMatchObject({
+        action: "milestone",
+        capstoneId: "python-3",
+      });
       expect(await mayBegin(db, python3, progress, now)).toBe(true);
     } finally {
       await close();

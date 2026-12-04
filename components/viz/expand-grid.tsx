@@ -21,13 +21,22 @@ export function ExpandGrid() {
   const middle = a + p * b;
   const width = p * X + a * UNIT;
   const height = X + b * UNIT;
-  const columns = [...Array.from({ length: p }, (_, k) => ({ at: k * X, w: X, label: "x" })), { at: p * X, w: a * UNIT, label: String(a) }];
+  const columns = [
+    ...Array.from({ length: p }, (_, k) => ({ at: k * X, w: X, label: "x" })),
+    { at: p * X, w: a * UNIT, label: String(a) },
+  ];
   const rows = [
     { at: 0, h: X, label: "x" },
     { at: X, h: b * UNIT, label: String(b) },
   ];
   const piece = (col: (typeof columns)[number], row: (typeof rows)[number]) =>
-    col.label === "x" && row.label === "x" ? "x²" : col.label === "x" ? `${row.label}x` : row.label === "x" ? `${col.label}x` : String(Number(col.label) * Number(row.label));
+    col.label === "x" && row.label === "x"
+      ? "x²"
+      : col.label === "x"
+        ? `${row.label}x`
+        : row.label === "x"
+          ? `${col.label}x`
+          : String(Number(col.label) * Number(row.label));
   const expanded = `${p === 1 ? "" : p}x² + ${middle}x + ${a * b}`;
   const left = (p * x + a) * (x + b);
   const right = p * x * x + middle * x + a * b;
@@ -38,7 +47,13 @@ export function ExpandGrid() {
         <Slider code label="a" value={a} min={1} max={9} onChange={setA} />
         <Slider code label="b" value={b} min={1} max={9} onChange={setB} />
       </div>
-      <Choice label="First bracket" options={[1, 2, 3] as const} value={p} onChange={setP} render={(k) => `(${k === 1 ? "" : k}x + a)`} />
+      <Choice
+        label="First bracket"
+        options={[1, 2, 3] as const}
+        value={p}
+        onChange={setP}
+        render={(k) => `(${k === 1 ? "" : k}x + a)`}
+      />
       <svg
         viewBox={`-22 -22 ${width + 30} ${height + 30}`}
         role="img"
@@ -46,12 +61,24 @@ export function ExpandGrid() {
         className="w-full max-w-[440px] text-ink-faint"
       >
         {columns.map((col, k) => (
-          <text key={`c${k}`} x={col.at + col.w / 2} y={-8} textAnchor="middle" className="fill-current font-mono text-mono-label">
+          <text
+            key={`c${k}`}
+            x={col.at + col.w / 2}
+            y={-8}
+            textAnchor="middle"
+            className="fill-current font-mono text-mono-label"
+          >
             {col.label}
           </text>
         ))}
         {rows.map((row, k) => (
-          <text key={`r${k}`} x={-10} y={row.at + row.h / 2 + 4} textAnchor="middle" className="fill-current font-mono text-mono-label">
+          <text
+            key={`r${k}`}
+            x={-10}
+            y={row.at + row.h / 2 + 4}
+            textAnchor="middle"
+            className="fill-current font-mono text-mono-label"
+          >
             {row.label}
           </text>
         ))}

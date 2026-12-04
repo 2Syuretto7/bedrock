@@ -22,7 +22,8 @@ print("Go")
     },
     key: { kind: "output", expected: "10\n7\n4\nGo" },
     wrong: ["10\n7\n4\n1\nGo", "7\n4\n1\nGo", "10\n7\n4"],
-    explanation: "n is 10, then 7, then 4, and each is more than 3, so each is printed. Then n becomes 1, the check 1 > 3 is False, the loop ends, and Go prints once, after it.",
+    explanation:
+      "n is 10, then 7, then 4, and each is more than 3, so each is printed. Then n becomes 1, the check 1 > 3 is False, the loop ends, and Go prints once, after it.",
     hints: ["List the values n takes.", "The condition is checked before every pass, including the first."],
   }),
   written({
@@ -43,7 +44,8 @@ while x < 100:
     },
     key: { kind: "number", value: 5 },
     wrong: ["4", "6", "100"],
-    explanation: "x takes the values 1, 3, 9, 27 and 81, each below 100, so the body runs five times. Then x becomes 243 and the loop ends.",
+    explanation:
+      "x takes the values 1, 3, 9, 27 and 81, each below 100, so the body runs five times. Then x becomes 243 and the loop ends.",
     hints: ["Write down the values x takes.", "Stop when the condition first fails."],
     run: "lines",
   }),
@@ -65,7 +67,8 @@ print("n is", n)
 `,
     },
     key: { kind: "output", expected: "n is 10" },
-    explanation: "The condition is checked before the first pass too. 10 < 5 is False straight away, so the body never runs at all, and n is still 10.",
+    explanation:
+      "The condition is checked before the first pass too. 10 < 5 is False straight away, so the body never runs at all, and n is still 10.",
     hints: ["Check the condition before the first pass.", "Can a while loop run zero times?"],
   }),
   written({
@@ -87,7 +90,8 @@ print("i is", i)
     },
     key: { kind: "output", expected: "10\n20\n30\n40\ni is 5" },
     wrong: ["10\n20\n30\ni is 4", "10\n20\n30\n40\ni is 4", "10\n20\n30\n40\n50\ni is 5"],
-    explanation: "The body runs for i = 1, 2, 3 and 4, since each is at most 4. The last pass makes i 5, and 5 <= 4 is False, so the loop ends with i at 5.",
+    explanation:
+      "The body runs for i = 1, 2, 3 and 4, since each is at most 4. The last pass makes i 5, and 5 <= 4 is False, so the loop ends with i at 5.",
     hints: ["Does the body run when i is 4?", "What value of i finally makes the condition False?"],
   }),
   written({
@@ -110,7 +114,8 @@ print(digits)
     },
     key: { kind: "output", expected: "5" },
     wrong: ["4", "6", "90210"],
-    explanation: "Each pass chops the last digit off n with // 10: 9021, 902, 90, 9, then 0. That is five passes, one for each digit, so digits ends at 5.",
+    explanation:
+      "Each pass chops the last digit off n with // 10: 9021, 902, 90, 9, then 0. That is five passes, one for each digit, so digits ends at 5.",
     hints: ["What does n // 10 do to a number?", "How many passes until n reaches 0?"],
   }),
   written({
@@ -134,7 +139,8 @@ print("gcd:", a)
 `,
     },
     key: { kind: "output", expected: "36 12\n12 0\ngcd: 12" },
-    explanation: "This is Euclid's algorithm. 84 % 36 is 12, so a and b become 36 and 12. 36 % 12 is 0, so they become 12 and 0. Now b is 0, the loop ends, and the gcd is 12.",
+    explanation:
+      "This is Euclid's algorithm. 84 % 36 is 12, so a and b become 36 and 12. 36 % 12 is 0, so they become 12 and 0. Now b is 0, the loop ends, and the gcd is 12.",
     hints: ["Work out a % b on each pass.", "The loop stops when b becomes 0."],
   }),
   written({
@@ -237,7 +243,8 @@ while i <= 5:
     },
     key: { kind: "number", value: 120 },
     wrong: ["24", "720", "0"],
-    explanation: "product starts at 1, the value that leaves a product unchanged, and is multiplied by 1, 2, 3, 4 and 5 in turn: 1 × 2 × 3 × 4 × 5 = 120.",
+    explanation:
+      "product starts at 1, the value that leaves a product unchanged, and is multiplied by 1, 2, 3, 4 and 5 in turn: 1 × 2 × 3 × 4 × 5 = 120.",
     hints: ["Which values of i does the body see?", "Multiply them together."],
     run: { value: "product" },
   }),
@@ -263,7 +270,8 @@ print(vowels)
     },
     key: { kind: "output", expected: "5" },
     wrong: ["4", "6", "9"],
-    explanation: "i runs over every index of education, 0 to 8, and the counter goes up for each vowel: e, u, a, i and o. That is 5.",
+    explanation:
+      "i runs over every index of education, 0 to 8, and the counter goes up for each vowel: e, u, a, i and o. That is 5.",
     hints: ["Which letters of education are vowels?", "The counter goes up once for each."],
   }),
   written({
@@ -285,7 +293,8 @@ print(total)
 `,
     },
     key: { kind: "output", expected: "4" },
-    explanation: "total is set back to 0 at the start of every pass, so each pass throws away what came before. After the last pass it holds only 0 + 4. The starting value belongs before the loop.",
+    explanation:
+      "total is set back to 0 at the start of every pass, so each pass throws away what came before. After the last pass it holds only 0 + 4. The starting value belongs before the loop.",
     hints: ["Where is total set to 0?", "What does total hold after the last pass?"],
   }),
   written({
@@ -308,7 +317,8 @@ print(backwards)
 `,
     },
     key: { kind: "output", expected: "desserts" },
-    explanation: "Each letter is put in front of what has been built so far, so the first letter ends up last: the text is built in reverse. stressed backwards is desserts.",
+    explanation:
+      "Each letter is put in front of what has been built so far, so the first letter ends up last: the text is built in reverse. stressed backwards is desserts.",
     hints: ["Is each letter added at the front or at the back?", "Try the first three passes by hand."],
   }),
   written({
@@ -317,7 +327,8 @@ print(backwards)
     mode: "reasoning",
     difficulty: 0.5,
     slot: "wh-until",
-    prompt: "Money grows by 7 per cent a year. With a `while` loop, set `years` to the number of whole years 1,000 rupees takes to reach at least 2,000, then print `Doubled after 11 years` from it.",
+    prompt:
+      "Money grows by 7 per cent a year. With a `while` loop, set `years` to the number of whole years 1,000 rupees takes to reach at least 2,000, then print `Doubled after 11 years` from it.",
     question: {
       kind: "code",
       fileName: "double.py",
@@ -344,7 +355,11 @@ while amount < 2000:
     years = years + 1
 print(f"Doubled after {years} years")
 `,
-    hints: ["Count the years in an accumulator that starts at 0.", "Each pass, grow the amount by the multiplier 1 + rate and add 1 to the count.", "Keep going while the amount is below 2000."],
+    hints: [
+      "Count the years in an accumulator that starts at 0.",
+      "Each pass, grow the amount by the multiplier 1 + rate and add 1 to the count.",
+      "Keep going while the amount is below 2000.",
+    ],
   }),
   written({
     id: "wh-write-squares",
@@ -378,6 +393,9 @@ while i <= n:
     i = i + 1
 print(f"Sum of squares: {total}")
 `,
-    hints: ["Start total at 0 and a counter at 1, before the loop.", "Each pass, add the counter squared, then add 1 to the counter."],
+    hints: [
+      "Start total at 0 and a counter at 1, before the loop.",
+      "Each pass, add the counter squared, then add 1 to the counter.",
+    ],
   }),
 ];

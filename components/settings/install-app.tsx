@@ -61,7 +61,9 @@ export function InstallApp() {
   return (
     <div className="space-y-4" data-testid="install-app">
       {where === "installed" ? (
-        <p className="text-body text-ink-secondary">Bedrock is installed on this device, and opens in a window of its own.</p>
+        <p className="text-body text-ink-secondary">
+          Bedrock is installed on this device, and opens in a window of its own.
+        </p>
       ) : where === "prompt" && prompt ? (
         <>
           <p className="text-body text-ink-secondary">

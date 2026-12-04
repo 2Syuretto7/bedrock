@@ -47,7 +47,9 @@ const testCount = (s: Served) => task(s).tests.match(/^def test_/gm)?.length ?? 
  * the program is replaced, so it will not do.
  */
 const printedTest = (s: Served) => {
-  for (const [, name, expected] of task(s).tests.matchAll(/^def (test_\w+)\(\):\n {4}expect_equal\(output\(\), (.*)\)$/gm)) {
+  for (const [, name, expected] of task(s).tests.matchAll(
+    /^def (test_\w+)\(\):\n {4}expect_equal\(output\(\), (.*)\)$/gm,
+  )) {
     const outsideStrings = expected.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, "");
     if (!/[A-Za-z_]/.test(outsideStrings)) return name;
   }
@@ -77,7 +79,9 @@ async function setCode(page: Page, code: string) {
 
 /** Puts a served code question in the editor, as the learner does. */
 async function turnToQuestion(page: Page, s: Served, info: TestInfo) {
-  await question(page, s).getByRole("button", { name: turnTo(info) }).click();
+  await question(page, s)
+    .getByRole("button", { name: turnTo(info) })
+    .click();
   await expect(page.getByTestId("workbench")).toHaveAttribute("data-active-question", `q${s.instanceId}`);
   await expect(page.getByTestId("editor-label")).toContainText(task(s).fileName);
 }
@@ -262,10 +266,10 @@ test.describe("workbench layout", () => {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow).toBeLessThanOrEqual(0);
 
-      const axe = await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-        .analyze();
-      expect(axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+      const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+      expect(
+        axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
+      ).toEqual([]);
     });
   });
 });
@@ -325,10 +329,10 @@ test.describe("code questions in the lesson", () => {
     await expect(failed.getByRole("definition").nth(1)).toHaveText("'nothing\\n'");
     await expect(question(page, s)).not.toHaveAttribute("data-done", "true");
 
-    const axe = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .analyze();
-    expect(axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+    const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    expect(
+      axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
+    ).toEqual([]);
   });
 
   test("passes every test with a correct answer, and marks the question done", async ({ page }, info) => {
@@ -415,7 +419,9 @@ test.describe("scrolling", () => {
     await page.mouse.move(lessonBox.x + lessonBox.width / 2, lessonBox.y + lessonBox.height / 2);
     await expect(async () => {
       await page.mouse.wheel(0, 5000);
-      expect(await pane.evaluate((element) => element.scrollHeight - element.clientHeight - element.scrollTop)).toBeLessThanOrEqual(1);
+      expect(
+        await pane.evaluate((element) => element.scrollHeight - element.clientHeight - element.scrollTop),
+      ).toBeLessThanOrEqual(1);
     }).toPass();
     await expect(pane.getByTestId("lesson-end")).toBeInViewport();
 
@@ -439,9 +445,14 @@ test.describe("scrolling", () => {
 
   /** How far an element sits below the top of the lesson's pane. */
   const fromTop = (element: Locator) =>
-    element.evaluate((el) => Math.round(el.getBoundingClientRect().top - el.closest("[data-testid=lesson-scroll]")!.getBoundingClientRect().top));
+    element.evaluate((el) =>
+      Math.round(
+        el.getBoundingClientRect().top - el.closest("[data-testid=lesson-scroll]")!.getBoundingClientRect().top,
+      ),
+    );
   /** After two frames, once the pane's scroll has been noted. */
-  const settled = (page: Page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  const settled = (page: Page) =>
+    page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 
   test("keeps the reader's place, and what they typed, through every layout and the tutor", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "Resizes from a laptop's window through every layout");
@@ -513,11 +524,13 @@ test.describe("scrolling", () => {
     const log = (await consoleLog(page).boundingBox())!;
     await page.mouse.move(log.x + log.width / 2, log.y + Math.min(40, log.height / 2));
     const scroller = consoleLog(page);
-    const outputTop = () => scroller.evaluate((el) => {
-      let box: Element | null = el;
-      while (box && !(box.scrollHeight > box.clientHeight && getComputedStyle(box).overflowY === "auto")) box = box.parentElement;
-      return box!.scrollTop;
-    });
+    const outputTop = () =>
+      scroller.evaluate((el) => {
+        let box: Element | null = el;
+        while (box && !(box.scrollHeight > box.clientHeight && getComputedStyle(box).overflowY === "auto"))
+          box = box.parentElement;
+        return box!.scrollTop;
+      });
     await expect(async () => {
       await page.mouse.wheel(0, -20_000);
       expect(await outputTop()).toBe(0);

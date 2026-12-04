@@ -15,7 +15,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 2 },
     wrong: ["14", "5", "9"],
-    explanation: "14 × 7 = 98 is the largest multiple of 7 that fits in 100, so 100 = 14 × 7 + 2 and the remainder is 2.",
+    explanation:
+      "14 × 7 = 98 is the largest multiple of 7 that fits in 100, so 100 = 14 × 7 + 2 and the remainder is 2.",
     hints: ["Find the largest multiple of 7 that is at most 100.", "The remainder is what is left above it."],
   }),
   written({
@@ -29,7 +30,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 3 },
     wrong: ["-2", "2", "-3"],
-    explanation: "The remainder must satisfy 0 ≤ r < 5. The largest multiple of 5 at or below −17 is −20 = (−4) × 5, so −17 = (−4) × 5 + 3 and r = 3.",
+    explanation:
+      "The remainder must satisfy 0 ≤ r < 5. The largest multiple of 5 at or below −17 is −20 = (−4) × 5, so −17 = (−4) × 5 + 3 and r = 3.",
     hints: ["Find the multiple of 5 at or below −17.", "The remainder is how far −17 is above that multiple."],
   }),
   written({
@@ -51,7 +53,8 @@ print(divmod(100, 7))
       expected: `-4 1
 (14, 2)`,
     },
-    explanation: "Python keeps 0 ≤ r < 2, so −7 = (−4) × 2 + 1: the quotient is −4 and the remainder 1. `divmod` returns both at once, the quotient and the remainder of 100 by 7.",
+    explanation:
+      "Python keeps 0 ≤ r < 2, so −7 = (−4) × 2 + 1: the quotient is −4 and the remainder 1. `divmod` returns both at once, the quotient and the remainder of 100 by 7.",
     hints: ["Which multiple of 2 is at or below −7?", "divmod gives the quotient and then the remainder."],
   }),
   written({
@@ -66,7 +69,8 @@ print(divmod(100, 7))
     question: { kind: "number" },
     key: { kind: "number", value: -19 },
     check: "-3 * 7 + 2",
-    explanation: "a == (a // b) * b + a % b holds for every int a and every positive int b: it is the division theorem, a = qb + r, written in Python. So a = (−3) × 7 + 2 = −19. Check: −19 // 7 is −3, since −19 / 7 is about −2.7 and // rounds down, and −19 − (−21) leaves 2.",
+    explanation:
+      "a == (a // b) * b + a % b holds for every int a and every positive int b: it is the division theorem, a = qb + r, written in Python. So a = (−3) × 7 + 2 = −19. Check: −19 // 7 is −3, since −19 / 7 is about −2.7 and // rounds down, and −19 − (−21) leaves 2.",
     hints: ["Think of a = qb + r.", "q is a // b and r is a % b: put them back together."],
   }),
   written({
@@ -80,7 +84,8 @@ print(divmod(100, 7))
     question: { kind: "number" },
     key: { kind: "number", value: 4 },
     wrong: ["22", "930", "3"],
-    explanation: "A number leaves the same remainder on division by 9 as its digit sum. 8 + 3 + 7 + 4 = 22, and 22 = 2 × 9 + 4, so the remainder is 4.",
+    explanation:
+      "A number leaves the same remainder on division by 9 as its digit sum. 8 + 3 + 7 + 4 = 22, and 22 = 2 × 9 + 4, so the remainder is 4.",
     hints: ["Add the digits.", "If the sum is still large, divide it by 9 or add its digits again."],
   }),
   written({
@@ -93,11 +98,9 @@ print(divmod(100, 7))
     prompt: "The four-digit number 4$d$72 is divisible by 9. What is the digit $d$?",
     question: { kind: "number" },
     key: { kind: "number", value: 5 },
-    explanation: "The digit sum is 4 + d + 7 + 2 = 13 + d, which must be a multiple of 9. The only digit that works is d = 5, making 18.",
-    hints: [
-      "The digit sum must be a multiple of 9.",
-      "Which multiple of 9 can 13 + d reach with d from 0 to 9?",
-    ],
+    explanation:
+      "The digit sum is 4 + d + 7 + 2 = 13 + d, which must be a multiple of 9. The only digit that works is d = 5, making 18.",
+    hints: ["The digit sum must be a multiple of 9.", "Which multiple of 9 can 13 + d reach with d from 0 to 9?"],
   }),
   written({
     id: "div-clock",
@@ -110,7 +113,8 @@ print(divmod(100, 7))
     question: { kind: "number" },
     key: { kind: "number", value: 1 },
     wrong: ["4", "13", "10"],
-    explanation: "Only the remainder of the total on division by 12 matters: 9 + 100 = 109 = 9 × 12 + 1. So it shows 1 o'clock.",
+    explanation:
+      "Only the remainder of the total on division by 12 matters: 9 + 100 = 109 = 9 × 12 + 1. So it shows 1 o'clock.",
     hints: ["Add the hours, then find the remainder on division by 12."],
   }),
   written({
@@ -123,7 +127,8 @@ print(divmod(100, 7))
     prompt: "What is the last digit of $7^{100}$?",
     question: { kind: "number" },
     key: { kind: "number", value: 1 },
-    explanation: "The last digit is the remainder mod 10, and remainders multiply: the last digits of 7, 7², 7³, 7⁴ are 7, 9, 3, 1, then the cycle repeats every 4. 100 is a multiple of 4, so 7¹⁰⁰ ends in 1.",
+    explanation:
+      "The last digit is the remainder mod 10, and remainders multiply: the last digits of 7, 7², 7³, 7⁴ are 7, 9, 3, 1, then the cycle repeats every 4. 100 is a multiple of 4, so 7¹⁰⁰ ends in 1.",
     hints: [
       "The last digit is the remainder mod 10.",
       "Work out the last digits of 7, 7², 7³, 7⁴, … using only last digits, and look for a cycle.",
@@ -139,7 +144,8 @@ print(divmod(100, 7))
       rubric: [
         {
           criterion: "definitions",
-          guide: "Uses the definition exactly: $d \\mid a$ means $a = qd$ for some integer $q$, with a different letter for the multiplier of $b$.",
+          guide:
+            "Uses the definition exactly: $d \\mid a$ means $a = qd$ for some integer $q$, with a different letter for the multiplier of $b$.",
         },
         {
           criterion: "justified",
@@ -147,7 +153,8 @@ print(divmod(100, 7))
         },
         {
           criterion: "conclusion",
-          guide: "Notes that the multiplier $q + p$ is an integer, so $a + b$ is a multiple of $d$, and concludes $d \\mid (a + b)$.",
+          guide:
+            "Notes that the multiplier $q + p$ is an integer, so $a + b$ is a multiple of $d$, and concludes $d \\mid (a + b)$.",
         },
       ],
       solution: [
@@ -160,7 +167,8 @@ print(divmod(100, 7))
       anchors: [
         {
           label: "complete",
-          answer: "Write $a = qd$ and $b = pd$ for integers $q$ and $p$.\nThen $a + b = (q + p)d$ by the distributive law.\n$q + p$ is an integer, so $d \\mid (a + b)$.",
+          answer:
+            "Write $a = qd$ and $b = pd$ for integers $q$ and $p$.\nThen $a + b = (q + p)d$ by the distributive law.\n$q + p$ is an integer, so $d \\mid (a + b)$.",
           scores: { definitions: 2, justified: 2, conclusion: 2 },
           failsAt: null,
         },
@@ -196,7 +204,8 @@ print(divmod(100, 7))
       rubric: [
         {
           criterion: "cases",
-          guide: "Covers every whole number, usually by splitting into even, $n = 2k$, and odd, $n = 2k + 1$, and handles both cases.",
+          guide:
+            "Covers every whole number, usually by splitting into even, $n = 2k$, and odd, $n = 2k + 1$, and handles both cases.",
         },
         {
           criterion: "justified",
@@ -204,7 +213,8 @@ print(divmod(100, 7))
         },
         {
           criterion: "conclusion",
-          guide: "Reads off the remainder by the division theorem in each case, since $0 \\le r < 4$, and concludes it is 0 or 1.",
+          guide:
+            "Reads off the remainder by the division theorem in each case, since $0 \\le r < 4$, and concludes it is 0 or 1.",
         },
       ],
       solution: [
@@ -215,7 +225,9 @@ print(divmod(100, 7))
         "Since $0 \\le 1 < 4$, the remainder is 1.",
         "In both cases the remainder is 0 or 1.",
       ].join("\n"),
-      alternatives: ["Split by the remainder of $n$ on division by 4, $n = 4k + r$ with $r = 0, 1, 2$ or $3$, and square each case."],
+      alternatives: [
+        "Split by the remainder of $n$ on division by 4, $n = 4k + r$ with $r = 0, 1, 2$ or $3$, and square each case.",
+      ],
       anchors: [
         {
           label: "complete",
@@ -237,7 +249,8 @@ print(divmod(100, 7))
         },
         {
           label: "a few examples",
-          answer: "$1^2 = 1$, $2^2 = 4$, $3^2 = 9 = 2 \\times 4 + 1$ and $4^2 = 16$.\nThe remainders are 1, 0, 1 and 0, so it is always 0 or 1.",
+          answer:
+            "$1^2 = 1$, $2^2 = 4$, $3^2 = 9 = 2 \\times 4 + 1$ and $4^2 = 16$.\nThe remainders are 1, 0, 1 and 0, so it is always 0 or 1.",
           scores: { cases: 0, justified: 1, conclusion: 0 },
           failsAt: 2,
           failure: "quantifier-slip",
@@ -256,58 +269,64 @@ print(divmod(100, 7))
     mode: "reasoning",
     difficulty: 1.2,
     slot: "div-identity",
-    ...proof("Let $b \\ge 1$ be a whole number. Prove that for every integer $a$, the numbers $a$ and $a + b$ leave the same remainder on division by $b$.", {
-      rubric: [
-        {
-          criterion: "strategy",
-          guide: "Writes $a = qb + r$ with $0 \\le r < b$, by the division theorem.",
-        },
-        {
-          criterion: "justified",
-          guide: "Shows $a + b = (q + 1)b + r$, where $q + 1$ is an integer and $r$ is the same, still with $0 \\le r < b$.",
-        },
-        {
-          criterion: "conclusion",
-          guide: "Uses that the division theorem's pair is the only one, so the remainder of $a + b$ on division by $b$ is $r$, the same as that of $a$.",
-        },
-      ],
-      solution: [
-        "By the division theorem, $a = qb + r$ for integers $q$ and $r$ with $0 \\le r < b$, and $r$ is the remainder of $a$.",
-        "Then $a + b = qb + r + b = (q + 1)b + r$.",
-        "Here $q + 1$ is an integer and $0 \\le r < b$, so $q + 1$ and $r$ meet the conditions of the division theorem for $a + b$.",
-        "The theorem says there is only one such pair, so the remainder of $a + b$ is $r$: the same as the remainder of $a$.",
-      ].join("\n"),
-      anchors: [
-        {
-          label: "complete",
-          answer: [
-            "Write $a = qb + r$ with $0 \\le r < b$.",
-            "Then $a + b = (q + 1)b + r$, and $r$ is still between 0 and $b - 1$.",
-            "The quotient and remainder are unique, so $a + b$ has remainder $r$ too.",
-          ].join("\n"),
-          scores: { strategy: 2, justified: 2, conclusion: 2 },
-          failsAt: null,
-        },
-        {
-          label: "forgets the range of the remainder",
-          answer: "$a + b = qb + r + b = (q + 1)b + r$.\nSo $a + b$ also leaves remainder $r$.",
-          scores: { strategy: 1, justified: 1, conclusion: 0 },
-          failsAt: 2,
-          failure: "unjustified-step",
-        },
-        {
-          label: "one example",
-          answer: "$17 = 2 \\times 7 + 3$ and $24 = 3 \\times 7 + 3$: both leave remainder 3.\nSo adding $b$ never changes the remainder.",
-          scores: { strategy: 0, justified: 0, conclusion: 1 },
-          failsAt: 2,
-          failure: "quantifier-slip",
-        },
-      ],
-      hints: [
-        "Start from the division theorem for a and b.",
-        "Add b to both sides and gather the multiples of b.",
-        "Is the remainder still in the range the division theorem asks for? What does the theorem say about how many such pairs there are?",
-      ],
-    }),
+    ...proof(
+      "Let $b \\ge 1$ be a whole number. Prove that for every integer $a$, the numbers $a$ and $a + b$ leave the same remainder on division by $b$.",
+      {
+        rubric: [
+          {
+            criterion: "strategy",
+            guide: "Writes $a = qb + r$ with $0 \\le r < b$, by the division theorem.",
+          },
+          {
+            criterion: "justified",
+            guide:
+              "Shows $a + b = (q + 1)b + r$, where $q + 1$ is an integer and $r$ is the same, still with $0 \\le r < b$.",
+          },
+          {
+            criterion: "conclusion",
+            guide:
+              "Uses that the division theorem's pair is the only one, so the remainder of $a + b$ on division by $b$ is $r$, the same as that of $a$.",
+          },
+        ],
+        solution: [
+          "By the division theorem, $a = qb + r$ for integers $q$ and $r$ with $0 \\le r < b$, and $r$ is the remainder of $a$.",
+          "Then $a + b = qb + r + b = (q + 1)b + r$.",
+          "Here $q + 1$ is an integer and $0 \\le r < b$, so $q + 1$ and $r$ meet the conditions of the division theorem for $a + b$.",
+          "The theorem says there is only one such pair, so the remainder of $a + b$ is $r$: the same as the remainder of $a$.",
+        ].join("\n"),
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "Write $a = qb + r$ with $0 \\le r < b$.",
+              "Then $a + b = (q + 1)b + r$, and $r$ is still between 0 and $b - 1$.",
+              "The quotient and remainder are unique, so $a + b$ has remainder $r$ too.",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "forgets the range of the remainder",
+            answer: "$a + b = qb + r + b = (q + 1)b + r$.\nSo $a + b$ also leaves remainder $r$.",
+            scores: { strategy: 1, justified: 1, conclusion: 0 },
+            failsAt: 2,
+            failure: "unjustified-step",
+          },
+          {
+            label: "one example",
+            answer:
+              "$17 = 2 \\times 7 + 3$ and $24 = 3 \\times 7 + 3$: both leave remainder 3.\nSo adding $b$ never changes the remainder.",
+            scores: { strategy: 0, justified: 0, conclusion: 1 },
+            failsAt: 2,
+            failure: "quantifier-slip",
+          },
+        ],
+        hints: [
+          "Start from the division theorem for a and b.",
+          "Add b to both sides and gather the multiples of b.",
+          "Is the remainder still in the range the division theorem asks for? What does the theorem say about how many such pairs there are?",
+        ],
+      },
+    ),
   }),
 ];

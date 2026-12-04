@@ -21,7 +21,8 @@ TypeError: can only concatenate str (not "int") to str
     },
     key: { kind: "number", value: 7 },
     wrong: ["1", "4", "6"],
-    explanation: "The line just above the error names the file and the line: line 7 of train.py. Below it, Python shows that line of code, and the last line says what went wrong there.",
+    explanation:
+      "The line just above the error names the file and the line: line 7 of train.py. Below it, Python shows that line of code, and the last line says what went wrong there.",
     hints: ["Look just above the code line in the traceback.", "It names a file and a line number."],
   }),
   written({
@@ -47,7 +48,8 @@ print("end")
 14`,
     },
     wrong: ["start\n14\nend", "start", "start\n7"],
-    explanation: "Python runs line by line. The first three lines run and print start and 14. Line 4 cannot read \"seven\" as a number and stops the program with ValueError, so the last line never runs.",
+    explanation:
+      'Python runs line by line. The first three lines run and print start and 14. Line 4 cannot read "seven" as a number and stops the program with ValueError, so the last line never runs.',
     hints: [
       "Trace it line by line, as Python does.",
       "What happens on the line that cannot read its text as a number?",
@@ -73,11 +75,9 @@ print("end")
 `,
     },
     key: { kind: "choice", correct: 1, options: 4 },
-    explanation: "The bracket opened before 3 is never closed. Python checks the whole file before running any of it, so it stops with SyntaxError and prints nothing at all.",
-    hints: [
-      "Count the opening and closing brackets.",
-      "Does Python run anything when the file is not valid Python?",
-    ],
+    explanation:
+      "The bracket opened before 3 is never closed. Python checks the whole file before running any of it, so it stops with SyntaxError and prints nothing at all.",
+    hints: ["Count the opening and closing brackets.", "Does Python run anything when the file is not valid Python?"],
     run: "error",
   }),
   written({
@@ -95,7 +95,8 @@ print("end")
 `,
     },
     key: { kind: "choice", correct: 2, options: 4 },
-    explanation: "len counts the characters of a string. A number has no length, so Python stops with TypeError: the type of the value does not fit the operation.",
+    explanation:
+      "len counts the characters of a string. A number has no length, so Python stops with TypeError: the type of the value does not fit the operation.",
     hints: ["What does len count?", "Does a number have characters to count?"],
     run: "error",
   }),
@@ -117,7 +118,8 @@ print("Total: " + total)
     },
     key: { kind: "number", value: 4 },
     wrong: ["3", "1", "2"],
-    explanation: "Lines 1 to 3 are fine: total becomes 1000, an int. Line 4 tries to join a string and an int with +, and stops with TypeError.",
+    explanation:
+      "Lines 1 to 3 are fine: total becomes 1000, an int. Line 4 tries to join a string and an int with +, and stops with TypeError.",
     hints: ["Trace the type of total after line 3.", "Can + join text and an int?"],
     run: "line",
   }),
@@ -138,7 +140,8 @@ print(speed)
 `,
     },
     key: { kind: "number", value: 1 },
-    explanation: "Python stops on line 3, where it tries to divide text by a number. But the mistake is on line 1: the quotes make distance the text \"42\" rather than the number 42. Remove them and the program works.",
+    explanation:
+      'Python stops on line 3, where it tries to divide text by a number. But the mistake is on line 1: the quotes make distance the text "42" rather than the number 42. Remove them and the program works.',
     hints: [
       "Find the line Python stops on, then ask where its values came from.",
       "Which line made distance the wrong type?",
@@ -162,11 +165,9 @@ print(mean)
 `,
     },
     key: { kind: "output", expected: "160.0" },
-    explanation: "Division comes before addition, so only c is divided by 3: 60 + 90 + 10.0 = 160.0. There is no error, just a wrong answer. The fix is brackets: (a + b + c) / 3.",
-    hints: [
-      "Which comes first, division or addition?",
-      "Work out the right side with the order of operations.",
-    ],
+    explanation:
+      "Division comes before addition, so only c is divided by 3: 60 + 90 + 10.0 = 160.0. There is no error, just a wrong answer. The fix is brackets: (a + b + c) / 3.",
+    hints: ["Which comes first, division or addition?", "Work out the right side with the order of operations."],
   }),
   written({
     id: "err-fix-temperature",
@@ -231,10 +232,7 @@ count = 3
 average = total / count
 print(f"Average: {average:.1f}")
 `,
-    hints: [
-      "Read the last line of the traceback: which name has no value?",
-      "Capitals count.",
-    ],
+    hints: ["Read the last line of the traceback: which name has no value?", "Capitals count."],
   }),
   written({
     id: "err-fix-receipt",
@@ -270,10 +268,7 @@ quantity = 4
 total = float(price) * quantity
 print(f"Total: {total:.2f}")
 `,
-    hints: [
-      "Can int read text with a point in it?",
-      "float reads any number written as text.",
-    ],
+    hints: ["Can int read text with a point in it?", "float reads any number written as text."],
   }),
   written({
     id: "err-fix-minutes",
@@ -281,7 +276,8 @@ print(f"Total: {total:.2f}")
     mode: "reasoning",
     difficulty: 0.5,
     slot: "err-fix-temperature",
-    prompt: "No error this time: it runs and prints the wrong thing. Remember the division theorem: 200 seconds is some whole minutes and a remainder.",
+    prompt:
+      "No error this time: it runs and prints the wrong thing. Remember the division theorem: 200 seconds is some whole minutes and a remainder.",
     question: {
       kind: "code",
       fileName: "minutes.py",

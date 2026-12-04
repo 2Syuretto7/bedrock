@@ -7,7 +7,21 @@ import { Button } from "@/components/ui/button";
 import { reloadIfStale } from "@/components/shell/stale";
 import type { PracticeState } from "./practice-store";
 
-const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const NUMBERS = [
+  "no",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+  "eleven",
+  "twelve",
+];
 export const say = (n: number) => NUMBERS[n] ?? String(n);
 export const Say = (n: number) => say(n).replace(/^./, (c) => c.toUpperCase());
 
@@ -84,7 +98,13 @@ function whenShown(id: string) {
 }
 
 /** At the first place questions sit, before they start: what they will be, and the way to start them. */
-export function StartQuestions({ lessonId, start }: { lessonId: string; start: Extract<PracticeState, { kind: "start" }> }) {
+export function StartQuestions({
+  lessonId,
+  start,
+}: {
+  lessonId: string;
+  start: Extract<PracticeState, { kind: "start" }>;
+}) {
   const { done, count, reviews } = start;
   return (
     <section className="lesson-frame border-t-accent-500" data-testid="start-questions">
@@ -95,10 +115,14 @@ export function StartQuestions({ lessonId, start }: { lessonId: string; start: E
         {done
           ? "You have finished this lesson. For more practice, a fresh set of questions can sit among its parts again."
           : `${Say(count)} questions sit in this lesson, each just after the part it asks about. Each quick one is a choice of four or a short typed answer, timed: it stays covered until you press Start, and its clock starts as it shows. Each slow one is a proof or a program, with no clock. The lesson is complete once every one is right, and only your first answer to each counts towards mastery.`}
-        {reviews > 0 ? ` ${Say(reviews)} spaced review questions on earlier ideas open them, at the top of the page.` : null}
+        {reviews > 0
+          ? ` ${Say(reviews)} spaced review questions on earlier ideas open them, at the top of the page.`
+          : null}
       </p>
       <div className="mt-5">
-        <PractiseLessonButton lessonId={lessonId}>{done ? "Practise again" : "Start the questions"}</PractiseLessonButton>
+        <PractiseLessonButton lessonId={lessonId}>
+          {done ? "Practise again" : "Start the questions"}
+        </PractiseLessonButton>
       </div>
     </section>
   );

@@ -1,4 +1,16 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle, Proof, Table, Theorem } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Principle,
+  Proof,
+  Table,
+  Theorem,
+} from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -10,9 +22,9 @@ export default function Body() {
     <>
       <p>
         Most of the while loops in the last lesson kept a counter by hand: set it before the loop, test it in the
-        condition, add 1 at the bottom of the body. Forget any of the three and the loop goes wrong. A{" "}
-        <Code>for</Code> loop hands that bookkeeping to Python. You say what to go through, and Python goes through it,
-        one item per pass, and stops when it runs out.
+        condition, add 1 at the bottom of the body. Forget any of the three and the loop goes wrong. A <Code>for</Code>{" "}
+        loop hands that bookkeeping to Python. You say what to go through, and Python goes through it, one item per
+        pass, and stops when it runs out.
       </p>
 
       <h2 className="text-h4">for over a string</h2>
@@ -113,9 +125,7 @@ print(shout)`}</CodeBlock>
           How many times does the body of <Code>for k in range(3, 30, 3):</Code> run, and what is the last value of k?
         </p>
         <Answer>
-          <p>
-            Nine times, for k = 3, 6, 9 and so on up to 27. 30 would be next, but stop is never given.
-          </p>
+          <p>Nine times, for k = 3, 6, 9 and so on up to 27. 30 would be next, but stop is never given.</p>
         </Answer>
       </Check>
       <Slot id="for-down" />
@@ -130,9 +140,9 @@ print(shout)`}</CodeBlock>
       <Gap>
         <p>
           In a for loop, Python sets the loop variable afresh at the start of every pass. Changing it inside the body
-          changes it for the rest of that pass only; it does not skip ahead or go back. A while loop is different: there,
-          the counter is yours, and changing it changes the loop. After a for loop ends, its variable keeps the last value
-          it was given.
+          changes it for the rest of that pass only; it does not skip ahead or go back. A while loop is different:
+          there, the counter is yours, and changing it changes the loop. After a for loop ends, its variable keeps the
+          last value it was given.
         </p>
       </Gap>
       <Slot id="for-loopvar" />

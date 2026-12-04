@@ -1,4 +1,15 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Principle, WideTable } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Picture,
+  Principle,
+  WideTable,
+} from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Tex } from "@/components/maths/tex";
@@ -22,8 +33,8 @@ export default function Body() {
     <>
       <p>
         Here is today&apos;s puzzle. You have 1,000 training examples and you feed them to a model 64 at a time, in{" "}
-        <em>batches</em>. How many full batches can you make, and how many examples are left over at the end? You can
-        do it on paper, but Python has an operator for each half of the answer.
+        <em>batches</em>. How many full batches can you make, and how many examples are left over at the end? You can do
+        it on paper, but Python has an operator for each half of the answer.
       </p>
 
       <h2 className="text-h4">The seven operators</h2>
@@ -33,7 +44,11 @@ export default function Body() {
           <thead>
             <tr className="border-b border-hairline">
               {["Operator", "Does", "Example", "Gives"].map((heading) => (
-                <th key={heading} scope="col" className="py-2 pr-4 font-mono text-mono-label font-normal text-ink-faint uppercase">
+                <th
+                  key={heading}
+                  scope="col"
+                  className="py-2 pr-4 font-mono text-mono-label font-normal text-ink-faint uppercase"
+                >
                   {heading}
                 </th>
               ))}
@@ -51,8 +66,8 @@ export default function Body() {
         </table>
       </WideTable>
       <p>
-        <Code>{"//"}</Code> and <Code>%</Code> answer the batch puzzle. Division of whole numbers has two answers at once:
-        how many times one number goes into another, and what is left. <Code>1000 // 64</Code> is how many full
+        <Code>{"//"}</Code> and <Code>%</Code> answer the batch puzzle. Division of whole numbers has two answers at
+        once: how many times one number goes into another, and what is left. <Code>1000 // 64</Code> is how many full
         batches, and <Code>1000 % 64</Code>, said &ldquo;1000 mod 64&rdquo;, is how many examples are left over. The
         maths lesson on division with remainders proves that these two always fit together as
       </p>
@@ -91,8 +106,8 @@ export default function Body() {
       <p>
         Why does <Code>/</Code> always give a float, even for <Code>6 / 3</Code>? So that the kind of answer never
         depends on the particular numbers. Code written as <Code>total / count</Code> should behave the same way when
-        the division happens to come out exact, or you would get subtle bugs. Python&apos;s built-in{" "}
-        <Code>type</Code> tells you which kind a value is.
+        the division happens to come out exact, or you would get subtle bugs. Python&apos;s built-in <Code>type</Code>{" "}
+        tells you which kind a value is.
       </p>
       <CodeBlock>{`print(type(7))      # <class 'int'>
 print(type(7.0))    # <class 'float'>`}</CodeBlock>
@@ -137,8 +152,8 @@ print(type(7.0))    # <class 'float'>`}</CodeBlock>
         <CodeBlock>{`print(10 - 2 * 3 ** 2)`}</CodeBlock>
         <Answer>
           <p>
-            <Code>-8</Code>. The power goes first: <Code>3 ** 2</Code> is 9. Then the multiplication:{" "}
-            <Code>2 * 9</Code> is 18. Last the subtraction: <Code>10 - 18</Code> is -8.
+            <Code>-8</Code>. The power goes first: <Code>3 ** 2</Code> is 9. Then the multiplication: <Code>2 * 9</Code>{" "}
+            is 18. Last the subtraction: <Code>10 - 18</Code> is -8.
           </p>
         </Answer>
       </Check>
@@ -164,8 +179,8 @@ print(type(7.0))    # <class 'float'>`}</CodeBlock>
       <Example name="Rounding">
         <p>
           A float result often has more digits than you want. The built-in <Code>round(x, n)</Code> rounds{" "}
-          <Code>x</Code> to <Code>n</Code> places after the point: <Code>round(3.14159, 2)</Code> is{" "}
-          <Code>3.14</Code>. With no <Code>n</Code>, it rounds to the nearest int.
+          <Code>x</Code> to <Code>n</Code> places after the point: <Code>round(3.14159, 2)</Code> is <Code>3.14</Code>.
+          With no <Code>n</Code>, it rounds to the nearest int.
         </p>
       </Example>
 
@@ -204,9 +219,9 @@ print(type(7.0))    # <class 'float'>`}</CodeBlock>
           remember them.
         </p>
         <p>
-          <strong className="font-medium">Division with remainders.</strong> <Code>{"//"}</Code> and <Code>%</Code>{" "}
-          come back constantly: splitting data into batches, wrapping around the end of a list, extracting digits, and
-          in the maths lesson on division, where the remainder becomes a tool for proving things.
+          <strong className="font-medium">Division with remainders.</strong> <Code>{"//"}</Code> and <Code>%</Code> come
+          back constantly: splitting data into batches, wrapping around the end of a list, extracting digits, and in the
+          maths lesson on division, where the remainder becomes a tool for proving things.
         </p>
         <p>
           <strong className="font-medium">Exponentials and logarithms.</strong> Powers are the start of exponential

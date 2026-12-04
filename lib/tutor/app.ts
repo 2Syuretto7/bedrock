@@ -58,7 +58,14 @@ function shownPrompt(item: BankItem): string {
 
 function questionMaterial(item: BankItem): QuestionMaterial {
   if (isCode(item)) {
-    return { prompt: shownPrompt(item), kind: "code", key: null, solution: item.solution, starterCode: item.question.starterCode, hints: item.hints };
+    return {
+      prompt: shownPrompt(item),
+      kind: "code",
+      key: null,
+      solution: item.solution,
+      starterCode: item.question.starterCode,
+      hints: item.hints,
+    };
   }
   if (isWritten(item)) {
     const criteria = CRITERIA[item.question.genre];
@@ -168,7 +175,8 @@ async function placeOnCapstone(scope: { capstoneId: string; partId: string }, co
   const now = new Date();
   const [state, progress] = await Promise.all([capstoneState(store, capstone.id, now), loadProgress(store)]);
   if (state.status !== "new" && state.status !== "writing") throw new TutorNotFound();
-  if (state.status === "new" && !capstone.closes.every((id) => !!progress.get(id)?.masteredAt)) throw new TutorNotFound();
+  if (state.status === "new" && !capstone.closes.every((id) => !!progress.get(id)?.masteredAt))
+    throw new TutorNotFound();
   const hints = await capstoneHints(scope);
   const question: QuestionMaterial = isCodePart(part)
     ? {
@@ -184,7 +192,9 @@ async function placeOnCapstone(scope: { capstoneId: string; partId: string }, co
         kind: "written",
         key: null,
         solution: part.solution,
-        rubric: part.answer.rubric.map((r) => `${CRITERIA[part.answer.genre][r.criterion]?.label ?? r.criterion}: ${r.guide}`),
+        rubric: part.answer.rubric.map(
+          (r) => `${CRITERIA[part.answer.genre][r.criterion]?.label ?? r.criterion}: ${r.guide}`,
+        ),
         hints: [],
       };
   return {
@@ -256,6 +266,7 @@ export async function placeTutor(scope: TutorScope, code: string | null = null):
 /** What the learner is told when the tutor cannot answer. */
 export function tutorRefusal(e: unknown): string {
   if (e instanceof AiRefusal) return "The tutor could not answer that. Try asking it another way.";
-  if (e instanceof AiUnavailable || e instanceof AiTruncated) return "The tutor could not be reached just now. Try again in a moment.";
+  if (e instanceof AiUnavailable || e instanceof AiTruncated)
+    return "The tutor could not be reached just now. Try again in a moment.";
   throw e;
 }

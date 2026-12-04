@@ -42,7 +42,10 @@ const templates: Generator[] = [
           "Regrouping three numbers, with the order kept, is the associative law.",
           "Multiplying a sum term by term is the distributive law; read backwards, it takes out a common factor.",
         ][law],
-        hints: ["Does the order change, the grouping change, or does a product spread over a sum?", "Commutative swaps; associative regroups; distributive spreads."],
+        hints: [
+          "Does the order change, the grouping change, or does a product spread over a sum?",
+          "Commutative swaps; associative regroups; distributive spreads.",
+        ],
       };
     },
   },
@@ -58,10 +61,30 @@ const templates: Generator[] = [
       const a = rng.int(5, 99) * (rng.next() < 0.5 ? -1 : 1);
       const forms = [
         { tex: `${a} + \\square = ${a}`, value: 0, check: `${a} - (${a})`, why: "Adding 0 leaves a number unchanged." },
-        { tex: `${a} \\times \\square = ${a}`, value: 1, check: `(${a}) // (${a})`, why: "Multiplying by 1 leaves a number unchanged." },
-        { tex: `${a} + \\square = 0`, value: -a, check: `0 - (${a})`, why: `A number plus its opposite is 0, and the opposite of ${signed(a)} is ${signed(-a)}.` },
-        { tex: `${a} \\times \\square = 0`, value: 0, check: `0 // (${a})`, why: "Only multiplying by 0 makes 0 from a number that is not 0." },
-        { tex: `\\square - ${a < 0 ? `(${a})` : a} = 0`, value: a, check: `0 + (${a})`, why: `Subtracting a number from itself gives 0, so the box is ${signed(a)}.` },
+        {
+          tex: `${a} \\times \\square = ${a}`,
+          value: 1,
+          check: `(${a}) // (${a})`,
+          why: "Multiplying by 1 leaves a number unchanged.",
+        },
+        {
+          tex: `${a} + \\square = 0`,
+          value: -a,
+          check: `0 - (${a})`,
+          why: `A number plus its opposite is 0, and the opposite of ${signed(a)} is ${signed(-a)}.`,
+        },
+        {
+          tex: `${a} \\times \\square = 0`,
+          value: 0,
+          check: `0 // (${a})`,
+          why: "Only multiplying by 0 makes 0 from a number that is not 0.",
+        },
+        {
+          tex: `\\square - ${a < 0 ? `(${a})` : a} = 0`,
+          value: a,
+          check: `0 + (${a})`,
+          why: `Subtracting a number from itself gives 0, so the box is ${signed(a)}.`,
+        },
       ];
       const form = rng.pick(forms);
       return {
@@ -69,7 +92,10 @@ const templates: Generator[] = [
         question: { kind: "number" },
         key: { kind: "number", value: form.value },
         explanation: form.why,
-        hints: ["Which number leaves things unchanged when you add it, and which when you multiply by it?", "Every number has an opposite that adds to it to make 0."],
+        hints: [
+          "Which number leaves things unchanged when you add it, and which when you multiply by it?",
+          "Every number has an opposite that adds to it to make 0.",
+        ],
         check: form.check,
       };
     },
@@ -87,7 +113,11 @@ const templates: Generator[] = [
       const q = rng.int(2, 6);
       const forms = [
         { tex: `${a} - ${b} \\times ${c} + ${d}^2`, py: `${a} - ${b} * ${c} + ${d} ** 2`, value: a - b * c + d * d },
-        { tex: `(${a} - ${b}) \\times ${c} - ${d}^2`, py: `(${a} - ${b}) * ${c} - ${d} ** 2`, value: (a - b) * c - d * d },
+        {
+          tex: `(${a} - ${b}) \\times ${c} - ${d}^2`,
+          py: `(${a} - ${b}) * ${c} - ${d} ** 2`,
+          value: (a - b) * c - d * d,
+        },
         { tex: `${b * q * c} \\div ${b} \\times ${c}`, py: `${b * q * c} // ${b} * ${c}`, value: q * c * c },
         { tex: `-${d}^2 + ${a}`, py: `-${d} ** 2 + ${a}`, value: a - d * d },
         { tex: `(-${d})^2 - ${b} \\times ${c}`, py: `(-${d}) ** 2 - ${b} * ${c}`, value: d * d - b * c },
@@ -118,7 +148,10 @@ const templates: Generator[] = [
       const b = rng.int(2, 9);
       const steps = [
         { tex: `0 = (-${a}) \\times 0`, reason: "Zero times anything is zero" },
-        { tex: `(-${a}) \\times 0 = (-${a}) \\times \\big(${b} + (-${b})\\big)`, reason: "A number plus its opposite is zero" },
+        {
+          tex: `(-${a}) \\times 0 = (-${a}) \\times \\big(${b} + (-${b})\\big)`,
+          reason: "A number plus its opposite is zero",
+        },
         {
           tex: `(-${a}) \\times \\big(${b} + (-${b})\\big) = (-${a}) \\times ${b} + (-${a}) \\times (-${b})`,
           reason: "The distributive law",
@@ -134,7 +167,10 @@ const templates: Generator[] = [
         question: { kind: "choice", options },
         key: { kind: "choice", correct, options: options.length },
         explanation: `The proof writes 0 as (−${a}) × 0, writes that 0 as ${b} + (−${b}), and expands with the distributive law to get 0 = −${a * b} + (−${a}) × (−${b}). The only number that adds to −${a * b} to make 0 is ${a * b}. This step is justified by: ${step.reason.toLowerCase()}.`,
-        hints: ["What changed between the two sides of the step?", "Was a 0 rewritten, or was a product spread over a sum?"],
+        hints: [
+          "What changed between the two sides of the step?",
+          "Was a 0 rewritten, or was a product spread over a sum?",
+        ],
       };
     },
   },
@@ -157,7 +193,10 @@ const more: Generator[] = [
       const b = round + off;
       return number(`Work out $${a} \\times ${b}$ in your head.`, a * b, {
         explanation: `${b} = ${round} ${off < 0 ? "−" : "+"} ${Math.abs(off)}, so by the distributive law ${a} × ${b} = ${a * round} ${off < 0 ? "−" : "+"} ${a * Math.abs(off)} = ${a * b}.`,
-        hints: [`Write ${b} as ${round} ${off < 0 ? "−" : "+"} ${Math.abs(off)}.`, "Multiply each part, then add or subtract."],
+        hints: [
+          `Write ${b} as ${round} ${off < 0 ? "−" : "+"} ${Math.abs(off)}.`,
+          "Multiply each part, then add or subtract.",
+        ],
         check: `${a} * ${b}`,
       });
     },
@@ -210,11 +249,15 @@ const more: Generator[] = [
       const round = rng.pick([10, 100, 1000]);
       const b = rng.int(1, round - 1);
       const c = round - b;
-      return number(`Work out $${a} \\times ${b} + ${a} \\times ${c}$ without multiplying either product out.`, a * round, {
-        explanation: `Read the distributive law backwards: ${a} × ${b} + ${a} × ${c} = ${a} × (${b} + ${c}) = ${a} × ${round} = ${a * round}.`,
-        hints: ["Both products share a factor.", "What do the other two numbers add up to?"],
-        check: `${a} * ${b} + ${a} * ${c}`,
-      });
+      return number(
+        `Work out $${a} \\times ${b} + ${a} \\times ${c}$ without multiplying either product out.`,
+        a * round,
+        {
+          explanation: `Read the distributive law backwards: ${a} × ${b} + ${a} × ${c} = ${a} × (${b} + ${c}) = ${a} × ${round} = ${a * round}.`,
+          hints: ["Both products share a factor.", "What do the other two numbers add up to?"],
+          check: `${a} * ${b} + ${a} * ${c}`,
+        },
+      );
     },
   }),
   short({
@@ -237,7 +280,12 @@ const more: Generator[] = [
         explanation: minus
           ? `Expand each bracket, keeping the minus sign with the second: ${a}${v} + ${a * b} − ${c}${v} + ${c * d}. Then collect the ${v} terms and the numbers.`
           : `Expand each bracket: ${a}${v} + ${a * b} + ${c}${v} − ${c * d}. Then collect the ${v} terms and the numbers.`,
-        hints: ["Expand each bracket on its own first.", minus ? `The minus in front of ${c} multiplies both terms in its bracket.` : `Then add the ${v} terms together, and the numbers together.`],
+        hints: [
+          "Expand each bracket on its own first.",
+          minus
+            ? `The minus in front of ${c} multiplies both terms in its bracket.`
+            : `Then add the ${v} terms together, and the numbers together.`,
+        ],
         check: minus ? `${a} * (${v} + ${b}) - ${c} * (${v} - ${d})` : `${a} * (${v} + ${b}) + ${c} * (${v} - ${d})`,
       });
     },
@@ -251,11 +299,15 @@ const more: Generator[] = [
       const a = rng.int(20, 60);
       const b = rng.int(5, 19);
       const c = rng.int(2, 9);
-      return number(`Work out $${a} - (${b} - ${c})$ and $(${a} - ${b}) - ${c}$. How much bigger is the first than the second?`, 2 * c, {
-        explanation: `${a} − (${b} − ${c}) = ${a} − ${b - c} = ${a - b + c}, while (${a} − ${b}) − ${c} = ${a - b - c}. The difference is ${2 * c}: subtraction is not associative, so the grouping changes the answer.`,
-        hints: ["Work out each one, brackets first.", "Then subtract the second answer from the first."],
-        check: `(${a} - (${b} - ${c})) - ((${a} - ${b}) - ${c})`,
-      });
+      return number(
+        `Work out $${a} - (${b} - ${c})$ and $(${a} - ${b}) - ${c}$. How much bigger is the first than the second?`,
+        2 * c,
+        {
+          explanation: `${a} − (${b} − ${c}) = ${a} − ${b - c} = ${a - b + c}, while (${a} − ${b}) − ${c} = ${a - b - c}. The difference is ${2 * c}: subtraction is not associative, so the grouping changes the answer.`,
+          hints: ["Work out each one, brackets first.", "Then subtract the second answer from the first."],
+          check: `(${a} - (${b} - ${c})) - ((${a} - ${b}) - ${c})`,
+        },
+      );
     },
   }),
   short({
@@ -330,7 +382,10 @@ const more: Generator[] = [
       const b = nz(rng, -30, 30);
       return number(`Find the number $x$ that makes $x + ${br(a)} + ${br(b)} = ${b}$ true.`, -a, {
         explanation: `x + ${signed(a)} + ${signed(b)} = ${signed(b)} means x + ${signed(a)} adds nothing, so x + ${signed(a)} = 0. The only number that adds to ${signed(a)} to make 0 is its opposite, ${signed(-a)}.`,
-        hints: ["What must x + the first number be, for the total to stay at the last number?", "Every number has exactly one opposite."],
+        hints: [
+          "What must x + the first number be, for the total to stay at the last number?",
+          "Every number has exactly one opposite.",
+        ],
         check: `-(${a})`,
       });
     },
@@ -359,17 +414,45 @@ const more: Generator[] = [
       const a = rng.int(2, 99);
       const b = rng.int(2, 99);
       const forms = [
-        { tex: `\\square \\times ${a} = -${a}`, value: -1, check: `-${a} // ${a}`, why: `Multiplying by −1 gives the opposite, so the box is −1.` },
-        { tex: `${a} \\times \\square \\times ${b} = ${a} \\times ${b}`, value: 1, check: `(${a} * ${b}) // (${a} * ${b})`, why: "Multiplying by 1 changes nothing, so the box is 1." },
-        { tex: `(${a} - ${b}) \\times \\square = 0`, value: 0, check: `0 // (${a} - ${b})`, why: `${a} − ${b} is not 0, so only multiplying by 0 makes 0.` },
-        { tex: `${a} + \\square - ${a} = ${b}`, value: b, check: `${b} - ${a} + ${a}`, why: `${a} and −${a} cancel, so the box must be ${b}.` },
-        { tex: `-(-${a}) + \\square = 0`, value: -a, check: `-(-(-${a}))`, why: `−(−${a}) is ${a}, and its opposite is −${a}.` },
+        {
+          tex: `\\square \\times ${a} = -${a}`,
+          value: -1,
+          check: `-${a} // ${a}`,
+          why: `Multiplying by −1 gives the opposite, so the box is −1.`,
+        },
+        {
+          tex: `${a} \\times \\square \\times ${b} = ${a} \\times ${b}`,
+          value: 1,
+          check: `(${a} * ${b}) // (${a} * ${b})`,
+          why: "Multiplying by 1 changes nothing, so the box is 1.",
+        },
+        {
+          tex: `(${a} - ${b}) \\times \\square = 0`,
+          value: 0,
+          check: `0 // (${a} - ${b})`,
+          why: `${a} − ${b} is not 0, so only multiplying by 0 makes 0.`,
+        },
+        {
+          tex: `${a} + \\square - ${a} = ${b}`,
+          value: b,
+          check: `${b} - ${a} + ${a}`,
+          why: `${a} and −${a} cancel, so the box must be ${b}.`,
+        },
+        {
+          tex: `-(-${a}) + \\square = 0`,
+          value: -a,
+          check: `-(-(-${a}))`,
+          why: `−(−${a}) is ${a}, and its opposite is −${a}.`,
+        },
       ];
       if (a === b) forms.splice(2, 1);
       const form = rng.pick(forms);
       return number(`What number goes in the box? $${form.tex}$`, form.value, {
         explanation: form.why,
-        hints: ["Which numbers change nothing when you add them or multiply by them?", "Every number has an opposite that adds to it to make 0."],
+        hints: [
+          "Which numbers change nothing when you add them or multiply by them?",
+          "Every number has an opposite that adds to it to make 0.",
+        ],
         check: form.check,
       });
     },
@@ -382,11 +465,28 @@ const more: Generator[] = [
     version: "2",
     make(rng) {
       const a = rng.int(2, 99);
-      const proofLines = ["0 = 0 + 0", `${a} \\times 0 = ${a} \\times (0 + 0)`, `${a} \\times (0 + 0) = ${a} \\times 0 + ${a} \\times 0`, `0 = ${a} \\times 0`];
+      const proofLines = [
+        "0 = 0 + 0",
+        `${a} \\times 0 = ${a} \\times (0 + 0)`,
+        `${a} \\times (0 + 0) = ${a} \\times 0 + ${a} \\times 0`,
+        `0 = ${a} \\times 0`,
+      ];
       const asked = rng.pick([
-        { law: "the fact that adding 0 changes nothing", line: 1, why: "Line 1 says 0 = 0 + 0, which holds because adding 0 to a number changes nothing. Line 2 then uses line 1 to rewrite the 0." },
-        { law: "the distributive law", line: 3, why: `Line 3 multiplies ${a} by the sum 0 + 0 and splits it into two products, ${a} × 0 + ${a} × 0: that is the distributive law, a(b + c) = ab + ac.` },
-        { law: "the fact that every number has an opposite", line: 4, why: `Line 4 adds the opposite of ${a} × 0 to both sides of line 3. A number plus its opposite is 0, so one side becomes 0 and the other ${a} × 0.` },
+        {
+          law: "the fact that adding 0 changes nothing",
+          line: 1,
+          why: "Line 1 says 0 = 0 + 0, which holds because adding 0 to a number changes nothing. Line 2 then uses line 1 to rewrite the 0.",
+        },
+        {
+          law: "the distributive law",
+          line: 3,
+          why: `Line 3 multiplies ${a} by the sum 0 + 0 and splits it into two products, ${a} × 0 + ${a} × 0: that is the distributive law, a(b + c) = ab + ac.`,
+        },
+        {
+          law: "the fact that every number has an opposite",
+          line: 4,
+          why: `Line 4 adds the opposite of ${a} × 0 to both sides of line 3. A number plus its opposite is 0, so one side becomes 0 and the other ${a} × 0.`,
+        },
       ]);
       const listed = proofLines.map((tex, i) => `${i + 1}. $${tex}$`).join("\n");
       return number(
@@ -395,7 +495,10 @@ const more: Generator[] = [
         {
           check: String(asked.line),
           explanation: asked.why,
-          hints: ["Compare each line with the one before it: what changed?", "Was a 0 rewritten, a product split over a sum, or something cancelled?"],
+          hints: [
+            "Compare each line with the one before it: what changed?",
+            "Was a 0 rewritten, a product split over a sum, or something cancelled?",
+          ],
         },
       );
     },
@@ -423,7 +526,10 @@ const more: Generator[] = [
       const [a, b, c] = [nz(rng, -40, 40), nz(rng, -40, 40), nz(rng, -40, 40)];
       return number(`Add together: $${a}$, its opposite, $${b}$, and the opposite of $${c}$.`, b - c, {
         explanation: `${signed(a)} and its opposite add to 0. The opposite of ${signed(c)} is ${signed(-c)}. So the total is ${signed(b)} + ${-c < 0 ? `(${signed(-c)})` : -c} = ${signed(b - c)}.`,
-        hints: ["What do a number and its opposite add to?", "Write down the opposite of the last number before adding."],
+        hints: [
+          "What do a number and its opposite add to?",
+          "Write down the opposite of the last number before adding.",
+        ],
         check: `${a} + (-(${a})) + ${br(b)} + (-(${c}))`,
       });
     },
@@ -517,11 +623,18 @@ const more: Generator[] = [
       const [a, b, c, d] = [rng.int(2, 9), rng.int(2, 9), rng.int(3, 12), rng.int(1, 9)];
       const options = [a + b * c - d, (a + b) * c - d, a + b * (c - d)];
       const best = Math.max(...options);
-      return number(`Add one pair of brackets to $${a} + ${b} \\times ${c} - ${d}$ to make its value as large as possible. What is that value?`, best, {
-        explanation: `Without brackets it is ${options[0]}. Brackets round ${a} + ${b} give ${options[1]}, and round ${c} − ${d} give ${options[2]}. Any other place changes nothing, so the largest is ${best}.`,
-        hints: ["Where can brackets change the order things are done in?", "Work out each possible placing and compare."],
-        check: `max(${a} + ${b} * ${c} - ${d}, (${a} + ${b}) * ${c} - ${d}, ${a} + ${b} * (${c} - ${d}))`,
-      });
+      return number(
+        `Add one pair of brackets to $${a} + ${b} \\times ${c} - ${d}$ to make its value as large as possible. What is that value?`,
+        best,
+        {
+          explanation: `Without brackets it is ${options[0]}. Brackets round ${a} + ${b} give ${options[1]}, and round ${c} − ${d} give ${options[2]}. Any other place changes nothing, so the largest is ${best}.`,
+          hints: [
+            "Where can brackets change the order things are done in?",
+            "Work out each possible placing and compare.",
+          ],
+          check: `max(${a} + ${b} * ${c} - ${d}, (${a} + ${b}) * ${c} - ${d}, ${a} + ${b} * (${c} - ${d}))`,
+        },
+      );
     },
   }),
   short({
@@ -581,11 +694,15 @@ const more: Generator[] = [
     slot: "laws-which-law",
     make(rng) {
       const [a, b] = [rng.int(2, 12), rng.int(2, 12)];
-      return number(`A proof reaches $0 = -${a * b} + (-${a}) \\times (-${b})$. So $(-${a}) \\times (-${b})$ is the number that adds to $-${a * b}$ to make 0. What number is it?`, a * b, {
-        explanation: `The only number that adds to −${a * b} to make 0 is its opposite, ${a * b}. So (−${a}) × (−${b}) = ${a * b}.`,
-        hints: ["Which number adds to a number to make 0?", `What is the opposite of −${a * b}?`],
-        check: `(-${a}) * (-${b})`,
-      });
+      return number(
+        `A proof reaches $0 = -${a * b} + (-${a}) \\times (-${b})$. So $(-${a}) \\times (-${b})$ is the number that adds to $-${a * b}$ to make 0. What number is it?`,
+        a * b,
+        {
+          explanation: `The only number that adds to −${a * b} to make 0 is its opposite, ${a * b}. So (−${a}) × (−${b}) = ${a * b}.`,
+          hints: ["Which number adds to a number to make 0?", `What is the opposite of −${a * b}?`],
+          check: `(-${a}) * (-${b})`,
+        },
+      );
     },
   }),
   quick({
@@ -661,14 +778,26 @@ const more: Generator[] = [
         `0 = -${a} + (-${a}) \\times (-1)`,
       ];
       const at = rng.int(0, 2);
-      return choice(rng, `A proof that $(-${a}) \\times (-1) = ${a}$ has just written $${lines[at]}$. Which line comes next?`, `$${lines[at + 1]}$`, lines.filter((_, i) => i !== at + 1 && i !== at).map((l) => `$${l}$`).concat([`$0 = ${a} + (-${a}) \\times (-1)$`]), {
-        explanation: [
-          "Next, 0 is written as 1 + (−1), a number plus its opposite.",
-          "Next, the distributive law splits the product over the sum.",
-          `Next, multiplying by 1 changes nothing, so (−${a}) × 1 is −${a}.`,
-        ][at],
-        hints: ["Each line makes one small change to the line before.", "The order is: write 0 as a sum, spread the product, then tidy up."],
-      });
+      return choice(
+        rng,
+        `A proof that $(-${a}) \\times (-1) = ${a}$ has just written $${lines[at]}$. Which line comes next?`,
+        `$${lines[at + 1]}$`,
+        lines
+          .filter((_, i) => i !== at + 1 && i !== at)
+          .map((l) => `$${l}$`)
+          .concat([`$0 = ${a} + (-${a}) \\times (-1)$`]),
+        {
+          explanation: [
+            "Next, 0 is written as 1 + (−1), a number plus its opposite.",
+            "Next, the distributive law splits the product over the sum.",
+            `Next, multiplying by 1 changes nothing, so (−${a}) × 1 is −${a}.`,
+          ][at],
+          hints: [
+            "Each line makes one small change to the line before.",
+            "The order is: write 0 as a sum, spread the product, then tidy up.",
+          ],
+        },
+      );
     },
   }),
   short({
@@ -678,11 +807,15 @@ const more: Generator[] = [
     slot: "laws-which-law",
     make(rng) {
       const [x, a, b] = [nz(rng, -40, 40), rng.int(2, 60), rng.pick([2, 3, 4, 5, -2, -3])];
-      return number(`Start with a number. Add ${a}, multiply by 1, add $-${a}$, multiply by $${b}$, then add 0. The result is $${x * b}$. What was the number you started with?`, x, {
-        explanation: `Adding ${a} and then −${a} adds 0 overall, and multiplying by 1 or adding 0 changes nothing. So the only real step is multiplying by ${b}, and ${x * b} ÷ ${b} = ${x}.`,
-        hints: ["Cross out every step that changes nothing.", "Which step is left, and how do you undo it?"],
-        check: `${x * b} / ${br(b)}`,
-      });
+      return number(
+        `Start with a number. Add ${a}, multiply by 1, add $-${a}$, multiply by $${b}$, then add 0. The result is $${x * b}$. What was the number you started with?`,
+        x,
+        {
+          explanation: `Adding ${a} and then −${a} adds 0 overall, and multiplying by 1 or adding 0 changes nothing. So the only real step is multiplying by ${b}, and ${x * b} ÷ ${b} = ${x}.`,
+          hints: ["Cross out every step that changes nothing.", "Which step is left, and how do you undo it?"],
+          check: `${x * b} / ${br(b)}`,
+        },
+      );
     },
   }),
   short({
@@ -692,11 +825,15 @@ const more: Generator[] = [
     slot: "laws-which-law",
     make(rng) {
       const [a, b, c] = [rng.int(2, 9), rng.int(1, 20), rng.int(1, 20)];
-      return number(`The distributive law turns $(-${a}) \\times (${b} - ${c})$ into $(-${a}) \\times ${b} + (-${a}) \\times (-${c})$. Work out the value.`, -a * (b - c), {
-        explanation: `(−${a}) × ${b} = −${a * b}, and (−${a}) × (−${c}) = ${a * c}, since a minus times a minus is a plus. So the value is −${a * b} + ${a * c} = ${signed(-a * (b - c))}, the same as (−${a}) × ${signed(b - c)}.`,
-        hints: ["Work out each product separately.", "What sign does a minus times a minus give?"],
-        check: `(-${a}) * ${b} + (-${a}) * (-${c})`,
-      });
+      return number(
+        `The distributive law turns $(-${a}) \\times (${b} - ${c})$ into $(-${a}) \\times ${b} + (-${a}) \\times (-${c})$. Work out the value.`,
+        -a * (b - c),
+        {
+          explanation: `(−${a}) × ${b} = −${a * b}, and (−${a}) × (−${c}) = ${a * c}, since a minus times a minus is a plus. So the value is −${a * b} + ${a * c} = ${signed(-a * (b - c))}, the same as (−${a}) × ${signed(b - c)}.`,
+          hints: ["Work out each product separately.", "What sign does a minus times a minus give?"],
+          check: `(-${a}) * ${b} + (-${a}) * (-${c})`,
+        },
+      );
     },
   }),
   short({
@@ -707,11 +844,15 @@ const more: Generator[] = [
     difficulty: 1,
     make(rng) {
       const [a, b] = [rng.int(2, 9), rng.int(2, 9)];
-      return number(`Suppose, against the rule, that $(-${a}) \\times (-${b})$ were $-${a * b}$. Then the distributive law would make $(-${a}) \\times \\big(${b} + (-${b})\\big) = (-${a}) \\times ${b} + (-${a}) \\times (-${b})$ equal what? (The left side is really 0.)`, -2 * a * b, {
-        explanation: `With that supposed rule, (−${a}) × ${b} + (−${a}) × (−${b}) would be −${a * b} + (−${a * b}) = −${2 * a * b}. But the left side is (−${a}) × 0 = 0, and 0 is not −${2 * a * b}. So the supposed rule breaks the distributive law, and (−${a}) × (−${b}) must be ${a * b}.`,
-        hints: ["Use the supposed value for the second product.", "Add the two products."],
-        check: `(-${a}) * ${b} + (-${a * b})`,
-      });
+      return number(
+        `Suppose, against the rule, that $(-${a}) \\times (-${b})$ were $-${a * b}$. Then the distributive law would make $(-${a}) \\times \\big(${b} + (-${b})\\big) = (-${a}) \\times ${b} + (-${a}) \\times (-${b})$ equal what? (The left side is really 0.)`,
+        -2 * a * b,
+        {
+          explanation: `With that supposed rule, (−${a}) × ${b} + (−${a}) × (−${b}) would be −${a * b} + (−${a * b}) = −${2 * a * b}. But the left side is (−${a}) × 0 = 0, and 0 is not −${2 * a * b}. So the supposed rule breaks the distributive law, and (−${a}) × (−${b}) must be ${a * b}.`,
+          hints: ["Use the supposed value for the second product.", "Add the two products."],
+          check: `(-${a}) * ${b} + (-${a * b})`,
+        },
+      );
     },
   }),
   short({

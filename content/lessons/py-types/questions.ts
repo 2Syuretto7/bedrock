@@ -26,8 +26,13 @@ print(type(Fraction(7, 2)))
 <class 'str'> <class 'bool'>
 <class 'fractions.Fraction'>`,
     },
-    wrong: ["<class 'int'> <class 'int'>\n<class 'str'> <class 'bool'>\n<class 'fractions.Fraction'>", "<class 'int'> <class 'float'>\n<class 'int'> <class 'bool'>\n<class 'fractions.Fraction'>", "<class 'int'> <class 'float'>\n<class 'str'> <class 'bool'>\n<class 'float'>"],
-    explanation: "7 is an int and 7.0 a float. Anything in quotes is a str, and a comparison gives a bool. Fraction is a type too, and its full name includes the module it comes from.",
+    wrong: [
+      "<class 'int'> <class 'int'>\n<class 'str'> <class 'bool'>\n<class 'fractions.Fraction'>",
+      "<class 'int'> <class 'float'>\n<class 'int'> <class 'bool'>\n<class 'fractions.Fraction'>",
+      "<class 'int'> <class 'float'>\n<class 'str'> <class 'bool'>\n<class 'float'>",
+    ],
+    explanation:
+      "7 is an int and 7.0 a float. Anything in quotes is a str, and a comparison gives a bool. Fraction is a type too, and its full name includes the module it comes from.",
     hints: ["Quotes make a str whatever is inside.", "What type does a comparison give?"],
   }),
   written({
@@ -52,7 +57,8 @@ print(type(x))
 <class 'str'>`,
     },
     wrong: ["<class 'int'>\n<class 'int'>", "int\nstr", "5\nfive"],
-    explanation: "Types belong to values, not to names. x first refers to the int 5, then to the str five, and type reports the type of whatever x refers to at that moment.",
+    explanation:
+      "Types belong to values, not to names. x first refers to the int 5, then to the str five, and type reports the type of whatever x refers to at that moment.",
     hints: ["What does x refer to when each type is asked for?"],
   }),
   written({
@@ -76,7 +82,8 @@ print(isinstance("3", str))
 True
 True`,
     },
-    explanation: "3 is an int, but 3.0 is a float, even though it is a whole number. A bool is a kind of int, so isinstance(True, int) is True. Anything in quotes is a str.",
+    explanation:
+      "3 is an int, but 3.0 is a float, even though it is a whole number. A bool is a kind of int, so isinstance(True, int) is True. Anything in quotes is a str.",
     hints: ["Is 3.0 an int or a float?", "A bool is a kind of int."],
   }),
   written({
@@ -101,7 +108,8 @@ print(math.isclose(ratio, 0.3) and isinstance(ratio, float))
       expected: `<class 'float'> False
 True`,
     },
-    explanation: "0.1 * 3 is the float 0.30000000000000004, so == 0.3 is False. It is within a billionth of 0.3, so isclose is True, and it is a float, so the and is True.",
+    explanation:
+      "0.1 * 3 is the float 0.30000000000000004, so == 0.3 is False. It is within a billionth of 0.3, so isclose is True, and it is a float, so the and is True.",
     hints: ["What is 0.1 * 3 exactly, as a float?", "isclose allows a billionth of difference."],
   }),
   written({
@@ -124,7 +132,8 @@ print(result)
 None`,
     },
     wrong: ["hi\nhi", "hi", "None"],
-    explanation: "print shows hi, then gives back None, because it has no result to give. So result is None, and printing it shows None.",
+    explanation:
+      "print shows hi, then gives back None, because it has no result to give. So result is None, and printing it shows None.",
     hints: ["What does print show?", "What does print give back?"],
   }),
   written({
@@ -149,7 +158,8 @@ print(shout.lower())
 `,
     },
     key: { kind: "choice", correct: 1, options: 4 },
-    explanation: "print shows ADA, but gives back None, so shout is None. None has no lower method, so Python stops with AttributeError: 'NoneType' object has no attribute 'lower'.",
+    explanation:
+      "print shows ADA, but gives back None, so shout is None. None has no lower method, so Python stops with AttributeError: 'NoneType' object has no attribute 'lower'.",
     hints: ["What is shout after the second line?", "Does None have a lower method?"],
     run: "error",
   }),
@@ -169,7 +179,8 @@ print(best is None, best == 0)
 `,
     },
     key: { kind: "output", expected: "True False" },
-    explanation: "best is None, so best is None is True. None means no value, which is not the same as the number 0, so best == 0 is False.",
+    explanation:
+      "best is None, so best is None is True. None means no value, which is not the same as the number 0, so best == 0 is False.",
     hints: ["Is no value the same as zero?"],
   }),
   written({
@@ -193,8 +204,13 @@ print(bool(None), bool(0.0))
 False True True
 False False`,
     },
-    wrong: ["False True False\nFalse True True\nFalse False", "False True True\nFalse False True\nFalse False", "False True True\nFalse True False\nFalse False"],
-    explanation: "Zero, the empty string and None count as false; every other number and every non-empty string counts as true. A space is a character, so \" \" is not empty, and \"0\" is text holding one character.",
+    wrong: [
+      "False True False\nFalse True True\nFalse False",
+      "False True True\nFalse False True\nFalse False",
+      "False True True\nFalse True False\nFalse False",
+    ],
+    explanation:
+      'Zero, the empty string and None count as false; every other number and every non-empty string counts as true. A space is a character, so " " is not empty, and "0" is text holding one character.',
     hints: ["Only zero and empty values are falsy.", "Is a string holding a space empty?"],
   }),
   written({
@@ -218,7 +234,8 @@ print(count or 10)
       expected: `Anonymous
 10`,
     },
-    explanation: "or gives back its left side if that counts as true, and otherwise its right side. The empty name counts as false, so Anonymous is used. But 0 counts as false too, so count or 10 gives 10, even though 0 might be a perfectly good count.",
+    explanation:
+      "or gives back its left side if that counts as true, and otherwise its right side. The empty name counts as false, so Anonymous is used. But 0 counts as false too, so count or 10 gives 10, even though 0 might be a perfectly good count.",
     hints: ["Is the empty string truthy?", "Is 0 truthy?"],
   }),
   written({
@@ -227,7 +244,8 @@ print(count or 10)
     mode: "reasoning",
     difficulty: 0,
     slot: "ty-fix-print",
-    prompt: "This program crashes on its last line. Read the error, then fix it so `clean` holds the tidy title and the program prints it and its length.",
+    prompt:
+      "This program crashes on its last line. Read the error, then fix it so `clean` holds the tidy title and the program prints it and its length.",
     question: {
       kind: "code",
       fileName: "title.py",
@@ -250,10 +268,7 @@ clean = title.strip()
 print(clean)
 print(len(clean))
 `,
-    hints: [
-      "What does print give back?",
-      "Store the stripped title first, then print it and its length.",
-    ],
+    hints: ["What does print give back?", "Store the stripped title first, then print it and its length."],
   }),
   written({
     id: "ty-write-default",
@@ -261,7 +276,8 @@ print(len(clean))
     mode: "reasoning",
     difficulty: 0,
     slot: "ty-fix-print",
-    prompt: "Set `shown` to the nickname, or to the full name when the nickname is empty, in one line with `or`. Then print `Signed in as Ada Lovelace` from it.",
+    prompt:
+      "Set `shown` to the nickname, or to the full name when the nickname is empty, in one line with `or`. Then print `Signed in as Ada Lovelace` from it.",
     question: {
       kind: "code",
       fileName: "signed_in.py",
@@ -287,10 +303,7 @@ full_name = "Ada Lovelace"
 shown = nickname or full_name
 print(f"Signed in as {shown}")
 `,
-    hints: [
-      "Empty text is falsy.",
-      "a or b gives a when a is truthy, and b otherwise.",
-    ],
+    hints: ["Empty text is falsy.", "a or b gives a when a is truthy, and b otherwise."],
   }),
   written({
     id: "ty-write-convert",
@@ -298,7 +311,8 @@ print(f"Signed in as {shown}")
     mode: "reasoning",
     difficulty: 0.5,
     slot: "ty-fix-print",
-    prompt: "Set `looks_whole` to whether the text is all digits, and `value` to the text as an int. Then print `2048 is an int: True`, using `isinstance` for the last word.",
+    prompt:
+      "Set `looks_whole` to whether the text is all digits, and `value` to the text as an int. Then print `2048 is an int: True`, using `isinstance` for the last word.",
     question: {
       kind: "code",
       fileName: "convert.py",

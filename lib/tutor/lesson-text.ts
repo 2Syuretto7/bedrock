@@ -50,7 +50,10 @@ const SLOT_NOTE = "(Practice questions on the ideas so far sit here.)";
 
 /** The lesson's text with what sits at each slot: the learner's questions there, or a note that questions sit there. */
 export function lessonTextWith(text: LessonText, at: (slot: string) => string | null): string {
-  return text.marked.replace(new RegExp(`${MARK}([^${MARK}]+)${MARK}`, "g"), (_, slot: string) => at(slot) ?? SLOT_NOTE);
+  return text.marked.replace(
+    new RegExp(`${MARK}([^${MARK}]+)${MARK}`, "g"),
+    (_, slot: string) => at(slot) ?? SLOT_NOTE,
+  );
 }
 
 type Props = Record<string, unknown> & { children?: ReactNode };

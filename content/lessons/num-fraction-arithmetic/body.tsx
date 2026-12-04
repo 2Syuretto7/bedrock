@@ -1,4 +1,15 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Proof, Theorem } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Picture,
+  Proof,
+  Theorem,
+} from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
@@ -131,7 +142,11 @@ export default function Body() {
           <Tex>{"6 \\div 2 = 60 \\div 20"}</Tex>. Multiply both by <Tex>{"\\tfrac{d}{c}"}</Tex>, and the number you
           divide by becomes 1:
         </p>
-        <TexBlock>{"\\frac{a}{b} \\div \\frac{c}{d} = \\left(\\frac{a}{b} \\times \\frac{d}{c}\\right) \\div \\left(\\frac{c}{d} \\times \\frac{d}{c}\\right) = \\left(\\frac{a}{b} \\times \\frac{d}{c}\\right) \\div 1"}</TexBlock>
+        <TexBlock>
+          {
+            "\\frac{a}{b} \\div \\frac{c}{d} = \\left(\\frac{a}{b} \\times \\frac{d}{c}\\right) \\div \\left(\\frac{c}{d} \\times \\frac{d}{c}\\right) = \\left(\\frac{a}{b} \\times \\frac{d}{c}\\right) \\div 1"
+          }
+        </TexBlock>
         <p>Dividing by 1 changes nothing, and what is left is the rule.</p>
       </Proof>
       <Slot id="fa-divide" />
@@ -147,8 +162,8 @@ export default function Body() {
         </p>
         <Answer>
           <p>
-            10 pieces. <Tex>{"2\\tfrac{1}{2} \\div \\tfrac{1}{4} = \\tfrac{5}{2} \\times 4 = 10"}</Tex>: four
-            quarters in each whole metre, and two more in the half.
+            10 pieces. <Tex>{"2\\tfrac{1}{2} \\div \\tfrac{1}{4} = \\tfrac{5}{2} \\times 4 = 10"}</Tex>: four quarters
+            in each whole metre, and two more in the half.
           </p>
         </Answer>
       </Check>

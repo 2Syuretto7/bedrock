@@ -35,8 +35,7 @@ const scopeSchema = z.discriminatedUnion("kind", [
 ]);
 
 export type LoadedThread =
-  | { ok: true; messages: ThreadMessage[]; notice: string | null }
-  | { ok: false; message: string };
+  { ok: true; messages: ThreadMessage[]; notice: string | null } | { ok: false; message: string };
 
 export async function loadTutorThread(raw: unknown): Promise<LoadedThread> {
   await requireSession();
@@ -44,7 +43,8 @@ export async function loadTutorThread(raw: unknown): Promise<LoadedThread> {
   if (!scope.success) return { ok: false, message: "No such conversation." };
   if (scope.data.kind === "capstone") {
     const { partId } = scope.data;
-    if (!openCapstone(scope.data.capstoneId)?.parts.some((p) => p.id === partId)) return { ok: false, message: "No such conversation." };
+    if (!openCapstone(scope.data.capstoneId)?.parts.some((p) => p.id === partId))
+      return { ok: false, message: "No such conversation." };
     return thread(scope.data);
   }
   const lesson = lessonSpec(scope.data.lessonId);
@@ -76,12 +76,19 @@ export async function showWorkedExample(
   instanceId: unknown,
 ): Promise<{ ok: true; message: ThreadMessage } | { ok: false; message: string }> {
   await requireSession();
-  if (typeof instanceId !== "string" || !/^\d{1,15}$/.test(instanceId)) return { ok: false, message: "No such question." };
+  if (typeof instanceId !== "string" || !/^\d{1,15}$/.test(instanceId))
+    return { ok: false, message: "No such question." };
   try {
     const example = await workedExample(instanceId);
     return {
       ok: true,
-      message: { id: example.id, role: "tutor", kind: "worked_example", html: renderMarkdown(example.content), hintLevel: null },
+      message: {
+        id: example.id,
+        role: "tutor",
+        kind: "worked_example",
+        html: renderMarkdown(example.content),
+        hintLevel: null,
+      },
     };
   } catch (e) {
     if (e instanceof NotAllowed || e instanceof NotFound) return { ok: false, message: e.message };

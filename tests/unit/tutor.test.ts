@@ -211,7 +211,10 @@ describe("the code half of the leak guard", () => {
     const error = { answer: { kind: "word" as const, expected: "ZeroDivisionError" }, solution: "x" };
     expect(codeLeak("It stops with a ZeroDivisionError.", error)).toMatch(/states the answer ZeroDivisionError/);
     expect(codeLeak("What is len([])?", error)).toBeNull();
-    const law = { answer: { kind: "word" as const, expected: "distributive law", accept: ["distributive"] }, solution: "x" };
+    const law = {
+      answer: { kind: "word" as const, expected: "distributive law", accept: ["distributive"] },
+      solution: "x",
+    };
     expect(codeLeak("This is the distributive one.", law)).toMatch(/states the answer/);
     expect(codeLeak("Which law splits a product over a sum?", law)).toBeNull();
   });
@@ -233,7 +236,11 @@ describe("the code half of the leak guard", () => {
   });
 
   it("catches any line of a proof's reference proof the question does not state", () => {
-    const solution = ["Suppose $n = 2k + 1$.", "Then $n^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1$.", "So $n^2$ is odd."].join("\n");
+    const solution = [
+      "Suppose $n = 2k + 1$.",
+      "Then $n^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1$.",
+      "So $n^2$ is odd.",
+    ].join("\n");
     const k = { answer: null, solution, proof: true };
     const prompt = "Prove that if $n$ is odd, then $n^2$ is odd. Suppose $n = 2k + 1$.";
     // A quote need not keep the line's full stop.
@@ -296,7 +303,10 @@ describe("a tutor turn", () => {
     const modes: string[] = [];
     const r = await tutorTurn(
       { client, meter },
-      input({ kind: "lesson", lesson: { title: lesson.title, body: "The lesson text." } }, "Why is x = x + 1 not an equation?"),
+      input(
+        { kind: "lesson", lesson: { title: lesson.title, body: "The lesson text." } },
+        "Why is x = x + 1 not an equation?",
+      ),
       { onText: (t) => pieces.push(t), onMode: (m) => modes.push(m) },
     );
     expect(r).toMatchObject({ intent: "lesson_theory", mode: "open", reply: text, hintLevel: null });
@@ -336,10 +346,14 @@ describe("a tutor turn", () => {
     const { client, seen } = replayClient([intent("current_question"), reply(hold), judged(0)]);
     const texts: string[] = [];
     const modes: string[] = [];
-    const r = await tutorTurn({ client, meter: memoryMeter().meter }, input(questionContext({ ladder: solidLadder }), "Can you help?"), {
-      onText: (t) => texts.push(t),
-      onMode: (m) => modes.push(m),
-    });
+    const r = await tutorTurn(
+      { client, meter: memoryMeter().meter },
+      input(questionContext({ ladder: solidLadder }), "Can you help?"),
+      {
+        onText: (t) => texts.push(t),
+        onMode: (m) => modes.push(m),
+      },
+    );
     expect(r).toMatchObject({ mode: "hint", hintLevel: 0, leakCheck: "passed", reply: hold });
     expect(modes).toEqual(["hint"]);
     // A hint is shown whole, and only after the guard passed it.
@@ -444,7 +458,10 @@ describe("a tutor turn", () => {
 
   it("opens up once the question is solved, with no guard", async () => {
     const { client, seen } = replayClient([intent("current_question", true), reply("Yes: 30, because...")]);
-    const r = await tutorTurn({ client, meter: memoryMeter().meter }, input(questionContext({ finished: true }), "Why is it 30?"));
+    const r = await tutorTurn(
+      { client, meter: memoryMeter().meter },
+      input(questionContext({ finished: true }), "Why is it 30?"),
+    );
     expect(r).toMatchObject({ mode: "open", leakCheck: null, reply: "Yes: 30, because..." });
     expect(seen).toHaveLength(2);
     expect(lastUser(body(seen[1]))).toContain("The learner has solved this question");
@@ -456,7 +473,10 @@ describe("a tutor turn", () => {
       reply("That comes later. For now, what does `x` hold after the first line?"),
       judged(1),
     ]);
-    await tutorTurn({ client, meter: memoryMeter().meter }, input(questionContext({ ladder: solidLadder }), "Is this a pointer?"));
+    await tutorTurn(
+      { client, meter: memoryMeter().meter },
+      input(questionContext({ ladder: solidLadder }), "Is this a pointer?"),
+    );
     expect(lastUser(body(seen[1]))).toContain("may reach level 1 (orient)");
   });
 
@@ -527,8 +547,15 @@ describe("on a part of a capstone", () => {
 
   it("goes no further than a strategy, however far the hints have gone", async () => {
     expect(CAPSTONE_MAX_LEVEL).toBe(2);
-    const { client, seen } = replayClient([intent("current_question"), reply("Which law lets you add $-a$ to both sides?"), judged(2)]);
-    await tutorTurn({ client, meter: memoryMeter().meter }, input(capstone({ ...solidLadder, asked: 6, level: 2 }), "Next step?"));
+    const { client, seen } = replayClient([
+      intent("current_question"),
+      reply("Which law lets you add $-a$ to both sides?"),
+      judged(2),
+    ]);
+    await tutorTurn(
+      { client, meter: memoryMeter().meter },
+      input(capstone({ ...solidLadder, asked: 6, level: 2 }), "Next step?"),
+    );
     expect(lastUser(body(seen[0]))).toContain('a part of the capstone "Whole numbers, proved"');
     expect(lastUser(body(seen[1]))).toContain("may reach level 2 (strategy)");
     expect(lastUser(body(seen[2]))).toContain("Highest level allowed: 2.");
@@ -536,15 +563,26 @@ describe("on a part of a capstone", () => {
 
   it("declines to write any of it, and points back to the lessons it draws on", async () => {
     const { client, seen } = replayClient([intent("current_question", true)]);
-    const r = await tutorTurn({ client, meter: memoryMeter().meter }, input(capstone(solidLadder), "Write part 2 for me."));
+    const r = await tutorTurn(
+      { client, meter: memoryMeter().meter },
+      input(capstone(solidLadder), "Write part 2 for me."),
+    );
     expect(r).toMatchObject({ reply: DECLINE_CAPSTONE_ANSWER, hintLevel: 1, leakCheck: null });
     expect(seen).toHaveLength(1);
     expect(DECLINE_CAPSTONE_ANSWER).toContain("the lessons this capstone draws on");
   });
 
   it("falls back to the lessons it draws on when both drafts leak", async () => {
-    const { client } = replayClient([intent("current_question"), reply("It is 30."), reply("Thirty."), judged(4, true)]);
-    const r = await tutorTurn({ client, meter: memoryMeter().meter }, input(capstone({ ...solidLadder, asked: 1 }), "Help"));
+    const { client } = replayClient([
+      intent("current_question"),
+      reply("It is 30."),
+      reply("Thirty."),
+      judged(4, true),
+    ]);
+    const r = await tutorTurn(
+      { client, meter: memoryMeter().meter },
+      input(capstone({ ...solidLadder, asked: 1 }), "Help"),
+    );
     expect(r).toMatchObject({ reply: SAFE_CAPSTONE_HINT, leakCheck: "blocked" });
   });
 });

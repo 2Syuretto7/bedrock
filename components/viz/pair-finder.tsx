@@ -4,8 +4,18 @@ import { useState } from "react";
 import { Choice, Readout, Reading, Slider } from "./controls";
 
 type Pair = {
-  first: { text: string; holds: (x: number, y: number) => boolean; left: (x: number, y: number) => number; right: number };
-  second: { text: string; holds: (x: number, y: number) => boolean; left: (x: number, y: number) => number; right: number };
+  first: {
+    text: string;
+    holds: (x: number, y: number) => boolean;
+    left: (x: number, y: number) => number;
+    right: number;
+  };
+  second: {
+    text: string;
+    holds: (x: number, y: number) => boolean;
+    left: (x: number, y: number) => number;
+    right: number;
+  };
   about: string;
 };
 
@@ -20,7 +30,8 @@ const PAIRS: Record<string, Pair> = {
   "x + y = 8 and x − y = 2": {
     first: eq("x + y = 8", (x, y) => x + y, 8),
     second: eq("x − y = 2", (x, y) => x - y, 2),
-    about: "Each equation alone has many whole-number solutions, in a line across the grid. The lines cross once, at (5, 3): the one pair that solves both.",
+    about:
+      "Each equation alone has many whole-number solutions, in a line across the grid. The lines cross once, at (5, 3): the one pair that solves both.",
   },
   "2x + y = 10 and x + 3y = 15": {
     first: eq("2x + y = 10", (x, y) => 2 * x + y, 10),
@@ -35,7 +46,8 @@ const PAIRS: Record<string, Pair> = {
   "x + 2y = 8 and 2x + 4y = 16": {
     first: eq("x + 2y = 8", (x, y) => x + 2 * y, 8),
     second: eq("2x + 4y = 16", (x, y) => 2 * x + 4 * y, 16),
-    about: "The second equation is the first doubled, so every pair that solves one solves the other: infinitely many solutions, not one.",
+    about:
+      "The second equation is the first doubled, so every pair that solves one solves the other: infinitely many solutions, not one.",
   },
 };
 type Name = keyof typeof PAIRS;
@@ -73,10 +85,20 @@ export function PairFinder() {
       >
         {Array.from({ length: N }, (_, k) => (
           <g key={k}>
-            <text x={k * CELL + CELL / 2} y={size + 16} textAnchor="middle" className="fill-current font-mono text-mono-label">
+            <text
+              x={k * CELL + CELL / 2}
+              y={size + 16}
+              textAnchor="middle"
+              className="fill-current font-mono text-mono-label"
+            >
               {k}
             </text>
-            <text x={-10} y={(N - 1 - k) * CELL + CELL / 2 + 4} textAnchor="middle" className="fill-current font-mono text-mono-label">
+            <text
+              x={-10}
+              y={(N - 1 - k) * CELL + CELL / 2 + 4}
+              textAnchor="middle"
+              className="fill-current font-mono text-mono-label"
+            >
               {k}
             </text>
           </g>
@@ -97,7 +119,14 @@ export function PairFinder() {
                 className={both ? "fill-current text-link" : "fill-none"}
               />
               {here ? (
-                <rect x={cx * CELL + 2.5} y={(N - 1 - cy) * CELL + 2.5} width={CELL - 4} height={CELL - 4} className="fill-none stroke-ink" strokeWidth={1.5} />
+                <rect
+                  x={cx * CELL + 2.5}
+                  y={(N - 1 - cy) * CELL + 2.5}
+                  width={CELL - 4}
+                  height={CELL - 4}
+                  className="fill-none stroke-ink"
+                  strokeWidth={1.5}
+                />
               ) : null}
               {marks ? (
                 <text
@@ -117,7 +146,11 @@ export function PairFinder() {
         <Reading label="First">{`${first.text}: at (${x}, ${y}) the left side is ${first.left(x, y)}, so it ${one ? "holds" : "does not hold"}`}</Reading>
         <Reading label="Second">{`${second.text}: at (${x}, ${y}) the left side is ${second.left(x, y)}, so it ${two ? "holds" : "does not hold"}`}</Reading>
         <span className="font-sans text-ink-secondary">
-          {one && two ? `(${x}, ${y}) solves both: it is a solution of the pair.` : one || two ? `(${x}, ${y}) solves one equation but not the other.` : `(${x}, ${y}) solves neither.`}
+          {one && two
+            ? `(${x}, ${y}) solves both: it is a solution of the pair.`
+            : one || two
+              ? `(${x}, ${y}) solves one equation but not the other.`
+              : `(${x}, ${y}) solves neither.`}
         </span>
       </Readout>
       <p className="text-small text-ink-secondary">

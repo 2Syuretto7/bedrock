@@ -22,7 +22,11 @@ const wrong = (at: Date): RecallAnswer => ({ at, right: false });
 describe("spaced recall", () => {
   it("needs two recalls, the first three days after Practice and the next a week after that", () => {
     expect(RECALL).toMatchObject({ needed: 2, firstAfterDays: 3, nextAfterDays: 7 });
-    expect(recallState(practised, [], TZ)).toEqual({ passed: 0, passedAt: [], nextFrom: dayBegins(localDay(practised, TZ) + 3, TZ) });
+    expect(recallState(practised, [], TZ)).toEqual({
+      passed: 0,
+      passedAt: [],
+      nextFrom: dayBegins(localDay(practised, TZ) + 3, TZ),
+    });
     const one = recallState(practised, [right(on(3))], TZ);
     expect(one.passed).toBe(1);
     expect(one.nextFrom).toEqual(dayBegins(localDay(on(10), TZ), TZ));
@@ -107,7 +111,13 @@ describe("mastered over time", () => {
   });
 
   it("the ladder passes each stage in turn", () => {
-    const stages = ladder({ taught: true, practisedAt: practised, recall: two, mini: { passedAt: on(20) }, capstone: null });
+    const stages = ladder({
+      taught: true,
+      practisedAt: practised,
+      recall: two,
+      mini: { passedAt: on(20) },
+      capstone: null,
+    });
     expect(stages).toEqual([
       { id: "theory", state: "passed", at: null },
       { id: "practice", state: "passed", at: practised },
@@ -115,7 +125,13 @@ describe("mastered over time", () => {
       { id: "mini", state: "passed", at: on(20) },
       { id: "capstone", state: "unwritten" },
     ]);
-    const fresh = ladder({ taught: true, practisedAt: null, recall: recallState(null, [], TZ), mini: { passedAt: null }, capstone: null });
+    const fresh = ladder({
+      taught: true,
+      practisedAt: null,
+      recall: recallState(null, [], TZ),
+      mini: { passedAt: null },
+      capstone: null,
+    });
     expect(fresh.map((s) => s.state)).toEqual(["passed", "open", "waiting", "waiting", "unwritten"]);
   });
 });

@@ -37,11 +37,7 @@ export function hashPassphrase(passphrase: string, pepper: string): Promise<stri
   return hash(passphrase, { ...ARGON2_OPTIONS, secret: pepperBytes(pepper) });
 }
 
-export async function verifyPassphrase(
-  storedHash: string,
-  passphrase: string,
-  pepper: string,
-): Promise<boolean> {
+export async function verifyPassphrase(storedHash: string, passphrase: string, pepper: string): Promise<boolean> {
   try {
     return await verify(storedHash, passphrase, { secret: pepperBytes(pepper) });
   } catch {

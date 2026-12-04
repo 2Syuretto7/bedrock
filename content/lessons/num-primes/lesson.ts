@@ -20,10 +20,5 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["num.divisibility", "num.division-algorithm", "num.laws"],
-  revisits: [
-    "num.identities",
-    "num.modular",
-    "num.order-of-operations",
-    "py.operators",
-  ],
+  revisits: ["num.identities", "num.modular", "num.order-of-operations", "py.operators"],
 });

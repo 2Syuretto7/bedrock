@@ -22,7 +22,8 @@ print("stopped")
     },
     key: { kind: "output", expected: "d\na\nt\na\nstopped" },
     wrong: ["d\na\nt\na\n2\nstopped", "data\nstopped", "d\na\nt\na"],
-    explanation: "Each letter is printed until the first digit, 2. There break ends the loop at once, before that 2 is printed, and Python carries on after the loop with stopped.",
+    explanation:
+      "Each letter is printed until the first digit, 2. There break ends the loop at once, before that 2 is printed, and Python carries on after the loop with stopped.",
     hints: ["Which is the first character that is a digit?", "Does break come before or after the print?"],
   }),
   written({
@@ -43,7 +44,8 @@ print("stopped")
     },
     key: { kind: "output", expected: "1\n2\n4\n5" },
     wrong: ["1\n2", "3\n6", "1\n2\n4\n5\n6"],
-    explanation: "For 3 and 6 the condition holds, so continue skips the print and goes on to the next pass. Every other number from 1 to 6 is printed. continue ends one pass, not the loop.",
+    explanation:
+      "For 3 and 6 the condition holds, so continue skips the print and goes on to the next pass. Every other number from 1 to 6 is printed. continue ends one pass, not the loop.",
     hints: ["Which values of i are multiples of 3?", "Does continue end the loop, or only this pass?"],
   }),
   written({
@@ -65,7 +67,8 @@ print(n)
 `,
     },
     key: { kind: "output", expected: "64" },
-    explanation: "while True never stops on its own, so only break can end it. n doubles to 2, 4, 8, 16, 32 and 64, and 64 is the first value over 50, so break ends the loop there.",
+    explanation:
+      "while True never stops on its own, so only break can end it. n doubles to 2, 4, 8, 16, 32 and 64, and 64 is the first value over 50, so break ends the loop there.",
     hints: ["What values does n take?", "Which is the first over 50?"],
   }),
   written({
@@ -87,7 +90,8 @@ print(n)
     },
     key: { kind: "number", value: 4 },
     wrong: ["3", "5", "10"],
-    explanation: "It prints 0, 1, 2 and 3. On the pass where i is 3, break ends the loop, and the line after break can never run, so never is not printed.",
+    explanation:
+      "It prints 0, 1, 2 and 3. On the pass where i is 3, break ends the loop, and the line after break can never run, so never is not printed.",
     hints: ["Is 3 printed before the break?", "Can the line after break ever run?"],
     run: "lines",
   }),
@@ -97,7 +101,8 @@ print(n)
     mode: "reasoning",
     difficulty: 0,
     slot: "lc-write",
-    prompt: "With a `for` loop and `continue`, print the numbers from 1 to 20 that are not multiples of 4, one to a line.",
+    prompt:
+      "With a `for` loop and `continue`, print the numbers from 1 to 20 that are not multiples of 4, one to a line.",
     question: {
       kind: "code",
       fileName: "skip_fours.py",
@@ -126,7 +131,8 @@ for n in range(1, 21):
     mode: "reasoning",
     difficulty: 0.5,
     slot: "lc-write",
-    prompt: "Without `split` or `find`, set `first_word` to the text before the first space in `sentence`: build it one character at a time, and stop with `break` at the space. Then print it.",
+    prompt:
+      "Without `split` or `find`, set `first_word` to the text before the first space in `sentence`: build it one character at a time, and stop with `break` at the space. Then print it.",
     question: {
       kind: "code",
       fileName: "first_word.py",
@@ -175,7 +181,8 @@ print(where)
     },
     key: { kind: "output", expected: "2" },
     wrong: ["4", "None", "3"],
-    explanation: "The first n in banana is at index 2. The loop records it and breaks at once, so the n at index 4 is never reached.",
+    explanation:
+      "The first n in banana is at index 2. The loop records it and breaks at once, so the n at index 4 is never reached.",
     hints: ["Index from 0: b is 0, a is 1.", "What does break do once the first n is found?"],
   }),
   written({
@@ -199,7 +206,8 @@ print(has_digit)
     },
     key: { kind: "output", expected: "True" },
     wrong: ["False", "1", "None"],
-    explanation: "has_digit starts False, the answer if no digit is found. The 1 is a digit, so it becomes True and the loop stops: one match is enough to answer whether there is any.",
+    explanation:
+      "has_digit starts False, the answer if no digit is found. The 1 is a digit, so it becomes True and the loop stops: one match is enough to answer whether there is any.",
     hints: ["Does the text hold a digit?", "What does has_digit start as, and when does it change?"],
   }),
   written({
@@ -221,7 +229,8 @@ print(best)
 `,
     },
     key: { kind: "output", expected: "9" },
-    explanation: "best starts as the first digit, 3, and is replaced whenever a later digit beats it: by 8, then by 9. Nothing beats 9, so it prints 9, the largest digit.",
+    explanation:
+      "best starts as the first digit, 3, and is replaced whenever a later digit beats it: by 8, then by 9. Nothing beats 9, so it prints 9, the largest digit.",
     hints: ["What does best start as?", "Which digits replace it, in order?"],
   }),
   written({
@@ -245,7 +254,8 @@ print(has_digit)
 `,
     },
     key: { kind: "output", expected: "False" },
-    explanation: "The 1 sets has_digit to True, but the else sets it back to False at the next character, b. So the answer only says whether the last character is a digit. Set the flag only on a match.",
+    explanation:
+      "The 1 sets has_digit to True, but the else sets it back to False at the next character, b. So the answer only says whether the last character is a digit. Set the flag only on a match.",
     hints: ["What is has_digit after each character?", "What does the else do after the 1?"],
   }),
   written({
@@ -269,7 +279,8 @@ print(is_prime, d)
     },
     key: { kind: "output", expected: "False 7" },
     wrong: ["True 90", "False 13", "False 91"],
-    explanation: "91 = 7 × 13. The loop tries 2, 3, 4, 5 and 6, none of which divides 91, then 7, which does: is_prime becomes False and break stops the loop with d at 7.",
+    explanation:
+      "91 = 7 × 13. The loop tries 2, 3, 4, 5 and 6, none of which divides 91, then 7, which does: is_prime becomes False and break stops the loop with d at 7.",
     hints: ["What is the smallest number above 1 that divides 91?", "Where does break leave d?"],
   }),
   written({
@@ -278,7 +289,8 @@ print(is_prime, d)
     mode: "reasoning",
     difficulty: 0.5,
     slot: "lc-write",
-    prompt: "With a loop and `break`, set `factor` to the smallest divisor of `n` that is bigger than 1. Then print `Smallest factor of 323: 17` from it.",
+    prompt:
+      "With a loop and `break`, set `factor` to the smallest divisor of `n` that is bigger than 1. Then print `Smallest factor of 323: 17` from it.",
     question: {
       kind: "code",
       fileName: "factor.py",
@@ -304,7 +316,11 @@ for k in range(2, n):
         break
 print(f"Smallest factor of {n}: {factor}")
 `,
-    hints: ["Try d = 2, 3, 4 and so on.", "The first d that divides n is the answer: record it and break.", "Start factor at n, the answer when nothing smaller divides it."],
+    hints: [
+      "Try d = 2, 3, 4 and so on.",
+      "The first d that divides n is the answer: record it and break.",
+      "Start factor at n, the answer when nothing smaller divides it.",
+    ],
   }),
   written({
     id: "lc-write-first-vowel",
@@ -312,7 +328,8 @@ print(f"Smallest factor of {n}: {factor}")
     mode: "reasoning",
     difficulty: 0.5,
     slot: "lc-write",
-    prompt: "With a `for` loop and `break`, set `first_vowel` to the first vowel in `word`, or to `None` if it has none. Then print it.",
+    prompt:
+      "With a `for` loop and `break`, set `first_vowel` to the first vowel in `word`, or to `None` if it has none. Then print it.",
     question: {
       kind: "code",
       fileName: "first_vowel.py",

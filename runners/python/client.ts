@@ -165,8 +165,10 @@ export class PythonRunner {
         }
       }, INTERRUPT_GRACE_MS);
       // Report the reason the user will recognise, even though Python saw an interrupt.
-      pending.resolve = ((resolve) => (report: RunReport) =>
-        resolve(report.status === "interrupted" ? { ...report, status } : report))(pending.resolve);
+      pending.resolve = (
+        (resolve) => (report: RunReport) =>
+          resolve(report.status === "interrupted" ? { ...report, status } : report)
+      )(pending.resolve);
     } else {
       this.reset();
       this.finishPending(status);

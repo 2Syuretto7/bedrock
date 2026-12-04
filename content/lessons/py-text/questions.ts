@@ -24,11 +24,9 @@ second
 It's 9 o'clock`,
     },
     wrong: ["first\\nsecond\nIt's 9 o'clock", "first second\nIt's 9 o'clock", "first\nsecond\nIts 9 oclock"],
-    explanation: "`\\n` inside a string is one character, a new line, so the first print shows two lines. The second string is in double quotes, so the single quotes inside it are ordinary characters.",
-    hints: [
-      "\\n is a single character: a line break.",
-      "Single quotes inside double quotes are just characters.",
-    ],
+    explanation:
+      "`\\n` inside a string is one character, a new line, so the first print shows two lines. The second string is in double quotes, so the single quotes inside it are ordinary characters.",
+    hints: ["\\n is a single character: a line break.", "Single quotes inside double quotes are just characters."],
   }),
   written({
     id: "tx-join",
@@ -52,7 +50,8 @@ print(len(a + b) * 2)
 8`,
     },
     wrong: ["abcd ababab\n4", "abcd ab ab ab\n8", "abcdababab\n8"],
-    explanation: "+ joins strings end to end, and * repeats one, so a * 3 is ababab. a + b has 4 characters, and 4 × 2 = 8.",
+    explanation:
+      "+ joins strings end to end, and * repeats one, so a * 3 is ababab. a + b has 4 characters, and 4 × 2 = 8.",
     hints: ["+ joins, * repeats.", "How many characters are in a + b?"],
   }),
   written({
@@ -76,7 +75,8 @@ print("Loss: " + loss)
 `,
     },
     key: { kind: "choice", correct: 2, options: 4 },
-    explanation: "+ between a string and a float has no meaning to Python: join text, or add numbers? It refuses with TypeError. Convert first, with str(loss), or use an f-string.",
+    explanation:
+      "+ between a string and a float has no meaning to Python: join text, or add numbers? It refuses with TypeError. Convert first, with str(loss), or use an f-string.",
     hints: ["What is the type of loss?", "Can + join text to a number?"],
     run: "error",
   }),
@@ -104,7 +104,8 @@ print(str(7) + str(7))
 77`,
     },
     wrong: ["43\n4\n-4\n77", "43\n3\n-4\n77", "43\n3\n-3\n14"],
-    explanation: "int(\"42\") reads the text as a number, so 42 + 1 = 43. int of a float drops the fraction, moving towards zero, so 3.99 becomes 3 and −3.99 becomes −3, unlike //, which rounds down. str(7) + str(7) joins two strings: 77.",
+    explanation:
+      'int("42") reads the text as a number, so 42 + 1 = 43. int of a float drops the fraction, moving towards zero, so 3.99 becomes 3 and −3.99 becomes −3, unlike //, which rounds down. str(7) + str(7) joins two strings: 77.',
     hints: ["int() of a float moves towards zero.", "str(7) is text, so + joins."],
   }),
   written({
@@ -122,8 +123,9 @@ print(str(7) + str(7))
 `,
     },
     key: { kind: "choice", correct: 3, options: 4 },
-    explanation: "int() reads text only when it is written as a whole number. \"2.5\" is not, so Python stops with ValueError rather than guess. float(\"2.5\") would work.",
-    hints: ["Is \"2.5\" written as a whole number?"],
+    explanation:
+      'int() reads text only when it is written as a whole number. "2.5" is not, so Python stops with ValueError rather than guess. float("2.5") would work.',
+    hints: ['Is "2.5" written as a whole number?'],
     run: "error",
   }),
   written({
@@ -147,7 +149,8 @@ print(f"{1234567:,}")
       expected: `step 1200 loss 2.314
 1,234,567`,
     },
-    explanation: "`.3f` shows the float with 3 digits after the point, rounding 2.314159 to 2.314. `,` puts commas between groups of three digits.",
+    explanation:
+      "`.3f` shows the float with 3 digits after the point, rounding 2.314159 to 2.314. `,` puts commas between groups of three digits.",
     hints: [".3f rounds to 3 digits after the point.", ", groups the digits in threes."],
   }),
   written({
@@ -156,7 +159,8 @@ print(f"{1234567:,}")
     mode: "reasoning",
     difficulty: -0.5,
     slot: "tx-write-banner",
-    prompt: "Print a banner: a line of exactly 20 equals signs, then `Training report`, then another line of 20. Do not type twenty signs: let `*` do it.",
+    prompt:
+      "Print a banner: a line of exactly 20 equals signs, then `Training report`, then another line of 20. Do not type twenty signs: let `*` do it.",
     question: {
       kind: "code",
       fileName: "banner.py",
@@ -177,10 +181,7 @@ print(line)
 print("Training report")
 print(line)
 `,
-    hints: [
-      "A string times a number repeats it: \"=\" * 20.",
-      "Keep the line in a variable so you can print it twice.",
-    ],
+    hints: ['A string times a number repeats it: "=" * 20.', "Keep the line in a variable so you can print it twice."],
   }),
   written({
     id: "tx-write-log",
@@ -188,7 +189,8 @@ print(line)
     mode: "reasoning",
     difficulty: 0.5,
     slot: "tx-write-banner",
-    prompt: "Print the log line `step 300 | loss 1.988 | lr 3.0e-04` with a single f-string, built from the variables. Keep the variables as they are.",
+    prompt:
+      "Print the log line `step 300 | loss 1.988 | lr 3.0e-04` with a single f-string, built from the variables. Keep the variables as they are.",
     question: {
       kind: "code",
       fileName: "log_line.py",
@@ -221,7 +223,8 @@ print(f"step {step} | loss {loss:.3f} | lr {lr:.1e}")
     mode: "reasoning",
     difficulty: 1,
     slot: "tx-write-banner",
-    prompt: "Set `total` to the price times the quantity, then print `Total: ₹4,498.50`, formatted from `total` with commas and two decimal places.",
+    prompt:
+      "Set `total` to the price times the quantity, then print `Total: ₹4,498.50`, formatted from `total` with commas and two decimal places.",
     question: {
       kind: "code",
       fileName: "receipt.py",
@@ -243,10 +246,7 @@ quantity = 3
 total = price * quantity
 print(f"Total: ₹{total:,.2f}")
 `,
-    hints: [
-      "total is price times quantity.",
-      ":,.2f gives commas and two places after the point.",
-    ],
+    hints: ["total is price times quantity.", ":,.2f gives commas and two places after the point."],
   }),
   written({
     id: "tx-write-parse",
@@ -254,7 +254,8 @@ print(f"Total: ₹{total:,.2f}")
     mode: "reasoning",
     difficulty: 0,
     slot: "tx-write-banner",
-    prompt: "The two settings arrived as text. Set `result` to the count times the rate, as a number. It should be a float.",
+    prompt:
+      "The two settings arrived as text. Set `result` to the count times the rate, as a number. It should be a float.",
     question: {
       kind: "code",
       fileName: "parse.py",

@@ -63,7 +63,9 @@ export async function MapBody() {
             <h2 id={`module-${module.id}`} className="mt-2 text-section-title">
               {module.label} · {module.title}
             </h2>
-            {module.summary ? <p className="mt-2 max-w-measure text-small text-ink-secondary">{module.summary}</p> : null}
+            {module.summary ? (
+              <p className="mt-2 max-w-measure text-small text-ink-secondary">{module.summary}</p>
+            ) : null}
             <div className="mt-6 max-w-reading">
               <ConceptList concepts={concepts} />
             </div>

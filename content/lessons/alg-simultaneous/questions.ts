@@ -89,7 +89,8 @@ export const questions = [
     prompt: "Solve $x + 2y = 11$ and $3x - y = 5$ together. What is $y$?",
     question: { kind: "number" },
     key: { kind: "number", value: 4 },
-    explanation: "Make x the subject of the first: x = 11 − 2y. Put it into the second: 3(11 − 2y) − y = 5, so 33 − 7y = 5 and y = 4. Then x = 3.",
+    explanation:
+      "Make x the subject of the first: x = 11 − 2y. Put it into the second: 3(11 − 2y) − y = 5, so 33 − 7y = 5 and y = 4. Then x = 3.",
     hints: ["Rearrange the first equation to make x its subject.", "Put that into the second, in a bracket."],
     check: "(33 - 5)/7",
   }),
@@ -100,10 +101,12 @@ export const questions = [
     seconds: 75,
     difficulty: 0.5,
     slot: "si-form",
-    prompt: "An adult's ticket costs ₹250 more than a child's. Two adults' tickets and three children's cost ₹2,000 in all. How many rupees does a child's ticket cost?",
+    prompt:
+      "An adult's ticket costs ₹250 more than a child's. Two adults' tickets and three children's cost ₹2,000 in all. How many rupees does a child's ticket cost?",
     question: { kind: "number" },
     key: { kind: "number", value: 300 },
-    explanation: "Let a child's ticket cost c and an adult's a, so a = c + 250 and 2a + 3c = 2000. Substituting, 2(c + 250) + 3c = 2000, so 5c + 500 = 2000 and c = 300.",
+    explanation:
+      "Let a child's ticket cost c and an adult's a, so a = c + 250 and 2a + 3c = 2000. Substituting, 2(c + 250) + 3c = 2000, so 5c + 500 = 2000 and c = 300.",
     hints: ["Write one equation for each fact.", "The first fact already says what a is in terms of c."],
     check: "(2000 - 500)/5",
   }),
@@ -114,11 +117,16 @@ export const questions = [
     seconds: 75,
     difficulty: 0.5,
     slot: "si-form",
-    prompt: "A rectangle's perimeter is 34 cm, and its length is 5 cm more than its width. What is its area, in square centimetres?",
+    prompt:
+      "A rectangle's perimeter is 34 cm, and its length is 5 cm more than its width. What is its area, in square centimetres?",
     question: { kind: "number" },
     key: { kind: "number", value: 66 },
-    explanation: "With length l and width w, 2l + 2w = 34 and l = w + 5. Substituting, 2(w + 5) + 2w = 34, so 4w = 24 and w = 6. Then l = 11, and the area is 11 × 6 = 66.",
-    hints: ["Write the two facts as equations in l and w.", "The question asks for the area, once you have both sides."],
+    explanation:
+      "With length l and width w, 2l + 2w = 34 and l = w + 5. Substituting, 2(w + 5) + 2w = 34, so 4w = 24 and w = 6. Then l = 11, and the area is 11 × 6 = 66.",
+    hints: [
+      "Write the two facts as equations in l and w.",
+      "The question asks for the area, once you have both sides.",
+    ],
     check: "6*11",
   }),
   written({
@@ -138,7 +146,8 @@ export const questions = [
 `,
     },
     key: { kind: "output", expected: "4 3" },
-    explanation: "The loops try all 100 pairs from (0, 0) to (9, 9), and print those that satisfy both equations. Only (4, 3) does: 4 + 3 = 7 and 4 − 3 = 1.",
+    explanation:
+      "The loops try all 100 pairs from (0, 0) to (9, 9), and print those that satisfy both equations. Only (4, 3) does: 4 + 3 = 7 and 4 − 3 = 1.",
     hints: ["Which pairs make x + y equal 7?", "Of those, which also make x − y equal 1?"],
   }),
   written({
@@ -147,68 +156,80 @@ export const questions = [
     mode: "reasoning",
     difficulty: 1,
     slot: "si-sub",
-    ...proof("Let $m \\neq n$. Prove that the pair of equations $y = mx + c$ and $y = nx + d$ has exactly one solution.", {
-      rubric: [
-        {
-          criterion: "strategy",
-          guide: "Substitutes one expression for $y$ into the other, or sets them equal, to get one equation in $x$: $mx + c = nx + d$.",
-          concepts: ["alg.substitution"],
-        },
-        {
-          criterion: "justified",
-          guide: "Solves it correctly, $(m - n)x = d - c$, so $x = \\frac{d - c}{m - n}$, saying that $m \\neq n$ makes $m - n$ non-zero, so the division is allowed.",
-          concepts: ["alg.linear-equations", "alg.factorise"],
-        },
-        {
-          criterion: "cases",
-          guide: "Shows both halves of exactly one: any solution must have this $x$ and the matching $y = mx + c$, and that pair does satisfy both equations.",
-        },
-      ],
-      solution: [
-        "Suppose $(x, y)$ solves both equations. Then $mx + c = y = nx + d$, so $mx + c = nx + d$.",
-        "Gathering terms, $(m - n)x = d - c$. Since $m \\neq n$, $m - n \\neq 0$, so $x = \\frac{d - c}{m - n}$.",
-        "Then $y = mx + c$ is fixed too, so there is at most one solution.",
-        "Conversely, with this $x$, $mx + c = nx + d$ holds, so setting $y = mx + c$ makes both equations true.",
-        "So the pair has exactly one solution.",
-      ].join("\n"),
-      anchors: [
-        {
-          label: "complete",
-          answer: [
-            "A solution needs $mx + c = nx + d$, so $(m - n)x = d - c$.",
-            "As $m \\neq n$, $x = \\frac{d - c}{m - n}$, and $y = mx + c$: only one pair is possible.",
-            "That pair makes $mx + c = nx + d$, so it satisfies both equations. So there is exactly one solution.",
-          ].join("\n"),
-          scores: { strategy: 2, justified: 2, cases: 2 },
-          failsAt: null,
-        },
-        {
-          label: "finds x, never checks the pair",
-          answer: ["Set $mx + c = nx + d$. Then $(m - n)x = d - c$.", "As $m \\neq n$, $x = \\frac{d - c}{m - n}$, one value. So one solution."].join("\n"),
-          scores: { strategy: 2, justified: 2, cases: 1 },
-          failsAt: null,
-        },
-        {
-          label: "divides by m − n without the condition",
-          answer: ["$mx + c = nx + d$, so $x = \\frac{d - c}{m - n}$.", "That is one value, so one solution."].join("\n"),
-          scores: { strategy: 2, justified: 0, cases: 1 },
-          failsAt: 1,
-          failure: "unjustified-step",
-        },
-        {
-          label: "an example",
-          answer: "With $y = 2x + 1$ and $y = x + 3$, $x = 2$ and $y = 5$, one solution.\nSo two such equations always have one solution.",
-          scores: { strategy: 0, justified: 0, cases: 0 },
-          failsAt: 2,
-          failure: "quantifier-slip",
-        },
-      ],
-      hints: [
-        "Both equations say what y is. What does that tell you about the two right-hand sides?",
-        "Why does m ≠ n matter when you solve for x?",
-        "Exactly one means there is a solution, and there is no other.",
-      ],
-    }),
+    ...proof(
+      "Let $m \\neq n$. Prove that the pair of equations $y = mx + c$ and $y = nx + d$ has exactly one solution.",
+      {
+        rubric: [
+          {
+            criterion: "strategy",
+            guide:
+              "Substitutes one expression for $y$ into the other, or sets them equal, to get one equation in $x$: $mx + c = nx + d$.",
+            concepts: ["alg.substitution"],
+          },
+          {
+            criterion: "justified",
+            guide:
+              "Solves it correctly, $(m - n)x = d - c$, so $x = \\frac{d - c}{m - n}$, saying that $m \\neq n$ makes $m - n$ non-zero, so the division is allowed.",
+            concepts: ["alg.linear-equations", "alg.factorise"],
+          },
+          {
+            criterion: "cases",
+            guide:
+              "Shows both halves of exactly one: any solution must have this $x$ and the matching $y = mx + c$, and that pair does satisfy both equations.",
+          },
+        ],
+        solution: [
+          "Suppose $(x, y)$ solves both equations. Then $mx + c = y = nx + d$, so $mx + c = nx + d$.",
+          "Gathering terms, $(m - n)x = d - c$. Since $m \\neq n$, $m - n \\neq 0$, so $x = \\frac{d - c}{m - n}$.",
+          "Then $y = mx + c$ is fixed too, so there is at most one solution.",
+          "Conversely, with this $x$, $mx + c = nx + d$ holds, so setting $y = mx + c$ makes both equations true.",
+          "So the pair has exactly one solution.",
+        ].join("\n"),
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "A solution needs $mx + c = nx + d$, so $(m - n)x = d - c$.",
+              "As $m \\neq n$, $x = \\frac{d - c}{m - n}$, and $y = mx + c$: only one pair is possible.",
+              "That pair makes $mx + c = nx + d$, so it satisfies both equations. So there is exactly one solution.",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 2, cases: 2 },
+            failsAt: null,
+          },
+          {
+            label: "finds x, never checks the pair",
+            answer: [
+              "Set $mx + c = nx + d$. Then $(m - n)x = d - c$.",
+              "As $m \\neq n$, $x = \\frac{d - c}{m - n}$, one value. So one solution.",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 2, cases: 1 },
+            failsAt: null,
+          },
+          {
+            label: "divides by m − n without the condition",
+            answer: ["$mx + c = nx + d$, so $x = \\frac{d - c}{m - n}$.", "That is one value, so one solution."].join(
+              "\n",
+            ),
+            scores: { strategy: 2, justified: 0, cases: 1 },
+            failsAt: 1,
+            failure: "unjustified-step",
+          },
+          {
+            label: "an example",
+            answer:
+              "With $y = 2x + 1$ and $y = x + 3$, $x = 2$ and $y = 5$, one solution.\nSo two such equations always have one solution.",
+            scores: { strategy: 0, justified: 0, cases: 0 },
+            failsAt: 2,
+            failure: "quantifier-slip",
+          },
+        ],
+        hints: [
+          "Both equations say what y is. What does that tell you about the two right-hand sides?",
+          "Why does m ≠ n matter when you solve for x?",
+          "Exactly one means there is a solution, and there is no other.",
+        ],
+      },
+    ),
   }),
 
   // Elimination.
@@ -253,7 +274,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 2 },
     wrong: ["3", "-2", "14"],
-    explanation: "Double the first: 4x + 6y = 24. Take the second from it: 7y = 14, so y = 2. Then 2x + 6 = 12 gives x = 3.",
+    explanation:
+      "Double the first: 4x + 6y = 24. Take the second from it: 7y = 14, so y = 2. Then 2x + 6 = 12 gives x = 3.",
     hints: ["Make the x terms match by doubling the first equation.", "Then take one from the other."],
     check: "(24 - 10)/7",
   }),
@@ -282,7 +304,8 @@ export const questions = [
     prompt: "How many pairs $(x, y)$ solve both $3x + 6y = 12$ and $x + 2y = 5$?",
     question: { kind: "number" },
     key: { kind: "number", value: 0 },
-    explanation: "The first equation's left side is 3 times the second's, but 12 is not 3 × 5 = 15. If x + 2y = 5, then 3x + 6y = 15, never 12. So no pair solves both.",
+    explanation:
+      "The first equation's left side is 3 times the second's, but 12 is not 3 × 5 = 15. If x + 2y = 5, then 3x + 6y = 15, never 12. So no pair solves both.",
     hints: ["Compare the left sides: is one a multiple of the other?", "Is the right side the same multiple?"],
   }),
   written({
@@ -295,7 +318,8 @@ export const questions = [
     prompt: "For which value of $k$ does the pair $2x + 3y = 5$ and $4x + ky = 7$ have no solution?",
     question: { kind: "number" },
     key: { kind: "number", value: 6 },
-    explanation: "With k = 6 the second left side, 4x + 6y, is twice the first, but 7 is not twice 5, so there is no solution. For any other k, eliminating x leaves (k − 6)y = −3, which has a solution.",
+    explanation:
+      "With k = 6 the second left side, 4x + 6y, is twice the first, but 7 is not twice 5, so there is no solution. For any other k, eliminating x leaves (k − 6)y = −3, which has a solution.",
     hints: ["When is the second left side a multiple of the first?", "Is the right side then the same multiple?"],
     check: "3*4//2",
   }),
@@ -306,10 +330,12 @@ export const questions = [
     seconds: 75,
     difficulty: 0,
     slot: "si-form",
-    prompt: "Three pens and two notebooks cost ₹110. Five pens and two notebooks cost ₹150. How many rupees does one notebook cost?",
+    prompt:
+      "Three pens and two notebooks cost ₹110. Five pens and two notebooks cost ₹150. How many rupees does one notebook cost?",
     question: { kind: "number" },
     key: { kind: "number", value: 25 },
-    explanation: "With p for a pen and n for a notebook, 3p + 2n = 110 and 5p + 2n = 150. Taking the first from the second, 2p = 40, so p = 20. Then 60 + 2n = 110 gives n = 25.",
+    explanation:
+      "With p for a pen and n for a notebook, 3p + 2n = 110 and 5p + 2n = 150. Taking the first from the second, 2p = 40, so p = 20. Then 60 + 2n = 110 gives n = 25.",
     hints: ["Write one equation for each purchase.", "Both have 2n: take one from the other."],
     check: "(110 - 3*20)/2",
   }),
@@ -333,63 +359,79 @@ export const questions = [
     mode: "reasoning",
     difficulty: 1,
     slot: "si-elim",
-    ...proof("Let $s$ and $d$ be any numbers. Prove that the pair $x + y = s$ and $x - y = d$ has exactly one solution, and find it.", {
-      rubric: [
-        {
-          criterion: "strategy",
-          guide: "Adds the equations to eliminate $y$, and takes one from the other to eliminate $x$, or substitutes; any method that works earns full marks.",
-          concepts: ["alg.elimination"],
-        },
-        {
-          criterion: "justified",
-          guide: "Gets $x = \\frac{s + d}{2}$ and $y = \\frac{s - d}{2}$ correctly, with each step following from the last.",
-          concepts: ["alg.linear-equations"],
-        },
-        {
-          criterion: "cases",
-          guide: "Shows both halves of exactly one: any solution must be this pair, and this pair does satisfy both equations, checked by substituting.",
-        },
-      ],
-      solution: [
-        "Suppose $(x, y)$ solves both equations.",
-        "Adding them, $2x = s + d$, so $x = \\frac{s + d}{2}$. Taking the second from the first, $2y = s - d$, so $y = \\frac{s - d}{2}$.",
-        "So any solution is this pair: there is at most one.",
-        "Checking, $\\frac{s + d}{2} + \\frac{s - d}{2} = \\frac{2s}{2} = s$ and $\\frac{s + d}{2} - \\frac{s - d}{2} = \\frac{2d}{2} = d$, so the pair is a solution.",
-        "So there is exactly one solution, $x = \\frac{s + d}{2}$, $y = \\frac{s - d}{2}$.",
-      ].join("\n"),
-      anchors: [
-        {
-          label: "complete",
-          answer: [
-            "Adding, $2x = s + d$; subtracting, $2y = s - d$. So any solution is $x = \\frac{s + d}{2}$, $y = \\frac{s - d}{2}$.",
-            "These add to $s$ and their difference is $d$, so they are a solution.",
-            "So there is exactly one.",
-          ].join("\n"),
-          scores: { strategy: 2, justified: 2, cases: 2 },
-          failsAt: null,
-        },
-        {
-          label: "found, never checked",
-          answer: ["Adding gives $2x = s + d$, so $x = \\frac{s + d}{2}$.", "Then $y = s - x = \\frac{s - d}{2}$. That is the one solution."].join("\n"),
-          scores: { strategy: 2, justified: 2, cases: 1 },
-          failsAt: null,
-        },
-        {
-          label: "slip in subtracting",
-          answer: ["Adding gives $2x = s + d$. Subtracting gives $2y = s + d$ as well.", "So $x = y = \\frac{s + d}{2}$, one solution."].join("\n"),
-          scores: { strategy: 2, justified: 0, cases: 0 },
-          failsAt: 1,
-          failure: "unjustified-step",
-        },
-        {
-          label: "an example",
-          answer: "With $s = 10$ and $d = 4$, $x = 7$ and $y = 3$.\nSo there is always exactly one solution.",
-          scores: { strategy: 0, justified: 0, cases: 0 },
-          failsAt: 2,
-          failure: "quantifier-slip",
-        },
-      ],
-      hints: ["Which letter cancels when you add the two equations?", "And when you take one from the other?", "Check that your pair really solves both."],
-    }),
+    ...proof(
+      "Let $s$ and $d$ be any numbers. Prove that the pair $x + y = s$ and $x - y = d$ has exactly one solution, and find it.",
+      {
+        rubric: [
+          {
+            criterion: "strategy",
+            guide:
+              "Adds the equations to eliminate $y$, and takes one from the other to eliminate $x$, or substitutes; any method that works earns full marks.",
+            concepts: ["alg.elimination"],
+          },
+          {
+            criterion: "justified",
+            guide:
+              "Gets $x = \\frac{s + d}{2}$ and $y = \\frac{s - d}{2}$ correctly, with each step following from the last.",
+            concepts: ["alg.linear-equations"],
+          },
+          {
+            criterion: "cases",
+            guide:
+              "Shows both halves of exactly one: any solution must be this pair, and this pair does satisfy both equations, checked by substituting.",
+          },
+        ],
+        solution: [
+          "Suppose $(x, y)$ solves both equations.",
+          "Adding them, $2x = s + d$, so $x = \\frac{s + d}{2}$. Taking the second from the first, $2y = s - d$, so $y = \\frac{s - d}{2}$.",
+          "So any solution is this pair: there is at most one.",
+          "Checking, $\\frac{s + d}{2} + \\frac{s - d}{2} = \\frac{2s}{2} = s$ and $\\frac{s + d}{2} - \\frac{s - d}{2} = \\frac{2d}{2} = d$, so the pair is a solution.",
+          "So there is exactly one solution, $x = \\frac{s + d}{2}$, $y = \\frac{s - d}{2}$.",
+        ].join("\n"),
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "Adding, $2x = s + d$; subtracting, $2y = s - d$. So any solution is $x = \\frac{s + d}{2}$, $y = \\frac{s - d}{2}$.",
+              "These add to $s$ and their difference is $d$, so they are a solution.",
+              "So there is exactly one.",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 2, cases: 2 },
+            failsAt: null,
+          },
+          {
+            label: "found, never checked",
+            answer: [
+              "Adding gives $2x = s + d$, so $x = \\frac{s + d}{2}$.",
+              "Then $y = s - x = \\frac{s - d}{2}$. That is the one solution.",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 2, cases: 1 },
+            failsAt: null,
+          },
+          {
+            label: "slip in subtracting",
+            answer: [
+              "Adding gives $2x = s + d$. Subtracting gives $2y = s + d$ as well.",
+              "So $x = y = \\frac{s + d}{2}$, one solution.",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 0, cases: 0 },
+            failsAt: 1,
+            failure: "unjustified-step",
+          },
+          {
+            label: "an example",
+            answer: "With $s = 10$ and $d = 4$, $x = 7$ and $y = 3$.\nSo there is always exactly one solution.",
+            scores: { strategy: 0, justified: 0, cases: 0 },
+            failsAt: 2,
+            failure: "quantifier-slip",
+          },
+        ],
+        hints: [
+          "Which letter cancels when you add the two equations?",
+          "And when you take one from the other?",
+          "Check that your pair really solves both.",
+        ],
+      },
+    ),
   }),
 ];

@@ -28,7 +28,10 @@ export function decide({ sha, tree, pulls, treeOf, checksOf }) {
   if (!pull) return { skip: false, reason: "No pull request merged as this commit." };
   const head = pull.head.sha;
   if (treeOf(head) !== tree) {
-    return { skip: false, reason: `#${pull.number} merged with code its branch never had (main moved on), so CI runs.` };
+    return {
+      skip: false,
+      reason: `#${pull.number} merged with code its branch never had (main moved on), so CI runs.`,
+    };
   }
   const runs = checksOf(head);
   for (const name of REQUIRED_CHECKS) {

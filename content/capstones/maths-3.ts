@@ -49,17 +49,20 @@ export const maths3: CapstoneSpec = {
         rubric: [
           {
             criterion: "definitions",
-            guide: "Writes the two odd numbers in terms of one whole number, such as $2n - 1$ and $2n + 1$, or $2n + 1$ and $2n + 3$, and uses a multiple of $8$ as $8$ times a whole number. Two unrelated letters for the two numbers, or examples in place of letters, scores 0.",
+            guide:
+              "Writes the two odd numbers in terms of one whole number, such as $2n - 1$ and $2n + 1$, or $2n + 1$ and $2n + 3$, and uses a multiple of $8$ as $8$ times a whole number. Two unrelated letters for the two numbers, or examples in place of letters, scores 0.",
             concepts: ["alg.expressions"],
           },
           {
             criterion: "justified",
-            guide: "Reaches $8n$, or $8(n + 1)$, correctly: by the difference of two squares, or by expanding both squares and collecting like terms. An expansion with a slip in it, such as $(2n + 3)^2 = 4n^2 + 9$, scores 0.",
+            guide:
+              "Reaches $8n$, or $8(n + 1)$, correctly: by the difference of two squares, or by expanding both squares and collecting like terms. An expansion with a slip in it, such as $(2n + 3)^2 = 4n^2 + 9$, scores 0.",
             concepts: ["alg.expand", "alg.factorise", "alg.like-terms"],
           },
           {
             criterion: "conclusion",
-            guide: "States that the difference is always a multiple of $8$, and settles the second claim with one difference equal to $8$, such as $3^2 - 1^2 = 8$: a number that divides every difference divides $8$. Leaving the second claim out scores 0.",
+            guide:
+              "States that the difference is always a multiple of $8$, and settles the second claim with one difference equal to $8$, such as $3^2 - 1^2 = 8$: a number that divides every difference divides $8$. Leaving the second claim out scores 0.",
           },
         ],
       },
@@ -95,14 +98,16 @@ export const maths3: CapstoneSpec = {
         },
         {
           label: "a few examples",
-          answer: "$3^2 - 1^2 = 8$, $5^2 - 3^2 = 16$ and $7^2 - 5^2 = 24$.\nThey are all multiples of $8$, so the difference always is.",
+          answer:
+            "$3^2 - 1^2 = 8$, $5^2 - 3^2 = 16$ and $7^2 - 5^2 = 24$.\nThey are all multiples of $8$, so the difference always is.",
           scores: { definitions: 0, justified: 0, conclusion: 1 },
           failsAt: 2,
           failure: "quantifier-slip",
         },
         {
           label: "squares a sum term by term",
-          answer: "Let the numbers be $2n + 1$ and $2n + 3$.\n$(2n + 3)^2 - (2n + 1)^2 = 4n^2 + 9 - 4n^2 - 1 = 8$.\nSo the difference is always $8$, a multiple of $8$.",
+          answer:
+            "Let the numbers be $2n + 1$ and $2n + 3$.\n$(2n + 3)^2 - (2n + 1)^2 = 4n^2 + 9 - 4n^2 - 1 = 8$.\nSo the difference is always $8$, a multiple of $8$.",
           scores: { definitions: 2, justified: 0, conclusion: 1 },
           failsAt: 2,
           failure: "non-sequitur",
@@ -120,17 +125,20 @@ export const maths3: CapstoneSpec = {
         rubric: [
           {
             criterion: "strategy",
-            guide: "Uses one letter for the number of notebooks, writes the pens as that number plus $5$, and forms the cost as $30n + 12(n + 5)$, with the bracket expanded correctly to $42n + 60$. Two unrelated letters, or trying numbers until one fits, scores 0.",
+            guide:
+              "Uses one letter for the number of notebooks, writes the pens as that number plus $5$, and forms the cost as $30n + 12(n + 5)$, with the bracket expanded correctly to $42n + 60$. Two unrelated letters, or trying numbers until one fits, scores 0.",
             concepts: ["alg.forming-equations", "alg.expand"],
           },
           {
             criterion: "justified",
-            guide: "Solves $42n + 60 = 312$ by doing the same to both sides, says why $n = 6$ is the only solution (any solution must pass through the same steps, or each step can be undone), and checks that $6$ notebooks and $11$ pens cost $312$. For ₹300, finds $n = \\frac{40}{7}$ and says why that rules it out: a number of notebooks is a whole number. Finding $n = 6$ with no word on why it is the only one scores 1.",
+            guide:
+              "Solves $42n + 60 = 312$ by doing the same to both sides, says why $n = 6$ is the only solution (any solution must pass through the same steps, or each step can be undone), and checks that $6$ notebooks and $11$ pens cost $312$. For ₹300, finds $n = \\frac{40}{7}$ and says why that rules it out: a number of notebooks is a whole number. Finding $n = 6$ with no word on why it is the only one scores 1.",
             concepts: ["alg.linear-equations"],
           },
           {
             criterion: "conclusion",
-            guide: "States both results: $6$ notebooks and $11$ pens is the only possibility, and no such purchase costs exactly ₹300.",
+            guide:
+              "States both results: $6$ notebooks and $11$ pens is the only possibility, and no such purchase costs exactly ₹300.",
           },
         ],
       },
@@ -158,14 +166,16 @@ export const maths3: CapstoneSpec = {
         },
         {
           label: "trial and error",
-          answer: "Try $5$ notebooks: $150 + 120 = 270$. Try $6$: $180 + 132 = 312$.\nSo she bought $6$ notebooks and $11$ pens.\n₹300 did not come up in my tries, so it is impossible.",
+          answer:
+            "Try $5$ notebooks: $150 + 120 = 270$. Try $6$: $180 + 132 = 312$.\nSo she bought $6$ notebooks and $11$ pens.\n₹300 did not come up in my tries, so it is impossible.",
           scores: { strategy: 0, justified: 0, conclusion: 1 },
           failsAt: 3,
           failure: "quantifier-slip",
         },
         {
           label: "drops the bracket",
-          answer: "Let $n$ be the notebooks; the pens are $n + 5$.\n$30n + 12n + 5 = 312$.\nSo $42n = 307$ and $n = \\frac{307}{42}$, which is not whole, so no number of notebooks works.",
+          answer:
+            "Let $n$ be the notebooks; the pens are $n + 5$.\n$30n + 12n + 5 = 312$.\nSo $42n = 307$ and $n = \\frac{307}{42}$, which is not whole, so no number of notebooks works.",
           scores: { strategy: 1, justified: 0, conclusion: 0 },
           failsAt: 2,
           failure: "unjustified-step",
@@ -183,12 +193,14 @@ export const maths3: CapstoneSpec = {
         rubric: [
           {
             criterion: "strategy",
-            guide: "Makes $v$ the subject: either isolates $\\frac{1}{v}$ and writes $\\frac{1}{f} - \\frac{1}{u}$ over the common denominator $fu$, or clears the fractions by multiplying through by $fuv$ and gathers the $v$ terms to reach $v(u - f) = fu$. Either route earns full marks.",
+            guide:
+              "Makes $v$ the subject: either isolates $\\frac{1}{v}$ and writes $\\frac{1}{f} - \\frac{1}{u}$ over the common denominator $fu$, or clears the fractions by multiplying through by $fuv$ and gathers the $v$ terms to reach $v(u - f) = fu$. Either route earns full marks.",
             concepts: ["alg.rearrange", "num.fraction-add"],
           },
           {
             criterion: "justified",
-            guide: "Each step does the same to both sides, and the fraction work is right. The inequality comes from $u$, $v$ and $f$ being positive, and each multiplication or division of an inequality is by a number whose sign is known: a positive number keeps the direction. Dividing by $u - f$ without first knowing it is not zero scores 1.",
+            guide:
+              "Each step does the same to both sides, and the fraction work is right. The inequality comes from $u$, $v$ and $f$ being positive, and each multiplication or division of an inequality is by a number whose sign is known: a positive number keeps the direction. Dividing by $u - f$ without first knowing it is not zero scores 1.",
             concepts: ["alg.inequalities", "alg.rearrange", "alg.factorise"],
           },
           {
@@ -231,14 +243,16 @@ export const maths3: CapstoneSpec = {
         },
         {
           label: "subtracts fractions wrongly",
-          answer: "$\\frac{1}{v} = \\frac{1}{f} - \\frac{1}{u}$.\n$\\frac{1}{f} - \\frac{1}{u} = \\frac{1}{f - u}$.\nSo $v = f - u$, and since $v > 0$, $f > u$.",
+          answer:
+            "$\\frac{1}{v} = \\frac{1}{f} - \\frac{1}{u}$.\n$\\frac{1}{f} - \\frac{1}{u} = \\frac{1}{f - u}$.\nSo $v = f - u$, and since $v > 0$, $f > u$.",
           scores: { strategy: 1, justified: 0, conclusion: 0 },
           failsAt: 2,
           failure: "non-sequitur",
         },
         {
           label: "one example",
-          answer: "Take $f = 10$ and $u = 30$: $\\frac{1}{v} = \\frac{1}{10} - \\frac{1}{30} = \\frac{1}{15}$, so $v = 15$, and $\\frac{10 \\times 30}{30 - 10} = 15$.\nSo the formula holds, and $u > f$ always.",
+          answer:
+            "Take $f = 10$ and $u = 30$: $\\frac{1}{v} = \\frac{1}{10} - \\frac{1}{30} = \\frac{1}{15}$, so $v = 15$, and $\\frac{10 \\times 30}{30 - 10} = 15$.\nSo the formula holds, and $u > f$ always.",
           scores: { strategy: 0, justified: 0, conclusion: 1 },
           failsAt: 2,
           failure: "quantifier-slip",
@@ -256,21 +270,25 @@ export const maths3: CapstoneSpec = {
         rubric: [
           {
             criterion: "strategy",
-            guide: "Removes one letter: by elimination, taking $3$ times the first equation from the second to reach $(k - 6)y = 0$, or by substitution, putting $x = 4 - 2y$ from the first into the second. Either route earns full marks.",
+            guide:
+              "Removes one letter: by elimination, taking $3$ times the first equation from the second to reach $(k - 6)y = 0$, or by substitution, putting $x = 4 - 2y$ from the first into the second. Either route earns full marks.",
             concepts: ["alg.elimination", "alg.substitution"],
           },
           {
             criterion: "justified",
-            guide: "Divides by $k - 6$ only when it is not zero, says why $x = 4$, $y = 0$ is the only solution (every solution satisfies $(k - 6)y = 0$), and checks that it satisfies both equations. For $k = 6$, says why every solution of the first equation solves the second. Leaving out the check, or the reason there is no other solution, scores 1.",
+            guide:
+              "Divides by $k - 6$ only when it is not zero, says why $x = 4$, $y = 0$ is the only solution (every solution satisfies $(k - 6)y = 0$), and checks that it satisfies both equations. For $k = 6$, says why every solution of the first equation solves the second. Leaving out the check, or the reason there is no other solution, scores 1.",
             concepts: ["alg.linear-equations", "alg.elimination"],
           },
           {
             criterion: "cases",
-            guide: "Treats both $k \\neq 6$ and $k = 6$, and for $k = 6$ shows infinitely many solutions, such as $(4 - 2t, t)$ for every number $t$, or one for each value of $y$. Naming two or three solutions with no reason there are endlessly many scores 1; leaving out a case scores 0.",
+            guide:
+              "Treats both $k \\neq 6$ and $k = 6$, and for $k = 6$ shows infinitely many solutions, such as $(4 - 2t, t)$ for every number $t$, or one for each value of $y$. Naming two or three solutions with no reason there are endlessly many scores 1; leaving out a case scores 0.",
           },
           {
             criterion: "conclusion",
-            guide: "States both results: exactly one solution, $x = 4$ and $y = 0$, when $k \\neq 6$, and infinitely many when $k = 6$.",
+            guide:
+              "States both results: exactly one solution, $x = 4$ and $y = 0$, when $k \\neq 6$, and infinitely many when $k = 6$.",
           },
         ],
       },
@@ -308,14 +326,16 @@ export const maths3: CapstoneSpec = {
         },
         {
           label: "forgets k = 6",
-          answer: "$3x + 6y = 12$, three times the first.\nSubtracting, $(k - 6)y = 0$, so $y = 0$.\nThen $x = 4$: the one solution is $(4, 0)$.",
+          answer:
+            "$3x + 6y = 12$, three times the first.\nSubtracting, $(k - 6)y = 0$, so $y = 0$.\nThen $x = 4$: the one solution is $(4, 0)$.",
           scores: { strategy: 2, justified: 0, cases: 0, conclusion: 1 },
           failsAt: 2,
           failure: "missing-case",
         },
         {
           label: "a picture",
-          answer: "The lines $x + 2y = 4$ and $3x + ky = 12$ both pass through $(4, 0)$.\nTwo lines cross at one point, so there is one solution.\nWhen $k = 6$ they are the same line.",
+          answer:
+            "The lines $x + 2y = 4$ and $3x + ky = 12$ both pass through $(4, 0)$.\nTwo lines cross at one point, so there is one solution.\nWhen $k = 6$ they are the same line.",
           scores: { strategy: 0, justified: 0, cases: 1, conclusion: 1 },
           failsAt: 2,
           failure: "unjustified-step",

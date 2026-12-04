@@ -33,7 +33,8 @@ function GoTo({ next }: { next: { instanceId: string; label: string } }) {
 const rightOf = (right: number, total: number) =>
   right === 0 ? `None of ${say(total)} questions right yet.` : `${Say(right)} of ${say(total)} questions right.`;
 
-const RULE = "The lesson is complete once every one is right, and only your first answer to each counts towards mastery.";
+const RULE =
+  "The lesson is complete once every one is right, and only your first answer to each counts towards mastery.";
 /** How a quick question is timed, said once, before any is answered. */
 const TIMED =
   "Quick ones are a choice of four or a short typed answer, timed: each stays covered until you press Start, and its clock starts as it shows. Slow ones are a proof or a program, with no clock.";
@@ -100,8 +101,9 @@ export function PracticeNote({ lessonId }: { lessonId: string }) {
         {!p.begun ? (
           p.reviews.length > 0 ? (
             <>
-              {Say(p.reviews.length)} spaced review questions open this lesson, and {say(p.total - p.reviews.length)} more sit
-              in it, each just after the part it asks about. {p.own ? RULE : "Only your first answer to each one counts."} {TIMED}
+              {Say(p.reviews.length)} spaced review questions open this lesson, and {say(p.total - p.reviews.length)}{" "}
+              more sit in it, each just after the part it asks about.{" "}
+              {p.own ? RULE : "Only your first answer to each one counts."} {TIMED}
             </>
           ) : (
             <>

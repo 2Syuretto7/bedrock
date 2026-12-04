@@ -24,13 +24,7 @@
  *     capstone's page opens for it (lib/capstone/open.ts).
  *  5. Rest, when nothing is left.
  */
-import {
-  MASTERY,
-  isSolid,
-  memoryNow,
-  type ConceptProgress,
-  type TypicalDifficulty,
-} from "./mastery";
+import { MASTERY, isSolid, memoryNow, type ConceptProgress, type TypicalDifficulty } from "./mastery";
 
 export type EngineConcept = { id: string; title: string; subject: "python" | "mathematics" };
 export type EngineEdge = { from: string; to: string; type: string };
@@ -181,11 +175,7 @@ const title = (graph: EngineGraph, id: string) => graph.concepts.get(id)?.title 
  * the lesson, is not passed, and does not close the lesson's own concepts
  * (lessons inside a cluster lead up to its capstone, so they never wait).
  */
-export function waitingFor(
-  graph: EngineGraph,
-  s: LearnerSnapshot,
-  lesson: EngineLesson,
-): EngineCapstone | null {
+export function waitingFor(graph: EngineGraph, s: LearnerSnapshot, lesson: EngineLesson): EngineCapstone | null {
   const pre = prerequisitesOf(graph, lesson);
   return (
     (graph.capstones ?? []).find(
@@ -200,8 +190,7 @@ export function waitingFor(
 /** Every prerequisite is solid, and no capstone holds the lesson back: the gate. */
 function open(graph: EngineGraph, s: LearnerSnapshot, lesson: EngineLesson): boolean {
   return (
-    prerequisitesOf(graph, lesson).every((p) => isSolid(s.progress.get(p), s.now)) &&
-    !waitingFor(graph, s, lesson)
+    prerequisitesOf(graph, lesson).every((p) => isSolid(s.progress.get(p), s.now)) && !waitingFor(graph, s, lesson)
   );
 }
 
@@ -274,10 +263,7 @@ function unlocks(graph: EngineGraph, s: LearnerSnapshot, lesson: EngineLesson): 
     if (other.id === lesson.id || s.lessons.has(other.id)) continue;
     const pre = prerequisitesOf(graph, other);
     if (pre.length === 0 || !pre.some((p) => after.has(p))) continue;
-    if (
-      pre.every((p) => after.has(p) || isSolid(s.progress.get(p), s.now)) &&
-      !waitingFor(graph, s, other)
-    )
+    if (pre.every((p) => after.has(p) || isSolid(s.progress.get(p), s.now)) && !waitingFor(graph, s, other))
       opened.push(...other.teaches);
   }
   return opened;
@@ -287,9 +273,7 @@ function milestone(s: LearnerSnapshot, capstone: EngineCapstone, mastered: boole
   const resume = !!s.capstones?.get(capstone.id)?.started;
   const kind = capstone.kind === "mini" ? "mini-capstone" : "capstone";
   const hours =
-    capstone.minutes >= 90
-      ? `${Math.round(capstone.minutes / 30) / 2} hours`
-      : `${capstone.minutes} minutes`;
+    capstone.minutes >= 90 ? `${Math.round(capstone.minutes / 30) / 2} hours` : `${capstone.minutes} minutes`;
   return {
     action: "milestone",
     capstoneId: capstone.id,
@@ -329,12 +313,7 @@ function buildsOnLesson(
 }
 
 /** The lesson to teach next from those that can come next, with why. */
-function chooseLesson(
-  graph: EngineGraph,
-  s: LearnerSnapshot,
-  candidates: EngineLesson[],
-  ready: boolean,
-): Decision {
+function chooseLesson(graph: EngineGraph, s: LearnerSnapshot, candidates: EngineLesson[], ready: boolean): Decision {
   const prev = lastLesson(graph, s);
   let pool = candidates;
   let bridge = false;
@@ -376,8 +355,7 @@ function chooseLesson(
         : Math.min(
             ...pre.map((p) => {
               const memory =
-                (memoryNow(s.progress.get(p)?.memory ?? null, s.now) - MASTERY.memoryFloor) /
-                (1 - MASTERY.memoryFloor);
+                (memoryNow(s.progress.get(p)?.memory ?? null, s.now) - MASTERY.memoryFloor) / (1 - MASTERY.memoryFloor);
               return Math.max(0, Math.min(1, memory));
             }),
           );
@@ -427,15 +405,14 @@ function chooseLesson(
           ? `${choice.title} links to ${prev.title} and every prerequisite is mastered.`
           : `${choice.title} has no prerequisites.`,
     line,
-    scores: Object.fromEntries(
-      scored.map((x) => [x.lesson.id, Math.round(x.total * 1000) / 1000]),
-    ),
+    scores: Object.fromEntries(scored.map((x) => [x.lesson.id, Math.round(x.total * 1000) / 1000])),
   };
 }
 
 export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
   // 1. Finish what is open: an unfinished lesson, never a finished one.
-  const openLesson = s.openSet?.context === "lesson" ? graph.lessons.find((l) => l.id === s.openSet!.lessonId) : undefined;
+  const openLesson =
+    s.openSet?.context === "lesson" ? graph.lessons.find((l) => l.id === s.openSet!.lessonId) : undefined;
   if (s.openSet && openLesson && s.lessons.get(openLesson.id)?.status !== "completed") {
     return {
       action: "resume",
@@ -459,7 +436,12 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
   }
 
   // 2. A milestone: a capstone under way, or one whose concepts are all mastered, comes next.
-  const underWay = capstoneWhere(graph, s, () => true, (id) => !!s.capstones?.get(id)?.started);
+  const underWay = capstoneWhere(
+    graph,
+    s,
+    () => true,
+    (id) => !!s.capstones?.get(id)?.started,
+  );
   if (underWay) return milestone(s, underWay, true);
   const practised = (id: string) => !!s.progress.get(id)?.masteredAt;
   const settled = (id: string) => {

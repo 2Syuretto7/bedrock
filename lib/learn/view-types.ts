@@ -93,7 +93,6 @@ export type SummaryView = {
   concepts: { id: string; title: string; stage: "mastered" | "practised" | "learning"; justNow: boolean }[];
 };
 
-
 export type LessonPractice =
   /** A lesson without practice open to the learner. */
   | { kind: "closed" }

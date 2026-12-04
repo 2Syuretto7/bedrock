@@ -25,7 +25,8 @@ export const questions = [
     seconds: 75,
     difficulty: 0,
     slot: "pc-to-fraction",
-    prompt: "A team spends $\\tfrac{3}{8}$ of its compute budget on training and $\\tfrac{1}{4}$ on evaluation. What percentage of the budget is left?",
+    prompt:
+      "A team spends $\\tfrac{3}{8}$ of its compute budget on training and $\\tfrac{1}{4}$ on evaluation. What percentage of the budget is left?",
     question: { kind: "number" },
     key: { kind: "number", value: 37.5 },
     explanation: "Spent: 3/8 + 1/4 = 3/8 + 2/8 = 5/8. Left: 1 − 5/8 = 3/8. As a percentage, 3/8 × 100 = 37.5%.",
@@ -42,7 +43,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 16.7 },
     wrong: ["16.6", "16.67", "6"],
-    explanation: "1/6 × 100 = 100/6 = 16.666..., recurring, because 6 has the prime 3. To 1 decimal place that is 16.7%.",
+    explanation:
+      "1/6 × 100 = 100/6 = 16.666..., recurring, because 6 has the prime 3. To 1 decimal place that is 16.7%.",
     hints: ["Work out 100 ÷ 6.", "Does it stop or recur? Round to 1 decimal place."],
   }),
   written({
@@ -56,7 +58,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 441 },
     wrong: ["136.1", "4410", "44.1"],
-    explanation: "10% of 2,450 is 245 and 1% is 24.5, so 8% is 196. Then 18% is 245 + 196 = 441. Or 0.18 × 2,450 = 441.",
+    explanation:
+      "10% of 2,450 is 245 and 1% is 24.5, so 8% is 196. Then 18% is 245 + 196 = 441. Or 0.18 × 2,450 = 441.",
     hints: ["10% of 2,450 is 245.", "18% is 10% plus 8%."],
   }),
   written({
@@ -70,7 +73,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 16 },
     wrong: ["19", "40", "84"],
-    explanation: "The loss fell by 2.5 − 2.1 = 0.4. As a share of where it started, 0.4 ÷ 2.5 = 0.16, which is a 16% decrease.",
+    explanation:
+      "The loss fell by 2.5 − 2.1 = 0.4. As a share of where it started, 0.4 ÷ 2.5 = 0.16, which is a 16% decrease.",
     hints: ["Find the fall first.", "Divide by the starting loss."],
   }),
   written({
@@ -81,11 +85,13 @@ export const questions = [
     difficulty: 0.5,
     slot: "pc-points",
     version: "2",
-    prompt: "A model's accuracy rises from 80% to 92%, a rise of 12 percentage points. By what per cent did its accuracy rise?",
+    prompt:
+      "A model's accuracy rises from 80% to 92%, a rise of 12 percentage points. By what per cent did its accuracy rise?",
     question: { kind: "number" },
     key: { kind: "number", value: 15 },
     check: "(92 - 80) / 80 * 100",
-    explanation: "92 − 80 = 12, so accuracy rose by 12 percentage points. As a change relative to where it started, 12 ÷ 80 = 0.15, a 15 per cent rise. The two figures answer different questions.",
+    explanation:
+      "92 − 80 = 12, so accuracy rose by 12 percentage points. As a change relative to where it started, 12 ÷ 80 = 0.15, a 15 per cent rise. The two figures answer different questions.",
     hints: ["Subtract for percentage points.", "Divide that by the starting value for per cent."],
   }),
   written({
@@ -112,7 +118,8 @@ export const questions = [
     prompt: "After a 20% discount, a laptop costs ₹56,000. What was its price before the discount, in rupees?",
     question: { kind: "number" },
     key: { kind: "number", value: 70000 },
-    explanation: "A 20% discount multiplies the original price by 0.8, so the original times 0.8 is ₹56,000. Undo it by dividing: 56,000 ÷ 0.8 = ₹70,000. Adding 20% to ₹56,000 would give ₹67,200, which is wrong.",
+    explanation:
+      "A 20% discount multiplies the original price by 0.8, so the original times 0.8 is ₹56,000. Undo it by dividing: 56,000 ÷ 0.8 = ₹70,000. Adding 20% to ₹56,000 would give ₹67,200, which is wrong.",
     hints: ["What is the multiplier for a 20% discount?", "Divide by it to undo it."],
   }),
   written({
@@ -123,11 +130,13 @@ export const questions = [
     difficulty: 0,
     slot: "pc-reverse",
     version: "2",
-    prompt: "A share price rises by 10% one day and falls by 10% the next. Where does it end, as a percentage of its price at the start?",
+    prompt:
+      "A share price rises by 10% one day and falls by 10% the next. Where does it end, as a percentage of its price at the start?",
     question: { kind: "number" },
     key: { kind: "number", value: 99 },
     check: "1.1 * 0.9 * 100",
-    explanation: "The multipliers are 1.1 and 0.9, and 1.1 × 0.9 = 0.99. So it ends at 99% of where it started: 1 per cent lower. The fall is 10% of a larger amount than the rise was.",
+    explanation:
+      "The multipliers are 1.1 and 0.9, and 1.1 × 0.9 = 0.99. So it ends at 99% of where it started: 1 per cent lower. The fall is 10% of a larger amount than the rise was.",
     hints: ["Write each change as a multiplier.", "Multiply the two multipliers."],
   }),
   written({
@@ -137,11 +146,13 @@ export const questions = [
     difficulty: 0.5,
     seconds: 60,
     slot: "pc-compound",
-    prompt: "₹10,000 is put in a deposit paying 8% a year, compounded each year. What is it worth after 3 years, to the nearest rupee?",
+    prompt:
+      "₹10,000 is put in a deposit paying 8% a year, compounded each year. What is it worth after 3 years, to the nearest rupee?",
     question: { kind: "number" },
     key: { kind: "number", value: 12597, tolerance: 0.5 },
     wrong: ["12400", "11664", "13605"],
-    explanation: "Each year multiplies the balance by 1.08, so after 3 years it is 10,000 × 1.08³ = 10,000 × 1.259712 = ₹12,597.12, which is ₹12,597 to the nearest rupee. Simple interest would give only ₹12,400.",
+    explanation:
+      "Each year multiplies the balance by 1.08, so after 3 years it is 10,000 × 1.08³ = 10,000 × 1.259712 = ₹12,597.12, which is ₹12,597 to the nearest rupee. Simple interest would give only ₹12,400.",
     hints: ["The multiplier for one year is 1.08.", "Use it three times: 1.08³."],
   }),
   written({
@@ -151,11 +162,13 @@ export const questions = [
     difficulty: 0,
     seconds: 40,
     slot: "pc-compound",
-    prompt: "The compute used to train frontier models has grown about 4 times each year. What percentage increase per year is that?",
+    prompt:
+      "The compute used to train frontier models has grown about 4 times each year. What percentage increase per year is that?",
     question: { kind: "number" },
     key: { kind: "number", value: 300 },
     wrong: ["400", "4", "40"],
-    explanation: "Multiplying by 4 is multiplying by 1 + 3, so the increase is 3 times the old amount: a 300% increase each year. A 100% increase would only double it.",
+    explanation:
+      "Multiplying by 4 is multiplying by 1 + 3, so the increase is 3 times the old amount: a 300% increase each year. A 100% increase would only double it.",
     hints: ["Multiplying by 4 is multiplying by 1 + something.", "What percentage is that something?"],
   }),
   written({
@@ -178,7 +191,8 @@ print(f"{0.375:.1%}")
       expected: `12597.12
 37.5%`,
     },
-    explanation: "1.08 ** 3 is the multiplier for three years, so balance is the compound total, rounded to 2 places. The format .1% multiplies by 100, adds a per cent sign and keeps 1 decimal place.",
+    explanation:
+      "1.08 ** 3 is the multiplier for three years, so balance is the compound total, rounded to 2 places. The format .1% multiplies by 100, adds a per cent sign and keeps 1 decimal place.",
     hints: ["10,000 × 1.08³ is the compound total.", "0.375 × 100 is 37.5."],
   }),
   written({
@@ -193,15 +207,18 @@ print(f"{0.375:.1%}")
         rubric: [
           {
             criterion: "strategy",
-            guide: "Uses multipliers: the rise multiplies by $1 + \\frac{p}{100}$ and the fall by $1 - \\frac{p}{100}$; any other route that works earns full marks too.",
+            guide:
+              "Uses multipliers: the rise multiplies by $1 + \\frac{p}{100}$ and the fall by $1 - \\frac{p}{100}$; any other route that works earns full marks too.",
           },
           {
             criterion: "justified",
-            guide: "Multiplies the two multipliers out correctly to $1 - \\frac{p^2}{10000}$, or otherwise shows that their product is less than 1.",
+            guide:
+              "Multiplies the two multipliers out correctly to $1 - \\frac{p^2}{10000}$, or otherwise shows that their product is less than 1.",
           },
           {
             criterion: "conclusion",
-            guide: "Concludes that the final amount, the starting amount times a number less than 1, is less than it, using that the amount and $p$ are positive.",
+            guide:
+              "Concludes that the final amount, the starting amount times a number less than 1, is less than it, using that the amount and $p$ are positive.",
           },
         ],
         solution: [
@@ -260,15 +277,18 @@ print(f"{0.375:.1%}")
         rubric: [
           {
             criterion: "claim",
-            guide: "Proves both parts of the claim: the order does not matter, and the total rise is more than $(p + q)\\%$.",
+            guide:
+              "Proves both parts of the claim: the order does not matter, and the total rise is more than $(p + q)\\%$.",
           },
           {
             criterion: "justified",
-            guide: "Uses the multipliers $1 + \\frac{p}{100}$ and $1 + \\frac{q}{100}$, the commutative law for the order, and multiplies them out correctly for the size.",
+            guide:
+              "Uses the multipliers $1 + \\frac{p}{100}$ and $1 + \\frac{q}{100}$, the commutative law for the order, and multiplies them out correctly for the size.",
           },
           {
             criterion: "conclusion",
-            guide: "Concludes from the extra term $\\frac{pq}{10000} > 0$ that the combined multiplier is more than $1 + \\frac{p + q}{100}$, which would be a rise of exactly $(p + q)\\%$.",
+            guide:
+              "Concludes from the extra term $\\frac{pq}{10000} > 0$ that the combined multiplier is more than $1 + \\frac{p + q}{100}$, which would be a rise of exactly $(p + q)\\%$.",
           },
         ],
         solution: [
@@ -303,7 +323,8 @@ print(f"{0.375:.1%}")
           },
           {
             label: "adds the percentages",
-            answer: "Rising by $p\\%$ then $q\\%$ is a rise of $(p + q)\\%$ in either order, since addition does not care about order.",
+            answer:
+              "Rising by $p\\%$ then $q\\%$ is a rise of $(p + q)\\%$ in either order, since addition does not care about order.",
             scores: { claim: 1, justified: 0, conclusion: 0 },
             failsAt: 1,
             failure: "non-sequitur",
@@ -327,11 +348,13 @@ print(f"{0.375:.1%}")
       rubric: [
         {
           criterion: "definitions",
-          guide: "Uses that $x\\%$ means $\\tfrac{x}{100}$, so $x\\%$ of $y$ is $\\tfrac{x}{100} \\times y$, and $y\\%$ of $x$ is $\\tfrac{y}{100} \\times x$.",
+          guide:
+            "Uses that $x\\%$ means $\\tfrac{x}{100}$, so $x\\%$ of $y$ is $\\tfrac{x}{100} \\times y$, and $y\\%$ of $x$ is $\\tfrac{y}{100} \\times x$.",
         },
         {
           criterion: "justified",
-          guide: "Rewrites both as $\\tfrac{xy}{100}$, naming the reason: the rule for multiplying by a fraction, and that the order of multiplying does not matter.",
+          guide:
+            "Rewrites both as $\\tfrac{xy}{100}$, naming the reason: the rule for multiplying by a fraction, and that the order of multiplying does not matter.",
         },
         {
           criterion: "conclusion",

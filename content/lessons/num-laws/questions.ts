@@ -58,10 +58,16 @@ export const questions = [
     difficulty: 0.5,
     slot: "laws-which-law",
     version: "2",
-    prompt: "In the proof, which law takes the second line, $(-1) \\times \\big(1 + (-1)\\big)$, to the third? Type its name.",
+    prompt:
+      "In the proof, which law takes the second line, $(-1) \\times \\big(1 + (-1)\\big)$, to the third? Type its name.",
     question: { kind: "word" },
-    key: { kind: "word", expected: "distributive law", accept: ["distributive", "distributivity", "distributive property"] },
-    explanation: "Multiplying (−1) by the sum 1 + (−1) and splitting it into (−1) × 1 + (−1) × (−1) is the distributive law, a(b + c) = ab + ac, with a = −1, b = 1 and c = −1.",
+    key: {
+      kind: "word",
+      expected: "distributive law",
+      accept: ["distributive", "distributivity", "distributive property"],
+    },
+    explanation:
+      "Multiplying (−1) by the sum 1 + (−1) and splitting it into (−1) × 1 + (−1) × (−1) is the distributive law, a(b + c) = ab + ac, with a = −1, b = 1 and c = −1.",
     hints: [
       "Compare the line before with the line after.",
       "A product of one number with a sum became a sum of two products.",
@@ -78,7 +84,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 10 },
     wrong: ["17", "6", "-6"],
-    explanation: "Powers first: 4² = 16. Then multiplication and division: 2 × 3 = 6 and 16 ÷ 2 = 8. Then from the left: 8 − 6 + 8 = 10.",
+    explanation:
+      "Powers first: 4² = 16. Then multiplication and division: 2 × 3 = 6 and 16 ÷ 2 = 8. Then from the left: 8 − 6 + 8 = 10.",
     hints: [
       "Do the power first, then the multiplication and division.",
       "Finish with addition and subtraction from the left.",
@@ -95,11 +102,9 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 0 },
     wrong: ["18", "-18", "9"],
-    explanation: "−3² means −(3²) = −9, because the power comes before the minus sign. (−3)² = 9. So the sum is −9 + 9 = 0.",
-    hints: [
-      "In −3², does the minus or the power come first?",
-      "In (−3)², the bracket makes the whole of −3 the base.",
-    ],
+    explanation:
+      "−3² means −(3²) = −9, because the power comes before the minus sign. (−3)² = 9. So the sum is −9 + 9 = 0.",
+    hints: ["In −3², does the minus or the power come first?", "In (−3)², the bracket makes the whole of −3 the base."],
   }),
   written({
     id: "laws-associative",
@@ -109,11 +114,13 @@ export const questions = [
     difficulty: 0.5,
     slot: "laws-associative",
     version: "2",
-    prompt: "Is division associative? Group $48$, $4$ and $2$ both ways: what is $(48 \\div 4) \\div 2$ minus $48 \\div (4 \\div 2)$?",
+    prompt:
+      "Is division associative? Group $48$, $4$ and $2$ both ways: what is $(48 \\div 4) \\div 2$ minus $48 \\div (4 \\div 2)$?",
     question: { kind: "number" },
     key: { kind: "number", value: -18 },
     check: "(48 / 4) / 2 - 48 / (4 / 2)",
-    explanation: "(48 ÷ 4) ÷ 2 = 12 ÷ 2 = 6, but 48 ÷ (4 ÷ 2) = 48 ÷ 2 = 24, so the difference is 6 − 24 = −18. Where the brackets go changes the answer, so division is not associative. Multiplication is: (48 × 4) × 2 and 48 × (4 × 2) are both 384.",
+    explanation:
+      "(48 ÷ 4) ÷ 2 = 12 ÷ 2 = 6, but 48 ÷ (4 ÷ 2) = 48 ÷ 2 = 24, so the difference is 6 − 24 = −18. Where the brackets go changes the answer, so division is not associative. Multiplication is: (48 × 4) × 2 and 48 × (4 × 2) are both 384.",
     hints: ["Work out the brackets first, each way.", "Then take the second answer from the first."],
   }),
   written({
@@ -139,7 +146,8 @@ print(100 / 10 / 5)
 64
 2.0`,
     },
-    explanation: "Subtraction and division go from the left: (8 − 4) − 2 = 2 and (100 / 10) / 5 = 2.0, a float because of /. Powers go from the right, so 2 ** 3 ** 2 is 2 ** 9 = 512, while the brackets make (2 ** 3) ** 2 = 8 ** 2 = 64.",
+    explanation:
+      "Subtraction and division go from the left: (8 − 4) − 2 = 2 and (100 / 10) / 5 = 2.0, a float because of /. Powers go from the right, so 2 ** 3 ** 2 is 2 ** 9 = 512, while the brackets make (2 ** 3) ** 2 = 8 ** 2 = 64.",
     hints: ["- and / are worked out from the left.", "** is worked out from the right."],
   }),
   written({
@@ -154,15 +162,18 @@ print(100 / 10 / 5)
         rubric: [
           {
             criterion: "strategy",
-            guide: "Shows that $(-a) \\times b$ adds to $ab$ to make 0, so it must be the opposite of $ab$; any other route that works earns full marks too.",
+            guide:
+              "Shows that $(-a) \\times b$ adds to $ab$ to make 0, so it must be the opposite of $ab$; any other route that works earns full marks too.",
           },
           {
             criterion: "justified",
-            guide: "Names the law behind each step: the distributive law to combine $(-a)b + ab$ into $(-a + a)b$, opposites to reach $0 \\times b$, and zero times anything is zero.",
+            guide:
+              "Names the law behind each step: the distributive law to combine $(-a)b + ab$ into $(-a + a)b$, opposites to reach $0 \\times b$, and zero times anything is zero.",
           },
           {
             criterion: "conclusion",
-            guide: "Uses that a number has only one opposite to conclude $(-a) \\times b = -(ab)$, rather than stopping at a sum of 0.",
+            guide:
+              "Uses that a number has only one opposite to conclude $(-a) \\times b = -(ab)$, rather than stopping at a sum of 0.",
           },
         ],
         solution: [
@@ -172,7 +183,9 @@ print(100 / 10 / 5)
           "So $(-a) \\times b$ is a number that adds to $ab$ to make 0.",
           "A number has only one opposite, so $(-a) \\times b = -(ab)$.",
         ].join("\n"),
-        alternatives: ["Start from $0 = 0 \\times b = (a + (-a)) \\times b = ab + (-a)b$ and read off that $(-a)b$ is the opposite of $ab$."],
+        alternatives: [
+          "Start from $0 = 0 \\times b = (a + (-a)) \\times b = ab + (-a)b$ and read off that $(-a)b$ is the opposite of $ab$.",
+        ],
         anchors: [
           {
             label: "complete",
@@ -224,11 +237,13 @@ print(100 / 10 / 5)
         rubric: [
           {
             criterion: "justified",
-            guide: "Each step names its law: the distributive law to multiply out, the commutative law to turn $ba$ into $ab$, and the distributive law again to collect $ab + ab$ as $2ab$.",
+            guide:
+              "Each step names its law: the distributive law to multiply out, the commutative law to turn $ba$ into $ab$, and the distributive law again to collect $ab + ab$ as $2ab$.",
           },
           {
             criterion: "clarity",
-            guide: "One equality to a line, in order, so a reader can follow every step from $(a + b)(a + b)$ to the answer.",
+            guide:
+              "One equality to a line, in order, so a reader can follow every step from $(a + b)(a + b)$ to the answer.",
           },
           {
             criterion: "conclusion",
@@ -291,15 +306,18 @@ print(100 / 10 / 5)
         rubric: [
           {
             criterion: "justified",
-            guide: "Takes away the brackets with reasons: $(a - b) - c = a - b - c$, and $a - (b - c) = a + \\big(-(b - c)\\big) = a - b + c$, since subtracting is adding the opposite and the opposite of $b - c$ is $-b + c$.",
+            guide:
+              "Takes away the brackets with reasons: $(a - b) - c = a - b - c$, and $a - (b - c) = a + \\big(-(b - c)\\big) = a - b + c$, since subtracting is adding the opposite and the opposite of $b - c$ is $-b + c$.",
           },
           {
             criterion: "cases",
-            guide: "Proves both directions: if $c = 0$ the two sides are equal, and if the two sides are equal then $-c = c$, so $2c = 0$ and $c = 0$.",
+            guide:
+              "Proves both directions: if $c = 0$ the two sides are equal, and if the two sides are equal then $-c = c$, so $2c = 0$ and $c = 0$.",
           },
           {
             criterion: "conclusion",
-            guide: "Concludes that the two groupings agree exactly when $c = 0$, so any $c \\ne 0$ shows subtraction is not associative.",
+            guide:
+              "Concludes that the two groupings agree exactly when $c = 0$, so any $c \\ne 0$ shows subtraction is not associative.",
           },
         ],
         solution: [
@@ -354,63 +372,68 @@ print(100 / 10 / 5)
     mode: "reasoning",
     difficulty: 1.2,
     slot: "laws-which-law",
-    ...proof("Prove that a number has only one opposite: if $a + x = 0$, then $x = -a$. Give the law or fact behind each step.", {
-      rubric: [
-        {
-          criterion: "strategy",
-          guide: "Starts from $x$ and writes 0 as $a + (-a)$, or adds $-a$ to both sides of $a + x = 0$: a route that ends at $x = -a$.",
-        },
-        {
-          criterion: "justified",
-          guide: "Names the reason for every step: adding 0 changes nothing, $a + (-a) = 0$, the associative and commutative laws, and the given $a + x = 0$.",
-        },
-        {
-          criterion: "conclusion",
-          guide: "Concludes $x = -a$: no number other than $-a$ adds to $a$ to make 0.",
-        },
-      ],
-      solution: [
-        "$x = x + 0$, since adding 0 changes nothing.",
-        "$x + 0 = x + \\big(a + (-a)\\big)$, since $a + (-a) = 0$.",
-        "$x + \\big(a + (-a)\\big) = (x + a) + (-a)$, by the associative law.",
-        "$(x + a) + (-a) = (a + x) + (-a)$, by the commutative law.",
-        "$(a + x) + (-a) = 0 + (-a)$, since $a + x = 0$.",
-        "$0 + (-a) = -a$, since adding 0 changes nothing. So $x = -a$.",
-      ].join("\n"),
-      alternatives: [
-        "Add $-a$ to both sides of $a + x = 0$: $(-a) + (a + x) = (-a) + 0 = -a$. By the associative law the left side is $\\big((-a) + a\\big) + x = 0 + x = x$, so $x = -a$.",
-      ],
-      anchors: [
-        {
-          label: "complete",
-          answer: [
-            "$x = x + 0 = x + (a + (-a))$ (adding 0; $a$ plus its opposite is 0).",
-            "$= (x + a) + (-a)$ (associative law) $= (a + x) + (-a)$ (commutative law).",
-            "$= 0 + (-a)$ (given $a + x = 0$) $= -a$ (adding 0).",
-          ].join("\n"),
-          scores: { strategy: 2, justified: 2, conclusion: 2 },
-          failsAt: null,
-        },
-        {
-          label: "assumes the answer",
-          answer: "The opposite of $a$ is $-a$, and $x$ is an opposite of $a$.\nSo $x = -a$.",
-          scores: { strategy: 0, justified: 0, conclusion: 1 },
-          failsAt: 2,
-          failure: "circular-step",
-        },
-        {
-          label: "one example",
-          answer: "$3 + (-3) = 0$, and no other number added to 3 makes 0.\nSo every number has only one opposite.",
-          scores: { strategy: 0, justified: 0, conclusion: 1 },
-          failsAt: 2,
-          failure: "quantifier-slip",
-        },
-      ],
-      hints: [
-        "Start from x, and add 0 to it in a useful form.",
-        "0 can be written as a + (-a).",
-        "Regroup with the associative law, and use what you are told about a + x.",
-      ],
-    }),
+    ...proof(
+      "Prove that a number has only one opposite: if $a + x = 0$, then $x = -a$. Give the law or fact behind each step.",
+      {
+        rubric: [
+          {
+            criterion: "strategy",
+            guide:
+              "Starts from $x$ and writes 0 as $a + (-a)$, or adds $-a$ to both sides of $a + x = 0$: a route that ends at $x = -a$.",
+          },
+          {
+            criterion: "justified",
+            guide:
+              "Names the reason for every step: adding 0 changes nothing, $a + (-a) = 0$, the associative and commutative laws, and the given $a + x = 0$.",
+          },
+          {
+            criterion: "conclusion",
+            guide: "Concludes $x = -a$: no number other than $-a$ adds to $a$ to make 0.",
+          },
+        ],
+        solution: [
+          "$x = x + 0$, since adding 0 changes nothing.",
+          "$x + 0 = x + \\big(a + (-a)\\big)$, since $a + (-a) = 0$.",
+          "$x + \\big(a + (-a)\\big) = (x + a) + (-a)$, by the associative law.",
+          "$(x + a) + (-a) = (a + x) + (-a)$, by the commutative law.",
+          "$(a + x) + (-a) = 0 + (-a)$, since $a + x = 0$.",
+          "$0 + (-a) = -a$, since adding 0 changes nothing. So $x = -a$.",
+        ].join("\n"),
+        alternatives: [
+          "Add $-a$ to both sides of $a + x = 0$: $(-a) + (a + x) = (-a) + 0 = -a$. By the associative law the left side is $\\big((-a) + a\\big) + x = 0 + x = x$, so $x = -a$.",
+        ],
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "$x = x + 0 = x + (a + (-a))$ (adding 0; $a$ plus its opposite is 0).",
+              "$= (x + a) + (-a)$ (associative law) $= (a + x) + (-a)$ (commutative law).",
+              "$= 0 + (-a)$ (given $a + x = 0$) $= -a$ (adding 0).",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "assumes the answer",
+            answer: "The opposite of $a$ is $-a$, and $x$ is an opposite of $a$.\nSo $x = -a$.",
+            scores: { strategy: 0, justified: 0, conclusion: 1 },
+            failsAt: 2,
+            failure: "circular-step",
+          },
+          {
+            label: "one example",
+            answer: "$3 + (-3) = 0$, and no other number added to 3 makes 0.\nSo every number has only one opposite.",
+            scores: { strategy: 0, justified: 0, conclusion: 1 },
+            failsAt: 2,
+            failure: "quantifier-slip",
+          },
+        ],
+        hints: [
+          "Start from x, and add 0 to it in a useful form.",
+          "0 can be written as a + (-a).",
+          "Regroup with the associative law, and use what you are told about a + x.",
+        ],
+      },
+    ),
   }),
 ];

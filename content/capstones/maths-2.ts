@@ -55,12 +55,14 @@ export const maths2: CapstoneSpec = {
         rubric: [
           {
             criterion: "definitions",
-            guide: "Uses the gcd as the greatest of all common divisors, and simplest form as having no common divisor but $1$. Treating simplest form as 'cannot be cancelled any more', with no divisor named, scores 1.",
+            guide:
+              "Uses the gcd as the greatest of all common divisors, and simplest form as having no common divisor but $1$. Treating simplest form as 'cannot be cancelled any more', with no divisor named, scores 1.",
             concepts: ["num.equivalent-fractions", "num.gcd"],
           },
           {
             criterion: "justified",
-            guide: "Shows the fractions are equal, since dividing top and bottom by the same non-zero number keeps the value. Then the key step: a common divisor $d$ of $a/g$ and $b/g$ makes $gd$ a common divisor of $a$ and $b$, so $gd \\le g$ and $d = 1$. Saying 'because $g$ was the greatest' without this step scores 1.",
+            guide:
+              "Shows the fractions are equal, since dividing top and bottom by the same non-zero number keeps the value. Then the key step: a common divisor $d$ of $a/g$ and $b/g$ makes $gd$ a common divisor of $a$ and $b$, so $gd \\le g$ and $d = 1$. Saying 'because $g$ was the greatest' without this step scores 1.",
             concepts: ["num.equivalent-fractions", "num.fractions"],
           },
           {
@@ -99,7 +101,8 @@ export const maths2: CapstoneSpec = {
         },
         {
           label: "the key step asserted",
-          answer: "$\\frac{a}{b} = \\frac{a/g}{b/g}$, dividing top and bottom by $g$.\n$a/g$ and $b/g$ have no common divisor but $1$, because $g$ was the greatest.\nSo it is in simplest form.",
+          answer:
+            "$\\frac{a}{b} = \\frac{a/g}{b/g}$, dividing top and bottom by $g$.\n$a/g$ and $b/g$ have no common divisor but $1$, because $g$ was the greatest.\nSo it is in simplest form.",
           scores: { definitions: 1, justified: 1, conclusion: 2 },
           failsAt: 2,
           failure: "unjustified-step",
@@ -117,21 +120,25 @@ export const maths2: CapstoneSpec = {
         rubric: [
           {
             criterion: "strategy",
-            guide: "Compares fractions by cross-multiplying over positive denominators, so each inequality comes down to $ad < bc$. Any other valid route earns full marks.",
+            guide:
+              "Compares fractions by cross-multiplying over positive denominators, so each inequality comes down to $ad < bc$. Any other valid route earns full marks.",
             concepts: ["num.lcm", "num.fractions"],
           },
           {
             criterion: "justified",
-            guide: "Says why each multiplication keeps the direction of the inequality: the number multiplied by is positive. Each expansion is right.",
+            guide:
+              "Says why each multiplication keeps the direction of the inequality: the number multiplied by is positive. Each expansion is right.",
             concepts: ["num.fractions"],
           },
           {
             criterion: "cases",
-            guide: "Proves both inequalities, the left and the right. Proving one and claiming the other 'is the same' scores 1; leaving one out scores 0.",
+            guide:
+              "Proves both inequalities, the left and the right. Proving one and claiming the other 'is the same' scores 1; leaving one out scores 0.",
           },
           {
             criterion: "conclusion",
-            guide: "Ends with $\\frac{a}{b} < \\frac{a + c}{b + d} < \\frac{c}{d}$, so there is a fraction between any two different ones.",
+            guide:
+              "Ends with $\\frac{a}{b} < \\frac{a + c}{b + d} < \\frac{c}{d}$, so there is a fraction between any two different ones.",
           },
         ],
       },
@@ -160,7 +167,8 @@ export const maths2: CapstoneSpec = {
         },
         {
           label: "one example",
-          answer: "Take $\\frac{1}{2}$ and $\\frac{1}{1}$: $\\frac{1 + 1}{2 + 1} = \\frac{2}{3}$, which is between them.\nSo $\\frac{a + c}{b + d}$ is always between.",
+          answer:
+            "Take $\\frac{1}{2}$ and $\\frac{1}{1}$: $\\frac{1 + 1}{2 + 1} = \\frac{2}{3}$, which is between them.\nSo $\\frac{a + c}{b + d}$ is always between.",
           scores: { strategy: 0, justified: 0, cases: 0, conclusion: 1 },
           failsAt: 2,
           failure: "quantifier-slip",
@@ -189,17 +197,20 @@ export const maths2: CapstoneSpec = {
         rubric: [
           {
             criterion: "strategy",
-            guide: "Shifts by the length of the repeating block, six places, and subtracts so the repeating tails cancel; then reasons about the possible remainders on division by $7$.",
+            guide:
+              "Shifts by the length of the repeating block, six places, and subtracts so the repeating tails cancel; then reasons about the possible remainders on division by $7$.",
             concepts: ["num.recurring-to-fraction"],
           },
           {
             criterion: "justified",
-            guide: "Says why the tails cancel, and checks $7 \\times 142857 = 999999$. For the second claim: a remainder of $0$ would need $7$ to divide a power of $10$, which has only the prime factors $2$ and $5$; so the remainders lie among $1$ to $6$, one repeats within seven steps, and from then on the digits repeat.",
+            guide:
+              "Says why the tails cancel, and checks $7 \\times 142857 = 999999$. For the second claim: a remainder of $0$ would need $7$ to divide a power of $10$, which has only the prime factors $2$ and $5$; so the remainders lie among $1$ to $6$, one repeats within seven steps, and from then on the digits repeat.",
             concepts: ["num.recurring-decimals", "num.prime-factorisation"],
           },
           {
             criterion: "conclusion",
-            guide: "States both results: $0.\\overline{142857} = \\frac{1}{7}$, and the decimal never stops and repeats in a block of at most six digits.",
+            guide:
+              "States both results: $0.\\overline{142857} = \\frac{1}{7}$, and the decimal never stops and repeats in a block of at most six digits.",
             concepts: ["num.fraction-decimal"],
           },
         ],
@@ -228,14 +239,16 @@ export const maths2: CapstoneSpec = {
         },
         {
           label: "a calculator's word for it",
-          answer: "$1 \\div 7 = 0.142857142857\\ldots$ on a calculator.\nSo $0.\\overline{142857} = \\frac{1}{7}$, and it recurs.",
+          answer:
+            "$1 \\div 7 = 0.142857142857\\ldots$ on a calculator.\nSo $0.\\overline{142857} = \\frac{1}{7}$, and it recurs.",
           scores: { strategy: 0, justified: 0, conclusion: 1 },
           failsAt: 2,
           failure: "unjustified-step",
         },
         {
           label: "shifts by one place",
-          answer: "Let $x = 0.\\overline{142857}$.\nThen $10x = 1.\\overline{428571}$.\n$10x - x = 1$, so $x = \\frac{1}{9}$.",
+          answer:
+            "Let $x = 0.\\overline{142857}$.\nThen $10x = 1.\\overline{428571}$.\n$10x - x = 1$, so $x = \\frac{1}{9}$.",
           scores: { strategy: 0, justified: 0, conclusion: 0 },
           failsAt: 3,
           failure: "non-sequitur",
@@ -253,12 +266,14 @@ export const maths2: CapstoneSpec = {
         rubric: [
           {
             criterion: "definitions",
-            guide: "Uses sharing in the ratio $a : b$ exactly, as $A = ka$ and $B = kb$ for some $k > 0$, and an increase of $p\\%$ as multiplying by $1 + \\frac{p}{100}$. Adding $p$, or $p\\%$ of something else, scores 0.",
+            guide:
+              "Uses sharing in the ratio $a : b$ exactly, as $A = ka$ and $B = kb$ for some $k > 0$, and an increase of $p\\%$ as multiplying by $1 + \\frac{p}{100}$. Adding $p$, or $p\\%$ of something else, scores 0.",
             concepts: ["num.ratios", "num.sharing", "num.percentage-change"],
           },
           {
             criterion: "justified",
-            guide: "Shows the new parts are $(mk)a$ and $(mk)b$, so the ratio is $a : b$, and the new total is $mA + mB = m(A + B)$ by the distributive law.",
+            guide:
+              "Shows the new parts are $(mk)a$ and $(mk)b$, so the ratio is $a : b$, and the new total is $mA + mB = m(A + B)$ by the distributive law.",
             concepts: ["num.proportion", "num.laws"],
           },
           {
@@ -295,7 +310,8 @@ export const maths2: CapstoneSpec = {
         },
         {
           label: "one example",
-          answer: "Share $100$ in the ratio $3 : 2$: $60$ and $40$.\nUp $10\\%$: $66$ and $44$, still $3 : 2$, and the total is $110$.\nSo it always works.",
+          answer:
+            "Share $100$ in the ratio $3 : 2$: $60$ and $40$.\nUp $10\\%$: $66$ and $44$, still $3 : 2$, and the total is $110$.\nSo it always works.",
           scores: { definitions: 1, justified: 0, conclusion: 1 },
           failsAt: 3,
           failure: "quantifier-slip",

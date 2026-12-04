@@ -1,4 +1,16 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Principle, Proof, Theorem } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Picture,
+  Principle,
+  Proof,
+  Theorem,
+} from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -58,8 +70,8 @@ export default function Body() {
       <Slot id="nl-rows" />
       <Gap>
         <p>
-          <Code>break</Code> leaves only the loop it is in. A break in the inner loop ends that inner loop, and the outer
-          loop carries straight on with its next pass. To stop both, the outer loop needs a test of its own.
+          <Code>break</Code> leaves only the loop it is in. A break in the inner loop ends that inner loop, and the
+          outer loop carries straight on with its next pass. To stop both, the outer loop needs a test of its own.
         </p>
       </Gap>
       <Slot id="nl-break" />
@@ -128,12 +140,12 @@ export default function Body() {
           one pair of numbers that makes both true. A nested loop can even search for it.
         </p>
         <p>
-          <strong className="font-medium">Functions.</strong> Python 4 lets you name a piece of code, such as a loop that
-          tests for primes, and use it again wherever you need it, with inputs of your choosing.
+          <strong className="font-medium">Functions.</strong> Python 4 lets you name a piece of code, such as a loop
+          that tests for primes, and use it again wherever you need it, with inputs of your choosing.
         </p>
         <p>
-          <strong className="font-medium">Algorithms.</strong> Counting passes is the start of measuring algorithms. Later
-          you will meet faster ways to do work that nested loops do slowly, and see why it matters at scale.
+          <strong className="font-medium">Algorithms.</strong> Counting passes is the start of measuring algorithms.
+          Later you will meet faster ways to do work that nested loops do slowly, and see why it matters at scale.
         </p>
       </Next>
     </>

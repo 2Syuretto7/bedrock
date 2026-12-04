@@ -136,7 +136,14 @@ async function solve(item: SetItemState, durationMs = 5_000) {
   const bank = item.item as BankItem;
   await begin(item);
   if (isCode(bank)) return submitCodeRun(db, item.instanceId, { passed: 3, total: 3, code: bank.solution }, marking);
-  if (isWritten(bank)) return submitAnswer(db, item.instanceId, { kind: "written", text: bank.solution }, durationMs, marked(bank, gradeOf(bank, 2)));
+  if (isWritten(bank))
+    return submitAnswer(
+      db,
+      item.instanceId,
+      { kind: "written", text: bank.solution },
+      durationMs,
+      marked(bank, gradeOf(bank, 2)),
+    );
   return submitAnswer(db, item.instanceId, rightAnswer(bank.key), durationMs, marking);
 }
 
@@ -172,7 +179,11 @@ describe("the first lesson", () => {
 
   it("serves a set of the lesson's shape, each question after a part of the lesson, and no reviews", async () => {
     const teaches = LESSONS[first].teaches.map((c) => c.id);
-    setId = (await createPracticeSet(db, { context: "lesson", purpose: "lesson", lessonId: first, conceptIds: teaches, reviewsBesides: teaches }, deps))!;
+    setId = (await createPracticeSet(
+      db,
+      { context: "lesson", purpose: "lesson", lessonId: first, conceptIds: teaches, reviewsBesides: teaches },
+      deps,
+    ))!;
     expect(setId).not.toBeNull();
     const set = (await readSet(db, setId))!;
     const shape = setShape("lesson", teaches.length);
@@ -217,7 +228,9 @@ describe("the first lesson", () => {
     const right = await submitAnswer(db, quick.instanceId, rightAnswer(key), 4_000, marking);
     expect(right).toMatchObject({ first: false, attempt: 2, counts: false, solved: true });
     expect((await loadProgress(db)).get(quick.concept)![theta]).toBe(after[theta]);
-    await expect(submitAnswer(db, quick.instanceId, rightAnswer(key), 4_000, marking)).rejects.toBeInstanceOf(NotAllowed);
+    await expect(submitAnswer(db, quick.instanceId, rightAnswer(key), 4_000, marking)).rejects.toBeInstanceOf(
+      NotAllowed,
+    );
   });
 
   it("covers a timed question until Start, and times its first answer on the server from that press", async () => {
@@ -247,7 +260,9 @@ describe("the first lesson", () => {
     await expect(revealSolution(db, inTime.instanceId, marking)).rejects.toBeInstanceOf(NotStarted);
     await expect(reportProblem(db, inTime.instanceId, null)).rejects.toBeInstanceOf(NotStarted);
     const key = (i: SetItemState) => (i.item as Exclude<BankItem, { solution: string }>).key;
-    await expect(submitAnswer(db, inTime.instanceId, rightAnswer(key(inTime)), 1_000, marking)).rejects.toBeInstanceOf(NotStarted);
+    await expect(submitAnswer(db, inTime.instanceId, rightAnswer(key(inTime)), 1_000, marking)).rejects.toBeInstanceOf(
+      NotStarted,
+    );
 
     // Start: once. Pressing it again, as after a reload, keeps the first press.
     const t0 = new Date("2026-12-01T10:00:00Z");
@@ -260,7 +275,14 @@ describe("the first lesson", () => {
     expect(started.clock?.elapsedMs).toBeGreaterThan(0);
 
     // Timed on the server: the browser's own figure is not taken.
-    const quick = await submitAnswer(db, inTime.instanceId, rightAnswer(key(inTime)), 999_999, marking, new Date(t0.getTime() + 9_000));
+    const quick = await submitAnswer(
+      db,
+      inTime.instanceId,
+      rightAnswer(key(inTime)),
+      999_999,
+      marking,
+      new Date(t0.getTime() + 9_000),
+    );
     expect(quick).toMatchObject({ solved: true, durationMs: 9_000 });
     expect(quick.result.score).toBe(1);
     expect((await shown(inTime.instanceId)).clock).toMatchObject({ answeredMs: 9_000, answeredRight: true });
@@ -269,7 +291,14 @@ describe("the first lesson", () => {
     const t1 = new Date("2026-12-01T10:05:00Z");
     await startItem(db, overTime.instanceId, t1);
     const late = (overTime.seconds ?? 45) * 1000 + TIMING.graceMs + 1_000;
-    const slow = await submitAnswer(db, overTime.instanceId, rightAnswer(key(overTime)), 1_000, marking, new Date(t1.getTime() + late));
+    const slow = await submitAnswer(
+      db,
+      overTime.instanceId,
+      rightAnswer(key(overTime)),
+      1_000,
+      marking,
+      new Date(t1.getTime() + late),
+    );
     expect(slow).toMatchObject({ solved: true, durationMs: late });
     expect(slow.result.score).toBe(0.5);
     expect((await shown(overTime.instanceId)).rightFirstTime).toBe(false);
@@ -284,17 +313,31 @@ describe("the first lesson", () => {
 
   it("charges a hint, from the button or the tutor, against the credit", async () => {
     const set = (await readSet(db, setId))!;
-    const open = set.items.filter((i) => !i.solved && !isCode(i.item as BankItem) && (i.item as BankItem).hints.length > 0);
+    const open = set.items.filter(
+      (i) => !i.solved && !isCode(i.item as BankItem) && (i.item as BankItem).hints.length > 0,
+    );
     const [hinted, tutored] = open;
     await begin(hinted);
     expect(await revealHint(db, hinted.instanceId)).toHaveLength(1);
-    const r = await submitAnswer(db, hinted.instanceId, rightAnswer((hinted.item as Exclude<BankItem, { solution: string }>).key), 4_000, marking);
+    const r = await submitAnswer(
+      db,
+      hinted.instanceId,
+      rightAnswer((hinted.item as Exclude<BankItem, { solution: string }>).key),
+      4_000,
+      marking,
+    );
     expect(r.result.score).toBeCloseTo(0.85);
     if (tutored) {
       await begin(tutored);
       await noteTutorHint(db, tutored.instanceId, 2);
       expect((await peekItem(db, tutored.instanceId)).tutorHintLevel).toBe(2);
-      const t = await submitAnswer(db, tutored.instanceId, rightAnswer((tutored.item as Exclude<BankItem, { solution: string }>).key), 4_000, marking);
+      const t = await submitAnswer(
+        db,
+        tutored.instanceId,
+        rightAnswer((tutored.item as Exclude<BankItem, { solution: string }>).key),
+        4_000,
+        marking,
+      );
       expect(t.result.score).toBeCloseTo(0.7);
     }
   });
@@ -308,13 +351,29 @@ describe("the first lesson", () => {
     await expect(revealSolution(db, toReveal.instanceId, marking)).rejects.toBeInstanceOf(NotAllowed);
     const bank = toReveal.item as BankItem;
     if (isCode(bank)) await submitCodeRun(db, toReveal.instanceId, { passed: 0, total: 3, code: "pass" }, marking);
-    else if (isWritten(bank)) await submitAnswer(db, toReveal.instanceId, { kind: "written", text: "No." }, 4_000, marked(bank, gradeOf(bank, 0, 1)));
+    else if (isWritten(bank))
+      await submitAnswer(
+        db,
+        toReveal.instanceId,
+        { kind: "written", text: "No." },
+        4_000,
+        marked(bank, gradeOf(bank, 0, 1)),
+      );
     else await submitAnswer(db, toReveal.instanceId, wrongAnswer(bank.key), 4_000, marking);
-    const shown = await revealSolution(db, toReveal.instanceId, { ...marking, itemsByConcept: byConcept, random: () => 0.5 });
+    const shown = await revealSolution(db, toReveal.instanceId, {
+      ...marking,
+      itemsByConcept: byConcept,
+      random: () => 0.5,
+    });
     expect(shown.item).toEqual(bank);
     // A fresh question from the same template takes its place, after the same part of the lesson.
     const fresh = (await readSet(db, setId))!.items.find((i) => i.instanceId === shown.fresh)!;
-    expect(fresh).toMatchObject({ templateId: toReveal.templateId, slot: toReveal.slot, replaces: toReveal.instanceId, solved: false });
+    expect(fresh).toMatchObject({
+      templateId: toReveal.templateId,
+      slot: toReveal.slot,
+      replaces: toReveal.instanceId,
+      solved: false,
+    });
     expect((await peekItem(db, fresh.instanceId)).label).toMatch(/^Question \d+ again$/);
     // Its first answer puts the lesson right, and counts towards nothing: the learner has just seen how it goes.
     if (!isCode(bank)) {
@@ -366,12 +425,22 @@ describe("the next lesson", () => {
     for (const id of teaches) {
       await db
         .update(conceptState)
-        .set({ masteredAt: new Date("2026-12-01T10:00:00Z"), stability: 1, difficulty: 5, lastReviewedAt: new Date("2026-12-01T10:00:00Z") })
+        .set({
+          masteredAt: new Date("2026-12-01T10:00:00Z"),
+          stability: 1,
+          difficulty: 5,
+          lastReviewedAt: new Date("2026-12-01T10:00:00Z"),
+        })
         .where(eq(conceptState.conceptId, id));
     }
     const mine = LESSONS[second].teaches.map((c) => c.id);
     await startLesson(db, second, now);
-    const setId = (await createPracticeSet(db, { context: "lesson", purpose: "lesson", lessonId: second, conceptIds: mine, reviewsBesides: mine }, deps, now))!;
+    const setId = (await createPracticeSet(
+      db,
+      { context: "lesson", purpose: "lesson", lessonId: second, conceptIds: mine, reviewsBesides: mine },
+      deps,
+      now,
+    ))!;
     const set = (await readSet(db, setId))!;
     const reviews = set.items.filter((i) => i.slot === null);
     expect(reviews).toHaveLength(REVIEWS_PER_LESSON);
@@ -399,10 +468,20 @@ describe("the next lesson", () => {
     const hit = reviews.find((r) => r.concept === hitIdea)!;
     const miss = reviews.find((r) => r.concept === missIdea)!;
     const at = new Date("2026-12-04T11:00:00Z");
-    for (const [r, right] of [[hit, true], [miss, false]] as const) {
+    for (const [r, right] of [
+      [hit, true],
+      [miss, false],
+    ] as const) {
       await startItem(db, r.instanceId, at);
       const key = (r.item as { key: AnswerKey }).key;
-      await submitAnswer(db, r.instanceId, right ? rightAnswer(key) : wrongAnswer(key), null, marking, new Date(at.getTime() + 2_000));
+      await submitAnswer(
+        db,
+        r.instanceId,
+        right ? rightAnswer(key) : wrongAnswer(key),
+        null,
+        marking,
+        new Date(at.getTime() + 2_000),
+      );
     }
     const answers = await loadRecallAnswers(db);
     expect(answers.get(hitIdea)).toEqual([{ at: new Date(at.getTime() + 2_000), right: true }]);
@@ -424,7 +503,14 @@ describe("the next lesson", () => {
     const at = new Date("2026-12-04T12:00:00Z");
     await startItem(db, late.instanceId, at);
     const key = (late.item as { key: AnswerKey }).key;
-    const r = await submitAnswer(db, late.instanceId, rightAnswer(key), null, marking, new Date(at.getTime() + 10 * 60_000));
+    const r = await submitAnswer(
+      db,
+      late.instanceId,
+      rightAnswer(key),
+      null,
+      marking,
+      new Date(at.getTime() + 10 * 60_000),
+    );
     expect(r.solved).toBe(true);
     const answers = (await loadRecallAnswers(db)).get(late.concept)!;
     expect(answers.at(-1)).toEqual({ at: new Date(at.getTime() + 10 * 60_000), right: false });
@@ -439,18 +525,42 @@ describe("the next lesson", () => {
     const progress = (await loadProgress(db)).get(retried.concept)!;
 
     // Wrong at 11 s, wrong again at 20 s, then right at 31 s: each timed from Start, and only the first counts.
-    const wrong = await submitAnswer(db, retried.instanceId, wrongAnswer(key), 999, marking, new Date(at.getTime() + 11_000));
+    const wrong = await submitAnswer(
+      db,
+      retried.instanceId,
+      wrongAnswer(key),
+      999,
+      marking,
+      new Date(at.getTime() + 11_000),
+    );
     expect(wrong).toMatchObject({ solved: false, durationMs: 11_000, fromStart: true, attempt: 1, counts: true });
     const moved = (await loadProgress(db)).get(retried.concept)!;
     expect(moved.fluencyTheta).toBeLessThan(progress.fluencyTheta);
-    const again = await submitAnswer(db, retried.instanceId, wrongAnswer(key), 999, marking, new Date(at.getTime() + 20_000));
+    const again = await submitAnswer(
+      db,
+      retried.instanceId,
+      wrongAnswer(key),
+      999,
+      marking,
+      new Date(at.getTime() + 20_000),
+    );
     expect(again).toMatchObject({ solved: false, durationMs: 20_000, attempt: 2, counts: false });
-    const right = await submitAnswer(db, retried.instanceId, rightAnswer(key), 999, marking, new Date(at.getTime() + 31_000));
+    const right = await submitAnswer(
+      db,
+      retried.instanceId,
+      rightAnswer(key),
+      999,
+      marking,
+      new Date(at.getTime() + 31_000),
+    );
     expect(right).toMatchObject({ solved: true, durationMs: 31_000, fromStart: true, attempt: 3, counts: false });
     expect((await loadProgress(db)).get(retried.concept)).toEqual(moved);
 
     // A miss, not a recall: when it was first answered, and wrong.
-    expect((await loadRecallAnswers(db)).get(retried.concept)).toContainEqual({ at: new Date(at.getTime() + 11_000), right: false });
+    expect((await loadRecallAnswers(db)).get(retried.concept)).toContainEqual({
+      at: new Date(at.getTime() + 11_000),
+      right: false,
+    });
     // The page keeps the first answer's time, and that it was not right; the question is solved, not right first time.
     const view = await lessonPractice(db, second, new Date(at.getTime() + 60_000));
     if (view.kind !== "set") throw new Error("expected a set");
@@ -460,7 +570,9 @@ describe("the next lesson", () => {
   });
 
   it("never serves the same generated question twice", async () => {
-    const rows = await db.select({ fingerprint: itemInstances.fingerprint, seed: itemInstances.seed }).from(itemInstances);
+    const rows = await db
+      .select({ fingerprint: itemInstances.fingerprint, seed: itemInstances.seed })
+      .from(itemInstances);
     const generated = rows.filter((r) => r.seed !== null).map((r) => r.fingerprint);
     expect(new Set(generated).size).toBe(generated.length);
   });
@@ -469,9 +581,17 @@ describe("the next lesson", () => {
     const mine = LESSONS[second].teaches.map((c) => c.id);
     const before = await latestLessonSetId(db, second);
     const later = new Date("2026-12-04T09:00:00Z");
-    const again = await createPracticeSet(db, { context: "review", purpose: "deepen", lessonId: second, conceptIds: mine, reviewsBesides: mine }, deps, later);
+    const again = await createPracticeSet(
+      db,
+      { context: "review", purpose: "deepen", lessonId: second, conceptIds: mine, reviewsBesides: mine },
+      deps,
+      later,
+    );
     expect(again).not.toBe(before);
-    const [old] = await db.select().from(practiceSets).where(eq(practiceSets.id, Number(before)));
+    const [old] = await db
+      .select()
+      .from(practiceSets)
+      .where(eq(practiceSets.id, Number(before)));
     expect(old.completedAt).not.toBeNull();
     expect(await latestLessonSetId(db, second)).toBe(again);
   });
@@ -479,13 +599,20 @@ describe("the next lesson", () => {
 
 describe("a proof", () => {
   const later = new Date("2026-12-05T09:00:00Z");
-  const withProofs = graph.lessons.find((l) => BANK.some((t) => t.proof && LESSONS[l.id].teaches.some((c) => c.id === t.concept)))!;
+  const withProofs = graph.lessons.find((l) =>
+    BANK.some((t) => t.proof && LESSONS[l.id].teaches.some((c) => c.id === t.concept)),
+  )!;
   const teaches = LESSONS[withProofs.id].teaches.map((c) => c.id);
   let setOf: string;
 
   /** Practise again on a lesson with proofs: every set with slow questions carries one. */
   async function freshProof() {
-    setOf = (await createPracticeSet(db, { context: "review", purpose: "deepen", lessonId: withProofs.id, conceptIds: teaches, reviewsBesides: teaches }, deps, later))!;
+    setOf = (await createPracticeSet(
+      db,
+      { context: "review", purpose: "deepen", lessonId: withProofs.id, conceptIds: teaches, reviewsBesides: teaches },
+      deps,
+      later,
+    ))!;
     const proofs = (await readSet(db, setOf))!.items.filter((i) => isWritten(i.item as BankItem));
     expect(proofs).toHaveLength(1);
     return proofs[0];
@@ -499,17 +626,34 @@ describe("a proof", () => {
 
   it("is served once in a set, and answered only through its grader", async () => {
     p = await freshProof();
-    await expect(submitAnswer(db, p.instanceId, { kind: "written", text: "Because." }, 60_000, marking)).rejects.toBeInstanceOf(NotAllowed);
-    // A quick question is not graded.
-    const quick = (await readSet(db, setOf))!.items.find((i) => !isWritten(i.item as BankItem) && !isCode(i.item as BankItem))!;
     await expect(
-      submitAnswer(db, quick.instanceId, rightAnswer((quick.item as Exclude<BankItem, { solution: string }>).key), 4_000, marked(proof(p), gradeOf(proof(p), 2))),
+      submitAnswer(db, p.instanceId, { kind: "written", text: "Because." }, 60_000, marking),
+    ).rejects.toBeInstanceOf(NotAllowed);
+    // A quick question is not graded.
+    const quick = (await readSet(db, setOf))!.items.find(
+      (i) => !isWritten(i.item as BankItem) && !isCode(i.item as BankItem),
+    )!;
+    await expect(
+      submitAnswer(
+        db,
+        quick.instanceId,
+        rightAnswer((quick.item as Exclude<BankItem, { solution: string }>).key),
+        4_000,
+        marked(proof(p), gradeOf(proof(p), 2)),
+      ),
     ).rejects.toBeInstanceOf(NotAllowed);
   });
 
   it("keeps the grading, and a gap in a first proof lowers ability", async () => {
     const before = await ability(p.concept);
-    const r = await submitAnswer(db, p.instanceId, { kind: "written", text: "A step.\nAnother." }, 60_000, marked(proof(p), gradeOf(proof(p), 1, 2)), later);
+    const r = await submitAnswer(
+      db,
+      p.instanceId,
+      { kind: "written", text: "A step.\nAnother." },
+      60_000,
+      marked(proof(p), gradeOf(proof(p), 1, 2)),
+      later,
+    );
     expect(r).toMatchObject({ first: true, solved: false });
     expect(r.result.score).toBeCloseTo(0.5);
     expect((await loadProgress(db)).get(p.concept)!.reasoningTheta).toBeLessThan(before);
@@ -522,33 +666,72 @@ describe("a proof", () => {
   it("raises the mark on a fresh grading that finds the proof right, and corrects the first answer", async () => {
     const { attempts } = await peekItem(db, p.instanceId);
     const before = await ability(p.concept);
-    const outcome = await recordAppeal(db, p.instanceId, attempts[0].id, { note: "Line 2 names its law.", grade: gradeOf(proof(p), 2) }, marking, later);
-    expect(outcome).toMatchObject({ raised: true, solved: true, shown: { correct: true, appeal: { outcome: "raised", note: "Line 2 names its law." } } });
+    const outcome = await recordAppeal(
+      db,
+      p.instanceId,
+      attempts[0].id,
+      { note: "Line 2 names its law.", grade: gradeOf(proof(p), 2) },
+      marking,
+      later,
+    );
+    expect(outcome).toMatchObject({
+      raised: true,
+      solved: true,
+      shown: { correct: true, appeal: { outcome: "raised", note: "Line 2 names its law." } },
+    });
     expect(outcome.credited).toBeGreaterThan(0.5);
     expect((await loadProgress(db)).get(p.concept)!.reasoningTheta).toBeGreaterThan(before);
     expect(await peekItem(db, p.instanceId)).toMatchObject({ solved: true, appealed: true });
     // Once is all: the question is solved now, and a second appeal is refused.
-    await expect(recordAppeal(db, p.instanceId, attempts[0].id, { note: "", grade: gradeOf(proof(p), 2) }, marking)).rejects.toBeInstanceOf(NotAllowed);
+    await expect(
+      recordAppeal(db, p.instanceId, attempts[0].id, { note: "", grade: gradeOf(proof(p), 2) }, marking),
+    ).rejects.toBeInstanceOf(NotAllowed);
   });
 
   it("keeps the mark when the fresh grading agrees, and allows no second", async () => {
     const q = await freshProof();
-    await submitAnswer(db, q.instanceId, { kind: "written", text: "No." }, 60_000, marked(proof(q), gradeOf(proof(q), 0, 1)), later);
+    await submitAnswer(
+      db,
+      q.instanceId,
+      { kind: "written", text: "No." },
+      60_000,
+      marked(proof(q), gradeOf(proof(q), 0, 1)),
+      later,
+    );
     const { attempts } = await peekItem(db, q.instanceId);
-    const outcome = await recordAppeal(db, q.instanceId, attempts[0].id, { note: "", grade: gradeOf(proof(q), 0, 1) }, marking, later);
+    const outcome = await recordAppeal(
+      db,
+      q.instanceId,
+      attempts[0].id,
+      { note: "", grade: gradeOf(proof(q), 0, 1) },
+      marking,
+      later,
+    );
     expect(outcome).toMatchObject({ raised: false, solved: false, shown: { appeal: { outcome: "upheld" } } });
     expect(await peekItem(db, q.instanceId)).toMatchObject({ solved: false, appealed: true });
-    await expect(recordAppeal(db, q.instanceId, attempts[0].id, { note: "", grade: gradeOf(proof(q), 2) }, marking)).rejects.toBeInstanceOf(NotAllowed);
-    await expect(recordAppeal(db, q.instanceId, "999999", { note: "", grade: gradeOf(proof(q), 2) }, marking)).rejects.toBeInstanceOf(NotFound);
+    await expect(
+      recordAppeal(db, q.instanceId, attempts[0].id, { note: "", grade: gradeOf(proof(q), 2) }, marking),
+    ).rejects.toBeInstanceOf(NotAllowed);
+    await expect(
+      recordAppeal(db, q.instanceId, "999999", { note: "", grade: gradeOf(proof(q), 2) }, marking),
+    ).rejects.toBeInstanceOf(NotFound);
   });
 
   it("shows its solution unanswered only when it cannot be graded", async () => {
     const q = await freshProof();
-    const quick = (await readSet(db, setOf))!.items.find((i) => !isWritten(i.item as BankItem) && !isCode(i.item as BankItem))!;
+    const quick = (await readSet(db, setOf))!.items.find(
+      (i) => !isWritten(i.item as BankItem) && !isCode(i.item as BankItem),
+    )!;
     await begin(quick);
-    await expect(revealSolution(db, quick.instanceId, { ...marking, allowUnanswered: true })).rejects.toBeInstanceOf(NotAllowed);
+    await expect(revealSolution(db, quick.instanceId, { ...marking, allowUnanswered: true })).rejects.toBeInstanceOf(
+      NotAllowed,
+    );
     await expect(revealSolution(db, q.instanceId, marking)).rejects.toBeInstanceOf(NotAllowed);
-    const shown = await revealSolution(db, q.instanceId, { ...marking, itemsByConcept: byConcept, allowUnanswered: true });
+    const shown = await revealSolution(db, q.instanceId, {
+      ...marking,
+      itemsByConcept: byConcept,
+      allowUnanswered: true,
+    });
     expect(shown.item).toEqual(q.item);
     // Extra practice on a lesson brings no fresh question in place of a shown solution.
     expect(shown.fresh).toBeNull();

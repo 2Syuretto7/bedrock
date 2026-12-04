@@ -30,7 +30,9 @@ const SEEDS = 40;
 const only = process.env.BANK_LESSON;
 const made = (only ? BANKS[only] : BANK).map((template) => ({
   template,
-  items: template.fixed ? [template.make(seeded(1))] : Array.from({ length: SEEDS }, (_, seed) => template.make(seeded(seed * 7919 + 13))),
+  items: template.fixed
+    ? [template.make(seeded(1))]
+    : Array.from({ length: SEEDS }, (_, seed) => template.make(seeded(seed * 7919 + 13))),
 }));
 
 /** The answer a learner who knows it would give. */
@@ -53,7 +55,13 @@ const between = (text: string) => /`([^`]*)`/.exec(text)?.[1] ?? null;
 
 /** The single-letter unknowns in a Python check, for algebra, and the points they are compared at. */
 const unknowns = (check: string) => [...new Set(check.replace(/"[^"]*"/g, "").match(/\b[a-z]\b/g) ?? [])].sort();
-const POINTS = [[2, 3, 5], [-1, 4, 7], [0.5, -3, 2], [7, 0, -2], [-4, 1.5, 3]];
+const POINTS = [
+  [2, 3, 5],
+  [-1, 4, 7],
+  [0.5, -3, 2],
+  [7, 0, -2],
+  [-4, 1.5, 3],
+];
 const engine = new ComputeEngine();
 
 function checkQuick(label: string, item: QuickItem, generated: boolean) {
@@ -69,7 +77,8 @@ function checkQuick(label: string, item: QuickItem, generated: boolean) {
   }
   if (item.question.kind === "output") expect(normaliseOutput(item.question.code).length, label).toBeGreaterThan(0);
   // A generated question about code is checked against a run of it; a written one may show a traceback instead.
-  if (generated && (item.question.kind === "number" || item.question.kind === "word") && item.question.code) expect(item.run, `${label} checks its code`).toBeDefined();
+  if (generated && (item.question.kind === "number" || item.question.kind === "word") && item.question.code)
+    expect(item.run, `${label} checks its code`).toBeDefined();
   // A typed word is a word or a name, a few words at most, never a sentence.
   if (item.key.kind === "word") expect(item.key.expected.trim().split(/\s+/).length, label).toBeLessThanOrEqual(4);
   if (item.run) expect("code" in item.question && item.question.code, `${label} checks a run of no code`).toBeTruthy();
@@ -144,7 +153,8 @@ describe("each question in the bank", () => {
         else if (isWritten(item)) checkWritten(label, template, item);
         else checkQuick(label, item, !template.fixed);
         // A reasoning question is a short answer (System 1) or a long one (System 2), never a choice; a fluency one is served as a choice (./choices.test.ts).
-        if (template.mode === "reasoning") expect(item.question.kind, `${label} is reasoning, so typed`).not.toBe("choice");
+        if (template.mode === "reasoning")
+          expect(item.question.kind, `${label} is reasoning, so typed`).not.toBe("choice");
       }
     });
 
@@ -197,7 +207,8 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
         job: { code: q.code },
         verify: ({ printed }) => {
           // A program that stops with an error still prints everything before it.
-          if (item.key.kind === "output") expect(normaliseOutput(printed), `${id}\n${q.code}`).toBe(normaliseOutput(item.key.expected));
+          if (item.key.kind === "output")
+            expect(normaliseOutput(printed), `${id}\n${q.code}`).toBe(normaliseOutput(item.key.expected));
         },
       });
       return;
@@ -219,7 +230,8 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
               expect(report.error?.type, `${id}\n${code}`).toBe(item.key.expected);
             }
           } else if (run === "stdout" || run === "error") {
-            if (q.kind !== "choice" || item.key.kind !== "choice") throw new Error(`${id}: ${run} needs a choice or a word`);
+            if (q.kind !== "choice" || item.key.kind !== "choice")
+              throw new Error(`${id}: ${run} needs a choice or a word`);
             const option = between(q.options[item.key.correct]);
             expect(option, `${id}: the right option names its answer between backticks`).not.toBeNull();
             if (run === "stdout") {
@@ -238,7 +250,8 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
             if (item.key.kind === "number") expect(report.error?.line, `${id}\n${code}`).toBe(item.key.value);
           } else {
             expect(value, `${id}: the expression could not be read`).toMatchObject({ ok: true });
-            if (item.key.kind === "number" && value?.ok) expect(Number(value.json), `${id}\n${code}`).toBeCloseTo(item.key.value, 9);
+            if (item.key.kind === "number" && value?.ok)
+              expect(Number(value.json), `${id}\n${code}`).toBeCloseTo(item.key.value, 9);
           }
         },
       });
@@ -251,12 +264,23 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
       const at = POINTS.map((p) => names.map((_, i) => p[i % p.length]));
       checks.push({
         id,
-        job: { code: "", value: `[(lambda ${names.join(", ")}: float(${item.check}))(*p) for p in ${JSON.stringify(at)}]` },
+        job: {
+          code: "",
+          value: `[(lambda ${names.join(", ")}: float(${item.check}))(*p) for p in ${JSON.stringify(at)}]`,
+        },
         verify: ({ value }) => {
           expect(value, `${id}: ${item.check}`).toMatchObject({ ok: true });
           if (!value?.ok) return;
-          const keyed = at.map((p) => engine.parse(expected).subs(Object.fromEntries(names.map((n, i) => [n, p[i]]))).N().re);
-          (value.json as number[]).forEach((v, i) => expect(keyed[i], `${id}: ${expected} against ${item.check} at ${at[i]}`).toBeCloseTo(v, 9));
+          const keyed = at.map(
+            (p) =>
+              engine
+                .parse(expected)
+                .subs(Object.fromEntries(names.map((n, i) => [n, p[i]])))
+                .N().re,
+          );
+          (value.json as number[]).forEach((v, i) =>
+            expect(keyed[i], `${id}: ${expected} against ${item.check} at ${at[i]}`).toBeCloseTo(v, 9),
+          );
         },
       });
       return;

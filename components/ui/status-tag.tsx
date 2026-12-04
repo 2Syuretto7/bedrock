@@ -48,7 +48,6 @@ function HalfCircle() {
   );
 }
 
-
 /*
  * As in Axiom: a 24 px bordered tag in dense text. Only success has a fill;
  * the other states colour the icon and word.

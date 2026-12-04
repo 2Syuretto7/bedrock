@@ -49,12 +49,7 @@ export const stepSize = (attemptsSoFar: number) => Math.max(0.1, 1 / (1 + attemp
 /** Where ability starts before any attempt: three in four typical items right. */
 export const STARTING_MARGIN = Math.log(3);
 
-export function updateTheta(
-  theta: number,
-  b: number,
-  score: number,
-  attemptsSoFar: number,
-): number {
+export function updateTheta(theta: number, b: number, score: number, attemptsSoFar: number): number {
   return theta + stepSize(attemptsSoFar) * (score - predictSuccess(theta, b));
 }
 
@@ -103,8 +98,8 @@ export function creditedScore({
 // Memory (FSRS-5)
 
 const W = [
-  0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575, 0.1192, 1.01925,
-  1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621,
+  0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575, 0.1192, 1.01925, 1.9395, 0.11, 0.29605,
+  2.2698, 0.2315, 2.9898, 0.51655, 0.6621,
 ] as const;
 const DECAY = -0.5;
 const FACTOR = 19 / 81;
@@ -148,22 +143,12 @@ export function reviewMemory(memory: Memory, rating: Rating, now: Date): Memory 
     // A second session on the same day: FSRS-5's short-term formula.
     stability = S * Math.exp(W[17] * (rating - 3 + W[18]));
   } else if (rating === 1) {
-    stability = Math.min(
-      S,
-      W[11] * Math.pow(D, -W[12]) * (Math.pow(S + 1, W[13]) - 1) * Math.exp(W[14] * (1 - R)),
-    );
+    stability = Math.min(S, W[11] * Math.pow(D, -W[12]) * (Math.pow(S + 1, W[13]) - 1) * Math.exp(W[14] * (1 - R)));
   } else {
     const hard = rating === 2 ? W[15] : 1;
     const easy = rating === 4 ? W[16] : 1;
     stability =
-      S *
-      (1 +
-        Math.exp(W[8]) *
-          (11 - D) *
-          Math.pow(S, -W[9]) *
-          (Math.exp(W[10] * (1 - R)) - 1) *
-          hard *
-          easy);
+      S * (1 + Math.exp(W[8]) * (11 - D) * Math.pow(S, -W[9]) * (Math.exp(W[10] * (1 - R)) - 1) * hard * easy);
   }
   return { stability: Math.max(0.1, stability), difficulty, lastReviewedAt: now };
 }
@@ -175,8 +160,7 @@ export function memoryNow(memory: Memory | null, now: Date): number {
 }
 
 /** When predicted recall falls to 90 per cent: S days after the last review. */
-export const dueAt = (memory: Memory) =>
-  new Date(memory.lastReviewedAt.getTime() + memory.stability * DAY);
+export const dueAt = (memory: Memory) => new Date(memory.lastReviewedAt.getTime() + memory.stability * DAY);
 
 // ---------------------------------------------------------------------------
 // Mastery
@@ -247,14 +231,8 @@ export function applyAttempt(
     next.fluencyTheta = updateTheta(start, attempt.difficulty, attempt.score, p.fluencyAttempts);
     next.fluencyAttempts = p.fluencyAttempts + 1;
   } else {
-    const start =
-      p.reasoningAttempts === 0 ? typical.reasoning + STARTING_MARGIN : p.reasoningTheta;
-    next.reasoningTheta = updateTheta(
-      start,
-      attempt.difficulty,
-      attempt.score,
-      p.reasoningAttempts,
-    );
+    const start = p.reasoningAttempts === 0 ? typical.reasoning + STARTING_MARGIN : p.reasoningTheta;
+    next.reasoningTheta = updateTheta(start, attempt.difficulty, attempt.score, p.reasoningAttempts);
     next.reasoningAttempts = p.reasoningAttempts + 1;
   }
   if (!next.masteredAt && meetsMastery(next, typical)) {

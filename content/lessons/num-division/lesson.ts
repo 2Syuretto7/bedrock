@@ -17,10 +17,5 @@ export const lesson = defineLesson({
     { id: "num.modular", title: "Clock arithmetic: working modulo n" },
   ],
   requires: ["num.laws", "num.integers", "py.operators"],
-  revisits: [
-    "num.sign-proof",
-    "num.negative-multiplication",
-    "num.place-value",
-    "py.variables",
-  ],
+  revisits: ["num.sign-proof", "num.negative-multiplication", "num.place-value", "py.variables"],
 });

@@ -61,7 +61,10 @@ const templates: Generator[] = [
         question: { kind: "expression" },
         key: { kind: "expression", expected: texFraction(n, part.size), form: "fraction" },
         explanation: `There are ${part.size} ${part.unit} in ${part.whole}, so ${n} of them are ${n}/${part.size} of it, which simplifies to ${plainFraction(n, part.size)}.`,
-        hints: [`How many ${part.unit} make ${part.whole}?`, "Divide the top and bottom by their greatest common divisor."],
+        hints: [
+          `How many ${part.unit} make ${part.whole}?`,
+          "Divide the top and bottom by their greatest common divisor.",
+        ],
         check: `__import__("fractions").Fraction(${n}, ${part.size})`,
       };
     },
@@ -117,7 +120,10 @@ const templates: Generator[] = [
           question: { kind: "number" },
           key: { kind: "number", value },
           explanation: `The lcm is the product divided by the gcd: ${a} × ${b} ÷ ${gcd(a, b)} = ${value}. It is the smallest number both divide into.`,
-          hints: ["List multiples of the larger number until the smaller one divides one of them.", "Or: lcm(a, b) = a × b ÷ gcd(a, b)."],
+          hints: [
+            "List multiples of the larger number until the smaller one divides one of them.",
+            "Or: lcm(a, b) = a × b ÷ gcd(a, b).",
+          ],
           check: `__import__("math").lcm(${a}, ${b})`,
         };
       }
@@ -134,7 +140,10 @@ const templates: Generator[] = [
           question: { kind: "choice", options },
           key: { kind: "choice", correct, options: options.length },
           explanation: `Over the common denominator ${common}, ${a}/${b} is ${(a * common) / b}/${common} and ${c}/${d} is ${(c * common) / d}/${common}, so ${right} is larger.`,
-          hints: ["Rewrite both over a common denominator, such as the lcm of the denominators.", "Then compare the numerators."],
+          hints: [
+            "Rewrite both over a common denominator, such as the lcm of the denominators.",
+            "Then compare the numerators.",
+          ],
         };
       }
     },
@@ -166,12 +175,16 @@ const more: Generator[] = [
       const people = rng.int(2, 12);
       let n = rng.int(2, 20);
       if (n % people === 0) n += 1;
-      return expression(`${n} ${thing} are shared equally among ${people} people. How much does each get? Give a fraction in its simplest form.`, tf(n, people), {
-        form: "fraction",
-        explanation: `Sharing is dividing: each gets ${n} ÷ ${people} = ${n}/${people}${gcd(n, people) > 1 ? `, which simplifies to ${plainFraction(n, people)}` : ""}.`,
-        hints: ["A fraction is a division.", "Which goes on top: the amount shared, or the number of people?"],
-        check: `${F}(${n}, ${people})`,
-      });
+      return expression(
+        `${n} ${thing} are shared equally among ${people} people. How much does each get? Give a fraction in its simplest form.`,
+        tf(n, people),
+        {
+          form: "fraction",
+          explanation: `Sharing is dividing: each gets ${n} ÷ ${people} = ${n}/${people}${gcd(n, people) > 1 ? `, which simplifies to ${plainFraction(n, people)}` : ""}.`,
+          hints: ["A fraction is a division.", "Which goes on top: the amount shared, or the number of people?"],
+          check: `${F}(${n}, ${people})`,
+        },
+      );
     },
   }),
   quick({
@@ -185,15 +198,25 @@ const more: Generator[] = [
       do r = rng.int(1, q - 1);
       while (gcd(r, q) !== 1);
       const p = w * q + r;
-      const words = { explanation: `${p} ÷ ${q} is ${w} with ${r} left over, since ${w} × ${q} + ${r} = ${p}. So ${p}/${q} is ${w} and ${r}/${q}.`, hints: [`How many whole ${q}s are there in ${p}?`, "What is left over is the numerator of the fraction part."] };
+      const words = {
+        explanation: `${p} ÷ ${q} is ${w} with ${r} left over, since ${w} × ${q} + ${r} = ${p}. So ${p}/${q} is ${w} and ${r}/${q}.`,
+        hints: [`How many whole ${q}s are there in ${p}?`, "What is left over is the numerator of the fraction part."],
+      };
       if (rng.next() < 0.5) {
-        return number(`Write $${tf(p, q)}$ as a mixed number. What is its whole-number part?`, w, { ...words, check: `${p} // ${q}` });
+        return number(`Write $${tf(p, q)}$ as a mixed number. What is its whole-number part?`, w, {
+          ...words,
+          check: `${p} // ${q}`,
+        });
       }
-      return expression(`Write $${tf(p, q)}$ as a mixed number. What fraction is left over beside the whole part?`, tf(r, q), {
-        ...words,
-        form: "fraction",
-        check: `${F}(${p} % ${q}, ${q})`,
-      });
+      return expression(
+        `Write $${tf(p, q)}$ as a mixed number. What fraction is left over beside the whole part?`,
+        tf(r, q),
+        {
+          ...words,
+          form: "fraction",
+          check: `${F}(${p} % ${q}, ${q})`,
+        },
+      );
     },
   }),
   quick({
@@ -209,7 +232,10 @@ const more: Generator[] = [
       return expression(`Write $${w}\\tfrac{${r}}{${q}}$ as a single fraction.`, tf(w * q + r, q), {
         form: "fraction",
         explanation: `Each whole is ${q} pieces of size 1/${q}, so ${w} wholes are ${w} × ${q} = ${w * q} pieces. ${r} more makes ${w * q + r}, so the answer is ${w * q + r}/${q}.`,
-        hints: ["How many pieces of that size make one whole?", "Multiply the whole part by the denominator, then add the numerator."],
+        hints: [
+          "How many pieces of that size make one whole?",
+          "Multiply the whole part by the denominator, then add the numerator.",
+        ],
         check: `${F}(${w} * ${q} + ${r}, ${q})`,
       });
     },
@@ -258,7 +284,10 @@ const more: Generator[] = [
       const [fa, fc] = [Math.floor(a / b), Math.floor(c / d)];
       return number(`How many whole numbers lie strictly between $${tf(a, b)}$ and $${tf(c, d)}$?`, fc - fa, {
         explanation: `${plainFraction(a, b)} lies between ${fa} and ${fa + 1}, and ${plainFraction(c, d)} between ${fc} and ${fc + 1}. The whole numbers strictly between them run from ${fa + 1} to ${fc}, which is ${fc - fa} of them.`,
-        hints: ["Turn each fraction into a mixed number.", "Which whole number comes just after the first, and just before the second?"],
+        hints: [
+          "Turn each fraction into a mixed number.",
+          "Which whole number comes just after the first, and just before the second?",
+        ],
         check: `len([n for n in range(-1, 200) if ${F}(${a}, ${b}) < n < ${F}(${c}, ${d})])`,
       });
     },
@@ -347,11 +376,15 @@ const more: Generator[] = [
     make(rng) {
       const [p, q] = coprime(rng, 15);
       const k = rng.int(2, 15);
-      return number(`To put $\\frac{${p * k}}{${q * k}}$ in its simplest form in one step, what number do you divide the top and the bottom by?`, k, {
-        explanation: `The largest number dividing both ${p * k} and ${q * k} is their gcd, ${k}. Dividing by it gives ${p}/${q}, whose top and bottom share no factor.`,
-        hints: ["You need the largest number that divides both.", "That is the greatest common divisor."],
-        check: `${M}.gcd(${p * k}, ${q * k})`,
-      });
+      return number(
+        `To put $\\frac{${p * k}}{${q * k}}$ in its simplest form in one step, what number do you divide the top and the bottom by?`,
+        k,
+        {
+          explanation: `The largest number dividing both ${p * k} and ${q * k} is their gcd, ${k}. Dividing by it gives ${p}/${q}, whose top and bottom share no factor.`,
+          hints: ["You need the largest number that divides both.", "That is the greatest common divisor."],
+          check: `${M}.gcd(${p * k}, ${q * k})`,
+        },
+      );
     },
   }),
   quick({
@@ -365,7 +398,10 @@ const more: Generator[] = [
       return expression(`Write $\\frac{${p * k}}{${q * k}}$ in its simplest form.`, tf(p, q), {
         form: "fraction",
         explanation: `gcd(${p * k}, ${q * k}) = ${k}. Dividing the top and the bottom by ${k} gives ${p}/${q}, and ${p} and ${q} share no factor.`,
-        hints: [`Find the gcd of ${p * k} and ${q * k}, or divide by small primes again and again.`, "Stop when the top and the bottom share no factor."],
+        hints: [
+          `Find the gcd of ${p * k} and ${q * k}, or divide by small primes again and again.`,
+          "Stop when the top and the bottom share no factor.",
+        ],
         check: `${F}(${p * k}, ${q * k})`,
       });
     },
@@ -381,11 +417,18 @@ const more: Generator[] = [
         return [rng.int(2, q - 1), q] as [number, number];
       });
       const count = pairs.filter(([p, q]) => gcd(p, q) === 1).length;
-      return number(`How many of these fractions are already in their simplest form? $${pairs.map(([p, q]) => `\\frac{${p}}{${q}}`).join(",\\ ")}$`, count, {
-        explanation: `A fraction is in simplest form when its top and bottom share no factor but 1. ${pairs.map(([p, q]) => `gcd(${p}, ${q}) = ${gcd(p, q)}`).join(", ")}. So ${count} ${count === 1 ? "is" : "are"}.`,
-        hints: ["For each, look for a number bigger than 1 that divides both the top and the bottom.", "Two even numbers always share the factor 2."],
-        check: `sum(1 for p, q in ${JSON.stringify(pairs)} if ${M}.gcd(p, q) == 1)`,
-      });
+      return number(
+        `How many of these fractions are already in their simplest form? $${pairs.map(([p, q]) => `\\frac{${p}}{${q}}`).join(",\\ ")}$`,
+        count,
+        {
+          explanation: `A fraction is in simplest form when its top and bottom share no factor but 1. ${pairs.map(([p, q]) => `gcd(${p}, ${q}) = ${gcd(p, q)}`).join(", ")}. So ${count} ${count === 1 ? "is" : "are"}.`,
+          hints: [
+            "For each, look for a number bigger than 1 that divides both the top and the bottom.",
+            "Two even numbers always share the factor 2.",
+          ],
+          check: `sum(1 for p, q in ${JSON.stringify(pairs)} if ${M}.gcd(p, q) == 1)`,
+        },
+      );
     },
   }),
   short({
@@ -397,11 +440,18 @@ const more: Generator[] = [
       const [p, q] = coprime(rng, 12);
       const k = rng.int(2, 12);
       const s = (p + q) * k;
-      return number(`A fraction equal to $\\frac{${p}}{${q}}$ has a numerator and a denominator that add up to ${s}. What is its denominator?`, q * k, {
-        explanation: `Every fraction equal to ${p}/${q} is ${p} × k over ${q} × k for some whole number k, and its top and bottom add up to ${p + q} × k. So ${p + q} × k = ${s}, k = ${k}, and the denominator is ${q} × ${k} = ${q * k}.`,
-        hints: [`Every fraction equal to ${p}/${q} is ${p} times some number over ${q} times the same number.`, "What do the top and the bottom add up to, in terms of that number?"],
-        check: `${s} // ${p + q} * ${q}`,
-      });
+      return number(
+        `A fraction equal to $\\frac{${p}}{${q}}$ has a numerator and a denominator that add up to ${s}. What is its denominator?`,
+        q * k,
+        {
+          explanation: `Every fraction equal to ${p}/${q} is ${p} × k over ${q} × k for some whole number k, and its top and bottom add up to ${p + q} × k. So ${p + q} × k = ${s}, k = ${k}, and the denominator is ${q} × ${k} = ${q * k}.`,
+          hints: [
+            `Every fraction equal to ${p}/${q} is ${p} times some number over ${q} times the same number.`,
+            "What do the top and the bottom add up to, in terms of that number?",
+          ],
+          check: `${s} // ${p + q} * ${q}`,
+        },
+      );
     },
   }),
   short({
@@ -413,11 +463,18 @@ const more: Generator[] = [
       const [p, q] = coprime(rng, 12);
       const n = rng.int(20, 120);
       const count = Math.floor(n / q);
-      return number(`How many fractions equal to $\\frac{${p}}{${q}}$, with whole numbers on top and bottom, have a denominator from 1 to ${n}?`, count, {
-        explanation: `${p}/${q} is in simplest form, so every fraction equal to it is ${p} × k over ${q} × k for a whole number k. The denominator ${q} × k is at most ${n} when k is at most ${count}, so there are ${count}.`,
-        hints: ["Every equal fraction has a denominator that is a multiple of the simplest one's.", `How many multiples of ${q} are there up to ${n}?`],
-        check: `len([d for d in range(1, ${n + 1}) if d * ${p} % ${q} == 0])`,
-      });
+      return number(
+        `How many fractions equal to $\\frac{${p}}{${q}}$, with whole numbers on top and bottom, have a denominator from 1 to ${n}?`,
+        count,
+        {
+          explanation: `${p}/${q} is in simplest form, so every fraction equal to it is ${p} × k over ${q} × k for a whole number k. The denominator ${q} × k is at most ${n} when k is at most ${count}, so there are ${count}.`,
+          hints: [
+            "Every equal fraction has a denominator that is a multiple of the simplest one's.",
+            `How many multiples of ${q} are there up to ${n}?`,
+          ],
+          check: `len([d for d in range(1, ${n + 1}) if d * ${p} % ${q} == 0])`,
+        },
+      );
     },
   }),
   short({
@@ -451,7 +508,10 @@ const more: Generator[] = [
       const [a, b] = [g * x, g * y];
       return number(`The gcd of ${a} and ${b} is ${g}. What is their lowest common multiple?`, (a * b) / g, {
         explanation: `gcd × lcm = a × b, so the lcm is ${a} × ${b} ÷ ${g} = ${(a * b) / g}.`,
-        hints: ["How are the gcd and the lcm of two numbers related?", "Multiply the two numbers, then divide by the gcd."],
+        hints: [
+          "How are the gcd and the lcm of two numbers related?",
+          "Multiply the two numbers, then divide by the gcd.",
+        ],
         check: `${M}.lcm(${a}, ${b})`,
       });
     },
@@ -466,11 +526,15 @@ const more: Generator[] = [
         const d = rng.int(3, 12);
         const L = lcm(b, d);
         if (d === b || L === b) continue;
-        return number(`To compare $\\frac{${a}}{${b}}$ with a fraction over ${d}, both are written over ${L}, the lcm of ${b} and ${d}. What is the numerator of $\\frac{${a}}{${b}}$ over ${L}?`, (a * L) / b, {
-          explanation: `${L} ÷ ${b} = ${L / b}, so multiply the top and the bottom by ${L / b}: ${a} × ${L / b} = ${(a * L) / b}.`,
-          hints: [`What do you multiply ${b} by to get ${L}?`, "Multiply the top by the same number."],
-          check: `${a} * ${L} // ${b}`,
-        });
+        return number(
+          `To compare $\\frac{${a}}{${b}}$ with a fraction over ${d}, both are written over ${L}, the lcm of ${b} and ${d}. What is the numerator of $\\frac{${a}}{${b}}$ over ${L}?`,
+          (a * L) / b,
+          {
+            explanation: `${L} ÷ ${b} = ${L / b}, so multiply the top and the bottom by ${L / b}: ${a} × ${L / b} = ${(a * L) / b}.`,
+            hints: [`What do you multiply ${b} by to get ${L}?`, "Multiply the top by the same number."],
+            check: `${a} * ${L} // ${b}`,
+          },
+        );
       }
     },
   }),
@@ -484,7 +548,10 @@ const more: Generator[] = [
       const L = lcm(lcm(a, b), c);
       return number(`What is the lowest common multiple of ${a}, ${b} and ${c}?`, L, {
         explanation: `Take two at a time: lcm(${a}, ${b}) = ${lcm(a, b)}, and lcm(${lcm(a, b)}, ${c}) = ${L}. Every one of the three divides ${L}, and no smaller number works.`,
-        hints: ["Find the lcm of the first two, then of that and the third.", "Or take each prime at the highest power it has in any of the three."],
+        hints: [
+          "Find the lcm of the first two, then of that and the third.",
+          "Or take each prime at the highest power it has in any of the three.",
+        ],
         check: `${M}.lcm(${a}, ${b}, ${c})`,
       });
     },
@@ -496,7 +563,8 @@ const more: Generator[] = [
     make(rng) {
       const pick = () => [rng.int(0, 3), rng.int(0, 2), rng.int(0, 2)];
       let [ea, eb] = [pick(), pick()];
-      while (powers(ea).value === 1 || powers(eb).value === 1 || powers(ea).value === powers(eb).value) [ea, eb] = [pick(), pick()];
+      while (powers(ea).value === 1 || powers(eb).value === 1 || powers(ea).value === powers(eb).value)
+        [ea, eb] = [pick(), pick()];
       const [a, b] = [powers(ea), powers(eb)];
       const top = [0, 1, 2].map((i) => Math.max(ea[i], eb[i]));
       const L = powers(top).value;
@@ -523,7 +591,10 @@ const more: Generator[] = [
       ]);
       return number(prompt, L, {
         explanation: `They happen together at every number that both ${a} and ${b} divide, and the first of these after 0 is the lcm: ${a} × ${b} ÷ gcd(${a}, ${b}) = ${a * b} ÷ ${gcd(a, b)} = ${L}.`,
-        hints: ["List the times for each, and look for the first one in both lists.", "That is the smallest number both divide."],
+        hints: [
+          "List the times for each, and look for the first one in both lists.",
+          "That is the smallest number both divide.",
+        ],
         check: `${M}.lcm(${a}, ${b})`,
       });
     },
@@ -540,7 +611,10 @@ const more: Generator[] = [
       const L = g * x * y;
       return number(`Two numbers have gcd ${g} and lcm ${L}. One of them is ${a}. What is the other?`, b, {
         explanation: `The gcd times the lcm is the product of the two numbers, so the other is ${g} × ${L} ÷ ${a} = ${b}.`,
-        hints: ["How are the gcd, the lcm and the two numbers related?", "Divide the gcd times the lcm by the number you know."],
+        hints: [
+          "How are the gcd, the lcm and the two numbers related?",
+          "Divide the gcd times the lcm by the number you know.",
+        ],
         check: `${g} * ${L} // ${a}`,
       });
     },
@@ -553,11 +627,18 @@ const more: Generator[] = [
     make(rng) {
       const fractions = Array.from({ length: 5 }, () => coprime(rng, 15));
       const count = fractions.filter(([p, q]) => 2 * p > q).length;
-      return number(`How many of these fractions are bigger than $\\frac{1}{2}$? $${fractions.map(([p, q]) => `\\frac{${p}}{${q}}`).join(",\\ ")}$`, count, {
-        explanation: `A fraction is bigger than a half when twice its top is more than its bottom. ${fractions.map(([p, q]) => `${p}/${q}: ${2 * p} against ${q}`).join("; ")}. So ${count} ${count === 1 ? "is" : "are"}.`,
-        hints: ["Compare each with a half, a landmark, rather than with each other.", "What is half of each denominator?"],
-        check: `sum(1 for p, q in ${JSON.stringify(fractions)} if ${F}(p, q) > ${F}(1, 2))`,
-      });
+      return number(
+        `How many of these fractions are bigger than $\\frac{1}{2}$? $${fractions.map(([p, q]) => `\\frac{${p}}{${q}}`).join(",\\ ")}$`,
+        count,
+        {
+          explanation: `A fraction is bigger than a half when twice its top is more than its bottom. ${fractions.map(([p, q]) => `${p}/${q}: ${2 * p} against ${q}`).join("; ")}. So ${count} ${count === 1 ? "is" : "are"}.`,
+          hints: [
+            "Compare each with a half, a landmark, rather than with each other.",
+            "What is half of each denominator?",
+          ],
+          check: `sum(1 for p, q in ${JSON.stringify(fractions)} if ${F}(p, q) > ${F}(1, 2))`,
+        },
+      );
     },
   }),
 ];

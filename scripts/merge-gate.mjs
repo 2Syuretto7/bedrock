@@ -59,20 +59,10 @@ function main() {
 
   const pr = gh(`repos/${repo}/pulls/${args.pr}`);
   const sha = pr.head.sha;
-  gate(
-    "Pull request open and ready",
-    pr.state === "open" && !pr.draft,
-    `${pr.state}${pr.draft ? ", draft" : ""}`,
-  );
-  gate(
-    "Mergeable",
-    pr.mergeable === true && pr.mergeable_state !== "dirty",
-    `${pr.mergeable} (${pr.mergeable_state})`,
-  );
+  gate("Pull request open and ready", pr.state === "open" && !pr.draft, `${pr.state}${pr.draft ? ", draft" : ""}`);
+  gate("Mergeable", pr.mergeable === true && pr.mergeable_state !== "dirty", `${pr.mergeable} (${pr.mergeable_state})`);
 
-  const { check_runs: runs } = gh(
-    `repos/${repo}/commits/${sha}/check-runs?per_page=100`,
-  );
+  const { check_runs: runs } = gh(`repos/${repo}/commits/${sha}/check-runs?per_page=100`);
   const vercelRuns = runs.filter((run) => /^vercel/i.test(run.name));
   const ciRuns = runs.filter((run) => !/^vercel/i.test(run.name));
 
@@ -85,9 +75,7 @@ function main() {
     );
   }
   const otherFailures = ciRuns.filter(
-    (run) =>
-      !REQUIRED_CHECKS.includes(run.name) &&
-      (run.status !== "completed" || !PASSING.has(run.conclusion)),
+    (run) => !REQUIRED_CHECKS.includes(run.name) && (run.status !== "completed" || !PASSING.has(run.conclusion)),
   );
   gate(
     "CI: every other check",
@@ -102,8 +90,7 @@ function main() {
   // "Vercel Preview Comments" passes before the deployment is built, so
   // only a deployment check counts.
   const vercelRunOk = vercelRuns.some(
-    (run) =>
-      !/comments/i.test(run.name) && run.status === "completed" && run.conclusion === "success",
+    (run) => !/comments/i.test(run.name) && run.status === "completed" && run.conclusion === "success",
   );
   gate(
     "Vercel preview deployed",
@@ -116,9 +103,7 @@ function main() {
   );
 
   const healthy =
-    typeof args.previewHealthy === "string" &&
-    args.previewHealthy.length >= 7 &&
-    sha.startsWith(args.previewHealthy);
+    typeof args.previewHealthy === "string" && args.previewHealthy.length >= 7 && sha.startsWith(args.previewHealthy);
   gate(
     "Preview health verified for head commit",
     healthy,

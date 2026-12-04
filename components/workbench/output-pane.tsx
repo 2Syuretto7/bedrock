@@ -139,7 +139,14 @@ export function OutputPane({
         className="@container relative min-h-0 flex-1"
       >
         {tab === "console" ? <ConsoleView output={output} onClear={onClear} /> : null}
-        {tab === "tests" ? <TestsView last={last} onGoToLine={onGoToLine} fileName={fileName} onShowErrors={() => onTabChange("errors")} /> : null}
+        {tab === "tests" ? (
+          <TestsView
+            last={last}
+            onGoToLine={onGoToLine}
+            fileName={fileName}
+            onShowErrors={() => onTabChange("errors")}
+          />
+        ) : null}
         {tab === "errors" ? (
           <ErrorsView last={last} loadError={loadError} onRetry={onRetry} onGoToLine={onGoToLine} fileName={fileName} />
         ) : null}
@@ -272,8 +279,8 @@ function ConsoleView({ output, onClear }: { output: ConsoleState; onClear: () =>
       >
         {output.trimmed > 0 ? (
           <p className="px-3 pt-2 text-ink-faint">
-            {output.trimmed.toLocaleString("en-IN")} earlier lines hidden to keep the console fast. Download keeps
-            what is shown.
+            {output.trimmed.toLocaleString("en-IN")} earlier lines hidden to keep the console fast. Download keeps what
+            is shown.
           </p>
         ) : null}
         {output.lines.length === 0 ? (
@@ -414,7 +421,9 @@ function TestsView({
                   </div>
                 </dl>
               ) : null}
-              {test.error?.line ? <LineButton line={test.error.line} fileName={fileName} onGoToLine={onGoToLine} /> : null}
+              {test.error?.line ? (
+                <LineButton line={test.error.line} fileName={fileName} onGoToLine={onGoToLine} />
+              ) : null}
             </li>
           );
         })}
@@ -560,7 +569,11 @@ function RunView({
     ["Runtime", STATE_WORDS[state]],
     [
       "Stop",
-      isolated === null ? "Checking" : isolated ? "Instant: Python stops where it is" : "Restarts Python, which takes a moment",
+      isolated === null
+        ? "Checking"
+        : isolated
+          ? "Instant: Python stops where it is"
+          : "Restarts Python, which takes a moment",
     ],
     ["Cost", "US$0.00. Browser runs are free."],
   ];
@@ -583,9 +596,7 @@ function RunView({
       <dl className="grid grid-cols-[minmax(88px,auto)_1fr] gap-x-6 px-4 py-3 text-small">
         {rows.map(([term, value]) => (
           <div key={term} className="contents">
-            <dt className="border-b border-hairline py-2 font-mono text-mono-label text-ink-faint uppercase">
-              {term}
-            </dt>
+            <dt className="border-b border-hairline py-2 font-mono text-mono-label text-ink-faint uppercase">{term}</dt>
             <dd className="border-b border-hairline py-2 text-ink">{value}</dd>
           </div>
         ))}

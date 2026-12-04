@@ -1,4 +1,15 @@
-import { Answer, Check, Example, Gap, Interactive, Next, Picture, Principle, Proof, Theorem } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Picture,
+  Principle,
+  Proof,
+  Theorem,
+} from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Tex, TexBlock } from "@/components/maths/tex";
@@ -8,17 +19,32 @@ import { AreaModel } from "@/components/viz/area-model";
 /** A small area diagram for the distributive law, drawn in hairlines. */
 function AreaPicture() {
   return (
-    <svg viewBox="0 0 320 150" role="img" aria-label="A rectangle 4 high and 7 plus 3 wide, split into a 4 by 7 part and a 4 by 3 part" className="w-full max-w-[420px] text-ink-faint">
+    <svg
+      viewBox="0 0 320 150"
+      role="img"
+      aria-label="A rectangle 4 high and 7 plus 3 wide, split into a 4 by 7 part and a 4 by 3 part"
+      className="w-full max-w-[420px] text-ink-faint"
+    >
       <rect x="20" y="20" width="196" height="100" fill="none" stroke="currentColor" />
       <rect x="216" y="20" width="84" height="100" fill="none" stroke="currentColor" />
       <g className="fill-current font-mono text-mono-label">
-        <text x="118" y="14" textAnchor="middle">7</text>
-        <text x="258" y="14" textAnchor="middle">3</text>
-        <text x="10" y="74" textAnchor="middle">4</text>
+        <text x="118" y="14" textAnchor="middle">
+          7
+        </text>
+        <text x="258" y="14" textAnchor="middle">
+          3
+        </text>
+        <text x="10" y="74" textAnchor="middle">
+          4
+        </text>
       </g>
       <g className="fill-current text-ink font-mono text-small">
-        <text x="118" y="75" textAnchor="middle">4 × 7</text>
-        <text x="258" y="75" textAnchor="middle">4 × 3</text>
+        <text x="118" y="75" textAnchor="middle">
+          4 × 7
+        </text>
+        <text x="258" y="75" textAnchor="middle">
+          4 × 3
+        </text>
       </g>
       <text x="160" y="142" textAnchor="middle" className="fill-current font-mono text-mono-label">
         4 × (7 + 3) = 4 × 7 + 4 × 3
@@ -116,16 +142,16 @@ export default function Body() {
         </p>
       </Theorem>
       <Proof>
-        <p>Since <Tex>{"0 = 0 + 0"}</Tex>, the distributive law gives</p>
+        <p>
+          Since <Tex>{"0 = 0 + 0"}</Tex>, the distributive law gives
+        </p>
         <TexBlock>{"a \\times 0 = a \\times (0 + 0) = a \\times 0 + a \\times 0."}</TexBlock>
         <p>
           So the number <Tex>{"a \\times 0"}</Tex> is unchanged when <Tex>{"a \\times 0"}</Tex> is added to it. Add its
           opposite to both sides, and <Tex>{"0 = a \\times 0"}</Tex>.
         </p>
       </Proof>
-      <p>
-        That is a proof: each step follows from a law, and nothing was taken on trust.
-      </p>
+      <p>That is a proof: each step follows from a law, and nothing was taken on trust.</p>
 
       <h2 className="text-h4">Why a minus times a minus is a plus</h2>
       <p>Now the promise, proved using only the laws above.</p>
@@ -212,8 +238,8 @@ export default function Body() {
           rearrange every formula from here to the transformer.
         </p>
         <p>
-          <strong className="font-medium">Matrices.</strong> Matrices obey the associative and distributive laws but
-          not the commutative one, and that single missing law shapes how neural networks are computed.
+          <strong className="font-medium">Matrices.</strong> Matrices obey the associative and distributive laws but not
+          the commutative one, and that single missing law shapes how neural networks are computed.
         </p>
         <p>
           <strong className="font-medium">Proof.</strong> The proofs above are your first: chains of steps, each

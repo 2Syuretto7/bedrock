@@ -134,7 +134,8 @@ export function codeLeak(draft: string, key: GuardKey, prompt = ""): string | nu
     // A word or a name, such as the error a program stops with, unless the question itself says it.
     for (const said of [spec.expected, ...(spec.accept ?? [])]) {
       const word = flatten(said).trim();
-      if (word.length >= 3 && new RegExp(`\\b${escape(word)}\\b`).test(flat) && !question.includes(word)) return `states the answer ${spec.expected}`;
+      if (word.length >= 3 && new RegExp(`\\b${escape(word)}\\b`).test(flat) && !question.includes(word))
+        return `states the answer ${spec.expected}`;
     }
   }
 

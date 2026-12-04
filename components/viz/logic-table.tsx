@@ -118,11 +118,7 @@ export function LogicTable() {
         <thead>
           <tr className="border-b border-hairline">
             {["", "a", "b", name, "Looks at b"].map((heading, i) => (
-              <th
-                key={i}
-                scope="col"
-                className="py-2 pr-4 font-mono text-mono-label font-normal text-ink-faint"
-              >
+              <th key={i} scope="col" className="py-2 pr-4 font-mono text-mono-label font-normal text-ink-faint">
                 {heading === "" ? <span className="sr-only">Now</span> : heading}
               </th>
             ))}

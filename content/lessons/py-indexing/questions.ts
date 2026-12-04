@@ -24,7 +24,8 @@ print(len(word), word[len(word) - 1])
 6 n`,
     },
     wrong: ["p t n\n6 n", "p h o\n6 n", "p h n\n5 n"],
-    explanation: "Positions count from 0: p is 0, y is 1, t is 2, h is 3. Index −1 is the last character, n. The string has 6 characters, so the last is at 6 − 1 = 5, which is n again.",
+    explanation:
+      "Positions count from 0: p is 0, y is 1, t is 2, h is 3. Index −1 is the last character, n. The string has 6 characters, so the last is at 6 − 1 = 5, which is n again.",
     hints: ["Count from 0: p is at 0.", "Index −1 is the last character."],
   }),
   written({
@@ -43,7 +44,8 @@ print(word[4])
 `,
     },
     key: { kind: "choice", correct: 2, options: 4 },
-    explanation: "data has 4 characters, at positions 0 to 3. There is no position 4, so Python stops with IndexError: string index out of range. The last character is word[3], or word[-1].",
+    explanation:
+      "data has 4 characters, at positions 0 to 3. There is no position 4, so Python stops with IndexError: string index out of range. The last character is word[3], or word[-1].",
     hints: ["How many characters does data have?", "What are their indexes?"],
     run: "error",
   }),
@@ -72,11 +74,9 @@ bed
 bdok`,
     },
     wrong: ["bedr\nrock\nbed\nbdok", "bed\nrock\nbedr\nbdok", "bed\nrock\nbed\nedrc"],
-    explanation: "s[0:3] runs from 0 up to but not including 3: bed. s[3:] runs from 3 to the end: rock. s[:-4] stops 4 from the end, at position 3: bed again. s[::2] takes every second character: b, d, o, k.",
-    hints: [
-      "The stop index is not included.",
-      "−4 means 4 from the end; a step of 2 takes every second character.",
-    ],
+    explanation:
+      "s[0:3] runs from 0 up to but not including 3: bed. s[3:] runs from 3 to the end: rock. s[:-4] stops 4 from the end, at position 3: bed again. s[::2] takes every second character: b, d, o, k.",
+    hints: ["The stop index is not included.", "−4 means 4 from the end; a step of 2 takes every second character."],
   }),
   written({
     id: "ix-reverse",
@@ -93,7 +93,8 @@ bdok`,
 `,
     },
     key: { kind: "choice", correct: 0, options: 4 },
-    explanation: "A step of −1 walks backwards from the end to the start, so [::-1] reverses a string. stressed backwards is desserts.",
+    explanation:
+      "A step of −1 walks backwards from the end to the start, so [::-1] reverses a string. stressed backwards is desserts.",
     hints: ["Read the word from the last letter to the first."],
     run: "stdout",
   }),
@@ -119,7 +120,8 @@ print(int(code[2:], 2))
 1101
 13`,
     },
-    explanation: "bin(13) is the text 0b1101, since 13 = 8 + 4 + 1. Slicing from position 2 drops the 0b. int reads the digits that are left as base 2, giving 13 back.",
+    explanation:
+      "bin(13) is the text 0b1101, since 13 = 8 + 4 + 1. Slicing from position 2 drops the 0b. int reads the digits that are left as base 2, giving 13 back.",
     hints: ["Write 13 in binary.", "code[2:] drops the first two characters."],
   }),
   written({
@@ -139,7 +141,8 @@ print(days[(start + 10) % 7])
 `,
     },
     key: { kind: "output", expected: "T" },
-    explanation: "Position 5 is Saturday. Ten days later is position 15, past the end, and 15 % 7 = 1 wraps it round to position 1, which is T for Tuesday.",
+    explanation:
+      "Position 5 is Saturday. Ten days later is position 15, past the end, and 15 % 7 = 1 wraps it round to position 1, which is T for Tuesday.",
     hints: ["Work out (5 + 10) % 7.", "Which letter is at that index?"],
   }),
   written({
@@ -162,7 +165,8 @@ print(filename[:5] == "model" and filename[6] == "v")
       expected: `True
 True`,
     },
-    explanation: "The last 3 characters are .pt, so the first line is True. The first 5 are model, and position 6, after the underscore at 5, is v, so both parts of the and hold.",
+    explanation:
+      "The last 3 characters are .pt, so the first line is True. The first 5 are model, and position 6, after the underscore at 5, is v, so both parts of the and hold.",
     hints: ["filename[-3:] is the last three characters.", "Which character is at index 6?"],
   }),
   written({
@@ -187,7 +191,8 @@ print(name)
 `,
     },
     key: { kind: "choice", correct: 2, options: 4 },
-    explanation: "Strings are immutable: no character of a string can be changed. Assigning to name[0] stops with TypeError: 'str' object does not support item assignment. Build a new string instead: name = \"B\" + name[1:].",
+    explanation:
+      "Strings are immutable: no character of a string can be changed. Assigning to name[0] stops with TypeError: 'str' object does not support item assignment. Build a new string instead: name = \"B\" + name[1:].",
     hints: [
       "Can a character of a string be replaced?",
       "What kind of error is it when an operation does not suit a type?",
@@ -200,7 +205,8 @@ print(name)
     mode: "reasoning",
     difficulty: -0.5,
     slot: "ix-write-initials",
-    prompt: "Set `initials` to the first letter of each name, each followed by a full stop, then print it. Use indexing, so other names work too.",
+    prompt:
+      "Set `initials` to the first letter of each name, each followed by a full stop, then print it. Use indexing, so other names work too.",
     question: {
       kind: "code",
       fileName: "initials.py",
@@ -226,10 +232,7 @@ last = "Lovelace"
 initials = first[0] + "." + last[0] + "."
 print(initials)
 `,
-    hints: [
-      "first[0] is the first letter of first.",
-      "Join the letters and the full stops with +.",
-    ],
+    hints: ["first[0] is the first letter of first.", "Join the letters and the full stops with +."],
   }),
   written({
     id: "ix-write-date",
@@ -237,7 +240,8 @@ print(initials)
     mode: "reasoning",
     difficulty: 0,
     slot: "ix-write-initials",
-    prompt: "Slice the date into `year`, `month` and `day` as ints, then print `Day 2 of month 12, 2026` from them. Converting `\"02\"` with `int` gives 2.",
+    prompt:
+      'Slice the date into `year`, `month` and `day` as ints, then print `Day 2 of month 12, 2026` from them. Converting `"02"` with `int` gives 2.',
     question: {
       kind: "code",
       fileName: "date.py",
@@ -275,7 +279,8 @@ print(f"Day {day} of month {month}, {year}")
     mode: "reasoning",
     difficulty: 0.5,
     slot: "ix-write-initials",
-    prompt: "Set `masked` to the card number with every digit but the last four replaced by `*`, then print it. Work out how many stars from the length, so a card of any length works.",
+    prompt:
+      "Set `masked` to the card number with every digit but the last four replaced by `*`, then print it. Work out how many stars from the length, so a card of any length works.",
     question: {
       kind: "code",
       fileName: "mask.py",
@@ -301,7 +306,7 @@ print(masked)
 `,
     hints: [
       "card[-4:] is the last four characters.",
-      "A string times a number repeats it: \"*\" * 3 is \"***\".",
+      'A string times a number repeats it: "*" * 3 is "***".',
       "How many stars are needed? Use len.",
     ],
   }),

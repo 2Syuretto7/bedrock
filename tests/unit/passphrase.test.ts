@@ -143,7 +143,14 @@ describe("estimateStrengthBits", () => {
 
 describe("checkPassphrase", () => {
   it("accepts any passphrase of 8 characters or more, however weak the guide rates it", () => {
-    for (const chosen of ["password", "hunter22", "aaaaaaaa", "Tr0ub4dor&3", "correct horse battery staple", "कमल का फूल"]) {
+    for (const chosen of [
+      "password",
+      "hunter22",
+      "aaaaaaaa",
+      "Tr0ub4dor&3",
+      "correct horse battery staple",
+      "कमल का फूल",
+    ]) {
       expect(checkPassphrase(chosen)).toMatchObject({ ok: true });
     }
   });

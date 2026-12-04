@@ -1,4 +1,14 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle, Table } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Principle,
+  Table,
+} from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -44,14 +54,54 @@ export default function Body() {
         label="Everyday string methods"
         columns={["Method", "Gives", "Example", "Result"]}
         rows={[
-          [<Code key="m">upper(), lower()</Code>, "All capitals, or all small letters", <Code key="e">&quot;Hi&quot;.upper()</Code>, <Code key="r">&quot;HI&quot;</Code>],
-          [<Code key="m">title()</Code>, "Each word with a capital first", <Code key="e">&quot;ada lovelace&quot;.title()</Code>, <Code key="r">&quot;Ada Lovelace&quot;</Code>],
-          [<Code key="m">strip()</Code>, "Without spaces and new lines at either end", <Code key="e">&quot; hi \n&quot;.strip()</Code>, <Code key="r">&quot;hi&quot;</Code>],
-          [<Code key="m">replace(old, new)</Code>, "Every old swapped for new", <Code key="e">&quot;a-b-c&quot;.replace(&quot;-&quot;, &quot;+&quot;)</Code>, <Code key="r">&quot;a+b+c&quot;</Code>],
-          [<Code key="m">count(piece)</Code>, "How many times piece appears", <Code key="e">&quot;banana&quot;.count(&quot;an&quot;)</Code>, <Code key="r">2</Code>],
-          [<Code key="m">find(piece)</Code>, "The index where piece first starts, or −1", <Code key="e">&quot;banana&quot;.find(&quot;na&quot;)</Code>, <Code key="r">2</Code>],
-          [<Code key="m">startswith(p), endswith(p)</Code>, "Whether it starts or ends with p", <Code key="e">&quot;data.csv&quot;.endswith(&quot;.csv&quot;)</Code>, <Code key="r">True</Code>],
-          [<Code key="m">isdigit()</Code>, "Whether every character is a digit", <Code key="e">&quot;42&quot;.isdigit()</Code>, <Code key="r">True</Code>],
+          [
+            <Code key="m">upper(), lower()</Code>,
+            "All capitals, or all small letters",
+            <Code key="e">&quot;Hi&quot;.upper()</Code>,
+            <Code key="r">&quot;HI&quot;</Code>,
+          ],
+          [
+            <Code key="m">title()</Code>,
+            "Each word with a capital first",
+            <Code key="e">&quot;ada lovelace&quot;.title()</Code>,
+            <Code key="r">&quot;Ada Lovelace&quot;</Code>,
+          ],
+          [
+            <Code key="m">strip()</Code>,
+            "Without spaces and new lines at either end",
+            <Code key="e">&quot; hi \n&quot;.strip()</Code>,
+            <Code key="r">&quot;hi&quot;</Code>,
+          ],
+          [
+            <Code key="m">replace(old, new)</Code>,
+            "Every old swapped for new",
+            <Code key="e">&quot;a-b-c&quot;.replace(&quot;-&quot;, &quot;+&quot;)</Code>,
+            <Code key="r">&quot;a+b+c&quot;</Code>,
+          ],
+          [
+            <Code key="m">count(piece)</Code>,
+            "How many times piece appears",
+            <Code key="e">&quot;banana&quot;.count(&quot;an&quot;)</Code>,
+            <Code key="r">2</Code>,
+          ],
+          [
+            <Code key="m">find(piece)</Code>,
+            "The index where piece first starts, or −1",
+            <Code key="e">&quot;banana&quot;.find(&quot;na&quot;)</Code>,
+            <Code key="r">2</Code>,
+          ],
+          [
+            <Code key="m">startswith(p), endswith(p)</Code>,
+            "Whether it starts or ends with p",
+            <Code key="e">&quot;data.csv&quot;.endswith(&quot;.csv&quot;)</Code>,
+            <Code key="r">True</Code>,
+          ],
+          [
+            <Code key="m">isdigit()</Code>,
+            "Whether every character is a digit",
+            <Code key="e">&quot;42&quot;.isdigit()</Code>,
+            <Code key="r">True</Code>,
+          ],
         ]}
       />
       <Check>
@@ -73,8 +123,8 @@ export default function Body() {
       </p>
       <Principle name="Methods make new strings">
         <p>
-          A string method never changes the string it is called on. It builds a new string and gives it back, and if
-          no name keeps that new string, it is simply lost.
+          A string method never changes the string it is called on. It builds a new string and gives it back, and if no
+          name keeps that new string, it is simply lost.
         </p>
       </Principle>
       <Slot id="me-unchanged" />
@@ -99,8 +149,8 @@ raw.strip().lower().replace(" ", "_")   # "hello_world"`}</CodeBlock>
 
       <h2 className="text-h4">Is it in there?</h2>
       <p>
-        Often you only need to know whether one piece of text appears inside another, not where. For that there is
-        an operator, not a method.
+        Often you only need to know whether one piece of text appears inside another, not where. For that there is an
+        operator, not a method.
       </p>
       <Definition term="in">
         <p>

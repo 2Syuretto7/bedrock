@@ -50,14 +50,10 @@ test.describe("every page", () => {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - window.innerWidth,
-      );
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow).toBeLessThanOrEqual(0);
 
-      const results = await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-        .analyze();
+      const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
       expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
     });
   }
@@ -85,7 +81,9 @@ test.describe("consistent pages", () => {
     expect(Math.abs(heading!.x - mark!.x)).toBeLessThanOrEqual(1);
   });
 
-  test("every page header carries its eyebrow: Axiom's where Axiom has the page, else the menu's word", async ({ page }) => {
+  test("every page header carries its eyebrow: Axiom's where Axiom has the page, else the menu's word", async ({
+    page,
+  }) => {
     const eyebrows: Record<string, string> = {
       "/map": "Your progress",
       "/portfolio": "Your work",
@@ -156,7 +154,8 @@ test.describe("menu on phones", () => {
     const menuButton = page.getByTestId("top-bar").getByRole("button", { name: "Menu" });
     await menuButton.click();
     const menu = page.getByRole("dialog", { name: "Menu" });
-    for (const label of ["Learn", ...PAGE_LINKS]) await expect(menu.getByRole("link", { name: new RegExp(label) })).toBeVisible();
+    for (const label of ["Learn", ...PAGE_LINKS])
+      await expect(menu.getByRole("link", { name: new RegExp(label) })).toBeVisible();
 
     // From the top, full width: not a drawer from the side. It drops 8 px into place, as Axiom's does.
     await expect.poll(async () => (await menu.boundingBox())?.y).toBe(0);
@@ -172,7 +171,10 @@ test.describe("menu on phones", () => {
   test("navigates and closes the menu", async ({ page }) => {
     await page.goto("/map");
     await page.getByTestId("top-bar").getByRole("button", { name: "Menu" }).click();
-    await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: /Portfolio/ }).click();
+    await page
+      .getByRole("dialog", { name: "Menu" })
+      .getByRole("link", { name: /Portfolio/ })
+      .click();
     await expect(page).toHaveURL(/\/portfolio$/);
     await expect(page.getByRole("dialog")).toBeHidden();
   });

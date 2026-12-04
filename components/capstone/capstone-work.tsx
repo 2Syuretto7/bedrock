@@ -48,7 +48,6 @@ const SAVE_AFTER_MS = 1200;
 /** How often the page looks for the grade while grading runs. */
 const POLL_MS = 8000;
 
-
 const percent = (x: number) => `${Math.round(x * 100)} per cent`;
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
@@ -239,7 +238,11 @@ export function CapstoneWork({
 
   return (
     <div className="space-y-12">
-      <section aria-labelledby={`${id}-status`} className="flex flex-col gap-4 border-t border-hairline pt-8" data-testid="capstone-status">
+      <section
+        aria-labelledby={`${id}-status`}
+        className="flex flex-col gap-4 border-t border-hairline pt-8"
+        data-testid="capstone-status"
+      >
         <h2 id={`${id}-status`} className="sr-only">
           Where you are
         </h2>
@@ -273,7 +276,9 @@ export function CapstoneWork({
         ) : null}
         {showResult ? (
           <div className="flex flex-col items-start gap-3" role="status" data-testid="capstone-verdict">
-            <StatusTag status={result.passed ? "passed" : "due"}>{result.passed ? "Passed" : "Not yet passed"}</StatusTag>
+            <StatusTag status={result.passed ? "passed" : "due"}>
+              {result.passed ? "Passed" : "Not yet passed"}
+            </StatusTag>
             <p className="max-w-measure text-body text-ink">
               {result.passed
                 ? `Passed with ${percent(result.score)}. Every criterion is met, and the work is in your Portfolio.`
@@ -300,9 +305,7 @@ export function CapstoneWork({
             ) : null}
           </div>
         ) : null}
-        {problem ? (
-          <FormError className="max-w-measure">{problem}</FormError>
-        ) : null}
+        {problem ? <FormError className="max-w-measure">{problem}</FormError> : null}
       </section>
 
       {parts.map((part) => {
@@ -405,7 +408,11 @@ export function CapstoneWork({
                   onClick={() =>
                     act(async () => {
                       const runs = await testPrograms();
-                      if (!runs) return { ok: false, message: "Python could not start, so the programs could not be tested. Try again." };
+                      if (!runs)
+                        return {
+                          ok: false,
+                          message: "Python could not start, so the programs could not be tested. Try again.",
+                        };
                       const r = await submitCapstone(capstoneId, latest.current, runs);
                       if (r.ok) dirty.current = false;
                       return r;

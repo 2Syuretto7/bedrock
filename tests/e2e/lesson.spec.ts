@@ -36,13 +36,15 @@ let lesson: string;
 let served: Served[];
 
 const KINDS = ["number", "choice", "expression"] as const;
-const fits = (s: Served, kind: (typeof KINDS)[number]) => (kind === "expression" ? typeable(s) : s.item.key?.kind === kind);
+const fits = (s: Served, kind: (typeof KINDS)[number]) =>
+  kind === "expression" ? typeable(s) : s.item.key?.kind === kind;
 const own = () => served.filter((s) => s.slot !== null);
 const ofKind = (kind: (typeof KINDS)[number]) => own().find((s) => fits(s, kind))!;
 const COUNT = "(\\d+|[a-z]+)";
 
 /** The lesson's slots in the order its body places them. */
-const slotOrder = (id: string) => [...readFileSync(`content/lessons/${id}/body.tsx`, "utf8").matchAll(/<Slot id="([^"]+)"/g)].map((m) => m[1]);
+const slotOrder = (id: string) =>
+  [...readFileSync(`content/lessons/${id}/body.tsx`, "utf8").matchAll(/<Slot id="([^"]+)"/g)].map((m) => m[1]);
 
 /** The longest stretch of plain words in a text: what would show if the text reached the page. */
 const plainRuns = (text: string) => (text.match(/[A-Za-z][A-Za-z ,.]{29,}/g) ?? []).sort((a, b) => b.length - a.length);
@@ -72,7 +74,9 @@ test("Start the questions puts a set among the lesson's parts, each just after i
   // No tabs, steps or pages to move between: only the output's own views.
   await expect(page.getByRole("tablist")).toHaveCount(1);
   await expect(page.getByRole("tablist", { name: "Output views" })).toHaveCount(1);
-  await expect(page.getByTestId("lesson-end")).toContainText(new RegExp(`None of ${COUNT} questions right yet\\. Go to review 1$`));
+  await expect(page.getByTestId("lesson-end")).toContainText(
+    new RegExp(`None of ${COUNT} questions right yet\\. Go to review 1$`),
+  );
 });
 
 test("a page left open across an update of Bedrock reloads itself and keeps the answer", async ({ page }) => {
@@ -137,7 +141,9 @@ test("a number question says not yet, gives hints, then shows its solution once 
   await expect(q.getByTestId("solution")).toBeVisible();
   await expect(q.getByRole("button", { name: "Check", exact: true })).toHaveCount(0);
   await expect(q).toHaveAttribute("data-done", "true");
-  await expect(page.getByTestId("practice-note")).toContainText(new RegExp(`^One of ${COUNT} questions right\\. Go to `));
+  await expect(page.getByTestId("practice-note")).toContainText(
+    new RegExp(`^One of ${COUNT} questions right\\. Go to `),
+  );
 
   // Solved stays solved after a reload.
   await page.reload();
@@ -146,10 +152,13 @@ test("a number question says not yet, gives hints, then shows its solution once 
   await expect(question(page, s).getByLabel("Your answer")).toHaveValue(rightNumber(s));
 });
 
-test("a timed question stays covered until Start, and its clock runs on the server from the press, through a reload", async ({ page }) => {
+test("a timed question stays covered until Start, and its clock runs on the server from the press, through a reload", async ({
+  page,
+}) => {
   await openPractice(page, lesson);
   const used = new Set(KINDS.map((kind) => ofKind(kind).instanceId));
-  const answerable = (s: Served) => isTimedServed(s) && !used.has(s.instanceId) && (s.item.key?.kind === "number" || s.item.key?.kind === "choice");
+  const answerable = (s: Served) =>
+    isTimedServed(s) && !used.has(s.instanceId) && (s.item.key?.kind === "number" || s.item.key?.kind === "choice");
   const [first, second] = own().filter(answerable);
   test.skip(!second, "This set has too few timed questions left to answer");
 
@@ -180,7 +189,9 @@ test("a timed question stays covered until Start, and its clock runs on the serv
   await expect(question(page, first)).not.toHaveAttribute("data-covered", "true");
   await expect(question(page, first).getByTestId("clock")).toHaveText(/^Quick · (5 min|4 min \d+ s) over$/);
   await answer(page, first, true);
-  await expect(question(page, first).getByTestId("timing")).toHaveText(/^Right in 5 min( \d+ s)?, over the \d+ s, so it counts half towards mastery\.$/);
+  await expect(question(page, first).getByTestId("timing")).toHaveText(
+    /^Right in 5 min( \d+ s)?, over the \d+ s, so it counts half towards mastery\.$/,
+  );
   await expect(question(page, first).getByTestId("clock")).toHaveText(/^Quick · 5 min( \d+ s)?, over \d+ s$/);
   await expect(question(page, first).getByTestId("solution")).toBeVisible();
 
@@ -190,7 +201,9 @@ test("a timed question stays covered until Start, and its clock runs on the serv
   await expect(question(page, second).getByTestId("clock")).toHaveText(/^Quick · answered in \d+ s$/);
 });
 
-test("a choice question marks the option chosen, and a right answer after wrong ones gives its own time and does not count", async ({ page }) => {
+test("a choice question marks the option chosen, and a right answer after wrong ones gives its own time and does not count", async ({
+  page,
+}) => {
   await openPractice(page, lesson);
   const s = ofKind("choice");
   expect(isTimedServed(s)).toBe(true);
@@ -210,7 +223,10 @@ test("a choice question marks the option chosen, and a right answer after wrong 
   await expect(q().getByTestId("result")).not.toContainText(/Correct|Not yet/);
 
   // Wrong again, with another option.
-  await q().getByRole("radio").nth((key.correct + 2) % key.options).check();
+  await q()
+    .getByRole("radio")
+    .nth((key.correct + 2) % key.options)
+    .check();
   await q().getByRole("button", { name: "Check", exact: true }).click();
   await expect(q().getByTestId("result")).toContainText("Not yet");
   await expect(q().getByTestId("timing")).toHaveCount(0);
@@ -274,11 +290,16 @@ test("the solutions never reach the browser before the question is done", async 
   expect(everything.length).toBeGreaterThan(1000);
 
   const done = new Set(
-    await questions(page).evaluateAll((nodes) => nodes.filter((n) => n.hasAttribute("data-done")).map((n) => n.getAttribute("data-question"))),
+    await questions(page).evaluateAll((nodes) =>
+      nodes.filter((n) => n.hasAttribute("data-done")).map((n) => n.getAttribute("data-question")),
+    ),
   );
   // What only the answer key holds: each open question's worked solution, in words
   // that no done question's solution shares (two questions on one idea can open alike).
-  const shownText = served.filter((s) => done.has(s.instanceId)).map((s) => s.item.explanation ?? "").join("\n");
+  const shownText = served
+    .filter((s) => done.has(s.instanceId))
+    .map((s) => s.item.explanation ?? "")
+    .join("\n");
   const open = served
     .filter((s) => !done.has(s.instanceId))
     .map((s) => plainRuns(s.item.explanation ?? "").find((run) => !shownText.includes(run)))
@@ -287,15 +308,23 @@ test("the solutions never reach the browser before the question is done", async 
   for (const words of open) expect(everything).not.toContain(words);
   // Nor does a covered question's prompt, before Start.
   const covered = new Set(
-    await questions(page).evaluateAll((nodes) => nodes.filter((n) => n.getAttribute("data-covered") === "true").map((n) => n.getAttribute("data-question"))),
+    await questions(page).evaluateAll((nodes) =>
+      nodes.filter((n) => n.getAttribute("data-covered") === "true").map((n) => n.getAttribute("data-question")),
+    ),
   );
-  const seen = served.filter((s) => !covered.has(s.instanceId)).map((s) => s.item.prompt).join("\n");
+  const seen = served
+    .filter((s) => !covered.has(s.instanceId))
+    .map((s) => s.item.prompt)
+    .join("\n");
   for (const s of served.filter((s) => covered.has(s.instanceId))) {
     const words = plainRuns(s.item.prompt).find((run) => !seen.includes(run));
     if (words) expect(everything).not.toContain(words);
   }
   // A done question's solution is there, so the check above can see one.
-  const shown = served.filter((s) => done.has(s.instanceId)).map((s) => plainRun(s.item.explanation ?? "")).find(Boolean);
+  const shown = served
+    .filter((s) => done.has(s.instanceId))
+    .map((s) => plainRun(s.item.explanation ?? ""))
+    .find(Boolean);
   if (shown) expect(everything).toContain(shown);
 });
 
@@ -303,17 +332,23 @@ test("passes axe with marks, hints and solutions showing", async ({ page }) => {
   await openPractice(page, lesson);
   // One still open: earlier tests in this file answered some, the timed questions' test among them.
   const finished = new Set(
-    await questions(page).evaluateAll((nodes) => nodes.filter((n) => n.hasAttribute("data-done")).map((n) => n.getAttribute("data-question"))),
+    await questions(page).evaluateAll((nodes) =>
+      nodes.filter((n) => n.hasAttribute("data-done")).map((n) => n.getAttribute("data-question")),
+    ),
   );
   const done = new Set([...KINDS.map((kind) => ofKind(kind).instanceId), ...finished]);
-  const open = own().find((s) => !done.has(s.instanceId) && (s.item.key?.kind === "number" || s.item.key?.kind === "choice"));
+  const open = own().find(
+    (s) => !done.has(s.instanceId) && (s.item.key?.kind === "number" || s.item.key?.kind === "choice"),
+  );
   if (open) {
     await answer(page, open, false);
     await question(page, open).getByRole("button", { name: "Hint", exact: true }).click();
     await expect(question(page, open).getByRole("list", { name: "Hints" })).toBeVisible();
   }
   const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
-  expect(axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+  expect(axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual(
+    [],
+  );
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);

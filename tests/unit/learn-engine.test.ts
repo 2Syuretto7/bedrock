@@ -93,12 +93,7 @@ describe("the mastery model", () => {
             reasoningTheta: theta,
             reasoningAttempts: attempts,
           };
-          const after = applyAttempt(
-            p,
-            { mode: "reasoning", difficulty: b, score, hintLevel: 0 },
-            typical,
-            T0,
-          );
+          const after = applyAttempt(p, { mode: "reasoning", difficulty: b, score, hintLevel: 0 }, typical, T0);
           const back = withdrawAttempt(after, { mode: "reasoning", difficulty: b, score });
           expect(back.reasoningTheta).toBeCloseTo(theta, 9);
           expect(back.reasoningAttempts).toBe(attempts);
@@ -108,31 +103,14 @@ describe("the mastery model", () => {
     );
     // With a later attempt in between, the wrong answer's pull is still mostly undone.
     const start: ConceptProgress = { ...freshProgress(), fluencyTheta: 1, fluencyAttempts: 4 };
-    const wrong = applyAttempt(
-      start,
-      { mode: "fluency", difficulty: 0, score: 0, hintLevel: 0 },
-      typical,
-      T0,
-    );
-    const later = applyAttempt(
-      wrong,
-      { mode: "fluency", difficulty: 0.5, score: 1, hintLevel: 0 },
-      typical,
-      T0,
-    );
+    const wrong = applyAttempt(start, { mode: "fluency", difficulty: 0, score: 0, hintLevel: 0 }, typical, T0);
+    const later = applyAttempt(wrong, { mode: "fluency", difficulty: 0.5, score: 1, hintLevel: 0 }, typical, T0);
     const back = withdrawAttempt(later, { mode: "fluency", difficulty: 0, score: 0 });
-    const onlyLater = applyAttempt(
-      start,
-      { mode: "fluency", difficulty: 0.5, score: 1, hintLevel: 0 },
-      typical,
-      T0,
-    );
+    const onlyLater = applyAttempt(start, { mode: "fluency", difficulty: 0.5, score: 1, hintLevel: 0 }, typical, T0);
     const pull = Math.abs(wrong.fluencyTheta - start.fluencyTheta);
     expect(Math.abs(back.fluencyTheta - onlyLater.fluencyTheta)).toBeLessThan(pull / 5);
     expect(back.fluencyAttempts).toBe(5);
-    expect(withdrawAttempt(freshProgress(), { mode: "fluency", difficulty: 0, score: 1 })).toEqual(
-      freshProgress(),
-    );
+    expect(withdrawAttempt(freshProgress(), { mode: "fluency", difficulty: 0, score: 1 })).toEqual(freshProgress());
   });
 
   it("follows the FSRS curve: 90 per cent recall after S days", () => {
@@ -143,9 +121,7 @@ describe("the mastery model", () => {
     const later = new Date(T0.getTime() + m.stability * DAY);
     expect(reviewMemory(m, 3, later).stability).toBeGreaterThan(m.stability);
     expect(reviewMemory(m, 1, later).stability).toBeLessThan(m.stability);
-    expect(reviewMemory(m, 4, later).stability).toBeGreaterThan(
-      reviewMemory(m, 3, later).stability,
-    );
+    expect(reviewMemory(m, 4, later).stability).toBeGreaterThan(reviewMemory(m, 3, later).stability);
   });
 
   it("requires every condition for mastery", () => {
@@ -161,9 +137,7 @@ describe("the mastery model", () => {
     expect(meetsMastery(strong, typical)).toBe(true);
     expect(meetsMastery({ ...strong, reasoningTheta: 1.5 }, typical)).toBe(false);
     expect(meetsMastery({ ...strong, fluencyAttempts: 3 }, typical)).toBe(false);
-    expect(meetsMastery({ ...strong, reasoningAttempts: 1, fluencyAttempts: 5 }, typical)).toBe(
-      false,
-    );
+    expect(meetsMastery({ ...strong, reasoningAttempts: 1, fluencyAttempts: 5 }, typical)).toBe(false);
     expect(meetsMastery({ ...strong, recentHints: [0, 2, 0] }, typical)).toBe(false);
     expect(predictSuccess(2, 0)).toBeGreaterThan(MASTERY.threshold);
   });
@@ -174,12 +148,7 @@ describe("the mastery model", () => {
       let p = freshProgress();
       scores.forEach((score, i) => {
         const mode = i % 9 >= 5 ? "reasoning" : "fluency";
-        p = applyAttempt(
-          p,
-          { mode, difficulty: mode === "fluency" ? -1 : 0, score, hintLevel: 0 },
-          typical,
-          T0,
-        );
+        p = applyAttempt(p, { mode, difficulty: mode === "fluency" ? -1 : 0, score, hintLevel: 0 }, typical, T0);
       });
       return p;
     };
@@ -324,7 +293,10 @@ describe("the Learn engine", () => {
   it("never opens a lesson whose prerequisites have not been taught", () => {
     // Nothing done: only roots. A started lesson is finished first.
     expect(decide(g, snapshot())).toMatchObject({ lessonId: "l-a" });
-    const lessons = new Map([["l-a", done()], ["l-p", done()]]);
+    const lessons = new Map([
+      ["l-a", done()],
+      ["l-p", done()],
+    ]);
     const d = decide(g, snapshot({ lessons }));
     // B needs A (taught); C needs B (not taught): B, never C.
     expect(d).toMatchObject({ action: "lesson", lessonId: "l-b" });
@@ -414,7 +386,13 @@ describe("the spaced review that opens each lesson", () => {
     expect(chanceToday(progress.get("due")!, typical, T0)).toBeCloseTo(memoryNow(progress.get("due")!.memory, T0));
     expect(reviewOrder(progress, [], T0)).toEqual(["learning", "due", "fresh"]);
     // A strong idea still being learnt comes after a weak one past Practice: strength, not stage, decides.
-    progress.set("learning", { ...freshProgress(), fluencyTheta: 3, reasoningTheta: 3, fluencyAttempts: 3, reasoningAttempts: 2 });
+    progress.set("learning", {
+      ...freshProgress(),
+      fluencyTheta: 3,
+      reasoningTheta: 3,
+      fluencyAttempts: 3,
+      reasoningAttempts: 2,
+    });
     expect(reviewOrder(progress, [], T0)).toEqual(["due", "learning", "fresh"]);
   });
 
@@ -423,7 +401,10 @@ describe("the spaced review that opens each lesson", () => {
       // Quick answers strong, slow ones weak.
       ["lags", { ...freshProgress(), fluencyTheta: 4, reasoningTheta: 0.5, fluencyAttempts: 4, reasoningAttempts: 2 }],
       // Both fair.
-      ["even", { ...freshProgress(), fluencyTheta: 1.5, reasoningTheta: 1.5, fluencyAttempts: 4, reasoningAttempts: 2 }],
+      [
+        "even",
+        { ...freshProgress(), fluencyTheta: 1.5, reasoningTheta: 1.5, fluencyAttempts: 4, reasoningAttempts: 2 },
+      ],
     ]);
     expect(reviewOrder(progress, [], T0, new Map())).toEqual(["lags", "even"]);
     // Harder slow questions on "even" make it the weaker of the two.
@@ -438,13 +419,26 @@ describe("the spaced review that opens each lesson", () => {
     expect(reviewMode(masteredAt(T0), typical)).toBe("fluency");
     // Quick answers all right, slow ones short of the bar: a slow question.
     let lagging = freshProgress();
-    for (const [mode, score] of [["fluency", 1], ["fluency", 1], ["fluency", 1], ["fluency", 1], ["reasoning", 1], ["reasoning", 0]] as const) {
+    for (const [mode, score] of [
+      ["fluency", 1],
+      ["fluency", 1],
+      ["fluency", 1],
+      ["fluency", 1],
+      ["reasoning", 1],
+      ["reasoning", 0],
+    ] as const) {
       lagging = applyAttempt(lagging, { mode, difficulty: 0, score, hintLevel: 0 }, typical, T0);
     }
     expect(reviewMode(lagging, typical)).toBe("reasoning");
     // A quick slip, slow answers right: a quick question.
     let slipped = freshProgress();
-    for (const [mode, score] of [["fluency", 1], ["fluency", 0], ["fluency", 1], ["reasoning", 1], ["reasoning", 1]] as const) {
+    for (const [mode, score] of [
+      ["fluency", 1],
+      ["fluency", 0],
+      ["fluency", 1],
+      ["reasoning", 1],
+      ["reasoning", 1],
+    ] as const) {
       slipped = applyAttempt(slipped, { mode, difficulty: 0, score, hintLevel: 0 }, typical, T0);
     }
     expect(reviewMode(slipped, typical)).toBe("fluency");
@@ -481,11 +475,21 @@ describe("the spaced review that opens each lesson", () => {
 
   it("gives one question to each of the five weakest ideas, and goes round again when there are fewer", () => {
     const bank = (ids: string[]) =>
-      new Map(ids.map((c) => [c, [item(`${c}-q1`, c, "fluency"), item(`${c}-q2`, c, "fluency"), item(`${c}-q3`, c, "fluency")]]));
+      new Map(
+        ids.map((c) => [
+          c,
+          [item(`${c}-q1`, c, "fluency"), item(`${c}-q2`, c, "fluency"), item(`${c}-q3`, c, "fluency")],
+        ]),
+      );
     const seven = ["a", "b", "c", "d", "e", "f", "g"];
     const many = chooseReviewItems({ order: seven, itemsByConcept: bank(seven), served: new Map(), random: () => 0.5 });
     expect(many.map((i) => i.concept)).toEqual(["a", "b", "c", "d", "e"]);
-    const two = chooseReviewItems({ order: ["a", "b"], itemsByConcept: bank(["a", "b"]), served: new Map(), random: () => 0.5 });
+    const two = chooseReviewItems({
+      order: ["a", "b"],
+      itemsByConcept: bank(["a", "b"]),
+      served: new Map(),
+      random: () => 0.5,
+    });
     expect(two.map((i) => i.concept)).toEqual(["a", "b", "a", "b", "a"]);
     // Never the same question twice.
     expect(new Set(two.map((i) => i.id)).size).toBe(5);
@@ -570,9 +574,7 @@ describe("capstones in Learn", () => {
   });
 
   it("picks up where the learner left off", () => {
-    const capstones = new Map([
-      ["m1", { started: true, passed: false, waiting: false, restUntil: null }],
-    ]);
+    const capstones = new Map([["m1", { started: true, passed: false, waiting: false, restUntil: null }]]);
     expect(decide(g(), learnt({ capstones }))).toMatchObject({
       action: "milestone",
       resume: true,
@@ -589,9 +591,7 @@ describe("capstones in Learn", () => {
     expect(waitingFor(graph, s, b)).toBeNull();
     expect(gateHolds(graph, s, "l-c")).toBe(false);
 
-    const passed = new Map([
-      ["m1", { started: true, passed: true, waiting: false, restUntil: null }],
-    ]);
+    const passed = new Map([["m1", { started: true, passed: true, waiting: false, restUntil: null }]]);
     expect(gateHolds(graph, { ...s, capstones: passed }, "l-c")).toBe(true);
     expect(decide(graph, { ...s, capstones: passed })).toMatchObject({
       action: "lesson",
@@ -600,9 +600,7 @@ describe("capstones in Learn", () => {
   });
 
   it("rests while it is graded or resting, and comes back once the rest is over", () => {
-    const waiting = new Map([
-      ["m1", { started: true, passed: false, waiting: true, restUntil: null }],
-    ]);
+    const waiting = new Map([["m1", { started: true, passed: false, waiting: true, restUntil: null }]]);
     const graph = g();
     graph.lessons = graph.lessons.filter((l) => l.id !== "l-c");
     graph.edges = graph.edges.filter((e) => e.to !== "c");
@@ -662,19 +660,13 @@ const worldArb: fc.Arbitrary<World> = fc
         if (h !== j) edges.push([ids[h], ids[j], "revisits"]);
       }
     }
-    const subjects = Object.fromEntries(
-      ids.filter(() => r() < 0.4).map((id) => [id, "python" as const]),
-    );
+    const subjects = Object.fromEntries(ids.filter(() => r() < 0.4).map((id) => [id, "python" as const]));
     const graph = graphOf(ids, edges, subjects);
-    graph.typical = new Map(
-      ids.map((id) => [id, { fluency: r() * 2 - 1.5, reasoning: r() * 2 - 1.5 }]),
-    );
+    graph.typical = new Map(ids.map((id) => [id, { fluency: r() * 2 - 1.5, reasoning: r() * 2 - 1.5 }]));
     // Half the worlds close their first few concepts with a mini-capstone.
     if (r() < 0.5) {
       const m = Math.min(n - 1, 2 + Math.floor(r() * 3));
-      graph.capstones = [
-        { id: "m", kind: "mini", title: "Mini", closes: ids.slice(0, Math.max(1, m)), minutes: 90 },
-      ];
+      graph.capstones = [{ id: "m", kind: "mini", title: "Mini", closes: ids.slice(0, Math.max(1, m)), minutes: 90 }];
     }
     return { graph, order: graph.lessons };
   });
@@ -700,9 +692,7 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
   // A concept whose every question in its lesson was right first time is mastered there.
   const takeLesson = (lesson: EngineLesson, size: number) => {
     const order = reviewOrder(s.progress, lesson.teaches, now);
-    const reviews = order.length
-      ? Array.from({ length: REVIEWS_PER_LESSON }, (_, i) => order[i % order.length])
-      : [];
+    const reviews = order.length ? Array.from({ length: REVIEWS_PER_LESSON }, (_, i) => order[i % order.length]) : [];
     const scores = new Map<string, number[]>();
     const clean = new Map(lesson.teaches.map((c) => [c, true]));
     for (let i = 0; i < reviews.length + size; i++) {
@@ -721,17 +711,11 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
       if (!review && score < 0.999) clean.set(c, false);
       const before = s.progress.get(c) ?? freshProgress();
       const wasMastered = !!before.masteredAt;
-      s.progress.set(
-        c,
-        applyAttempt(before, { mode, difficulty: b, score, hintLevel }, typical, now),
-      );
+      s.progress.set(c, applyAttempt(before, { mode, difficulty: b, score, hintLevel }, typical, now));
       if (wasMastered) scores.set(c, [...(scores.get(c) ?? []), score]);
     }
     for (const [c, list] of scores) {
-      s.progress.set(
-        c,
-        applyReview(s.progress.get(c)!, list.reduce((a, b) => a + b, 0) / list.length, now),
-      );
+      s.progress.set(c, applyReview(s.progress.get(c)!, list.reduce((a, b) => a + b, 0) / list.length, now));
     }
     for (const [c, right] of clean) {
       const p = s.progress.get(c)!;
@@ -751,7 +735,9 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
     !!s.progress.get(c)?.masteredAt ||
     graph.lessons.some((l) => l.teaches.includes(c) && s.lessons.get(l.id)?.status === "completed");
   const needs = (lesson: EngineLesson) =>
-    graph.edges.filter((e) => e.type === "requires" && lesson.teaches.includes(e.to) && !lesson.teaches.includes(e.from)).map((e) => e.from);
+    graph.edges
+      .filter((e) => e.type === "requires" && lesson.teaches.includes(e.to) && !lesson.teaches.includes(e.from))
+      .map((e) => e.from);
   const heldBack = (lesson: EngineLesson) =>
     (graph.capstones ?? []).some(
       (c) =>
@@ -782,12 +768,9 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
       if (previous && !d.bridge) {
         const a = new Set(previous.teaches);
         const linked = graph.edges.some(
-          (e) =>
-            (a.has(e.from) && lesson.teaches.includes(e.to)) ||
-            (lesson.teaches.includes(e.from) && a.has(e.to)),
+          (e) => (a.has(e.from) && lesson.teaches.includes(e.to)) || (lesson.teaches.includes(e.from) && a.has(e.to)),
         );
-        if (!linked)
-          violations.push(`${lesson.id} follows ${previous.id} without an edge or a bridge`);
+        if (!linked) violations.push(`${lesson.id} follows ${previous.id} without an edge or a bridge`);
       }
       previous = lesson;
       s.lessons.set(lesson.id, { status: "started", startedAt: now, completedAt: null });
@@ -819,7 +802,8 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
       });
     } else if (d.action === "rest") {
       // Never stuck while a lesson could come next.
-      if (reachable.length > 0) violations.push(`rested while ${reachable.map((l) => l.id).join(", ")} could come next`);
+      if (reachable.length > 0)
+        violations.push(`rested while ${reachable.map((l) => l.id).join(", ")} could come next`);
     } else {
       violations.push(`unexpected ${d.action}`);
     }

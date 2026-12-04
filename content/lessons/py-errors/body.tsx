@@ -1,4 +1,15 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Principle, WideTable } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Picture,
+  Principle,
+  WideTable,
+} from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -20,11 +31,11 @@ export default function Body() {
   return (
     <>
       <p>
-        Every programmer&apos;s code crashes, many times a day. What separates an experienced programmer from a
-        beginner is not how often it happens but what they do next. A beginner sees a block of error text and starts
-        changing things at random. An experienced programmer reads it, because a crash is not a failure. It is Python
-        telling you, as exactly as it can, what went wrong and where. A training run that dies overnight leaves this
-        same kind of message behind, and reading it well is how you have it running again in minutes.
+        Every programmer&apos;s code crashes, many times a day. What separates an experienced programmer from a beginner
+        is not how often it happens but what they do next. A beginner sees a block of error text and starts changing
+        things at random. An experienced programmer reads it, because a crash is not a failure. It is Python telling
+        you, as exactly as it can, what went wrong and where. A training run that dies overnight leaves this same kind
+        of message behind, and reading it well is how you have it running again in minutes.
       </p>
 
       <h2 className="text-h4">Anatomy of a traceback</h2>
@@ -43,11 +54,10 @@ export default function Body() {
 ZeroDivisionError: division by zero`}</CodeBlock>
       <Definition term="Reading a traceback">
         <p>
-          Read it from the bottom up. The last line is the error: its <em>type</em>, here{" "}
-          <Code>ZeroDivisionError</Code>, then a colon and a <em>message</em> in plain words. Above it is the line of
-          code Python was running, with marks under the exact part that failed. Above that, the file and the line
-          number. The first line, <Code>Traceback (most recent call last)</Code>, is always the same, and you can skip
-          it.
+          Read it from the bottom up. The last line is the error: its <em>type</em>, here <Code>ZeroDivisionError</Code>
+          , then a colon and a <em>message</em> in plain words. Above it is the line of code Python was running, with
+          marks under the exact part that failed. Above that, the file and the line number. The first line,{" "}
+          <Code>Traceback (most recent call last)</Code>, is always the same, and you can skip it.
         </p>
       </Definition>
       <p>
@@ -71,9 +81,8 @@ ZeroDivisionError: division by zero`}</CodeBlock>
 
       <h2 className="text-h4">Before the run, and during it</h2>
       <p>
-        There is one exception to &ldquo;everything above has run&rdquo;. Before running a single line, Python reads
-        the whole file to check that it is written in Python at all: brackets closed, quotes matched, nothing out of
-        place.
+        There is one exception to &ldquo;everything above has run&rdquo;. Before running a single line, Python reads the
+        whole file to check that it is written in Python at all: brackets closed, quotes matched, nothing out of place.
       </p>
       <Principle name="When an error stops a program">
         <p>
@@ -93,7 +102,11 @@ ZeroDivisionError: division by zero`}</CodeBlock>
           <thead>
             <tr className="border-b border-hairline">
               {["Error", "What it means", "Example"].map((heading) => (
-                <th key={heading} scope="col" className="py-2 pr-4 font-mono text-mono-label font-normal text-ink-faint uppercase">
+                <th
+                  key={heading}
+                  scope="col"
+                  className="py-2 pr-4 font-mono text-mono-label font-normal text-ink-faint uppercase"
+                >
                   {heading}
                 </th>
               ))}
@@ -102,7 +115,11 @@ ZeroDivisionError: division by zero`}</CodeBlock>
           <tbody>
             <ErrorRow name="SyntaxError" means="Not valid Python; found before the run" example='print("hi"' />
             <ErrorRow name="NameError" means="A name that has no value yet, often a typo" example="print(totl)" />
-            <ErrorRow name="TypeError" means="The right operation on the wrong type of value" example='"Loss: " + 2.31' />
+            <ErrorRow
+              name="TypeError"
+              means="The right operation on the wrong type of value"
+              example='"Loss: " + 2.31'
+            />
             <ErrorRow name="ValueError" means="The right type, but a value it cannot use" example='int("seven")' />
             <ErrorRow name="ZeroDivisionError" means="Dividing by zero, with /, // or %" example="10 / 0" />
           </tbody>
@@ -129,9 +146,9 @@ ZeroDivisionError: division by zero`}</CodeBlock>
 
       <h2 className="text-h4">Where it crashed is not always where it went wrong</h2>
       <p>
-        The line in the traceback is where Python <em>noticed</em> the problem. Often that is also where the mistake
-        is, but not always. A wrong value can be made on one line and only cause trouble several lines later, when
-        something tries to use it.
+        The line in the traceback is where Python <em>noticed</em> the problem. Often that is also where the mistake is,
+        but not always. A wrong value can be made on one line and only cause trouble several lines later, when something
+        tries to use it.
       </p>
       <Slot id="err-cause" />
       <p>
@@ -148,9 +165,9 @@ ZeroDivisionError: division by zero`}</CodeBlock>
       <Slot id="err-logic" />
       <Picture>
         <p>
-          The same is true of models. A training script with a bug in its loss can run for days without a single
-          error, and the only sign is a model that learns less than it should. Knowing roughly what a number ought to
-          be, and checking it, is one of the most valuable habits in machine learning.
+          The same is true of models. A training script with a bug in its loss can run for days without a single error,
+          and the only sign is a model that learns less than it should. Knowing roughly what a number ought to be, and
+          checking it, is one of the most valuable habits in machine learning.
         </p>
       </Picture>
       <Check>
@@ -195,15 +212,13 @@ print(a + b)`}</CodeBlock>
 
       <h2 className="text-h4">Fix it</h2>
       <p>
-        Each program below has one bug. The comment at the top says what it should print. Run it, read what happens,
-        and fix the cause.
+        Each program below has one bug. The comment at the top says what it should print. Run it, read what happens, and
+        fix the cause.
       </p>
       <Slot id="err-fix-temperature" />
 
       <Next>
-        <p>
-          From now on, a crash is information, read from the bottom up.
-        </p>
+        <p>From now on, a crash is information, read from the bottom up.</p>
         <p>
           <strong className="font-medium">Prime numbers.</strong> Next in maths: prime numbers, the atoms that every
           whole number is built from.

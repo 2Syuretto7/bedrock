@@ -5,7 +5,6 @@ import { useDeferredValue, useMemo } from "react";
 import { numberLines } from "@/engine/assess/rubric";
 import { renderInline } from "@/lib/markdown";
 
-
 /**
  * Where a proof is written, as in Axiom: words, with maths between dollar
  * signs, and a preview underneath, line by line and numbered as the grader

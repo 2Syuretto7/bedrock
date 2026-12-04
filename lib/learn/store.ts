@@ -213,7 +213,9 @@ export async function lessonStatus(db: AppDb, lessonId: string): Promise<"starte
 
 /** Every lesson begun, with its state. */
 export async function lessonStates(db: AppDb): Promise<Map<string, "started" | "completed">> {
-  const rows = await db.select({ lessonId: lessonProgress.lessonId, status: lessonProgress.status }).from(lessonProgress);
+  const rows = await db
+    .select({ lessonId: lessonProgress.lessonId, status: lessonProgress.status })
+    .from(lessonProgress);
   return new Map(rows.map((r) => [r.lessonId, r.status]));
 }
 
@@ -274,7 +276,12 @@ export type PoolVariant = { id: string; templateId: string; item: BankItem; fing
  * AI-written variant from the pool, while one is left. Only when none of
  * these is new does a question repeat.
  */
-export function serve(template: BankTemplate, seen: Set<string>, random: () => number, pool: PoolVariant[] = []): Served {
+export function serve(
+  template: BankTemplate,
+  seen: Set<string>,
+  random: () => number,
+  pool: PoolVariant[] = [],
+): Served {
   return asServed(template, chosen(template, seen, random, pool));
 }
 
@@ -297,7 +304,9 @@ function chosen(template: BankTemplate, seen: Set<string>, random: () => number,
     const written = { template, item, seed: null, fingerprint: itemFingerprint(item), variantId: null };
     if (!seen.has(written.fingerprint)) return written;
     const fresh = pool.find((v) => v.templateId === template.id && !seen.has(v.fingerprint));
-    return fresh ? { template, item: fresh.item, seed: null, fingerprint: fresh.fingerprint, variantId: fresh.id } : written;
+    return fresh
+      ? { template, item: fresh.item, seed: null, fingerprint: fresh.fingerprint, variantId: fresh.id }
+      : written;
   }
   let first: Served | null = null;
   // Each try moves on by a prime, so even a source that repeats itself reaches new seeds.
@@ -387,9 +396,7 @@ export async function createPracticeSet(
         itemsByConcept: new Map(
           [...deps.itemsByConcept].map(([c, ts]) => [
             c,
-            ts.filter(
-              (t) => (!t.fixed || pooled.has(t.id)) && (t.mode === "fluency" || (!t.proof && !writesCode(t))),
-            ),
+            ts.filter((t) => (!t.fixed || pooled.has(t.id)) && (t.mode === "fluency" || (!t.proof && !writesCode(t)))),
           ]),
         ),
         served: servedCounts,
@@ -443,7 +450,8 @@ export async function createPracticeSet(
       })),
     );
     // A variant is served once.
-    if (used.length) await tx.update(variants).set({ status: "served", servedAt: now }).where(inArray(variants.id, used));
+    if (used.length)
+      await tx.update(variants).set({ status: "served", servedAt: now }).where(inArray(variants.id, used));
     return String(set.id);
   });
 }
@@ -589,8 +597,10 @@ const isFinished = (i: { solvedAt: Date | null; revealedAt: Date | null; voidedA
  * Still covered: a timed question whose Start has not been pressed. One
  * answered before questions had a Start button is not, since it was seen.
  */
-export const isCovered = (i: { mode: Mode; seconds: number | null; item: unknown; startedAt: Date | null }, attempts: number) =>
-  isTimed({ mode: i.mode, seconds: i.seconds, item: i.item as BankItem }) && i.startedAt === null && attempts === 0;
+export const isCovered = (
+  i: { mode: Mode; seconds: number | null; item: unknown; startedAt: Date | null },
+  attempts: number,
+) => isTimed({ mode: i.mode, seconds: i.seconds, item: i.item as BankItem }) && i.startedAt === null && attempts === 0;
 
 /** Timed, as it was served (engine/learn/items.ts). */
 const timedRow = (i: { mode: Mode; seconds: number | null; item: unknown }) =>
@@ -646,11 +656,14 @@ async function lockOpenItem(tx: Tx, instanceId: string): Promise<InstanceRow> {
  * first served, and "Question 5 again" for a fresh question that takes the
  * place of one whose solution was shown.
  */
-export function questionLabels(items: { id: string; slot: string | null; replaces: string | null }[]): Map<string, string> {
+export function questionLabels(
+  items: { id: string; slot: string | null; replaces: string | null }[],
+): Map<string, string> {
   const byId = new Map(items.map((i) => [i.id, i]));
   const rootOf = (id: string) => {
     let at = byId.get(id)!;
-    for (let steps = 0; at.replaces !== null && byId.has(at.replaces) && steps < items.length; steps++) at = byId.get(at.replaces)!;
+    for (let steps = 0; at.replaces !== null && byId.has(at.replaces) && steps < items.length; steps++)
+      at = byId.get(at.replaces)!;
     return at.id;
   };
   const labels = new Map<string, string>();
@@ -724,7 +737,11 @@ export async function peekItem(db: AppDb, instanceId: string): Promise<ItemPeek>
   ]);
   const label =
     questionLabels(
-      siblings.map((s) => ({ id: String(s.id), slot: s.slot, replaces: s.replaces === null ? null : String(s.replaces) })),
+      siblings.map((s) => ({
+        id: String(s.id),
+        slot: s.slot,
+        replaces: s.replaces === null ? null : String(s.replaces),
+      })),
     ).get(String(id)) ?? "Question";
   return {
     instanceId: String(i.id),
@@ -798,7 +815,14 @@ export type Submission = {
 /** The hint level an answer is credited at: from the Hint button or the tutor, whichever went further. */
 const hintLevelOf = (i: InstanceRow) => Math.min(3, Math.max(i.hintsShown, i.tutorHintLevel));
 
-async function applyFirst(tx: Tx, instance: InstanceRow, score: number, hintLevel: number, typical: Map<string, TypicalDifficulty>, now: Date) {
+async function applyFirst(
+  tx: Tx,
+  instance: InstanceRow,
+  score: number,
+  hintLevel: number,
+  typical: Map<string, TypicalDifficulty>,
+  now: Date,
+) {
   const row = await lockProgress(tx, instance.concept);
   const progress = row ? toProgress(row) : freshProgress();
   const next = applyAttempt(
@@ -851,7 +875,9 @@ export async function submitAnswer(
     const fromStart = timed && instance.startedAt !== null;
     const measured = fromStart ? now.getTime() - instance.startedAt!.getTime() : durationMs;
     const duration =
-      measured !== null && Number.isFinite(measured) ? Math.round(Math.max(0, Math.min(MAX_DURATION_MS, measured))) : null;
+      measured !== null && Number.isFinite(measured)
+        ? Math.round(Math.max(0, Math.min(MAX_DURATION_MS, measured)))
+        : null;
     const score = creditedScore({
       score: raw,
       hintLevel,
@@ -905,7 +931,11 @@ async function reviewWeakConcepts(tx: Tx, concepts: string[], practised: string,
  * the weaker the sooner, as in Axiom. Only mastered ideas have a memory to
  * review.
  */
-export async function reviewConcepts(db: AppDb, concepts: Array<{ conceptId: string; mean: number }>, now = new Date()) {
+export async function reviewConcepts(
+  db: AppDb,
+  concepts: Array<{ conceptId: string; mean: number }>,
+  now = new Date(),
+) {
   if (concepts.length === 0) return;
   await db.transaction(async (tx) => {
     for (const { conceptId, mean } of concepts) {
@@ -959,8 +989,14 @@ export async function recordAppeal(
     const stored = target.feedback;
     if (stored.correct) throw new NotAllowed("This answer is already right");
 
-    const raised = appeal.grade.correct !== stored.correct ? appeal.grade.correct : appeal.grade.score > stored.rawScore;
-    const record = { note: appeal.note, grade: appeal.grade, outcome: raised ? ("raised" as const) : ("upheld" as const), at: now.toISOString() };
+    const raised =
+      appeal.grade.correct !== stored.correct ? appeal.grade.correct : appeal.grade.score > stored.rawScore;
+    const record = {
+      note: appeal.note,
+      grade: appeal.grade,
+      outcome: raised ? ("raised" as const) : ("upheld" as const),
+      at: now.toISOString(),
+    };
 
     if (!raised) {
       const kept: StoredGrading = { ...stored, appeal: record };
@@ -1087,8 +1123,10 @@ export async function revealSolution(
     if (isFinished(instance)) return { item, setFinished: false, fresh: null };
     await requireStarted(tx, instance);
     const [{ n }] = await tx.select({ n: count() }).from(itemAttempts).where(eq(itemAttempts.instanceId, instance.id));
-    if (n === 0 && !(deps.allowUnanswered && isWritten(item))) throw new NotAllowed("Answer once before seeing the solution");
-    if (isCode(item) && instance.replaces === null) await applyFirst(tx, instance, 0, hintLevelOf(instance), deps.typical, now);
+    if (n === 0 && !(deps.allowUnanswered && isWritten(item)))
+      throw new NotAllowed("Answer once before seeing the solution");
+    if (isCode(item) && instance.replaces === null)
+      await applyFirst(tx, instance, 0, hintLevelOf(instance), deps.typical, now);
     await tx.update(itemInstances).set({ revealedAt: now }).where(eq(itemInstances.id, instance.id));
     const fresh = deps.itemsByConcept
       ? await serveInPlaceOf(tx, instance, deps.itemsByConcept, deps.random ?? Math.random, now)
@@ -1109,7 +1147,10 @@ async function serveInPlaceOf(
   random: () => number,
   now: Date,
 ): Promise<string | null> {
-  const [set] = await tx.select({ context: practiceSets.context }).from(practiceSets).where(eq(practiceSets.id, instance.setId));
+  const [set] = await tx
+    .select({ context: practiceSets.context })
+    .from(practiceSets)
+    .where(eq(practiceSets.id, instance.setId));
   if (set?.context !== "lesson") return null;
   const template = itemsByConcept.get(instance.concept)?.find((t) => t.id === instance.templateId);
   if (!template) return null;
@@ -1141,7 +1182,8 @@ async function serveInPlaceOf(
       createdAt: now,
     })
     .returning({ id: itemInstances.id });
-  if (s.variantId) await tx.update(variants).set({ status: "served", servedAt: now }).where(eq(variants.id, s.variantId));
+  if (s.variantId)
+    await tx.update(variants).set({ status: "served", servedAt: now }).where(eq(variants.id, s.variantId));
   return String(row.id);
 }
 
@@ -1286,7 +1328,10 @@ async function masterCleanIdeas(
 }
 
 /** A set's questions, with the first answer to each, as settling them needs. */
-async function settling(tx: Tx, setId: number): Promise<{ instances: SettledInstance[]; first: Map<number, FirstAnswer> }> {
+async function settling(
+  tx: Tx,
+  setId: number,
+): Promise<{ instances: SettledInstance[]; first: Map<number, FirstAnswer> }> {
   const instances: SettledInstance[] = await tx
     .select({
       id: itemInstances.id,
@@ -1313,7 +1358,8 @@ async function settling(tx: Tx, setId: number): Promise<{ instances: SettledInst
         .orderBy(asc(itemAttempts.submittedAt), asc(itemAttempts.id))
     : [];
   const first = new Map<number, FirstAnswer>();
-  for (const a of attempts) if (!first.has(a.instanceId)) first.set(a.instanceId, { score: a.score, correct: a.correct });
+  for (const a of attempts)
+    if (!first.has(a.instanceId)) first.set(a.instanceId, { score: a.score, correct: a.correct });
   return { instances, first };
 }
 

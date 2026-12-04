@@ -41,7 +41,9 @@ describe("the note under a right answer", () => {
     expect(timingNote({ ...timing, ms: 6 * 60_000, over: true, attempt: 3, counts: false })).toBe(
       "Right at the third attempt, 6 min after Start. Only a first answer counts towards mastery, so this one does not.",
     );
-    expect(timingNote({ ...timing, ms: 90_000, attempt: 12, counts: false })).toMatch(/^Right at attempt 12, 1 min 30 s after Start\./);
+    expect(timingNote({ ...timing, ms: 90_000, attempt: 12, counts: false })).toMatch(
+      /^Right at attempt 12, 1 min 30 s after Start\./,
+    );
     for (const attempt of [2, 3, 4, 12]) {
       const note = timingNote({ ...timing, ms: 31_000, attempt, counts: false });
       expect(note).not.toMatch(/^Right in/);

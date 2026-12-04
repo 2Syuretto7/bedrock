@@ -52,7 +52,9 @@ export function BreakContinue() {
                       : "text-ink-faint"
                 }`}
               >
-                <span className={`font-mono text-h5 ${fate === "skipped" || fate === "never reached" ? "line-through" : ""}`}>
+                <span
+                  className={`font-mono text-h5 ${fate === "skipped" || fate === "never reached" ? "line-through" : ""}`}
+                >
                   <span aria-hidden="true">{shown(ch)}</span>
                   <span className="sr-only">{ch === " " ? "space" : ch}</span>
                 </span>

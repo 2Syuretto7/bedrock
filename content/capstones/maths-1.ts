@@ -60,17 +60,20 @@ export const maths1: CapstoneSpec = {
         rubric: [
           {
             criterion: "definitions",
-            guide: "Uses place value exactly: in binary, a digit in place $k$, counting from $0$ at the right, is worth that digit times $2^k$. A vague 'binary works like decimal' scores 1.",
+            guide:
+              "Uses place value exactly: in binary, a digit in place $k$, counting from $0$ at the right, is worth that digit times $2^k$. A vague 'binary works like decimal' scores 1.",
             concepts: ["num.place-value", "num.binary"],
           },
           {
             criterion: "justified",
-            guide: "Gives a reason for both facts: each digit has two choices, so each extra digit doubles the count (or two choices for each of $n$ digits makes $2^n$); and $n$ ones plus $1$ carries through every place to give $1$ followed by $n$ zeros, which is $2^n$. Either fact asserted without a reason scores at most 1.",
+            guide:
+              "Gives a reason for both facts: each digit has two choices, so each extra digit doubles the count (or two choices for each of $n$ digits makes $2^n$); and $n$ ones plus $1$ carries through every place to give $1$ followed by $n$ zeros, which is $2^n$. Either fact asserted without a reason scores at most 1.",
             concepts: ["num.bit-patterns", "num.binary"],
           },
           {
             criterion: "cases",
-            guide: "Proves the count for every $n \\ge 1$, not for a few. Checking $n = 1$, $2$ and $3$ and saying 'and so on' scores 0.",
+            guide:
+              "Proves the count for every $n \\ge 1$, not for a few. Checking $n = 1$, $2$ and $3$ and saying 'and so on' scores 0.",
             concepts: ["num.bit-patterns"],
           },
           {
@@ -107,14 +110,16 @@ export const maths1: CapstoneSpec = {
         },
         {
           label: "checks small cases",
-          answer: "One digit: $0$, $1$, so $2$.\nTwo digits: $00$, $01$, $10$, $11$, so $4$.\nThree digits make $8$.\nSo $n$ digits make $2^n$, and the largest is $2^n - 1$.",
+          answer:
+            "One digit: $0$, $1$, so $2$.\nTwo digits: $00$, $01$, $10$, $11$, so $4$.\nThree digits make $8$.\nSo $n$ digits make $2^n$, and the largest is $2^n - 1$.",
           scores: { definitions: 0, justified: 0, cases: 0, conclusion: 1 },
           failsAt: 4,
           failure: "quantifier-slip",
         },
         {
           label: "counts, then asserts the largest",
-          answer: "Each digit is $0$ or $1$, so each extra digit doubles the number of patterns.\nSo $n$ digits make $2^n$ patterns.\nThe largest is $2^n - 1$, because there are $2^n$ of them.",
+          answer:
+            "Each digit is $0$ or $1$, so each extra digit doubles the number of patterns.\nSo $n$ digits make $2^n$ patterns.\nThe largest is $2^n - 1$, because there are $2^n$ of them.",
           scores: { definitions: 1, justified: 1, cases: 2, conclusion: 2 },
           failsAt: 3,
           failure: "unjustified-step",
@@ -132,12 +137,14 @@ export const maths1: CapstoneSpec = {
         rubric: [
           {
             criterion: "definitions",
-            guide: "Uses what an opposite is exactly: to show a number is $-(a \\times b)$, shows it adds to $a \\times b$ to give $0$, and appeals to there being only one such number. Leaving out the appeal to only one scores 1.",
+            guide:
+              "Uses what an opposite is exactly: to show a number is $-(a \\times b)$, shows it adds to $a \\times b$ to give $0$, and appeals to there being only one such number. Leaving out the appeal to only one scores 1.",
             concepts: ["num.identities", "num.integers"],
           },
           {
             criterion: "justified",
-            guide: "Each step names its law or fact: the distributive law to collect $(-a) \\times b + a \\times b$ as $((-a) + a) \\times b$, opposites to make $(-a) + a = 0$, and $0 \\times b = 0$. Using the rule being proved, or 'a negative times a positive is negative', scores 0.",
+            guide:
+              "Each step names its law or fact: the distributive law to collect $(-a) \\times b + a \\times b$ as $((-a) + a) \\times b$, opposites to make $(-a) + a = 0$, and $0 \\times b = 0$. Using the rule being proved, or 'a negative times a positive is negative', scores 0.",
             concepts: ["num.laws", "num.sign-proof"],
           },
           {
@@ -197,17 +204,20 @@ export const maths1: CapstoneSpec = {
         rubric: [
           {
             criterion: "cases",
-            guide: "Covers every whole number by splitting into even, $n = 2m$, and odd, $n = 2m + 1$, and says these are the only cases. Treating one case only, or checking a few numbers, scores 0.",
+            guide:
+              "Covers every whole number by splitting into even, $n = 2m$, and odd, $n = 2m + 1$, and says these are the only cases. Treating one case only, or checking a few numbers, scores 0.",
             concepts: ["num.division-algorithm"],
           },
           {
             criterion: "justified",
-            guide: "Works each square into the form $4q + r$: $4m^2$ and $4(m^2 + m) + 1$. For the second claim, appeals to the remainder being unique, so $4k + 3$ leaves $3$, which no square does.",
+            guide:
+              "Works each square into the form $4q + r$: $4m^2$ and $4(m^2 + m) + 1$. For the second claim, appeals to the remainder being unique, so $4k + 3$ leaves $3$, which no square does.",
             concepts: ["num.modular", "num.divisibility"],
           },
           {
             criterion: "conclusion",
-            guide: "States both results: every square leaves $0$ or $1$ on division by $4$, and no number $4k + 3$ is a square.",
+            guide:
+              "States both results: every square leaves $0$ or $1$ on division by $4$, and no number $4k + 3$ is a square.",
           },
         ],
       },
@@ -235,14 +245,16 @@ export const maths1: CapstoneSpec = {
         },
         {
           label: "the odd case only",
-          answer: "Let $n = 2m + 1$.\n$n^2 = 4(m^2 + m) + 1$, so the remainder is $1$.\nSo a square leaves $0$ or $1$, and $4k + 3$ is never a square.",
+          answer:
+            "Let $n = 2m + 1$.\n$n^2 = 4(m^2 + m) + 1$, so the remainder is $1$.\nSo a square leaves $0$ or $1$, and $4k + 3$ is never a square.",
           scores: { cases: 0, justified: 1, conclusion: 1 },
           failsAt: 3,
           failure: "missing-case",
         },
         {
           label: "checks some numbers",
-          answer: "$1^2 = 1$, $2^2 = 4$, $3^2 = 9 = 8 + 1$, $4^2 = 16$.\nThe remainders are $1, 0, 1, 0$, so it is always $0$ or $1$.\nSo $4k + 3$ is never a square.",
+          answer:
+            "$1^2 = 1$, $2^2 = 4$, $3^2 = 9 = 8 + 1$, $4^2 = 16$.\nThe remainders are $1, 0, 1, 0$, so it is always $0$ or $1$.\nSo $4k + 3$ is never a square.",
           scores: { cases: 0, justified: 0, conclusion: 1 },
           failsAt: 2,
           failure: "quantifier-slip",
@@ -260,12 +272,14 @@ export const maths1: CapstoneSpec = {
         rubric: [
           {
             criterion: "definitions",
-            guide: "Uses 'divides' exactly, as $n = dx$ for a whole number $x$, and the gcd as the greatest common divisor. 'They have nothing in common' scores 0.",
+            guide:
+              "Uses 'divides' exactly, as $n = dx$ for a whole number $x$, and the gcd as the greatest common divisor. 'They have nothing in common' scores 0.",
             concepts: ["num.divisibility", "num.gcd"],
           },
           {
             criterion: "justified",
-            guide: "Shows a common divisor $d$ divides $(n + 1) - n = 1$, so $d = 1$. Each division in Euclid's algorithm is right, with $0 \\le r < b$: $1071 = 2 \\times 462 + 147$, $462 = 3 \\times 147 + 21$, $147 = 7 \\times 21 + 0$. An arithmetic slip scores at most 1.",
+            guide:
+              "Shows a common divisor $d$ divides $(n + 1) - n = 1$, so $d = 1$. Each division in Euclid's algorithm is right, with $0 \\le r < b$: $1071 = 2 \\times 462 + 147$, $462 = 3 \\times 147 + 21$, $147 = 7 \\times 21 + 0$. An arithmetic slip scores at most 1.",
             concepts: ["num.gcd", "num.division-algorithm"],
           },
           {
@@ -298,7 +312,8 @@ export const maths1: CapstoneSpec = {
         },
         {
           label: "asserts the first fact",
-          answer: "Neighbouring numbers have no common factor, so $\\gcd(n, n + 1) = 1$.\n$1071 = 2 \\times 462 + 147$, $462 = 3 \\times 147 + 21$, $147 = 7 \\times 21$.\nSo $\\gcd(1071, 462) = 21$.",
+          answer:
+            "Neighbouring numbers have no common factor, so $\\gcd(n, n + 1) = 1$.\n$1071 = 2 \\times 462 + 147$, $462 = 3 \\times 147 + 21$, $147 = 7 \\times 21$.\nSo $\\gcd(1071, 462) = 21$.",
           scores: { definitions: 0, justified: 1, conclusion: 2 },
           failsAt: 1,
           failure: "unjustified-step",

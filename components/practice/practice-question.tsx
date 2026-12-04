@@ -67,9 +67,11 @@ const WrittenFeedback = dynamic(() => import("./written-feedback").then((m) => m
 export function InlineCode({ text }: { text: string }) {
   return (
     <>
-      {text.split("`").map((part, index) =>
-        index % 2 === 1 ? <Code key={index}>{part}</Code> : <Fragment key={index}>{part}</Fragment>,
-      )}
+      {text
+        .split("`")
+        .map((part, index) =>
+          index % 2 === 1 ? <Code key={index}>{part}</Code> : <Fragment key={index}>{part}</Fragment>,
+        )}
     </>
   );
 }
@@ -164,7 +166,12 @@ function useQuestionState(view: QuestionView) {
 
   // The tutor talks about the question last turned to, so it needs to know how each stands.
   useEffect(() => {
-    reportQuestion(view.instanceId, { label: view.label, finished: done, code: view.question?.kind === "code", attempts });
+    reportQuestion(view.instanceId, {
+      label: view.label,
+      finished: done,
+      code: view.question?.kind === "code",
+      attempts,
+    });
   }, [view.instanceId, view.label, done, view.question?.kind, attempts]);
   useEffect(() => () => forgetQuestion(view.instanceId), [view.instanceId]);
 
@@ -310,7 +317,9 @@ function Frame({
         <ol aria-label="Hints" className="flex flex-col gap-3 border-t border-hairline pt-5">
           {state.hints.map((h, index) => (
             <li key={index} className="flex flex-col gap-1 text-body text-ink-secondary sm:flex-row sm:gap-3">
-              <span className="shrink-0 font-mono text-mono-label text-ink-faint uppercase sm:pt-1">Hint {index + 1}</span>
+              <span className="shrink-0 font-mono text-mono-label text-ink-faint uppercase sm:pt-1">
+                Hint {index + 1}
+              </span>
               <span>
                 <InlineCode text={h} />
               </span>
@@ -320,7 +329,11 @@ function Frame({
       ) : null}
 
       {voided ? (
-        <p role="status" data-testid="reported" className="max-w-measure border-t border-hairline pt-5 text-body text-ink-secondary">
+        <p
+          role="status"
+          data-testid="reported"
+          className="max-w-measure border-t border-hairline pt-5 text-body text-ink-secondary"
+        >
           Thank you. This question is set aside, and your answers to it no longer count.
         </p>
       ) : solution ? (
@@ -341,7 +354,10 @@ function Frame({
               </p>
             </>
           ) : solution.kind === "written" ? (
-            <Html html={solution.html} className="flex flex-col gap-3 text-body text-ink [&_.katex-display]:overflow-x-auto [&_p]:my-0" />
+            <Html
+              html={solution.html}
+              className="flex flex-col gap-3 text-body text-ink [&_.katex-display]:overflow-x-auto [&_p]:my-0"
+            />
           ) : (
             <CodeBlock>{solution.code}</CodeBlock>
           )}
@@ -459,14 +475,17 @@ function QuickQuestion({
   // A timed question's clock runs from Start until the first answer, which is the one that counts.
   const [first, setFirst] = useState<FirstAnswer | null>(null);
   const answered: FirstAnswer | null =
-    first ?? (view.clock?.answeredMs != null ? { ms: view.clock.answeredMs, right: view.clock.answeredRight !== false } : null);
+    first ??
+    (view.clock?.answeredMs != null ? { ms: view.clock.answeredMs, right: view.clock.answeredRight !== false } : null);
   // The latest answer's time, from Start: the note under a right answer is about that answer, never an earlier one.
   const [timing, setTiming] = useState<Timing | null>(null);
   const clockNow = useClock(view.clock?.elapsedMs ?? null, view.clock !== null && state.attempts === 0 && !state.over);
 
   useEffect(() => {
     if (!justStarted) return;
-    form.current?.querySelector<HTMLElement>("input:not([type=radio]), textarea, math-field, input[type=radio]")?.focus();
+    form.current
+      ?.querySelector<HTMLElement>("input:not([type=radio]), textarea, math-field, input[type=radio]")
+      ?.focus();
   }, [justStarted]);
   const current = draft ?? initialDraft(question.kind, view.answer);
   const locked = state.over;
@@ -529,7 +548,11 @@ function QuickQuestion({
   };
 
   const clock = view.clock ? (
-    <span role="timer" data-testid="clock" aria-label={clockLine(view.clock.seconds, clockNow, answered).replace("Quick · ", "Timed: ")}>
+    <span
+      role="timer"
+      data-testid="clock"
+      aria-label={clockLine(view.clock.seconds, clockNow, answered).replace("Quick · ", "Timed: ")}
+    >
       <Eyebrow as="span" className="text-ink-secondary">
         {clockLine(view.clock.seconds, clockNow, answered)}
       </Eyebrow>
@@ -660,12 +683,20 @@ function QuickQuestion({
             </Button>
           )}
           <HelpButtons state={state} attempted={state.attempts > 0} total={view.hintsTotal} />
-          <div id={resultId} role="status" aria-live="polite" data-testid="result" className="flex flex-wrap items-center gap-3">
+          <div
+            id={resultId}
+            role="status"
+            aria-live="polite"
+            data-testid="result"
+            className="flex flex-wrap items-center gap-3"
+          >
             {state.solved && !result ? (
               <StatusTag status="passed">Correct</StatusTag>
             ) : result ? (
               <>
-                <StatusTag status={result.correct ? "passed" : "failed"}>{result.correct ? "Correct" : "Not yet"}</StatusTag>
+                <StatusTag status={result.correct ? "passed" : "failed"}>
+                  {result.correct ? "Correct" : "Not yet"}
+                </StatusTag>
                 <p className="text-small text-ink-secondary">{result.message.replace(/^(Correct|Not yet)\.\s*/, "")}</p>
                 {timing && result.correct ? (
                   <p data-testid="timing" className="text-small text-ink-secondary">
@@ -752,7 +783,10 @@ function WrittenQuestion({ view, question }: { view: QuestionView; question: Wri
           check();
         }}
       >
-        <Html html={view.promptHtml} className="flex flex-col gap-3 text-body text-ink [&_.katex-display]:overflow-x-auto [&_p]:my-0 [&_pre]:my-3" />
+        <Html
+          html={view.promptHtml}
+          className="flex flex-col gap-3 text-body text-ink [&_.katex-display]:overflow-x-auto [&_p]:my-0 [&_pre]:my-3"
+        />
         <p className="text-small text-ink-secondary">Marked on: {question.criteria.join(" · ")}.</p>
         <WrittenEditor
           id={`${formId}-proof`}
@@ -774,12 +808,20 @@ function WrittenQuestion({ view, question }: { view: QuestionView; question: Wri
             </Button>
           )}
           <HelpButtons state={state} attempted={state.attempts > 0} total={view.hintsTotal} />
-          <div id={resultId} role="status" aria-live="polite" data-testid="result" className="flex flex-wrap items-center gap-3">
+          <div
+            id={resultId}
+            role="status"
+            aria-live="polite"
+            data-testid="result"
+            className="flex flex-wrap items-center gap-3"
+          >
             {checking ? (
               <p className="text-small text-ink-secondary">Grading takes up to a minute.</p>
             ) : graded ? (
               <>
-                <StatusTag status={graded.correct ? "passed" : "failed"}>{graded.correct ? "Correct" : "Not yet"}</StatusTag>
+                <StatusTag status={graded.correct ? "passed" : "failed"}>
+                  {graded.correct ? "Correct" : "Not yet"}
+                </StatusTag>
                 <p className="text-small text-ink-secondary">{graded.message.replace(/^(Correct|Not yet)\.\s*/, "")}</p>
               </>
             ) : state.solved ? (
@@ -853,8 +895,13 @@ function CodeQuestion({ view, question }: { view: QuestionView; question: CodeTa
       />
 
       <details className="group border border-hairline">
-        <summary className="cursor-pointer px-4 py-3 text-small text-ink transition-colors hover:bg-raised">See the tests</summary>
-        <pre tabIndex={0} className="dark overflow-x-auto border-t border-hairline bg-code-bg px-4 py-3 font-mono text-log text-code-ink">
+        <summary className="cursor-pointer px-4 py-3 text-small text-ink transition-colors hover:bg-raised">
+          See the tests
+        </summary>
+        <pre
+          tabIndex={0}
+          className="dark overflow-x-auto border-t border-hairline bg-code-bg px-4 py-3 font-mono text-log text-code-ink"
+        >
           {question.tests}
         </pre>
       </details>
@@ -889,7 +936,15 @@ function CoveredQuestion({ view, onStart }: { view: QuestionView; onStart: (show
     startTransition(async () => {
       try {
         const r = await startPracticeItem(id);
-        if (r.ok) onStart({ ...view, covered: false, promptHtml: r.promptHtml, question: r.question, choices: r.choices, clock: r.clock });
+        if (r.ok)
+          onStart({
+            ...view,
+            covered: false,
+            promptHtml: r.promptHtml,
+            question: r.question,
+            choices: r.choices,
+            clock: r.clock,
+          });
         else setNotice(r.message);
       } catch (error) {
         if (!reloadIfStale(error)) setNotice("That did not reach Bedrock. Check your connection and try again.");
@@ -920,8 +975,8 @@ function CoveredQuestion({ view, onStart }: { view: QuestionView; onStart: (show
         </Eyebrow>
       </div>
       <p className="max-w-measure text-body text-ink-secondary">
-        A timed question. It stays covered until you press Start. Then it shows and its {seconds} seconds begin at once, and they keep
-        running if you leave the page.
+        A timed question. It stays covered until you press Start. Then it shows and its {seconds} seconds begin at once,
+        and they keep running if you leave the page.
       </p>
       <div className="flex flex-wrap items-center gap-4">
         <Button type="button" onClick={start} disabled={pending}>

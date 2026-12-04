@@ -25,7 +25,8 @@ print(round(3.14159, 2))
 3.14`,
     },
     wrong: ["7 -7\n9 3\n3.14", "7 7\n9 3\n3.1", "7 7\n3 9\n3.14"],
-    explanation: "abs gives the distance from 0, so abs(−7) and abs(3 − 10) are both 7. max and min pick the largest and smallest of their values. round(x, 2) keeps 2 digits after the point.",
+    explanation:
+      "abs gives the distance from 0, so abs(−7) and abs(3 − 10) are both 7. max and min pick the largest and smallest of their values. round(x, 2) keeps 2 digits after the point.",
     hints: ["abs gives the distance from 0.", "round(x, 2) keeps two digits after the point."],
   }),
   written({
@@ -43,7 +44,8 @@ print(round(3.14159, 2))
 `,
     },
     key: { kind: "choice", correct: 1, options: 4 },
-    explanation: "When a number is exactly halfway, Python's round goes to the even neighbour: 2.5 becomes 2 and 3.5 becomes 4. Always rounding halves up would push totals slightly upwards over many roundings.",
+    explanation:
+      "When a number is exactly halfway, Python's round goes to the even neighbour: 2.5 becomes 2 and 3.5 becomes 4. Always rounding halves up would push totals slightly upwards over many roundings.",
     hints: ["A number exactly halfway goes to the even neighbour.", "Which of 2 and 3 is even? Of 3 and 4?"],
     run: "stdout",
   }),
@@ -62,11 +64,9 @@ print(round(3.14159, 2))
 `,
     },
     key: { kind: "choice", correct: 2, options: 4 },
-    explanation: "Nothing has made the name math refer to anything yet: that is what import math does. Without it, Python stops with NameError on the first use.",
-    hints: [
-      "Where would the name math get its value from?",
-      "What does Python do with a name that has no value?",
-    ],
+    explanation:
+      "Nothing has made the name math refer to anything yet: that is what import math does. Without it, Python stops with NameError on the first use.",
+    hints: ["Where would the name math get its value from?", "What does Python do with a name that has no value?"],
     run: "error",
   }),
   written({
@@ -91,7 +91,8 @@ print(math.gcd(360, 84))
 12`,
     },
     wrong: ["2880\n12", "360\n6", "360\n24"],
-    explanation: "2³ × 3² × 5 = 8 × 9 × 5 = 360. And 84 = 2² × 3 × 7, so the primes shared with 360 are 2² and 3, and the gcd is 4 × 3 = 12.",
+    explanation:
+      "2³ × 3² × 5 = 8 × 9 × 5 = 360. And 84 = 2² × 3 × 7, so the primes shared with 360 are 2² and 3, and the gcd is 4 × 3 = 12.",
     hints: ["Work out the powers first.", "Factorise 84 and keep the primes it shares with 360."],
   }),
   written({
@@ -112,7 +113,8 @@ batches = math.ceil(examples / batch_size)
 `,
     },
     key: { kind: "number", value: 16 },
-    explanation: "1000 / 64 = 15.625. Fifteen batches would leave 40 examples out, so a sixteenth, smaller batch is needed: math.ceil rounds up to 16.",
+    explanation:
+      "1000 / 64 = 15.625. Fifteen batches would leave 40 examples out, so a sixteenth, smaller batch is needed: math.ceil rounds up to 16.",
     hints: ["Work out 1000 / 64.", "A final batch that is not full still counts."],
     run: { value: "batches" },
   }),
@@ -140,7 +142,8 @@ print(f"{5:08b}")
 00000101`,
     },
     wrong: ["ff\n1010\n255\n00000101", "0xff\n0b1010\n255\n101", "0xFF\n0b1010\n255\n00000101"],
-    explanation: "hex and bin write a number in base 16 and base 2, with 0x and 0b in front. int(\"ff\", 16) reads text as base 16: 15 × 16 + 15 = 255. The format 08b shows 5 in binary, padded with zeros to 8 digits.",
+    explanation:
+      'hex and bin write a number in base 16 and base 2, with 0x and 0b in front. int("ff", 16) reads text as base 16: 15 × 16 + 15 = 255. The format 08b shows 5 in binary, padded with zeros to 8 digits.',
     hints: ["hex(255) is two hex digits, both f.", "int(text, 16) reads the text as base 16."],
   }),
   written({
@@ -159,7 +162,8 @@ finish = (start + hours) % 24
 `,
     },
     key: { kind: "number", value: 5 },
-    explanation: "22 + 7 = 29 hours on a 24-hour clock. 29 = 1 × 24 + 5, so the run finishes at 5 o'clock the next morning.",
+    explanation:
+      "22 + 7 = 29 hours on a 24-hour clock. 29 = 1 × 24 + 5, so the run finishes at 5 o'clock the next morning.",
     hints: ["Add first, then take the remainder on division by 24."],
     run: { value: "finish" },
   }),
@@ -200,7 +204,8 @@ print(f"{math.sqrt(2):.4f}")
     mode: "reasoning",
     difficulty: 0.5,
     slot: "pp-fix-import",
-    prompt: "Set `a` and `b` to the screen's ratio in simplest form, using `math.gcd`, and print it as `16:9`. Do not type 16 or 9: a different screen should give its own ratio.",
+    prompt:
+      "Set `a` and `b` to the screen's ratio in simplest form, using `math.gcd`, and print it as `16:9`. Do not type 16 or 9: a different screen should give its own ratio.",
     question: {
       kind: "code",
       fileName: "ratio.py",
@@ -241,7 +246,8 @@ print(f"{a}:{b}")
     mode: "reasoning",
     difficulty: 0,
     slot: "pp-fix-import",
-    prompt: "Set `area` to the area of the circle, πr², using `math.pi`, and print `Area: 28.27`, formatted from `area`.",
+    prompt:
+      "Set `area` to the area of the circle, πr², using `math.pi`, and print `Area: 28.27`, formatted from `area`.",
     question: {
       kind: "code",
       fileName: "circle.py",
@@ -266,10 +272,7 @@ radius = 3
 area = math.pi * radius ** 2
 print(f"Area: {area:.2f}")
 `,
-    hints: [
-      "math.pi is pi; radius ** 2 is the radius squared.",
-      ":.2f keeps two places after the point.",
-    ],
+    hints: ["math.pi is pi; radius ** 2 is the radius squared.", ":.2f keeps two places after the point."],
   }),
   written({
     id: "pp-write-finish",
@@ -277,7 +280,8 @@ print(f"Area: {area:.2f}")
     mode: "reasoning",
     difficulty: 1,
     slot: "pp-fix-import",
-    prompt: "Set `finish_hour` and `finish_minute` to the time the run ends on a 24-hour clock, then print `Finishes at 05:25`. Turn the start time into minutes after midnight first; there are `24 * 60` minutes in a day.",
+    prompt:
+      "Set `finish_hour` and `finish_minute` to the time the run ends on a 24-hour clock, then print `Finishes at 05:25`. Turn the start time into minutes after midnight first; there are `24 * 60` minutes in a day.",
     question: {
       kind: "code",
       fileName: "finish.py",

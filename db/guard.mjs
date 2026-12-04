@@ -49,12 +49,7 @@ export function hostFingerprint(databaseUrl) {
  * @param {string | null} [input.productionFingerprint] Fingerprint recorded by production, if any.
  * @returns {MigrationDecision}
  */
-export function decideMigration({
-  vercelEnv,
-  hasDatabase,
-  ownFingerprint = null,
-  productionFingerprint = null,
-}) {
+export function decideMigration({ vercelEnv, hasDatabase, ownFingerprint = null, productionFingerprint = null }) {
   if (!hasDatabase) {
     return {
       migrate: false,
@@ -80,8 +75,7 @@ export function decideMigration({
     return {
       migrate: false,
       recordProduction: false,
-      reason:
-        "Preview build: no production fingerprint found, so this database may be production. Not migrating.",
+      reason: "Preview build: no production fingerprint found, so this database may be production. Not migrating.",
     };
   }
   if (ownFingerprint === productionFingerprint) {

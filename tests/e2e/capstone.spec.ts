@@ -86,7 +86,8 @@ test.describe("the Maths 1 mini-capstone", () => {
 
     // Opened, as a first save would.
     await withDatabase(
-      (sql) => sql`insert into capstone_submissions (capstone_id, draft, answers, status) values ('maths-1', 1, '{}', 'draft')`,
+      (sql) =>
+        sql`insert into capstone_submissions (capstone_id, draft, answers, status) values ('maths-1', 1, '{}', 'draft')`,
     );
     await page.reload();
     await expect(page.getByTestId("capstone-meta")).toHaveText("About 1.5 hours · 4 parts · Graded by rubric");
@@ -106,7 +107,9 @@ test.describe("the Maths 1 mini-capstone", () => {
     await page.reload();
     await expect(answerBox(page, 3)).toHaveValue(solution("squares"));
     // The preview numbers the lines as the grader will see them.
-    await expect(page.getByTestId("part-divisors").getByRole("region", { name: "Preview" }).getByRole("listitem")).toHaveCount(3);
+    await expect(
+      page.getByTestId("part-divisors").getByRole("region", { name: "Preview" }).getByRole("listitem"),
+    ).toHaveCount(3);
     await fits(page);
     const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(scan.violations).toEqual([]);
@@ -164,7 +167,9 @@ test.describe("the Maths 1 mini-capstone", () => {
     await expect(entry.getByTestId("portfolio-answer")).toHaveCount(4);
     await expect(page.getByTestId("portfolio-empty")).toHaveCount(0);
     await fits(page);
-    const portfolioScan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    const portfolioScan = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
     expect(portfolioScan.violations).toEqual([]);
 
     // Printed, it is a plain document: dark ink on white, without the app around it.
@@ -193,7 +198,8 @@ const program = (id: string) => {
   if (!isCodePart(part)) throw new Error(`${id} is not a program`);
   return part;
 };
-const editorOf = (page: Page, n: number) => page.getByRole("textbox", { name: new RegExp(`^Your program for part ${n}, `) });
+const editorOf = (page: Page, n: number) =>
+  page.getByRole("textbox", { name: new RegExp(`^Your program for part ${n}, `) });
 
 /** Types a program into a part's editor, as the learner does. */
 async function setProgram(page: Page, n: number, code: string) {
@@ -209,7 +215,8 @@ test.describe("the Python 1 mini-capstone", () => {
     test.setTimeout(240_000);
     await withDatabase((sql) => sql`delete from capstone_submissions where capstone_id = 'python-1'`);
     await withDatabase(
-      (sql) => sql`insert into capstone_submissions (capstone_id, draft, answers, status) values ('python-1', 1, '{}', 'draft')`,
+      (sql) =>
+        sql`insert into capstone_submissions (capstone_id, draft, answers, status) values ('python-1', 1, '{}', 'draft')`,
     );
 
     await page.setViewportSize(SIZES.laptop);
@@ -227,7 +234,9 @@ test.describe("the Python 1 mini-capstone", () => {
 
     // Run tests shows what is still to do.
     await bill.getByRole("button", { name: "Run tests" }).click();
-    await expect(bill.getByRole("region", { name: "Test results" })).toContainText("1 of 4 tests passed", { timeout: 60_000 });
+    await expect(bill.getByRole("region", { name: "Test results" })).toContainText("1 of 4 tests passed", {
+      timeout: 60_000,
+    });
 
     // The order program crashes as given, and the traceback says why, under its own editor.
     const order = page.getByTestId("part-order");
@@ -257,12 +266,16 @@ test.describe("the Python 1 mini-capstone", () => {
     const box = panel(page).getByLabel("Your message to the tutor");
     await box.fill("How do I get the paise on their own?");
     await box.press("Enter");
-    await expect(panel(page).locator('[data-testid="tutor-message"][data-role="tutor"]').last()).toContainText("Here is a nudge");
+    await expect(panel(page).locator('[data-testid="tutor-message"][data-role="tutor"]').last()).toContainText(
+      "Here is a nudge",
+    );
     await panel(page).getByRole("button", { name: "Close the tutor" }).click();
 
     // Submitted: the tests run once more and mark it at once, and the clock falls short.
     await page.getByRole("button", { name: "Submit", exact: true }).click();
-    await expect(page.getByText("Each program's tests run once more to mark it, and this is submission 1 of 3")).toBeVisible();
+    await expect(
+      page.getByText("Each program's tests run once more to mark it, and this is submission 1 of 3"),
+    ).toBeVisible();
     await page.getByRole("button", { name: "Submit for grading" }).click();
     const verdict = page.getByTestId("capstone-verdict");
     await expect(verdict).toContainText("Not yet passed", { timeout: 60_000 });

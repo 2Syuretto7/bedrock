@@ -16,10 +16,34 @@ export type NavItem = {
  * phone menu lists every page. Lessons open from the Learn button.
  */
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/", label: "Learn", short: "Your next step", description: "The Learn button and your next step", icon: HomeIcon },
-  { href: "/map", label: "Map", short: "Every idea", description: "Every idea in teaching order, and where you stand", icon: MapIcon },
-  { href: "/portfolio", label: "Portfolio", short: "Your work", description: "Every capstone you have passed, ready to print", icon: PortfolioIcon },
-  { href: "/settings", label: "Settings", short: "Account", description: "Theme, installing, spending, devices and passphrase", icon: SettingsIcon },
+  {
+    href: "/",
+    label: "Learn",
+    short: "Your next step",
+    description: "The Learn button and your next step",
+    icon: HomeIcon,
+  },
+  {
+    href: "/map",
+    label: "Map",
+    short: "Every idea",
+    description: "Every idea in teaching order, and where you stand",
+    icon: MapIcon,
+  },
+  {
+    href: "/portfolio",
+    label: "Portfolio",
+    short: "Your work",
+    description: "Every capstone you have passed, ready to print",
+    icon: PortfolioIcon,
+  },
+  {
+    href: "/settings",
+    label: "Settings",
+    short: "Account",
+    description: "Theme, installing, spending, devices and passphrase",
+    icon: SettingsIcon,
+  },
 ];
 
 export function isActive(pathname: string, href: string) {

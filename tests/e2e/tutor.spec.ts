@@ -1,7 +1,17 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { OWNER_STATE, testDatabase } from "./support/owner";
-import { answer, laneFor, numberAnswer, numberOf, openPractice, question, startQuestions, uncover, type Served } from "./support/practice";
+import {
+  answer,
+  laneFor,
+  numberAnswer,
+  numberOf,
+  openPractice,
+  question,
+  startQuestions,
+  uncover,
+  type Served,
+} from "./support/practice";
 
 /**
  * The tutor, which behaves as Axiom's does and sits where Axiom's does: a
@@ -159,8 +169,11 @@ test("shows the Tutor tab only where there is a tutor", async ({ page }) => {
 
 test("talks about the lesson openly, and sends a question about a question back to it", async ({ page }) => {
   // The lesson as the learner has it, with their questions in it, which the tutor reads too.
-  served = await startQuestions(page, place.lesson, (own) =>
-    own.filter((s) => numberAnswer(s) !== null).length >= 2 && (!place.code || own.some((s) => s.kind === "code")),
+  served = await startQuestions(
+    page,
+    place.lesson,
+    (own) =>
+      own.filter((s) => numberAnswer(s) !== null).length >= 2 && (!place.code || own.some((s) => s.kind === "code")),
   );
   await showTutorTab(page);
   await ask(page, "What does the first section mean?");
@@ -183,7 +196,9 @@ test("gives hints only on an unsolved question, and never the answer", async ({ 
   await expect(panel(page)).toBeVisible();
   await expect(box(page)).toBeFocused();
   await expect(page.getByTestId("tutor-mode")).toHaveText(
-    new RegExp(`^Question ${number} of \\d+\\. Hints only until you solve it\\. A hint lowers the credit for a first answer, as the Hint button does\\.$`),
+    new RegExp(
+      `^Question ${number} of \\d+\\. Hints only until you solve it\\. A hint lowers the credit for a first answer, as the Hint button does\\.$`,
+    ),
   );
   await expect(box(page)).toHaveAttribute("placeholder", "Where are you stuck?");
 
@@ -252,7 +267,9 @@ test("passes axe with the tutor open", async ({ page }) => {
     .include('[data-testid="tutor-panel"]')
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
-  expect(axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+  expect(axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual(
+    [],
+  );
 });
 
 test("Settings shows what the tutor has spent, with no cap", async ({ page }) => {
@@ -276,7 +293,9 @@ test("answers only this site's signed-in pages", async ({ playwright, baseURL })
     headers: { origin: "https://example.com" },
   });
   expect(foreign.status()).toBe(403);
-  const unknown = await owner.post("/api/tutor", { data: { scope: { kind: "lesson", lessonId: "no-such-lesson" }, message: "hello" } });
+  const unknown = await owner.post("/api/tutor", {
+    data: { scope: { kind: "lesson", lessonId: "no-such-lesson" }, message: "hello" },
+  });
   expect(unknown.status()).toBe(404);
   await owner.dispose();
 });

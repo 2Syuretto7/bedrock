@@ -32,11 +32,18 @@ const templates: Generator[] = [
       const b = nonZero(rng, -20, 20);
       const v = rng.int(-6, 12);
       const c = a * v + b;
-      const item = number(`Solve $${texSpaced([[a, x], [b, ""]])} = ${c}$. What is $${x}$?`, v, {
-        explanation: `${b > 0 ? `Take ${b} from` : `Add ${-b} to`} both sides: ${a}${x} = ${plain(String(c - b))}. Divide both sides by ${a}: ${x} = ${plain(String(v))}.`,
-        hints: [`Undo the ${b > 0 ? `+ ${b}` : `− ${-b}`} first.`, `Then divide both sides by ${a}.`],
-        check: `((${c}) - (${b}))/${a}`,
-      });
+      const item = number(
+        `Solve $${texSpaced([
+          [a, x],
+          [b, ""],
+        ])} = ${c}$. What is $${x}$?`,
+        v,
+        {
+          explanation: `${b > 0 ? `Take ${b} from` : `Add ${-b} to`} both sides: ${a}${x} = ${plain(String(c - b))}. Divide both sides by ${a}: ${x} = ${plain(String(v))}.`,
+          hints: [`Undo the ${b > 0 ? `+ ${b}` : `− ${-b}`} first.`, `Then divide both sides by ${a}.`],
+          check: `((${c}) - (${b}))/${a}`,
+        },
+      );
       return { ...item, wrong: mistakes(String(v), [brief((c + b) / a), String(c - b), brief(c / a - b), String(-v)]) };
     },
   }),
@@ -52,12 +59,33 @@ const templates: Generator[] = [
       const v = rng.int(-5, 10);
       const b = nonZero(rng, -15, 15);
       const d = (a - c) * v + b;
-      const item = number(`Solve $${texSpaced([[a, x], [b, ""]])} = ${texSpaced([[c, x], [d, ""]])}$. What is $${x}$?`, v, {
-        explanation: `Take ${c === 1 ? x : `${c}${x}`} from both sides: ${plain(texSpaced([[a - c, x], [b, ""]]))} = ${plain(String(d))}. Then ${a - c === 1 ? `${x} = ${plain(String(d - b))}` : `${a - c}${x} = ${plain(String(d - b))}, so ${x} = ${plain(String(v))}`}.`,
-        hints: [`Take ${c === 1 ? x : `${c}${x}`} from both sides, so ${x} is on one side only.`, "Then solve as a two-step equation."],
-        check: `((${d}) - (${b}))/(${a} - ${c})`,
-      });
-      return { ...item, wrong: mistakes(String(v), [brief((d - b) / (a + c)), brief((d + b) / (a - c)), String(d - b), String(-v)]) };
+      const item = number(
+        `Solve $${texSpaced([
+          [a, x],
+          [b, ""],
+        ])} = ${texSpaced([
+          [c, x],
+          [d, ""],
+        ])}$. What is $${x}$?`,
+        v,
+        {
+          explanation: `Take ${c === 1 ? x : `${c}${x}`} from both sides: ${plain(
+            texSpaced([
+              [a - c, x],
+              [b, ""],
+            ]),
+          )} = ${plain(String(d))}. Then ${a - c === 1 ? `${x} = ${plain(String(d - b))}` : `${a - c}${x} = ${plain(String(d - b))}, so ${x} = ${plain(String(v))}`}.`,
+          hints: [
+            `Take ${c === 1 ? x : `${c}${x}`} from both sides, so ${x} is on one side only.`,
+            "Then solve as a two-step equation.",
+          ],
+          check: `((${d}) - (${b}))/(${a} - ${c})`,
+        },
+      );
+      return {
+        ...item,
+        wrong: mistakes(String(v), [brief((d - b) / (a + c)), brief((d + b) / (a - c)), String(d - b), String(-v)]),
+      };
     },
   }),
   short({
@@ -76,13 +104,39 @@ const templates: Generator[] = [
       const numerator = r * s - p * q;
       const denominator = p - r;
       const answer = fraction(numerator, denominator);
-      const right = r === 1 ? `(${texSpaced([[1, x], [s, ""]])})` : `${r}(${texSpaced([[1, x], [s, ""]])})`;
-      return expression(`Solve $${p}(${texSpaced([[1, x], [q, ""]])}) = ${right}$. Give $${x}$ exactly, as an integer or a fraction.`, answer, {
-        explanation: `Expand: ${plain(texSpaced([[p, x], [p * q, ""]]))} = ${plain(texSpaced([[r, x], [r * s, ""]]))}. Gather the ${x} terms on one side and the numbers on the other: ${plain(tex([[p - r, x]]))} = ${plain(String(numerator))}, so ${x} = ${plain(String(numerator))} ÷ ${plain(String(denominator))}.`,
-        hints: ["Expand both brackets first.", "The answer need not be a whole number."],
-        check: `__import__("fractions").Fraction(${numerator}, ${denominator})`,
-        form: "number",
-      });
+      const right =
+        r === 1
+          ? `(${texSpaced([
+              [1, x],
+              [s, ""],
+            ])})`
+          : `${r}(${texSpaced([
+              [1, x],
+              [s, ""],
+            ])})`;
+      return expression(
+        `Solve $${p}(${texSpaced([
+          [1, x],
+          [q, ""],
+        ])}) = ${right}$. Give $${x}$ exactly, as an integer or a fraction.`,
+        answer,
+        {
+          explanation: `Expand: ${plain(
+            texSpaced([
+              [p, x],
+              [p * q, ""],
+            ]),
+          )} = ${plain(
+            texSpaced([
+              [r, x],
+              [r * s, ""],
+            ]),
+          )}. Gather the ${x} terms on one side and the numbers on the other: ${plain(tex([[p - r, x]]))} = ${plain(String(numerator))}, so ${x} = ${plain(String(numerator))} ÷ ${plain(String(denominator))}.`,
+          hints: ["Expand both brackets first.", "The answer need not be a whole number."],
+          check: `__import__("fractions").Fraction(${numerator}, ${denominator})`,
+          form: "number",
+        },
+      );
     },
   }),
   short({
@@ -98,11 +152,23 @@ const templates: Generator[] = [
       const v = m * rng.int(1, 5);
       const minus = rng.next() < 0.3 && p < q;
       const total = minus ? v / p - v / q : v / p + v / q;
-      return number(`Solve $\\frac{${x}}{${p}} ${minus ? "-" : "+"} \\frac{${x}}{${q}} = ${total}$. What is $${x}$?`, v, {
-        explanation: `Multiply both sides by ${m}, the lowest common multiple of ${p} and ${q}: ${plain(texSpaced([[m / p, x], [minus ? -m / q : m / q, x]]))} = ${total * m}. So ${plain(tex([[minus ? m / p - m / q : m / p + m / q, x]]))} = ${total * m}, and ${x} = ${v}.`,
-        hints: [`Multiply every term by a number both ${p} and ${q} divide.`, "The right-hand side is multiplied too."],
-        check: `${total}*${p}*${q}/(${minus ? `${q} - ${p}` : `${q} + ${p}`})`,
-      });
+      return number(
+        `Solve $\\frac{${x}}{${p}} ${minus ? "-" : "+"} \\frac{${x}}{${q}} = ${total}$. What is $${x}$?`,
+        v,
+        {
+          explanation: `Multiply both sides by ${m}, the lowest common multiple of ${p} and ${q}: ${plain(
+            texSpaced([
+              [m / p, x],
+              [minus ? -m / q : m / q, x],
+            ]),
+          )} = ${total * m}. So ${plain(tex([[minus ? m / p - m / q : m / p + m / q, x]]))} = ${total * m}, and ${x} = ${v}.`,
+          hints: [
+            `Multiply every term by a number both ${p} and ${q} divide.`,
+            "The right-hand side is multiplied too.",
+          ],
+          check: `${total}*${p}*${q}/(${minus ? `${q} - ${p}` : `${q} + ${p}`})`,
+        },
+      );
     },
   }),
 
@@ -115,19 +181,39 @@ const templates: Generator[] = [
     make(rng) {
       const k = rng.int(3, 5);
       const step = rng.pick([1, 2]);
-      const kind = step === 1 ? "consecutive whole numbers" : rng.next() < 0.5 ? "consecutive even numbers" : "consecutive odd numbers";
+      const kind =
+        step === 1
+          ? "consecutive whole numbers"
+          : rng.next() < 0.5
+            ? "consecutive even numbers"
+            : "consecutive odd numbers";
       let first = rng.int(5, 60);
       if (step === 2) first = kind.includes("even") ? first * 2 : first * 2 + 1;
       const numbers = Array.from({ length: k }, (_, i) => first + i * step);
       const total = numbers.reduce((s, n) => s + n, 0);
       const largest = rng.next() < 0.5;
       const answer = largest ? numbers.at(-1)! : first;
-      const item = number(`${["Three", "Four", "Five"][k - 3]} ${kind} add up to ${total}. What is the ${largest ? "largest" : "smallest"} of them?`, answer, {
-        explanation: `Let the smallest be n. The numbers are ${numbers.map((_, i) => (i === 0 ? "n" : `n + ${i * step}`)).join(", ")}, adding to ${k}n + ${total - k * first} = ${total}. So ${k}n = ${k * first} and n = ${first}: the numbers are ${numbers.join(", ")}.`,
-        hints: ["Call the smallest n and write the others in terms of it.", `Does the question ask for the smallest or the largest?`],
-        check: `(${total} - ${total - k * first})//${k}${largest ? ` + ${(k - 1) * step}` : ""}`,
-      });
-      return { ...item, wrong: mistakes(String(answer), [String(largest ? first : numbers.at(-1)), String(numbers[1]), String(Math.round(total / k)), String(answer + step)]) };
+      const item = number(
+        `${["Three", "Four", "Five"][k - 3]} ${kind} add up to ${total}. What is the ${largest ? "largest" : "smallest"} of them?`,
+        answer,
+        {
+          explanation: `Let the smallest be n. The numbers are ${numbers.map((_, i) => (i === 0 ? "n" : `n + ${i * step}`)).join(", ")}, adding to ${k}n + ${total - k * first} = ${total}. So ${k}n = ${k * first} and n = ${first}: the numbers are ${numbers.join(", ")}.`,
+          hints: [
+            "Call the smallest n and write the others in terms of it.",
+            `Does the question ask for the smallest or the largest?`,
+          ],
+          check: `(${total} - ${total - k * first})//${k}${largest ? ` + ${(k - 1) * step}` : ""}`,
+        },
+      );
+      return {
+        ...item,
+        wrong: mistakes(String(answer), [
+          String(largest ? first : numbers.at(-1)),
+          String(numbers[1]),
+          String(Math.round(total / k)),
+          String(answer + step),
+        ]),
+      };
     },
   }),
   quick({
@@ -150,10 +236,20 @@ const templates: Generator[] = [
         {
           explanation: `Let the width be w. The length is ${longer ? `w + ${d}` : "2w"}, so the perimeter is ${longer ? `2w + 2(w + ${d}) = 4w + ${2 * d}` : "2w + 2(2w) = 6w"} = ${perimeter}. So w = ${w}${ask === "long" ? `, and the length is ${l}` : ""}.`,
           hints: ["Write the length in terms of the width.", "The perimeter goes round all four sides."],
-          check: longer ? `(${perimeter} - ${2 * d})//4${ask === "long" ? ` + ${d}` : ""}` : `${perimeter}//6${ask === "long" ? " * 2" : ""}`,
+          check: longer
+            ? `(${perimeter} - ${2 * d})//4${ask === "long" ? ` + ${d}` : ""}`
+            : `${perimeter}//6${ask === "long" ? " * 2" : ""}`,
         },
       );
-      return { ...item, wrong: mistakes(String(answer), [String(ask === "wide" ? l : w), String(perimeter / 4), String(perimeter / 2 - answer), String(answer + 1)]) };
+      return {
+        ...item,
+        wrong: mistakes(String(answer), [
+          String(ask === "wide" ? l : w),
+          String(perimeter / 4),
+          String(perimeter / 2 - answer),
+          String(answer + 1),
+        ]),
+      };
     },
   }),
   short({
@@ -178,7 +274,10 @@ const templates: Generator[] = [
         b,
         {
           explanation: `Let ${younger} be b years old now, so ${them} is ${k}b. In ${t} years they will be b + ${t} and ${k}b + ${t}, and ${k}b + ${t} = 2(b + ${t}) = 2b + ${2 * t}. Taking 2b and ${t} from both sides, ${k - 2 === 1 ? "b" : `${k - 2}b`} = ${t}, so b = ${b}.`,
-          hints: ["Write both ages now, then both ages after the years have passed.", "Twice as old: one age equals 2 times the other, both at the later time."],
+          hints: [
+            "Write both ages now, then both ages after the years have passed.",
+            "Twice as old: one age equals 2 times the other, both at the later time.",
+          ],
           check: `${t}//(${k} - 2)`,
         },
       );
@@ -203,7 +302,12 @@ const templates: Generator[] = [
         {
           explanation: `Let ${p} get x rupees. Then ${q} gets ${times}x and ${r} gets x + ${extra}, so ${times + 2}x + ${extra} = ${total}. That gives ${times + 2}x = ${total - extra} and x = ${base}, so ${p} gets ${base}, ${q} ${times * base} and ${r} ${base + extra}.`,
           hints: [`Let the amount ${p} gets be x.`, "The three shares add up to the whole amount."],
-          check: ask === p ? `(${total} - ${extra})//${times + 2}` : ask === q ? `${times}*(${total} - ${extra})//${times + 2}` : `(${total} - ${extra})//${times + 2} + ${extra}`,
+          check:
+            ask === p
+              ? `(${total} - ${extra})//${times + 2}`
+              : ask === q
+                ? `${times}*(${total} - ${extra})//${times + 2}`
+                : `(${total} - ${extra})//${times + 2} + ${extra}`,
         },
       );
     },

@@ -66,7 +66,9 @@ export async function questionRecord(
 
 /** What the grader told the learner about a proof, as they saw it on the page. */
 function graded(g: StoredGrading): string {
-  const failure = g.shown.failure ? ` The grader marked line ${g.shown.failure.line}: ${FAILURE_LABELS[g.shown.failure.kind]}.` : "";
+  const failure = g.shown.failure
+    ? ` The grader marked line ${g.shown.failure.line}: ${FAILURE_LABELS[g.shown.failure.kind]}.`
+    : "";
   return `(graded ${g.correct ? "right" : "not yet"}.${failure} ${g.shown.summary})`;
 }
 
@@ -102,7 +104,10 @@ const scopeFilter = (scope: TutorScope) => {
  * How far the hints on a capstone part have gone, as in Axiom: the highest
  * level given, and how often the learner has asked about the part itself.
  */
-export async function capstoneHints(scope: { capstoneId: string; partId: string }): Promise<{ level: number; asked: number }> {
+export async function capstoneHints(scope: {
+  capstoneId: string;
+  partId: string;
+}): Promise<{ level: number; asked: number }> {
   const [row] = await db()
     .select({
       level: sql<number>`coalesce(max(${tutorMessages.hintLevel}), 0)::int`,
@@ -141,7 +146,9 @@ export async function saveTurn(
 ): Promise<{ id: string }> {
   const where = placeOf(scope);
   return db().transaction(async (tx) => {
-    await tx.insert(tutorMessages).values({ ...where, role: "learner", intent: learner.intent, content: learner.content, createdAt: now });
+    await tx
+      .insert(tutorMessages)
+      .values({ ...where, role: "learner", intent: learner.intent, content: learner.content, createdAt: now });
     const [saved] = await tx
       .insert(tutorMessages)
       .values({
@@ -178,10 +185,15 @@ export type WorkedExample = { id: string; content: string; createdAt: Date };
  * solution to a question like it, on the same idea, written in the
  * conversation. Once per question; asked again, the same one comes back.
  */
-export async function workedExample(instanceId: string, now = new Date(), random = Math.random): Promise<WorkedExample> {
+export async function workedExample(
+  instanceId: string,
+  now = new Date(),
+  random = Math.random,
+): Promise<WorkedExample> {
   const store = db() as unknown as AppDb;
   const peek = await peekItem(store, instanceId);
-  if (peek.finished || !peek.open) throw new NotAllowed("This question is finished, so ask the tutor anything about it.");
+  if (peek.finished || !peek.open)
+    throw new NotAllowed("This question is finished, so ask the tutor anything about it.");
 
   const [shown] = await db()
     .select()

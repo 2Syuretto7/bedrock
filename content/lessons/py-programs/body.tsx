@@ -10,9 +10,9 @@ export default function Body() {
     <>
       <p>
         Last maths lesson ended with a promise: Python would find the 16:9 of a screen for you. It can, because you do
-        not have to write every tool yourself. Python comes with a <em>standard library</em> of thousands of
-        ready-made functions, written and tested by experts, and knowing how to reach for them is half of programming.
-        This lesson opens the toolbox, then puts everything from this module together into whole programs.
+        not have to write every tool yourself. Python comes with a <em>standard library</em> of thousands of ready-made
+        functions, written and tested by experts, and knowing how to reach for them is half of programming. This lesson
+        opens the toolbox, then puts everything from this module together into whole programs.
       </p>
 
       <h2 className="text-h4">Built-in functions</h2>
@@ -87,8 +87,8 @@ export default function Body() {
         and <Code>hex(n)</Code> give text with <Code>0b</Code> or <Code>0x</Code> in front, and{" "}
         <Code>int(text, base)</Code> reads text written in any base back into a number. In an f-string, the formats{" "}
         <Code>b</Code> and <Code>x</Code> show a number in binary or hex with no prefix. A width after a 0 pads with
-        zeros: <Code>{'f"{5:08b}"'}</Code> shows all eight bits of a byte, and <Code>{'f"{7:02d}"'}</Code> shows a
-        whole number as at least two digits, <Code>07</Code>, as a clock does.
+        zeros: <Code>{'f"{5:08b}"'}</Code> shows all eight bits of a byte, and <Code>{'f"{7:02d}"'}</Code> shows a whole
+        number as at least two digits, <Code>07</Code>, as a clock does.
       </p>
       <Check>
         <p>The same two digits, read three ways. What does this line print?</p>

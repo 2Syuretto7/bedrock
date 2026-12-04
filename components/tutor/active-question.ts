@@ -65,7 +65,11 @@ export function forgetQuestion(id: string) {
 
 /** The question the tutor should talk about, with how it stands, or null for the lesson. */
 export function useActiveQuestion(): ({ id: string } & QuestionStatus) | null {
-  const s = useSyncExternalStore(subscribe, () => state, () => EMPTY);
+  const s = useSyncExternalStore(
+    subscribe,
+    () => state,
+    () => EMPTY,
+  );
   if (!s.active) return null;
   const status = s.questions[s.active];
   return status ? { id: s.active, ...status } : null;

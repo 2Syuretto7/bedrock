@@ -117,7 +117,14 @@ export function expression(prompt: string, expected: string, w: Words & { check?
 
 /** A linear expression for LaTeX, such as 3x-12 or -x+5, with terms that are 0 left out. */
 export function linear(coefficient: number, unknown: string, constant: number): string {
-  const lead = coefficient === 0 ? "" : coefficient === 1 ? unknown : coefficient === -1 ? `-${unknown}` : `${coefficient}${unknown}`;
+  const lead =
+    coefficient === 0
+      ? ""
+      : coefficient === 1
+        ? unknown
+        : coefficient === -1
+          ? `-${unknown}`
+          : `${coefficient}${unknown}`;
   if (constant === 0) return lead || "0";
   if (!lead) return String(constant);
   return `${lead}${constant < 0 ? "-" : "+"}${Math.abs(constant)}`;
@@ -146,7 +153,11 @@ export function proof(
 ): WrittenItem {
   return {
     prompt,
-    question: { kind: "written", genre: "proof", criteria: p.rubric.map((r) => CRITERIA.proof[r.criterion]?.label ?? r.criterion) },
+    question: {
+      kind: "written",
+      genre: "proof",
+      criteria: p.rubric.map((r) => CRITERIA.proof[r.criterion]?.label ?? r.criterion),
+    },
     rubric: p.rubric,
     solution: p.solution,
     alternatives: p.alternatives ?? [],

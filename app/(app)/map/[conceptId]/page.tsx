@@ -51,7 +51,12 @@ function ConnectionList({ items, empty }: { items: Connection[]; empty: string }
   );
 }
 
-const day = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+const day = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Asia/Kolkata",
+});
 
 const STAGE_NAME: Record<StageId, string> = {
   theory: "Theory",
@@ -65,7 +70,8 @@ const STAGE_NAME: Record<StageId, string> = {
 const STAGE_ASKS: Record<StageId, string> = {
   theory: "Every question in its lesson right.",
   practice: "Every question on it in its lesson right first time, or the mastery bar of 85 per cent.",
-  recall: "Two recall questions right first time, the first at least three days after Practice and the next a week after that.",
+  recall:
+    "Two recall questions right first time, the first at least three days after Practice and the next a week after that.",
   mini: "The mini-capstone that closes its module.",
   capstone: "The capstone that closes its track.",
 };
@@ -103,10 +109,11 @@ function Ladder({ idea }: { idea: ConceptDetail }) {
       <p className="mt-2 max-w-measure text-small text-ink-secondary">
         Mastered over time, never on the day it is learnt: once Theory, Practice and Recall are passed.
       </p>
-      <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-body text-ink-secondary" data-testid="lesson-state">
-        <span>
-          Its lesson, {idea.lesson.title}, is
-        </span>
+      <p
+        className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-body text-ink-secondary"
+        data-testid="lesson-state"
+      >
+        <span>Its lesson, {idea.lesson.title}, is</span>
         <StatusTag status={idea.lessonState}>{LESSON_LABEL[idea.lessonState]}</StatusTag>
       </p>
       <ol className="mt-4 border-t border-hairline">
@@ -148,7 +155,11 @@ async function Concept({ id }: { id: string }) {
   if (!idea) notFound();
   return (
     <article data-idea={idea.id}>
-      <PageHeader eyebrow={`${idea.track.title} · ${idea.module.label} · ${idea.module.title}`} title={idea.title} flush />
+      <PageHeader
+        eyebrow={`${idea.track.title} · ${idea.module.label} · ${idea.module.title}`}
+        title={idea.title}
+        flush
+      />
       <div className="mt-4">
         <StatusLabel status={idea.status} />
       </div>

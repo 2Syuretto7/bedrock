@@ -59,7 +59,10 @@ const templates: Generator[] = [
         explanation: floor
           ? `sum(${name}) is ${sum} and len(${name}) is ${n}. The // operator divides and rounds down to a whole number, so it prints ${shown}${sum % n === 0 ? ", with no .0, because // on two whole numbers gives a whole number" : `, not the mean, ${pyFloat(sum / n)}`}.`
           : `sum(${name}) is ${sum} and len(${name}) is ${n}. The / operator always gives a float, so it prints ${shown}.`,
-        hints: [`Work out sum(${name}) and len(${name}) first.`, floor ? "The // operator rounds down to a whole number." : "The / operator always gives a float."],
+        hints: [
+          `Work out sum(${name}) and len(${name}) first.`,
+          floor ? "The // operator rounds down to a whole number." : "The / operator always gives a float.",
+        ],
       });
     },
   }),
@@ -99,7 +102,10 @@ const templates: Generator[] = [
         const x = n * m - total(known);
         return number(`The mean of ${listed([...known, "$x$"])} is ${m}. What is $x$?`, x, {
           explanation: `${n} numbers with a mean of ${m} add up to ${n} × ${m} = ${n * m}. The others add up to ${total(known)}, so x = ${n * m} − ${total(known)} = ${signed(x)}.`,
-          hints: ["Knowing the mean and the count tells you the sum.", "Compare the sum you need with the sum you have."],
+          hints: [
+            "Knowing the mean and the count tells you the sum.",
+            "Compare the sum you need with the sum you have.",
+          ],
           check: `${n} * ${m} - sum([${known.join(", ")}])`,
         });
       }
@@ -108,11 +114,18 @@ const templates: Generator[] = [
       let m2 = m + rng.pick([-3, -2, -1, 1, 2, 3, 4]);
       if (m2 <= 0) m2 = m + 1;
       const value = (n + 1) * m2 - n * m;
-      return number(`${n} numbers have a mean of ${m}. One more number is added, and the mean of all ${n + 1} becomes ${m2}. What number was added?`, value, {
-        explanation: `Before, the ${n} numbers added up to ${n} × ${m} = ${n * m}. After, the ${n + 1} numbers add up to ${n + 1} × ${m2} = ${(n + 1) * m2}. The new number is the difference, ${signed(value)}.`,
-        hints: ["Knowing the mean and the count tells you the sum.", "Work out the sum before and after, and compare them."],
-        check: `${n + 1} * ${m2} - ${n} * ${m}`,
-      });
+      return number(
+        `${n} numbers have a mean of ${m}. One more number is added, and the mean of all ${n + 1} becomes ${m2}. What number was added?`,
+        value,
+        {
+          explanation: `Before, the ${n} numbers added up to ${n} × ${m} = ${n * m}. After, the ${n + 1} numbers add up to ${n + 1} × ${m2} = ${(n + 1) * m2}. The new number is the difference, ${signed(value)}.`,
+          hints: [
+            "Knowing the mean and the count tells you the sum.",
+            "Work out the sum before and after, and compare them.",
+          ],
+          check: `${n + 1} * ${m2} - ${n} * ${m}`,
+        },
+      );
     },
   }),
   short({
@@ -139,7 +152,10 @@ const templates: Generator[] = [
         rest,
         {
           explanation: `The ${n} ${one}s add up to ${n} × ${m} = ${sum}. Without the mistake they add up to ${sum} − ${glitch} = ${sum - glitch}, and ${sum - glitch} ÷ ${n - 1} = ${rest}. One bad ${one} had moved the mean by ${signed(Math.round((m - rest) * 100) / 100)}.`,
-          hints: [`Find the total of all the ${one}s from the mean.`, "Take the mistake out of the total, then share what is left among the rest."],
+          hints: [
+            `Find the total of all the ${one}s from the mean.`,
+            "Take the mistake out of the total, then share what is left among the rest.",
+          ],
           check: `(${n} * ${m} - ${glitch}) / ${n - 1}`,
         },
       );
@@ -183,11 +199,18 @@ const templates: Generator[] = [
       } while (!tidy(total(ts.slice(0, k)), 10 * k));
       const first = ts.slice(0, k);
       const value = total(first) / (10 * k);
-      return number(`A training run logs these losses at steps 1 to ${n}: ${listed(ts.map(tenths))}. What is the running mean after step ${k}?`, value, {
-        explanation: `The running mean after step ${k} is the mean of the first ${k} losses: (${first.map(tenths).join(" + ")}) ÷ ${k} = ${value}. The later losses have not happened yet.`,
-        hints: ["The running mean after a step uses every value up to that step, and nothing after it.", `Add the first ${k} losses and divide by ${k}.`],
-        check: `sum([${first.join(", ")}]) / ${10 * k}`,
-      });
+      return number(
+        `A training run logs these losses at steps 1 to ${n}: ${listed(ts.map(tenths))}. What is the running mean after step ${k}?`,
+        value,
+        {
+          explanation: `The running mean after step ${k} is the mean of the first ${k} losses: (${first.map(tenths).join(" + ")}) ÷ ${k} = ${value}. The later losses have not happened yet.`,
+          hints: [
+            "The running mean after a step uses every value up to that step, and nothing after it.",
+            `Add the first ${k} losses and divide by ${k}.`,
+          ],
+          check: `sum([${first.join(", ")}]) / ${10 * k}`,
+        },
+      );
     },
   }),
   quick({
@@ -200,11 +223,18 @@ const templates: Generator[] = [
       let m2 = m + rng.pick([-3, -2, -1, 1, 2, 3, 4]);
       if (m2 <= 0) m2 = m + 2;
       const x = (n + 1) * m2 - n * m;
-      return number(`After ${n} steps, the running mean is ${m}. Step ${n + 1} logs ${signed(x)}. What is the running mean now?`, m2, {
-        explanation: `The first ${n} values add up to ${n} × ${m} = ${n * m}. Adding ${signed(x)} makes ${(n + 1) * m2}, and shared over ${n + 1} steps that is ${m2}.`,
-        hints: ["Turn the old running mean back into a total.", `Add the new value, then divide by the new count, ${n + 1}.`],
-        check: `(${n} * ${m} + ${x}) / ${n + 1}`,
-      });
+      return number(
+        `After ${n} steps, the running mean is ${m}. Step ${n + 1} logs ${signed(x)}. What is the running mean now?`,
+        m2,
+        {
+          explanation: `The first ${n} values add up to ${n} × ${m} = ${n * m}. Adding ${signed(x)} makes ${(n + 1) * m2}, and shared over ${n + 1} steps that is ${m2}.`,
+          hints: [
+            "Turn the old running mean back into a total.",
+            `Add the new value, then divide by the new count, ${n + 1}.`,
+          ],
+          check: `(${n} * ${m} + ${x}) / ${n + 1}`,
+        },
+      );
     },
   }),
   quick({
@@ -217,11 +247,15 @@ const templates: Generator[] = [
       const mt = rng.int(5, 80);
       const sum = (n * mt) / 10;
       const m = mt / 10;
-      return number(`A training loop keeps the total of every loss so far. After step ${n} the total is ${sum}. What running mean does it plot for step ${n}?`, m, {
-        explanation: `The running mean is the total so far divided by the number of steps so far: ${sum} ÷ ${n} = ${m}.`,
-        hints: ["How many losses make up that total?", "Divide the total by that count."],
-        check: `${sum} / ${n}`,
-      });
+      return number(
+        `A training loop keeps the total of every loss so far. After step ${n} the total is ${sum}. What running mean does it plot for step ${n}?`,
+        m,
+        {
+          explanation: `The running mean is the total so far divided by the number of steps so far: ${sum} ÷ ${n} = ${m}.`,
+          hints: ["How many losses make up that total?", "Divide the total by that count."],
+          check: `${sum} / ${n}`,
+        },
+      );
     },
   }),
   quick({
@@ -233,11 +267,15 @@ const templates: Generator[] = [
       const mt = rng.int(5, 80);
       const sum = (n * mt) / 10;
       const m = mt / 10;
-      return number(`A training loop has logged losses adding up to ${sum}, and their running mean is ${m}. How many steps has it run?`, n, {
-        explanation: `The total is the running mean times the number of steps, so the steps are ${sum} ÷ ${m} = ${n}.`,
-        hints: ["The total is the running mean times the number of steps.", "Undo the multiplying."],
-        check: `${sum} / ${m}`,
-      });
+      return number(
+        `A training loop has logged losses adding up to ${sum}, and their running mean is ${m}. How many steps has it run?`,
+        n,
+        {
+          explanation: `The total is the running mean times the number of steps, so the steps are ${sum} ÷ ${m} = ${n}.`,
+          hints: ["The total is the running mean times the number of steps.", "Undo the multiplying."],
+          check: `${sum} / ${m}`,
+        },
+      );
     },
   }),
   quick({
@@ -274,11 +312,18 @@ const templates: Generator[] = [
       } while (!xs.every((_, i) => tidy(prefix(i + 1), i + 1)));
       const means = xs.map((_, i) => prefix(i + 1) / (i + 1));
       const [last, before] = [means[n - 1], means[n - 2]];
-      return number(`A run's running means after steps 1 to ${n} are ${listed(means)}. What value was logged at step ${n}?`, xs[n - 1], {
-        explanation: `After step ${n} the total is ${n} × ${last} = ${prefix(n)}, and after step ${n - 1} it was ${n - 1} × ${before} = ${prefix(n - 1)}. Step ${n} added the difference, ${xs[n - 1]}.`,
-        hints: ["A running mean times its step number is the total so far.", "Compare the totals after the last two steps."],
-        check: `${n} * ${last} - ${n - 1} * ${before}`,
-      });
+      return number(
+        `A run's running means after steps 1 to ${n} are ${listed(means)}. What value was logged at step ${n}?`,
+        xs[n - 1],
+        {
+          explanation: `After step ${n} the total is ${n} × ${last} = ${prefix(n)}, and after step ${n - 1} it was ${n - 1} × ${before} = ${prefix(n - 1)}. Step ${n} added the difference, ${xs[n - 1]}.`,
+          hints: [
+            "A running mean times its step number is the total so far.",
+            "Compare the totals after the last two steps.",
+          ],
+          check: `${n} * ${last} - ${n - 1} * ${before}`,
+        },
+      );
     },
   }),
   short({
@@ -293,11 +338,15 @@ const templates: Generator[] = [
       const [m, m2] = [mt / 10, m2t / 10];
       const [before, after] = [(n * mt) / 10, ((n + 1) * m2t) / 10];
       const value = ((n + 1) * m2t - n * mt) / 10;
-      return number(`After ${n} steps, the running mean of a training log is ${m}. What value must step ${n + 1} log for the running mean to become exactly ${m2}?`, value, {
-        explanation: `After ${n} steps the total is ${n} × ${m} = ${before}. A running mean of ${m2} after ${n + 1} steps needs a total of ${n + 1} × ${m2} = ${after}, so step ${n + 1} must log ${after} − ${before} = ${signed(value)}. Late in a run, one step moves the running mean very little, so it takes an extreme value to move it at all.`,
-        hints: ["Work out the total so far, and the total you need.", "The new step must make up the difference."],
-        check: `${n + 1} * ${m2} - ${n} * ${m}`,
-      });
+      return number(
+        `After ${n} steps, the running mean of a training log is ${m}. What value must step ${n + 1} log for the running mean to become exactly ${m2}?`,
+        value,
+        {
+          explanation: `After ${n} steps the total is ${n} × ${m} = ${before}. A running mean of ${m2} after ${n + 1} steps needs a total of ${n + 1} × ${m2} = ${after}, so step ${n + 1} must log ${after} − ${before} = ${signed(value)}. Late in a run, one step moves the running mean very little, so it takes an extreme value to move it at all.`,
+          hints: ["Work out the total so far, and the total you need.", "The new step must make up the difference."],
+          check: `${n + 1} * ${m2} - ${n} * ${m}`,
+        },
+      );
     },
   }),
   short({
@@ -343,7 +392,10 @@ const templates: Generator[] = [
         [a, b, c].map(pyFloat).join("\n"),
         {
           explanation: `The first line is the running mean after step ${k}, the mean of [${xs.slice(0, k).join(", ")}]: ${pyFloat(a)}. The second is the mean of the other ${n - k} items, [${xs.slice(k).join(", ")}]: ${pyFloat(b)}. The last is the mean of all ${n}, ${pyFloat(c)}, which lies between the two, nearer the part with more items.`,
-          hints: [`${name}[:k] is the first k items and ${name}[k:] is the rest.`, "Each line divides a sum by a count, and / always gives a float."],
+          hints: [
+            `${name}[:k] is the first k items and ${name}[k:] is the rest.`,
+            "Each line divides a sum by a count, and / always gives a float.",
+          ],
         },
       );
     },
@@ -368,7 +420,10 @@ const templates: Generator[] = [
           tests: `def test_running_mean():\n    expect_close(${result}, ${sum} / ${k})\n\n\ndef test_list_unchanged():\n    expect_equal(${name}, ${items})\n\n\ndef test_printed():\n    expect_equal(output(), "${pyFloat(sum / k)}\\n")\n`,
         },
         `${name} = ${items}\n${result} = sum(${name}[:${k}]) / ${k}\nprint(${result})\n`,
-        ["The running mean after step k is the mean of the first k items.", "A slice from the start can keep just those items."],
+        [
+          "The running mean after step k is the mean of the first k items.",
+          "A slice from the start can keep just those items.",
+        ],
       );
     },
   }),
@@ -395,7 +450,10 @@ const templates: Generator[] = [
         `${name} = ${items}\nsmooth = sum(${name}[:${k}]) / ${k}\nprint(smooth)\n`,
         wrongCount
           ? ["How many items are in the slice?", "Divide by that count, not by the length of the whole list."]
-          : [`The first ${k} steps are the items at indexes 0 to ${k - 1}.`, "A slice stops just before its end index. Count how many items this one keeps."],
+          : [
+              `The first ${k} steps are the items at indexes 0 to ${k - 1}.`,
+              "A slice stops just before its end index. Count how many items this one keeps.",
+            ],
       );
     },
   }),

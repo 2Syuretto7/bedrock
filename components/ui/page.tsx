@@ -35,15 +35,7 @@ export function PageHeader({
  * What will appear here and when, as Axiom says it: plain, left-aligned
  * text under a hairline, never a boxed or centred tile.
  */
-export function EmptyState({
-  label,
-  title,
-  children,
-}: {
-  label: string;
-  title: string;
-  children?: ReactNode;
-}) {
+export function EmptyState({ label, title, children }: { label: string; title: string; children?: ReactNode }) {
   return (
     <div className="max-w-measure border-t border-hairline pt-8" data-testid="empty-state">
       <Eyebrow>{label}</Eyebrow>

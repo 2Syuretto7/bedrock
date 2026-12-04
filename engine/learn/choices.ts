@@ -62,7 +62,8 @@ function asAnswer(key: TypedKey, text: string): Answer {
  */
 export function isWrong(key: TypedKey, text: string, asWritten = false): boolean {
   if (text.trim() === "") return false;
-  const plain: TypedKey = key.kind === "expression" && !asWritten ? { kind: "expression", expected: key.expected } : key;
+  const plain: TypedKey =
+    key.kind === "expression" && !asWritten ? { kind: "expression", expected: key.expected } : key;
   try {
     return !checkAnswer(plain, asAnswer(key, text)).correct && answerable(key, text);
   } catch {
@@ -74,7 +75,10 @@ export function isWrong(key: TypedKey, text: string, asWritten = false): boolean
 function answerable(key: TypedKey, text: string): boolean {
   if (key.kind === "number") return Number.isFinite(Number(text));
   if (key.kind === "expression") {
-    const message = checkAnswer({ kind: "expression", expected: key.expected }, { kind: "expression", latex: text }).message;
+    const message = checkAnswer(
+      { kind: "expression", expected: key.expected },
+      { kind: "expression", latex: text },
+    ).message;
     return !/could not read|not a formula|write a formula/i.test(message);
   }
   return true;
@@ -92,11 +96,21 @@ export function optionText(kind: TypedKey["kind"], text: string): string {
 const PYTHON_NAME = /^(\w+Error|True|False|None)$/;
 
 /** The errors a beginner's program stops with, each a near miss for the others. */
-const ERRORS = ["NameError", "TypeError", "ValueError", "ZeroDivisionError", "IndexError", "SyntaxError", "KeyError", "AttributeError"];
+const ERRORS = [
+  "NameError",
+  "TypeError",
+  "ValueError",
+  "ZeroDivisionError",
+  "IndexError",
+  "SyntaxError",
+  "KeyError",
+  "AttributeError",
+];
 
 function wordMisses(word: string): string[] {
   if (/Error$/.test(word)) return ERRORS.filter((e) => e !== word);
-  if (word === "True" || word === "False") return [word === "True" ? "False" : "True", "None", "TypeError", "ValueError"];
+  if (word === "True" || word === "False")
+    return [word === "True" ? "False" : "True", "None", "TypeError", "ValueError"];
   return [];
 }
 
@@ -181,7 +195,10 @@ function textMisses(line: string): string[] {
     const at = word.index;
     out.push(line.slice(0, at) + `'${word[0]}'` + line.slice(at + word[0].length));
     out.push(line.slice(0, at) + `"${word[0]}"` + line.slice(at + word[0].length));
-    const flipped = word[0][0] === word[0][0].toUpperCase() ? word[0][0].toLowerCase() + word[0].slice(1) : word[0][0].toUpperCase() + word[0].slice(1);
+    const flipped =
+      word[0][0] === word[0][0].toUpperCase()
+        ? word[0][0].toLowerCase() + word[0].slice(1)
+        : word[0][0].toUpperCase() + word[0].slice(1);
     out.push(line.slice(0, at) + flipped + line.slice(at + word[0].length));
   }
   if (/["']/.test(line)) {
@@ -240,7 +257,8 @@ function expressionMisses(latex: string): string[] {
   if (frac) out.push(latex.replace(frac[0], `\\frac{${frac[2]}}{${frac[1]}}`));
   out.push(latex.startsWith("-") ? latex.slice(1) : `-${latex}`);
   const sign = /(?<=.)([+-])/.exec(latex);
-  if (sign?.index !== undefined) out.push(latex.slice(0, sign.index) + (sign[1] === "+" ? "-" : "+") + latex.slice(sign.index + 1));
+  if (sign?.index !== undefined)
+    out.push(latex.slice(0, sign.index) + (sign[1] === "+" ? "-" : "+") + latex.slice(sign.index + 1));
   // A plain number, such as 1 from cancelling: the near misses of a number too.
   if (/^-?\d+(\.\d+)?$/.test(latex)) out.push(...numberMisses(Number(latex)));
   return out;
@@ -287,14 +305,17 @@ export function wrongAnswers(item: QuickItem, rng: Rng): string[] {
   return picked;
 }
 
-const normal = (key: TypedKey, text: string) => (key.kind === "output" ? normaliseOutput(text) : text.trim().replace(/\s+/g, ""));
+const normal = (key: TypedKey, text: string) =>
+  key.kind === "output" ? normaliseOutput(text) : text.trim().replace(/\s+/g, "");
 
 /** An instruction about typing the answer, which a choice has no need of: "Type every line it prints, in order." */
 const TYPING = /^\s*Type\b[^.?!]*[.?!]?\s*$/;
 
 /** The prompt with any instruction on typing the answer taken out. */
 export function chooseNotType(prompt: string): string {
-  return prompt.replace(/\s*\bType (?:it|the [^.?!]*|every [^.?!]*|an empty [^.?!]*|each [^.?!]*|one [^.?!]*)[.?!]/g, "").trim();
+  return prompt
+    .replace(/\s*\bType (?:it|the [^.?!]*|every [^.?!]*|an empty [^.?!]*|each [^.?!]*|one [^.?!]*)[.?!]/g, "")
+    .trim();
 }
 
 /**

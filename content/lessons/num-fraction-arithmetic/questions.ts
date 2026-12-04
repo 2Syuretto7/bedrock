@@ -40,10 +40,12 @@ export const questions = [
     difficulty: 0,
     slot: "fa-wrong",
     version: "2",
-    prompt: "A student writes $\\tfrac{1}{2} + \\tfrac{1}{3} = \\tfrac{2}{5}$. You can see it is wrong without working out the sum: the answer is less than $\\tfrac{1}{2}$, one of the fractions being added. How much less than $\\tfrac{1}{2}$ is it?",
+    prompt:
+      "A student writes $\\tfrac{1}{2} + \\tfrac{1}{3} = \\tfrac{2}{5}$. You can see it is wrong without working out the sum: the answer is less than $\\tfrac{1}{2}$, one of the fractions being added. How much less than $\\tfrac{1}{2}$ is it?",
     question: { kind: "expression" },
     key: { kind: "expression", expected: "\\frac{1}{10}", form: "fraction" },
-    explanation: "1/2 − 2/5 = 5/10 − 4/10 = 1/10. So the student's answer is 1/10 less than 1/2, but adding a positive amount to 1/2 must give more than 1/2, so it cannot be right. Adding tops and bottoms adds pieces of different sizes. The right sum is 3/6 + 2/6 = 5/6.",
+    explanation:
+      "1/2 − 2/5 = 5/10 − 4/10 = 1/10. So the student's answer is 1/10 less than 1/2, but adding a positive amount to 1/2 must give more than 1/2, so it cannot be right. Adding tops and bottoms adds pieces of different sizes. The right sum is 3/6 + 2/6 = 5/6.",
     hints: ["Rename 1/2 and 2/5 over 10.", "What must happen to 1/2 when you add something positive to it?"],
   }),
   written({
@@ -84,7 +86,8 @@ export const questions = [
     question: { kind: "expression" },
     key: { kind: "expression", expected: "\\frac{1}{6}", form: "fraction" },
     wrong: ["\\frac{32}{27}", "\\frac{7}{17}", "\\frac{1}{3}"],
-    explanation: "Multiply straight across: 4 × 3 over 9 × 8 is 12/72, which is 1/6. Cancelling first is quicker: 4 with 8 leaves 1/2, and 3 with 9 leaves 1/3, so 1/3 × 1/2 = 1/6.",
+    explanation:
+      "Multiply straight across: 4 × 3 over 9 × 8 is 12/72, which is 1/6. Cancelling first is quicker: 4 with 8 leaves 1/2, and 3 with 9 leaves 1/3, so 1/3 × 1/2 = 1/6.",
     hints: ["Cancel 4 with 8, and 3 with 9.", "Then multiply what is left straight across."],
   }),
   written({
@@ -125,7 +128,8 @@ export const questions = [
     prompt: "A lab has 6 litres of a solution. How many bottles of $\\tfrac{3}{8}$ of a litre can it fill?",
     question: { kind: "number" },
     key: { kind: "number", value: 16 },
-    explanation: "How many 3/8 are there in 6 is 6 ÷ 3/8 = 6 × 8/3 = 48/3 = 16. Check: 16 bottles of 3/8 litre hold 48/8 = 6 litres.",
+    explanation:
+      "How many 3/8 are there in 6 is 6 ÷ 3/8 = 6 × 8/3 = 48/3 = 16. Check: 16 bottles of 3/8 litre hold 48/8 = 6 litres.",
     hints: ["How many 3/8 are there in 6?", "6 ÷ 3/8 = 6 × 8/3."],
   }),
   written({
@@ -151,7 +155,8 @@ print(2 / 3 + 3 / 4)
 6/5
 1.4166666666666665`,
     },
-    explanation: "Fractions give the exact answers you found by hand. With floats, 2/3 and 3/4 become decimals first, and 2/3 is rounded, so the sum is a float near 1.41666..., with its last digit off.",
+    explanation:
+      "Fractions give the exact answers you found by hand. With floats, 2/3 and 3/4 become decimals first, and 2/3 is rounded, so the sum is a float near 1.41666..., with its last digit off.",
     hints: ["The first two lines are the sums you worked out by hand.", "The last line works with floats."],
   }),
   written({
@@ -170,7 +175,8 @@ print(2 / 3 + 3 / 4)
           },
           {
             criterion: "justified",
-            guide: "Justifies each renaming by equivalent fractions, multiplying top and bottom by the same number that is not 0, and the sum by the rule for fractions with the same denominator.",
+            guide:
+              "Justifies each renaming by equivalent fractions, multiplying top and bottom by the same number that is not 0, and the sum by the rule for fractions with the same denominator.",
           },
           {
             criterion: "conclusion",
@@ -234,7 +240,8 @@ print(2 / 3 + 3 / 4)
           },
           {
             criterion: "justified",
-            guide: "Shows that $\\frac{d}{c}$ is more than 1 because $d > c$, and that multiplying a positive number by more than 1 makes it bigger, for example by writing $x \\times \\frac{d}{c} = x + x \\times \\frac{d - c}{c}$.",
+            guide:
+              "Shows that $\\frac{d}{c}$ is more than 1 because $d > c$, and that multiplying a positive number by more than 1 makes it bigger, for example by writing $x \\times \\frac{d}{c} = x + x \\times \\frac{d - c}{c}$.",
           },
           {
             criterion: "conclusion",
@@ -262,14 +269,16 @@ print(2 / 3 + 3 / 4)
           },
           {
             label: "one example",
-            answer: "$6 \\div \\frac{1}{2} = 12$, which is bigger than 6.\nSo dividing by a fraction less than 1 makes a number bigger.",
+            answer:
+              "$6 \\div \\frac{1}{2} = 12$, which is bigger than 6.\nSo dividing by a fraction less than 1 makes a number bigger.",
             scores: { strategy: 0, justified: 0, conclusion: 0 },
             failsAt: 2,
             failure: "quantifier-slip",
           },
           {
             label: "multiplying always makes bigger",
-            answer: "$x \\div \\frac{c}{d} = x \\times \\frac{d}{c}$.\nMultiplying makes numbers bigger, so this is bigger than $x$.",
+            answer:
+              "$x \\div \\frac{c}{d} = x \\times \\frac{d}{c}$.\nMultiplying makes numbers bigger, so this is bigger than $x$.",
             scores: { strategy: 2, justified: 0, conclusion: 1 },
             failsAt: 2,
             failure: "non-sequitur",
@@ -295,11 +304,13 @@ print(2 / 3 + 3 / 4)
         rubric: [
           {
             criterion: "strategy",
-            guide: "Puts both sides over the denominator $q$, $\\tfrac{p}{q} \\times x = \\tfrac{px}{q}$ and $x = \\tfrac{qx}{q}$, or compares $\\tfrac{p}{q}$ with $1 = \\tfrac{q}{q}$.",
+            guide:
+              "Puts both sides over the denominator $q$, $\\tfrac{p}{q} \\times x = \\tfrac{px}{q}$ and $x = \\tfrac{qx}{q}$, or compares $\\tfrac{p}{q}$ with $1 = \\tfrac{q}{q}$.",
           },
           {
             criterion: "justified",
-            guide: "Uses $p < q$ and $x > 0$ to get $px < qx$, and that dividing both by the positive number $q$ keeps the order.",
+            guide:
+              "Uses $p < q$ and $x > 0$ to get $px < qx$, and that dividing both by the positive number $q$ keeps the order.",
           },
           {
             criterion: "conclusion",
@@ -332,7 +343,8 @@ print(2 / 3 + 3 / 4)
           },
           {
             label: "one example",
-            answer: "$\\tfrac{1}{2} \\times 10 = 5$, which is less than 10.\nSo a proper fraction always makes an amount smaller.",
+            answer:
+              "$\\tfrac{1}{2} \\times 10 = 5$, which is less than 10.\nSo a proper fraction always makes an amount smaller.",
             scores: { strategy: 0, justified: 0, conclusion: 1 },
             failsAt: 2,
             failure: "quantifier-slip",

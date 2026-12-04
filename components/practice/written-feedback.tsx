@@ -84,7 +84,9 @@ export function WrittenFeedback({
           })}
         </ol>
         {!failing && !correct ? (
-          <p className="text-small text-ink-secondary">No single line fails, but the rubric below shows what is still missing.</p>
+          <p className="text-small text-ink-secondary">
+            No single line fails, but the rubric below shows what is still missing.
+          </p>
         ) : null}
       </section>
 

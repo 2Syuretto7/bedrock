@@ -29,7 +29,9 @@ const templates: Generator[] = [
       }
       const whole = rng.pick([20, 25, 40, 50, 80, 200, 250, 400]);
       // Percentages that make a whole number of the whole.
-      const value = rng.pick([5, 10, 15, 20, 30, 35, 40, 45, 55, 60, 65, 70, 80, 85, 90, 95].filter((p) => (whole * p) % 100 === 0));
+      const value = rng.pick(
+        [5, 10, 15, 20, 30, 35, 40, 45, 55, 60, 65, 70, 80, 85, 90, 95].filter((p) => (whole * p) % 100 === 0),
+      );
       const n = (whole * value) / 100;
       return {
         prompt: `${n} out of ${whole} is what percentage?`,
@@ -61,7 +63,10 @@ const templates: Generator[] = [
           question: { kind: "number" },
           key: { kind: "number", value: after },
           explanation: `${up ? "A rise" : "A fall"} of ${percent}% multiplies the price by ${multiplier}: ₹${commas(original)} × ${multiplier} = ₹${commas(after)}.`,
-          hints: [`What single number do you multiply by for a ${percent}% ${up ? "rise" : "fall"}?`, `It is 1 ${up ? "+" : "−"} ${percent / 100}.`],
+          hints: [
+            `What single number do you multiply by for a ${percent}% ${up ? "rise" : "fall"}?`,
+            `It is 1 ${up ? "+" : "−"} ${percent / 100}.`,
+          ],
           check: `${original} * (100 ${up ? "+" : "-"} ${percent}) / 100`,
         };
       }
@@ -95,7 +100,10 @@ const templates: Generator[] = [
         question: { kind: "number" },
         key: { kind: "number", value: exact, tolerance: 0.5 },
         explanation: `Each year multiplies the amount by ${factor}, so after ${years} years it is ₹${commas(start)} × ${factor}^${years}, about ₹${commas(Math.round(exact))}. Adding ${percent}% of the starting amount each year would be wrong: each year's ${percent}% is of the amount at that time.`,
-        hints: [`Each year multiplies the amount by ${factor}.`, `Multiply by ${factor} once for each of the ${years} years, which is multiplying by ${factor}^${years}.`],
+        hints: [
+          `Each year multiplies the amount by ${factor}.`,
+          `Multiply by ${factor} once for each of the ${years} years, which is multiplying by ${factor}^${years}.`,
+        ],
         check: `${start} * ${factor} ** ${years}`,
       };
     },
@@ -104,7 +112,10 @@ const templates: Generator[] = [
 
 const FRACTION = '__import__("fractions").Fraction';
 /** A number key that accepts an answer rounded as the prompt asks. */
-const within = (item: QuickItem, value: number, tolerance: number): QuickItem => ({ ...item, key: { kind: "number", value, tolerance } });
+const within = (item: QuickItem, value: number, tolerance: number): QuickItem => ({
+  ...item,
+  key: { kind: "number", value, tolerance },
+});
 /** True when x sits exactly halfway at `places` decimal places, where Python and JavaScript round differently. */
 const tie = (x: number, places: number) => {
   const scaled = Math.abs(x) * 10 ** places;
@@ -123,8 +134,18 @@ const CHANGING = [
   { what: "A model's response time goes", before: "", after: " ms" },
   { what: "A dataset goes", before: "", after: " examples" },
 ] as const;
-const RATES = ["A model's accuracy", "The share of visits from phones", "A town's literacy rate", "A loan's interest rate"];
-const GROWING = ["the compute used to train the largest models", "an app's user count", "a city's population", "a company's sales"];
+const RATES = [
+  "A model's accuracy",
+  "The share of visits from phones",
+  "A town's literacy rate",
+  "A loan's interest rate",
+];
+const GROWING = [
+  "the compute used to train the largest models",
+  "an app's user count",
+  "a city's population",
+  "a company's sales",
+];
 
 const more: Generator[] = [
   // Percentages.
@@ -139,11 +160,16 @@ const more: Generator[] = [
       while (p % 100 === 0) p = rng.int(1, 160);
       const [top, bottom] = tenths ? [p * 10, 1000] : [p, 100];
       const g = gcd(top, bottom);
-      const start = tenths ? `${p}% is ${p}/100, and multiplying top and bottom by 10 clears the decimal: ${top}/1000.` : `${p}% means ${p} out of 100: ${p}/100.`;
+      const start = tenths
+        ? `${p}% is ${p}/100, and multiplying top and bottom by 10 clears the decimal: ${top}/1000.`
+        : `${p}% means ${p} out of 100: ${p}/100.`;
       return expression(`Write ${p}% as a fraction in its simplest form.`, texFraction(top, bottom), {
         form: "fraction",
         explanation: `${start} ${g === 1 ? "That is already in its simplest form." : `Dividing top and bottom by their gcd, ${g}, gives ${plainFraction(top, bottom)}.`}`,
-        hints: ["Per cent means out of a hundred.", "Divide the top and bottom by the largest number that divides both."],
+        hints: [
+          "Per cent means out of a hundred.",
+          "Divide the top and bottom by the largest number that divides both.",
+        ],
         check: `${FRACTION}(${top}, ${bottom})`,
       });
     },
@@ -175,7 +201,9 @@ const more: Generator[] = [
     make(rng) {
       const base = rng.pick([10, 10, 1]);
       const known = rng.int(3, 99);
-      const p = rng.pick(base === 10 ? [5, 15, 20, 25, 30, 35, 40, 45, 60, 65, 70, 90, 110, 150, 200] : [3, 7, 12, 15, 25, 30, 45, 60]);
+      const p = rng.pick(
+        base === 10 ? [5, 15, 20, 25, 30, 35, 40, 45, 60, 65, 70, 90, 110, 150, 200] : [3, 7, 12, 15, 25, 30, 45, 60],
+      );
       const lots = p / base;
       const value = (known * p) / base;
       return number(`${base}% of a number is ${known}. What is ${p}% of the same number?`, value, {
@@ -201,11 +229,15 @@ const more: Generator[] = [
       }
       const first = (100 * top) / bottom;
       const value = 100 - (100 * top) / bottom - c;
-      return number(`${s.who} spends $\\tfrac{${top}}{${bottom}}$ of ${s.its} ${s.what} on ${s.first} and ${c}% on ${s.second}. What percentage of the ${s.what} is left?`, value, {
-        explanation: `${top}/${bottom} is ${first}%, so ${first}% + ${c}% = ${first + c}% is spent and 100% − ${first + c}% = ${value}% is left.`,
-        hints: ["Turn the fraction into a percentage first.", "The whole is 100%."],
-        check: `100 - 100 * ${top} / ${bottom} - ${c}`,
-      });
+      return number(
+        `${s.who} spends $\\tfrac{${top}}{${bottom}}$ of ${s.its} ${s.what} on ${s.first} and ${c}% on ${s.second}. What percentage of the ${s.what} is left?`,
+        value,
+        {
+          explanation: `${top}/${bottom} is ${first}%, so ${first}% + ${c}% = ${first + c}% is spent and 100% − ${first + c}% = ${value}% is left.`,
+          hints: ["Turn the fraction into a percentage first.", "The whole is 100%."],
+          check: `100 - 100 * ${top} / ${bottom} - ${c}`,
+        },
+      );
     },
   }),
   short({
@@ -222,11 +254,15 @@ const more: Generator[] = [
         ["dataset", "examples are in Hindi", "of the Hindi examples are labelled by hand"],
         ["company", "staff work in engineering", "of the engineers work on the website"],
       ]);
-      return number(`In a ${whole}, ${p}% of the ${part.split(" ")[0]} ${part.split(" ").slice(1).join(" ")}, and ${q}% ${sub}. What percentage of the whole ${whole} is that last group?`, value, {
-        explanation: `The last group is ${q}% of ${p}% of the whole: ${q}/100 × ${p}% = ${value}%. The two percentages are of different wholes, so they cannot be added or subtracted.`,
-        hints: ["The second percentage is of the first group, not of the whole.", `Work out ${q}% of ${p}.`],
-        check: `${p} * ${q} / 100`,
-      });
+      return number(
+        `In a ${whole}, ${p}% of the ${part.split(" ")[0]} ${part.split(" ").slice(1).join(" ")}, and ${q}% ${sub}. What percentage of the whole ${whole} is that last group?`,
+        value,
+        {
+          explanation: `The last group is ${q}% of ${p}% of the whole: ${q}/100 × ${p}% = ${value}%. The two percentages are of different wholes, so they cannot be added or subtracted.`,
+          hints: ["The second percentage is of the first group, not of the whole.", `Work out ${q}% of ${p}.`],
+          check: `${p} * ${q} / 100`,
+        },
+      );
     },
   }),
   short({
@@ -241,7 +277,10 @@ const more: Generator[] = [
       const [prompt, unit] = rng.pick([
         [`In a survey, ${commas(part)} people, ${p}% of everyone asked, said yes. How many people were asked?`, ""],
         [`A team has spent ₹${commas(part)}, which is ${p}% of its budget. What is the whole budget, in rupees?`, "₹"],
-        [`A model answered ${commas(part)} questions wrongly, ${p}% of a test. How many questions are in the test?`, ""],
+        [
+          `A model answered ${commas(part)} questions wrongly, ${p}% of a test. How many questions are in the test?`,
+          "",
+        ],
         [`A download is ${p}% done after ${commas(part)} MB. How many MB is the whole file?`, ""],
       ]);
       return number(prompt, whole, {
@@ -276,17 +315,23 @@ const more: Generator[] = [
     slot: "pc-change",
     make(rng) {
       const up = rng.next() < 0.5;
-      const p = rng.pick(up ? [5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 120, 150] : [5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 80]);
+      const p = rng.pick(
+        up ? [5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 120, 150] : [5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 80],
+      );
       const old = 20 * rng.int(2, 60);
       const now = (old * (100 + (up ? p : -p))) / 100;
       const c = rng.pick(CHANGING);
       const show = (n: number) => `${c.before}${commas(n)}${c.after}`;
       const change = Math.abs(now - old);
-      return number(`${c.what} from ${show(old)} to ${show(now)}. What is the percentage ${up ? "increase" : "decrease"}?`, p, {
-        explanation: `The change is ${show(change)}. As a percentage of the starting value, that is ${commas(change)} ÷ ${commas(old)} × 100 = ${p}%.`,
-        hints: ["Find the change first.", "Divide the change by the starting value, not the new one."],
-        check: `100 * abs(${now} - ${old}) / ${old}`,
-      });
+      return number(
+        `${c.what} from ${show(old)} to ${show(now)}. What is the percentage ${up ? "increase" : "decrease"}?`,
+        p,
+        {
+          explanation: `The change is ${show(change)}. As a percentage of the starting value, that is ${commas(change)} ÷ ${commas(old)} × 100 = ${p}%.`,
+          hints: ["Find the change first.", "Divide the change by the starting value, not the new one."],
+          check: `100 * abs(${now} - ${old}) / ${old}`,
+        },
+      );
     },
   }),
   quick({
@@ -303,11 +348,15 @@ const more: Generator[] = [
             ? rng.pick([0.5, 1.5, 2.5, 7.5, 12.5, 17.5, 22.5])
             : rng.int(1, 95);
       const value = (100 + (up ? p : -p)) / 100;
-      return number(`What single number do you multiply by to ${up ? "increase" : "decrease"} an amount by ${p}%?`, value, {
-        explanation: `The new amount is 100% ${up ? "+" : "−"} ${p}% = ${100 + (up ? p : -p)}% of the old one, and ${100 + (up ? p : -p)}% is ${value}.`,
-        hints: ["Write the new amount as a percentage of the old one.", "Then turn that percentage into a decimal."],
-        check: `(100 ${up ? "+" : "-"} ${p}) / 100`,
-      });
+      return number(
+        `What single number do you multiply by to ${up ? "increase" : "decrease"} an amount by ${p}%?`,
+        value,
+        {
+          explanation: `The new amount is 100% ${up ? "+" : "−"} ${p}% = ${100 + (up ? p : -p)}% of the old one, and ${100 + (up ? p : -p)}% is ${value}.`,
+          hints: ["Write the new amount as a percentage of the old one.", "Then turn that percentage into a decimal."],
+          check: `(100 ${up ? "+" : "-"} ${p}) / 100`,
+        },
+      );
     },
   }),
   quick({
@@ -319,11 +368,15 @@ const more: Generator[] = [
       while (hundredths === 100) hundredths = rng.int(1, 300);
       const m = hundredths / 100;
       const value = hundredths - 100;
-      return number(`Multiplying an amount by ${m} changes it by what percentage? Give a decrease as a negative number.`, value, {
-        explanation: `Multiplying by ${m} leaves ${hundredths}% of the amount, which is ${Math.abs(value)}% ${value > 0 ? "more" : "less"} than the 100% it started at, so the change is ${signed(value)}%.`,
-        hints: ["Write the multiplier as a percentage of the amount.", "Compare it with 100%."],
-        check: `${m} * 100 - 100`,
-      });
+      return number(
+        `Multiplying an amount by ${m} changes it by what percentage? Give a decrease as a negative number.`,
+        value,
+        {
+          explanation: `Multiplying by ${m} leaves ${hundredths}% of the amount, which is ${Math.abs(value)}% ${value > 0 ? "more" : "less"} than the 100% it started at, so the change is ${signed(value)}%.`,
+          hints: ["Write the multiplier as a percentage of the amount.", "Compare it with 100%."],
+          check: `${m} * 100 - 100`,
+        },
+      );
     },
   }),
   quick({
@@ -368,20 +421,34 @@ const more: Generator[] = [
         const p = rng.pick([5, 10, 15, 20, 25, 30, 40, 50]);
         const original = 20 * rng.int(5, 200);
         const paid = (original * (100 - p)) / 100;
-        return number(`After a ${p}% discount you pay ₹${commas(paid)}. How many rupees did the discount save you?`, original - paid, {
-          explanation: `₹${commas(paid)} is ${100 - p}% of the old price, so the old price was ₹${commas(paid)} ÷ ${(100 - p) / 100} = ₹${commas(original)}, and you saved ₹${commas(original - paid)}. Taking ${p}% of ₹${commas(paid)} would be wrong, because the discount was ${p}% of the old price.`,
-          hints: ["The price you pay is what percentage of the old price?", "Find the old price first, then subtract."],
-          check: `${paid} * 100 / (100 - ${p}) - ${paid}`,
-        });
+        return number(
+          `After a ${p}% discount you pay ₹${commas(paid)}. How many rupees did the discount save you?`,
+          original - paid,
+          {
+            explanation: `₹${commas(paid)} is ${100 - p}% of the old price, so the old price was ₹${commas(paid)} ÷ ${(100 - p) / 100} = ₹${commas(original)}, and you saved ₹${commas(original - paid)}. Taking ${p}% of ₹${commas(paid)} would be wrong, because the discount was ${p}% of the old price.`,
+            hints: [
+              "The price you pay is what percentage of the old price?",
+              "Find the old price first, then subtract.",
+            ],
+            check: `${paid} * 100 / (100 - ${p}) - ${paid}`,
+          },
+        );
       }
       const g = rng.pick([5, 12, 18, 28]);
       const base = 100 * rng.int(1, 150);
       const total = (base * (100 + g)) / 100;
-      return number(`A bill of ₹${commas(total)} includes ${g}% GST on the price. How many rupees of the bill are GST?`, total - base, {
-        explanation: `The bill is ${100 + g}% of the price before GST, so that price was ₹${commas(total)} ÷ ${(100 + g) / 100} = ₹${commas(base)}, and the GST is ₹${commas(total - base)}. Taking ${g}% of the bill would be wrong, because GST is ${g}% of the price before it.`,
-        hints: ["The bill is what percentage of the price before GST?", "Find the price before GST first, then subtract."],
-        check: `${total} - ${total} * 100 / (100 + ${g})`,
-      });
+      return number(
+        `A bill of ₹${commas(total)} includes ${g}% GST on the price. How many rupees of the bill are GST?`,
+        total - base,
+        {
+          explanation: `The bill is ${100 + g}% of the price before GST, so that price was ₹${commas(total)} ÷ ${(100 + g) / 100} = ₹${commas(base)}, and the GST is ₹${commas(total - base)}. Taking ${g}% of the bill would be wrong, because GST is ${g}% of the price before it.`,
+          hints: [
+            "The bill is what percentage of the price before GST?",
+            "Find the price before GST first, then subtract.",
+          ],
+          check: `${total} - ${total} * 100 / (100 + ${g})`,
+        },
+      );
     },
   }),
   short({
@@ -395,11 +462,18 @@ const more: Generator[] = [
       const overall = ((100 + sp) * (100 + sq)) / 100 - 100;
       const thing = rng.pick(["A price", "A share price", "The number of users", "A town's population"]);
       const move = (n: number) => (n > 0 ? "rises" : "falls");
-      return number(`${thing} ${move(sp)} by ${p}% and then ${move(sq)} by ${q}%. What is the overall percentage change? Give a fall as a negative number.`, overall, {
-        explanation: `The changes multiply by ${(100 + sp) / 100} and then ${(100 + sq) / 100}, which together multiply by ${((100 + sp) * (100 + sq)) / 10000}: a change of ${signed(overall)}%. Adding the two percentages would give ${signed(sp + sq)}%, but the second change is a percentage of the new amount.`,
-        hints: ["Turn each change into a multiplier.", "Multiply the two multipliers, then turn the result back into a percentage change."],
-        check: `(100 ${sp > 0 ? "+" : "-"} ${p}) * (100 ${sq > 0 ? "+" : "-"} ${q}) / 100 - 100`,
-      });
+      return number(
+        `${thing} ${move(sp)} by ${p}% and then ${move(sq)} by ${q}%. What is the overall percentage change? Give a fall as a negative number.`,
+        overall,
+        {
+          explanation: `The changes multiply by ${(100 + sp) / 100} and then ${(100 + sq) / 100}, which together multiply by ${((100 + sp) * (100 + sq)) / 10000}: a change of ${signed(overall)}%. Adding the two percentages would give ${signed(sp + sq)}%, but the second change is a percentage of the new amount.`,
+          hints: [
+            "Turn each change into a multiplier.",
+            "Multiply the two multipliers, then turn the result back into a percentage change.",
+          ],
+          check: `(100 ${sp > 0 ? "+" : "-"} ${p}) * (100 ${sq > 0 ? "+" : "-"} ${q}) / 100 - 100`,
+        },
+      );
     },
   }),
   short({
@@ -443,11 +517,18 @@ const more: Generator[] = [
       const p = rng.pick([2, 4, 5, 6, 8, 10, 12, 15, 20]);
       const after = (x * (100 + p)) / 100;
       const value = (x * (100 + p) * p) / 10_000;
-      return number(`₹${commas(x)} is put in a deposit paying ${p}% a year, compounded each year. How many rupees of interest does it earn in the second year?`, value, {
-        explanation: `After the first year the deposit is ₹${commas(x)} × ${(100 + p) / 100} = ₹${commas(after)}. The second year's interest is ${p}% of that, ₹${commas(value)}: more than the first year's ₹${commas((x * p) / 100)}, because the first year's interest earns interest too.`,
-        hints: ["Work out what the deposit is worth after one year.", "The second year's interest is a percentage of that amount."],
-        check: `${x} * (100 + ${p}) / 100 * ${p} / 100`,
-      });
+      return number(
+        `₹${commas(x)} is put in a deposit paying ${p}% a year, compounded each year. How many rupees of interest does it earn in the second year?`,
+        value,
+        {
+          explanation: `After the first year the deposit is ₹${commas(x)} × ${(100 + p) / 100} = ₹${commas(after)}. The second year's interest is ${p}% of that, ₹${commas(value)}: more than the first year's ₹${commas((x * p) / 100)}, because the first year's interest earns interest too.`,
+          hints: [
+            "Work out what the deposit is worth after one year.",
+            "The second year's interest is a percentage of that amount.",
+          ],
+          check: `${x} * (100 + ${p}) / 100 * ${p} / 100`,
+        },
+      );
     },
   }),
   quick({
@@ -461,7 +542,10 @@ const more: Generator[] = [
       if (rng.next() < 0.5) {
         return number(`Each year, ${thing} is multiplied by ${k}. What percentage increase per year is that?`, p, {
           explanation: `Multiplying by ${k} is multiplying by 1 + ${p / 100}: the old amount plus ${p / 100} of it again. That is a ${p}% increase each year.`,
-          hints: ["Multiplying by k is keeping the old amount and adding k − 1 lots of it.", "Turn the part after the 1 into a percentage."],
+          hints: [
+            "Multiplying by k is keeping the old amount and adding k − 1 lots of it.",
+            "Turn the part after the 1 into a percentage.",
+          ],
           check: `(${k} - 1) * 100`,
         });
       }
@@ -493,11 +577,15 @@ const more: Generator[] = [
         ["A website's monthly visits are", ""],
       ]);
       const show = (n: number) => `${unit}${commas(n)}`;
-      return number(`${what} ${show(x)}, then ${show(y)} a year later, then ${show(z)} the year after. By what percentage does it ${grow ? "grow" : "shrink"} each year?`, p, {
-        explanation: `From ${show(x)} to ${show(y)} is a change of ${show(Math.abs(y - x))}, which is ${p}% of ${show(x)}. The next year agrees: ${show(y)} × ${f / 100} = ${show(z)}.`,
-        hints: ["Compare the first two values.", "Divide the change by the first value."],
-        check: `100 * abs(${y} - ${x}) / ${x}`,
-      });
+      return number(
+        `${what} ${show(x)}, then ${show(y)} a year later, then ${show(z)} the year after. By what percentage does it ${grow ? "grow" : "shrink"} each year?`,
+        p,
+        {
+          explanation: `From ${show(x)} to ${show(y)} is a change of ${show(Math.abs(y - x))}, which is ${p}% of ${show(x)}. The next year agrees: ${show(y)} × ${f / 100} = ${show(z)}.`,
+          hints: ["Compare the first two values.", "Divide the change by the first value."],
+          check: `100 * abs(${y} - ${x}) / ${x}`,
+        },
+      );
     },
   }),
   quick({
@@ -522,7 +610,10 @@ const more: Generator[] = [
       const shown = `${v.toFixed(places)}%`;
       return output(`${first} = ${a}\n${second} = ${b}\nprint(f"{${second} / ${first} - 1:.${places}%}")\n`, shown, {
         explanation: `${second} / ${first} − 1 is the change as a fraction of the old value. The format .${places}% multiplies it by 100, rounds to ${places} decimal place${places === 1 ? "" : "s"} and adds a per cent sign: ${shown}.`,
-        hints: [`${second} / ${first} − 1 is the fractional change.`, `The format .${places}% multiplies by 100 and keeps ${places} decimal place${places === 1 ? "" : "s"}.`],
+        hints: [
+          `${second} / ${first} − 1 is the fractional change.`,
+          `The format .${places}% multiplies by 100 and keeps ${places} decimal place${places === 1 ? "" : "s"}.`,
+        ],
       });
     },
   }),
@@ -547,7 +638,10 @@ const more: Generator[] = [
           value,
           {
             explanation: `Compound interest multiplies by ${(100 + p) / 100} each year, giving ₹${commas(x)} × ${(100 + p) / 100}^${n}, about ₹${commas(Math.round(compound * 100) / 100)}. Simple interest adds ${p}% of ₹${commas(x)}, ₹${commas((x * p) / 100)}, each year, giving ₹${commas(simple)}. The difference is about ₹${commas(Math.round(value))}.`,
-            hints: ["Simple interest adds the same amount every year: a percentage of the starting sum.", "Compound interest multiplies by the same number every year."],
+            hints: [
+              "Simple interest adds the same amount every year: a percentage of the starting sum.",
+              "Compound interest multiplies by the same number every year.",
+            ],
             check: `${x} * ((100 + ${p}) / 100) ** ${n} - ${x} * (1 + ${n} * ${p} / 100)`,
           },
         ),
@@ -579,7 +673,10 @@ const more: Generator[] = [
         : `A machine worth ₹${commas(x)} loses ${p}% of its value each year. After how many whole years is it first worth less than ₹${commas(target)}?`;
       return number(prompt, n, {
         explanation: `Each year multiplies the value by ${f}. After ${n - 1} years it is about ₹${worth(n - 1)}, and after ${n} years about ₹${worth(n)}, the first time it is ${grow ? "above" : "below"} ₹${commas(target)}.`,
-        hints: ["Each year multiplies the value by the same number.", "Keep multiplying, or try powers of that number, until it passes the target."],
+        hints: [
+          "Each year multiplies the value by the same number.",
+          "Keep multiplying, or try powers of that number, until it passes the target.",
+        ],
         check: `next(n for n in range(1, 200) if ${x} * ((100 ${grow ? "+" : "-"} ${p}) / 100) ** n ${grow ? ">" : "<"} ${target})`,
       });
     },
@@ -603,10 +700,17 @@ const more: Generator[] = [
       const rounded = Number(balance.toFixed(2));
       const first = Number.isInteger(rounded) ? `${rounded}.0` : String(rounded);
       const second = `${growth.toFixed(1)}%`;
-      return output(`balance = ${start} * ${f} ** ${n}\nprint(round(balance, 2))\nprint(f"{${f} ** ${n} - 1:.1%}")\n`, `${first}\n${second}`, {
-        explanation: `${f} ** ${n} is the multiplier for ${n} years of ${p}% growth, so balance is what ${start} grows to, and round keeps 2 decimal places: ${first}. Then ${f} ** ${n} − 1 is the total growth as a fraction, and .1% shows it as a percentage to 1 place: ${second}.`,
-        hints: [`${f} ** ${n} multiplies by ${f} once for each of the ${n} years.`, "The format .1% multiplies by 100 and keeps 1 decimal place."],
-      });
+      return output(
+        `balance = ${start} * ${f} ** ${n}\nprint(round(balance, 2))\nprint(f"{${f} ** ${n} - 1:.1%}")\n`,
+        `${first}\n${second}`,
+        {
+          explanation: `${f} ** ${n} is the multiplier for ${n} years of ${p}% growth, so balance is what ${start} grows to, and round keeps 2 decimal places: ${first}. Then ${f} ** ${n} − 1 is the total growth as a fraction, and .1% shows it as a percentage to 1 place: ${second}.`,
+          hints: [
+            `${f} ** ${n} multiplies by ${f} once for each of the ${n} years.`,
+            "The format .1% multiplies by 100 and keeps 1 decimal place.",
+          ],
+        },
+      );
     },
   }),
 ];

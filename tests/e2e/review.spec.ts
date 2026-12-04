@@ -23,7 +23,8 @@ test("the questions open with exactly five review questions, all before the less
   await page.goto(`/lab/${lesson}`);
   // Before they start, the way to start them says so.
   const start = page.getByTestId("start-questions");
-  if ((await start.count()) > 0) await expect(start).toContainText("Five spaced review questions on earlier ideas open them");
+  if ((await start.count()) > 0)
+    await expect(start).toContainText("Five spaced review questions on earlier ideas open them");
 
   const served = await startQuestions(page, lesson);
   const reviews = served.filter((s) => s.slot === null);
@@ -42,8 +43,12 @@ test("the questions open with exactly five review questions, all before the less
   for (const n of [1, 2, 3, 4, 5]) {
     await expect(shown.nth(n - 1).getByRole("heading", { level: 3 })).toHaveText(`Review ${n} of 5`);
   }
-  await expect(page.getByTestId("spaced-review")).toContainText("Five questions on earlier ideas, the ones you are weakest on");
-  const order = await questions(page).evaluateAll((nodes) => nodes.map((node) => (node.hasAttribute("data-review") ? "review" : "own")));
+  await expect(page.getByTestId("spaced-review")).toContainText(
+    "Five questions on earlier ideas, the ones you are weakest on",
+  );
+  const order = await questions(page).evaluateAll((nodes) =>
+    nodes.map((node) => (node.hasAttribute("data-review") ? "review" : "own")),
+  );
   expect(order.slice(0, 5)).toEqual(["review", "review", "review", "review", "review"]);
   expect(order.slice(5)).not.toContain("review");
   await expect(page.getByTestId("practice-note")).toContainText("Five spaced review questions open this lesson");

@@ -39,8 +39,12 @@ export function ClaimForm() {
   if (code === "") {
     return (
       <p className="text-body text-ink-secondary">
-        Open the claim link you were sent. It carries a one-time code that lets you create your
-        passphrase. Already have one? <Link href="/sign-in" className="text-link underline underline-offset-4">Sign in</Link>.
+        Open the claim link you were sent. It carries a one-time code that lets you create your passphrase. Already have
+        one?{" "}
+        <Link href="/sign-in" className="text-link underline underline-offset-4">
+          Sign in
+        </Link>
+        .
       </p>
     );
   }
@@ -49,8 +53,8 @@ export function ClaimForm() {
     <form action={formAction} className="flex flex-col gap-8">
       <input type="hidden" name="code" value={code} />
       <p className="text-body text-ink-secondary">
-        This passphrase is the only way into Bedrock. Bedrock stores only a slow, salted hash of
-        it, so nobody can read it back, including Bedrock.
+        This passphrase is the only way into Bedrock. Bedrock stores only a slow, salted hash of it, so nobody can read
+        it back, including Bedrock.
       </p>
       <PassphraseChooser legend="Your passphrase" />
       {state.error ? (

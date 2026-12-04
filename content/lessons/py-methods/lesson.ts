@@ -11,14 +11,7 @@ export const lesson = defineLesson({
     { id: "py.membership", title: "Testing whether text contains a piece with in" },
   ],
   requires: ["py.indexing", "py.comparisons", "py.strings"],
-  revisits: [
-    "py.slicing",
-    "py.immutability",
-    "py.boolean-logic",
-    "py.imports",
-    "py.conversion",
-    "py.f-strings",
-  ],
+  revisits: ["py.slicing", "py.immutability", "py.boolean-logic", "py.imports", "py.conversion", "py.f-strings"],
   tries: [
     {
       id: "me-try-methods",

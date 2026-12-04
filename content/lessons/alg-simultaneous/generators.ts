@@ -48,11 +48,24 @@ const templates: Generator[] = [
       const answer = ask === "x" ? x : y;
       const given = `y = ${m === 1 ? "" : m === -1 ? "-" : m}x${k === 0 ? "" : ` ${k < 0 ? "-" : "+"} ${Math.abs(k)}`}`;
       const item = number(`Solve $${given}$ and $${side(a, b)} = ${e}$ together. What is $${ask}$?`, answer, {
-        explanation: `Put ${given.slice(4).replace(/-/g, "−")} in place of y in the second equation, in a bracket. That leaves one equation in x, which gives x = ${x}. Then y = ${y}.`.replace(/(-)(\d)/g, "−$2"),
-        hints: ["The first equation says what y is: put it into the second.", ask === "y" ? "Find x first, then y." : "Expand the bracket before collecting."],
-        check: ask === "x" ? `(${e} - ${b}*(${k}))/(${a} + ${b}*(${m}))` : `${m}*(${e} - ${b}*(${k}))/(${a} + ${b}*(${m})) + (${k})`,
+        explanation:
+          `Put ${given.slice(4).replace(/-/g, "−")} in place of y in the second equation, in a bracket. That leaves one equation in x, which gives x = ${x}. Then y = ${y}.`.replace(
+            /(-)(\d)/g,
+            "−$2",
+          ),
+        hints: [
+          "The first equation says what y is: put it into the second.",
+          ask === "y" ? "Find x first, then y." : "Expand the bracket before collecting.",
+        ],
+        check:
+          ask === "x"
+            ? `(${e} - ${b}*(${k}))/(${a} + ${b}*(${m}))`
+            : `${m}*(${e} - ${b}*(${k}))/(${a} + ${b}*(${m})) + (${k})`,
       });
-      return { ...item, wrong: mistakes(String(answer), [String(ask === "x" ? y : x), String(-answer), String(answer + 1), String(e)]) };
+      return {
+        ...item,
+        wrong: mistakes(String(answer), [String(ask === "x" ? y : x), String(-answer), String(answer + 1), String(e)]),
+      };
     },
   }),
   quick({
@@ -62,12 +75,24 @@ const templates: Generator[] = [
     seconds: 40,
     difficulty: -0.5,
     make(rng) {
-      const { x, y, a, b, c, d, e, f } = pair(rng, () => [rng.int(1, 5), rng.int(1, 4), rng.int(1, 4), nonZero(rng, -4, 5)]);
-      const item = number(`The pair $x = ${x}$, $y = k$ solves both $${side(a, b)} = ${e}$ and $${side(c, d)} = ${f}$. What is $k$?`, y, {
-        explanation: `Put x = ${x} into the first equation: ${a * x} + ${b === 1 ? "" : b}y = ${e}, so y = ${y}. Checking in the second, ${c * x} + ${d * y} = ${f}.`.replace(/\+ (-)/g, "− ").replace(/(-)(\d)/g, "−$2"),
-        hints: [`Put x = ${x} into either equation.`, "Check your value in the other one."],
-        check: `(${e} - ${a}*(${x}))/${b}`,
-      });
+      const { x, y, a, b, c, d, e, f } = pair(rng, () => [
+        rng.int(1, 5),
+        rng.int(1, 4),
+        rng.int(1, 4),
+        nonZero(rng, -4, 5),
+      ]);
+      const item = number(
+        `The pair $x = ${x}$, $y = k$ solves both $${side(a, b)} = ${e}$ and $${side(c, d)} = ${f}$. What is $k$?`,
+        y,
+        {
+          explanation:
+            `Put x = ${x} into the first equation: ${a * x} + ${b === 1 ? "" : b}y = ${e}, so y = ${y}. Checking in the second, ${c * x} + ${d * y} = ${f}.`
+              .replace(/\+ (-)/g, "− ")
+              .replace(/(-)(\d)/g, "−$2"),
+          hints: [`Put x = ${x} into either equation.`, "Check your value in the other one."],
+          check: `(${e} - ${a}*(${x}))/${b}`,
+        },
+      );
       return { ...item, wrong: mistakes(String(y), [String(x), String(-y), String(y + 1), String(e - a * x)]) };
     },
   }),
@@ -79,11 +104,22 @@ const templates: Generator[] = [
     make(rng) {
       const { x, y, a, b, c, d, e, f } = pair(rng, () => [1, rng.int(2, 4), rng.int(2, 5), nonZero(rng, -3, 3)]);
       const ask = rng.pick(["x", "y"] as const);
-      return number(`Solve $${side(a, b)} = ${e}$ and $${side(c, d)} = ${f}$ together. What is $${ask}$?`, ask === "x" ? x : y, {
-        explanation: `Make x the subject of the first equation: x = ${e} − ${b}y. Put that into the second, in a bracket, and solve for y: y = ${y}. Then x = ${x}.`.replace(/(-)(\d)/g, "−$2"),
-        hints: ["The first equation has x on its own: make x its subject.", "Put that into the second equation, in a bracket."],
-        check: ask === "x" ? `(${e}*${d} - ${b}*${f})/(${d} - ${b}*${c})` : `(${f} - ${c}*${e})/(${d} - ${b}*${c})`,
-      });
+      return number(
+        `Solve $${side(a, b)} = ${e}$ and $${side(c, d)} = ${f}$ together. What is $${ask}$?`,
+        ask === "x" ? x : y,
+        {
+          explanation:
+            `Make x the subject of the first equation: x = ${e} − ${b}y. Put that into the second, in a bracket, and solve for y: y = ${y}. Then x = ${x}.`.replace(
+              /(-)(\d)/g,
+              "−$2",
+            ),
+          hints: [
+            "The first equation has x on its own: make x its subject.",
+            "Put that into the second equation, in a bracket.",
+          ],
+          check: ask === "x" ? `(${e}*${d} - ${b}*${f})/(${d} - ${b}*${c})` : `(${f} - ${c}*${e})/(${d} - ${b}*${c})`,
+        },
+      );
     },
   }),
   short({
@@ -103,7 +139,10 @@ const templates: Generator[] = [
             child,
             {
               explanation: `With c for a child's ticket and a for an adult's, a = c + ${more} and ${adults === 1 ? "" : adults}a + ${children === 1 ? "" : children}c = ${total}. Substituting, ${adults}(c + ${more}) + ${children}c = ${total}, so ${adults + children}c = ${total - adults * more} and c = ${child}.`,
-              hints: ["Write one equation for each fact.", "The first fact says what an adult's ticket costs in terms of a child's."],
+              hints: [
+                "Write one equation for each fact.",
+                "The first fact says what an adult's ticket costs in terms of a child's.",
+              ],
               check: `(${total} - ${adults}*${more})/${adults + children}`,
             },
           );
@@ -114,11 +153,20 @@ const templates: Generator[] = [
           const l = w + more;
           const ask = rng.pick(["area", "length", "width"] as const);
           const answer = ask === "area" ? l * w : ask === "length" ? l : w;
-          return number(`A rectangle's perimeter is ${2 * (l + w)} cm, and its length is ${more} cm more than its width. What is its ${ask}, in ${ask === "area" ? "square centimetres" : "centimetres"}?`, answer, {
-            explanation: `With length l and width w, 2l + 2w = ${2 * (l + w)} and l = w + ${more}. Substituting, 4w + ${2 * more} = ${2 * (l + w)}, so w = ${w} and l = ${l}${ask === "area" ? `, and the area is ${l} × ${w} = ${l * w}` : ""}.`,
-            hints: ["Write the two facts as equations in l and w.", `The question asks for the ${ask}.`],
-            check: ask === "area" ? `${l}*${w}` : ask === "length" ? `(${2 * (l + w)} - ${2 * more})/4 + ${more}` : `(${2 * (l + w)} - ${2 * more})/4`,
-          });
+          return number(
+            `A rectangle's perimeter is ${2 * (l + w)} cm, and its length is ${more} cm more than its width. What is its ${ask}, in ${ask === "area" ? "square centimetres" : "centimetres"}?`,
+            answer,
+            {
+              explanation: `With length l and width w, 2l + 2w = ${2 * (l + w)} and l = w + ${more}. Substituting, 4w + ${2 * more} = ${2 * (l + w)}, so w = ${w} and l = ${l}${ask === "area" ? `, and the area is ${l} × ${w} = ${l * w}` : ""}.`,
+              hints: ["Write the two facts as equations in l and w.", `The question asks for the ${ask}.`],
+              check:
+                ask === "area"
+                  ? `${l}*${w}`
+                  : ask === "length"
+                    ? `(${2 * (l + w)} - ${2 * more})/4 + ${more}`
+                    : `(${2 * (l + w)} - ${2 * more})/4`,
+            },
+          );
         },
       ];
       return rng.pick(forms)();
@@ -138,11 +186,26 @@ const templates: Generator[] = [
       const ask = rng.pick(["x", "y"] as const);
       const answer = ask === "x" ? x : y;
       const item = number(`Solve $x + y = ${x + y}$ and $x - y = ${x - y}$ together. What is $${ask}$?`, answer, {
-        explanation: `Adding the equations cancels y: 2x = ${2 * x}, so x = ${x}. Taking the second from the first cancels x: 2y = ${2 * y}, so y = ${y}.`.replace(/(-)(\d)/g, "−$2"),
-        hints: [ask === "x" ? "Adding the equations cancels y." : "Taking one equation from the other cancels x.", "Divide by 2 at the end."],
+        explanation:
+          `Adding the equations cancels y: 2x = ${2 * x}, so x = ${x}. Taking the second from the first cancels x: 2y = ${2 * y}, so y = ${y}.`.replace(
+            /(-)(\d)/g,
+            "−$2",
+          ),
+        hints: [
+          ask === "x" ? "Adding the equations cancels y." : "Taking one equation from the other cancels x.",
+          "Divide by 2 at the end.",
+        ],
         check: ask === "x" ? `(${x + y} + ${x - y})/2` : `(${x + y} - ${x - y})/2`,
       });
-      return { ...item, wrong: mistakes(String(answer), [String(ask === "x" ? y : x), String(2 * answer), String(x + y), String(-answer)]) };
+      return {
+        ...item,
+        wrong: mistakes(String(answer), [
+          String(ask === "x" ? y : x),
+          String(2 * answer),
+          String(x + y),
+          String(-answer),
+        ]),
+      };
     },
   }),
   quick({
@@ -158,11 +221,23 @@ const templates: Generator[] = [
         return [p, shared, q, shared];
       });
       const item = number(`Solve $${side(a, b)} = ${e}$ and $${side(c, d)} = ${f}$ together. What is $x$?`, x, {
-        explanation: `Both contain ${side(0, b)}, so take the second equation from the first: ${a - c}x = ${e - f}, and x = ${x}. Then y = ${y}.`.replace(/(-)(\d)/g, "−$2"),
+        explanation:
+          `Both contain ${side(0, b)}, so take the second equation from the first: ${a - c}x = ${e - f}, and x = ${x}. Then y = ${y}.`.replace(
+            /(-)(\d)/g,
+            "−$2",
+          ),
         hints: ["Which letter has the same number in front of it in both?", "Take one equation from the other."],
         check: `(${e} - ${f})/(${a} - ${c})`,
       });
-      return { ...item, wrong: mistakes(String(x), [String(y), String(-x), String(e - f), String(Math.round(((e + f) / (a + c)) * 100) / 100)]) };
+      return {
+        ...item,
+        wrong: mistakes(String(x), [
+          String(y),
+          String(-x),
+          String(e - f),
+          String(Math.round(((e + f) / (a + c)) * 100) / 100),
+        ]),
+      };
     },
   }),
   short({
@@ -171,13 +246,32 @@ const templates: Generator[] = [
     concept: "alg.elimination",
     slot: "si-scale",
     make(rng) {
-      const { x, y, a, b, c, d, e, f } = pair(rng, () => [rng.int(1, 5), nonZero(rng, -4, 5), rng.int(1, 5), nonZero(rng, -4, 5)]);
+      const { x, y, a, b, c, d, e, f } = pair(rng, () => [
+        rng.int(1, 5),
+        nonZero(rng, -4, 5),
+        rng.int(1, 5),
+        nonZero(rng, -4, 5),
+      ]);
       const ask = rng.pick(["x", "y"] as const);
-      return number(`Solve $${side(a, b)} = ${e}$ and $${side(c, d)} = ${f}$ together. What is $${ask}$?`, ask === "x" ? x : y, {
-        explanation: `Multiply the equations so that one letter has the same number in front of it in both, then add or take away to eliminate it. Here x = ${x} and y = ${y}: check both in each equation.`.replace(/(-)(\d)/g, "−$2"),
-        hints: ["Multiply one equation, or both, so that the numbers in front of x match.", "Then take one from the other, and put the value you find back in."],
-        check: ask === "x" ? `(${e}*${d} - ${b}*${f})/(${a}*${d} - ${b}*${c})` : `(${a}*${f} - ${e}*${c})/(${a}*${d} - ${b}*${c})`,
-      });
+      return number(
+        `Solve $${side(a, b)} = ${e}$ and $${side(c, d)} = ${f}$ together. What is $${ask}$?`,
+        ask === "x" ? x : y,
+        {
+          explanation:
+            `Multiply the equations so that one letter has the same number in front of it in both, then add or take away to eliminate it. Here x = ${x} and y = ${y}: check both in each equation.`.replace(
+              /(-)(\d)/g,
+              "−$2",
+            ),
+          hints: [
+            "Multiply one equation, or both, so that the numbers in front of x match.",
+            "Then take one from the other, and put the value you find back in.",
+          ],
+          check:
+            ask === "x"
+              ? `(${e}*${d} - ${b}*${f})/(${a}*${d} - ${b}*${c})`
+              : `(${a}*${f} - ${e}*${c})/(${a}*${d} - ${b}*${c})`,
+        },
+      );
     },
   }),
   short({
@@ -218,8 +312,13 @@ const templates: Generator[] = [
         askFirst ? p : q,
         {
           explanation: `Both purchases include ${some(b, two)}, so taking the first from the second leaves ${some(c - a, one)} costing ₹${(c - a) * p}: one ${one[0]} costs ₹${p}. Then the first purchase gives one ${two[0]} as ₹${q}.`,
-          hints: ["Write one equation for each purchase.", `Both have the same number of ${two[1]}: take one equation from the other.`],
-          check: askFirst ? `(${c * p + b * q} - ${a * p + b * q})/(${c} - ${a})` : `(${a * p + b * q} - ${a}*${p})/${b}`,
+          hints: [
+            "Write one equation for each purchase.",
+            `Both have the same number of ${two[1]}: take one equation from the other.`,
+          ],
+          check: askFirst
+            ? `(${c * p + b * q} - ${a * p + b * q})/(${c} - ${a})`
+            : `(${a * p + b * q} - ${a}*${p})/${b}`,
         },
       );
     },

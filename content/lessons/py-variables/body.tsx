@@ -1,4 +1,14 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, WideTable } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Picture,
+  WideTable,
+} from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -12,7 +22,11 @@ function TraceTable({ rows }: { rows: [string, string, string][] }) {
         <thead>
           <tr className="border-b border-hairline">
             {["After line", "a", "b"].map((heading) => (
-              <th key={heading} scope="col" className="py-2 pr-4 font-mono text-mono-label font-normal text-ink-faint uppercase">
+              <th
+                key={heading}
+                scope="col"
+                className="py-2 pr-4 font-mono text-mono-label font-normal text-ink-faint uppercase"
+              >
                 {heading}
               </th>
             ))}
@@ -57,10 +71,9 @@ export default function Body() {
         <p>Run it, then change the price and run it again.</p>
       </TryIt>
       <p>
-        The first line makes the name <Code>price</Code> refer to the value 120. After that, wherever{" "}
-        <Code>price</Code> appears, Python uses 120. Names make a program readable, since{" "}
-        <Code>price * quantity</Code> says what it means where <Code>120 * 3</Code> does not, and they let a program
-        keep a value to use later.
+        The first line makes the name <Code>price</Code> refer to the value 120. After that, wherever <Code>price</Code>{" "}
+        appears, Python uses 120. Names make a program readable, since <Code>price * quantity</Code> says what it means
+        where <Code>120 * 3</Code> does not, and they let a program keep a value to use later.
       </p>
       <Definition term="Assignment">
         <p>
@@ -71,9 +84,9 @@ export default function Body() {
       </Definition>
       <Picture>
         <p>
-          Picture a value as a parcel, and a name as a label tied to it. Assignment ties a label onto a parcel. Assigning
-          the same name again unties the label and ties it to a different parcel. The old parcel is not changed; if no
-          label is left on it, Python throws it away.
+          Picture a value as a parcel, and a name as a label tied to it. Assignment ties a label onto a parcel.
+          Assigning the same name again unties the label and ties it to a different parcel. The old parcel is not
+          changed; if no label is left on it, Python throws it away.
         </p>
       </Picture>
 
@@ -148,8 +161,8 @@ y = x - y`}</CodeBlock>
       <Gap>
         <p>
           The most common misreading of assignment is to think it creates a link. After <Code>b = a * 2</Code>, b holds
-          a number, the value <Code>a * 2</Code> had at that moment. It does not remember where the number came from,
-          so changing a afterwards leaves b alone.
+          a number, the value <Code>a * 2</Code> had at that moment. It does not remember where the number came from, so
+          changing a afterwards leaves b alone.
         </p>
       </Gap>
       <Interactive name="A trace">
@@ -166,8 +179,8 @@ y = x - y`}</CodeBlock>
         Names are made of letters, digits and underscores, and must not start with a digit. Capitals count, so{" "}
         <Code>total</Code> and <Code>Total</Code> are different names. A few words, such as <Code>if</Code>,{" "}
         <Code>for</Code> and <Code>class</Code>, are reserved for Python itself. By convention Python names are lower
-        case, with underscores between words: <Code>learning_rate</Code>, <Code>max_steps</Code>. A good name says
-        what the value means, not what kind of value it is.
+        case, with underscores between words: <Code>learning_rate</Code>, <Code>max_steps</Code>. A good name says what
+        the value means, not what kind of value it is.
       </p>
       <Slot id="var-names" />
 
@@ -190,8 +203,8 @@ y = x - y`}</CodeBlock>
         </p>
         <p>
           <strong className="font-medium">Loops.</strong> Every program from now on keeps values in variables and
-          updates them. In a loop, a variable updated on each pass becomes a running total, a counter or a
-          model&apos;s weight being trained.
+          updates them. In a loop, a variable updated on each pass becomes a running total, a counter or a model&apos;s
+          weight being trained.
         </p>
         <p>
           <strong className="font-medium">Lists.</strong> The label picture, a name tied to a value, matters most when

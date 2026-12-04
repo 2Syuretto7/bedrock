@@ -10,5 +10,13 @@ export const lesson = defineLesson({
     { id: "alg.factorise", title: "Factorising: taking out the highest common factor" },
   ],
   requires: ["alg.expressions", "alg.like-terms", "num.laws"],
-  revisits: ["num.gcd", "num.prime-factorisation", "num.negative-multiplication", "num.sign-proof", "num.divisibility", "py.while", "py.tracing"],
+  revisits: [
+    "num.gcd",
+    "num.prime-factorisation",
+    "num.negative-multiplication",
+    "num.sign-proof",
+    "num.divisibility",
+    "py.while",
+    "py.tracing",
+  ],
 });

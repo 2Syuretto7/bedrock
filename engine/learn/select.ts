@@ -27,10 +27,7 @@ export type ItemInfo = {
 const PROOFS: Record<SetPurpose, number> = { lesson: 1, mastery: 1, deepen: 1, recall: 0 };
 
 /** Items per concept in each mode. A lesson set on one idea is five fluency and four reasoning. */
-export function setShape(
-  purpose: SetPurpose,
-  concepts: number,
-): { fluency: number; reasoning: number } {
+export function setShape(purpose: SetPurpose, concepts: number): { fluency: number; reasoning: number } {
   const n = Math.max(1, concepts);
   switch (purpose) {
     case "lesson":
@@ -98,10 +95,7 @@ export function chooseItems<T extends ItemInfo>({
       // Aim where about three in four are answered: just below current ability.
       const attempts = p ? (mode === "fluency" ? p.fluencyAttempts : p.reasoningAttempts) : 0;
       const theta = p ? (mode === "fluency" ? p.fluencyTheta : p.reasoningTheta) : 0;
-      const target =
-        purpose === "lesson" || purpose === "recall" || attempts === 0
-          ? t[mode]
-          : theta - STARTING_MARGIN;
+      const target = purpose === "lesson" || purpose === "recall" || attempts === 0 ? t[mode] : theta - STARTING_MARGIN;
       const ofMode = items.filter((i) => i.mode === mode);
       for (const item of ofMode) if (item.proof) proofs.push({ item, concept: index, target, order: random() });
       const picks: Pick<T>[] = ofMode

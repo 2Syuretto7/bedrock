@@ -300,11 +300,7 @@ export function TutorPanel({
       </p>
       {aside ? <div className="shrink-0 border-b border-hairline px-4 py-3">{aside}</div> : null}
       {/* Focusable, so a long conversation scrolls from the keyboard too. */}
-      <div
-        ref={list}
-        tabIndex={0}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5"
-      >
+      <div ref={list} tabIndex={0} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5">
         {lines === null ? (
           <p className="text-small text-ink-faint">Loading the conversation…</p>
         ) : lines.length === 0 ? (

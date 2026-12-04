@@ -141,7 +141,9 @@ export const aiUsage = pgTable(
   "ai_usage",
   {
     id: bigserial("id", { mode: "number" }).primaryKey(),
-    purpose: text("purpose", { enum: ["grading", "capstone_grading", "tutor", "intent", "leak_check", "variants"] }).notNull(),
+    purpose: text("purpose", {
+      enum: ["grading", "capstone_grading", "tutor", "intent", "leak_check", "variants"],
+    }).notNull(),
     model: text("model").notNull(),
     inputTokens: integer("input_tokens").notNull().default(0),
     outputTokens: integer("output_tokens").notNull().default(0),
@@ -205,7 +207,10 @@ export const conceptState = pgTable("concept_state", {
   reasoningTheta: real("reasoning_theta").notNull().default(0),
   fluencyAttempts: integer("fluency_attempts").notNull().default(0),
   reasoningAttempts: integer("reasoning_attempts").notNull().default(0),
-  recentHints: smallint("recent_hints").array().notNull().default(sql`'{}'::smallint[]`),
+  recentHints: smallint("recent_hints")
+    .array()
+    .notNull()
+    .default(sql`'{}'::smallint[]`),
   stability: real("stability"),
   difficulty: real("difficulty"),
   lastReviewedAt: timestamptz("last_reviewed_at"),
@@ -365,9 +370,13 @@ export const capstoneSubmissions = pgTable(
       .notNull()
       .default("draft"),
     /** The answers by part id. */
-    answers: jsonb("answers").notNull().default(sql`'{}'::jsonb`),
+    answers: jsonb("answers")
+      .notNull()
+      .default(sql`'{}'::jsonb`),
     /** Grades by part as they arrive, then the verdict (lib/capstone/store.ts StoredFeedback). */
-    feedback: jsonb("feedback").notNull().default(sql`'{}'::jsonb`),
+    feedback: jsonb("feedback")
+      .notNull()
+      .default(sql`'{}'::jsonb`),
     createdAt: timestamptz("created_at").notNull().defaultNow(),
     updatedAt: timestamptz("updated_at").notNull().defaultNow(),
     submittedAt: timestamptz("submitted_at"),

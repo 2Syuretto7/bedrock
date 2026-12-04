@@ -103,9 +103,7 @@ export function estimateStrengthBits(passphrase: string): number {
   return bits;
 }
 
-export type StrengthVerdict =
-  | { ok: true; bits: number }
-  | { ok: false; bits: number; reason: string };
+export type StrengthVerdict = { ok: true; bits: number } | { ok: false; bits: number; reason: string };
 
 /** Characters as a person counts them: "é" or "ॐ" is one, not two UTF-16 units. */
 export function passphraseLength(normalised: string): number {

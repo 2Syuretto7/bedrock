@@ -81,8 +81,8 @@ function StrengthGuide({ value }: { value: string }) {
         />
       </div>
       <p className="text-small text-ink-faint">
-        Strength guide: about {bits} bits. The suggested passphrase has about {SUGGESTED_STRENGTH_BITS}.
-        Longer is stronger, but the choice is yours.
+        Strength guide: about {bits} bits. The suggested passphrase has about {SUGGESTED_STRENGTH_BITS}. Longer is
+        stronger, but the choice is yours.
       </p>
     </div>
   );

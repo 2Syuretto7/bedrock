@@ -27,13 +27,40 @@ const templates: Generator[] = [
         [k * b, ""],
       ];
       const answer = tex(right);
-      const item = expression(`Expand $${k === -1 ? "-" : k}${bracket([[a, x], [b, ""]])}$.`, answer, {
-        explanation: `${plain(String(k))} multiplies both terms in the bracket: ${plain(String(k))} × ${a === 1 ? x : `${a}${x}`} = ${plain(tex([[k * a, x]]))} and ${plain(String(k))} × ${b < 0 ? `(${plain(String(b))})` : b} = ${plain(String(k * b))}.`,
-        hints: [`Multiply both terms inside by ${k}.`, "Check the sign of each product."],
-        check: python(right),
-        form: "expanded",
-      });
-      return { ...item, wrong: mistakes(answer, [tex([[k * a, x], [b, ""]]), tex([[k * a, x], [-k * b, ""]]), tex([[-k * a, x], [k * b, ""]]), tex([[k + a, x], [k * b, ""]])]) };
+      const item = expression(
+        `Expand $${k === -1 ? "-" : k}${bracket([
+          [a, x],
+          [b, ""],
+        ])}$.`,
+        answer,
+        {
+          explanation: `${plain(String(k))} multiplies both terms in the bracket: ${plain(String(k))} × ${a === 1 ? x : `${a}${x}`} = ${plain(tex([[k * a, x]]))} and ${plain(String(k))} × ${b < 0 ? `(${plain(String(b))})` : b} = ${plain(String(k * b))}.`,
+          hints: [`Multiply both terms inside by ${k}.`, "Check the sign of each product."],
+          check: python(right),
+          form: "expanded",
+        },
+      );
+      return {
+        ...item,
+        wrong: mistakes(answer, [
+          tex([
+            [k * a, x],
+            [b, ""],
+          ]),
+          tex([
+            [k * a, x],
+            [-k * b, ""],
+          ]),
+          tex([
+            [-k * a, x],
+            [k * b, ""],
+          ]),
+          tex([
+            [k + a, x],
+            [k * b, ""],
+          ]),
+        ]),
+      };
     },
   }),
   quick({
@@ -52,19 +79,44 @@ const templates: Generator[] = [
         [a * b, ""],
       ];
       const answer = tex(right);
-      const item = expression(`Expand and simplify $${bracket([[1, x], [a, ""]])}${bracket([[1, x], [b, ""]])}$.`, answer, {
-        explanation: `Every term times every term: ${x}², then ${plain(tex([[b, x]]))} and ${plain(tex([[a, x]]))}, which make ${plain(tex([[a + b, x]]))}, and ${plain(String(a))} × ${b < 0 ? `(${plain(String(b))})` : b} = ${plain(String(a * b))}.`,
-        hints: ["There are four products.", "The two middle products are like terms."],
-        check: python(right),
-        form: "expanded",
-      });
+      const item = expression(
+        `Expand and simplify $${bracket([
+          [1, x],
+          [a, ""],
+        ])}${bracket([
+          [1, x],
+          [b, ""],
+        ])}$.`,
+        answer,
+        {
+          explanation: `Every term times every term: ${x}², then ${plain(tex([[b, x]]))} and ${plain(tex([[a, x]]))}, which make ${plain(tex([[a + b, x]]))}, and ${plain(String(a))} × ${b < 0 ? `(${plain(String(b))})` : b} = ${plain(String(a * b))}.`,
+          hints: ["There are four products.", "The two middle products are like terms."],
+          check: python(right),
+          form: "expanded",
+        },
+      );
       return {
         ...item,
         wrong: mistakes(answer, [
-          tex([[1, `${x}^2`], [a * b, ""]]),
-          tex([[1, `${x}^2`], [a + b, x], [a + b, ""]]),
-          tex([[1, `${x}^2`], [a * b, x], [a + b, ""]]),
-          tex([[1, `${x}^2`], [a - b, x], [a * b, ""]]),
+          tex([
+            [1, `${x}^2`],
+            [a * b, ""],
+          ]),
+          tex([
+            [1, `${x}^2`],
+            [a + b, x],
+            [a + b, ""],
+          ]),
+          tex([
+            [1, `${x}^2`],
+            [a * b, x],
+            [a + b, ""],
+          ]),
+          tex([
+            [1, `${x}^2`],
+            [a - b, x],
+            [a * b, ""],
+          ]),
         ]),
       };
     },
@@ -87,13 +139,30 @@ const templates: Generator[] = [
         [p * b2 + q2 * a, x],
         [a * b2, ""],
       ];
-      const first = bracket([[p, x], [a, ""]]);
-      return expression(`Expand and simplify $${square ? `${first}^2` : `${first}${bracket([[q2, x], [b2, ""]])}`}$.`, tex(right), {
-        explanation: `${square ? "Write the square as two equal brackets. " : ""}Multiply every term of the first bracket by every term of the second: ${plain(tex([[p * q2, `${x}^2`]]))}, ${plain(tex([[p * b2, x]]))}, ${plain(tex([[q2 * a, x]]))} and ${plain(String(a * b2))}. The middle two are like terms.`,
-        hints: [square ? "A square is a bracket times itself." : "There are four products to find.", "Collect the two middle terms."],
-        check: python(right),
-        form: "expanded",
-      });
+      const first = bracket([
+        [p, x],
+        [a, ""],
+      ]);
+      return expression(
+        `Expand and simplify $${
+          square
+            ? `${first}^2`
+            : `${first}${bracket([
+                [q2, x],
+                [b2, ""],
+              ])}`
+        }$.`,
+        tex(right),
+        {
+          explanation: `${square ? "Write the square as two equal brackets. " : ""}Multiply every term of the first bracket by every term of the second: ${plain(tex([[p * q2, `${x}^2`]]))}, ${plain(tex([[p * b2, x]]))}, ${plain(tex([[q2 * a, x]]))} and ${plain(String(a * b2))}. The middle two are like terms.`,
+          hints: [
+            square ? "A square is a bracket times itself." : "There are four products to find.",
+            "Collect the two middle terms.",
+          ],
+          check: python(right),
+          form: "expanded",
+        },
+      );
     },
   }),
   short({
@@ -112,13 +181,38 @@ const templates: Generator[] = [
         [m + n, x],
         [m * a + n * b, ""],
       ];
-      const second = `${n < 0 ? " - " : " + "}${Math.abs(n) === 1 ? "" : Math.abs(n)}${bracket([[1, x], [b, ""]])}`;
-      return expression(`Expand and simplify $${m}${bracket([[1, x], [a, ""]])}${second}$.`, tex(right), {
-        explanation: `Expand each bracket, with the sign in front of the second one going in with its number: ${plain(texSpaced([[m, x], [m * a, ""]]))} and ${plain(texSpaced([[n, x], [n * b, ""]]))}. Then collect like terms.`,
-        hints: ["Expand each bracket on its own.", n < 0 ? `The second bracket is multiplied by ${plain(String(n))}, sign and all.` : `Collect the ${x} terms and the numbers.`],
-        check: python(right),
-        form: "expanded",
-      });
+      const second = `${n < 0 ? " - " : " + "}${Math.abs(n) === 1 ? "" : Math.abs(n)}${bracket([
+        [1, x],
+        [b, ""],
+      ])}`;
+      return expression(
+        `Expand and simplify $${m}${bracket([
+          [1, x],
+          [a, ""],
+        ])}${second}$.`,
+        tex(right),
+        {
+          explanation: `Expand each bracket, with the sign in front of the second one going in with its number: ${plain(
+            texSpaced([
+              [m, x],
+              [m * a, ""],
+            ]),
+          )} and ${plain(
+            texSpaced([
+              [n, x],
+              [n * b, ""],
+            ]),
+          )}. Then collect like terms.`,
+          hints: [
+            "Expand each bracket on its own.",
+            n < 0
+              ? `The second bracket is multiplied by ${plain(String(n))}, sign and all.`
+              : `Collect the ${x} terms and the numbers.`,
+          ],
+          check: python(right),
+          form: "expanded",
+        },
+      );
     },
   }),
 
@@ -142,13 +236,40 @@ const templates: Generator[] = [
         [b, ""],
       ];
       const answer = tex(inside);
-      const item = expression(`Complete the factorisation $${texSpaced([[k * a, x], [k * b, ""]])} = ${k}(\\ldots)$. What goes inside the bracket?`, answer, {
-        explanation: `Divide each term by ${k}: ${plain(tex([[k * a, x]]))} ÷ ${k} = ${plain(tex([[a, x]]))} and ${plain(String(k * b))} ÷ ${k} = ${plain(String(b))}. Check by expanding: ${k}(${plain(texSpaced(inside))}) gives back the expression.`,
-        hints: [`Divide every term by ${k}.`, "Check by expanding your answer."],
-        check: python(inside),
-        form: "expanded",
-      });
-      return { ...item, wrong: mistakes(answer, [tex([[k * a, x], [b, ""]]), tex([[a, x], [k * b, ""]]), tex([[a, x], [-b, ""]]), tex([[a * k, x], [b * k, ""]])]) };
+      const item = expression(
+        `Complete the factorisation $${texSpaced([
+          [k * a, x],
+          [k * b, ""],
+        ])} = ${k}(\\ldots)$. What goes inside the bracket?`,
+        answer,
+        {
+          explanation: `Divide each term by ${k}: ${plain(tex([[k * a, x]]))} ÷ ${k} = ${plain(tex([[a, x]]))} and ${plain(String(k * b))} ÷ ${k} = ${plain(String(b))}. Check by expanding: ${k}(${plain(texSpaced(inside))}) gives back the expression.`,
+          hints: [`Divide every term by ${k}.`, "Check by expanding your answer."],
+          check: python(inside),
+          form: "expanded",
+        },
+      );
+      return {
+        ...item,
+        wrong: mistakes(answer, [
+          tex([
+            [k * a, x],
+            [b, ""],
+          ]),
+          tex([
+            [a, x],
+            [k * b, ""],
+          ]),
+          tex([
+            [a, x],
+            [-b, ""],
+          ]),
+          tex([
+            [a * k, x],
+            [b * k, ""],
+          ]),
+        ]),
+      };
     },
   }),
   quick({
@@ -166,12 +287,24 @@ const templates: Generator[] = [
       const high = Math.max(p, q);
       const power = (k: number) => (k === 1 ? x : `${x}^${k}`);
       const answer = tex([[g, power(low)]]);
-      const item = expression(`What is the highest common factor of $${tex([[g * m, power(p)]])}$ and $${tex([[g * n, power(q)]])}$?`, answer, {
-        explanation: `The highest common factor of ${g * m} and ${g * n} is ${g}. Both terms contain ${x} at least ${low === 1 ? "once" : `${low} times`}, so the factor is ${plain(answer)}.`,
-        hints: [`Find the highest common factor of ${g * m} and ${g * n}.`, `How many ${x}'s do both terms contain?`],
-        check: `${g}*${x}**${low}`,
-      });
-      return { ...item, wrong: mistakes(answer, [String(g), tex([[g, power(high)]]), tex([[g * Math.min(m, n), power(low)]]), tex([[g * m * n, power(high)]])]).filter((w) => w !== tex([[g, power(low)]])) };
+      const item = expression(
+        `What is the highest common factor of $${tex([[g * m, power(p)]])}$ and $${tex([[g * n, power(q)]])}$?`,
+        answer,
+        {
+          explanation: `The highest common factor of ${g * m} and ${g * n} is ${g}. Both terms contain ${x} at least ${low === 1 ? "once" : `${low} times`}, so the factor is ${plain(answer)}.`,
+          hints: [`Find the highest common factor of ${g * m} and ${g * n}.`, `How many ${x}'s do both terms contain?`],
+          check: `${g}*${x}**${low}`,
+        },
+      );
+      return {
+        ...item,
+        wrong: mistakes(answer, [
+          String(g),
+          tex([[g, power(high)]]),
+          tex([[g * Math.min(m, n), power(low)]]),
+          tex([[g * m * n, power(high)]]),
+        ]).filter((w) => w !== tex([[g, power(low)]])),
+      };
     },
   }),
   short({
@@ -190,7 +323,10 @@ const templates: Generator[] = [
       ];
       const outside = tex([[g, x]]);
       return expression(
-        `Factorise $${texSpaced([[g * a, `${x}^2`], [g * b, x]])}$ fully, as $${outside}(\\ldots)$. What goes inside the bracket?`,
+        `Factorise $${texSpaced([
+          [g * a, `${x}^2`],
+          [g * b, x],
+        ])}$ fully, as $${outside}(\\ldots)$. What goes inside the bracket?`,
         tex(inside),
         {
           explanation: `The highest common factor of the two terms is ${outside}. Divide each term by it, the numbers and the ${x}'s both, and check by expanding.`,
@@ -211,11 +347,15 @@ const templates: Generator[] = [
       const total = rng.pick([100, 1000]);
       const b = rng.int(total === 100 ? 11 : 101, total === 100 ? 89 : 899);
       const c = total - b;
-      return number(`Take out a common factor to work out $${a} \\times ${b} + ${a} \\times ${c}$ without a calculator.`, a * total, {
-        explanation: `Both products contain ${a}, so the sum is ${a} × (${b} + ${c}) = ${a} × ${total} = ${a * total}.`,
-        hints: ["Which number appears in both products?", `What do ${b} and ${c} add to?`],
-        check: `${a}*${b} + ${a}*${c}`,
-      });
+      return number(
+        `Take out a common factor to work out $${a} \\times ${b} + ${a} \\times ${c}$ without a calculator.`,
+        a * total,
+        {
+          explanation: `Both products contain ${a}, so the sum is ${a} × (${b} + ${c}) = ${a} × ${total} = ${a * total}.`,
+          hints: ["Which number appears in both products?", `What do ${b} and ${c} add to?`],
+          check: `${a}*${b} + ${a}*${c}`,
+        },
+      );
     },
   }),
 ];

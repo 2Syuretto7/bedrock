@@ -1,4 +1,15 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Proof, Theorem } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Picture,
+  Proof,
+  Theorem,
+} from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
@@ -31,7 +42,15 @@ function FractionBars() {
             </text>
             <rect x={BAR.x} y={y} width={row.shaded * step} height={BAR.height} className="fill-current text-link" />
             {Array.from({ length: row.parts }, (_, i) => (
-              <rect key={i} x={BAR.x + i * step} y={y} width={step} height={BAR.height} stroke="currentColor" fill="none" />
+              <rect
+                key={i}
+                x={BAR.x + i * step}
+                y={y}
+                width={step}
+                height={BAR.height}
+                stroke="currentColor"
+                fill="none"
+              />
             ))}
           </g>
         );
@@ -46,9 +65,9 @@ export default function Body() {
     <>
       <p>
         Whole numbers count things. Most quantities in the world are not whole, though: half a litre, a quarter of an
-        hour, a 0.1 chance of rain. Every probability you will meet in machine learning is a fraction of certainty,
-        and every rate, from a learning rate to a dropout rate, is a fraction of something. This module is about the
-        numbers in between the whole ones, and it starts with the oldest way of writing them.
+        hour, a 0.1 chance of rain. Every probability you will meet in machine learning is a fraction of certainty, and
+        every rate, from a learning rate to a dropout rate, is a fraction of something. This module is about the numbers
+        in between the whole ones, and it starts with the oldest way of writing them.
       </p>
 
       <h2 className="text-h4">A fraction is a division</h2>
@@ -68,8 +87,8 @@ export default function Body() {
       <p>
         When the numerator is bigger than the denominator, the fraction is more than 1, and division with remainder
         splits it into a whole part and a fraction left over. <Tex>{"\\tfrac{7}{2}"}</Tex> is 3 wholes and{" "}
-        <Tex>{"\\tfrac{1}{2}"}</Tex>, because <Tex>{"7 = 3 \\times 2 + 1"}</Tex>. Written together, as 3 and a half, it is
-        called a <em>mixed number</em>.
+        <Tex>{"\\tfrac{1}{2}"}</Tex>, because <Tex>{"7 = 3 \\times 2 + 1"}</Tex>. Written together, as 3 and a half, it
+        is called a <em>mixed number</em>.
       </p>
       <Slot id="fr-improper" />
 
@@ -100,10 +119,14 @@ export default function Body() {
         and the bottom by the largest number that divides both, which is exactly what the greatest common divisor is.
       </p>
       <Example name="Simplest form">
-        <TexBlock>{"\\frac{48}{180} = \\frac{48 \\div 12}{180 \\div 12} = \\frac{4}{15}, \\quad \\text{because } \\gcd(48, 180) = 12."}</TexBlock>
+        <TexBlock>
+          {
+            "\\frac{48}{180} = \\frac{48 \\div 12}{180 \\div 12} = \\frac{4}{15}, \\quad \\text{because } \\gcd(48, 180) = 12."
+          }
+        </TexBlock>
         <p>
-          You could also simplify in small steps, halving and halving again, then dividing by 3. You arrive at the
-          same place; the gcd just gets there in one step.
+          You could also simplify in small steps, halving and halving again, then dividing by 3. You arrive at the same
+          place; the gcd just gets there in one step.
         </p>
       </Example>
       <Check>
@@ -122,15 +145,15 @@ export default function Body() {
       <h2 className="text-h4">Comparing fractions</h2>
       <p>
         Which is bigger, <Tex>{"\\tfrac{5}{8}"}</Tex> or <Tex>{"\\tfrac{7}{12}"}</Tex>? With the same denominator it
-        would be easy: the pieces are the same size, so compare how many. With different denominators, rename both
-        over a <em>common denominator</em>, a number both denominators divide. The smallest such number keeps the
-        arithmetic small.
+        would be easy: the pieces are the same size, so compare how many. With different denominators, rename both over
+        a <em>common denominator</em>, a number both denominators divide. The smallest such number keeps the arithmetic
+        small.
       </p>
       <Definition term="Lowest common multiple">
         <p>
           The <em>lowest common multiple</em> of a and b, written <Tex>{"\\operatorname{lcm}(a, b)"}</Tex>, is the
-          smallest positive whole number that both a and b divide. In prime factors, it takes every prime at the
-          highest power it has in either number, while the gcd takes the lowest.
+          smallest positive whole number that both a and b divide. In prime factors, it takes every prime at the highest
+          power it has in either number, while the gcd takes the lowest.
         </p>
       </Definition>
       <Theorem name="The gcd and the lcm">
@@ -142,11 +165,11 @@ export default function Body() {
       <Proof>
         <p>
           Take any prime <Tex>{"p"}</Tex>, and say it appears <Tex>{"i"}</Tex> times in <Tex>{"a"}</Tex> and{" "}
-          <Tex>{"j"}</Tex> times in <Tex>{"b"}</Tex>. The gcd takes the smaller of <Tex>{"i"}</Tex> and{" "}
-          <Tex>{"j"}</Tex>, the lcm the larger, and the smaller plus the larger is <Tex>{"i + j"}</Tex>. So{" "}
-          <Tex>{"p"}</Tex> appears <Tex>{"i + j"}</Tex> times in <Tex>{"\\gcd(a, b) \\times \\operatorname{lcm}(a, b)"}</Tex>
-          , exactly as in <Tex>{"a \\times b"}</Tex>. Every prime appears the same number of times in the two products,
-          and a number has only one prime factorisation, so they are the same number.
+          <Tex>{"j"}</Tex> times in <Tex>{"b"}</Tex>. The gcd takes the smaller of <Tex>{"i"}</Tex> and <Tex>{"j"}</Tex>
+          , the lcm the larger, and the smaller plus the larger is <Tex>{"i + j"}</Tex>. So <Tex>{"p"}</Tex> appears{" "}
+          <Tex>{"i + j"}</Tex> times in <Tex>{"\\gcd(a, b) \\times \\operatorname{lcm}(a, b)"}</Tex>, exactly as in{" "}
+          <Tex>{"a \\times b"}</Tex>. Every prime appears the same number of times in the two products, and a number has
+          only one prime factorisation, so they are the same number.
         </p>
       </Proof>
       <Slot id="fr-lcm" />
@@ -171,7 +194,8 @@ export default function Body() {
         <Answer>
           <p>
             <Tex>{"\\tfrac{4}{7}"}</Tex>, just. <Tex>{"4 \\times 9 = 36"}</Tex> and <Tex>{"5 \\times 7 = 35"}</Tex>, so
-            over the common denominator 63 the two are <Tex>{"\\tfrac{36}{63}"}</Tex> and <Tex>{"\\tfrac{35}{63}"}</Tex>.
+            over the common denominator 63 the two are <Tex>{"\\tfrac{36}{63}"}</Tex> and <Tex>{"\\tfrac{35}{63}"}</Tex>
+            .
           </p>
         </Answer>
       </Check>

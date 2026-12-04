@@ -10,5 +10,14 @@ export const lesson = defineLesson({
     { id: "alg.elimination", title: "Solving a pair by elimination, and pairs with no solution or many" },
   ],
   requires: ["alg.linear-equations", "alg.rearrange", "alg.forming-equations"],
-  revisits: ["alg.expand", "alg.like-terms", "alg.inequalities", "num.ratios", "py.nested-loops", "py.loop-counting", "py.search", "py.break-continue"],
+  revisits: [
+    "alg.expand",
+    "alg.like-terms",
+    "alg.inequalities",
+    "num.ratios",
+    "py.nested-loops",
+    "py.loop-counting",
+    "py.search",
+    "py.break-continue",
+  ],
 });

@@ -95,8 +95,18 @@ describe("decideMigration", () => {
   it("never puts a host or URL in the reason", () => {
     const decisions = [
       decideMigration({ vercelEnv: "production", hasDatabase: true, ownFingerprint: production }),
-      decideMigration({ vercelEnv: "preview", hasDatabase: true, ownFingerprint: branch, productionFingerprint: production }),
-      decideMigration({ vercelEnv: "preview", hasDatabase: true, ownFingerprint: production, productionFingerprint: production }),
+      decideMigration({
+        vercelEnv: "preview",
+        hasDatabase: true,
+        ownFingerprint: branch,
+        productionFingerprint: production,
+      }),
+      decideMigration({
+        vercelEnv: "preview",
+        hasDatabase: true,
+        ownFingerprint: production,
+        productionFingerprint: production,
+      }),
     ];
     for (const { reason } of decisions) {
       expect(reason).not.toMatch(/neon\.tech|postgres:|ep-/);

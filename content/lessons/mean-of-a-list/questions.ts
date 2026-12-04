@@ -10,7 +10,8 @@ export const questions = [
     difficulty: -2,
     seconds: 20,
     slot: "mean-share",
-    prompt: "Three friends have 2, 7 and 9 sweets. They pool them and share them out equally. How many sweets does each friend get?",
+    prompt:
+      "Three friends have 2, 7 and 9 sweets. They pool them and share them out equally. How many sweets does each friend get?",
     question: { kind: "number" },
     key: { kind: "number", value: 6 },
     wrong: ["18", "9", "7"],
@@ -65,11 +66,9 @@ export const questions = [
 print(sum(xs) / len(xs))`,
     },
     key: { kind: "choice", correct: 1, options: 4 },
-    explanation: "sum(xs) is 15 and len(xs) is 3. In Python 3, / always gives a float, even when the division is exact, so it prints 5.0.",
-    hints: [
-      "Work out sum(xs) and len(xs) first.",
-      "Think about what kind of number the / operator gives in Python 3.",
-    ],
+    explanation:
+      "sum(xs) is 15 and len(xs) is 3. In Python 3, / always gives a float, even when the division is exact, so it prints 5.0.",
+    hints: ["Work out sum(xs) and len(xs) first.", "Think about what kind of number the / operator gives in Python 3."],
     run: "stdout",
   }),
   written({
@@ -83,7 +82,8 @@ print(sum(xs) / len(xs))`,
     question: { kind: "number" },
     key: { kind: "number", value: 26.5 },
     wrong: ["2.5", "106", "35.3"],
-    explanation: "1 + 2 + 3 + 100 = 106, and 106 ÷ 4 = 26.5. Three of the four numbers are below 4, yet one large value drags the mean far above them.",
+    explanation:
+      "1 + 2 + 3 + 100 = 106, and 106 ÷ 4 = 26.5. Three of the four numbers are below 4, yet one large value drags the mean far above them.",
     hints: ["Add the four numbers.", "Divide by four. The answer need not be a whole number."],
   }),
   written({
@@ -101,7 +101,8 @@ print(sum(xs) / len(xs))`,
 print(sum(xs) / len(xs))`,
     },
     key: { kind: "word", expected: "ZeroDivisionError" },
-    explanation: "sum([]) is 0 and len([]) is 0, and dividing by zero stops Python with ZeroDivisionError. So your mean must check for an empty list before it divides.",
+    explanation:
+      "sum([]) is 0 and len([]) is 0, and dividing by zero stops Python with ZeroDivisionError. So your mean must check for an empty list before it divides.",
     hints: ["What are sum([]) and len([])?"],
     run: "error",
   }),
@@ -111,7 +112,8 @@ print(sum(xs) / len(xs))`,
     mode: "reasoning",
     difficulty: 0,
     slot: "lab-mean",
-    prompt: "Complete `mean(xs)` so that it returns the mean of the numbers in `xs`. If `xs` is empty, raise `ValueError`.",
+    prompt:
+      "Complete `mean(xs)` so that it returns the mean of the numbers in `xs`. If `xs` is empty, raise `ValueError`.",
     question: {
       kind: "code",
       fileName: "mean.py",
@@ -155,7 +157,7 @@ print(mean([2, 4, 9]))
 `,
     hints: [
       "Deal with the empty list first: `not xs` is True exactly when `xs` is empty.",
-      "`raise ValueError(\"...\")` stops the function with that error and your message.",
+      '`raise ValueError("...")` stops the function with that error and your message.',
       "For any other list, the mean is the total divided by the count, and Python has a built-in function for each.",
     ],
   }),
@@ -165,7 +167,8 @@ print(mean([2, 4, 9]))
     mode: "reasoning",
     difficulty: 1,
     slot: "lab-running-mean",
-    prompt: "Complete `running_mean(xs)` so that it returns a new list whose item `i` is the mean of the first `i + 1` numbers. For `[2, 4, 9]` that is `[2, 3, 5]`. An empty list gives an empty list, and `xs` itself must not change.",
+    prompt:
+      "Complete `running_mean(xs)` so that it returns a new list whose item `i` is the mean of the first `i + 1` numbers. For `[2, 4, 9]` that is `[2, 3, 5]`. An empty list gives an empty list, and `xs` itself must not change.",
     question: {
       kind: "code",
       fileName: "running_mean.py",

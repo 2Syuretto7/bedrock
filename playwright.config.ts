@@ -25,95 +25,98 @@ export default defineConfig({
     trace: "retain-on-failure",
     ...(channel ? { channel } : {}),
   },
-  projects: forPart([
-    {
-      name: "setup",
-      testMatch: /auth\.setup\.ts/,
-      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
-    },
-    {
-      // A learner who has done nothing yet: what Learn, the Map and the first
-      // lesson offer then. It runs before the practice in the other projects.
-      name: "fresh",
-      dependencies: ["setup"],
-      testMatch: /fresh\.spec\.ts/,
-      use: {
-        ...devices["Desktop Chrome"],
-        viewport: { width: 1440, height: 900 },
-        storageState: OWNER_STATE,
+  projects: forPart(
+    [
+      {
+        name: "setup",
+        testMatch: /auth\.setup\.ts/,
+        use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
       },
-    },
-    {
-      name: "mobile",
-      dependencies: ["fresh"],
-      testIgnore: /(final|fresh|capstone|journey)\.spec\.ts/,
-      use: {
-        ...devices["Desktop Chrome"],
-        viewport: { width: 375, height: 812 },
-        isMobile: true,
-        hasTouch: true,
-        deviceScaleFactor: 3,
-        storageState: OWNER_STATE,
+      {
+        // A learner who has done nothing yet: what Learn, the Map and the first
+        // lesson offer then. It runs before the practice in the other projects.
+        name: "fresh",
+        dependencies: ["setup"],
+        testMatch: /fresh\.spec\.ts/,
+        use: {
+          ...devices["Desktop Chrome"],
+          viewport: { width: 1440, height: 900 },
+          storageState: OWNER_STATE,
+        },
       },
-    },
-    {
-      name: "tablet",
-      dependencies: ["fresh"],
-      testIgnore: /(final|fresh|capstone|journey)\.spec\.ts/,
-      use: {
-        ...devices["Desktop Chrome"],
-        viewport: { width: 1024, height: 768 },
-        storageState: OWNER_STATE,
+      {
+        name: "mobile",
+        dependencies: ["fresh"],
+        testIgnore: /(final|fresh|capstone|journey)\.spec\.ts/,
+        use: {
+          ...devices["Desktop Chrome"],
+          viewport: { width: 375, height: 812 },
+          isMobile: true,
+          hasTouch: true,
+          deviceScaleFactor: 3,
+          storageState: OWNER_STATE,
+        },
       },
-    },
-    {
-      name: "desktop",
-      dependencies: ["fresh"],
-      testIgnore: /(final|fresh|capstone|journey)\.spec\.ts/,
-      use: {
-        ...devices["Desktop Chrome"],
-        viewport: { width: 1440, height: 900 },
-        storageState: OWNER_STATE,
+      {
+        name: "tablet",
+        dependencies: ["fresh"],
+        testIgnore: /(final|fresh|capstone|journey)\.spec\.ts/,
+        use: {
+          ...devices["Desktop Chrome"],
+          viewport: { width: 1024, height: 768 },
+          storageState: OWNER_STATE,
+        },
       },
-    },
-    {
-      // One learner's capstone, taken from the brief to the Portfolio at every
-      // size in turn. It runs once the pages have been checked as they are
-      // before anything is passed, the Portfolio's empty page among them.
-      name: "capstone",
-      dependencies: ["mobile", "tablet", "desktop"],
-      testMatch: /capstone\.spec\.ts/,
-      use: {
-        ...devices["Desktop Chrome"],
-        viewport: { width: 1440, height: 900 },
-        storageState: OWNER_STATE,
+      {
+        name: "desktop",
+        dependencies: ["fresh"],
+        testIgnore: /(final|fresh|capstone|journey)\.spec\.ts/,
+        use: {
+          ...devices["Desktop Chrome"],
+          viewport: { width: 1440, height: 900 },
+          storageState: OWNER_STATE,
+        },
       },
-    },
-    {
-      // A new learner's journey through a whole lesson and on, pressing Learn as
-      // they go. It starts learning afresh, so it runs once every page has been
-      // checked, before the account itself is changed.
-      name: "journey",
-      dependencies: ["capstone"],
-      testMatch: /journey\.spec\.ts/,
-      use: {
-        ...devices["Desktop Chrome"],
-        viewport: { width: 1440, height: 900 },
-        storageState: OWNER_STATE,
+      {
+        // One learner's capstone, taken from the brief to the Portfolio at every
+        // size in turn. It runs once the pages have been checked as they are
+        // before anything is passed, the Portfolio's empty page among them.
+        name: "capstone",
+        dependencies: ["mobile", "tablet", "desktop"],
+        testMatch: /capstone\.spec\.ts/,
+        use: {
+          ...devices["Desktop Chrome"],
+          viewport: { width: 1440, height: 900 },
+          storageState: OWNER_STATE,
+        },
       },
-    },
-    {
-      // Signs devices out and changes the passphrase, so it runs last.
-      name: "final",
-      dependencies: ["journey"],
-      testMatch: /final\.spec\.ts/,
-      use: {
-        ...devices["Desktop Chrome"],
-        viewport: { width: 1440, height: 900 },
-        storageState: OWNER_STATE,
+      {
+        // A new learner's journey through a whole lesson and on, pressing Learn as
+        // they go. It starts learning afresh, so it runs once every page has been
+        // checked, before the account itself is changed.
+        name: "journey",
+        dependencies: ["capstone"],
+        testMatch: /journey\.spec\.ts/,
+        use: {
+          ...devices["Desktop Chrome"],
+          viewport: { width: 1440, height: 900 },
+          storageState: OWNER_STATE,
+        },
       },
-    },
-  ], process.env.E2E_PART),
+      {
+        // Signs devices out and changes the passphrase, so it runs last.
+        name: "final",
+        dependencies: ["journey"],
+        testMatch: /final\.spec\.ts/,
+        use: {
+          ...devices["Desktop Chrome"],
+          viewport: { width: 1440, height: 900 },
+          storageState: OWNER_STATE,
+        },
+      },
+    ],
+    process.env.E2E_PART,
+  ),
   // Tests run against a production build: `npm run build` first.
   webServer: process.env.E2E_BASE_URL
     ? undefined

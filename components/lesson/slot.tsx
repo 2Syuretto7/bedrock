@@ -14,7 +14,8 @@ export function Slot({ id }: { id: string }) {
   const lessonId = useLessonId();
   const practice = usePractice(lessonId);
   if (!practice) return null;
-  if (practice.kind === "start") return id === practice.firstSlot ? <StartQuestions lessonId={lessonId} start={practice} /> : null;
+  if (practice.kind === "start")
+    return id === practice.firstSlot ? <StartQuestions lessonId={lessonId} start={practice} /> : null;
   if (practice.kind !== "set") return null;
   return (practice.bySlot[id] ?? []).map((q) => <PracticeQuestion key={q.instanceId} lessonId={lessonId} view={q} />);
 }

@@ -7,7 +7,9 @@ test("says what will be kept there, and leads back to Learn", async ({ page }) =
   const main = page.getByRole("main");
   await expect(main.getByText("Your work", { exact: true })).toBeVisible();
   await expect(main.getByRole("heading", { level: 1 })).toHaveText("Portfolio");
-  await expect(main).toContainText("Every capstone you have passed, in your own words and code, typeset and ready to print.");
+  await expect(main).toContainText(
+    "Every capstone you have passed, in your own words and code, typeset and ready to print.",
+  );
   const empty = page.getByTestId("portfolio-empty");
   await expect(empty).toContainText("Nothing here yet.");
   await expect(empty.getByRole("link", { name: "Back to Learn" })).toHaveAttribute("href", "/");

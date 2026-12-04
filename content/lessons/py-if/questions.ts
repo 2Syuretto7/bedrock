@@ -22,7 +22,8 @@ print("Level", level)
     },
     key: { kind: "output", expected: "Level 7" },
     wrong: ["High\nSlow down\nLevel 7", "Slow down\nLevel 7", "High\nLevel 7"],
-    explanation: "7 > 10 is False, so Python skips the whole indented block, both lines of it. The last line has no indent, so it is not part of the block and always runs.",
+    explanation:
+      "7 > 10 is False, so Python skips the whole indented block, both lines of it. The last line has no indent, so it is not part of the block and always runs.",
     hints: ["Is 7 > 10 True or False?", "Which lines belong to the block under the if?"],
   }),
   written({
@@ -42,7 +43,8 @@ print("Pass")
     },
     key: { kind: "word", expected: "IndentationError" },
     wrong: ["NameError", "TypeError", "ValueError"],
-    explanation: "An if must be followed by an indented block. The print line starts at the left edge, so the block is empty, and Python stops with IndentationError: expected an indented block after 'if' statement. Nothing runs, not even the first line.",
+    explanation:
+      "An if must be followed by an indented block. The print line starts at the left edge, so the block is empty, and Python stops with IndentationError: expected an indented block after 'if' statement. Nothing runs, not even the first line.",
     hints: ["What must come after the colon of an if?", "Look at where the print line starts."],
     run: "error",
   }),
@@ -67,7 +69,8 @@ if x < 5:
     },
     key: { kind: "output", expected: "checked\nsmall\ndone" },
     wrong: ["big\nchecked\nsmall\ndone", "checked\nsmall", "checked"],
-    explanation: "3 > 5 is False, so big is skipped. checked has no indent, so it runs either way. 3 < 5 is True, so both indented lines under the second if run.",
+    explanation:
+      "3 > 5 is False, so big is skipped. checked has no indent, so it runs either way. 3 < 5 is True, so both indented lines under the second if run.",
     hints: ["Work out each condition for x = 3.", "Which lines are indented under each if?"],
   }),
   written({
@@ -89,8 +92,13 @@ print("checked")
 `,
     },
     key: { kind: "output", expected: "14 is not a multiple of 4\nchecked" },
-    wrong: ["14 is a multiple of 4\nchecked", "14 is not a multiple of 4", "14 is a multiple of 4\n14 is not a multiple of 4\nchecked"],
-    explanation: "14 % 4 is 2, not 0, so the condition is False and only the else block runs. Exactly one of the two blocks runs, and the last line runs either way.",
+    wrong: [
+      "14 is a multiple of 4\nchecked",
+      "14 is not a multiple of 4",
+      "14 is a multiple of 4\n14 is not a multiple of 4\nchecked",
+    ],
+    explanation:
+      "14 % 4 is 2, not 0, so the condition is False and only the else block runs. Exactly one of the two blocks runs, and the last line runs either way.",
     hints: ["What is 14 % 4?", "How many of the two blocks can run?"],
   }),
   written({
@@ -115,7 +123,8 @@ print("End")
 `,
     },
     key: { kind: "output", expected: "Hello, stranger\nEnd" },
-    explanation: "An if judges any value by its truthiness. The empty string counts as false, so the else block runs. 0 counts as false too, so Some left is skipped, and End runs either way.",
+    explanation:
+      "An if judges any value by its truthiness. The empty string counts as false, so the else block runs. 0 counts as false too, so Some left is skipped, and End runs either way.",
     hints: ["Does the empty string count as true or false?", "And 0?"],
   }),
   written({
@@ -139,7 +148,8 @@ print(x)
 `,
     },
     key: { kind: "output", expected: "6" },
-    explanation: "4 < 5, so x becomes 7. The second if asks about x as it is now, and 7 < 5 is False, so the else block runs and x becomes 6. Each condition is checked when Python reaches it, with the values names hold at that moment.",
+    explanation:
+      "4 < 5, so x becomes 7. The second if asks about x as it is now, and 7 < 5 is False, so the else block runs and x becomes 6. Each condition is checked when Python reaches it, with the values names hold at that moment.",
     hints: ["What is x after the first if?", "The second condition uses the new value of x."],
   }),
   written({
@@ -148,7 +158,8 @@ print(x)
     mode: "reasoning",
     difficulty: 0,
     slot: "if-write",
-    prompt: "Without using `abs`, set `distance` to how far `x` is from 0, using an `if`. Then print `Distance: 17` from it.",
+    prompt:
+      "Without using `abs`, set `distance` to how far `x` is from 0, using an `if`. Then print `Distance: 17` from it.",
     question: {
       kind: "code",
       fileName: "distance.py",
@@ -182,7 +193,8 @@ print(f"Distance: {distance}")
     mode: "reasoning",
     difficulty: 0.5,
     slot: "if-write",
-    prompt: "A ticket costs 200 rupees, but 120 for anyone under 12 or aged 65 or over. Set `price` from `age` with an `if` and an `else`, then print `Price: 120`.",
+    prompt:
+      "A ticket costs 200 rupees, but 120 for anyone under 12 or aged 65 or over. Set `price` from `age` with an `if` and an `else`, then print `Price: 120`.",
     question: {
       kind: "code",
       fileName: "ticket.py",
@@ -234,7 +246,8 @@ else:
     },
     key: { kind: "output", expected: "mild" },
     wrong: ["hot", "cold", "cold\nmild"],
-    explanation: "Python checks from the top: 23 < 0 is False, 23 < 15 is False, 23 < 25 is True, so mild prints and the rest of the chain is skipped.",
+    explanation:
+      "Python checks from the top: 23 < 0 is False, 23 < 15 is False, 23 < 25 is True, so mild prints and the rest of the chain is skipped.",
     hints: ["Check the conditions in order, from the top.", "Which is the first one that is True?"],
   }),
   written({
@@ -260,7 +273,8 @@ else:
     },
     key: { kind: "number", value: 3 },
     wrong: ["4", "2", "1"],
-    explanation: "300 < 100 and 300 < 250 are both False, and 300 < 500 is True, so band becomes 3 and the else is never reached.",
+    explanation:
+      "300 < 100 and 300 < 250 are both False, and 300 < 500 is True, so band becomes 3 and the else is never reached.",
     hints: ["Which is the first condition that holds for 300?"],
     run: { value: "band" },
   }),
@@ -285,7 +299,8 @@ elif score >= 90:
     },
     key: { kind: "output", expected: "Pass" },
     wrong: ["Distinction", "Pass\nMerit\nDistinction", "Merit"],
-    explanation: "95 >= 50 is True, so Pass prints and the chain is over. The narrower tests below it are never checked: with the widest test first, no score can ever reach Merit or Distinction.",
+    explanation:
+      "95 >= 50 is True, so Pass prints and the chain is over. The narrower tests below it are never checked: with the widest test first, no score can ever reach Merit or Distinction.",
     hints: ["Which condition does Python check first?", "Once a branch runs, are the others checked?"],
   }),
   written({
@@ -312,7 +327,8 @@ else:
 `,
     },
     key: { kind: "output", expected: "more than 5\nmore than 10\nfirst" },
-    explanation: "The first two ifs are separate, so each is checked, and both hold for 12. The last if, elif and else are one chain: x > 5 holds, so first prints and second is never considered, though it holds too.",
+    explanation:
+      "The first two ifs are separate, so each is checked, and both hold for 12. The last if, elif and else are one chain: x > 5 holds, so first prints and second is never considered, though it holds too.",
     hints: ["Which ifs start a chain of their own?", "In a chain, how many branches can run?"],
   }),
   written({
@@ -336,7 +352,8 @@ print("done")
 `,
     },
     key: { kind: "output", expected: "done" },
-    explanation: "The first letter is B, there is no z, and Bedrock has 7 letters, so no condition holds. With no else, no branch of the chain runs at all, and only the line after it prints.",
+    explanation:
+      "The first letter is B, there is no z, and Bedrock has 7 letters, so no condition holds. With no else, no branch of the chain runs at all, and only the line after it prints.",
     hints: ["Check each condition for Bedrock.", "What happens when no condition holds and there is no else?"],
   }),
   written({
@@ -345,7 +362,8 @@ print("done")
     mode: "reasoning",
     difficulty: 0,
     slot: "if-write",
-    prompt: 'Set `sign` to `"positive"`, `"negative"` or `"zero"` to describe `x`, with an `if`, an `elif` and an `else`. Then print `x is negative` from it.',
+    prompt:
+      'Set `sign` to `"positive"`, `"negative"` or `"zero"` to describe `x`, with an `if`, an `elif` and an `else`. Then print `x is negative` from it.',
     question: {
       kind: "code",
       fileName: "sign.py",
@@ -382,7 +400,8 @@ print(f"x is {sign}")
     mode: "reasoning",
     difficulty: 1,
     slot: "if-write",
-    prompt: "A year is a leap year when it divides by 4, except that a year dividing by 100 is one only when it also divides by 400. Set `leap` to `True` or `False` for `year` with one chain of `if`, `elif` and `else`, then print `1900 is a leap year: False`.",
+    prompt:
+      "A year is a leap year when it divides by 4, except that a year dividing by 100 is one only when it also divides by 400. Set `leap` to `True` or `False` for `year` with one chain of `if`, `elif` and `else`, then print `1900 is a leap year: False`.",
     question: {
       kind: "code",
       fileName: "leap.py",

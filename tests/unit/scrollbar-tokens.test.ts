@@ -20,7 +20,9 @@ function block(selector: string) {
   const start = css.indexOf(`${selector} {`);
   expect(start, selector).toBeGreaterThanOrEqual(0);
   const body = css.slice(start, css.indexOf("}", start));
-  return Object.fromEntries(Array.from(body.matchAll(/(--[a-z0-9-]+):\s*([^;]+);/gi), ([, name, value]) => [name, value.trim()]));
+  return Object.fromEntries(
+    Array.from(body.matchAll(/(--[a-z0-9-]+):\s*([^;]+);/gi), ([, name, value]) => [name, value.trim()]),
+  );
 }
 
 function hex(value: string): string {
@@ -47,10 +49,13 @@ describe.each([
   ["light", block(":root")],
   ["dark", block(":root.dark,\n.dark")],
 ])("%s theme", (_theme, tokens) => {
-  it.each(["--scrollbar-thumb", "--scrollbar-thumb-hover"])("%s is visible against the canvas and raised surfaces", (role) => {
-    expect(contrast(tokens[role], tokens["--canvas"])).toBeGreaterThanOrEqual(AA_UI);
-    expect(contrast(tokens[role], tokens["--raised"])).toBeGreaterThanOrEqual(AA_UI);
-  });
+  it.each(["--scrollbar-thumb", "--scrollbar-thumb-hover"])(
+    "%s is visible against the canvas and raised surfaces",
+    (role) => {
+      expect(contrast(tokens[role], tokens["--canvas"])).toBeGreaterThanOrEqual(AA_UI);
+      expect(contrast(tokens[role], tokens["--raised"])).toBeGreaterThanOrEqual(AA_UI);
+    },
+  );
 
   it("a scrollbar thumb brightens under the pointer", () => {
     expect(contrast(tokens["--scrollbar-thumb-hover"], tokens["--canvas"])).toBeGreaterThan(
