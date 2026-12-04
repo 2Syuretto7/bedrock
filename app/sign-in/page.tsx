@@ -9,7 +9,7 @@ export default function SignInPage() {
     <AuthHero
       eyebrow="Sign in"
       title="Welcome back."
-      lead="Paste your passphrase to pick up where you left off, on any device."
+      lead="Paste your passphrase to pick up exactly where you left off, on any device."
     >
       <SignInForm />
     </AuthHero>

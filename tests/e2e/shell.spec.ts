@@ -205,7 +205,7 @@ test.describe("no search", () => {
     await page.goto("/costs");
     await expect(page).toHaveURL(/\/settings#ai-spending$/);
     const spending = page.getByRole("region", { name: "AI spending" });
-    await expect(spending).toContainText("The tutor has no cap.");
+    await expect(spending).toContainText("There is no cap.");
     await expect(spending).not.toContainText("soft cap");
   });
 });

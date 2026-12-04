@@ -158,8 +158,8 @@ function PracticeSummary({ setId, summary }: { setId: string; summary: SummaryVi
         {summary.concepts.every((c) => c.stage === "mastered")
           ? "Learn will bring these back just before you would start to forget them."
           : summary.concepts.every((c) => c.stage !== "learning")
-            ? "An idea is mastered over time, once it is recalled right twice in the review questions that open later lessons: first three days on or more, then a week after that. Learn takes you on."
-            : "Ideas not yet practised come back in the review questions that open your next lessons, and an idea is mastered once it is recalled right twice, days apart. Learn takes you on."}
+            ? "Recall questions will bring these back on spaced days. An idea is mastered after two recalls in a row."
+            : "Learn will bring a little more practice in the recall questions that open your next lessons."}
       </p>
       <LearnForm className="flex flex-wrap items-center gap-4">
         <Link href="/" className={LINK}>

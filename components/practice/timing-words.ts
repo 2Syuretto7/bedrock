@@ -29,12 +29,15 @@ export function clockLine(seconds: number, elapsed: number | null, first: FirstA
   if (first) {
     if (!first.right) return `Quick · first answer in ${timeWords(first.ms)}`;
     return isOverTime(first.ms, seconds)
-      ? `Quick · ${timeWords(first.ms)}, over ${seconds} s`
+      ? `Quick · ${timeWords(first.ms)}, over ${timeWords(seconds * 1000)}`
       : `Quick · answered in ${timeWords(first.ms)}`;
   }
-  if (elapsed === null) return `Quick · ${seconds} s`;
+  if (elapsed === null) return `Quick · ${timeWords(seconds * 1000)}`;
   const left = seconds * 1000 - elapsed;
-  return left > 0 ? `Quick · ${Math.ceil(left / 1000)} s left` : `Quick · ${timeWords(-left)} over`;
+  // As Axiom's countdown says it: the time left, then that a right answer now counts half.
+  return left > 0
+    ? `Quick · ${timeWords(Math.ceil(left / 1000) * 1000)} left`
+    : "Time is up: a right answer now counts half";
 }
 
 const ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"];
@@ -55,6 +58,6 @@ export function timingNote(t: Timing): string {
     return `Right in ${timeWords(t.ms)}. It takes the place of a question whose solution was shown, so it does not count towards mastery.`;
   }
   return t.over
-    ? `Right in ${timeWords(t.ms)}, over the ${t.seconds} s, so it counts half towards mastery.`
-    : `Right in ${timeWords(t.ms)}, inside the ${t.seconds} s.`;
+    ? `Right in ${timeWords(t.ms)}, over the ${timeWords(t.seconds * 1000)}, so it counts half.`
+    : `Right in ${timeWords(t.ms)}.`;
 }

@@ -42,6 +42,8 @@ const fits = (s: Served, kind: (typeof KINDS)[number]) =>
 const own = () => served.filter((s) => s.slot !== null);
 const ofKind = (kind: (typeof KINDS)[number]) => own().find((s) => fits(s, kind))!;
 const COUNT = "(\\d+|[a-z]+)";
+/** A time as a question words it: "45 s", "1 min" or "1 min 30 s". */
+const TIME = "(\\d+ s|\\d+ min( \\d+ s)?)";
 
 /** The lesson's slots in the order its body places them. */
 const slotOrder = (id: string) =>
@@ -179,7 +181,7 @@ test("a timed question stays covered until Start, and its clock runs on the serv
   // Covered: the label, the time and Start, and no prompt anywhere on the page.
   const q = question(page, first);
   await expect(q).toHaveAttribute("data-covered", "true");
-  await expect(q.getByText(/^Quick · \d+ s$/)).toBeVisible();
+  await expect(q.getByText(new RegExp(`^Quick · ${TIME}$`))).toBeVisible();
   await expect(q.getByRole("button", { name: "Start", exact: true })).toBeVisible();
   await expect(q.getByRole("button", { name: "Check", exact: true })).toHaveCount(0);
   await expect(q.getByRole("button", { name: "Hint", exact: true })).toHaveCount(0);
@@ -188,11 +190,11 @@ test("a timed question stays covered until Start, and its clock runs on the serv
   // Start shows it, puts the cursor in the answer, and starts the clock.
   await q.getByRole("button", { name: "Start", exact: true }).click();
   await expect(q).not.toHaveAttribute("data-covered", "true");
-  await expect(q.getByTestId("clock")).toHaveText(/^Quick · \d+ s left$/);
+  await expect(q.getByTestId("clock")).toHaveText(new RegExp(`^Quick · ${TIME} left$`));
   if (first.item.key?.kind === "number") await expect(q.getByLabel("Your answer")).toBeFocused();
   else await expect(q.getByRole("radio").first()).toBeFocused();
 
-  // A reload keeps it started: as if the learner came back a minute over its time, the clock says so.
+  // A reload keeps it started: as if the learner came back minutes over its time, the clock says time is up.
   const sql = testDatabase();
   try {
     await sql`update item_instances set started_at = now() - interval '5 minutes' where id = ${first.instanceId}`;
@@ -201,17 +203,19 @@ test("a timed question stays covered until Start, and its clock runs on the serv
   }
   await page.reload();
   await expect(question(page, first)).not.toHaveAttribute("data-covered", "true");
-  await expect(question(page, first).getByTestId("clock")).toHaveText(/^Quick · (5 min|4 min \d+ s) over$/);
+  await expect(question(page, first).getByTestId("clock")).toHaveText("Time is up: a right answer now counts half");
   await answer(page, first, true);
   await expect(question(page, first).getByTestId("timing")).toHaveText(
-    /^Right in 5 min( \d+ s)?, over the \d+ s, so it counts half towards mastery\.$/,
+    new RegExp(`^Right in 5 min( \\d+ s)?, over the ${TIME}, so it counts half\\.$`),
   );
-  await expect(question(page, first).getByTestId("clock")).toHaveText(/^Quick · 5 min( \d+ s)?, over \d+ s$/);
+  await expect(question(page, first).getByTestId("clock")).toHaveText(
+    new RegExp(`^Quick · 5 min( \\d+ s)?, over ${TIME}$`),
+  );
   await expect(question(page, first).getByTestId("solution")).toBeVisible();
 
-  // Answered at once: inside its time, and it says so.
+  // Answered at once: inside its time, and it says how long it took, as Axiom does.
   await answer(page, second, true);
-  await expect(question(page, second).getByTestId("timing")).toHaveText(/^Right in \d+ s, inside the \d+ s\.$/);
+  await expect(question(page, second).getByTestId("timing")).toHaveText(/^Right in \d+ s\.$/);
   await expect(question(page, second).getByTestId("clock")).toHaveText(/^Quick · answered in \d+ s$/);
 });
 

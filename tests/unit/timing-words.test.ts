@@ -8,16 +8,21 @@ import { TIMING } from "@/engine/learn/mastery";
 import { clockLine, timeWords, timingNote } from "@/components/practice/timing-words";
 
 describe("a timed question's clock", () => {
-  it("counts down from Start, then over", () => {
+  it("counts down from Start, then says time is up, in Axiom's words", () => {
     expect(clockLine(45, null, null)).toBe("Quick · 45 s");
+    expect(clockLine(90, null, null)).toBe("Quick · 1 min 30 s");
     expect(clockLine(45, 12_300, null)).toBe("Quick · 33 s left");
-    expect(clockLine(45, 50_000, null)).toBe("Quick · 5 s over");
-    expect(clockLine(45, 45_000 + 5 * 60_000, null)).toBe("Quick · 5 min over");
+    expect(clockLine(90, 10_000, null)).toBe("Quick · 1 min 20 s left");
+    expect(clockLine(45, 50_000, null)).toBe("Time is up: a right answer now counts half");
+    expect(clockLine(45, 45_000 + 5 * 60_000, null)).toBe("Time is up: a right answer now counts half");
   });
 
   it("stops at the first answer, and says when that answer was not right", () => {
     expect(clockLine(45, 9_000, { ms: 9_000, right: true })).toBe("Quick · answered in 9 s");
     expect(clockLine(45, 50_000, { ms: 45_000 + TIMING.graceMs + 3_000, right: true })).toBe("Quick · 50 s, over 45 s");
+    expect(clockLine(90, 99_000, { ms: 90_000 + TIMING.graceMs + 7_000, right: true })).toBe(
+      "Quick · 1 min 39 s, over 1 min 30 s",
+    );
     // Wrong first: the time is the first answer's, and says so, so a right answer after it is never read as taking it.
     expect(clockLine(45, 17_000, { ms: 17_000, right: false })).toBe("Quick · first answer in 17 s");
     expect(clockLine(45, 17_000, { ms: 5 * 60_000, right: false })).toBe("Quick · first answer in 5 min");
@@ -27,10 +32,13 @@ describe("a timed question's clock", () => {
 describe("the note under a right answer", () => {
   const timing = { seconds: 45, over: false, attempt: 1, counts: true };
 
-  it("gives a first answer's time, and what it counts for", () => {
-    expect(timingNote({ ...timing, ms: 9_000 })).toBe("Right in 9 s, inside the 45 s.");
+  it("gives a first answer's time, and what it counts for, in Axiom's words", () => {
+    expect(timingNote({ ...timing, ms: 9_000 })).toBe("Right in 9 s.");
     expect(timingNote({ ...timing, ms: 5 * 60_000 + 4_000, over: true })).toBe(
-      "Right in 5 min 4 s, over the 45 s, so it counts half towards mastery.",
+      "Right in 5 min 4 s, over the 45 s, so it counts half.",
+    );
+    expect(timingNote({ ...timing, seconds: 90, ms: 100_000, over: true })).toBe(
+      "Right in 1 min 40 s, over the 1 min 30 s, so it counts half.",
     );
   });
 
@@ -47,7 +55,6 @@ describe("the note under a right answer", () => {
     for (const attempt of [2, 3, 4, 12]) {
       const note = timingNote({ ...timing, ms: 31_000, attempt, counts: false });
       expect(note).not.toMatch(/^Right in/);
-      expect(note).not.toContain("inside the");
       expect(note).not.toContain("counts half");
     }
   });

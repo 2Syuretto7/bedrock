@@ -21,10 +21,12 @@ export async function AiSpending() {
   const [spent, byPurpose] = await Promise.all([spentThisMonth(now), spendByPurpose(now)]);
   return (
     <div className="space-y-5" data-testid="ai-spending">
-      <p className="text-body text-ink">{usd(spent)} this month. The tutor has no cap.</p>
+      <p className="text-body text-ink">{usd(spent)} this month. There is no cap.</p>
       <div className="flex flex-wrap items-center gap-3">
         <StatusTag status="idle">No cap</StatusTag>
-        <p className="text-small text-ink-secondary">Nothing stops the tutor, however much it is used.</p>
+        <p className="text-small text-ink-secondary">
+          Nothing stops the tutor, grading or fresh questions, however much they are used.
+        </p>
       </div>
       {byPurpose.length > 0 ? (
         <ul className="divide-y divide-hairline border-y border-hairline" aria-label="Spending by job">

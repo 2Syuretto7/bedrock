@@ -275,7 +275,7 @@ test("passes axe with the tutor open", async ({ page }) => {
 test("Settings shows what the tutor has spent, with no cap", async ({ page }) => {
   await page.goto("/settings#ai-spending");
   const spending = page.getByRole("region", { name: "AI spending" });
-  await expect(spending).toContainText(/USD \d+\.\d\d this month\. The tutor has no cap\./);
+  await expect(spending).toContainText(/USD \d+\.\d\d this month\. There is no cap\./);
   await expect(spending.getByText("No cap", { exact: true })).toBeVisible();
 });
 

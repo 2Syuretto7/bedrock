@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 /**
  * Settings, as Axiom's: appearance, this device, AI spending and devices,
  * each a hairline section with a mono label. Bedrock adds the cap on cloud
- * runs and changing the passphrase. The tutor has no cap.
+ * runs and changing the passphrase. There is no cap.
  */
 
 test("lists Axiom's sections in Axiom's order, then Bedrock's own", async ({ page }) => {
@@ -26,7 +26,7 @@ test("says how to add Bedrock to this device", async ({ page }) => {
 test("shows the month's AI spending with no cap on the tutor, and the cap on cloud runs", async ({ page }) => {
   await page.goto("/settings");
   const ai = page.getByRole("region", { name: "AI spending" });
-  await expect(ai.getByText(/^USD \d+\.\d\d this month\. The tutor has no cap\.$/)).toBeVisible();
+  await expect(ai.getByText(/^USD \d+\.\d\d this month\. There is no cap\.$/)).toBeVisible();
   await expect(ai).not.toContainText("soft cap");
   await expect(ai.getByRole("meter")).toHaveCount(0);
 

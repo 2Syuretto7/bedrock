@@ -113,7 +113,7 @@ export function StartQuestions({
       </p>
       <p className="mt-5">
         {done
-          ? "You have finished this lesson. For more practice, a fresh set of questions can sit among its parts again."
+          ? "You have finished this lesson. For more practice, a fresh set of questions can sit among its sections again."
           : `${Say(count)} questions sit in this lesson, each just after the part it asks about. Each quick one is a choice of four or a short typed answer, timed: it stays covered until you press Start, and its clock starts as it shows. Each slow one is a proof or a program, with no clock. The lesson is complete once every one is right, and only your first answer to each counts towards mastery.`}
         {reviews > 0
           ? ` ${Say(reviews)} spaced review questions on earlier ideas open them, at the top of the page.`

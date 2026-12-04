@@ -158,7 +158,7 @@ test.describe("the Maths 1 mini-capstone", () => {
     await expect(verdict).toContainText("Passed with 100 per cent");
     await fits(page);
 
-    await page.getByRole("link", { name: "Open your Portfolio" }).click();
+    await page.getByRole("link", { name: "Open your portfolio" }).click();
     await expect(page).toHaveURL(/\/portfolio$/);
     const entry = page.getByTestId("portfolio-entry");
     await expect(entry).toHaveCount(1);
@@ -302,7 +302,7 @@ test.describe("the Python 1 mini-capstone", () => {
     await expect(verdict).toContainText("Passed with 100 per cent", { timeout: 60_000 });
     await fits(page);
 
-    await page.getByRole("link", { name: "Open your Portfolio" }).click();
+    await page.getByRole("link", { name: "Open your portfolio" }).click();
     await expect(page).toHaveURL(/\/portfolio$/);
     const entry = page.getByTestId("portfolio-entry").filter({ hasText: "Programs that pay their way" });
     await expect(entry).toContainText("Mini-capstone · Python 1");
