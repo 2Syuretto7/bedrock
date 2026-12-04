@@ -18,6 +18,14 @@ export type SolutionView =
 /** A proof's grading as the learner sees it: the verdict, the grader's summary and the rubric's marks. */
 export type GradedView = { correct: boolean; message: string; rubric: RubricFeedback };
 
+/**
+ * A timed question's answer, timed on the server from Start: how long after
+ * Start it came, the target in seconds, whether it was over, and which answer
+ * it was (1 for the first). `counts` when it moves mastery: a first answer,
+ * on a question first served rather than in place of a shown solution.
+ */
+export type Timing = { ms: number; seconds: number; over: boolean; attempt: number; counts: boolean };
+
 /** One option of a choice, as the page shows it. */
 export type ChoiceView = { html: string; label: string };
 
@@ -33,9 +41,10 @@ export type QuestionView = {
   /**
    * A timed question's clock, as System 1 is timed: its target in seconds,
    * how long since Start when the page was drawn (null while covered), and
-   * how long the first answer took, once there is one. Null on a slow question.
+   * how long the first answer took and whether it was right, once there is
+   * one. Null on a slow question.
    */
-  clock: { seconds: number; elapsedMs: number | null; answeredMs: number | null } | null;
+  clock: { seconds: number; elapsedMs: number | null; answeredMs: number | null; answeredRight: boolean | null } | null;
   /** A timed question not yet started: its prompt and question stay on the server until Start. */
   covered: boolean;
   /** Empty while covered. */

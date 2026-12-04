@@ -47,7 +47,7 @@ import {
 } from "@/lib/learn/store";
 import { pressLearn, startLessonSet } from "@/lib/learn/press";
 import { choicesOf, inLessonOrder, publicQuestion, solutionOf, type SolutionView } from "@/lib/learn/view";
-import type { ChoiceView } from "@/lib/learn/view-types";
+import type { ChoiceView, Timing } from "@/lib/learn/view-types";
 import { renderMarkdown } from "@/lib/markdown";
 
 const store = () => db() as unknown as AppDb;
@@ -95,9 +95,6 @@ export async function practiseLesson(lessonId: unknown): Promise<StartOutcome> {
   return { ok: true, first: first?.instanceId ?? null, review: Boolean(first && ordered?.reviews.includes(first)) };
 }
 
-/** How long a timed question's first answer took, and whether that was over its target. */
-export type Timing = { ms: number; seconds: number; over: boolean };
-
 export type PracticeOutcome =
   | {
       ok: true;
@@ -105,7 +102,7 @@ export type PracticeOutcome =
       solved: boolean;
       solution: SolutionView | null;
       setFinished: boolean;
-      /** A timed question's first answer: how long it took, timed on the server from Start. */
+      /** A timed question's answer: how long after Start it came, timed on the server, and which answer it was. */
       timing?: Timing | null;
     }
   /** canReveal: the worked solution is the way on, even unanswered. */
@@ -127,7 +124,7 @@ export type StartedQuestion =
       promptHtml: string;
       question: BankQuestion;
       choices: ChoiceView[] | null;
-      clock: { seconds: number; elapsedMs: number; answeredMs: null };
+      clock: { seconds: number; elapsedMs: number; answeredMs: null; answeredRight: null };
     }
   | { ok: false; message: string };
 
@@ -148,7 +145,7 @@ export async function startPracticeItem(instanceId: unknown): Promise<StartedQue
       promptHtml: renderMarkdown(item.prompt),
       question: publicQuestion(item),
       choices: choicesOf(item),
-      clock: { seconds, elapsedMs: Math.max(0, now.getTime() - startedAt.getTime()), answeredMs: null },
+      clock: { seconds, elapsedMs: Math.max(0, now.getTime() - startedAt.getTime()), answeredMs: null, answeredRight: null },
     };
   } catch (e) {
     return refusal(e);
@@ -188,9 +185,10 @@ export async function answerPracticeItem(instanceId: unknown, raw: unknown, dura
     if (!isWritten(peek.item)) {
       const r = await submitAnswer(store(), id, answer, duration, { typical });
       const solution = r.solved ? await solutionFor(id) : null;
+      // Every answer to a timed question is timed from Start; only the first, on a question first served, counts.
       const timing: Timing | null =
-        r.first && peek.timed && r.durationMs !== null
-          ? { ms: r.durationMs, seconds: peek.seconds, over: isOverTime(r.durationMs, peek.seconds) }
+        r.fromStart && r.durationMs !== null
+          ? { ms: r.durationMs, seconds: peek.seconds, over: isOverTime(r.durationMs, peek.seconds), attempt: r.attempt, counts: r.counts }
           : null;
       return {
         ok: true,

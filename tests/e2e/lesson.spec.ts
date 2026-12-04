@@ -190,13 +190,50 @@ test("a timed question stays covered until Start, and its clock runs on the serv
   await expect(question(page, second).getByTestId("clock")).toHaveText(/^Quick · answered in \d+ s$/);
 });
 
-test("a choice question marks the option chosen", async ({ page }) => {
+test("a choice question marks the option chosen, and a right answer after wrong ones gives its own time and does not count", async ({ page }) => {
   await openPractice(page, lesson);
   const s = ofKind("choice");
+  expect(isTimedServed(s)).toBe(true);
+  const q = () => question(page, s);
+  const key = s.item.key!;
+  if (key.kind !== "choice") throw new Error("expected a choice");
+
+  // Wrong at once: the clock stops at the first answer, and says it was the first.
   await answer(page, s, false);
+  await expect(q().getByTestId("clock")).toHaveText(/^Quick · first answer in \d+ s$/);
+  const firstClock = (await q().getByTestId("clock").textContent())!;
+  await expect(q().getByTestId("timing")).toHaveCount(0);
+
+  // A reload mid-question keeps the first answer's time.
+  await page.reload();
+  await expect(q().getByTestId("clock")).toHaveText(firstClock);
+  await expect(q().getByTestId("result")).not.toContainText(/Correct|Not yet/);
+
+  // Wrong again, with another option.
+  await q().getByRole("radio").nth((key.correct + 2) % key.options).check();
+  await q().getByRole("button", { name: "Check", exact: true }).click();
+  await expect(q().getByTestId("result")).toContainText("Not yet");
+  await expect(q().getByTestId("timing")).toHaveCount(0);
+
+  // Right at last, as if five minutes after Start: the note gives this answer's time, never the first's, and says it does not count.
+  const sql = testDatabase();
+  try {
+    await sql`update item_instances set started_at = now() - interval '5 minutes' where id = ${s.instanceId}`;
+  } finally {
+    await sql.end();
+  }
   await answer(page, s, true);
-  await expect(question(page, s).getByTestId("solution")).toBeVisible();
-  await expect(question(page, s).getByRole("radio").first()).toBeDisabled();
+  await expect(q().getByTestId("timing")).toHaveText(
+    /^Right at the third attempt, 5 min( \d+ s)? after Start\. Only a first answer counts towards mastery, so this one does not\.$/,
+  );
+  await expect(q().getByTestId("clock")).toHaveText(firstClock);
+  await expect(q().getByTestId("solution")).toBeVisible();
+  await expect(q().getByRole("radio").first()).toBeDisabled();
+
+  // After a reload it is solved, not right first time, and the clock still gives the first answer's time.
+  await page.reload();
+  await expect(q().getByTestId("solution").getByText("Solved", { exact: true })).toBeVisible();
+  await expect(q().getByTestId("clock")).toHaveText(firstClock);
 });
 
 test("a maths question takes typed maths, turned into a formula as it is typed", async ({ page }) => {

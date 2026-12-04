@@ -115,6 +115,7 @@ export function clockOf(i: SetItemState, now: Date): QuestionView["clock"] {
     seconds: targetSeconds(i.seconds),
     elapsedMs: i.startedAt ? Math.max(0, now.getTime() - i.startedAt.getTime()) : null,
     answeredMs: i.attempts > 0 ? i.firstDurationMs : null,
+    answeredRight: i.attempts > 0 ? i.firstCorrect : null,
   };
 }
 

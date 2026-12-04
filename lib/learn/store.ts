@@ -766,10 +766,16 @@ export async function revealHint(db: AppDb, instanceId: string): Promise<string[
 
 export type Submission = {
   result: CheckResult & { score: number };
-  /** How long the answer took, in milliseconds, as recorded. */
+  /** How long the answer took, in milliseconds, as recorded: from Start, for a timed question. */
   durationMs: number | null;
+  /** Timed here, on the server, from the press of Start, rather than by the browser. */
+  fromStart: boolean;
   /** True when this was the first answer, the one that counts. */
   first: boolean;
+  /** Which answer this was: 1 for the first. */
+  attempt: number;
+  /** It moved ability: the first answer, on a question first served rather than in place of a shown solution. */
+  counts: boolean;
   solved: boolean;
   setFinished: boolean;
 };
@@ -826,8 +832,9 @@ export async function submitAnswer(
     const first = before === 0;
     const timed = isTimed(instance.mode, item);
     if (timed && isCovered(instance, before)) throw new NotStarted("Press Start first");
-    // A timed question is timed here, from the press of Start: never by the browser's word.
-    const measured = timed && instance.startedAt ? now.getTime() - instance.startedAt.getTime() : durationMs;
+    // A timed question is timed here, from the press of Start: never by the browser's word. Every answer is, not only the first.
+    const fromStart = timed && instance.startedAt !== null;
+    const measured = fromStart ? now.getTime() - instance.startedAt!.getTime() : durationMs;
     const duration =
       measured !== null && Number.isFinite(measured) ? Math.round(Math.max(0, Math.min(MAX_DURATION_MS, measured))) : null;
     const score = creditedScore({
@@ -849,13 +856,23 @@ export async function submitAnswer(
       submittedAt: now,
     });
     // A fresh question after a shown solution puts the lesson right; it says nothing new about ability.
-    if (first && instance.replaces === null) await applyFirst(tx, instance, score, hintLevel, deps.typical, now);
+    const counts = first && instance.replaces === null;
+    if (counts) await applyFirst(tx, instance, score, hintLevel, deps.typical, now);
     if (deps.marked) await reviewWeakConcepts(tx, deps.marked.feedback.weakConcepts, instance.concept, now);
 
     if (result.correct) await tx.update(itemInstances).set({ solvedAt: now }).where(eq(itemInstances.id, instance.id));
     // A right answer can finish the set, and with it the lesson.
     const setFinished = result.correct ? await settle(tx, instance.setId, now) : false;
-    return { result: { ...result, score }, durationMs: duration, first, solved: result.correct, setFinished };
+    return {
+      result: { ...result, score },
+      durationMs: duration,
+      fromStart,
+      first,
+      attempt: before + 1,
+      counts,
+      solved: result.correct,
+      setFinished,
+    };
   });
 }
 
