@@ -39,6 +39,11 @@ export const PAGES = {
   lesson: { axiom: "/lessons/f1.counting", bedrock: "/lessons/py-first-program", signedIn: true },
   // A lesson with a theorem and its proof: Axiom's first has both, and Bedrock's laws of arithmetic.
   proof: { axiom: "/lessons/f1.counting", bedrock: "/lessons/num-laws", signedIn: true },
+  // An idea whose Connections include a link with a note: Axiom's place value contrasts with its
+  // connectives, and Bedrock's division with remainder makes Python's // and % exact.
+  links: { axiom: "/map/f1.place-value", bedrock: "/map/num.division-algorithm", signedIn: true },
+  // The design system's own page.
+  design: { axiom: "/design", bedrock: "/design", signedIn: true },
   // A mini-capstone before it opens: the first of each.
   capstone: { axiom: "/capstones/f1.mini-1", bedrock: "/capstones/python-1", signedIn: true },
   // The tutor on a lesson, open as it stays between pages.
@@ -431,6 +436,50 @@ export const ELEMENTS = [
     axiom: "main article section li > span >> nth=0",
     bedrock: "main article section li [data-part=status-label] >> nth=0",
     props: [...TYPE, ...INK],
+  },
+  // A link under Connections, in Axiom's words, with its note beneath.
+  {
+    id: "link row",
+    page: "links",
+    axiom: "section[aria-labelledby=links] li:has(p + p) >> nth=0",
+    bedrock: "section[aria-labelledby=links] li:has(p + p) >> nth=0",
+    props: ["paddingTop", "paddingBottom", ...RULE_BELOW],
+  },
+  {
+    id: "link words",
+    page: "links",
+    axiom: "section[aria-labelledby=links] li:has(p + p) p >> nth=0",
+    bedrock: "section[aria-labelledby=links] li:has(p + p) p >> nth=0",
+    props: [...TYPE, ...INK],
+  },
+  {
+    id: "link note",
+    page: "links",
+    axiom: "section[aria-labelledby=links] li:has(p + p) p >> nth=1",
+    bedrock: "section[aria-labelledby=links] li:has(p + p) p >> nth=1",
+    props: [...TYPE, ...INK, "marginTop"],
+  },
+  // The design system's heading.
+  {
+    id: "design eyebrow",
+    page: "design",
+    axiom: "header p >> nth=0",
+    bedrock: "main [data-part=eyebrow] >> nth=0",
+    props: [...TYPE, ...INK, ...LEFT],
+  },
+  {
+    id: "design title",
+    page: "design",
+    axiom: "h1",
+    bedrock: "main h1",
+    props: [...TYPE, ...INK, ...LEFT],
+  },
+  {
+    id: "design lead",
+    page: "design",
+    axiom: "header p >> nth=1",
+    bedrock: "main h1 + p",
+    props: [...TYPE, ...INK, "maxWidth"],
   },
   // The Portfolio, before the first capstone.
   {
@@ -859,6 +908,9 @@ export const GAPS = [
   { id: "concept lead to button", page: "concept", from: "concept lead", to: "secondary link button" },
   { id: "concept button to connections", page: "concept", from: "secondary link button", to: "connections label" },
   { id: "connections label to list", page: "concept", from: "connections label", to: "connections empty" },
+  { id: "link words to note", page: "links", from: "link words", to: "link note" },
+  { id: "design eyebrow to title", page: "design", from: "design eyebrow", to: "design title" },
+  { id: "design title to lead", page: "design", from: "design title", to: "design lead" },
   { id: "bar to capstone eyebrow", page: "capstone", from: "capstone bar", to: "capstone eyebrow" },
   { id: "capstone eyebrow to title", page: "capstone", from: "capstone eyebrow", to: "capstone title" },
   { id: "capstone title to dek", page: "capstone", from: "capstone title", to: "capstone dek" },

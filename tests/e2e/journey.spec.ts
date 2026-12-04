@@ -111,7 +111,7 @@ test("a shown solution brings a fresh question like it, straight after, to get r
   await expect(q.getByTestId("solution")).toBeVisible();
   const pointer = q.getByTestId("fresh-one");
   await expect(pointer).toContainText(
-    "A fresh question like this one follows, to get right before the lesson is complete.",
+    "A fresh question on the same idea follows, just below. The lesson is complete once it is right.",
   );
   await expect(pointer.getByRole("link")).toHaveText(`Go to question ${number} again`);
 
@@ -195,6 +195,9 @@ test("putting the last question right completes the lesson, and it stays complet
     );
   }
   await expect(summary).not.toContainText("Mastered");
+  await expect(summary).toContainText(
+    "Learn will bring a little more practice in the recall questions that open your next lessons.",
+  );
 
   await page.reload();
   await expect(page.getByTestId("summary").getByRole("heading", { level: 2 })).toHaveText("Lesson complete");
@@ -263,6 +266,9 @@ test("the Map shows the first lesson's ideas practised where every answer was ri
   await expect(page.getByTestId("lesson-state")).toContainText("Complete");
   const ladder = page.getByTestId("ladder");
   await expect(ladder.locator("[data-stage]")).toHaveCount(5);
+  await expect(ladder).toContainText(
+    "An idea is mastered once it is past its first three stages. That takes ten days at the earliest.",
+  );
   await expect(ladder.locator('[data-stage="theory"]')).toContainText("Passed");
   await expect(ladder.locator('[data-stage="practice"]')).toContainText("Passed");
   await expect(ladder.locator('[data-stage="recall"]')).toContainText("0 of 2");

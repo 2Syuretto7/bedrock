@@ -281,10 +281,10 @@ export function CapstoneWork({
             </StatusTag>
             <p className="max-w-measure text-body text-ink">
               {result.passed
-                ? `Passed with ${percent(result.score)}. Every criterion is met, and the work is in your Portfolio.`
+                ? `Passed with ${percent(result.score)}. Every criterion is met, and the work is in your portfolio.`
                 : `${percent(result.score)} overall. To pass, every criterion needs at least 1 of 2, no line may fail, and the total must reach 75 per cent.`}
             </p>
-            {result.passed ? <ArrowLink href="/portfolio">Open your Portfolio</ArrowLink> : null}
+            {result.passed ? <ArrowLink href="/portfolio">Open your portfolio</ArrowLink> : null}
             {status === "revise" ? (
               <div className="flex flex-wrap items-center gap-4">
                 <Button type="button" disabled={pending} onClick={() => act(() => reviseCapstone(capstoneId))}>

@@ -5,6 +5,7 @@ import { Eyebrow } from "./eyebrow";
  * A page's heading, as in Axiom: a mono eyebrow saying where it sits, then
  * the title. `flush` drops the space under it, for a page whose content
  * sits close under the description, as the Map's totals do in Axiom.
+ * `quiet` sets the description small, as Axiom's design system page does.
  */
 export function PageHeader({
   eyebrow,
@@ -12,19 +13,23 @@ export function PageHeader({
   description,
   actions,
   flush = false,
+  quiet = false,
 }: {
   eyebrow?: string;
   title: string;
   description?: string;
   actions?: ReactNode;
   flush?: boolean;
+  quiet?: boolean;
 }) {
   return (
     <div className={`flex flex-col gap-4 md:flex-row md:items-end md:justify-between ${flush ? "" : "pb-10"}`.trim()}>
       <div className="min-w-0">
         {eyebrow ? <Eyebrow className="mb-3">{eyebrow}</Eyebrow> : null}
         <h1 className="text-page-title">{title}</h1>
-        {description ? <p className="mt-3 max-w-measure text-body text-ink-secondary">{description}</p> : null}
+        {description ? (
+          <p className={`mt-3 max-w-measure text-ink-secondary ${quiet ? "text-small" : "text-body"}`}>{description}</p>
+        ) : null}
       </div>
       {actions ? <div className="flex shrink-0 gap-3">{actions}</div> : null}
     </div>

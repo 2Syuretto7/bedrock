@@ -112,11 +112,18 @@ function stageWords(stage: Stage, now: Date): { tag: Status; word: string; line:
  * once the first three are passed (engine/learn/ladder.ts).
  */
 function Ladder({ idea }: { idea: ConceptDetail }) {
+  // Mastered once Recall, the third stage, is passed: on the day it was.
+  const recall = idea.stages.find((stage) => stage.id === "recall");
+  const masteredAt = idea.mastered && recall?.state === "passed" ? recall.at : null;
   return (
     <section aria-labelledby="ladder" className="mt-12" data-testid="ladder">
       <SectionTitle id="ladder">Mastery</SectionTitle>
       <p className="mt-2 max-w-measure text-small text-ink-secondary">
-        Mastered over time, never on the day it is learnt: once Theory, Practice and Recall are passed.
+        {idea.mastered
+          ? masteredAt
+            ? `Mastered on ${day.format(masteredAt)}: past its first three stages.`
+            : "Mastered: past its first three stages."
+          : "An idea is mastered once it is past its first three stages. That takes ten days at the earliest."}
         {idea.lostAt
           ? ` A recall missed on ${day.format(idea.lostAt)}, while its review was due, took Recall back to the start.`
           : null}

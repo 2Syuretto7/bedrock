@@ -57,7 +57,7 @@ test.beforeAll(async ({}, info) => {
 test("a proof sits in the lesson with its rubric, a box to write in and a numbered preview", async ({ page }) => {
   proof = await freshProof(page);
   const q = question(page, proof);
-  await expect(q).toContainText("Slow · write a proof");
+  await expect(q).toContainText("Slow · take your time");
   const criteria = proof.item.question.kind === "written" ? proof.item.question.criteria : [];
   expect(criteria.length).toBeGreaterThanOrEqual(2);
   await expect(q).toContainText(`Marked on: ${criteria.join(" · ")}.`);

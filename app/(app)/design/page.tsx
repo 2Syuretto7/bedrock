@@ -47,6 +47,7 @@ export default function DesignPage() {
         eyebrow="Reference · Tokens and components"
         title="Design system"
         description="Every colour, size and control in Bedrock comes from this page. If something here looks wrong, it is wrong everywhere."
+        quiet
       />
 
       <PageSection title="Type">

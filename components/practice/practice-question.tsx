@@ -40,7 +40,7 @@ import type { Answer } from "@/engine/assess/answers";
 import type { CodeTask, WrittenTask } from "@/engine/learn/items";
 import type { ReviewQuestion } from "@/engine/review/types";
 import type { GradedView, QuestionView, SolutionView, Timing } from "@/lib/learn/view-types";
-import { clockLine, timingNote, type FirstAnswer } from "./timing-words";
+import { clockLine, timeWords, timingNote, type FirstAnswer } from "./timing-words";
 
 // A proof's editor and its grading are typeset with KaTeX in the browser, so they load on demand, as in Axiom.
 const WrittenEditor = dynamic(() => import("./written-editor").then((m) => m.WrittenEditor), {
@@ -121,12 +121,17 @@ function useTimeOnScreen(ref: RefObject<HTMLElement | null>, active: boolean) {
   };
 }
 
+/** An answer sent that did not come back marked, in Axiom's words. */
+const NOT_CHECKED = "The answer could not be checked just now. Try again in a moment.";
+
 function modeLine(view: QuestionView): string {
-  if (view.question?.kind === "code") return "Slow · write the code";
-  if (view.question?.kind === "written") return "Slow · write a proof";
-  if (view.clock) return `Quick · ${view.clock.seconds} s`;
+  // A long answer, a proof or a program, has no clock, as in Axiom.
+  if (view.question?.kind === "code" || view.question?.kind === "written") return "Slow · take your time";
+  if (view.clock) return `Quick · ${timeWords(view.clock.seconds * 1000)}`;
   // A short answer served before short answers were timed keeps the pace it was served with.
-  return view.mode === "fluency" ? `Quick · about ${view.seconds ?? 45} s` : "Short answer · no clock";
+  return view.mode === "fluency"
+    ? `Quick · about ${timeWords((view.seconds ?? 45) * 1000)}`
+    : "Short answer · no clock";
 }
 
 /**
@@ -179,8 +184,8 @@ function useQuestionState(view: QuestionView) {
   const finished = () => startTransition(() => router.refresh());
 
   /** A call that did not reach Bedrock: the page reloads if Bedrock was updated, and otherwise says so. */
-  const failed = (error: unknown) => {
-    if (!reloadIfStale(error)) setNotice("That did not reach Bedrock. Check your connection and try again.");
+  const failed = (error: unknown, message = "That did not reach Bedrock. Check your connection and try again.") => {
+    if (!reloadIfStale(error)) setNotice(message);
   };
 
   const hint = () =>
@@ -370,7 +375,7 @@ function Frame({
           )}
           {view.freshOne && !solved ? (
             <p data-testid="fresh-one" className="max-w-measure text-body text-ink-secondary">
-              A fresh question like this one follows, to get right before the lesson is complete.{" "}
+              A fresh question on the same idea follows, just below. The lesson is complete once it is right.{" "}
               <a href={`#question-${view.freshOne.instanceId}`} className="text-link underline underline-offset-4">
                 Go to {view.freshOne.label.toLowerCase()}
               </a>
@@ -527,7 +532,7 @@ function QuickQuestion({
     try {
       r = await answerPracticeItem(view.instanceId, current, elapsed());
     } catch (error) {
-      state.failed(error);
+      state.failed(error, NOT_CHECKED);
       return;
     }
     if (!r.ok) {
@@ -654,7 +659,7 @@ function QuickQuestion({
 
         {current.kind === "choice" && question.kind === "choice" ? (
           <fieldset className="flex flex-col gap-2" disabled={locked}>
-            <legend className="sr-only">Choose one answer</legend>
+            <legend className="sr-only">Choose one option</legend>
             {question.options.map((option, index) => {
               const checked = current.selected === index;
               return (
@@ -765,14 +770,14 @@ function WrittenQuestion({ view, question }: { view: QuestionView; question: Wri
   const check = () => {
     if (locked || checking) return;
     if (text.trim() === "") {
-      setNotice("Write your proof first.");
+      setNotice("Write an answer first.");
       return;
     }
     startChecking(async () => {
       try {
         settle(await answerPracticeItem(view.instanceId, { kind: "written", text }, null), true);
       } catch (error) {
-        if (!reloadIfStale(error)) setNotice("The grader could not be reached. Try again.");
+        if (!reloadIfStale(error)) setNotice(NOT_CHECKED);
       }
     });
   };
