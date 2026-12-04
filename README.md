@@ -61,8 +61,10 @@ Chrome.
 ## Content
 
 - `content/curriculum.ts` is the outline: ten tracks, from Foundations to Security and reliability,
-  each in strands of numbered modules, and `SEQUENCE`, the order Learn walks the written lessons in,
-  a Python lesson and then a maths one.
+  each in strands of numbered modules, and `SEQUENCE`, the written lessons in teaching order, a
+  Python lesson and then a maths one. The Map lists modules in that order and Learn breaks ties by
+  it, but Learn goes by the graph: Maths 1 builds on Python 1, so it waits for Python 1's
+  mini-capstone, and a lesson that builds on the last one's ideas comes before one that does not.
 - `content/lessons/<id>/` holds a lesson: `lesson.ts` (its ideas, what it `requires`, what it
   `revisits`, optional `links`, the code to try and its bridges), `body.tsx` (the page, in Axiom's
   blocks: Definition, Principle, Theorem, Proof, Example, Picture it, Watch for, Try it and Where

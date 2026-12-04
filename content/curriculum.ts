@@ -326,7 +326,12 @@ export const TRACKS: Track[] = [
   },
 ];
 
-/** The written lessons, in the order the Learn button offers them. */
+/**
+ * The written lessons, in teaching order. The Map lists modules in this
+ * order and Learn breaks ties by it, but Learn goes by the graph
+ * (engine/learn/engine.ts): a lesson waits for the capstone that closes what
+ * it requires, and one that builds on the last lesson's ideas comes first.
+ */
 export const SEQUENCE: string[] = [
   "py-first-program",
   "num-place-value",
