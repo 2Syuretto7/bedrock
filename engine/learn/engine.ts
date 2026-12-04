@@ -20,7 +20,8 @@
  *     stops the learner: its review questions work on what is weak.
  *  4. When no lesson can come next, a capstone whose concepts have all been
  *     taught, even if not all are past Practice yet, or its last lesson is
- *     recent.
+ *     recent; one whose concepts have all passed Practice first. The
+ *     capstone's page opens for it (lib/capstone/open.ts).
  *  5. Rest, when nothing is left.
  */
 import {
@@ -477,8 +478,9 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
   const reachable = unseen.filter((l) => prerequisitesOf(graph, l).every((p) => taught.has(p)));
   if (reachable.length > 0) return chooseLesson(graph, s, reachable, false);
 
-  // 4. No lesson can come next: a capstone whose concepts have all been taught, however recently.
-  const taughtCapstone = capstoneWhere(graph, s, (id) => taught.has(id));
+  // 4. No lesson can come next: a capstone whose concepts have all been taught, however recently,
+  //    one whose concepts have all passed Practice first.
+  const taughtCapstone = capstoneWhere(graph, s, practised) ?? capstoneWhere(graph, s, (id) => taught.has(id));
   if (taughtCapstone) return milestone(s, taughtCapstone, taughtCapstone.closes.every(practised));
 
   // 5. Rest.

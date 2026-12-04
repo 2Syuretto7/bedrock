@@ -11,12 +11,14 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = join(__dirname, "..", "..");
 const SOURCE_DIRS = ["app", "components", "lib", "engine", "db"];
+// Lessons and capstones: prose, so only the checks on what they render apply.
+const CONTENT_DIRS = ["content"];
 const EXTENSIONS = /\.(tsx?|css|mjs)$/;
 
 // Files allowed to hold raw colour values.
 const COLOUR_ALLOWLIST = new Set(["app/globals.css", "app/layout.tsx", "app/manifest.ts", "lib/theme.ts"]);
 
-function sourceFiles(): string[] {
+function sourceFiles(dirs: string[]): string[] {
   const files: string[] = [];
   const walk = (dir: string) => {
     for (const entry of readdirSync(dir)) {
@@ -25,17 +27,20 @@ function sourceFiles(): string[] {
       else if (EXTENSIONS.test(entry)) files.push(path);
     }
   };
-  for (const dir of SOURCE_DIRS) walk(join(ROOT, dir));
+  for (const dir of dirs) walk(join(ROOT, dir));
   return files;
 }
 
-const files = sourceFiles().map((path) => ({
-  path: relative(ROOT, path).split("\\").join("/"),
-  text: readFileSync(path, "utf8"),
-}));
+const read = (dirs: string[]) =>
+  sourceFiles(dirs).map((path) => ({
+    path: relative(ROOT, path).split("\\").join("/"),
+    text: readFileSync(path, "utf8"),
+  }));
+const files = read(SOURCE_DIRS);
+const content = read(CONTENT_DIRS);
 
-function offenders(pattern: RegExp, skip: (path: string) => boolean = () => false) {
-  return files
+function offenders(pattern: RegExp, skip: (path: string) => boolean = () => false, within = files) {
+  return within
     .filter(({ path }) => !skip(path))
     .flatMap(({ path, text }) =>
       text
@@ -65,11 +70,14 @@ describe("design guard", () => {
 
   it("never uses bold weights", () => {
     expect(offenders(/\bfont-(bold|extrabold|black)\b/)).toEqual([]);
+    expect(offenders(/\bfont-(bold|extrabold|black)\b/, undefined, content)).toEqual([]);
+    // A bare <strong> or <b> takes the browser's bolder weight: give it font-medium.
+    expect(offenders(/<(strong|b)>/, undefined, [...files, ...content])).toEqual([]);
   });
 
   it("contains no emojis", () => {
     const emoji = /\p{Extended_Pictographic}/u;
-    expect(offenders(emoji)).toEqual([]);
+    expect(offenders(emoji, undefined, [...files, ...content])).toEqual([]);
   });
 
   it("ships nothing from the reference brand", () => {

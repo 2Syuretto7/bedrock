@@ -49,6 +49,26 @@ import { questions as pyTypesQuestions } from "./lessons/py-types/questions";
 import { generators as pyTypesGenerators } from "./lessons/py-types/generators";
 import { questions as numPercentagesQuestions } from "./lessons/num-percentages/questions";
 import { generators as numPercentagesGenerators } from "./lessons/num-percentages/generators";
+import { questions as pyIfQuestions } from "./lessons/py-if/questions";
+import { generators as pyIfGenerators } from "./lessons/py-if/generators";
+import { questions as pyWhileQuestions } from "./lessons/py-while/questions";
+import { generators as pyWhileGenerators } from "./lessons/py-while/generators";
+import { questions as pyForQuestions } from "./lessons/py-for/questions";
+import { generators as pyForGenerators } from "./lessons/py-for/generators";
+import { questions as pyLoopControlQuestions } from "./lessons/py-loop-control/questions";
+import { generators as pyLoopControlGenerators } from "./lessons/py-loop-control/generators";
+import { questions as pyNestedLoopsQuestions } from "./lessons/py-nested-loops/questions";
+import { generators as pyNestedLoopsGenerators } from "./lessons/py-nested-loops/generators";
+import { questions as algExpressionsQuestions } from "./lessons/alg-expressions/questions";
+import { generators as algExpressionsGenerators } from "./lessons/alg-expressions/generators";
+import { questions as algBracketsQuestions } from "./lessons/alg-brackets/questions";
+import { generators as algBracketsGenerators } from "./lessons/alg-brackets/generators";
+import { questions as algEquationsQuestions } from "./lessons/alg-equations/questions";
+import { generators as algEquationsGenerators } from "./lessons/alg-equations/generators";
+import { questions as algFormulasQuestions } from "./lessons/alg-formulas/questions";
+import { generators as algFormulasGenerators } from "./lessons/alg-formulas/generators";
+import { questions as algSimultaneousQuestions } from "./lessons/alg-simultaneous/questions";
+import { generators as algSimultaneousGenerators } from "./lessons/alg-simultaneous/generators";
 import { questions as meanOfAListQuestions } from "./lessons/mean-of-a-list/questions";
 import { generators as meanOfAListGenerators } from "./lessons/mean-of-a-list/generators";
 
@@ -76,6 +96,16 @@ export const BANKS: Record<string, BankTemplate[]> = {
   "num-ratios": [...numRatiosQuestions, ...numRatiosGenerators],
   "py-types": [...pyTypesQuestions, ...pyTypesGenerators],
   "num-percentages": [...numPercentagesQuestions, ...numPercentagesGenerators],
+  "py-if": [...pyIfQuestions, ...pyIfGenerators],
+  "py-while": [...pyWhileQuestions, ...pyWhileGenerators],
+  "py-for": [...pyForQuestions, ...pyForGenerators],
+  "py-loop-control": [...pyLoopControlQuestions, ...pyLoopControlGenerators],
+  "py-nested-loops": [...pyNestedLoopsQuestions, ...pyNestedLoopsGenerators],
+  "alg-expressions": [...algExpressionsQuestions, ...algExpressionsGenerators],
+  "alg-brackets": [...algBracketsQuestions, ...algBracketsGenerators],
+  "alg-equations": [...algEquationsQuestions, ...algEquationsGenerators],
+  "alg-formulas": [...algFormulasQuestions, ...algFormulasGenerators],
+  "alg-simultaneous": [...algSimultaneousQuestions, ...algSimultaneousGenerators],
   "mean-of-a-list": [...meanOfAListQuestions, ...meanOfAListGenerators],
 };
 

@@ -13,6 +13,7 @@ import { databaseMeter } from "@/lib/ai/usage";
 import { requireSession } from "@/lib/auth/session";
 import { codeGrade, needsGrader } from "@/lib/capstone/grade";
 import { runGrading } from "@/lib/capstone/run";
+import { mayBegin } from "@/lib/capstone/open";
 import { cleanRuns } from "@/lib/capstone/tests";
 import {
   capstoneState,
@@ -36,14 +37,14 @@ const LOCKED = "This capstone opens once every idea it brings together has passe
 const store = () => db() as unknown as AppDb;
 
 /**
- * A capstone can be started once every idea it closes has passed Practice; one
+ * A capstone can be started once every idea it closes has passed Practice, or
+ * when Learn brings the learner to it because no lesson can come next; one
  * already started stays open, whatever has faded since.
  */
 async function mayWrite(capstone: CapstoneSpec): Promise<boolean> {
   const state = await capstoneState(store(), capstone.id);
   if (state.status !== "new") return true;
-  const progress = await loadProgress(store());
-  return capstone.closes.every((id) => !!progress.get(id)?.masteredAt);
+  return mayBegin(store(), capstone, await loadProgress(store()));
 }
 
 function refused(e: unknown): { ok: false; message: string } {
