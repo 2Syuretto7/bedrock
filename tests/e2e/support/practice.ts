@@ -96,6 +96,19 @@ export async function servedIn(lessonId: string): Promise<Served[]> {
   }
 }
 
+/** The newest set on a lesson, by its id. */
+export async function newestSet(lessonId: string): Promise<string> {
+  const sql = testDatabase();
+  try {
+    const [row] = await sql<{ id: string }[]>`
+      select id::text as id from practice_sets where lesson_id = ${lessonId} order by created_at desc limit 1`;
+    if (!row) throw new Error(`${lessonId} has no set`);
+    return row.id;
+  } finally {
+    await sql.end();
+  }
+}
+
 /** Forgets a lesson's sets, so the next visit offers to start its questions afresh. */
 export async function clearPractice(lessonId: string) {
   const sql = testDatabase();
@@ -126,7 +139,7 @@ export async function startQuestions(
 ): Promise<Served[]> {
   for (let attempt = 0; attempt < 15; attempt++) {
     await clearPractice(lessonId);
-    await page.goto(`/lab/${lessonId}`);
+    await page.goto(`/lessons/${lessonId}`);
     const start = page.getByTestId("start-questions");
     await expect(start).toBeVisible();
     await start.getByTestId("practise-lesson").click();
@@ -142,7 +155,7 @@ export async function startQuestions(
 
 /** Opens a lesson whose questions a test already started. */
 export async function openPractice(page: Page, lessonId: string): Promise<Served[]> {
-  await page.goto(`/lab/${lessonId}`);
+  await page.goto(`/lessons/${lessonId}`);
   await expect(questions(page).first()).toBeAttached();
   return servedIn(lessonId);
 }

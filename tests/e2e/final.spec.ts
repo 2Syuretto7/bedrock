@@ -37,7 +37,7 @@ test("Settings counts the signed-in devices, and Sign out ends only that device'
     .getByRole("button", { name: "Sign out", exact: true })
     .click();
   await expect(other.page).toHaveURL(/\/sign-in/);
-  await other.page.goto("/lab");
+  await other.page.goto("/lessons");
   await expect(other.page).toHaveURL(/\/sign-in/);
   await other.context.close();
 
@@ -68,7 +68,7 @@ test("changing the passphrase signs out other devices, and only the new one work
   await page.getByRole("button", { name: "Change passphrase" }).click();
   await expect(page.getByText("Passphrase changed. Every other device is now signed out.")).toBeVisible();
 
-  await other.page.goto("/lab");
+  await other.page.goto("/lessons");
   await expect(other.page).toHaveURL(/\/sign-in/);
   await other.page.getByLabel("Passphrase").fill(passphrase);
   await other.page.getByTestId("sign-in").click();
@@ -89,7 +89,7 @@ test("signing out everywhere ends every session, this one too", async ({ page, b
   await page.goto("/");
   await expect(page).toHaveURL(/\/sign-in/);
 
-  await other.page.goto("/lab");
+  await other.page.goto("/lessons");
   await expect(other.page).toHaveURL(/\/sign-in/);
   await other.context.close();
 });

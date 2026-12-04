@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 /** Appearance, as in Axiom: dark by default, light on request, or matching the device. */
 
-const PAGES = ["/", "/lab", "/map", "/portfolio", "/settings", "/kit"];
+const PAGES = ["/", "/lessons", "/map", "/portfolio", "/settings", "/design"];
 
 test.describe("appearance", () => {
   test("switches to light, remembers it, and back to dark", async ({ page }) => {
@@ -37,7 +37,7 @@ test.describe("appearance", () => {
   test("keeps the code and output panes dark in the light theme", async ({ page }) => {
     test.skip(test.info().project.name === "mobile", "One pane at a time on phones");
     await page.addInitScript(() => localStorage.setItem("bedrock:theme", "light"));
-    await page.goto("/lab");
+    await page.goto("/lessons");
     const lesson = page.getByRole("region", { name: "Lesson", exact: true });
     const output = page.getByRole("region", { name: "Output", exact: true });
     expect(await lesson.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe("rgb(255, 255, 255)");

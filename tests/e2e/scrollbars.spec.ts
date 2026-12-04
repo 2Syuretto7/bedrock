@@ -11,7 +11,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
  */
 const BAR = 8;
 const SHORT_PAGE = "/";
-const LONG_PAGE = "/kit";
+const LONG_PAGE = "/design";
 // The tokens: grey 500 and 300 in the dark theme, grey 400 and 600 in the light one.
 const THUMB = {
   dark: { rest: "rgb(107, 107, 107)", hover: "rgb(179, 179, 179)" },
@@ -91,7 +91,7 @@ test.describe("with a mouse", () => {
         // The wordmark, and so everything lined up with it, stays put.
         expect(long.wordmark).toBe(short.wordmark);
         // The lesson scrolls inside its panes, and keeps the same room.
-        expect((await open(page, "/lab")).gutter).toBe(BAR);
+        expect((await open(page, "/lessons")).gutter).toBe(BAR);
       },
     );
   });
@@ -113,7 +113,7 @@ test.describe("with a mouse", () => {
         expect(sizes).toEqual({ vertical: BAR, horizontal: BAR });
 
         // The lesson pane, the editor and the output scroll with it too.
-        await page.goto("/lab");
+        await page.goto("/lessons");
         await expect(page.getByTestId("workbench")).toHaveAttribute("data-layout", "desktop");
         const lesson = page.getByRole("region", { name: "Lesson", exact: true }).locator(":scope > div").first();
         expect(await lesson.evaluate((element: HTMLElement) => element.offsetWidth - element.clientWidth)).toBe(BAR);

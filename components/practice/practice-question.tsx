@@ -23,7 +23,7 @@ import {
   showPracticeHint,
   showPracticeSolution,
   startPracticeItem,
-} from "@/app/(lesson)/lab/actions";
+} from "@/app/(lesson)/lessons/actions";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { EditorSlot, turnEditorOnClick } from "@/components/lesson/code-question";
 import { MathsField } from "@/components/maths/maths-field";

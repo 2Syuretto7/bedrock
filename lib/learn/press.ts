@@ -3,7 +3,7 @@ import "server-only";
  * What a press of Learn does on the server, free of Next.js so that it is
  * tested against PGlite: decide what comes next (engine/learn/engine.ts),
  * record why, and start the questions there. The action in
- * app/(lesson)/lab/actions.ts then goes where the decision says.
+ * app/(lesson)/lessons/actions.ts then goes where the decision says.
  */
 import { LESSONS } from "@/content/lessons";
 import { decide, type Decision } from "@/engine/learn/engine";

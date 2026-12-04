@@ -535,6 +535,14 @@ const asId = (id: string | number): number | null => {
   return Number.isSafeInteger(n) && n > 0 ? n : null;
 };
 
+/** The lesson a practice set belongs to, or null for no such set. */
+export async function setLesson(db: AppDb, setId: string): Promise<string | null> {
+  const id = asId(setId);
+  if (id === null) return null;
+  const [set] = await db.select({ lessonId: practiceSets.lessonId }).from(practiceSets).where(eq(practiceSets.id, id));
+  return set?.lessonId ?? null;
+}
+
 export async function readSet(db: AppDb, setId: string): Promise<SetState | null> {
   const id = asId(setId);
   if (id === null) return null;

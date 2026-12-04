@@ -2,7 +2,7 @@
 
 import "katex/dist/katex.min.css";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { loadTutorThread, showWorkedExample } from "@/app/(lesson)/lab/tutor-actions";
+import { loadTutorThread, showWorkedExample } from "@/app/(lesson)/lessons/tutor-actions";
 import { reloadIfStale } from "@/components/shell/stale";
 import { Button } from "@/components/ui/button";
 import { CloseIcon } from "@/components/ui/icons";

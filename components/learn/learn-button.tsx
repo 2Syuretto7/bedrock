@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useFormStatus } from "react-dom";
-import { learn } from "@/app/(lesson)/lab/actions";
+import { learn } from "@/app/(lesson)/lessons/actions";
 import { Button } from "@/components/ui/button";
 import { TimeZoneField } from "./time-zone-field";
 

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const APP_PAGES = ["/lab", "/map", "/portfolio", "/settings", "/kit"];
+const APP_PAGES = ["/lessons", "/map", "/portfolio", "/settings", "/design"];
 const ALL_PAGES = ["/", ...APP_PAGES];
 
 async function scrollToBottom(page: Page) {
@@ -15,7 +15,7 @@ async function scrollToBottom(page: Page) {
 }
 
 test.describe("top bar", () => {
-  for (const path of ["/", "/kit"]) {
+  for (const path of ["/", "/design"]) {
     test(`stays fixed at the top while ${path} scrolls`, async ({ page }) => {
       await page.goto(path);
       const bar = page.getByTestId("top-bar");
@@ -34,7 +34,7 @@ test.describe("top bar", () => {
   }
 
   test("does not cover the start of the page", async ({ page }) => {
-    await page.goto("/kit");
+    await page.goto("/design");
     const bar = await page.getByTestId("top-bar").boundingBox();
     const heading = await page.getByRole("heading", { level: 1 }).boundingBox();
     expect(heading!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
@@ -72,10 +72,10 @@ test.describe("consistent pages", () => {
     });
   }
 
-  test("the lab lines up with the wordmark on a wide screen too", async ({ page, viewport }) => {
+  test("the lesson lines up with the wordmark on a wide screen too", async ({ page, viewport }) => {
     test.skip((viewport?.width ?? 0) < 1440, "Laptops and wider");
     await page.setViewportSize({ width: 1920, height: 1000 });
-    await page.goto("/lab");
+    await page.goto("/lessons");
     const mark = await page.getByTestId("top-bar").getByRole("link", { name: "Bedrock", exact: true }).boundingBox();
     const heading = await page.getByRole("heading", { level: 1 }).boundingBox();
     expect(Math.abs(heading!.x - mark!.x)).toBeLessThanOrEqual(1);
@@ -128,7 +128,7 @@ test.describe("top bar links on tablets and laptops", () => {
   });
 
   test("spaces every link evenly, in one style", async ({ page }) => {
-    await page.goto("/kit");
+    await page.goto("/design");
     const nav = page.getByTestId("top-bar").getByRole("navigation", { name: "Main" });
     const items = nav.locator(":scope > a");
     const boxes = await items.evaluateAll((elements) =>
@@ -194,7 +194,7 @@ test.describe("pages Axiom does not have", () => {
 
 test.describe("no search", () => {
   test("Ctrl+K does nothing and nothing offers search", async ({ page }) => {
-    await page.goto("/kit");
+    await page.goto("/design");
     await page.keyboard.press("Control+K");
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByRole("button", { name: /search/i })).toHaveCount(0);

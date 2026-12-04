@@ -60,7 +60,7 @@ test.beforeAll(async ({}, info) => {
 });
 
 async function openLesson(page: Page) {
-  await page.goto(`/lab/${place.lesson}`);
+  await page.goto(`/lessons/${place.lesson}`);
   await expect(page.getByTestId("workbench")).toHaveAttribute("data-layout", /phone|tablet|desktop/);
 }
 

@@ -75,7 +75,7 @@ test("a proof sits in the lesson with its rubric, a box to write in and a number
 });
 
 test("a proof with a gap is not yet right: the failing line is marked, with the rubric's marks", async ({ page }) => {
-  await page.goto(`/lab/${lesson}`);
+  await page.goto(`/lessons/${lesson}`);
   await write(page, "A first step.\nA second step.\nSo it holds.");
   await expect(result(page)).toContainText("Not yet");
   await expect(result(page)).toContainText("The proof has a gap.");
@@ -97,7 +97,7 @@ test("a proof with a gap is not yet right: the failing line is marked, with the 
 });
 
 test("I think this is right asks once for a fresh grading, which can raise the mark", async ({ page }) => {
-  await page.goto(`/lab/${lesson}`);
+  await page.goto(`/lessons/${lesson}`);
   const q = question(page, proof);
   await q.getByRole("button", { name: "I think this is right" }).click();
   await q
