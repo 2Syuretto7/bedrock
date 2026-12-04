@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
+  cleanPractice,
   groupMastered,
   ideaMastered,
+  isRightFirstTime,
   ladder,
   lessonMastery,
   recallState,
   RECALL,
+  windowOpen,
   type RecallAnswer,
 } from "@/engine/learn/ladder";
 import { dayBegins, localDay } from "@/engine/learn/time";
@@ -16,8 +19,8 @@ const TZ = "Asia/Kolkata";
 const practised = new Date("2026-12-01T16:30:00Z");
 /** An instant on the learner's day `n` days after Practice, at a given hour in India. */
 const on = (n: number, hour = 10) => new Date(Date.UTC(2026, 11, 1 + n, hour - 6, 30));
-const right = (at: Date): RecallAnswer => ({ at, right: true });
-const wrong = (at: Date): RecallAnswer => ({ at, right: false });
+const right = (at: Date, due = false): RecallAnswer => ({ at, right: true, due });
+const wrong = (at: Date, due = false): RecallAnswer => ({ at, right: false, due });
 
 describe("spaced recall", () => {
   it("needs two recalls, the first three days after Practice and the next a week after that", () => {
@@ -26,12 +29,13 @@ describe("spaced recall", () => {
       passed: 0,
       passedAt: [],
       nextFrom: dayBegins(localDay(practised, TZ) + 3, TZ),
+      lostAt: null,
     });
     const one = recallState(practised, [right(on(3))], TZ);
     expect(one.passed).toBe(1);
     expect(one.nextFrom).toEqual(dayBegins(localDay(on(10), TZ), TZ));
     const two = recallState(practised, [right(on(3)), right(on(10))], TZ);
-    expect(two).toEqual({ passed: 2, passedAt: [on(3), on(10)], nextFrom: null });
+    expect(two).toEqual({ passed: 2, passedAt: [on(3), on(10)], nextFrom: null, lostAt: null });
   });
 
   it("counts calendar days where the learner is, whatever the hour", () => {
@@ -55,24 +59,51 @@ describe("spaced recall", () => {
     expect(recallState(practised, [right(on(3)), right(on(9))], TZ).passed).toBe(1);
   });
 
-  it("starts the count again on a miss, from the day of the miss", () => {
-    const state = recallState(practised, [right(on(3)), wrong(on(5)), right(on(7)), right(on(8))], TZ);
-    expect(state.passedAt).toEqual([on(8)]);
-    // A miss too early to count still restarts it.
-    expect(recallState(practised, [wrong(on(1)), right(on(3))], TZ).passed).toBe(0);
-    expect(recallState(practised, [wrong(on(1)), right(on(4))], TZ).passed).toBe(1);
+  it("starts the count again on a miss on or after the recall date, the next date three days after the miss", () => {
+    const state = recallState(practised, [right(on(3)), wrong(on(10)), right(on(12)), right(on(13))], TZ);
+    // The miss on day 10 restarts the count; day 12 is too soon after it, day 13 counts.
+    expect(state.passedAt).toEqual([on(13)]);
+    expect(state.nextFrom).toEqual(dayBegins(localDay(on(20), TZ), TZ));
+    const missed = recallState(practised, [wrong(on(4))], TZ);
+    expect(missed).toMatchObject({ passed: 0, nextFrom: dayBegins(localDay(on(7), TZ), TZ) });
   });
 
-  it("takes mastery away on a miss, until two more spaced recalls bring it back", () => {
-    const answers = [right(on(3)), right(on(10)), wrong(on(30))];
-    expect(recallState(practised, answers, TZ)).toMatchObject({ passed: 0 });
-    expect(recallState(practised, [...answers, right(on(33)), right(on(40))], TZ)).toMatchObject({ passed: 2 });
-    // Right answers once mastered change nothing.
-    expect(recallState(practised, [right(on(3)), right(on(10)), right(on(12))], TZ).passedAt).toEqual([on(3), on(10)]);
+  it("neither counts nor restarts the count on an answer before the recall date", () => {
+    // A miss on day 1 is before the first date: day 3 still counts.
+    expect(recallState(practised, [wrong(on(1)), right(on(3))], TZ).passed).toBe(1);
+    // A miss on day 5, before the second date (day 10), takes nothing away.
+    const state = recallState(practised, [right(on(3)), wrong(on(5)), right(on(10))], TZ);
+    expect(state.passedAt).toEqual([on(3), on(10)]);
+    // Nor does it move the date.
+    expect(recallState(practised, [right(on(3)), wrong(on(5))], TZ).nextFrom).toEqual(
+      dayBegins(localDay(on(10), TZ), TZ),
+    );
+  });
+
+  it("knows when the recall date has come", () => {
+    const one = recallState(practised, [right(on(3))], TZ);
+    expect(windowOpen(one, on(9, 23))).toBe(false);
+    expect(windowOpen(one, on(10, 0))).toBe(true);
+    expect(windowOpen(recallState(practised, [right(on(3)), right(on(10))], TZ), on(40))).toBe(false);
+  });
+
+  it("past Recall, takes it back to 0 of 2 only on a miss while the review is due", () => {
+    const passed = [right(on(3)), right(on(10))];
+    // A miss while the review is not due only moves memory.
+    expect(recallState(practised, [...passed, wrong(on(12))], TZ)).toMatchObject({ passed: 2, lostAt: null });
+    const lost = recallState(practised, [...passed, wrong(on(30), true)], TZ);
+    expect(lost).toMatchObject({ passed: 0, lostAt: on(30), nextFrom: dayBegins(localDay(on(33), TZ), TZ) });
+    // Two more spaced recalls bring it back, and clear the loss.
+    expect(recallState(practised, [...passed, wrong(on(30), true), right(on(33)), right(on(40))], TZ)).toMatchObject({
+      passed: 2,
+      lostAt: null,
+    });
+    // Right answers once past Recall change nothing.
+    expect(recallState(practised, [...passed, right(on(12), true)], TZ).passedAt).toEqual([on(3), on(10)]);
   });
 
   it("ignores answers before Practice, and has nothing before it", () => {
-    expect(recallState(null, [right(on(3))], TZ)).toEqual({ passed: 0, passedAt: [], nextFrom: null });
+    expect(recallState(null, [right(on(3))], TZ)).toEqual({ passed: 0, passedAt: [], nextFrom: null, lostAt: null });
     expect(recallState(practised, [wrong(on(-1)), right(on(3))], TZ).passed).toBe(1);
   });
 
@@ -82,8 +113,8 @@ describe("spaced recall", () => {
 });
 
 describe("mastered over time", () => {
-  const two = { passed: 2, passedAt: [on(3), on(10)], nextFrom: null };
-  const one = { passed: 1, passedAt: [on(3)], nextFrom: on(10) };
+  const two = { passed: 2, passedAt: [on(3), on(10)], nextFrom: null, lostAt: null };
+  const one = { passed: 1, passedAt: [on(3)], nextFrom: on(10), lostAt: null };
 
   it("an idea: Theory, Practice and Recall all passed", () => {
     expect(ideaMastered(true, practised, two)).toBe(true);
@@ -133,5 +164,24 @@ describe("mastered over time", () => {
       capstone: null,
     });
     expect(fresh.map((s) => s.state)).toEqual(["passed", "open", "waiting", "waiting", "unwritten"]);
+  });
+});
+
+describe("Practice from a clean lesson", () => {
+  it("needs every question right first time, with at least one choice and one typed answer", () => {
+    const choice = (right = true) => ({ choice: true, right });
+    const typed = (right = true) => ({ choice: false, right });
+    expect(cleanPractice([choice(), choice(), typed()])).toBe(true);
+    expect(cleanPractice([choice(), choice(), typed(false)])).toBe(false);
+    // Choices alone, or typed answers alone, are not enough.
+    expect(cleanPractice([choice(), choice()])).toBe(false);
+    expect(cleanPractice([typed(), typed()])).toBe(false);
+    expect(cleanPractice([])).toBe(false);
+  });
+
+  it("counts right first time only at full credit", () => {
+    expect(isRightFirstTime(1)).toBe(true);
+    expect(isRightFirstTime(0.85)).toBe(false);
+    expect(isRightFirstTime(0.5)).toBe(false);
   });
 });

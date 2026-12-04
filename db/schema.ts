@@ -295,6 +295,14 @@ export const itemInstances = pgTable(
      * uncovered. Its first answer is timed from here, on the server.
      */
     startedAt: timestamptz("started_at"),
+    /**
+     * A recall question only: whether the idea's spaced review was due when
+     * it was first answered (past Practice, its memory down to 90 per cent).
+     * Past Recall, only a miss while due takes Recall away
+     * (engine/learn/ladder.ts). Null before it is answered, and on answers
+     * given before this was kept, which count as not due.
+     */
+    reviewDue: boolean("review_due"),
     createdAt: timestamptz("created_at").notNull().defaultNow(),
   },
   (table) => [

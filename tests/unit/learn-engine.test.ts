@@ -15,7 +15,19 @@ import {
   type EngineLesson,
   type LearnerSnapshot,
 } from "@/engine/learn/engine";
-import { REVIEWS_PER_LESSON, chanceToday, chooseReviewItems, reviewMode, reviewOrder } from "@/engine/learn/review";
+import {
+  DUE_SLOTS,
+  REVIEWS_PER_LESSON,
+  WEAK_SLOTS,
+  chanceToday,
+  chooseReviewItems,
+  hasEarlierIdeas,
+  recallLanes,
+  recallRound,
+  recallWanted,
+  reviewMode,
+} from "@/engine/learn/review";
+import { recallState, type RecallAnswer } from "@/engine/learn/ladder";
 import {
   MASTERY,
   applyAttempt,
@@ -39,6 +51,16 @@ import {
 
 const DAY = 86_400_000;
 const T0 = new Date("2026-12-01T08:00:00Z");
+const TZ = "Asia/Kolkata";
+
+/** The round of recall questions' ideas for a lesson, from both queues (engine/learn/review.ts). */
+const reviewOrder = (
+  progress: Map<string, ConceptProgress>,
+  lessonConcepts: string[],
+  now: Date,
+  typical: Map<string, { fluency: number; reasoning: number }> = new Map(),
+  recall: Map<string, RecallAnswer[]> = new Map(),
+) => recallRound(recallLanes({ progress, recall, timeZone: TZ, lessonConcepts, typical, now }));
 
 describe("the mastery model", () => {
   it("moves ability towards the evidence, by less as evidence builds", () => {
@@ -375,25 +397,72 @@ describe("the spaced review that opens each lesson", () => {
   });
 
   it("puts the weakest ideas first, by the chance of a question on each being right today", () => {
-    const old = new Date(T0.getTime() - 40 * DAY);
     const progress = new Map<string, ConceptProgress>([
-      ["fresh", masteredAt(T0)],
-      ["due", masteredAt(old, 10)],
+      ["strong", { ...freshProgress(), fluencyTheta: 3, reasoningTheta: 3, fluencyAttempts: 3, reasoningAttempts: 2 }],
       ["learning", { ...freshProgress(), fluencyAttempts: 3, reasoningAttempts: 2 }],
     ]);
-    // Learning: one in two right (ability level with a typical question); due: its memory has faded to about seven in ten.
+    // Learning: one in two right (ability level with a typical question).
     expect(chanceToday(progress.get("learning")!, typical, T0)).toBeCloseTo(0.5);
-    expect(chanceToday(progress.get("due")!, typical, T0)).toBeCloseTo(memoryNow(progress.get("due")!.memory, T0));
-    expect(reviewOrder(progress, [], T0)).toEqual(["learning", "due", "fresh"]);
-    // A strong idea still being learnt comes after a weak one past Practice: strength, not stage, decides.
-    progress.set("learning", {
-      ...freshProgress(),
-      fluencyTheta: 3,
-      reasoningTheta: 3,
-      fluencyAttempts: 3,
-      reasoningAttempts: 2,
-    });
-    expect(reviewOrder(progress, [], T0)).toEqual(["due", "learning", "fresh"]);
+    expect(reviewOrder(progress, [], T0)).toEqual(["learning", "strong"]);
+    // Past Practice, the chance is memory.
+    const old = new Date(T0.getTime() - 40 * DAY);
+    expect(chanceToday(masteredAt(old, 10), typical, T0)).toBeCloseTo(memoryNow(masteredAt(old, 10).memory, T0));
+  });
+
+  it("takes up to three ideas whose recall is wanted, the most overdue first, and at least two of the weakest", () => {
+    expect(DUE_SLOTS).toBe(3);
+    expect(WEAK_SLOTS).toBe(2);
+    const days = (n: number) => new Date(T0.getTime() - n * DAY);
+    const progress = new Map<string, ConceptProgress>([
+      // Past Practice long enough ago that the first recall date has come, the oldest most overdue.
+      ["d10", masteredAt(days(10), 10)],
+      ["d20", masteredAt(days(20), 10)],
+      ["d30", masteredAt(days(30), 10)],
+      ["d40", masteredAt(days(40), 10)],
+      // Past Practice today: its recall date has not come, so it waits at the back of the weak queue.
+      ["today", masteredAt(T0)],
+      ["w1", { ...freshProgress(), fluencyAttempts: 2, fluencyTheta: -1 }],
+      ["w2", { ...freshProgress(), fluencyAttempts: 2, fluencyTheta: 0 }],
+      ["w3", { ...freshProgress(), fluencyAttempts: 2, fluencyTheta: 1 }],
+    ]);
+    const lanes = recallLanes({ progress, recall: new Map(), timeZone: TZ, lessonConcepts: [], now: T0 });
+    expect(lanes.due).toEqual(["d40", "d30", "d20", "d10"]);
+    expect(lanes.weak).toEqual(["w1", "w2", "w3", "today"]);
+    expect(recallRound(lanes)).toEqual(["d40", "d30", "d20", "w1", "w2"]);
+    // Slots one queue cannot use pass to the other, either way.
+    expect(recallRound({ due: ["d1"], weak: ["w1", "w2", "w3", "w4", "w5"] })).toEqual(["d1", "w1", "w2", "w3", "w4"]);
+    expect(recallRound({ due: ["d1", "d2", "d3", "d4", "d5"], weak: ["w1"] })).toEqual(["d1", "d2", "d3", "d4", "w1"]);
+    expect(recallRound({ due: [], weak: [] })).toEqual([]);
+  });
+
+  it("puts an idea past Recall in the due queue only once its memory has fallen to 90 per cent", () => {
+    const practised = new Date(T0.getTime() - 60 * DAY);
+    const at = (n: number) => new Date(practised.getTime() + n * DAY);
+    const recall = new Map([
+      [
+        "a",
+        [
+          { at: at(3), right: true, due: false },
+          { at: at(10), right: true, due: false },
+        ],
+      ],
+    ]);
+    const fresh = { ...masteredAt(practised), memory: firstMemory(4, new Date(T0.getTime() - DAY)) };
+    const faded = { ...masteredAt(practised), memory: firstMemory(3, new Date(T0.getTime() - 30 * DAY)) };
+    expect(recallState(fresh.masteredAt, recall.get("a")!, TZ).passed).toBe(2);
+    const lanesOf = (p: ConceptProgress) =>
+      recallLanes({ progress: new Map([["a", p]]), recall, timeZone: TZ, lessonConcepts: [], now: T0 });
+    expect(lanesOf(fresh)).toEqual({ due: [], weak: ["a"] });
+    expect(lanesOf(faded)).toEqual({ due: ["a"], weak: [] });
+    expect(recallWanted(faded, recallState(faded.masteredAt, recall.get("a")!, TZ), T0)).toBe(true);
+    expect(recallWanted(fresh, recallState(fresh.masteredAt, recall.get("a")!, TZ), T0)).toBe(false);
+  });
+
+  it("opens a lesson with recall questions once any earlier idea has been met", () => {
+    expect(hasEarlierIdeas(new Map(), ["a"])).toBe(false);
+    const progress = new Map([["a", { ...freshProgress(), fluencyAttempts: 1 }]]);
+    expect(hasEarlierIdeas(progress, ["a"])).toBe(false);
+    expect(hasEarlierIdeas(progress, ["b"])).toBe(true);
   });
 
   it("reads an idea still being learnt by its weaker mode, against its own typical questions", () => {

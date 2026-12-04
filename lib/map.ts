@@ -16,14 +16,16 @@ import {
   type RecallState,
   type Stage,
 } from "@/engine/learn/ladder";
-import { dueAt, MASTERY, memoryNow, type ConceptProgress } from "@/engine/learn/mastery";
+import { dueAt, memoryNow, type ConceptProgress } from "@/engine/learn/mastery";
+import { recallWanted } from "@/engine/learn/review";
 
 /**
  * Where the learner stands with an idea, in Axiom's words and by its rules,
  * with mastery over time (engine/learn/ladder.ts): mastered once it has
  * passed Theory, Practice and two spaced recalls; practised once it has
  * passed Practice and its recalls are still to come; due for review, either
- * way, once its predicted recall has faded to 90 per cent; learning once its
+ * way, while a recall is wanted (its recall date has come, or, past Recall,
+ * its predicted recall has faded to 90 per cent); learning once its
  * lesson is started or it has been practised; and ready once every idea it
  * builds on is taught.
  */
@@ -83,7 +85,7 @@ export const NO_STANDING: Standing = {
   now: new Date(0),
 };
 
-const NO_RECALL: RecallState = { passed: 0, passedAt: [], nextFrom: null };
+const NO_RECALL: RecallState = { passed: 0, passedAt: [], nextFrom: null, lostAt: null };
 
 type Taught = { concept: Concept; lesson: LessonSpec };
 
@@ -121,7 +123,8 @@ export function isMastered(id: string, s: Standing): boolean {
 export function conceptStatus(id: string, s: Standing): ConceptStatus {
   const p = s.progress.get(id);
   if (p?.masteredAt) {
-    if (memoryNow(p.memory, s.now) <= MASTERY.reviewAt) return "review";
+    // A recall is wanted: its recall date has come, or, past Recall, its memory is due (engine/learn/review.ts).
+    if (recallWanted(p, s.recalls.get(id) ?? NO_RECALL, s.now)) return "review";
     return isMastered(id, s) ? "mastered" : "practised";
   }
   const entry = taught().get(id);
@@ -236,6 +239,10 @@ export type ConceptDetail = MapConcept & {
   recall: number | null;
   /** When it is next due for review, once mastered. */
   nextReview: Date | null;
+  /** When a recall missed while its review was due last took a passed Recall away, until it is won back. */
+  lostAt: Date | null;
+  /** When the standing was read. */
+  now: Date;
   module: Module;
   track: Track;
   lesson: LessonSpec;
@@ -280,6 +287,8 @@ export function conceptDetail(id: string, s: Standing): ConceptDetail | null {
       capstone: closed(s.closing.tracks, place.track.id),
     }),
     ...memoryOf(s.progress.get(id), s.now),
+    lostAt: s.recalls.get(id)?.lostAt ?? null,
+    now: s.now,
     module: place.module,
     track: place.track,
     lesson: entry.lesson,
