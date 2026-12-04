@@ -13,7 +13,15 @@ import { eq, isNull } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { BANK } from "@/content/bank";
 import { LESSONS } from "@/content/lessons";
-import { conceptState, itemInstances, lessonProgress, practiceSets, problemReports } from "@/db/schema";
+import { CAPSTONES } from "@/content/capstones";
+import {
+  capstoneSubmissions,
+  conceptState,
+  itemInstances,
+  lessonProgress,
+  practiceSets,
+  problemReports,
+} from "@/db/schema";
 import type { Answer, AnswerKey } from "@/engine/assess/answers";
 import { decide } from "@/engine/learn/engine";
 import { isCode, isTimed, isWritten, type BankItem, type WrittenItem } from "@/engine/learn/items";
@@ -51,7 +59,7 @@ import {
 } from "@/lib/learn/store";
 import { inLessonOrder, lessonPractice, type QuestionView } from "@/lib/learn/view";
 import { loadStanding } from "@/lib/learn/standing-of";
-import { isMastered } from "@/lib/map";
+import { conceptDetail, conceptStatus, isMastered, lessonState, mapModules } from "@/lib/map";
 import { lessonTextOf } from "@/lib/tutor/lesson-text";
 import { freshDatabase } from "./support/pglite";
 
@@ -797,6 +805,102 @@ describe("a proof", () => {
     // Extra practice on a lesson brings no fresh question in place of a shown solution.
     expect(shown.fresh).toBeNull();
   });
+});
+
+describe("mastery, by Axiom's rule", () => {
+  it("masters an idea once Theory, Practice, two spaced recalls and its module's mini-capstone have passed, whichever order", async () => {
+    const fresh = await freshDatabase();
+    const store = fresh.db;
+    try {
+      // The first lesson completed and its ideas past Practice on 1 December, well remembered.
+      const learnt = new Date("2026-12-01T10:00:00Z");
+      const ideas = LESSONS[first].teaches.map((c) => c.id);
+      const mine = LESSONS[second].teaches.map((c) => c.id);
+      await store
+        .insert(lessonProgress)
+        .values({ lessonId: first, status: "completed", startedAt: learnt, completedAt: learnt });
+      await store.insert(conceptState).values(
+        ideas.map((conceptId) => ({
+          conceptId,
+          masteredAt: learnt,
+          stability: 60,
+          difficulty: 5,
+          lastReviewedAt: learnt,
+        })),
+      );
+      const mini = CAPSTONES.find((c) => c.kind === "mini" && ideas.every((id) => c.closes.includes(id)))!;
+      expect(mini).toBeDefined();
+
+      /** A set on the second lesson at `at`, its five review questions on the first lesson's ideas all answered right. */
+      const recallAll = async (at: Date) => {
+        const setId = (await createPracticeSet(
+          store,
+          { context: "lesson", purpose: "lesson", lessonId: second, conceptIds: mine, reviewsBesides: mine },
+          deps,
+          at,
+        ))!;
+        const reviews = (await readSet(store, setId))!.items.filter((i) => i.slot === null);
+        expect(new Set(reviews.map((r) => r.concept))).toEqual(new Set(ideas));
+        for (const r of reviews) {
+          await startItem(store, r.instanceId, at);
+          await submitAnswer(
+            store,
+            r.instanceId,
+            rightAnswer((r.item as { key: AnswerKey }).key),
+            null,
+            marking,
+            new Date(at.getTime() + 2_000),
+          );
+        }
+      };
+
+      await startLesson(store, second, new Date("2026-12-04T11:00:00Z"));
+      await recallAll(new Date("2026-12-04T11:00:00Z"));
+      const secondRecall = new Date("2026-12-11T11:00:00Z");
+      await recallAll(secondRecall);
+      const read = new Date("2026-12-11T12:00:00Z");
+
+      // Past Theory, Practice and Recall: practised, not mastered, and the lesson complete.
+      let standing = await loadStanding(store, read);
+      expect(standing.completedAt.get(first)).toEqual(learnt);
+      for (const id of ideas) {
+        expect(standing.recalls.get(id)).toMatchObject({ passed: 2 });
+        expect(standing.closing.ideas.get(id)).toBeNull();
+        expect(isMastered(id, standing)).toBe(false);
+        expect(conceptStatus(id, standing)).toBe("practised");
+      }
+      expect(lessonState(first, standing)).toBe("complete");
+      expect(
+        mapModules(standing)
+          .flatMap((m) => m.concepts)
+          .filter((c) => c.mastered),
+      ).toEqual([]);
+
+      // The mini-capstone passed on 5 December, before Recall: its pass marks every idea it closes.
+      const passed = new Date("2026-12-05T09:00:00Z");
+      await store
+        .insert(capstoneSubmissions)
+        .values({ capstoneId: mini.id, draft: 1, status: "graded", feedback: { passed: true }, gradedAt: passed });
+      standing = await loadStanding(store, read);
+      for (const id of mini.closes) expect(standing.closing.ideas.get(id)).toEqual(passed);
+      for (const id of ideas) {
+        expect(isMastered(id, standing)).toBe(true);
+        expect(conceptStatus(id, standing)).toBe("mastered");
+        // Mastered the day Recall passed, the last of its first four stages.
+        expect(conceptDetail(id, standing)!.masteredAt).toEqual(new Date(secondRecall.getTime() + 2_000));
+      }
+      expect(lessonState(first, standing)).toBe("mastered");
+      // Its module is not: the other lessons in it are still to come.
+      expect(mapModules(standing).find((m) => m.module.lessons.includes(first))).toMatchObject({ mastered: false });
+      expect(
+        mapModules(standing)
+          .flatMap((m) => m.concepts)
+          .filter((c) => c.mastered),
+      ).toHaveLength(ideas.length);
+    } finally {
+      await fresh.close();
+    }
+  }, 60_000);
 });
 
 describe("the learner's settings", () => {

@@ -29,9 +29,10 @@ export function moduleLabel(step: Decision | null): string {
 }
 
 /**
- * The home page's footer line, as in Axiom ("26 concepts · 0 mastered"),
- * with the lessons complete: the ideas on the Map, those mastered over time,
- * and the lessons whose every question is right, mastered ones included.
+ * The home page's footer line, as in Axiom ("26 concepts · 0 mastered ·
+ * 0 lessons complete"): the ideas on the Map, those mastered by Axiom's rule
+ * (past Theory, Practice, Recall and their module's mini-capstone), and the
+ * lessons whose every question is right, mastered ones included.
  */
 export async function studyStats(): Promise<{ concepts: number; mastered: number; lessonsComplete: number }> {
   const modules = mapModules(await standing());

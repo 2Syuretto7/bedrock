@@ -161,7 +161,7 @@ Chrome.
 - An idea climbs five stages (`engine/learn/ladder.ts`): Theory, Practice, Recall (two spaced
   recalls in a row, the first at least three days after Practice and the second a week after that),
   then the mini-capstone and capstone that close its module and track. It is mastered once past the
-  first three, ten days at the earliest.
+  first four, as in Axiom, ten days at the earliest; Learn and the capstones open on Practice.
 - Learn (`engine/learn/engine.ts`) prefers a lesson whose every prerequisite has passed Practice
   and is remembered, goes on to one whose prerequisites have been taught rather than stop, never
   sends the learner back to a finished lesson, and has no daily limit.
