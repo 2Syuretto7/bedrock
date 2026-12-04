@@ -9,7 +9,7 @@
  * fresh spaced review questions, which count as the recalls that master
  * an idea over time.
  */
-import { eq } from "drizzle-orm";
+import { eq, isNull } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { BANK } from "@/content/bank";
 import { LESSONS } from "@/content/lessons";
@@ -484,8 +484,9 @@ describe("the next lesson", () => {
       );
     }
     const answers = await loadRecallAnswers(db);
-    expect(answers.get(hitIdea)).toEqual([{ at: new Date(at.getTime() + 2_000), right: true }]);
-    expect(answers.get(missIdea)).toEqual([{ at: new Date(at.getTime() + 2_000), right: false }]);
+    // Both ideas' memory had fallen below 90 per cent (a stability of one day, three days on): their reviews were due.
+    expect(answers.get(hitIdea)).toEqual([{ at: new Date(at.getTime() + 2_000), right: true, due: true }]);
+    expect(answers.get(missIdea)).toEqual([{ at: new Date(at.getTime() + 2_000), right: false, due: true }]);
     // The lesson's own questions are never recalls.
     for (const id of LESSONS[second].teaches.map((c) => c.id)) expect(answers.has(id)).toBe(false);
 
@@ -494,6 +495,27 @@ describe("the next lesson", () => {
     expect(standing.recalls.get(missIdea)).toMatchObject({ passed: 0 });
     // One recall of two: still practised, not mastered.
     expect(isMastered(hitIdea, standing)).toBe(false);
+  });
+
+  it("reads answers given before whether a review was due was kept, with no change to the data", async () => {
+    // A recall answered before review_due existed has it null: read as not due, and replayed as before.
+    const kept = await db
+      .select({ id: itemInstances.id, reviewDue: itemInstances.reviewDue })
+      .from(itemInstances)
+      .where(isNull(itemInstances.slot));
+    const before = await loadRecallAnswers(db);
+    const standing = await loadStanding(db, new Date("2026-12-04T11:01:00Z"));
+    await db.update(itemInstances).set({ reviewDue: null }).where(isNull(itemInstances.slot));
+    const after = await loadRecallAnswers(db);
+    for (const [idea, answers] of before) {
+      expect(after.get(idea)).toEqual(answers.map((a) => ({ ...a, due: false })));
+    }
+    // Before Recall is passed, whether a review was due changes nothing: every idea stands where it stood.
+    const again = await loadStanding(db, new Date("2026-12-04T11:01:00Z"));
+    expect(again.recalls).toEqual(standing.recalls);
+    for (const row of kept) {
+      await db.update(itemInstances).set({ reviewDue: row.reviewDue }).where(eq(itemInstances.id, row.id));
+    }
   });
 
   it("counts a review question right only after its clock ran out as a miss, never a recall", async () => {
@@ -513,7 +535,7 @@ describe("the next lesson", () => {
     );
     expect(r.solved).toBe(true);
     const answers = (await loadRecallAnswers(db)).get(late.concept)!;
-    expect(answers.at(-1)).toEqual({ at: new Date(at.getTime() + 10 * 60_000), right: false });
+    expect(answers.at(-1)).toEqual({ at: new Date(at.getTime() + 10 * 60_000), right: false, due: true });
   });
 
   it("times every answer to a timed question from Start, and counts a right one after a wrong one as a miss", async () => {
@@ -560,6 +582,7 @@ describe("the next lesson", () => {
     expect((await loadRecallAnswers(db)).get(retried.concept)).toContainEqual({
       at: new Date(at.getTime() + 11_000),
       right: false,
+      due: true,
     });
     // The page keeps the first answer's time, and that it was not right; the question is solved, not right first time.
     const view = await lessonPractice(db, second, new Date(at.getTime() + 60_000));

@@ -11,7 +11,7 @@ import { parseAnswer } from "@/engine/assess/answers";
 import { isCode, isTimed, isWritten, targetSeconds, type BankItem, type BankQuestion } from "@/engine/learn/items";
 import { optionText } from "@/engine/learn/choices";
 import { feedbackOf } from "@/lib/assess/grade";
-import { REVIEWS_PER_LESSON, reviewOrder } from "@/engine/learn/review";
+import { REVIEWS_PER_LESSON, hasEarlierIdeas } from "@/engine/learn/review";
 import { setShape } from "@/engine/learn/select";
 import { renderInline, renderMarkdown } from "@/lib/markdown";
 import { lessonTextOf } from "@/lib/tutor/lesson-text";
@@ -257,12 +257,11 @@ export async function lessonPractice(db: AppDb, lessonId: string, now = new Date
   const state = lessonState(lessonId, standing);
   if (!set || set.items.length === 0) {
     const shape = setShape(lessonDone ? "deepen" : "lesson", teaches.length);
-    const earlier = reviewOrder(standing.progress, teaches, now);
     return {
       kind: "start",
       done: lessonDone,
       state,
-      reviews: earlier.length > 0 ? REVIEWS_PER_LESSON : 0,
+      reviews: hasEarlierIdeas(standing.progress, teaches) ? REVIEWS_PER_LESSON : 0,
       count: (shape.fluency + shape.reasoning) * teaches.length,
     };
   }

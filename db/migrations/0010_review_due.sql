@@ -1,0 +1,1 @@
+ALTER TABLE "item_instances" ADD COLUMN "review_due" boolean;

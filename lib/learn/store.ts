@@ -57,10 +57,10 @@ import {
   type ConceptProgress,
   type TypicalDifficulty,
 } from "@/engine/learn/mastery";
-import type { RecallAnswer } from "@/engine/learn/ladder";
-import { chooseReviewItems, reviewMode, reviewOrder } from "@/engine/learn/review";
+import { cleanPractice, isRightFirstTime, type RecallAnswer } from "@/engine/learn/ladder";
+import { chooseReviewItems, memoryDue, recallLanes, recallRound, reviewMode } from "@/engine/learn/review";
 import { chooseItems, type SetPurpose } from "@/engine/learn/select";
-import { isTimeZone } from "@/engine/learn/time";
+import { DEFAULT_TIME_ZONE, isTimeZone } from "@/engine/learn/time";
 import { itemFingerprint } from "@/engine/learn/fingerprint";
 import { asChoiceFor } from "@/engine/learn/choices";
 import { seeded } from "@/engine/review/random";
@@ -366,7 +366,7 @@ export async function createPracticeSet(
   now = new Date(),
 ): Promise<string | null> {
   const random = deps.random ?? Math.random;
-  const [served, progress, seenRows, pool] = await Promise.all([
+  const [served, progress, seenRows, pool, recall, settings] = await Promise.all([
     db
       .select({ templateId: itemInstances.templateId, n: count() })
       .from(itemInstances)
@@ -374,6 +374,8 @@ export async function createPracticeSet(
     loadProgress(db),
     db.select({ fingerprint: itemInstances.fingerprint }).from(itemInstances),
     loadPool(db, deps.itemsByConcept),
+    request.reviewsBesides ? loadRecallAnswers(db) : Promise.resolve(new Map<string, RecallAnswer[]>()),
+    request.reviewsBesides ? learnerSettings(db) : Promise.resolve(null),
   ]);
   const pooled = new Set(pool.map((v) => v.templateId));
   const servedCounts = new Map(served.map((s) => [s.templateId, s.n]));
@@ -387,22 +389,35 @@ export async function createPracticeSet(
     random,
   });
   if (practice.length === 0) return null;
-  // The spaced review questions come first, and are always fresh: questions made afresh
-  // in code, or written ones with a checked variant waiting in the pool. Always System 1:
-  // a choice, or a short answer for an idea whose reasoning lags, never a proof or a program.
+  // The recall questions come first, and are always fresh: questions made afresh in code,
+  // or written ones with a checked variant waiting in the pool. Always System 1: a choice,
+  // or a short answer for an idea whose reasoning lags, never a proof or a program.
   const reviews = request.reviewsBesides
-    ? chooseReviewItems({
-        order: reviewOrder(progress, request.reviewsBesides, now, deps.typical),
-        itemsByConcept: new Map(
+    ? (() => {
+        const recallable = new Map(
           [...deps.itemsByConcept].map(([c, ts]) => [
             c,
             ts.filter((t) => (!t.fixed || pooled.has(t.id)) && (t.mode === "fluency" || (!t.proof && !writesCode(t)))),
           ]),
-        ),
-        served: servedCounts,
-        prefer: (c) => reviewMode(progress.get(c), deps.typical.get(c)),
-        random,
-      })
+        );
+        // Two queues, the due and the weakest (engine/learn/review.ts), of ideas that have a fresh question to ask.
+        const lanes = recallLanes({
+          progress,
+          recall,
+          timeZone: settings?.timeZone ?? DEFAULT_TIME_ZONE,
+          lessonConcepts: request.reviewsBesides!,
+          typical: deps.typical,
+          now,
+        });
+        const asks = (c: string) => (recallable.get(c)?.length ?? 0) > 0;
+        return chooseReviewItems({
+          order: recallRound({ due: lanes.due.filter(asks), weak: lanes.weak.filter(asks) }),
+          itemsByConcept: recallable,
+          served: servedCounts,
+          prefer: (c) => reviewMode(progress.get(c), deps.typical.get(c)),
+          random,
+        });
+      })()
     : [];
 
   const seen = new Set(seenRows.map((r) => r.fingerprint));
@@ -825,6 +840,12 @@ async function applyFirst(
 ) {
   const row = await lockProgress(tx, instance.concept);
   const progress = row ? toProgress(row) : freshProgress();
+  // A recall question keeps whether the idea's review was due: past Recall, only a due miss takes it away.
+  if (instance.slot === null)
+    await tx
+      .update(itemInstances)
+      .set({ reviewDue: memoryDue(progress, now) })
+      .where(eq(itemInstances.id, instance.id));
   const next = applyAttempt(
     progress,
     { mode: instance.mode, difficulty: instance.difficulty, score, hintLevel },
@@ -1300,14 +1321,16 @@ async function reviewMemories(
 function rightFirstTime(i: SettledInstance, first: FirstAnswer | undefined): boolean {
   if (i.kind === "code") return i.solvedAt !== null && i.revealedAt === null;
   if (!first) return false;
-  return i.kind === "written" ? first.correct : first.score >= 0.999;
+  return i.kind === "written" ? first.correct : isRightFirstTime(first.score);
 }
 
 /**
- * A lesson answered right first time masters its ideas: each idea whose
- * every question in the lesson's own set, fluency and reasoning, was right first
- * time. Its memory starts now. An idea with a slip is left to the spaced
- * review questions that open later lessons (engine/learn/review.ts).
+ * A lesson answered right first time passes Practice for its ideas: each
+ * idea whose every question in the lesson's own set was right first time,
+ * with at least one choice and one typed answer among them
+ * (engine/learn/ladder.ts `cleanPractice`). Its memory starts now. An idea
+ * with a slip is left to the mastery model's bar and the recall questions
+ * that open later lessons (engine/learn/review.ts).
  */
 async function masterCleanIdeas(
   tx: Tx,
@@ -1319,8 +1342,8 @@ async function masterCleanIdeas(
   for (const conceptId of set.conceptIds) {
     // The questions first served: one in place of a shown solution follows a slip already counted.
     const mine = instances.filter((i) => i.concept === conceptId && !i.voidedAt && i.replaces === null);
-    const both = mine.some((i) => i.mode === "fluency") && mine.some((i) => i.mode === "reasoning");
-    if (!both || !mine.every((i) => rightFirstTime(i, first.get(i.id)))) continue;
+    const answers = mine.map((i) => ({ choice: i.kind === "choice", right: rightFirstTime(i, first.get(i.id)) }));
+    if (!cleanPractice(answers)) continue;
     const row = await lockProgress(tx, conceptId);
     if (!row || row.masteredAt) continue;
     await saveProgress(tx, conceptId, { ...toProgress(row), masteredAt: now, memory: firstMemory(3, now) }, now);
@@ -1478,17 +1501,15 @@ export async function settleLessons(db: AppDb, now = new Date(), lessonId?: stri
   }
 }
 
-/** The full credit a recall needs: right first time, with no hint, and a quick one in its time. */
-const FULL_CREDIT = 0.999;
-
 /**
- * Every spaced review question answered, by idea: when it was first answered
- * and whether right first time, with no hint and in time. These are the
- * recalls that master an idea over time (engine/learn/ladder.ts), so they
- * are read from what was answered and nothing needs recording apart. A
- * review question whose solution was shown before any answer counts as
- * missed then; one reported as faulty, or served in place of a shown
- * solution, says nothing.
+ * Every recall question answered, by idea: when it was first answered,
+ * whether right first time (with no hint and in its time), and whether the
+ * idea's review was due then. These are the recalls that master an idea over
+ * time (engine/learn/ladder.ts), so they are read from what was answered and
+ * nothing needs recording apart. A recall question whose solution was shown
+ * before any answer counts as missed then; one reported as faulty, or served
+ * in place of a shown solution, says nothing. Answers given before whether a
+ * review was due was kept count as not due.
  */
 export async function loadRecallAnswers(db: AppDb): Promise<Map<string, RecallAnswer[]>> {
   const review = and(isNull(itemInstances.slot), isNull(itemInstances.voidedAt), isNull(itemInstances.replaces));
@@ -1497,6 +1518,7 @@ export async function loadRecallAnswers(db: AppDb): Promise<Map<string, RecallAn
       .selectDistinctOn([itemAttempts.instanceId], {
         instanceId: itemAttempts.instanceId,
         concept: itemInstances.concept,
+        due: itemInstances.reviewDue,
         at: itemAttempts.submittedAt,
         score: itemAttempts.score,
       })
@@ -1505,14 +1527,20 @@ export async function loadRecallAnswers(db: AppDb): Promise<Map<string, RecallAn
       .where(review)
       .orderBy(itemAttempts.instanceId, asc(itemAttempts.submittedAt), asc(itemAttempts.id)),
     db
-      .select({ id: itemInstances.id, concept: itemInstances.concept, at: itemInstances.revealedAt })
+      .select({
+        id: itemInstances.id,
+        concept: itemInstances.concept,
+        due: itemInstances.reviewDue,
+        at: itemInstances.revealedAt,
+      })
       .from(itemInstances)
       .where(and(review, isNotNull(itemInstances.revealedAt))),
   ]);
   const answered = new Set(firsts.map((f) => f.instanceId));
   const out = new Map<string, RecallAnswer[]>();
   const add = (concept: string, answer: RecallAnswer) => out.set(concept, [...(out.get(concept) ?? []), answer]);
-  for (const f of firsts) add(f.concept, { at: f.at, right: f.score >= FULL_CREDIT });
-  for (const r of shown) if (r.at && !answered.has(r.id)) add(r.concept, { at: r.at, right: false });
+  for (const f of firsts) add(f.concept, { at: f.at, right: isRightFirstTime(f.score), due: f.due === true });
+  for (const r of shown)
+    if (r.at && !answered.has(r.id)) add(r.concept, { at: r.at, right: false, due: r.due === true });
   return out;
 }

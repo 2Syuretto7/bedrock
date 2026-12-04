@@ -69,15 +69,16 @@ const STAGE_NAME: Record<StageId, string> = {
 /** What each stage asks, said under it until it is passed. */
 const STAGE_ASKS: Record<StageId, string> = {
   theory: "Every question in its lesson right.",
-  practice: "Every question on it in its lesson right first time, or the mastery bar of 85 per cent.",
+  practice:
+    "Every question on it in its lesson right first time, with at least one choice and one typed answer, or the mastery bar of 85 per cent.",
   recall:
-    "Two recall questions right first time, the first at least three days after Practice and the next a week after that.",
+    "Two recall questions right first time, each on or after its recall date: the first at least three days after Practice, the next a week after that. An answer before the date neither counts nor restarts the count.",
   mini: "The mini-capstone that closes its module.",
   capstone: "The capstone that closes its track.",
 };
 
 /** A stage's tag and its line. */
-function stageWords(stage: Stage): { tag: Status; word: string; line: string } {
+function stageWords(stage: Stage, now: Date): { tag: Status; word: string; line: string } {
   const asks = STAGE_ASKS[stage.id];
   switch (stage.state) {
     case "passed":
@@ -86,7 +87,10 @@ function stageWords(stage: Stage): { tag: Status; word: string; line: string } {
       return {
         tag: "learning",
         word: `${stage.passed} of 2`,
-        line: `${asks} The next counts from ${day.format(stage.from)}, in the review questions that open a lesson.`,
+        line:
+          stage.from <= now
+            ? `${asks} Its recall date has come: the next recall comes with the recall questions that open your next lesson.`
+            : `${asks} The next recall date is ${day.format(stage.from)}.`,
       };
     case "open":
       return { tag: "ready", word: "Open", line: asks };
@@ -108,6 +112,9 @@ function Ladder({ idea }: { idea: ConceptDetail }) {
       <SectionTitle id="ladder">Mastery</SectionTitle>
       <p className="mt-2 max-w-measure text-small text-ink-secondary">
         Mastered over time, never on the day it is learnt: once Theory, Practice and Recall are passed.
+        {idea.lostAt
+          ? ` A recall missed on ${day.format(idea.lostAt)}, while its review was due, took Recall back to the start.`
+          : null}
       </p>
       <p
         className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-body text-ink-secondary"
@@ -118,7 +125,7 @@ function Ladder({ idea }: { idea: ConceptDetail }) {
       </p>
       <ol className="mt-4 border-t border-hairline">
         {idea.stages.map((stage) => {
-          const words = stageWords(stage);
+          const words = stageWords(stage, idea.now);
           return (
             <li key={stage.id} data-stage={stage.id} className="flex flex-col gap-1 border-b border-hairline py-3">
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">

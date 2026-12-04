@@ -31,6 +31,7 @@ function mastered(lessonIds: string[], now = new Date(learnt.getTime() + DAY), r
         passed: recalls,
         passedAt,
         nextFrom: recalls >= 2 ? null : new Date(learnt.getTime() + 3 * DAY),
+        lostAt: null,
       });
     }
   }
@@ -152,7 +153,7 @@ describe("the Map", () => {
     const one = LESSONS[first].teaches[0].id;
     const missed: Standing = {
       ...s,
-      recalls: new Map([...s.recalls, [one, { passed: 0, passedAt: [], nextFrom: later }]]),
+      recalls: new Map([...s.recalls, [one, { passed: 0, passedAt: [], nextFrom: later, lostAt: null }]]),
     };
     expect(lessonState(first, missed)).toBe("complete");
   });
