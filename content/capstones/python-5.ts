@@ -190,7 +190,9 @@ print(marks)
           "- `averages(rows)` takes a list like the one `parse` returns and returns a dictionary from each name to the average of that pupil's marks, rounded to 1 decimal place with `round`.",
           "- `column(rows, i)` returns a list of mark number `i`, counting from 0, from every row, in order.",
         ].join("\n"),
-        'Then set `text = "Asha,72,85,90\\nRavi,64,70,58\\nMeera,88,92,79"`, and print `averages(parse(text))` and then `column(parse(text), 0)`:',
+        "Then hold the table above in one string, with `\\n` between its lines, and print what the functions make of it:",
+        '```\ntext = "Asha,72,85,90\\nRavi,64,70,58\\nMeera,88,92,79"\nprint(averages(parse(text)))\nprint(column(parse(text), 0))\n```',
+        "It prints:",
         "```\n{'Asha': 82.3, 'Ravi': 64.0, 'Meera': 86.3}\n[72, 64, 88]\n```",
       ].join("\n\n"),
       answer: {
