@@ -131,6 +131,26 @@ import { questions as geoTrigQuestions } from "./lessons/geo-trig/questions";
 import { generators as geoTrigGenerators } from "./lessons/geo-trig/generators";
 import { questions as geoUnitCircleQuestions } from "./lessons/geo-unit-circle/questions";
 import { generators as geoUnitCircleGenerators } from "./lessons/geo-unit-circle/generators";
+import { questions as pyStateQuestions } from "./lessons/py-state/questions";
+import { generators as pyStateGenerators } from "./lessons/py-state/generators";
+import { questions as seqSequencesQuestions } from "./lessons/seq-sequences/questions";
+import { generators as seqSequencesGenerators } from "./lessons/seq-sequences/generators";
+import { questions as pyBoundariesQuestions } from "./lessons/py-boundaries/questions";
+import { generators as pyBoundariesGenerators } from "./lessons/py-boundaries/generators";
+import { questions as seqArithmeticQuestions } from "./lessons/seq-arithmetic/questions";
+import { generators as seqArithmeticGenerators } from "./lessons/seq-arithmetic/generators";
+import { questions as pyInspectQuestions } from "./lessons/py-inspect/questions";
+import { generators as pyInspectGenerators } from "./lessons/py-inspect/generators";
+import { questions as seqSigmaQuestions } from "./lessons/seq-sigma/questions";
+import { generators as seqSigmaGenerators } from "./lessons/seq-sigma/generators";
+import { questions as pyNarrowingQuestions } from "./lessons/py-narrowing/questions";
+import { generators as pyNarrowingGenerators } from "./lessons/py-narrowing/generators";
+import { questions as seqGeometricQuestions } from "./lessons/seq-geometric/questions";
+import { generators as seqGeometricGenerators } from "./lessons/seq-geometric/generators";
+import { questions as pySilentBugsQuestions } from "./lessons/py-silent-bugs/questions";
+import { generators as pySilentBugsGenerators } from "./lessons/py-silent-bugs/generators";
+import { questions as seqLimitsQuestions } from "./lessons/seq-limits/questions";
+import { generators as seqLimitsGenerators } from "./lessons/seq-limits/generators";
 
 /** Each lesson's bank, by lesson id, written questions first. */
 export const BANKS: Record<string, BankTemplate[]> = {
@@ -197,6 +217,16 @@ export const BANKS: Record<string, BankTemplate[]> = {
   "geo-pythagoras": [...geoPythagorasQuestions, ...geoPythagorasGenerators],
   "geo-trig": [...geoTrigQuestions, ...geoTrigGenerators],
   "geo-unit-circle": [...geoUnitCircleQuestions, ...geoUnitCircleGenerators],
+  "py-state": [...pyStateQuestions, ...pyStateGenerators],
+  "seq-sequences": [...seqSequencesQuestions, ...seqSequencesGenerators],
+  "py-boundaries": [...pyBoundariesQuestions, ...pyBoundariesGenerators],
+  "seq-arithmetic": [...seqArithmeticQuestions, ...seqArithmeticGenerators],
+  "py-inspect": [...pyInspectQuestions, ...pyInspectGenerators],
+  "seq-sigma": [...seqSigmaQuestions, ...seqSigmaGenerators],
+  "py-narrowing": [...pyNarrowingQuestions, ...pyNarrowingGenerators],
+  "seq-geometric": [...seqGeometricQuestions, ...seqGeometricGenerators],
+  "py-silent-bugs": [...pySilentBugsQuestions, ...pySilentBugsGenerators],
+  "seq-limits": [...seqLimitsQuestions, ...seqLimitsGenerators],
 };
 
 export const BANK: BankTemplate[] = Object.values(BANKS).flat();
