@@ -47,6 +47,16 @@ import { lesson as pyText } from "./py-text/lesson";
 import { lesson as pyTypes } from "./py-types/lesson";
 import { lesson as pyVariables } from "./py-variables/lesson";
 import { lesson as pyWhile } from "./py-while/lesson";
+import { lesson as exLogEquations } from "./ex-log-equations/lesson";
+import { lesson as pyTuples } from "./py-tuples/lesson";
+import { lesson as exLogarithms } from "./ex-logarithms/lesson";
+import { lesson as pyDicts } from "./py-dicts/lesson";
+import { lesson as exGrowth } from "./ex-growth/lesson";
+import { lesson as pyComprehensions } from "./py-comprehensions/lesson";
+import { lesson as exRoots } from "./ex-roots/lesson";
+import { lesson as pyMutation } from "./py-mutation/lesson";
+import { lesson as exPowers } from "./ex-powers/lesson";
+import { lesson as pyLists } from "./py-lists/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -91,6 +101,16 @@ const ALL: LessonSpec[] = [
   fnComposition,
   pyRecursion,
   fnTransformations,
+  pyLists,
+  exPowers,
+  pyMutation,
+  exRoots,
+  pyComprehensions,
+  exGrowth,
+  pyDicts,
+  exLogarithms,
+  pyTuples,
+  exLogEquations,
   meanOfAList,
 ];
 

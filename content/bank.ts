@@ -91,6 +91,26 @@ import { questions as fnTransformationsQuestions } from "./lessons/fn-transforma
 import { generators as fnTransformationsGenerators } from "./lessons/fn-transformations/generators";
 import { questions as meanOfAListQuestions } from "./lessons/mean-of-a-list/questions";
 import { generators as meanOfAListGenerators } from "./lessons/mean-of-a-list/generators";
+import { questions as exLogEquationsQuestions } from "./lessons/ex-log-equations/questions";
+import { generators as exLogEquationsGenerators } from "./lessons/ex-log-equations/generators";
+import { questions as pyTuplesQuestions } from "./lessons/py-tuples/questions";
+import { generators as pyTuplesGenerators } from "./lessons/py-tuples/generators";
+import { questions as exLogarithmsQuestions } from "./lessons/ex-logarithms/questions";
+import { generators as exLogarithmsGenerators } from "./lessons/ex-logarithms/generators";
+import { questions as pyDictsQuestions } from "./lessons/py-dicts/questions";
+import { generators as pyDictsGenerators } from "./lessons/py-dicts/generators";
+import { questions as exGrowthQuestions } from "./lessons/ex-growth/questions";
+import { generators as exGrowthGenerators } from "./lessons/ex-growth/generators";
+import { questions as pyComprehensionsQuestions } from "./lessons/py-comprehensions/questions";
+import { generators as pyComprehensionsGenerators } from "./lessons/py-comprehensions/generators";
+import { questions as exRootsQuestions } from "./lessons/ex-roots/questions";
+import { generators as exRootsGenerators } from "./lessons/ex-roots/generators";
+import { questions as pyMutationQuestions } from "./lessons/py-mutation/questions";
+import { generators as pyMutationGenerators } from "./lessons/py-mutation/generators";
+import { questions as exPowersQuestions } from "./lessons/ex-powers/questions";
+import { generators as exPowersGenerators } from "./lessons/ex-powers/generators";
+import { questions as pyListsQuestions } from "./lessons/py-lists/questions";
+import { generators as pyListsGenerators } from "./lessons/py-lists/generators";
 
 /** Each lesson's bank, by lesson id, written questions first. */
 export const BANKS: Record<string, BankTemplate[]> = {
@@ -137,6 +157,16 @@ export const BANKS: Record<string, BankTemplate[]> = {
   "py-recursion": [...pyRecursionQuestions, ...pyRecursionGenerators],
   "fn-transformations": [...fnTransformationsQuestions, ...fnTransformationsGenerators],
   "mean-of-a-list": [...meanOfAListQuestions, ...meanOfAListGenerators],
+  "ex-log-equations": [...exLogEquationsQuestions, ...exLogEquationsGenerators],
+  "py-tuples": [...pyTuplesQuestions, ...pyTuplesGenerators],
+  "ex-logarithms": [...exLogarithmsQuestions, ...exLogarithmsGenerators],
+  "py-dicts": [...pyDictsQuestions, ...pyDictsGenerators],
+  "ex-growth": [...exGrowthQuestions, ...exGrowthGenerators],
+  "py-comprehensions": [...pyComprehensionsQuestions, ...pyComprehensionsGenerators],
+  "ex-roots": [...exRootsQuestions, ...exRootsGenerators],
+  "py-mutation": [...pyMutationQuestions, ...pyMutationGenerators],
+  "ex-powers": [...exPowersQuestions, ...exPowersGenerators],
+  "py-lists": [...pyListsQuestions, ...pyListsGenerators],
 };
 
 export const BANK: BankTemplate[] = Object.values(BANKS).flat();

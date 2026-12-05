@@ -46,6 +46,16 @@ import PyText from "./py-text/body";
 import PyTypes from "./py-types/body";
 import PyVariables from "./py-variables/body";
 import PyWhile from "./py-while/body";
+import ExLogEquations from "./ex-log-equations/body";
+import PyTuples from "./py-tuples/body";
+import ExLogarithms from "./ex-logarithms/body";
+import PyDicts from "./py-dicts/body";
+import ExGrowth from "./ex-growth/body";
+import PyComprehensions from "./py-comprehensions/body";
+import ExRoots from "./ex-roots/body";
+import PyMutation from "./py-mutation/body";
+import ExPowers from "./ex-powers/body";
+import PyLists from "./py-lists/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -91,4 +101,14 @@ export const BODIES: Record<string, ComponentType> = {
   "py-types": PyTypes,
   "py-variables": PyVariables,
   "py-while": PyWhile,
+  "py-lists": PyLists,
+  "ex-powers": ExPowers,
+  "py-mutation": PyMutation,
+  "ex-roots": ExRoots,
+  "py-comprehensions": PyComprehensions,
+  "ex-growth": ExGrowth,
+  "py-dicts": PyDicts,
+  "ex-logarithms": ExLogarithms,
+  "py-tuples": PyTuples,
+  "ex-log-equations": ExLogEquations,
 };
