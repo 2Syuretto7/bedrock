@@ -40,7 +40,7 @@ const PYTHON: Module[] = modules(
     "Testing with pytest",
     "The command line and Git",
   ],
-  { 1: "parallel", 2: "parallel", 3: "parallel", 4: "parallel", 5: "parallel" },
+  { 1: "parallel", 2: "parallel", 3: "parallel", 4: "parallel", 5: "parallel", 6: "parallel" },
 );
 PYTHON[0].status = "published";
 PYTHON[0].lessons = ["py-first-program", "py-arithmetic", "py-variables", "py-text", "py-errors", "py-programs"];
@@ -62,11 +62,16 @@ PYTHON[4].status = "published";
 PYTHON[4].lessons = ["py-lists", "py-mutation", "py-comprehensions", "py-dicts", "py-tuples"];
 PYTHON[4].summary =
   "Lists with indexes and slices, list methods and the names that share one list, splitting and joining text, comprehensions, dictionaries for lookup and counting, and tuples and nested data.";
-// Written early, as the workbench's first sample, and still a draft: open in
-// previews, development and tests, never in production. It joins the
-// sequence when its module is written, after functions, lists and errors.
-PYTHON[5].lessons = ["mean-of-a-list"];
+PYTHON[5].status = "published";
+PYTHON[5].lessons = ["py-files", "py-try", "py-raise", "py-parsing", "py-json"];
 PYTHON[5].summary =
+  "Writing and reading text files, catching errors with try and except, else and finally, raising errors of your own and how they travel up the calls, reading records a line at a time while setting bad lines aside, and saving data as JSON and JSON lines.";
+// Written early, as the workbench's first sample, and still a draft: open in
+// previews, development and tests, never in production. A function and its
+// tests, it waits for Testing with pytest, and joins the sequence when that
+// module is written.
+PYTHON[7].lessons = ["mean-of-a-list"];
+PYTHON[7].summary =
   "The mean of a list, written early as the workbench's first sample, with your first functions and tests.";
 
 const MATHS: Module[] = modules(
@@ -88,7 +93,7 @@ const MATHS: Module[] = modules(
     // objection kinds of written answer, each with its rubric.
     "Logic and first proofs",
   ],
-  { 1: "parallel", 2: "parallel", 3: "parallel", 4: "parallel", 5: "spiral" },
+  { 1: "parallel", 2: "parallel", 3: "parallel", 4: "parallel", 5: "spiral", 6: "parallel" },
 );
 MATHS[0].status = "published";
 MATHS[0].lessons = ["num-place-value", "num-integers", "num-laws", "num-division", "num-primes", "num-estimation"];
@@ -111,6 +116,11 @@ MATHS[4].status = "published";
 MATHS[4].lessons = ["ex-powers", "ex-roots", "ex-growth", "ex-logarithms", "ex-log-equations"];
 MATHS[4].summary =
   "The laws of indices with zero and negative powers, roots, surds and fractional powers, exponential growth and decay, logarithms and their laws, and solving exponential equations with the natural logarithm.";
+
+MATHS[5].status = "published";
+MATHS[5].lessons = ["geo-angles", "geo-area", "geo-pythagoras", "geo-trig", "geo-unit-circle"];
+MATHS[5].summary =
+  "Angles where lines meet and the angles of polygons, the areas of shapes with straight sides and of circles and sectors, Pythagoras' theorem and the distance between points, sine, cosine and tangent with their inverses, and radians and the unit circle.";
 
 export const TRACKS: Track[] = [
   {
@@ -402,6 +412,16 @@ export const SEQUENCE: string[] = [
   "ex-logarithms",
   "py-tuples",
   "ex-log-equations",
+  "py-files",
+  "geo-angles",
+  "py-try",
+  "geo-area",
+  "py-raise",
+  "geo-pythagoras",
+  "py-parsing",
+  "geo-trig",
+  "py-json",
+  "geo-unit-circle",
 ];
 
 /**

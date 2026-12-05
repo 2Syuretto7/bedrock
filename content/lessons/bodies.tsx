@@ -56,6 +56,16 @@ import ExRoots from "./ex-roots/body";
 import PyMutation from "./py-mutation/body";
 import ExPowers from "./ex-powers/body";
 import PyLists from "./py-lists/body";
+import PyFiles from "./py-files/body";
+import PyTry from "./py-try/body";
+import PyRaise from "./py-raise/body";
+import PyParsing from "./py-parsing/body";
+import PyJson from "./py-json/body";
+import GeoAngles from "./geo-angles/body";
+import GeoArea from "./geo-area/body";
+import GeoPythagoras from "./geo-pythagoras/body";
+import GeoTrig from "./geo-trig/body";
+import GeoUnitCircle from "./geo-unit-circle/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -111,4 +121,14 @@ export const BODIES: Record<string, ComponentType> = {
   "ex-logarithms": ExLogarithms,
   "py-tuples": PyTuples,
   "ex-log-equations": ExLogEquations,
+  "py-files": PyFiles,
+  "py-try": PyTry,
+  "py-raise": PyRaise,
+  "py-parsing": PyParsing,
+  "py-json": PyJson,
+  "geo-angles": GeoAngles,
+  "geo-area": GeoArea,
+  "geo-pythagoras": GeoPythagoras,
+  "geo-trig": GeoTrig,
+  "geo-unit-circle": GeoUnitCircle,
 };

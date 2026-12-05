@@ -9,6 +9,9 @@
  * show expected and actual values side by side. A plain assert works too.
  * output() gives the tests what the program printed, so a question can be
  * marked before the learner has met functions.
+ *
+ * Each run, its tests included, works in an empty folder of its own, so a
+ * program that writes a file and reads it back meets only its own files.
  */
 export const HARNESS_SOURCE = String.raw`
 import ast as _ast
@@ -16,7 +19,9 @@ import json as _json
 import linecache as _linecache
 import math as _math
 import os as _os
+import shutil as _shutil
 import sys as _sys
+import tempfile as _tempfile
 import time as _time
 import traceback as _traceback
 import warnings as _warnings
@@ -198,8 +203,17 @@ def _collect_plots():
 def bedrock_run(code, test_code, file_name="main.py"):
     global _file
     _file = file_name
-    report = _run(code, test_code)
-    report["plots"] = _collect_plots()
+    # Each run starts in an empty folder of its own, so the files a program
+    # writes and reads are its own, never left over from another run.
+    home = _os.getcwd()
+    folder = _tempfile.mkdtemp(prefix="run-")
+    _os.chdir(folder)
+    try:
+        report = _run(code, test_code)
+        report["plots"] = _collect_plots()
+    finally:
+        _os.chdir(home)
+        _shutil.rmtree(folder, ignore_errors=True)
     return _json.dumps(report)
 
 

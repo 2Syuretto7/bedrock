@@ -113,20 +113,31 @@ test.describe("the curriculum", () => {
       Object.values(LESSONS)
         .flatMap((lesson) => lesson.teaches)
         .find((concept) => concept.id === idea)!.title;
+    // Each link shows at both its ends. Every idea's page is opened once, and
+    // every link it should show is looked for there, so the test keeps pace
+    // as the curriculum grows.
+    const shown = new Map<string, { there: string; words: string; note?: string }[]>();
     for (const link of SEQUENCE.flatMap((id) => LESSONS[id].links ?? [])) {
       for (const [here, there, words] of [
         [link.to, link.from, WORDS[link.type][0]],
         [link.from, link.to, WORDS[link.type][1]],
       ] as const) {
-        await page.goto(`/map/${here}`);
-        const connections = page.getByRole("region", { name: "Connections" });
+        shown.set(here, [...(shown.get(here) ?? []), { there, words, note: link.note }]);
+      }
+    }
+    // About a second for each page, however many the curriculum has.
+    test.setTimeout(Math.max(30_000, shown.size * 1_000));
+    for (const [here, expected] of shown) {
+      await page.goto(`/map/${here}`);
+      const connections = page.getByRole("region", { name: "Connections" });
+      for (const { there, words, note } of expected) {
         const item = connections.getByRole("listitem").filter({ hasText: `${words} ${title(there)}` });
         await expect(item).toHaveCount(1);
         await expect(item.getByRole("link", { name: title(there), exact: true })).toHaveAttribute(
           "href",
           `/map/${there}`,
         );
-        if (link.note) await expect(item).toContainText(link.note);
+        if (note) await expect(item).toContainText(note);
       }
     }
   });
