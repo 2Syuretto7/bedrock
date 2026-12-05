@@ -75,10 +75,10 @@ Chrome.
 - A module is `draft` until it is written and reviewed. Drafts are open in previews, development and
   tests; production opens published modules only. `BEDROCK_CONTENT=all` opens drafts anywhere (CI's
   build sets it), and `BEDROCK_CONTENT=published` shows exactly what production shows.
-- Published: Python 1 to 4 (first programs, values and types, conditions and loops, functions) and
-  Maths 1 to 4 (arithmetic and number sense, fractions, ratios and percentages, algebra, functions
-  and graphs), 42 lessons with 1,375 question templates between them, and a mini-capstone closing
-  each module. Mean of a list, the workbench's first sample, is a draft.
+- Published: Python 1 to 5 (first programs, values and types, conditions and loops, functions,
+  lists, dictionaries and strings) and Maths 1 to 5 (arithmetic and number sense, fractions, ratios
+  and percentages, algebra, functions and graphs, exponents and logarithms), 52 lessons with 1,618
+  question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's first sample, is a draft.
 - When Maths 9, "Logic and first proofs", is written, Axiom's logic tools come with it: truth
   tables, the validity check, the Fitch-style proof checker, and its argument and objection kinds of
   written answer. The note is in `content/curriculum.ts`.

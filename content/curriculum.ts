@@ -58,11 +58,15 @@ PYTHON[3].status = "published";
 PYTHON[3].lessons = ["py-def", "py-return", "py-scope", "py-arguments", "py-recursion"];
 PYTHON[3].summary =
   "Your own functions with def, parameters and arguments, return values, local and global names, functions that call functions, default and keyword arguments, and recursion.";
+PYTHON[4].status = "published";
+PYTHON[4].lessons = ["py-lists", "py-mutation", "py-comprehensions", "py-dicts", "py-tuples"];
+PYTHON[4].summary =
+  "Lists with indexes and slices, list methods and the names that share one list, splitting and joining text, comprehensions, dictionaries for lookup and counting, and tuples and nested data.";
 // Written early, as the workbench's first sample, and still a draft: open in
 // previews, development and tests, never in production. It joins the
 // sequence when its module is written, after functions, lists and errors.
-PYTHON[4].lessons = ["mean-of-a-list"];
-PYTHON[4].summary =
+PYTHON[5].lessons = ["mean-of-a-list"];
+PYTHON[5].summary =
   "The mean of a list, written early as the workbench's first sample, with your first functions and tests.";
 
 const MATHS: Module[] = modules(
@@ -102,6 +106,11 @@ MATHS[3].status = "published";
 MATHS[3].lessons = ["fn-functions", "fn-linear", "fn-quadratics", "fn-composition", "fn-transformations"];
 MATHS[3].summary =
   "Functions as rules with one output for each input, their graphs, straight lines and their gradients, quadratics with their roots and vertex, composite and inverse functions, and moving graphs by translations, reflections and stretches.";
+
+MATHS[4].status = "published";
+MATHS[4].lessons = ["ex-powers", "ex-roots", "ex-growth", "ex-logarithms", "ex-log-equations"];
+MATHS[4].summary =
+  "The laws of indices with zero and negative powers, roots, surds and fractional powers, exponential growth and decay, logarithms and their laws, and solving exponential equations with the natural logarithm.";
 
 export const TRACKS: Track[] = [
   {
@@ -383,6 +392,16 @@ export const SEQUENCE: string[] = [
   "fn-composition",
   "py-recursion",
   "fn-transformations",
+  "py-lists",
+  "ex-powers",
+  "py-mutation",
+  "ex-roots",
+  "py-comprehensions",
+  "ex-growth",
+  "py-dicts",
+  "ex-logarithms",
+  "py-tuples",
+  "ex-log-equations",
 ];
 
 /**

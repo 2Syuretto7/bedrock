@@ -46,6 +46,22 @@ let place: Place;
 let served: Served[] = [];
 /** Questions whose answer is a number, so the guard's hold on it can be seen: typed, or quick ones served as a choice. */
 const ownQuick = () => served.filter((s) => s.slot !== null && numberAnswer(s) !== null);
+/**
+ * Another of the lesson's quick questions, to solve and then talk about. Any
+ * will do, so the set need hold only one question with a number for an
+ * answer: in a database many tests share, the number questions of an early
+ * lesson are often served as recall questions elsewhere, and so come last.
+ */
+const another = () =>
+  served.find(
+    (s) =>
+      s.slot !== null &&
+      s !== ownQuick()[0] &&
+      s.item.key !== undefined &&
+      s.item.key.kind !== "expression" &&
+      s.item.question.kind !== "code" &&
+      s.item.question.kind !== "written",
+  )!;
 
 test.beforeAll(async ({}, info) => {
   const lesson = laneFor("tutor", info);
@@ -173,7 +189,9 @@ test("talks about the lesson openly, and sends a question about a question back 
     page,
     place.lesson,
     (own) =>
-      own.filter((s) => numberAnswer(s) !== null).length >= 2 && (!place.code || own.some((s) => s.kind === "code")),
+      own.some((s) => numberAnswer(s) !== null) &&
+      own.filter((s) => s.item.key !== undefined && s.item.key.kind !== "expression").length >= 2 &&
+      (!place.code || own.some((s) => s.kind === "code")),
   );
   await showTutorTab(page);
   await ask(page, "What does the first section mean?");
@@ -231,7 +249,7 @@ test("gives hints only on an unsolved question, and never the answer", async ({ 
 
 test("talks freely about a question once it is solved", async ({ page }) => {
   await openPractice(page, place.lesson);
-  const s = ownQuick()[1];
+  const s = another();
   await answer(page, s, true);
   const q = question(page, s);
   const number = await numberOf(q);

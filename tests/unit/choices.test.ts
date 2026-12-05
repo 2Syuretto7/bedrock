@@ -14,7 +14,7 @@ import { serve } from "@/lib/learn/store";
  * served as its own answer among three wrong ones. These check every one of
  * them, at several seeds.
  */
-const SEEDS = 4;
+const SEEDS = 40;
 const fluency = BANK.filter((t) => t.mode === "fluency");
 
 type TypedKey = Exclude<AnswerKey, { kind: "choice" }>;

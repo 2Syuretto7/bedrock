@@ -16,6 +16,12 @@ import { lessonText } from "@/lib/tutor/lesson-text";
 /** The longest stretches of plain words in a text, as the end-to-end tests look for them on the page. */
 const plainRuns = (text: string) => text.match(/[A-Za-z][A-Za-z ,.]{29,}/g) ?? [];
 
+/**
+ * The maths in a text, each $...$ written one way: without spaces, braces or
+ * \left and \right, so $\ln (e^{2} \times e^5)$ and $\ln(e^2 \times e^{5})$ agree.
+ */
+const mathsIn = (text: string) => (text.match(/\$[^$]+\$/g) ?? []).map((m) => m.replace(/\\left|\\right|[\s{}$]/g, ""));
+
 /** Every Try it on a lesson's page, found in its element tree. */
 function checksIn(node: ReactNode): ReactElement[] {
   if (Array.isArray(node)) return node.flatMap(checksIn);
@@ -57,6 +63,22 @@ describe.each(Object.values(LESSONS))("the tutor's text of $id", (lesson) => {
         const item = template.make(seeded(seed));
         const words = [item.prompt, "explanation" in item ? (item.explanation ?? "") : ""].flatMap(plainRuns);
         for (const check of checks) for (const run of words) expect(check, `${template.id}: ${run}`).not.toContain(run);
+      }
+    }
+  });
+
+  it("asks no sum in a Try it that a practice question asks, however it is generated", () => {
+    const asked = new Set(
+      checksIn((BODIES[lesson.id] as () => ReactNode)()).flatMap((check) =>
+        mathsIn(lessonText(lesson, () => check).body),
+      ),
+    );
+    for (const template of BANKS[lesson.id]) {
+      for (let seed = 1; seed <= (template.fixed ? 1 : 400); seed++) {
+        // A question whose every piece of maths a Try it holds, and enough of it to be a sum rather than a number.
+        const maths = mathsIn(template.make(seeded(seed)).prompt);
+        const repeated = maths.length > 0 && maths.every((m) => asked.has(m)) && maths.join("").length >= 10;
+        expect(repeated, `${template.id}, seed ${seed}: a Try it asks ${maths.join(", ")}`).toBe(false);
       }
     }
   });

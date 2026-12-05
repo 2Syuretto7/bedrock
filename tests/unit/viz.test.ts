@@ -1,5 +1,25 @@
 import { describe, expect, it } from "vitest";
 import {
+  comprehend,
+  comprehensionText,
+  countSteps,
+  countsText,
+  FILTERS,
+  GRID,
+  gridRead,
+  listText,
+  MAPS,
+  SENTENCES,
+  SHARING,
+  type ShareName,
+  SLICE_LISTS,
+  type SliceListName,
+  SOURCES,
+  type SourceName,
+  sliceCall,
+  sliceList,
+} from "@/lib/viz/collections";
+import {
   CHAINS,
   chainLines,
   INNER,
@@ -747,5 +767,130 @@ describe.skipIf(!hasPython)("the functions visuals, against real Python", () => 
       expect(after.at(-1), `${name}(${args})`).toEqual([]);
       expect(Math.max(...after.map((s) => s.length)), `${name}(${args})`).toBe(events.length / 2);
     }
+  });
+});
+
+describe.skipIf(!hasPython)("the lists and dictionaries visuals, against real Python", () => {
+  it("slices a list as Python does, and writes the slice and its result as Python would", () => {
+    const ends = [null, ...Array.from({ length: 17 }, (_, k) => k - 8)];
+    const steps = [-3, -2, -1, 1, 2, 3];
+    const cases = (Object.keys(SLICE_LISTS) as SliceListName[]).flatMap((name) =>
+      ends.flatMap((start) => ends.flatMap((stop) => steps.map((step) => ({ name, start, stop, step })))),
+    );
+    const lists = Object.entries(SLICE_LISTS)
+      .map(([name, xs]) => `${name} = ${listText(xs)}`)
+      .join("\n");
+    const results = python<string[]>(
+      lists,
+      `[repr(eval(call)) for call in ${JSON.stringify(cases.map((c) => sliceCall(c.name, c.start, c.stop, c.step)))}]`,
+    );
+    for (const [k, { name, start, stop, step }] of cases.entries()) {
+      const { taken, result } = sliceList(SLICE_LISTS[name], start, stop, step);
+      const label = sliceCall(name, start, stop, step);
+      expect(listText(result), label).toBe(results[k]);
+      expect(
+        taken.map((i) => SLICE_LISTS[name][i]),
+        label,
+      ).toEqual(result);
+    }
+  });
+
+  it("shows which names share a list, line by line, as Python's own objects do", () => {
+    const names = Object.keys(SHARING) as ShareName[];
+    const runs = driven<unknown[]>(
+      names.map((name) =>
+        [
+          "import contextlib, io, json, sys",
+          `source = ${JSON.stringify(SHARING[name].lines.join("\n"))}`,
+          "steps, pending, seen, buffer, space = [], {}, [], io.StringIO(), {}",
+          "def snapshot(frame, line):",
+          "    bound = [(k, v) for k, v in space.items() if isinstance(v, list)]",
+          '    if frame.f_code.co_name != "<module>":',
+          "        bound += [(k, v) for k, v in frame.f_locals.items() if isinstance(v, list)]",
+          "    for _, v in bound:",
+          "        if not any(v is x for x in seen):",
+          "            seen.append(v)",
+          "    alive = [x for x in seen if any(v is x for _, v in bound)]",
+          "    number = lambda v: next(i for i, x in enumerate(alive) if x is v)",
+          '    where = "program" if frame.f_code.co_name == "<module>" else "call"',
+          '    return {"line": line, "where": where, "names": [{"name": k, "list": number(v)} for k, v in bound], "lists": [list(x) for x in alive], "printed": buffer.getvalue()}',
+          "def tracer(frame, event, arg):",
+          '    if frame.f_code.co_filename != "prog.py":',
+          "        return None",
+          '    if event in ("line", "return") and id(frame) in pending:',
+          "        steps.append(snapshot(frame, pending.pop(id(frame))))",
+          '    if event == "line":',
+          "        pending[id(frame)] = frame.f_lineno - 1",
+          "    return tracer",
+          "with contextlib.redirect_stdout(buffer):",
+          "    sys.settrace(tracer)",
+          '    exec(compile(source, "prog.py", "exec"), space)',
+          "    sys.settrace(None)",
+          "print(json.dumps(steps))",
+        ].join("\n"),
+      ),
+    );
+    for (const [k, name] of names.entries()) expect(SHARING[name].steps, name).toEqual(runs[k]);
+  });
+
+  it("makes the list a comprehension makes, keeping and changing the items Python does", () => {
+    const cases = (Object.keys(SOURCES) as SourceName[]).flatMap((source) =>
+      Object.keys(MAPS[source]).flatMap((map) =>
+        Object.keys(FILTERS[source]).map((filter) => ({ source, map, filter })),
+      ),
+    );
+    const sources = Object.values(SOURCES)
+      .map(({ name, items }) => `${name} = ${listText(items)}`)
+      .join("\n");
+    type Seen = { result: string; rows: { kept: boolean; value: string | null }[] };
+    const results = python<Seen[]>(
+      sources,
+      `[{"result": repr(eval(text)), "rows": [{"kept": eval(test, {var: item}) if test else True, "value": repr(eval(fn, {var: item})) if (eval(test, {var: item}) if test else True) else None} for item in eval(name)]} for text, name, var, fn, test in ${JSON.stringify(
+        cases.map(({ source, map, filter }) => [
+          comprehensionText(source, map, filter),
+          SOURCES[source].name,
+          SOURCES[source].variable,
+          map,
+          filter,
+        ]),
+      )}]`,
+    );
+    for (const [k, { source, map, filter }] of cases.entries()) {
+      const made = comprehend(source, map, filter);
+      const label = comprehensionText(source, map, filter);
+      expect(listText(made.result), label).toBe(results[k].result);
+      expect(
+        made.rows.map((r) => ({ kept: r.kept, value: r.value === null ? null : listText([r.value]).slice(1, -1) })),
+        label,
+      ).toEqual(results[k].rows);
+    }
+  });
+
+  it("counts words into a dictionary in the order Python adds its keys, and prints it as Python does", () => {
+    const sentences = Object.values(SENTENCES);
+    type Step = { word: string; added: boolean; counts: [string, number][]; printed: string };
+    const results = python<Step[][]>(
+      "def steps(sentence):\n    counts, out = {}, []\n    for word in sentence.split():\n        added = word not in counts\n        counts[word] = counts.get(word, 0) + 1\n        out.append({'word': word, 'added': added, 'counts': list(counts.items()), 'printed': str(counts)})\n    return out",
+      `[steps(s) for s in ${JSON.stringify(sentences)}]`,
+    );
+    for (const [k, sentence] of sentences.entries()) {
+      const steps = countSteps(sentence);
+      expect(
+        steps.map((s) => ({ word: s.word, added: s.added, counts: s.counts, printed: countsText(s.counts) })),
+        sentence,
+      ).toEqual(results[k]);
+    }
+  });
+
+  it("reads a row, a cell, a column and a row's sum from a table as Python does", () => {
+    const cases = Array.from({ length: GRID.length * 2 }, (_, i) => i - GRID.length).flatMap((r) =>
+      Array.from({ length: GRID[0].length * 2 }, (_, j) => j - GRID[0].length).map((c) => [r, c]),
+    );
+    type Read = { row: number[]; cell: number; column: number[]; rowSum: number; ri: number; ci: number };
+    const results = python<Read[]>(
+      `grid = ${JSON.stringify(GRID)}`,
+      `[{"row": grid[r], "cell": grid[r][c], "column": [row[c] for row in grid], "rowSum": sum(grid[r]), "ri": range(len(grid))[r], "ci": range(len(grid[0]))[c]} for r, c in ${JSON.stringify(cases)}]`,
+    );
+    for (const [k, [r, c]] of cases.entries()) expect(gridRead(r, c), `grid[${r}][${c}]`).toEqual(results[k]);
   });
 });
