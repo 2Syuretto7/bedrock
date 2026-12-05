@@ -67,6 +67,16 @@ import { lesson as geoArea } from "./geo-area/lesson";
 import { lesson as geoPythagoras } from "./geo-pythagoras/lesson";
 import { lesson as geoTrig } from "./geo-trig/lesson";
 import { lesson as geoUnitCircle } from "./geo-unit-circle/lesson";
+import { lesson as pyState } from "./py-state/lesson";
+import { lesson as seqSequences } from "./seq-sequences/lesson";
+import { lesson as pyBoundaries } from "./py-boundaries/lesson";
+import { lesson as seqArithmetic } from "./seq-arithmetic/lesson";
+import { lesson as pyInspect } from "./py-inspect/lesson";
+import { lesson as seqSigma } from "./seq-sigma/lesson";
+import { lesson as pyNarrowing } from "./py-narrowing/lesson";
+import { lesson as seqGeometric } from "./seq-geometric/lesson";
+import { lesson as pySilentBugs } from "./py-silent-bugs/lesson";
+import { lesson as seqLimits } from "./seq-limits/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -131,6 +141,16 @@ const ALL: LessonSpec[] = [
   geoTrig,
   pyJson,
   geoUnitCircle,
+  pyState,
+  seqSequences,
+  pyBoundaries,
+  seqArithmetic,
+  pyInspect,
+  seqSigma,
+  pyNarrowing,
+  seqGeometric,
+  pySilentBugs,
+  seqLimits,
   meanOfAList,
 ];
 

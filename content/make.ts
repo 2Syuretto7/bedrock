@@ -115,6 +115,13 @@ export function expression(prompt: string, expected: string, w: Words & { check?
   };
 }
 
+/** A position in words for a prompt: 1st, 2nd, 3rd, 4th, 11th, 21st and so on. */
+export function nth(k: number): string {
+  const tens = k % 100;
+  if (tens >= 11 && tens <= 13) return `${k}th`;
+  return `${k}${["th", "st", "nd", "rd"][k % 10] ?? "th"}`;
+}
+
 /** A linear expression for LaTeX, such as 3x-12 or -x+5, with terms that are 0 left out. */
 export function linear(coefficient: number, unknown: string, constant: number): string {
   const lead =

@@ -40,7 +40,7 @@ const PYTHON: Module[] = modules(
     "Testing with pytest",
     "The command line and Git",
   ],
-  { 1: "parallel", 2: "parallel", 3: "parallel", 4: "parallel", 5: "parallel", 6: "parallel" },
+  { 1: "parallel", 2: "parallel", 3: "parallel", 4: "parallel", 5: "parallel", 6: "parallel", 7: "parallel" },
 );
 PYTHON[0].status = "published";
 PYTHON[0].lessons = ["py-first-program", "py-arithmetic", "py-variables", "py-text", "py-errors", "py-programs"];
@@ -66,6 +66,10 @@ PYTHON[5].status = "published";
 PYTHON[5].lessons = ["py-files", "py-try", "py-raise", "py-parsing", "py-json"];
 PYTHON[5].summary =
   "Writing and reading text files, catching errors with try and except, else and finally, raising errors of your own and how they travel up the calls, reading records a line at a time while setting bad lines aside, and saving data as JSON and JSON lines.";
+PYTHON[6].status = "published";
+PYTHON[6].lessons = ["py-state", "py-boundaries", "py-inspect", "py-narrowing", "py-silent-bugs"];
+PYTHON[6].summary =
+  "Stopping a program at a line and saying what it holds, loop invariants, off-by-one errors and edge cases, looking inside a running program with print and assert, narrowing a bug down by halving, and the bugs that raise no error.";
 // Written early, as the workbench's first sample, and still a draft: open in
 // previews, development and tests, never in production. A function and its
 // tests, it waits for Testing with pytest, and joins the sequence when that
@@ -93,7 +97,7 @@ const MATHS: Module[] = modules(
     // objection kinds of written answer, each with its rubric.
     "Logic and first proofs",
   ],
-  { 1: "parallel", 2: "parallel", 3: "parallel", 4: "parallel", 5: "spiral", 6: "parallel" },
+  { 1: "parallel", 2: "parallel", 3: "parallel", 4: "parallel", 5: "spiral", 6: "parallel", 7: "parallel" },
 );
 MATHS[0].status = "published";
 MATHS[0].lessons = ["num-place-value", "num-integers", "num-laws", "num-division", "num-primes", "num-estimation"];
@@ -121,6 +125,11 @@ MATHS[5].status = "published";
 MATHS[5].lessons = ["geo-angles", "geo-area", "geo-pythagoras", "geo-trig", "geo-unit-circle"];
 MATHS[5].summary =
   "Angles where lines meet and the angles of polygons, the areas of shapes with straight sides and of circles and sectors, Pythagoras' theorem and the distance between points, sine, cosine and tangent with their inverses, and radians and the unit circle.";
+
+MATHS[6].status = "published";
+MATHS[6].lessons = ["seq-sequences", "seq-arithmetic", "seq-sigma", "seq-geometric", "seq-limits"];
+MATHS[6].summary =
+  "Sequences given by a formula for the nth term or by a rule from one term to the next, arithmetic sequences and their sums, sigma notation, geometric sequences and their sums, and what a sequence tends to.";
 
 export const TRACKS: Track[] = [
   {
@@ -422,6 +431,16 @@ export const SEQUENCE: string[] = [
   "geo-trig",
   "py-json",
   "geo-unit-circle",
+  "py-state",
+  "seq-sequences",
+  "py-boundaries",
+  "seq-arithmetic",
+  "py-inspect",
+  "seq-sigma",
+  "py-narrowing",
+  "seq-geometric",
+  "py-silent-bugs",
+  "seq-limits",
 ];
 
 /**

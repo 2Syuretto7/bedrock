@@ -116,6 +116,21 @@ import {
   tryLines,
   tryRun,
 } from "@/lib/viz/files";
+import {
+  BOUND_LOOPS,
+  type BoundLoop,
+  boundLines,
+  boundRun,
+  defaultLines,
+  defaultRun,
+  PROBES,
+  type Probe,
+  probeLines,
+  probeRun,
+  STATE_PROGRAMS,
+  type StateProgram,
+  stateRun,
+} from "@/lib/viz/debugging";
 import { hasPython, runPython } from "./support/python";
 
 /**
@@ -1047,6 +1062,68 @@ describe.skipIf(!hasPython)("the files and errors visuals, against real Python",
         },
         name,
       ).toEqual(results[k]);
+    }
+  });
+});
+
+describe.skipIf(!hasPython)("the debugging visuals, against real Python", () => {
+  it("stops at each line Python reaches, with the names Python holds there", () => {
+    const names = Object.keys(STATE_PROGRAMS) as StateProgram[];
+    const runs = driven<{ line: number; where: string; names: [string, string][] }[]>(
+      names.map((name) =>
+        [
+          "import contextlib, io, json, sys",
+          `source = ${JSON.stringify(STATE_PROGRAMS[name].join("\n"))}`,
+          "reached = []",
+          "def tracer(frame, event, arg):",
+          '    if frame.f_code.co_filename != "prog.py":',
+          "        return None",
+          '    if event == "line":',
+          "        names = [[k, repr(v)] for k, v in frame.f_locals.items() if not k.startswith('__') and not callable(v)]",
+          '        reached.append({"line": frame.f_lineno, "where": frame.f_code.co_name, "names": names})',
+          "    return tracer",
+          "with contextlib.redirect_stdout(io.StringIO()):",
+          "    sys.settrace(tracer)",
+          "    try:",
+          '        exec(compile(source, "prog.py", "exec"), {"__name__": "__main__"})',
+          "    finally:",
+          "        sys.settrace(None)",
+          "print(json.dumps(reached))",
+        ].join("\n"),
+      ),
+    );
+    for (const [k, name] of names.entries()) expect(stateRun(name), name).toEqual(runs[k]);
+  });
+
+  it("visits the indexes a loop's range gives, and stops with Python's error past the end", () => {
+    const loops = Object.keys(BOUND_LOOPS) as BoundLoop[];
+    const runs = runPython(loops.map((loop) => ({ code: boundLines(loop).join("\n") + "\n" })));
+    for (const [k, loop] of loops.entries()) {
+      const { printed, error } = boundRun(loop);
+      expect(runs[k].printed, loop).toBe(printed);
+      const { report } = runs[k];
+      expect(report.error ? `${report.error.type}: ${report.error.message}` : null, loop).toBe(error);
+    }
+  });
+
+  it("prints what each probe shows, as Python does", () => {
+    const probes = [null, ...(Object.keys(PROBES) as Probe[])];
+    const runs = runPython(probes.map((probe) => ({ code: probeLines(probe).join("\n") + "\n" })));
+    for (const [k, probe] of probes.entries()) {
+      expect(runs[k].report.status, String(probe)).toBe("ok");
+      expect(runs[k].printed, String(probe)).toBe(probeRun(probe));
+    }
+  });
+
+  it("keeps one default list between calls, as Python does, until the default is None", () => {
+    for (const fixed of [false, true]) {
+      const [run] = runPython([{ code: defaultLines(fixed).join("\n") + "\n" }]);
+      expect(run.report.status).toBe("ok");
+      expect(run.printed, String(fixed)).toBe(
+        defaultRun(fixed)
+          .printed.map((line) => `${line}\n`)
+          .join(""),
+      );
     }
   });
 });

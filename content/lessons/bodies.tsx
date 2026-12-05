@@ -66,6 +66,16 @@ import GeoArea from "./geo-area/body";
 import GeoPythagoras from "./geo-pythagoras/body";
 import GeoTrig from "./geo-trig/body";
 import GeoUnitCircle from "./geo-unit-circle/body";
+import PyState from "./py-state/body";
+import SeqSequences from "./seq-sequences/body";
+import PyBoundaries from "./py-boundaries/body";
+import SeqArithmetic from "./seq-arithmetic/body";
+import PyInspect from "./py-inspect/body";
+import SeqSigma from "./seq-sigma/body";
+import PyNarrowing from "./py-narrowing/body";
+import SeqGeometric from "./seq-geometric/body";
+import PySilentBugs from "./py-silent-bugs/body";
+import SeqLimits from "./seq-limits/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -131,4 +141,14 @@ export const BODIES: Record<string, ComponentType> = {
   "geo-pythagoras": GeoPythagoras,
   "geo-trig": GeoTrig,
   "geo-unit-circle": GeoUnitCircle,
+  "py-state": PyState,
+  "seq-sequences": SeqSequences,
+  "py-boundaries": PyBoundaries,
+  "seq-arithmetic": SeqArithmetic,
+  "py-inspect": PyInspect,
+  "seq-sigma": SeqSigma,
+  "py-narrowing": PyNarrowing,
+  "seq-geometric": SeqGeometric,
+  "py-silent-bugs": PySilentBugs,
+  "seq-limits": SeqLimits,
 };
