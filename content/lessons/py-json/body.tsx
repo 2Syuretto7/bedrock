@@ -66,13 +66,15 @@ with open("run.json") as f:
       <Slot id="js-dumps" />
       <Check>
         <p>
-          What is <Code>{`json.loads(json.dumps({"size": (2, 3)}))["size"]`}</Code>, and does the dictionary come back
-          equal to the one that went?
+          Which of these come back from <Code>json.loads(json.dumps(value))</Code> equal to the value that went in:{" "}
+          <Code>{`[1, 2.5, "a"]`}</Code>, <Code>(1, 2)</Code>, <Code>{`{"n": None}`}</Code> and{" "}
+          <Code>{`{3: "c"}`}</Code>?
         </p>
         <Answer>
           <p>
-            <Code>[2, 3]</Code>, a list, since JSON has no tuples. So the dictionary that comes back is not equal to the
-            one that went: a list never equals a tuple.
+            The list and <Code>{`{"n": None}`}</Code>: numbers, strings and None go and come back as they were. The
+            tuple comes back as the list <Code>[1, 2]</Code>, and the key 3 comes back as the string{" "}
+            <Code>&quot;3&quot;</Code>, so neither is equal to what went in.
           </p>
         </Answer>
       </Check>

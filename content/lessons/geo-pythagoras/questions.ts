@@ -114,7 +114,7 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 60 },
     explanation:
-      "The height from the top corner meets the base at its midpoint, making two right-angled triangles with hypotenuse 13 and one leg 5. So h² = 169 − 25 = 144, h = 12, and the area is ½ × 10 × 12 = 60 cm².",
+      "Drop the height h from the top corner. It cuts the base into two parts, each √(13² − h²) by Pythagoras, so they are equal: 5 cm each. Each half is a right-angled triangle with hypotenuse 13 and one leg 5, so h² = 169 − 25 = 144, h = 12, and the area is ½ × 10 × 12 = 60 cm².",
     hints: [
       "Drop the height from the top corner: where does it meet the base?",
       "Find the height with Pythagoras, then use ½ × base × height.",
@@ -140,7 +140,7 @@ export const questions = [
           {
             criterion: "justified",
             guide:
-              "Expands correctly: (m² − n²)² = m⁴ − 2m²n² + n⁴ and (2mn)² = 4m²n², which add to m⁴ + 2m²n² + n⁴, the expansion of (m² + n²)². Says why m² + n² is the longest side: it is more than m² − n² as n² > 0, and more than 2mn as m² + n² − 2mn = (m − n)² > 0 when m ≠ n.",
+              "Expands correctly: (m² − n²)² = m⁴ − 2m²n² + n⁴ and (2mn)² = 4m²n², which add to m⁴ + 2m²n² + n⁴, the expansion of (m² + n²)². It may also show that m² + n² is the longest side (more than m² − n² as n² > 0, and more than 2mn as their difference is (m − n)²), but the converse needs only the equation, so a proof that leaves this out loses nothing.",
             concepts: ["alg.expand", "geo.pythagoras"],
           },
           {
@@ -173,7 +173,7 @@ export const questions = [
               "3² + 4² = 9 + 16 = 25 = 5², so the triangle has a right angle.",
             ].join("\n"),
             scores: { strategy: 1, justified: 1, conclusion: 0 },
-            failsAt: 1,
+            failsAt: 2,
             failure: "quantifier-slip",
           },
           {

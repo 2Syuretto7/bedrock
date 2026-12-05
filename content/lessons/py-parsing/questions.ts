@@ -40,7 +40,7 @@ print(name, int(mark) + 1)
 `,
     },
     key: { kind: "output", expected: "Ravi 65" },
-    wrong: ["Ravi 641", "Ravi 64", "Ravi\n 65"],
+    wrong: ["Ravi 641", "Ravi 64", "Ravi,65"],
     explanation: "strip takes the newline off, split gives 'Ravi' and '64', and int('64') + 1 is 65.",
     hints: ["What are the two fields?", "What does int do to '64'?"],
   }),
@@ -475,7 +475,7 @@ for row in rows:
     difficulty: 0.5,
     slot: "pa-write",
     prompt:
-      "Define `load(name)` that reads the file called `name`, whose first line is the header `name,mark`, and returns two things as a tuple: the list of `(name, mark)` records from the good lines, with each mark an int, and the list of the line numbers of the bad lines, counting the header as line 1.",
+      "Define `load(name)` that reads the file called `name`, whose first line is the header `name,mark`, and returns two things as a tuple: the list of `(name, mark)` records from the good lines, with each mark an int, and the list of the line numbers of the bad lines, counting the header as line 1. A bad line is any line after the header that is not a name and a whole number separated by a comma, blank lines included.",
     question: {
       kind: "code",
       fileName: "load.py",

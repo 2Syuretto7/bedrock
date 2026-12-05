@@ -115,10 +115,11 @@ export default function Body() {
       <Slot id="po-triangle" />
       <Principle name="The angles of a polygon">
         <p>
-          The diagonals from one corner of a polygon with <Tex>{"n"}</Tex> sides cut it into <Tex>{"n - 2"}</Tex>{" "}
-          triangles, so its angles add up to <Tex>{"(n - 2) \\times 180^\\circ"}</Tex>. In a regular polygon every side
-          and every angle is the same, so each angle is <Tex>{"\\frac{(n - 2) \\times 180^\\circ}{n}"}</Tex>, and each
-          exterior angle is <Tex>{"\\frac{360^\\circ}{n}"}</Tex>: walking once round the edge, you turn a full turn.
+          The diagonals from one corner of a convex polygon with <Tex>{"n"}</Tex> sides, one with no corner pointing
+          inwards, cut it into <Tex>{"n - 2"}</Tex> triangles, so its angles add up to{" "}
+          <Tex>{"(n - 2) \\times 180^\\circ"}</Tex>. In a regular polygon every side and every angle is the same, so
+          each angle is <Tex>{"\\frac{(n - 2) \\times 180^\\circ}{n} = 180^\\circ - \\frac{360^\\circ}{n}"}</Tex>, and
+          each exterior angle, on a straight line with it, is <Tex>{"\\frac{360^\\circ}{n}"}</Tex>.
         </p>
       </Principle>
       <Interactive name="Cut a polygon into triangles">
@@ -132,14 +133,14 @@ export default function Body() {
       <Check>
         <p>
           Can a regular polygon have interior angles of <Tex>{"100^\\circ"}</Tex> each? What about{" "}
-          <Tex>{"108^\\circ"}</Tex>?
+          <Tex>{"171^\\circ"}</Tex>?
         </p>
         <Answer>
           <p>
             Each exterior angle would be <Tex>{"180^\\circ - 100^\\circ = 80^\\circ"}</Tex>, and the exterior angles
             must make a full turn, but <Tex>{"360 \\div 80 = 4.5"}</Tex> is not a whole number of corners, so no. With{" "}
-            <Tex>{"108^\\circ"}</Tex>, each exterior angle is <Tex>{"180^\\circ - 108^\\circ = 72^\\circ"}</Tex>, and{" "}
-            <Tex>{"360 \\div 72 = 5"}</Tex>: the regular pentagon.
+            <Tex>{"171^\\circ"}</Tex>, each exterior angle is <Tex>{"180^\\circ - 171^\\circ = 9^\\circ"}</Tex>, and{" "}
+            <Tex>{"360 \\div 9 = 40"}</Tex>: a regular polygon with 40 sides, very nearly a circle.
           </p>
         </Answer>
       </Check>

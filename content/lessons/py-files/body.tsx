@@ -32,7 +32,8 @@ export default function Body() {
         <p>
           The with statement opens the file, names it <Code>f</Code> for the indented block, and closes it when the
           block ends, even when an error stops the block part way. What you write is sure to be in the file once it is
-          closed, so write inside a with block and read the file after it.
+          closed, so write inside a with block and read the file after it. Once the block has ended the file is closed,
+          and writing to it stops the program with <Code>ValueError: I/O operation on closed file</Code>.
         </p>
       </Principle>
       <Gap>
@@ -77,7 +78,8 @@ with open("a.txt", "a") as f:
           <Code>open(name)</Code> opens a file to read. <Code>f.read()</Code> gives the whole file as one string.{" "}
           <Code>f.readlines()</Code> gives a list of its lines, each one ending in <Code>&quot;\n&quot;</Code> except
           perhaps the last. <Code>for line in f:</Code> gives one line at a time, the usual way to read a file, since it
-          never holds the whole file at once.
+          never holds the whole file at once. To see exactly what a string holds, print <Code>repr(s)</Code>: it shows
+          the string as Python writes it, in quotes, with each newline as <Code>\n</Code>.
         </p>
       </Definition>
       <Principle name="Each line keeps its newline">

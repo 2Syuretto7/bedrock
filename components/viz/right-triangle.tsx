@@ -5,7 +5,7 @@ import { Readout, Reading, Slider } from "./controls";
 
 const WIDTH = 280;
 const HEIGHT = 240;
-const UNIT = 20;
+const UNIT = 18;
 
 /** A number to four decimal places, with any trailing zeros dropped. */
 const four = (x: number) => String(Math.round(x * 10000) / 10000);
@@ -27,10 +27,15 @@ export function RightTriangle() {
   const adj = hyp * Math.cos(t);
   const opp = hyp * Math.sin(t);
   // θ at the bottom left, the right angle at the bottom right, the top corner above it.
-  const A = [20, HEIGHT - 20] as const;
+  const A = [44, HEIGHT - 24] as const;
   const C = [A[0] + adj * UNIT, A[1]] as const;
   const B = [C[0], A[1] - opp * UNIT] as const;
-  const box = 10;
+  // The right-angle box, and the arc marking θ, kept small enough to fit a small triangle.
+  const box = Math.min(10, (opp * UNIT) / 3, (adj * UNIT) / 3);
+  const r = Math.min(16, (adj * UNIT) / 2);
+  const arc = `M ${A[0] + r} ${A[1]} A ${r} ${r} 0 0 0 ${A[0] + r * Math.cos(t)} ${A[1] - r * Math.sin(t)}`;
+  // The hypotenuse's label sits just outside its middle, on the side away from the right angle.
+  const hypLabel = [(A[0] + B[0]) / 2 - 10 * Math.sin(t), (A[1] + B[1]) / 2 - 10 * Math.cos(t)] as const;
 
   return (
     <div className="flex flex-col gap-4">
@@ -55,19 +60,20 @@ export function RightTriangle() {
             className="fill-none stroke-ink-secondary"
             strokeWidth={1}
           />
-          <text x={A[0] + 26} y={A[1] - 6} className="fill-ink font-mono text-mono-label">
+          <path d={arc} className="fill-none stroke-ink" strokeWidth={1} />
+          <text x={A[0] - 8} y={A[1] + 4} textAnchor="end" className="fill-ink font-mono text-mono-label">
             θ
           </text>
-          <text x={(A[0] + C[0]) / 2} y={A[1] + 15} textAnchor="middle" className="fill-ink font-mono text-mono-label">
+          <text x={(A[0] + C[0]) / 2} y={A[1] + 16} textAnchor="middle" className="fill-ink font-mono text-mono-label">
             adj
           </text>
-          <text x={Math.min(C[0] + 6, WIDTH - 30)} y={(C[1] + B[1]) / 2} className="fill-ink font-mono text-mono-label">
+          <text x={C[0] + 6} y={(C[1] + B[1]) / 2 + 4} className="fill-ink font-mono text-mono-label">
             opp
           </text>
           <text
-            x={(A[0] + B[0]) / 2 - 10}
-            y={(A[1] + B[1]) / 2 - 8}
-            textAnchor="end"
+            x={hypLabel[0]}
+            y={hypLabel[1]}
+            textAnchor={angle < 45 ? "middle" : "end"}
             className="fill-ink font-mono text-mono-label"
           >
             hyp
@@ -82,7 +88,7 @@ export function RightTriangle() {
         </Readout>
       </div>
       <p aria-live="polite" className="text-small text-ink-secondary">
-        {`The shaded triangle has a right angle, marked by the small square, and an angle of ${angle}° at θ. Its sides are ${two(opp)} opposite θ, ${two(adj)} next to it and ${hyp} across from the right angle. Change the hypotenuse and every side grows or shrinks by the same factor, so the three ratios stay as they are; change θ and the shape changes, and the ratios with it.`}
+        {`The shaded triangle has a right angle, marked by the small square, and an angle of ${angle}° at θ, marked by the small arc. Its sides are ${two(opp)} opposite θ, ${two(adj)} next to it and ${hyp} across from the right angle. Change the hypotenuse and every side grows or shrinks by the same factor, so the three ratios stay as they are; change θ and the shape changes, and the ratios with it.`}
       </p>
     </div>
   );

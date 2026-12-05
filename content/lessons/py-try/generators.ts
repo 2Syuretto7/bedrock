@@ -9,7 +9,7 @@ const lines = (xs: string[]) => xs.join("\n") + "\n";
 
 /** Texts int can read, and texts it cannot, as a learner might meet them in a file. */
 const GOOD = ["3", "5", "8", "12", "20", "7", "15", "4"];
-const BAD = ["five", "1.5", "4x", "", "9O", "n/a", "two", "3 4"];
+const BAD = ["five", "1.5", "4x", "", "9.0", "n/a", "two", "3 4"];
 
 /** A list of texts with some int can read and some it cannot, in a random order. */
 function texts(rng: Rng): { all: string[]; good: number[]; bad: string[] } {
@@ -232,14 +232,9 @@ const templates: Generator[] = [
         { code: "10 // 0", error: "ZeroDivisionError" },
         { code: "[1, 2][5]", error: "IndexError" },
       ]);
-      const named = rng.shuffle(["ValueError", "ZeroDivisionError", "IndexError"]).slice(0, 2);
-      const general = rng.pick([true, false]);
-      // Exception catches all three, so where it sits decides which except runs.
-      const excepts = general ? rng.shuffle([...named, "Exception"]) : named;
-      const caughtBy = excepts.find((e) => e === raise.error || e === "Exception");
-      // Every error here is caught, so the program prints the name of the except that runs.
-      if (!caughtBy) excepts.push(raise.error);
-      const runs = caughtBy ?? raise.error;
+      // All three named, and Exception, which catches all three, so where each sits decides which except runs.
+      const excepts = rng.shuffle(["ValueError", "ZeroDivisionError", "IndexError", "Exception"]);
+      const runs = excepts.find((e) => e === raise.error || e === "Exception") ?? "Exception";
       const item = output(
         lines(["try:", `    ${raise.code}`, ...excepts.flatMap((e) => [`except ${e}:`, `    print("${e}")`])]),
         runs,
@@ -253,14 +248,8 @@ const templates: Generator[] = [
       );
       return {
         ...item,
-        wrong: mistakes(runs, [
-          ...excepts.filter((e) => e !== runs),
-          raise.error,
-          "Exception",
-          "ValueError",
-          "ZeroDivisionError",
-          "IndexError",
-        ]),
+        // Only names this program can print: the other excepts.
+        wrong: mistakes(runs, excepts),
       };
     },
   }),
@@ -271,7 +260,7 @@ const templates: Generator[] = [
     seconds: 75,
     make(rng) {
       const { all, good, bad } = texts(rng);
-      return number("What number does `good * 10 + seen` hold after this runs?", good.length * 10 + all.length, {
+      return number("What is the value of `good * 10 + seen` after this runs?", good.length * 10 + all.length, {
         code: lines([
           "good = 0",
           "seen = 0",

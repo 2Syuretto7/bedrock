@@ -170,7 +170,7 @@ export const questions = [
               "Each triangle has area ½ × 5 × 6 = 15, so they are equal.",
             ].join("\n"),
             scores: { strategy: 1, justified: 1, conclusion: 0 },
-            failsAt: 1,
+            failsAt: 2,
             failure: "quantifier-slip",
           },
           {
@@ -333,13 +333,13 @@ export const questions = [
     difficulty: 1,
     slot: "sa-prove",
     ...proof(
-      "A square is drawn round a circle, so that each side of the square touches the circle once. Prove that the circle covers exactly $\\frac{\\pi}{4}$ of the square, whatever the circle's size.",
+      "A square is drawn round a circle, so that each side of the square touches the circle once. You may use the fact that where a straight line touches a circle, it is at right angles to the radius there. Prove that the circle covers exactly $\\frac{\\pi}{4}$ of the square, whatever the circle's size.",
       {
         rubric: [
           {
             criterion: "definitions",
             guide:
-              "Says why the square's side is the circle's diameter, 2r: two opposite sides touch the circle at the two ends of a diameter, at right angles to it, so they are 2r apart.",
+              "Says why the square's side is the circle's diameter, 2r: two opposite sides are parallel, and each is at right angles to the radius where it touches, so the two radii to those points lie on one line, a diameter, and the sides are 2r apart. Saying that the circle fits exactly across the square, so the side is the diameter, earns 1.",
             concepts: ["geo.circles"],
           },
           {
@@ -378,7 +378,7 @@ export const questions = [
               "The circle has area π, so it covers π/4 of the square.",
             ].join("\n"),
             scores: { definitions: 1, strategy: 1, conclusion: 0 },
-            failsAt: 1,
+            failsAt: 2,
             failure: "quantifier-slip",
           },
           {

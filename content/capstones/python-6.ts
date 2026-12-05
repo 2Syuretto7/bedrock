@@ -127,7 +127,7 @@ print(sum(numbers), bad)
       prompt: [
         "Orders arrive as lines of text, each an item, a quantity and a price, separated by commas, such as `tea,3,2.50`. Write two functions:",
         [
-          '- `parse_order(line)` returns a tuple of the item, with spaces round it stripped, the quantity as an int and the price as a float, so `parse_order("tea,3,2.50")` is `("tea", 3, 2.5)`. When the line is wrong it raises a `ValueError` whose message says what is wrong, exactly as follows, checked in this order: `expected 3 fields, got 2` (with the number of fields the line has) when it does not have three; `bad quantity: x` (with the quantity as written, stripped) when the quantity is not a whole number of 1 or more; and `bad price: x` when the price is not a number or is below 0.',
+          '- `parse_order(line)` returns a tuple of the item, with spaces round it stripped, the quantity as an int and the price as a float, so `parse_order("tea,3,2.50")` is `("tea", 3, 2.5)`. When the line is wrong it raises a `ValueError` whose message says what is wrong, exactly as follows, checked in this order: `expected 3 fields, got 2` (with the number of fields the line has) when it does not have three; `bad quantity: x` (with the quantity as written, stripped) when the quantity is not a whole number of 1 or more; and `bad price: x` (with the price as written, stripped) when the price is not a number or is below 0.',
           "- `load_orders(lines)` takes a list of lines and returns a tuple of two lists: the orders `parse_order` made from the good lines, in order, and, for each bad line, a pair of its line number, counting from 1, and the message of its error. It must not stop at a bad line, and must catch only `ValueError`.",
         ].join("\n"),
         'Then print what `load_orders(["tea,3,2.50", "cake,two,4", "jam,1"])` gives:',
@@ -246,7 +246,10 @@ def read_events(name):
 def count_kinds(events):
     return {}
 `,
-        tests: `def test_append_keeps_what_is_there():
+        tests: `import json
+
+
+def test_append_keeps_what_is_there():
     append_event("t.jsonl", {"kind": "start", "lr": 0.1})
     append_event("t.jsonl", {"kind": "stop"})
     with open("t.jsonl") as f:
@@ -350,7 +353,10 @@ def save_report(name, report):
 def load_report(name):
     return {}
 `,
-        tests: `def test_best_epoch():
+        tests: `import json
+
+
+def test_best_epoch():
     expect_equal(best_epoch({1: 2.5, 2: 1.9, 3: 2.1}), (2, 1.9))
     expect_equal(best_epoch({5: 1.0, 7: 1.0}), (5, 1.0))
     try:

@@ -26,7 +26,7 @@ export function PolygonFan() {
   const sum = (n - 2) * 180;
   const interior = sum / n;
   const exterior = 360 / n;
-  // Equal when whole, near when rounded to two places.
+  // Equal when whole, near when shown to two places.
   const eq = (x: number) => (Number.isInteger(x) ? "=" : "≈");
   const points = (ps: readonly (readonly [number, number])[]) => ps.map(([x, y]) => `${x},${y}`).join(" ");
 

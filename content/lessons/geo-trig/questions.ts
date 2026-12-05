@@ -320,7 +320,7 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 53.1, tolerance: 0.05 },
     explanation:
-      "The height from the top corner meets the base at its midpoint, making a right-angled triangle with hypotenuse 10 and 6 along the base next to the angle: cos θ = 6/10, so θ = cos⁻¹(0.6) = 53.13...°, which is 53.1°.",
+      "Drop the height h from the top corner. It cuts the base into two parts, each √(10² − h²) by Pythagoras, so they are equal, 6 cm each, and each half is a right-angled triangle with hypotenuse 10 and 6 along the base next to the angle: cos θ = 6/10, so θ = cos⁻¹(0.6) = 53.13...°, which is 53.1°.",
     hints: ["Cut the triangle in half along its height.", "In each half, which sides do you know?"],
     check: "round(__import__('math').degrees(__import__('math').acos(6 / 10)), 1)",
   }),

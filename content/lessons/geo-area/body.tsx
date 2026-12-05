@@ -116,9 +116,9 @@ export default function Body() {
       </Picture>
       <Example name="Answers in terms of π">
         <p>
-          A circle of radius 7 cm has circumference <Tex>{"2\\pi \\times 7 = 14\\pi"}</Tex> cm and area{" "}
-          <Tex>{"\\pi \\times 7^2 = 49\\pi\\text{ cm}^2"}</Tex>. Leaving <Tex>{"\\pi"}</Tex> as it is keeps the answer
-          exact; only at the end, if a decimal is wanted, put in <Tex>{"\\pi \\approx 3.14159"}</Tex>: 153.9 square
+          A circle of radius 9 cm has circumference <Tex>{"2\\pi \\times 9 = 18\\pi"}</Tex> cm and area{" "}
+          <Tex>{"\\pi \\times 9^2 = 81\\pi\\text{ cm}^2"}</Tex>. Leaving <Tex>{"\\pi"}</Tex> as it is keeps the answer
+          exact; only at the end, if a decimal is wanted, put in <Tex>{"\\pi \\approx 3.14159"}</Tex>: 254.5 square
           centimetres, to one decimal place.
         </p>
       </Example>

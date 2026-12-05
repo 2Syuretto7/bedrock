@@ -2,15 +2,15 @@ import "server-only";
 import { mistakes } from "@/content/algebra";
 import { number, quick, short } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
-import type { Rng } from "@/engine/review/random";
 
 /**
- * x to a number of decimal places, rounding halves up, and the same in
- * Python, so the question and its check agree to the last digit.
+ * x to a number of decimal places, rounding halves away from 0, as a learner
+ * rounds, and the same in Python, so the question and its check agree to the
+ * last digit: −1.875 is −1.88.
  */
-const places = (x: number, n: number) => Math.floor(x * 10 ** n + 0.5) / 10 ** n;
+const places = (x: number, n: number) => (Math.sign(x) * Math.floor(Math.abs(x) * 10 ** n + 0.5)) / 10 ** n + 0;
 const py = (expression: string, n: number) =>
-  `__import__('math').floor((${expression}) * ${10 ** n} + 0.5) / ${10 ** n}`;
+  `(lambda v: __import__('math').copysign(__import__('math').floor(abs(v) * ${10 ** n} + 0.5) / ${10 ** n}, v))(${expression})`;
 
 /** The greatest common divisor, for fractions of π in lowest terms. */
 const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b));
@@ -75,7 +75,7 @@ const templates: Generator[] = [
             String(180 - d),
             String(360 - d),
             String(d + 30),
-          ]),
+          ]).filter((option) => Number(option) > 0),
         };
       }
       if (q === 1) {

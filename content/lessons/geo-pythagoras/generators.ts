@@ -140,7 +140,7 @@ const templates: Generator[] = [
           `An isosceles triangle has two sides of ${c} cm and a base of ${2 * a} cm. What is its area, in square centimetres?`,
           a * b,
           {
-            explanation: `The height from the top corner meets the base at its midpoint, making two right-angled triangles with hypotenuse ${c} and one leg ${a}. So h² = ${c * c} − ${a * a} = ${b * b}, h = ${b}, and the area is ½ × ${2 * a} × ${b} = ${a * b} cm².`,
+            explanation: `Drop the height h from the top corner. It cuts the base into two parts, each √(${c}² − h²) by Pythagoras, so they are equal: ${a} cm each. Each half is a right-angled triangle with hypotenuse ${c} and one leg ${a}, so h² = ${c * c} − ${a * a} = ${b * b}, h = ${b}, and the area is ½ × ${2 * a} × ${b} = ${a * b} cm².`,
             hints: [
               "Drop the height from the top corner: where does it meet the base?",
               "Find the height with Pythagoras, then use ½ × base × height.",

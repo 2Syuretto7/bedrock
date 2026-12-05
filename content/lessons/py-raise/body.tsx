@@ -46,8 +46,9 @@ def doubling_time(rate):
       </Principle>
       <Gap>
         <p>
-          raise stops the function at once, so nothing after it runs: no return, no print. A call that raises gives no
-          value, not even None, so a name it was to be assigned to keeps whatever it held before.
+          raise stops the function at once, so nothing after it runs, apart from a finally around it: no return, no
+          print. A call that raises gives no value, not even None, so a name it was to be assigned to keeps whatever it
+          held before.
         </p>
       </Gap>
       <Slot id="ra-raise" />

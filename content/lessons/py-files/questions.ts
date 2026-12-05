@@ -243,7 +243,7 @@ def test_replaces_what_was_there():
     difficulty: 0.5,
     slot: "fl-write",
     prompt:
-      "Define `log(name, step, loss)` that adds one line to the end of the file called `name`, such as `step 3: loss 2.5`, keeping every line already there. Calling it for steps 1 and 2 should leave two lines in the file.",
+      "Define `log(name, step, loss)` that adds one line to the end of the file called `name`, in exactly the form `step 3: loss 2.5` and ending in a newline, keeping every line already there. Calling it for steps 1 and 2 should leave two lines in the file.",
     question: {
       kind: "code",
       fileName: "log.py",
@@ -319,7 +319,7 @@ with open("pets.txt") as f:
     key: { kind: "output", expected: "cat\n\ndog" },
     wrong: ["cat\ndog", "catdog", "['cat\\n', 'dog\\n']"],
     explanation:
-      "Each line keeps its newline, and print adds another, so there is a blank line after cat. print(line.strip()) would print cat and dog on lines next to each other.",
+      "Each line keeps its newline, and print adds another, so there is a blank line after cat. print(line.strip()) would print cat and dog with no blank line between.",
     hints: ["What does each line end with?", "What does print add after what it shows?"],
   }),
   written({
@@ -449,7 +449,7 @@ with open("w.txt") as f:
     difficulty: 0.5,
     slot: "fl-write",
     prompt:
-      "Define `count_words(name)` that returns how many words the file called `name` holds, counting the words of every line, where words are split by spaces.",
+      "Define `count_words(name)` that returns how many words the file called `name` holds, counting the words of every line, where a line's words are what `split()` with no argument gives, so a blank line has none.",
     question: {
       kind: "code",
       fileName: "count.py",

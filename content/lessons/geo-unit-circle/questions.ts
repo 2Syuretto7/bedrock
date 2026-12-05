@@ -133,7 +133,7 @@ export const questions = [
     difficulty: 1,
     slot: "rn-prove",
     ...proof(
-      "A sector of a circle of radius $r$ has an arc of length $s$. Prove that its area is $\\frac{1}{2}rs$, whatever its angle.",
+      "A sector of a circle of radius $r$ has an arc of length $s$. Starting from the fraction of the whole circle that the sector is, prove that its area is $\\frac{1}{2}rs$, whatever its angle.",
       {
         rubric: [
           {

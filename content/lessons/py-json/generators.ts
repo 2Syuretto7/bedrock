@@ -151,7 +151,7 @@ const templates: Generator[] = [
           'with open("marks.json") as f:',
           "    back = json.load(f)",
           `back["${b}"].append(${extra})`,
-          "total = sum(sum(m) for m in back.values())",
+          "total = sum([sum(m) for m in back.values()])",
         ]),
         explanation: `json.load gives back the same dictionary of lists, and ${extra} is appended to ${b}'s list. Every mark added up: ${xs[0]} + ${xs[1]} + ${ys[0]} + ${extra} = ${total}.`,
         hints: ["What does json.load give back?", "Count the appended mark too."],

@@ -200,7 +200,10 @@ for rate in [0, 1, -0.5]:
     key: { kind: "number", value: 1 },
     explanation:
       "Rates 0 and -0.5 raise, so they leave t as it was. A rate of 1 doubles each year, so its doubling time is ln 2 / ln 2 = 1, and t is 1 at the end.",
-    hints: ["Which rates raise, and which give a time?", "Growing by a rate of 1 means doubling each year."],
+    hints: [
+      "Which rates raise, and which give a time?",
+      "For the rate that does not raise, what is ln 2 / ln(1 + rate)?",
+    ],
     run: { value: "t" },
   }),
   written({
@@ -403,7 +406,7 @@ print("end")
     return inches * 2.54
 
 def total(lengths):
-    return sum(to_cm(x) for x in lengths)
+    return sum([to_cm(x) for x in lengths])
 
 print(total([3, -2]))
 `,

@@ -12,6 +12,9 @@ function angle(rng: Rng, lo: number, hi: number) {
   return a;
 }
 
+/** Only the options above 0, as an angle in these questions always is. */
+const positive = (options: string[]) => options.filter((option) => Number(option) > 0);
+
 /** The sides of the regular polygons whose angles are whole numbers of degrees. */
 const REGULAR = [5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36];
 
@@ -75,7 +78,7 @@ const templates: Generator[] = [
         );
         return {
           ...item,
-          wrong: mistakes(String(x), [String(180 - a - b), String(a + b), String(x + 10), String(x - 10)]),
+          wrong: positive(mistakes(String(x), [String(180 - a - b), String(a + b), String(x + 10), String(x - 10)])),
         };
       }
       const a = angle(rng, 25, 155);
@@ -143,9 +146,13 @@ const templates: Generator[] = [
       const kind = rng.pick(["line", "alternate", "co-interior"] as const);
       const x = rng.int(12, 40);
       if (kind === "alternate") {
-        const c = rng.int(1, 3);
-        const a = c + rng.int(1, 3);
-        const b = rng.int(-15, 20);
+        // Both angles equal a real angle where a line crosses two parallel ones: from 15° to 165°.
+        let a: number, b: number, c: number;
+        do {
+          c = rng.int(1, 3);
+          a = c + rng.int(1, 3);
+          b = rng.int(-15, 20);
+        } while (a * x + b < 15 || a * x + b > 165);
         const d = (a - c) * x + b;
         return number(
           `A line crosses two parallel lines. Two alternate angles are $(${lin(a, b)})^\\circ$ and $(${lin(c, d)})^\\circ$. What is $x$?`,
@@ -278,7 +285,12 @@ const templates: Generator[] = [
             check: `(180 - ${apex}) / 2`,
           },
         );
-        return { ...item, wrong: mistakes(String(base), [String(180 - apex), String(apex), String(180 - 2 * apex)]) };
+        return {
+          ...item,
+          wrong: positive(
+            mistakes(String(base), [String(180 - apex), String(apex), String(90 - apex), String(base + 10)]),
+          ),
+        };
       }
       if (kind === "base") {
         const base = rng.int(25, 85);
@@ -364,7 +376,11 @@ const templates: Generator[] = [
       });
       return {
         ...item,
-        wrong: mistakes(String(int), [String(ext), String(((n - 2) * 180) / (n - 1)), String((n - 2) * 180)]),
+        wrong: mistakes(String(int), [
+          String(ext),
+          String(Math.round(((n - 2) * 180) / (n - 1))),
+          String((n - 2) * 180),
+        ]),
       };
     },
   }),

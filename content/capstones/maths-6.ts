@@ -50,7 +50,7 @@ export const maths6: CapstoneSpec = {
           {
             criterion: "justified",
             guide:
-              "Proves the interior angle: the exterior angles of a convex polygon make one full turn, 360°, and in a regular polygon they are equal, so each is 360°/n; each interior angle makes a straight line, 180°, with its exterior angle. Or: the angles add up to (n − 2) × 180°, from the n − 2 triangles cut by the diagonals from one corner, shared equally among n corners. Quoting the formula without a reason scores 0.",
+              "Proves the interior angle: the angles add up to (n − 2) × 180°, from the n − 2 triangles cut by the diagonals from one corner, shared equally among n corners. Or: the exterior angles of a convex polygon add up to 360°, and in a regular polygon they are equal, so each is 360°/n, and each interior angle makes a straight line, 180°, with its exterior angle. Quoting the formula without a reason scores 0.",
             concepts: ["geo.polygons", "geo.angles"],
           },
           {
@@ -73,22 +73,22 @@ export const maths6: CapstoneSpec = {
         ],
       },
       solution: [
-        "In a convex polygon the exterior angles add up to $360^\\circ$, one full turn as you walk round it. In a regular polygon with $n$ sides they are equal, so each is $\\frac{360^\\circ}{n}$.",
-        "Each interior angle lies on a straight line with its exterior angle, so it is $180^\\circ - \\frac{360^\\circ}{n}$.",
+        "The diagonals from one corner cut a regular polygon with $n$ sides into $n - 2$ triangles, whose angles make up the polygon's, so its angles add up to $(n - 2) \\times 180^\\circ$.",
+        "Its $n$ angles are equal, so each is $\\frac{(n - 2) \\times 180^\\circ}{n} = 180^\\circ - \\frac{360^\\circ}{n}$.",
         "Copies tile round a point when a whole number $k$ of interior angles make $360^\\circ$: $k\\left(180 - \\frac{360}{n}\\right) = 360$.",
         "Dividing by 180, $k \\cdot \\frac{n - 2}{n} = 2$, so $k = \\frac{2n}{n - 2} = 2 + \\frac{4}{n - 2}$.",
         "So $k$ is a whole number exactly when $n - 2$ divides 4, that is, when $n - 2$ is 1, 2 or 4: $n = 3$, 4 or 6, with $k = 6$, 4 or 3.",
         "So six equilateral triangles, four squares or three regular hexagons fit round a point, and no other regular polygon tiles a floor on its own.",
       ].join("\n"),
       alternatives: [
-        "For the interior angle: the diagonals from one corner cut the polygon into $n - 2$ triangles, so its angles add up to $(n - 2) \\times 180^\\circ$, and each of $n$ equal angles is $\\frac{(n - 2) \\times 180^\\circ}{n} = 180^\\circ - \\frac{360^\\circ}{n}$.",
+        "For the interior angle: the exterior angles of a convex polygon add up to $360^\\circ$, as proved from the angle sum, so in a regular polygon each is $\\frac{360^\\circ}{n}$, and each interior angle, on a straight line with it, is $180^\\circ - \\frac{360^\\circ}{n}$.",
         "For the cases: each interior angle is at least $60^\\circ$ and less than $180^\\circ$, so $k$ is 3, 4, 5 or 6. Then $180 - \\frac{360}{n} = \\frac{360}{k}$ gives $n = 6$, 4, a fraction ($\\frac{10}{3}$) and 3 in turn, so $k = 5$ is impossible.",
       ],
       anchors: [
         {
           label: "complete",
           answer: [
-            "The exterior angles of a polygon make one full turn, 360°, and in a regular one they are equal, so each is 360°/n.",
+            "The exterior angles of a convex polygon add up to 360°, as each makes 180° with its interior angle and the interior angles add up to (n − 2) × 180°. In a regular one they are equal, so each is 360°/n.",
             "Each interior angle makes 180° with its exterior angle, so it is 180° − 360°/n.",
             "To tile, k angles fill 360° at a point: k(180 − 360/n) = 360, so k(n − 2)/n = 2 and k = 2n/(n − 2) = 2 + 4/(n − 2).",
             "k is whole only when n − 2 divides 4: n − 2 = 1, 2 or 4, so n = 3, 4 or 6, with k = 6, 4 and 3.",
@@ -137,7 +137,7 @@ export const maths6: CapstoneSpec = {
       id: "grid",
       title: "A triangle on a grid",
       prompt:
-        "The points $A(1, 2)$, $B(5, 5)$ and $C(8, 1)$ are the corners of a triangle. Prove that it has a right angle, and say at which corner. Find its area. The point $M(4.5, 1.5)$ is halfway along $AC$. Prove that $M$ is the same distance from $A$, $B$ and $C$, and so find the area of the circle through all three corners, as a multiple of $\\pi$.",
+        "The points $A(1, 2)$, $B(4, 6)$ and $C(12, 0)$ are the corners of a triangle. Prove that it has a right angle, and say at which corner. Find its area. The point $M(6.5, 1)$ is halfway along $AC$. Prove that $M$ is the same distance from $A$, $B$ and $C$, and so find the area of the circle through all three corners, as a multiple of $\\pi$.",
       answer: {
         kind: "written",
         genre: "proof",
@@ -145,45 +145,45 @@ export const maths6: CapstoneSpec = {
           {
             criterion: "strategy",
             guide:
-              "Finds the squares of the three sides with the distance formula and compares them through the converse of Pythagoras' theorem; uses the two legs as base and height for the area; and finds MA, MB and MC with the distance formula, so that the circle with centre M and radius MA passes through all three corners.",
+              "Finds the squares of the three sides with the distance formula and compares them through the converse of Pythagoras' theorem; uses the two sides that meet at the right angle as base and height for the area; and finds MA, MB and MC with the distance formula, so that the circle with centre M and radius MA passes through all three corners.",
             concepts: ["geo.distance", "geo.pythagoras", "geo.circles"],
           },
           {
             criterion: "justified",
             guide:
-              "Works the squares out correctly: AB² = 4² + 3² = 25, BC² = 3² + (−4)² = 25 and AC² = 7² + (−1)² = 50, so AB² + BC² = AC²; and MA² = 3.5² + 0.5² = 12.5, MB² = 0.5² + 3.5² = 12.5 and MC² = 3.5² + (−0.5)² = 12.5. Names the converse of Pythagoras' theorem for the right angle, rather than measuring it or saying it looks right.",
+              "Works the squares out correctly: AB² = 3² + 4² = 25, BC² = 8² + (−6)² = 100 and AC² = 11² + (−2)² = 125, so AB² + BC² = AC²; and MA² = 5.5² + 1² = 31.25, MB² = (−2.5)² + 5² = 31.25 and MC² = 5.5² + (−1)² = 31.25. Names the converse of Pythagoras' theorem for the right angle, rather than measuring it or saying it looks right.",
             concepts: ["geo.distance", "geo.pythagoras"],
           },
           {
             criterion: "definitions",
             guide:
-              "Uses the right meanings: the area as ½ × base × perpendicular height, with the legs AB and BC as base and height because they meet at a right angle; and the circle as the points at one distance, its radius, from its centre, so that its area is π × (radius)² = π × 12.5. Taking AC as a radius, or the diameter as the radius, scores 0.",
+              "Uses the right meanings: the area as ½ × base × perpendicular height, with AB and BC as base and height because they meet at a right angle; and the circle as the points at one distance, its radius, from its centre, so that its area is π × (radius)² = π × 31.25. Taking AC as a radius, or the diameter as the radius, scores 0.",
             concepts: ["geo.area", "geo.circles"],
           },
           {
             criterion: "conclusion",
             guide:
-              "States that the right angle is at B, opposite the longest side AC; that the area is ½ × 5 × 5 = 12.5; that M is √12.5 from each corner; and that the circle through A, B and C has area 12.5π, or 25π/2.",
+              "States that the right angle is at B, opposite the longest side AC; that the area is ½ × 5 × 10 = 25; that M is √31.25 from each corner; and that the circle through A, B and C has area 31.25π, or 125π/4.",
           },
         ],
       },
       solution: [
-        "$AB^2 = (5 - 1)^2 + (5 - 2)^2 = 16 + 9 = 25$, $BC^2 = (8 - 5)^2 + (1 - 5)^2 = 9 + 16 = 25$ and $AC^2 = (8 - 1)^2 + (1 - 2)^2 = 49 + 1 = 50$.",
-        "$AB^2 + BC^2 = 50 = AC^2$, so by the converse of Pythagoras' theorem the triangle has a right angle opposite $AC$, at $B$.",
-        "$AB = BC = 5$, and they meet at the right angle, so one is a base and the other its perpendicular height: the area is $\\frac{1}{2} \\times 5 \\times 5 = 12.5$.",
-        "$MA^2 = (4.5 - 1)^2 + (1.5 - 2)^2 = 12.25 + 0.25 = 12.5$, $MB^2 = (5 - 4.5)^2 + (5 - 1.5)^2 = 0.25 + 12.25 = 12.5$ and $MC^2 = (8 - 4.5)^2 + (1 - 1.5)^2 = 12.25 + 0.25 = 12.5$.",
-        "So $M$ is $\\sqrt{12.5}$ from all three corners, and the circle with centre $M$ and radius $\\sqrt{12.5}$ passes through $A$, $B$ and $C$.",
-        "Its area is $\\pi \\times (\\sqrt{12.5})^2 = 12.5\\pi$.",
+        "$AB^2 = (4 - 1)^2 + (6 - 2)^2 = 9 + 16 = 25$, $BC^2 = (12 - 4)^2 + (0 - 6)^2 = 64 + 36 = 100$ and $AC^2 = (12 - 1)^2 + (0 - 2)^2 = 121 + 4 = 125$.",
+        "$AB^2 + BC^2 = 125 = AC^2$, so by the converse of Pythagoras' theorem the triangle has a right angle opposite $AC$, at $B$.",
+        "$AB = 5$ and $BC = 10$, and they meet at the right angle, so one is a base and the other its perpendicular height: the area is $\\frac{1}{2} \\times 5 \\times 10 = 25$.",
+        "$MA^2 = (6.5 - 1)^2 + (1 - 2)^2 = 30.25 + 1 = 31.25$, $MB^2 = (6.5 - 4)^2 + (1 - 6)^2 = 6.25 + 25 = 31.25$ and $MC^2 = (12 - 6.5)^2 + (0 - 1)^2 = 30.25 + 1 = 31.25$.",
+        "So $M$ is $\\sqrt{31.25}$ from all three corners, and the circle with centre $M$ and radius $\\sqrt{31.25}$ passes through $A$, $B$ and $C$.",
+        "Its area is $\\pi \\times (\\sqrt{31.25})^2 = 31.25\\pi = \\frac{125\\pi}{4}$.",
       ].join("\n"),
       anchors: [
         {
           label: "complete",
           answer: [
-            "AB² = 4² + 3² = 25, BC² = 3² + 4² = 25, AC² = 7² + 1² = 50.",
-            "25 + 25 = 50, so by the converse of Pythagoras there is a right angle at B, opposite AC.",
-            "AB and BC are perpendicular, so the area is ½ × 5 × 5 = 12.5.",
-            "MA² = 3.5² + 0.5² = 12.5, MB² = 0.5² + 3.5² = 12.5, MC² = 3.5² + 0.5² = 12.5, so M is √12.5 from each corner.",
-            "The circle centred at M with radius √12.5 goes through all three, and its area is π × 12.5 = 12.5π.",
+            "AB² = 3² + 4² = 25, BC² = 8² + 6² = 100, AC² = 11² + 2² = 125.",
+            "25 + 100 = 125, so by the converse of Pythagoras there is a right angle at B, opposite AC.",
+            "AB and BC are perpendicular, so the area is ½ × 5 × 10 = 25.",
+            "MA² = 5.5² + 1² = 31.25, MB² = 2.5² + 5² = 31.25, MC² = 5.5² + 1² = 31.25, so M is √31.25 from each corner.",
+            "The circle centred at M with radius √31.25 goes through all three, and its area is π × 31.25 = 31.25π.",
           ].join("\n"),
           scores: { strategy: 2, justified: 2, definitions: 2, conclusion: 2 },
           failsAt: null,
@@ -191,10 +191,10 @@ export const maths6: CapstoneSpec = {
         {
           label: "the radius not squared back",
           answer: [
-            "AB² = 25, BC² = 25 and AC² = 50, and 25 + 25 = 50, so by the converse of Pythagoras the right angle is at B.",
-            "Area = ½ × AB × BC = ½ × 5 × 5 = 12.5.",
-            "MA, MB and MC all come to √(12.25 + 0.25) = √12.5, so M is the centre of a circle through A, B and C.",
-            "Its area is π × √12.5 ≈ 3.54π.",
+            "AB² = 25, BC² = 100 and AC² = 125, and 25 + 100 = 125, so by the converse of Pythagoras the right angle is at B.",
+            "Area = ½ × AB × BC = ½ × 5 × 10 = 25.",
+            "MA, MB and MC all come to √31.25, so M is the centre of a circle through A, B and C.",
+            "Its area is π × √31.25 ≈ 5.59π.",
           ].join("\n"),
           scores: { strategy: 2, justified: 2, definitions: 0, conclusion: 1 },
           failsAt: 4,
@@ -204,8 +204,8 @@ export const maths6: CapstoneSpec = {
           label: "the right angle from a sketch",
           answer: [
             "From the drawing the angle at B looks like a right angle.",
-            "So the area is ½ × 5 × 5 = 12.5, taking AB = BC = 5.",
-            "M is in the middle, so it is the centre of the circle, and the area is 12.5π.",
+            "So the area is ½ × 5 × 10 = 25, taking AB = 5 and BC = 10.",
+            "M is in the middle, so it is the centre of the circle, and the area is 31.25π.",
           ].join("\n"),
           scores: { strategy: 1, justified: 0, definitions: 1, conclusion: 1 },
           failsAt: 1,
@@ -249,7 +249,7 @@ export const maths6: CapstoneSpec = {
       },
       solution: [
         "Take the side $a$ as the base, and drop the perpendicular from the corner opposite it, of height $h$. The area is $\\frac{1}{2}ah$.",
-        "Since $C$ is acute, the perpendicular falls on the side $a$, making a right-angled triangle with hypotenuse $b$ and the angle $C$, with $h$ opposite $C$. So $\\sin C = \\frac{h}{b}$ and $h = b\\sin C$.",
+        "Call the foot of the perpendicular $H$. As $C$ is acute, $H$ lies on the line of the side $a$, on the same side of $C$ as the rest of that side (on it, or beyond its far end), so the triangle with corners $H$, $C$ and the top corner has a right angle at $H$, the hypotenuse $b$ and the angle $C$, with $h$ opposite $C$. So $\\sin C = \\frac{h}{b}$ and $h = b\\sin C$.",
         "So the area is $\\frac{1}{2}a \\times b\\sin C = \\frac{1}{2}ab\\sin C$.",
         "With sides 8 and 10 and $C = 30^\\circ$: $\\frac{1}{2} \\times 8 \\times 10 \\times \\sin 30^\\circ = 40 \\times \\frac{1}{2} = 20$ square centimetres.",
         "An equilateral triangle has every angle $60^\\circ$, so its area is $\\frac{1}{2} s \\cdot s \\sin 60^\\circ = \\frac{1}{2}s^2 \\times \\frac{\\sqrt{3}}{2} = \\frac{\\sqrt{3}}{4}s^2$.",
@@ -338,10 +338,7 @@ export const maths6: CapstoneSpec = {
         "In radians, $\\theta \\approx 143.13 \\times \\frac{\\pi}{180} \\approx 2.50$.",
         "The arc is $r\\theta$ with $\\theta$ in radians: $10 \\times 2.498 \\approx 25.0$ cm.",
       ].join("\n"),
-      alternatives: [
-        "For the arc in degrees: $\\frac{143.13}{360} \\times 2\\pi \\times 10 \\approx 25.0$ cm.",
-        "For $\\theta$: $\\cos^{-1}\\left(-\\frac{4}{5}\\right) \\approx 143.13^\\circ$ directly, since the inverse cosine gives an angle from $0^\\circ$ to $180^\\circ$.",
-      ],
+      alternatives: ["For the arc in degrees: $\\frac{143.13}{360} \\times 2\\pi \\times 10 \\approx 25.0$ cm."],
       anchors: [
         {
           label: "complete",
@@ -377,7 +374,7 @@ export const maths6: CapstoneSpec = {
           ].join("\n"),
           scores: { justified: 2, cases: 0, strategy: 1, conclusion: 0 },
           failsAt: 2,
-          failure: "unjustified-step",
+          failure: "missing-case",
         },
         {
           label: "the arc worked in degrees",

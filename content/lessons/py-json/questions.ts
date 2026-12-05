@@ -83,7 +83,7 @@ print(values[0] + values[1], values[2] * 2)
 `,
     },
     key: { kind: "output", expected: "5.5 44" },
-    wrong: ["5.5 8", "32.5 44", "5.5 4 4"],
+    wrong: ["5.5 8", "32.5 44", "5.5 8.0"],
     explanation:
       'JSON keeps numbers as numbers, so 3 + 2.5 is 5.5. "4" is a string in the JSON, so it comes back as a string, and a string times 2 repeats it: 44.',
     hints: ["Which of the three values are numbers?", "What does * 2 do to a string?"],
@@ -147,7 +147,7 @@ with open("scores.json", "w") as f:
 with open("scores.json") as f:
     back = json.load(f)
 back["Ravi"].append(5)
-total = sum(sum(marks) for marks in back.values())
+total = sum([sum(marks) for marks in back.values()])
 `,
     },
     key: { kind: "number", value: 29 },
@@ -207,7 +207,7 @@ def load(name):
 def test_file_is_json():
     save([1, "two"], "list.json")
     with open("list.json") as f:
-        expect_equal(f.read().replace(" ", ""), '[1,"two"]')
+        expect_equal(json.loads(f.read()), [1, "two"])
 `,
     },
     solution: `import json

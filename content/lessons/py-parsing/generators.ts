@@ -51,6 +51,9 @@ function mixed(rng: Rng): { header: string; rows: string[]; good: [string, numbe
   return { header, rows: [header, ...body], good: kept, badAt };
 }
 
+/** Names in a sentence: "Asha", "Asha and Ravi", "Asha, Ravi and Meera". */
+const names = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
+
 const templates: Generator[] = [
   // Parsing lines.
   quick({
@@ -179,7 +182,7 @@ const templates: Generator[] = [
         ]),
         right,
         {
-          explanation: `A good row has exactly two fields and a whole number second. ${good.map(([n]) => n).join(" and ")} ${good.length === 1 ? "is" : "are"} good; the other ${badAt.length} raise${badAt.length === 1 ? "s" : ""} ValueError and ${badAt.length === 1 ? "is" : "are"} counted as bad.`,
+          explanation: `A good row has exactly two fields and a whole number second. ${names(good.map(([n]) => n))} ${good.length === 1 ? "is" : "are"} good; the other ${badAt.length} raise${badAt.length === 1 ? "s" : ""} ValueError and ${badAt.length === 1 ? "is" : "are"} counted as bad.`,
           hints: ["Which rows have exactly two fields?", "Is the second field a whole number? Can int read 4.5?"],
         },
       );

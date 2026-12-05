@@ -89,7 +89,7 @@ export function UnitCircle() {
           />
           <line x1={c} y1={c} x2={P[0]} y2={P[1]} className="stroke-ink" strokeWidth={2} />
           <rect x={P[0] - 4} y={P[1] - 4} width={8} height={8} className="fill-ink" />
-          <text x={c + R + 4} y={c - 6} className="fill-ink-secondary font-mono text-mono-label">
+          <text x={c + R + 4} y={c + 14} className="fill-ink-secondary font-mono text-mono-label">
             1
           </text>
           <text

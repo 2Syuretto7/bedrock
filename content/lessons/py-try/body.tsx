@@ -78,8 +78,10 @@ print("end")`}</CodeBlock>
       <h2 className="text-h4">Several excepts, as, else and finally</h2>
       <Principle name="Several excepts">
         <p>
-          A try can have several excepts. Python checks them in order and runs the first that names the error, and only
-          that one. <Code>except (ValueError, ZeroDivisionError):</Code> names two errors at once.{" "}
+          A try can have several excepts. Python checks them in order and runs the first that catches the error, and
+          only that one. An except that names the error catches it, and so does <Code>except Exception:</Code>, which
+          catches nearly every error, so it wins wherever it comes first.{" "}
+          <Code>except (ValueError, ZeroDivisionError):</Code> names two errors at once.{" "}
           <Code>except ValueError as e:</Code> gives the error itself the name <Code>e</Code>, and printing it gives its
           message, the words after the colon in its traceback.
         </p>
@@ -128,7 +130,7 @@ for x in [8, 0, -2]:
       <Check>
         <p>What does this program print?</p>
         <CodeBlock>{`try:
-    x = 10 / int("0")
+    x = [10, 20][2]
 except ValueError:
     print("A")
 except ZeroDivisionError:
@@ -139,9 +141,9 @@ finally:
     print("D")`}</CodeBlock>
         <Answer>
           <p>
-            <Code>B</Code>, then <Code>D</Code>. <Code>int(&quot;0&quot;)</Code> works and gives 0; dividing by it
-            raises ZeroDivisionError, so the second except runs. else is skipped, as there was an error, and finally
-            runs anyway.
+            Only <Code>D</Code>, and then the program stops with IndexError. A list of two has no item at index 2, and
+            neither except names IndexError, so no except runs and else is skipped, as there was an error. finally runs
+            anyway, and then the error goes on and stops the program.
           </p>
         </Answer>
       </Check>
@@ -158,7 +160,7 @@ finally:
         </p>
         <p>
           <strong className="font-medium">Area and circles.</strong> Next in maths, the area of triangles and other
-          shapes, and the circle&rsquo;s length and area, with <Code>π</Code>.
+          shapes, and the circumference and area of a circle, with <Code>π</Code>.
         </p>
         <p>
           <strong className="font-medium">Long runs that keep going.</strong> A data loader that meets one corrupt image

@@ -309,7 +309,7 @@ const templates: Generator[] = [
             `An isosceles triangle has two sides of ${side} cm and a base of ${base} cm. What is each of its two equal angles, in degrees to 1 decimal place?`,
             value,
             {
-              explanation: `The height from the top corner meets the base at its midpoint, making a right-angled triangle with hypotenuse ${side} and ${base / 2} along the base next to the angle: cos θ = ${base / 2}/${side}, so θ = ${angle.toFixed(3)}...°, which is ${value}°.`,
+              explanation: `Drop the height h from the top corner. It cuts the base into two parts, each √(${side}² − h²) by Pythagoras, so they are equal, ${base / 2} cm each, and each half is a right-angled triangle with hypotenuse ${side} and ${base / 2} along the base next to the angle: cos θ = ${base / 2}/${side}, so θ = ${angle.toFixed(3)}...°, which is ${value}°.`,
               hints: ["Cut the triangle in half along its height.", "In each half, which sides do you know?"],
               check: py(pyInverse("acos", `${base / 2} / ${side}`), 1),
             },
@@ -324,7 +324,7 @@ const templates: Generator[] = [
         const value = places(angle, 1);
         return {
           ...number(
-            `What angle does the line $y = ${m}x ${c < 0 ? "-" : "+"} ${Math.abs(c)}$ make with the $x$-axis, in degrees to 1 decimal place?`,
+            `What angle does the line $y = ${m}x${c === 0 ? "" : ` ${c < 0 ? "-" : "+"} ${Math.abs(c)}`}$ make with the $x$-axis, in degrees to 1 decimal place?`,
             value,
             {
               explanation: `The gradient is ${m}: the line rises ${m} for every 1 across, with the rise opposite the angle and the run adjacent to it. So tan θ = ${m} and θ = tan⁻¹(${m}) = ${angle.toFixed(3)}...°, which is ${value}°.`,

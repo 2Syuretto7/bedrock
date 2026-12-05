@@ -44,9 +44,10 @@ export default function Body() {
       <Principle name="Why the angle alone decides them">
         <p>
           Two right-angled triangles that share an angle <Tex>{"\\theta"}</Tex> share all three angles, as the third is{" "}
-          <Tex>{"180^\\circ - 90^\\circ - \\theta"}</Tex> in both. So one is a scaled copy of the other: every side is
-          multiplied by the same number, which cancels when one side is divided by another. Each angle has one sine, one
-          cosine and one tangent, whatever the size of the triangle.
+          <Tex>{"180^\\circ - 90^\\circ - \\theta"}</Tex> in both. Triangles with the same three angles are scaled
+          copies of one another, a fact of geometry taken here without its proof: every side is multiplied by the same
+          number, which cancels when one side is divided by another. Each angle has one sine, one cosine and one
+          tangent, whatever the size of the triangle.
         </p>
       </Principle>
       <Interactive name="A right-angled triangle">
@@ -57,11 +58,11 @@ export default function Body() {
       </Interactive>
       <Example name="Finding a side">
         <p>
-          The hypotenuse is 10 cm and <Tex>{"\\theta = 35^\\circ"}</Tex>; the side wanted is opposite{" "}
+          The hypotenuse is 12 cm and <Tex>{"\\theta = 25^\\circ"}</Tex>; the side wanted is opposite{" "}
           <Tex>{"\\theta"}</Tex>. Opposite and hypotenuse mean sine:{" "}
-          <Tex>{"\\text{opp} = 10\\sin 35^\\circ \\approx 5.74"}</Tex> cm. When the unknown is the bottom of the
-          fraction, rearrange: if the opposite side is 6 cm and <Tex>{"\\theta = 40^\\circ"}</Tex>, the hypotenuse is{" "}
-          <Tex>{"6 \\div \\sin 40^\\circ \\approx 9.33"}</Tex> cm.
+          <Tex>{"\\text{opp} = 12\\sin 25^\\circ \\approx 5.07"}</Tex> cm. When the unknown is the bottom of the
+          fraction, rearrange: if the opposite side is 7 cm and <Tex>{"\\theta = 55^\\circ"}</Tex>, the hypotenuse is{" "}
+          <Tex>{"7 \\div \\sin 55^\\circ \\approx 8.55"}</Tex> cm.
         </p>
       </Example>
       <Gap>
@@ -86,8 +87,9 @@ export default function Body() {
           Cut a square of side 1 along a diagonal. Each half is a right-angled triangle with two{" "}
           <Tex>{"45^\\circ"}</Tex> angles, legs of 1, and by Pythagoras a hypotenuse of <Tex>{"\\sqrt{2}"}</Tex>. So{" "}
           <Tex>{"\\sin 45^\\circ = \\cos 45^\\circ = \\tfrac{1}{\\sqrt{2}} = \\tfrac{\\sqrt{2}}{2}"}</Tex> and{" "}
-          <Tex>{"\\tan 45^\\circ = 1"}</Tex>. Now cut an equilateral triangle of side 2, whose angles are all{" "}
-          <Tex>{"60^\\circ"}</Tex>, from its top corner to the middle of its base. Each half has angles of{" "}
+          <Tex>{"\\tan 45^\\circ = 1"}</Tex>. Now take an equilateral triangle of side 2, whose angles are all{" "}
+          <Tex>{"60^\\circ"}</Tex>, and drop the height <Tex>{"h"}</Tex> from its top corner. It cuts the base into two
+          parts, each <Tex>{"\\sqrt{4 - h^2}"}</Tex> by Pythagoras, so they are equal, 1 each. Each half has angles of{" "}
           <Tex>{"60^\\circ"}</Tex>, <Tex>{"30^\\circ"}</Tex> and <Tex>{"90^\\circ"}</Tex>, a hypotenuse of 2, a base of
           1, and a height of <Tex>{"\\sqrt{4 - 1} = \\sqrt{3}"}</Tex>. Reading the ratios off it, from the{" "}
           <Tex>{"30^\\circ"}</Tex> corner and then the <Tex>{"60^\\circ"}</Tex> one, gives the rest.
