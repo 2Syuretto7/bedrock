@@ -210,11 +210,14 @@ const templates: Generator[] = [
     seconds: 75,
     make(rng) {
       const xs = distinct(rng, rng.int(5, 7), 1, 40);
-      const test = rng.pick([
-        { code: `x > ${20}`, f: (v: number) => v > 20, say: "more than 20" },
-        { code: "x % 2 == 1", f: (v: number) => v % 2 === 1, say: "odd" },
-        { code: `x < ${15}`, f: (v: number) => v < 15, say: "less than 15" },
-      ]);
+      // Only a test that some items pass, so the loop has something to append.
+      const test = rng.pick(
+        [
+          { code: `x > ${20}`, f: (v: number) => v > 20, say: "more than 20" },
+          { code: "x % 2 == 1", f: (v: number) => v % 2 === 1, say: "odd" },
+          { code: `x < ${15}`, f: (v: number) => v < 15, say: "less than 15" },
+        ].filter((t) => xs.some(t.f)),
+      );
       const kept = xs.filter(test.f);
       const total = kept.reduce((s, v) => s + v, 0);
       return output(

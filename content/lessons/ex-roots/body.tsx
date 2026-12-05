@@ -19,10 +19,10 @@ export default function Body() {
   return (
     <>
       <p>
-        A standard deviation is a square root, and a transformer divides its attention scores by the square root of
-        their length before it compares them. Roots undo powers. Most of them are not whole numbers, so this lesson
-        shows how to keep them exact, and then how the laws of indices give them a place among the powers, as indices
-        such as <Tex>{"\\frac{1}{2}"}</Tex>.
+        A standard deviation is a square root, and a transformer divides each attention score by the square root of the
+        number of entries in the vectors it compares. Roots undo powers. Most of them are not whole numbers, so this
+        lesson shows how to keep them exact, and then how the laws of indices give them a place among the powers, as
+        indices such as <Tex>{"\\frac{1}{2}"}</Tex>.
       </p>
 
       <h2 className="text-h4">Roots</h2>
@@ -43,6 +43,13 @@ export default function Body() {
           <Tex>{"\\sqrt[4]{81} = 3"}</Tex>, since <Tex>{"3^4 = 81"}</Tex>.
         </p>
       </Example>
+      <Principle name="Roots keep the order">
+        <p>
+          For numbers 0 or more, the larger number has the larger square, and so the larger square root:{" "}
+          <Tex>{"\\sqrt{10}"}</Tex> lies between 3 and 4, since <Tex>{"3^2 = 9"}</Tex> and <Tex>{"4^2 = 16"}</Tex>. So
+          two positive numbers can be compared by comparing their squares.
+        </p>
+      </Principle>
       <Slot id="rt-square" />
 
       <h2 className="text-h4">Surds</h2>
@@ -157,7 +164,7 @@ export default function Body() {
         </p>
         <p>
           <strong className="font-medium">Scaling by a square root.</strong> Attention divides its scores by{" "}
-          <Tex>{"\\sqrt{d}"}</Tex>, where <Tex>{"d"}</Tex> is the length of the vectors it compares, and many
+          <Tex>{"\\sqrt{d}"}</Tex>, where <Tex>{"d"}</Tex> is the number of entries in each vector it compares, and many
           learning-rate schedules shrink as <Tex>{"t^{-1/2}"}</Tex>. Both keep numbers in a range where training stays
           steady.
         </p>

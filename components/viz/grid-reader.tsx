@@ -7,7 +7,8 @@ import { Readout, Reading, Slider } from "./controls";
 const ROWS = GRID.length;
 const COLS = GRID[0].length;
 
-const signed = (n: number) => (n < 0 ? `−${-n}` : String(n));
+// Python's own minus sign, a hyphen, since the readings are code.
+const signed = (n: number) => String(n);
 
 /**
  * A list of lists drawn as the table it stands for, indexed twice: the

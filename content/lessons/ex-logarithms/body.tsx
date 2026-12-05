@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { LogMirror } from "@/components/viz/log-mirror";
@@ -69,12 +70,12 @@ export default function Body() {
       </Gap>
       <Check>
         <p>
-          Between which two whole numbers does <Tex>{"\\log_{10} 5000"}</Tex> lie?
+          Between which two whole numbers does <Tex>{"\\log_{10} 52{,}000"}</Tex> lie?
         </p>
         <Answer>
           <p>
-            3 and 4, since <Tex>{"10^3 = 1000"}</Tex> and <Tex>{"10^4 = 10{,}000"}</Tex>, and 5000 lies between them. A
-            whole number with four digits has a logarithm to base 10 from 3 up to, but not including, 4.
+            4 and 5, since <Tex>{"10^4 = 10{,}000"}</Tex> and <Tex>{"10^5 = 100{,}000"}</Tex>, and 52,000 lies between
+            them. A whole number with five digits has a logarithm to base 10 from 4 up to, but not including, 5.
           </p>
         </Answer>
       </Check>
@@ -101,16 +102,17 @@ export default function Body() {
       </Principle>
       <Example name="Using the laws">
         <p>
-          <Tex>{"\\log_6 3 + \\log_6 12 = \\log_6 36 = 2"}</Tex>, though neither logarithm on the left is a whole
-          number. <Tex>{"\\log_3 54 - \\log_3 2 = \\log_3 27 = 3"}</Tex>. And{" "}
+          <Tex>{"\\log_4 2 + \\log_4 32 = \\log_4 64 = 3"}</Tex>, though neither logarithm on the left is a whole
+          number. <Tex>{"\\log_7 98 - \\log_7 2 = \\log_7 49 = 2"}</Tex>. And{" "}
           <Tex>{"\\log_2 (4^{10}) = 10 \\log_2 4 = 20"}</Tex>.
         </p>
       </Example>
       <Slot id="ll-combine" />
       <Principle name="Changing the base">
         <p>
-          A calculator usually has logarithms to base 10 alone, and Python&rsquo;s math module has bases 10 and 2. Any
-          other base is found from one of them: for <Tex>{"x > 0"}</Tex> and any base <Tex>{"c"}</Tex>,
+          A calculator&rsquo;s log key works to base 10 alone, as Python&rsquo;s <Code>math.log10</Code> does, and{" "}
+          <Code>math.log2</Code> works to base 2. Any other base is found from one of them: for <Tex>{"x > 0"}</Tex> and
+          any base <Tex>{"c"}</Tex>,
         </p>
         <TexBlock>{"\\log_b x = \\frac{\\log_c x}{\\log_c b}."}</TexBlock>
         <p>
@@ -134,11 +136,11 @@ export default function Body() {
       </Gap>
       <Check>
         <p>
-          What is <Tex>{"\\log_{10} 4 + \\log_{10} 25"}</Tex>?
+          What is <Tex>{"\\log_8 4 + \\log_8 16"}</Tex>?
         </p>
         <Answer>
           <p>
-            2. By the product law it is <Tex>{"\\log_{10} 100"}</Tex>, and <Tex>{"10^2 = 100"}</Tex>.
+            2. By the product law it is <Tex>{"\\log_8 64"}</Tex>, and <Tex>{"8^2 = 64"}</Tex>.
           </p>
         </Answer>
       </Check>

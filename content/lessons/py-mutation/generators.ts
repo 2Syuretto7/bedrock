@@ -231,6 +231,7 @@ const templates: Generator[] = [
           end: xs.map((v) => 2 * v),
           tests: `ys = [1, 5, -2]\n    expect_equal(double_all(ys), None)\n    expect_equal(ys, [2, 10, -4])\n    zs = []\n    double_all(zs)\n    expect_equal(zs, [])`,
           body: "for i in range(len(xs)):\n        xs[i] = xs[i] * 2",
+          hint: "A loop over the indexes, range(len(xs)), lets you replace each item where it stands.",
         },
         {
           name: "clamp_all",
@@ -240,6 +241,7 @@ const templates: Generator[] = [
           end: xs.map((v) => Math.min(v, limit)),
           tests: `ys = [3, 12, 7, 30]\n    expect_equal(clamp_all(ys, 10), None)\n    expect_equal(ys, [3, 10, 7, 10])\n    zs = [1, 2]\n    clamp_all(zs, 5)\n    expect_equal(zs, [1, 2])`,
           body: "for i in range(len(xs)):\n        if xs[i] > top:\n            xs[i] = top",
+          hint: "A loop over the indexes, range(len(xs)), lets you replace each item where it stands.",
         },
         {
           name: "move_to_front",
@@ -249,6 +251,7 @@ const templates: Generator[] = [
           end: [xs[2], ...xs.slice(0, 2), ...xs.slice(3)],
           tests: `ys = [4, 5, 6]\n    expect_equal(move_to_front(ys, 2), None)\n    expect_equal(ys, [6, 4, 5])\n    zs = [7, 8]\n    move_to_front(zs, 0)\n    expect_equal(zs, [7, 8])`,
           body: "item = xs.pop(i)\n    xs.insert(0, item)",
+          hint: "pop(i) hands back the item it takes out, and insert(0, item) puts it in at the front.",
         },
       ]);
       return program(
@@ -259,10 +262,7 @@ const templates: Generator[] = [
           tests: `def test_changes_the_list():\n    ${spec.tests}\n\n\ndef test_program():\n    expect_equal(output(), "${listText(spec.end)}\\n")\n`,
         },
         `def ${spec.name}(${spec.params}):\n    ${spec.body}\n\n\nnums = ${listText(xs)}\n${spec.call}\nprint(nums)\n`,
-        [
-          "The function changes the list it is given, so it needs no return.",
-          "A loop over the indexes, range(len(xs)), lets you replace each item where it stands.",
-        ],
+        ["The function changes the list it is given, so it needs no return.", spec.hint],
       );
     },
   }),
@@ -345,7 +345,7 @@ const templates: Generator[] = [
   short({
     id: "py.aliasing.trace",
     concept: "py.aliasing",
-    slot: "al-alias",
+    slot: "al-copy",
     seconds: 90,
     make(rng) {
       const a = distinct(rng, rng.int(2, 4), 1, 9);

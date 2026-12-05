@@ -58,9 +58,10 @@ print(high - low)`}</CodeBlock>
       <Principle name="Pairs in a loop">
         <p>
           <Code>enumerate(xs)</Code> gives each item of <Code>xs</Code> with its index, as pairs{" "}
-          <Code>(0, first), (1, second), …</Code>, and <Code>zip(xs, ys)</Code> pairs the items of two lists in step,
-          stopping at the end of the shorter. A loop unpacks each pair, as in <Code>for i, x in enumerate(xs):</Code>.
-          The items of a dictionary are pairs too, which is why <Code>for k, v in d.items():</Code> works.
+          <Code>(0, first), (1, second), …</Code>, and <Code>zip(xs, ys)</Code> pairs the items of two lists, or a list
+          and a string, in step, stopping at the end of the shorter; <Code>list(zip(xs, ys))</Code> shows the pairs as a
+          list of tuples. A loop unpacks each pair, as in <Code>for i, x in enumerate(xs):</Code>. The items of a
+          dictionary are pairs too, which is why <Code>for k, v in d.items():</Code> works.
         </p>
       </Principle>
       <Slot id="tp-pairs" />

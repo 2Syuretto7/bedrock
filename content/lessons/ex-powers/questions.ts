@@ -347,8 +347,8 @@ export const questions = [
           {
             label: "the fraction step unexplained",
             answer: [
-              "$\\left(\\frac{a}{b}\\right)^{-n} = \\frac{1}{(a/b)^n}$.",
-              "That is $\\frac{b^n}{a^n} = \\left(\\frac{b}{a}\\right)^n$.",
+              "$\\left(\\frac{a}{b}\\right)^{-n} = \\frac{1}{(a/b)^n}$, by the meaning of a negative index.",
+              "That is $\\frac{1}{a^n/b^n} = \\frac{b^n}{a^n}$, turning the fraction over, which is $\\left(\\frac{b}{a}\\right)^n$.",
             ].join("\n"),
             scores: { strategy: 2, justified: 1, conclusion: 2 },
             failsAt: null,
@@ -369,7 +369,7 @@ export const questions = [
               "$\\left(\\frac{a}{b}\\right)^{-n} = -\\left(\\frac{a}{b}\\right)^{n} = -\\frac{a^n}{b^n}$.",
               "Turning it over gives $\\left(\\frac{b}{a}\\right)^{n}$.",
             ].join("\n"),
-            scores: { strategy: 0, justified: 0, conclusion: 1 },
+            scores: { strategy: 0, justified: 0, conclusion: 0 },
             failsAt: 1,
             failure: "unjustified-step",
           },

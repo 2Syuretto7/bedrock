@@ -40,7 +40,8 @@ export default function Body() {
           <Tex>{"b^{x+1} = b^x \\times b"}</Tex>. So when <Tex>{"b > 1"}</Tex> the function grows, faster and faster,
           and when <Tex>{"0 < b < 1"}</Tex> it decays towards 0. And because{" "}
           <Tex>{"\\left(\\frac{1}{b}\\right)^x = b^{-x}"}</Tex>, the graph of <Tex>{"(\\frac{1}{2})^x"}</Tex> is the
-          graph of <Tex>{"2^x"}</Tex> reflected in the y-axis.
+          graph of <Tex>{"2^x"}</Tex> reflected in the y-axis. Since <Tex>{"b^x"}</Tex> only grows or only decays, each
+          value comes from one <Tex>{"x"}</Tex>: if <Tex>{"b^p = b^q"}</Tex> then <Tex>{"p = q"}</Tex>.
         </p>
       </Principle>
       <Example name="A table of powers of 2">
@@ -48,7 +49,8 @@ export default function Body() {
           From <Tex>{"x = -2"}</Tex> to <Tex>{"x = 3"}</Tex>, the values of <Tex>{"2^x"}</Tex> are{" "}
           <Tex>{"\\frac{1}{4}, \\frac{1}{2}, 1, 2, 4, 8"}</Tex>: each double the one before. Between them, the values at
           fractions fill the gaps, such as <Tex>{"2^{1/2} = \\sqrt{2} \\approx 1.41"}</Tex>, so the graph is one smooth
-          curve. The values of <Tex>{"(\\frac{1}{2})^x"}</Tex> are the same numbers in the opposite order.
+          curve. The values of <Tex>{"(\\frac{1}{2})^x"}</Tex> at <Tex>{"x = 2, 1, 0, -1, -2, -3"}</Tex> are the same
+          six numbers: each value of <Tex>{"2^x"}</Tex> turns up at the opposite <Tex>{"x"}</Tex>.
         </p>
       </Example>
       <Slot id="eg-values" />
@@ -56,7 +58,7 @@ export default function Body() {
         <p>
           The rules for moving any graph hold here too. <Tex>{"y = b^{x-h} + k"}</Tex> is the graph of{" "}
           <Tex>{"y = b^x"}</Tex> moved <Tex>{"h"}</Tex> to the right and <Tex>{"k"}</Tex> up: the point{" "}
-          <Tex>{"(0, 1)"}</Tex> moves to <Tex>{"(h, 1 + k)"}</Tex>, and the asymptote moves up to the line{" "}
+          <Tex>{"(0, 1)"}</Tex> moves to <Tex>{"(h, 1 + k)"}</Tex>, and the asymptote moves to the line{" "}
           <Tex>{"y = k"}</Tex>. Putting <Tex>{"-x"}</Tex> in place of <Tex>{"x"}</Tex> reflects it in the y-axis.
         </p>
       </Principle>
@@ -138,11 +140,11 @@ export default function Body() {
       </Example>
       <Slot id="gm-half-life" />
       <Check>
-        <p>A town&rsquo;s population falls by 20 per cent a year. What fraction of it is left after two years?</p>
+        <p>A town&rsquo;s population falls by 25 per cent a year. Has it halved after two years?</p>
         <Answer>
           <p>
-            <Tex>{"0.8^2 = 0.64"}</Tex>, so 64 per cent is left: a fall of 36 per cent, not 40, because the second fall
-            is 20 per cent of a smaller number.
+            No. <Tex>{"0.75^2 = 0.5625"}</Tex>, so just over 56 per cent is left, a fall of about 44 per cent, not 50,
+            because the second fall is 25 per cent of a smaller number.
           </p>
         </Answer>
       </Check>
@@ -158,8 +160,9 @@ export default function Body() {
         </p>
         <p>
           <strong className="font-medium">Decay in training.</strong> Optimisers such as Adam keep a running average of
-          the gradients in which a gradient from <Tex>{"k"}</Tex> steps ago counts with weight <Tex>{"0.9^k"}</Tex>, an
-          exponential decay, and many learning-rate schedules shrink the rate by a fixed factor every so many steps.
+          the gradients in which a gradient from <Tex>{"k"}</Tex> steps ago counts with weight proportional to{" "}
+          <Tex>{"0.9^k"}</Tex>, an exponential decay, and many learning-rate schedules shrink the rate by a fixed factor
+          every so many steps.
         </p>
       </Next>
     </>

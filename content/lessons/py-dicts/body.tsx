@@ -44,13 +44,13 @@ print(prices, len(prices))`}</CodeBlock>
           gives None. <Code>del d[key]</Code> takes a pair out.
         </p>
       </Principle>
-      <Slot id="dc-get" />
       <Gap>
         <p>
           <Code>in</Code> looks at the keys only. With the prices above, <Code>{`"tea" in prices`}</Code> is True but{" "}
           <Code>{`25 in prices`}</Code> is False, though 25 is one of its values.
         </p>
       </Gap>
+      <Slot id="dc-get" />
       <Check>
         <p>
           What does <Code>{`print({"a": 1, "b": 2, "a": 3})`}</Code> print?
@@ -108,7 +108,6 @@ def fib(n):
           than about 30 calls deep.
         </p>
       </Example>
-      <Slot id="dl-memo" />
       <Gap>
         <p>
           A loop over a dictionary must not add or take away keys from it: Python stops with a RuntimeError, dictionary
@@ -116,6 +115,7 @@ def fib(n):
           you go.
         </p>
       </Gap>
+      <Slot id="dl-memo" />
       <Check>
         <p>
           After <Code>{`stock = {"pens": 4, "pads": 0, "ink": 2}`}</Code>, how many times does the loop{" "}

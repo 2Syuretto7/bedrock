@@ -119,7 +119,8 @@ const templates: Generator[] = [
         };
       }
       const xs = distinct(rng, rng.int(3, 4), 1, 20);
-      const ys = distinct(rng, rng.int(2, 5), 1, 20);
+      // Never the same length, so zip always has a shorter list to stop at.
+      const ys = distinct(rng, rng.pick([2, 3, 4, 5].filter((k) => k !== xs.length)), 1, 20);
       const n = Math.min(xs.length, ys.length);
       if (kind === "zip-sum") {
         const right = listText(xs.slice(0, n).map((x, i) => x + ys[i]));

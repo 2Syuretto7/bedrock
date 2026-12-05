@@ -58,13 +58,14 @@ const templates: Generator[] = [
   quick({
     id: "py.dicts.update",
     concept: "py.dicts",
-    slot: "dc-lookup",
+    slot: "dc-get",
     seconds: 45,
     make(rng) {
       const ps = pairs(rng, 3);
       const fresh = KEYS.find((k) => !ps.some(([p]) => p === k)) as string;
       const kind = rng.pick(["add-change", "change-add", "del-add"] as const);
-      const changed = rng.int(0, 2);
+      // A key taken out and put back moves to the end, which shows only when it was not already last.
+      const changed = kind === "del-add" ? rng.int(0, 1) : rng.int(0, 2);
       const v = rng.int(41, 60);
       const w = rng.int(61, 90);
       const after: Pairs = ps.map(([k, x]) => [k, x]);
@@ -169,7 +170,7 @@ const templates: Generator[] = [
         {
           name: "rename",
           params: "d, old, new",
-          ask: "changes the key `old` of the dictionary `d` to `new`, keeping its value, and returns nothing. If `old` is not a key, `d` is left as it is",
+          ask: "changes the key `old` of the dictionary `d` to `new`, keeping its value, and returns nothing, so the renamed pair goes on the end, as a new key does. If `old` is not a key, `d` is left as it is",
           calls: [`rename(d, "${name}", "${fresh}")`, `rename(d, "zzz", "yyy")`],
           after: [
             ...ps.filter(([k]) => k !== name),
@@ -284,7 +285,8 @@ const templates: Generator[] = [
     seconds: 75,
     make(rng) {
       const ps = pairs(rng, rng.int(3, 5));
-      const n = rng.int(3, 4);
+      // Every key has three or four letters, so only 4 makes the test on length leave some out.
+      const n = 4;
       const kind = rng.pick(["long-keys", "small-values"] as const);
       const limit = rng.int(10, 30);
       const kept = kind === "long-keys" ? ps.filter(([k]) => k.length >= n) : ps.filter(([, v]) => v < limit);

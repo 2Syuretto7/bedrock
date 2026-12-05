@@ -291,7 +291,7 @@ export const questions = [
     difficulty: 0.5,
     seconds: 60,
     slot: "fr-general",
-    prompt: "For $x > 0$, $\\sqrt[5]{x^3} = x^k$. What is $k$? Write it as a fraction.",
+    prompt: "For $x > 0$, $\\sqrt[5]{x^3} = x^k$. What is $k$? Write it as a fraction in its simplest form.",
     question: { kind: "expression" },
     key: { kind: "expression", expected: "\\frac{3}{5}", form: "fraction" },
     explanation: "The fifth root is the power 1/5, so ⁵√(x³) = (x³)^(1/5) = x^(3 × 1/5) = x^(3/5).",
@@ -340,7 +340,7 @@ export const questions = [
             label: "complete",
             answer: [
               "Put $b = a^{1/n}$, so $b > 0$ and $b^n = a$.",
-              "Then $b^m > 0$, and $(b^m)^n = b^{mn} = (b^n)^m = a^m$.",
+              "Then $b^m > 0$, as a product of positive numbers, and $(b^m)^n = b^{mn} = (b^n)^m = a^m$.",
               "So $b^m$ is the positive number whose $n$th power is $a^m$, which is $(a^m)^{1/n}$. Hence $(a^{1/n})^m = (a^m)^{1/n}$.",
             ].join("\n"),
             scores: { strategy: 2, justified: 2, conclusion: 2 },
@@ -350,7 +350,7 @@ export const questions = [
             label: "brief and sound",
             answer: [
               "$((a^{1/n})^m)^n = (a^{1/n})^{mn} = ((a^{1/n})^n)^m = a^m$.",
-              "And $(a^{1/n})^m$ is positive, while $a^m$ has only one positive $n$th root, $(a^m)^{1/n}$. So the two are equal.",
+              "And $(a^{1/n})^m$ is positive, as a product of positive numbers, while $a^m$ has only one positive $n$th root, $(a^m)^{1/n}$. So the two are equal.",
             ].join("\n"),
             scores: { strategy: 2, justified: 2, conclusion: 2 },
             failsAt: null,

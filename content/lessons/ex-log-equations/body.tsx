@@ -28,14 +28,14 @@ export default function Body() {
         <p>
           ₹1,000 grows at 7 per cent a year, so after <Tex>{"t"}</Tex> years it is <Tex>{"1000 \\times 1.07^t"}</Tex>.
           It doubles when <Tex>{"1000 \\times 1.07^t = 2000"}</Tex>. Divide by 1000 first, to get{" "}
-          <Tex>{"1.07^t = 2"}</Tex>, then take logarithms:
+          <Tex>{"1.07^t = 2"}</Tex>, then take logarithms to base 10:
         </p>
         <TexBlock>
           {"t = \\frac{\\log 2}{\\log 1.07} \\approx \\frac{0.3010}{0.0294} \\approx 10.2 \\text{ years}."}
         </TexBlock>
         <p>
-          The starting sum cancels, so every sum at 7 per cent doubles in about 10.2 years: the doubling time of the
-          last lesson, found exactly.
+          The starting sum cancels, so every sum at 7 per cent doubles in about 10.2 years: a doubling time like those
+          of Exponential growth and decay, now found by calculation rather than by trial.
         </p>
       </Example>
       <Slot id="ee-solve" />
@@ -46,17 +46,18 @@ export default function Body() {
           <Tex>{"\\log (3 \\times 2^x)"}</Tex> is <Tex>{"\\log 3 + x \\log 2"}</Tex>, not <Tex>{"x \\log 6"}</Tex>.
         </p>
       </Gap>
-      <Slot id="ee-model" />
       <Check>
         <p>After how many halvings is 1 first below 0.001?</p>
         <Answer>
           <p>
             10. Solving <Tex>{"0.5^n = 0.001"}</Tex> gives{" "}
             <Tex>{"n = \\frac{\\log 0.001}{\\log 0.5} \\approx 9.97"}</Tex>, so 9 halvings are not quite enough and 10
-            are. Indeed <Tex>{"2^{10} = 1024"}</Tex>, just over a thousand.
+            are, as <Tex>{"0.5^n"}</Tex> only falls as <Tex>{"n"}</Tex> grows. Indeed <Tex>{"2^{10} = 1024"}</Tex>, just
+            over a thousand.
           </p>
         </Answer>
       </Check>
+      <Slot id="ee-model" />
 
       <h2 className="text-h4">The natural base</h2>
       <Definition term="The number e">
@@ -89,27 +90,28 @@ export default function Body() {
       </Definition>
       <Example name="Continuous growth">
         <p>
-          A population grows continuously at 5 per cent a year, so <Tex>{"A = A_0 e^{0.05t}"}</Tex>. It doubles when{" "}
-          <Tex>{"e^{0.05t} = 2"}</Tex>, that is when <Tex>{"0.05t = \\ln 2"}</Tex>, so{" "}
-          <Tex>{"t = \\frac{\\ln 2}{0.05} \\approx \\frac{0.693}{0.05} \\approx 13.9"}</Tex> years.
+          A population grows continuously at 9 per cent a year, so <Tex>{"A = A_0 e^{0.09t}"}</Tex>. It doubles when{" "}
+          <Tex>{"e^{0.09t} = 2"}</Tex>, that is when <Tex>{"0.09t = \\ln 2"}</Tex>, so{" "}
+          <Tex>{"t = \\frac{\\ln 2}{0.09} \\approx \\frac{0.693}{0.09} \\approx 7.7"}</Tex> years.
         </p>
       </Example>
       <Slot id="ne-value" />
       <Gap>
         <p>
-          In Python, and in most mathematics after school, a logarithm with no base means <Tex>{"\\ln"}</Tex>.{" "}
+          In Python, and in most mathematics after school, a logarithm with no base means <Tex>{"\\ln"}</Tex>; on a
+          calculator&rsquo;s log key, and in the working earlier in this lesson, it means base 10.{" "}
           <Code>math.log(100)</Code> is about 4.605, the natural logarithm; <Code>math.log10(100)</Code> is 2.
         </p>
       </Gap>
       <Slot id="ne-model" />
       <Check>
         <p>
-          What is <Tex>{"\\ln (e^2 \\times e^5)"}</Tex>?
+          What is <Tex>{"\\ln (e^{1.5} \\times e^{2})"}</Tex>?
         </p>
         <Answer>
           <p>
-            7. The product is <Tex>{"e^{7}"}</Tex>, and <Tex>{"\\ln"}</Tex> undoes the power. Or by the product law,{" "}
-            <Tex>{"\\ln e^2 + \\ln e^5 = 2 + 5"}</Tex>.
+            3.5. The product is <Tex>{"e^{3.5}"}</Tex>, and <Tex>{"\\ln"}</Tex> undoes the power. Or by the product law,{" "}
+            <Tex>{"\\ln e^{1.5} + \\ln e^{2} = 1.5 + 2"}</Tex>.
           </p>
         </Answer>
       </Check>

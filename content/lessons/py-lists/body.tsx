@@ -47,7 +47,6 @@ print(len(marks))`}</CodeBlock>
         </p>
         <ListSlicer />
       </Interactive>
-      <Slot id="ls-slice" />
       <Gap>
         <p>
           An index must be one the list has. <Code>marks[5]</Code>, in a list of five, stops the program with{" "}
@@ -55,6 +54,7 @@ print(len(marks))`}</CodeBlock>
           <Code>marks[3:100]</Code> simply takes what there is, <Code>[90, 58]</Code>.
         </p>
       </Gap>
+      <Slot id="ls-slice" />
       <Principle name="Joining, repeating and testing">
         <p>
           <Code>+</Code> joins two lists into a new one and <Code>*</Code> repeats a list, as they do for strings.{" "}

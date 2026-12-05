@@ -262,9 +262,9 @@ print(column(parse(text), 0))
           "- a dead cell with exactly 3 live neighbours comes alive;",
           "- every other cell is dead in the next generation.",
         ].join("\n"),
-        "The grid is a list of rows, each a list of 0s and 1s. Write two functions:",
+        "The grid is a list of rows, each a list of 0s and 1s, and it need not be square. Write two functions:",
         [
-          "- `neighbours(grid, r, c)` returns how many of the cell's neighbours are alive.",
+          "- `neighbours(grid, r, c)` returns how many of the neighbours of the cell `grid[r][c]`, in row `r` and column `c`, are alive.",
           "- `step(grid)` returns the next generation as a new grid, each row a list of its own, and leaves `grid` unchanged.",
         ].join("\n"),
         "Then step this grid, a line of three live cells standing upright, and print each row of the result as its digits joined together:",
@@ -296,6 +296,12 @@ def test_step():
     expect_equal(step(BLINKER), [[0, 0, 0], [1, 1, 1], [0, 0, 0]])
     expect_equal(step(step(BLINKER)), BLINKER)
     expect_equal(step(BLOCK), BLOCK)
+
+
+def test_not_square():
+    expect_equal(neighbours([[1, 1, 1]], 0, 1), 2)
+    expect_equal(step([[1, 1, 1]]), [[0, 1, 0]])
+    expect_equal(step([[1], [1], [1]]), [[0], [1], [0]])
 
 
 def test_leaves_the_grid_alone():

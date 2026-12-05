@@ -93,10 +93,10 @@ print(done, todo)`}</CodeBlock>
       <Slot id="al-alias" />
       <Definition term="Copy">
         <p>
-          <Code>a.copy()</Code> and <Code>a[:]</Code> each make a new list holding the same items as <Code>a</Code>.
-          After <Code>b = a.copy()</Code>, a change to <Code>b</Code> leaves <Code>a</Code> alone. And{" "}
-          <Code>b = b + [4]</Code> is not a change to a list at all: <Code>+</Code> makes a new list, and the assignment
-          points <Code>b</Code> at it.
+          <Code>a.copy()</Code>, <Code>a[:]</Code> and <Code>list(a)</Code> each make a new list holding the same items
+          as <Code>a</Code>. After <Code>b = a.copy()</Code>, a change to <Code>b</Code> leaves <Code>a</Code> alone.
+          And <Code>b = b + [4]</Code> is not a change to a list at all: <Code>+</Code> makes a new list, and the
+          assignment points <Code>b</Code> at it.
         </p>
       </Definition>
       <Slot id="al-copy" />
@@ -119,8 +119,9 @@ add_bonus(mine)
 theirs = with_bonus([10, 12])
 print(mine, theirs)`}</CodeBlock>
         <p>
-          Both print <Code>[10, 12, 5]</Code>, but in different ways. <Code>add_bonus</Code> changed the list{" "}
-          <Code>mine</Code> stands for. <Code>with_bonus</Code> left its argument alone and returned a new list.
+          This prints <Code>[10, 12, 5] [10, 12, 5]</Code>: the two lists end alike, but they got there in different
+          ways. <Code>add_bonus</Code> changed the list <Code>mine</Code> stands for. <Code>with_bonus</Code> left its
+          argument alone and returned a new list.
         </p>
       </Example>
       <Slot id="al-call" />

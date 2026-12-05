@@ -187,7 +187,7 @@ export const maths5: CapstoneSpec = {
             "So the factor over $h$ hours is $0.8^h$, whatever $t$ is.",
             "Halving: $0.8^h = 0.5$, so $h \\ln 0.8 = \\ln 0.5$ and $h = \\frac{\\ln 0.5}{\\ln 0.8} \\approx 3.11$ hours, from any start, because the factor does not depend on $t$.",
             "$400 \\times 0.8^t = 50$ gives $0.8^t = \\frac{1}{8}$, so $t = \\frac{\\ln(1/8)}{\\ln 0.8} \\approx 9.32$ hours.",
-            "$\\ln \\frac{1}{8} = 3 \\ln \\frac{1}{2}$, so $t = 3 \\times 3.11$ hours: three half-lives.",
+            "$\\ln \\frac{1}{8} = 3 \\ln \\frac{1}{2}$, so $t = 3 \\times \\frac{\\ln 0.5}{\\ln 0.8}$: exactly three half-lives.",
           ].join("\n"),
           scores: { strategy: 2, justified: 2, cases: 2, conclusion: 2 },
           failsAt: null,
@@ -200,8 +200,9 @@ export const maths5: CapstoneSpec = {
             "$400 \\times 0.8^t = 50$ gives $0.8^t = \\frac{1}{8}$, so $t = \\frac{\\ln(1/8)}{\\ln 0.8} \\approx 9.32$ hours.",
             "As $\\ln \\frac{1}{8} = 3 \\ln \\frac{1}{2}$, that is exactly three half-lives.",
           ].join("\n"),
-          scores: { strategy: 2, justified: 2, cases: 1, conclusion: 2 },
-          failsAt: null,
+          scores: { strategy: 2, justified: 2, cases: 0, conclusion: 2 },
+          failsAt: 1,
+          failure: "quantifier-slip",
         },
         {
           label: "half-life by trial",
@@ -326,7 +327,7 @@ export const maths5: CapstoneSpec = {
       id: "savings",
       title: "Two savings that meet",
       prompt:
-        "Asha puts ₹10,000 in an account that grows by 6% a year, compounded yearly, and Ravi puts ₹15,000 in one that grows by 2% a year. After $t$ years they hold $10000 \\times 1.06^t$ and $15000 \\times 1.02^t$ rupees. Prove that there is exactly one time when they hold the same amount, and find it to two decimal places. Then suppose Asha's 6% were compounded continuously instead, so that she holds $10000e^{0.06t}$ rupees. Prove that her money doubles after exactly $\\frac{\\ln 2}{0.06}$ years, and say whether that is sooner or later than with yearly compounding, and by how much.",
+        "Asha puts ₹10,000 in an account that grows by 6 per cent a year, compounded yearly, and Ravi puts ₹15,000 in one that grows by 2 per cent a year. After $t$ years they hold $10000 \\times 1.06^t$ and $15000 \\times 1.02^t$ rupees. Prove that there is exactly one time when they hold the same amount, and find it to two decimal places. Then suppose Asha's 6 per cent were compounded continuously instead, so that she holds $10000e^{0.06t}$ rupees. Prove that her money doubles after exactly $\\frac{\\ln 2}{0.06}$ years, and say whether that is sooner or later than with yearly compounding, and by how much.",
       answer: {
         kind: "written",
         genre: "proof",
@@ -358,7 +359,7 @@ export const maths5: CapstoneSpec = {
         "With continuous compounding Asha's money doubles when $10000e^{0.06t} = 20000$, that is, $e^{0.06t} = 2$.",
         "Taking natural logarithms, $0.06t = \\ln 2$, since $\\ln e^{u} = u$; so $t = \\frac{\\ln 2}{0.06} \\approx 11.55$ years, and it is the only such time.",
         "With yearly compounding it doubles when $1.06^t = 2$, so $t = \\frac{\\ln 2}{\\ln 1.06} \\approx 11.90$ years.",
-        "So continuous compounding doubles the money sooner, by about $11.90 - 11.55 = 0.34$ years, about four months.",
+        "So continuous compounding doubles the money sooner, by $\\frac{\\ln 2}{\\ln 1.06} - \\frac{\\ln 2}{0.06} \\approx 0.34$ years, about four months.",
       ].join("\n"),
       alternatives: [
         "Take logarithms of the first equation as it stands: $\\ln 10000 + t \\ln 1.06 = \\ln 15000 + t \\ln 1.02$, so $t(\\ln 1.06 - \\ln 1.02) = \\ln 1.5$.",
@@ -401,7 +402,7 @@ export const maths5: CapstoneSpec = {
         {
           label: "found by trying years",
           answer: [
-            "After 10 years Asha has ₹17,908 and Ravi ₹18,285; after 11 years Asha has ₹18,983 and Ravi ₹18,650.",
+            "After 10 years Asha has ₹17,908 and Ravi ₹18,285; after 11 years Asha has ₹18,983 and Ravi ₹18,651.",
             "So they meet once, between 10 and 11 years.",
             "Continuous compounding doubles the money sooner, since $e^{0.06}$ is more than 1.06.",
           ].join("\n"),

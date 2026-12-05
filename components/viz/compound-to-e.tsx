@@ -58,9 +58,7 @@ export function CompoundToE() {
                   className="absolute inset-y-0 border-l border-ink-secondary"
                   style={{ left: "85%" }}
                 />
-                <span className={`absolute left-2 ${on ? "text-active-ink" : "text-ink-secondary"}`}>
-                  {fixed(v, 4)}
-                </span>
+                <span className={`absolute left-2 ${on ? "text-active-ink" : "text-ink-secondary"}`}>{fixed(v)}</span>
               </span>
             </li>
           );

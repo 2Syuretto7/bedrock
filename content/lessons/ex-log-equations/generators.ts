@@ -51,7 +51,7 @@ const templates: Generator[] = [
       const x = Math.log(c) / Math.log(b);
       const value = round(x, 2);
       const item = number(`$${b}^x = ${c}$. What is $x$, to 2 decimal places?`, value, {
-        explanation: `Take logarithms of both sides: x log ${b} = log ${c}, so x = log ${c} ÷ log ${b} ≈ ${round(Math.log10(c), 4)} ÷ ${round(Math.log10(b), 4)} ≈ ${value}.`,
+        explanation: `Take logarithms of both sides: x log ${b} = log ${c}, so x = log ${c} ÷ log ${b} ≈ ${value}.`,
         hints: ["Take the logarithm of both sides.", `x = log ${c} ÷ log ${b}.`],
         check: `round(__import__('math').log(${c}) / __import__('math').log(${b}), 2)`,
       });
@@ -127,8 +127,19 @@ const templates: Generator[] = [
       const bp = r ** p;
       const bq = r ** q;
       const index = (k: number) => (k === 0 ? "x" : `x${k > 0 ? "+" : "-"}${Math.abs(k)}`);
+      // One side of the equation of indices, such as 3(x − 2), x + 4 or 2x.
+      const side = (m: number, k: number) => {
+        const inner = k === 0 ? "x" : `x ${k < 0 ? "−" : "+"} ${Math.abs(k)}`;
+        return m === 1 ? inner : k === 0 ? `${m}x` : `${m}(${inner})`;
+      };
+      const powers = [
+        [bp, p],
+        [bq, q],
+      ]
+        .filter(([, e]) => e > 1)
+        .map(([v, e]) => `${v} = ${r}^${e}`);
       return number(`$${bp}^{${index(a)}} = ${bq}^{${index(c)}}$. What is $x$?`, x, {
-        explanation: `Write both as powers of ${r}: ${bp} = ${r}${p === 1 ? "" : `^${p}`} and ${bq} = ${r}${q === 1 ? "" : `^${q}`}. The indices must match: ${p === 1 ? "" : p}(x ${a < 0 ? "−" : "+"} ${Math.abs(a)}) = ${q === 1 ? "" : q}(x ${c < 0 ? "−" : "+"} ${Math.abs(c)}), which gives x = ${sn(x)}.`,
+        explanation: `Write ${powers.join(" and ")}, so both sides are powers of ${r}. The indices must match: ${side(p, a)} = ${side(q, c)}, which gives x = ${sn(x)}.`,
         hints: [`Write ${bp} and ${bq} as powers of ${r}.`, "Set the indices equal and solve the linear equation."],
         check: `[x for x in range(-50, 51) if __import__('fractions').Fraction(${bp}) ** (x + ${a}) == __import__('fractions').Fraction(${bq}) ** (x + ${c})][0]`,
       });
@@ -176,7 +187,7 @@ const templates: Generator[] = [
       }
       const n = rng.pick([2, 4, 5]);
       const value = round(1 / n, 4);
-      const item = number(`What is $\\ln \\sqrt[${n}]{e}$, as a decimal?`, value, {
+      const item = number(`What is $\\ln ${n === 2 ? "\\sqrt{e}" : `\\sqrt[${n}]{e}`}$, as a decimal?`, value, {
         explanation: `The ${n === 2 ? "square" : `${n}th`} root of e is e^(1/${n}), and ln undoes the power: 1/${n} = ${value}.`,
         hints: ["Write the root as a power of e.", "A root is a fractional index."],
         check: `round(__import__('math').log(__import__('math').e ** (1 / ${n})), 9)`,
@@ -198,7 +209,7 @@ const templates: Generator[] = [
       const what = rng.pick(
         grows
           ? ["A population", "A colony of cells", "An investment"]
-          : ["A drug in the blood", "A radioactive sample", "A charge"],
+          : ["A radioactive sample", "A machine's value", "A lake's pollution level"],
       );
       const k = round((grows ? r : -r) / 100, 4);
       const item = number(

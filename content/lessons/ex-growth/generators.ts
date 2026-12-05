@@ -167,7 +167,7 @@ const templates: Generator[] = [
           : [
               "A lake's fish stock falls",
               "A machine's value falls",
-              "The level of a drug in the blood falls",
+              "A lake's pollution level falls",
               "A car's value falls",
             ],
       );
@@ -274,10 +274,11 @@ const templates: Generator[] = [
     make(rng) {
       const b = rng.pick([1.1, 1.2, 1.5, 0.9, 0.8, 0.5, 1.05]);
       const t = rng.int(2, 3);
-      const a0 = rng.pick([1000, 2000, 4000, 5000, 8000, 10000]);
+      // 1.05 starts from 8000, so the answer is a whole number of things, as a count must be.
+      const a0 = b === 1.05 ? 8000 : rng.pick([1000, 2000, 4000, 5000, 8000, 10000]);
       const value = tidy(a0 * b ** t, 4);
-      const what = b > 1 ? rng.pick(["users", "cells", "rupees"]) : rng.pick(["fish", "deer", "litres"]);
-      return number(`A quantity of ${what} follows $N = ${a0} \\times ${b}^t$. What is $N$ when $t = ${t}$?`, value, {
+      const what = b > 1 ? rng.pick(["users", "cells", "visitors"]) : rng.pick(["fish", "deer", "trees"]);
+      return number(`The number of ${what} follows $N = ${a0} \\times ${b}^t$. What is $N$ when $t = ${t}$?`, value, {
         explanation: `${b}${t === 2 ? "²" : "³"} = ${tidy(b ** t, 6)}, so N = ${commas(a0)} × ${tidy(b ** t, 6)} = ${value}.`,
         hints: [`Work out ${b}${t === 2 ? "²" : "³"} first.`, `Then multiply by ${commas(a0)}.`],
         check: `round(${a0} * ${b} ** ${t}, 4)`,

@@ -1,7 +1,7 @@
 import "server-only";
 import { mistakes } from "@/content/algebra";
 import { number, quick, short } from "@/content/make";
-import { texFraction, plainFraction } from "@/content/shared";
+import { plainFraction, signed, texFraction } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 import type { Rng } from "@/engine/review/random";
 
@@ -61,7 +61,7 @@ const templates: Generator[] = [
         const r = rng.pick([-6, -5, -4, -3, -2, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
         const N = r ** 3;
         const item = number(`What is $\\sqrt[3]{${N}}$?`, r, {
-          explanation: `${r < 0 ? `(${r})` : r}³ = ${N}, so the cube root of ${N} is ${r}.${r < 0 ? " The cube root of a negative number is negative." : ""}`,
+          explanation: `${r < 0 ? `(${signed(r)})` : r}³ = ${signed(N)}, so the cube root of ${signed(N)} is ${signed(r)}.${r < 0 ? " The cube root of a negative number is negative." : ""}`,
           hints: ["Which number cubed gives this?", "A cube keeps the sign of its root."],
           check: `[r for r in range(-20, 21) if r ** 3 == ${N}][0]`,
         });
@@ -125,9 +125,10 @@ const templates: Generator[] = [
       const m = rng.pick([2, 3, 5, 6, 7]);
       const kind = rng.pick(["sum", "difference", "product"] as const);
       if (kind === "product") {
-        const c = rng.int(2, 6);
+        // Only a c that leaves a pair of factors neither of which is a square, so the question is not trivial.
+        const c = rng.pick([2, 3, 4, 5, 6].filter((v) => factorPairs(v * v * m).length > 0));
         const N = c * c * m;
-        const [p, q] = rng.pick(factorPairs(N).length ? factorPairs(N) : [[m, c * c] as [number, number]]);
+        const [p, q] = rng.pick(factorPairs(N));
         return number(
           `$\\sqrt{${p}} \\times \\sqrt{${q}} = a\\sqrt{${m}}$, where $a$ is a whole number. What is $a$?`,
           c,
@@ -272,7 +273,8 @@ const templates: Generator[] = [
         [1, 3],
         [5, 2],
       ] as const);
-      const { r, a: x } = n === 2 ? perfect(rng, 2, 2, 12) : n === 3 ? perfect(rng, 3, 2, 8) : perfect(rng, 4, 2, 4);
+      const { r, a: x } =
+        n === 2 ? perfect(rng, 2, 2, m === 5 ? 4 : 12) : n === 3 ? perfect(rng, 3, 2, 8) : perfect(rng, 4, 2, 4);
       const c = r ** m;
       return number(`$x^{${indexTex(m, n)}} = ${c}$, with $x > 0$. What is $x$?`, x, {
         explanation: `x^(${m}/${n}) is the ${ROOT[n]} of x raised to the power ${m}. So the ${ROOT[n]} of x is ${m === 1 ? c : `the number whose ${m === 2 ? "square" : m === 3 ? "cube" : `${m}th power`} is ${c}, ${r}`}, and x = ${r}${n === 2 ? "²" : n === 3 ? "³" : "⁴"} = ${x}. Or raise both sides to the power ${n}/${m}.`,
@@ -295,18 +297,18 @@ const templates: Generator[] = [
         kind === "root"
           ? [
               m,
-              `For $x > 0$, $${rootTex(n, m === 1 ? "x" : `x^{${m}}`)} = x^k$. What is $k$? Write it as a fraction.`,
+              `For $x > 0$, $${rootTex(n, m === 1 ? "x" : `x^{${m}}`)} = x^k$. What is $k$? Write it as a fraction in its simplest form.`,
               `The ${ROOT[n]} is the power 1/${n}, so it is (x${m === 1 ? "" : `^${m}`})^(1/${n}) = x^(${plainFraction(m, n)}): a power of a power multiplies the indices.`,
             ]
           : kind === "reciprocal"
             ? [
                 -m,
-                `For $x > 0$, $\\frac{1}{${rootTex(n, m === 1 ? "x" : `x^{${m}}`)}} = x^k$. What is $k$? Write it as a fraction.`,
+                `For $x > 0$, $\\frac{1}{${rootTex(n, m === 1 ? "x" : `x^{${m}}`)}} = x^k$. What is $k$? Write it as a fraction in its simplest form.`,
                 `The ${ROOT[n]} of x${m === 1 ? "" : `^${m}`} is x^(${m}/${n}), and 1 over a power is the power with a minus sign, so k = −${plainFraction(m, n)}.`,
               ]
             : [
                 p * n + 1,
-                `For $x > 0$, $x^{${p}} \\times ${rootTex(n, "x")} = x^k$. What is $k$? Write it as a fraction.`,
+                `For $x > 0$, $x^{${p}} \\times ${rootTex(n, "x")} = x^k$. What is $k$? Write it as a fraction in its simplest form.`,
                 `The ${ROOT[n]} of x is x^(1/${n}), and multiplying powers adds the indices: ${p} + 1/${n} = ${plainFraction(p * n + 1, n)}.`,
               ];
       return {

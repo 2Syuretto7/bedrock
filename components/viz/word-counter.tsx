@@ -77,7 +77,7 @@ export function WordCounter() {
       <Printed text={done ? countsText(counts) : ""} />
       <p aria-live="polite" className="text-small text-ink-secondary">
         {at === 0
-          ? "The dictionary starts empty. Run the loop a word at a time."
+          ? "The dictionary starts empty. Run the loop a word at a time: the word being counted is filled, and words already counted are faint."
           : done
             ? `Every word has been counted. The dictionary has ${counts.length} keys, one for each different word, in the order each was first met.`
             : here?.added

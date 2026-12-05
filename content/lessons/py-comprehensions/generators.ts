@@ -114,7 +114,7 @@ const templates: Generator[] = [
         return number("What number does `n` hold after this runs?", String(values[piece]).length + values.length, {
           code: lines([`parts = ${strRepr(text)}.${call}`, `n = len(parts) + len(parts[${piece}])`]),
           run: { value: "n" },
-          explanation: `The split makes ${listText(values.map(String))}, ${values.length} strings. parts[${piece}] is the string ${strRepr(String(values[piece]))}, which has ${String(values[piece]).length} character${String(values[piece]).length === 1 ? "" : "s"}.`,
+          explanation: `The split makes ${listText(values.map(String))}, ${values.length} strings. parts[${piece}] is the string ${strRepr(String(values[piece]))}, which has ${String(values[piece]).length} character${String(values[piece]).length === 1 ? "" : "s"}, so n = ${values.length} + ${String(values[piece]).length} = ${String(values[piece]).length + values.length}.`,
           hints: ["How many pieces does the split make?", "The pieces are strings: len counts their characters."],
         });
       }
@@ -222,13 +222,17 @@ const templates: Generator[] = [
     seconds: 45,
     make(rng) {
       const xs = distinct(rng, rng.int(5, 6), 1, 20);
-      const limit = rng.int(6, 14);
-      const test = rng.pick([
-        { code: `x > ${limit}`, f: (v: number) => v > limit, near: (v: number) => v >= limit },
-        { code: `x < ${limit}`, f: (v: number) => v < limit, near: (v: number) => v <= limit },
-        { code: "x % 2 == 0", f: (v: number) => v % 2 === 0, near: (v: number) => v % 2 === 1 },
-        { code: "x % 3 == 0", f: (v: number) => v % 3 === 0, near: (v: number) => v % 3 !== 0 },
-      ]);
+      // The limit is one of the items, neither the least nor the greatest, so
+      // the filter keeps some items and leaves some out, and >= differs from >.
+      const limit = rng.pick([...xs].sort((a, b) => a - b).slice(1, -1));
+      const test = rng.pick(
+        [
+          { code: `x > ${limit}`, f: (v: number) => v > limit, near: (v: number) => v >= limit },
+          { code: `x < ${limit}`, f: (v: number) => v < limit, near: (v: number) => v <= limit },
+          { code: "x % 2 == 0", f: (v: number) => v % 2 === 0, near: (v: number) => v % 2 === 1 },
+          { code: "x % 3 == 0", f: (v: number) => v % 3 === 0, near: (v: number) => v % 3 !== 0 },
+        ].filter((t) => xs.some(t.f) && !xs.every(t.f)),
+      );
       const kept = xs.filter(test.f);
       const right = listText(kept);
       const item = output(lines([`xs = ${listText(xs)}`, `print([x for x in xs if ${test.code}])`]), right, {
@@ -244,6 +248,7 @@ const templates: Generator[] = [
           listText(xs.filter(test.near)),
           listText([...kept].sort((a, b) => a - b)),
           listText(kept.slice(1)),
+          listText(xs.slice(0, 1)),
         ]),
       };
     },

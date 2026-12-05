@@ -20,7 +20,7 @@ export default function Body() {
   return (
     <>
       <p>
-        A kilobyte of memory is 2 multiplied by itself ten times, 1,024 bytes, and a large model has about{" "}
+        A kilobyte of memory is ten 2s multiplied together, 1,024 bytes, and a large model has about{" "}
         <Tex>{"7 \\times 10^{9}"}</Tex> numbers in it. Writing a product of many equal factors out in full is slow and
         easy to miscount. A power says how many factors there are, and a few laws let you combine powers without ever
         writing the factors out.
@@ -87,13 +87,6 @@ export default function Body() {
         </p>
       </Gap>
       <Slot id="ix-power" />
-      <Interactive name="Climb the ladder of powers">
-        <p className="text-body text-ink-secondary">
-          Each rung is a power of the base, and each step up multiplies by the base. Choose two powers and multiply or
-          divide them, and watch the result land as many rungs away from the first as the second index says.
-        </p>
-        <PowerLadder />
-      </Interactive>
       <Check>
         <p>
           Without working out any power, which is larger: <Tex>{"2^{30}"}</Tex> or <Tex>{"8^{9}"}</Tex>?
@@ -121,7 +114,7 @@ export default function Body() {
           For any <Tex>{"a \\neq 0"}</Tex> and whole number <Tex>{"n \\geq 1"}</Tex>,
         </p>
         <TexBlock>{"a^0 = 1 \\qquad \\text{and} \\qquad a^{-n} = \\frac{1}{a^n}."}</TexBlock>
-        <p>With these, every law of indices holds for every whole-number index, positive, zero or negative.</p>
+        <p>With these, every law of indices holds for every integer index, positive, zero or negative.</p>
       </Definition>
       <Example name="Negative powers">
         <p>
@@ -130,6 +123,14 @@ export default function Body() {
           before: <Tex>{"3^{-2} \\times 3^5 = 3^{3} = 27"}</Tex>.
         </p>
       </Example>
+      <Interactive name="Climb the ladder of powers">
+        <p className="text-body text-ink-secondary">
+          Each rung is a power of the base, and each step up multiplies by the base, so each step down divides by it,
+          past 1 to the zero and negative powers. Choose two powers and multiply or divide them, and watch the result
+          land as many rungs away from the first as the second index says.
+        </p>
+        <PowerLadder />
+      </Interactive>
       <Slot id="ix-zero" />
       <Picture>
         <p>

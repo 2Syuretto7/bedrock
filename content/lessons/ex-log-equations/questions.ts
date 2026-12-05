@@ -380,7 +380,7 @@ print(round(math.log(100), 2), math.log10(100))
           {
             label: "sign left out",
             answer: [
-              "$b = e^{\\ln b}$, so $b^x = (e^{\\ln b})^x = e^{x \\ln b}$, and $k = \\ln b$.",
+              "As $b > 0$, $b = e^{\\ln b}$, because $\\ln$ undoes $e^x$; so $b^x = (e^{\\ln b})^x = e^{x \\ln b}$ by the law for a power of a power, and $k = \\ln b$.",
               "So every exponential function can be written with base $e$.",
             ].join("\n"),
             scores: { strategy: 2, justified: 2, conclusion: 1 },

@@ -113,7 +113,8 @@ const templates: Generator[] = [
     make(rng) {
       const a = rng.int(1, 6);
       const b = rng.int(1, 5);
-      const c = rng.int(1, 9);
+      // k stays 1 or more: the question comes before zero and negative indices are taught.
+      const c = rng.int(1, Math.min(9, 2 * a + 3 * b - 1));
       const k = 2 * a + 3 * b - c;
       return number(`$\\frac{${tp(4, a)} \\times ${tp(8, b)}}{${tp(2, c)}} = 2^k$. What is $k$?`, k, {
         explanation: `Write each power in base 2: ${pw(4, a)} = ${pw(2, 2 * a)} and ${pw(8, b)} = ${pw(2, 3 * b)}. Then k = ${2 * a} + ${3 * b} − ${c} = ${sn(k)}.`,
@@ -261,7 +262,7 @@ const templates: Generator[] = [
       const r = rng.int(-6, 4);
       const k = p + q - r;
       return number(`$\\frac{${tp(base, p)} \\times ${tp(base, q)}}{${tp(base, r)}} = ${base}^k$. What is $k$?`, k, {
-        explanation: `The laws hold for every whole-number index: on top ${sn(p)} + (${sn(q)}) = ${sn(p + q)}, and dividing takes away ${sn(r)}, so k = ${sn(p + q)} − ${r < 0 ? `(${sn(r)})` : r} = ${sn(k)}.`,
+        explanation: `The laws hold for every integer index: on top ${sn(p)} + (${sn(q)}) = ${sn(p + q)}, and dividing takes away ${sn(r)}, so k = ${sn(p + q)} − ${r < 0 ? `(${sn(r)})` : r} = ${sn(k)}.`,
         hints: ["Add the indices on top.", "Taking away a negative index adds."],
         check: indexCheck(base, `${frac(base, p)} * ${frac(base, q)} / ${frac(base, r)}`),
       });

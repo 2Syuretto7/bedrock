@@ -11,7 +11,7 @@ const VIEW = { xMin: -3, xMax: 8, yMin: -3, yMax: 8 };
 /** The largest index shown for each base, so the point stays in view. */
 const TOP: Record<Base, number> = { 2: 3, 3: 1.5, 4: 1.5 };
 
-/** A number to at most three decimal places, with a true minus sign. */
+/** A number to at most two decimal places, with a true minus sign. */
 const short = (x: number) => num(Number(x.toFixed(3)));
 
 /** An index as a fraction where it is one: 1/2, −3/2. */
@@ -86,7 +86,7 @@ export function LogMirror() {
           )}
         </Plane>
         <Readout className="flex min-w-0 flex-col gap-2">
-          <Reading label="Power">{`${base}^${indexText(index)} = ${short(value)}`}</Reading>
+          <Reading label="Power">{`${base}^${Number.isInteger(index) ? indexText(index) : `(${indexText(index)})`} = ${short(value)}`}</Reading>
           <Reading label="Logarithm">{`log_${base}(${short(value)}) = ${indexText(index)}`}</Reading>
           <Reading label="Dashed">{`y = ${base}^x`}</Reading>
           <Reading label="Solid">{`y = log_${base}(x)`}</Reading>

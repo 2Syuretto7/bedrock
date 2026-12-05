@@ -60,12 +60,12 @@ print("".join(parts))`}</CodeBlock>
       </Gap>
       <Check>
         <p>
-          What does <Code>&quot;-&quot;.join(&quot;a b c&quot;.split())</Code> give?
+          What is <Code>len(&quot; / &quot;.join([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;]))</Code>?
         </p>
         <Answer>
           <p>
-            <Code>&apos;a-b-c&apos;</Code>. The split makes the list{" "}
-            <Code>[&apos;a&apos;, &apos;b&apos;, &apos;c&apos;]</Code>, and the join puts a dash between each pair.
+            9. The join makes <Code>&apos;a / b / c&apos;</Code>: three letters, and two separators of three characters
+            each.
           </p>
         </Answer>
       </Check>
@@ -121,10 +121,12 @@ print(", ".join([p.upper() for p in "ab cd".split()]))`}</CodeBlock>
       </TryIt>
       <Check>
         <p>
-          How many items does <Code>[c for c in &quot;mississippi&quot; if c != &quot;s&quot;]</Code> have?
+          What is <Code>[w for w in &quot;go to the shop&quot;.split() if &quot;o&quot; in w]</Code>?
         </p>
         <Answer>
-          <p>7. A string is read one character at a time, and 4 of its 11 characters are s, so 7 are kept.</p>
+          <p>
+            <Code>[&apos;go&apos;, &apos;to&apos;, &apos;shop&apos;]</Code>. Only the, which has no o, is left out.
+          </p>
         </Answer>
       </Check>
 
@@ -142,8 +144,8 @@ print(", ".join([p.upper() for p in "ab cd".split()]))`}</CodeBlock>
         </p>
         <p>
           <strong className="font-medium">Tokens.</strong> A language model never sees text as one string. A tokeniser
-          first cuts it into pieces, smaller than words, and turns each piece into a number, much as a comprehension
-          turns each piece of a split into an int.
+          first cuts it into pieces, often smaller than words, and turns each piece into a number, much as a
+          comprehension turns each piece of a split into an int.
         </p>
       </Next>
     </>

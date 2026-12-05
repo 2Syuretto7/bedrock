@@ -23,6 +23,16 @@ export function ListSlicer() {
   const [stopOut, setStopOut] = useState(false);
   const [step, setStep] = useState<(typeof STEPS)[number]>(1);
 
+  // Moving an end that is left out puts it back in, at the value moved to.
+  const moveStart = (v: number) => {
+    setStart(v);
+    setStartOut(false);
+  };
+  const moveStop = (v: number) => {
+    setStop(v);
+    setStopOut(false);
+  };
+
   const s = startOut ? null : Math.max(-n, Math.min(n, start));
   const e = stopOut ? null : Math.max(-n, Math.min(n, stop));
   const { taken, result } = sliceList(xs, s, e, step);
@@ -33,13 +43,13 @@ export function ListSlicer() {
       <Choice code label="List" options={NAMES} value={name} onChange={setName} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
-          <Slider label="Start" value={s ?? 0} min={-n} max={n} onChange={setStart} display={s ?? "left out"} />
+          <Slider label="Start" value={s ?? 0} min={-n} max={n} onChange={moveStart} display={s ?? "left out"} />
           <Toggle on={startOut} onClick={() => setStartOut(!startOut)}>
             {startOut ? "Start left out" : "Leave start out"}
           </Toggle>
         </div>
         <div className="flex flex-col gap-2">
-          <Slider label="Stop" value={e ?? 0} min={-n} max={n} onChange={setStop} display={e ?? "left out"} />
+          <Slider label="Stop" value={e ?? 0} min={-n} max={n} onChange={moveStop} display={e ?? "left out"} />
           <Toggle on={stopOut} onClick={() => setStopOut(!stopOut)}>
             {stopOut ? "Stop left out" : "Leave stop out"}
           </Toggle>

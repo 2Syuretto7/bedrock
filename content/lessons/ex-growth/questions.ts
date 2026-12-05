@@ -60,8 +60,7 @@ export const questions = [
     difficulty: 0,
     seconds: 40,
     slot: "eg-graph",
-    prompt:
-      "The graph of $y = 3^x$ is reflected in the y-axis. The new graph is $y = b^x$. What is $b$? Write it as a fraction.",
+    prompt: "The graph of $y = 3^x$ is reflected in the y-axis. The new graph is $y = b^x$. What is $b$?",
     question: { kind: "expression" },
     key: { kind: "expression", expected: "\\frac{1}{3}", form: "fraction" },
     wrong: ["-3", "3", "-\\frac{1}{3}"],
@@ -138,7 +137,7 @@ export const questions = [
           {
             criterion: "justified",
             guide:
-              "Justifies $\\left(\\frac{1}{b}\\right)^x = \\frac{1}{b^x} = b^{-x}$ by the laws of indices, and checks the reflection both ways: every point of each graph has its mirror image on the other.",
+              "Justifies $\\left(\\frac{1}{b}\\right)^x = \\frac{1}{b^x} = b^{-x}$ by the laws of indices, and checks the reflection both ways, that every point of each graph has its mirror image on the other, or quotes the rule that the graph of $y = f(-x)$ is the graph of $y = f(x)$ reflected in the y-axis.",
             concepts: ["ex.zero-negative", "fn.reflection"],
           },
           {
@@ -192,7 +191,7 @@ export const questions = [
               "$(1/b)^x = b^{-x}$, which is $-b^x$.",
               "So the graph is $y = b^x$ turned upside down, a reflection in the y-axis.",
             ].join("\n"),
-            scores: { strategy: 0, justified: 0, conclusion: 1 },
+            scores: { strategy: 0, justified: 0, conclusion: 0 },
             failsAt: 1,
             failure: "unjustified-step",
           },
@@ -325,13 +324,14 @@ export const questions = [
         rubric: [
           {
             criterion: "strategy",
-            guide: "Uses $A(d) = 2A_0$ to find $b^d = 2$, then writes $A(t + d)$ with the law for multiplying powers.",
+            guide:
+              "Uses $A(d) = 2A_0$ to find $b^d = 2$, then writes $A(t + d)$ with the law for multiplying powers; or takes $t = 0$ in $A(t + s) = A(t)b^s$, the theorem that equal times give equal factors, to get $b^d = A(d)/A_0 = 2$.",
             concepts: ["ex.growth-models"],
           },
           {
             criterion: "justified",
             guide:
-              "Divides $A_0 b^d = 2A_0$ by $A_0$, allowed since $A_0 > 0$, to get $b^d = 2$, and justifies $A_0 b^{t+d} = A_0 b^t b^d$ by the law of indices.",
+              "Divides $A_0 b^d = 2A_0$ by $A_0$, allowed since $A_0 > 0$, to get $b^d = 2$, and justifies $A_0 b^{t+d} = A_0 b^t b^d$ by the law of indices; or quotes the theorem that $A(t + s) = A(t)b^s$ for every $t$ and takes $t = 0$ in it.",
             concepts: ["ex.laws", "ex.growth-models"],
           },
           {

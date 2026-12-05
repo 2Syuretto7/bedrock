@@ -91,7 +91,7 @@ export function ExponentialExplorer() {
           <Reading label="Original">{`y = ${baseText(name)}^x, dashed`}</Reading>
           <Reading label="Copy">{text}</Reading>
           <Reading label="Asymptote">{`y = ${num(k)}, dotted`}</Reading>
-          <Reading label="The point (0, 1)">{`has moved to (${num(px)}, ${num(1 + k)})`}</Reading>
+          <Reading label="The point (0, 1), the square,">{`has moved to (${num(px)}, ${num(1 + k)})`}</Reading>
           <Reading label="Each step right">{`multiplies the height above y = ${num(k)} by ${factor}: ${grows ? "growth" : "decay"}`}</Reading>
         </Readout>
       </div>

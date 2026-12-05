@@ -1,7 +1,7 @@
 import "server-only";
 import { mistakes } from "@/content/algebra";
 import { number, quick, short } from "@/content/make";
-import { texFraction, plainFraction } from "@/content/shared";
+import { commas, plainFraction, texFraction, texNumber } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 import type { Rng } from "@/engine/review/random";
 
@@ -12,10 +12,10 @@ const sn = (n: number) => (n < 0 ? `−${-n}` : String(n));
 const tidy = (x: number, places = 6) => Number(x.toFixed(places));
 
 /** b to a whole index k for LaTeX: a whole number, or 1 over one. */
-const powerTex = (b: number, k: number) => (k >= 0 ? String(b ** k) : `\\frac{1}{${b ** -k}}`);
+const powerTex = (b: number, k: number) => (k >= 0 ? texNumber(b ** k) : `\\frac{1}{${texNumber(b ** -k)}}`);
 
 /** The same for an explanation: 1/8. */
-const powerText = (b: number, k: number) => (k >= 0 ? String(b ** k) : `1/${b ** -k}`);
+const powerText = (b: number, k: number) => (k >= 0 ? commas(b ** k) : `1/${commas(b ** -k)}`);
 
 /** Python for b to a whole index k, exact enough for a logarithm. */
 const powerPy = (b: number, k: number) => (k >= 0 ? String(b ** k) : `1 / ${b ** -k}`);
@@ -112,11 +112,11 @@ const templates: Generator[] = [
       const hi = b ** (k + 1);
       const n = b === 10 ? rng.int(2, 9) * lo + rng.pick([0, lo / 2]) : rng.int(lo + 1, hi - 1);
       return number(
-        `$\\log_{${b}} ${n}$ lies between two whole numbers next to each other. What is the smaller of them?`,
+        `$\\log_{${b}} ${texNumber(n)}$ lies between two whole numbers next to each other. What is the smaller of them?`,
         k,
         {
-          explanation: `${raised(b, k)} = ${lo} and ${raised(b, k + 1)} = ${hi}, and ${n} lies between them, so log_${b} ${n} lies between ${k} and ${k + 1}.`,
-          hints: [`Which powers of ${b} lie either side of ${n}?`, "A larger number has a larger logarithm."],
+          explanation: `${raised(b, k)} = ${commas(lo)} and ${raised(b, k + 1)} = ${commas(hi)}, and ${commas(n)} lies between them, so log_${b} ${commas(n)} lies between ${k} and ${k + 1}.`,
+          hints: [`Which powers of ${b} lie either side of ${commas(n)}?`, "A larger number has a larger logarithm."],
           check: `[k for k in range(0, 40) if ${b} ** k <= ${n} < ${b} ** (k + 1)][0]`,
         },
       );
@@ -170,8 +170,8 @@ const templates: Generator[] = [
       if (product) {
         const m = rng.pick(divisors);
         const n = target / m;
-        const item = number(`What is $\\log_{${b}} ${m} + \\log_{${b}} ${n}$?`, k, {
-          explanation: `Adding logarithms of one base multiplies the numbers: log_${b} ${m} + log_${b} ${n} = log_${b} ${target}, and ${b}^${k} = ${target}, so it is ${k}.`,
+        const item = number(`What is $\\log_{${b}} ${texNumber(m)} + \\log_{${b}} ${texNumber(n)}$?`, k, {
+          explanation: `Adding logarithms of one base multiplies the numbers: log_${b} ${commas(m)} + log_${b} ${commas(n)} = log_${b} ${commas(target)}, and ${b}^${k} = ${commas(target)}, so it is ${k}.`,
           hints: ["Join the two logarithms into one.", `Which power of ${b} is ${m} × ${n}?`],
           check: `round(__import__('math').log(${m}, ${b}) + __import__('math').log(${n}, ${b}), 9)`,
         });
@@ -179,8 +179,8 @@ const templates: Generator[] = [
       }
       const d = rng.pick([2, 3, 5, 7].filter((v) => v !== b && b % v !== 0));
       const big = target * d;
-      const item = number(`What is $\\log_{${b}} ${big} - \\log_{${b}} ${d}$?`, k, {
-        explanation: `Taking away logarithms of one base divides the numbers: log_${b} ${big} − log_${b} ${d} = log_${b} ${target}, and ${b}^${k} = ${target}, so it is ${k}.`,
+      const item = number(`What is $\\log_{${b}} ${texNumber(big)} - \\log_{${b}} ${d}$?`, k, {
+        explanation: `Taking away logarithms of one base divides the numbers: log_${b} ${commas(big)} − log_${b} ${d} = log_${b} ${commas(target)}, and ${b}^${k} = ${commas(target)}, so it is ${k}.`,
         hints: ["Join the two logarithms into one.", `Which power of ${b} is ${big} ÷ ${d}?`],
         check: `round(__import__('math').log(${big}, ${b}) - __import__('math').log(${d}, ${b}), 9)`,
       });
@@ -219,7 +219,7 @@ const templates: Generator[] = [
       const b = r ** p;
       const n = r ** q;
       return {
-        prompt: `What is $\\log_{${b}} ${n}$? Write it as a fraction.`,
+        prompt: `What is $\\log_{${b}} ${n}$? Write it as a fraction in its simplest form.`,
         question: { kind: "expression" },
         key: { kind: "expression", expected: texFraction(q, p), form: "fraction" },
         explanation: `Both are powers of ${r}, so change to base ${r}: log_${b} ${n} = log_${r} ${n} ÷ log_${r} ${b} = ${q}/${p}${plainFraction(q, p) !== `${q}/${p}` ? ` = ${plainFraction(q, p)}` : ""}.`,
