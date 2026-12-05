@@ -6,12 +6,14 @@ import "server-only";
 import { maths1 } from "./maths-1";
 import { maths2 } from "./maths-2";
 import { maths3 } from "./maths-3";
+import { maths4 } from "./maths-4";
 import { python1 } from "./python-1";
 import { python2 } from "./python-2";
 import { python3 } from "./python-3";
+import { python4 } from "./python-4";
 import type { CapstoneSpec } from "./types";
 
-export const CAPSTONES: CapstoneSpec[] = [python1, maths1, python2, maths2, python3, maths3];
+export const CAPSTONES: CapstoneSpec[] = [python1, maths1, python2, maths2, python3, maths3, python4, maths4];
 
 export function capstoneSpec(id: string): CapstoneSpec | undefined {
   return CAPSTONES.find((c) => c.id === id);

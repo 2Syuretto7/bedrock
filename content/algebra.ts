@@ -50,9 +50,17 @@ export function collect(terms: readonly Term[]): Term[] {
   return order.map((letters) => [sums.get(letters)!, letters] as const);
 }
 
-/** LaTeX from tex() as plain text for an explanation: x^2 as x², and minus signs as −. */
+/**
+ * LaTeX from tex() as plain text for an explanation: x^2 as x², and minus
+ * signs as −, leaving the hyphen in words such as x-axis and y-coordinate.
+ */
 export const plain = (latex: string) =>
-  latex.replace(/\^2/g, "²").replace(/\^3/g, "³").replace(/\^4/g, "⁴").replace(/-/g, "−");
+  latex
+    .replace(/\^2/g, "²")
+    .replace(/\^3/g, "³")
+    .replace(/\^4/g, "⁴")
+    .replace(/-/g, "−")
+    .replace(/\b([xy])−(ax[ie]s|coordinates?|intercepts?)\b/g, "$1-$2");
 
 /** A number put in for a letter, in brackets when it is negative: (−3). */
 export const put = (n: number) => (n < 0 ? `(${n})` : String(n));

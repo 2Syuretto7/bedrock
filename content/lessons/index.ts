@@ -9,6 +9,11 @@ import { lesson as algEquations } from "./alg-equations/lesson";
 import { lesson as algExpressions } from "./alg-expressions/lesson";
 import { lesson as algFormulas } from "./alg-formulas/lesson";
 import { lesson as algSimultaneous } from "./alg-simultaneous/lesson";
+import { lesson as fnFunctions } from "./fn-functions/lesson";
+import { lesson as fnLinear } from "./fn-linear/lesson";
+import { lesson as fnQuadratics } from "./fn-quadratics/lesson";
+import { lesson as fnTransformations } from "./fn-transformations/lesson";
+import { lesson as fnComposition } from "./fn-composition/lesson";
 import { lesson as meanOfAList } from "./mean-of-a-list/lesson";
 import { lesson as numDecimals } from "./num-decimals/lesson";
 import { lesson as numDivision } from "./num-division/lesson";
@@ -21,8 +26,10 @@ import { lesson as numPercentages } from "./num-percentages/lesson";
 import { lesson as numPlaceValue } from "./num-place-value/lesson";
 import { lesson as numPrimes } from "./num-primes/lesson";
 import { lesson as numRatios } from "./num-ratios/lesson";
+import { lesson as pyArguments } from "./py-arguments/lesson";
 import { lesson as pyArithmetic } from "./py-arithmetic/lesson";
 import { lesson as pyBooleans } from "./py-booleans/lesson";
+import { lesson as pyDef } from "./py-def/lesson";
 import { lesson as pyErrors } from "./py-errors/lesson";
 import { lesson as pyFirstProgram } from "./py-first-program/lesson";
 import { lesson as pyFloats } from "./py-floats/lesson";
@@ -33,6 +40,9 @@ import { lesson as pyLoopControl } from "./py-loop-control/lesson";
 import { lesson as pyMethods } from "./py-methods/lesson";
 import { lesson as pyNestedLoops } from "./py-nested-loops/lesson";
 import { lesson as pyPrograms } from "./py-programs/lesson";
+import { lesson as pyRecursion } from "./py-recursion/lesson";
+import { lesson as pyReturn } from "./py-return/lesson";
+import { lesson as pyScope } from "./py-scope/lesson";
 import { lesson as pyText } from "./py-text/lesson";
 import { lesson as pyTypes } from "./py-types/lesson";
 import { lesson as pyVariables } from "./py-variables/lesson";
@@ -71,6 +81,16 @@ const ALL: LessonSpec[] = [
   algFormulas,
   pyNestedLoops,
   algSimultaneous,
+  pyDef,
+  fnFunctions,
+  pyReturn,
+  fnLinear,
+  pyScope,
+  fnQuadratics,
+  pyArguments,
+  fnComposition,
+  pyRecursion,
+  fnTransformations,
   meanOfAList,
 ];
 
