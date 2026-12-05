@@ -57,6 +57,16 @@ import { lesson as exRoots } from "./ex-roots/lesson";
 import { lesson as pyMutation } from "./py-mutation/lesson";
 import { lesson as exPowers } from "./ex-powers/lesson";
 import { lesson as pyLists } from "./py-lists/lesson";
+import { lesson as pyFiles } from "./py-files/lesson";
+import { lesson as pyTry } from "./py-try/lesson";
+import { lesson as pyRaise } from "./py-raise/lesson";
+import { lesson as pyParsing } from "./py-parsing/lesson";
+import { lesson as pyJson } from "./py-json/lesson";
+import { lesson as geoAngles } from "./geo-angles/lesson";
+import { lesson as geoArea } from "./geo-area/lesson";
+import { lesson as geoPythagoras } from "./geo-pythagoras/lesson";
+import { lesson as geoTrig } from "./geo-trig/lesson";
+import { lesson as geoUnitCircle } from "./geo-unit-circle/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -111,6 +121,16 @@ const ALL: LessonSpec[] = [
   exLogarithms,
   pyTuples,
   exLogEquations,
+  pyFiles,
+  geoAngles,
+  pyTry,
+  geoArea,
+  pyRaise,
+  geoPythagoras,
+  pyParsing,
+  geoTrig,
+  pyJson,
+  geoUnitCircle,
   meanOfAList,
 ];
 

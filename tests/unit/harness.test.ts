@@ -1,4 +1,6 @@
 import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { bankTemplate } from "@/content/bank";
 import { isCode, type CodeTask } from "@/engine/learn/items";
@@ -153,5 +155,17 @@ describe.skipIf(!hasPython)("Python harness", () => {
     const { report } = run("raise RuntimeError('stop')\n", MEAN_QUESTION.tests);
     expect(report.status).toBe("error");
     expect(report.tests).toBeNull();
+  });
+
+  it("runs each program in an empty folder of its own, which its tests share and nothing else keeps", () => {
+    const name = "harness-test-notes.txt";
+    const code = `import os\nprint(os.listdir("."))\nwith open("${name}", "w") as f:\n    f.write("hello\\n")\n`;
+    const tests = `def test_reads_the_file():\n    with open("${name}") as f:\n        expect_equal(f.read(), "hello\\n")\n`;
+    const { printed, report } = run(code, tests);
+    expect(printed).toBe("[]\n");
+    expect(report.status).toBe("ok");
+    expect(report.tests?.map((t) => t.status)).toEqual(["passed"]);
+    // The folder the runner was started in is left as it was.
+    expect(existsSync(join(process.cwd(), name))).toBe(false);
   });
 });

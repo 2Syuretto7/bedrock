@@ -89,6 +89,33 @@ import {
   truthy,
   typeName,
 } from "@/lib/viz/python";
+import {
+  AGE_LISTS,
+  type AgeListName,
+  CATCHES,
+  FILE_BLOCKS,
+  FILE_NAME,
+  fileLines,
+  fileRun,
+  JSON_VALUES,
+  type JsonValueName,
+  jsonDumps,
+  jsonRoundTrip,
+  PARSE_FILES,
+  type ParseFileName,
+  parseLines,
+  parseSteps,
+  pyEqual,
+  pyRepr,
+  READERS,
+  type ReaderName,
+  SECOND_MODES,
+  travel,
+  travelLines,
+  TRY_TEXTS,
+  tryLines,
+  tryRun,
+} from "@/lib/viz/files";
 import { hasPython, runPython } from "./support/python";
 
 /**
@@ -892,5 +919,134 @@ describe.skipIf(!hasPython)("the lists and dictionaries visuals, against real Py
       `[{"row": grid[r], "cell": grid[r][c], "column": [row[c] for row in grid], "rowSum": sum(grid[r]), "ri": range(len(grid))[r], "ci": range(len(grid[0]))[c]} for r, c in ${JSON.stringify(cases)}]`,
     );
     for (const [k, [r, c]] of cases.entries()) expect(gridRead(r, c), `grid[${r}][${c}]`).toEqual(results[k]);
+  });
+});
+
+describe.skipIf(!hasPython)("the files and errors visuals, against real Python", () => {
+  it("shows what the file holds after each block, and what reading it back prints", () => {
+    const cases = SECOND_MODES.flatMap((mode) =>
+      (Object.keys(READERS) as ReaderName[]).map((reader) => ({ mode, reader })),
+    );
+    const runs = driven<{ after: (string | null)[]; printed: string }>(
+      cases.map(({ mode, reader }) =>
+        [
+          "import contextlib, io, json, os",
+          `lines = ${JSON.stringify(fileLines(mode, reader))}`,
+          `blocks = ${JSON.stringify(FILE_BLOCKS)}`,
+          `name = ${JSON.stringify(FILE_NAME)}`,
+          "after, buffer = [open(name).read() if os.path.exists(name) else None], io.StringIO()",
+          "for block in blocks:",
+          "    with contextlib.redirect_stdout(buffer):",
+          '        exec("\\n".join(lines[i] for i in block), {})',
+          "    after.append(open(name).read())",
+          'print(json.dumps({"after": after, "printed": buffer.getvalue()}))',
+        ].join("\n"),
+      ),
+    );
+    for (const [k, { mode, reader }] of cases.entries()) {
+      const run = fileRun(mode, reader);
+      expect(run.after, `${mode} ${reader}`).toEqual(runs[k].after);
+      expect(`${run.printed}\n`, `${mode} ${reader}`).toBe(runs[k].printed);
+    }
+  });
+
+  it("runs the lines of a try statement that Python runs, and prints what it prints", () => {
+    const cases = TRY_TEXTS.flatMap((text) => [true, false].map((catchZero) => ({ text, catchZero })));
+    const runs = driven<{ ran: number[]; printed: string; error: string | null }>(
+      cases.map(({ text, catchZero }) =>
+        [
+          "import contextlib, io, json, sys",
+          `source = ${JSON.stringify(tryLines(text, catchZero).join("\n"))}`,
+          "ran, buffer, error = [], io.StringIO(), None",
+          "def tracer(frame, event, arg):",
+          '    if frame.f_code.co_filename != "prog.py":',
+          "        return None",
+          '    if event == "line":',
+          "        ran.append(frame.f_lineno - 1)",
+          "    return tracer",
+          "with contextlib.redirect_stdout(buffer):",
+          "    sys.settrace(tracer)",
+          "    try:",
+          '        exec(compile(source, "prog.py", "exec"), {})',
+          "    except Exception as e:",
+          '        error = f"{type(e).__name__}: {e}"',
+          "    finally:",
+          "        sys.settrace(None)",
+          'print(json.dumps({"ran": ran, "printed": buffer.getvalue(), "error": error}))',
+        ].join("\n"),
+      ),
+    );
+    for (const [k, { text, catchZero }] of cases.entries())
+      expect(tryRun(text, catchZero), `${text} ${catchZero}`).toEqual(runs[k]);
+  });
+
+  it("lets a raised error travel up the calls until a try catches it, as Python does", () => {
+    const cases = CATCHES.flatMap((place) =>
+      (Object.keys(AGE_LISTS) as AgeListName[]).map((list) => ({ place, list })),
+    );
+    const runs = runPython(cases.map(({ place, list }) => ({ code: travelLines(place, list).join("\n") + "\n" })));
+    for (const [k, { place, list }] of cases.entries()) {
+      const { printed, error } = travel(place, list);
+      const { report } = runs[k];
+      expect(runs[k].printed, `${place} ${list}`).toBe(printed);
+      expect(report.error ? `${report.error.type}: ${report.error.message}` : null, `${place} ${list}`).toBe(error);
+    }
+  });
+
+  it("parses each line of a file as Python does, keeping the good records and counting the bad", () => {
+    const names = Object.keys(PARSE_FILES) as ParseFileName[];
+    const runs = driven<{ steps: { fields: string[]; error: string | null }[]; printed: string }>(
+      names.map((name) =>
+        [
+          "import contextlib, io, json",
+          `name, text = ${JSON.stringify(name)}, ${JSON.stringify(PARSE_FILES[name])}`,
+          'with open(name, "w") as f:',
+          "    f.write(text)",
+          "steps = []",
+          "for line in text.splitlines()[1:]:",
+          "    try:",
+          '        a, b = line.split(",")',
+          "        int(b)",
+          "        steps.append(None)",
+          "    except ValueError as e:",
+          '        steps.append(f"ValueError: {e}")',
+          "buffer = io.StringIO()",
+          "with contextlib.redirect_stdout(buffer):",
+          `    exec(${JSON.stringify(parseLines(name).join("\n"))}, {})`,
+          'print(json.dumps({"steps": [{"fields": l.split(","), "error": e} for l, e in zip(text.splitlines()[1:], steps)], "printed": buffer.getvalue()}))',
+        ].join("\n"),
+      ),
+    );
+    for (const [k, name] of names.entries()) {
+      const { steps, printed } = parseSteps(name);
+      expect(printed, name).toBe(runs[k].printed);
+      expect(
+        steps.map(({ fields, error }) => ({ fields, error })),
+        name,
+      ).toEqual(runs[k].steps);
+      expect(parseLines(name).join("\n"), name).toContain(`open("${name}")`);
+    }
+  });
+
+  it("writes each value as json.dumps does, and brings it back as json.loads does", () => {
+    const names = Object.keys(JSON_VALUES) as JsonValueName[];
+    const results = python<{ repr: string; dumps: string; indented: string; back: string; same: boolean }[]>(
+      "import json",
+      `[{"repr": repr(v), "dumps": json.dumps(v), "indented": json.dumps(v, indent=2), "back": repr(json.loads(json.dumps(v))), "same": json.loads(json.dumps(v)) == v} for v in [${names.map((n) => pyRepr(JSON_VALUES[n])).join(", ")}]]`,
+    );
+    for (const [k, name] of names.entries()) {
+      const value = JSON_VALUES[name];
+      const back = jsonRoundTrip(value);
+      expect(
+        {
+          repr: pyRepr(value),
+          dumps: jsonDumps(value),
+          indented: jsonDumps(value, 2),
+          back: pyRepr(back),
+          same: pyEqual(back, value),
+        },
+        name,
+      ).toEqual(results[k]);
+    }
   });
 });

@@ -111,6 +111,26 @@ import { questions as exPowersQuestions } from "./lessons/ex-powers/questions";
 import { generators as exPowersGenerators } from "./lessons/ex-powers/generators";
 import { questions as pyListsQuestions } from "./lessons/py-lists/questions";
 import { generators as pyListsGenerators } from "./lessons/py-lists/generators";
+import { questions as pyFilesQuestions } from "./lessons/py-files/questions";
+import { generators as pyFilesGenerators } from "./lessons/py-files/generators";
+import { questions as pyTryQuestions } from "./lessons/py-try/questions";
+import { generators as pyTryGenerators } from "./lessons/py-try/generators";
+import { questions as pyRaiseQuestions } from "./lessons/py-raise/questions";
+import { generators as pyRaiseGenerators } from "./lessons/py-raise/generators";
+import { questions as pyParsingQuestions } from "./lessons/py-parsing/questions";
+import { generators as pyParsingGenerators } from "./lessons/py-parsing/generators";
+import { questions as pyJsonQuestions } from "./lessons/py-json/questions";
+import { generators as pyJsonGenerators } from "./lessons/py-json/generators";
+import { questions as geoAnglesQuestions } from "./lessons/geo-angles/questions";
+import { generators as geoAnglesGenerators } from "./lessons/geo-angles/generators";
+import { questions as geoAreaQuestions } from "./lessons/geo-area/questions";
+import { generators as geoAreaGenerators } from "./lessons/geo-area/generators";
+import { questions as geoPythagorasQuestions } from "./lessons/geo-pythagoras/questions";
+import { generators as geoPythagorasGenerators } from "./lessons/geo-pythagoras/generators";
+import { questions as geoTrigQuestions } from "./lessons/geo-trig/questions";
+import { generators as geoTrigGenerators } from "./lessons/geo-trig/generators";
+import { questions as geoUnitCircleQuestions } from "./lessons/geo-unit-circle/questions";
+import { generators as geoUnitCircleGenerators } from "./lessons/geo-unit-circle/generators";
 
 /** Each lesson's bank, by lesson id, written questions first. */
 export const BANKS: Record<string, BankTemplate[]> = {
@@ -167,6 +187,16 @@ export const BANKS: Record<string, BankTemplate[]> = {
   "py-mutation": [...pyMutationQuestions, ...pyMutationGenerators],
   "ex-powers": [...exPowersQuestions, ...exPowersGenerators],
   "py-lists": [...pyListsQuestions, ...pyListsGenerators],
+  "py-files": [...pyFilesQuestions, ...pyFilesGenerators],
+  "py-try": [...pyTryQuestions, ...pyTryGenerators],
+  "py-raise": [...pyRaiseQuestions, ...pyRaiseGenerators],
+  "py-parsing": [...pyParsingQuestions, ...pyParsingGenerators],
+  "py-json": [...pyJsonQuestions, ...pyJsonGenerators],
+  "geo-angles": [...geoAnglesQuestions, ...geoAnglesGenerators],
+  "geo-area": [...geoAreaQuestions, ...geoAreaGenerators],
+  "geo-pythagoras": [...geoPythagorasQuestions, ...geoPythagorasGenerators],
+  "geo-trig": [...geoTrigQuestions, ...geoTrigGenerators],
+  "geo-unit-circle": [...geoUnitCircleQuestions, ...geoUnitCircleGenerators],
 };
 
 export const BANK: BankTemplate[] = Object.values(BANKS).flat();

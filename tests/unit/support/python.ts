@@ -5,7 +5,8 @@ import { HARNESS_SOURCE } from "@/runners/python/harness";
 /**
  * Runs Python jobs through Bedrock's own harness with the system Python,
  * which behaves like Pyodide for the standard library. One process runs a
- * whole batch, each job under a time limit.
+ * whole batch, each job under a time limit and in an empty folder of its
+ * own, as the harness gives every run.
  */
 
 export type PythonJob = {
@@ -25,7 +26,7 @@ export type PythonResult = {
 };
 
 const DRIVER = String.raw`
-import contextlib, io, json, signal, sys
+import contextlib, io, json, os, shutil, signal, sys, tempfile
 data = json.load(sys.stdin)
 harness = {}
 exec(data["harness"], harness)
@@ -49,12 +50,17 @@ for job in data["jobs"]:
         result["printed"] = buffer.getvalue()
         if job.get("value"):
             namespace = {"__name__": "__main__"}
+            home, folder = os.getcwd(), tempfile.mkdtemp(prefix="run-")
+            os.chdir(folder)
             try:
                 with contextlib.redirect_stdout(io.StringIO()):
                     exec(compile(job["code"], "main.py", "exec"), namespace)
                 result["value"] = {"ok": True, "json": eval(job["value"], namespace)}
             except Exception as error:
                 result["value"] = {"ok": False, "error": type(error).__name__ + ": " + str(error)}
+            finally:
+                os.chdir(home)
+                shutil.rmtree(folder, ignore_errors=True)
     except Timeout:
         result = {"report": {"status": "timeout", "error": None, "tests": None, "plots": []}, "printed": ""}
     finally:
