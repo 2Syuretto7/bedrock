@@ -54,6 +54,10 @@ PYTHON[2].status = "published";
 PYTHON[2].lessons = ["py-if", "py-while", "py-for", "py-loop-control", "py-nested-loops"];
 PYTHON[2].summary =
   "Choosing with if, elif and else, repeating with while and for, range, stopping early with break and continue, searching, and loops inside loops with a count of how many times they run.";
+PYTHON[3].status = "published";
+PYTHON[3].lessons = ["py-def", "py-return", "py-scope", "py-arguments", "py-recursion"];
+PYTHON[3].summary =
+  "Your own functions with def, parameters and arguments, return values, local and global names, functions that call functions, default and keyword arguments, and recursion.";
 // Written early, as the workbench's first sample, and still a draft: open in
 // previews, development and tests, never in production. It joins the
 // sequence when its module is written, after functions, lists and errors.
@@ -94,6 +98,10 @@ MATHS[2].status = "published";
 MATHS[2].lessons = ["alg-expressions", "alg-brackets", "alg-equations", "alg-formulas", "alg-simultaneous"];
 MATHS[2].summary =
   "Letters for numbers and like terms, expanding and factorising brackets, solving and forming linear equations, rearranging formulas and solving inequalities, and simultaneous equations.";
+MATHS[3].status = "published";
+MATHS[3].lessons = ["fn-functions", "fn-linear", "fn-quadratics", "fn-composition", "fn-transformations"];
+MATHS[3].summary =
+  "Functions as rules with one output for each input, their graphs, straight lines and their gradients, quadratics with their roots and vertex, composite and inverse functions, and moving graphs by translations, reflections and stretches.";
 
 export const TRACKS: Track[] = [
   {
@@ -365,6 +373,16 @@ export const SEQUENCE: string[] = [
   "alg-formulas",
   "py-nested-loops",
   "alg-simultaneous",
+  "py-def",
+  "fn-functions",
+  "py-return",
+  "fn-linear",
+  "py-scope",
+  "fn-quadratics",
+  "py-arguments",
+  "fn-composition",
+  "py-recursion",
+  "fn-transformations",
 ];
 
 /**

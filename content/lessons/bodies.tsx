@@ -8,6 +8,11 @@ import AlgEquations from "./alg-equations/body";
 import AlgExpressions from "./alg-expressions/body";
 import AlgFormulas from "./alg-formulas/body";
 import AlgSimultaneous from "./alg-simultaneous/body";
+import FnComposition from "./fn-composition/body";
+import FnFunctions from "./fn-functions/body";
+import FnLinear from "./fn-linear/body";
+import FnQuadratics from "./fn-quadratics/body";
+import FnTransformations from "./fn-transformations/body";
 import MeanOfAList from "./mean-of-a-list/body";
 import NumDecimals from "./num-decimals/body";
 import NumDivision from "./num-division/body";
@@ -20,8 +25,10 @@ import NumPercentages from "./num-percentages/body";
 import NumPlaceValue from "./num-place-value/body";
 import NumPrimes from "./num-primes/body";
 import NumRatios from "./num-ratios/body";
+import PyArguments from "./py-arguments/body";
 import PyArithmetic from "./py-arithmetic/body";
 import PyBooleans from "./py-booleans/body";
+import PyDef from "./py-def/body";
 import PyErrors from "./py-errors/body";
 import PyFirstProgram from "./py-first-program/body";
 import PyFloats from "./py-floats/body";
@@ -32,6 +39,9 @@ import PyLoopControl from "./py-loop-control/body";
 import PyMethods from "./py-methods/body";
 import PyNestedLoops from "./py-nested-loops/body";
 import PyPrograms from "./py-programs/body";
+import PyRecursion from "./py-recursion/body";
+import PyReturn from "./py-return/body";
+import PyScope from "./py-scope/body";
 import PyText from "./py-text/body";
 import PyTypes from "./py-types/body";
 import PyVariables from "./py-variables/body";
@@ -43,6 +53,11 @@ export const BODIES: Record<string, ComponentType> = {
   "alg-expressions": AlgExpressions,
   "alg-formulas": AlgFormulas,
   "alg-simultaneous": AlgSimultaneous,
+  "fn-composition": FnComposition,
+  "fn-functions": FnFunctions,
+  "fn-linear": FnLinear,
+  "fn-quadratics": FnQuadratics,
+  "fn-transformations": FnTransformations,
   "mean-of-a-list": MeanOfAList,
   "num-decimals": NumDecimals,
   "num-division": NumDivision,
@@ -55,8 +70,10 @@ export const BODIES: Record<string, ComponentType> = {
   "num-place-value": NumPlaceValue,
   "num-primes": NumPrimes,
   "num-ratios": NumRatios,
+  "py-arguments": PyArguments,
   "py-arithmetic": PyArithmetic,
   "py-booleans": PyBooleans,
+  "py-def": PyDef,
   "py-errors": PyErrors,
   "py-first-program": PyFirstProgram,
   "py-floats": PyFloats,
@@ -67,6 +84,9 @@ export const BODIES: Record<string, ComponentType> = {
   "py-methods": PyMethods,
   "py-nested-loops": PyNestedLoops,
   "py-programs": PyPrograms,
+  "py-recursion": PyRecursion,
+  "py-return": PyReturn,
+  "py-scope": PyScope,
   "py-text": PyText,
   "py-types": PyTypes,
   "py-variables": PyVariables,

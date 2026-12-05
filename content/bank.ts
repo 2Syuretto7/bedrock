@@ -69,6 +69,26 @@ import { questions as algFormulasQuestions } from "./lessons/alg-formulas/questi
 import { generators as algFormulasGenerators } from "./lessons/alg-formulas/generators";
 import { questions as algSimultaneousQuestions } from "./lessons/alg-simultaneous/questions";
 import { generators as algSimultaneousGenerators } from "./lessons/alg-simultaneous/generators";
+import { questions as pyDefQuestions } from "./lessons/py-def/questions";
+import { generators as pyDefGenerators } from "./lessons/py-def/generators";
+import { questions as pyReturnQuestions } from "./lessons/py-return/questions";
+import { generators as pyReturnGenerators } from "./lessons/py-return/generators";
+import { questions as pyScopeQuestions } from "./lessons/py-scope/questions";
+import { generators as pyScopeGenerators } from "./lessons/py-scope/generators";
+import { questions as pyArgumentsQuestions } from "./lessons/py-arguments/questions";
+import { generators as pyArgumentsGenerators } from "./lessons/py-arguments/generators";
+import { questions as pyRecursionQuestions } from "./lessons/py-recursion/questions";
+import { generators as pyRecursionGenerators } from "./lessons/py-recursion/generators";
+import { questions as fnFunctionsQuestions } from "./lessons/fn-functions/questions";
+import { generators as fnFunctionsGenerators } from "./lessons/fn-functions/generators";
+import { questions as fnLinearQuestions } from "./lessons/fn-linear/questions";
+import { generators as fnLinearGenerators } from "./lessons/fn-linear/generators";
+import { questions as fnQuadraticsQuestions } from "./lessons/fn-quadratics/questions";
+import { generators as fnQuadraticsGenerators } from "./lessons/fn-quadratics/generators";
+import { questions as fnCompositionQuestions } from "./lessons/fn-composition/questions";
+import { generators as fnCompositionGenerators } from "./lessons/fn-composition/generators";
+import { questions as fnTransformationsQuestions } from "./lessons/fn-transformations/questions";
+import { generators as fnTransformationsGenerators } from "./lessons/fn-transformations/generators";
 import { questions as meanOfAListQuestions } from "./lessons/mean-of-a-list/questions";
 import { generators as meanOfAListGenerators } from "./lessons/mean-of-a-list/generators";
 
@@ -106,6 +126,16 @@ export const BANKS: Record<string, BankTemplate[]> = {
   "alg-equations": [...algEquationsQuestions, ...algEquationsGenerators],
   "alg-formulas": [...algFormulasQuestions, ...algFormulasGenerators],
   "alg-simultaneous": [...algSimultaneousQuestions, ...algSimultaneousGenerators],
+  "py-def": [...pyDefQuestions, ...pyDefGenerators],
+  "fn-functions": [...fnFunctionsQuestions, ...fnFunctionsGenerators],
+  "py-return": [...pyReturnQuestions, ...pyReturnGenerators],
+  "fn-linear": [...fnLinearQuestions, ...fnLinearGenerators],
+  "py-scope": [...pyScopeQuestions, ...pyScopeGenerators],
+  "fn-quadratics": [...fnQuadraticsQuestions, ...fnQuadraticsGenerators],
+  "py-arguments": [...pyArgumentsQuestions, ...pyArgumentsGenerators],
+  "fn-composition": [...fnCompositionQuestions, ...fnCompositionGenerators],
+  "py-recursion": [...pyRecursionQuestions, ...pyRecursionGenerators],
+  "fn-transformations": [...fnTransformationsQuestions, ...fnTransformationsGenerators],
   "mean-of-a-list": [...meanOfAListQuestions, ...meanOfAListGenerators],
 };
 

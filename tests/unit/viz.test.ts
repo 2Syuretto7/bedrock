@@ -17,6 +17,29 @@ import {
   skipRun,
   traceLoop,
 } from "@/lib/viz/control";
+import {
+  bindArguments,
+  CALLS,
+  type CallName,
+  callLines,
+  callOutput,
+  callText,
+  FARE,
+  FARE_CALLS,
+  fareLines,
+  fareValue,
+  FRAME_PROGRAMS,
+  type FrameStep,
+  RECURSIVE,
+  type RecursiveName,
+  recursiveLines,
+  RETURNERS,
+  type ReturnerName,
+  returnLines,
+  returnOutput,
+  returnedText,
+  stacks,
+} from "@/lib/viz/functions";
 import { CRASHES, FIRST_PROGRAM, TRACE, tracebackParts } from "@/lib/viz/programs";
 import {
   arithmetic,
@@ -545,6 +568,184 @@ for case in ${JSON.stringify(cases)}:
       expect(pairs[k].value, `${inner} with n = ${n}`).toEqual({ ok: true, json: passes });
       expect(printed[k].printed).toBe(`${passes.length}\n`);
       expect(INNER[inner].count(n)).toBe(passes.length);
+    }
+  });
+});
+
+/** Every combination of one value from each list. */
+const combinations = <T>(lists: readonly (readonly T[])[]): T[][] =>
+  lists.reduce<T[][]>((acc, list) => acc.flatMap((head) => list.map((v) => [...head, v])), [[]]);
+
+/** Runs a Python driver that prints one line of JSON, and reads it. */
+const driven = <T>(codes: string[]): T[] =>
+  runPython(codes.map((code) => ({ code }))).map((r, k) => {
+    if (r.report.status !== "ok") throw new Error(`${codes[k]}\n${JSON.stringify(r.report.error)}`);
+    return JSON.parse(r.printed) as T;
+  });
+
+describe.skipIf(!hasPython)("the functions visuals, against real Python", () => {
+  it("prints what a call prints, and nothing when the function is never called", () => {
+    const cases = (Object.keys(CALLS) as CallName[]).flatMap((name) =>
+      combinations(CALLS[name].values as readonly (readonly (string | number)[])[]).flatMap((args) => [
+        { name, args, called: true },
+        { name, args, called: false },
+      ]),
+    );
+    const results = runPython(
+      cases.map(({ name, args, called }) => ({ code: callLines(name, args, called).join("\n") })),
+    );
+    for (const [k, { name, args, called }] of cases.entries()) {
+      expect(results[k].report.status, `${name}(${args})`).toBe("ok");
+      expect(results[k].printed, `${name}(${args})`).toBe(callOutput(name, args, called));
+    }
+  });
+
+  it("runs the lines a function runs, and returns from the line it returns from", () => {
+    const cases = (Object.keys(RETURNERS) as ReturnerName[]).flatMap((name) =>
+      RETURNERS[name].values.map((arg) => ({ name, arg })),
+    );
+    type Run = { ran: number[]; passes: number; at: number; value: string | number | null; printed: string };
+    const runs = driven<Run>(
+      cases.map(({ name, arg }) =>
+        [
+          "import contextlib, io, json, sys",
+          `source = ${JSON.stringify(returnLines(name, arg).join("\n"))}`,
+          "ran, info = [], {}",
+          "def tracer(frame, event, arg):",
+          '    if frame.f_code.co_filename != "prog.py":',
+          "        return None",
+          `    if frame.f_code.co_name == "${name}":`,
+          '        if event == "line":',
+          "            ran.append(frame.f_lineno - 2)",
+          '        if event == "return":',
+          '            info["at"], info["value"] = frame.f_lineno - 2, arg',
+          "    return tracer",
+          "buffer = io.StringIO()",
+          "with contextlib.redirect_stdout(buffer):",
+          "    sys.settrace(tracer)",
+          '    exec(compile(source, "prog.py", "exec"), {})',
+          "    sys.settrace(None)",
+          'print(json.dumps({"ran": sorted(set(ran)), "passes": ran.count(1), "at": info["at"], "value": info["value"], "printed": buffer.getvalue()}))',
+        ].join("\n"),
+      ),
+    );
+    for (const [k, { name, arg }] of cases.entries()) {
+      const trace = RETURNERS[name].trace(arg);
+      const run = runs[k];
+      const label = `${name}(${arg})`;
+      expect(run.ran, label).toEqual(trace.ran);
+      if (trace.returnedAt === null) expect(run.value, label).toBeNull();
+      else expect(run.at, label).toBe(trace.returnedAt);
+      expect(run.value === null ? "None" : String(run.value), label).toBe(returnedText(trace.returned));
+      if (name === "first_factor") expect(run.passes, label).toBe(trace.passes);
+      expect(run.printed, label).toBe(returnOutput(name, arg));
+    }
+  });
+
+  it("shows the frames Python makes, line by line, and what each call returns", () => {
+    const names = Object.keys(FRAME_PROGRAMS) as (keyof typeof FRAME_PROGRAMS)[];
+    const runs = driven<FrameStep[]>(
+      names.map((name) =>
+        [
+          "import contextlib, io, json, sys",
+          `source = ${JSON.stringify(FRAME_PROGRAMS[name].code.join("\n"))}`,
+          "steps, buffer, space = [], io.StringIO(), {}",
+          "def show(v):",
+          '    return "function" if callable(v) else repr(v)',
+          "def frames_of(frame):",
+          "    out = []",
+          '    while frame is not None and frame.f_code.co_filename == "prog.py":',
+          '        if frame.f_code.co_name == "<module>":',
+          '            out.append({"name": "global", "names": [[k, show(v)] for k, v in frame.f_globals.items() if not k.startswith("__")]})',
+          "        else:",
+          '            out.append({"name": frame.f_code.co_name, "names": [[k, show(v)] for k, v in frame.f_locals.items()]})',
+          "        frame = frame.f_back",
+          "    return out[::-1]",
+          "def tracer(frame, event, arg):",
+          '    if frame.f_code.co_filename != "prog.py":',
+          "        return None",
+          '    if event == "line":',
+          '        steps.append({"line": frame.f_lineno - 1, "frames": frames_of(frame), "printed": buffer.getvalue()})',
+          '    elif event == "return" and frame.f_code.co_name != "<module>":',
+          '        steps.append({"line": frame.f_lineno - 1, "returns": show(arg), "frames": frames_of(frame), "printed": buffer.getvalue()})',
+          "    return tracer",
+          "with contextlib.redirect_stdout(buffer):",
+          "    sys.settrace(tracer)",
+          '    exec(compile(source, "prog.py", "exec"), space)',
+          "    sys.settrace(None)",
+          'steps.append({"line": None, "frames": [{"name": "global", "names": [[k, show(v)] for k, v in space.items() if not k.startswith("__")]}], "printed": buffer.getvalue()})',
+          "print(json.dumps(steps))",
+        ].join("\n"),
+      ),
+    );
+    for (const [k, name] of names.entries()) expect(FRAME_PROGRAMS[name].steps, name).toEqual(runs[k]);
+  });
+
+  it("matches arguments to parameters as Python does, or stops with Python's own error", () => {
+    const definition = fareLines().join("\n");
+    const results = driven<{ ok: boolean; value?: number; error?: string }>(
+      FARE_CALLS.map((args) =>
+        [
+          "import json",
+          definition,
+          `call = ${JSON.stringify(callText(FARE.name, args))}`,
+          "try:",
+          '    code = compile(call, "main.py", "eval")',
+          "except SyntaxError as error:",
+          '    print(json.dumps({"ok": False, "error": "SyntaxError: " + error.msg}))',
+          "else:",
+          "    try:",
+          '        print(json.dumps({"ok": True, "value": eval(code)}))',
+          "    except Exception as error:",
+          '        print(json.dumps({"ok": False, "error": type(error).__name__ + ": " + str(error)}))',
+        ].join("\n"),
+      ),
+    );
+    for (const [k, args] of FARE_CALLS.entries()) {
+      const bound = bindArguments(FARE.name, FARE.params, args);
+      const label = callText(FARE.name, args);
+      if (bound.ok) expect(results[k], label).toEqual({ ok: true, value: fareValue(bound.bindings) });
+      else expect(results[k], label).toEqual({ ok: false, error: bound.error });
+    }
+    // The calls show every way a call can go wrong, and calls that work.
+    const errors = FARE_CALLS.map((args) => bindArguments(FARE.name, FARE.params, args)).filter((b) => !b.ok);
+    expect(errors.length).toBe(5);
+  });
+
+  it("makes the calls a recursive function makes, and returns what Python returns", () => {
+    const cases = (Object.keys(RECURSIVE) as RecursiveName[]).flatMap((name) =>
+      RECURSIVE[name].cases.map((args) => ({ name, args: [...args] })),
+    );
+    type Event = ["call", number[]] | ["return", number];
+    const runs = driven<Event[]>(
+      cases.map(({ name, args }) =>
+        [
+          "import json, sys",
+          recursiveLines(name).join("\n"),
+          "events = []",
+          "def watch(frame, event, arg):",
+          `    if frame.f_code.co_name == "${name}":`,
+          '        if event == "call":',
+          `            events.append(["call", [frame.f_locals[p] for p in ${JSON.stringify(RECURSIVE[name].params)}]])`,
+          '        elif event == "return":',
+          '            events.append(["return", arg])',
+          "sys.setprofile(watch)",
+          `${name}(${args.join(", ")})`,
+          "sys.setprofile(None)",
+          "print(json.dumps(events))",
+        ].join("\n"),
+      ),
+    );
+    for (const [k, { name, args }] of cases.entries()) {
+      const events = RECURSIVE[name].calls(args);
+      expect(
+        events.map((e) => (e.kind === "call" ? ["call", e.args] : ["return", e.value])),
+        `${name}(${args})`,
+      ).toEqual(runs[k]);
+      // The stack grows with each call and is empty once the first call returns.
+      const after = stacks(events);
+      expect(after.at(-1), `${name}(${args})`).toEqual([]);
+      expect(Math.max(...after.map((s) => s.length)), `${name}(${args})`).toBe(events.length / 2);
     }
   });
 });
