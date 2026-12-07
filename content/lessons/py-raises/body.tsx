@@ -24,15 +24,18 @@ export default function Body() {
         <p>
           <Code>with pytest.raises(ValueError):</Code> followed by an indented call passes only if the code inside the
           block raises <Code>ValueError</Code>, or a kind of it, such as <Code>KeyError</Code> under{" "}
-          <Code>LookupError</Code>. If nothing is raised, the test fails with <Code>DID NOT RAISE</Code>. If a different
-          error is raised, it is not caught: it fails the test as any error would.
+          <Code>LookupError</Code> or <Code>ZeroDivisionError</Code> under <Code>ArithmeticError</Code>. If nothing is
+          raised, the test fails with <Code>DID NOT RAISE</Code>. If a different error is raised, it is not caught: it
+          fails the test as any error would.
         </p>
         <p>
           <Code>match=</Code> also checks the message. It is a regular expression, searched for anywhere in the message,
           so <Code>match=&quot;positive&quot;</Code> passes for <Code>amount must be positive</Code>. Case counts, and
-          so do the few characters with special meanings, such as <Code>.</Code> and <Code>(</Code>; plain words are
-          safe. Write <Code>as excinfo</Code> after the call to keep the error: <Code>excinfo.value</Code> is the error
-          itself.
+          so do the few characters with special meanings, such as <Code>.</Code> and <Code>(</Code>, and <Code>^</Code>{" "}
+          at the start, which ties the match to the start of the message; plain words are safe. Write{" "}
+          <Code>as excinfo</Code> after <Code>pytest.raises(...)</Code> to keep the error: <Code>excinfo.value</Code> is
+          the error itself and <Code>excinfo.type</Code> its class. The text of most errors is their message, but{" "}
+          <Code>str()</Code> of a <Code>KeyError</Code> is the missing key in quotes.
         </p>
       </Definition>
       <Example name="A function and its refusals">

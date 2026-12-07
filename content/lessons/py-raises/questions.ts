@@ -257,7 +257,7 @@ export const questions = [
     difficulty: 0.5,
     slot: "pr-write",
     prompt:
-      '`withdraw(balance, amount)` returns the balance left after taking `amount` out. It refuses an amount of 0 or less with `ValueError("amount must be positive")`, and an amount larger than the balance with `ValueError("not enough money")`. Write at least three tests: one of the plain case, and one for each refusal that checks its message with `match=`. Run tests runs them on the right `withdraw`, where all must pass, and on four wrong ones, each of which one of your tests must fail.',
+      '`withdraw(balance, amount)` returns the balance left after taking `amount` out. It refuses an amount of 0 or less with `ValueError("amount must be positive")`, and an amount larger than the balance with `ValueError("not enough money")`. Write at least three tests: one for the plain case, and one for each refusal that checks its message with `match=`. Run tests runs them on the right `withdraw`, where all must pass, and on four wrong ones, each of which one of your tests must fail.',
     question: {
       kind: "code",
       fileName: "test_withdraw.py",
@@ -439,14 +439,14 @@ def test_negative():
     difficulty: 0,
     seconds: 40,
     slot: "pr-approx",
-    prompt: "How far from 2.4 may a value be and still equal `pytest.approx(2.4)`?",
+    prompt: "How far from 3.5 may a value be and still equal `pytest.approx(3.5)`?",
     question: { kind: "number" },
-    key: { kind: "number", value: 0.0000024 },
-    wrong: ["0.000001", "0.0024", "0.24"],
+    key: { kind: "number", value: 0.0000035 },
+    wrong: ["0.000001", "0.0035", "0.35"],
     explanation:
-      "The default tolerance is a millionth of the expected value: 2.4 × 0.000001 = 0.0000024, which pytest writes as 2.4e-06. It is larger than 1e-12, so the relative tolerance decides.",
+      "The default tolerance is a millionth of the expected value: 3.5 × 0.000001 = 0.0000035, which pytest writes as 3.5e-06. It is larger than 1e-12, so the relative tolerance decides.",
     hints: ["The default is a fraction of the expected value. Which fraction?"],
-    check: '__import__("pytest").approx(2.4).tolerance',
+    check: '__import__("pytest").approx(3.5).tolerance',
   }),
   written({
     id: "pr-approx-pass",
@@ -481,7 +481,7 @@ def test_negative():
     key: { kind: "number", value: 2 },
     wrong: ["4", "3", "1"],
     explanation:
-      "test_one: 1.0001 is 0.0001 from 1.0, and the default allows only 0.000001, so it fails. test_two allows a thousandth, 0.001, so it passes. test_three allows 0.1, and 0.5 is 0.1 from 0.6 to within a float, so it passes. test_four: a millionth of 0 is 0, so only 1e-12 is allowed, and it fails.",
+      "test_one: 1.0001 is 0.0001 from 1.0, and the default allows only 0.000001, so it fails. test_two allows a thousandth, 0.001, so it passes. test_three allows 0.1, and 0.6 − 0.5 is 0.09999999999999998 in floats, inside 0.1, so it passes; a gap equal to the tolerance would pass too. test_four: a millionth of 0 is 0, so only 1e-12 is allowed, and it fails.",
     hints: ["Work out each tolerance first.", "What is a millionth of 0?"],
     run: { pytest: "passed" },
   }),
@@ -584,7 +584,7 @@ def test_negative():
     },
     key: { kind: "number", value: 2 },
     explanation:
-      "Expected 0, any rel gives 0 × rel = 0, so only abs counts: 1e-12 by default. 0.3 - 0.1 - 0.2 is about 3e-17, inside it, so test_rounding_error passes; 2e-9 is outside it, with or without rel, so the next two fail; abs=1e-6 lets test_small_abs pass.",
+      "Expected 0, any rel gives 0 × rel = 0, so only abs counts: 1e-12 by default. 0.3 - 0.1 - 0.2 is about −2.8e-17, within 1e-12 of 0, so test_rounding_error passes; 2e-9 is outside it, with or without rel, so the next two fail; abs=1e-6 lets test_small_abs pass.",
     hints: ["What is any fraction of 0?", "Which tolerance is left when the expected value is 0?"],
     run: { pytest: "passed" },
   }),

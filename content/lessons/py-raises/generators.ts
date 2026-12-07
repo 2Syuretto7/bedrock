@@ -114,14 +114,10 @@ const INT_TEXTS: { text: string; raises: boolean }[] = [
   { text: " 7 ", raises: false },
   { text: "-3", raises: false },
   { text: "+8", raises: false },
-  { text: "1_000", raises: false },
   { text: "007", raises: false },
   { text: "4.5", raises: true },
   { text: "", raises: true },
   { text: "seven", raises: true },
-  { text: "1__0", raises: true },
-  { text: "0x1A", raises: true },
-  { text: "3e2", raises: true },
   { text: "1,000", raises: true },
 ];
 
@@ -350,7 +346,7 @@ const templates: Generator[] = [
       const args = [text, rel === null ? null : `rel=${rel}`, abs === null ? null : `abs=${abs}`].filter(Boolean);
       const right = approxRepr(expected, rel, abs);
       const item = output(lines(["import pytest", "", `print(pytest.approx(${args.join(", ")}))`]), right, {
-        explanation: `pytest writes an approx as the expected value, ±, and the tolerance: here ${approxTolerance(expected, rel, abs)}, written with one decimal and an exponent when it is below 0.001, as a plain number otherwise.`,
+        explanation: `pytest writes an approx as the expected value, ±, and the tolerance: here ${right.split(" ± ")[1]}, written with one decimal and an exponent when it is below 0.001, as a plain number otherwise.`,
         hints: ["Work out the tolerance first.", "A tolerance below 0.001 is written like 2.4e-06."],
       });
       return {

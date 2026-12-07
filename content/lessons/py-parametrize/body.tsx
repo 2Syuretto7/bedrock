@@ -64,8 +64,10 @@ def test_cube(x, want):
           Numbers, words, <Code>True</Code> and <Code>None</Code> are written into the name as they are:{" "}
           <Code>test_title[hello-Hello]</Code>. A list or a dictionary is not; pytest writes the parameter&rsquo;s name
           and the case&rsquo;s position from 0 instead, as <Code>words2</Code>. Two cases that would get the same name
-          get <Code>_0</Code> and <Code>_1</Code> on the end. <Code>ids=[&quot;empty&quot;, &quot;one&quot;]</Code>,
-          after the list of cases, names them yourself, one name for each case.
+          get <Code>0</Code> and <Code>1</Code> on the end, with an underscore first when the name already ends in a
+          digit: <Code>go-GO0</Code> and <Code>go-GO1</Code>, but <Code>2-8_0</Code> and <Code>2-8_1</Code>.{" "}
+          <Code>ids=[&quot;empty&quot;, &quot;one&quot;]</Code>, after the list of cases, names them yourself, one name
+          for each case.
         </p>
       </Definition>
       <Slot id="pp-names" />
@@ -107,14 +109,14 @@ def test_cube(x, want):
       </TryIt>
       <Check>
         <p>
-          <Code>delivery(total)</Code> charges 40 when an order comes to less than 500, and nothing from 500 up. Which
+          <Code>delivery(total)</Code> charges 40 when an order comes to less than 800, and nothing from 800 up. Which
           two totals test its boundary, and which wrong version does each catch?
         </p>
         <Answer>
           <p>
-            499 and 500. 500 should be free, so it catches <Code>total &gt; 500</Code> written for{" "}
-            <Code>total &gt;= 500</Code>. 499 should be charged, so it catches a boundary moved down, as{" "}
-            <Code>total &gt;= 499</Code>.
+            799 and 800. 800 should be free, so it catches <Code>total &gt; 800</Code> written for{" "}
+            <Code>total &gt;= 800</Code>. 799 should be charged, so it catches a boundary moved down, as{" "}
+            <Code>total &gt;= 799</Code>.
           </p>
         </Answer>
       </Check>
@@ -129,14 +131,14 @@ def test_cube(x, want):
 
       <Next>
         <p>
-          <strong>Fixtures.</strong> The cases so far are numbers and words. A test that needs a file, a list built
-          afresh, or the printed output of a call gets them from a fixture, which pytest makes for each test that asks
-          for it, next.
+          <strong className="font-medium">Fixtures.</strong> The cases so far are numbers and words. A test that needs a
+          file, a list built afresh, or the printed output of a call gets them from a fixture, which pytest makes for
+          each test that asks for it, next.
         </p>
         <p>
-          <strong>Tests first.</strong> A table of cases can be written before the function is: each case says what the
-          function must do. Writing it first, then the code that passes it, and checking that it catches planted bugs,
-          is the last lesson of the module.
+          <strong className="font-medium">Tests first.</strong> A table of cases can be written before the function is:
+          each case says what the function must do. Writing it first, then the code that passes it, and checking that it
+          catches planted bugs, is the last lesson of the module.
         </p>
       </Next>
     </>

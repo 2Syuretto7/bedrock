@@ -330,7 +330,14 @@ const templates: Generator[] = [
       );
       return {
         ...item,
-        wrong: mistakes(right, [String(rows.length - red), String(red + 1), String(red - 1), "0", String(rows.length)]),
+        wrong: mistakes(right, [
+          String(rows.length - red),
+          String(red + 1),
+          String(red - 1),
+          "0",
+          String(rows.length),
+          String(red + 2),
+        ]).filter((w) => Number(w) >= 0),
       };
     },
   }),
@@ -466,7 +473,14 @@ const templates: Generator[] = [
       );
       return {
         ...item,
-        wrong: mistakes(right, [String(values.length - failed), String(failed + 1), String(failed - 1), "0", "1"]),
+        wrong: mistakes(right, [
+          String(values.length - failed),
+          String(failed + 1),
+          String(failed - 1),
+          "0",
+          "1",
+          String(failed + 2),
+        ]).filter((w) => Number(w) >= 0),
       };
     },
   }),
@@ -533,7 +547,12 @@ const templates: Generator[] = [
           hints: ["For each mutant, does any of the tested values give a different answer?"],
         },
       );
-      return { ...item, wrong: mistakes(right, [String(4 - n), "4", "0", String(n + 1), String(n - 1)]) };
+      return {
+        ...item,
+        wrong: mistakes(right, [String(4 - n), "4", "0", String(n + 1), String(n - 1), "1", "2"]).filter(
+          (w) => Number(w) >= 0,
+        ),
+      };
     },
   }),
   short({
@@ -557,7 +576,7 @@ const templates: Generator[] = [
       );
     },
   }),
-  short({
+  quick({
     id: "py.mutants.equivalent",
     concept: "py.mutants",
     slot: "td-write",
@@ -567,7 +586,7 @@ const templates: Generator[] = [
       const eq = rng.pick(m.equivalents);
       const xs = rng.shuffle([eq, ...rng.shuffle(m.mutants).slice(0, 3)]);
       const k = xs.indexOf(eq) + 1;
-      return number(
+      const item = number(
         `Four mutants of \`${m.name}(${m.param})\`, which is \`${m.right.code}\`, for whole numbers from ${m.domain[0]} to ${m.domain[1]}: ${xs
           .map((x, i) => `${i + 1} is \`${x.code}\``)
           .join(", ")}. Which one is equivalent, so that no test can catch it? Give its number.`,
@@ -581,6 +600,7 @@ const templates: Generator[] = [
           hints: ["For each mutant, look for a whole number where it and the right code differ."],
         },
       );
+      return { ...item, wrong: ["1", "2", "3", "4"].filter((w) => w !== String(k)) };
     },
   }),
   short({
@@ -599,20 +619,26 @@ const templates: Generator[] = [
         const survivors = xs.filter((x) => !caught(m, x, values));
         if (survivors.length !== 1) continue;
         const k = xs.indexOf(survivors[0]) + 1;
+        const first = differsAt(m, survivors[0])[0];
         return number(
-          `\`${m.name}(${m.param})\` is \`${m.right.code}\`, and its tests try ${values.join(", ")}. Of these mutants, ${xs
+          `\`${m.name}(${m.param})\` is \`${m.right.code}\`, for whole numbers from ${m.domain[0]} to ${m.domain[1]}, and its tests try ${values.join(", ")}. Of these mutants, ${xs
             .map((x, i) => `${i + 1} is \`${x.code}\``)
-            .join(", ")}, exactly one survives. Give its number.`,
-          k,
+            .join(", ")}, exactly one survives. What is the smallest whole number a new test could try to catch it?`,
+          first,
           {
-            check: `[k for k, m in enumerate([${xs.map((x) => lambda(m, x)).join(", ")}], 1) if all(m(v) == ${lambda(m, m.right)}(v) for v in [${values.join(", ")}])][0]`,
+            check: `(lambda right, survivor: min(v for v in range(${m.domain[0]}, ${m.domain[1] + 1}) if survivor(v) != right(v)))(${lambda(m, m.right)}, next(f for f in [${xs.map((x) => lambda(m, x)).join(", ")}] if all(f(v) == ${lambda(m, m.right)}(v) for v in [${values.join(", ")}])))`,
             explanation: `${xs
               .map((x, i) => {
                 const at = values.find((v) => x.f(v) !== m.right.f(v));
                 return at === undefined ? `${i + 1} agrees on every tested value` : `${i + 1} is caught at ${at}`;
               })
-              .join("; ")}. So mutant ${k} survives: a test at ${differsAt(m, survivors[0])[0]} would catch it.`,
-            hints: ["For each mutant, find a tested value where it differs, if there is one."],
+              .join(
+                "; ",
+              )}. So mutant ${k} survives, and the smallest value where it differs from the right code is ${first}: a test there would catch it.`,
+            hints: [
+              "For each mutant, find a tested value where it differs, if there is one.",
+              "For the one that survives, where does it part ways with the right code?",
+            ],
           },
         );
       }

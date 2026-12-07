@@ -331,7 +331,7 @@ def test_vowels(word, want):
     seconds: 45,
     slot: "pp-boundary",
     prompt:
-      '`fizz(n)` gives "Fizz" for a multiple of 3, "Buzz" for a multiple of 5, "FizzBuzz" for a multiple of both, and otherwise `n` as text. What is the fewest cases that hold one of each kind of input?',
+      '`fizz(n)` gives "Fizz" for a multiple of 3, "Buzz" for a multiple of 5, "FizzBuzz" for a multiple of both, and otherwise `n` as text. How few cases can hold one of each kind of input?',
     question: { kind: "number" },
     key: { kind: "number", value: 4 },
     wrong: ["3", "2", "15"],
@@ -583,7 +583,7 @@ def test_refused(part, whole):
     hints: [
       "Which inputs must be refused? Test each with pytest.raises.",
       "A whole of 0 with a part of 0 passes the check on part: what happens then?",
-      "Pick an ordinary case whose percentage is not a whole number, so rounding shows.",
+      "Pick a case whose percentage ends above .5, such as 2 of 3 (66.7 rounds to 67), and avoid exact halves, which round() sends to the even number.",
     ],
   }),
 ];

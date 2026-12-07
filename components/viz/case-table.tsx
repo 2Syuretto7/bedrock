@@ -72,7 +72,7 @@ export function CaseTable() {
       <p aria-live="polite" className="text-small text-ink-secondary">
         {`The table runs as ${marks.length} ${marks.length === 1 ? "test" : "tests"}, one for each mark, each named by its mark and the grade it wants. `}
         {missed.length === 0
-          ? "Every wrong version fails at least one case: the table holds a mark on each side of each boundary that matters."
+          ? "Every wrong version fails at least one case: the table holds a mark where each wrong version differs from the right one."
           : `It misses ${missed.map((v) => `"${NAMES[v]}"`).join(" and ")}: every case in it passes on ${missed.length === 1 ? "that version" : "those versions"} too, so add the marks where ${missed.length === 1 ? "it differs" : "they differ"} from the right one.`}
       </p>
     </div>

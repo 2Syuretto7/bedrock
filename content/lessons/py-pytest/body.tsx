@@ -159,10 +159,10 @@ FAILED test_average.py::test_half - assert 1 == 1.5
 
       <h2 className="text-h4">Write tests</h2>
       <p>
-        A test is worth writing only if it can fail. In the next questions Bedrock runs your tests twice over: once with
-        the right function, where every test must pass, and once each with a few wrong ones, where some test of yours
-        must fail. Choose inputs a bug would get wrong: an edge, such as an empty list or a value on a boundary, and a
-        case that is not the easiest one.
+        A test is worth writing only if it can fail. In the next questions Bedrock runs your tests once on the right
+        function, where every test must pass, and then once on each of a few wrong ones, where some test of yours must
+        fail. Choose inputs a bug would get wrong: an edge, such as an empty list or a value on a boundary, and a case
+        that is not the easiest one.
       </p>
       <Slot id="pt-write" />
       <p>

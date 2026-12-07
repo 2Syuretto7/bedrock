@@ -51,9 +51,9 @@ export const lesson = defineLesson({
   ],
   tries: [
     {
-      id: "td-try-ordinal",
-      fileName: "test_ordinal.py",
-      code: 'def ordinal(n):\n    return str(n)\n\n\ndef test_first():\n    assert ordinal(1) == "1st"\n\n\ndef test_second():\n    assert ordinal(2) == "2nd"\n\n\ndef test_third():\n    assert ordinal(3) == "3rd"\n\n\ndef test_fourth():\n    assert ordinal(4) == "4th"\n',
+      id: "td-try-shout",
+      fileName: "test_shout.py",
+      code: 'def shout(text):\n    return text\n\n\ndef test_word():\n    assert shout("hi") == "HI!"\n\n\ndef test_two_words():\n    assert shout("go now") == "GO NOW!"\n\n\ndef test_empty():\n    assert shout("") == ""\n\n\ndef test_already_shouting():\n    assert shout("stop!") == "STOP!"\n',
     },
   ],
 });

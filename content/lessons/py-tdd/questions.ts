@@ -267,8 +267,8 @@ def test_punctuation():
 `,
     hints: [
       "Make the first test pass with the least code, then the next.",
-      "split() with no argument splits on any run of spaces and drops spaces at the ends.",
-      "Keep a character if c.isalnum() is True or it is a space.",
+      "Which characters does each test keep, and which does it drop?",
+      "How can a run of spaces, or spaces at the ends, turn into exactly one hyphen between words?",
     ],
   }),
 
@@ -351,14 +351,14 @@ def test_punctuation():
     mode: "fluency",
     difficulty: 0.5,
     seconds: 45,
-    slot: "td-mutants",
+    slot: "td-write",
     prompt:
       "Four mutants of `age >= 18`, for whole-number ages: 1 is `age > 18`, 2 is `age > 17`, 3 is `age >= 17`, and 4 is `age != 18`. Which one is equivalent, so that no test can catch it?",
     question: { kind: "number" },
     key: { kind: "number", value: 2 },
     wrong: ["1", "3", "4"],
     explanation:
-      "For whole numbers, age > 17 holds for exactly the ages 18, 19, 20 and so on, as age >= 18 does, so mutant 2 changes nothing. The others differ at 18, at 17, and almost everywhere.",
+      "For whole numbers, age > 17 holds for exactly the ages 18, 19, 20 and so on, as age >= 18 does, so mutant 2 changes nothing. The others differ at 18, at 17, and at every age up to 18.",
     hints: ["For whole numbers, which ages make age > 17 True?"],
     check:
       "[k for k, m in enumerate([lambda a: a > 18, lambda a: a > 17, lambda a: a >= 17, lambda a: a != 18], 1) if all(m(a) == (a >= 18) for a in range(0, 130))][0]",
@@ -443,7 +443,6 @@ def test_can_vote(age, citizen, want):
     return age >= 18`,
           },
         ],
-        4,
       ),
     },
     solution: `import pytest
@@ -554,7 +553,7 @@ def test_on_high():
 `,
     hints: [
       "Write one test for a value inside the range, one below it and one above it, and run them: all red.",
-      "Then make them pass: min(x, high) caps x from above, and max(low, ...) from below.",
+      "Then make them pass: deal with a value above the range, then one below it.",
       "Is high itself allowed? Test the value on each end.",
     ],
   }),

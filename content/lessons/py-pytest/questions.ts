@@ -56,7 +56,8 @@ export const questions = [
     difficulty: -2,
     seconds: 25,
     slot: "pt-find",
-    prompt: "In `test_prices.py`, which name makes pytest run a function as a test?",
+    prompt:
+      "A function in `test_prices.py` checks the discount. What must it be called for pytest to run it as a test?",
     question: { kind: "word" },
     key: { kind: "word", expected: "test_discount" },
     wrong: ["discount_test", "check_discount", "tst_discount"],
@@ -209,7 +210,7 @@ export const questions = [
     difficulty: 0.5,
     slot: "pt-write",
     prompt:
-      '`initials(name)` returns the first letter of every word of a name, each a capital, however many words there are and however many spaces between them: `initials("ada lovelace")` is `"AL"`. Write at least three tests for it below it, each a function whose name starts with `test_` and holds an assert. Run tests runs them with pytest on the right `initials`, where all must pass, and on three wrong ones, each of which one of your tests must fail.',
+      '`initials(name)` returns the first letter of every word of a name, each a capital, however many words there are and however many spaces between them: `initials("ada lovelace")` is `"AL"`. Below it, write at least three tests, each a function whose name starts with `test_` and holds an assert. Run tests runs them with pytest on the right `initials`, where all must pass, and on three wrong ones, each of which one of your tests must fail.',
     question: {
       kind: "code",
       fileName: "test_initials.py",
@@ -303,13 +304,13 @@ def test_extra_spaces():
     return max(x, low)`,
           },
           {
-            why: "moves x on the top edge",
+            why: "gives high for x equal to low",
             code: `def clamp(x, low, high):
+    if low < x < high:
+        return x
     if x < low:
         return low
-    if x >= high:
-        return high - 1
-    return x`,
+    return high`,
           },
         ],
       ),
@@ -336,6 +337,10 @@ def test_inside():
 
 def test_on_the_top_edge():
     assert clamp(10, 0, 10) == 10
+
+
+def test_on_the_bottom_edge():
+    assert clamp(0, 0, 10) == 0
 `,
     hints: [
       "Test an x below the range, one above it and one inside.",
@@ -458,7 +463,7 @@ def test_on_the_top_edge():
     difficulty: 0.5,
     slot: "pt-fix",
     prompt:
-      "Press Run and read pytest's report: one test fails. `total(xs)` should add up every number in the list. Fix `total` so that all three tests pass, and leave the tests as they are.",
+      "Press Run and read pytest's report: two tests fail. `total(xs)` should add up every number in the list. Fix `total` so that all three tests pass, and leave the tests as they are.",
     question: {
       kind: "code",
       fileName: "test_total.py",

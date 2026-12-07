@@ -17,16 +17,17 @@ export default function Body() {
       <h2 className="text-h4">Red, green, refactor</h2>
       <Definition term="Tests first">
         <p>
-          Work in small cycles of three steps. <strong>Red:</strong> write one test for the next thing the code should
-          do, and run it: it fails, and for the reason you expect. <strong>Green:</strong> write the least code that
-          makes it pass, with every earlier test still passing. <strong>Refactor:</strong> tidy the code, its names and
-          its repeats, running the tests after each change, so they stay green. Then the next test.
+          Work in small cycles of three steps. <strong className="font-medium">Red:</strong> write one test for the next
+          thing the code should do, and run it: it fails, and for the reason you expect.{" "}
+          <strong className="font-medium">Green:</strong> write the least code that makes it pass, with every earlier
+          test still passing. <strong className="font-medium">Refactor:</strong> tidy the code, its names and its
+          repeats, running the tests after each change, so they stay green. Then the next test.
         </p>
       </Definition>
       <Example name="Building plural, a test at a time">
         <p>
           Red: <Code>assert plural(&quot;cat&quot;, 1) == &quot;1 cat&quot;</Code> fails with <Code>NameError</Code>, as
-          there is no <Code>plural</Code> yet. Green: the least code that passes is{" "}
+          there is no <Code>plural</Code> yet. Green: a line that passes is{" "}
           <Code>
             return f&quot;{"{n}"} {"{word}"}&quot;
           </Code>
@@ -37,7 +38,7 @@ export default function Body() {
         <CodeBlock label="test_plural.py">{`def plural(word, n):
     if n == 1:
         return f"1 {word}"
-    if word[-1] in "sx":
+    if word.endswith("x"):
         return f"{n} {word}es"
     return f"{n} {word}s"
 
@@ -73,10 +74,11 @@ def test_box():
           case it is needed; it goes untested.
         </p>
       </Gap>
-      <TryIt id="td-try-ordinal">
+      <TryIt id="td-try-shout">
         <p>
           Run it: four tests, all red. Make them pass one at a time, with the least code each time and the earlier ones
-          kept green. Then add a test that 11 is <Code>11th</Code>, see it fail, and make it pass too.
+          kept green. Then add a test that spaces at the ends go, so <Code>shout(&quot; hi &quot;)</Code> is{" "}
+          <Code>&quot;HI!&quot;</Code>, see it fail, and make it pass too.
         </p>
       </TryIt>
       <Slot id="td-green" />
@@ -105,28 +107,29 @@ def test_box():
       <p>
         2024 and 2023 together catch only the mutant that made <Code>or</Code> into <Code>and</Code>: neither is a
         century, and 2023 is a year that every version calls ordinary. Three years catch all five. 1900 catches the rule
-        without centuries and the one with <Code>!=</Code>; 2000 catches the rule without the 400 years, and the{" "}
-        <Code>and</Code> one too; and 2002, even but not divisible by 4, catches the rule that checks for 2.
+        without centuries and the one with <Code>!=</Code>; 2000 catches the rule without the 400 years, the{" "}
+        <Code>and</Code> one and the <Code>!=</Code> one too; and 2002, even but not divisible by 4, catches the rule
+        that checks for 2.
       </p>
       <Slot id="td-mutants" />
       <Principle name="Some mutants cannot be caught">
         <p>
-          A change that alters nothing the code does is an equivalent mutant: <Code>age &gt; 17</Code> for{" "}
-          <Code>age &gt;= 18</Code> when ages are whole numbers, or <Code>x + x</Code> for <Code>x * 2</Code>. Every
-          test passes on it, and rightly, since there is no bug to catch. Before writing a test for a survivor, check
-          that some input makes the two differ.
+          A change that alters nothing the code does is an equivalent mutant: <Code>n &lt; 10</Code> for{" "}
+          <Code>n &lt;= 9</Code> when n is a whole number, or <Code>x + x</Code> for <Code>x * 2</Code>. Every test
+          passes on it, and rightly, since there is no bug to catch. Before writing a test for a survivor, check that
+          some input makes the two differ.
         </p>
       </Principle>
       <Check>
         <p>
-          <Code>clamp(x)</Code> returns <Code>min(max(x, 0), 10)</Code>. Its tests check <Code>clamp(-5) == 0</Code> and{" "}
-          <Code>clamp(4) == 4</Code>. Does the mutant <Code>min(max(x, 0), 100)</Code> survive, and what test would
-          catch it?
+          <Code>delivery(km)</Code> charges 5 rupees a kilometre, never more than 50: <Code>min(5 * km, 50)</Code>. Its
+          tests check <Code>delivery(0) == 0</Code> and <Code>delivery(2) == 10</Code>. Does the mutant{" "}
+          <Code>min(5 * km, 500)</Code> survive, and what test would catch it?
         </p>
         <Answer>
           <p>
-            It survives: both tests get the same answer from it. Any test above 10 catches it, such as{" "}
-            <Code>clamp(50) == 10</Code>, where the mutant gives 50.
+            It survives: both tests get the same answer from it. Any distance over 10 kilometres catches it, such as{" "}
+            <Code>delivery(20) == 50</Code>, where the mutant gives 100.
           </p>
         </Answer>
       </Check>
@@ -134,12 +137,13 @@ def test_box():
 
       <Next>
         <p>
-          <strong>The command line and Git.</strong> Python 9 runs pytest from a real terminal on a whole folder of test
-          files, and keeps the code and its tests together in Git, where every change is tested before it is kept.
+          <strong className="font-medium">The command line and Git.</strong> Python 9 runs pytest from a real terminal
+          on a whole folder of test files, and keeps the code and its tests together in Git.
         </p>
         <p>
-          <strong>The mini-capstone.</strong> Python 8 closes with a program written tests first: its tests come before
-          its code, and they must catch the planted bugs.
+          <strong className="font-medium">The mini-capstone.</strong> Python 8 closes with four files of tests, written
+          unaided, that must pass on the right code and catch the bugs planted in it; in the last, the tests come first
+          and the code after.
         </p>
       </Next>
     </>

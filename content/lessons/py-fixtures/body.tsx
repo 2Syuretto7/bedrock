@@ -176,12 +176,13 @@ def test_greet(capsys):
 
       <Next>
         <p>
-          <strong>Tests first.</strong> With fixtures for what a test starts with and parametrize for its cases, a test
-          can be written before the code it tests. Doing that, a step at a time, is the next lesson.
+          <strong className="font-medium">Tests first.</strong> With fixtures for what a test starts with and
+          parametrize for its cases, a test can be written before the code it tests. Doing that, a step at a time, is
+          the next lesson.
         </p>
         <p>
-          <strong>Planted bugs.</strong> How good are a file&rsquo;s tests? Plant a bug in the code and see whether any
-          test fails. The same lesson turns that into a habit.
+          <strong className="font-medium">Planted bugs.</strong> How good are a file&rsquo;s tests? Plant a bug in the
+          code and see whether any test fails. The same lesson turns that into a habit.
         </p>
       </Next>
     </>

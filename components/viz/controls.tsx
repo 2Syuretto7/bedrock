@@ -227,7 +227,15 @@ export function CodeLines({
 }
 
 /** What a program has printed so far, as the output pane shows it. */
-export function Printed({ text, label = "Output" }: { text: string; label?: string }) {
+export function Printed({
+  text,
+  label = "Output",
+  empty = "Nothing yet",
+}: {
+  text: string;
+  label?: string;
+  empty?: string;
+}) {
   return (
     <div className="flex flex-col gap-2">
       <Label>{label}</Label>
@@ -237,7 +245,7 @@ export function Printed({ text, label = "Output" }: { text: string; label?: stri
         aria-live="polite"
         className="dark min-h-12 overflow-x-auto border border-hairline bg-code-bg px-4 py-3 font-mono text-log text-code-ink"
       >
-        {text || <span className="text-ink-faint">Nothing yet</span>}
+        {text || <span className="text-ink-faint">{empty}</span>}
       </pre>
     </div>
   );

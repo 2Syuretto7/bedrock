@@ -60,6 +60,7 @@ export function PytestReport() {
       </Readout>
       <Printed
         label="The E lines of each failure"
+        empty="No failures, so no E lines."
         text={report.failures
           .map((f) => [`${f.name}:`, ...f.lines.map((line) => `E       ${line}`)].join("\n"))
           .join("\n\n")}

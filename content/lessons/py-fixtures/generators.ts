@@ -271,7 +271,9 @@ const templates: Generator[] = [
             String(ts.length),
             String(passed + 1),
             String(passed - 1),
-          ]),
+            String(passed + 2),
+            String(ts.length + 1),
+          ]).filter((w) => Number(w) >= 0),
         };
       }
     },

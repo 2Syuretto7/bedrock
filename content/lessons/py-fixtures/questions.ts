@@ -613,7 +613,7 @@ def test_empty(inbox):
     difficulty: 0.5,
     slot: "fx-write",
     prompt:
-      "`count_lines(path)` gives how many lines of a text file have something on them besides spaces. Write at least three tests, each writing a small file into `tmp_path` and checking what `count_lines` gives for it. Run tests runs your file with pytest on the right `count_lines` and on three wrong ones, each of which one of your tests must fail.",
+      "`count_lines(path)` gives how many lines of a text file have something on them besides spaces, including a last line that has no newline. Write at least three tests, each writing a small file into `tmp_path` and checking what `count_lines` gives for it. Run tests runs your file with pytest on the right `count_lines` and on three wrong ones, each of which one of your tests must fail.",
     question: {
       kind: "code",
       fileName: "test_count_lines.py",
@@ -676,8 +676,8 @@ def test_spaces_only(tmp_path):
     assert count_lines(tmp_path / "c.txt") == 1
 `,
     hints: [
-      "Each wrong version gets one kind of file wrong: which kinds does the description hint at?",
-      "Try a file with a blank line, one whose last line has no newline, and one with a line of spaces.",
+      "Each wrong version gets one kind of file wrong: which kinds does the description name?",
+      "Which kinds of line should not be counted, and which must be?",
     ],
   }),
   written({
