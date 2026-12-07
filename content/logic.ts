@@ -195,3 +195,64 @@ export const power = (base: number, n: number) =>
     .split("")
     .map((d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(d)])
     .join("")}`;
+
+/** Pairs of statements, each with its negation, for questions that write English with letters. */
+export const STATEMENTS = [
+  {
+    p: "the train is late",
+    notP: "the train is not late",
+    q: "Arnav takes the bus",
+    notQ: "Arnav does not take the bus",
+  },
+  { p: "it rains", notP: "it does not rain", q: "the match is played", notQ: "the match is not played" },
+  {
+    p: "the number is even",
+    notP: "the number is not even",
+    q: "the number is a square",
+    notQ: "the number is not a square",
+  },
+  {
+    p: "the file exists",
+    notP: "the file does not exist",
+    q: "the program stops",
+    notQ: "the program does not stop",
+  },
+  { p: "the light is on", notP: "the light is off", q: "the door is open", notQ: "the door is closed" },
+  {
+    p: "the battery is charged",
+    notP: "the battery is not charged",
+    q: "the phone turns on",
+    notQ: "the phone does not turn on",
+  },
+  {
+    p: "the tests pass",
+    notP: "the tests do not pass",
+    q: "the code is merged",
+    notQ: "the code is not merged",
+  },
+  {
+    p: "Riya plays chess",
+    notP: "Riya does not play chess",
+    q: "Kabir plays chess",
+    notQ: "Kabir does not play chess",
+  },
+];
+export type Statements = (typeof STATEMENTS)[number];
+
+/** A sentence with a capital letter at its start. */
+export const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+/** Letters for a shape's A, B and C, chosen once so that several shapes share them. */
+export function letterMap(rng: Rng, names: string[]): Record<string, string> {
+  const pool = rng.shuffle([...names]);
+  return { A: pool[0], B: pool[1 % pool.length], C: pool[2 % pool.length] };
+}
+
+/** A shape with its A, B and C replaced by the given letters. */
+export const put = (shape: string, map: Record<string, string>) => shape.replace(/[ABC]/g, (k) => map[k]);
+
+/** A literal's negation, without a double not: P becomes ~P, and ~P becomes P. */
+export const negate = (literal: string) => (literal.startsWith("~") ? literal.slice(1) : `~${literal}`);
+
+/** Whole-number divisibility, for questions on conditionals about numbers. */
+export const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));

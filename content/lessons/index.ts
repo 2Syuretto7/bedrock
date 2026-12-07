@@ -93,6 +93,7 @@ import { lesson as pyCli } from "./py-cli/lesson";
 import { lesson as pyGit } from "./py-git/lesson";
 import { lesson as pyBranches } from "./py-branches/lesson";
 import { lesson as logStatements } from "./log-statements/lesson";
+import { lesson as logConditionals } from "./log-conditionals/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -183,6 +184,7 @@ const ALL: LessonSpec[] = [
   pyGit,
   pyBranches,
   logStatements,
+  logConditionals,
   meanOfAList,
 ];
 
