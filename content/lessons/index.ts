@@ -86,6 +86,7 @@ import { lesson as cntProduct } from "./cnt-product/lesson";
 import { lesson as cntArrange } from "./cnt-arrange/lesson";
 import { lesson as cntChoose } from "./cnt-choose/lesson";
 import { lesson as probChance } from "./prob-chance/lesson";
+import { lesson as probConditional } from "./prob-conditional/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -169,6 +170,7 @@ const ALL: LessonSpec[] = [
   cntArrange,
   cntChoose,
   probChance,
+  probConditional,
   meanOfAList,
 ];
 

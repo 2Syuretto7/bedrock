@@ -85,6 +85,7 @@ import CntProduct from "./cnt-product/body";
 import CntArrange from "./cnt-arrange/body";
 import CntChoose from "./cnt-choose/body";
 import ProbChance from "./prob-chance/body";
+import ProbConditional from "./prob-conditional/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -169,4 +170,5 @@ export const BODIES: Record<string, ComponentType> = {
   "cnt-arrange": CntArrange,
   "cnt-choose": CntChoose,
   "prob-chance": ProbChance,
+  "prob-conditional": ProbConditional,
 };
