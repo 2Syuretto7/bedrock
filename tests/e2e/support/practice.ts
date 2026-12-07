@@ -65,6 +65,7 @@ const LANES: Record<string, Record<string, string>> = {
   tutor: { mobile: "num-estimation", tablet: "py-arithmetic", desktop: "py-variables" },
   workbench: { mobile: "py-text", tablet: "py-errors", desktop: "py-programs" },
   proof: { mobile: "num-ratios", tablet: "num-percentages", desktop: "num-fraction-arithmetic" },
+  logic: { mobile: "log-deduction", tablet: "log-validity", desktop: "log-statements" },
 };
 
 export function laneFor(kind: keyof typeof LANES, info: TestInfo): string {
@@ -289,7 +290,13 @@ export const isFitchServed = (s: Served) => s.item.question.kind === "fitch";
 /**
  * Writes a Fitch proof in the proof editor and presses Check: the model
  * proof when right, and otherwise the premises with the goal claimed by
- * reiteration, which the checker rejects.
+ * reiteration, which the checker rejects. It writes as a learner would,
+ * with the editor's buttons: Add line for the next line at the same depth,
+ * Open subproof for an assumption, and Close subproof to step out, then Open
+ * subproof again for a second subproof beside the first. Opening or closing
+ * on a line with nothing on it yet moves that line, so the blank line the
+ * editor opens with becomes the first assumption when the proof starts with
+ * one.
  */
 export async function writeProof(page: Page, s: Served, right: boolean) {
   const q = question(page, s);
@@ -299,21 +306,42 @@ export async function writeProof(page: Page, s: Served, right: boolean) {
   const lines = right
     ? model
     : [...model.filter((l) => l.rule === "PR"), { depth: 0, formula: goal, rule: "R", cites: "1" }];
-  // The editor opens with the premises and a blank line; write the rest from there.
   const premises = s.item.question.premises.length;
+  const press = (name: string) => q.getByRole("button", { name, exact: true }).click();
+  // The editor opens with the premises and a blank line, unless that line was taken away.
+  let blank = (await q.getByLabel(`Line ${premises + 1} sentence`).count()) > 0;
+  let depth = 0;
   for (const [i, line] of lines.entries()) {
     if (i < premises) continue;
-    const n = i + 1;
-    if (!(await q.getByLabel(`Line ${n} sentence`).count())) {
-      const last = lines[i - 1];
-      const button =
-        line.depth > last.depth ? "Open subproof" : line.depth < last.depth ? "Close subproof" : "Add line";
-      await q.getByRole("button", { name: button, exact: true }).click();
+    if (line.rule === "AS") {
+      if (line.depth <= depth) {
+        // A subproof beside the one just written: step out of it first.
+        while (depth >= line.depth) {
+          await press("Close subproof");
+          depth--;
+        }
+        blank = true;
+      }
+      while (depth < line.depth) {
+        await press("Open subproof");
+        depth++;
+      }
+    } else {
+      if (!blank && line.depth === depth) await press("Add line");
+      while (depth > line.depth) {
+        await press("Close subproof");
+        depth--;
+      }
     }
+    blank = false;
+    const n = i + 1;
+    await expect(q.getByLabel(`Line ${n} sentence`)).toHaveValue("");
+    await expect(q.getByLabel(`Line ${n + 1} sentence`)).toHaveCount(0);
     await q.getByLabel(`Line ${n} sentence`).fill(line.formula);
     await q.getByLabel(`Line ${n} rule`).selectOption(line.rule);
     await q.getByLabel(`Line ${n} cites`).fill(line.cites);
   }
+  await expect(q.getByLabel(`Line ${lines.length + 1} sentence`)).toHaveCount(0);
   await q.getByRole("button", { name: "Check", exact: true }).click();
   await expect(q.getByTestId("result")).toContainText(right ? "Correct" : "Not yet");
 }

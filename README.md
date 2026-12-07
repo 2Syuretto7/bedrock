@@ -108,7 +108,8 @@ Chrome.
 - A logic question is one of Axiom's, brought over with Maths 9 (`engine/assess/logic/`): a truth
   table's column filled in row by row, an argument judged valid or shown invalid by a row, or a
   Fitch-style proof written line by line in the proof editor and checked rule by rule, so any correct
-  proof is right. Each is marked on the server, and `tests/unit/logic.test.ts` checks the checkers.
+  proof is right. Each is marked on the server, `tests/unit/logic.test.ts` checks the checkers, and
+  `tests/e2e/logic.spec.ts` answers each kind in a lesson, wrong and then right.
 - A question on the command line may show a terminal session, checked by running it in real bash
   and Git (`shell()` in `content/make.ts`), or a program run with a command line, which sets
   `sys.argv`.

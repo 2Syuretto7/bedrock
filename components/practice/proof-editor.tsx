@@ -27,11 +27,21 @@ export function ProofEditor({
 }) {
   const base = useId();
   const allowed = new Set<Rule>(rules ?? [...BASIC_RULES, ...DERIVED_RULES]);
-  const lastDepth = lines.at(-1)?.depth ?? 0;
+  const last = lines.at(-1);
+  const lastDepth = last?.depth ?? 0;
+  /**
+   * The last line, when nothing is written on it yet. Opening or closing a
+   * subproof then moves that line in or out rather than leave it blank above
+   * a new one, so a proof that starts with an assumption starts on the line
+   * the editor opens with, and no line numbers need changing afterwards.
+   */
+  const lastBlank =
+    last !== undefined && !last.formula.trim() && !last.cites.trim() && (last.rule === "" || last.rule === "AS");
 
   const update = (i: number, patch: Partial<ProofLine>) =>
     onChange(lines.map((l, j) => (j === i ? { ...l, ...patch } : l)));
   const add = (line: ProofLine) => onChange([...lines, line]);
+  const place = (line: ProofLine) => (lastBlank ? onChange([...lines.slice(0, -1), line]) : add(line));
   const whole = issues.filter((x) => x.line === 0);
 
   return (
@@ -138,12 +148,12 @@ export function ProofEditor({
       {readOnly ? null : (
         <div className="flex flex-wrap gap-2">
           <ToolButton onClick={() => add({ depth: lastDepth, formula: "", rule: "", cites: "" })}>Add line</ToolButton>
-          <ToolButton onClick={() => add({ depth: lastDepth + 1, formula: "", rule: "AS", cites: "" })}>
+          <ToolButton onClick={() => place({ depth: lastDepth + 1, formula: "", rule: "AS", cites: "" })}>
             Open subproof
           </ToolButton>
           <ToolButton
             disabled={lastDepth === 0}
-            onClick={() => add({ depth: Math.max(0, lastDepth - 1), formula: "", rule: "", cites: "" })}
+            onClick={() => place({ depth: Math.max(0, lastDepth - 1), formula: "", rule: "", cites: "" })}
           >
             Close subproof
           </ToolButton>
