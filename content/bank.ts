@@ -161,6 +161,8 @@ import { questions as pyFixturesQuestions } from "./lessons/py-fixtures/question
 import { generators as pyFixturesGenerators } from "./lessons/py-fixtures/generators";
 import { questions as pyTddQuestions } from "./lessons/py-tdd/questions";
 import { generators as pyTddGenerators } from "./lessons/py-tdd/generators";
+import { questions as cntProductQuestions } from "./lessons/cnt-product/questions";
+import { generators as cntProductGenerators } from "./lessons/cnt-product/generators";
 
 /** Each lesson's bank, by lesson id, written questions first. */
 export const BANKS: Record<string, BankTemplate[]> = {
@@ -242,6 +244,7 @@ export const BANKS: Record<string, BankTemplate[]> = {
   "py-parametrize": [...pyParametrizeQuestions, ...pyParametrizeGenerators],
   "py-fixtures": [...pyFixturesQuestions, ...pyFixturesGenerators],
   "py-tdd": [...pyTddQuestions, ...pyTddGenerators],
+  "cnt-product": [...cntProductQuestions, ...cntProductGenerators],
 };
 
 export const BANK: BankTemplate[] = Object.values(BANKS).flat();
