@@ -89,6 +89,7 @@ import ProbConditional from "./prob-conditional/body";
 import PyShell from "./py-shell/body";
 import PyPipes from "./py-pipes/body";
 import PyCli from "./py-cli/body";
+import PyGit from "./py-git/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -177,4 +178,5 @@ export const BODIES: Record<string, ComponentType> = {
   "py-shell": PyShell,
   "py-pipes": PyPipes,
   "py-cli": PyCli,
+  "py-git": PyGit,
 };

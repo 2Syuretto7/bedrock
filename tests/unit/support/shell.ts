@@ -1,6 +1,6 @@
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
 
 /**
@@ -65,4 +65,40 @@ export function runShell(script: string): ShellResult {
   } finally {
     rmSync(home, { recursive: true, force: true });
   }
+}
+
+/** Runs one session as runShell does, without waiting on it. */
+function runShellAsync(script: string): Promise<ShellResult> {
+  const home = mkdtempSync(join(tmpdir(), "bedrock-shell-"));
+  const work = join(home, "work");
+  spawnSync("mkdir", ["-p", work]);
+  return new Promise((resolve) => {
+    const child = spawn("bash", ["--noprofile", "--norc", "-c", script], {
+      cwd: work,
+      env: shellEnv(home),
+      timeout: 10_000,
+    });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.setEncoding("utf8").on("data", (d: string) => (stdout += d));
+    child.stderr.setEncoding("utf8").on("data", (d: string) => (stderr += d));
+    child.on("close", (status) => {
+      rmSync(home, { recursive: true, force: true });
+      resolve({ stdout, stderr, status });
+    });
+  });
+}
+
+/** Runs many sessions, several at once, each in a fresh, empty folder; results come back in order. */
+export async function runShells(scripts: string[]): Promise<ShellResult[]> {
+  const results: ShellResult[] = new Array(scripts.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < scripts.length) {
+      const i = next++;
+      results[i] = await runShellAsync(scripts[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, availableParallelism()) }, worker));
+  return results;
 }

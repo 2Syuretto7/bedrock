@@ -49,6 +49,7 @@ export const FrameStepper = dynamic(() => import("./frame-stepper").then((m) => 
 export const FunctionMachines = dynamic(() => import("./function-machines").then((m) => m.FunctionMachines));
 export const FunctionPlot = dynamic(() => import("./function-plot").then((m) => m.FunctionPlot));
 export const GeometricTerms = dynamic(() => import("./geometric-terms").then((m) => m.GeometricTerms));
+export const GitStages = dynamic(() => import("./git-stages").then((m) => m.GitStages));
 export const GraphTransformer = dynamic(() => import("./graph-transformer").then((m) => m.GraphTransformer));
 export const GridReader = dynamic(() => import("./grid-reader").then((m) => m.GridReader));
 export const HalvingSearch = dynamic(() => import("./halving-search").then((m) => m.HalvingSearch));

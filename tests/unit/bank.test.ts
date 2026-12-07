@@ -21,7 +21,7 @@ import {
 import { seeded } from "@/engine/review/random";
 import { pytestValue } from "./support/pytest";
 import { hasPython, runPythonInParallel, type PythonJob, type PythonResult } from "./support/python";
-import { hasBash, hasGit, runShell } from "./support/shell";
+import { hasBash, hasGit, runShells, type ShellResult } from "./support/shell";
 
 /**
  * The bank checks, as Axiom's item checks: every question, written or
@@ -462,9 +462,11 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
   for (const { template, items } of made) items.forEach((item, index) => add(template, item, index));
 
   let results: PythonResult[] = [];
+  let sessions: ShellResult[] = [];
   // Run every check before the tests read them, in a few processes at once.
   beforeAll(async () => {
     if (checks.length > 0 && hasPython) results = await runPythonInParallel(checks.map((check) => check.job));
+    if (shellChecks.length > 0 && hasBash && hasGit) sessions = await runShells(shellChecks.map((c) => c.script));
   }, 300_000);
 
   it("has Python to run with, and checks nearly every generated answer", () => {
@@ -476,8 +478,8 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
     if (shellChecks.length === 0) return;
     expect(hasBash && hasGit, "bash and git are needed to check shell questions").toBe(true);
     const wrong: string[] = [];
-    for (const { id, script, item } of shellChecks) {
-      const { stdout, stderr } = runShell(script);
+    for (const [index, { id, script, item }] of shellChecks.entries()) {
+      const { stdout, stderr } = sessions[index];
       try {
         const printed = normaliseOutput(stdout);
         const q = item.question;
