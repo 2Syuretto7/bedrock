@@ -83,6 +83,7 @@ import PyFixtures from "./py-fixtures/body";
 import PyTdd from "./py-tdd/body";
 import CntProduct from "./cnt-product/body";
 import CntArrange from "./cnt-arrange/body";
+import CntChoose from "./cnt-choose/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -165,4 +166,5 @@ export const BODIES: Record<string, ComponentType> = {
   "py-tdd": PyTdd,
   "cnt-product": CntProduct,
   "cnt-arrange": CntArrange,
+  "cnt-choose": CntChoose,
 };
