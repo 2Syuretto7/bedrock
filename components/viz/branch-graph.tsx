@@ -65,7 +65,10 @@ export function BranchGraph() {
               <span className="text-ink-faint">No commits yet</span>
             ) : (
               commits.map((c) => (
-                <span key={c.id} className={`block ${labels(c.id).includes("HEAD") ? "bg-active-fill text-active-ink" : ""}`}>
+                <span
+                  key={c.id}
+                  className={`block ${labels(c.id).includes("HEAD") ? "bg-active-fill text-active-ink" : ""}`}
+                >
                   {`${short(c.id)} ${c.message}`}
                   {labels(c.id) ? `  (${labels(c.id)})` : ""}
                   {"\n"}

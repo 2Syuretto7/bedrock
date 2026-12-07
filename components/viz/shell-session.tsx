@@ -82,7 +82,11 @@ export function ShellSession() {
       </div>
       <Readout className="flex flex-col gap-1">
         <Reading label="Working directory">{now.cwd}</Reading>
-        <Reading label="Printed">{now.printed === "" ? "nothing" : `${now.printed.split("\n").length - 1} line${now.printed.split("\n").length - 1 === 1 ? "" : "s"}`}</Reading>
+        <Reading label="Printed">
+          {now.printed === ""
+            ? "nothing"
+            : `${now.printed.split("\n").length - 1} line${now.printed.split("\n").length - 1 === 1 ? "" : "s"}`}
+        </Reading>
       </Readout>
       <p aria-live="polite" className="text-small text-ink-secondary">
         {describe(now.command)}

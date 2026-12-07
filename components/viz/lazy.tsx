@@ -37,6 +37,7 @@ export const DefaultList = dynamic(() => import("./default-list").then((m) => m.
 export const DiceGiven = dynamic(() => import("./dice-grid").then((m) => m.DiceGiven));
 export const DiceUnion = dynamic(() => import("./dice-grid").then((m) => m.DiceUnion));
 export const DivisionPosts = dynamic(() => import("./division-posts").then((m) => m.DivisionPosts));
+export const EquivalenceChecker = dynamic(() => import("./equivalence-checker").then((m) => m.EquivalenceChecker));
 export const ErrorTravel = dynamic(() => import("./error-travel").then((m) => m.ErrorTravel));
 export const ExpandGrid = dynamic(() => import("./expand-grid").then((m) => m.ExpandGrid));
 export const ExponentialExplorer = dynamic(() => import("./exponential-explorer").then((m) => m.ExponentialExplorer));
@@ -83,7 +84,9 @@ export const PowerLadder = dynamic(() => import("./power-ladder").then((m) => m.
 export const PrimeSieve = dynamic(() => import("./prime-sieve").then((m) => m.PrimeSieve));
 export const PrintProbe = dynamic(() => import("./print-probe").then((m) => m.PrintProbe));
 export const ProgramStepper = dynamic(() => import("./program-stepper").then((m) => m.ProgramStepper));
+export const ProofStepper = dynamic(() => import("./proof-stepper").then((m) => m.ProofStepper));
 export const PytestReport = dynamic(() => import("./pytest-report").then((m) => m.PytestReport));
+export const QuantifierGrid = dynamic(() => import("./quantifier-grid").then((m) => m.QuantifierGrid));
 export const RangeExplorer = dynamic(() => import("./range-explorer").then((m) => m.RangeExplorer));
 export const RatioSplitter = dynamic(() => import("./ratio-splitter").then((m) => m.RatioSplitter));
 export const ReturnTracer = dynamic(() => import("./return-tracer").then((m) => m.ReturnTracer));
@@ -99,7 +102,9 @@ export const StringSlicer = dynamic(() => import("./string-slicer").then((m) => 
 export const TermPlot = dynamic(() => import("./term-plot").then((m) => m.TermPlot));
 export const TextOrNumber = dynamic(() => import("./text-or-number").then((m) => m.TextOrNumber));
 export const TracebackReader = dynamic(() => import("./traceback-reader").then((m) => m.TracebackReader));
+export const TruthTableBuilder = dynamic(() => import("./truth-table-builder").then((m) => m.TruthTableBuilder));
 export const Truthiness = dynamic(() => import("./truthiness").then((m) => m.Truthiness));
 export const TryFlow = dynamic(() => import("./try-flow").then((m) => m.TryFlow));
 export const UnitCircle = dynamic(() => import("./unit-circle").then((m) => m.UnitCircle));
+export const ValidityTable = dynamic(() => import("./validity-table").then((m) => m.ValidityTable));
 export const WordCounter = dynamic(() => import("./word-counter").then((m) => m.WordCounter));

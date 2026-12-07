@@ -181,6 +181,8 @@ import { questions as pyGitQuestions } from "./lessons/py-git/questions";
 import { generators as pyGitGenerators } from "./lessons/py-git/generators";
 import { questions as pyBranchesQuestions } from "./lessons/py-branches/questions";
 import { generators as pyBranchesGenerators } from "./lessons/py-branches/generators";
+import { questions as logStatementsQuestions } from "./lessons/log-statements/questions";
+import { generators as logStatementsGenerators } from "./lessons/log-statements/generators";
 
 /** Each lesson's bank, by lesson id, written questions first. */
 export const BANKS: Record<string, BankTemplate[]> = {
@@ -272,6 +274,7 @@ export const BANKS: Record<string, BankTemplate[]> = {
   "py-cli": [...pyCliQuestions, ...pyCliGenerators],
   "py-git": [...pyGitQuestions, ...pyGitGenerators],
   "py-branches": [...pyBranchesQuestions, ...pyBranchesGenerators],
+  "log-statements": [...logStatementsQuestions, ...logStatementsGenerators],
 };
 
 export const BANK: BankTemplate[] = Object.values(BANKS).flat();

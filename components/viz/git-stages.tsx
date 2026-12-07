@@ -88,7 +88,8 @@ export function GitStages() {
 
 /** What the line just run did, in words. */
 function describe(command: string, id: string | undefined): string {
-  if (command.startsWith("git init")) return "git init makes the folder a repository: Git starts keeping its history in a hidden folder, .git, inside it.";
+  if (command.startsWith("git init"))
+    return "git init makes the folder a repository: Git starts keeping its history in a hidden folder, .git, inside it.";
   if (command.startsWith("echo") || command.startsWith("cat"))
     return command.startsWith("cat")
       ? "cat prints the file as it is in the folder."
@@ -99,7 +100,8 @@ function describe(command: string, id: string | undefined): string {
     return `git commit makes a snapshot of everything in the staging area, with its message and the commit before it. Its id, ${id}, is worked out from all of that, so it names this snapshot and its whole history.`;
   if (command.startsWith("git status"))
     return "git status --short prints a line for each file that differs: the first letter compares the staging area with the last commit, the second the folder with the staging area. ?? is a file Git is not tracking, and no line at all means everything matches.";
-  if (command.startsWith("git log")) return "git log --oneline prints the commits, newest first, each with the first 7 characters of its id.";
+  if (command.startsWith("git log"))
+    return "git log --oneline prints the commits, newest first, each with the first 7 characters of its id.";
   if (command.startsWith("git restore --staged"))
     return "git restore --staged puts the last commit's version back in the staging area, so the change is no longer staged; the folder keeps it.";
   if (command.startsWith("git restore"))
