@@ -311,6 +311,8 @@ describe("the night", () => {
           expected: `Take${n + 1}Error`,
           accept: [],
         };
+      default:
+        throw new Error(`${template.id} has no AI variants`);
     }
   }
 
@@ -352,6 +354,8 @@ describe("the night", () => {
         return { json: { working: "w", printed: right ? String(made.n) : "nothing" } };
       case "word":
         return { json: { working: "w", answer: right ? `Take${made.n + 1}Error` : "nothing" } };
+      default:
+        throw new Error("This kind of question has no AI variants");
     }
   }
 

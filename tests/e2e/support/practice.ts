@@ -1,4 +1,7 @@
 import { expect, type Locator, type Page, type TestInfo } from "@playwright/test";
+import type { ProofLine } from "@/engine/assess/logic/fitch";
+import { parseFormula } from "@/engine/assess/logic/formula";
+import { column, entails } from "@/engine/assess/logic/truth-table";
 import { testDatabase } from "./owner";
 
 /**
@@ -24,16 +27,21 @@ export type ServedItem = {
     | { kind: "word"; code?: string }
     | { kind: "choice"; options: string[]; code?: string }
     | { kind: "code"; fileName: string; starterCode: string; tests: string }
-    | { kind: "written"; genre: "proof"; criteria: string[] };
+    | { kind: "written"; genre: "proof" | "argument" | "objection"; criteria: string[] }
+    | { kind: "truth-table"; formula: string }
+    | { kind: "validity"; premises: string[]; conclusion: string }
+    | { kind: "fitch"; premises: string[]; goal: string };
   key?:
     | { kind: "number"; value: number; tolerance?: number }
     | { kind: "expression"; expected: string }
     | { kind: "output"; expected: string }
     | { kind: "word"; expected: string; accept?: string[] }
-    | { kind: "choice"; correct: number; options: number };
+    | { kind: "choice"; correct: number; options: number }
+    | { kind: "truth-table"; formula: string }
+    | { kind: "validity"; premises: string[]; conclusion: string };
   /** A quick question served as a choice of four: its answer as written, typed (engine/learn/choices.ts). */
   typed?: { key: { kind: string; value?: number } };
-  /** A code question's reference code, or a proof's reference proof. */
+  /** A code question's reference code or a proof's reference proof (a Fitch proof's are its lines, read by writeProof). */
   solution?: string;
   explanation?: string;
   hints: string[];
@@ -193,7 +201,8 @@ export function typeable(s: Served): boolean {
 }
 
 /** Timed, as System 1 is: a choice or a short answer, covered until Start. A proof or a program, System 2, is not. */
-export const isTimedServed = (s: Served) => s.item.question.kind !== "code" && s.item.question.kind !== "written";
+export const isTimedServed = (s: Served) =>
+  s.item.question.kind !== "code" && s.item.question.kind !== "written" && s.item.question.kind !== "fitch";
 
 /** Presses Start on a timed question still covered, as the learner must before it shows; nothing on any other. */
 export async function uncover(page: Page, s: Served) {
@@ -230,6 +239,28 @@ export async function answer(page: Page, s: Served, right: boolean) {
         .nth(right ? key.correct : (key.correct + 1) % key.options)
         .check();
       break;
+    case "truth-table": {
+      // Each row of the column, T or F, by its row's buttons; a wrong answer flips every row.
+      const values = column(parseFormula(key.formula));
+      for (const [i, v] of values.entries()) {
+        await q.getByRole("button", { name: `Row ${i + 1}: ${v === right ? "true" : "false"}`, exact: true }).click();
+      }
+      break;
+    }
+    case "validity": {
+      const truth = entails(key.premises.map(parseFormula), parseFormula(key.conclusion));
+      const valid = right ? truth.valid : !truth.valid;
+      await q.getByRole("button", { name: `The argument is: ${valid ? "valid" : "invalid"}`, exact: true }).click();
+      if (!valid) {
+        // The counterexample when it is right; any row will do for a wrong verdict.
+        const row = truth.valid ? null : truth.counterexample;
+        for (const name of Object.keys(row ?? letterRow(key.premises, key.conclusion))) {
+          const value = row ? row[name] : true;
+          await q.getByRole("button", { name: `${name}: ${value ? "true" : "false"}`, exact: true }).click();
+        }
+      }
+      break;
+    }
     case "expression": {
       await expect(q.getByTestId("maths-field")).toHaveAttribute("data-status", "ready");
       const field = q.locator("math-field");
@@ -240,6 +271,48 @@ export async function answer(page: Page, s: Served, right: boolean) {
       await page.keyboard.type(right ? typedMaths(key.expected) : "123456");
       break;
     }
+  }
+  await q.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(q.getByTestId("result")).toContainText(right ? "Correct" : "Not yet");
+}
+
+/** Every letter of an argument, true, as a row to give when any row will do. */
+function letterRow(premises: string[], conclusion: string): Record<string, boolean> {
+  const names = new Set<string>();
+  for (const f of [...premises, conclusion]) for (const m of f.matchAll(/[A-Z]\d*/g)) names.add(m[0]);
+  return Object.fromEntries([...names].map((n) => [n, true]));
+}
+
+/** A Fitch proof: every set on a logic lesson with a proof to write carries one of these. */
+export const isFitchServed = (s: Served) => s.item.question.kind === "fitch";
+
+/**
+ * Writes a Fitch proof in the proof editor and presses Check: the model
+ * proof when right, and otherwise the premises with the goal claimed by
+ * reiteration, which the checker rejects.
+ */
+export async function writeProof(page: Page, s: Served, right: boolean) {
+  const q = question(page, s);
+  if (s.item.question.kind !== "fitch") throw new Error(`${s.templateId} is not a Fitch proof`);
+  const model = s.item.solution as unknown as ProofLine[];
+  const goal = s.item.question.goal;
+  const lines = right
+    ? model
+    : [...model.filter((l) => l.rule === "PR"), { depth: 0, formula: goal, rule: "R", cites: "1" }];
+  // The editor opens with the premises and a blank line; write the rest from there.
+  const premises = s.item.question.premises.length;
+  for (const [i, line] of lines.entries()) {
+    if (i < premises) continue;
+    const n = i + 1;
+    if (!(await q.getByLabel(`Line ${n} sentence`).count())) {
+      const last = lines[i - 1];
+      const button =
+        line.depth > last.depth ? "Open subproof" : line.depth < last.depth ? "Close subproof" : "Add line";
+      await q.getByRole("button", { name: button, exact: true }).click();
+    }
+    await q.getByLabel(`Line ${n} sentence`).fill(line.formula);
+    await q.getByLabel(`Line ${n} rule`).selectOption(line.rule);
+    await q.getByLabel(`Line ${n} cites`).fill(line.cites);
   }
   await q.getByRole("button", { name: "Check", exact: true }).click();
   await expect(q.getByTestId("result")).toContainText(right ? "Correct" : "Not yet");

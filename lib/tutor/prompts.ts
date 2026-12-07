@@ -4,6 +4,8 @@
  * cached per question; only the turn itself changes.
  */
 import type { Answer, AnswerKey } from "@/engine/assess/answers";
+import { proofText, truthTableText, verdictText } from "@/engine/assess/logic/describe";
+import type { Genre } from "@/engine/assess/rubric";
 import { HINT_LEVELS, type HintLevel } from "./ladder";
 
 export const INTENTS = ["current_question", "lesson_theory", "future_concept", "other"] as const;
@@ -56,8 +58,11 @@ Set gives_answer to true if the draft states, confirms or strongly implies the a
 export type QuestionMaterial = {
   /** What the page shows: the prompt, any code, the options, or a code question's starter code and tests. */
   prompt: string;
-  kind: "number" | "expression" | "choice" | "output" | "word" | "code" | "written";
-  /** A quick question's key; null for a code question, which its tests mark, or a proof, which its rubric does. */
+  kind:
+    "number" | "expression" | "choice" | "output" | "word" | "truth-table" | "validity" | "code" | "written" | "fitch";
+  /** A written answer's genre: a proof, an argument or an objection. */
+  genre?: Genre;
+  /** A quick question's key; null for a code question, which its tests mark, a written answer, which its rubric does, or a Fitch proof, which the checker does. */
   key: AnswerKey | null;
   /** A choice question's options, as the page shows them. */
   options?: string[];
@@ -79,12 +84,16 @@ const fence = (code: string, language = "python") => `\`\`\`${language}\n${code.
 
 /** The answer key in words, for the tutor and the leak check. Never shown to the learner. */
 export function describeKey(
-  q: Pick<QuestionMaterial, "key" | "options" | "solution" | "kind" | "rubric" | "typedKey">,
+  q: Pick<QuestionMaterial, "key" | "options" | "solution" | "kind" | "rubric" | "typedKey" | "genre">,
 ): string {
   const key = q.key;
   if (q.kind === "written") {
+    const genre = q.genre ?? "proof";
     const rubric = q.rubric?.length ? `\nIt is marked on:\n${q.rubric.map((r) => `- ${r}`).join("\n")}` : "";
-    return `The learner writes a proof, graded against a rubric by a grader.${rubric}\nA reference proof:\n${q.solution.trim()}`;
+    return `The learner writes ${genre === "objection" ? "an objection and a reply" : `a written ${genre}`}, graded against a rubric by a grader.${rubric}\nA reference answer:\n${q.solution.trim()}`;
+  }
+  if (q.kind === "fitch") {
+    return `The learner writes a Fitch-style proof, which code checks line by line; any correct proof is right. A reference proof:\n${fence(q.solution, "")}`;
   }
   if (!key) return `The learner writes code until every test passes. A reference solution:\n${fence(q.solution)}`;
   switch (key.kind) {
@@ -103,6 +112,10 @@ export function describeKey(
       return `The code prints exactly:\n${fence(key.expected, "")}`;
     case "word":
       return `The answer is ${key.expected}${key.accept?.length ? ` (also accepted: ${key.accept.join(", ")})` : ""}.`;
+    case "truth-table":
+      return `The learner fills in the sentence's column of its truth table, rows all true first. The completed table:\n${fence(truthTableText(key.formula), "")}`;
+    case "validity":
+      return `The learner says whether the argument is valid and, if not, gives a row that shows it. ${verdictText(key.premises, key.conclusion)}`;
   }
 }
 
@@ -125,6 +138,16 @@ export function describeAnswer(answer: Answer | CodeAttempt, options?: string[])
       return answer.text;
     case "code":
       return `\n${fence(answer.code)}\n(${answer.passed} of ${answer.total} tests passed)`;
+    case "truth-table":
+      return `the column, top row first: ${answer.column.map((v) => (v ? "T" : "F")).join(" ")}`;
+    case "validity":
+      return answer.valid
+        ? "valid"
+        : `invalid, with the row ${Object.entries(answer.counterexample ?? {})
+            .map(([name, value]) => `${name} ${value ? "true" : "false"}`)
+            .join(", ")}`;
+    case "fitch":
+      return `\n${fence(proofText(answer.lines), "")}\n`;
   }
 }
 

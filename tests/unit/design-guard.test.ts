@@ -76,7 +76,8 @@ describe("design guard", () => {
   });
 
   it("contains no emojis", () => {
-    const emoji = /\p{Extended_Pictographic}/u;
+    // An arrow is a symbol of logic, such as ↔ for "if and only if", not an emoji, unless asked to look like one.
+    const emoji = /(?![\u2190-\u21ff](?!\ufe0f))\p{Extended_Pictographic}/u;
     expect(offenders(emoji, undefined, [...files, ...content])).toEqual([]);
   });
 

@@ -16,7 +16,16 @@ import { LESSONS } from "@/content/lessons";
 import { conceptState, itemAttempts, itemInstances, lessonProgress, practiceSets } from "@/db/schema";
 import type { Answer, AnswerKey } from "@/engine/assess/answers";
 import type { Decision } from "@/engine/learn/engine";
-import { isCode, isTimed, isWritten, type BankItem, type BankTemplate, type QuickItem } from "@/engine/learn/items";
+import {
+  isCode,
+  isFitch,
+  isLong,
+  isTimed,
+  isWritten,
+  type BankItem,
+  type BankTemplate,
+  type QuickItem,
+} from "@/engine/learn/items";
 import { REVIEWS_PER_LESSON, reviewMode } from "@/engine/learn/review";
 import { learning } from "@/lib/learn/graph";
 import { pressLearn, startLessonSet } from "@/lib/learn/press";
@@ -34,6 +43,7 @@ import {
 } from "@/lib/learn/store";
 import { lessonPractice } from "@/lib/learn/view";
 import { seeded } from "@/engine/review/random";
+import { rightAnswer, wrongAnswer } from "./support/answers";
 import { freshDatabase } from "./support/pglite";
 
 const { graph, itemsByConcept } = learning();
@@ -57,22 +67,9 @@ afterAll(async () => {
   await close();
 });
 
-function keyAnswer(key: AnswerKey, right: boolean): Answer {
-  switch (key.kind) {
-    case "number":
-      return { kind: "number", text: String(right ? key.value : key.value + 1000) };
-    case "expression":
-      return { kind: "expression", latex: right ? key.expected : "123456" };
-    case "choice":
-      return { kind: "choice", selected: right ? key.correct : (key.correct + 1) % key.options };
-    case "output":
-      return { kind: "output", text: right ? key.expected : "not what it prints" };
-    case "word":
-      return { kind: "word", text: right ? key.expected : "not the word" };
-  }
-}
+const keyAnswer = (key: AnswerKey, right: boolean): Answer => (right ? rightAnswer(key) : wrongAnswer(key));
 
-const isQuick = (i: SetItemState) => !isCode(i.item as BankItem) && !isWritten(i.item as BankItem);
+const isQuick = (i: SetItemState) => !isLong(i.item as BankItem);
 
 /** Answers a question as a learner would, right or wrong, quickly and without hints. */
 async function answer(i: SetItemState, right: boolean) {
@@ -87,6 +84,15 @@ async function answer(i: SetItemState, right: boolean) {
     );
   }
   if (isWritten(item)) throw new Error("These lessons have no proofs");
+  if (isFitch(item))
+    return submitAnswer(
+      db,
+      i.instanceId,
+      right ? { kind: "fitch", lines: item.solution } : { kind: "fitch", lines: [] },
+      null,
+      marking,
+      tick(),
+    );
   const at = tick();
   // A timed question is answered four seconds after Start, as the clock on the server measures it.
   if (isTimed(i)) await startItem(db, i.instanceId, new Date(at.getTime() - 4_000));

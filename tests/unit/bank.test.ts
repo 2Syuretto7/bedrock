@@ -1,21 +1,27 @@
 import { ComputeEngine } from "@cortex-js/compute-engine";
 import { beforeAll, describe, expect, it } from "vitest";
 import { BANK, BANKS } from "@/content/bank";
-import { checkAnswer, normaliseOutput, type Answer, type AnswerKey } from "@/engine/assess/answers";
+import { checkAnswer, checkFitch, normaliseOutput, type Answer, type AnswerKey } from "@/engine/assess/answers";
+import { RULES } from "@/engine/assess/logic/fitch";
+import { parseFormula, tryParseFormula, type Formula } from "@/engine/assess/logic/formula";
+import { column, entails, letters } from "@/engine/assess/logic/truth-table";
 import { itemFingerprint } from "@/engine/learn/fingerprint";
 import { CRITERIA, FAILURE_KINDS, GENRES, numberLines, rubricVerdict } from "@/engine/assess/rubric";
 import {
   isCode,
+  isFitch,
   isWritten,
   type BankItem,
   type BankTemplate,
   type CodeItem,
+  type FitchItem,
   type QuickItem,
   type WrittenItem,
 } from "@/engine/learn/items";
 import { seeded } from "@/engine/review/random";
 import { pytestValue } from "./support/pytest";
 import { hasPython, runPythonInParallel, type PythonJob, type PythonResult } from "./support/python";
+import { hasBash, hasGit, runShell } from "./support/shell";
 
 /**
  * The bank checks, as Axiom's item checks: every question, written or
@@ -23,7 +29,10 @@ import { hasPython, runPythonInParallel, type PythonJob, type PythonResult } fro
  * vary so a question is never repeated, and every answer agrees with a real
  * run of Python. Code questions: the model program passes every test and
  * the starter code fails one. Proofs: the rubric is built from the shared
- * criteria, and each anchored example answer's marks agree with it.
+ * criteria, and each anchored example answer's marks agree with it. Shell
+ * sessions run in real bash, with real Git; truth tables and verdicts on
+ * arguments are worked out again in Python; and every Fitch proof's model
+ * proof passes the checker, its goal following from its premises.
  */
 
 const SEEDS = 40;
@@ -49,8 +58,47 @@ function rightAnswer(key: AnswerKey): Answer {
       return { kind: "output", text: key.expected };
     case "word":
       return { kind: "word", text: key.expected };
+    case "truth-table":
+      return { kind: "truth-table", column: column(parseFormula(key.formula)) };
+    case "validity": {
+      const truth = entails(key.premises.map(parseFormula), parseFormula(key.conclusion));
+      return truth.valid
+        ? { kind: "validity", valid: true }
+        : { kind: "validity", valid: false, counterexample: truth.counterexample };
+    }
   }
 }
+
+/** A sentence as a Python expression over its letters, worked out independently of the checker's own evaluator. */
+function toPython(f: Formula): string {
+  switch (f.kind) {
+    case "atom":
+      return f.name;
+    case "bottom":
+      return "False";
+    case "not":
+      return `(not ${toPython(f.arg)})`;
+    case "and":
+      return `(${toPython(f.left)} and ${toPython(f.right)})`;
+    case "or":
+      return `(${toPython(f.left)} or ${toPython(f.right)})`;
+    case "implies":
+      return `((not ${toPython(f.left)}) or ${toPython(f.right)})`;
+    case "iff":
+      return `(${toPython(f.left)} == ${toPython(f.right)})`;
+  }
+}
+
+/** Every row of a table over these letters, all true first, as Python works them out with itertools. */
+const pythonRows = (names: string[], body: string) =>
+  `[(lambda ${names.join(", ") || "_"}: ${body})(*row) for row in __import__("itertools").product([True, False], repeat=${names.length || 1})]`;
+
+/** The most letters a question's table may have: sixteen rows fit on a phone and in a minute or two. */
+const MOST_LETTERS = 4;
+
+/** The words a session's command line splits into, quoted words kept whole. */
+const argvOf = (command: string) =>
+  [...command.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map((m) => m[1] ?? m[2] ?? m[3]);
 
 const between = (text: string) => /`([^`]*)`/.exec(text)?.[1] ?? null;
 
@@ -65,8 +113,33 @@ const POINTS = [
 ];
 const engine = new ComputeEngine();
 
-function checkQuick(label: string, item: QuickItem, generated: boolean) {
+function checkQuick(label: string, item: QuickItem, generated: boolean, template: BankTemplate) {
   expect(item.explanation.length, label).toBeGreaterThan(20);
+  if (item.key.kind === "truth-table" || item.key.kind === "validity") {
+    // A truth table or a verdict on an argument is a short answer, reasoning: never served as a choice.
+    expect(template.mode, `${label}: a ${item.key.kind} question is reasoning`).toBe("reasoning");
+    const formulas = item.key.kind === "truth-table" ? [item.key.formula] : [...item.key.premises, item.key.conclusion];
+    for (const f of formulas) expect(tryParseFormula(f).ok, `${label}: ${f} reads`).toBe(true);
+    expect(
+      letters(...formulas.map(parseFormula)).length,
+      `${label}: at most ${MOST_LETTERS} letters`,
+    ).toBeLessThanOrEqual(MOST_LETTERS);
+    expect(item.question, label).toEqual(
+      item.key.kind === "truth-table"
+        ? { kind: "truth-table", formula: item.key.formula }
+        : { kind: "validity", premises: item.key.premises, conclusion: item.key.conclusion },
+    );
+  }
+  if ("lang" in item.question && item.question.lang === "shell") {
+    // A shell session is checked by running it: what it prints is the answer.
+    expect(
+      item.run === undefined || item.run === "stdout" || item.run === "lines",
+      `${label}: a session is run as it is`,
+    ).toBe(true);
+    expect("command" in item.question && item.question.command, `${label}: a session has no command line`).toBeFalsy();
+  }
+  if ("command" in item.question && item.question.command)
+    expect(item.question.command, label).toMatch(/^python3 [a-z_]+\.py\b/);
   expect(item.key.kind, label).toBe(item.question.kind);
   // Explanations and hints are plain text with code between backticks: no maths markup.
   expect(/\\(frac|times|overline)|\$/.test(item.explanation + item.hints.join(" ")), label).toBe(false);
@@ -92,6 +165,20 @@ function checkCode(label: string, item: CodeItem) {
   expect(item.question.tests, label).toMatch(/def test_/);
   expect(item.solution.trim().length, label).toBeGreaterThan(0);
   expect(item.question.starterCode, label).not.toBe(item.solution);
+}
+
+/** A Fitch proof: slow and untimed, and its model proof passes the checker with every line in order. */
+function checkFitchItem(label: string, template: BankTemplate, item: FitchItem) {
+  expect(template.mode, `${label}: a proof is slow`).toBe("reasoning");
+  expect(template.seconds, `${label}: a proof is untimed`).toBeUndefined();
+  for (const f of [...item.question.premises, item.question.goal])
+    expect(tryParseFormula(f).ok, `${label}: ${f} reads`).toBe(true);
+  for (const r of item.question.rules ?? []) expect(RULES, label).toContain(r);
+  const result = checkFitch(item.question, { kind: "fitch", lines: item.solution });
+  expect(result.lineIssues, `${label}: the model proof checks`).toEqual([]);
+  expect(result.correct, label).toBe(true);
+  // It proves something longer than its premises.
+  expect(item.solution.length, label).toBeGreaterThan(item.question.premises.length);
 }
 
 /** Every idea in the bank, so a rubric can only send real ideas back into review. */
@@ -152,7 +239,8 @@ describe("each question in the bank", () => {
         for (const hint of item.hints) expect(hint.trim().length, label).toBeGreaterThan(5);
         if (isCode(item)) checkCode(label, item);
         else if (isWritten(item)) checkWritten(label, template, item);
-        else checkQuick(label, item, !template.fixed);
+        else if (isFitch(item)) checkFitchItem(label, template, item);
+        else checkQuick(label, item, !template.fixed, template);
         // A reasoning question is a short answer (System 1) or a long one (System 2), never a choice; a fluency one is served as a choice (./choices.test.ts).
         if (template.mode === "reasoning")
           expect(item.question.kind, `${label} is reasoning, so typed`).not.toBe("choice");
@@ -171,6 +259,7 @@ describe("each question in the bank", () => {
 describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checked against real Python", () => {
   type Check = { id: string; job: PythonJob; verify: (result: PythonResult) => void };
   const checks: Check[] = [];
+  const shellChecks: Array<{ id: string; script: string; item: QuickItem }> = [];
   /** Generated questions with nothing to run: a few choices about maths that no expression settles. */
   let unchecked = 0;
   let generated = 0;
@@ -201,11 +290,57 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
       });
       return;
     }
-    const q = item.question;
-    if (q.kind === "output") {
+    if (isFitch(item)) {
+      // The goal follows from the premises, by every row of the table, worked out in Python.
+      const premises = item.question.premises.map(parseFormula);
+      const goal = parseFormula(item.question.goal);
+      const names = letters(...premises, goal);
+      const body = `not (${premises.map(toPython).join(" and ") || "True"}) or ${toPython(goal)}`;
       checks.push({
         id,
-        job: { code: q.code },
+        job: { code: "", value: `all(${pythonRows(names, body)})` },
+        verify: ({ value }) => {
+          expect(value, `${id}: the goal follows from the premises`).toEqual({ ok: true, json: true });
+        },
+      });
+      return;
+    }
+    if (item.key.kind === "truth-table" || item.key.kind === "validity") {
+      const key = item.key;
+      if (key.kind === "truth-table") {
+        const f = parseFormula(key.formula);
+        checks.push({
+          id,
+          job: { code: "", value: pythonRows(letters(f), toPython(f)) },
+          verify: ({ value }) => {
+            expect(value, `${id}: ${key.formula}`).toEqual({ ok: true, json: column(f) });
+          },
+        });
+      } else {
+        const premises = key.premises.map(parseFormula);
+        const conclusion = parseFormula(key.conclusion);
+        const body = `not (${premises.map(toPython).join(" and ")}) or ${toPython(conclusion)}`;
+        checks.push({
+          id,
+          job: { code: "", value: `all(${pythonRows(letters(...premises, conclusion), body)})` },
+          verify: ({ value }) => {
+            expect(value, `${id}: is it valid`).toEqual({ ok: true, json: entails(premises, conclusion).valid });
+          },
+        });
+      }
+      return;
+    }
+    const sessionOf = "lang" in item.question && item.question.lang === "shell" ? item.question.code : undefined;
+    if (sessionOf) {
+      shellChecks.push({ id, script: sessionOf, item });
+      return;
+    }
+    const q = item.question;
+    if (q.kind === "output") {
+      const argv = "command" in q && q.command ? argvOf(q.command).slice(1) : undefined;
+      checks.push({
+        id,
+        job: argv ? { code: q.code, argv, file: argv[0] } : { code: q.code },
         verify: ({ printed }) => {
           // A program that stops with an error still prints everything before it.
           if (item.key.kind === "output")
@@ -215,16 +350,19 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
       return;
     }
     const code = "code" in q ? q.code : undefined;
+    // A program run with a command line takes its file name and sys.argv from it.
+    const argv = "command" in q && q.command ? argvOf(q.command).slice(1) : undefined;
+    const ran = argv ? { argv, file: argv[0] } : {};
     if (code && item.run) {
       const run = item.run;
       checks.push({
         id,
         job:
           typeof run !== "object"
-            ? { code }
+            ? { code, ...ran }
             : "pytest" in run
               ? { code, value: pytestValue(code, run.pytest) }
-              : { code, value: run.value },
+              : { code, value: run.value, ...ran },
         verify: ({ report, printed, value }) => {
           if ((run === "stdout" || run === "error") && item.key.kind === "word") {
             // A typed word: what the code prints, or the name of the error it stops with.
@@ -330,6 +468,35 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
   it("has Python to run with, and checks nearly every generated answer", () => {
     expect(hasPython).toBe(true);
     expect(unchecked).toBeLessThan(generated * 0.1);
+  });
+
+  it("finds every shell session prints its answer, run in real bash with real Git", () => {
+    if (shellChecks.length === 0) return;
+    expect(hasBash && hasGit, "bash and git are needed to check shell questions").toBe(true);
+    const wrong: string[] = [];
+    for (const { id, script, item } of shellChecks) {
+      const { stdout, stderr } = runShell(script);
+      try {
+        const printed = normaliseOutput(stdout);
+        const q = item.question;
+        if (item.run === "lines") {
+          const count = printed === "" ? 0 : printed.split("\n").length;
+          expect(item.key.kind === "number" && item.key.value, `${id}\n${script}`).toBe(count);
+        } else if (item.key.kind === "output")
+          expect(printed, `${id}\n${script}\n${stderr}`).toBe(normaliseOutput(item.key.expected));
+        else if (item.key.kind === "number")
+          expect(Number(printed), `${id}\n${script}\n${stderr}`).toBe(item.key.value);
+        else if (item.key.kind === "word") expect(printed, `${id}\n${script}\n${stderr}`).toBe(item.key.expected);
+        else if (item.key.kind === "choice" && q.kind === "choice") {
+          const option = between(q.options[item.key.correct]);
+          expect(option, `${id}: the right option names its answer between backticks`).not.toBeNull();
+          expect(printed, `${id}\n${script}\n${stderr}`).toBe(normaliseOutput(option ?? ""));
+        } else throw new Error(`${id}: a shell session answers with what it prints`);
+      } catch (e) {
+        wrong.push(e instanceof Error ? e.message.split("\n").slice(0, 12).join("\n") : String(e));
+      }
+    }
+    expect(wrong.slice(0, 10).join("\n\n"), `${wrong.length} wrong`).toBe("");
   });
 
   it("finds every answer right", () => {

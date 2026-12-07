@@ -3,10 +3,15 @@
  *
  * Marking happens on the server, against keys the browser never sees, and
  * the message never gives the answer away. Code questions are marked by
- * their tests in the browser instead, and proofs by the rubric grader
- * (lib/assess/grade.ts). There are no explain-back questions.
+ * their tests in the browser instead, and written proofs and arguments by
+ * the rubric grader (lib/assess/grade.ts). Truth tables, the validity
+ * check and Fitch-style proofs are Axiom's logic tools (./logic), marked
+ * exactly by code. There are no explain-back questions.
  */
 import { checkExpression, type Form } from "./expression";
+import { checkProof, RULES, type LineIssue, type ProofLine, type Rule } from "./logic/fitch";
+import { parseFormula } from "./logic/formula";
+import { entails, evaluate, letters, MAX_LETTERS, wrongRows } from "./logic/truth-table";
 
 export type Answer =
   /** A number, as typed. */
@@ -20,7 +25,13 @@ export type Answer =
   /** A word or a name, typed: the error a program stops with, or the law a step uses. */
   | { kind: "word"; text: string }
   /** A proof in words and maths, graded against its rubric by the AI grader. */
-  | { kind: "written"; text: string };
+  | { kind: "written"; text: string }
+  /** A truth table's last column, filled in from the top row down: true for T. */
+  | { kind: "truth-table"; column: boolean[] }
+  /** Whether an argument is valid and, if not, a row of truth values that shows it. */
+  | { kind: "validity"; valid: boolean; counterexample?: Record<string, boolean> }
+  /** A Fitch-style proof, line by line: each with its depth, sentence, rule and what it cites. */
+  | { kind: "fitch"; lines: ProofLine[] };
 
 export type AnswerKey =
   | { kind: "number"; value: number; tolerance?: number }
@@ -29,14 +40,53 @@ export type AnswerKey =
   /** Exactly what the code prints, line by line. */
   | { kind: "output"; expected: string }
   /** A word or a name, with any other ways of writing it that are just as right. */
-  | { kind: "word"; expected: string; accept?: string[] };
+  | { kind: "word"; expected: string; accept?: string[] }
+  /** The column of this sentence, worked out by code from the sentence itself. */
+  | { kind: "truth-table"; formula: string }
+  /** Whether these premises entail this conclusion, worked out by code row by row. */
+  | { kind: "validity"; premises: string[]; conclusion: string };
 
-export type CheckResult = { correct: boolean; message: string };
+export type CheckResult = {
+  correct: boolean;
+  message: string;
+  /** A truth table's rows, from 0, that are wrong. */
+  wrongRows?: number[];
+  /** A Fitch proof's problems, by line number from 1; line 0 means the proof as a whole. */
+  lineIssues?: LineIssue[];
+};
+
+/** A Fitch-style proof to write: its premises and goal, and the rules it may use (all of them when left out). */
+export type FitchTask = { kind: "fitch"; premises: string[]; goal: string; rules?: Rule[] };
 
 const MAX_TEXT = 500;
 const MAX_OUTPUT = 4000;
 /** A proof's longest answer, as in Axiom. */
 export const MAX_WRITTEN = 20_000;
+/** A Fitch proof's most lines, as in Axiom. */
+export const MAX_PROOF_LINES = 200;
+
+const isBooleanRecord = (value: unknown): value is Record<string, boolean> =>
+  typeof value === "object" &&
+  value !== null &&
+  !Array.isArray(value) &&
+  Object.keys(value).length <= MAX_LETTERS &&
+  Object.entries(value).every(([k, v]) => /^[A-Za-z]\d{0,3}$/.test(k) && typeof v === "boolean");
+
+const isProofLine = (value: unknown): value is ProofLine => {
+  if (typeof value !== "object" || value === null) return false;
+  const l = value as Record<string, unknown>;
+  return (
+    Number.isInteger(l.depth) &&
+    (l.depth as number) >= 0 &&
+    (l.depth as number) <= 12 &&
+    typeof l.formula === "string" &&
+    l.formula.length <= 500 &&
+    typeof l.rule === "string" &&
+    l.rule.length <= 20 &&
+    typeof l.cites === "string" &&
+    l.cites.length <= 50
+  );
+};
 
 /** The answer as the browser sent it, if it has the right shape; null otherwise. */
 export function parseAnswer(value: unknown): Answer | null {
@@ -64,6 +114,30 @@ export function parseAnswer(value: unknown): Answer | null {
     case "written":
       return typeof answer.text === "string" && answer.text.length <= MAX_WRITTEN
         ? { kind: "written", text: answer.text }
+        : null;
+    case "truth-table":
+      return Array.isArray(answer.column) &&
+        answer.column.length <= 2 ** MAX_LETTERS &&
+        answer.column.every((v) => typeof v === "boolean")
+        ? { kind: "truth-table", column: answer.column as boolean[] }
+        : null;
+    case "validity":
+      if (typeof answer.valid !== "boolean") return null;
+      if (answer.counterexample === undefined) return { kind: "validity", valid: answer.valid };
+      return isBooleanRecord(answer.counterexample)
+        ? { kind: "validity", valid: answer.valid, counterexample: answer.counterexample }
+        : null;
+    case "fitch":
+      return Array.isArray(answer.lines) && answer.lines.length <= MAX_PROOF_LINES && answer.lines.every(isProofLine)
+        ? {
+            kind: "fitch",
+            lines: answer.lines.map((l: ProofLine) => ({
+              depth: l.depth,
+              formula: l.formula,
+              rule: l.rule,
+              cites: l.cites,
+            })),
+          }
         : null;
     default:
       return null;
@@ -165,6 +239,54 @@ export function checkAnswer(key: AnswerKey, answer: Answer): CheckResult {
         ? { correct: true, message: "Correct." }
         : { correct: false, message: "Not yet. That is not the word asked for." };
     }
+    case "truth-table": {
+      if (answer.kind !== "truth-table") break;
+      const f = parseFormula(key.formula);
+      const total = 2 ** letters(f).length;
+      if (answer.column.length !== total) return { correct: false, message: `Fill in all ${total} rows first.` };
+      const wrong = wrongRows(f, answer.column);
+      if (wrong.length === 0) return { correct: true, message: "Correct.", wrongRows: [] };
+      return {
+        correct: false,
+        message: wrong.length === 1 ? "Not yet. One row is wrong." : `Not yet. ${wrong.length} rows are wrong.`,
+        wrongRows: wrong,
+      };
+    }
+    case "validity": {
+      if (answer.kind !== "validity") break;
+      const premises = key.premises.map(parseFormula);
+      const conclusion = parseFormula(key.conclusion);
+      const truth = entails(premises, conclusion);
+      if (answer.valid !== truth.valid)
+        return { correct: false, message: "Not yet. Look again at whether a counterexample exists." };
+      if (truth.valid)
+        return { correct: true, message: "Correct. No row makes the premises true and the conclusion false." };
+      const row = answer.counterexample;
+      const names = letters(...premises, conclusion);
+      if (!row || !names.every((n) => n in row))
+        return { correct: false, message: "Right that it is invalid. Now give a row that shows it." };
+      return premises.every((p) => evaluate(p, row)) && !evaluate(conclusion, row)
+        ? { correct: true, message: "Correct, and your row shows it." }
+        : {
+            correct: false,
+            message:
+              "Right that it is invalid, but in that row the premises are not all true with the conclusion false.",
+          };
+    }
   }
   return { correct: false, message: "Answer this question in its own box." };
+}
+
+/** Marks a Fitch-style proof, line by line, as Axiom does: every problem by its line, never the fix. */
+export function checkFitch(task: FitchTask, answer: Answer): CheckResult {
+  if (answer.kind !== "fitch") return { correct: false, message: "Write your proof in the proof editor." };
+  const result = checkProof(answer.lines, {
+    premises: task.premises.map(parseFormula),
+    goal: parseFormula(task.goal),
+    rules: task.rules ?? RULES,
+  });
+  if (result.complete) return { correct: true, message: "Correct. Every line follows.", lineIssues: [] };
+  const first = result.issues[0];
+  const message = first.line === 0 ? first.message : `Line ${first.line}: ${first.message}`;
+  return { correct: false, message: `Not yet. ${message}`, lineIssues: result.issues };
 }

@@ -10,13 +10,15 @@
  * - System 1 is quick and timed: a choice of four, or a short typed answer
  *   (a number, a formula, what code prints, or a word). Fluency questions
  *   are served as a choice (./choices); reasoning ones as a short answer.
- * - System 2 is slow and untimed: a long answer, a proof graded against its
- *   rubric or a program marked by its tests. Always reasoning.
+ * - System 2 is slow and untimed: a long answer, a proof or an argument
+ *   graded against its rubric, a Fitch-style proof checked line by line, or
+ *   a program marked by its tests. Always reasoning.
  *
  * The mode says which ability a question measures (./mastery): fluency, or
  * reasoning, which System 1's short answers and System 2's long ones share.
  */
-import type { AnswerKey } from "@/engine/assess/answers";
+import type { AnswerKey, FitchTask } from "@/engine/assess/answers";
+import type { ProofLine } from "@/engine/assess/logic/fitch";
 import type { CriterionScore, FailureKind, Genre } from "@/engine/assess/rubric";
 import type { Rng } from "@/engine/review/random";
 import type { ReviewQuestion, ReviewRun } from "@/engine/review/types";
@@ -33,7 +35,9 @@ export type CodeTask = { kind: "code"; fileName: string; starterCode: string; te
  */
 export type WrittenTask = { kind: "written"; genre: Genre; criteria: string[] };
 
-export type BankQuestion = ReviewQuestion | CodeTask | WrittenTask;
+export type { FitchTask } from "@/engine/assess/answers";
+
+export type BankQuestion = ReviewQuestion | CodeTask | WrittenTask | FitchTask;
 
 /** A question with an answer typed or chosen, marked on the server. */
 export type QuickItem = {
@@ -111,14 +115,30 @@ export type WrittenItem = {
   hints: string[];
 };
 
-export type BankItem = QuickItem | CodeItem | WrittenItem;
+/**
+ * A Fitch-style proof in propositional logic, as in Axiom: written line by
+ * line in the proof editor and checked exactly by code (engine/assess/logic),
+ * so no grader is needed and any correct proof is right.
+ */
+export type FitchItem = {
+  /** Markdown with $maths$. */
+  prompt: string;
+  question: FitchTask;
+  /** A model proof, which the checker passes: shown as the worked solution. */
+  solution: ProofLine[];
+  /** Shown one at a time on request; never the proof. Plain text with `code`. */
+  hints: string[];
+};
+
+export type BankItem = QuickItem | CodeItem | WrittenItem | FitchItem;
 
 export const isCode = (item: BankItem): item is CodeItem => item.question.kind === "code";
 export const isWritten = (item: BankItem): item is WrittenItem => item.question.kind === "written";
+export const isFitch = (item: BankItem): item is FitchItem => item.question.kind === "fitch";
 /** System 1: a choice or a short typed answer, marked exactly, on the server, against a key. */
-export const isQuick = (item: BankItem): item is QuickItem => !isCode(item) && !isWritten(item);
-/** System 2: a long answer, a proof or a program. */
-export const isLong = (item: BankItem): item is CodeItem | WrittenItem => !isQuick(item);
+export const isQuick = (item: BankItem): item is QuickItem => !isCode(item) && !isWritten(item) && !isFitch(item);
+/** System 2: a long answer, a written proof or argument, a Fitch proof or a program. */
+export const isLong = (item: BankItem): item is CodeItem | WrittenItem | FitchItem => !isQuick(item);
 
 /**
  * Timed, as System 1 is: a quick question, a choice or a short answer. It

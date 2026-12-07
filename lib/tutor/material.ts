@@ -3,17 +3,30 @@
  * worked solution. Free of Next.js and the database, so the tutor's evals
  * build exactly what the app gives the tutor (tests/eval/).
  */
+import { argumentText, pretty, proofText } from "@/engine/assess/logic/describe";
+import { RULE_NAMES } from "@/engine/assess/logic/fitch";
 import { CRITERIA } from "@/engine/assess/rubric";
-import { isCode, isWritten, type BankItem } from "@/engine/learn/items";
+import { isCode, isFitch, isWritten, type BankItem } from "@/engine/learn/items";
 import type { QuestionMaterial } from "./prompts";
 
-export const fence = (code: string) => `\`\`\`python\n${code.replace(/\n+$/, "")}\n\`\`\``;
+export const fence = (code: string, language = "python") => `\`\`\`${language}\n${code.replace(/\n+$/, "")}\n\`\`\``;
 
 /** A question as the page shows it, in Markdown: the prompt, then any code, or a code question's tests. */
 export function shownPrompt(item: BankItem): string {
-  if (isCode(item)) return `${item.prompt}\n\nThe tests it must pass:\n\n${fence(item.question.tests)}`;
-  const code = "code" in item.question ? item.question.code : undefined;
-  return code ? `${item.prompt}\n\n${fence(code)}` : item.prompt;
+  const q = item.question;
+  if (q.kind === "code") return `${item.prompt}\n\nThe tests it must pass:\n\n${fence(q.tests)}`;
+  if (q.kind === "truth-table") return `${item.prompt}\n\nThe sentence: ${pretty(q.formula)}`;
+  if (q.kind === "validity") return `${item.prompt}\n\nThe argument:\n${argumentText(q.premises, q.conclusion)}`;
+  if (q.kind === "fitch") {
+    const premises = q.premises.length ? q.premises.map(pretty).join(", ") : "none";
+    const rules = q.rules ? `\nRules allowed: ${q.rules.map((r) => `${r} (${RULE_NAMES[r]})`).join(", ")}` : "";
+    return `${item.prompt}\n\nPremises: ${premises}\nProve: ${pretty(q.goal)}${rules}`;
+  }
+  const code = "code" in q ? q.code : undefined;
+  if (!code) return item.prompt;
+  const shell = "lang" in q && q.lang === "shell";
+  const command = "command" in q && q.command ? `\n\nRun as: \`${q.command}\`` : "";
+  return `${item.prompt}\n\n${fence(code, shell ? "bash" : "python")}${command}`;
 }
 
 /** What the tutor is given about a question: everything it needs to hint, and to know what not to say. */
@@ -28,11 +41,21 @@ export function questionMaterial(item: BankItem): QuestionMaterial {
       hints: item.hints,
     };
   }
+  if (isFitch(item)) {
+    return {
+      prompt: shownPrompt(item),
+      kind: "fitch",
+      key: null,
+      solution: proofText(item.solution),
+      hints: item.hints,
+    };
+  }
   if (isWritten(item)) {
     const criteria = CRITERIA[item.question.genre];
     return {
       prompt: shownPrompt(item),
       kind: "written",
+      genre: item.question.genre,
       key: null,
       solution: item.solution,
       rubric: item.rubric.map((r) => `${criteria[r.criterion]?.label ?? r.criterion}: ${r.guide}`),

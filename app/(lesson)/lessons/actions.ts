@@ -213,7 +213,13 @@ export async function answerPracticeItem(
           : null;
       return {
         ok: true,
-        result: { correct: r.result.correct, message: r.result.message },
+        result: {
+          correct: r.result.correct,
+          message: r.result.message,
+          // Where a truth table or a Fitch proof goes wrong, by row or by line: never what it should be.
+          ...(r.result.wrongRows ? { wrongRows: r.result.wrongRows } : {}),
+          ...(r.result.lineIssues ? { lineIssues: r.result.lineIssues } : {}),
+        },
         solved: r.solved,
         solution,
         setFinished: r.setFinished,

@@ -6,6 +6,7 @@
  */
 import { checkAnswer, normaliseOutput, type Answer } from "@/engine/assess/answers";
 import { isCode, isWritten, type BankItem, type QuickItem, type WrittenItem } from "@/engine/learn/items";
+import { aiWritable } from "./prompts";
 
 /** The words and numbers of a text, without its typesetting. */
 function words(text: string): string[] {
@@ -60,6 +61,7 @@ const balanced = (text: string) => (text.match(/\$/g) ?? []).length % 2 === 0;
 /** The variant's question, or why it cannot be used. */
 export function toVariant(template: BankItem, out: Record<string, unknown>): BankItem | string {
   if (isCode(template)) return "Variants of code questions come from their own tests.";
+  if (!aiWritable(template)) return "Variants of this kind of question are not written overnight.";
   const prompt = str(out.prompt);
   const hints = strings(out.hints);
   if (prompt.length < 10) return "The question is missing.";
@@ -147,6 +149,8 @@ export function toVariant(template: BankItem, out: Record<string, unknown>): Ban
       };
       break;
     }
+    default:
+      return "Variants of this kind of question are not written overnight.";
   }
   return made;
 }
@@ -154,6 +158,7 @@ export function toVariant(template: BankItem, out: Record<string, unknown>): Ban
 /** Whether the independent solution agrees with the variant's answer, marked as the learner's would be. */
 export function agrees(item: BankItem, solved: Record<string, unknown>): { ok: boolean; why: string } {
   if (isCode(item)) return { ok: false, why: "Code questions are checked by their tests." };
+  if (!aiWritable(item)) return { ok: false, why: "This kind of question has no variants." };
   if (isWritten(item)) {
     const ok = solved.statement_true === true && solved.solution_valid === true;
     return { ok, why: str(solved.reason) || (ok ? "Checked." : "The check failed.") };
@@ -181,6 +186,8 @@ export function agrees(item: BankItem, solved: Record<string, unknown>): { ok: b
       said = JSON.stringify(str(solved.answer));
       answer = { kind: "word", text: str(solved.answer) };
       break;
+    default:
+      return { ok: false, why: "This kind of question has no variants." };
   }
   return checkAnswer(item.key, answer).correct
     ? { ok: true, why: "The independent solution gave the same answer." }

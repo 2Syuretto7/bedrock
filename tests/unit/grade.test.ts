@@ -26,6 +26,7 @@ import {
   toCheckResult,
   toGrade,
   weakConcepts,
+  GRADER_VERSION,
   type Grade,
 } from "@/lib/assess/grade";
 import { genuineAttempts, pickSibling, workedExampleText } from "@/lib/tutor/worked-example";
@@ -293,7 +294,12 @@ describe("what the learner sees of a grading", () => {
   it("after a reload: one appeal only, and a raised mark is no longer flagged", () => {
     const shown = gradeOf([1, 1, 2], 2);
     const stored = storedGrading(item, { shown, gradings: [gradeOf([2, 2, 2]), shown], flagged: true });
-    expect(stored).toMatchObject({ graderVersion: "1", rawScore: shown.score, correct: false, flagged: true });
+    expect(stored).toMatchObject({
+      graderVersion: GRADER_VERSION,
+      rawScore: shown.score,
+      correct: false,
+      flagged: true,
+    });
     expect(feedbackOf(stored, "a", true).rubric).toMatchObject({ flagged: true, appeal: null, appealable: true });
 
     const upheld = { ...stored, appeal: { note: "", grade: shown, outcome: "upheld" as const, at: "2026-12-02" } };
