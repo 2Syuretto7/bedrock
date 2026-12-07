@@ -162,9 +162,12 @@ def run_pytest(swap=None, show=True):
     # The report is printed whole once pytest is done: the console takes
     # each piece written as a line, and pytest writes a dot at a time.
     report = _io.StringIO()
+    # No cache folder, and no hunt for exceptions raised where nothing can
+    # catch them: that plugin runs the garbage collector five times after
+    # every run, most of the time a run takes, and a test here never needs it.
     try:
         with _contextlib.redirect_stdout(report):
-            _pytest.main([_file, "-q", "-p", "no:cacheprovider"], plugins=[_Bedrock()])
+            _pytest.main([_file, "-q", "-p", "no:cacheprovider", "-p", "no:unraisableexception"], plugins=[_Bedrock()])
         if show:
             print(f"$ pytest -q {_file}")
             print(report.getvalue(), end="")

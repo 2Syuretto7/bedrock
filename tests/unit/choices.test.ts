@@ -79,7 +79,9 @@ describe("every fluency question, served as a choice of four", () => {
         // The same question always shows the same options in the same order.
         expect(asChoice(item, seeded(seed + 5)), template.id).toEqual(served);
       }
-    });
+      // Forty questions, each option marked by the symbolic marker: a few
+      // seconds for an algebra template, more while other files run.
+    }, 30_000);
   }
 });
 

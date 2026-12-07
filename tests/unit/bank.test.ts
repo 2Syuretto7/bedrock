@@ -1,5 +1,5 @@
 import { ComputeEngine } from "@cortex-js/compute-engine";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { BANK, BANKS } from "@/content/bank";
 import { checkAnswer, normaliseOutput, type Answer, type AnswerKey } from "@/engine/assess/answers";
 import { itemFingerprint } from "@/engine/learn/fingerprint";
@@ -15,7 +15,7 @@ import {
 } from "@/engine/learn/items";
 import { seeded } from "@/engine/review/random";
 import { pytestValue } from "./support/pytest";
-import { hasPython, runPython, type PythonJob } from "./support/python";
+import { hasPython, runPythonInParallel, type PythonJob, type PythonResult } from "./support/python";
 
 /**
  * The bank checks, as Axiom's item checks: every question, written or
@@ -169,7 +169,7 @@ describe("each question in the bank", () => {
 });
 
 describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checked against real Python", () => {
-  type Check = { id: string; job: PythonJob; verify: (result: ReturnType<typeof runPython>[number]) => void };
+  type Check = { id: string; job: PythonJob; verify: (result: PythonResult) => void };
   const checks: Check[] = [];
   /** Generated questions with nothing to run: a few choices about maths that no expression settles. */
   let unchecked = 0;
@@ -321,7 +321,11 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
 
   for (const { template, items } of made) items.forEach((item, index) => add(template, item, index));
 
-  const results = checks.length > 0 && hasPython ? runPython(checks.map((check) => check.job)) : [];
+  let results: PythonResult[] = [];
+  // Run every check before the tests read them, in a few processes at once.
+  beforeAll(async () => {
+    if (checks.length > 0 && hasPython) results = await runPythonInParallel(checks.map((check) => check.job));
+  }, 300_000);
 
   it("has Python to run with, and checks nearly every generated answer", () => {
     expect(hasPython).toBe(true);

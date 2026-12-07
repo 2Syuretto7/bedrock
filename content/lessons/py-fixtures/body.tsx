@@ -163,8 +163,8 @@ def test_greet(capsys):
       <Check>
         <p>
           One test writes a file called <Code>notes.txt</Code> into its <Code>tmp_path</Code>. A second test also names{" "}
-          <Code>tmp_path</Code>, and its first line is <Code>(tmp_path / "notes.txt").read_text()</Code>. What happens
-          when the second test runs?
+          <Code>tmp_path</Code>, and its first line is <Code>{`(tmp_path / "notes.txt").read_text()`}</Code>. What
+          happens when the second test runs?
         </p>
         <Answer>
           <p>

@@ -1,4 +1,5 @@
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { availableParallelism } from "node:os";
 import type { RunReport } from "@/runners/python/protocol";
 import { HARNESS_SOURCE } from "@/runners/python/harness";
 
@@ -71,13 +72,48 @@ sys.__stdout__.write(json.dumps(results))
 
 export const hasPython = spawnSync("python3", ["--version"]).status === 0;
 
+/** The longest one batch may take, in milliseconds. */
+const BATCH_LIMIT = 120_000;
+
 export function runPython(jobs: PythonJob[]): PythonResult[] {
   const result = spawnSync("python3", ["-I", "-c", DRIVER], {
     input: JSON.stringify({ harness: HARNESS_SOURCE, jobs }),
     encoding: "utf8",
     maxBuffer: 64 * 1024 * 1024,
-    timeout: 120_000,
+    timeout: BATCH_LIMIT,
   });
-  if (result.status !== 0) throw new Error(result.stderr || "python3 failed");
+  if (result.status !== 0) throw new Error(result.stderr || (result.error ? String(result.error) : "python3 failed"));
   return JSON.parse(result.stdout) as PythonResult[];
+}
+
+/** One batch in a process of its own, without waiting for it. */
+function runPythonLater(jobs: PythonJob[]): Promise<PythonResult[]> {
+  return new Promise((resolve, reject) => {
+    const child = spawn("python3", ["-I", "-c", DRIVER]);
+    let out = "";
+    let err = "";
+    child.stdout.setEncoding("utf8").on("data", (chunk: string) => (out += chunk));
+    child.stderr.setEncoding("utf8").on("data", (chunk: string) => (err += chunk));
+    const timer = setTimeout(() => child.kill("SIGKILL"), BATCH_LIMIT);
+    child.on("error", reject);
+    child.on("close", (code, signal) => {
+      clearTimeout(timer);
+      if (code === 0) resolve(JSON.parse(out) as PythonResult[]);
+      else reject(new Error(err || `python3 stopped (${signal ?? code})`));
+    });
+    child.stdin.end(JSON.stringify({ harness: HARNESS_SOURCE, jobs }));
+  });
+}
+
+/**
+ * A big batch, dealt out in turn to a few processes that run side by side,
+ * so that jobs written together, such as a lesson's pytest questions, are
+ * shared out between them. The results come back in the jobs' order.
+ */
+export async function runPythonInParallel(jobs: PythonJob[]): Promise<PythonResult[]> {
+  // Three at most, so the other test files still have a core to run on.
+  const parts = Math.max(1, Math.min(3, availableParallelism() - 1, jobs.length));
+  const dealt = Array.from({ length: parts }, (_, part) => jobs.filter((_, index) => index % parts === part));
+  const done = await Promise.all(dealt.map(runPythonLater));
+  return jobs.map((_, index) => done[index % parts][Math.floor(index / parts)]);
 }

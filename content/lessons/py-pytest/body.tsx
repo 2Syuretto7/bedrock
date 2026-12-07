@@ -82,8 +82,8 @@ def test_single():
 
       <h2 className="text-h4">Reading the report</h2>
       <p>
-        Here is the same file with <Code>average</Code> written with <Code>//</Code>, a bug that raises no error, and a
-        third test, and what <Code>pytest -q</Code> prints for it.
+        Here is the same file with <Code>average</Code> written with <Code>{"//"}</Code>, a bug that raises no error,
+        and a third test, and what <Code>pytest -q</Code> prints for it.
       </p>
       <CodeBlock label="test_average.py">{`def average(marks):
     return sum(marks) // len(marks)
@@ -124,7 +124,7 @@ FAILED test_average.py::test_half - assert 1 == 1.5
       </Definition>
       <p>
         So the report answers the three questions you would otherwise ask with a print: which test failed, what the code
-        gave, and what it should have given. Here <Code>average([1, 2])</Code> gave 1, as <Code>//</Code> drops the
+        gave, and what it should have given. Here <Code>average([1, 2])</Code> gave 1, as <Code>{"//"}</Code> drops the
         half. A test that stops with an error inside it, a <Code>TypeError</Code> say, fails in the same way: an F, and
         the error&rsquo;s traceback in place of the assert.
       </p>

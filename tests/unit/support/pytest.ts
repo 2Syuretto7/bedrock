@@ -39,7 +39,7 @@ class _Outcomes:
 _seen = _Outcomes()
 _shown = _io.StringIO()
 with _c.redirect_stdout(_shown):
-    _p.main([${JSON.stringify(fileName)}, "-q", "-p", "no:cacheprovider"], plugins=[_seen])
+    _p.main([${JSON.stringify(fileName)}, "-q", "-p", "no:cacheprovider", "-p", "no:unraisableexception"], plugins=[_seen])
 _o = _seen.of
 _lines = _shown.getvalue().strip().splitlines()
 _pytest_fact = {
