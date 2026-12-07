@@ -112,7 +112,7 @@ export const questions = [
     difficulty: 0.5,
     slot: "pp-status",
     ...program(
-      'Define `check_marks(lines)` for a list of strings. It prints each line that is a whole number, as `str.isdigit` says, to standard output, and for every other line prints `bad line N: ` and the line to standard error, `N` counting lines from 1. It returns an exit status: `0` if every line was a number, `1` otherwise. `print(text, file=sys.stderr)` prints to standard error.',
+      "Define `check_marks(lines)` for a list of strings. It prints each line that is a whole number, as `str.isdigit` says, to standard output, and for every other line prints `bad line N: ` and the line to standard error, `N` counting lines from 1. It returns an exit status: `0` if every line was a number, `1` otherwise. `print(text, file=sys.stderr)` prints to standard error.",
       {
         fileName: "marks.py",
         starterCode: `import sys
@@ -172,7 +172,7 @@ def check_marks(lines):
     concept: "py.shell-streams",
     mode: "reasoning",
     difficulty: 0.5,
-    slot: "pp-redirect",
+    slot: "pp-filters",
     ...program(
       "Define `grep(word, src, dst)` that works as `grep word` does in a pipe: it reads the stream `src` line by line, writes to the stream `dst` every line that has `word` in it, as it is, and returns how many lines it wrote. A stream is read with `for line in src:` and written with `dst.write(line)`; each line keeps its newline.",
       {
@@ -222,11 +222,15 @@ def test_word_inside_a_line():
     difficulty: -0.5,
     seconds: 40,
     slot: "pp-filters",
-    ...shell(lines(["printf '%s\\n' pear apple pear > fruit.txt", "sort fruit.txt | uniq -c"]), "      1 apple\n      2 pear", {
-      explanation:
-        "sort puts the two pears next to each other, after apple. uniq -c then prints each run once with its length in front, right-aligned in seven places.",
-      hints: ["What order does sort leave the lines in?", "What does -c add to each line uniq prints?"],
-    }),
+    ...shell(
+      lines(["printf '%s\\n' pear apple pear > fruit.txt", "sort fruit.txt | uniq -c"]),
+      "      1 apple\n      2 pear",
+      {
+        explanation:
+          "sort puts the two pears next to each other, after apple. uniq -c then prints each run once with its length in front, right-aligned in seven places.",
+        hints: ["What order does sort leave the lines in?", "What does -c add to each line uniq prints?"],
+      },
+    ),
     wrong: ["      2 pear\n      1 apple", "1 apple\n2 pear", "      1 pear\n      1 apple\n      1 pear"],
   }),
   written({
@@ -366,7 +370,7 @@ def test_one_long_run():
     difficulty: 1,
     slot: "pp-pipelines",
     ...program(
-      "Define `top(lines, n)` that answers what `sort | uniq -c | sort -rn | head -n` answers: it returns the `n` most common lines in the list `lines`, as pairs `(count, line)`, the most common first, and lines with the same count in alphabetical order. If there are fewer than `n` different lines, it returns them all.",
+      "Define `top(lines, n)` that answers the question `sort | uniq -c | sort -rn | head -n` answers, but with ties in alphabetical order, where `sort -rn` puts them in reverse: it returns the `n` most common lines in the list `lines`, as pairs `(count, line)`, the most common first, and lines with the same count in alphabetical order. If there are fewer than `n` different lines, it returns them all.",
       {
         fileName: "filters.py",
         starterCode: `def top(lines, n):

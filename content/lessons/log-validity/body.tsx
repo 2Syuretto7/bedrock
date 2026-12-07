@@ -53,7 +53,7 @@ export default function Body() {
         <p>
           Whether an argument is valid depends only on its shape, not on what its letters stand for or whether its
           premises are true. &ldquo;If the moon is made of cheese, 7 is even. The moon is made of cheese. So 7 is
-          even&rdquo; is valid, with false premises and a false conclusion. A valid argument with true premises is
+          even&rdquo; is valid, with a false premise and a false conclusion. A valid argument with true premises is
           sound, and the conclusion of a sound argument must be true. When a valid argument&rsquo;s conclusion is false,
           at least one premise is false.
         </p>
@@ -114,12 +114,13 @@ export default function Body() {
         <p>&ldquo;The model scores 95 per cent on the test set, so it will work well for users.&rdquo; Set out:</p>
         <ol className="list-decimal pl-6">
           <li>The model scores 95 per cent on the test set.</li>
+          <li>A score of 95 per cent is scoring well. (hidden)</li>
           <li>The test set is like the questions users will ask. (hidden)</li>
           <li>
             If a model scores well on questions like the ones users will ask, it will work well for users. (hidden)
           </li>
-          <li>So the model scores well on questions like the ones users will ask. (from 1 and 2)</li>
-          <li>So the model will work well for users. (from 3 and 4, by modus ponens)</li>
+          <li>So the model scores well on questions like the ones users will ask. (from 1, 2 and 3)</li>
+          <li>So the model will work well for users. (from 4 and 5, by modus ponens)</li>
         </ol>
       </Example>
       <Principle name="Objections and replies">
@@ -135,13 +136,14 @@ export default function Body() {
       <Slot id="va-setting-out" />
       <Check>
         <p>
-          Is <Tex>{"P \\lor Q,\\ P \\;\\therefore\\; \\lnot Q"}</Tex> valid?
+          Is <Tex>{"\\lnot (P \\land Q),\\ \\lnot P \\;\\therefore\\; Q"}</Tex> valid?
         </p>
         <Answer>
           <p>
-            No. The row with <Tex>{"P"}</Tex> and <Tex>{"Q"}</Tex> both true makes both premises true and the conclusion
-            false. Or includes both, so learning that one side holds says nothing about the other. Only the exclusive
-            or, <Tex>{"\\lnot (P \\leftrightarrow Q)"}</Tex>, would allow it.
+            No. The row with <Tex>{"P"}</Tex> and <Tex>{"Q"}</Tex> both false makes both premises true and the
+            conclusion false. &ldquo;Not both&rdquo; with &ldquo;not P&rdquo; leaves <Tex>{"Q"}</Tex> open: it rules out
+            only the row where both are true. Had the first premise been <Tex>{"P \\lor Q"}</Tex>, the argument would be
+            disjunctive syllogism, and valid.
           </p>
         </Answer>
       </Check>

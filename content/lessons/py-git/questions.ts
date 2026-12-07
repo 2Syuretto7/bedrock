@@ -27,11 +27,15 @@ export const questions = [
     difficulty: 0,
     seconds: 40,
     slot: "gt-stages",
-    ...shell(lines(["git init -q", "echo a > f.txt", "git add f.txt", "echo b >> f.txt", "git status --short"]), "AM f.txt", {
-      explanation:
-        "The staging area holds the file as it was when added, and there is no commit yet: A. The folder has changed since: M.",
-      hints: ["Compare the staging area with the last commit, then the folder with the staging area."],
-    }),
+    ...shell(
+      lines(["git init -q", "echo a > f.txt", "git add f.txt", "echo b >> f.txt", "git status --short"]),
+      "AM f.txt",
+      {
+        explanation:
+          "The staging area holds the file as it was when added, and there is no commit yet: A. The folder has changed since: M.",
+        hints: ["Compare the staging area with the last commit, then the folder with the staging area."],
+      },
+    ),
     wrong: ["A  f.txt", "?? f.txt", " M f.txt"],
   }),
   written({
@@ -165,7 +169,10 @@ export const questions = [
       run: "stdout",
       explanation:
         "Each file that differs anywhere gets one line: a.txt, changed and staged; b.txt, changed and not staged; and c.txt and d.txt, new and never added. That is 4 lines.",
-      hints: ["List each file and whether it differs anywhere.", "Is a file that is staged and unchanged since still listed?"],
+      hints: [
+        "List each file and whether it differs anywhere.",
+        "Is a file that is staged and unchanged since still listed?",
+      ],
     }),
   }),
   written({
@@ -230,7 +237,7 @@ def test_unchanged_files_are_left_out():
     difficulty: 0.5,
     slot: "gt-history",
     ...program(
-      'Define `log_lines(commits, head)` that works out `git log --oneline`. `commits` is a dictionary from a commit\'s id to a pair `(parent, message)`, where `parent` is the id of the commit before it, or `None` for the first commit. Starting from the id `head` and following parents back to the first commit, return a line for each commit, newest first: the first 7 characters of its id, a space, and its message.',
+      "Define `log_lines(commits, head)` that works out `git log --oneline`. `commits` is a dictionary from a commit's id to a pair `(parent, message)`, where `parent` is the id of the commit before it, or `None` for the first commit. Starting from the id `head` and following parents back to the first commit, return a line for each commit, newest first: the first 7 characters of its id, a space, and its message.",
       {
         fileName: "log.py",
         starterCode: `def log_lines(commits, head):
@@ -365,7 +372,7 @@ def test_first_commit_alone():
     seconds: 40,
     slot: "gt-commit-ids",
     ...number(
-      "A branch has 4 commits, one after another. You change the message of the 2nd commit and make each later commit again on top of it, with the same files and messages. How many of the 4 commits end up with a different id?",
+      "A history has 4 commits, one after another. You change the message of the 2nd commit and make each later commit again on top of it, with the same files and messages. How many of the 4 commits end up with a different id?",
       3,
       {
         check: "4 - 1",
@@ -460,7 +467,7 @@ def blob_id(text):
 `,
       [
         "Turn the text into bytes first, and count the bytes, not the characters.",
-        'An f-string makes the header: f"blob {length}\\0", then encode it too and add the two.',
+        "Build the header as text, then encode it.",
       ],
     ),
   }),

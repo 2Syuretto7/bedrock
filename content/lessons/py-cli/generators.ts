@@ -24,11 +24,7 @@ const templates: Generator[] = [
       const kind = rng.pick(["index", "len", "last"] as const);
       const k = rng.int(1, ws.length - 1);
       const code =
-        kind === "index"
-          ? `print(sys.argv[${k}])`
-          : kind === "len"
-            ? "print(len(sys.argv))"
-            : "print(sys.argv[-1])";
+        kind === "index" ? `print(sys.argv[${k}])` : kind === "len" ? "print(len(sys.argv))" : "print(sys.argv[-1])";
       const right = kind === "index" ? argv[k] : kind === "len" ? String(argv.length) : argv.at(-1)!;
       const wrong =
         kind === "index"
@@ -90,7 +86,13 @@ const templates: Generator[] = [
       const kind = rng.pick(["sum", "count"] as const);
       const body =
         kind === "sum"
-          ? ["total = 0", "for word in sys.argv[1:]:", `    if int(word) > ${limit}:`, "        total += int(word)", "print(total)"]
+          ? [
+              "total = 0",
+              "for word in sys.argv[1:]:",
+              `    if int(word) > ${limit}:`,
+              "        total += int(word)",
+              "print(total)",
+            ]
           : ["n = 0", "for word in sys.argv[2:]:", `    if int(word) > ${limit}:`, "        n += 1", "print(n)"];
       const counted = kind === "sum" ? nums : nums.slice(1);
       const big = counted.filter((x) => x > limit);
@@ -123,6 +125,7 @@ const templates: Generator[] = [
         shown(upper ? word : word.toUpperCase(), n),
         shown(upper ? word.toUpperCase() : word, n + 1),
         upper ? word.toUpperCase() : word,
+        shown(upper ? word.toUpperCase() : word, fallback),
       ]);
       const item = output(
         lines([
@@ -139,7 +142,7 @@ const templates: Generator[] = [
         right,
         {
           command: `python3 rep.py ${parts.join(" ")}`,
-          explanation: `${times === null ? `--times is left out, so it is its default, ${fallback}` : `--times takes ${times}`}, and --upper is ${upper ? "there, so True" : "left out, so False"}: the word is printed ${n} times${upper ? " in capitals" : ""}.`,
+          explanation: `${times === null ? `--times is left out, so it is its default, ${fallback}` : `--times takes ${times}`}, and --upper is ${upper ? "there, so True" : "left out, so False"}: the word is printed ${n === 1 ? "once" : `${n} times`}${upper ? " in capitals" : ""}.`,
           hints: ["What is an option when it is left out?", "What is a store_true flag when it is there?"],
         },
       );

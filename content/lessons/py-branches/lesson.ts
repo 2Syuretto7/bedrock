@@ -36,7 +36,7 @@ export const lesson = defineLesson({
       type: "contrasts",
       from: "py.git-commits",
       to: "py.git-merge",
-      note: "Most commits have one parent and record one change; a merge commit has two and records no change of its own, only that two lines of work were joined.",
+      note: "Most commits have one parent and record one change; a merge commit has two and, in a clean merge, adds nothing the two sides had not made: it records that two lines of work were joined.",
     },
   ],
   tries: [

@@ -32,7 +32,7 @@ export const questions = [
     seconds: 40,
     slot: "sh-relative",
     ...word(
-      "You are in /home/arnav/work/maths. Type the absolute path that ../python/test.py names.",
+      "You are in /home/arnav/work/maths. Which absolute path does ../python/test.py name?",
       "/home/arnav/work/python/test.py",
       {
         check: normal("/home/arnav/work/maths/../python/test.py"),
@@ -50,7 +50,7 @@ export const questions = [
     seconds: 40,
     slot: "sh-relative",
     ...word(
-      "Your home folder is /home/arnav, and you are in /etc. Type the absolute path that ~/work/../notes names.",
+      "Your home folder is /home/arnav, and you are in /etc. Which absolute path does ~/work/../notes name?",
       "/home/arnav/notes",
       {
         check: normal("/home/arnav/work/../notes"),
@@ -82,7 +82,7 @@ export const questions = [
     difficulty: 0.5,
     seconds: 45,
     slot: "sh-relative",
-    ...word("You are in /home. Type the absolute path of the folder you are in after cd ../../..", "/", {
+    ...word("You are in /home. What is the absolute path of the folder you are in after cd ../../..?", "/", {
       check: normal("/home/../../.."),
       explanation:
         "The first .. goes from /home up to the root, /. There is nothing above the root, so each further .. stays at /.",
@@ -278,11 +278,15 @@ def test_names_that_only_start_alike():
     difficulty: 0.5,
     seconds: 50,
     slot: "sh-move",
-    ...shell(lines(["echo first > a.txt", "echo second > b.txt", "mv a.txt b.txt", "ls", "cat b.txt"]), "b.txt\nfirst", {
-      explanation:
-        "mv renames a.txt to b.txt, replacing the b.txt that was there without a word. One file is left, called b.txt, holding first.",
-      hints: ["Is anything left at a.txt after mv?", "What happens to the old b.txt?"],
-    }),
+    ...shell(
+      lines(["echo first > a.txt", "echo second > b.txt", "mv a.txt b.txt", "ls", "cat b.txt"]),
+      "b.txt\nfirst",
+      {
+        explanation:
+          "mv renames a.txt to b.txt, replacing the b.txt that was there without a word. One file is left, called b.txt, holding first.",
+        hints: ["Is anything left at a.txt after mv?", "What happens to the old b.txt?"],
+      },
+    ),
     wrong: ["a.txt\nb.txt\nsecond", "b.txt\nsecond", "a.txt\nb.txt\nfirst"],
   }),
   written({
@@ -330,7 +334,13 @@ def test_names_that_only_start_alike():
     seconds: 60,
     slot: "sh-make",
     ...number("How many lines does the last line of this session print?", 3, {
-      code: lines(["echo a > log.txt", "echo b >> log.txt", "cp log.txt old.txt", "echo c > log.txt", "cat old.txt log.txt"]),
+      code: lines([
+        "echo a > log.txt",
+        "echo b >> log.txt",
+        "cp log.txt old.txt",
+        "echo c > log.txt",
+        "cat old.txt log.txt",
+      ]),
       lang: "shell",
       run: "lines",
       explanation:
@@ -345,7 +355,7 @@ def test_names_that_only_start_alike():
     difficulty: 0.5,
     slot: "sh-make",
     ...program(
-      'Define `backup(name)` that does what `cp name name.bak` does, carefully: it copies the text of the file called `name` into a new file called `name` followed by `".bak"`, and returns that new name. If a file of that name is there already, it raises `FileExistsError` and leaves that file as it is.',
+      'Define `backup(name)` that does what `cp name name.bak` does, carefully: it copies the text of the file called `name` into a new file called `name` followed by `".bak"`, and returns that new name. If a file of that name is there already, it raises `FileExistsError` and leaves that file as it is. `os.path.exists(p)` says whether anything is at the path `p`.',
       {
         fileName: "backup.py",
         starterCode: `def backup(name):
@@ -407,7 +417,7 @@ def backup(name):
     difficulty: 1,
     slot: "sh-move",
     ...program(
-      "Define `move(src, dst)` that moves the file at `src` as `mv src dst` does, and returns the path it ends up at: if `dst` is a folder that is already there, the file goes inside it and keeps its name, as `dst + \"/\" +` its name; otherwise it is renamed to `dst`. `os.rename(a, b)` renames a file, `os.path.isdir(p)` says whether `p` is a folder, and `os.path.basename(p)` is the last name of a path.",
+      'Define `move(src, dst)` that moves the file at `src` as `mv src dst` does, and returns the path it ends up at: if `dst` is a folder that is already there, the file goes inside it and keeps its name, as `dst + "/" +` its name; otherwise it is renamed to `dst`. `os.rename(a, b)` renames a file, `os.path.isdir(p)` says whether `p` is a folder, and `os.path.basename(p)` is the last name of a path.',
       {
         fileName: "move.py",
         starterCode: `import os

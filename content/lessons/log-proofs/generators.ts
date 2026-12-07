@@ -64,7 +64,7 @@ const NEGATIONS: { sentence: string; right: string; wrong: string[] }[] = [
   },
   {
     sentence: "∃x (P(x) ∧ Q(x))",
-    right: "∀x (P(x) → ¬Q(x))",
+    right: "∀x (¬P(x) ∨ ¬Q(x))",
     wrong: ["∃x (P(x) ∧ ¬Q(x))", "∀x (¬P(x) ∧ ¬Q(x))", "∃x (¬P(x) ∨ ¬Q(x))"],
   },
   {
@@ -252,7 +252,7 @@ const templates: Generator[] = [
         {
           explanation: `A not swaps each quantifier it passes, ∀ for ∃ and ∃ for ∀, and lands on what they quantify: ¬${sentence} is ${right}.${
             shape.sentence.includes("→") || shape.sentence.includes("∧") || shape.sentence.includes("∨")
-              ? " Inside, the not turns an if into an and, an and into an if not, and an or into an and of nots, as in De Morgan's laws."
+              ? " Inside, ¬(A → B) is A ∧ ¬B, ¬(A ∧ B) is ¬A ∨ ¬B, and ¬(A ∨ B) is ¬A ∧ ¬B, the last two De Morgan's laws."
               : ""
           }`,
           hints: ["Move the not past one quantifier at a time, swapping each."],
@@ -381,8 +381,9 @@ const templates: Generator[] = [
         () => ({ text: "v % 2 == 0", f: (v: number) => v % 2 === 0 }),
         () => ({ text: "v % 3 != 0", f: (v: number) => v % 3 !== 0 }),
       ];
-      const a = rng.pick(tests)(rng.pick(values));
-      const b = rng.pick(tests)(rng.pick(values));
+      const bound = () => rng.pick([...values, Math.min(...values) - 1, Math.max(...values) + 1]);
+      const a = rng.pick(tests)(bound());
+      const b = rng.pick(tests)(bound());
       const first = values.every(a.f);
       const second = values.some(b.f);
       const show = (t: boolean) => (t ? "True" : "False");
@@ -462,6 +463,7 @@ print(any(${b.text} for v in ${name}))
       let from: number;
       let f: (k: number) => number;
       let py: string;
+      let shortcut: string;
       if (kind === "linear") {
         const a = rng.pick([4, 6, 8, 10, 12, 14, 16, 18, 20, 30]);
         const b = rng.pick([1, 3, 5, 7, 9, 11, 13].filter((v) => v < a && gcd(v, a) === 1 && isPrime(a + v)));
@@ -469,13 +471,15 @@ print(any(${b.text} for v in ${name}))
         from = 1;
         f = (k) => a * k + b;
         py = `${a} * k + ${b}`;
+        shortcut = "Look for a k that makes the number a multiple of a small prime, such as 3, 5 or 7.";
       } else {
-        const c = rng.pick([2, 3, 5, 11, 17]);
+        const c = rng.pick([2, 3, 5]);
         const minus = rng.next() < 0.5;
         claim = minus ? `k² − k + ${c}` : `k² + k + ${c}`;
         from = 0;
         f = minus ? (k) => k * k - k + c : (k) => k * k + k + c;
         py = minus ? `k * k - k + ${c}` : `k * k + k + ${c}`;
+        shortcut = `Try k = ${c}: every term is then a multiple of ${c}. Is a smaller k a counterexample too?`;
       }
       let k = from;
       while (isPrime(f(k))) k += 1;
@@ -485,10 +489,10 @@ print(any(${b.text} for v in ${name}))
         `Disprove the claim that ${claim} is prime for every whole number k from ${from} upwards: what is the smallest k that is a counterexample?`,
         k,
         {
-          explanation: `For k = ${from} to ${k - 1}, ${claim} is prime, but k = ${k} gives ${value} = ${factor} × ${value / factor}, which is not. One counterexample disproves the claim.`,
+          explanation: `For ${k - 1 === from ? `k = ${from}` : `k = ${from} to ${k - 1}`}, ${claim} is prime, but k = ${k} gives ${value} = ${factor} × ${value / factor}, which is not. One counterexample disproves the claim.`,
           hints: [
             `Work out ${claim} for k = ${from}, ${from + 1}, ${from + 2}, … and test each for a factor.`,
-            "Is there a k that makes every term a multiple of the same number? It gives a counterexample, though not always the smallest.",
+            shortcut,
           ],
           check: `next(k for k in range(${from}, 1000) if not ${PY_PRIME}(${py}))`,
         },

@@ -84,6 +84,7 @@ PYTHON[7].status = "published";
 PYTHON[7].lessons = ["py-pytest", "py-raises", "py-parametrize", "py-fixtures", "py-tdd"];
 PYTHON[7].summary =
   "Tests as functions that pytest finds and runs, reading its report, testing errors with pytest.raises and floats with pytest.approx, one test for many cases with parametrize, fixtures with tmp_path and capsys, and writing tests first, then checking they catch bugs.";
+PYTHON[8].status = "published";
 PYTHON[8].lessons = ["py-shell", "py-pipes", "py-cli", "py-git", "py-branches"];
 PYTHON[8].summary =
   "Working at a terminal with paths, files and folders, standard output, standard error and the exit status, pipelines of filters, programs that read their command line with sys.argv and argparse, Git's commits and the hashes it names everything by, and branches and merging.";
@@ -149,6 +150,7 @@ MATHS[7].status = "published";
 MATHS[7].lessons = ["cnt-product", "cnt-arrange", "cnt-choose", "prob-chance", "prob-conditional"];
 MATHS[7].summary =
   "The product and sum rules and counting what is left out, arrangements with factorials and permutations, choosing with combinations and Pascal's triangle through to the binomial theorem, probability with equally likely outcomes and the rule for either or both, and conditional probability, independence and waiting for a first success.";
+MATHS[8].status = "published";
 MATHS[8].lessons = ["log-statements", "log-conditionals", "log-validity", "log-deduction", "log-proofs"];
 MATHS[8].summary =
   "Statements joined by not, and, or, if and if and only if, with their truth tables, the converse and the contrapositive and the laws of equivalence, valid arguments and the forms that are and are not, Fitch-style proofs with subproofs, every and some with their negations and their order, and proofs in words: direct, through the contrapositive, by contradiction and by cases.";

@@ -210,8 +210,7 @@ export function runGitLine(state: GitState, line: string): string {
   }
   const argv = words(line);
   if (argv[0] === "cat") return state.work.get(argv[1]) ?? "";
-  if (argv[0] === "ls")
-    return text([...state.work.keys()].sort((a, b) => (a < b ? -1 : 1)));
+  if (argv[0] === "ls") return text([...state.work.keys()].sort((a, b) => (a < b ? -1 : 1)));
   if (argv[0] !== "git") throw new Error(`${line}: not a command these visuals run`);
   const [, command, ...rest] = argv;
   switch (command) {

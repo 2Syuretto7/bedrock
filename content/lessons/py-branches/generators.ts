@@ -23,7 +23,11 @@ function until<T>(rng: Rng, make: (rng: Rng) => T, ok: (t: T) => boolean): T {
 }
 
 /** A commit that adds one file, as three lines. */
-const adding = (file: string, message: string) => [`echo x > ${file}`, `git add ${file}`, `git commit -q -m "${message}"`];
+const adding = (file: string, message: string) => [
+  `echo x > ${file}`,
+  `git add ${file}`,
+  `git commit -q -m "${message}"`,
+];
 
 const last = (commands: string[]) => runGitSession(commands).at(-1)!;
 
@@ -41,7 +45,12 @@ const templates: Generator[] = [
           const names = r.shuffle(BRANCHES).slice(0, r.int(2, 3));
           const steps = names.map((n) => (r.pick([true, false]) ? `git branch ${n}` : `git switch -q -c ${n}`));
           const back = r.pick(["main", ...names]);
-          const commands = [...START, ...steps, ...(r.pick([true, false]) ? [`git switch -q ${back}`] : []), "git branch"];
+          const commands = [
+            ...START,
+            ...steps,
+            ...(r.pick([true, false]) ? [`git switch -q ${back}`] : []),
+            "git branch",
+          ];
           const right = last(commands).printed.replace(/\n$/, "");
           const all = ["main", ...names].sort();
           const current = last(commands).current;
@@ -50,7 +59,10 @@ const templates: Generator[] = [
             starred("main", all),
             starred(names.at(-1)!, all),
             starred(current, ["main", ...names]),
-            starred(current, all.filter((b) => b !== "main")),
+            starred(
+              current,
+              all.filter((b) => b !== "main"),
+            ),
             starred(names[0], all),
           ]);
           return { commands, right, wrong, current };
@@ -92,6 +104,8 @@ const templates: Generator[] = [
         sorted(["a.txt", x, y]),
         sorted(["a.txt", y]),
         "a.txt",
+        sorted(["a.txt", x]),
+        sorted([x, y]),
       ]);
       const item = shell(lines(commands), right, {
         explanation: `The folder holds the files of the commit the current branch names, ${end}. ${x} and ${y} were committed on ${branch} only${
@@ -132,9 +146,11 @@ const templates: Generator[] = [
         code: lines(commands),
         lang: "shell",
         run: "stdout",
-        explanation: `git log lists the history of the current branch, ${end}: the ${1 + before} commit${before ? "s" : ""} made before ${branch} split off, and the ${
-          end === "main" ? after : onBranch
-        } made on ${end} after: ${n}.`,
+        explanation: `git log lists the history of the current branch, ${end}: the ${1 + before} commit${before ? "s" : ""} made before ${branch} split off${
+          (end === "main" ? after : onBranch) === 0
+            ? ""
+            : `, and the ${end === "main" ? after : onBranch} made on ${end} after`
+        }: ${n}.`,
         hints: ["Which branch is HEAD on at the end?", "Which commits can that branch's commit reach?"],
       });
     },
@@ -237,7 +253,7 @@ const templates: Generator[] = [
         "cat f.txt",
       ];
       return shell(lines(commands), merged.join("\n"), {
-        explanation: `main changed line ${i + 1} and feature line ${j + 1}, with unchanged lines between, so there is no conflict and the merge takes each change from the side that made it.`,
+        explanation: `main changed line ${i + 1} and feature line ${j + 1}, with at least one unchanged line between, so there is no conflict and the merge takes each change from the side that made it.`,
         hints: ["Which line did each side change?", "Are the two changes next to each other?"],
       });
     },

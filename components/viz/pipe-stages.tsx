@@ -72,7 +72,7 @@ export function PipeStages() {
       <Printed label={`What ${last.stage} prints`} text={last.out.replace(/\n$/, "")} empty="Nothing" />
       <p aria-live="polite" className="text-small text-ink-secondary">
         {uniqUnsorted
-          ? "uniq is on with no sort before it, so it only merges equal lines that sit next to each other: the same name can be counted in several places."
+          ? "uniq is on with no sort before it, so it only merges equal lines that sit next to each other: the same line can be counted in several places."
           : flow.length === 1
             ? "With every other stage off, cat prints the whole file. Switch stages on to see what each one does to the lines it is given."
             : `Each stage reads the lines the stage before it printed, and prints lines for the next: ${flow

@@ -55,7 +55,8 @@ export const questions = [
     slot: "cl-argv",
     ...output(lines(["import sys", "", "print(sys.argv[0])"]), "show.py", {
       command: "python3 show.py x",
-      explanation: "sys.argv[0] is the program's path as it was typed after python3, here show.py. python3 itself is not in the list.",
+      explanation:
+        "sys.argv[0] is the program's path as it was typed after python3, here show.py. python3 itself is not in the list.",
       hints: ["Which word of the command line is first in sys.argv?"],
     }),
     wrong: ["python3", "x", "show"],
@@ -141,7 +142,7 @@ export const questions = [
     difficulty: 0.5,
     slot: "cl-argv",
     ...program(
-      'Define `split_args(words)` for a list of command line words, such as `sys.argv[1:]`. It returns a pair `(positional, flags)`: `positional` is a list of the words that do not start with `--`, in order, and `flags` a set of the words that do, without their two dashes. A word that is exactly `--` is in neither: every word after it is positional, even one that starts with `--`, as most programs read it.',
+      "Define `split_args(words)` for a list of command line words, such as `sys.argv[1:]`. It returns a pair `(positional, flags)`: `positional` is a list of the words that do not start with `--`, in order, and `flags` a set of the words that do, without their two dashes. A word that is exactly `--` is in neither: every word after it is positional, even one that starts with `--`, as most programs read it.",
       {
         fileName: "args.py",
         starterCode: `def split_args(words):
@@ -191,7 +192,7 @@ def test_nothing():
     difficulty: 1,
     slot: "cl-strings",
     ...program(
-      'Define `main(argv)` for a program that works as `head` does, where `argv` is the list of words after the program\'s name. It is either a file name alone, or `-n`, a whole number and a file name, in that order. It prints the first 10 lines of the file, or the first n with `-n`, without adding blank lines. A file with fewer lines is printed whole.',
+      "Define `main(argv)` for a program that works as `head` does, where `argv` is the list of words after the program's name. It is either a file name alone, or `-n`, a whole number and a file name, in that order. It prints the first 10 lines of the file, or the first n with `-n`, without adding blank lines. A file with fewer lines is printed whole.",
       {
         fileName: "head.py",
         starterCode: `def main(argv):
@@ -243,7 +244,7 @@ def test_fewer_lines_than_asked():
       [
         "Look at argv[0] first: if it is -n, the number is argv[1] and the file name comes after it.",
         "The number is a string until you turn it into an int.",
-        "Each line read from the file keeps its newline, so print it with end=\"\".",
+        'Each line read from the file keeps its newline, so print it with end="".',
       ],
     ),
   }),
@@ -314,14 +315,18 @@ def test_fewer_lines_than_asked():
     difficulty: 0,
     seconds: 40,
     slot: "cl-errors",
-    ...word("This program stops before it prints anything. Type the name of the exception that stops it.", "SystemExit", {
-      code: REPEAT(", type=int"),
-      command: "python3 rep.py --times 3",
-      run: "error",
-      explanation:
-        "word is positional, so it is required, and the line has no word without dashes. argparse prints the usage and the error to standard error and raises SystemExit, with status 2.",
-      hints: ["Is a positional argument required?", "How does argparse end the program?"],
-    }),
+    ...word(
+      "This program stops before its own print runs. Type the name of the exception that stops it.",
+      "SystemExit",
+      {
+        code: REPEAT(", type=int"),
+        command: "python3 rep.py --times 3",
+        run: "error",
+        explanation:
+          "word is positional, so it is required, and the line has no word without dashes. argparse prints the usage and the error to standard error and raises SystemExit, with status 2.",
+        hints: ["Is a positional argument required?", "How does argparse end the program?"],
+      },
+    ),
     wrong: ["IndexError", "ValueError", "TypeError"],
   }),
   written({
@@ -343,7 +348,8 @@ def test_fewer_lines_than_asked():
       "10",
       {
         command: "python3 show.py --max-lines 9",
-        explanation: "The dash inside --max-lines becomes an underscore, args.max_lines, and type=int makes 9 a number: 10.",
+        explanation:
+          "The dash inside --max-lines becomes an underscore, args.max_lines, and type=int makes 9 a number: 10.",
         hints: ["What is --max-lines called on args?"],
       },
     ),
@@ -358,7 +364,8 @@ def test_fewer_lines_than_asked():
     slot: "cl-argparse",
     ...output(REPEAT(", type=int"), "xyxy", {
       command: "python3 rep.py --times 2 xy",
-      explanation: "An option may come before the positional argument: --times takes 2, and the word left over, xy, is word.",
+      explanation:
+        "An option may come before the positional argument: --times takes 2, and the word left over, xy, is word.",
       hints: ["Does an option have to come after the positional arguments?"],
     }),
   }),
@@ -368,7 +375,7 @@ def test_fewer_lines_than_asked():
     mode: "reasoning",
     difficulty: 1,
     seconds: 75,
-    slot: "cl-errors",
+    slot: "cl-argparse",
     ...output(
       lines([
         "import argparse",
@@ -397,7 +404,7 @@ def test_fewer_lines_than_asked():
     difficulty: 0.5,
     slot: "cl-main",
     ...program(
-      'Define `main(argv)` with argparse, reading the list `argv` as `parse_args(argv)` reads it. The program takes a name, an option `--times` that is a whole number, 1 if it is left out, and a flag `--shout`. It prints `Hello, ` and the name and `!`, as many times as `--times` says, in capitals with `--shout`. A wrong command line, such as no name or a `--times` that is not a number, must end it as argparse does.',
+      "Define `main(argv)` with argparse, reading the list `argv` as `parse_args(argv)` reads it. The program takes a name, an option `--times` that is a whole number, 1 if it is left out, and a flag `--shout`. It prints `Hello, ` and the name and `!`, as many times as `--times` says, in capitals with `--shout`. A wrong command line, such as no name or a `--times` that is not a number, must end it as argparse does.",
       {
         fileName: "greet.py",
         starterCode: `import argparse
@@ -464,7 +471,7 @@ def main(argv):
     difficulty: 1,
     slot: "cl-main",
     ...program(
-      "Define `main(argv)` with argparse for a small `wc`: it takes a file name, and flags `--lines` and `--words`. It prints the number of lines in the file with `--lines`, the number of words, as `split` counts them, with `--words`, or both, lines first, on one line with a space between, with both flags or with neither.",
+      "Define `main(argv)` with argparse for a small `wc`: it takes a file name, and flags `--lines` and `--words`. With `--lines` it prints the number of lines in the file; with `--words`, the number of words, as `split` counts them. With both flags, or neither, it prints both on one line, lines first, with a space between.",
       {
         fileName: "count.py",
         starterCode: `import argparse

@@ -44,7 +44,7 @@ export const lesson = defineLesson({
       type: "applies",
       from: "py.shell-streams",
       to: "py.argparse",
-      note: "A usage error goes to standard error with exit status 2, so a pipeline or an && after the program sees the failure, and nothing wrong goes down the pipe.",
+      note: "A usage error goes to standard error with exit status 2, so an && or || after the program sees the failure, and nothing wrong goes down a pipe.",
     },
   ],
   tries: [

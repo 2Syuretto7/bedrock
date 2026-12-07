@@ -139,7 +139,8 @@ function runSimple(state: ShellState, argv: string[], input: string | null): str
           let so = "";
           for (const part of path.split("/").slice(1)) {
             so += `/${part}`;
-            if (!state.nodes.has(so) && (so === START || so.startsWith(`${START}/`))) state.nodes.set(so, { kind: "dir" });
+            if (!state.nodes.has(so) && (so === START || so.startsWith(`${START}/`)))
+              state.nodes.set(so, { kind: "dir" });
           }
         } else {
           need(state, parent(path), "dir");
@@ -254,7 +255,9 @@ export function runFilter(argv: string[], input: string): string {
         if (last && last.line === l) last.n++;
         else runs.push({ line: l, n: 1 });
       }
-      return joinLines(args.includes("-c") ? runs.map((r) => `${String(r.n).padStart(7)} ${r.line}`) : runs.map((r) => r.line));
+      return joinLines(
+        args.includes("-c") ? runs.map((r) => `${String(r.n).padStart(7)} ${r.line}`) : runs.map((r) => r.line),
+      );
     }
     case "wc":
       return `${lines.length}\n`;
@@ -306,7 +309,8 @@ export function runSession(commands: readonly string[]): ShellStep[] {
 }
 
 /** A working directory as the prompt shows it: home as ~. */
-export const promptPath = (cwd: string) => (cwd === HOME ? "~" : cwd.startsWith(`${HOME}/`) ? `~${cwd.slice(HOME.length)}` : cwd);
+export const promptPath = (cwd: string) =>
+  cwd === HOME ? "~" : cwd.startsWith(`${HOME}/`) ? `~${cwd.slice(HOME.length)}` : cwd;
 
 /** The sessions the shell lesson's visual steps through. */
 export const SESSIONS = {
@@ -347,23 +351,24 @@ export const SESSIONS = {
 export type SessionName = keyof typeof SESSIONS;
 
 /** The log file the pipes lesson's visual reads, one visit a line: a date, who, and the page. */
-export const VISITS = [
-  "2026-03-01 asha /lessons",
-  "2026-03-01 kabir /map",
-  "2026-03-01 asha /map",
-  "2026-03-02 meera /lessons",
-  "2026-03-02 asha /lessons",
-  "2026-03-02 kabir /lessons",
-  "2026-03-03 asha /settings",
-  "2026-03-03 meera /map",
-  "2026-03-03 asha /lessons",
-  "2026-03-04 kabir /lessons",
-].join("\n") + "\n";
+export const VISITS =
+  [
+    "2026-03-01 asha /lessons",
+    "2026-03-01 kabir /map",
+    "2026-03-01 asha /map",
+    "2026-03-02 meera /lessons",
+    "2026-03-02 asha /lessons",
+    "2026-03-02 kabir /lessons",
+    "2026-03-03 asha /settings",
+    "2026-03-03 meera /map",
+    "2026-03-03 asha /lessons",
+    "2026-03-04 kabir /lessons",
+  ].join("\n") + "\n";
 
 /** The pipelines the pipes lesson's visual takes apart, a stage at a time, each over visits.log. */
 export const PIPELINES = {
   "Who visits most": ["cat visits.log", "cut -d ' ' -f 2", "sort", "uniq -c", "sort -rn", "head -n 2"],
-  "Lessons visits": ["cat visits.log", "grep /lessons", "cut -d ' ' -f 2", "sort", "uniq", "wc -l"],
+  "Who visits lessons": ["cat visits.log", "grep /lessons", "cut -d ' ' -f 2", "sort", "uniq", "wc -l"],
   "Not the map": ["cat visits.log", "grep -v /map", "cut -d ' ' -f 3", "sort", "uniq -c"],
 } as const satisfies Record<string, readonly string[]>;
 

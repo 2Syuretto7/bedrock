@@ -103,7 +103,7 @@ export function TruthTableBuilder() {
                   ? " This last column is the whole sentence, and it is true in every row: a tautology."
                   : trues === 0
                     ? " This last column is the whole sentence, and it is false in every row: a contradiction."
-                    : ` This last column is the whole sentence: true in ${trues} rows and false in ${table.rows.length - trues}.`
+                    : ` This last column is the whole sentence: true in ${trues} ${trues === 1 ? "row" : "rows"} and false in ${table.rows.length - trues}.`
                 : ""
             }`}
       </p>

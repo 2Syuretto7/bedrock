@@ -166,14 +166,15 @@ False`}</CodeBlock>
       <Slot id="st-tables" />
       <Check>
         <p>
-          Is <Tex>{"(P \\to Q) \\lor (Q \\to P)"}</Tex> a tautology?
+          Is <Tex>{"(P \\to Q) \\lor (P \\to \\lnot Q)"}</Tex> a tautology?
         </p>
         <Answer>
           <p>
-            Yes. If <Tex>{"Q"}</Tex> is true, then <Tex>{"P \\to Q"}</Tex> is true, as its second part is. If{" "}
-            <Tex>{"Q"}</Tex> is false, then <Tex>{"Q \\to P"}</Tex> is true, as its first part is false. Either way one
-            side of the or is true, so all four rows are T. Splitting into the cases <Tex>{"Q"}</Tex> true and{" "}
-            <Tex>{"Q"}</Tex> false is quicker than writing out the table, and just as sure.
+            Yes. If <Tex>{"P"}</Tex> is false, both ifs are true, as their first part is false. If <Tex>{"P"}</Tex> is
+            true, then <Tex>{"P \\to Q"}</Tex> is true when <Tex>{"Q"}</Tex> is, and <Tex>{"P \\to \\lnot Q"}</Tex> when{" "}
+            <Tex>{"Q"}</Tex> is false. Either way one side of the or is true, so all four rows are T. Splitting into the
+            cases <Tex>{"P"}</Tex> true and <Tex>{"P"}</Tex> false is quicker than writing out the table, and just as
+            sure.
           </p>
         </Answer>
       </Check>
@@ -187,8 +188,8 @@ False`}</CodeBlock>
         </p>
         <p>
           <strong className="font-medium">Truth tables in silicon.</strong> A chip is built from gates that compute not,
-          and and or on signals that are on or off. Every addition a GPU does while training a model is a large truth
-          table worked out by such gates, billions of times a second.
+          and and or on signals that are on or off. Each addition a GPU does while training a model is a truth table
+          worked out by such gates, and it does billions of them a second.
         </p>
       </Next>
     </>

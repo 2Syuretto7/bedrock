@@ -58,9 +58,9 @@ print(any(m >= 90 for m in marks))
       expected: "one example",
       accept: ["an example", "a single example", "one even prime", "the example 2", "2"],
     },
-    wrong: ["checking every prime", "a counterexample", "a proof by cases"],
+    wrong: ["an example of an odd prime", "a counterexample", "a truth table"],
     explanation:
-      "∃x P(x) needs one x that works, and 2 is prime and even. Checking every prime is impossible, as there are infinitely many, and a counterexample refutes a ∀, not an ∃.",
+      "∃x P(x) needs one x that works, and 2 is prime and even. An odd prime shows nothing about even ones, and a counterexample refutes a ∀, not an ∃.",
     hints: ["“Some prime is even” is ∃p (p is even). What makes an ∃ true?"],
   }),
   written({
@@ -128,10 +128,7 @@ def first_counterexample(c, limit):
             return n
     return None
 `,
-      [
-        "Which values of n does range(1, limit) leave out?",
-        "What should the function return once the loop has found no counterexample?",
-      ],
+      ["Which values of n does the claim cover, from where to where?", "Which of them does range(1, limit) leave out?"],
     ),
   }),
 
@@ -179,12 +176,13 @@ def first_counterexample(c, limit):
     difficulty: 0,
     seconds: 35,
     slot: "pf-order",
-    prompt: "Which quantifiers, put in front of (y > x), make a true sentence about the whole numbers 0, 1, 2, …?",
+    prompt:
+      "Which quantifiers, one ∀ and one ∃, put in front of (y > x), make a true sentence about the whole numbers 0, 1, 2, …?",
     question: { kind: "word" },
     key: { kind: "word", expected: "∀x ∃y", accept: ["∀x∃y"] },
-    wrong: ["∃y ∀x", "∀x ∀y", "∀y ∃x"],
+    wrong: ["∃y ∀x", "∃x ∀y", "∀y ∃x"],
     explanation:
-      "∀x ∃y (y > x) says every number has a bigger one, such as x + 1, which is true. ∃y ∀x would need one number bigger than every number, itself included. ∀x ∀y fails when x = y, and ∀y ∃x fails at y = 0, as no whole number is below 0.",
+      "∀x ∃y (y > x) says every number has a bigger one, such as x + 1, which is true. ∃y ∀x would need one number bigger than every number, itself included. ∃x ∀y would need an x below every y, x itself included, and ∀y ∃x fails at y = 0, as no whole number is below 0.",
     hints: ["In ∀x ∃y, y may depend on x. In ∃y ∀x, one y must do for every x."],
   }),
   written({
@@ -374,7 +372,7 @@ def first_counterexample(c, limit):
       expected: "one counterexample",
       accept: ["a counterexample", "a single counterexample", "9", "one odd composite number"],
     },
-    wrong: ["a proof by contradiction", "checking every odd number", "a truth table"],
+    wrong: ["three odd primes", "checking every odd number", "a truth table"],
     explanation: "One counterexample is enough: 9 is odd, greater than 1, and 3 × 3, so it is not prime.",
     hints: ["The claim is a ∀. What refutes a ∀?"],
   }),
@@ -405,13 +403,13 @@ def first_counterexample(c, limit):
         {
           criterion: "strategy",
           guide:
-            "Proves the contrapositive, that if n is not a multiple of 3 then n² is not one, and says that this proves the claim because a conditional and its contrapositive are equivalent.",
+            "Proves the contrapositive, that if n is not a multiple of 3 then n² is not one, and says that this proves the claim because a conditional and its contrapositive are equivalent; or argues by contradiction, supposing n² is a multiple of 3 and n is not, and reaching a contradiction from the same cases.",
           concepts: ["logic.conditionals"],
         },
         {
           criterion: "cases",
           guide:
-            "Covers both ways n can fail to be a multiple of 3, n = 3k + 1 and n = 3k + 2, and no others are needed, as every whole number leaves 0, 1 or 2 over on division by 3.",
+            "Covers both ways n can fail to be a multiple of 3, n = 3k + 1 and n = 3k + 2, which between them are every whole number that is not a multiple of 3.",
           concepts: ["num.modular"],
         },
         {
@@ -431,6 +429,9 @@ def first_counterexample(c, limit):
         "If $n = 3k + 2$, then $n^2 = 9k^2 + 12k + 4 = 3(3k^2 + 4k + 1) + 1$, which also leaves 1 over.",
         "In both cases $n^2$ is not a multiple of 3. So if $n^2$ is a multiple of 3, then $n$ is a multiple of 3.",
       ].join("\n"),
+      alternatives: [
+        "By contradiction: suppose $n^2$ is a multiple of 3 but $n$ is not. Then $n = 3k + 1$ or $n = 3k + 2$, and in each case $n^2$ leaves 1 over on division by 3, so it is not a multiple of 3, which contradicts the supposition.",
+      ],
       anchors: [
         {
           label: "complete",
@@ -450,7 +451,7 @@ def first_counterexample(c, limit):
             "Then $n^2 = 9k^2 + 6k + 1 = 3(3k^2 + 2k) + 1$, not a multiple of 3.",
             "So if $n^2$ is a multiple of 3, $n$ is a multiple of 3.",
           ].join("\n"),
-          scores: { strategy: 2, cases: 0, justified: 2, conclusion: 1 },
+          scores: { strategy: 1, cases: 0, justified: 1, conclusion: 1 },
           failsAt: 1,
           failure: "missing-case",
         },
@@ -538,7 +539,7 @@ def first_counterexample(c, limit):
             "Squaring, $2 + 1 = \\frac{p^2}{q^2}$, so $p^2 = 3q^2$.",
             "That is impossible, so $\\sqrt{2} + 1$ is irrational.",
           ].join("\n"),
-          scores: { strategy: 2, justified: 0, conclusion: 1 },
+          scores: { strategy: 1, justified: 0, conclusion: 1 },
           failsAt: 2,
           failure: "unjustified-step",
         },
@@ -625,7 +626,7 @@ def first_counterexample(c, limit):
             "If $n = 2k + 1$, $n^2 + n = 4k^2 + 2k + 1 + 2k + 1 = 4k^2 + 4k + 2 = 2(2k^2 + 2k + 1)$, which is even.",
             "So $n^2 + n$ is even for every $n$.",
           ].join("\n"),
-          scores: { cases: 2, justified: 1, conclusion: 2 },
+          scores: { cases: 1, justified: 1, conclusion: 2 },
           failsAt: 2,
           failure: "unjustified-step",
         },

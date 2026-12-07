@@ -12,13 +12,13 @@ const PART2: WrittenPart = {
       {
         criterion: "strategy",
         guide:
-          "In (i), assumes P in a subproof, reaches R by →E twice, first on P → Q with P and then on Q → R with Q, and closes the subproof with →I to give P → R. In (iii), proves ∀x ∃y (y > x) by taking an arbitrary x and giving a y that works, such as x + 1.",
+          "In (i), assumes P in a subproof, reaches R by →E twice, first on P → Q with P and then on Q → R with Q, and closes the subproof with →I to give P → R. In (iii), proves ∀x ∃y (y > x) by taking an arbitrary x and giving a y that works, such as x + 1. Score 1 when only one of the two is done.",
         concepts: ["logic.fitch-subproofs", "logic.proof-methods"],
       },
       {
         criterion: "justified",
         guide:
-          "Names each rule correctly, →E and →I, with what it uses. In (ii), gives the row with “the server is down” false and “the build fails” true, and checks that both premises are true and the conclusion false in it.",
+          "Names each rule correctly, →E and →I, with what it uses. In (ii), gives the row with “the server is down” false and “the build fails” true, and checks that both premises are true and the conclusion false in it. Score 1 when only one of the two is right.",
         concepts: ["logic.fitch-basics", "logic.validity"],
       },
       {
@@ -46,7 +46,7 @@ const PART2: WrittenPart = {
       label: "complete",
       answer: [
         "(i) 1. $P \\to Q$ (premise). 2. $Q \\to R$ (premise). 3. Assume $P$. 4. $Q$ by →E from 1 and 3. 5. $R$ by →E from 2 and 4. 6. $P \\to R$ by →I on the subproof 3 to 5.",
-        "(ii) $S$ false, $B$ true: $S \\to B$ is true and $B$ is true, but $S$ is false. So the argument is invalid; it affirms the consequent.",
+        "(ii) With $S$ for “the server is down” and $B$ for “the build fails”: $S$ false and $B$ true make $S \\to B$ true and $B$ true, but $S$ is false. So the argument is invalid; it affirms the consequent.",
         "(iii) $\\forall x\\, \\exists y\\, (y > x)$ is true: given $x$, take $y = x + 1$.",
         "$\\exists y\\, \\forall x\\, (y > x)$ is false: its negation $\\forall y\\, \\exists x\\, (x \\ge y)$ holds, taking $x = y$.",
       ].join("\n"),
@@ -57,11 +57,11 @@ const PART2: WrittenPart = {
       label: "a row that is not a counterexample",
       answer: [
         "(i) Assume $P$. By →E with $P \\to Q$, $Q$. By →E with $Q \\to R$, $R$. So by →I, $P \\to R$.",
-        "(ii) Take $S$ true and $B$ true: both premises are true, so the argument is invalid. It affirms the consequent.",
+        "(ii) With $S$ for the server being down and $B$ for the build failing, take $S$ true and $B$ true: both premises are true, so the argument is invalid. It affirms the consequent.",
         "(iii) Given any $x$, $y = x + 1$ is bigger, so $\\forall x\\, \\exists y\\, (y > x)$ is true.",
         "The negation of $\\exists y\\, \\forall x\\, (y > x)$ is $\\forall y\\, \\exists x\\, (x \\ge y)$, true with $x = y$, so it is false.",
       ].join("\n"),
-      scores: { strategy: 2, justified: 0, definitions: 2, conclusion: 1 },
+      scores: { strategy: 2, justified: 1, definitions: 2, conclusion: 1 },
       failsAt: 2,
       failure: "non-sequitur",
     },
@@ -69,11 +69,11 @@ const PART2: WrittenPart = {
       label: "the quantifiers' order slips",
       answer: [
         "(i) Assume $P$; →E on $P \\to Q$ gives $Q$; →E on $Q \\to R$ gives $R$; →I closes the subproof to give $P \\to R$.",
-        "(ii) With $S$ false and $B$ true the premises are true and the conclusion false, so it is invalid: affirming the consequent.",
+        "(ii) With $S$ (the server is down) false and $B$ (the build fails) true, the premises are true and the conclusion false, so it is invalid: affirming the consequent.",
         "(iii) Both are true. For $\\exists y\\, \\forall x\\, (y > x)$, take $y$ very large, bigger than every $x$.",
         "Its negation would be $\\exists y\\, \\forall x\\, (y \\le x)$, which is false.",
       ].join("\n"),
-      scores: { strategy: 1, justified: 2, definitions: 0, conclusion: 0 },
+      scores: { strategy: 1, justified: 2, definitions: 0, conclusion: 1 },
       failsAt: 3,
       failure: "quantifier-slip",
     },
@@ -81,7 +81,7 @@ const PART2: WrittenPart = {
       label: "the rules left unnamed",
       answer: [
         "(i) Suppose $P$. Then $Q$, from $P \\to Q$. Then $R$, from $Q \\to R$. So, discharging the supposition, $P \\to R$.",
-        "(ii) $S$ false and $B$ true makes both premises true and $S$ false, so the argument is invalid: it affirms the consequent.",
+        "(ii) Writing $S$ for “the server is down” and $B$ for “the build fails”, $S$ false and $B$ true makes both premises true and $S$ false, so the argument is invalid: it affirms the consequent.",
         "(iii) $\\forall x\\, \\exists y\\, (y > x)$: for any $x$, $x + 1 > x$.",
         "$\\lnot \\exists y\\, \\forall x\\, (y > x)$ is $\\forall y\\, \\exists x\\, (x \\ge y)$, true with $x = y$, so $\\exists y\\, \\forall x\\, (y > x)$ is false.",
       ].join("\n"),
@@ -177,7 +177,7 @@ const PART3: WrittenPart = {
         "3. Hidden: passing tests mean no bugs.",
         "So, putting these together, the payments module has no bugs.",
       ].join("\n"),
-      scores: { premises: 2, hidden: 2, form: 1, charity: 2 },
+      scores: { premises: 2, hidden: 2, form: 0, charity: 2 },
       failsAt: null,
     },
   ],
@@ -275,7 +275,7 @@ export const maths9: CapstoneSpec = {
     "logic.proof-methods",
   ],
   minutes: 90,
-  dek: "Odd and even numbers proved three ways, a chain of ifs proved with a subproof and a fallacy caught by one row, every and some put in order, and an argument that passing tests prove a program correct, set out fairly and then answered.",
+  dek: "Odd and even numbers in two proofs and a counterexample, a chain of ifs proved with a subproof and a fallacy caught by one row, every and some put in order, and an argument that passing tests prove a program correct, set out fairly and then answered.",
   brief: [
     "This mini-capstone closes Maths 9. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: prove a statement through its contrapositive and directly, disprove one with a counterexample, prove that an argument is valid with a subproof and show that another is not with one row of its truth table, put quantifiers in the right order and negate them, and then set out an argument in words with its hidden premise brought to the surface, and object to it.",
     "There are four parts:",
@@ -395,7 +395,7 @@ export const maths9: CapstoneSpec = {
             "(ii) If $a = 2m$, then $ab = 2(mb)$, which is even.",
             "(iii) $a = b = 1$: $a + b = 2$ is even, and neither is even.",
           ].join("\n"),
-          scores: { strategy: 1, definitions: 2, justified: 2, cases: 1, conclusion: 2 },
+          scores: { strategy: 1, definitions: 2, justified: 2, cases: 1, conclusion: 1 },
           failsAt: null,
         },
       ],

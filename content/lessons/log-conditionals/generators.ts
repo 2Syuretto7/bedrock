@@ -40,51 +40,63 @@ function relatives(left: string, right: string) {
 }
 
 /** Ways of saying a conditional in English, and the sentence each one is. */
-const READINGS: { english: (s: Statements) => string; right: string; wrong: string[]; meaning: string; why: string }[] =
-  [
-    {
-      english: (s) => `${cap(s.p)} only if ${s.q}`,
-      right: "P -> Q",
-      wrong: ["Q -> P", "P <-> Q", "~P -> ~Q"],
-      meaning: "(not P) or Q",
-      why: "P only if Q says P cannot hold without Q, so whenever P holds, Q does",
-    },
-    {
-      english: (s) => `${cap(s.p)} if ${s.q}`,
-      right: "Q -> P",
-      wrong: ["P -> Q", "P <-> Q", "~Q -> ~P"],
-      meaning: "(not Q) or P",
-      why: "P if Q puts the if on Q: whenever Q holds, so does P",
-    },
-    {
-      english: (s) => `${cap(s.p)} if and only if ${s.q}`,
-      right: "P <-> Q",
-      wrong: ["P -> Q", "Q -> P", "P & Q"],
-      meaning: "P == Q",
-      why: "the if gives Q → P and the only if gives P → Q, and together they are P ↔ Q",
-    },
-    {
-      english: (s) => `That ${s.q} is necessary for it to be true that ${s.p}`,
-      right: "P -> Q",
-      wrong: ["Q -> P", "P <-> Q", "~P -> ~Q"],
-      meaning: "(not P) or Q",
-      why: "a necessary condition is one P cannot hold without, so it is the then part of P → Q",
-    },
-    {
-      english: (s) => `That ${s.q} is enough for it to be true that ${s.p}`,
-      right: "Q -> P",
-      wrong: ["P -> Q", "P <-> Q", "~Q -> ~P"],
-      meaning: "(not Q) or P",
-      why: "Q is sufficient for P, so Q is the if part: Q → P",
-    },
-    {
-      english: (s) => `${cap(s.p)} unless ${s.q}`,
-      right: "~Q -> P",
-      wrong: ["Q -> P", "P -> ~Q", "~P -> ~Q"],
-      meaning: "Q or P",
-      why: "P unless Q means if not Q, then P",
-    },
-  ];
+const READINGS: {
+  english: (s: Statements) => string;
+  right: string;
+  wrong: string[];
+  meaning: string;
+  why: string;
+  hint: string;
+}[] = [
+  {
+    english: (s) => `${cap(s.p)} only if ${s.q}`,
+    right: "P -> Q",
+    wrong: ["Q -> P", "P <-> Q", "~P -> ~Q"],
+    meaning: "(not P) or Q",
+    why: "P only if Q says P cannot hold without Q, so whenever P holds, Q does",
+    hint: "Only if marks what the other part cannot hold without.",
+  },
+  {
+    english: (s) => `${cap(s.p)} if ${s.q}`,
+    right: "Q -> P",
+    wrong: ["P -> Q", "P <-> Q", "~Q -> ~P"],
+    meaning: "(not Q) or P",
+    why: "P if Q puts the if on Q: whenever Q holds, so does P",
+    hint: "Which part comes straight after the word if?",
+  },
+  {
+    english: (s) => `${cap(s.p)} if and only if ${s.q}`,
+    right: "P <-> Q",
+    wrong: ["P -> Q", "Q -> P", "P & Q"],
+    meaning: "P == Q",
+    why: "the if gives Q → P and the only if gives P → Q, and together they are P ↔ Q",
+    hint: "Read the if and the only if as two separate conditionals.",
+  },
+  {
+    english: (s) => `That ${s.q} is necessary for it to be true that ${s.p}`,
+    right: "P -> Q",
+    wrong: ["Q -> P", "P <-> Q", "~P -> ~Q"],
+    meaning: "(not P) or Q",
+    why: "a necessary condition is one P cannot hold without, so it is the then part of P → Q",
+    hint: "If the necessary part fails, can the other hold?",
+  },
+  {
+    english: (s) => `That ${s.q} is enough for it to be true that ${s.p}`,
+    right: "Q -> P",
+    wrong: ["P -> Q", "P <-> Q", "~Q -> ~P"],
+    meaning: "(not Q) or P",
+    why: "Q is sufficient for P, so Q is the if part: Q → P",
+    hint: "If the part that is enough holds, what follows?",
+  },
+  {
+    english: (s) => `${cap(s.p)} unless ${s.q}`,
+    right: "~Q -> P",
+    wrong: ["Q -> P", "P -> ~Q", "~P -> ~Q"],
+    meaning: "Q or P",
+    why: "P unless Q means if not Q, then P",
+    hint: "Read unless as if not.",
+  },
+];
 
 /** Laws of equivalence as shapes: a sentence, sentences equivalent to it, and the usual mistakes. */
 const LAWS: { from: string; right: string[]; wrong: string[] }[] = [
@@ -275,7 +287,7 @@ const templates: Generator[] = [
       const english = reading.english(s);
       const item = word(`Let P be “${s.p}” and Q be “${s.q}”. Which sentence says “${english}”?`, show(reading.right), {
         explanation: `“${english}” is ${show(reading.right)}: ${reading.why}.`,
-        hints: ["Find the part that must hold whenever the other does: that is the then part."],
+        hints: [reading.hint],
         check: pickCheck(PQ, reading.meaning, reading.right, reading.wrong),
       });
       return { ...item, wrong: reading.wrong.map(show) };
@@ -405,7 +417,7 @@ const templates: Generator[] = [
         );
         return {
           ...item,
-          wrong: mistakes(String(k), [k + 1, k - 1, 4 - k, k + 2].filter((x) => x >= 0 && x <= 4).map(String)),
+          wrong: mistakes(String(k), [k + 1, k - 1, 4 - k, k + 2, k - 2].filter((x) => x >= 0 && x <= 4).map(String)),
         };
       }
     },
@@ -422,7 +434,7 @@ const templates: Generator[] = [
       const names = lettersOf(left, right);
       const item = word(`Which law shows that ${show(left)} ≡ ${show(right)}?`, law.name, {
         accept: law.accept,
-        explanation: `${law.name === "De Morgan" ? "De Morgan's laws move a not inside brackets, swapping ∧ and ∨" : law.name === "Contraposition" ? "Contraposition swaps the two parts of an if and negates both" : law.name === "Double negation" ? "Double negation removes two nots in a row" : "Distribution spreads one connective over the other, as multiplication spreads over addition"}: that turns ${show(left)} into ${show(right)}.`,
+        explanation: `${law.name === "De Morgan" ? "De Morgan's laws move a not inside brackets, swapping ∧ and ∨" : law.name === "Contraposition" ? "Contraposition swaps the two parts of an if and negates both, removing any double not" : law.name === "Double negation" ? "Double negation removes two nots in a row" : "Distribution spreads one connective over the other, as multiplication spreads over addition"}: that turns ${show(left)} into ${show(right)}.`,
         hints: ["What changes from the left side to the right: brackets, nots, or the order of the parts?"],
         check: `(${JSON.stringify(law.name)} if ${pyRows(names, pyOf(left))} == ${pyRows(names, pyOf(right))} else "not equivalent")`,
       });

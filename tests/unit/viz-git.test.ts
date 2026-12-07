@@ -58,10 +58,7 @@ describe("the Git sessions", () => {
         const [index, log] = rest.split(`${LOG}\n`);
         const where = `${name}: ${step.command}`;
         expect(step.printed, where).toBe(printed);
-        expect(
-          step.index.map(([file, text]) => `100644 ${blobId(text)} 0\t${file}\n`).join(""),
-          where,
-        ).toBe(index);
+        expect(step.index.map(([file, text]) => `100644 ${blobId(text)} 0\t${file}\n`).join(""), where).toBe(index);
         expect(step.log.map((c) => `${c.id} ${c.message}\n`).join(""), where).toBe(log);
       }
     });

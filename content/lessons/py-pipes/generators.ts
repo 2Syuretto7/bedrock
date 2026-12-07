@@ -124,7 +124,11 @@ const templates: Generator[] = [
       const counted = rng.pick(["err.txt", "out.txt"] as const);
       const n = counted === "err.txt" ? f.missing.length : f.there.length;
       return number("What does this session print?", n, {
-        code: lines([`touch ${f.there.join(" ")}`, `ls ${f.listed.join(" ")} > out.txt 2> err.txt`, `wc -l < ${counted}`]),
+        code: lines([
+          `touch ${f.there.join(" ")}`,
+          `ls ${f.listed.join(" ")} > out.txt 2> err.txt`,
+          `wc -l < ${counted}`,
+        ]),
         lang: "shell",
         run: "stdout",
         explanation: `ls prints one line on standard output, into out.txt, for each file that is there (${f.there.length}), and one complaint on standard error, into err.txt, for each that is not (${f.missing.length}). wc -l counts the lines of ${counted}: ${n}.`,
@@ -140,21 +144,32 @@ const templates: Generator[] = [
     slot: "pp-pipelines",
     seconds: 50,
     make(rng) {
-      const [a, b, c] = rng.shuffle(WORDS);
+      const [a, b, c, d] = rng.shuffle(WORDS);
       const pattern = rng.pick([
         [a, a, b, a, c, b],
         [a, b, b, a, c, c, a],
         [c, a, a, b, c, b],
         [a, b, a, a, b, c],
+        [a, b, a, b, a],
+        [b, a, a, b, b, a],
+        [a, b, c, a, d, b, c],
+        [d, a, d, b, c, c, a],
       ]);
+      const distinct = new Set(pattern).size;
       const pipeline = rng.pick(["sort f.txt | uniq | wc -l", "uniq f.txt | wc -l", "sort f.txt | uniq -c | wc -l"]);
       const commands = [`printf '%s\\n' ${pattern.join(" ")} > f.txt`, pipeline];
       const right = lastPrinted(commands);
       const runs = String(pattern.filter((w, i) => i === 0 || w !== pattern[i - 1]).length);
-      const wrong = others(right, [runs, "3", String(pattern.length), String(pattern.length - 1), "2"]);
+      const wrong = others(right, [
+        runs,
+        String(distinct),
+        String(pattern.length),
+        String(pattern.length - 1),
+        String(distinct + 1),
+      ]);
       const item = shell(lines(commands), right, {
         explanation: pipeline.startsWith("sort")
-          ? `sort puts equal lines next to each other, so uniq keeps one of each of the 3 words, and wc -l counts ${right}.`
+          ? `sort puts equal lines next to each other, so uniq keeps one of each of the ${distinct} words, and wc -l counts ${right}.`
           : `Without sort, uniq only merges equal lines that sit next to each other, so it keeps one line for each run: ${right}.`,
         hints: ["Is the input sorted before uniq sees it?", "uniq only merges neighbours."],
       });
@@ -196,7 +211,7 @@ const templates: Generator[] = [
         explanation: `${made.hits} of the ${made.rows.length} lines have ${made.page} in them. ${
           made.kind === "invert" ? `grep -v keeps the other ${made.right}` : `grep keeps those ${made.right}`
         }, and ${made.kind === "c" ? "-c prints how many" : "wc -l counts them"}.`,
-        hints: [`Which lines have ${made.page} in them?`, "What does -v do?"],
+        hints: [`Which lines have ${made.page} in them?`, ...(made.kind === "invert" ? ["What does -v do?"] : [])],
       });
       return { ...item, wrong: made.wrong };
     },
@@ -214,7 +229,7 @@ const templates: Generator[] = [
       const commands = [`printf '%s\\n' ${words.join(" ")} > f.txt`, line];
       const right = lastPrinted(commands);
       return shell(lines(commands), right, {
-        explanation: `${first === "" ? "The lines in the file's order" : first.startsWith("sort -r") ? "Sorted in reverse" : "Sorted"}, the ${k} first are kept by head, and tail -n 1 keeps the last of those: line ${k}, ${right}.`,
+        explanation: `${first === "" ? "The lines in the file's order" : first.startsWith("sort -r") ? "Sorted in reverse" : "Sorted"}, head keeps the first ${k}, and tail -n 1 keeps the last of those: line ${k}, ${right}.`,
         hints: ["Write the lines out in the order head sees them.", `Which line is the ${nth(k)}?`],
       });
     },

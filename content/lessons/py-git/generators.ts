@@ -37,7 +37,8 @@ function session(files: [string, string], states: [State, State], extra: Extra, 
         return [`echo 2 > ${f}`, `git add ${f}`, `echo 3 > ${f}`];
     }
   });
-  const added = extra === "none" ? [] : extra === "untracked" ? [`echo 1 > ${fresh}`] : [`echo 1 > ${fresh}`, `git add ${fresh}`];
+  const added =
+    extra === "none" ? [] : extra === "untracked" ? [`echo 1 > ${fresh}`] : [`echo 1 > ${fresh}`, `git add ${fresh}`];
   return [
     "git init -q",
     ...files.map((f) => `echo 1 > ${f}`),
@@ -68,11 +69,14 @@ const templates: Generator[] = [
           const extra = r.pick(["none", "untracked", "added"] as const);
           const commands = session(files, states, extra, fresh);
           const right = statusOf(commands);
-          const flip = (s: State): State => (s === "modified" ? "staged" : s === "staged" ? "modified" : s === "both" ? "staged" : "modified");
+          const flip = (s: State): State =>
+            s === "modified" ? "staged" : s === "staged" ? "modified" : s === "both" ? "staged" : "modified";
           const wrong = others(right, [
             statusOf(session(files, [flip(states[0]), states[1]], extra, fresh)),
             statusOf(session(files, [states[0], flip(states[1])], extra, fresh)),
-            statusOf(session(files, [flip(states[0]), flip(states[1])], extra === "added" ? "untracked" : "added", fresh)),
+            statusOf(
+              session(files, [flip(states[0]), flip(states[1])], extra === "added" ? "untracked" : "added", fresh),
+            ),
             statusOf(session(files, states, extra === "none" ? "untracked" : "none", fresh)),
           ]).filter((w) => w !== "");
           return { commands, right, wrong };
@@ -117,7 +121,10 @@ const templates: Generator[] = [
           show === "show"
             ? `git show HEAD:${file} prints the file as the commit holds it, which is what was staged when the commit was made: ${committed}.`
             : `cat prints the file as it is in the folder now, whatever was committed: ${folder}.`,
-        hints: ["What was in the staging area when git commit ran?", "Does the last line read the commit or the folder?"],
+        hints: [
+          "What was in the staging area when git commit ran?",
+          "Does the last line read the commit or the folder?",
+        ],
       });
       return { ...item, wrong };
     },
@@ -199,7 +206,7 @@ const templates: Generator[] = [
         ["HEAD", "commit"],
         ["HEAD^{tree}", "tree"],
         [`HEAD:${file}`, "blob"],
-        ["main", "commit"],
+        ["HEAD~1", "commit"],
       ];
       const [first, second] = rng.shuffle(names).slice(0, 2);
       const right = `${first[1]}\n${second[1]}`;
@@ -216,13 +223,16 @@ const templates: Generator[] = [
           `echo x > ${file}`,
           `git add ${file}`,
           'git commit -q -m "One"',
+          `echo y >> ${file}`,
+          `git add ${file}`,
+          'git commit -q -m "Two"',
           `git cat-file -t ${first[0]}`,
           `git cat-file -t ${second[0]}`,
         ]),
         right,
         {
           explanation:
-            "HEAD and the branch main both name the commit. HEAD^{tree} is the tree that commit holds, the folder, and HEAD: followed by a file name is that file's blob.",
+            "HEAD names the commit you are on and HEAD~1 the one before it, both commits. HEAD^{tree} is the tree that HEAD holds, the folder, and HEAD: followed by a file name is that file's blob.",
           hints: ["Which names are commits?", "A folder is a tree, and a file's content a blob."],
         },
       );

@@ -109,9 +109,6 @@ const PATTERNS: {
   },
 ];
 
-/** Sentences with one connective, perhaps with nots, short enough to be an option. */
-const SMALL = ["A & B", "A | B", "A -> B", "A <-> B", "~(A & B)", "~(A | B)", "~(A -> B)"];
-
 /** Python expressions on booleans, how Python groups them, and their values. */
 const PYTHON: { code: string; read: string; value: (a: boolean, b: boolean, c: boolean) => boolean }[] = [
   { code: "not a or b", read: "(not a) or b", value: (a, b) => !a || b },
@@ -165,7 +162,7 @@ const templates: Generator[] = [
         const [row] = falseRows;
         const v: Valuation = { [x]: row[0] === "T", [y]: row[1] === "T" };
         const item = word(
-          `${show(s)} is false. What are ${x} and ${y}? Give ${x}'s value, then ${y}'s, as T or F: for example, FT would mean ${x} is false and ${y} is true.`,
+          `${show(s)} is false. What are ${x} and ${y}? Give ${x}'s value, then ${y}'s, as two letters, each T for true or F for false.`,
           row,
           {
             explanation: `${because(s, v)}. For any other values of ${x} and ${y} it is true, so ${row} is the only way it can be false.`,
@@ -214,7 +211,7 @@ const templates: Generator[] = [
         .map((shape) => fill(rng, shape, PQR, 0.2));
       const answer = sentences.map((s) => (evaluate(parseFormula(s), v) ? "T" : "F")).join("");
       return word(
-        `${valuesText(v)}. Give the truth values of these three sentences, in order, as three letters T or F, such as TFF.\n\n1. ${show(sentences[0])}\n2. ${show(sentences[1])}\n3. ${show(sentences[2])}`,
+        `${valuesText(v)}. Give the truth values of these three sentences, in order, as three letters, each T for true or F for false.\n\n1. ${show(sentences[0])}\n2. ${show(sentences[1])}\n3. ${show(sentences[2])}`,
         answer,
         {
           explanation: `${sentences.map((s, i) => `(${i + 1}) ${because(s, v)}.`).join(" ")} So the answer is ${answer}.`,
@@ -237,7 +234,7 @@ const templates: Generator[] = [
         const [row] = falseRows;
         const v: Valuation = { P: row[0] === "T", Q: row[1] === "T", R: row[2] === "T" };
         return word(
-          `${show(s)} is false in exactly one row of its truth table. Which? Give the values of P, Q and R in that order, as T or F: for example, TFF would mean P is true and Q and R are false.`,
+          `${show(s)} is false in exactly one row of its truth table. Which? Give the values of P, Q and R in that order, as three letters, each T for true or F for false.`,
           row,
           {
             explanation: `It is false only where ${valuesText(v)}: there, ${because(s, v)}. Change any one letter and it becomes true.`,
@@ -322,7 +319,7 @@ const templates: Generator[] = [
         });
         return {
           ...item,
-          wrong: mistakes(String(k), [k + 1, k - 1, 4 - k, k + 2].filter((x) => x >= 0 && x <= 4).map(String)),
+          wrong: mistakes(String(k), [k + 1, k - 1, 4 - k, k + 2, k - 2].filter((x) => x >= 0 && x <= 4).map(String)),
         };
       }
     },

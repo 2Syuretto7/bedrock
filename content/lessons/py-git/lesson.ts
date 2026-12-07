@@ -36,7 +36,7 @@ export const lesson = defineLesson({
       type: "applies",
       from: "py.shell-pipes",
       to: "py.git-commits",
-      note: "Git prints plain lines, so its output pipes into filters: git log --oneline | wc -l counts the commits, and git status --short | grep counts files in one state.",
+      note: "Git prints plain lines, so its output pipes into filters: git log --oneline | wc -l counts the commits, and git status --short | grep -c counts the files in one state.",
     },
   ],
   tries: [

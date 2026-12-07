@@ -90,13 +90,16 @@ True`}</CodeBlock>
       </Gap>
       <Check>
         <p>
-          With <Tex>{"R(s, b)"}</Tex> for &ldquo;<Tex>{"s"}</Tex> has read <Tex>{"b"}</Tex>&rdquo;, write &ldquo;every
-          student has read some book&rdquo; in symbols, then negate it, in symbols and in words.
+          With <Tex>{"I(b)"}</Tex> for &ldquo;<Tex>{"b"}</Tex> is by an Indian author&rdquo; and <Tex>{"R(s, b)"}</Tex>{" "}
+          for &ldquo;<Tex>{"s"}</Tex> has read <Tex>{"b"}</Tex>&rdquo;, write &ldquo;every student has read some book by
+          an Indian author&rdquo; in symbols, then negate it, in symbols and in words.
         </p>
         <Answer>
           <p>
-            <Tex>{"\\forall s\\, \\exists b\\, R(s, b)"}</Tex>. Its negation is{" "}
-            <Tex>{"\\exists s\\, \\forall b\\, \\lnot R(s, b)"}</Tex>: some student has read no book.
+            <Tex>{"\\forall s\\, \\exists b\\, (I(b) \\land R(s, b))"}</Tex>. Its negation is{" "}
+            <Tex>{"\\exists s\\, \\forall b\\, (I(b) \\to \\lnot R(s, b))"}</Tex>: some student has read no book by an
+            Indian author. The not turns the and inside into an if, as <Tex>{"\\lnot (A \\land B)"}</Tex> is{" "}
+            <Tex>{"A \\to \\lnot B"}</Tex>.
           </p>
         </Answer>
       </Check>
@@ -169,18 +172,19 @@ True`}</CodeBlock>
       </Theorem>
       <Proof>
         <p>
-          Suppose, for a contradiction, that <Tex>{"\\sqrt{2} = \\frac{p}{q}"}</Tex>, a fraction in its simplest form,
-          as every fraction can be written. Then <Tex>{"p^2 = 2q^2"}</Tex>, so <Tex>{"p^2"}</Tex> is even, and by the
-          example above, <Tex>{"p"}</Tex> is even: <Tex>{"p = 2r"}</Tex>. Then <Tex>{"4r^2 = 2q^2"}</Tex>, so{" "}
-          <Tex>{"q^2 = 2r^2"}</Tex> is even, and <Tex>{"q"}</Tex> is even too. Both are even, so{" "}
-          <Tex>{"\\frac{p}{q}"}</Tex> was not in its simplest form, which contradicts how it was chosen. So no such
-          fraction exists.
+          Suppose, for a contradiction, that there are such <Tex>{"p"}</Tex> and <Tex>{"q"}</Tex>. Dividing both by any
+          factor they share, we may take <Tex>{"\\frac{p}{q}"}</Tex> in its simplest form, as every fraction can be
+          written. Then <Tex>{"p^2 = 2q^2"}</Tex>, so <Tex>{"p^2"}</Tex> is even, and by the example above,{" "}
+          <Tex>{"p"}</Tex> is even: <Tex>{"p = 2r"}</Tex>. Then <Tex>{"4r^2 = 2q^2"}</Tex>, so <Tex>{"q^2 = 2r^2"}</Tex>{" "}
+          is even, and <Tex>{"q"}</Tex> is even too. Both are even, so <Tex>{"\\frac{p}{q}"}</Tex> was not in its
+          simplest form, which contradicts how it was chosen. So no such fraction exists.
         </p>
       </Proof>
       <p>
-        That is proof by contradiction: to prove a statement, assume its negation and reach a contradiction, as IP does.
-        It suits statements that say something does not exist, or never runs out, such as Euclid&rsquo;s proof that
-        there are infinitely many primes.
+        That is proof by contradiction. Here it is ¬I: assume the statement, that such a fraction exists, reach{" "}
+        <Tex>{"\\bot"}</Tex>, and conclude its negation. IP is the same move for a statement that is not itself a
+        negation: assume its negation and reach <Tex>{"\\bot"}</Tex>. It suits statements that say something does not
+        exist, or never runs out, such as Euclid&rsquo;s proof that there are infinitely many primes.
       </p>
       <Definition term="Proof by cases">
         <p>

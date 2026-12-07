@@ -45,8 +45,8 @@ export const python9: CapstoneSpec = {
       id: "counter",
       title: "A word counter",
       prompt: [
-        "Define `main(argv)` for a program that prints the most common words of a text file, as `tr -s ' ' '\\n' < file | sort | uniq -c | sort -rn | head` would. Read `argv`, the words after the program's name, with argparse: a file name, an option `--top` that is a whole number, 3 if it is left out, and a flag `--ignore-case`.",
-        "Split the file's text into words with `split()`, putting each word in lower case first if `--ignore-case` is given. Print the `--top` most common words, one a line, as the count, a space and the word: the most common first, and words with the same count in alphabetical order. Return `0`.",
+        "Define `main(argv)` for a program that prints the most common words of a text file, much as `sort | uniq -c | sort -rn | head` answers that question for lines. Read `argv`, the words after the program's name, with argparse: a file name, an option `--top` that is a whole number, 3 if it is left out, and a flag `--ignore-case`.",
+        "Split the file's text into words with `split()`, putting each word in lower case first if `--ignore-case` is given. Print the `--top` most common words, one a line, as the count, a space and the word: the most common first, and words with the same count in the order `sorted()` puts them, capitals first. Return `0`.",
         "If there is no such file, print `count.py: no such file: ` and the name to standard error, print nothing to standard output, and return `1`. A wrong command line must end the program as argparse does.",
       ].join("\n\n"),
       answer: {
@@ -137,7 +137,7 @@ def main(argv):
       title: "A small shell",
       prompt: [
         'Define `run(commands)` that runs a list of command lines, as a shell would, and returns everything they print as a list of strings, a line each. It starts in `"/home/arnav"`, and the only folders at the start are `/`, `/home` and `/home/arnav`; there are no files.',
-        "It understands five commands. `pwd` prints the working directory. `cd path` moves to the folder the path names: a path that starts with `/` from the root, one that starts with `~` from `/home/arnav`, and any other from the working directory, where `.` stays put and `..` goes up a folder, but never above `/`. If there is no such folder, it prints `cd: no such folder: ` and the path as typed, and stays where it is. `mkdir path` makes a folder; `touch path` makes an empty file; you may assume the folder each goes in is there. `ls` prints the names in the working directory, folders and files, in order, one a line; `ls path` prints those in the folder the path names.",
+        "It understands five commands. `pwd` prints the working directory. `cd path` moves to the folder the path names: a path that starts with `/` from the root, one that starts with `~` from `/home/arnav`, and any other from the working directory, where `.` stays put and `..` goes up a folder, but never above `/`. If there is no such folder, it prints `cd: no such folder: ` and the path as typed, and stays where it is. `mkdir path` makes a folder; `touch path` makes an empty file; you may assume the folder each goes in is there. `ls` prints the names in the working directory, folders and files, in order of name, one a line; `ls path` prints those in the folder the path names.",
         "Keep the folders and the files as sets of absolute paths, and write a helper that turns a path into an absolute one.",
       ].join("\n\n"),
       answer: {
@@ -261,8 +261,8 @@ def sha(text):
 
 
 def test_blobs_as_git_names_them():
-    expect_equal(blob_id("hello\\n"), "ce013625030ba8dba906f756967f9e9ca394464a")
-    expect_equal(blob_id("café\\n"), "572eb43fe8e34fb87d01c69e01151ff696022924")
+    expect_equal(blob_id("snapshot\\n"), "8ab67f2e70cc4bf7cc4a0c1f84e8aea1e12039c9")
+    expect_equal(blob_id("naïve café\\n"), "97d20a70b85b567e4127095837ba41fc3ccdfa49")
 
 
 def test_trees():
@@ -334,7 +334,7 @@ def log(store, head):
       id: "merge",
       title: "A three-way merge",
       prompt: [
-        "Define `merge(commits, ours, theirs)`, which merges the commit `theirs` into the commit `ours` as `git merge` does, file by file. `commits` is a dictionary from each commit's id to a pair `(parents, files)`: a list of its parents' ids, and a dictionary from file name to text. Return a pair `(files, conflicts)`.",
+        "Define `merge(commits, ours, theirs)`, which merges the commit `theirs` into the commit `ours` by a simpler rule than `git merge`'s: file by file, never inside a file. `commits` is a dictionary from each commit's id to a pair `(parents, files)`: a list of its parents' ids, and a dictionary from file name to text. Return a pair `(files, conflicts)`.",
         "If `ours` can reach `theirs`, there is nothing to merge: return a copy of `ours`'s files and no conflicts. If `theirs` can reach `ours`, it is a fast-forward: return a copy of `theirs`'s files and no conflicts. Otherwise find the merge base, the commit both can reach that no other such commit can reach (assume there is exactly one), and merge every file named in any of the three. Take a file as absent, `None`, where a commit has no such file: if both sides hold the same, take it; if only one side differs from the base, take that side's; if both differ from the base and from each other, take ours and add the file's name to the conflicts. Return the files that are not absent, and the conflicts in order of name.",
       ].join("\n\n"),
       answer: {
@@ -354,6 +354,9 @@ COMMITS = {
     "x": (["o"], {**BASE, "b.txt": "other\\n", "a.txt": "feature\\n"}),
     "j": (["m1", "f1"], {**BASE, "a.txt": "feature\\n", "b.txt": "main\\n"}),
     "k": (["j"], {**BASE, "a.txt": "feature\\n", "b.txt": "main\\n", "c.txt": "2\\n"}),
+    "f3": (["f2"], {**BASE, "new.txt": "added\\n"}),
+    "y1": (["o"], {"c.txt": "y\\n", "a.txt": "y\\n", "b.txt": "1\\n"}),
+    "y2": (["o"], {"c.txt": "z\\n", "a.txt": "z\\n", "b.txt": "1\\n"}),
 }
 
 
@@ -384,6 +387,18 @@ def test_after_an_earlier_merge():
     files, conflicts = merge(COMMITS, "k", "f2")
     expect_equal(files, {"a.txt": "feature\\n", "b.txt": "main\\n", "c.txt": "2\\n", "new.txt": "added\\n"})
     expect_equal(conflicts, [])
+
+
+def test_the_nearest_base():
+    files, conflicts = merge(COMMITS, "k", "f3")
+    expect_equal(files, {"a.txt": "1\\n", "b.txt": "main\\n", "c.txt": "2\\n", "new.txt": "added\\n"})
+    expect_equal(conflicts, [])
+
+
+def test_conflicts_in_order_of_name():
+    files, conflicts = merge(COMMITS, "y1", "y2")
+    expect_equal(files, {"a.txt": "y\\n", "b.txt": "1\\n", "c.txt": "y\\n"})
+    expect_equal(conflicts, ["a.txt", "c.txt"])
 
 
 def test_the_commits_are_left_as_they_were():

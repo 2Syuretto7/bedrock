@@ -181,7 +181,7 @@ def test_only_the_if_part_true_counts():
     difficulty: -0.5,
     seconds: 25,
     slot: "cv-laws",
-    prompt: "¬(P ∨ Q) ≡ ¬P ∧ ¬Q is one of whose laws?",
+    prompt: "Which law is ¬(P ∨ Q) ≡ ¬P ∧ ¬Q?",
     question: { kind: "word" },
     key: {
       kind: "word",

@@ -56,7 +56,7 @@ const templates: Generator[] = [
         },
         (m) => m.wrong.length === 3,
       );
-      const item = word(`You are in ${made.cwd}. Type the absolute path that ${made.rel} names.`, made.right, {
+      const item = word(`You are in ${made.cwd}. Which absolute path does ${made.rel} name?`, made.right, {
         check: normal(`${made.cwd}/${made.rel}`),
         explanation: `Start at ${made.cwd} and read ${made.rel} a name at a time: each .. goes up one folder, and each name goes into it. That ends at ${made.right}.`,
         hints: ["How many folders up do the .. take you?", "Then go down into each name in turn."],
@@ -111,12 +111,16 @@ const templates: Generator[] = [
       }
       const list = moves.map((m) => `\`cd ${m}\``);
       return word(
-        `Your home folder is ${HOME}, and you are in ${cwd}. You type ${list.slice(0, -1).join(", then ")}, then ${list.at(-1)}, and every folder they name is there. Type the absolute path of the folder you end in.`,
+        `Your home folder is ${HOME}, and you are in ${cwd}. You type ${list.slice(0, -1).join(", then ")}, then ${list.at(-1)}, and every folder they name is there. What is the absolute path of the folder you end in?`,
         at,
         {
+          ...(at !== "/" ? { accept: [`${at}/`] } : {}),
           check: normal(joined),
           explanation: `Follow each cd from where the one before left you: ${moves.map((m, i) => `cd ${m} goes to ${moves.slice(0, i + 1).reduce((p, x) => resolvePath(p, x), cwd)}`).join("; ")}.`,
-          hints: ["Each relative path starts from where the last cd left you.", "A path starting with ~ starts from home."],
+          hints: [
+            "Each relative path starts from where the last cd left you.",
+            "A path starting with ~ starts from home.",
+          ],
         },
       );
     },
@@ -140,7 +144,7 @@ const templates: Generator[] = [
         {
           check: `__import__("posixpath").relpath(${JSON.stringify(to)}, ${JSON.stringify(from)}).split("/").count("..")`,
           explanation: `The two paths share ${root}. From ${from}, it takes ${fromDepth} .. to climb back to it, and then the names down to the other folder.`,
-          hints: ["Which folder do the two paths share, deepest first?", "Count the names of your path after it."],
+          hints: ["What is the deepest folder the two paths share?", "Count the names of your path after it."],
         },
       );
     },
@@ -177,7 +181,9 @@ const templates: Generator[] = [
       );
       const item = shell(lines(made.commands), made.right, {
         explanation: `${
-          made.first === "cp" ? "cp leaves the first file where it was and makes a second." : "rm deletes the file for good."
+          made.first === "cp"
+            ? "cp leaves the first file where it was and makes a second."
+            : "rm deletes the file for good."
         } mv then renames ${made.moved}, so nothing is left under its old name. ls prints what remains, in order.`,
         hints: ["Which of cp and mv leaves the first file where it was?", "ls prints names in order, one a line here."],
       });
@@ -234,7 +240,10 @@ const templates: Generator[] = [
         lang: "shell",
         run: "lines",
         explanation: `${count} files are made in ${folder}. cp adds one more there, mv takes one out to the working directory, and rm deletes one: ${count} + 1 - 1 - 1 = ${n}.`,
-        hints: ["Which commands add a file to the folder, and which take one away?", "Does mv to . leave a file in the folder?"],
+        hints: [
+          "Which commands add a file to the folder, and which take one away?",
+          "Does mv to . leave a file in the folder?",
+        ],
       });
     },
   }),

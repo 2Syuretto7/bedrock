@@ -150,7 +150,7 @@ const templates: Generator[] = [
         );
         return {
           ...item,
-          wrong: mistakes(String(k), [k + 1, k - 1, k + 2].filter((x) => x >= 0 && x <= 4).map(String)),
+          wrong: mistakes(String(k), [k + 1, k - 1, k + 2, k - 2, k + 3].filter((x) => x >= 0 && x <= 4).map(String)),
         };
       }
     },
@@ -332,7 +332,7 @@ const templates: Generator[] = [
             : { given: `${l} | ${r}`, missing: negate(l), conclusion: r };
       const forms = literalForms(shape.missing);
       return word(
-        `This argument is ${kind} with one premise missing: ${show(shape.given)}, …, ∴ ${show(shape.conclusion)}. Type the missing premise, with ¬ or ~ for not, such as ¬R.`,
+        `This argument is ${kind} with one premise missing: ${show(shape.given)}, …, ∴ ${show(shape.conclusion)}. Type the missing premise, with ¬ or ~ for not, such as ¬S.`,
         forms[0],
         {
           ...(forms.length > 1 ? { accept: forms.slice(1) } : {}),

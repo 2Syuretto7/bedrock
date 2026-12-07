@@ -10,8 +10,8 @@ export default function Body() {
     <>
       <p>
         The last lesson sent what <Code>echo</Code> prints into a file with <Code>&gt;</Code>. That works for every
-        command, because every command, and every Python program, reads and writes text through the same three
-        channels. Knowing where each one goes turns the shell from a way to start programs into a way to join them up.
+        command, because every command, and every Python program, reads and writes text through the same three channels.
+        Knowing where each one goes turns the shell from a way to start programs into a way to join them up.
       </p>
 
       <h2 className="text-h4">Three streams</h2>
@@ -26,9 +26,9 @@ export default function Body() {
       <p>
         On the command line, <Code>&gt; file</Code> sends standard output to a file, replacing what it held, and{" "}
         <Code>&gt;&gt; file</Code> adds to the end. <Code>2&gt; file</Code> does the same for standard error, stream
-        number 2. <Code>&lt; file</Code> fills standard input from a file. A redirection belongs to its command, and
-        the shell sets it up, making the file if need be, before the command starts. <Code>/dev/null</Code> is a file
-        that throws away everything written to it, so <Code>2&gt; /dev/null</Code> silences errors.
+        number 2. <Code>&lt; file</Code> fills standard input from a file. A redirection belongs to its command, and the
+        shell sets it up, making the file if need be, before the command starts. <Code>/dev/null</Code> is a file that
+        throws away everything written to it, so <Code>2&gt; /dev/null</Code> silences errors.
       </p>
       <Example name="Results and errors apart">
         <CodeBlock label="At the terminal">{`touch a.txt
@@ -46,9 +46,10 @@ wc -l < errors.txt`}</CodeBlock>
       </Example>
       <Gap>
         <p>
-          The shell makes the file for <Code>&gt;</Code> before the command runs, empty. So <Code>ls &gt; list.txt</Code>{" "}
-          lists <Code>list.txt</Code> too, and <Code>sort data.txt &gt; data.txt</Code> sorts an empty file: by the time
-          sort opens it, the shell has already emptied it. Write to a new file, then rename it.
+          The shell makes the file for <Code>&gt;</Code> before the command runs, empty. So{" "}
+          <Code>ls &gt; list.txt</Code> lists <Code>list.txt</Code> too, and <Code>sort data.txt &gt; data.txt</Code>{" "}
+          sorts an empty file: by the time sort opens it, the shell has already emptied it. Write to a new file, then
+          rename it.
         </p>
       </Gap>
       <Slot id="pp-redirect" />
@@ -91,21 +92,21 @@ wc -l < errors.txt`}</CodeBlock>
         </p>
       </Definition>
       <p>
-        Pipes are for <em>filters</em>: commands that read lines, from a file named after their options or from
-        standard input, and print lines. These are the ones used most:
+        Pipes are for <em>filters</em>: commands that read lines, from a file named after their options or from standard
+        input, and print lines. These are the ones used most:
       </p>
       <ul className="flex list-disc flex-col gap-1 pl-6 text-body text-ink">
         <li>
-          <Code>grep word</Code> keeps the lines with <Code>word</Code> in them; <Code>-v</Code> keeps the others,
-          and <Code>-c</Code> prints how many lines it would keep.
+          <Code>grep word</Code> keeps the lines with <Code>word</Code> in them; <Code>-v</Code> keeps the others, and{" "}
+          <Code>-c</Code> prints how many lines it would keep.
         </li>
         <li>
-          <Code>sort</Code> puts lines in order, character by character, so <Code>10</Code> comes before{" "}
-          <Code>9</Code>; <Code>-n</Code> sorts by the number at the start of each line, and <Code>-r</Code> reverses.
+          <Code>sort</Code> puts lines in order, character by character, so <Code>10</Code> comes before <Code>9</Code>;{" "}
+          <Code>-n</Code> sorts by the number at the start of each line, and <Code>-r</Code> reverses.
         </li>
         <li>
-          <Code>uniq</Code> leaves one of each run of equal lines next to each other; <Code>-c</Code> puts the
-          length of each run in front, right-aligned in seven places.
+          <Code>uniq</Code> leaves one of each run of equal lines next to each other; <Code>-c</Code> puts the length of
+          each run in front, right-aligned in seven places.
         </li>
         <li>
           <Code>wc -l</Code> counts lines; <Code>head -n 3</Code> keeps the first three and <Code>tail -n 3</Code> the
@@ -116,13 +117,13 @@ wc -l < errors.txt`}</CodeBlock>
         </li>
       </ul>
       <p>
-        To make a file of lines quickly, <Code>printf &apos;%s\n&apos; pear apple pear &gt; fruit.txt</Code> writes
-        each word after the pattern on a line of its own.
+        To make a file of lines quickly, <Code>printf &apos;%s\n&apos; pear apple pear &gt; fruit.txt</Code> writes each
+        word after the pattern on a line of its own.
       </p>
       <Interactive name="A pipeline a stage at a time">
         <p className="text-body text-ink-secondary">
-          A log of visits to a site, one a line: a date, who, and the page. Each pipeline answers a question about
-          it. Switch stages off and on to see what each one does, and what goes wrong without it.
+          A log of visits to a site, one a line: a date, who, and the page. Each pipeline answers a question about it.
+          Switch stages off and on to see what each one does, and what goes wrong without it.
         </p>
         <PipeStages />
       </Interactive>
@@ -147,8 +148,8 @@ wc -l < errors.txt`}</CodeBlock>
       <TryIt id="pp-try-filter">
         <p>
           A Python filter is a function that reads lines from one stream and writes lines to another.{" "}
-          <Code>sys.stdout</Code> is standard output, and <Code>io.StringIO</Code> makes a stream out of a string, as
-          a test would. Run it, then change <Code>shout</Code> to write only the lines that start with{" "}
+          <Code>sys.stdout</Code> is standard output, and <Code>io.StringIO</Code> makes a stream out of a string, as a
+          test would. Run it, then change <Code>shout</Code> to write only the lines that start with{" "}
           <Code>warning</Code>, as <Code>grep</Code> would.
         </p>
       </TryIt>

@@ -96,8 +96,8 @@ export function optionText(kind: TypedKey["kind"], text: string): string {
   return text;
 }
 
-/** A name Python prints or stops with: an error, True, False or None. */
-const PYTHON_NAME = /^(\w+Error|True|False|None)$/;
+/** A name Python prints or stops with: an error, SystemExit, True, False or None. */
+const PYTHON_NAME = /^(\w+(?:Error|Exit)|True|False|None)$/;
 
 /** The errors a beginner's program stops with, each a near miss for the others. */
 const ERRORS = [
@@ -318,7 +318,7 @@ const TYPING = /^\s*Type\b[^.?!]*[.?!]?\s*$/;
 /** The prompt with any instruction on typing the answer taken out. */
 export function chooseNotType(prompt: string): string {
   return prompt
-    .replace(/\s*\bType (?:it|the [^.?!]*|every [^.?!]*|an empty [^.?!]*|each [^.?!]*|one [^.?!]*)[.?!]/g, "")
+    .replace(/\s*\bType (?:it|(?:the|every|an empty|each|one) (?:[^.?!]|[.?!](?=\S))*)[.?!](?=\s|$)/g, "")
     .trim();
 }
 

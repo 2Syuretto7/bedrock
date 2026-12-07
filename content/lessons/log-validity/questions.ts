@@ -236,9 +236,9 @@ def is_valid(premises, conclusion, n):
     prompt: "“Asha is a programmer, so she knows Python.” Which hidden premise makes this argument valid?",
     question: { kind: "word" },
     key: { kind: "word", expected: "all programmers know Python" },
-    wrong: ["Asha knows Python", "some programmers know Python", "Python is a language"],
+    wrong: ["most programmers know Python", "some programmers know Python", "Python is a language"],
     explanation:
-      "From “all programmers know Python” and “Asha is a programmer”, “she knows Python” follows. “Some programmers know Python” leaves Asha out, and “Asha knows Python” is the conclusion itself, assumed rather than shown.",
+      "From “all programmers know Python” and “Asha is a programmer”, “she knows Python” follows. “Some programmers know Python” and “most programmers know Python” both leave room for Asha to be one who does not, and “Python is a language” says nothing about her.",
     hints: ["The premise must link being a programmer to knowing Python for everyone it covers."],
   }),
   written({
@@ -297,7 +297,7 @@ def is_valid(premises, conclusion, n):
     difficulty: 1,
     slot: "va-setting-out",
     ...argument(
-      "Set out this argument with its premises numbered, the premise it relies on without saying brought to the surface, and its conclusion, so that the conclusion follows by a valid form: “A fair coin has landed heads five times in a row, so the next toss is more likely to be tails.” Set it out as its author means it; you need not agree with it.",
+      "Set out this argument with its premises numbered, the premise it relies on without saying brought to the surface, and its conclusion, so that the conclusion follows by a valid form, and name that form: “A fair coin has landed heads five times in a row, so the next toss is more likely to be tails.” Set it out as its author means it; you need not agree with it.",
       {
         rubric: [
           {
@@ -347,7 +347,7 @@ def is_valid(premises, conclusion, n):
               "1. The coin landed heads five times in a row.",
               "2. So the next toss is more likely to be tails.",
             ].join("\n"),
-            scores: { premises: 1, hidden: 0, form: 0, charity: 1 },
+            scores: { premises: 1, hidden: 0, form: 0, charity: 0 },
             failsAt: 2,
             failure: "non-sequitur",
           },
@@ -355,12 +355,11 @@ def is_valid(premises, conclusion, n):
             label: "a premise nobody holds",
             answer: [
               "1. A fair coin has landed heads five times in a row.",
-              "2. A fair coin always alternates between heads and tails.",
+              "2. If a coin lands heads five times running, it must land tails next.",
               "3. So the next toss will be tails, by modus ponens.",
             ].join("\n"),
-            scores: { premises: 2, hidden: 1, form: 1, charity: 0 },
-            failsAt: 3,
-            failure: "non-sequitur",
+            scores: { premises: 1, hidden: 1, form: 2, charity: 0 },
+            failsAt: null,
           },
           {
             label: "right, with the premises unnumbered",
@@ -425,7 +424,7 @@ def is_valid(premises, conclusion, n):
             answer: ["Benchmarks are not always right.", "Reply: but A did score higher, so A is better."].join("\n"),
             scores: { target: 0, reply: 0 },
             failsAt: 2,
-            failure: "non-sequitur",
+            failure: "circular-step",
           },
           {
             label: "a premise doubted without a reason",
@@ -437,9 +436,9 @@ def is_valid(premises, conclusion, n):
             failsAt: null,
           },
           {
-            label: "the step, with a reply that narrows the conclusion",
+            label: "premise 1, with a reply that narrows the conclusion",
             answer: [
-              "Objection to the step to (3): the benchmark only has school maths questions, so at most it shows A is better at school maths, not that it is the better model overall.",
+              "Objection to premise 1: the benchmark only has school maths questions, so at most it shows A is better at school maths, not that it is the better model overall.",
               "Reply: grant that, and narrow the conclusion: A is the better model for questions like the benchmark's. That still follows from (1) and (2) read that way, and it is what the scores can show.",
             ].join("\n"),
             scores: { target: 2, reply: 2 },

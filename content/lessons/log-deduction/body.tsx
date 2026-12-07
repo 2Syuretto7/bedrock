@@ -52,13 +52,12 @@ export default function Body() {
         ]}
       />
       <p>
-        Five shortcuts can be built from these, and the questions allow them unless they say otherwise: MT, modus
-        tollens, gives <Tex>{"\\lnot A"}</Tex> from <Tex>{"A \\to B"}</Tex> and <Tex>{"\\lnot B"}</Tex>; DS, disjunctive
-        syllogism, gives <Tex>{"B"}</Tex> from <Tex>{"A \\lor B"}</Tex> and <Tex>{"\\lnot A"}</Tex>; DNE gives{" "}
-        <Tex>{"A"}</Tex> from <Tex>{"\\lnot\\lnot A"}</Tex>; DeM, De Morgan, swaps <Tex>{"\\lnot(A \\lor B)"}</Tex> with{" "}
-        <Tex>{"\\lnot A \\land \\lnot B"}</Tex>, and <Tex>{"\\lnot(A \\land B)"}</Tex> with{" "}
-        <Tex>{"\\lnot A \\lor \\lnot B"}</Tex>; and LEM, excluded middle, gives a sentence from two subproofs that both
-        reach it, one assuming <Tex>{"A"}</Tex> and the other <Tex>{"\\lnot A"}</Tex>. Modus ponens is simply →E.
+        Four shortcuts can be built from the basic rules, and the questions allow them unless they say otherwise: MT,
+        modus tollens, gives <Tex>{"\\lnot A"}</Tex> from <Tex>{"A \\to B"}</Tex> and <Tex>{"\\lnot B"}</Tex>; DS,
+        disjunctive syllogism, gives <Tex>{"B"}</Tex> from <Tex>{"A \\lor B"}</Tex> and <Tex>{"\\lnot A"}</Tex>; DNE
+        gives <Tex>{"A"}</Tex> from <Tex>{"\\lnot\\lnot A"}</Tex>; and DeM, De Morgan, swaps{" "}
+        <Tex>{"\\lnot(A \\lor B)"}</Tex> with <Tex>{"\\lnot A \\land \\lnot B"}</Tex>, and{" "}
+        <Tex>{"\\lnot(A \\land B)"}</Tex> with <Tex>{"\\lnot A \\lor \\lnot B"}</Tex>. Modus ponens is simply →E.
       </p>
       <Example name="Taking apart and building">
         <p>
@@ -92,9 +91,9 @@ export default function Body() {
         <p>
           Some sentences cannot be proved by taking premises apart. To prove <Tex>{"A \\to B"}</Tex>, you suppose{" "}
           <Tex>{"A"}</Tex> for a while and show <Tex>{"B"}</Tex>. A subproof does this: its first line is an assumption,
-          with the rule AS, indented with a bar down its side, and the lines inside may use it and anything above. A
-          rule then closes the subproof, citing it as a range of lines such as 3-5. Once closed, its lines cannot be
-          cited one by one again.
+          with the rule AS, indented with a bar down its side, and the lines inside may use it and any earlier line not
+          inside a closed subproof. A rule then closes the subproof, citing it as a range of lines such as 3-5. Once
+          closed, its lines cannot be cited one by one again.
         </p>
       </Definition>
       <Table
@@ -111,7 +110,9 @@ export default function Body() {
       <p>
         ¬I is how a contradiction proves a negation: if assuming <Tex>{"A"}</Tex> leads to <Tex>{"\\bot"}</Tex>, then{" "}
         <Tex>{"A"}</Tex> is false. IP, indirect proof, is proof by contradiction: assume the opposite of what you want,
-        and when that leads to <Tex>{"\\bot"}</Tex>, what you want follows. ∨E is proof by cases.
+        and when that leads to <Tex>{"\\bot"}</Tex>, what you want follows. ∨E is proof by cases. One more shortcut
+        closes subproofs: LEM, excluded middle, gives a sentence from two subproofs that both reach it, one assuming{" "}
+        <Tex>{"A"}</Tex> and the other <Tex>{"\\lnot A"}</Tex>.
       </p>
       <Interactive name="A proof, a line at a time">
         <p className="text-body text-ink-secondary">
@@ -160,8 +161,9 @@ export default function Body() {
       <p>
         In the questions, the proof editor gives each line a sentence, a rule and the lines it cites. Open subproof
         starts an indented assumption and Close subproof steps back out; type <Tex>{"\\to"}</Tex> as -&gt;,{" "}
-        <Tex>{"\\land"}</Tex> as &amp;, <Tex>{"\\lor"}</Tex> as |, <Tex>{"\\lnot"}</Tex> as ~ and <Tex>{"\\bot"}</Tex>{" "}
-        as _|_. Any correct proof is marked right, not only the shortest.
+        <Tex>{"\\land"}</Tex> as &amp;, <Tex>{"\\lor"}</Tex> as |, <Tex>{"\\lnot"}</Tex> as ~,{" "}
+        <Tex>{"\\leftrightarrow"}</Tex> as &lt;-&gt; and <Tex>{"\\bot"}</Tex> as _|_. Any correct proof is marked right,
+        not only the shortest.
       </p>
       <Slot id="dd-strategy" />
       <Check>
@@ -173,9 +175,9 @@ export default function Body() {
           <p>
             By cases, with ∨E on <Tex>{"P \\lor Q"}</Tex>. In the case <Tex>{"P"}</Tex>, lines <Tex>{"P"}</Tex> and{" "}
             <Tex>{"\\lnot P"}</Tex> give <Tex>{"\\bot"}</Tex> by ¬E, and <Tex>{"\\bot"}</Tex> gives <Tex>{"Q"}</Tex> by
-            X. In the case <Tex>{"Q"}</Tex>, <Tex>{"Q"}</Tex> is there already, and R repeats it as the last line of
-            that subproof. Both cases end in <Tex>{"Q"}</Tex>, so ∨E gives <Tex>{"Q"}</Tex>. That is why DS can be
-            allowed as a shortcut: it never proves anything the basic rules cannot.
+            X. In the case <Tex>{"Q"}</Tex>, the assumption <Tex>{"Q"}</Tex> is itself the last line of that subproof,
+            which is all ∨E needs. Both cases end in <Tex>{"Q"}</Tex>, so ∨E gives <Tex>{"Q"}</Tex>. That is why DS can
+            be allowed as a shortcut: it never proves anything the basic rules cannot.
           </p>
         </Answer>
       </Check>

@@ -389,7 +389,11 @@ def only_on(parents, a, b):
     seconds: 45,
     slot: "br-conflict",
     ...shell(
-      lines([...DIVERGE(["a", "B", "c"], ["a", "X", "c"]), 'git merge -q -m "Merge" feature > /dev/null', "git status --short"]),
+      lines([
+        ...DIVERGE(["a", "B", "c"], ["a", "X", "c"]),
+        'git merge -q -m "Merge" feature > /dev/null',
+        "git status --short",
+      ]),
       "UU f.txt",
       {
         explanation:
@@ -428,11 +432,15 @@ def only_on(parents, a, b):
     difficulty: 0.5,
     seconds: 60,
     slot: "br-conflict",
-    ...shell(lines([...DIVERGE(["a", "b", "C"], ["A", "b", "c"]), 'git merge -q -m "Merge" feature > /dev/null', "cat f.txt"]), "A\nb\nC", {
-      explanation:
-        "main changed the first line and feature the third, with an unchanged line between, so there is no conflict: each changed line takes the side that changed it.",
-      hints: ["Which lines did each side change?", "Are the changes next to each other?"],
-    }),
+    ...shell(
+      lines([...DIVERGE(["a", "b", "C"], ["A", "b", "c"]), 'git merge -q -m "Merge" feature > /dev/null', "cat f.txt"]),
+      "A\nb\nC",
+      {
+        explanation:
+          "main changed the first line and feature the third, with an unchanged line between, so there is no conflict: each changed line takes the side that changed it.",
+        hints: ["Which lines did each side change?", "Are the changes next to each other?"],
+      },
+    ),
   }),
   written({
     id: "br-count-after",
@@ -549,7 +557,7 @@ def can_fast_forward(parents, ours, theirs):
     difficulty: 1,
     slot: "br-conflict",
     ...program(
-      "Define `merge_lines(base, ours, theirs)` for three lists of lines of the same length: a file at the merge base and on each side, where each side only changed lines, never added or removed any. It returns a pair `(merged, conflicts)`. For each line: if the two sides agree, take it; if only one side changed it from the base, take that side's; if both changed it differently, take ours and add its number, counting from 1, to the list `conflicts`.",
+      "Define `merge_lines(base, ours, theirs)`, a simpler rule than Git's, which also stops at changes that touch, for three lists of lines of the same length: a file at the merge base and on each side, where each side only changed lines, never added or removed any. It returns a pair `(merged, conflicts)`. For each line: if the two sides agree, take it; if only one side changed it from the base, take that side's; if both changed it differently, take ours and add its number, counting from 1, to the list `conflicts`.",
       {
         fileName: "merge.py",
         starterCode: `def merge_lines(base, ours, theirs):

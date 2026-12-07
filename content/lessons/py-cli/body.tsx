@@ -9,8 +9,8 @@ export default function Body() {
   return (
     <>
       <p>
-        <Code>sort -rn scores.txt</Code> is a program, <Code>sort</Code>, started with three more words that say what
-        to do and to what. A Python program is started the same way, <Code>python3 report.py scores.txt</Code>, and can
+        <Code>sort -rn scores.txt</Code> is a program, <Code>sort</Code>, started with two more words that say what to
+        do and to what. A Python program is started the same way, <Code>python3 report.py scores.txt</Code>, and can
         read the words after its name too. That is what lets one program work on any file, and take part in a pipeline,
         without editing its code.
       </p>
@@ -18,8 +18,8 @@ export default function Body() {
       <h2 className="text-h4">The words of the command line</h2>
       <Definition term="sys.argv">
         <p>
-          A list of the words the program was started with, after <Code>python3</Code>: first the path of the program
-          as it was typed, then each word after it, in order. The shell splits the line into words at spaces, and quotes
+          A list of the words the program was started with, after <Code>python3</Code>: first the path of the program as
+          it was typed, then each word after it, in order. The shell splits the line into words at spaces, and quotes
           keep a word whole, spaces and all; the quotes themselves are not part of it. Every item is a string, even{" "}
           <Code>3</Code>.
         </p>
@@ -39,8 +39,8 @@ print(len(sys.argv))`}</CodeBlock>
           The arguments start at <Code>sys.argv[1]</Code>, not at 0, and they are strings:{" "}
           <Code>sys.argv[1] + sys.argv[2]</Code> joins <Code>2</Code> and <Code>3</Code> into <Code>23</Code>. Turn a
           number into one with <Code>int</Code> or <Code>float</Code> first. And a program started with too few words
-          stops with <Code>IndexError</Code> at the first index past the end, which tells its user nothing about what
-          to type.
+          stops with <Code>IndexError</Code> at the first index past the end, which tells its user nothing about what to
+          type.
         </p>
       </Gap>
       <Slot id="cl-strings" />
@@ -56,11 +56,14 @@ print(len(sys.argv))`}</CodeBlock>
           describes one argument. A name with no dashes, such as <Code>&quot;name&quot;</Code>, is <em>positional</em>:
           required, and matched to the words without dashes in the order they come. A name that starts with{" "}
           <Code>--</Code> is an <em>option</em>, which may be left out and may come anywhere on the line: it takes the
-          word after it, made into <Code>type</Code> if one is given, and is <Code>default</Code> if it is left out,
-          or <Code>None</Code> with no default. <Code>action=&quot;store_true&quot;</Code> makes a flag that takes no
-          word: <Code>True</Code> if it is there, <Code>False</Code> if not. <Code>args = parser.parse_args()</Code>{" "}
-          reads <Code>sys.argv[1:]</Code>, and each argument is then an attribute of <Code>args</Code>, with dashes
-          inside a name turned into underscores: <Code>--max-lines</Code> is <Code>args.max_lines</Code>.
+          word after it, made into <Code>type</Code> if one is given, and is <Code>default</Code> if it is left out, or{" "}
+          <Code>None</Code> with no default. <Code>action=&quot;store_true&quot;</Code> makes a flag that takes no word:{" "}
+          <Code>True</Code> if it is there, <Code>False</Code> if not. <Code>args = parser.parse_args()</Code> reads{" "}
+          <Code>sys.argv[1:]</Code>, and each argument is then an attribute of <Code>args</Code>, with dashes inside a
+          name turned into underscores: <Code>--max-lines</Code> is <Code>args.max_lines</Code>. An option may have a
+          short name too: <Code>add_argument(&quot;-t&quot;, &quot;--times&quot;)</Code> gives one option two names, as{" "}
+          <Code>-h</Code> is short for <Code>--help</Code>, and either name on the command line sets{" "}
+          <Code>args.times</Code>.
         </p>
       </Definition>
       <Interactive name="One program, many command lines">
@@ -91,8 +94,8 @@ print(len(sys.argv))`}</CodeBlock>
         <Answer>
           <p>
             <Code>44</Code>, then <Code>6</Code>. With no type, the word <Code>4</Code> stays a string, and a string
-            times 2 is the string twice. The default is used as it is written, an <Code>int</Code>, so it is doubled
-            as a number.
+            times 2 is the string twice. The default is used as it is written, an <Code>int</Code>, so it is doubled as
+            a number.
           </p>
         </Answer>
       </Check>
@@ -122,9 +125,9 @@ if __name__ == "__main__":
     main(sys.argv[1:])`}</CodeBlock>
       <p>
         <Code>main([&quot;abc&quot;, &quot;--sep&quot;, &quot;-&quot;])</Code> prints <Code>a-b-c</Code>, just as{" "}
-        <Code>python3 spell.py abc --sep -</Code> would. <Code>__name__</Code> is <Code>&quot;__main__&quot;</Code>{" "}
-        only when the file is the program being run, so a test file that imports <Code>spell</Code> gets{" "}
-        <Code>main</Code> without starting it.
+        <Code>python3 spell.py abc --sep -</Code> would. <Code>__name__</Code> is <Code>&quot;__main__&quot;</Code> only
+        when the file is the program being run, so a test file that imports <Code>spell</Code> gets <Code>main</Code>{" "}
+        without starting it.
       </p>
       <Slot id="cl-main" />
       <TryIt id="cl-try-main">

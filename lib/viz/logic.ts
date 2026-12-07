@@ -62,7 +62,7 @@ export function describeColumn(label: string): string {
 }
 
 /** The sentences the truth table visual builds, a column at a time. */
-export const TABLE_SENTENCES = ["~P | Q", "~(P & Q)", "(P | Q) & ~P", "P -> (Q -> P)", "(P & Q) | ~R"] as const;
+export const TABLE_SENTENCES = ["~P | Q", "~(P & Q)", "(P | Q) & ~Q", "(P & Q) -> (P | Q)", "(P & Q) | ~R"] as const;
 
 /** Two sentences compared row by row, over the letters of both. */
 export function compare(a: string, b: string) {

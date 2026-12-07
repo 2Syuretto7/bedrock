@@ -97,7 +97,8 @@ export function runGreet(line: string): CliRun {
     else if (word === "--times") {
       const value = args[i + 1];
       if (value === undefined || value.startsWith("-")) return failure(argv, "argument --times: expected one argument");
-      if (!/^[+-]?\d+$/.test(value.trim())) return failure(argv, `argument --times: invalid int value: ${pyString(value)}`);
+      if (!/^[+-]?\d+$/.test(value.trim()))
+        return failure(argv, `argument --times: invalid int value: ${pyString(value)}`);
       times = Number(value);
       i++;
     } else positional.push(word);

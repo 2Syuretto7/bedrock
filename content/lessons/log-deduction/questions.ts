@@ -150,7 +150,7 @@ Q ; X 3`,
     key: { kind: "word", expected: "3-6", accept: ["3 to 6", "lines 3-6"] },
     wrong: ["4", "5", "6"],
     explanation:
-      "Once a subproof closes, its lines hold only on its assumption, so none of them may be cited alone. A rule that closes a subproof cites it whole, as the range 3-6.",
+      "Once a subproof closes, its lines hold only on its assumption, so none of them may be cited alone. Any later rule that uses it cites it whole, as the range 3-6.",
     hints: ["Lines inside a subproof hold only while its assumption does."],
   }),
   written({

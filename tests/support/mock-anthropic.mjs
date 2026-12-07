@@ -203,7 +203,7 @@ createServer((req, res) => {
     const model = body.model ?? "claude-sonnet-5-5";
     const schema = body.output_config?.format?.schema?.properties ?? {};
     const tutor = textOf(body.system?.[0]?.text).startsWith("You are the tutor in Bedrock");
-    const grader = textOf(body.system?.[0]?.text).startsWith("You grade written proofs for Bedrock");
+    const grader = textOf(body.system?.[0]?.text).startsWith("You grade written answers for Bedrock");
     res.writeHead(200, { "content-type": "text/event-stream", "request-id": "req_mock" });
     if ("intent" in schema) res.end(stream(model, JSON.stringify(intent(body))));
     else if ("gives_answer" in schema) res.end(stream(model, JSON.stringify(leakCheck(body))));

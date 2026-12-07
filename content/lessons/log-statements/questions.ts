@@ -37,7 +37,7 @@ export const questions = [
     key: { kind: "word", expected: "P → Q" },
     wrong: ["P ∧ Q", "P ∨ Q", "P ↔ Q"],
     explanation:
-      "An if whose if part is false is not broken, so P → Q is true for either value of Q. With P false, P ∧ Q is false, while P ∨ Q and P ↔ Q are true only when Q is false or true respectively, so they depend on Q.",
+      "An if whose if part is false is not broken, so P → Q is true for either value of Q. With P false, P ∧ Q is false, while P ∨ Q and P ↔ Q are true only when Q is true or false respectively, so they depend on Q.",
     hints: ["Try Q true and Q false in each sentence, with P false."],
     check: onlyOneCheck(PQ, ["P -> Q", "P & Q", "P | Q", "P <-> Q"], "f(False, True) and f(False, False)"),
   }),

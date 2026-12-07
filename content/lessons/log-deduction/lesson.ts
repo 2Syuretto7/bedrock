@@ -9,12 +9,12 @@ export const lesson = defineLesson({
     {
       id: "logic.fitch-basics",
       title:
-        "Fitch proofs: numbered lines, each a sentence with the rule that allows it and the lines it cites; premises first; the rules that take a sentence apart or build one, ∧I, ∧E, ∨I, →E, ↔E, ¬E and explosion, and the shortcuts MT, DS and DNE",
+        "Fitch proofs: numbered lines, each a sentence with the rule that allows it and the lines it cites; premises first; the rules that take a sentence apart or build one, ∧I, ∧E, ∨I, →E, ↔E, ¬E and explosion, and the shortcuts MT, DS, DNE and DeM",
     },
     {
       id: "logic.fitch-subproofs",
       title:
-        "Subproofs: an assumption opens one, and a rule closes it: →I for an if, ¬I for a not, IP for proof by contradiction, ∨E for proof by cases, ↔I for both ways; a closed subproof is cited only as a whole; and finding a proof by working back from the goal",
+        "Subproofs: an assumption opens one, and a rule closes it: →I for an if, ¬I for a not, IP for proof by contradiction, ∨E for proof by cases, ↔I for both ways, and the shortcut LEM; a closed subproof is cited only as a whole; and finding a proof by working back from the goal",
     },
   ],
   requires: ["logic.validity", "logic.argument-forms"],

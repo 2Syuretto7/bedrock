@@ -219,7 +219,7 @@ const templates: Generator[] = [
       const map = { ...letters4(rng) };
       const cited = step.cited.map((c) => put4(c, map));
       const gives = put4(step.gives, map);
-      const at = rng.int(3, 8);
+      const at = rng.int(4, 8);
       const lines = cited.map((_, i) => at - cited.length - 1 + i);
       const others = rng.shuffle(STEPS.map((s) => s.rule).filter((r) => r !== step.rule)).slice(0, 3);
       const item = word(
@@ -303,7 +303,7 @@ const templates: Generator[] = [
     seconds: 40,
     make(rng) {
       const pickPart = (shapes: string[]) => fill(rng, rng.pick(shapes), PQR, 0.2);
-      let x = pickPart(["A", "A & B", "A | B", "~A"]);
+      const x = pickPart(["A", "A & B", "A | B", "~A"]);
       let y = pickPart(["B", "C", "B | C", "~C"]);
       while (sameTable(x, y, PQR)) y = pickPart(["B", "C", "B | C", "~C"]);
       const z = pickPart(["C", "A -> C", "~B"]);
