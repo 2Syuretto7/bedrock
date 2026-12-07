@@ -13,7 +13,7 @@ import {
 } from "@/components/lesson/blocks";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { ParabolaExplorer } from "@/components/viz/parabola-explorer";
+import { ParabolaExplorer } from "@/components/viz/lazy";
 
 /** Maths 4, lesson 3: quadratics, their roots and their vertex. */
 export default function Body() {

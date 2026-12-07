@@ -13,7 +13,7 @@ import {
 import { Code } from "@/components/lesson/code-block";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
-import { SigmaSum } from "@/components/viz/sigma-sum";
+import { SigmaSum } from "@/components/viz/lazy";
 
 /** Maths 7, lesson 3: sigma notation, and rules for working with sums. */
 export default function Body() {

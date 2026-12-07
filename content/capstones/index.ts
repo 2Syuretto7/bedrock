@@ -10,6 +10,7 @@ import { maths4 } from "./maths-4";
 import { maths5 } from "./maths-5";
 import { maths6 } from "./maths-6";
 import { maths7 } from "./maths-7";
+import { maths8 } from "./maths-8";
 import { python1 } from "./python-1";
 import { python2 } from "./python-2";
 import { python3 } from "./python-3";
@@ -17,6 +18,7 @@ import { python4 } from "./python-4";
 import { python5 } from "./python-5";
 import { python6 } from "./python-6";
 import { python7 } from "./python-7";
+import { python8 } from "./python-8";
 import type { CapstoneSpec } from "./types";
 
 export const CAPSTONES: CapstoneSpec[] = [
@@ -34,6 +36,8 @@ export const CAPSTONES: CapstoneSpec[] = [
   maths6,
   python7,
   maths7,
+  python8,
+  maths8,
 ];
 
 export function capstoneSpec(id: string): CapstoneSpec | undefined {

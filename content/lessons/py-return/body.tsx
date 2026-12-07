@@ -2,7 +2,7 @@ import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle }
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { ReturnTracer } from "@/components/viz/return-tracer";
+import { ReturnTracer } from "@/components/viz/lazy";
 
 /** Python 4, lesson 2: return values, early returns and None. */
 export default function Body() {

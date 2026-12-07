@@ -1,5 +1,5 @@
 import { ComputeEngine } from "@cortex-js/compute-engine";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { BANK, BANKS } from "@/content/bank";
 import { checkAnswer, normaliseOutput, type Answer, type AnswerKey } from "@/engine/assess/answers";
 import { itemFingerprint } from "@/engine/learn/fingerprint";
@@ -14,7 +14,8 @@ import {
   type WrittenItem,
 } from "@/engine/learn/items";
 import { seeded } from "@/engine/review/random";
-import { hasPython, runPython, type PythonJob } from "./support/python";
+import { pytestValue } from "./support/pytest";
+import { hasPython, runPythonInParallel, type PythonJob, type PythonResult } from "./support/python";
 
 /**
  * The bank checks, as Axiom's item checks: every question, written or
@@ -168,7 +169,7 @@ describe("each question in the bank", () => {
 });
 
 describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checked against real Python", () => {
-  type Check = { id: string; job: PythonJob; verify: (result: ReturnType<typeof runPython>[number]) => void };
+  type Check = { id: string; job: PythonJob; verify: (result: PythonResult) => void };
   const checks: Check[] = [];
   /** Generated questions with nothing to run: a few choices about maths that no expression settles. */
   let unchecked = 0;
@@ -218,7 +219,12 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
       const run = item.run;
       checks.push({
         id,
-        job: typeof run === "object" ? { code, value: run.value } : { code },
+        job:
+          typeof run !== "object"
+            ? { code }
+            : "pytest" in run
+              ? { code, value: pytestValue(code, run.pytest) }
+              : { code, value: run.value },
         verify: ({ report, printed, value }) => {
           if ((run === "stdout" || run === "error") && item.key.kind === "word") {
             // A typed word: what the code prints, or the name of the error it stops with.
@@ -250,8 +256,11 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
             if (item.key.kind === "number") expect(report.error?.line, `${id}\n${code}`).toBe(item.key.value);
           } else {
             expect(value, `${id}: the expression could not be read`).toMatchObject({ ok: true });
-            if (item.key.kind === "number" && value?.ok)
-              expect(Number(value.json), `${id}\n${code}`).toBeCloseTo(item.key.value, 9);
+            if (!value?.ok) return;
+            if (item.key.kind === "number") expect(Number(value.json), `${id}\n${code}`).toBeCloseTo(item.key.value, 9);
+            else if (item.key.kind === "word") expect(String(value.json), `${id}\n${code}`).toBe(item.key.expected);
+            else if (q.kind === "choice" && item.key.kind === "choice")
+              expect(String(value.json), `${id}\n${code}`).toBe(between(q.options[item.key.correct]));
           }
         },
       });
@@ -312,7 +321,11 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
 
   for (const { template, items } of made) items.forEach((item, index) => add(template, item, index));
 
-  const results = checks.length > 0 && hasPython ? runPython(checks.map((check) => check.job)) : [];
+  let results: PythonResult[] = [];
+  // Run every check before the tests read them, in a few processes at once.
+  beforeAll(async () => {
+    if (checks.length > 0 && hasPython) results = await runPythonInParallel(checks.map((check) => check.job));
+  }, 300_000);
 
   it("has Python to run with, and checks nearly every generated answer", () => {
     expect(hasPython).toBe(true);

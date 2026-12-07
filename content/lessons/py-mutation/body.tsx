@@ -2,7 +2,7 @@ import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle }
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { NameSharing } from "@/components/viz/name-sharing";
+import { NameSharing } from "@/components/viz/lazy";
 
 /** Python 5, lesson 2: changing a list in place, and names that share a list. */
 export default function Body() {

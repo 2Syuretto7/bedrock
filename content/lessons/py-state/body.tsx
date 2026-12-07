@@ -2,7 +2,7 @@ import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle }
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { LineStop } from "@/components/viz/line-stop";
+import { LineStop } from "@/components/viz/lazy";
 
 /** Python 7, lesson 1: the state of a program at a line, and loop invariants. */
 export default function Body() {

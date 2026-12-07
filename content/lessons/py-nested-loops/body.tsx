@@ -14,7 +14,7 @@ import {
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { PassGrid } from "@/components/viz/pass-grid";
+import { PassGrid } from "@/components/viz/lazy";
 
 /** Python 3, lesson 5: nested loops, and counting passes. */
 export default function Body() {

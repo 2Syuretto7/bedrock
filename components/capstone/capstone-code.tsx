@@ -82,6 +82,7 @@ export function ProgramEditor({
   onChange,
   runner,
   showOutput,
+  lastIsOwn,
   onRun,
 }: {
   n: number;
@@ -91,6 +92,8 @@ export function ProgramEditor({
   runner: Runner;
   /** This part made the last run, so the output is its own. */
   showOutput: boolean;
+  /** The runner's last finished run is this part's, not one an earlier part made. */
+  lastIsOwn: boolean;
   /** Runs this part's code, alone or with its tests. */
   onRun: (mode: RunMode) => Promise<void>;
 }) {
@@ -146,7 +149,7 @@ export function ProgramEditor({
             onTabChange={setTab}
             output={runner.output}
             onClear={runner.clear}
-            last={runner.last}
+            last={lastIsOwn ? runner.last : null}
             state={runner.state}
             python={runner.python}
             isolated={isolated}

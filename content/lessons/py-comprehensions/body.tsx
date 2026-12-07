@@ -2,7 +2,7 @@ import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle }
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { ComprehensionBuilder } from "@/components/viz/comprehension-builder";
+import { ComprehensionBuilder } from "@/components/viz/lazy";
 
 /** Python 5, lesson 3: split and join, and list comprehensions. */
 export default function Body() {

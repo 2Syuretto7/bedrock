@@ -12,7 +12,7 @@ import {
 } from "@/components/lesson/blocks";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
-import { GeometricTerms } from "@/components/viz/geometric-terms";
+import { GeometricTerms } from "@/components/viz/lazy";
 
 /** Maths 7, lesson 4: geometric sequences and their sums. */
 export default function Body() {

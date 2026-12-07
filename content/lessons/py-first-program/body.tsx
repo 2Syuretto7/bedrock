@@ -13,7 +13,7 @@ import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { RunningYourCode } from "@/components/lesson/running-your-code";
 import { Slot } from "@/components/lesson/slot";
-import { ProgramStepper } from "@/components/viz/program-stepper";
+import { ProgramStepper } from "@/components/viz/lazy";
 import { FIRST_PROGRAM } from "@/lib/viz/programs";
 
 /** Python 1, lesson 1: what a program is, and print. */

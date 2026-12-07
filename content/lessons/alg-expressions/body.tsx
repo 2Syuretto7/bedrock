@@ -14,7 +14,7 @@ import { Code } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { LikeTerms } from "@/components/viz/like-terms";
+import { LikeTerms } from "@/components/viz/lazy";
 
 /** Maths 3, lesson 1: expressions, substitution and collecting like terms. */
 export default function Body() {

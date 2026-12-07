@@ -2,7 +2,7 @@ import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle }
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { JsonMirror } from "@/components/viz/json-mirror";
+import { JsonMirror } from "@/components/viz/lazy";
 
 /** Python 6, lesson 5: saving data as JSON, and logs of one JSON record a line. */
 export default function Body() {

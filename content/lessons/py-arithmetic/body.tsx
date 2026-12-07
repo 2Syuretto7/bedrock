@@ -14,7 +14,7 @@ import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Tex } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { OperatorExplorer } from "@/components/viz/operator-explorer";
+import { OperatorExplorer } from "@/components/viz/lazy";
 
 function OperatorRow({ op, name, example, result }: { op: string; name: string; example: string; result: string }) {
   return (

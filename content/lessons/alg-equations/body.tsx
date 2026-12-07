@@ -13,7 +13,7 @@ import {
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { BalanceSolver } from "@/components/viz/balance-solver";
+import { BalanceSolver } from "@/components/viz/lazy";
 
 /** Maths 3, lesson 3: solving linear equations, and forming them from problems. */
 export default function Body() {

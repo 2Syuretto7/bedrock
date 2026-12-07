@@ -11,7 +11,7 @@ import {
 } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { Slot } from "@/components/lesson/slot";
-import { BreakContinue } from "@/components/viz/break-continue";
+import { BreakContinue } from "@/components/viz/lazy";
 
 /** Python 3, lesson 4: break, continue, and searching with a loop. */
 export default function Body() {

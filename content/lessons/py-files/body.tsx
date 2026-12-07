@@ -2,7 +2,7 @@ import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle }
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { FileWriter } from "@/components/viz/file-writer";
+import { FileWriter } from "@/components/viz/lazy";
 
 /** Python 6, lesson 1: writing files and reading them back. */
 export default function Body() {

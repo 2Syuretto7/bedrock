@@ -22,8 +22,23 @@ export type ReviewRun =
   | "line"
   /** The key's number is how many lines the code prints. */
   | "lines"
-  /** After the code runs, this Python expression equals the key's number. */
-  | { value: string };
+  /** After the code runs, this Python expression equals the key's number, the typed word, or the correct option between its backticks. */
+  | { value: string }
+  /** The code is a test file, and what pytest -q makes of it, as this fact says, is the answer, compared as a value is. */
+  | { pytest: PytestFact };
+
+/**
+ * What pytest -q makes of a test file, as a question about it asks: how
+ * many of its tests pass, fail or stop with an error, how many it
+ * collects, the names of the tests that do not pass (space-separated, in
+ * the order pytest runs them), its summary line without the time, such as
+ * "1 failed, 2 passed", its progress line without the percentage, such as
+ * "..F.", the first line of its report marked E, without the E, such
+ * as "assert 7 == 8", or the name of the error that failed the first test
+ * to fail, such as "ValueError" ("Failed" for a DID NOT RAISE).
+ */
+export type PytestFact =
+  "passed" | "failed" | "errors" | "collected" | "failing" | "summary" | "progress" | "assertion" | "crash";
 
 /** One fresh question, made from a template and a seed. */
 export type ReviewItem = {

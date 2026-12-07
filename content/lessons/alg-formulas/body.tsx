@@ -13,7 +13,7 @@ import {
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { FlipLine } from "@/components/viz/flip-line";
+import { FlipLine } from "@/components/viz/lazy";
 
 /** Maths 3, lesson 4: rearranging formulas, and solving linear inequalities. */
 export default function Body() {

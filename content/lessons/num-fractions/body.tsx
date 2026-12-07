@@ -13,7 +13,7 @@ import {
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { EquivalentFractions } from "@/components/viz/fraction-bars";
+import { EquivalentFractions } from "@/components/viz/lazy";
 
 const BAR = { x: 64, width: 280, height: 28, gap: 16 };
 

@@ -2,7 +2,7 @@ import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle }
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { HalvingSearch } from "@/components/viz/halving-search";
+import { HalvingSearch } from "@/components/viz/lazy";
 
 /** Python 7, lesson 4: halving to find where a run goes wrong, and the smallest failing case. */
 export default function Body() {

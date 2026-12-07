@@ -12,7 +12,7 @@ import {
 } from "@/components/lesson/blocks";
 import { Tex } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { SquaresOnSides } from "@/components/viz/squares-on-sides";
+import { SquaresOnSides } from "@/components/viz/lazy";
 
 /** Maths 6, lesson 3: Pythagoras' theorem, its converse, and the distance between two points. */
 export default function Body() {

@@ -13,7 +13,7 @@ import {
 } from "@/components/lesson/blocks";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { PowerLadder } from "@/components/viz/power-ladder";
+import { PowerLadder } from "@/components/viz/lazy";
 
 /** Maths 5, lesson 1: powers, the laws of indices, and zero and negative indices. */
 export default function Body() {

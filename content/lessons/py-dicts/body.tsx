@@ -2,7 +2,7 @@ import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle }
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { WordCounter } from "@/components/viz/word-counter";
+import { WordCounter } from "@/components/viz/lazy";
 
 /** Python 5, lesson 4: dictionaries, and looping over them. */
 export default function Body() {

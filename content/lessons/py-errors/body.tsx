@@ -13,7 +13,7 @@ import {
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { TracebackReader } from "@/components/viz/traceback-reader";
+import { TracebackReader } from "@/components/viz/lazy";
 import { CRASHES } from "@/lib/viz/programs";
 
 function ErrorRow({ name, means, example }: { name: string; means: string; example: string }) {

@@ -13,7 +13,7 @@ import {
 } from "@/components/lesson/blocks";
 import { Tex } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { GraphTransformer } from "@/components/viz/graph-transformer";
+import { GraphTransformer } from "@/components/viz/lazy";
 
 /** Maths 4, lesson 5: translations, reflections and stretches of graphs. */
 export default function Body() {

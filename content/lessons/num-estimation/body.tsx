@@ -14,7 +14,7 @@ import {
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { SigFigs } from "@/components/viz/sig-figs";
+import { SigFigs } from "@/components/viz/lazy";
 
 function PrefixRow({
   prefix,

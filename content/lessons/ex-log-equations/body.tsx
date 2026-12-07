@@ -2,7 +2,7 @@ import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle }
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { CompoundToE } from "@/components/viz/compound-to-e";
+import { CompoundToE } from "@/components/viz/lazy";
 
 /** Maths 5, lesson 5: exponential equations, and e and the natural logarithm. */
 export default function Body() {

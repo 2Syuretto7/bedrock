@@ -2,7 +2,7 @@ import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle }
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { ListSlicer } from "@/components/viz/list-slicer";
+import { ListSlicer } from "@/components/viz/lazy";
 
 /** Python 5, lesson 1: lists, indexed, sliced, built and summed. */
 export default function Body() {

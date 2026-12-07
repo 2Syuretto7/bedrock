@@ -12,7 +12,7 @@ import {
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { TextOrNumber } from "@/components/viz/text-or-number";
+import { TextOrNumber } from "@/components/viz/lazy";
 
 function FormatRow({ spec, value, shows, means }: { spec: string; value: string; shows: string; means: string }) {
   return (

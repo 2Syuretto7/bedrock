@@ -77,6 +77,16 @@ import { lesson as pyNarrowing } from "./py-narrowing/lesson";
 import { lesson as seqGeometric } from "./seq-geometric/lesson";
 import { lesson as pySilentBugs } from "./py-silent-bugs/lesson";
 import { lesson as seqLimits } from "./seq-limits/lesson";
+import { lesson as pyPytest } from "./py-pytest/lesson";
+import { lesson as pyRaises } from "./py-raises/lesson";
+import { lesson as pyParametrize } from "./py-parametrize/lesson";
+import { lesson as pyFixtures } from "./py-fixtures/lesson";
+import { lesson as pyTdd } from "./py-tdd/lesson";
+import { lesson as cntProduct } from "./cnt-product/lesson";
+import { lesson as cntArrange } from "./cnt-arrange/lesson";
+import { lesson as cntChoose } from "./cnt-choose/lesson";
+import { lesson as probChance } from "./prob-chance/lesson";
+import { lesson as probConditional } from "./prob-conditional/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -151,6 +161,16 @@ const ALL: LessonSpec[] = [
   seqGeometric,
   pySilentBugs,
   seqLimits,
+  pyPytest,
+  pyRaises,
+  pyParametrize,
+  pyFixtures,
+  pyTdd,
+  cntProduct,
+  cntArrange,
+  cntChoose,
+  probChance,
+  probConditional,
   meanOfAList,
 ];
 

@@ -2,7 +2,7 @@ import { Answer, Check, Example, Gap, Interactive, Next, Picture, Proof, Theorem
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { DivisionPosts } from "@/components/viz/division-posts";
+import { DivisionPosts } from "@/components/viz/lazy";
 
 /** Multiples of b as fence posts on the number line, with a falling between two of them. */
 function FencePosts() {

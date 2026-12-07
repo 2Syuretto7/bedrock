@@ -12,6 +12,12 @@
  *
  * Each run, its tests included, works in an empty folder of its own, so a
  * program that writes a file and reads it back meets only its own files.
+ *
+ * A file named test_*.py is a pytest file. Run runs pytest on it, as
+ * pytest -q would in a terminal, with its report in the console; and a
+ * question's tests call run_pytest() to run it, with a bug put in place
+ * when they want to see whether the learner's tests catch it. Pyodide
+ * ships pytest; the worker loads it for a test file.
  */
 export const HARNESS_SOURCE = String.raw`
 import ast as _ast
@@ -76,6 +82,7 @@ def expect_raises(kind, message=None):
 
 
 _file = "main.py"
+_source = ""
 _printed = ""
 
 
@@ -103,6 +110,75 @@ class _Tee:
 def output():
     """Everything the program printed when it ran, as one string."""
     return _printed
+
+
+# pytest draws its rules this wide, to suit the console beside a lesson.
+_PYTEST_COLUMNS = "60"
+
+
+def run_pytest(swap=None, show=True):
+    """
+    Runs pytest on the program, saved under its own file name in the run's
+    folder, as pytest -q would run it there, and returns each test's
+    outcome by name: "passed", "failed", "error" or "skipped". A
+    parametrized test gives a name for each case, such as test_area[2-3-6].
+    swap maps names in the program to stand-ins, put in place before each
+    test, to see whether the tests catch a bug; show=False keeps pytest's
+    report off the console.
+    """
+    import contextlib as _contextlib
+    import io as _io
+
+    import pytest as _pytest
+
+    with open(_file, "w") as handle:
+        handle.write(_source)
+    # The run's folder is the root, so no settings from outside it apply.
+    with open("pytest.ini", "w") as handle:
+        handle.write("[pytest]\n")
+    stand_ins = dict(swap or {})
+    outcomes = {}
+
+    class _Bedrock:
+        @_pytest.hookimpl(tryfirst=True)
+        def pytest_runtest_setup(self, item):
+            for name, value in stand_ins.items():
+                setattr(item.module, name, value)
+
+        def pytest_runtest_logreport(self, report):
+            name = report.nodeid.split("::")[-1]
+            if report.when == "call":
+                outcomes[name] = report.outcome
+            elif report.failed:
+                outcomes[name] = "error"
+            elif report.skipped:
+                outcomes[name] = "skipped"
+
+    path = list(_sys.path)
+    columns = _os.environ.get("COLUMNS")
+    _os.environ["COLUMNS"] = _PYTEST_COLUMNS
+    # A fresh import of the file each time, never one kept from an earlier run.
+    _sys.modules.pop(_file[:-3], None)
+    # The report is printed whole once pytest is done: the console takes
+    # each piece written as a line, and pytest writes a dot at a time.
+    report = _io.StringIO()
+    # No cache folder, and no hunt for exceptions raised where nothing can
+    # catch them: that plugin runs the garbage collector five times after
+    # every run, most of the time a run takes, and a test here never needs it.
+    try:
+        with _contextlib.redirect_stdout(report):
+            _pytest.main([_file, "-q", "-p", "no:cacheprovider", "-p", "no:unraisableexception"], plugins=[_Bedrock()])
+        if show:
+            print(f"$ pytest -q {_file}")
+            print(report.getvalue(), end="")
+    finally:
+        _sys.path[:] = path
+        _sys.modules.pop(_file[:-3], None)
+        if columns is None:
+            _os.environ.pop("COLUMNS", None)
+        else:
+            _os.environ["COLUMNS"] = columns
+    return outcomes
 
 
 def _remember(name, source):
@@ -150,6 +226,7 @@ def _run_tests(namespace, test_code):
         "expect_raises": expect_raises,
         "ExpectationFailed": ExpectationFailed,
         "output": output,
+        "run_pytest": run_pytest,
     }
     test_namespace = {**namespace, **helpers, "__name__": "tests"}
     _remember("tests.py", test_code)
@@ -201,8 +278,9 @@ def _collect_plots():
 
 
 def bedrock_run(code, test_code, file_name="main.py"):
-    global _file
+    global _file, _source
     _file = file_name
+    _source = code
     # Each run starts in an empty folder of its own, so the files a program
     # writes and reads are its own, never left over from another run.
     home = _os.getcwd()
@@ -240,6 +318,15 @@ def _run(code, test_code):
     if test_code:
         try:
             report["tests"] = _run_tests(namespace, test_code)
+        except KeyboardInterrupt:
+            report["status"] = "interrupted"
+        except BaseException as error:
+            report["status"] = "error"
+            report["error"] = _format_error(error)
+    elif _file.startswith("test_"):
+        # A test file runs as pytest runs it, with pytest's report in the console.
+        try:
+            run_pytest()
         except KeyboardInterrupt:
             report["status"] = "interrupted"
         except BaseException as error:

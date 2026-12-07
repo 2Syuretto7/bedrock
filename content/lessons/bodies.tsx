@@ -76,6 +76,16 @@ import PyNarrowing from "./py-narrowing/body";
 import SeqGeometric from "./seq-geometric/body";
 import PySilentBugs from "./py-silent-bugs/body";
 import SeqLimits from "./seq-limits/body";
+import PyPytest from "./py-pytest/body";
+import PyRaises from "./py-raises/body";
+import PyParametrize from "./py-parametrize/body";
+import PyFixtures from "./py-fixtures/body";
+import PyTdd from "./py-tdd/body";
+import CntProduct from "./cnt-product/body";
+import CntArrange from "./cnt-arrange/body";
+import CntChoose from "./cnt-choose/body";
+import ProbChance from "./prob-chance/body";
+import ProbConditional from "./prob-conditional/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -151,4 +161,14 @@ export const BODIES: Record<string, ComponentType> = {
   "seq-geometric": SeqGeometric,
   "py-silent-bugs": PySilentBugs,
   "seq-limits": SeqLimits,
+  "py-pytest": PyPytest,
+  "py-raises": PyRaises,
+  "py-parametrize": PyParametrize,
+  "py-fixtures": PyFixtures,
+  "py-tdd": PyTdd,
+  "cnt-product": CntProduct,
+  "cnt-arrange": CntArrange,
+  "cnt-choose": CntChoose,
+  "prob-chance": ProbChance,
+  "prob-conditional": ProbConditional,
 };

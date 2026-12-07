@@ -169,3 +169,121 @@ describe.skipIf(!hasPython)("Python harness", () => {
     expect(existsSync(join(process.cwd(), name))).toBe(false);
   });
 });
+
+const AREA = `def area(w, h):
+    if w < 0 or h < 0:
+        raise ValueError("a side cannot be negative")
+    return w * h
+`;
+
+const AREA_TESTS = `import pytest
+
+${AREA}
+
+def test_rectangle():
+    assert area(2, 3) == 6
+
+
+@pytest.mark.parametrize("w, h", [(0, 5), (5, 0)])
+def test_zero_side(w, h):
+    assert area(w, h) == 0
+
+
+def test_negative_side():
+    with pytest.raises(ValueError, match="negative"):
+        area(-1, 2)
+`;
+
+describe.skipIf(!hasPython)("pytest in the harness", () => {
+  it("runs a file named test_*.py with pytest, as pytest -q would, with its report in the console", () => {
+    const code = AREA_TESTS + "\n\ndef test_square():\n    assert area(2, 2) == 5\n";
+    const { printed, report } = run(code, null, "test_area.py");
+    expect(report.status).toBe("ok");
+    const lines = printed.split("\n");
+    expect(lines[0]).toBe("$ pytest -q test_area.py");
+    expect(lines[1]).toMatch(/^\.\.\.\.F +\[100%\]$/);
+    expect(printed).toContain("E       assert 4 == 5");
+    expect(printed).toContain("E        +  where 4 = area(2, 2)");
+    expect(printed).toMatch(/\n1 failed, 4 passed in [\d.]+s\n$/);
+    // Its rules are drawn to the console's width.
+    expect(Math.max(...lines.map((line) => line.length))).toBeLessThanOrEqual(60);
+  });
+
+  it("runs any other file as a program, never with pytest", () => {
+    const { printed, report } = run(AREA_TESTS, null, "area.py");
+    expect(report.status).toBe("ok");
+    expect(printed).toBe("");
+  });
+
+  it("lets a question's tests run pytest, and put a bug in place to see whether the tests catch it", () => {
+    const tests = `import pytest
+
+
+def plus(w, h):
+    return w + h
+
+
+def unchecked(w, h):
+    return w * h
+
+
+def test_the_tests_pass():
+    expect_equal(run_pytest(), {
+        "test_rectangle": "passed",
+        "test_zero_side[0-5]": "passed",
+        "test_zero_side[5-0]": "passed",
+        "test_negative_side": "passed",
+    })
+
+
+def test_they_catch_adding():
+    expect_equal(run_pytest(swap={"area": plus}, show=False)["test_rectangle"], "failed")
+
+
+def test_they_catch_no_check():
+    outcomes = run_pytest(swap={"area": unchecked}, show=False)
+    expect_equal(outcomes["test_negative_side"], "failed")
+    expect_equal(outcomes["test_rectangle"], "passed")
+
+
+def test_the_file_is_read_afresh():
+    expect_equal(set(run_pytest(show=False).values()), {"passed"})
+`;
+    const { printed, report } = run(AREA_TESTS, tests, "test_area.py");
+    expect(report.status).toBe("ok");
+    expect(report.tests?.map((t) => [t.name, t.status])).toEqual([
+      ["test_the_tests_pass", "passed"],
+      ["test_they_catch_adding", "passed"],
+      ["test_they_catch_no_check", "passed"],
+      ["test_the_file_is_read_afresh", "passed"],
+    ]);
+    // Only the run shown prints its report; the runs with a bug in place stay quiet.
+    expect(printed.match(/\$ pytest -q test_area\.py/g)).toHaveLength(1);
+    expect(printed).toContain("4 passed");
+  });
+
+  it("reports a test that errors before its assert, and a fixture that fails, apart from a failure", () => {
+    const code = `import pytest
+
+
+@pytest.fixture
+def broken():
+    raise RuntimeError("no data")
+
+
+def test_uses_it(broken):
+    assert broken
+
+
+def test_divides():
+    assert 1 / 0 == 0
+
+
+def test_wrong():
+    assert 1 + 1 == 3
+`;
+    const tests = `def test_outcomes():\n    expect_equal(run_pytest(show=False), {"test_uses_it": "error", "test_divides": "failed", "test_wrong": "failed"})\n`;
+    const { report } = run(code, tests, "test_errors.py");
+    expect(report.tests?.map((t) => t.status)).toEqual(["passed"]);
+  });
+});

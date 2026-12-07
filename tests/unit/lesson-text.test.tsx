@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { Check } from "@/components/lesson/blocks";
 import { BANKS } from "@/content/bank";
 import { LESSONS } from "@/content/lessons";
+import { readFileSync } from "node:fs";
 import { BODIES } from "@/content/lessons/bodies";
 import { isCode, isWritten } from "@/engine/learn/items";
 import { seeded } from "@/engine/review/random";
@@ -103,6 +104,28 @@ describe.each(Object.values(LESSONS))("the tutor's text of $id", (lesson) => {
         .map((line) => line.trim())
         .filter((line) => line.length >= 12 && !line.startsWith("#") && !given.includes(line));
       for (const line of solving) expect(text.body, `${template.id}: ${line}`).not.toContain(line);
+    }
+  });
+});
+
+describe("each lesson's visuals", () => {
+  it("come through the lazy module, so a lesson's page downloads its own visuals and no other lesson's", () => {
+    for (const id of Object.keys(BODIES)) {
+      const source = readFileSync(`content/lessons/${id}/body.tsx`, "utf8");
+      expect(source, id).not.toMatch(/from "@\/components\/viz\/(?!lazy")/);
+    }
+    const lazy = readFileSync("components/viz/lazy.tsx", "utf8");
+    const entries = [
+      ...lazy.matchAll(
+        /export const (\w+) = dynamic\(\(\)\s*=>\s*import\("\.\/([a-z0-9-]+)"\)\.then\(\(m\) => m\.(\w+)\),?\s*\);/g,
+      ),
+    ];
+    expect(entries.length).toBe([...lazy.matchAll(/^export /gm)].length);
+    for (const [, name, file, loaded] of entries) {
+      expect(loaded, name).toBe(name);
+      expect(readFileSync(`components/viz/${file}.tsx`, "utf8"), name).toMatch(
+        new RegExp(`export (function|const) ${name}\\b`),
+      );
     }
   });
 });

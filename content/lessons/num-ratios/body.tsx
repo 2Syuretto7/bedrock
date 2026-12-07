@@ -11,7 +11,7 @@ import {
 } from "@/components/lesson/blocks";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { RatioSplitter } from "@/components/viz/ratio-splitter";
+import { RatioSplitter } from "@/components/viz/lazy";
 
 /** Maths 2, lesson 4: ratios, sharing in a ratio, unit rates and proportion. */
 export default function Body() {

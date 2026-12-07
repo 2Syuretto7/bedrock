@@ -131,6 +131,36 @@ import {
   type StateProgram,
   stateRun,
 } from "@/lib/viz/debugging";
+import {
+  APPROX_ABSES,
+  APPROX_EXPECTED,
+  APPROX_OFFSETS,
+  APPROX_RELS,
+  AVERAGE_TESTS,
+  AVERAGE_VERSIONS,
+  type AverageTest,
+  type AverageVersion,
+  approxEqual,
+  approxRepr,
+  averageLines,
+  averageReport,
+  CART_ORDERS,
+  type CartMade,
+  cartLines,
+  cartRun,
+  GRADE_MARKS,
+  GRADE_VERSIONS,
+  type GradeMark,
+  type GradeVersion,
+  gradeLines,
+  gradeReport,
+  LEAP_MUTANTS,
+  LEAP_YEARS,
+  type LeapMutant,
+  type LeapYear,
+  leapLines,
+  leapReport,
+} from "@/lib/viz/testing";
 import { hasPython, runPython } from "./support/python";
 
 /**
@@ -1124,6 +1154,134 @@ describe.skipIf(!hasPython)("the debugging visuals, against real Python", () => 
           .printed.map((line) => `${line}\n`)
           .join(""),
       );
+    }
+  });
+});
+
+describe.skipIf(!hasPython)("the testing visuals, against real pytest", () => {
+  it("reports what pytest -q reports for each version of average and each choice of tests", () => {
+    const names = AVERAGE_TESTS.map((t) => t.name);
+    const choices: AverageTest[][] = [];
+    for (let mask = 1; mask < 1 << names.length; mask++) choices.push(names.filter((_, k) => mask & (1 << k)));
+    const versions = Object.keys(AVERAGE_VERSIONS) as AverageVersion[];
+    const cases = versions.flatMap((version) => choices.map((tests) => ({ version, tests })));
+    const runs = runPython(
+      cases.map(({ version, tests }) => ({
+        code: averageLines(version, tests).join("\n") + "\n",
+        file: "test_average.py",
+      })),
+    );
+    for (const [k, { version, tests }] of cases.entries()) {
+      const lines = runs[k].printed.split("\n");
+      const want = averageReport(version, tests);
+      const label = `${version} ${tests.join(" ")}`;
+      expect(lines.find((line) => /^[.F]+ +\[100%\]$/.test(line))?.replace(/ +\[100%\]$/, ""), label).toBe(
+        want.progress,
+      );
+      expect(
+        lines.filter((line) => line.startsWith("E ")).map((line) => line.slice(8)),
+        label,
+      ).toEqual(want.failures.flatMap((f) => f.lines));
+      expect(
+        lines.flatMap((line) => /^_+ (test_\w+) _+$/.exec(line)?.slice(1) ?? []),
+        label,
+      ).toEqual(want.failures.map((f) => f.name));
+      expect(lines.at(-2)?.replace(/ in [\d.]+s$/, ""), label).toBe(want.summary);
+    }
+  });
+
+  it("runs a parametrized table of marks as pytest does, case by case, on each version of grade", () => {
+    const tables: GradeMark[][] = [...GRADE_MARKS.map((m) => [m]), [20, 60, 85], [49, 50, 69, 70], [...GRADE_MARKS]];
+    const versions = Object.keys(GRADE_VERSIONS) as GradeVersion[];
+    const cases = versions.flatMap((version) => tables.map((marks) => ({ version, marks })));
+    const runs = runPython(
+      cases.map(({ version, marks }) => ({
+        code: gradeLines(version, marks).join("\n") + "\n",
+        file: "test_grade.py",
+      })),
+    );
+    for (const [k, { version, marks }] of cases.entries()) {
+      const lines = runs[k].printed.split("\n");
+      const want = gradeReport(version, marks);
+      const label = `${version} ${marks.join(" ")}`;
+      expect(lines.find((line) => /^[.F]+ +\[100%\]$/.test(line))?.replace(/ +\[100%\]$/, ""), label).toBe(
+        want.progress,
+      );
+      expect(
+        lines.flatMap((line) => /^FAILED test_grade\.py::(\S+)/.exec(line)?.slice(1) ?? []),
+        label,
+      ).toEqual(want.failing);
+      expect(lines.at(-2)?.replace(/ in [\d.]+s$/, ""), label).toBe(want.summary);
+    }
+  });
+
+  it("passes and fails the cart's tests as pytest does, with one cart for the file or a fixture's for each test", () => {
+    const cases = (["module", "fixture"] as CartMade[]).flatMap((made) =>
+      CART_ORDERS.map((_, order) => ({ made, order })),
+    );
+    const runs = runPython(
+      cases.map(({ made, order }) => ({ code: cartLines(made, order).join("\n") + "\n", file: "test_cart.py" })),
+    );
+    for (const [k, { made, order }] of cases.entries()) {
+      const lines = runs[k].printed.split("\n");
+      const want = cartRun(made, order);
+      const label = `${made} ${order}`;
+      expect(lines.find((line) => /^[.F]+ +\[100%\]$/.test(line))?.replace(/ +\[100%\]$/, ""), label).toBe(
+        want.progress,
+      );
+      expect(
+        lines.flatMap((line) => /^FAILED test_cart\.py::(\S+)/.exec(line)?.slice(1) ?? []),
+        label,
+      ).toEqual(want.failing);
+      expect(lines.at(-2)?.replace(/ in [\d.]+s$/, ""), label).toBe(want.summary);
+    }
+  });
+
+  it("runs each mutant of the leap-year rule against a table of years as pytest does", () => {
+    const tables: LeapYear[][] = [...LEAP_YEARS.map((y) => [y]), [2024, 2023], [...LEAP_YEARS]];
+    const mutants = Object.keys(LEAP_MUTANTS) as LeapMutant[];
+    const cases = mutants.flatMap((mutant) => tables.map((years) => ({ mutant, years })));
+    const runs = runPython(
+      cases.map(({ mutant, years }) => ({ code: leapLines(mutant, years).join("\n") + "\n", file: "test_leap.py" })),
+    );
+    for (const [k, { mutant, years }] of cases.entries()) {
+      const lines = runs[k].printed.split("\n");
+      const want = leapReport(mutant, years);
+      const label = `${mutant} ${years.join(" ")}`;
+      expect(lines.find((line) => /^[.F]+ +\[100%\]$/.test(line))?.replace(/ +\[100%\]$/, ""), label).toBe(
+        want.progress,
+      );
+      expect(
+        lines.flatMap((line) => /^FAILED test_leap\.py::(\S+)/.exec(line)?.slice(1) ?? []),
+        label,
+      ).toEqual(want.failing);
+      expect(lines.at(-2)?.replace(/ in [\d.]+s$/, ""), label).toBe(want.summary);
+    }
+  });
+
+  it("writes pytest.approx as pytest does, and passes and fails a value as pytest does", () => {
+    const cases = APPROX_EXPECTED.flatMap((expected) =>
+      APPROX_RELS.flatMap((rel) =>
+        APPROX_ABSES.flatMap((abs) => APPROX_OFFSETS.map((offset) => ({ expected, rel, abs, offset }))),
+      ),
+    );
+    const results = python<[string, boolean][]>(
+      [
+        "import pytest",
+        "null = None",
+        `cases = ${JSON.stringify(cases.map(({ expected, rel, abs, offset }) => [expected, rel, abs, offset]))}`,
+        "def approx(e, rel, abs):",
+        "    kw = {}",
+        "    if rel is not None: kw['rel'] = rel",
+        "    if abs is not None: kw['abs'] = abs",
+        "    return pytest.approx(float(e), **kw)",
+      ].join("\n"),
+      "[[repr(approx(e, r, a)), (float(e) + o) == approx(e, r, a)] for e, r, a, o in cases]",
+    );
+    for (const [k, { expected, rel, abs, offset }] of cases.entries()) {
+      const label = `${expected} rel=${rel} abs=${abs} +${offset}`;
+      expect(approxRepr(expected, rel, abs), label).toBe(results[k][0]);
+      expect(approxEqual(expected + offset, expected, rel, abs), label).toBe(results[k][1]);
     }
   });
 });

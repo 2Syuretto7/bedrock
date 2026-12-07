@@ -12,7 +12,7 @@ import {
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { NameTrace } from "@/components/viz/name-trace";
+import { NameTrace } from "@/components/viz/lazy";
 import { TRACE } from "@/lib/viz/programs";
 
 function TraceTable({ rows }: { rows: [string, string, string][] }) {

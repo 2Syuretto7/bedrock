@@ -151,6 +151,26 @@ import { questions as pySilentBugsQuestions } from "./lessons/py-silent-bugs/que
 import { generators as pySilentBugsGenerators } from "./lessons/py-silent-bugs/generators";
 import { questions as seqLimitsQuestions } from "./lessons/seq-limits/questions";
 import { generators as seqLimitsGenerators } from "./lessons/seq-limits/generators";
+import { questions as pyPytestQuestions } from "./lessons/py-pytest/questions";
+import { generators as pyPytestGenerators } from "./lessons/py-pytest/generators";
+import { questions as pyRaisesQuestions } from "./lessons/py-raises/questions";
+import { generators as pyRaisesGenerators } from "./lessons/py-raises/generators";
+import { questions as pyParametrizeQuestions } from "./lessons/py-parametrize/questions";
+import { generators as pyParametrizeGenerators } from "./lessons/py-parametrize/generators";
+import { questions as pyFixturesQuestions } from "./lessons/py-fixtures/questions";
+import { generators as pyFixturesGenerators } from "./lessons/py-fixtures/generators";
+import { questions as pyTddQuestions } from "./lessons/py-tdd/questions";
+import { generators as pyTddGenerators } from "./lessons/py-tdd/generators";
+import { questions as cntProductQuestions } from "./lessons/cnt-product/questions";
+import { generators as cntProductGenerators } from "./lessons/cnt-product/generators";
+import { questions as cntArrangeQuestions } from "./lessons/cnt-arrange/questions";
+import { generators as cntArrangeGenerators } from "./lessons/cnt-arrange/generators";
+import { questions as cntChooseQuestions } from "./lessons/cnt-choose/questions";
+import { generators as cntChooseGenerators } from "./lessons/cnt-choose/generators";
+import { questions as probChanceQuestions } from "./lessons/prob-chance/questions";
+import { generators as probChanceGenerators } from "./lessons/prob-chance/generators";
+import { questions as probConditionalQuestions } from "./lessons/prob-conditional/questions";
+import { generators as probConditionalGenerators } from "./lessons/prob-conditional/generators";
 
 /** Each lesson's bank, by lesson id, written questions first. */
 export const BANKS: Record<string, BankTemplate[]> = {
@@ -227,6 +247,16 @@ export const BANKS: Record<string, BankTemplate[]> = {
   "seq-geometric": [...seqGeometricQuestions, ...seqGeometricGenerators],
   "py-silent-bugs": [...pySilentBugsQuestions, ...pySilentBugsGenerators],
   "seq-limits": [...seqLimitsQuestions, ...seqLimitsGenerators],
+  "py-pytest": [...pyPytestQuestions, ...pyPytestGenerators],
+  "py-raises": [...pyRaisesQuestions, ...pyRaisesGenerators],
+  "py-parametrize": [...pyParametrizeQuestions, ...pyParametrizeGenerators],
+  "py-fixtures": [...pyFixturesQuestions, ...pyFixturesGenerators],
+  "py-tdd": [...pyTddQuestions, ...pyTddGenerators],
+  "cnt-product": [...cntProductQuestions, ...cntProductGenerators],
+  "cnt-arrange": [...cntArrangeQuestions, ...cntArrangeGenerators],
+  "cnt-choose": [...cntChooseQuestions, ...cntChooseGenerators],
+  "prob-chance": [...probChanceQuestions, ...probChanceGenerators],
+  "prob-conditional": [...probConditionalQuestions, ...probConditionalGenerators],
 };
 
 export const BANK: BankTemplate[] = Object.values(BANKS).flat();

@@ -2,7 +2,7 @@ import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle }
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { ArgumentMatcher } from "@/components/viz/argument-matcher";
+import { ArgumentMatcher } from "@/components/viz/lazy";
 
 /** Python 4, lesson 4: default values and keyword arguments. */
 export default function Body() {

@@ -12,7 +12,7 @@ import {
 } from "@/components/lesson/blocks";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
-import { ClosingIn } from "@/components/viz/closing-in";
+import { ClosingIn } from "@/components/viz/lazy";
 
 /** Maths 7, lesson 5: limits of sequences, and sums to infinity. */
 export default function Body() {

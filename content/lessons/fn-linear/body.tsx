@@ -13,7 +13,7 @@ import {
 } from "@/components/lesson/blocks";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { LineExplorer } from "@/components/viz/line-explorer";
+import { LineExplorer } from "@/components/viz/lazy";
 
 /** Maths 4, lesson 2: the gradient, and the equation of a straight line. */
 export default function Body() {

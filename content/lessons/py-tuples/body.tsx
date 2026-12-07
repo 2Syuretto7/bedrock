@@ -2,7 +2,7 @@ import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle }
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { GridReader } from "@/components/viz/grid-reader";
+import { GridReader } from "@/components/viz/lazy";
 
 /** Python 5, lesson 5: tuples, and lists and dictionaries inside one another. */
 export default function Body() {

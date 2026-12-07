@@ -12,7 +12,7 @@ import {
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { CallMaker } from "@/components/viz/call-maker";
+import { CallMaker } from "@/components/viz/lazy";
 
 /** Python 4, lesson 1: defining functions, and parameters. */
 export default function Body() {
