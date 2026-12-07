@@ -214,10 +214,14 @@ export function CapstoneWork({
   const programs = parts.filter((p) => p.code);
   const runner = useRunner({ enabled: writing && programs.length > 0 });
   const [ranPart, setRanPart] = useState<string | null>(null);
+  // The part whose run the runner's last record is, so that while one part
+  // runs it never shows the tests of the part that ran before it.
+  const [lastPart, setLastPart] = useState<string | null>(null);
   const runPart = async (part: PartView, mode: RunMode) => {
     if (!part.code) return null;
     setRanPart(part.id);
     const record = await runner.execute(mode, latest.current[part.id] ?? "", part.code.tests, part.code.fileName);
+    if (record) setLastPart(part.id);
     return record;
   };
 
@@ -340,6 +344,7 @@ export function CapstoneWork({
                 }}
                 runner={runner}
                 showOutput={ranPart === part.id}
+                lastIsOwn={lastPart === part.id}
                 onRun={async (mode) => {
                   await runPart(part, mode);
                 }}
