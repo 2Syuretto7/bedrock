@@ -167,6 +167,8 @@ import { questions as cntArrangeQuestions } from "./lessons/cnt-arrange/question
 import { generators as cntArrangeGenerators } from "./lessons/cnt-arrange/generators";
 import { questions as cntChooseQuestions } from "./lessons/cnt-choose/questions";
 import { generators as cntChooseGenerators } from "./lessons/cnt-choose/generators";
+import { questions as probChanceQuestions } from "./lessons/prob-chance/questions";
+import { generators as probChanceGenerators } from "./lessons/prob-chance/generators";
 
 /** Each lesson's bank, by lesson id, written questions first. */
 export const BANKS: Record<string, BankTemplate[]> = {
@@ -251,6 +253,7 @@ export const BANKS: Record<string, BankTemplate[]> = {
   "cnt-product": [...cntProductQuestions, ...cntProductGenerators],
   "cnt-arrange": [...cntArrangeQuestions, ...cntArrangeGenerators],
   "cnt-choose": [...cntChooseQuestions, ...cntChooseGenerators],
+  "prob-chance": [...probChanceQuestions, ...probChanceGenerators],
 };
 
 export const BANK: BankTemplate[] = Object.values(BANKS).flat();
