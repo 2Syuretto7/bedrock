@@ -95,6 +95,7 @@ import { lesson as pyBranches } from "./py-branches/lesson";
 import { lesson as logStatements } from "./log-statements/lesson";
 import { lesson as logConditionals } from "./log-conditionals/lesson";
 import { lesson as logValidity } from "./log-validity/lesson";
+import { lesson as logDeduction } from "./log-deduction/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -187,6 +188,7 @@ const ALL: LessonSpec[] = [
   logStatements,
   logConditionals,
   logValidity,
+  logDeduction,
   meanOfAList,
 ];
 

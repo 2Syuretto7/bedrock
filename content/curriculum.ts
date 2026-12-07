@@ -154,7 +154,7 @@ MATHS[7].status = "published";
 MATHS[7].lessons = ["cnt-product", "cnt-arrange", "cnt-choose", "prob-chance", "prob-conditional"];
 MATHS[7].summary =
   "The product and sum rules and counting what is left out, arrangements with factorials and permutations, choosing with combinations and Pascal's triangle through to the binomial theorem, probability with equally likely outcomes and the rule for either or both, and conditional probability, independence and waiting for a first success.";
-MATHS[8].lessons = ["log-statements", "log-conditionals", "log-validity"];
+MATHS[8].lessons = ["log-statements", "log-conditionals", "log-validity", "log-deduction"];
 
 const MATHEMATICS: Module[] = modules(
   "Mathematics",
@@ -493,6 +493,7 @@ export const SEQUENCE: string[] = [
   "log-statements",
   "log-conditionals",
   "log-validity",
+  "log-deduction",
 ];
 
 /**

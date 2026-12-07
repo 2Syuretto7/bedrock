@@ -288,3 +288,11 @@ export const literalForms = (literal: string) =>
   literal.startsWith("~")
     ? [show(literal), literal, `not ${literal.slice(1)}`, `¬ ${literal.slice(1)}`, `~ ${literal.slice(1)}`]
     : [literal];
+
+/** Ways a learner may type a sentence: with the symbols or with ~ & | ->, with spaces or without. */
+export function formulaForms(sentence: string): string[] {
+  const f = parseFormula(sentence);
+  const unicode = printFormula(f);
+  const ascii = printFormula(f, "ascii");
+  return [...new Set([unicode, unicode.replace(/\s+/g, ""), ascii, ascii.replace(/\s+/g, "")])];
+}
