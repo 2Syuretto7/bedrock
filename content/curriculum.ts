@@ -80,7 +80,7 @@ PYTHON[6].lessons = ["py-state", "py-boundaries", "py-inspect", "py-narrowing", 
 PYTHON[6].summary =
   "Stopping a program at a line and saying what it holds, loop invariants, off-by-one errors and edge cases, looking inside a running program with print and assert, narrowing a bug down by halving, and the bugs that raise no error.";
 PYTHON[7].status = "published";
-PYTHON[7].lessons = ["py-pytest", "py-raises", "py-parametrize", "py-fixtures"];
+PYTHON[7].lessons = ["py-pytest", "py-raises", "py-parametrize", "py-fixtures", "py-tdd"];
 PYTHON[7].summary =
   "Tests as functions that pytest finds and runs, reading its report, testing errors with pytest.raises and floats with pytest.approx, one test for many cases with parametrize, fixtures with tmp_path and capsys, and writing tests first, then checking they catch bugs.";
 
@@ -469,6 +469,7 @@ export const SEQUENCE: string[] = [
   "py-raises",
   "py-parametrize",
   "py-fixtures",
+  "py-tdd",
 ];
 
 /**

@@ -81,6 +81,7 @@ import { lesson as pyPytest } from "./py-pytest/lesson";
 import { lesson as pyRaises } from "./py-raises/lesson";
 import { lesson as pyParametrize } from "./py-parametrize/lesson";
 import { lesson as pyFixtures } from "./py-fixtures/lesson";
+import { lesson as pyTdd } from "./py-tdd/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -159,6 +160,7 @@ const ALL: LessonSpec[] = [
   pyRaises,
   pyParametrize,
   pyFixtures,
+  pyTdd,
   meanOfAList,
 ];
 

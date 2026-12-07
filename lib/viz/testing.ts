@@ -263,3 +263,71 @@ export function cartRun(
     summary: summaryLine(failing.length, rows.length - failing.length),
   };
 }
+
+// ---------------------------------------------------------------------------
+// Planted bugs: mutants of a leap-year rule, and the years that catch them
+
+export const LEAP_RIGHT = "year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)";
+
+/** Five mutants of the leap-year rule, each one small change to it. */
+export const LEAP_MUTANTS = {
+  "no-century": { code: "year % 4 == 0", is: (y: number) => y % 4 === 0 },
+  "no-400": { code: "year % 4 == 0 and year % 100 != 0", is: (y: number) => y % 4 === 0 && y % 100 !== 0 },
+  "or-to-and": {
+    code: "year % 4 == 0 and (year % 100 != 0 and year % 400 == 0)",
+    is: (y: number) => y % 4 === 0 && y % 100 !== 0 && y % 400 === 0,
+  },
+  "every-2": {
+    code: "year % 2 == 0 and (year % 100 != 0 or year % 400 == 0)",
+    is: (y: number) => y % 2 === 0 && (y % 100 !== 0 || y % 400 === 0),
+  },
+  "400-flipped": {
+    code: "year % 4 == 0 and (year % 100 != 0 or year % 400 != 0)",
+    is: (y: number) => y % 4 === 0 && (y % 100 !== 0 || y % 400 !== 0),
+  },
+} as const;
+
+export type LeapMutant = keyof typeof LEAP_MUTANTS;
+
+/** The years the table may hold. */
+export const LEAP_YEARS = [2024, 2023, 2002, 1900, 2000, 2100] as const;
+
+export type LeapYear = (typeof LEAP_YEARS)[number];
+
+/** Whether a year is a leap year, by the right rule. */
+export const isLeap = (y: number) => y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
+
+/** The test file: the mutant in place of the rule, and one test parametrized over the years, each with the answer the right rule gives. */
+export function leapLines(mutant: LeapMutant, years: readonly LeapYear[]): string[] {
+  return [
+    "import pytest",
+    "",
+    "",
+    "def is_leap(year):",
+    `    return ${LEAP_MUTANTS[mutant].code}`,
+    "",
+    "",
+    '@pytest.mark.parametrize("year, want", [',
+    ...LEAP_YEARS.filter((y) => years.includes(y)).map((y) => `    (${y}, ${isLeap(y) ? "True" : "False"}),`),
+    "])",
+    "def test_is_leap(year, want):",
+    "    assert is_leap(year) == want",
+  ];
+}
+
+/** What pytest -q reports for a mutant: a dot or an F for each year in order, the failing cases, and the summary. */
+export function leapReport(
+  mutant: LeapMutant,
+  years: readonly LeapYear[],
+): { progress: string; failing: string[]; summary: string } {
+  const rows = LEAP_YEARS.filter((y) => years.includes(y)).map((y) => ({
+    name: `test_is_leap[${y}-${isLeap(y) ? "True" : "False"}]`,
+    passes: LEAP_MUTANTS[mutant].is(y) === isLeap(y),
+  }));
+  const failing = rows.filter((r) => !r.passes).map((r) => r.name);
+  return {
+    progress: rows.map((r) => (r.passes ? "." : "F")).join(""),
+    failing,
+    summary: summaryLine(failing.length, rows.length - failing.length),
+  };
+}

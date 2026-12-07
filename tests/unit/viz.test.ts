@@ -154,6 +154,12 @@ import {
   type GradeVersion,
   gradeLines,
   gradeReport,
+  LEAP_MUTANTS,
+  LEAP_YEARS,
+  type LeapMutant,
+  type LeapYear,
+  leapLines,
+  leapReport,
 } from "@/lib/viz/testing";
 import { hasPython, runPython } from "./support/python";
 
@@ -1225,6 +1231,28 @@ describe.skipIf(!hasPython)("the testing visuals, against real pytest", () => {
       );
       expect(
         lines.flatMap((line) => /^FAILED test_cart\.py::(\S+)/.exec(line)?.slice(1) ?? []),
+        label,
+      ).toEqual(want.failing);
+      expect(lines.at(-2)?.replace(/ in [\d.]+s$/, ""), label).toBe(want.summary);
+    }
+  });
+
+  it("runs each mutant of the leap-year rule against a table of years as pytest does", () => {
+    const tables: LeapYear[][] = [...LEAP_YEARS.map((y) => [y]), [2024, 2023], [...LEAP_YEARS]];
+    const mutants = Object.keys(LEAP_MUTANTS) as LeapMutant[];
+    const cases = mutants.flatMap((mutant) => tables.map((years) => ({ mutant, years })));
+    const runs = runPython(
+      cases.map(({ mutant, years }) => ({ code: leapLines(mutant, years).join("\n") + "\n", file: "test_leap.py" })),
+    );
+    for (const [k, { mutant, years }] of cases.entries()) {
+      const lines = runs[k].printed.split("\n");
+      const want = leapReport(mutant, years);
+      const label = `${mutant} ${years.join(" ")}`;
+      expect(lines.find((line) => /^[.F]+ +\[100%\]$/.test(line))?.replace(/ +\[100%\]$/, ""), label).toBe(
+        want.progress,
+      );
+      expect(
+        lines.flatMap((line) => /^FAILED test_leap\.py::(\S+)/.exec(line)?.slice(1) ?? []),
         label,
       ).toEqual(want.failing);
       expect(lines.at(-2)?.replace(/ in [\d.]+s$/, ""), label).toBe(want.summary);

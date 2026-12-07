@@ -80,6 +80,7 @@ import PyPytest from "./py-pytest/body";
 import PyRaises from "./py-raises/body";
 import PyParametrize from "./py-parametrize/body";
 import PyFixtures from "./py-fixtures/body";
+import PyTdd from "./py-tdd/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -159,4 +160,5 @@ export const BODIES: Record<string, ComponentType> = {
   "py-raises": PyRaises,
   "py-parametrize": PyParametrize,
   "py-fixtures": PyFixtures,
+  "py-tdd": PyTdd,
 };
