@@ -77,6 +77,10 @@ import { lesson as pyNarrowing } from "./py-narrowing/lesson";
 import { lesson as seqGeometric } from "./seq-geometric/lesson";
 import { lesson as pySilentBugs } from "./py-silent-bugs/lesson";
 import { lesson as seqLimits } from "./seq-limits/lesson";
+import { lesson as pyPytest } from "./py-pytest/lesson";
+import { lesson as pyRaises } from "./py-raises/lesson";
+import { lesson as pyParametrize } from "./py-parametrize/lesson";
+import { lesson as pyFixtures } from "./py-fixtures/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -151,6 +155,10 @@ const ALL: LessonSpec[] = [
   seqGeometric,
   pySilentBugs,
   seqLimits,
+  pyPytest,
+  pyRaises,
+  pyParametrize,
+  pyFixtures,
   meanOfAList,
 ];
 

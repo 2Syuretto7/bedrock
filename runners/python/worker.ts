@@ -92,8 +92,10 @@ async function run(message: Extract<ToWorker, { type: "run" }>) {
     return;
   }
   try {
-    // Fetch any packages the code imports (NumPy, SymPy and so on) first.
-    await pyodide.loadPackagesFromImports(`${message.code}\n${message.tests ?? ""}`);
+    // Fetch any packages the code imports (NumPy, SymPy and so on) first,
+    // and pytest for a test file, which the harness runs with it.
+    const pytest = message.file.startsWith("test_") ? "\nimport pytest" : "";
+    await pyodide.loadPackagesFromImports(`${message.code}\n${message.tests ?? ""}${pytest}`);
     const runner = pyodide.globals.get("bedrock_run") as (code: string, tests: string | null, file: string) => string;
     const report = JSON.parse(runner(message.code, message.tests, message.file)) as Omit<RunReport, "ms">;
     finish(report);

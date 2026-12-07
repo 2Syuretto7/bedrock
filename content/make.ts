@@ -172,3 +172,63 @@ export function proof(
     hints: p.hints,
   };
 }
+
+/**
+ * The tests of a question that asks for tests, run by pytest in the
+ * harness (run_pytest in runners/python/harness.ts): the learner's file
+ * must hold at least `atLeast` tests, all of which pass with the right
+ * function put in place, and for each wrong one, some test must fail.
+ * Each wrong function says how it is wrong in `why`, which names the test
+ * that looks for it, such as "leaves letters lower case". `right` and each
+ * wrong function are written as a def of `name`. With `parametrized`, at
+ * least `atLeast` of the tests must be cases of a parametrized test, whose
+ * names pytest writes with their values in brackets.
+ */
+export function pytestCatches(
+  name: string,
+  right: string,
+  wrong: { why: string; code: string }[],
+  atLeast = 3,
+  { parametrized = false }: { parametrized?: boolean } = {},
+): string {
+  const renamed = (label: string, code: string) => code.replace(new RegExp(`^def ${name}\\(`, "m"), `def ${label}(`);
+  const standIns = wrong.map((w, k) => renamed(`wrong_${k + 1}`, w.code)).join("\n\n\n");
+  const checks = wrong
+    .map(
+      (w, k) => `def test_they_catch_${name}_that_${w.why.replace(/\W+/g, "_")}():
+    outcomes = run_pytest(swap={"${name}": wrong_${k + 1}}, show=False)
+    expect_equal(any(o != "passed" for o in outcomes.values()), True, "No test fails when ${name} ${w.why}")`,
+    )
+    .join("\n\n\n");
+  return `import pytest
+
+
+${renamed("right", right)}
+
+
+${standIns}
+
+
+def test_at_least_${atLeast}_tests():
+    outcomes = run_pytest()
+    expect_equal(len(outcomes) >= ${atLeast}, True, f"pytest found {len(outcomes)} tests")
+
+
+${
+  parametrized
+    ? `def test_at_least_${atLeast}_cases_come_from_parametrize():
+    outcomes = run_pytest(show=False)
+    cases = [n for n in outcomes if "[" in n]
+    expect_equal(len(cases) >= ${atLeast}, True, f"{len(cases)} of the tests come from pytest.mark.parametrize")
+
+
+`
+    : ""
+}def test_they_pass_on_the_right_${name}():
+    outcomes = run_pytest(swap={"${name}": right}, show=False)
+    expect_equal({n: o for n, o in outcomes.items() if o != "passed"}, {})
+
+
+${checks}
+`;
+}

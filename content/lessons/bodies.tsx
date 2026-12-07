@@ -76,6 +76,10 @@ import PyNarrowing from "./py-narrowing/body";
 import SeqGeometric from "./seq-geometric/body";
 import PySilentBugs from "./py-silent-bugs/body";
 import SeqLimits from "./seq-limits/body";
+import PyPytest from "./py-pytest/body";
+import PyRaises from "./py-raises/body";
+import PyParametrize from "./py-parametrize/body";
+import PyFixtures from "./py-fixtures/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -151,4 +155,8 @@ export const BODIES: Record<string, ComponentType> = {
   "seq-geometric": SeqGeometric,
   "py-silent-bugs": PySilentBugs,
   "seq-limits": SeqLimits,
+  "py-pytest": PyPytest,
+  "py-raises": PyRaises,
+  "py-parametrize": PyParametrize,
+  "py-fixtures": PyFixtures,
 };

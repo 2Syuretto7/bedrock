@@ -47,6 +47,12 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # The unit tests check every answer against real Python: the version
+      # Pyodide ships, with the pytest it ships for the pytest questions.
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: python -m pip install pytest==9.0.2
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check

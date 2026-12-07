@@ -151,6 +151,14 @@ import { questions as pySilentBugsQuestions } from "./lessons/py-silent-bugs/que
 import { generators as pySilentBugsGenerators } from "./lessons/py-silent-bugs/generators";
 import { questions as seqLimitsQuestions } from "./lessons/seq-limits/questions";
 import { generators as seqLimitsGenerators } from "./lessons/seq-limits/generators";
+import { questions as pyPytestQuestions } from "./lessons/py-pytest/questions";
+import { generators as pyPytestGenerators } from "./lessons/py-pytest/generators";
+import { questions as pyRaisesQuestions } from "./lessons/py-raises/questions";
+import { generators as pyRaisesGenerators } from "./lessons/py-raises/generators";
+import { questions as pyParametrizeQuestions } from "./lessons/py-parametrize/questions";
+import { generators as pyParametrizeGenerators } from "./lessons/py-parametrize/generators";
+import { questions as pyFixturesQuestions } from "./lessons/py-fixtures/questions";
+import { generators as pyFixturesGenerators } from "./lessons/py-fixtures/generators";
 
 /** Each lesson's bank, by lesson id, written questions first. */
 export const BANKS: Record<string, BankTemplate[]> = {
@@ -227,6 +235,10 @@ export const BANKS: Record<string, BankTemplate[]> = {
   "seq-geometric": [...seqGeometricQuestions, ...seqGeometricGenerators],
   "py-silent-bugs": [...pySilentBugsQuestions, ...pySilentBugsGenerators],
   "seq-limits": [...seqLimitsQuestions, ...seqLimitsGenerators],
+  "py-pytest": [...pyPytestQuestions, ...pyPytestGenerators],
+  "py-raises": [...pyRaisesQuestions, ...pyRaisesGenerators],
+  "py-parametrize": [...pyParametrizeQuestions, ...pyParametrizeGenerators],
+  "py-fixtures": [...pyFixturesQuestions, ...pyFixturesGenerators],
 };
 
 export const BANK: BankTemplate[] = Object.values(BANKS).flat();

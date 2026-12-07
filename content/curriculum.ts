@@ -40,7 +40,16 @@ const PYTHON: Module[] = modules(
     "Testing with pytest",
     "The command line and Git",
   ],
-  { 1: "parallel", 2: "parallel", 3: "parallel", 4: "parallel", 5: "parallel", 6: "parallel", 7: "parallel" },
+  {
+    1: "parallel",
+    2: "parallel",
+    3: "parallel",
+    4: "parallel",
+    5: "parallel",
+    6: "parallel",
+    7: "parallel",
+    8: "parallel",
+  },
 );
 PYTHON[0].status = "published";
 PYTHON[0].lessons = ["py-first-program", "py-arithmetic", "py-variables", "py-text", "py-errors", "py-programs"];
@@ -70,13 +79,10 @@ PYTHON[6].status = "published";
 PYTHON[6].lessons = ["py-state", "py-boundaries", "py-inspect", "py-narrowing", "py-silent-bugs"];
 PYTHON[6].summary =
   "Stopping a program at a line and saying what it holds, loop invariants, off-by-one errors and edge cases, looking inside a running program with print and assert, narrowing a bug down by halving, and the bugs that raise no error.";
-// Written early, as the workbench's first sample, and still a draft: open in
-// previews, development and tests, never in production. A function and its
-// tests, it waits for Testing with pytest, and joins the sequence when that
-// module is written.
-PYTHON[7].lessons = ["mean-of-a-list"];
+PYTHON[7].status = "published";
+PYTHON[7].lessons = ["py-pytest", "py-raises", "py-parametrize", "py-fixtures"];
 PYTHON[7].summary =
-  "The mean of a list, written early as the workbench's first sample, with your first functions and tests.";
+  "Tests as functions that pytest finds and runs, reading its report, testing errors with pytest.raises and floats with pytest.approx, one test for many cases with parametrize, fixtures with tmp_path and capsys, and writing tests first, then checking they catch bugs.";
 
 const MATHS: Module[] = modules(
   "Maths",
@@ -97,7 +103,16 @@ const MATHS: Module[] = modules(
     // objection kinds of written answer, each with its rubric.
     "Logic and first proofs",
   ],
-  { 1: "parallel", 2: "parallel", 3: "parallel", 4: "parallel", 5: "spiral", 6: "parallel", 7: "parallel" },
+  {
+    1: "parallel",
+    2: "parallel",
+    3: "parallel",
+    4: "parallel",
+    5: "spiral",
+    6: "parallel",
+    7: "parallel",
+    8: "parallel",
+  },
 );
 MATHS[0].status = "published";
 MATHS[0].lessons = ["num-place-value", "num-integers", "num-laws", "num-division", "num-primes", "num-estimation"];
@@ -131,6 +146,32 @@ MATHS[6].lessons = ["seq-sequences", "seq-arithmetic", "seq-sigma", "seq-geometr
 MATHS[6].summary =
   "Sequences given by a formula for the nth term or by a rule from one term to the next, arithmetic sequences and their sums, sigma notation, geometric sequences and their sums, and what a sequence tends to.";
 
+const MATHEMATICS: Module[] = modules(
+  "Mathematics",
+  "mathematics",
+  [
+    "Discrete maths and proof",
+    "Single-variable calculus",
+    "Linear algebra I: vectors, matrices and elimination",
+    "Linear algebra II: spaces, rank, eigenvalues, SVD and PCA",
+    "Multivariable and matrix calculus",
+    "Probability",
+    "Statistics",
+    "Optimisation",
+    "Information theory",
+    "Numerical methods and floating point",
+    "High-dimensional probability",
+  ],
+  { 2: "spiral", 5: "spiral" },
+);
+// Written early, as the workbench's first sample, and still a draft: open in
+// previews, development and tests, never in production. It waited for
+// Testing with pytest, and moved here when that module was written as one
+// on pytest: the mean is statistics, and joins the sequence with this module.
+MATHEMATICS[6].lessons = ["mean-of-a-list"];
+MATHEMATICS[6].summary =
+  "The mean of a list, written early as the workbench's first sample, with your first functions and tests.";
+
 export const TRACKS: Track[] = [
   {
     id: "foundations",
@@ -153,24 +194,7 @@ export const TRACKS: Track[] = [
       {
         id: "mathematics",
         title: "Mathematics",
-        modules: modules(
-          "Mathematics",
-          "mathematics",
-          [
-            "Discrete maths and proof",
-            "Single-variable calculus",
-            "Linear algebra I: vectors, matrices and elimination",
-            "Linear algebra II: spaces, rank, eigenvalues, SVD and PCA",
-            "Multivariable and matrix calculus",
-            "Probability",
-            "Statistics",
-            "Optimisation",
-            "Information theory",
-            "Numerical methods and floating point",
-            "High-dimensional probability",
-          ],
-          { 2: "spiral", 5: "spiral" },
-        ),
+        modules: MATHEMATICS,
       },
     ],
   },
@@ -441,6 +465,10 @@ export const SEQUENCE: string[] = [
   "seq-geometric",
   "py-silent-bugs",
   "seq-limits",
+  "py-pytest",
+  "py-raises",
+  "py-parametrize",
+  "py-fixtures",
 ];
 
 /**

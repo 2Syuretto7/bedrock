@@ -14,6 +14,7 @@ import {
   type WrittenItem,
 } from "@/engine/learn/items";
 import { seeded } from "@/engine/review/random";
+import { pytestValue } from "./support/pytest";
 import { hasPython, runPython, type PythonJob } from "./support/python";
 
 /**
@@ -218,7 +219,12 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
       const run = item.run;
       checks.push({
         id,
-        job: typeof run === "object" ? { code, value: run.value } : { code },
+        job:
+          typeof run !== "object"
+            ? { code }
+            : "pytest" in run
+              ? { code, value: pytestValue(code, run.pytest) }
+              : { code, value: run.value },
         verify: ({ report, printed, value }) => {
           if ((run === "stdout" || run === "error") && item.key.kind === "word") {
             // A typed word: what the code prints, or the name of the error it stops with.
@@ -250,8 +256,11 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
             if (item.key.kind === "number") expect(report.error?.line, `${id}\n${code}`).toBe(item.key.value);
           } else {
             expect(value, `${id}: the expression could not be read`).toMatchObject({ ok: true });
-            if (item.key.kind === "number" && value?.ok)
-              expect(Number(value.json), `${id}\n${code}`).toBeCloseTo(item.key.value, 9);
+            if (!value?.ok) return;
+            if (item.key.kind === "number") expect(Number(value.json), `${id}\n${code}`).toBeCloseTo(item.key.value, 9);
+            else if (item.key.kind === "word") expect(String(value.json), `${id}\n${code}`).toBe(item.key.expected);
+            else if (q.kind === "choice" && item.key.kind === "choice")
+              expect(String(value.json), `${id}\n${code}`).toBe(between(q.options[item.key.correct]));
           }
         },
       });
