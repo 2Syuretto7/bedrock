@@ -12,7 +12,7 @@ import {
 } from "@/components/lesson/blocks";
 import { Tex } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { RightTriangle } from "@/components/viz/right-triangle";
+import { RightTriangle } from "@/components/viz/lazy";
 
 /** Maths 6, lesson 4: the trigonometric ratios, their exact values, and finding an angle. */
 export default function Body() {

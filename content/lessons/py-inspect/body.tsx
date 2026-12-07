@@ -2,7 +2,7 @@ import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle }
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { PrintProbe } from "@/components/viz/print-probe";
+import { PrintProbe } from "@/components/viz/lazy";
 
 /** Python 7, lesson 3: probes that show what a value really is, and assert. */
 export default function Body() {

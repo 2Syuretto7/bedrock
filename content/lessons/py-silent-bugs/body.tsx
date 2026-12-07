@@ -2,7 +2,7 @@ import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle }
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { DefaultList } from "@/components/viz/default-list";
+import { DefaultList } from "@/components/viz/lazy";
 
 /** Python 7, lesson 5: bugs that give a wrong answer quietly, and shared state. */
 export default function Body() {

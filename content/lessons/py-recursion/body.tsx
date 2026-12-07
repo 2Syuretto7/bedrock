@@ -13,7 +13,7 @@ import {
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { CallStack } from "@/components/viz/call-stack";
+import { CallStack } from "@/components/viz/lazy";
 
 /** Python 4, lesson 5: recursion and the call stack. */
 export default function Body() {

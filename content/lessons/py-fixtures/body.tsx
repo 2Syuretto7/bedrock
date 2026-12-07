@@ -2,7 +2,7 @@ import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle }
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { CartTests } from "@/components/viz/cart-tests";
+import { CartTests } from "@/components/viz/lazy";
 
 /** Python 8, lesson 4: fixtures, and pytest's own tmp_path and capsys. */
 export default function Body() {

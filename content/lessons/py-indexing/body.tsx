@@ -2,7 +2,7 @@ import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Ta
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { StringSlicer } from "@/components/viz/string-slicer";
+import { StringSlicer } from "@/components/viz/lazy";
 
 const WORD = ["p", "y", "t", "h", "o", "n"];
 

@@ -2,7 +2,7 @@ import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle }
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { CaseTable } from "@/components/viz/case-table";
+import { CaseTable } from "@/components/viz/lazy";
 
 /** Python 8, lesson 3: one test over a table of cases, and how to choose the cases. */
 export default function Body() {

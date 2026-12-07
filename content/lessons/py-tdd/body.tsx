@@ -2,7 +2,7 @@ import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle }
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { MutantTable } from "@/components/viz/mutant-table";
+import { MutantTable } from "@/components/viz/lazy";
 
 /** Python 8, lesson 5: writing tests first, and checking tests with planted bugs. */
 export default function Body() {

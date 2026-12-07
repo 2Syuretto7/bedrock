@@ -2,7 +2,7 @@ import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture } f
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { RoundingTools } from "@/components/viz/rounding-tools";
+import { RoundingTools } from "@/components/viz/lazy";
 
 /** Python 1, lesson 6: built-in functions, importing, number bases and whole programs. */
 export default function Body() {

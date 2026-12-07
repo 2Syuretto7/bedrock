@@ -14,7 +14,7 @@ import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { RunningYourCode } from "@/components/lesson/running-your-code";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { FairShares } from "@/components/viz/fair-shares";
+import { FairShares } from "@/components/viz/lazy";
 
 /** The mean of a list: each idea, then a question on it, then the next idea. */
 export default function Body() {

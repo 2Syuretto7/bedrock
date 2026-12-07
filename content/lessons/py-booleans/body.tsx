@@ -13,7 +13,7 @@ import {
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { LogicTable } from "@/components/viz/logic-table";
+import { LogicTable } from "@/components/viz/lazy";
 
 /** Python 2, lesson 1: comparisons, the bool type, and, or and not. */
 export default function Body() {

@@ -14,7 +14,7 @@ import { Code } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { AreaModel } from "@/components/viz/area-model";
+import { AreaModel } from "@/components/viz/lazy";
 
 /** A small area diagram for the distributive law, drawn in hairlines. */
 function AreaPicture() {

@@ -13,7 +13,7 @@ import {
 } from "@/components/lesson/blocks";
 import { Tex } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { SectorExplorer } from "@/components/viz/sector-explorer";
+import { SectorExplorer } from "@/components/viz/lazy";
 
 /** Maths 6, lesson 2: the areas of shapes with straight sides, and the circle. */
 export default function Body() {

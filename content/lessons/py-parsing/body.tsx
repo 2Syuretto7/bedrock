@@ -2,7 +2,7 @@ import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle }
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { LineParser } from "@/components/viz/line-parser";
+import { LineParser } from "@/components/viz/lazy";
 
 /** Python 6, lesson 4: reading records from a file, and dealing with bad lines. */
 export default function Body() {

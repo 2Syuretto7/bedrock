@@ -12,7 +12,7 @@ import {
 } from "@/components/lesson/blocks";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
-import { OrderMaker } from "@/components/viz/order-maker";
+import { OrderMaker } from "@/components/viz/lazy";
 
 /** Maths 8, lesson 2: factorials and permutations. */
 export default function Body() {

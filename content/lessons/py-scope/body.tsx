@@ -12,7 +12,7 @@ import {
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { FrameStepper } from "@/components/viz/frame-stepper";
+import { FrameStepper } from "@/components/viz/lazy";
 
 /** Python 4, lesson 3: local and global names, and functions that call functions. */
 export default function Body() {

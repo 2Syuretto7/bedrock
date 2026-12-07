@@ -13,7 +13,7 @@ import {
 import { Code } from "@/components/lesson/code-block";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
-import { PairSum } from "@/components/viz/pair-sum";
+import { PairSum } from "@/components/viz/lazy";
 
 /** Maths 7, lesson 2: arithmetic sequences and their sums. */
 export default function Body() {

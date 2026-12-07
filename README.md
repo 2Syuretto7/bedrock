@@ -227,7 +227,8 @@ more raises a cap there and says why.
   (`/map/<idea>`): its memory, its lesson's state, its five stages, what it builds on, what it opens
   the way to, and its connections, each in Axiom's words with its note.
 - Every lesson has an interactive visual in `components/viz/`, introduced in a sentence just before
-  the questions on its idea. Visuals share the controls in `components/viz/controls.tsx`, work from
+  the questions on its idea. A lesson's body imports it from `components/viz/lazy.tsx`, which loads
+  each visual on its own, so a lesson's page downloads its own visual and no other lesson's. Visuals share the controls in `components/viz/controls.tsx`, work from
   the keyboard, fit 375 px and say in words what they show. Whatever Python a visual shows is worked
   out in `lib/viz/` and checked against real Python (`tests/unit/viz.test.ts`).
 - Everything is on the top bar, never a sidebar: the wordmark, then Map, Portfolio and Settings,

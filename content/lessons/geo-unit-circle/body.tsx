@@ -12,7 +12,7 @@ import {
 } from "@/components/lesson/blocks";
 import { Tex } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { UnitCircle } from "@/components/viz/unit-circle";
+import { UnitCircle } from "@/components/viz/lazy";
 
 /** Maths 6, lesson 5: radians, and sine and cosine of any angle from the unit circle. */
 export default function Body() {

@@ -2,7 +2,7 @@ import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Ta
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { Truthiness } from "@/components/viz/truthiness";
+import { Truthiness } from "@/components/viz/lazy";
 
 /** Python 2, lesson 5: types, type and isinstance, None, and truthiness. */
 export default function Body() {

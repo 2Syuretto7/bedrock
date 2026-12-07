@@ -13,7 +13,7 @@ import {
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { FractionSum } from "@/components/viz/fraction-sum";
+import { FractionSum } from "@/components/viz/lazy";
 
 const CELL = { width: 48, height: 80 };
 

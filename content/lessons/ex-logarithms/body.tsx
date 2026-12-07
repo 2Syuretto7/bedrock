@@ -13,7 +13,7 @@ import {
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { LogMirror } from "@/components/viz/log-mirror";
+import { LogMirror } from "@/components/viz/lazy";
 
 /** Maths 5, lesson 4: logarithms and their laws. */
 export default function Body() {

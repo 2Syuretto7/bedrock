@@ -40,7 +40,8 @@ const PAGES: Budgeted[] = [
   { path: "/portfolio" },
   {
     path: "/lessons/py-first-program",
-    // Measured December 2026: about 415 KB of script and 600 in all at laptop size.
+    // Measured December 2026: about 400 KB of script at laptop size, once each lesson loaded only its own visual
+    // (`components/viz/lazy.tsx`); before that every lesson carried every lesson's visuals, and 455 KB.
     scriptKb: 450,
     totalKb: 650,
     why: "A lesson runs code: the workbench beside it carries the editor (CodeMirror), the Python runtime's client and the Plots tab, and its visuals and written answers carry KaTeX and the maths field.",

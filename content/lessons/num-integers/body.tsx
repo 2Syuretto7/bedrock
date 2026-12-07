@@ -11,7 +11,7 @@ import {
 } from "@/components/lesson/blocks";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
-import { NumberLine } from "@/components/viz/number-line";
+import { NumberLine } from "@/components/viz/lazy";
 import { Slot } from "@/components/lesson/slot";
 
 /** Maths 1, lesson 2: the integers, the number line, absolute value and signs. */

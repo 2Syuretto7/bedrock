@@ -2,7 +2,7 @@ import { Answer, Check, Definition, Example, Gap, Interactive, Next } from "@/co
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { ApproxBand } from "@/components/viz/approx-band";
+import { ApproxBand } from "@/components/viz/lazy";
 
 /** Python 8, lesson 2: pytest.raises for errors, and pytest.approx for floats. */
 export default function Body() {

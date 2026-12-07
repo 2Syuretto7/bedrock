@@ -1,7 +1,7 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
-import { DiceGiven } from "@/components/viz/dice-grid";
+import { DiceGiven } from "@/components/viz/lazy";
 
 /** Maths 8, lesson 5: conditional probability and independence. */
 export default function Body() {

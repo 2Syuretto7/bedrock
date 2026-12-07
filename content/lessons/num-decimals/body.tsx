@@ -12,7 +12,7 @@ import {
 } from "@/components/lesson/blocks";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { LongDivision } from "@/components/viz/long-division";
+import { LongDivision } from "@/components/viz/lazy";
 
 const SEVENTHS = [
   { divide: "10", digit: "1", remainder: "3" },

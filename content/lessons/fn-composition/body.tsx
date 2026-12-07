@@ -13,7 +13,7 @@ import {
 } from "@/components/lesson/blocks";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { FunctionMachines } from "@/components/viz/function-machines";
+import { FunctionMachines } from "@/components/viz/lazy";
 
 /** Maths 4, lesson 4: composite functions and inverse functions. */
 export default function Body() {

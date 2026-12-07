@@ -12,7 +12,7 @@ import {
 } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
-import { BitToggles } from "@/components/viz/bit-toggles";
+import { BitToggles } from "@/components/viz/lazy";
 import { Slot } from "@/components/lesson/slot";
 
 /** Maths 1, lesson 1: place value in base ten, two and sixteen. */

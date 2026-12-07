@@ -14,7 +14,7 @@ import {
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { CompoundGrowth } from "@/components/viz/compound-growth";
+import { CompoundGrowth } from "@/components/viz/lazy";
 
 /** Maths 2, lesson 5: percentages, percentage change, multipliers and compound growth. */
 export default function Body() {

@@ -12,7 +12,7 @@ import {
 } from "@/components/lesson/blocks";
 import { Tex } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { PolygonFan } from "@/components/viz/polygon-fan";
+import { PolygonFan } from "@/components/viz/lazy";
 
 /** Maths 6, lesson 1: angles where lines meet, and the angles of triangles and polygons. */
 export default function Body() {

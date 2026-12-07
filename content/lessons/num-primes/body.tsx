@@ -13,7 +13,7 @@ import {
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { PrimeSieve } from "@/components/viz/prime-sieve";
+import { PrimeSieve } from "@/components/viz/lazy";
 
 type TreeNode = { value: number; x: number; y: number; prime?: boolean };
 

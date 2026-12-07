@@ -1,7 +1,7 @@
 import { Answer, Check, Example, Gap, Interactive, Next, Principle, Proof, Theorem } from "@/components/lesson/blocks";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
-import { ChoiceGrid } from "@/components/viz/choice-grid";
+import { ChoiceGrid } from "@/components/viz/lazy";
 
 /** Maths 8, lesson 1: the product rule and the sum rule. */
 export default function Body() {

@@ -14,7 +14,7 @@ import {
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { LoopTrace } from "@/components/viz/loop-trace";
+import { LoopTrace } from "@/components/viz/lazy";
 
 /** Python 3, lesson 2: while loops, ending them, and accumulators. */
 export default function Body() {

@@ -2,7 +2,7 @@ import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle }
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { TryFlow } from "@/components/viz/try-flow";
+import { TryFlow } from "@/components/viz/lazy";
 
 /** Python 6, lesson 2: catching errors with try and except, else and finally. */
 export default function Body() {
