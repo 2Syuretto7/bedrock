@@ -24,7 +24,11 @@ import { isQuick, type BankItem, type QuickItem } from "./items";
 /** Options in a System 1 question: the right one and three wrong. */
 export const OPTIONS = 4;
 
-type TypedKey = Exclude<AnswerKey, { kind: "choice" }>;
+/** A key typed as a short value: what a fluency question serves as a choice of four. A truth table or a validity verdict never is. */
+export type TypedKey = Extract<AnswerKey, { kind: "number" | "expression" | "output" | "word" }>;
+
+export const isTypedKey = (key: AnswerKey): key is TypedKey =>
+  key.kind === "number" || key.kind === "expression" || key.kind === "output" || key.kind === "word";
 
 /** The right answer as a learner would type it. */
 export function typedText(key: TypedKey): string {
@@ -92,8 +96,8 @@ export function optionText(kind: TypedKey["kind"], text: string): string {
   return text;
 }
 
-/** A name Python prints or stops with: an error, True, False or None. */
-const PYTHON_NAME = /^(\w+Error|True|False|None)$/;
+/** A name Python prints or stops with: an error, SystemExit, True, False or None. */
+const PYTHON_NAME = /^(\w+(?:Error|Exit)|True|False|None)$/;
 
 /** The errors a beginner's program stops with, each a near miss for the others. */
 const ERRORS = [
@@ -286,7 +290,7 @@ export function nearMisses(key: TypedKey): string[] {
  */
 export function wrongAnswers(item: QuickItem, rng: Rng): string[] {
   const key = item.key;
-  if (key.kind === "choice") return [];
+  if (!isTypedKey(key)) return [];
   const right = typedText(key);
   const seen = new Set([normal(key, right)]);
   const picked: string[] = [];
@@ -314,7 +318,7 @@ const TYPING = /^\s*Type\b[^.?!]*[.?!]?\s*$/;
 /** The prompt with any instruction on typing the answer taken out. */
 export function chooseNotType(prompt: string): string {
   return prompt
-    .replace(/\s*\bType (?:it|the [^.?!]*|every [^.?!]*|an empty [^.?!]*|each [^.?!]*|one [^.?!]*)[.?!]/g, "")
+    .replace(/\s*\bType (?:it|(?:the|every|an empty|each|one) (?:[^.?!]|[.?!](?=\S))*)[.?!](?=\s|$)/g, "")
     .trim();
 }
 
@@ -326,7 +330,7 @@ export function chooseNotType(prompt: string): string {
 export function asChoice(item: QuickItem, rng: Rng): QuickItem;
 export function asChoice(item: BankItem, rng: Rng): BankItem;
 export function asChoice(item: BankItem, rng: Rng): BankItem {
-  if (!isQuick(item) || item.key.kind === "choice" || item.question.kind === "choice") return item;
+  if (!isQuick(item) || !isTypedKey(item.key) || item.question.kind === "choice") return item;
   const key = item.key;
   const wrong = wrongAnswers(item, rng);
   if (wrong.length < OPTIONS - 1) throw new Error(`Too few wrong options for: ${item.prompt}`);
@@ -334,13 +338,18 @@ export function asChoice(item: BankItem, rng: Rng): BankItem {
   const order = rng.shuffle([right, ...wrong]);
   const options = order.map((text) => optionText(key.kind, text));
   const code = "code" in item.question ? item.question.code : undefined;
+  // A shell session stays one, and a program keeps the command that runs it.
+  const context = {
+    ...("lang" in item.question && item.question.lang ? { lang: item.question.lang } : {}),
+    ...("command" in item.question && item.question.command ? { command: item.question.command } : {}),
+  };
   const { wrong: _named, ...rest } = item;
   void _named;
   return {
     ...rest,
     prompt: chooseNotType(item.prompt),
     hints: item.hints.filter((h) => !TYPING.test(h)),
-    question: code !== undefined ? { kind: "choice", options, code } : { kind: "choice", options },
+    question: code !== undefined ? { kind: "choice", options, code, ...context } : { kind: "choice", options },
     key: { kind: "choice", correct: order.indexOf(right), options: options.length },
     typed: { question: item.question, key },
   };

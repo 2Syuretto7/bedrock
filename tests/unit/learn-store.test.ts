@@ -22,9 +22,16 @@ import {
   practiceSets,
   problemReports,
 } from "@/db/schema";
-import type { Answer, AnswerKey } from "@/engine/assess/answers";
 import { decide } from "@/engine/learn/engine";
-import { isCode, isTimed, isWritten, type BankItem, type WrittenItem } from "@/engine/learn/items";
+import {
+  isCode,
+  isFitch,
+  isTimed,
+  isWritten,
+  type BankItem,
+  type QuickItem,
+  type WrittenItem,
+} from "@/engine/learn/items";
 import { storedGrading, type Grade } from "@/lib/assess/grade";
 import { REVIEWS_PER_LESSON } from "@/engine/learn/review";
 import { setShape } from "@/engine/learn/select";
@@ -61,6 +68,8 @@ import { inLessonOrder, lessonPractice, type QuestionView } from "@/lib/learn/vi
 import { loadStanding } from "@/lib/learn/standing-of";
 import { conceptDetail, conceptStatus, isMastered, lessonState, mapModules } from "@/lib/map";
 import { lessonTextOf } from "@/lib/tutor/lesson-text";
+import type { AnswerKey } from "@/engine/assess/answers";
+import { rightAnswer, wrongAnswer } from "./support/answers";
 import { freshDatabase } from "./support/pglite";
 
 const graph = buildGraph();
@@ -75,36 +84,6 @@ beforeAll(async () => {
   ({ db, close } = await freshDatabase());
 }, 60_000);
 afterAll(async () => close());
-
-function rightAnswer(key: AnswerKey): Answer {
-  switch (key.kind) {
-    case "number":
-      return { kind: "number", text: String(key.value) };
-    case "expression":
-      return { kind: "expression", latex: key.expected };
-    case "choice":
-      return { kind: "choice", selected: key.correct };
-    case "output":
-      return { kind: "output", text: key.expected };
-    case "word":
-      return { kind: "word", text: key.expected };
-  }
-}
-
-function wrongAnswer(key: AnswerKey): Answer {
-  switch (key.kind) {
-    case "number":
-      return { kind: "number", text: String(key.value + 1000) };
-    case "expression":
-      return { kind: "expression", latex: "123456" };
-    case "choice":
-      return { kind: "choice", selected: (key.correct + 1) % key.options };
-    case "output":
-      return { kind: "output", text: "not what it prints" };
-    case "word":
-      return { kind: "word", text: "not the word" };
-  }
-}
 
 /** A grading of a proof, as the grader would give it: every criterion at one score, and perhaps a failing line. */
 function gradeOf(item: WrittenItem, score: 0 | 1 | 2, failsAt: number | null = null): Grade {
@@ -152,6 +131,8 @@ async function solve(item: SetItemState, durationMs = 5_000) {
       durationMs,
       marked(bank, gradeOf(bank, 2)),
     );
+  if (isFitch(bank))
+    return submitAnswer(db, item.instanceId, { kind: "fitch", lines: bank.solution }, durationMs, marking);
   return submitAnswer(db, item.instanceId, rightAnswer(bank.key), durationMs, marking);
 }
 
@@ -222,7 +203,7 @@ describe("the first lesson", () => {
   it("counts only the first answer, and moves ability by it", async () => {
     const set = (await readSet(db, setId))!;
     const quick = set.items.find((i) => !isCode(i.item as BankItem))!;
-    const key = (quick.item as Exclude<BankItem, { solution: string }>).key;
+    const key = (quick.item as QuickItem).key;
     const p = (await loadProgress(db)).get(quick.concept);
     const theta = quick.mode === "fluency" ? "fluencyTheta" : "reasoningTheta";
     const attempts = quick.mode === "fluency" ? "fluencyAttempts" : "reasoningAttempts";
@@ -267,7 +248,7 @@ describe("the first lesson", () => {
     await expect(revealHint(db, inTime.instanceId)).rejects.toBeInstanceOf(NotStarted);
     await expect(revealSolution(db, inTime.instanceId, marking)).rejects.toBeInstanceOf(NotStarted);
     await expect(reportProblem(db, inTime.instanceId, null)).rejects.toBeInstanceOf(NotStarted);
-    const key = (i: SetItemState) => (i.item as Exclude<BankItem, { solution: string }>).key;
+    const key = (i: SetItemState) => (i.item as QuickItem).key;
     await expect(submitAnswer(db, inTime.instanceId, rightAnswer(key(inTime)), 1_000, marking)).rejects.toBeInstanceOf(
       NotStarted,
     );
@@ -327,13 +308,7 @@ describe("the first lesson", () => {
     const [hinted, tutored] = open;
     await begin(hinted);
     expect(await revealHint(db, hinted.instanceId)).toHaveLength(1);
-    const r = await submitAnswer(
-      db,
-      hinted.instanceId,
-      rightAnswer((hinted.item as Exclude<BankItem, { solution: string }>).key),
-      4_000,
-      marking,
-    );
+    const r = await submitAnswer(db, hinted.instanceId, rightAnswer((hinted.item as QuickItem).key), 4_000, marking);
     expect(r.result.score).toBeCloseTo(0.85);
     if (tutored) {
       await begin(tutored);
@@ -342,7 +317,7 @@ describe("the first lesson", () => {
       const t = await submitAnswer(
         db,
         tutored.instanceId,
-        rightAnswer((tutored.item as Exclude<BankItem, { solution: string }>).key),
+        rightAnswer((tutored.item as QuickItem).key),
         4_000,
         marking,
       );
@@ -367,7 +342,7 @@ describe("the first lesson", () => {
         4_000,
         marked(bank, gradeOf(bank, 0, 1)),
       );
-    else await submitAnswer(db, toReveal.instanceId, wrongAnswer(bank.key), 4_000, marking);
+    else await submitAnswer(db, toReveal.instanceId, wrongAnswer((bank as QuickItem).key), 4_000, marking);
     const shown = await revealSolution(db, toReveal.instanceId, {
       ...marking,
       itemsByConcept: byConcept,
@@ -706,7 +681,7 @@ describe("a proof", () => {
       submitAnswer(
         db,
         quick.instanceId,
-        rightAnswer((quick.item as Exclude<BankItem, { solution: string }>).key),
+        rightAnswer((quick.item as QuickItem).key),
         4_000,
         marked(proof(p), gradeOf(proof(p), 2)),
       ),

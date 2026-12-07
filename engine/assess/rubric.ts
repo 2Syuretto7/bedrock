@@ -1,11 +1,13 @@
 /**
- * Rubrics for written proofs, as in Axiom: the shared criteria each
- * question's rubric is built from, how a rubric's scores become a mark, and
- * how an answer's lines are numbered so the grader can point at one. Pure,
- * and shared by the browser, the server and the content tests.
+ * Rubrics for written answers, as in Axiom: the shared criteria each
+ * question's rubric is built from, for a proof, an argument set out in
+ * premises and a conclusion, or an objection to one with a reply, how a
+ * rubric's scores become a mark, and how an answer's lines are numbered so
+ * the grader can point at one. Pure, and shared by the browser, the server
+ * and the content tests.
  */
 
-export const GENRES = ["proof"] as const;
+export const GENRES = ["proof", "argument", "objection"] as const;
 export type Genre = (typeof GENRES)[number];
 
 export type Criterion = { label: string; describes: string };
@@ -44,6 +46,34 @@ export const CRITERIA: Record<Genre, Record<string, Criterion>> = {
     clarity: {
       label: "Clear write-up",
       describes: "A reader can follow it: steps in order, terms named, nothing left to guess.",
+    },
+  },
+  argument: {
+    premises: {
+      label: "Premises explicit",
+      describes: "The premises are stated explicitly and numbered.",
+    },
+    form: {
+      label: "Valid form",
+      describes: "The conclusion follows from the premises by a valid form.",
+    },
+    hidden: {
+      label: "Hidden premises",
+      describes: "Premises the argument relies on without stating are brought to the surface.",
+    },
+    charity: {
+      label: "Charitable reading",
+      describes: "The argument is reconstructed in its strongest reasonable form.",
+    },
+  },
+  objection: {
+    target: {
+      label: "Specific target",
+      describes: "The objection targets a specific premise or inference.",
+    },
+    reply: {
+      label: "Reply meets it",
+      describes: "The reply answers the objection rather than restating the view.",
     },
   },
 };

@@ -16,6 +16,8 @@ export type PythonJob = {
   file?: string;
   /** A Python expression to evaluate after the code has run, in its namespace. */
   value?: string;
+  /** The command line's words after python3, file name first: sys.argv while the code runs. */
+  argv?: string[];
 };
 
 export type PythonResult = {
@@ -44,6 +46,7 @@ for job in data["jobs"]:
     result = {}
     signal.alarm(5)
     try:
+        sys.argv = job.get("argv") or [job.get("file") or "main.py"]
         buffer = io.StringIO()
         with contextlib.redirect_stdout(buffer):
             report = json.loads(harness["bedrock_run"](job["code"], job.get("tests"), job.get("file") or "main.py"))

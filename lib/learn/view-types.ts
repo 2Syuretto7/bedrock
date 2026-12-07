@@ -4,6 +4,7 @@
  * ./view.ts, which builds them.
  */
 import type { Answer } from "@/engine/assess/answers";
+import type { ProofLine } from "@/engine/assess/logic/fitch";
 import type { RubricFeedback } from "@/engine/assess/rubric";
 import type { BankQuestion, Mode } from "@/engine/learn/items";
 import type { LessonMastery } from "@/engine/learn/ladder";
@@ -13,7 +14,9 @@ export type SolutionView =
   | { kind: "quick"; answerHtml: string; explanation: string }
   | { kind: "code"; code: string }
   /** A model proof, typeset. */
-  | { kind: "written"; html: string };
+  | { kind: "written"; html: string }
+  /** A model Fitch-style proof, line by line. */
+  | { kind: "fitch"; lines: ProofLine[] };
 
 /** A proof's grading as the learner sees it: the verdict, the grader's summary and the rubric's marks. */
 export type GradedView = { correct: boolean; message: string; rubric: RubricFeedback };

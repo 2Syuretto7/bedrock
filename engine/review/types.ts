@@ -3,18 +3,31 @@ import type { Rng } from "./random";
 
 /** A review question as the browser sees it: never its answer. */
 export type ReviewQuestion =
-  | { kind: "number"; code?: string }
+  | ({ kind: "number"; code?: string } & CodeContext)
   | { kind: "expression" }
   /** Options are plain text; text between backticks is shown as code. */
-  | { kind: "choice"; options: string[]; code?: string }
+  | ({ kind: "choice"; options: string[]; code?: string } & CodeContext)
   /** Read the code and type exactly what it prints. */
-  | { kind: "output"; code: string }
+  | ({ kind: "output"; code: string } & CodeContext)
   /** A word or a name, typed: the error the code stops with, or the law a step uses. */
-  | { kind: "word"; code?: string };
+  | ({ kind: "word"; code?: string } & CodeContext)
+  /** Fill in this sentence's column of its truth table, row by row. */
+  | { kind: "truth-table"; formula: string }
+  /** Say whether the argument is valid and, if not, give a row that shows it. */
+  | { kind: "validity"; premises: string[]; conclusion: string };
+
+/**
+ * What a question's code is: Python unless it says otherwise. A shell
+ * session (lang "shell") is a list of commands typed at a terminal, run by
+ * bash, with Git where it uses Git; the content tests run it for real. A
+ * Python program may say the command that runs it, such as
+ * "python3 add.py 2 3", from which it takes sys.argv.
+ */
+export type CodeContext = { lang?: "shell"; command?: string };
 
 /** How the content tests check a generated item against a real run of its code. */
 export type ReviewRun =
-  /** The correct option, between its backticks, or the typed word, is what the code prints. */
+  /** The correct option, between its backticks, or the typed word, is what the code prints; or, for a shell session, the key's number. */
   | "stdout"
   /** The correct option, between its backticks, or the typed word, is the error the code stops with. */
   | "error"

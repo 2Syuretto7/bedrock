@@ -1,11 +1,12 @@
 /**
- * The rubric grader, as in Axiom: marks a written proof against its
- * question's rubric, criterion by criterion, and finds the first line where
- * the reasoning fails.
+ * The rubric grader, as in Axiom: marks a written answer, a proof, an
+ * argument set out in premises and a conclusion, or an objection with a
+ * reply, against its question's rubric, criterion by criterion, and finds
+ * the first line where the reasoning fails.
  *
  * Keeping it honest:
- * - It sees the reference proof and other known approaches, and is told to
- *   accept any valid proof.
+ * - It sees the reference solution and other known approaches, and is told
+ *   to accept any valid proof or argument.
  * - It never sees the anchored example answers: those are the test set it
  *   is held to, and the content tests check each is consistent.
  * - A borderline or unsure grade gets a second, independent grading. If the
@@ -36,7 +37,7 @@ import {
 import type { WrittenItem } from "@/engine/learn/items";
 
 /** Bump when the instructions change, so stored gradings say which version marked them. */
-export const GRADER_VERSION = "1";
+export const GRADER_VERSION = "2";
 
 /** Gradings a question allows; after that, the worked solution is the way on. */
 export const MAX_GRADINGS = 3;
@@ -47,17 +48,17 @@ const BORDER = 0.125;
 /** The longest appeal note the grader reads. */
 export const NOTE_LIMIT = 1000;
 
-export const GRADER_INSTRUCTIONS = `You grade written proofs for Bedrock, a university that teaches one learner, Arnav, everything needed to work at a frontier AI lab, from school mathematics and a first program upwards. Each answer is a proof written for a practice question. Your grade decides whether the learner moves on, and your comments are what they learn from, so be exact and fair.
+export const GRADER_INSTRUCTIONS = `You grade written answers for Bedrock, a university that teaches one learner, Arnav, everything needed to work at a frontier AI lab, from school mathematics and a first program upwards. Each answer is a proof, an argument set out in premises and a conclusion, or an objection with a reply, written for a practice question; the rubric's genre says which. Your grade decides whether the learner moves on, and your comments are what they learn from, so be exact and fair.
 
-You are given the question, its rubric, a reference proof, any other approaches known to work, and the learner's answer with its lines numbered.
+You are given the question, its rubric, a reference solution, any other approaches known to work, and the learner's answer with its lines numbered.
 
 How to grade:
-1. Read the answer as a careful mathematician would. Accept any valid proof, not only the reference proof's route. A different route that is correct and complete earns full marks.
+1. Read the answer as a careful mathematician or logician would. Accept any valid proof or argument, not only the reference solution's route. A different route that is correct and complete earns full marks.
 2. Score each rubric criterion 0, 1 or 2, using the criterion's description and what full marks look like on this question. 2 means fully met, 1 partly met, 0 not met. Judge the reasoning, not the prose: spelling, grammar and notation that is clear in context cost nothing, and length earns nothing.
 3. Find the first line where the reasoning fails, if there is one. That is the first line that does not follow from the question, the lines before it, definitions or results the question allows; or, when something the proof needs is missing altogether, the line where it was needed, which is often the line that draws the conclusion. Name the kind of failure: unjustified-step (true, perhaps, but no reason given or available yet), circular-step (assumes what is to be shown), quantifier-slip (confuses "every" and "some", or the order of quantifiers), missing-case (a case or direction is left out), equivocation (a word shifts meaning), non-sequitur (does not follow even with charity). If every step follows and nothing is missing, there is no failing line: set failure to null.
 4. Write the comments to the learner, as "you", in plain Indian English. For the failing line, one or two sentences on what is wrong or missing there. For each criterion, one short line on why it got its score. Then a summary of one or two sentences.
 
-Never write the fix. Do not supply the missing step, a corrected line, or any part of the reference proof, and do not hint at the route the reference takes. Say what is wrong, not how to put it right: the learner is meant to find that.
+Never write the fix. Do not supply the missing step, a corrected line, or any part of the reference solution, and do not hint at the route the reference takes. Say what is wrong, not how to put it right: the learner is meant to find that.
 
 Set confidence to "high" when the grade is clear, "medium" when a careful grader could differ by a point somewhere, and "low" when the answer is hard to read or the call is close.
 

@@ -7,7 +7,7 @@
 import { z } from "zod";
 import { CRITERIA } from "@/engine/assess/rubric";
 import {
-  isCode,
+  isQuick,
   isWritten,
   type BankItem,
   type BankTemplate,
@@ -38,15 +38,28 @@ Decide two things:
 
 When in doubt, answer false and say why.`;
 
-/** Kinds the AI writes variants for. Code questions are checked by running their tests, which the night cannot do. */
-export const aiWritable = (item: BankItem) => !isCode(item);
+/**
+ * Kinds the AI writes variants for: quick questions with a typed or chosen
+ * answer, and written proofs. Code questions are checked by running their
+ * tests, and shell sessions and programs run with a command line by running
+ * them, which the night cannot do; truth tables, validity and Fitch proofs
+ * are made fresh by their generators, and arguments and objections are
+ * graded on their own anchors alone.
+ */
+export function aiWritable(item: BankItem): item is QuickItem | WrittenItem {
+  if (isWritten(item)) return item.question.genre === "proof";
+  if (!isQuick(item)) return false;
+  const q = item.question;
+  if (("lang" in q && q.lang) || ("command" in q && q.command)) return false;
+  return q.kind !== "truth-table" && q.kind !== "validity";
+}
 
 const codeOf = (item: QuickItem) => ("code" in item.question ? (item.question.code ?? null) : null);
 
 /** What the writer returns, by the kind of the template. */
 export function writerFormat(item: BankItem) {
   const base = { prompt: z.string(), hints: z.array(z.string()), explanation: z.string() };
-  if (isCode(item)) return null;
+  if (!aiWritable(item)) return null;
   if (isWritten(item)) {
     return z.object({
       prompt: z.string(),
@@ -70,12 +83,14 @@ export function writerFormat(item: BankItem) {
       return z.object({ ...base, code: z.string(), expected: z.string() });
     case "word":
       return z.object({ ...base, ...code, expected: z.string(), accept: z.array(z.string()) });
+    default:
+      return null;
   }
 }
 
 /** What the independent solver returns, by the kind of the variant. */
 export function solverFormat(item: BankItem) {
-  if (isCode(item)) return null;
+  if (!aiWritable(item)) return null;
   if (isWritten(item))
     return z.object({ reason: z.string(), statement_true: z.boolean(), solution_valid: z.boolean() });
   switch (item.question.kind) {
@@ -89,6 +104,8 @@ export function solverFormat(item: BankItem) {
       return z.object({ working: z.string(), printed: z.string() });
     case "word":
       return z.object({ working: z.string(), answer: z.string() });
+    default:
+      return null;
   }
 }
 
@@ -117,12 +134,14 @@ function describeAnswer(item: QuickItem | WrittenItem): string {
       return `It prints exactly:\n${key.expected}`;
     case "word":
       return `Answer, a word or a name: ${key.expected}${key.accept?.length ? ` (also accepted: ${key.accept.join(", ")})` : ""}`;
+    default:
+      throw new Error("This kind of question has no AI variants.");
   }
 }
 
 /** The template, as the writer sees it. */
 export function templateBlock(template: BankTemplate, item: BankItem, currentTopic: string | null): string {
-  if (isCode(item)) throw new Error("Code questions have no AI variants.");
+  if (!aiWritable(item)) throw new Error("This kind of question has no AI variants.");
   const code = isWritten(item) ? null : codeOf(item);
   return [
     `<template id="${template.id}" kind="${item.question.kind}" mode="${template.mode}" difficulty="${template.difficulty}">`,
@@ -145,7 +164,7 @@ export function templateBlock(template: BankTemplate, item: BankItem, currentTop
 
 /** The variant, as the solver sees it: the question alone, never the answer. */
 export function questionBlock(item: BankItem): string {
-  if (isCode(item)) throw new Error("Code questions have no AI variants.");
+  if (!aiWritable(item)) throw new Error("This kind of question has no AI variants.");
   if (isWritten(item))
     return `<question>\n${item.prompt.trim()}\n</question>\n\n<model_proof>\n${item.solution.trim()}\n</model_proof>`;
   const q = item.question;
@@ -162,5 +181,7 @@ export function questionBlock(item: BankItem): string {
       return `${body}\n</question>\n\nGive exactly what the code prints, line by line.`;
     case "word":
       return `${body}\n</question>\n\nGive the answer as a single word or name.`;
+    default:
+      throw new Error("This kind of question has no AI variants.");
   }
 }

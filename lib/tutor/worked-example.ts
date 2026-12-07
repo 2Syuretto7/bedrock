@@ -3,7 +3,9 @@
  * their question, never the question itself. Pure, so it is tested without
  * a database.
  */
-import type { BankItem, Mode } from "@/engine/learn/items";
+import { proofText } from "@/engine/assess/logic/describe";
+import { isCode, isFitch, isWritten, type BankItem, type Mode } from "@/engine/learn/items";
+import { shownPrompt } from "./material";
 
 /** Attempts that differ from one another: sending the same answer again does not count twice. */
 export function genuineAttempts(answers: unknown[]): number {
@@ -57,13 +59,12 @@ const fence = (code: string, language = "python") => `\`\`\`${language}\n${code.
  */
 export function workedExampleText(item: BankItem, answer: string): string {
   const q = item.question;
-  const parts = [item.prompt.trim()];
-  if (q.kind === "code") parts.push(`The tests it must pass:\n\n${fence(q.tests)}`);
-  else if ("code" in q && q.code) parts.push(fence(q.code));
+  const parts = [shownPrompt(item).trim()];
   if (q.kind === "choice") parts.push(q.options.map((o) => `- ${o}`).join("\n"));
   parts.push("**Worked solution**");
-  if (q.kind === "code" && "solution" in item) parts.push(fence(item.solution));
-  else if (q.kind === "written" && "solution" in item) parts.push(item.solution.trim());
-  else if ("explanation" in item) parts.push(answer.trim(), item.explanation.trim());
+  if (isCode(item)) parts.push(fence(item.solution));
+  else if (isWritten(item)) parts.push(item.solution.trim());
+  else if (isFitch(item)) parts.push(fence(proofText(item.solution), ""));
+  else parts.push(answer.trim(), item.explanation.trim());
   return parts.filter(Boolean).join("\n\n");
 }

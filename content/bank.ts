@@ -171,6 +171,26 @@ import { questions as probChanceQuestions } from "./lessons/prob-chance/question
 import { generators as probChanceGenerators } from "./lessons/prob-chance/generators";
 import { questions as probConditionalQuestions } from "./lessons/prob-conditional/questions";
 import { generators as probConditionalGenerators } from "./lessons/prob-conditional/generators";
+import { questions as pyShellQuestions } from "./lessons/py-shell/questions";
+import { generators as pyShellGenerators } from "./lessons/py-shell/generators";
+import { questions as pyPipesQuestions } from "./lessons/py-pipes/questions";
+import { generators as pyPipesGenerators } from "./lessons/py-pipes/generators";
+import { questions as pyCliQuestions } from "./lessons/py-cli/questions";
+import { generators as pyCliGenerators } from "./lessons/py-cli/generators";
+import { questions as pyGitQuestions } from "./lessons/py-git/questions";
+import { generators as pyGitGenerators } from "./lessons/py-git/generators";
+import { questions as pyBranchesQuestions } from "./lessons/py-branches/questions";
+import { generators as pyBranchesGenerators } from "./lessons/py-branches/generators";
+import { questions as logStatementsQuestions } from "./lessons/log-statements/questions";
+import { generators as logStatementsGenerators } from "./lessons/log-statements/generators";
+import { questions as logConditionalsQuestions } from "./lessons/log-conditionals/questions";
+import { generators as logConditionalsGenerators } from "./lessons/log-conditionals/generators";
+import { questions as logValidityQuestions } from "./lessons/log-validity/questions";
+import { generators as logValidityGenerators } from "./lessons/log-validity/generators";
+import { questions as logDeductionQuestions } from "./lessons/log-deduction/questions";
+import { generators as logDeductionGenerators } from "./lessons/log-deduction/generators";
+import { questions as logProofsQuestions } from "./lessons/log-proofs/questions";
+import { generators as logProofsGenerators } from "./lessons/log-proofs/generators";
 
 /** Each lesson's bank, by lesson id, written questions first. */
 export const BANKS: Record<string, BankTemplate[]> = {
@@ -257,6 +277,16 @@ export const BANKS: Record<string, BankTemplate[]> = {
   "cnt-choose": [...cntChooseQuestions, ...cntChooseGenerators],
   "prob-chance": [...probChanceQuestions, ...probChanceGenerators],
   "prob-conditional": [...probConditionalQuestions, ...probConditionalGenerators],
+  "py-shell": [...pyShellQuestions, ...pyShellGenerators],
+  "py-pipes": [...pyPipesQuestions, ...pyPipesGenerators],
+  "py-cli": [...pyCliQuestions, ...pyCliGenerators],
+  "py-git": [...pyGitQuestions, ...pyGitGenerators],
+  "py-branches": [...pyBranchesQuestions, ...pyBranchesGenerators],
+  "log-statements": [...logStatementsQuestions, ...logStatementsGenerators],
+  "log-conditionals": [...logConditionalsQuestions, ...logConditionalsGenerators],
+  "log-validity": [...logValidityQuestions, ...logValidityGenerators],
+  "log-deduction": [...logDeductionQuestions, ...logDeductionGenerators],
+  "log-proofs": [...logProofsQuestions, ...logProofsGenerators],
 };
 
 export const BANK: BankTemplate[] = Object.values(BANKS).flat();

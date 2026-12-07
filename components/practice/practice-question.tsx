@@ -37,7 +37,10 @@ import { StatusTag } from "@/components/ui/status-tag";
 import { useWorkbench, type TestRun } from "@/components/workbench/workbench";
 import { editorIdOf } from "./practice-store";
 import type { Answer } from "@/engine/assess/answers";
-import type { CodeTask, WrittenTask } from "@/engine/learn/items";
+import type { LineIssue, ProofLine } from "@/engine/assess/logic/fitch";
+import { parseFormula } from "@/engine/assess/logic/formula";
+import { letters } from "@/engine/assess/logic/truth-table";
+import type { CodeTask, FitchTask, WrittenTask } from "@/engine/learn/items";
 import type { ReviewQuestion } from "@/engine/review/types";
 import type { GradedView, QuestionView, SolutionView, Timing } from "@/lib/learn/view-types";
 import { clockLine, timeWords, timingNote, type FirstAnswer } from "./timing-words";
@@ -47,6 +50,20 @@ const WrittenEditor = dynamic(() => import("./written-editor").then((m) => m.Wri
   loading: () => <div className="min-h-40 border border-input" aria-hidden="true" />,
 });
 const WrittenFeedback = dynamic(() => import("./written-feedback").then((m) => m.WrittenFeedback));
+// Axiom's logic tools come in their own chunks too, so a lesson without logic does not carry them.
+const TruthTableInput = dynamic(() => import("./truth-table-input").then((m) => m.TruthTableInput), {
+  loading: () => <div className="min-h-40 border border-hairline" aria-hidden="true" />,
+});
+const ValidityInput = dynamic(() => import("./validity-input").then((m) => m.ValidityInput), {
+  loading: () => <div className="min-h-24 border border-hairline" aria-hidden="true" />,
+});
+const ProofEditor = dynamic(() => import("./proof-editor").then((m) => m.ProofEditor), {
+  loading: () => <div className="min-h-40 border border-input" aria-hidden="true" />,
+});
+const ProofView = dynamic(() => import("./proof-editor").then((m) => m.ProofView));
+
+/** A validity answer as it is being given: the verdict, and the row that shows an invalid one. */
+type ValidityDraft = { valid: boolean | null; row: Record<string, boolean | null> };
 
 /*
  * One practice question in the flow of a lesson, as Axiom's: a mono label,
@@ -60,7 +77,10 @@ const WrittenFeedback = dynamic(() => import("./written-feedback").then((m) => m
  * first answer to a quick question counts. A code question is written in
  * the editor and counts once, when every test passes. A proof is written in
  * words and maths and graded against its rubric, with a second opinion when
- * the grade is close, and one fresh grading on appeal.
+ * the grade is close, and one fresh grading on appeal. Axiom's logic tools
+ * have inputs of their own: a truth table's column, filled in row by row, and
+ * a verdict on an argument, both quick; and a Fitch-style proof, written line
+ * by line in the proof editor and checked by code, which is slow.
  */
 
 /** Plain text with `code` between backticks. */
@@ -126,7 +146,8 @@ const NOT_CHECKED = "The answer could not be checked just now. Try again in a mo
 
 function modeLine(view: QuestionView): string {
   // A long answer, a proof or a program, has no clock, as in Axiom.
-  if (view.question?.kind === "code" || view.question?.kind === "written") return "Slow · take your time";
+  if (view.question?.kind === "code" || view.question?.kind === "written" || view.question?.kind === "fitch")
+    return "Slow · take your time";
   if (view.clock) return `Quick · ${timeWords(view.clock.seconds * 1000)}`;
   // A short answer served before short answers were timed keeps the pace it was served with.
   return view.mode === "fluency"
@@ -370,6 +391,8 @@ function Frame({
               html={solution.html}
               className="flex flex-col gap-3 text-body text-ink [&_.katex-display]:overflow-x-auto [&_p]:my-0"
             />
+          ) : solution.kind === "fitch" ? (
+            <ProofView lines={solution.lines} />
           ) : (
             <CodeBlock>{solution.code}</CodeBlock>
           )}
@@ -468,10 +491,43 @@ function initialDraft(kind: ReviewQuestion["kind"], answer: Answer | null): Answ
   if (kind === "expression") return { kind: "expression", latex: "" };
   if (kind === "output") return { kind: "output", text: "" };
   if (kind === "word") return { kind: "word", text: "" };
+  if (kind === "truth-table") return { kind: "truth-table", column: [] };
+  if (kind === "validity") return { kind: "validity", valid: false };
   return { kind: "choice", selected: -1 };
 }
 
-type Result = { correct: boolean; message: string };
+/** How many rows a sentence's truth table has. */
+const rowCount = (formula: string) => 2 ** letters(parseFormula(formula)).length;
+
+/** The answer a logic question's draft makes, or what is still missing; other kinds answer as drafted. */
+function logicAnswer(
+  question: ReviewQuestion,
+  table: Array<boolean | null>,
+  verdict: ValidityDraft,
+  current: Answer,
+): Answer | string {
+  if (question.kind === "truth-table") {
+    const total = rowCount(question.formula);
+    const column = Array.from({ length: total }, (_, i) => table[i] ?? null);
+    return column.some((v) => v === null)
+      ? `Fill in all ${total} rows first.`
+      : { kind: "truth-table", column: column as boolean[] };
+  }
+  if (question.kind === "validity") {
+    if (verdict.valid === null) return "Say whether the argument is valid first.";
+    if (verdict.valid) return { kind: "validity", valid: true };
+    const names = letters(...question.premises.map(parseFormula), parseFormula(question.conclusion));
+    if (names.some((n) => verdict.row[n] == null)) return "Give every letter a value in your row first.";
+    return {
+      kind: "validity",
+      valid: false,
+      counterexample: Object.fromEntries(names.map((n) => [n, verdict.row[n] as boolean])),
+    };
+  }
+  return current;
+}
+
+type Result = { correct: boolean; message: string; wrongRows?: number[] };
 
 function QuickQuestion({
   view,
@@ -502,13 +558,28 @@ function QuickQuestion({
   useEffect(() => {
     if (!justStarted) return;
     form.current
-      ?.querySelector<HTMLElement>("input:not([type=radio]), textarea, math-field, input[type=radio]")
+      ?.querySelector<HTMLElement>(
+        "input:not([type=radio]), textarea, math-field, input[type=radio], button[aria-pressed]",
+      )
       ?.focus();
   }, [justStarted]);
   const current = draft ?? initialDraft(question.kind, view.answer);
   const locked = state.over;
   const resultId = `${formId}-result`;
   const code = "code" in question ? question.code : undefined;
+  const shell = "lang" in question && question.lang === "shell";
+  const command = "command" in question ? question.command : undefined;
+  // A truth table's column and a verdict on an argument are drafted with gaps, and sent only once complete.
+  const [table, setTable] = useState<Array<boolean | null>>(
+    view.answer?.kind === "truth-table" ? view.answer.column : [],
+  );
+  const [verdict, setVerdict] = useState<ValidityDraft>(
+    view.answer?.kind === "validity"
+      ? { valid: view.answer.valid, row: view.answer.counterexample ?? {} }
+      : { valid: null, row: {} },
+  );
+  // The rows the last check found wrong, each cleared as it is changed.
+  const [wrongRows, setWrongRows] = useState<number[]>([]);
 
   const edit = (next: Answer) => {
     setDraft(next);
@@ -518,9 +589,11 @@ function QuickQuestion({
   // Kept through a reload, should Bedrock be updated while the question is open.
   useKeptDraft(
     `answer:${view.instanceId}`,
-    current,
+    { current, table, verdict },
     (kept) => {
-      setDraft(kept);
+      setDraft(kept.current);
+      setTable(kept.table);
+      setVerdict(kept.verdict);
       state.setNotice(KEPT_NOTICE);
     },
     !locked,
@@ -528,9 +601,15 @@ function QuickQuestion({
 
   const check = async () => {
     if (locked || state.pending) return;
+    const answer = logicAnswer(question, table, verdict, current);
+    if (typeof answer === "string") {
+      // Not sent: an unfinished table or verdict is not an answer, so it costs nothing.
+      setResult({ correct: false, message: `Not yet. ${answer}` });
+      return;
+    }
     let r: Awaited<ReturnType<typeof answerPracticeItem>>;
     try {
-      r = await answerPracticeItem(view.instanceId, current, elapsed());
+      r = await answerPracticeItem(view.instanceId, answer, elapsed());
     } catch (error) {
       state.failed(error, NOT_CHECKED);
       return;
@@ -541,6 +620,7 @@ function QuickQuestion({
     }
     state.setAttempts((n) => n + 1);
     setResult(r.result);
+    setWrongRows(r.result.wrongRows ?? []);
     setTiming(r.timing ?? null);
     if (r.timing?.attempt === 1) setFirst({ ms: r.timing.ms, right: r.result.correct });
     if (r.solved) state.setSolved(true);
@@ -580,7 +660,36 @@ function QuickQuestion({
     <Frame view={view} state={state} frame={frame} mode={clock}>
       <form ref={form} onSubmit={submit} aria-describedby={resultId} className="flex flex-col gap-5">
         <Html html={view.promptHtml} className="flex flex-col gap-3 text-body text-ink [&_p]:my-0 [&_pre]:my-3" />
-        {code ? <CodeBlock>{code}</CodeBlock> : null}
+        {code ? <CodeBlock label={shell ? "At the terminal" : undefined}>{code}</CodeBlock> : null}
+        {command ? <CodeBlock label="Run with">{command}</CodeBlock> : null}
+
+        {question.kind === "truth-table" ? (
+          <TruthTableInput
+            formula={question.formula}
+            value={table}
+            wrongRows={wrongRows}
+            disabled={locked}
+            onChange={(next) => {
+              const changed = next.findIndex((v, i) => v !== table[i]);
+              setTable(next);
+              setWrongRows((rows) => rows.filter((r) => r !== changed));
+              if (result && !result.correct) setResult(null);
+            }}
+          />
+        ) : null}
+
+        {question.kind === "validity" ? (
+          <ValidityInput
+            premises={question.premises}
+            conclusion={question.conclusion}
+            value={verdict}
+            disabled={locked}
+            onChange={(next) => {
+              setVerdict(next);
+              if (result && !result.correct) setResult(null);
+            }}
+          />
+        ) : null}
 
         {current.kind === "number" ? (
           <div className="flex max-w-[240px] flex-col gap-2">
@@ -807,6 +916,7 @@ function WrittenQuestion({ view, question }: { view: QuestionView; question: Wri
         <p className="text-small text-ink-secondary">Marked on: {question.criteria.join(" · ")}.</p>
         <WrittenEditor
           id={`${formId}-proof`}
+          label={GENRE_LABEL[question.genre]}
           value={text}
           readOnly={locked}
           invalid={graded?.correct === false}
@@ -850,6 +960,130 @@ function WrittenQuestion({ view, question }: { view: QuestionView; question: Wri
         {graded ? (
           <WrittenFeedback feedback={graded.rubric} correct={graded.correct} onAppeal={locked ? undefined : appeal} />
         ) : null}
+      </form>
+    </Frame>
+  );
+}
+
+/** What the box for a written answer is called, by its genre. */
+const GENRE_LABEL: Record<WrittenTask["genre"], string> = {
+  proof: "Your proof",
+  argument: "Your argument",
+  objection: "Your objection and reply",
+};
+
+/** The lines a Fitch proof starts with: its premises, then a line to write on. */
+const startingLines = (question: FitchTask): ProofLine[] => [
+  ...question.premises.map((p) => ({ depth: 0, formula: p, rule: "PR", cites: "" })),
+  { depth: 0, formula: "", rule: "", cites: "" },
+];
+
+/**
+ * A Fitch-style proof, as in Axiom: written line by line in the proof
+ * editor, slow and untimed, and checked by code on the server, which points
+ * at each line that fails and why, never at the fix.
+ */
+function FitchQuestion({ view, question }: { view: QuestionView; question: FitchTask }) {
+  const state = useQuestionState(view);
+  const frame = useRef<HTMLElement>(null);
+  const formId = useId();
+  const [lines, setLines] = useState<ProofLine[]>(
+    view.answer?.kind === "fitch" ? view.answer.lines : startingLines(question),
+  );
+  const [result, setResult] = useState<{ correct: boolean; message: string } | null>(null);
+  const [issues, setIssues] = useState<LineIssue[]>([]);
+  const [checking, startChecking] = useTransition();
+  const locked = state.over;
+  const resultId = `${formId}-result`;
+  const { setAttempts, setSolved, setSolution, finished, setNotice } = state;
+
+  // Kept through a reload, should Bedrock be updated while the proof is being written.
+  useKeptDraft(
+    `fitch:${view.instanceId}`,
+    lines,
+    (kept) => {
+      setLines(kept);
+      setNotice(KEPT_NOTICE);
+    },
+    !locked,
+  );
+
+  const check = () => {
+    if (locked || checking) return;
+    const written = lines.filter((l) => l.formula.trim() !== "" || l.rule !== "");
+    if (written.length <= question.premises.length) {
+      setNotice("Write a line of your proof first.");
+      return;
+    }
+    startChecking(async () => {
+      try {
+        const r = await answerPracticeItem(view.instanceId, { kind: "fitch", lines: written }, null);
+        if (!r.ok) {
+          setNotice(r.message);
+          return;
+        }
+        setNotice(null);
+        setAttempts((n) => n + 1);
+        setResult(r.result);
+        setIssues(r.result.lineIssues ?? []);
+        if (r.solved) {
+          setSolved(true);
+          setSolution(r.solution);
+        }
+        finished();
+      } catch (error) {
+        if (!reloadIfStale(error)) setNotice(NOT_CHECKED);
+      }
+    });
+  };
+
+  return (
+    <Frame view={view} state={state} frame={frame}>
+      <form
+        aria-describedby={resultId}
+        className="flex flex-col gap-5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          check();
+        }}
+      >
+        <Html html={view.promptHtml} className="flex flex-col gap-3 text-body text-ink [&_p]:my-0 [&_pre]:my-3" />
+        <ProofEditor
+          lines={lines}
+          rules={question.rules}
+          issues={result?.correct ? [] : issues}
+          readOnly={locked}
+          onChange={(next) => {
+            setLines(next);
+            setNotice(null);
+          }}
+        />
+        <div className="flex flex-wrap items-center gap-4">
+          {locked ? null : (
+            <Button type="submit" disabled={checking}>
+              {checking ? "Checking" : "Check"}
+            </Button>
+          )}
+          <HelpButtons state={state} attempted={state.attempts > 0} total={view.hintsTotal} />
+          <div
+            id={resultId}
+            role="status"
+            aria-live="polite"
+            data-testid="result"
+            className="flex flex-wrap items-center gap-3"
+          >
+            {state.solved && !result ? (
+              <StatusTag status="passed">Correct</StatusTag>
+            ) : result ? (
+              <>
+                <StatusTag status={result.correct ? "passed" : "failed"}>
+                  {result.correct ? "Correct" : "Not yet"}
+                </StatusTag>
+                <p className="text-small text-ink-secondary">{result.message.replace(/^(Correct|Not yet)\.\s*/, "")}</p>
+              </>
+            ) : null}
+          </div>
+        </div>
       </form>
     </Frame>
   );
@@ -1017,7 +1251,12 @@ function CoveredQuestion({ view, onStart }: { view: QuestionView; onStart: (show
 function TimedQuestion({ view }: { view: QuestionView }) {
   const [started, setStarted] = useState<QuestionView | null>(null);
   const shown = view.covered ? started : view;
-  if (!shown?.question || shown.question.kind === "code" || shown.question.kind === "written") {
+  if (
+    !shown?.question ||
+    shown.question.kind === "code" ||
+    shown.question.kind === "written" ||
+    shown.question.kind === "fitch"
+  ) {
     return <CoveredQuestion view={view} onStart={setStarted} />;
   }
   return <QuickQuestion view={shown} question={shown.question} justStarted={started !== null} />;
@@ -1030,5 +1269,6 @@ export function PracticeQuestion({ view }: { lessonId: string; view: QuestionVie
   if (!question) return null;
   if (question.kind === "code") return <CodeQuestion view={view} question={question} />;
   if (question.kind === "written") return <WrittenQuestion view={view} question={question} />;
+  if (question.kind === "fitch") return <FitchQuestion view={view} question={question} />;
   return <QuickQuestion view={view} question={question} />;
 }

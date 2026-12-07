@@ -10,7 +10,7 @@ import { BANKS } from "@/content/bank";
 import { LESSONS } from "@/content/lessons";
 import { readFileSync } from "node:fs";
 import { BODIES } from "@/content/lessons/bodies";
-import { isCode, isWritten } from "@/engine/learn/items";
+import { isCode, isFitch, isWritten } from "@/engine/learn/items";
 import { seeded } from "@/engine/review/random";
 import { lessonText } from "@/lib/tutor/lesson-text";
 
@@ -94,6 +94,7 @@ describe.each(Object.values(LESSONS))("the tutor's text of $id", (lesson) => {
         }
         continue;
       }
+      if (isFitch(item)) continue;
       if (!isCode(item)) {
         expect(text.body, template.id).not.toContain(item.explanation);
         continue;

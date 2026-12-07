@@ -7,6 +7,15 @@ import { generated, type Generator } from "@/engine/learn/items";
 const MATH = "__import__('math')";
 const PERMS = "__import__('itertools').permutations";
 
+/**
+ * A Python check that counts the different orders of a word's letters one
+ * by one, choosing each next letter from those left, so that a word as long
+ * as MISSISSIPPI takes a moment rather than the 11! orders of a set of
+ * permutations.
+ */
+const distinctOrders = (word: string) =>
+  `(lambda c: (g := lambda c: 1 if not c else sum(g(c - __import__('collections').Counter(k)) for k in c)) and g(c))(__import__('collections').Counter('${word}'))`;
+
 const factorial = (n: number): number => (n <= 1 ? 1 : n * factorial(n - 1));
 /** The first k places filled in order from n different things. */
 const places = (n: number, k: number): number => factorial(n) / factorial(n - k);
@@ -252,7 +261,7 @@ const templates: Generator[] = [
             " and ",
           )} without changing the word. So ${n}! ÷ ${reps.map(([, k]) => `${k}!`).join(" × ")} = ${value}.`,
         hints: ["Which letters repeat, and how many times?", "Swapping two of the same letter makes the same string."],
-        check: `len(set(${PERMS}('${w}')))`,
+        check: distinctOrders(w),
       });
       return {
         ...item,

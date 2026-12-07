@@ -86,6 +86,16 @@ import CntArrange from "./cnt-arrange/body";
 import CntChoose from "./cnt-choose/body";
 import ProbChance from "./prob-chance/body";
 import ProbConditional from "./prob-conditional/body";
+import PyShell from "./py-shell/body";
+import PyPipes from "./py-pipes/body";
+import PyCli from "./py-cli/body";
+import PyGit from "./py-git/body";
+import PyBranches from "./py-branches/body";
+import LogStatements from "./log-statements/body";
+import LogConditionals from "./log-conditionals/body";
+import LogValidity from "./log-validity/body";
+import LogDeduction from "./log-deduction/body";
+import LogProofs from "./log-proofs/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -171,4 +181,14 @@ export const BODIES: Record<string, ComponentType> = {
   "cnt-choose": CntChoose,
   "prob-chance": ProbChance,
   "prob-conditional": ProbConditional,
+  "py-shell": PyShell,
+  "py-pipes": PyPipes,
+  "py-cli": PyCli,
+  "py-git": PyGit,
+  "py-branches": PyBranches,
+  "log-statements": LogStatements,
+  "log-conditionals": LogConditionals,
+  "log-validity": LogValidity,
+  "log-deduction": LogDeduction,
+  "log-proofs": LogProofs,
 };

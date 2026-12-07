@@ -8,7 +8,17 @@ import "server-only";
  */
 import { LESSONS } from "@/content/lessons";
 import { parseAnswer } from "@/engine/assess/answers";
-import { isCode, isTimed, isWritten, targetSeconds, type BankItem, type BankQuestion } from "@/engine/learn/items";
+import { truthTableText, verdictText } from "@/engine/assess/logic/describe";
+import {
+  isCode,
+  isFitch,
+  isQuick,
+  isTimed,
+  isWritten,
+  targetSeconds,
+  type BankItem,
+  type BankQuestion,
+} from "@/engine/learn/items";
 import { optionText } from "@/engine/learn/choices";
 import { feedbackOf } from "@/lib/assess/grade";
 import { REVIEWS_PER_LESSON, hasEarlierIdeas } from "@/engine/learn/review";
@@ -44,7 +54,7 @@ const isReplaced = (i: SetItemState, items: SetItemState[]) =>
 
 /** A quick question's answer, in Markdown; nothing for code or a proof, whose solution is the answer. */
 export function answerMarkdown(item: BankItem): string {
-  if (isCode(item) || isWritten(item)) return "";
+  if (!isQuick(item)) return "";
   // A choice made from a typed question: its answer as written, a number, a formula or what the code prints.
   if (item.typed)
     return answerMarkdown({ ...item, question: item.typed.question, key: item.typed.key, typed: undefined });
@@ -62,6 +72,10 @@ export function answerMarkdown(item: BankItem): string {
       return `It prints:\n\n\`\`\`\n${key.expected}\n\`\`\``;
     case "word":
       return `The answer is ${optionText("word", key.expected)}.`;
+    case "truth-table":
+      return `The completed table:\n\n\`\`\`\n${truthTableText(key.formula)}\n\`\`\``;
+    case "validity":
+      return verdictText(key.premises, key.conclusion);
   }
 }
 
@@ -69,6 +83,7 @@ export function answerMarkdown(item: BankItem): string {
 export function solutionOf(item: BankItem): SolutionView {
   if (isCode(item)) return { kind: "code", code: item.solution };
   if (isWritten(item)) return { kind: "written", html: renderMarkdown(item.solution) };
+  if (isFitch(item)) return { kind: "fitch", lines: item.solution };
   return { kind: "quick", answerHtml: renderMarkdown(answerMarkdown(item)), explanation: item.explanation };
 }
 

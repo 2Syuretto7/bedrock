@@ -30,10 +30,12 @@ import {
   type UserSettings,
 } from "@/db/schema";
 import type * as schema from "@/db/schema";
-import { checkAnswer, type Answer, type CheckResult } from "@/engine/assess/answers";
+import { checkAnswer, checkFitch, type Answer, type CheckResult } from "@/engine/assess/answers";
 import type { Decision, LearnerSnapshot, LessonState } from "@/engine/learn/engine";
 import {
   isCode,
+  isFitch,
+  isLong,
   isQuick,
   isTimed,
   isWritten,
@@ -245,15 +247,15 @@ export async function openSet(db: AppDb, lessonId: string) {
   return row ?? null;
 }
 
-const codeTemplates = new Map<string, boolean>();
-/** Whether a template's questions ask for a program, which a spaced review never does. */
-function writesCode(t: BankTemplate): boolean {
-  let code = codeTemplates.get(t.id);
-  if (code === undefined) {
-    code = isCode(t.make(seeded(0)));
-    codeTemplates.set(t.id, code);
+const slowTemplates = new Map<string, boolean>();
+/** Whether a template's questions are long answers, a program or a proof of any kind, which a spaced review never asks for. */
+function asksLong(t: BankTemplate): boolean {
+  let long = slowTemplates.get(t.id);
+  if (long === undefined) {
+    long = isLong(t.make(seeded(0)));
+    slowTemplates.set(t.id, long);
   }
-  return code;
+  return long;
 }
 
 type Served = {
@@ -397,7 +399,7 @@ export async function createPracticeSet(
         const recallable = new Map(
           [...deps.itemsByConcept].map(([c, ts]) => [
             c,
-            ts.filter((t) => (!t.fixed || pooled.has(t.id)) && (t.mode === "fluency" || (!t.proof && !writesCode(t)))),
+            ts.filter((t) => (!t.fixed || pooled.has(t.id)) && (t.mode === "fluency" || (!t.proof && !asksLong(t)))),
           ]),
         );
         // Two queues, the due and the weakest (engine/learn/review.ts), of ideas that have a fresh question to ask.
@@ -892,7 +894,9 @@ export async function submitAnswer(
 
     const result: CheckResult = deps.marked
       ? { correct: deps.marked.correct, message: deps.marked.message }
-      : checkAnswer((item as QuickItem).key, answer);
+      : isFitch(item)
+        ? checkFitch(item.question, answer)
+        : checkAnswer((item as QuickItem).key, answer);
     const raw = deps.marked ? deps.marked.feedback.rawScore : result.correct ? 1 : 0;
     const hintLevel = hintLevelOf(instance);
     const [{ n: before }] = await tx

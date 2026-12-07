@@ -5,16 +5,19 @@
  * - System 1, quick and timed: quick() for a fluency question, served as a
  *   choice of four, and short() for a reasoning one, served as a short typed
  *   answer.
- * - System 2, slow and untimed: slow() for a program, and proof() for a
- *   proof graded against its rubric, written once with written().
+ * - System 2, slow and untimed: slow() for a program or a Fitch-style
+ *   proof, and proof(), argument() and objection() for written answers
+ *   graded against their rubrics, written once with written().
  *
  * Then builders for each kind of answer. The content tests check every
- * generator against real Python (tests/unit/bank.test.ts).
+ * generator against real Python, and every shell session against real bash
+ * and Git (tests/unit/bank.test.ts).
  */
-import { CRITERIA } from "@/engine/assess/rubric";
-import type { Anchor, CodeItem, Generator, QuickItem, RubricLine, WrittenItem } from "@/engine/learn/items";
+import { normaliseRule, type ProofLine, type Rule } from "@/engine/assess/logic/fitch";
+import { CRITERIA, type Genre } from "@/engine/assess/rubric";
+import type { Anchor, CodeItem, FitchItem, Generator, QuickItem, RubricLine, WrittenItem } from "@/engine/learn/items";
 import type { Rng } from "@/engine/review/random";
-import type { ReviewRun } from "@/engine/review/types";
+import type { CodeContext, ReviewRun } from "@/engine/review/types";
 import type { Form } from "@/engine/assess/expression-forms";
 
 type Base = { id: string; concept: string; slot: string; difficulty?: number; version?: string };
@@ -33,20 +36,42 @@ export function short(b: Base & { seconds: number; make: (rng: Rng) => QuickItem
   return { mode: "reasoning", difficulty: 0.5, version: "1", ...b };
 }
 
-/** A long answer, System 2: a program, reasoning, untimed. */
-export function slow(b: Base & { make: (rng: Rng) => CodeItem }): Generator {
+/** A long answer, System 2: a program or a Fitch-style proof, reasoning, untimed. */
+export function slow(b: Base & { make: (rng: Rng) => CodeItem | FitchItem }): Generator {
   return { mode: "reasoning", difficulty: 0.5, version: "1", ...b };
 }
 
 /** Why the answer is right, and up to three hints that never give it away. */
 type Words = { explanation: string; hints: string[] };
-type Checked = { code?: string; run?: ReviewRun; check?: string };
+/**
+ * How a question about code is checked, and what the code is: Python unless
+ * `lang` is "shell", a terminal session run by bash; `command` is the
+ * command line a Python program is run with, which sets sys.argv.
+ */
+type Checked = { code?: string; run?: ReviewRun; check?: string } & CodeContext;
 
 const extras = ({ run, check }: Checked) => ({ ...(run ? { run } : {}), ...(check ? { check } : {}) });
+const context = ({ lang, command }: CodeContext) => ({ ...(lang ? { lang } : {}), ...(command ? { command } : {}) });
 
 /** Read the code and type exactly what it prints. */
-export function output(code: string, expected: string, w: Words, prompt = "What does this program print?"): QuickItem {
-  return { prompt, question: { kind: "output", code }, key: { kind: "output", expected }, ...w };
+export function output(
+  code: string,
+  expected: string,
+  w: Words & CodeContext,
+  prompt = "What does this program print?",
+): QuickItem {
+  const { lang, command, ...words } = w;
+  return {
+    prompt,
+    question: { kind: "output", code, ...context({ lang, command }) },
+    key: { kind: "output", expected },
+    ...words,
+  };
+}
+
+/** Read a terminal session and type exactly what it prints: checked against real bash and Git. */
+export function shell(script: string, expected: string, w: Words, prompt = "What does this session print?"): QuickItem {
+  return output(script, expected, { ...w, lang: "shell" }, prompt);
 }
 
 /** A number for an answer; with code, `run` says how a real run checks it, and otherwise `check` works it out another way. */
@@ -54,7 +79,7 @@ export function number(prompt: string, value: number, w: Words & Checked): Quick
   const { code, run, check, explanation, hints } = w;
   return {
     prompt,
-    question: code ? { kind: "number", code } : { kind: "number" },
+    question: code ? { kind: "number", code, ...context(w) } : { kind: "number" },
     key: { kind: "number", value },
     explanation,
     hints,
@@ -73,7 +98,7 @@ export function word(prompt: string, expected: string, w: Words & Checked & { ac
   const { code, run, check, accept, explanation, hints } = w;
   return {
     prompt,
-    question: code ? { kind: "word", code } : { kind: "word" },
+    question: code ? { kind: "word", code, ...context(w) } : { kind: "word" },
     key: accept?.length ? { kind: "word", expected, accept } : { kind: "word", expected },
     explanation,
     hints,
@@ -89,7 +114,7 @@ export function choice(rng: Rng, prompt: string, right: string, wrong: string[],
   const { code, run, check, explanation, hints } = w;
   return {
     prompt,
-    question: code ? { kind: "choice", options, code } : { kind: "choice", options },
+    question: code ? { kind: "choice", options, code, ...context(w) } : { kind: "choice", options },
     key: { kind: "choice", correct: options.indexOf(right), options: options.length },
     explanation,
     hints,
@@ -147,6 +172,30 @@ export function program(
   return { prompt, question: { kind: "code", ...task }, solution, hints };
 }
 
+type WrittenParts = {
+  rubric: RubricLine[];
+  solution: string;
+  alternatives?: string[];
+  anchors: Anchor[];
+  hints: string[];
+};
+
+function writtenAnswer(genre: Genre, prompt: string, p: WrittenParts): WrittenItem {
+  return {
+    prompt,
+    question: {
+      kind: "written",
+      genre,
+      criteria: p.rubric.map((r) => CRITERIA[genre][r.criterion]?.label ?? r.criterion),
+    },
+    rubric: p.rubric,
+    solution: p.solution,
+    alternatives: p.alternatives ?? [],
+    anchors: p.anchors,
+    hints: p.hints,
+  };
+}
+
 /**
  * A proof to write, graded against its rubric by the AI grader, as in Axiom.
  * The rubric picks two to six of the shared criteria (engine/assess/rubric.ts)
@@ -154,22 +203,84 @@ export function program(
  * the criteria's names. The anchors are example answers with the marks they
  * should get, never shown to the grader.
  */
-export function proof(
-  prompt: string,
-  p: { rubric: RubricLine[]; solution: string; alternatives?: string[]; anchors: Anchor[]; hints: string[] },
-): WrittenItem {
+export function proof(prompt: string, p: WrittenParts): WrittenItem {
+  return writtenAnswer("proof", prompt, p);
+}
+
+/**
+ * An argument to set out, as in Axiom: its premises explicit and numbered,
+ * any it hides brought to the surface, and its conclusion following by a
+ * valid form, graded against a rubric from the argument criteria.
+ */
+export function argument(prompt: string, p: WrittenParts): WrittenItem {
+  return writtenAnswer("argument", prompt, p);
+}
+
+/**
+ * An objection to an argument, with a reply, as in Axiom: aimed at one
+ * premise or inference, graded against a rubric from the objection
+ * criteria.
+ */
+export function objection(prompt: string, p: WrittenParts): WrittenItem {
+  return writtenAnswer("objection", prompt, p);
+}
+
+/** Fill in a sentence's column of its truth table, row by row: a short answer, System 1, marked by code. */
+export function truthTable(prompt: string, formula: string, w: Words): QuickItem {
+  return { prompt, question: { kind: "truth-table", formula }, key: { kind: "truth-table", formula }, ...w };
+}
+
+/** Say whether an argument is valid and, if it is not, give a row that shows it: a short answer, System 1, marked by code. */
+export function validity(prompt: string, premises: string[], conclusion: string, w: Words): QuickItem {
   return {
     prompt,
-    question: {
-      kind: "written",
-      genre: "proof",
-      criteria: p.rubric.map((r) => CRITERIA.proof[r.criterion]?.label ?? r.criterion),
-    },
-    rubric: p.rubric,
-    solution: p.solution,
-    alternatives: p.alternatives ?? [],
-    anchors: p.anchors,
-    hints: p.hints,
+    question: { kind: "validity", premises, conclusion },
+    key: { kind: "validity", premises, conclusion },
+    ...w,
+  };
+}
+
+/**
+ * A proof's lines, written one a line as "sentence ; rule cites", with a
+ * "| " in front for each subproof the line sits in:
+ *
+ *     P -> Q ; PR
+ *     | P ; AS
+ *     | Q ; ->E 1, 2
+ *     P -> Q ; ->I 2-3
+ */
+export function proofLines(text: string): ProofLine[] {
+  return text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const bars = /^(\|\s*)*/.exec(line)![0];
+      const depth = (bars.match(/\|/g) ?? []).length;
+      const [formula, justification = ""] = line.slice(bars.length).split(";");
+      const [rule = "", ...cites] = justification.trim().split(/\s+/);
+      // The rule as the checker names it, so "->E" shows as "→E".
+      return { depth, formula: formula.trim(), rule: normaliseRule(rule) ?? rule, cites: cites.join(" ") };
+    });
+}
+
+/**
+ * A Fitch-style proof to write, as in Axiom: a long answer, System 2,
+ * checked line by line by code, so any correct proof is right. The model
+ * proof is written with proofLines' notation; `rules` keeps the proof to
+ * some rules only.
+ */
+export function fitch(
+  prompt: string,
+  task: { premises: string[]; goal: string; rules?: Rule[] },
+  solution: string,
+  hints: string[],
+): FitchItem {
+  return {
+    prompt,
+    question: { kind: "fitch", premises: task.premises, goal: task.goal, ...(task.rules ? { rules: task.rules } : {}) },
+    solution: proofLines(solution),
+    hints,
   };
 }
 

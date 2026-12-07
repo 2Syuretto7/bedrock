@@ -1,4 +1,7 @@
 import { expect, type Locator, type Page, type TestInfo } from "@playwright/test";
+import type { ProofLine } from "@/engine/assess/logic/fitch";
+import { parseFormula } from "@/engine/assess/logic/formula";
+import { column, entails } from "@/engine/assess/logic/truth-table";
 import { testDatabase } from "./owner";
 
 /**
@@ -24,16 +27,21 @@ export type ServedItem = {
     | { kind: "word"; code?: string }
     | { kind: "choice"; options: string[]; code?: string }
     | { kind: "code"; fileName: string; starterCode: string; tests: string }
-    | { kind: "written"; genre: "proof"; criteria: string[] };
+    | { kind: "written"; genre: "proof" | "argument" | "objection"; criteria: string[] }
+    | { kind: "truth-table"; formula: string }
+    | { kind: "validity"; premises: string[]; conclusion: string }
+    | { kind: "fitch"; premises: string[]; goal: string };
   key?:
     | { kind: "number"; value: number; tolerance?: number }
     | { kind: "expression"; expected: string }
     | { kind: "output"; expected: string }
     | { kind: "word"; expected: string; accept?: string[] }
-    | { kind: "choice"; correct: number; options: number };
+    | { kind: "choice"; correct: number; options: number }
+    | { kind: "truth-table"; formula: string }
+    | { kind: "validity"; premises: string[]; conclusion: string };
   /** A quick question served as a choice of four: its answer as written, typed (engine/learn/choices.ts). */
   typed?: { key: { kind: string; value?: number } };
-  /** A code question's reference code, or a proof's reference proof. */
+  /** A code question's reference code or a proof's reference proof (a Fitch proof's are its lines, read by writeProof). */
   solution?: string;
   explanation?: string;
   hints: string[];
@@ -57,6 +65,7 @@ const LANES: Record<string, Record<string, string>> = {
   tutor: { mobile: "num-estimation", tablet: "py-arithmetic", desktop: "py-variables" },
   workbench: { mobile: "py-text", tablet: "py-errors", desktop: "py-programs" },
   proof: { mobile: "num-ratios", tablet: "num-percentages", desktop: "num-fraction-arithmetic" },
+  logic: { mobile: "log-deduction", tablet: "log-validity", desktop: "log-statements" },
 };
 
 export function laneFor(kind: keyof typeof LANES, info: TestInfo): string {
@@ -193,7 +202,8 @@ export function typeable(s: Served): boolean {
 }
 
 /** Timed, as System 1 is: a choice or a short answer, covered until Start. A proof or a program, System 2, is not. */
-export const isTimedServed = (s: Served) => s.item.question.kind !== "code" && s.item.question.kind !== "written";
+export const isTimedServed = (s: Served) =>
+  s.item.question.kind !== "code" && s.item.question.kind !== "written" && s.item.question.kind !== "fitch";
 
 /** Presses Start on a timed question still covered, as the learner must before it shows; nothing on any other. */
 export async function uncover(page: Page, s: Served) {
@@ -230,6 +240,28 @@ export async function answer(page: Page, s: Served, right: boolean) {
         .nth(right ? key.correct : (key.correct + 1) % key.options)
         .check();
       break;
+    case "truth-table": {
+      // Each row of the column, T or F, by its row's buttons; a wrong answer flips every row.
+      const values = column(parseFormula(key.formula));
+      for (const [i, v] of values.entries()) {
+        await q.getByRole("button", { name: `Row ${i + 1}: ${v === right ? "true" : "false"}`, exact: true }).click();
+      }
+      break;
+    }
+    case "validity": {
+      const truth = entails(key.premises.map(parseFormula), parseFormula(key.conclusion));
+      const valid = right ? truth.valid : !truth.valid;
+      await q.getByRole("button", { name: `The argument is: ${valid ? "valid" : "invalid"}`, exact: true }).click();
+      if (!valid) {
+        // The counterexample when it is right; any row will do for a wrong verdict.
+        const row = truth.valid ? null : truth.counterexample;
+        for (const name of Object.keys(row ?? letterRow(key.premises, key.conclusion))) {
+          const value = row ? row[name] : true;
+          await q.getByRole("button", { name: `${name}: ${value ? "true" : "false"}`, exact: true }).click();
+        }
+      }
+      break;
+    }
     case "expression": {
       await expect(q.getByTestId("maths-field")).toHaveAttribute("data-status", "ready");
       const field = q.locator("math-field");
@@ -241,6 +273,75 @@ export async function answer(page: Page, s: Served, right: boolean) {
       break;
     }
   }
+  await q.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(q.getByTestId("result")).toContainText(right ? "Correct" : "Not yet");
+}
+
+/** Every letter of an argument, true, as a row to give when any row will do. */
+function letterRow(premises: string[], conclusion: string): Record<string, boolean> {
+  const names = new Set<string>();
+  for (const f of [...premises, conclusion]) for (const m of f.matchAll(/[A-Z]\d*/g)) names.add(m[0]);
+  return Object.fromEntries([...names].map((n) => [n, true]));
+}
+
+/** A Fitch proof: every set on a logic lesson with a proof to write carries one of these. */
+export const isFitchServed = (s: Served) => s.item.question.kind === "fitch";
+
+/**
+ * Writes a Fitch proof in the proof editor and presses Check: the model
+ * proof when right, and otherwise the premises with the goal claimed by
+ * reiteration, which the checker rejects. It writes as a learner would,
+ * with the editor's buttons: Add line for the next line at the same depth,
+ * Open subproof for an assumption, and Close subproof to step out, then Open
+ * subproof again for a second subproof beside the first. Opening or closing
+ * on a line with nothing on it yet moves that line, so the blank line the
+ * editor opens with becomes the first assumption when the proof starts with
+ * one.
+ */
+export async function writeProof(page: Page, s: Served, right: boolean) {
+  const q = question(page, s);
+  if (s.item.question.kind !== "fitch") throw new Error(`${s.templateId} is not a Fitch proof`);
+  const model = s.item.solution as unknown as ProofLine[];
+  const goal = s.item.question.goal;
+  const lines = right
+    ? model
+    : [...model.filter((l) => l.rule === "PR"), { depth: 0, formula: goal, rule: "R", cites: "1" }];
+  const premises = s.item.question.premises.length;
+  const press = (name: string) => q.getByRole("button", { name, exact: true }).click();
+  // The editor opens with the premises and a blank line, unless that line was taken away.
+  let blank = (await q.getByLabel(`Line ${premises + 1} sentence`).count()) > 0;
+  let depth = 0;
+  for (const [i, line] of lines.entries()) {
+    if (i < premises) continue;
+    if (line.rule === "AS") {
+      if (line.depth <= depth) {
+        // A subproof beside the one just written: step out of it first.
+        while (depth >= line.depth) {
+          await press("Close subproof");
+          depth--;
+        }
+        blank = true;
+      }
+      while (depth < line.depth) {
+        await press("Open subproof");
+        depth++;
+      }
+    } else {
+      if (!blank && line.depth === depth) await press("Add line");
+      while (depth > line.depth) {
+        await press("Close subproof");
+        depth--;
+      }
+    }
+    blank = false;
+    const n = i + 1;
+    await expect(q.getByLabel(`Line ${n} sentence`)).toHaveValue("");
+    await expect(q.getByLabel(`Line ${n + 1} sentence`)).toHaveCount(0);
+    await q.getByLabel(`Line ${n} sentence`).fill(line.formula);
+    await q.getByLabel(`Line ${n} rule`).selectOption(line.rule);
+    await q.getByLabel(`Line ${n} cites`).fill(line.cites);
+  }
+  await expect(q.getByLabel(`Line ${lines.length + 1} sentence`)).toHaveCount(0);
   await q.getByRole("button", { name: "Check", exact: true }).click();
   await expect(q.getByTestId("result")).toContainText(right ? "Correct" : "Not yet");
 }

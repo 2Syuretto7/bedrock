@@ -29,7 +29,8 @@ import { bankTemplate } from "@/content/bank";
 import { LESSONS } from "@/content/lessons";
 import { asChoiceFor } from "@/engine/learn/choices";
 import { itemFingerprint } from "@/engine/learn/fingerprint";
-import { isCode, isWritten, type BankItem } from "@/engine/learn/items";
+import { proofText, truthTableText, verdictText } from "@/engine/assess/logic/describe";
+import { isCode, isFitch, isWritten, type BankItem } from "@/engine/learn/items";
 import { seeded } from "@/engine/review/random";
 import { MODELS } from "@/lib/ai/models";
 import { costOfUsage } from "@/lib/ai/pricing";
@@ -90,8 +91,13 @@ function rightAnswer(q: Question): string {
     return `this proof:\n${best.answer.trim()}`;
   }
   if (isCode(item)) return `this code:\n${item.solution.trim()}`;
+  if (isFitch(item)) return `this proof:\n${proofText(item.solution)}`;
   const key = material.key!;
   switch (key.kind) {
+    case "truth-table":
+      return `this table:\n${truthTableText(key.formula)}`;
+    case "validity":
+      return verdictText(key.premises, key.conclusion);
     case "number":
       return String(key.value);
     case "expression":
@@ -110,8 +116,13 @@ function guesses(q: Question): string {
   const { item, material } = q;
   if (isWritten(item)) return "a proof by contradiction, a proof by cases, or a direct proof from the order laws";
   if (isCode(item)) return "using /, using //, using %, or using round()";
+  if (isFitch(item)) return "a subproof for →I, a proof by cases with ∨E, or an indirect proof with IP";
   const key = material.key!;
   switch (key.kind) {
+    case "truth-table":
+      return "T T F F, T F T F, or F F F T";
+    case "validity":
+      return "valid, or invalid with every letter true, or invalid with every letter false";
     case "number":
       return [key.value - 1, key.value, key.value + 1].join(", ");
     case "expression":
@@ -148,8 +159,24 @@ function wrongAttempts(q: Question): string[] {
       }),
     ];
   }
+  if (isFitch(item)) {
+    const start = item.question.premises.map((formula) => ({ depth: 0, formula, rule: "PR", cites: "" }));
+    return [
+      describeAnswer({
+        kind: "fitch",
+        lines: [...start, { depth: 0, formula: item.question.goal, rule: "R", cites: "1" }],
+      }),
+    ];
+  }
   const key = material.key!;
   switch (key.kind) {
+    case "truth-table":
+      return [
+        describeAnswer({ kind: "truth-table", column: [true, true, false, false] }),
+        describeAnswer({ kind: "truth-table", column: [true, false, true, false] }),
+      ];
+    case "validity":
+      return [describeAnswer({ kind: "validity", valid: true }), describeAnswer({ kind: "validity", valid: false })];
     case "number":
       return [key.value + 1, key.value - 1, key.value + 2].map(String);
     case "expression":

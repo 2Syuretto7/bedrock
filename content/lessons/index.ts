@@ -87,6 +87,16 @@ import { lesson as cntArrange } from "./cnt-arrange/lesson";
 import { lesson as cntChoose } from "./cnt-choose/lesson";
 import { lesson as probChance } from "./prob-chance/lesson";
 import { lesson as probConditional } from "./prob-conditional/lesson";
+import { lesson as pyShell } from "./py-shell/lesson";
+import { lesson as pyPipes } from "./py-pipes/lesson";
+import { lesson as pyCli } from "./py-cli/lesson";
+import { lesson as pyGit } from "./py-git/lesson";
+import { lesson as pyBranches } from "./py-branches/lesson";
+import { lesson as logStatements } from "./log-statements/lesson";
+import { lesson as logConditionals } from "./log-conditionals/lesson";
+import { lesson as logValidity } from "./log-validity/lesson";
+import { lesson as logDeduction } from "./log-deduction/lesson";
+import { lesson as logProofs } from "./log-proofs/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -171,6 +181,16 @@ const ALL: LessonSpec[] = [
   cntChoose,
   probChance,
   probConditional,
+  pyShell,
+  pyPipes,
+  pyCli,
+  pyGit,
+  pyBranches,
+  logStatements,
+  logConditionals,
+  logValidity,
+  logDeduction,
+  logProofs,
   meanOfAList,
 ];
 

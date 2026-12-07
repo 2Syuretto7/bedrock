@@ -17,7 +17,7 @@ import { serve } from "@/lib/learn/store";
 const SEEDS = 40;
 const fluency = BANK.filter((t) => t.mode === "fluency");
 
-type TypedKey = Exclude<AnswerKey, { kind: "choice" }>;
+type TypedKey = Extract<AnswerKey, { kind: "number" | "expression" | "output" | "word" }>;
 
 describe("every fluency question, served as a choice of four", () => {
   for (const template of fluency) {
