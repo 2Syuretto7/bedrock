@@ -1,7 +1,12 @@
 import "server-only";
+import { commas } from "@/content/shared";
 import { mistakes } from "@/content/algebra";
 import { number, quick, short } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
+
+/** A power as superscript digits, with nothing for a first power. */
+const sup = (n: number) => (n === 1 ? "" : [...String(n)].map((d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(d)]).join(""));
+const neg = (n: number) => (n < 0 ? `−${-n}` : String(n));
 
 const COMBS = "__import__('itertools').combinations";
 const PRODUCT = "__import__('itertools').product";
@@ -52,7 +57,7 @@ const templates: Generator[] = [
       const k = rng.int(2, 5);
       const value = choose(n, k);
       const item = number(rng.pick(PICKS)(n, k), value, {
-        explanation: `Order does not matter, so count ordered choices and divide by the ${k}! = ${factorial(k)} orders of each: ${places(n, k)} ÷ ${factorial(k)} = ${value}.`,
+        explanation: `Order does not matter, so count ordered choices and divide by the ${k}! = ${factorial(k)} orders of each: ${places(n, k)} ÷ ${factorial(k)} = ${commas(value)}.`,
         hints: ["Does choosing the same things in another order give something different?"],
         check: `len(list(${COMBS}(range(${n}), ${k})))`,
       });
@@ -77,7 +82,7 @@ const templates: Generator[] = [
       const n = rng.int(5, 30);
       const value = choose(n, 2);
       const item = number(rng.pick(PAIRINGS)(n), value, {
-        explanation: `Each one is a pair from the ${n}, and a pair has no order: C(${n}, 2) = ${n} × ${n - 1} ÷ 2 = ${value}.`,
+        explanation: `Each one is a pair from the ${n}, and a pair has no order: C(${n}, 2) = ${n} × ${n - 1} ÷ 2 = ${commas(value)}.`,
         hints: ["Is the pair of A and B the same as the pair of B and A?"],
         check: `len(list(${COMBS}(range(${n}), 2)))`,
       });
@@ -103,7 +108,7 @@ const templates: Generator[] = [
         `A group of ${a + b} is chosen from ${A} ${one} and ${B} ${two}, with exactly ${a} of the ${one} in it. How many different groups are there?`,
         value,
         {
-          explanation: `Choose the ${one}, C(${A}, ${a}) = ${choose(A, a)} ways, and then the ${b} of the ${two}, C(${B}, ${b}) = ${choose(B, b)} ways. Each choice of one goes with each of the other, so ${choose(A, a)} × ${choose(B, b)} = ${value}.`,
+          explanation: `Choose the ${one}, C(${A}, ${a}) = ${choose(A, a)} ways, and then the ${b} of the ${two}, C(${B}, ${b}) = ${choose(B, b)} ways. Each choice of one goes with each of the other, so ${choose(A, a)} × ${choose(B, b)} = ${commas(value)}.`,
           hints: [`How many of the ${two} are in the group?`, "Choose from each group, then join the choices."],
           check: `len([c for c in ${COMBS}(range(${A + B}), ${a + b}) if sum(1 for x in c if x < ${A}) == ${a}])`,
         },
@@ -117,9 +122,9 @@ const templates: Generator[] = [
     seconds: 75,
     make(rng) {
       const [one, two] = rng.pick(GROUPS);
-      const A = rng.int(4, 8);
-      const B = rng.int(3, 7);
       const k = rng.int(3, 5);
+      const A = rng.int(k + 1, 8);
+      const B = rng.int(3, 7);
       const all = choose(A + B, k);
       const none = choose(A, k);
       const value = all - none;
@@ -127,7 +132,7 @@ const templates: Generator[] = [
         `A committee of ${k} is chosen from ${A} ${one} and ${B} ${two}. How many of the possible committees have at least one of the ${two}?`,
         value,
         {
-          explanation: `Count what is left out. All committees of ${k} from ${A + B}: C(${A + B}, ${k}) = ${all}. Those with none of the ${two} are ${k} of the ${A} ${one}: C(${A}, ${k}) = ${none}. So ${all} − ${none} = ${value}.`,
+          explanation: `Count what is left out. All committees of ${k} from ${A + B}: C(${A + B}, ${k}) = ${commas(all)}. Those with none of the ${two} are ${k} of the ${A} ${one}: C(${A}, ${k}) = ${commas(none)}. So ${commas(all)} − ${commas(none)} = ${commas(value)}.`,
           hints: [
             `Every committee has at least one of the ${two} or has none.`,
             `How many committees have none of the ${two}?`,
@@ -154,7 +159,7 @@ const templates: Generator[] = [
         `$\\dbinom{${n}}{${k - 1}} = ${x}$ and $\\dbinom{${n}}{${k}} = ${y}$. What is $\\dbinom{${n + 1}}{${k}}$?`,
         value,
         {
-          explanation: `By Pascal's rule, C(${n + 1}, ${k}) = C(${n}, ${k - 1}) + C(${n}, ${k}) = ${x} + ${y} = ${value}.`,
+          explanation: `By Pascal's rule, C(${n + 1}, ${k}) = C(${n}, ${k - 1}) + C(${n}, ${k}) = ${x} + ${y} = ${commas(value)}.`,
           hints: [`Which two numbers in row ${n} sit just above C(${n + 1}, ${k})?`],
           check: `__import__('math').comb(${n + 1}, ${k})`,
         },
@@ -178,10 +183,10 @@ const templates: Generator[] = [
     seconds: 35,
     make(rng) {
       const n = rng.int(4, 10);
-      const k = rng.int(1, n - 1);
+      const k = rng.int(2, n - 1);
       const value = choose(n, k);
       const item = number(`What is the coefficient of $x^{${k}}$ in the expansion of $(1 + x)^{${n}}$?`, value, {
-        explanation: `x${k === 1 ? "" : `^${k}`} comes from taking x in ${k} of the ${n} brackets and 1 in the rest: C(${n}, ${k}) = ${value} ways.`,
+        explanation: `x${sup(k)} comes from taking x in ${k} of the ${n} brackets and 1 in the rest: C(${n}, ${k}) = ${commas(value)} ways.`,
         hints: [`In how many ways can you pick the ${k} brackets that give an x?`],
         check: `sum(1 for c in ${PRODUCT}([0, 1], repeat=${n}) if sum(c) == ${k})`,
       });
@@ -208,15 +213,19 @@ const templates: Generator[] = [
       const a = rng.pick([1, 2, 3]);
       const b = rng.pick(a === 1 ? [2, 3, -2, -3] : [1, 2, 3, -1, -2]);
       const value = choose(n, k) * a ** k * b ** (n - k);
-      const xPart = a === 1 ? `x^${k}` : `(${a}x)^${k} = ${a ** k}x^${k}`;
-      return number(`What is the coefficient of $x^{${k}}$ in the expansion of $${bracket(a, b)}^{${n}}$?`, value, {
-        explanation: `The x^${k} terms take ${a === 1 ? "x" : `${a}x`} from ${k} of the ${n} brackets and ${b} from the other ${n - k}: C(${n}, ${k}) = ${choose(n, k)} ways, each giving ${xPart} times (${b})^${n - k} = ${b ** (n - k)}. So ${choose(n, k)} × ${a ** k} × ${b ** (n - k)} = ${value}.`,
-        hints: [
-          "Which brackets give the x terms, and what does each bracket give?",
-          "Carry the numbers in the bracket into the coefficient, signs and all.",
-        ],
-        check: `sum(${a} ** sum(c) * (${b}) ** (${n} - sum(c)) for c in ${PRODUCT}([0, 1], repeat=${n}) if sum(c) == ${k})`,
-      });
+      const xPart = a === 1 ? `x${sup(k)}` : k === 1 ? `${a}x` : `(${a}x)${sup(k)} = ${a ** k}x${sup(k)}`;
+      return number(
+        `What is the coefficient of $${k === 1 ? "x" : `x^{${k}}`}$ in the expansion of $${bracket(a, b)}^{${n}}$?`,
+        value,
+        {
+          explanation: `The x${sup(k)} terms take ${a === 1 ? "x" : `${a}x`} from ${k} of the ${n} brackets and ${b < 0 ? `−${-b}` : b} from the other ${n - k}: C(${n}, ${k}) = ${choose(n, k)} ways, each giving ${xPart} times (${b < 0 ? `−${-b}` : b})${sup(n - k)} = ${neg(b ** (n - k))}. So ${choose(n, k)} × ${a ** k} × ${b ** (n - k) < 0 ? `(${neg(b ** (n - k))})` : b ** (n - k)} = ${neg(value)}.`,
+          hints: [
+            "Which brackets give the x terms, and what does each bracket give?",
+            "Carry the numbers in the bracket into the coefficient, signs and all.",
+          ],
+          check: `sum(${a} ** sum(c) * (${b}) ** (${n} - sum(c)) for c in ${PRODUCT}([0, 1], repeat=${n}) if sum(c) == ${k})`,
+        },
+      );
     },
   }),
   short({
@@ -228,13 +237,19 @@ const templates: Generator[] = [
       const e = rng.int(2, 6);
       const m = rng.int(2, 6);
       const value = choose(e + m, m);
-      const prompt = rng.pick([
-        `A town's streets form a square grid. How many shortest routes along the streets lead from one corner to the corner ${e} blocks east and ${m} blocks north of it?`,
-        `A robot on a grid moves one square right or one square up at a time. In how many ways can it get from its square to the square ${e} to the right and ${m} up?`,
-      ]);
+      const [prompt, up] = rng.pick([
+        [
+          `A town's streets form a square grid. How many shortest routes along the streets lead from one corner to the corner ${e} blocks east and ${m} blocks north of it?`,
+          "north",
+        ],
+        [
+          `A robot on a grid moves one square right or one square up at a time. In how many ways can it get from its square to the square ${e} to the right and ${m} up?`,
+          "up",
+        ],
+      ] as const);
       return number(prompt, value, {
-        explanation: `Every way is ${e + m} moves, ${e} one way and ${m} the other, in some order. Choosing which ${m} of the ${e + m} moves go up fixes the route: C(${e + m}, ${m}) = ${value}.`,
-        hints: ["How many moves does every shortest way take, and how many of them go up?"],
+        explanation: `Every way is ${e + m} moves, ${e} one way and ${m} the other, in some order. Choosing which ${m} of the ${e + m} moves go ${up} fixes the route: C(${e + m}, ${m}) = ${commas(value)}.`,
+        hints: [`How many moves does every shortest way take, and how many of them go ${up}?`],
         check: `sum(1 for c in ${PRODUCT}([0, 1], repeat=${e + m}) if sum(c) == ${m})`,
       });
     },

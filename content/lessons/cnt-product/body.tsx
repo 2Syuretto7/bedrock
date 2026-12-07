@@ -64,7 +64,7 @@ export default function Body() {
       <Principle name="The sum rule">
         <p>
           If the things to be counted split into cases, and nothing is in two cases at once, the count is the sum of the
-          cases&rsquo; counts. Passwords of one, two or three letters from A to Z are{" "}
+          cases&rsquo; counts. Passwords of one, two or three letters from A to Z, letters repeating allowed, are{" "}
           <Tex>{"26 + 26^2 + 26^3 = 18\\,278"}</Tex>, as a password has exactly one length.
         </p>
       </Principle>
@@ -86,11 +86,14 @@ export default function Body() {
       </Gap>
       <Slot id="cp-sum" />
       <Check>
-        <p>How many three-letter strings from A to Z have no vowel, and how many have at least one?</p>
+        <p>
+          A bank refuses two kinds of four-digit PIN as too easy to guess: the same digit four times, such as 3333, and
+          four digits climbing by one, such as 4567. How many PINs does it allow?
+        </p>
         <Answer>
           <p>
-            With 21 consonants, <Tex>{"21^3 = 9261"}</Tex> have no vowel. Every string has a vowel or has none, so{" "}
-            <Tex>{"26^3 - 21^3 = 17\\,576 - 9261 = 8315"}</Tex> have at least one.
+            There are 10 PINs of one digit repeated and 7 that climb, 0123 up to 6789. No PIN is both, so the sum rule
+            gives <Tex>{"10 + 7 = 17"}</Tex> refused, and <Tex>{"10\\,000 - 17 = 9983"}</Tex> allowed.
           </p>
         </Answer>
       </Check>

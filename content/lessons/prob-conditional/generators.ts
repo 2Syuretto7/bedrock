@@ -13,6 +13,7 @@ const AS_FRACTION = "Give it as a fraction.";
 /** Simple experiments, each with one event: what is done, the event, how many outcomes, and how many are in the event. */
 const TRIALS: {
   done: string;
+  thing: string;
   event: string;
   no: string;
   first: string;
@@ -23,6 +24,7 @@ const TRIALS: {
 }[] = [
   {
     done: "a fair coin is tossed",
+    thing: "the coin",
     event: "a head",
     no: "no head at all",
     first: "head",
@@ -33,6 +35,7 @@ const TRIALS: {
   },
   {
     done: "a fair die is thrown",
+    thing: "the die",
     event: "a 6",
     no: "no 6 at all",
     first: "6",
@@ -43,6 +46,7 @@ const TRIALS: {
   },
   {
     done: "a fair die is thrown",
+    thing: "the die",
     event: "an even number",
     no: "no even number at all",
     first: "even number",
@@ -53,6 +57,7 @@ const TRIALS: {
   },
   {
     done: "a fair die is thrown",
+    thing: "the die",
     event: "a 1 or a 2",
     no: "no 1 and no 2 at all",
     first: "1 or 2",
@@ -63,6 +68,7 @@ const TRIALS: {
   },
   {
     done: "a fair spinner with 4 equal sections, numbered 1 to 4, is spun",
+    thing: "the spinner with 4 sections",
     event: "a 4",
     no: "no 4 at all",
     first: "4",
@@ -73,6 +79,7 @@ const TRIALS: {
   },
   {
     done: "a fair spinner with 5 equal sections, numbered 1 to 5, is spun",
+    thing: "the spinner with 5 sections",
     event: "an odd number",
     no: "no odd number at all",
     first: "odd number",
@@ -83,6 +90,7 @@ const TRIALS: {
   },
   {
     done: "a card is drawn from a pack of 52",
+    thing: "the card",
     event: "a heart",
     no: "no heart at all",
     first: "heart",
@@ -93,6 +101,7 @@ const TRIALS: {
   },
   {
     done: "a card is drawn from a pack of 52",
+    thing: "the card",
     event: "a picture card, a jack, queen or king",
     no: "no picture card at all",
     first: "picture card",
@@ -105,9 +114,15 @@ const TRIALS: {
 
 /** Chances in tenths and hundredths, written as decimals. */
 const dec = (hundredths: number) => String(hundredths / 100);
+/** A power as superscript digits. */
+const sup = (n: number) => [...String(n)].map((d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(d)]).join("");
 const capital = (text: string) => text[0].toUpperCase() + text.slice(1);
 const frac = (p: number, q: number) => plainFraction(p, q);
 const unlessSame = (p: number, q: number) => (frac(p, q) === `${p}/${q}` ? "" : ` = ${frac(p, q)}`);
+
+/** Wrong answers that are still chances: fractions strictly between 0 and 1. */
+const proper = (pairs: [number, number][]) =>
+  pairs.filter(([p, q]) => p > 0 && p < q).map(([p, q]) => texFraction(p, q));
 
 const templates: Generator[] = [
   // Conditional probability.
@@ -180,12 +195,12 @@ const templates: Generator[] = [
         ...item,
         wrong: mistakes(
           texFraction(top, bottom),
-          [
-            texFraction(first * (kind === "red then blue" ? b : first), n * n),
-            texFraction(first * second, n * n),
-            texFraction(first + second, 2 * n - 1),
-            texFraction(2 * top, bottom),
-          ].filter((w) => w.includes("frac")),
+          proper([
+            [first * (kind === "red then blue" ? b : first), n * n],
+            [first * second, n * n],
+            [first + second, 2 * n - 1],
+            [2 * top, bottom],
+          ]),
         ),
       };
     },
@@ -202,19 +217,22 @@ const templates: Generator[] = [
       while (q === p) q = rng.int(1, 9);
       const y = 100 - x;
       const [one, two, made, bad] = rng.pick([
-        ["Machine X", "machine Y", "bolts", "faulty"],
-        ["Farm X", "farm Y", "mangoes", "bruised"],
-        ["Supplier X", "supplier Y", "chips", "faulty"],
+        ["Machine X makes", "machine Y", "a factory's bolts", "faulty"],
+        ["Farm X grows", "farm Y", "the mangoes a shop sells", "bruised"],
+        ["Supplier X supplies", "supplier Y", "a shop's chips", "faulty"],
       ] as const);
       const faultyX = x * p;
       const faultyY = y * q;
       const total = faultyX + faultyY;
       const turned = rng.next() < 0.5;
-      const prompt = `${one} supplies ${x}% of a shop's ${made} and ${two} the rest. ${p}% of those from X are ${bad}, and ${q}% of those from Y.`;
+      const prompt = `${one} ${x}% of ${made} and ${two} the rest. ${p}% of those from X are ${bad}, and ${q}% of those from Y.`;
       if (!turned)
         return number(`${prompt} One is picked at random. What is the probability that it is ${bad}?`, total / 10000, {
           explanation: `Multiply along each branch and add the ${bad} ends: ${dec(x)} × ${dec(p)} + ${dec(y)} × ${dec(q)} = ${faultyX / 10000} + ${faultyY / 10000} = ${total / 10000}.`,
-          hints: ["Draw a branch for X and one for Y, then a branch for each outcome from each.", `Y supplies ${y}%.`],
+          hints: [
+            "Draw a branch for X and one for Y, then a branch for each outcome from each.",
+            `The other ${y}% come from Y.`,
+          ],
           check: `${x} / 100 * ${p} / 100 + ${y} / 100 * ${q} / 100`,
         });
       return expression(
@@ -278,7 +296,7 @@ const templates: Generator[] = [
           : `${capital(one.done)} twice`
         : `${capital(one.done)}, and ${two.done}`;
       const item = expression(
-        `${done}. What is the probability of ${one.event}${same ? " the first time" : ""} and ${two.event}${same ? " the second time" : ""}? ${AS_FRACTION}`,
+        `${done}. What is the probability of ${one.event} ${same ? "the first time" : `on ${one.thing}`} and ${two.event} ${same ? "the second time" : `on ${two.thing}`}? ${AS_FRACTION}`,
         texFraction(top, bottom),
         {
           explanation: `The two are independent, so multiply: ${frac(one.hits, one.outcomes)} × ${frac(two.hits, two.outcomes)} = ${frac(top, bottom)}.`,
@@ -287,19 +305,17 @@ const templates: Generator[] = [
           form: "number",
         },
       );
-      const p1 = one.hits / one.outcomes;
-      const p2 = two.hits / two.outcomes;
       return {
         ...item,
         wrong: mistakes(
           texFraction(top, bottom),
-          [
-            ...(p1 + p2 < 1 ? [texFraction(one.hits * two.outcomes + two.hits * one.outcomes, bottom)] : []),
-            texFraction(one.hits * two.outcomes + two.hits * one.outcomes - top, bottom),
-            texFraction(top, one.outcomes + two.outcomes),
-            texFraction(one.hits, one.outcomes * two.outcomes),
-            texFraction(Math.min(one.hits, two.hits), Math.max(one.outcomes, two.outcomes) * 2),
-          ].filter((w) => w.includes("frac")),
+          proper([
+            [one.hits * two.outcomes + two.hits * one.outcomes, bottom],
+            [one.hits * two.outcomes + two.hits * one.outcomes - top, bottom],
+            [top, one.outcomes + two.outcomes],
+            [one.hits, one.outcomes * two.outcomes],
+            [Math.min(one.hits, two.hits), Math.max(one.outcomes, two.outcomes) * 2],
+          ]),
         ),
       };
     },
@@ -320,7 +336,7 @@ const templates: Generator[] = [
         `${capital(t.done)} ${k} times. What is the probability of ${none ? t.no : `${t.event} every time`}? ${AS_FRACTION}`,
         texFraction(top, bottom),
         {
-          explanation: `Each time the chance is ${frac(per, t.outcomes)}, and the ${k} times are independent: (${frac(per, t.outcomes)})^${k} = ${frac(top, bottom)}.`,
+          explanation: `Each time the chance is ${frac(per, t.outcomes)}, and the ${k} times are independent: (${frac(per, t.outcomes)})${sup(k)} = ${frac(top, bottom)}.`,
           hints: ["What is the chance on one go? The goes are independent."],
           check: `${F}(len([t for t in ${PRODUCT}(${t.faces}, repeat=${k}) if all(${none ? `not (${t.hit})` : t.hit} for x in t)]), ${bottom})`,
           form: "number",
@@ -330,12 +346,12 @@ const templates: Generator[] = [
         ...item,
         wrong: mistakes(
           texFraction(top, bottom),
-          [
-            texFraction(per, t.outcomes),
-            texFraction(k * per, t.outcomes),
-            texFraction(bottom - top, bottom),
-            texFraction(per, t.outcomes * k),
-          ].filter((w) => w.includes("frac")),
+          proper([
+            [per, t.outcomes],
+            [k * per, t.outcomes],
+            [bottom - top, bottom],
+            [per, t.outcomes * k],
+          ]),
         ),
       };
     },
@@ -351,13 +367,17 @@ const templates: Generator[] = [
       const miss = t.outcomes - t.hits;
       const top = miss ** (n - 1) * t.hits;
       const bottom = t.outcomes ** n;
-      const goes = t.done.endsWith("tossed") ? "toss" : t.done.endsWith("thrown") ? "throw" : "spin";
+      const [goes, many] = t.done.endsWith("tossed")
+        ? ["toss", "tosses"]
+        : t.done.endsWith("thrown")
+          ? ["throw", "throws"]
+          : ["spin", "spins"];
       return expression(
         `${capital(t.done)} again and again until it gives ${t.event}. What is the probability that the first ${t.first} comes on ${goes} ${n}? ${AS_FRACTION}`,
         texFraction(top, bottom),
         {
-          explanation: `The first ${n - 1} must miss, each with ${frac(miss, t.outcomes)}, and ${goes} ${n} must hit, with ${frac(t.hits, t.outcomes)}. They are independent: (${frac(miss, t.outcomes)})^${n - 1} × ${frac(t.hits, t.outcomes)} = ${frac(top, bottom)}.`,
-          hints: [`What must happen on the ${goes}s before it?`],
+          explanation: `${n - 1 === 1 ? `The first ${goes} must miss, with` : `The first ${n - 1} ${many} must miss, each with`} ${frac(miss, t.outcomes)}, and ${goes} ${n} must hit, with ${frac(t.hits, t.outcomes)}. They are independent: ${n - 1 === 1 ? frac(miss, t.outcomes) : `(${frac(miss, t.outcomes)})${sup(n - 1)}`} × ${frac(t.hits, t.outcomes)} = ${frac(top, bottom)}.`,
+          hints: [`What must happen on the ${many} before it?`],
           check: `${F}(len([t for t in ${PRODUCT}(${t.faces}, repeat=${n}) if all(not (${t.hit}) for x in t[:-1]) and (${t.hit.replace(/x/g, "t[-1]")})]), ${bottom})`,
           form: "number",
         },
@@ -383,13 +403,13 @@ const templates: Generator[] = [
         });
       if (kind === "neither")
         return number(`${lead} What is the probability that neither happens?`, ((100 - a) * (100 - b)) / 10000, {
-          explanation: `Not A and not B are independent too, so P(neither) = (1 − ${dec(a)}) × (1 − ${dec(b)}) = ${dec(100 - a)} × ${dec(100 - b)} = ${((100 - a) * (100 - b)) / 10000}.`,
-          hints: ["What are the chances that A does not happen, and that B does not?"],
+          explanation: `P(A and B) = ${dec(a)} × ${dec(b)} = ${dec(ab)}, as they are independent, so P(A or B) = ${dec(a)} + ${dec(b)} − ${dec(ab)} = ${dec(a + b - ab)}. Neither is the complement of A or B, so P(neither) = 1 − ${dec(a + b - ab)} = ${dec(100 - a - b + ab)}.`,
+          hints: ["Find P(A or B) first.", "Neither is everything except A or B."],
           check: `(1 - ${a} / 100) * (1 - ${b} / 100)`,
         });
       return number(`${lead} What is the probability that A happens and B does not?`, (a * (100 - b)) / 10000, {
-        explanation: `A and not B are independent too, so P(A and not B) = ${dec(a)} × (1 − ${dec(b)}) = ${dec(a)} × ${dec(100 - b)} = ${(a * (100 - b)) / 10000}.`,
-        hints: ["What is the chance that B does not happen?"],
+        explanation: `P(A and B) = ${dec(a)} × ${dec(b)} = ${dec(ab)}, as they are independent. A happens either with B or without it, never both, so P(A and not B) = P(A) − P(A and B) = ${dec(a)} − ${dec(ab)} = ${dec(a - ab)}.`,
+        hints: ["Find P(A and B) first.", "A happens with B or without it, never both."],
         check: `${a} / 100 * (1 - ${b} / 100)`,
       });
     },

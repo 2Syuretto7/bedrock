@@ -36,7 +36,16 @@ export function PascalTriangle() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Slider label="n, the row" value={n} min={1} max={ROWS} onChange={setN} />
+      <Slider
+        label="n, the row"
+        value={n}
+        min={1}
+        max={ROWS}
+        onChange={(v) => {
+          setN(v);
+          setK((was) => Math.min(was, v));
+        }}
+      />
       <Slider label="k, the place in the row" value={col} min={0} max={n} onChange={setK} />
       <div className="overflow-x-auto">
         <table className="mx-auto border-collapse font-mono text-small">
@@ -83,7 +92,7 @@ export function PascalTriangle() {
         <Reading label="Row total">{`${rows[n].join(" + ")} = 2^${n} = ${total}`}</Reading>
       </Readout>
       <p aria-live="polite" className="text-small text-ink-secondary">
-        {`Row ${n} lists the number of ways to choose 0, 1, 2 and so on up to ${n} things from ${n}. The filled number is C(${n}, ${col}), the ways to choose ${col} of ${n}. `}
+        {`Row ${n} lists the number of ways to choose ${n === 1 ? "0 or 1 thing" : n === 2 ? "0, 1 or 2 things" : `0, 1, 2 and so on up to ${n} things`} from ${n}. The filled number is C(${n}, ${col}), the ways to choose ${col} of ${n}. `}
         {left !== null && right !== null
           ? `The two outlined numbers above it, ${left} and ${right}, add up to it: the choices that take one particular thing, and those that leave it out.`
           : `It sits at the edge of the row, where there is only one way: choose nothing, or choose everything.`}

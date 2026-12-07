@@ -1,4 +1,5 @@
 import "server-only";
+import { commas } from "@/content/shared";
 import { mistakes } from "@/content/algebra";
 import { number, quick, short } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -51,7 +52,7 @@ const ALPHABETS: [string, number][] = [
 ];
 
 /** Restricted codes, counted by the product rule with the restricted choice first, and checked by listing them. */
-type Restricted = { prompt: string; value: number; check: string; explanation: string };
+type Restricted = { prompt: string; value: number; check: string; explanation: string; hints: string[] };
 
 function restricted(rng: Rng): Restricted {
   const k = rng.int(3, 5);
@@ -65,7 +66,8 @@ function restricted(rng: Rng): Restricted {
       prompt: `How many codes of ${j} digits can be made from the digits 1 to ${m}, with no digit used twice?`,
       value,
       check: `len(list(__import__('itertools').permutations(range(1, ${m + 1}), ${j})))`,
-      explanation: `The first digit has ${m} choices, and each later one has one fewer, whichever digits went before: ${factors.join(" × ")} = ${value}.`,
+      explanation: `The first digit has ${m} choices, and each later one has one fewer, whichever digits went before: ${factors.join(" × ")} = ${commas(value)}.`,
+      hints: ["How many digits can go first?", "Once a digit is used, how many are left for the next place?"],
     };
   }
   const lo = 10 ** (k - 1);
@@ -77,7 +79,11 @@ function restricted(rng: Rng): Restricted {
       prompt: `How many ${k}-digit numbers have all their digits different?`,
       value,
       check: listed(`len(set(str(n))) == ${k}`),
-      explanation: `The first digit cannot be 0: 9 choices. Each later digit can be any digit not used yet, 0 included: ${[9, 8, 7, 6].slice(0, k - 1).join(", then ")}. So ${[9, 9, 8, 7, 6].slice(0, k).join(" × ")} = ${value}.`,
+      explanation: `The first digit cannot be 0: 9 choices. Each later digit can be any digit not used yet, 0 included: ${[9, 8, 7, 6].slice(0, k - 1).join(", then ")}. So ${[9, 9, 8, 7, 6].slice(0, k).join(" × ")} = ${commas(value)}.`,
+      hints: [
+        "The first digit cannot be 0. How many can it be?",
+        "After the first, 0 is allowed, but no digit already used.",
+      ],
     };
   }
   if (kind === "even") {
@@ -86,7 +92,8 @@ function restricted(rng: Rng): Restricted {
       prompt: `How many ${k}-digit numbers are even?`,
       value,
       check: listed("n % 2 == 0"),
-      explanation: `The first digit has 9 choices (not 0), the last 5 (0, 2, 4, 6 or 8), and each digit between 10: 9 × ${k > 2 ? `${"10 × ".repeat(k - 2)}` : ""}5 = ${value}.`,
+      explanation: `The first digit has 9 choices (not 0), the last 5 (0, 2, 4, 6 or 8), and each digit between 10: 9 × ${k > 2 ? `${"10 × ".repeat(k - 2)}` : ""}5 = ${commas(value)}.`,
+      hints: ["Which digits can an even number end in?", "The first digit cannot be 0."],
     };
   }
   if (kind === "no-zero-start") {
@@ -96,7 +103,11 @@ function restricted(rng: Rng): Restricted {
       prompt: `How many ${k}-digit numbers have no digit ${d} anywhere in them?`,
       value,
       check: listed(`'${d}' not in str(n)`),
-      explanation: `The first digit cannot be 0 or ${d}: 8 choices. Every other digit can be anything but ${d}: 9 choices each. So 8 × 9${k - 1 > 1 ? `^${k - 1}` : ""} = ${value}.`,
+      explanation: `The first digit cannot be 0 or ${d}: 8 choices. Every other digit can be anything but ${d}: 9 choices each. So 8 × 9${"⁰¹²³⁴⁵"[k - 1]} = ${commas(value)}.`,
+      hints: [
+        `The first digit can be neither 0 nor ${d}. How many is that?`,
+        "How many digits can each other place take?",
+      ],
     };
   }
   const value = 5 * 8 * [8, 7, 6].slice(0, k - 2).reduce((a, b) => a * b, 1);
@@ -104,7 +115,11 @@ function restricted(rng: Rng): Restricted {
     prompt: `How many odd ${k}-digit numbers have all their digits different?`,
     value,
     check: listed(`n % 2 == 1 and len(set(str(n))) == ${k}`),
-    explanation: `Choose the most restricted digits first. The last digit is odd: 5 choices. The first is not 0 and not the last: 8. The digits between take what is left: ${[8, 7, 6].slice(0, k - 2).join(", then ")}. So 5 × 8 × ${[8, 7, 6].slice(0, k - 2).join(" × ")} = ${value}.`,
+    explanation: `Choose the most restricted digits first. The last digit is odd: 5 choices. The first is not 0 and not the last: 8. The digits between take what is left: ${[8, 7, 6].slice(0, k - 2).join(", then ")}. So 5 × 8 × ${[8, 7, 6].slice(0, k - 2).join(" × ")} = ${commas(value)}.`,
+    hints: [
+      "Which place has the most rules on it? Make that choice first.",
+      "The first digit cannot be 0, nor the digit put last.",
+    ],
   };
 }
 
@@ -127,7 +142,7 @@ const templates: Generator[] = [
           .replace(/, ([^,]*)$/, " and $1")}. How many ways are there to choose ${m.what}?`,
         value,
         {
-          explanation: `Three choices in a row, each free of the others, so multiply: ${counts.join(" × ")} = ${value}.`,
+          explanation: `Three choices in a row, each free of the others, so multiply: ${counts.join(" × ")} = ${commas(value)}.`,
           hints: ["Does each choice go with every way of making the others?"],
           check: counts.join(" * "),
         },
@@ -156,7 +171,7 @@ const templates: Generator[] = [
         `How many codes of ${k} symbols can be made from the ${what}, symbols repeating allowed?`,
         value,
         {
-          explanation: `${k} choices in a row from ${n} symbols each: ${n}${k > 1 ? `^${k}` : ""} = ${value}.`,
+          explanation: `${k} choices in a row from ${n} symbols each: ${n}${k > 1 ? `^${k}` : ""} = ${commas(value)}.`,
           hints: ["How many choices are there for each place in the code?"],
           check: `${n}**${k}`,
         },
@@ -178,7 +193,7 @@ const templates: Generator[] = [
       const r = restricted(rng);
       return number(r.prompt, r.value, {
         explanation: r.explanation,
-        hints: ["Which place has the most rules on it? Make that choice first.", "The first digit cannot be 0."],
+        hints: r.hints,
         check: r.check,
       });
     },
@@ -196,8 +211,11 @@ const templates: Generator[] = [
       const value = (a + 1) * (b + 1) * (c + 1);
       const factors = [`2^${a}`, `3^${b}`, ...(c > 0 ? [`5^${c}`] : [])].join(" \\times ");
       return number(`$${n} = ${factors}$. How many positive divisors does ${n} have?`, value, {
-        explanation: `A divisor is 2ᵃ × 3ᵇ${c > 0 ? " × 5ᶜ" : ""} with each power from 0 up to its power in ${n}: ${a + 1} choices for the 2s, ${b + 1} for the 3s${c > 0 ? ` and ${c + 1} for the 5s` : ""}, so ${[a + 1, b + 1, ...(c > 0 ? [c + 1] : [])].join(" × ")} = ${value}.`,
-        hints: ["What does a divisor look like in terms of its prime factors?", "Each power can also be 0."],
+        explanation: `A divisor is 2ᵃ × 3ᵇ${c > 0 ? " × 5ᶜ" : ""} with each power from 0 up to its power in ${n}: ${a + 1} choices for the 2s, ${b + 1} for the 3s${c > 0 ? ` and ${c + 1} for the 5s` : ""}, so ${[a + 1, b + 1, ...(c > 0 ? [c + 1] : [])].join(" × ")} = ${commas(value)}.`,
+        hints: [
+          "What does a divisor look like in terms of its prime factors?",
+          "Each power can also be 0: the divisor 1 has every power 0.",
+        ],
         check: `len([d for d in range(1, ${n} + 1) if ${n} % d == 0])`,
       });
     },
@@ -220,7 +238,7 @@ const templates: Generator[] = [
         `There are ${a}, ${b} and ${c} of each kind, and nothing is of two kinds. In how many ways can you choose ${what}?`,
         value,
         {
-          explanation: `One choice from groups that share nothing, so add: ${a} + ${b} + ${c} = ${value}.`,
+          explanation: `One choice from groups that share nothing, so add: ${a} + ${b} + ${c} = ${commas(value)}.`,
           hints: ["Is this one choice, or one after another?"],
           check: `${a} + ${b} + ${c}`,
         },
@@ -252,7 +270,7 @@ const templates: Generator[] = [
         `How many codes of ${k} symbols from the ${what}, symbols repeating allowed, have at least one ${x.slice(x.indexOf(" ") + 1)} in them?`,
         value,
         {
-          explanation: `Every code has ${x} or has none. All codes: ${n}^${k} = ${n ** k}. With none: ${n - 1}^${k} = ${(n - 1) ** k}. So ${n ** k} − ${(n - 1) ** k} = ${value}.`,
+          explanation: `Every code has ${x} or has none. All codes: ${n}^${k} = ${n ** k}. With none: ${n - 1}^${k} = ${(n - 1) ** k}. So ${n ** k} − ${(n - 1) ** k} = ${commas(value)}.`,
           hints: [`Count the codes with no ${x.slice(x.indexOf(" ") + 1)} first.`],
           check: `${n}**${k} - ${n - 1}**${k}`,
         },
@@ -285,8 +303,8 @@ const templates: Generator[] = [
       const k = rng.int(2, n === 2 ? 10 : n === 3 ? 6 : n <= 5 ? 5 : 3);
       const terms = Array.from({ length: k }, (_, j) => n ** (j + 1));
       const value = terms.reduce((a, b) => a + b, 0);
-      return number(`How many strings of ${what}, of any length from 1 to ${k}, are there?`, value, {
-        explanation: `A string has exactly one length, so add the counts for each length: ${terms.join(" + ")} = ${value}.`,
+      return number(`How many strings of ${what}, of any length from 1 to ${k}, are there, repeats allowed?`, value, {
+        explanation: `A string has exactly one length, so add the counts for each length: ${terms.join(" + ")} = ${commas(value)}.`,
         hints: ["How many strings are there of each length?", "Does any string have two lengths?"],
         check: `sum(${n}**j for j in range(1, ${k + 1}))`,
       });
@@ -310,7 +328,7 @@ const templates: Generator[] = [
       const value = Array.from({ length: N }, (_, k) => k + 1).filter((x) => x % a === 0 || x % b === 0).length;
       const onlyB = Array.from({ length: N }, (_, k) => k + 1).filter((x) => x % b === 0 && x % a !== 0).length;
       return number(`How many whole numbers from 1 to ${N} are divisible by ${a} or by ${b}, or by both?`, value, {
-        explanation: `Split them so no number is counted twice: ${Math.floor(N / a)} are divisible by ${a}, and ${onlyB} more are divisible by ${b} but not by ${a}. So ${Math.floor(N / a)} + ${onlyB} = ${value}.`,
+        explanation: `Split them so no number is counted twice: ${Math.floor(N / a)} are divisible by ${a}, and ${onlyB} more are divisible by ${b} but not by ${a}. So ${Math.floor(N / a)} + ${onlyB} = ${commas(value)}.`,
         hints: [
           "Which numbers are on both lists?",
           "Count the multiples of one, then the multiples of the other that are new.",

@@ -308,12 +308,13 @@ export const questions = [
     difficulty: 0.5,
     seconds: 60,
     slot: "ca-alike",
-    prompt: "In how many different orders can the letters of LETTER be written?",
+    prompt: "In how many different orders can the letters of LETTER be written with the two Ts side by side?",
     question: { kind: "number" },
-    key: { kind: "number", value: 180 },
-    explanation: "Six letters with two Ts and two Es: 6!/(2! × 2!) = 180.",
-    hints: ["Which letters repeat, and how many times each?"],
-    check: `len(set(${PERMS}('LETTER')))`,
+    key: { kind: "number", value: 60 },
+    explanation:
+      "Glue the two Ts into one block, TT. That leaves five things to arrange, L, E, E, R and TT, with the two Es alike: 5!/2! = 60.",
+    hints: ["Treat the two Ts as one block.", "Which of the things left are alike?"],
+    check: `len({p for p in ${PERMS}('LETTER') if 'TT' in ''.join(p)})`,
   }),
   written({
     id: "pm-noon-proof",
@@ -326,18 +327,18 @@ export const questions = [
         {
           criterion: "strategy",
           guide:
-            "Makes the alike letters different by labelling them, N₁, O₁, O₂, N₂, so that there are 4! = 24 orders of the labelled letters.",
+            "Makes the alike letters different by labelling them, N₁, O₁, O₂, N₂, so that there are 4! = 24 orders of the labelled letters. Another sound method earns full marks too, such as fixing an order by the 2 of the 4 places that hold the Ns.",
           concepts: ["count.factorial"],
         },
         {
           criterion: "justified",
           guide:
-            "Shows each order of NOON as written comes from exactly 2! × 2! = 4 labelled orders, as the two Ns can be labelled either way round and so can the two Os, independently.",
+            "Shows each order of NOON as written comes from exactly 2! × 2! = 4 labelled orders, as the two Ns can be labelled either way round and so can the two Os, independently. By places: shows the 4 × 3 = 12 ordered choices of two places for the Ns count each pair of places exactly twice.",
           concepts: ["count.product-rule", "count.permutations"],
         },
         {
           criterion: "conclusion",
-          guide: "Divides, 24 ÷ 4 = 6, and concludes that NOON has exactly 6 different orders.",
+          guide: "Divides, 24 ÷ 4 = 6 or 12 ÷ 2 = 6, and concludes that NOON has exactly 6 different orders.",
         },
       ],
       solution: [

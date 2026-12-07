@@ -1,4 +1,5 @@
 import "server-only";
+import { commas } from "@/content/shared";
 import { mistakes } from "@/content/algebra";
 import { number, quick, short } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -96,7 +97,7 @@ const templates: Generator[] = [
       const n = rng.int(3, 10);
       const value = factorial(n);
       const item = number(`In how many different orders can ${n} ${row.things} ${row.order}?`, value, {
-        explanation: `${n} choices for the first place, then ${n - 1} for the next, and so on down to 1: ${n}! = ${value}.`,
+        explanation: `${n} choices for the first place, then ${n - 1} for the next, and so on down to 1: ${n}! = ${commas(value)}.`,
         hints: ["How many can go first? And once one has, how many can go second?"],
         check: `${MATH}.factorial(${n})`,
       });
@@ -124,7 +125,7 @@ const templates: Generator[] = [
       const factors = Array.from({ length: d }, (_, i) => a - i);
       const value = factors.reduce((x, y) => x * y, 1);
       const item = number(`What is $\\dfrac{${a}!}{${b}!}$?`, value, {
-        explanation: `${a}! is ${factors.join(" × ")} × ${b}!, so the ${b}! cancels and leaves ${factors.join(" × ")}${d > 1 ? ` = ${value}` : ""}.`,
+        explanation: `${a}! is ${factors.join(" × ")} × ${b}!, so the ${b}! cancels and leaves ${factors.join(" × ")}${d > 1 ? ` = ${commas(value)}` : ""}.`,
         hints: [`Write ${a}! as ${a} × ${a - 1} × ⋯ until you reach ${b}!.`],
         check: `${MATH}.factorial(${a}) // ${MATH}.factorial(${b})`,
       });
@@ -158,7 +159,7 @@ const templates: Generator[] = [
         `${n} ${scene.who}, ${named(names)} among them, ${scene.row}. ${named(names)} must be next to each other. In how many orders can the ${n} ${scene.row.startsWith("sit") ? "sit" : "go"}?`,
         value,
         {
-          explanation: `Tie ${named(names)} into one block: that leaves ${units} things to order, in ${units}! = ${factorial(units)} ways. Inside the block, ${named(names)} can be in ${k}! = ${factorial(k)} orders. So ${factorial(units)} × ${factorial(k)} = ${value}.`,
+          explanation: `Tie ${named(names)} into one block: that leaves ${units} things to order, in ${units}! = ${factorial(units)} ways. Inside the block, ${named(names)} can be in ${k}! = ${factorial(k)} orders. So ${factorial(units)} × ${factorial(k)} = ${commas(value)}.`,
           hints: [
             "Treat the ones who must be together as one thing. How many things are there to order then?",
             "In how many orders can those inside the block stand?",
@@ -180,7 +181,7 @@ const templates: Generator[] = [
       const big = Math.floor(n / 125);
       const value = fives + twentyFives + big;
       return number(`How many zeros are there at the end of ${n}! written out in full?`, value, {
-        explanation: `Each zero at the end is a factor 10 = 2 × 5, and there are far more 2s than 5s, so count the 5s. ${fives} of the numbers up to ${n} are multiples of 5, ${twentyFives} of them are multiples of 25 and give a second 5${big > 0 ? `, and ${big} is a multiple of 125 and gives a third` : ""}. So ${[fives, twentyFives, ...(big > 0 ? [big] : [])].join(" + ")} = ${value}.`,
+        explanation: `Each zero at the end is a factor 10 = 2 × 5, and there are far more 2s than 5s, so count the 5s. ${fives} of the numbers up to ${n} are multiples of 5, ${twentyFives} of them are multiples of 25 and give a second 5${big > 0 ? `, and ${big} is a multiple of 125 and gives a third` : ""}. So ${[fives, twentyFives, ...(big > 0 ? [big] : [])].join(" + ")} = ${commas(value)}.`,
         hints: [
           "A zero at the end needs a 2 and a 5. Which is scarcer?",
           "Some numbers, like 25 and 50, bring two 5s.",
@@ -211,7 +212,7 @@ const templates: Generator[] = [
       ])();
       const factors = Array.from({ length: k }, (_, i) => n - i);
       const item = number(prompt, value, {
-        explanation: `Fill the places in order: ${factors.join(" × ")} = ${value}, which is ${n}!/${n - k}!.`,
+        explanation: `Fill the places in order: ${factors.join(" × ")} = ${commas(value)}, which is ${n}!/${n - k}!.`,
         hints: ["How many choices are there for the first place? And for the second, once the first is filled?"],
         check: `len(list(${PERMS}(range(${n}), ${k})))`,
       });
@@ -242,7 +243,7 @@ const templates: Generator[] = [
       const distinct = new Set(w).size;
       const prompt = rng.pick([
         `In how many different orders can the letters of ${w} be written?`,
-        `How many different strings can be made by rearranging all the letters of ${w}?`,
+        `How many different strings can be made by rearranging all the letters of ${w}, the word itself included?`,
       ]);
       const item = number(prompt, value, {
         explanation: `${n} letters in ${n}! orders if they were all different, but ${reps
@@ -279,7 +280,7 @@ const templates: Generator[] = [
         `${n} ${scene.who}, ${a} and ${b} among them, ${scene.row}. ${a} and ${b} must not be next to each other. In how many orders can the ${n} ${scene.row.startsWith("sit") ? "sit" : "go"}?`,
         value,
         {
-          explanation: `Count the opposite and take it away. All orders: ${n}! = ${factorial(n)}. With ${a} and ${b} together, as one block in either order: 2 × ${n - 1}! = ${2 * factorial(n - 1)}. So ${factorial(n)} − ${2 * factorial(n - 1)} = ${value}.`,
+          explanation: `Count the opposite and take it away. All orders: ${n}! = ${factorial(n)}. With ${a} and ${b} together, as one block in either order: 2 × ${n - 1}! = ${2 * factorial(n - 1)}. So ${factorial(n)} − ${2 * factorial(n - 1)} = ${commas(value)}.`,
           hints: [
             "Is it easier to count the orders where they are together?",
             "Every order has them together or apart.",
@@ -302,10 +303,10 @@ const templates: Generator[] = [
       const value = s * places(n - 1, more);
       const factors = Array.from({ length: more }, (_, i) => n - 1 - i);
       return number(
-        `A committee of ${n}, ${s} of them seniors, chooses a chair, who must be a senior, and then ${rest.length > 1 ? named(rest) : rest[0]} from the other members. No one holds two posts. In how many ways can the posts be filled?`,
+        `A committee of ${n}, ${s} of them seniors, chooses a chair, who must be a senior, and then ${rest.length > 1 ? named(rest) : rest[0]} from the ${n - 1} members left, senior or not. No one holds two posts. In how many ways can the posts be filled?`,
         value,
         {
-          explanation: `Make the choice with the rule first: ${s} seniors can be chair. Then the other post${more > 1 ? "s are" : " is"} filled from the ${n - 1} left, in order: ${factors.join(" × ")}. So ${s} × ${factors.join(" × ")} = ${value}.`,
+          explanation: `Make the choice with the rule first: ${s} seniors can be chair. Then the other post${more > 1 ? "s are" : " is"} filled from the ${n - 1} left, in order: ${factors.join(" × ")}. So ${s} × ${factors.join(" × ")} = ${commas(value)}.`,
           hints: [
             "Which post has a rule on it? Fill that one first.",
             "Once the chair is chosen, how many people are left?",

@@ -337,7 +337,8 @@ def test_each_test_asks_for_inbox():
 
 def test_they_still_check_the_inbox():
     for name, needle in [("test_receive", '"hello"'), ("test_receive_two", "== 2"), ("test_empty", "== 0")]:
-        expect_equal(needle in inspect.getsource(globals()[name]), True, f"{name} still checks {needle}")
+        source = inspect.getsource(globals()[name]).replace(" ", "")
+        expect_equal(needle.replace(" ", "") in source, True, f"{name} still checks {needle}")
 `,
     },
     solution: `import pytest

@@ -84,7 +84,7 @@ export const python8: CapstoneSpec = {
     "py.mutants",
   ],
   minutes: 100,
-  dek: "Test ticket prices at every boundary with one parametrized test, pin down an error and a sum of floats, give every test a fresh ledger with a file and a printout to check, and write a fine to tests written first, then kill the mutant they let through.",
+  dek: "Test ticket prices at every boundary with one parametrized test, pin down an error and a sum of floats, give every test a fresh ledger with a file and a printout to check, and work out a fine from tests written first, then catch the mutant they let through.",
   brief: [
     "This mini-capstone closes Python 8. It asks you to do, unaided, what the module taught: write test functions that pytest finds and runs, read its report, check that code raises the right error and that floats are close enough, write many cases as one parametrized test, chosen at the boundaries where bugs hide, give each test what it needs with fixtures, tmp_path and capsys among them, write code to tests written first, and judge tests by the planted bugs they catch.",
     "There are four parts:",
@@ -92,7 +92,7 @@ export const python8: CapstoneSpec = {
       "1. **Ticket prices.** One parametrized test, with cases at every boundary, that catches each wrong version of a price list.",
       "2. **Splitting a bill.** A test that an error is raised, with its message, and a test of a sum of floats that exact equality gets wrong.",
       "3. **A fresh ledger.** A fixture that gives every test a ledger of its own, and tests that save it to a file and read what it prints.",
-      "4. **Tests first.** A fine worked out to tests that were written before it, and a test of your own that kills a mutant they let through.",
+      "4. **Tests first.** A fine worked out from tests that were written before it, and a test of your own that catches a mutant they let through.",
     ].join("\n"),
     "Set aside about an hour and forty minutes. Your files save as you write, so you can leave and come back. Each part is a test file: **Run tests** runs it with pytest, shows pytest's report, and then checks your tests the way the part describes, by running them on versions of the code with a bug planted in each. A good test passes on the right code and fails on a wrong one. Keep the names the part gives you, as the checks look for them.",
     "**How it is marked.** When you submit, every file's checks run once more on the code you submit. A part passes when all its checks pass, and the capstone passes when every part does.",
@@ -352,7 +352,7 @@ def test_report(ledger, capsys):
       id: "fine",
       title: "Tests first",
       prompt: [
-        "A library's fine is 10 rupees for each of the first 7 days a book is late and 20 rupees for each day after that, but never more than 300 rupees in all. The four tests in the file were written first. Write `fee(days_late)` so that they pass.",
+        "A library's fine is 10 rupees for each of the first 7 days a book is late and 20 rupees for each day after that, but never more than 300 rupees in all. The four tests in the file were written first. Write `fee(days_late)` so that they pass. Write the whole rule: **Run tests** also tries your `fee` on days the four tests do not name.",
         "Then, this version passes all four tests, yet it is wrong:",
         "```python\ndef fee(days_late):\n    if days_late > 20:\n        return 300\n    return 10 * min(days_late, 7) + 20 * max(days_late - 7, 0)\n```",
         "Add a test of your own, with a name of your choosing, that passes on your `fee` and fails on this one. Keep the four tests as they are.",

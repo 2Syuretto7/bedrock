@@ -46,7 +46,10 @@ export function OrderMaker() {
         label="Letters"
         options={[3, 4, 5, 6]}
         value={n}
-        onChange={(v) => setN(v)}
+        onChange={(v) => {
+          setN(v);
+          setK((was) => Math.min(was, v));
+        }}
         render={(v) => LETTERS.slice(0, v).join("")}
       />
       <Choice
@@ -67,7 +70,11 @@ export function OrderMaker() {
         ))}
       </ul>
       <p aria-live="polite" className="text-small text-ink-secondary">
-        {`The first place can take any of the ${n} letters, the next any of the ${n - 1} left, and so on, one fewer each time, for ${places} ${places === 1 ? "place" : "places"}: ${factors.join(" × ")} = ${total}. `}
+        {places === 1
+          ? `The one place can take any of the ${n} letters: ${total}. `
+          : places === 2
+            ? `The first place can take any of the ${n} letters and the second any of the ${n - 1} left: ${factors.join(" × ")} = ${total}. `
+            : `The first place can take any of the ${n} letters, the next any of the ${n - 1} left, and so on, one fewer each time, for ${places} places: ${factors.join(" × ")} = ${total}. `}
         {total > SHOWN
           ? `The list shows the first ${SHOWN} in dictionary order; ${total - SHOWN} more follow.`
           : `The list shows all ${total}.`}

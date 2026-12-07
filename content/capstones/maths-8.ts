@@ -7,7 +7,7 @@ import type { CapstoneSpec } from "./types";
 export const maths8: CapstoneSpec = {
   id: "maths-8",
   kind: "mini",
-  title: "Counted, chosen and chanced, proved",
+  title: "Counting and chance, proved",
   module: "maths-8",
   closes: [
     "count.product-rule",
@@ -22,14 +22,14 @@ export const maths8: CapstoneSpec = {
     "prob.independence",
   ],
   minutes: 100,
-  dek: "Books on a shelf kept together and kept apart, strings of two letters that prove Pascal's rule, four friends who share a month, and a coin with two heads and a game of turns that someone is sure to win.",
+  dek: "Books on a shelf kept together and kept apart, strings of two letters that prove Pascal's rule, the chance that two of four friends share a month, and a coin with two heads and a game of turns that someone is sure to win.",
   brief: [
     "This mini-capstone closes Maths 8. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: count by the product and sum rules and by what is left out, put things in order and choose them with order thrown away, prove facts about Pascal's triangle by counting, find chances by counting equally likely outcomes, add the chances of events that overlap, and reason about what is known, about independent trials and about waiting for a first success.",
     "There are four parts:",
     [
       "1. **Books on a shelf.** Arrangements with some books kept together and some kept apart, and PINs counted by what they leave out.",
       "2. **Strings of two letters.** Strings of As and Bs counted by choosing, Pascal's rule proved from them, and a coefficient from the binomial theorem.",
-      "3. **Shared months and overlaps.** The chance that four friends share a month, multiples that overlap, and a lower bound for the chance of both.",
+      "3. **Shared months and overlaps.** The chance that two of four friends share a month, multiples that overlap, and a lower bound for the chance of both.",
       "4. **Coins and turns.** A coin judged by its tosses, a game of turns that one player is more likely to win, and a proof that the game ends.",
     ].join("\n"),
     "Set aside about an hour and forty minutes. It need not be one sitting: your answers save as you write, so you can leave and come back. You may use a calculator for arithmetic, but every count and every chance must come with its reason.",
@@ -61,18 +61,18 @@ export const maths8: CapstoneSpec = {
           },
           {
             criterion: "conclusion",
-            guide: "States the four answers: 40320, 2880, 14400 and 4960.",
+            guide: "States the four answers: 40,320, 2880, 14,400 and 4960.",
           },
         ],
       },
       solution: [
-        "All eight books are different, so they stand in $8! = 40320$ orders.",
+        "All eight books are different, so they stand in $8! = 40\\,320$ orders.",
         "Tie the five maths books into one block. The block and the three science books are 4 things, in $4! = 24$ orders, and inside the block the maths books can stand in $5! = 120$ orders whatever the outside order. By the product rule, $24 \\times 120 = 2880$ orders keep the maths books together.",
-        "For the science books apart, first put the maths books in order, in $5! = 120$ ways. That leaves 6 gaps, one before each maths book and one at the end. No two science books are next to each other exactly when they stand in three different gaps, and placing them one at a time gives $6 \\times 5 \\times 4 = 120$ ways. So there are $120 \\times 120 = 14400$ such orders.",
-        "There are $10^4 = 10000$ PINs in all. A PIN with all four digits different has $10 \\times 9 \\times 8 \\times 7 = 5040$ choices, one fewer digit each time. Every PIN has all its digits different or has one repeated, never both, so by the sum rule $10000 - 5040 = 4960$ PINs repeat a digit.",
+        "For the science books apart, first put the maths books in order, in $5! = 120$ ways. That leaves 6 gaps, one before each maths book and one at the end. No two science books are next to each other exactly when they stand in three different gaps, and placing them one at a time gives $6 \\times 5 \\times 4 = 120$ ways. So there are $120 \\times 120 = 14\\,400$ such orders.",
+        "There are $10^4 = 10\\,000$ PINs in all. A PIN with all four digits different has $10 \\times 9 \\times 8 \\times 7 = 5040$ choices, one fewer digit each time. Every PIN has all its digits different or has one repeated, never both, so by the sum rule $10\\,000 - 5040 = 4960$ PINs repeat a digit.",
       ].join("\n"),
       alternatives: [
-        "For the science books apart: choose 3 of the 6 gaps in $\\binom{6}{3} = 20$ ways and order the science books in them in $3! = 6$ ways, giving $5! \\times 20 \\times 6 = 14400$.",
+        "For the science books apart: choose 3 of the 6 gaps in $\\binom{6}{3} = 20$ ways and order the science books in them in $3! = 6$ ways, giving $5! \\times 20 \\times 6 = 14\\,400$.",
       ],
       anchors: [
         {
@@ -238,8 +238,8 @@ export const maths8: CapstoneSpec = {
         ],
       },
       solution: [
-        "Count the lists in which all four months are different: the first friend has 12 choices, the next 11, then 10, then 9, so $12 \\times 11 \\times 10 \\times 9 = 11880$ lists. There are $12^4 = 20736$ lists in all, all equally likely.",
-        "So $P(\\text{all different}) = \\frac{11880}{20736} = \\frac{55}{96}$, and since some month is shared exactly when the months are not all different, $P(\\text{shared}) = 1 - \\frac{55}{96} = \\frac{41}{96}$.",
+        "Count the lists in which all four months are different: the first friend has 12 choices, the next 11, then 10, then 9, so $12 \\times 11 \\times 10 \\times 9 = 11\\,880$ lists. There are $12^4 = 20\\,736$ lists in all, all equally likely.",
+        "So $P(\\text{all different}) = \\frac{11\\,880}{20\\,736} = \\frac{55}{96}$, and since some month is shared exactly when the months are not all different, $P(\\text{shared}) = 1 - \\frac{55}{96} = \\frac{41}{96}$.",
         "From 1 to 100 there are 25 multiples of 4 and 16 multiples of 6. A number divisible by both 4 and 6 is divisible by their lowest common multiple, 12, and there are 8 multiples of 12. By the rule for either or both, the probability is $\\frac{25 + 16 - 8}{100} = \\frac{33}{100}$.",
         "For any events, $P(A \\text{ or } B) = P(A) + P(B) - P(A \\text{ and } B)$, and $P(A \\text{ or } B) \\le 1$ as no probability is more than 1. So $P(A) + P(B) - P(A \\text{ and } B) \\le 1$, which rearranges to $P(A \\text{ and } B) \\ge P(A) + P(B) - 1$.",
       ].join("\n"),
@@ -352,7 +352,7 @@ export const maths8: CapstoneSpec = {
           answer: [
             "Two heads: 1/2 × 1 + 1/2 × 1/4 = 5/8, and the two-headed coin's share is (1/2)/(5/8) = 4/5.",
             "Each round both miss with (2/3)(5/6) = 5/9, as the throws are independent, so Asha wins on her nth throw with (5/9)^(n − 1)/3.",
-            "Summing the geometric series, ratio 5/9: (1/3)/(4/9) = 3/4.",
+            "The series is geometric with ratio 5/9 < 1, so it has a sum: (1/3)/(4/9) = 3/4.",
             "No winner after n rounds has chance (5/9)^n, which tends to 0, so the game ends with probability 1.",
           ].join("\n"),
           scores: { definitions: 2, strategy: 2, justified: 2, conclusion: 2 },

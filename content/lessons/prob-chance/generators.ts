@@ -2,7 +2,7 @@ import "server-only";
 import { mistakes } from "@/content/algebra";
 import { expression, number, quick, short } from "@/content/make";
 import { countDice, diceEvent, pyDice } from "@/content/dice";
-import { plainFraction, texFraction } from "@/content/shared";
+import { plainFraction, texFraction, commas } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 import type { Rng } from "@/engine/review/random";
 
@@ -32,6 +32,13 @@ function chances(rng: Rng): [number, number, number] {
 /** Chances in hundredths, written as decimals. */
 const dec = (hundredths: number) => String(hundredths / 100);
 
+/** A power as superscript digits. */
+const sup = (n: number) => [...String(n)].map((d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(d)]).join("");
+
+/** Wrong answers that are still chances: fractions strictly between 0 and 1. */
+const proper = (pairs: [number, number][]) =>
+  pairs.filter(([p, q]) => p > 0 && p < q).map(([p, q]) => texFraction(p, q));
+
 const templates: Generator[] = [
   // Equally likely outcomes.
   quick({
@@ -56,13 +63,13 @@ const templates: Generator[] = [
         ...item,
         wrong: mistakes(
           texFraction(n, 36),
-          [
-            texFraction(n, 36 - n),
-            texFraction(36 - n, 36),
-            texFraction(n + 1, 36),
-            texFraction(n, 18),
-            ...(e.words.includes("total") ? [texFraction(1, 11)] : []),
-          ].filter((w) => w.includes("frac")),
+          proper([
+            [n, 36 - n],
+            [36 - n, 36],
+            [n + 1, 36],
+            [n, 18],
+            ...(e.words.includes("total") ? ([[1, 11]] as [number, number][]) : []),
+          ]),
         ),
       };
     },
@@ -86,7 +93,7 @@ const templates: Generator[] = [
         `A bag holds ${bag} counters. One is taken out at random. What is the probability that it is ${not ? "not " : ""}${COLOURS[i]}? ${AS_FRACTION}`,
         texFraction(n, total),
         {
-          explanation: `Each of the ${total} counters is equally likely, and ${n} of them are ${not ? "not " : ""}${COLOURS[i]}: ${n}/${total}${plainFraction(n, total) === `${n}/${total}` ? "" : ` = ${plainFraction(n, total)}`}.`,
+          explanation: `Each of the ${commas(total)} counters is equally likely, and ${n} of them are ${not ? "not " : ""}${COLOURS[i]}: ${n}/${commas(total)}${plainFraction(n, total) === `${n}/${commas(total)}` ? "" : ` = ${plainFraction(n, total)}`}.`,
           hints: ["How many counters are there in all?"],
           check: `${F}(len([c for c in ${letters} if c ${not ? "!=" : "=="} '${COLOURS[i][0]}']), ${total})`,
           form: "number",
@@ -94,13 +101,16 @@ const templates: Generator[] = [
       );
       return {
         ...item,
-        wrong: mistakes(texFraction(n, total), [
-          texFraction(n, total - n),
-          texFraction(total - n, total),
-          texFraction(1, 3),
-          texFraction(not ? 2 : 1, 3),
-          texFraction(n + 1, total),
-        ]),
+        wrong: mistakes(
+          texFraction(n, total),
+          proper([
+            [n, total - n],
+            [total - n, total],
+            [1, 3],
+            [not ? 2 : 1, 3],
+            [n + 1, total],
+          ]),
+        ),
       };
     },
   }),
@@ -168,7 +178,7 @@ const templates: Generator[] = [
           ["a 1 or a 2", 4, "any(x <= 2 for x in t)"],
           ["a number greater than 3", 3, "any(x > 3 for x in t)"],
           ["a number greater than 4", 4, "any(x > 4 for x in t)"],
-          ["a square number, 1 or 4", 4, "any(x in (1, 4) for x in t)"],
+          ["a 1 or a 4", 4, "any(x in (1, 4) for x in t)"],
         ] as const);
         [sides, miss, faces, hit] = [6, misses, "range(1, 7)", test];
         what = `A fair die is thrown ${k} times. What is the probability of ${words} at least once?`;
@@ -176,7 +186,7 @@ const templates: Generator[] = [
       const all = sides ** k;
       const none = miss ** k;
       return expression(`${what} ${AS_FRACTION}`, texFraction(all - none, all), {
-        explanation: `There are ${sides}^${k} = ${all} equally likely results, and ${miss}^${k} = ${none} of them have none. So 1 − ${none}/${all} = ${plainFraction(all - none, all)}.`,
+        explanation: `There are ${sides}${sup(k)} = ${commas(all)} equally likely results, and ${miss}${sup(k)} = ${commas(none)} of them have none. So 1 − ${commas(none)}/${commas(all)} = ${plainFraction(all - none, all)}.`,
         hints: ["Count the results with none at all.", "Not none means at least one."],
         check: `${F}(len([t for t in ${PRODUCT}(${faces}, repeat=${k}) if ${hit}]), ${all})`,
         form: "number",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { LEAP_MUTANTS, LEAP_YEARS, leapLines, leapReport, type LeapMutant, type LeapYear } from "@/lib/viz/testing";
 import { Choice, CodeLines, Label, Readout, Reading, Toggle } from "./controls";
 
@@ -23,6 +23,7 @@ const NAMES: Record<LeapMutant, string> = {
  */
 export function MutantTable() {
   const [mutant, setMutant] = useState<LeapMutant>("no-century");
+  const id = useId();
   const [years, setYears] = useState<LeapYear[]>([2024, 2023]);
   const report = leapReport(mutant, years);
   const killed = MUTANTS.filter((m) => leapReport(m, years).failing.length > 0);
@@ -40,8 +41,8 @@ export function MutantTable() {
     <div className="flex flex-col gap-4">
       <Choice label="Mutant" options={MUTANTS} value={mutant} onChange={setMutant} render={(m) => NAMES[m]} />
       <div className="flex min-w-0 flex-col gap-2">
-        <Label>Years in the table</Label>
-        <div className="flex flex-wrap gap-1">
+        <Label id={`${id}-years`}>Years in the table</Label>
+        <div role="group" aria-labelledby={`${id}-years`} className="flex flex-wrap gap-1">
           {LEAP_YEARS.map((y) => (
             <Toggle key={y} on={years.includes(y)} onClick={() => toggle(y)}>
               {String(y)}

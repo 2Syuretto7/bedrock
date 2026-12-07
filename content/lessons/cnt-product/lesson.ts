@@ -18,7 +18,15 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["ex.laws", "num.place-value"],
-  revisits: ["num.binary", "num.bit-patterns", "num.hex", "num.divisibility", "ex.zero-negative", "seq.geometric-sum"],
+  revisits: [
+    "num.binary",
+    "num.bit-patterns",
+    "num.hex",
+    "num.divisibility",
+    "num.prime-factorisation",
+    "ex.zero-negative",
+    "seq.geometric-sum",
+  ],
   links: [
     {
       type: "applies",

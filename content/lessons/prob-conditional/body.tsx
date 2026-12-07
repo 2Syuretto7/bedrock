@@ -116,11 +116,16 @@ export default function Body() {
       </Gap>
       <Slot id="cd-independent" />
       <Check>
-        <p>A coin is flipped and a die rolled at the same time. What is the chance of a tail with a number below 3?</p>
+        <p>
+          Two fair dice are thrown. Are the events &ldquo;the first die shows an even number&rdquo; and &ldquo;the total
+          is 7&rdquo; independent?
+        </p>
         <Answer>
           <p>
-            Nothing about the coin affects the die, so the two chances multiply:{" "}
-            <Tex>{"\\frac{1}{2} \\times \\frac{2}{6} = \\frac{1}{6}"}</Tex>.
+            Yes. The first is <Tex>{"\\frac{1}{2}"}</Tex> and the second <Tex>{"\\frac{6}{36} = \\frac{1}{6}"}</Tex>.
+            Both happen in 3 of the 36 throws, (2, 5), (4, 3) and (6, 1), and{" "}
+            <Tex>{"\\frac{3}{36} = \\frac{1}{12} = \\frac{1}{2} \\times \\frac{1}{6}"}</Tex>. Whatever the first die
+            shows, exactly one face of the second makes the total 7, so knowing the first changes nothing.
           </p>
         </Answer>
       </Check>

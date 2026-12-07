@@ -60,6 +60,14 @@ export default function Body() {
           to put nothing in order.
         </p>
       </Principle>
+      <Example name="Zeros at the end of 200!">
+        <p>
+          Every zero at the end of a number is a factor <Tex>{"10 = 2 \\times 5"}</Tex>. In <Tex>{"200!"}</Tex> the even
+          numbers bring far more 2s than the multiples of 5 bring 5s, so the 5s decide. Of the numbers 1 to 200, 40 are
+          multiples of 5; 8 of those are multiples of 25 and bring a second 5, and 1, which is 125, brings a third. So{" "}
+          <Tex>{"200!"}</Tex> ends in <Tex>{"40 + 8 + 1 = 49"}</Tex> zeros.
+        </p>
+      </Example>
       <Slot id="ca-factorial" />
 
       <h2 className="text-h4">Filling some of the places</h2>
@@ -124,7 +132,7 @@ export default function Body() {
       </Example>
       <Slot id="ca-alike" />
       <Check>
-        <p>Count the words, sense or nonsense, that use each letter of BANANA exactly once.</p>
+        <p>Write the six letters of BANANA in a row, in any order. How many different rows can you get?</p>
         <Answer>
           <p>
             Six letters with three As and two Ns: <Tex>{"\\dfrac{6!}{3!\\,2!} = \\dfrac{720}{12} = 60"}</Tex>.
@@ -142,9 +150,10 @@ export default function Body() {
           numbers of Pascal&rsquo;s triangle, next.
         </p>
         <p>
-          <strong className="font-medium">Order in a model.</strong> Attention, the heart of a transformer, treats its
-          input as a set: shuffle the tokens and, without a signal of position, it cannot tell which of the{" "}
-          <Tex>{"n!"}</Tex> orders it was given. That is why models add a position encoding to every token.
+          <strong className="font-medium">Order in a model.</strong> Attention, the heart of a transformer, has no sense
+          of order of its own: shuffle the tokens, and without a signal of position each token&rsquo;s result is just
+          what it was, moved along with it, so the model cannot tell which of the <Tex>{"n!"}</Tex> orders it was given.
+          That is why models add the position of each token to what attention sees.
         </p>
       </Next>
     </>

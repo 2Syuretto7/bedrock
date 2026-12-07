@@ -67,15 +67,15 @@ export default function Body() {
           <Tex>{"n - k"}</Tex> only swaps the two factorials underneath.
         </p>
       </Principle>
-      <Slot id="cc-choose" />
       <Gap>
         <p>
           Before counting, ask whether swapping two of the chosen gives something different. A president and a secretary
-          from ten is <Tex>{"10 \\times 9 = 90"}</Tex>, as Asha president with Bilal secretary is not Bilal president
-          with Asha secretary. Two delegates from ten is <Tex>{"\\binom{10}{2} = 45"}</Tex>, as Asha and Bilal are the
+          from nine is <Tex>{"9 \\times 8 = 72"}</Tex>, as Asha president with Bilal secretary is not Bilal president
+          with Asha secretary. Two delegates from nine is <Tex>{"\\binom{9}{2} = 36"}</Tex>, as Asha and Bilal are the
           same pair either way round.
         </p>
       </Gap>
+      <Slot id="cc-choose" />
       <Example name="Mixed teams">
         <p>
           A team of two from five women and three from six men is two choices in a row, one from each group, so the
@@ -85,6 +85,15 @@ export default function Body() {
         </p>
       </Example>
       <Slot id="cc-team" />
+      <Check>
+        <p>Six points sit on a circle. How many triangles have three of them as corners?</p>
+        <Answer>
+          <p>
+            A triangle is a choice of three corners, and the order they are picked in does not matter:{" "}
+            <Tex>{"\\binom{6}{3} = \\frac{6 \\times 5 \\times 4}{3!} = 20"}</Tex>.
+          </p>
+        </Answer>
+      </Check>
 
       <h2 className="text-h4">Pascal&rsquo;s triangle</h2>
       <p>
@@ -143,15 +152,8 @@ export default function Body() {
         </p>
       </Example>
       <Slot id="cc-binomial" />
-      <Check>
-        <p>Six points sit on a circle. How many triangles have three of them as corners?</p>
-        <Answer>
-          <p>
-            A triangle is a choice of three corners, and the order they are picked in does not matter:{" "}
-            <Tex>{"\\binom{6}{3} = \\frac{6 \\times 5 \\times 4}{3!} = 20"}</Tex>.
-          </p>
-        </Answer>
-      </Check>
+
+      <h2 className="text-h4">Prove it</h2>
       <Slot id="cc-prove" />
 
       <Next>

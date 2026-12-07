@@ -162,13 +162,14 @@ def test_greet(capsys):
       <Slot id="fx-capsys" />
       <Check>
         <p>
-          Two tests each name <Code>tmp_path</Code>, and each writes a file called <Code>notes.txt</Code> into it, with
-          different text. Does the second test find the first one&rsquo;s text in its file?
+          One test writes a file called <Code>notes.txt</Code> into its <Code>tmp_path</Code>. A second test also names{" "}
+          <Code>tmp_path</Code>, and its first line is <Code>(tmp_path / "notes.txt").read_text()</Code>. What happens
+          when the second test runs?
         </p>
         <Answer>
           <p>
-            No. Each test gets an empty folder of its own, so the two files are different files that happen to share a
-            name.
+            It fails with <Code>FileNotFoundError</Code>. Each test gets a new, empty folder of its own, so the first
+            test&rsquo;s file is in a different folder, and the second test&rsquo;s holds nothing yet.
           </p>
         </Answer>
       </Check>
