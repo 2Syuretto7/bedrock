@@ -90,6 +90,7 @@ import PyShell from "./py-shell/body";
 import PyPipes from "./py-pipes/body";
 import PyCli from "./py-cli/body";
 import PyGit from "./py-git/body";
+import PyBranches from "./py-branches/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -179,4 +180,5 @@ export const BODIES: Record<string, ComponentType> = {
   "py-pipes": PyPipes,
   "py-cli": PyCli,
   "py-git": PyGit,
+  "py-branches": PyBranches,
 };

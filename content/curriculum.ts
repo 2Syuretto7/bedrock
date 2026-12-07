@@ -84,7 +84,9 @@ PYTHON[7].status = "published";
 PYTHON[7].lessons = ["py-pytest", "py-raises", "py-parametrize", "py-fixtures", "py-tdd"];
 PYTHON[7].summary =
   "Tests as functions that pytest finds and runs, reading its report, testing errors with pytest.raises and floats with pytest.approx, one test for many cases with parametrize, fixtures with tmp_path and capsys, and writing tests first, then checking they catch bugs.";
-PYTHON[8].lessons = ["py-shell", "py-pipes", "py-cli", "py-git"];
+PYTHON[8].lessons = ["py-shell", "py-pipes", "py-cli", "py-git", "py-branches"];
+PYTHON[8].summary =
+  "Working at a terminal with paths, files and folders, standard output, standard error and the exit status, pipelines of filters, programs that read their command line with sys.argv and argparse, Git's commits and the hashes it names everything by, and branches and merging.";
 
 const MATHS: Module[] = modules(
   "Maths",
@@ -485,6 +487,7 @@ export const SEQUENCE: string[] = [
   "py-pipes",
   "py-cli",
   "py-git",
+  "py-branches",
 ];
 
 /**

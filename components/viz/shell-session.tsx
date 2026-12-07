@@ -72,10 +72,10 @@ export function ShellSession() {
             className="dark min-h-12 overflow-x-auto border border-hairline bg-code-bg px-4 py-3 font-mono text-log text-code-ink"
           >
             {folder.map((line) => (
-              <div key={line.path} className={line.here ? "bg-active-fill text-active-ink" : ""}>
+              <span key={line.path} className={`block ${line.here ? "bg-active-fill text-active-ink" : ""}`}>
                 {line.text}
                 {line.here ? "   ← you are here" : ""}
-              </div>
+              </span>
             ))}
           </pre>
         </div>

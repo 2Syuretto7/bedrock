@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { blobId, commitId, GIT_SESSIONS, runGitSession, sha1, treeId } from "@/lib/viz/git";
+import { BRANCH_SESSIONS, blobId, commitId, GIT_SESSIONS, runGitSession, sha1, treeId } from "@/lib/viz/git";
 import { hasGit, runShell } from "./support/shell";
 
 /**
@@ -63,6 +63,47 @@ describe("the Git sessions", () => {
           where,
         ).toBe(index);
         expect(step.log.map((c) => `${c.id} ${c.message}\n`).join(""), where).toBe(log);
+      }
+    });
+  }
+});
+
+const REFS = "@@refs@@";
+const ALL = "@@all@@";
+
+describe("the branch sessions", () => {
+  for (const [name, commands] of Object.entries(BRANCH_SESSIONS)) {
+    it(`"${name}" prints, branches and merges as Git does, a line at a time`, () => {
+      const script = commands
+        .map((command) =>
+          [
+            `printf '%s\\n' '${STEP}'`,
+            command,
+            `printf '%s\\n' '${INDEX}'`,
+            "git ls-files -s",
+            `printf '%s\\n' '${REFS}'`,
+            "git symbolic-ref --short HEAD",
+            "git for-each-ref --format='%(refname:short) %(objectname)' refs/heads",
+            `printf '%s\\n' '${ALL}'`,
+            "git rev-list --all --parents 2> /dev/null | sort",
+          ].join("\n"),
+        )
+        .join("\n");
+      const { stdout, stderr } = runShell(script);
+      expect(stderr, script).toBe("");
+      const real = stdout.split(`${STEP}\n`).slice(1);
+      const steps = runGitSession(commands);
+      expect(real.length).toBe(steps.length);
+      for (const [i, step] of steps.entries()) {
+        const [printed, rest] = real[i].split(`${INDEX}\n`);
+        const [index, more] = rest.split(`${REFS}\n`);
+        const [refs, all] = more.split(`${ALL}\n`);
+        const where = `${name}: ${step.command}`;
+        expect(step.printed, where).toBe(printed);
+        expect(step.index.map(([file, text]) => `100644 ${blobId(text)} 0\t${file}\n`).join(""), where).toBe(index);
+        expect(`${step.current}\n${step.branches.map(([b, id]) => `${b} ${id}\n`).join("")}`, where).toBe(refs);
+        const lines = step.commits.map((c) => [c.id, ...c.parents].join(" ")).sort();
+        expect(lines.map((l) => `${l}\n`).join(""), where).toBe(all);
       }
     });
   }

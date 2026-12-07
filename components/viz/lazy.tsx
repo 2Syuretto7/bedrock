@@ -19,6 +19,7 @@ export const ArgumentMatcher = dynamic(() => import("./argument-matcher").then((
 export const ArgvSplit = dynamic(() => import("./argv-split").then((m) => m.ArgvSplit));
 export const BalanceSolver = dynamic(() => import("./balance-solver").then((m) => m.BalanceSolver));
 export const BitToggles = dynamic(() => import("./bit-toggles").then((m) => m.BitToggles));
+export const BranchGraph = dynamic(() => import("./branch-graph").then((m) => m.BranchGraph));
 export const BranchPicker = dynamic(() => import("./branch-picker").then((m) => m.BranchPicker));
 export const BreakContinue = dynamic(() => import("./break-continue").then((m) => m.BreakContinue));
 export const CallMaker = dynamic(() => import("./call-maker").then((m) => m.CallMaker));

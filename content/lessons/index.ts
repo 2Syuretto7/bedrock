@@ -91,6 +91,7 @@ import { lesson as pyShell } from "./py-shell/lesson";
 import { lesson as pyPipes } from "./py-pipes/lesson";
 import { lesson as pyCli } from "./py-cli/lesson";
 import { lesson as pyGit } from "./py-git/lesson";
+import { lesson as pyBranches } from "./py-branches/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -179,6 +180,7 @@ const ALL: LessonSpec[] = [
   pyPipes,
   pyCli,
   pyGit,
+  pyBranches,
   meanOfAList,
 ];
 
