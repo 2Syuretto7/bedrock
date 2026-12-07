@@ -100,11 +100,6 @@ const MATHS: Module[] = modules(
     "Geometry and trigonometry",
     "Sequences and series",
     "Counting and chance",
-    // When Maths 9 is written, bring over Axiom's logic tools with it, which
-    // Bedrock does not have yet: truth tables, the validity check and the
-    // Fitch-style proof checker (Axiom's lib/assess/logic/, with their
-    // truth-table, validity and proof-editor inputs), and its argument and
-    // objection kinds of written answer, each with its rubric.
     "Logic and first proofs",
   ],
   {
@@ -155,6 +150,8 @@ MATHS[7].lessons = ["cnt-product", "cnt-arrange", "cnt-choose", "prob-chance", "
 MATHS[7].summary =
   "The product and sum rules and counting what is left out, arrangements with factorials and permutations, choosing with combinations and Pascal's triangle through to the binomial theorem, probability with equally likely outcomes and the rule for either or both, and conditional probability, independence and waiting for a first success.";
 MATHS[8].lessons = ["log-statements", "log-conditionals", "log-validity", "log-deduction", "log-proofs"];
+MATHS[8].summary =
+  "Statements joined by not, and, or, if and if and only if, with their truth tables, the converse and the contrapositive and the laws of equivalence, valid arguments and the forms that are and are not, Fitch-style proofs with subproofs, every and some with their negations and their order, and proofs in words: direct, through the contrapositive, by contradiction and by cases.";
 
 const MATHEMATICS: Module[] = modules(
   "Mathematics",
@@ -486,14 +483,14 @@ export const SEQUENCE: string[] = [
   "py-tdd",
   "prob-conditional",
   "py-shell",
-  "py-pipes",
-  "py-cli",
-  "py-git",
-  "py-branches",
   "log-statements",
+  "py-pipes",
   "log-conditionals",
+  "py-cli",
   "log-validity",
+  "py-git",
   "log-deduction",
+  "py-branches",
   "log-proofs",
 ];
 

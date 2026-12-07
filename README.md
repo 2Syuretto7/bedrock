@@ -76,15 +76,12 @@ Chrome.
 - A module is `draft` until it is written and reviewed. Drafts are open in previews, development and
   tests; production opens published modules only. `BEDROCK_CONTENT=all` opens drafts anywhere (CI's
   build sets it), and `BEDROCK_CONTENT=published` shows exactly what production shows.
-- Published: Python 1 to 8 (first programs, values and types, conditions and loops, functions,
-  lists, dictionaries and strings, files and errors, tracing and debugging, testing with pytest) and Maths 1 to 8
-  (arithmetic and number sense, fractions, ratios and percentages, algebra, functions and graphs, exponents and
-  logarithms, geometry and trigonometry, sequences and series, counting and chance), 82 lessons with 2,400 question
-  templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's first sample, is a
-  draft.
-- When Maths 9, "Logic and first proofs", is written, Axiom's logic tools come with it: truth
-  tables, the validity check, the Fitch-style proof checker, and its argument and objection kinds of
-  written answer. The note is in `content/curriculum.ts`.
+- Published: Python 1 to 9 (first programs, values and types, conditions and loops, functions,
+  lists, dictionaries and strings, files and errors, tracing and debugging, testing with pytest, the command line and
+  Git) and Maths 1 to 9 (arithmetic and number sense, fractions, ratios and percentages, algebra, functions and
+  graphs, exponents and logarithms, geometry and trigonometry, sequences and series, counting and chance, logic and
+  first proofs), 92 lessons with 2,600 question templates between them, and a mini-capstone closing each module.
+  Mean of a list, the workbench's first sample, is a draft.
 
 ## Answers and checking
 
@@ -108,14 +105,24 @@ Chrome.
   console shows pytest's report. A question on tests is marked by its own tests, which call `run_pytest()` to run
   the learner's tests, on the right code and with a bug put in place, to see whether they catch it
   (`runners/python/harness.ts`, `pytestCatches` in `content/make.ts`).
-- Every question is checked against real Python in `tests/unit/bank.test.ts`, and every generator
-  is shown to vary. `BANK_LESSON=<id>` checks one lesson while writing it.
+- A logic question is one of Axiom's, brought over with Maths 9 (`engine/assess/logic/`): a truth
+  table's column filled in row by row, an argument judged valid or shown invalid by a row, or a
+  Fitch-style proof written line by line in the proof editor and checked rule by rule, so any correct
+  proof is right. Each is marked on the server, and `tests/unit/logic.test.ts` checks the checkers.
+- A question on the command line may show a terminal session, checked by running it in real bash
+  and Git (`shell()` in `content/make.ts`), or a program run with a command line, which sets
+  `sys.argv`.
+- Every question is checked against real Python in `tests/unit/bank.test.ts`, the logic ones with
+  Python's itertools, and every generator is shown to vary. `BANK_LESSON=<id>` checks one lesson while writing it.
 
 ## Written answers
 
 - A proof is graded against its rubric, as in Axiom (`engine/assess/rubric.ts`,
   `lib/assess/grade.ts`): two to six criteria from `CRITERIA`, each scored 0 to 2 with a guide for
   this question, a reference proof, and three to five anchored answers the grader never sees.
+- An argument to set out and an objection to raise are written answers too, as in Axiom, each
+  graded against its own criteria: premises explicit, hidden premises, a valid form and a charitable
+  reading for an argument, and a specific target and a reply that meets it for an objection.
 - Claude Opus 5.5 scores each criterion and names the first failing line; the mark and the verdict
   are worked out in code. An unsure or borderline grade gets a second, independent grading, and when
   the two disagree the learner sees the lower, flagged. "I think this is right" asks once per
@@ -230,7 +237,9 @@ more raises a cap there and says why.
   the questions on its idea. A lesson's body imports it from `components/viz/lazy.tsx`, which loads
   each visual on its own, so a lesson's page downloads its own visual and no other lesson's. Visuals share the controls in `components/viz/controls.tsx`, work from
   the keyboard, fit 375 px and say in words what they show. Whatever Python a visual shows is worked
-  out in `lib/viz/` and checked against real Python (`tests/unit/viz.test.ts`).
+  out in `lib/viz/` and checked against real Python (`tests/unit/viz.test.ts`); what a terminal,
+  Git or a logic visual shows is checked against real bash, real Git and Python's itertools
+  (`tests/unit/viz-shell.test.ts`, `viz-cli.test.ts`, `viz-git.test.ts`, `viz-logic.test.ts`).
 - Everything is on the top bar, never a sidebar: the wordmark, then Map, Portfolio and Settings,
   and Tutor where there is a tutor. On a phone a Menu drops down from the bar. The bar never moves
   when the page scrolls.
