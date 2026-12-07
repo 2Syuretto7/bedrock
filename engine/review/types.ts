@@ -27,7 +27,7 @@ export type CodeContext = { lang?: "shell"; command?: string };
 
 /** How the content tests check a generated item against a real run of its code. */
 export type ReviewRun =
-  /** The correct option, between its backticks, or the typed word, is what the code prints. */
+  /** The correct option, between its backticks, or the typed word, is what the code prints; or, for a shell session, the key's number. */
   | "stdout"
   /** The correct option, between its backticks, or the typed word, is the error the code stops with. */
   | "error"

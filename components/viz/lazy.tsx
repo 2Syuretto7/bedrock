@@ -74,6 +74,7 @@ export const PairSum = dynamic(() => import("./pair-sum").then((m) => m.PairSum)
 export const ParabolaExplorer = dynamic(() => import("./parabola-explorer").then((m) => m.ParabolaExplorer));
 export const PascalTriangle = dynamic(() => import("./pascal-triangle").then((m) => m.PascalTriangle));
 export const PassGrid = dynamic(() => import("./pass-grid").then((m) => m.PassGrid));
+export const PipeStages = dynamic(() => import("./pipe-stages").then((m) => m.PipeStages));
 export const PolygonFan = dynamic(() => import("./polygon-fan").then((m) => m.PolygonFan));
 export const PowerLadder = dynamic(() => import("./power-ladder").then((m) => m.PowerLadder));
 export const PrimeSieve = dynamic(() => import("./prime-sieve").then((m) => m.PrimeSieve));
@@ -87,6 +88,7 @@ export const RightTriangle = dynamic(() => import("./right-triangle").then((m) =
 export const RootSteps = dynamic(() => import("./root-steps").then((m) => m.RootSteps));
 export const RoundingTools = dynamic(() => import("./rounding-tools").then((m) => m.RoundingTools));
 export const SectorExplorer = dynamic(() => import("./sector-explorer").then((m) => m.SectorExplorer));
+export const ShellSession = dynamic(() => import("./shell-session").then((m) => m.ShellSession));
 export const SigFigs = dynamic(() => import("./sig-figs").then((m) => m.SigFigs));
 export const SigmaSum = dynamic(() => import("./sigma-sum").then((m) => m.SigmaSum));
 export const SquaresOnSides = dynamic(() => import("./squares-on-sides").then((m) => m.SquaresOnSides));

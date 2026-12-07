@@ -449,6 +449,8 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
             const [p, d] = value.json as [number, number];
             const expected = d === 1 ? String(p) : p < 0 ? `-\\frac{${-p}}{${d}}` : `\\frac{${p}}{${d}}`;
             expect(item.key.expected, `${id}: ${item.check}`).toBe(expected);
+          } else if (item.key.kind === "word") {
+            expect(String(value.json), `${id}: ${item.check}`).toBe(item.key.expected);
           }
         },
       });
