@@ -145,7 +145,7 @@ MATHS[6].status = "published";
 MATHS[6].lessons = ["seq-sequences", "seq-arithmetic", "seq-sigma", "seq-geometric", "seq-limits"];
 MATHS[6].summary =
   "Sequences given by a formula for the nth term or by a rule from one term to the next, arithmetic sequences and their sums, sigma notation, geometric sequences and their sums, and what a sequence tends to.";
-MATHS[7].lessons = ["cnt-product"];
+MATHS[7].lessons = ["cnt-product", "cnt-arrange"];
 
 const MATHEMATICS: Module[] = modules(
   "Mathematics",
@@ -472,6 +472,7 @@ export const SEQUENCE: string[] = [
   "py-fixtures",
   "py-tdd",
   "cnt-product",
+  "cnt-arrange",
 ];
 
 /**
