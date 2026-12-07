@@ -32,8 +32,9 @@ need, and Settings already holds their monthly cap.
 | `npm run db:generate`                                   | Write a SQL migration after changing `db/schema.ts`                     |
 | `npm run db:check`                                      | Fail if the schema and the migrations disagree                          |
 
-Run the unit tests with a `python3` of the version Pyodide ships (3.14), as CI does: every question,
-generator and visual is checked against real Python, and error messages change between versions.
+Run the unit tests with a `python3` of the version Pyodide ships (3.14), with the pytest it ships (9.0.2), as CI
+does: every question, generator and visual is checked against real Python, and error messages change between
+versions.
 The end-to-end tests claim Bedrock afresh in a local database and talk to a stand-in for the
 Anthropic API (`tests/support/mock-anthropic.mjs`); set `PW_CHANNEL=chrome` to use an installed
 Chrome.
@@ -75,10 +76,12 @@ Chrome.
 - A module is `draft` until it is written and reviewed. Drafts are open in previews, development and
   tests; production opens published modules only. `BEDROCK_CONTENT=all` opens drafts anywhere (CI's
   build sets it), and `BEDROCK_CONTENT=published` shows exactly what production shows.
-- Published: Python 1 to 7 (first programs, values and types, conditions and loops, functions,
-  lists, dictionaries and strings, files and errors, tracing and debugging) and Maths 1 to 7 (arithmetic and number sense,
-  fractions, ratios and percentages, algebra, functions and graphs, exponents and logarithms,
-  geometry and trigonometry, sequences and series), 72 lessons with 2,153 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's first sample, is a draft.
+- Published: Python 1 to 8 (first programs, values and types, conditions and loops, functions,
+  lists, dictionaries and strings, files and errors, tracing and debugging, testing with pytest) and Maths 1 to 8
+  (arithmetic and number sense, fractions, ratios and percentages, algebra, functions and graphs, exponents and
+  logarithms, geometry and trigonometry, sequences and series, counting and chance), 82 lessons with 2,400 question
+  templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's first sample, is a
+  draft.
 - When Maths 9, "Logic and first proofs", is written, Axiom's logic tools come with it: truth
   tables, the validity check, the Fitch-style proof checker, and its argument and objection kinds of
   written answer. The note is in `content/curriculum.ts`.
@@ -101,6 +104,10 @@ Chrome.
 - A program is marked by its tests, run in the browser by Pyodide: from tablet width up the editor
   beside the lesson turns to the question, and on a phone it opens inside the question. Plots have a
   tab of their own, Stop ends a run, and a run that goes past its time limit is stopped.
+- A file named `test_*.py` runs with pytest, which Pyodide fetches from its CDN the first time one runs, and the
+  console shows pytest's report. A question on tests is marked by its own tests, which call `run_pytest()` to run
+  the learner's tests, on the right code and with a bug put in place, to see whether they catch it
+  (`runners/python/harness.ts`, `pytestCatches` in `content/make.ts`).
 - Every question is checked against real Python in `tests/unit/bank.test.ts`, and every generator
   is shown to vary. `BANK_LESSON=<id>` checks one lesson while writing it.
 
