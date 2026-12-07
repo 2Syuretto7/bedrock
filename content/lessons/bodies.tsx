@@ -95,6 +95,7 @@ import LogStatements from "./log-statements/body";
 import LogConditionals from "./log-conditionals/body";
 import LogValidity from "./log-validity/body";
 import LogDeduction from "./log-deduction/body";
+import LogProofs from "./log-proofs/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -189,4 +190,5 @@ export const BODIES: Record<string, ComponentType> = {
   "log-conditionals": LogConditionals,
   "log-validity": LogValidity,
   "log-deduction": LogDeduction,
+  "log-proofs": LogProofs,
 };

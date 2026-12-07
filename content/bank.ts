@@ -189,6 +189,8 @@ import { questions as logValidityQuestions } from "./lessons/log-validity/questi
 import { generators as logValidityGenerators } from "./lessons/log-validity/generators";
 import { questions as logDeductionQuestions } from "./lessons/log-deduction/questions";
 import { generators as logDeductionGenerators } from "./lessons/log-deduction/generators";
+import { questions as logProofsQuestions } from "./lessons/log-proofs/questions";
+import { generators as logProofsGenerators } from "./lessons/log-proofs/generators";
 
 /** Each lesson's bank, by lesson id, written questions first. */
 export const BANKS: Record<string, BankTemplate[]> = {
@@ -284,6 +286,7 @@ export const BANKS: Record<string, BankTemplate[]> = {
   "log-conditionals": [...logConditionalsQuestions, ...logConditionalsGenerators],
   "log-validity": [...logValidityQuestions, ...logValidityGenerators],
   "log-deduction": [...logDeductionQuestions, ...logDeductionGenerators],
+  "log-proofs": [...logProofsQuestions, ...logProofsGenerators],
 };
 
 export const BANK: BankTemplate[] = Object.values(BANKS).flat();
