@@ -118,10 +118,12 @@ export const columnCheck = (names: string[], sentence: string) =>
 /** Fills a shape's A, B and C with letters, each perhaps negated: "(A | B) -> C" may become "(P | ~Q) -> R". */
 export function fill(rng: Rng, shape: string, names: string[], negate = 0.3): string {
   const pool = rng.shuffle([...names]);
-  return shape.replace(/[ABC]/g, (slot) => {
-    const name = pool["ABC".indexOf(slot) % pool.length];
-    return rng.next() < negate ? `~${name}` : name;
-  });
+  return shape
+    .replace(/[ABC]/g, (slot) => {
+      const name = pool["ABC".indexOf(slot) % pool.length];
+      return rng.next() < negate ? `~${name}` : name;
+    })
+    .replace(/~~/g, "");
 }
 
 /** Shapes of sentences with two connectives, over two or three letters. */
@@ -256,3 +258,33 @@ export const negate = (literal: string) => (literal.startsWith("~") ? literal.sl
 
 /** Whole-number divisibility, for questions on conditionals about numbers. */
 export const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+
+/** The Python for "every premise is true", as a function of the letters' values. */
+const premisesPy = (premises: string[]) => premises.map(pyOf).join(" and ") || "True";
+
+/**
+ * A Python check for "which of these follows from the premises": the
+ * options true in every row where all the premises are, which must be one
+ * option alone.
+ */
+export function followsCheck(names: string[], premises: string[], options: string[]): string {
+  const list = options.map((o) => `(${str(show(o))}, lambda ${names.join(", ")}: ${pyOf(o)})`).join(", ");
+  const given = `(lambda ${names.join(", ")}: ${premisesPy(premises)})`;
+  return `(lambda hits: hits[0] if len(hits) == 1 else "several")([s for s, f in [${list}] if all(f(*row) for row in ${pyProduct(
+    names.length,
+  )} if ${given}(*row))])`;
+}
+
+/** A Python check that gives `answer` when the premises entail the conclusion, worked out row by row. */
+export function validCheck(premises: string[], conclusion: string, answer: string): string {
+  const names = lettersOf(...premises, conclusion);
+  return `(${str(answer)} if all((not (${premisesPy(premises)})) or ${pyOf(conclusion)} for (${names.join(", ")},) in ${pyProduct(
+    names.length,
+  )}) else "invalid")`;
+}
+
+/** Ways a learner may type a literal such as ¬P: with ¬, with ~, or in words. */
+export const literalForms = (literal: string) =>
+  literal.startsWith("~")
+    ? [show(literal), literal, `not ${literal.slice(1)}`, `¬ ${literal.slice(1)}`, `~ ${literal.slice(1)}`]
+    : [literal];

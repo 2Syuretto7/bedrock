@@ -104,11 +104,15 @@ export const questions = [
     difficulty: 0,
     seconds: 75,
     slot: "cv-only-if",
-    ...truthTable("Fill in the column of (P → Q) ↔ (Q → P): a conditional if and only if its converse.", "(P -> Q) <-> (Q -> P)", {
-      explanation:
-        "P → Q is T, F, T, T and Q → P is T, T, F, T. They agree in the first and last rows and differ in the middle two, so the column is T, F, F, T: a conditional and its converse can have different values.",
-      hints: ["Work out the column of P → Q and the column of Q → P, then compare them row by row."],
-    }),
+    ...truthTable(
+      "Fill in the column of (P → Q) ↔ (Q → P): a conditional if and only if its converse.",
+      "(P -> Q) <-> (Q -> P)",
+      {
+        explanation:
+          "P → Q is T, F, T, T and Q → P is T, T, F, T. They agree in the first and last rows and differ in the middle two, so the column is T, F, F, T: a conditional and its converse can have different values.",
+        hints: ["Work out the column of P → Q and the column of Q → P, then compare them row by row."],
+      },
+    ),
   }),
   written({
     id: "cv-write-counterexample",
@@ -272,8 +276,7 @@ print(not (x >= 0 and x <= 9), x < 0 or x > 9)`,
       expected: "P ∧ ¬Q",
       accept: ["P∧¬Q", "¬Q ∧ P", "¬Q∧P", "P & ~Q", "P&~Q", "~Q & P", "~Q&P", "P and not Q", "not Q and P"],
     },
-    explanation:
-      "By De Morgan, ¬(¬P ∨ Q) is ¬¬P ∧ ¬Q, and by double negation ¬¬P is P, so it is P ∧ ¬Q.",
+    explanation: "By De Morgan, ¬(¬P ∨ Q) is ¬¬P ∧ ¬Q, and by double negation ¬¬P is P, so it is P ∧ ¬Q.",
     hints: ["Move the not inside the brackets with De Morgan's law.", "What is ¬¬P?"],
     check: `("P ∧ ¬Q" if ${pyRows(PQ, pyOf("~(~P | Q)"))} == ${pyRows(PQ, pyOf("P & ~Q"))} else "different")`,
   }),

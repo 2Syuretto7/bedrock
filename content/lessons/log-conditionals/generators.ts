@@ -40,50 +40,51 @@ function relatives(left: string, right: string) {
 }
 
 /** Ways of saying a conditional in English, and the sentence each one is. */
-const READINGS: { english: (s: Statements) => string; right: string; wrong: string[]; meaning: string; why: string }[] = [
-  {
-    english: (s) => `${cap(s.p)} only if ${s.q}`,
-    right: "P -> Q",
-    wrong: ["Q -> P", "P <-> Q", "~P -> ~Q"],
-    meaning: "(not P) or Q",
-    why: "P only if Q says P cannot hold without Q, so whenever P holds, Q does",
-  },
-  {
-    english: (s) => `${cap(s.p)} if ${s.q}`,
-    right: "Q -> P",
-    wrong: ["P -> Q", "P <-> Q", "~Q -> ~P"],
-    meaning: "(not Q) or P",
-    why: "P if Q puts the if on Q: whenever Q holds, so does P",
-  },
-  {
-    english: (s) => `${cap(s.p)} if and only if ${s.q}`,
-    right: "P <-> Q",
-    wrong: ["P -> Q", "Q -> P", "P & Q"],
-    meaning: "P == Q",
-    why: "the if gives Q → P and the only if gives P → Q, and together they are P ↔ Q",
-  },
-  {
-    english: (s) => `That ${s.q} is necessary for it to be true that ${s.p}`,
-    right: "P -> Q",
-    wrong: ["Q -> P", "P <-> Q", "~P -> ~Q"],
-    meaning: "(not P) or Q",
-    why: "a necessary condition is one P cannot hold without, so it is the then part of P → Q",
-  },
-  {
-    english: (s) => `That ${s.q} is enough for it to be true that ${s.p}`,
-    right: "Q -> P",
-    wrong: ["P -> Q", "P <-> Q", "~Q -> ~P"],
-    meaning: "(not Q) or P",
-    why: "Q is sufficient for P, so Q is the if part: Q → P",
-  },
-  {
-    english: (s) => `${cap(s.p)} unless ${s.q}`,
-    right: "~Q -> P",
-    wrong: ["Q -> P", "P -> ~Q", "~P -> ~Q"],
-    meaning: "Q or P",
-    why: "P unless Q means if not Q, then P",
-  },
-];
+const READINGS: { english: (s: Statements) => string; right: string; wrong: string[]; meaning: string; why: string }[] =
+  [
+    {
+      english: (s) => `${cap(s.p)} only if ${s.q}`,
+      right: "P -> Q",
+      wrong: ["Q -> P", "P <-> Q", "~P -> ~Q"],
+      meaning: "(not P) or Q",
+      why: "P only if Q says P cannot hold without Q, so whenever P holds, Q does",
+    },
+    {
+      english: (s) => `${cap(s.p)} if ${s.q}`,
+      right: "Q -> P",
+      wrong: ["P -> Q", "P <-> Q", "~Q -> ~P"],
+      meaning: "(not Q) or P",
+      why: "P if Q puts the if on Q: whenever Q holds, so does P",
+    },
+    {
+      english: (s) => `${cap(s.p)} if and only if ${s.q}`,
+      right: "P <-> Q",
+      wrong: ["P -> Q", "Q -> P", "P & Q"],
+      meaning: "P == Q",
+      why: "the if gives Q → P and the only if gives P → Q, and together they are P ↔ Q",
+    },
+    {
+      english: (s) => `That ${s.q} is necessary for it to be true that ${s.p}`,
+      right: "P -> Q",
+      wrong: ["Q -> P", "P <-> Q", "~P -> ~Q"],
+      meaning: "(not P) or Q",
+      why: "a necessary condition is one P cannot hold without, so it is the then part of P → Q",
+    },
+    {
+      english: (s) => `That ${s.q} is enough for it to be true that ${s.p}`,
+      right: "Q -> P",
+      wrong: ["P -> Q", "P <-> Q", "~Q -> ~P"],
+      meaning: "(not Q) or P",
+      why: "Q is sufficient for P, so Q is the if part: Q → P",
+    },
+    {
+      english: (s) => `${cap(s.p)} unless ${s.q}`,
+      right: "~Q -> P",
+      wrong: ["Q -> P", "P -> ~Q", "~P -> ~Q"],
+      meaning: "Q or P",
+      why: "P unless Q means if not Q, then P",
+    },
+  ];
 
 /** Laws of equivalence as shapes: a sentence, sentences equivalent to it, and the usual mistakes. */
 const LAWS: { from: string; right: string[]; wrong: string[] }[] = [
@@ -257,7 +258,10 @@ const templates: Generator[] = [
           check: converseCheck(c.pa, c.pb),
         },
       );
-      return { ...item, wrong: mistakes(String(c.answer), [String(c.first), String(c.answer + 1), String(c.answer * 2)]) };
+      return {
+        ...item,
+        wrong: mistakes(String(c.answer), [String(c.first), String(c.answer + 1), String(c.answer * 2)]),
+      };
     },
   }),
   quick({
@@ -368,7 +372,9 @@ const templates: Generator[] = [
       const names = lettersOf(from);
       const item = word(`Which sentence is equivalent to ${show(from)}?`, show(right), {
         explanation: `${show(from)} and ${show(right)} have the same column, ${tableText(from, names)}, in the usual order of rows. Each of the others differs from it in at least one row.`,
-        hints: ["Use a law you know, or find the rows where the sentence is false and look for an option false in just those rows."],
+        hints: [
+          "Use a law you know, or find the rows where the sentence is false and look for an option false in just those rows.",
+        ],
         check: pickCheck(names, pyOf(from), right, wrong),
       });
       return { ...item, wrong: wrong.map(show) };
@@ -397,7 +403,10 @@ const templates: Generator[] = [
             check: `sum(x != y for x, y in zip(${pyRows(PQ, pyOf(a))}, ${pyRows(PQ, pyOf(b))}))`,
           },
         );
-        return { ...item, wrong: mistakes(String(k), [k + 1, k - 1, 4 - k, k + 2].filter((x) => x >= 0 && x <= 4).map(String)) };
+        return {
+          ...item,
+          wrong: mistakes(String(k), [k + 1, k - 1, 4 - k, k + 2].filter((x) => x >= 0 && x <= 4).map(String)),
+        };
       }
     },
   }),
@@ -458,7 +467,10 @@ const templates: Generator[] = [
       const law = rng.pick(LAWS);
       const map = letterMap(rng, PQR);
       const from = put(law.from, map);
-      const four = rng.shuffle([...law.right, ...law.wrong]).slice(0, 4).map((s) => put(s, map));
+      const four = rng
+        .shuffle([...law.right, ...law.wrong])
+        .slice(0, 4)
+        .map((s) => put(s, map));
       const names = lettersOf(from, ...four);
       const same = four.filter((s) => sameTable(from, s, names));
       return number(

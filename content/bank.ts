@@ -185,6 +185,8 @@ import { questions as logStatementsQuestions } from "./lessons/log-statements/qu
 import { generators as logStatementsGenerators } from "./lessons/log-statements/generators";
 import { questions as logConditionalsQuestions } from "./lessons/log-conditionals/questions";
 import { generators as logConditionalsGenerators } from "./lessons/log-conditionals/generators";
+import { questions as logValidityQuestions } from "./lessons/log-validity/questions";
+import { generators as logValidityGenerators } from "./lessons/log-validity/generators";
 
 /** Each lesson's bank, by lesson id, written questions first. */
 export const BANKS: Record<string, BankTemplate[]> = {
@@ -278,6 +280,7 @@ export const BANKS: Record<string, BankTemplate[]> = {
   "py-branches": [...pyBranchesQuestions, ...pyBranchesGenerators],
   "log-statements": [...logStatementsQuestions, ...logStatementsGenerators],
   "log-conditionals": [...logConditionalsQuestions, ...logConditionalsGenerators],
+  "log-validity": [...logValidityQuestions, ...logValidityGenerators],
 };
 
 export const BANK: BankTemplate[] = Object.values(BANKS).flat();

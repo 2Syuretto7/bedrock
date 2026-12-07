@@ -93,6 +93,7 @@ import PyGit from "./py-git/body";
 import PyBranches from "./py-branches/body";
 import LogStatements from "./log-statements/body";
 import LogConditionals from "./log-conditionals/body";
+import LogValidity from "./log-validity/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -185,4 +186,5 @@ export const BODIES: Record<string, ComponentType> = {
   "py-branches": PyBranches,
   "log-statements": LogStatements,
   "log-conditionals": LogConditionals,
+  "log-validity": LogValidity,
 };

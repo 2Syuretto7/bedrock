@@ -49,8 +49,8 @@ export default function Body() {
       </Theorem>
       <Proof>
         <p>
-          A conditional is false in one case only, its if part true and its then part false. So{" "}
-          <Tex>{"P \\to Q"}</Tex> is false exactly when <Tex>{"P"}</Tex> is true and <Tex>{"Q"}</Tex> false, and{" "}
+          A conditional is false in one case only, its if part true and its then part false. So <Tex>{"P \\to Q"}</Tex>{" "}
+          is false exactly when <Tex>{"P"}</Tex> is true and <Tex>{"Q"}</Tex> false, and{" "}
           <Tex>{"\\lnot Q \\to \\lnot P"}</Tex> is false exactly when <Tex>{"\\lnot Q"}</Tex> is true and{" "}
           <Tex>{"\\lnot P"}</Tex> false, which is again <Tex>{"Q"}</Tex> false and <Tex>{"P"}</Tex> true. They are false
           in the same row and true in the other three. ∎
@@ -62,20 +62,20 @@ export default function Body() {
       </p>
       <Example name="Divisible by 4">
         <p>
-          Take <Tex>{"P"}</Tex> to be &ldquo;<Tex>{"n"}</Tex> is divisible by 4&rdquo; and <Tex>{"Q"}</Tex>{" "}
-          &ldquo;<Tex>{"n"}</Tex> is even&rdquo;. The contrapositive, &ldquo;if <Tex>{"n"}</Tex> is odd, it is not
-          divisible by 4&rdquo;, is true, as it must be. The converse, &ldquo;if <Tex>{"n"}</Tex> is even, it is
-          divisible by 4&rdquo;, fails for <Tex>{"n = 6"}</Tex>, and so does the inverse, &ldquo;if <Tex>{"n"}</Tex> is
-          not divisible by 4, it is odd&rdquo;. One case with the if part true and the then part false, a
-          counterexample, is all it takes to show a conditional false.
+          Take <Tex>{"P"}</Tex> to be &ldquo;<Tex>{"n"}</Tex> is divisible by 4&rdquo; and <Tex>{"Q"}</Tex> &ldquo;
+          <Tex>{"n"}</Tex> is even&rdquo;. The contrapositive, &ldquo;if <Tex>{"n"}</Tex> is odd, it is not divisible by
+          4&rdquo;, is true, as it must be. The converse, &ldquo;if <Tex>{"n"}</Tex> is even, it is divisible by
+          4&rdquo;, fails for <Tex>{"n = 6"}</Tex>, and so does the inverse, &ldquo;if <Tex>{"n"}</Tex> is not divisible
+          by 4, it is odd&rdquo;. One case with the if part true and the then part false, a counterexample, is all it
+          takes to show a conditional false.
         </p>
       </Example>
       <Gap>
         <p>
-          Reading <Tex>{"P \\to Q"}</Tex> as if it also said <Tex>{"Q \\to P"}</Tex> is the commonest slip in
-          reasoning, and chance has the same trap: <Tex>{"P(A \\mid B)"}</Tex> and <Tex>{"P(B \\mid A)"}</Tex> can be
-          far apart. Nearly everyone with a disease may test positive while most positive tests come from healthy
-          people, when the disease is rare. Swapping the sides of an if, or of a given, changes what is said.
+          Reading <Tex>{"P \\to Q"}</Tex> as if it also said <Tex>{"Q \\to P"}</Tex> is the commonest slip in reasoning,
+          and chance has the same trap: <Tex>{"P(A \\mid B)"}</Tex> and <Tex>{"P(B \\mid A)"}</Tex> can be far apart.
+          Nearly everyone with a disease may test positive while most positive tests come from healthy people, when the
+          disease is rare. Swapping the sides of an if, or of a given, changes what is said.
         </p>
       </Gap>
       <Slot id="cv-converse" />
@@ -90,8 +90,8 @@ export default function Body() {
           happen without <Tex>{"Q"}</Tex>, so whenever <Tex>{"P"}</Tex> holds, so does <Tex>{"Q"}</Tex>. &ldquo;
           <Tex>{"P"}</Tex> if and only if <Tex>{"Q"}</Tex>&rdquo; joins the if and the only if:{" "}
           <Tex>{"(P \\to Q) \\land (Q \\to P)"}</Tex>, which is <Tex>{"P \\leftrightarrow Q"}</Tex>. And &ldquo;
-          <Tex>{"P"}</Tex> unless <Tex>{"Q"}</Tex>&rdquo; means <Tex>{"\\lnot Q \\to P"}</Tex>: if not{" "}
-          <Tex>{"Q"}</Tex>, then <Tex>{"P"}</Tex>.
+          <Tex>{"P"}</Tex> unless <Tex>{"Q"}</Tex>&rdquo; means <Tex>{"\\lnot Q \\to P"}</Tex>: if not <Tex>{"Q"}</Tex>,
+          then <Tex>{"P"}</Tex>.
         </p>
       </Definition>
       <Example name="Necessary, not sufficient">
@@ -107,9 +107,9 @@ export default function Body() {
       <h2 className="text-h4">Equivalence</h2>
       <Definition term="Equivalent sentences">
         <p>
-          Two sentences are equivalent, written <Tex>{"A \\equiv B"}</Tex>, when they have the same truth value in
-          every row of a table on all their letters. Then either can replace the other anywhere, and a proof of one is a
-          proof of the other. <Tex>{"A \\equiv B"}</Tex> holds exactly when <Tex>{"A \\leftrightarrow B"}</Tex> is a
+          Two sentences are equivalent, written <Tex>{"A \\equiv B"}</Tex>, when they have the same truth value in every
+          row of a table on all their letters. Then either can replace the other anywhere, and a proof of one is a proof
+          of the other. <Tex>{"A \\equiv B"}</Tex> holds exactly when <Tex>{"A \\leftrightarrow B"}</Tex> is a
           tautology.
         </p>
       </Definition>
@@ -181,10 +181,9 @@ True True`}</CodeBlock>
           false. Some argument forms always pass that test, and the converse turns up again among those that fail it.
         </p>
         <p>
-          <strong className="font-medium">Proving the contrapositive.</strong> To prove &ldquo;if{" "}
-          <Tex>{"n^2"}</Tex> is even, then <Tex>{"n"}</Tex> is even&rdquo;, it is easier to prove &ldquo;if{" "}
-          <Tex>{"n"}</Tex> is odd, then <Tex>{"n^2"}</Tex> is odd&rdquo;, which says the same. The last lesson of this
-          module makes that a method.
+          <strong className="font-medium">Proving the contrapositive.</strong> To prove &ldquo;if <Tex>{"n^2"}</Tex> is
+          even, then <Tex>{"n"}</Tex> is even&rdquo;, it is easier to prove &ldquo;if <Tex>{"n"}</Tex> is odd, then{" "}
+          <Tex>{"n^2"}</Tex> is odd&rdquo;, which says the same. The last lesson of this module makes that a method.
         </p>
       </Next>
     </>

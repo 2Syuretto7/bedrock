@@ -29,7 +29,6 @@ const PQ = ["P", "Q"];
 const PQR = ["P", "Q", "R"];
 const ALL_ROWS = ["TT", "TF", "FT", "FF"];
 
-
 /** English sentences and how they are written: the right sentence, the usual mistakes, and why. */
 const PATTERNS: {
   english: (s: Statements) => string;
