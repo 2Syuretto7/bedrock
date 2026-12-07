@@ -84,7 +84,7 @@ PYTHON[7].status = "published";
 PYTHON[7].lessons = ["py-pytest", "py-raises", "py-parametrize", "py-fixtures", "py-tdd"];
 PYTHON[7].summary =
   "Tests as functions that pytest finds and runs, reading its report, testing errors with pytest.raises and floats with pytest.approx, one test for many cases with parametrize, fixtures with tmp_path and capsys, and writing tests first, then checking they catch bugs.";
-PYTHON[8].lessons = ["py-shell", "py-pipes"];
+PYTHON[8].lessons = ["py-shell", "py-pipes", "py-cli"];
 
 const MATHS: Module[] = modules(
   "Maths",
@@ -483,6 +483,7 @@ export const SEQUENCE: string[] = [
   "prob-conditional",
   "py-shell",
   "py-pipes",
+  "py-cli",
 ];
 
 /**

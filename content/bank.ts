@@ -175,6 +175,8 @@ import { questions as pyShellQuestions } from "./lessons/py-shell/questions";
 import { generators as pyShellGenerators } from "./lessons/py-shell/generators";
 import { questions as pyPipesQuestions } from "./lessons/py-pipes/questions";
 import { generators as pyPipesGenerators } from "./lessons/py-pipes/generators";
+import { questions as pyCliQuestions } from "./lessons/py-cli/questions";
+import { generators as pyCliGenerators } from "./lessons/py-cli/generators";
 
 /** Each lesson's bank, by lesson id, written questions first. */
 export const BANKS: Record<string, BankTemplate[]> = {
@@ -263,6 +265,7 @@ export const BANKS: Record<string, BankTemplate[]> = {
   "prob-conditional": [...probConditionalQuestions, ...probConditionalGenerators],
   "py-shell": [...pyShellQuestions, ...pyShellGenerators],
   "py-pipes": [...pyPipesQuestions, ...pyPipesGenerators],
+  "py-cli": [...pyCliQuestions, ...pyCliGenerators],
 };
 
 export const BANK: BankTemplate[] = Object.values(BANKS).flat();

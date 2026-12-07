@@ -88,6 +88,7 @@ import ProbChance from "./prob-chance/body";
 import ProbConditional from "./prob-conditional/body";
 import PyShell from "./py-shell/body";
 import PyPipes from "./py-pipes/body";
+import PyCli from "./py-cli/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -175,4 +176,5 @@ export const BODIES: Record<string, ComponentType> = {
   "prob-conditional": ProbConditional,
   "py-shell": PyShell,
   "py-pipes": PyPipes,
+  "py-cli": PyCli,
 };

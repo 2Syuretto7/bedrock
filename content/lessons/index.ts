@@ -89,6 +89,7 @@ import { lesson as probChance } from "./prob-chance/lesson";
 import { lesson as probConditional } from "./prob-conditional/lesson";
 import { lesson as pyShell } from "./py-shell/lesson";
 import { lesson as pyPipes } from "./py-pipes/lesson";
+import { lesson as pyCli } from "./py-cli/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -175,6 +176,7 @@ const ALL: LessonSpec[] = [
   probConditional,
   pyShell,
   pyPipes,
+  pyCli,
   meanOfAList,
 ];
 

@@ -16,6 +16,7 @@ import dynamic from "next/dynamic";
 export const ApproxBand = dynamic(() => import("./approx-band").then((m) => m.ApproxBand));
 export const AreaModel = dynamic(() => import("./area-model").then((m) => m.AreaModel));
 export const ArgumentMatcher = dynamic(() => import("./argument-matcher").then((m) => m.ArgumentMatcher));
+export const ArgvSplit = dynamic(() => import("./argv-split").then((m) => m.ArgvSplit));
 export const BalanceSolver = dynamic(() => import("./balance-solver").then((m) => m.BalanceSolver));
 export const BitToggles = dynamic(() => import("./bit-toggles").then((m) => m.BitToggles));
 export const BranchPicker = dynamic(() => import("./branch-picker").then((m) => m.BranchPicker));
