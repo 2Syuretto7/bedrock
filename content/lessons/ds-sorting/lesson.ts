@@ -17,9 +17,16 @@ export const lesson = defineLesson({
         "Merge sort: merging two sorted lists in one pass, sorting by halving and merging, the recurrence T(n) = 2T(n/2) + n with its solution n log₂ n, and why no comparison sort needs fewer than about n log₂ n comparisons",
     },
   ],
-  requires: ["ds.running-time", "ds.big-o", "py.recursion", "py.slicing", "py.list-methods", "ex.logarithms"],
-  revisits: [
+  requires: [
+    "ds.running-time",
+    "ds.big-o",
     "ds.binary-search",
+    "py.recursion",
+    "py.slicing",
+    "py.list-methods",
+    "ex.logarithms",
+  ],
+  revisits: [
     "py.iterators",
     "py.generators",
     "dm.induction",

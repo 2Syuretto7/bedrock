@@ -17,16 +17,16 @@ export const lesson = defineLesson({
         "Heaps: a list kept as a binary tree with every parent at most its children, push and pop in about log₂ n swaps, heapq, priority queues, the smallest k, and heap sort",
     },
   ],
-  requires: ["ds.running-time", "ds.big-o", "py.list-methods", "dm.trees", "py.call-stack", "py.tuples"],
-  revisits: [
+  requires: [
+    "ds.running-time",
+    "ds.big-o",
     "ds.merge-sort",
-    "ds.quadratic-sorts",
-    "ex.logarithms",
-    "py.imports",
-    "py.comparisons",
-    "py.while",
-    "dm.strong-induction",
+    "py.list-methods",
+    "dm.trees",
+    "py.call-stack",
+    "py.tuples",
   ],
+  revisits: ["ds.quadratic-sorts", "ex.logarithms", "py.imports", "py.comparisons", "py.while", "dm.strong-induction"],
   links: [
     {
       type: "applies",
