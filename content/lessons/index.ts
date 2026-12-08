@@ -97,6 +97,16 @@ import { lesson as logConditionals } from "./log-conditionals/lesson";
 import { lesson as logValidity } from "./log-validity/lesson";
 import { lesson as logDeduction } from "./log-deduction/lesson";
 import { lesson as logProofs } from "./log-proofs/lesson";
+import { lesson as pySets } from "./py-sets/lesson";
+import { lesson as dmSets } from "./dm-sets/lesson";
+import { lesson as pyFirstClass } from "./py-first-class/lesson";
+import { lesson as dmFunctions } from "./dm-functions/lesson";
+import { lesson as pyClosures } from "./py-closures/lesson";
+import { lesson as dmInduction } from "./dm-induction/lesson";
+import { lesson as pyClasses } from "./py-classes/lesson";
+import { lesson as dmCongruences } from "./dm-congruences/lesson";
+import { lesson as pyGenerators } from "./py-generators/lesson";
+import { lesson as dmGraphs } from "./dm-graphs/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -191,6 +201,16 @@ const ALL: LessonSpec[] = [
   logValidity,
   logDeduction,
   logProofs,
+  pySets,
+  dmSets,
+  pyFirstClass,
+  dmFunctions,
+  pyClosures,
+  dmInduction,
+  pyClasses,
+  dmCongruences,
+  pyGenerators,
+  dmGraphs,
   meanOfAList,
 ];
 

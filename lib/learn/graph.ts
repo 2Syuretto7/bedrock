@@ -42,12 +42,20 @@ export function templatesByConcept(bank: BankTemplate[]): Map<string, BankTempla
   return out;
 }
 
-/** Python or mathematics, by the strand of Foundations the lesson sits in. */
+/** The strands whose lessons teach programming: Foundations' Python, then Software engineering. */
+export const PROGRAMMING_STRANDS: readonly string[] = ["python", "software"];
+
+/**
+ * Programming or mathematics, by the strand the lesson sits in, so Learn
+ * keeps the two in step as Foundations' strands were: Foundations' Python
+ * and Software engineering are programming, Foundations' maths and the
+ * Mathematics track are mathematics.
+ */
 function subjectOf(lessonId: string): EngineConcept["subject"] {
   for (const track of TRACKS) {
     for (const strand of track.strands) {
       if (strand.modules.some((m) => m.lessons.includes(lessonId)))
-        return strand.id === "python" ? "python" : "mathematics";
+        return PROGRAMMING_STRANDS.includes(strand.id) ? "python" : "mathematics";
     }
   }
   return "mathematics";

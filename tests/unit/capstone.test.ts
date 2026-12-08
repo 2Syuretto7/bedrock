@@ -179,7 +179,7 @@ describe("each capstone", () => {
         expect(capstone.parts.length).toBeGreaterThanOrEqual(2);
         expect(capstone.parts.length).toBeLessThanOrEqual(6);
         expect(new Set(capstone.parts.map((p) => p.id)).size).toBe(capstone.parts.length);
-        expect(capstoneEyebrow(capstone)).toMatch(/^Mini-capstone · (Maths|Python) \d$/);
+        expect(capstoneEyebrow(capstone)).toMatch(/^Mini-capstone · (Maths|Python|Mathematics|Software) \d$/);
       });
 
       for (const part of programs(capstone)) {
