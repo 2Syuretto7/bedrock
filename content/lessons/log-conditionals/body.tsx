@@ -16,7 +16,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { EquivalenceChecker } from "@/components/viz/lazy";
 
-/** Maths 9, lesson 2: conditionals and equivalence. */
+/** Logic and first proofs, lesson 2: conditionals and equivalence. */
 export default function Body() {
   return (
     <>

@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { SpecialMethods } from "@/components/viz/lazy";
 
-/** Software 1, lesson 4: classes and objects, and the special methods that make them work with Python. */
+/** Python in depth, lesson 4: classes and objects, and the special methods that make them work with Python. */
 export default function Body() {
   return (
     <>

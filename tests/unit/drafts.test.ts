@@ -50,7 +50,7 @@ describe("draft and published modules", () => {
   });
 
   it("leaves a draft module's lessons, ideas and capstone out of what Learn reasons over in production", () => {
-    // Python 1 as a draft: the same content, with its module not yet published.
+    // First programs as a draft: the same content, with its module not yet published.
     const python1 = TRACKS[0].strands[0].modules[0];
     const was = python1.status;
     python1.status = "draft";

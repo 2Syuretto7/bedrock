@@ -1,7 +1,7 @@
 import type { CapstoneSpec } from "./types";
 
 /**
- * Mini-capstone for Python 5, Lists, dictionaries and strings: four small
+ * Mini-capstone for Lists, dictionaries and strings: four small
  * programs on text and tables, each tested by calling its functions
  * directly. They split and join text, count with a dictionary, change a
  * list in place or return a new one, parse rows into tuples, and step a
@@ -27,7 +27,7 @@ export const python5: CapstoneSpec = {
   minutes: 100,
   dek: "Count the words of a sentence, curve a list of marks without spoiling it, read a table of marks into tuples and averages, and step Conway's Game of Life on a grid of lists.",
   brief: [
-    "This mini-capstone closes Python 5. It asks you to write, unaided, four small programs that use what the module taught: lists and the loops that build them, changing a list where it stands or returning a new one, split and join, comprehensions, dictionaries and the loops over them, tuples, and lists inside lists.",
+    "This mini-capstone closes the Lists, dictionaries and strings module. It asks you to write, unaided, four small programs that use what the module taught: lists and the loops that build them, changing a list where it stands or returning a new one, split and join, comprehensions, dictionaries and the loops over them, tuples, and lists inside lists.",
     "There are four parts:",
     [
       "1. **Counting words.** Text split into words, counted in a dictionary, and the commonest word returned as a pair.",

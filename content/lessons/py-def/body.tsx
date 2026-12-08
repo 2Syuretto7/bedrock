@@ -14,7 +14,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { CallMaker } from "@/components/viz/lazy";
 
-/** Python 4, lesson 1: defining functions, and parameters. */
+/** Functions, lesson 1: defining functions, and parameters. */
 export default function Body() {
   return (
     <>

@@ -1,5 +1,5 @@
 /**
- * Files, errors and data, worked out for the visuals of Python 6: what a
+ * Files, errors and data, worked out for the visuals of Files and errors: what a
  * file holds after each block that writes it and what reading it gives,
  * which lines of a try statement run, how far a raised error travels up the
  * calls, what a parser makes of each line of a file, and what JSON makes of

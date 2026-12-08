@@ -1,5 +1,5 @@
 /**
- * Lists, dictionaries and tuples, worked out for the visuals of Python 5:
+ * Lists, dictionaries and tuples, worked out for the visuals of Lists, dictionaries and strings:
  * slicing a list, names that share one list, what a comprehension makes, a
  * dictionary counting words, and a table indexed twice.
  * tests/unit/viz.test.ts runs each one in real Python and checks it. Pure,

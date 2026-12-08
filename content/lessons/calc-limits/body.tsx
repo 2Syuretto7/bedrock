@@ -16,7 +16,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { EpsilonDelta } from "@/components/viz/lazy";
 
-/** Mathematics 2, lesson 1: limits of functions, and continuity. */
+/** Single-variable calculus, lesson 1: limits of functions, and continuity. */
 export default function Body() {
   return (
     <>

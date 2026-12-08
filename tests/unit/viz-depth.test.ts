@@ -31,7 +31,7 @@ import { listRepr } from "@/lib/viz/python";
 import { hasPython, runPython } from "./support/python";
 
 /**
- * The visuals of Software 1 against real Python: where each value of the
+ * The visuals of Python in depth against real Python: where each value of the
  * set visual goes, when the table grows, what adding and looking up do, and
  * how many comparisons a list makes.
  */

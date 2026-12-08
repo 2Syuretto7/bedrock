@@ -14,7 +14,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { BranchPicker } from "@/components/viz/lazy";
 
-/** Python 3, lesson 1: if, else and elif. */
+/** Conditions and loops, lesson 1: if, else and elif. */
 export default function Body() {
   return (
     <>

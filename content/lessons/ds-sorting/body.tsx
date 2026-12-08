@@ -16,7 +16,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { SortSteps } from "@/components/viz/lazy";
 
-/** Software 2, lesson 3: simple sorts, and merge sort. */
+/** Data structures and algorithms, lesson 3: simple sorts, and merge sort. */
 export default function Body() {
   return (
     <>

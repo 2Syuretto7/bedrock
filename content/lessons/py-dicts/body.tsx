@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { WordCounter } from "@/components/viz/lazy";
 
-/** Python 5, lesson 4: dictionaries, and looping over them. */
+/** Lists, dictionaries and strings, lesson 4: dictionaries, and looping over them. */
 export default function Body() {
   return (
     <>

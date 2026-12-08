@@ -1,7 +1,7 @@
 import type { CapstoneSpec } from "./types";
 
 /**
- * Mini-capstone for Python 7, Tracing and debugging: four small programs.
+ * Mini-capstone for Tracing and debugging: four small programs.
  * Two hand the learner code with bugs that raise no error, to find and put
  * right; one keeps an invariant with asserts and records the state of a
  * loop; one narrows a failure down by halving and shrinks a failing input.
@@ -26,7 +26,7 @@ export const python7: CapstoneSpec = {
   minutes: 100,
   dek: "Put right a scoreboard whose bugs raise no error, find a square root by halving with its invariant checked by asserts, find the first bad version in twenty checks and shrink a failing input, and untangle lists that are shared when they should not be.",
   brief: [
-    "This mini-capstone closes Python 7. It asks you to do, unaided, what the module taught: follow the state of a program through a loop, keep a loop honest with an invariant and asserts, find the off-by-one errors and the edge cases where bugs hide, see what a value really is with a probe, narrow a failure down by halving, shrink a failing input to its smallest, and put right the bugs that give a wrong answer with no error, shared lists among them.",
+    "This mini-capstone closes the Tracing and debugging module. It asks you to do, unaided, what the module taught: follow the state of a program through a loop, keep a loop honest with an invariant and asserts, find the off-by-one errors and the edge cases where bugs hide, see what a value really is with a probe, narrow a failure down by halving, shrink a failing input to its smallest, and put right the bugs that give a wrong answer with no error, shared lists among them.",
     "There are four parts:",
     [
       "1. **A scoreboard that is quietly wrong.** Three functions, each with a bug that raises no error, to find and fix.",

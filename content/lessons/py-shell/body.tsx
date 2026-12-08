@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { ShellSession } from "@/components/viz/lazy";
 
-/** Python 9, lesson 1: the shell, paths, and files and folders. */
+/** The command line and Git, lesson 1: the shell, paths, and files and folders. */
 export default function Body() {
   return (
     <>

@@ -14,7 +14,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { VennCompare } from "@/components/viz/lazy";
 
-/** Mathematics 1, lesson 1: sets, and the operations on them. */
+/** Discrete maths and proof, lesson 1: sets, and the operations on them. */
 export default function Body() {
   return (
     <>

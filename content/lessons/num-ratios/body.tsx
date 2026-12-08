@@ -13,7 +13,7 @@ import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { RatioSplitter } from "@/components/viz/lazy";
 
-/** Maths 2, lesson 4: ratios, sharing in a ratio, unit rates and proportion. */
+/** Fractions, ratios and percentages, lesson 4: ratios, sharing in a ratio, unit rates and proportion. */
 export default function Body() {
   return (
     <>
@@ -145,7 +145,7 @@ export default function Body() {
         </p>
         <p>
           <strong className="font-medium">Functions and graphs.</strong> You can now compare, share and scale. Direct
-          proportion is the line <Tex>{"y = kx"}</Tex>, the first function you will graph in Maths 4.
+          proportion is the line <Tex>{"y = kx"}</Tex>, the first function you will graph in Functions and graphs.
         </p>
       </Next>
     </>

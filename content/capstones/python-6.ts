@@ -1,7 +1,7 @@
 import type { CapstoneSpec } from "./types";
 
 /**
- * Mini-capstone for Python 6, Files and errors: four small programs that
+ * Mini-capstone for Files and errors: four small programs that
  * read and write files, catch and raise errors, set bad lines aside and keep
  * data as JSON. Each test writes the files it needs first, in the run's own
  * empty folder, then calls the functions directly.
@@ -26,7 +26,7 @@ export const python6: CapstoneSpec = {
   minutes: 100,
   dek: "Read a file of readings that has gaps and mistakes in it, check orders line by line and say exactly what is wrong with each bad one, keep a log of events as JSON lines, and save a training report that comes back from JSON just as it went in.",
   brief: [
-    "This mini-capstone closes Python 6. It asks you to write, unaided, four small programs that use what the module taught: writing and reading files, catching an error by its name, else and finally, raising an error with a message of your own, how an error travels up through the calls, reading records a line at a time while setting the bad ones aside, and saving data as JSON and JSON lines.",
+    "This mini-capstone closes the Files and errors module. It asks you to write, unaided, four small programs that use what the module taught: writing and reading files, catching an error by its name, else and finally, raising an error with a message of your own, how an error travels up through the calls, reading records a line at a time while setting the bad ones aside, and saving data as JSON and JSON lines.",
     "There are four parts:",
     [
       "1. **Readings with gaps.** Numbers read from a file, blank lines passed over, bad lines counted, and numbers written back.",

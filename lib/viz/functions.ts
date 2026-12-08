@@ -1,5 +1,5 @@
 /**
- * Functions, worked out for the visuals of Python 4: what a call prints,
+ * Functions, worked out for the visuals of Functions: what a call prints,
  * which lines of a function run and what it returns, the frames a program
  * makes as it calls, how a call's arguments are matched to parameters, and
  * the calls a recursive function makes. tests/unit/viz.test.ts runs each

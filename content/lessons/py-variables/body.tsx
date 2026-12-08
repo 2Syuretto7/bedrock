@@ -46,7 +46,7 @@ function TraceTable({ rows }: { rows: [string, string, string][] }) {
   );
 }
 
-/** Python 1, lesson 3: variables, assignment and tracing. */
+/** First programs, lesson 3: variables, assignment and tracing. */
 export default function Body() {
   return (
     <>

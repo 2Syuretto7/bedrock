@@ -4,15 +4,15 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { CartTests } from "@/components/viz/lazy";
 
-/** Python 8, lesson 4: fixtures, and pytest's own tmp_path and capsys. */
+/** Testing with pytest, lesson 4: fixtures, and pytest's own tmp_path and capsys. */
 export default function Body() {
   return (
     <>
       <p>
         Most tests need something to work on before they can check anything: a list, a dictionary of settings, a file.
         Building it inside every test repeats the same lines. Building it once at the top of the file is worse, as
-        Python 7 showed of shared state: there is then one of it for every test, and what one test changes, the next one
-        sees. pytest&rsquo;s answer is the fixture.
+        Tracing and debugging showed of shared state: there is then one of it for every test, and what one test changes,
+        the next one sees. pytest&rsquo;s answer is the fixture.
       </p>
 
       <h2 className="text-h4">Fixtures</h2>

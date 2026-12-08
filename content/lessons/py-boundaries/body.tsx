@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { LoopBounds } from "@/components/viz/lazy";
 
-/** Python 7, lesson 2: off-by-one errors, and the edge cases where bugs hide. */
+/** Tracing and debugging, lesson 2: off-by-one errors, and the edge cases where bugs hide. */
 export default function Body() {
   return (
     <>

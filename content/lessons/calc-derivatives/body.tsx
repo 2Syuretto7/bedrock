@@ -16,7 +16,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { SecantTangent } from "@/components/viz/lazy";
 
-/** Mathematics 2, lesson 2: the derivative, and the rules for working derivatives out. */
+/** Single-variable calculus, lesson 2: the derivative, and the rules for working derivatives out. */
 export default function Body() {
   return (
     <>

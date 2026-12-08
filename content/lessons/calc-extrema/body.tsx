@@ -15,7 +15,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { DescentSteps } from "@/components/viz/lazy";
 
-/** Mathematics 2, lesson 4: maxima and minima, and gradient descent. */
+/** Single-variable calculus, lesson 4: maxima and minima, and gradient descent. */
 export default function Body() {
   return (
     <>

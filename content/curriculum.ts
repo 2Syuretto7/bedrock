@@ -5,31 +5,28 @@
  *
  * SEQUENCE is the order the Learn button walks through the written lessons.
  * Foundations runs its two strands side by side, so their lessons alternate:
- * a Python lesson, then a maths lesson, and so on. Mathematics 1 and
- * Software 1, the first modules after Foundations, alternate in the same way.
+ * a Python lesson, then a maths lesson, and so on. Discrete maths and proof
+ * and Python in depth, the first modules after Foundations, alternate in the
+ * same way. A module is named by its topic, never by a number.
  * The mastery engine will take over this choice once it can measure what has
  * been learnt.
  */
 import type { Module, ModuleMode, Track } from "./types";
 
-const planned = (label: string, id: string, title: string, mode: ModuleMode = "sequential"): Module => ({
+const planned = (id: string, title: string, mode: ModuleMode = "sequential"): Module => ({
   id,
-  label,
   title,
   mode,
   lessons: [],
   status: "draft",
 });
 
-/** Planned modules of a track, numbered from 1 under one label. */
-function modules(label: string, prefix: string, titles: string[], modes: Partial<Record<number, ModuleMode>> = {}) {
-  return titles.map((title, index) =>
-    planned(`${label} ${index + 1}`, `${prefix}-${index + 1}`, title, modes[index + 1]),
-  );
+/** Planned modules of a track, in order. Ids are numbered from 1; learners see only the titles. */
+function modules(prefix: string, titles: string[], modes: Partial<Record<number, ModuleMode>> = {}) {
+  return titles.map((title, index) => planned(`${prefix}-${index + 1}`, title, modes[index + 1]));
 }
 
 const PYTHON: Module[] = modules(
-  "Python",
   "python",
   [
     "First programs",
@@ -92,7 +89,6 @@ PYTHON[8].summary =
   "Working at a terminal with paths, files and folders, standard output, standard error and the exit status, pipelines of filters, programs that read their command line with sys.argv and argparse, Git's commits and the hashes it names everything by, and branches and merging.";
 
 const MATHS: Module[] = modules(
-  "Maths",
   "maths",
   [
     "Arithmetic and number sense",
@@ -158,7 +154,6 @@ MATHS[8].summary =
   "Statements joined by not, and, or, if and if and only if, with their truth tables, the converse and the contrapositive and the laws of equivalence, valid arguments and the forms that are and are not, Fitch-style proofs with subproofs, every and some with their negations and their order, and proofs in words: direct, through the contrapositive, by contradiction and by cases.";
 
 const MATHEMATICS: Module[] = modules(
-  "Mathematics",
   "mathematics",
   [
     "Discrete maths and proof",
@@ -192,7 +187,6 @@ MATHEMATICS[6].summary =
   "The mean of a list, written early as the workbench's first sample, with your first functions and tests.";
 
 const SOFTWARE: Module[] = modules(
-  "Software",
   "software",
   [
     "Python in depth",
@@ -269,7 +263,6 @@ export const TRACKS: Track[] = [
         id: "ml",
         title: "Machine learning",
         modules: modules(
-          "ML",
           "ml",
           [
             "Learning from data",
@@ -300,7 +293,7 @@ export const TRACKS: Track[] = [
       {
         id: "ml-engineering",
         title: "ML engineering",
-        modules: modules("ML engineering", "ml-engineering", [
+        modules: modules("ml-engineering", [
           "NumPy to PyTorch",
           "Single-GPU training at speed",
           "An LLM from scratch: BPE tokeniser to trained model",
@@ -323,7 +316,7 @@ export const TRACKS: Track[] = [
       {
         id: "distributed",
         title: "Distributed systems and cloud",
-        modules: modules("Systems", "distributed", [
+        modules: modules("distributed", [
           "Failure models, time and RPC",
           "Replication and consensus with Raft",
           "Consistency and transactions",
@@ -346,7 +339,7 @@ export const TRACKS: Track[] = [
       {
         id: "data",
         title: "Data engineering",
-        modules: modules("Data", "data", [
+        modules: modules("data", [
           "Data modelling and analytical SQL",
           "File formats: Parquet and Arrow",
           "Batch processing",
@@ -367,7 +360,7 @@ export const TRACKS: Track[] = [
       {
         id: "mlops",
         title: "MLOps",
-        modules: modules("MLOps", "mlops", [
+        modules: modules("mlops", [
           "Experiment tracking and reproducibility",
           "Data and model versioning",
           "CI/CD and eval gates for models",
@@ -387,7 +380,7 @@ export const TRACKS: Track[] = [
       {
         id: "hpc",
         title: "Hardware and HPC",
-        modules: modules("HPC", "hpc", [
+        modules: modules("hpc", [
           "Computer architecture and caches",
           "Performance engineering and the roofline model",
           "Parallel programming: threads and MPI",
@@ -409,7 +402,7 @@ export const TRACKS: Track[] = [
       {
         id: "security",
         title: "Security and reliability",
-        modules: modules("Security", "security", [
+        modules: modules("security", [
           "Threat modelling, cryptography and access control",
           "Application, infrastructure and supply-chain security",
           "ML and LLM security",
@@ -520,7 +513,7 @@ export const SEQUENCE: string[] = [
   "log-deduction",
   "py-branches",
   "log-proofs",
-  // Mathematics 1 and Software 1 run side by side, a Python lesson first, as Foundations did: the
+  // Discrete maths and proof and Python in depth run side by side, a Python lesson first, as Foundations did: the
   // two tracks open together once Foundations is done, each module a strand of its own.
   "py-sets",
   "dm-sets",

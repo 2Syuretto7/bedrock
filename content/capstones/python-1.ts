@@ -1,7 +1,7 @@
 import type { CapstoneSpec } from "./types";
 
 /**
- * Mini-capstone for Python 1, First programs: four short programs written
+ * Mini-capstone for First programs: four short programs written
  * from a blank file or a broken one, each marked by its tests, as a
  * lesson's code questions are.
  */
@@ -34,7 +34,7 @@ export const python1: CapstoneSpec = {
   minutes: 60,
   dek: "Split a bill to the paisa, mend a program that crashes and then lies, tell the time from a pile of seconds, and describe a number in every base you know.",
   brief: [
-    "This mini-capstone closes Python 1. It asks you to write, unaided, four small programs of the kind the module's lessons built one piece at a time: values named at the top, the working one idea to a line, and output that is exactly right.",
+    "This mini-capstone closes the First programs module. It asks you to write, unaided, four small programs of the kind the module's lessons built one piece at a time: values named at the top, the working one idea to a line, and output that is exactly right.",
     "There are four parts:",
     [
       "1. **Split the bill.** Whole paise each, and what is left over, with `//` and `%`.",

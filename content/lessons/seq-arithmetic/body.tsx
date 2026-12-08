@@ -15,7 +15,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { PairSum } from "@/components/viz/lazy";
 
-/** Maths 7, lesson 2: arithmetic sequences and their sums. */
+/** Sequences and series, lesson 2: arithmetic sequences and their sums. */
 export default function Body() {
   return (
     <>

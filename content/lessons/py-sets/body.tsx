@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { SetBuckets } from "@/components/viz/lazy";
 
-/** Software 1, lesson 1: sets, and the hashing behind them. */
+/** Python in depth, lesson 1: sets, and the hashing behind them. */
 export default function Body() {
   return (
     <>

@@ -15,7 +15,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { LogicTable } from "@/components/viz/lazy";
 
-/** Python 2, lesson 1: comparisons, the bool type, and, or and not. */
+/** Values and types, lesson 1: comparisons, the bool type, and, or and not. */
 export default function Body() {
   return (
     <>
@@ -210,8 +210,8 @@ export default function Body() {
         </p>
         <p>
           <strong className="font-medium">Decisions and loops.</strong> Comparisons and bools are the raw material of
-          every decision a program makes. In Python 3, <Code>if</Code> runs code only when a bool is True and{" "}
-          <Code>while</Code> repeats code for as long as one is, and the logic you practised here goes straight into
+          every decision a program makes. In Conditions and loops, <Code>if</Code> runs code only when a bool is True
+          and <Code>while</Code> repeats code for as long as one is, and the logic you practised here goes straight into
           them.
         </p>
       </Next>

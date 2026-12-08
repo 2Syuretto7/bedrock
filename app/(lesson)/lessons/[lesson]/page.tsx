@@ -93,7 +93,7 @@ export default async function LessonPage({ params, searchParams }: PageProps<"/l
   if (!lesson || !Body || !lessonOpen(id)) notFound();
   const place = moduleOf(id);
   const eyebrow = place
-    ? `${place.module.label} · Lesson ${place.module.lessons.indexOf(id) + 1} · ${lesson.minutes} min`
+    ? `${place.module.title} · Lesson ${place.module.lessons.indexOf(id) + 1} · ${lesson.minutes} min`
     : `${lesson.minutes} min`;
 
   return (

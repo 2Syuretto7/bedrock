@@ -1,5 +1,5 @@
 /**
- * Tracing and debugging, worked out for the visuals of Python 7: what each
+ * Tracing and debugging, worked out for the visuals of Tracing and debugging: what each
  * name holds whenever a program reaches a line, which items a loop's bounds
  * visit, what a print put in a buggy program shows, and how a default list
  * remembers between calls. tests/unit/viz.test.ts runs each one in real

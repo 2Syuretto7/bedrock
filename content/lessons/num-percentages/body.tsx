@@ -16,7 +16,7 @@ import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { CompoundGrowth } from "@/components/viz/lazy";
 
-/** Maths 2, lesson 5: percentages, percentage change, multipliers and compound growth. */
+/** Fractions, ratios and percentages, lesson 5: percentages, percentage change, multipliers and compound growth. */
 export default function Body() {
   return (
     <>
@@ -147,8 +147,8 @@ export default function Body() {
         <p>
           Compounding is why small rates matter so much. 4 times a year for 5 years is <Tex>{"4^{5} = 1024"}</Tex>,
           three orders of magnitude, and a 1% gain each day becomes <Tex>{"1.01^{365} \\approx 38"}</Tex> times in a
-          year. Repeated multiplication is the subject of exponents and logarithms in Maths 5, which make questions such
-          as &ldquo;how long until it doubles?&rdquo; easy to answer.
+          year. Repeated multiplication is the subject of Exponents and logarithms, whose ideas make questions such as
+          &ldquo;how long until it doubles?&rdquo; easy to answer.
         </p>
       </Picture>
       <p>
@@ -159,12 +159,12 @@ export default function Body() {
 
       <Next>
         <p>
-          That completes Maths 2. You can now move between fractions, decimals, ratios and percentages, and reason about
-          change and growth.
+          That completes Fractions, ratios and percentages. You can now move between fractions, decimals, ratios and
+          percentages, and reason about change and growth.
         </p>
         <p>
-          <strong className="font-medium">Algebra.</strong> Fractions turn into algebra in Maths 3, where the same rules
-          work on letters.
+          <strong className="font-medium">Algebra.</strong> Fractions turn into algebra in the next module, where the
+          same rules work on letters.
         </p>
         <p>
           <strong className="font-medium">Probability.</strong> Percentages and ratios return in probability, which is
@@ -172,7 +172,8 @@ export default function Body() {
         </p>
         <p>
           <strong className="font-medium">Exponents and logarithms.</strong> Compound growth is repeated multiplication,
-          the subject of Maths 5, where &ldquo;how long until it doubles?&rdquo; becomes easy to answer.
+          the subject of Exponents and logarithms, where &ldquo;how long until it doubles?&rdquo; becomes easy to
+          answer.
         </p>
       </Next>
     </>

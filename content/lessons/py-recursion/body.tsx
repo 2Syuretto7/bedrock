@@ -15,7 +15,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { CallStack } from "@/components/viz/lazy";
 
-/** Python 4, lesson 5: recursion and the call stack. */
+/** Functions, lesson 5: recursion and the call stack. */
 export default function Body() {
   return (
     <>
@@ -132,16 +132,17 @@ export default function Body() {
 
       <Next>
         <p>
-          That completes Python 4. You can now name a piece of work, give it parameters and defaults, return its answer,
-          build programs out of small functions, and solve a problem through smaller copies of itself.
+          That completes Functions. You can now name a piece of work, give it parameters and defaults, return its
+          answer, build programs out of small functions, and solve a problem through smaller copies of itself.
         </p>
         <p>
           <strong className="font-medium">Transforming graphs.</strong> Next in maths, sliding, flipping and stretching
           the graph of a function, which is putting one function inside another.
         </p>
         <p>
-          <strong className="font-medium">Lists, dictionaries and strings.</strong> Python 5 gathers many values into
-          one: a list of scores, a dictionary of prices. Functions that take and return whole collections come next.
+          <strong className="font-medium">Lists, dictionaries and strings.</strong> The next module gathers many values
+          into one: a list of scores, a dictionary of prices. Functions that take and return whole collections come
+          next.
         </p>
         <p>
           <strong className="font-medium">Divide and conquer.</strong> Later, recursion that splits a problem in two

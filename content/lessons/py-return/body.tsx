@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { ReturnTracer } from "@/components/viz/lazy";
 
-/** Python 4, lesson 2: return values, early returns and None. */
+/** Functions, lesson 2: return values, early returns and None. */
 export default function Body() {
   return (
     <>
@@ -134,8 +134,8 @@ print(volume)`}</CodeBlock>
         </p>
         <p>
           <strong className="font-medium">Testing.</strong> A function that returns its answer can be checked by calling
-          it and comparing what comes back, which is how every program you write here is marked, and how Python 8 tests
-          code with pytest.
+          it and comparing what comes back, which is how every program you write here is marked, and how pytest checks
+          code in Testing with pytest.
         </p>
       </Next>
     </>

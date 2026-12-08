@@ -15,7 +15,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { GraphBuilder } from "@/components/viz/lazy";
 
-/** Mathematics 1, lesson 5: graphs, and trees. */
+/** Discrete maths and proof, lesson 5: graphs, and trees. */
 export default function Body() {
   return (
     <>

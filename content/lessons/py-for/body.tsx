@@ -16,7 +16,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { RangeExplorer } from "@/components/viz/lazy";
 
-/** Python 3, lesson 3: for over a string, and range. */
+/** Conditions and loops, lesson 3: for over a string, and range. */
 export default function Body() {
   return (
     <>

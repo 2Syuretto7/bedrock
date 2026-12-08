@@ -389,7 +389,7 @@ const INTEGRALS: WrittenPart = {
 };
 
 /**
- * Mini-capstone for Mathematics 2, Single-variable calculus: four proofs
+ * Mini-capstone for Single-variable calculus: four proofs
  * that gather the module's ideas, each graded against its own rubric: a
  * limit from ε and δ and a root every cubic has, derivatives from first
  * principles and the chain rule with a tangent line that never falls below
@@ -416,7 +416,7 @@ export const mathematics2: CapstoneSpec = {
   minutes: 100,
   dek: "A limit proved from ε and δ and a root that every cubic must have, a derivative from first principles and a tangent line that never falls below its curve, a largest value found and gradient descent solved exactly, and the harmonic sum outgrowing a logarithm.",
   brief: [
-    "This mini-capstone closes Mathematics 2. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: prove a limit from the ε–δ definition and a root from the intermediate value theorem, differentiate from first principles and with the chain rule, bound a function by its linear approximation, find a function's extremes on a closed interval and follow gradient descent to a minimum, and compare a sum with an integral through the fundamental theorem of calculus.",
+    "This mini-capstone closes the Single-variable calculus module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: prove a limit from the ε–δ definition and a root from the intermediate value theorem, differentiate from first principles and with the chain rule, bound a function by its linear approximation, find a function's extremes on a closed interval and follow gradient descent to a minimum, and compare a sum with an integral through the fundamental theorem of calculus.",
     "There are four parts:",
     [
       "1. **Limits and continuity.** A limit proved from the ε–δ definition, and a real root that every cubic has, by the intermediate value theorem.",

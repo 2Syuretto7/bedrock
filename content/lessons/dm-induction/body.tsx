@@ -14,7 +14,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { InductionChain } from "@/components/viz/lazy";
 
-/** Mathematics 1, lesson 3: induction, and strong induction. */
+/** Discrete maths and proof, lesson 3: induction, and strong induction. */
 export default function Body() {
   return (
     <>

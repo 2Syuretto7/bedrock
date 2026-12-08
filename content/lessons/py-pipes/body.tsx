@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { PipeStages } from "@/components/viz/lazy";
 
-/** Python 9, lesson 2: standard streams, redirection, exit status and pipes. */
+/** The command line and Git, lesson 2: standard streams, redirection, exit status and pipes. */
 export default function Body() {
   return (
     <>

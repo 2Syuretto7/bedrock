@@ -1,6 +1,6 @@
 import type { CapstoneSpec } from "./types";
 /**
- * Mini-capstone for Software 1, Python in depth: four programs, each marked
+ * Mini-capstone for Python in depth: four programs, each marked
  * by its tests, as the module's code questions are: a word index built and
  * searched with sets, a decorator that remembers answers, a class whose
  * special methods make it behave like a built-in value, and generators that
@@ -26,7 +26,7 @@ export const software1: CapstoneSpec = {
   minutes: 100,
   dek: "Write a word index that searches with sets, a decorator that remembers answers and counts its hits, a class for bookings that print, sort, hash and overlap like built-in values, and generators that read a log a line at a time and never further than they need.",
   brief: [
-    "This mini-capstone closes Software 1. It asks you to write, unaided, four programs that use what the module taught: sets and what makes a value hashable, functions as values and functions that take any number of arguments, closures and decorators, classes and their special methods, and iterators and generators.",
+    "This mini-capstone closes the Python in depth module. It asks you to write, unaided, four programs that use what the module taught: sets and what makes a value hashable, functions as values and functions that take any number of arguments, closures and decorators, classes and their special methods, and iterators and generators.",
     "There are four parts:",
     [
       "1. **A word index.** Documents indexed by their words with sets, searched by intersection, ranked with a sort key, and grouped by the frozenset of their words.",

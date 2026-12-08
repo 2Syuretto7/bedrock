@@ -1,6 +1,6 @@
 import type { CapstoneSpec } from "./types";
 /**
- * Mini-capstone for Software 2, Data structures and algorithms: four
+ * Mini-capstone for Data structures and algorithms: four
  * programs, each marked by its tests, as the module's code questions are:
  * binary searches that look at a few dozen items of a million, a stable
  * merge sort that counts inversions, a scheduler on a heap with undo and
@@ -26,7 +26,7 @@ export const software2: CapstoneSpec = {
   minutes: 100,
   dek: "Write binary searches that look at a few dozen items of a million, a stable merge sort that counts inversions as it merges, a scheduler on a heap with undo and redo, and a maze solved by breadth-first search, its rooms counted without recursion.",
   brief: [
-    "This mini-capstone closes Software 2. It asks you to write, unaided, four programs that use what the module taught: running time and big O, binary search and the bisect module, quadratic sorts and merge sort, stacks, queues and heaps, and breadth-first and depth-first search.",
+    "This mini-capstone closes the Data structures and algorithms module. It asks you to write, unaided, four programs that use what the module taught: running time and big O, binary search and the bisect module, quadratic sorts and merge sort, stacks, queues and heaps, and breadth-first and depth-first search.",
     "There are four parts:",
     [
       "1. **Searching sorted data.** Binary searches for a position, a count and the least speed that is fast enough, each looking at a few dozen items of a million.",

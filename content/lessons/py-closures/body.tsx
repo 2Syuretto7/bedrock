@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { DecoratorTrace } from "@/components/viz/lazy";
 
-/** Software 1, lesson 3: closures, and decorators built from them. */
+/** Python in depth, lesson 3: closures, and decorators built from them. */
 export default function Body() {
   return (
     <>

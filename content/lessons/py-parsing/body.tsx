@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { LineParser } from "@/components/viz/lazy";
 
-/** Python 6, lesson 4: reading records from a file, and dealing with bad lines. */
+/** Files and errors, lesson 4: reading records from a file, and dealing with bad lines. */
 export default function Body() {
   return (
     <>

@@ -1,5 +1,5 @@
 /**
- * Graphs for the visuals of Maths 4: points sampled along a function's
+ * Graphs for the visuals of Functions and graphs: points sampled along a function's
  * curve, fractions in lowest terms, and numbers and rules written as the
  * lessons write them, with a true minus sign. Pure, and safe to send to the
  * browser; tests/unit/graphs.test.ts checks it.

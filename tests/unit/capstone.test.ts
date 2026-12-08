@@ -179,7 +179,8 @@ describe("each capstone", () => {
         expect(capstone.parts.length).toBeGreaterThanOrEqual(2);
         expect(capstone.parts.length).toBeLessThanOrEqual(6);
         expect(new Set(capstone.parts.map((p) => p.id)).size).toBe(capstone.parts.length);
-        expect(capstoneEyebrow(capstone)).toMatch(/^Mini-capstone · (Maths|Python|Mathematics|Software) \d$/);
+        const home = allModules().find((m) => m.id === capstone.module);
+        expect(capstoneEyebrow(capstone)).toBe(`Mini-capstone · ${home?.title}`);
       });
 
       for (const part of programs(capstone)) {
@@ -694,7 +695,7 @@ describe("opening a capstone", () => {
     try {
       const python3 = capstoneSpec("python-3")!;
       const [slipped] = python3.closes;
-      // Every lesson learnt and every capstone before it passed: only Python 3's and Maths 3's remain.
+      // Every lesson learnt and every capstone before it passed: only Conditions and loops' and Algebra's remain.
       const now = new Date(t0.getTime() + DAY);
       await db.insert(lessonProgress).values(
         Object.keys(LESSONS).map((lessonId) => ({
@@ -720,14 +721,14 @@ describe("opening a capstone", () => {
       );
       const progress = await loadProgress(db);
       expect(notYetPractised(python3, progress)).toEqual([slipped]);
-      // Maths 3 has every idea past Practice: it comes first, and Python 3 waits.
+      // Algebra has every idea past Practice: it comes first, and Conditions and loops waits.
       expect(decide(buildGraph(), await loadSnapshot(db, now))).toMatchObject({
         action: "milestone",
         capstoneId: "maths-3",
       });
       expect(await mayBegin(db, capstoneSpec("maths-3")!, progress, now)).toBe(true);
       expect(await mayBegin(db, python3, progress, now)).toBe(false);
-      // Once Maths 3 is passed, nothing else can come next: Learn brings the learner to Python 3, and it opens.
+      // Once Algebra is passed, nothing else can come next: Learn brings the learner to Conditions and loops, and it opens.
       await db
         .insert(capstoneSubmissions)
         .values({ capstoneId: "maths-3", draft: 1, status: "graded", feedback: { passed: true }, gradedAt: now });

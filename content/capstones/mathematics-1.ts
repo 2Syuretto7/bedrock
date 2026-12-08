@@ -414,7 +414,7 @@ const GRAPHS: WrittenPart = {
 };
 
 /**
- * Mini-capstone for Mathematics 1, Discrete maths and proof: four proofs
+ * Mini-capstone for Discrete maths and proof: four proofs
  * that gather the module's ideas, each graded against its own rubric: sets
  * and functions, two inductions, an inverse found by Euclid's algorithm
  * with a relation sorted into classes, and facts about every graph and
@@ -440,7 +440,7 @@ export const mathematics1: CapstoneSpec = {
   minutes: 100,
   dek: "Sets that distribute and functions that compose, a sum of products and every number written in binary proved by induction, an inverse found by Euclid's algorithm and squares sorted into classes, and graphs with too few edges to be connected and too few possible degrees for every vertex to have its own.",
   brief: [
-    "This mini-capstone closes Mathematics 1. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: prove two sets equal by double inclusion and a fact about composed functions, prove a formula by induction and a statement about every number by strong induction, run the extended Euclidean algorithm and solve a congruence with an inverse, prove a relation is an equivalence relation and find its classes, and prove facts that hold in every graph and every tree.",
+    "This mini-capstone closes the Discrete maths and proof module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: prove two sets equal by double inclusion and a fact about composed functions, prove a formula by induction and a statement about every number by strong induction, run the extended Euclidean algorithm and solve a congruence with an inverse, prove a relation is an equivalence relation and find its classes, and prove facts that hold in every graph and every tree.",
     "There are four parts:",
     [
       "1. **Sets and functions.** A distributive law proved from the definitions, and what an injective composition says about the functions composed.",

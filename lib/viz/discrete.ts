@@ -1,5 +1,5 @@
 /**
- * Discrete mathematics, worked out for the visuals of Mathematics 1: the
+ * Discrete mathematics, worked out for the visuals of Discrete maths and proof: the
  * regions of three sets, arrows between two sets, induction's steps,
  * Euclid's algorithm run backwards, and a small graph. tests/unit/viz-discrete.test.ts
  * checks each one against Python's own sets, math.gcd and pow. Pure, and

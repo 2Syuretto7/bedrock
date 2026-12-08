@@ -76,7 +76,7 @@ function FactorTree() {
   );
 }
 
-/** Maths 1, lesson 5: primes, prime factorisation and the greatest common divisor. */
+/** Arithmetic and number sense, lesson 5: primes, prime factorisation and the greatest common divisor. */
 export default function Body() {
   return (
     <>

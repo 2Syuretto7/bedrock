@@ -33,8 +33,7 @@ export type ModuleMode = "sequential" | "parallel" | "spiral";
 
 export type Module = {
   id: string;
-  /** Short label for eyebrows, as Axiom's "Foundations 1": "Python 1", "Maths 3". */
-  label: string;
+  /** The module's name wherever a learner sees it: its topic, such as "Algebra", never a number. */
   title: string;
   /** What the module covers, in a sentence, for the Map. Every written module has one. */
   summary?: string;

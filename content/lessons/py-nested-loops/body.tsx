@@ -16,7 +16,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { PassGrid } from "@/components/viz/lazy";
 
-/** Python 3, lesson 5: nested loops, and counting passes. */
+/** Conditions and loops, lesson 5: nested loops, and counting passes. */
 export default function Body() {
   return (
     <>
@@ -132,16 +132,16 @@ export default function Body() {
 
       <Next>
         <p>
-          That completes Python 3. Your programs can now decide with if, repeat with while and for, stop early, search,
-          and work through grids and pairs.
+          That completes Conditions and loops. Your programs can now decide with if, repeat with while and for, stop
+          early, search, and work through grids and pairs.
         </p>
         <p>
           <strong className="font-medium">Simultaneous equations.</strong> Next in maths: two equations at once, and the
           one pair of numbers that makes both true. A nested loop can even search for it.
         </p>
         <p>
-          <strong className="font-medium">Functions.</strong> Python 4 lets you name a piece of code, such as a loop
-          that tests for primes, and use it again wherever you need it, with inputs of your choosing.
+          <strong className="font-medium">Functions.</strong> The next module lets you name a piece of code, such as a
+          loop that tests for primes, and use it again wherever you need it, with inputs of your choosing.
         </p>
         <p>
           <strong className="font-medium">Algorithms.</strong> Counting passes is the start of measuring algorithms.

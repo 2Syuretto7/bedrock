@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { JsonMirror } from "@/components/viz/lazy";
 
-/** Python 6, lesson 5: saving data as JSON, and logs of one JSON record a line. */
+/** Files and errors, lesson 5: saving data as JSON, and logs of one JSON record a line. */
 export default function Body() {
   return (
     <>
@@ -149,8 +149,8 @@ print(best)`}</CodeBlock>
         </p>
         <p>
           <strong className="font-medium">Configs and metrics.</strong> Training scripts save their settings as JSON,
-          and many log their metrics as JSON lines, a record a step. Python 6&rsquo;s capstone reads such a log, broken
-          lines and all.
+          and many log their metrics as JSON lines, a record a step. This module&rsquo;s capstone reads such a log,
+          broken lines and all.
         </p>
       </Next>
     </>

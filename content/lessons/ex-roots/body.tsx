@@ -14,7 +14,7 @@ import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { RootSteps } from "@/components/viz/lazy";
 
-/** Maths 5, lesson 2: square and cube roots, surds, and fractional indices. */
+/** Exponents and logarithms, lesson 2: square and cube roots, surds, and fractional indices. */
 export default function Body() {
   return (
     <>

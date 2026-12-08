@@ -15,7 +15,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { QuantifierGrid } from "@/components/viz/lazy";
 
-/** Maths 9, lesson 5: quantifiers, and the methods of proof in words. */
+/** Logic and first proofs, lesson 5: quantifiers, and the methods of proof in words. */
 export default function Body() {
   return (
     <>

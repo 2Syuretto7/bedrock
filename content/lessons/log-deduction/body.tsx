@@ -13,7 +13,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { ProofStepper } from "@/components/viz/lazy";
 
-/** Maths 9, lesson 4: natural deduction, in Fitch-style proofs. */
+/** Logic and first proofs, lesson 4: natural deduction, in Fitch-style proofs. */
 export default function Body() {
   return (
     <>

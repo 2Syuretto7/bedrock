@@ -1,7 +1,7 @@
 import type { CapstoneSpec } from "./types";
 
 /**
- * Mini-capstone for Python 3, Conditions and loops: four short programs
+ * Mini-capstone for Conditions and loops: four short programs
  * that choose a path, repeat until done, stop or skip at the right moment,
  * and count what a loop inside a loop does, each marked by its tests.
  */
@@ -25,7 +25,7 @@ export const python3: CapstoneSpec = {
   minutes: 60,
   dek: "Price electricity in slabs, count the months to a savings goal, read a sensor that misses readings, and find the number with the most divisors.",
   brief: [
-    "This mini-capstone closes Python 3. It asks you to write, unaided, four small programs that use what the module taught: choosing a path with if, elif and else, repeating with while and for, counting with range, skipping with continue, stopping early with break, searching, and loops inside loops.",
+    "This mini-capstone closes the Conditions and loops module. It asks you to write, unaided, four small programs that use what the module taught: choosing a path with if, elif and else, repeating with while and for, counting with range, skipping with continue, stopping early with break, searching, and loops inside loops.",
     "There are four parts:",
     [
       "1. **A bill in slabs.** if, elif and else, inside a for loop over a range.",

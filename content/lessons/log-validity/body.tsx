@@ -13,7 +13,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { ValidityTable } from "@/components/viz/lazy";
 
-/** Maths 9, lesson 3: valid arguments and their forms. */
+/** Logic and first proofs, lesson 3: valid arguments and their forms. */
 export default function Body() {
   return (
     <>

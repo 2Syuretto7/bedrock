@@ -1,7 +1,7 @@
 import type { CapstoneSpec } from "./types";
 
 /**
- * Mini-capstone for Maths 7, Sequences and series: four proofs that gather
+ * Mini-capstone for Sequences and series: four proofs that gather
  * the module's ideas, written unaided and graded against a rubric.
  */
 export const maths7: CapstoneSpec = {
@@ -24,7 +24,7 @@ export const maths7: CapstoneSpec = {
   minutes: 100,
   dek: "Rows of seats added up two ways, a sum of products and a sum that telescopes, a tree whose growth slows so that it never reaches 320 cm, and a rule from one term to the next whose terms are proved to close in on 6.",
   brief: [
-    "This mini-capstone closes Maths 7. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: find the nth term of a sequence, prove the sums of arithmetic and geometric series, read and work with sigma notation and the rules for sums, add a series that telescopes, and say exactly what it means for a sequence to tend to a limit, and prove that one does.",
+    "This mini-capstone closes the Sequences and series module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: find the nth term of a sequence, prove the sums of arithmetic and geometric series, read and work with sigma notation and the rules for sums, add a series that telescopes, and say exactly what it means for a sequence to tend to a limit, and prove that one does.",
     "There are four parts:",
     [
       "1. **Rows of seats.** The nth term of an arithmetic sequence, the sum of n terms proved, and the fewest rows that seat a thousand.",

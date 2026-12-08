@@ -16,7 +16,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { LoopTrace } from "@/components/viz/lazy";
 
-/** Python 3, lesson 2: while loops, ending them, and accumulators. */
+/** Conditions and loops, lesson 2: while loops, ending them, and accumulators. */
 export default function Body() {
   return (
     <>

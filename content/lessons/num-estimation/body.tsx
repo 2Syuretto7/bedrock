@@ -39,7 +39,7 @@ function PrefixRow({
   );
 }
 
-/** Maths 1, lesson 6: rounding, scientific notation and estimation. */
+/** Arithmetic and number sense, lesson 6: rounding, scientific notation and estimation. */
 export default function Body() {
   return (
     <>
@@ -225,12 +225,12 @@ export default function Body() {
 
       <Next>
         <p>
-          That completes Maths 1. You can now work with whole numbers, negatives, the laws of arithmetic, remainders,
-          primes and powers of ten, and prove things about them.
+          That completes Arithmetic and number sense. You can now work with whole numbers, negatives, the laws of
+          arithmetic, remainders, primes and powers of ten, and prove things about them.
         </p>
         <p>
-          <strong className="font-medium">Fractions, ratios and percentages.</strong> Maths 2 moves from whole numbers
-          to fractions, ratios and percentages, the language of every probability you will ever meet.
+          <strong className="font-medium">Fractions, ratios and percentages.</strong> The next module moves from whole
+          numbers to fractions, ratios and percentages, the language of every probability you will ever meet.
         </p>
         <p>
           <strong className="font-medium">Sizing a model.</strong> Estimation becomes a daily tool from here: sizing a

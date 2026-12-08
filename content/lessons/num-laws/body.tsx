@@ -53,7 +53,7 @@ function AreaPicture() {
   );
 }
 
-/** Maths 1, lesson 3: the laws of arithmetic, order of operations, and a first proof. */
+/** Arithmetic and number sense, lesson 3: the laws of arithmetic, order of operations, and a first proof. */
 export default function Body() {
   return (
     <>

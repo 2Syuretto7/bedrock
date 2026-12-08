@@ -1,5 +1,5 @@
 /**
- * Testing with pytest, worked out for the visuals of Python 8: what pytest
+ * Testing with pytest, worked out for the visuals of Testing with pytest: what pytest
  * -q reports for a small test file, test by test. tests/unit/viz.test.ts
  * runs each file through pytest and checks it. Pure, and safe to send to
  * the browser.

@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { RoundingTools } from "@/components/viz/lazy";
 
-/** Python 1, lesson 6: built-in functions, importing, number bases and whole programs. */
+/** First programs, lesson 6: built-in functions, importing, number bases and whole programs. */
 export default function Body() {
   return (
     <>
@@ -134,8 +134,8 @@ print(f"Finishes at {finish:02d}:00")`}</CodeBlock>
 
       <Next>
         <p>
-          That completes Python 1. You can write a program that names its values, works with numbers and text, prints
-          exactly what you want, uses the standard library, and gets fixed when it breaks.
+          That completes First programs. You can write a program that names its values, works with numbers and text,
+          prints exactly what you want, uses the standard library, and gets fixed when it breaks.
         </p>
         <p>
           <strong className="font-medium">Estimation.</strong> Next in maths: how to tell in seconds whether a number is
@@ -143,11 +143,11 @@ print(f"Finishes at {finish:02d}:00")`}</CodeBlock>
         </p>
         <p>
           <strong className="font-medium">Values and types.</strong> Every program so far runs straight from top to
-          bottom, once. Python 2 looks harder at values and their types.
+          bottom, once. The next module looks harder at values and their types.
         </p>
         <p>
-          <strong className="font-medium">Decisions and loops.</strong> Python 3 gives programs the power to decide and
-          to repeat, which is where they start to do things no calculator can.
+          <strong className="font-medium">Decisions and loops.</strong> After that, Conditions and loops gives programs
+          the power to decide and to repeat, which is where they start to do things no calculator can.
         </p>
       </Next>
     </>

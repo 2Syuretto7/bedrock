@@ -16,7 +16,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { HeapTree } from "@/components/viz/lazy";
 
-/** Software 2, lesson 4: stacks and queues, and heaps. */
+/** Data structures and algorithms, lesson 4: stacks and queues, and heaps. */
 export default function Body() {
   return (
     <>
