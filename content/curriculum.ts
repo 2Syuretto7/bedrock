@@ -211,7 +211,7 @@ SOFTWARE[0].status = "published";
 SOFTWARE[0].lessons = ["py-sets", "py-first-class", "py-closures", "py-classes", "py-generators"];
 SOFTWARE[0].summary =
   "Sets and the hashing behind them, functions as values with key=, *args and **kwargs, closures and decorators, classes with their special methods and dataclasses, and iterators and generators.";
-SOFTWARE[1].lessons = ["ds-complexity", "ds-binary-search", "ds-sorting"];
+SOFTWARE[1].lessons = ["ds-complexity", "ds-binary-search", "ds-sorting", "ds-heaps"];
 SOFTWARE[1].summary =
   "Running time and big O, binary search with its loop invariant, sorting from insertion sort to merge sort and its recurrence, stacks, queues and heaps, and breadth-first and depth-first search of a graph.";
 
@@ -536,6 +536,7 @@ export const SEQUENCE: string[] = [
   "calc-derivatives",
   "ds-sorting",
   "calc-chain-rule",
+  "ds-heaps",
 ];
 
 /**

@@ -363,3 +363,83 @@ export const SORT_CODE: Record<SortName, string[]> = {
     "    return merge(merge_sort(xs[:mid]), merge_sort(xs[mid:]))",
   ],
 };
+
+// ---------------------------------------------------------------------------
+// A heap as a tree and a list
+
+/** The values the heap visual pushes, one at a time, before popping them all. */
+export const HEAP_VALUES = [5, 3, 8, 1, 9, 2, 7] as const;
+
+/** A heap after one push or pop: the list, the positions swapped on the way, what has been popped so far, and what happened. */
+export type HeapFrame = { heap: number[]; swaps: [number, number][]; popped: number[]; note: string };
+
+/** Push value onto a min-heap held in a list, swapping it up past larger parents; the swaps made. */
+export function heapPush(heap: number[], value: number): [number, number][] {
+  const swaps: [number, number][] = [];
+  heap.push(value);
+  let i = heap.length - 1;
+  while (i > 0 && heap[(i - 1) >> 1] > heap[i]) {
+    const p = (i - 1) >> 1;
+    [heap[p], heap[i]] = [heap[i], heap[p]];
+    swaps.push([p, i]);
+    i = p;
+  }
+  return swaps;
+}
+
+/** Pop the smallest from a min-heap: the last item moves to the root and swaps down past smaller children. */
+export function heapPop(heap: number[]): { top: number; swaps: [number, number][] } {
+  const top = heap[0];
+  const last = heap.pop()!;
+  const swaps: [number, number][] = [];
+  if (heap.length > 0) {
+    heap[0] = last;
+    let i = 0;
+    for (;;) {
+      const l = 2 * i + 1;
+      const r = l + 1;
+      let s = i;
+      if (l < heap.length && heap[l] < heap[s]) s = l;
+      if (r < heap.length && heap[r] < heap[s]) s = r;
+      if (s === i) break;
+      [heap[i], heap[s]] = [heap[s], heap[i]];
+      swaps.push([i, s]);
+      i = s;
+    }
+  }
+  return { top, swaps };
+}
+
+/** Every push of the values, then every pop until the heap is empty. */
+export function heapFrames(values: readonly number[]): HeapFrame[] {
+  const heap: number[] = [];
+  const popped: number[] = [];
+  const frames: HeapFrame[] = [{ heap: [], swaps: [], popped: [], note: "The heap starts empty." }];
+  for (const v of values) {
+    const swaps = heapPush(heap, v);
+    frames.push({
+      heap: [...heap],
+      swaps,
+      popped: [...popped],
+      note:
+        swaps.length === 0
+          ? `Push ${v}: it goes at the end, position ${heap.length - 1}, and is no smaller than its parent, so it stays.`
+          : `Push ${v}: it goes at the end and swaps up past ${swaps.length} larger ${swaps.length === 1 ? "parent" : "parents"}, to position ${swaps[swaps.length - 1][0]}.`,
+    });
+  }
+  while (heap.length > 0) {
+    const before = heap[heap.length - 1];
+    const { top, swaps } = heapPop(heap);
+    popped.push(top);
+    frames.push({
+      heap: [...heap],
+      swaps,
+      popped: [...popped],
+      note:
+        heap.length === 0
+          ? `Pop ${top}, the last item. The heap is empty, and the values came out in order.`
+          : `Pop ${top} from the root. The last item, ${before}, moves to the root and swaps down past ${swaps.length} smaller ${swaps.length === 1 ? "child" : "children"}.`,
+    });
+  }
+  return frames;
+}

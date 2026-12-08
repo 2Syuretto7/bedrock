@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   GROWTH_SIZES,
   growthRows,
+  HEAP_VALUES,
+  heapFrames,
   LOOP_NAMES,
   loopProgram,
   SEARCH_KINDS,
@@ -172,5 +174,20 @@ describe.runIf(hasPython)("the sorting visual", () => {
       ).toEqual(value.json);
       expect(frames[frames.length - 1].xs).toEqual([...SORT_INPUTS[input]].sort((a, b) => a - b));
     });
+  });
+});
+
+describe.runIf(hasPython)("the heap visual", () => {
+  it("holds the list heapq holds after every push and pop, and pops in order", () => {
+    const [result] = runPython([
+      {
+        code: "import heapq\n",
+        value: `(lambda h, out: [heapq.heappush(h, v) or list(h) for v in [${HEAP_VALUES.join(", ")}]] + [(heapq.heappop(h), list(h))[1] for _ in range(${HEAP_VALUES.length})])([], [])`,
+      },
+    ]);
+    if (!result.value?.ok) throw new Error(String(result.value?.error));
+    const frames = heapFrames(HEAP_VALUES).slice(1);
+    expect(frames.map((f) => f.heap)).toEqual(result.value.json);
+    expect(frames[frames.length - 1].popped).toEqual([...HEAP_VALUES].sort((a, b) => a - b));
   });
 });

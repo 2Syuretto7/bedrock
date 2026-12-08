@@ -60,6 +60,7 @@ export const GraphBuilder = dynamic(() => import("./graph-builder").then((m) => 
 export const GraphTransformer = dynamic(() => import("./graph-transformer").then((m) => m.GraphTransformer));
 export const GridReader = dynamic(() => import("./grid-reader").then((m) => m.GridReader));
 export const HalvingSearch = dynamic(() => import("./halving-search").then((m) => m.HalvingSearch));
+export const HeapTree = dynamic(() => import("./heap-tree").then((m) => m.HeapTree));
 export const InductionChain = dynamic(() => import("./induction-chain").then((m) => m.InductionChain));
 export const JsonMirror = dynamic(() => import("./json-mirror").then((m) => m.JsonMirror));
 export const LazyPipeline = dynamic(() => import("./lazy-pipeline").then((m) => m.LazyPipeline));
