@@ -15,7 +15,8 @@ import "server-only";
  * - a number to find (System 1, typed): the program with a whole number
  *   taken out, which no other whole number from -10 to 60 can replace;
  * - a program to fix (System 2): the program with its bug, to put right in
- *   the editor until it prints what it should.
+ *   the editor until it prints what it should, from a bug whose right line
+ *   the lesson's text does not already show.
  *
  * Programs are made again from their template and seed, so a recipe is a
  * few numbers and words. A recipe whose template has changed since it was
@@ -44,6 +45,12 @@ export type Recipe = {
   others?: number[];
   /** A gap: three other tokens for it, none of which makes the program print what it should. */
   wrong?: string[];
+  /**
+   * A bug whose put-right line the lesson's own text shows: found as any
+   * other, but never set as a program to fix, since the tutor reads the
+   * lesson and must never carry a fix's model program.
+   */
+  shown?: 1;
 };
 
 export type IdeaRecipes = { slot: string; bug: Recipe[]; gap: Recipe[]; number: Recipe[] };
@@ -202,6 +209,7 @@ export function readingTemplates(lesson: string, bank: BankTemplate[], from: Rec
           gaps.length,
         ),
       );
+    const fixes = bugs.filter((r) => !r.recipe.shown);
     if (bugs.length >= LEAST)
       out.push(
         counted(
@@ -216,6 +224,9 @@ export function readingTemplates(lesson: string, bank: BankTemplate[], from: Rec
           },
           bugs.length,
         ),
+      );
+    if (fixes.length >= LEAST)
+      out.push(
         counted(
           {
             ...common,
@@ -223,9 +234,9 @@ export function readingTemplates(lesson: string, bank: BankTemplate[], from: Rec
             mode: "reasoning",
             difficulty: 0.8,
             version: versionOf(idea.bug),
-            make: (rng) => asFix(pick(rng, bugs)),
+            make: (rng) => asFix(pick(rng, fixes)),
           },
-          bugs.length,
+          fixes.length,
         ),
       );
     if (numbers.length >= LEAST)
@@ -245,6 +256,12 @@ export function readingTemplates(lesson: string, bank: BankTemplate[], from: Rec
       );
   }
   return out;
+}
+
+/** The program to fix that a bug's recipe makes, or null when the recipe no longer matches its program. */
+export function fixFor(recipe: Recipe, bank: BankTemplate[]) {
+  const made = madeFor(recipe, new Map(bank.map((t) => [t.id, t])));
+  return made ? asFix({ recipe, made }) : null;
 }
 
 function counted(template: BankTemplate, n: number): BankTemplate {

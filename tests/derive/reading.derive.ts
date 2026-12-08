@@ -4,8 +4,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { BASE_BANKS } from "@/content/bank";
-import { LEAST, readingBase, type Recipes } from "@/content/reading";
+import type { ReactNode } from "react";
+import { BODIES } from "@/content/lessons/bodies";
+import { lessonSpec } from "@/content/lessons";
+import { fixFor, LEAST, readingBase, type Recipe, type Recipes } from "@/content/reading";
 import { seeded } from "@/engine/review/random";
+import { lessonText } from "@/lib/tutor/lesson-text";
 
 /**
  * Derives the reading questions (content/reading.ts) from every "what does
@@ -19,6 +23,22 @@ const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8];
 /** Recipes of each kind kept for an idea. */
 const LIMIT = 24;
 const FILE = join(process.cwd(), "content/reading/recipes.json");
+
+/**
+ * Whether a bug's put-right line is in the lesson's own text, which the
+ * tutor reads: then it is never set as a program to fix, whose model program
+ * the tutor must not carry (tests/unit/lesson-text.test.tsx). The lines
+ * checked are those of the fixed program that the question does not show.
+ */
+function shownIn(body: string, recipe: Recipe, lesson: string): boolean {
+  const item = fixFor(recipe, BASE_BANKS[lesson]);
+  if (!item) return false;
+  const given = `${item.prompt}\n${item.question.starterCode}\n${item.question.tests}`;
+  return item.solution
+    .split("\n")
+    .map((line) => line.trim())
+    .some((line) => line.length >= 12 && !line.startsWith("#") && !given.includes(line) && body.includes(line));
+}
 
 function slotOrder(lesson: string): string[] {
   const body = readFileSync(join(process.cwd(), `content/lessons/${lesson}/body.tsx`), "utf8");
@@ -66,11 +86,13 @@ test("derives the reading questions", () => {
   const slotOf = new Map(bases.map((b) => [b.template, b.slot]));
   for (const [lesson, ideas] of Object.entries(found)) {
     const order = slotOrder(lesson);
+    const body = lessonText(lessonSpec(lesson)!, BODIES[lesson] as () => ReactNode).body;
     kept[lesson] = {};
     for (const [concept, found] of Object.entries(ideas)) {
       // Too few of a kind would ask the same few questions again and again: none is better.
       const enough = <T>(list: T[]) => (list.length >= LEAST ? list : []);
-      const recipes = { bug: enough(found.bug), gap: enough(found.gap), number: enough(found.number) };
+      const bug = enough(found.bug).map((r) => (shownIn(body, r, lesson) ? { ...r, shown: 1 as const } : r));
+      const recipes = { bug, gap: enough(found.gap), number: enough(found.number) };
       const used = [...recipes.bug, ...recipes.gap, ...recipes.number].map((r) => slotOf.get(r.t)!);
       if (used.length === 0) continue;
       // After the last part any of its programs asks about, so every question sits after what it needs.

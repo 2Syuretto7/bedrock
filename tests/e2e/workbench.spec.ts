@@ -1,7 +1,17 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { LESSONS } from "@/content/lessons";
-import { laneFor, openPractice, question, startQuestions, uncover, type Served } from "./support/practice";
+import {
+  answer,
+  isTimedServed,
+  laneFor,
+  numberOf,
+  openPractice,
+  question,
+  startQuestions,
+  uncover,
+  type Served,
+} from "./support/practice";
 
 /**
  * The lesson workbench: Python runs in the browser, tests report
@@ -456,16 +466,17 @@ test.describe("scrolling", () => {
 
   test("keeps the reader's place, and what they typed, through every layout and the tutor", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "Resizes from a laptop's window through every layout");
-    // A slow question on what code prints, typed. Not every set holds one, so start one that does if need be.
-    const typedOutput = (x: Served) => x.slot !== null && x.item.question.kind === "output";
+    // A typed question on code: what it prints, or a number to find. Not every set holds one, so start one that does if need be.
+    const typed = (x: Served) =>
+      x.slot !== null && (x.item.question.kind === "output" || x.item.question.kind === "number");
     let set = await openPractice(page, lesson);
-    if (!set.some(typedOutput)) set = await startQuestions(page, lesson, (own) => own.some(typedOutput));
+    if (!set.some(typed)) set = await startQuestions(page, lesson, (own) => own.some(typed));
     const workbench = page.getByTestId("workbench");
     await expect(workbench).toHaveAttribute("data-layout", "desktop");
-    const s = set.find(typedOutput)!;
+    const s = set.find(typed)!;
     await uncover(page, s);
     const q = question(page, s);
-    const field = q.getByLabel("What it prints");
+    const field = q.getByLabel(s.item.question.kind === "output" ? "What it prints" : "Your answer");
     const heading = q.getByRole("heading", { level: 3 });
 
     // An answer typed but not yet checked, with the question's heading at the top of the pane.
@@ -506,6 +517,59 @@ test.describe("scrolling", () => {
     await tab.click();
     await expect.poll(async () => Math.abs(await fromTop(heading)), { message: "tutor closed" }).toBeLessThanOrEqual(2);
     await expect(field).toHaveValue("typed, not yet checked");
+
+    // Its clock ran all along, so the editor stayed locked; answered, the question gives it back.
+    await expect(page.getByTestId("editor-lock")).toBeAttached();
+    await answer(page, s, true);
+    await expect(page.getByTestId("editor-lock")).toHaveCount(0);
+  });
+
+  test("locks the editor and Run while a timed question's clock runs, and gives them back once it is answered", async ({
+    page,
+  }) => {
+    const set = await openPractice(page, lesson);
+    const workbench = page.getByTestId("workbench");
+    await expect(workbench).toHaveAttribute("data-runtime", "ready", { timeout: 45_000 });
+    // A timed question of the lesson's own that is still covered.
+    let s: Served | undefined;
+    for (const x of set.filter((x) => x.slot !== null && isTimedServed(x) && x.item.key)) {
+      if ((await question(page, x).getAttribute("data-covered")) === "true") {
+        s = x;
+        break;
+      }
+    }
+    expect(s, "a timed question still covered").toBeDefined();
+    const lock = page.getByTestId("editor-lock");
+    const editor = page.getByRole("textbox", { name: /Code editor/ });
+    await expect(lock).toHaveCount(0);
+    await expect(runButton(page)).toBeEnabled();
+    await expect(editor).not.toHaveAttribute("aria-readonly", "true");
+
+    // Started, its clock runs: the code is read, not run, so nothing in the editor runs or changes.
+    await uncover(page, s!);
+    const number = await numberOf(question(page, s!));
+    await expect(lock).toContainText(`Locked while question ${number} is timed.`);
+    await expect(lock.getByRole("link", { name: `Go to question ${number}` })).toHaveAttribute(
+      "href",
+      `#question-${s!.instanceId}`,
+    );
+    await expect(runButton(page)).toBeDisabled();
+    await expect(editor).toHaveAttribute("aria-readonly", "true");
+
+    // A reload never stops the clock, so the lock holds.
+    await page.reload();
+    await expect(workbench).toHaveAttribute("data-runtime", "ready", { timeout: 45_000 });
+    await expect(lock).toContainText(`Locked while question ${number} is timed.`);
+    await expect(runButton(page)).toBeDisabled();
+
+    // Once answered, wrong as here or right, the clock stops and the editor runs again.
+    await answer(page, s!, false);
+    await expect(lock).toHaveCount(0);
+    await expect(runButton(page)).toBeEnabled();
+    await expect(editor).not.toHaveAttribute("aria-readonly", "true");
+    await setCode(page, 'print("unlocked")\n');
+    await runButton(page).click();
+    await expect(consoleLog(page)).toContainText("unlocked");
   });
 
   test("a long run's output scrolls in its own pane, and the lesson and editor stay put", async ({ page }, info) => {

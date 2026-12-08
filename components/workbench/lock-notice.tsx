@@ -8,6 +8,8 @@ import type { EditorLock } from "@/lib/client/editor-lock";
  * it: a timed question is answered by reading its code, not running it.
  */
 export function LockNotice({ lock }: { lock: EditorLock }) {
+  // "Question 3 of 9" reads as question 3 here.
+  const name = lock.label?.replace(/ of \d+$/, "").toLowerCase();
   return (
     <p
       role="status"
@@ -16,11 +18,11 @@ export function LockNotice({ lock }: { lock: EditorLock }) {
     >
       <LockIcon size={14} className="mt-0.5 shrink-0 text-ink-faint" />
       <span>
-        {lock.label ? (
+        {name ? (
           <>
-            Locked while {lock.label.toLowerCase()} is timed. It opens once you answer.{" "}
+            Locked while {name} is timed. It opens once you answer.{" "}
             <a href={`#question-${lock.questionId}`} className="text-link underline underline-offset-4">
-              Go to {lock.label.toLowerCase()}
+              Go to {name}
             </a>
           </>
         ) : (

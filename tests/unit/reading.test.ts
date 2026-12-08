@@ -18,7 +18,10 @@ describe("the reading questions", () => {
   it("match the programs they were derived from: run npm run derive:reading after changing one", () => {
     for (const [lesson, bank] of Object.entries(BASE_BANKS)) {
       const stale = staleRecipes(lesson, bank);
-      expect(stale.map((r) => `${r.t} line ${r.line}`), lesson).toEqual([]);
+      expect(
+        stale.map((r) => `${r.t} line ${r.line}`),
+        lesson,
+      ).toEqual([]);
     }
   });
 
