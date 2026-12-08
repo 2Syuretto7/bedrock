@@ -106,6 +106,9 @@ import PyClasses from "./py-classes/body";
 import DmCongruences from "./dm-congruences/body";
 import PyGenerators from "./py-generators/body";
 import DmGraphs from "./dm-graphs/body";
+import DsComplexity from "./ds-complexity/body";
+import CalcLimits from "./calc-limits/body";
+import DsBinarySearch from "./ds-binary-search/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -211,4 +214,7 @@ export const BODIES: Record<string, ComponentType> = {
   "dm-congruences": DmCongruences,
   "py-generators": PyGenerators,
   "dm-graphs": DmGraphs,
+  "ds-complexity": DsComplexity,
+  "calc-limits": CalcLimits,
+  "ds-binary-search": DsBinarySearch,
 };

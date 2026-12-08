@@ -107,6 +107,9 @@ import { lesson as pyClasses } from "./py-classes/lesson";
 import { lesson as dmCongruences } from "./dm-congruences/lesson";
 import { lesson as pyGenerators } from "./py-generators/lesson";
 import { lesson as dmGraphs } from "./dm-graphs/lesson";
+import { lesson as dsComplexity } from "./ds-complexity/lesson";
+import { lesson as calcLimits } from "./calc-limits/lesson";
+import { lesson as dsBinarySearch } from "./ds-binary-search/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -211,6 +214,9 @@ const ALL: LessonSpec[] = [
   dmCongruences,
   pyGenerators,
   dmGraphs,
+  dsComplexity,
+  calcLimits,
+  dsBinarySearch,
   meanOfAList,
 ];
 

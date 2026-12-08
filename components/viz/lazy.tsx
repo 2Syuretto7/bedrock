@@ -39,6 +39,7 @@ export const DefaultList = dynamic(() => import("./default-list").then((m) => m.
 export const DiceGiven = dynamic(() => import("./dice-grid").then((m) => m.DiceGiven));
 export const DiceUnion = dynamic(() => import("./dice-grid").then((m) => m.DiceUnion));
 export const DivisionPosts = dynamic(() => import("./division-posts").then((m) => m.DivisionPosts));
+export const EpsilonDelta = dynamic(() => import("./epsilon-delta").then((m) => m.EpsilonDelta));
 export const EquivalenceChecker = dynamic(() => import("./equivalence-checker").then((m) => m.EquivalenceChecker));
 export const ErrorTravel = dynamic(() => import("./error-travel").then((m) => m.ErrorTravel));
 export const EuclidTable = dynamic(() => import("./euclid-table").then((m) => m.EuclidTable));
@@ -99,6 +100,7 @@ export const ReturnTracer = dynamic(() => import("./return-tracer").then((m) => 
 export const RightTriangle = dynamic(() => import("./right-triangle").then((m) => m.RightTriangle));
 export const RootSteps = dynamic(() => import("./root-steps").then((m) => m.RootSteps));
 export const RoundingTools = dynamic(() => import("./rounding-tools").then((m) => m.RoundingTools));
+export const SearchSteps = dynamic(() => import("./search-steps").then((m) => m.SearchSteps));
 export const SectorExplorer = dynamic(() => import("./sector-explorer").then((m) => m.SectorExplorer));
 export const SetBuckets = dynamic(() => import("./set-buckets").then((m) => m.SetBuckets));
 export const ShellSession = dynamic(() => import("./shell-session").then((m) => m.ShellSession));
@@ -107,6 +109,7 @@ export const SigmaSum = dynamic(() => import("./sigma-sum").then((m) => m.SigmaS
 export const SortByKey = dynamic(() => import("./sort-by-key").then((m) => m.SortByKey));
 export const SpecialMethods = dynamic(() => import("./special-methods").then((m) => m.SpecialMethods));
 export const SquaresOnSides = dynamic(() => import("./squares-on-sides").then((m) => m.SquaresOnSides));
+export const StepGrowth = dynamic(() => import("./step-growth").then((m) => m.StepGrowth));
 export const StringSlicer = dynamic(() => import("./string-slicer").then((m) => m.StringSlicer));
 export const TermPlot = dynamic(() => import("./term-plot").then((m) => m.TermPlot));
 export const TextOrNumber = dynamic(() => import("./text-or-number").then((m) => m.TextOrNumber));

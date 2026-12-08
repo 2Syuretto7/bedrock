@@ -211,6 +211,12 @@ import { questions as pyGeneratorsQuestions } from "./lessons/py-generators/ques
 import { generators as pyGeneratorsGenerators } from "./lessons/py-generators/generators";
 import { questions as dmGraphsQuestions } from "./lessons/dm-graphs/questions";
 import { generators as dmGraphsGenerators } from "./lessons/dm-graphs/generators";
+import { questions as dsComplexityQuestions } from "./lessons/ds-complexity/questions";
+import { generators as dsComplexityGenerators } from "./lessons/ds-complexity/generators";
+import { questions as calcLimitsQuestions } from "./lessons/calc-limits/questions";
+import { generators as calcLimitsGenerators } from "./lessons/calc-limits/generators";
+import { questions as dsBinarySearchQuestions } from "./lessons/ds-binary-search/questions";
+import { generators as dsBinarySearchGenerators } from "./lessons/ds-binary-search/generators";
 
 /** Each lesson's bank, by lesson id, written questions first. */
 export const BANKS: Record<string, BankTemplate[]> = {
@@ -317,6 +323,9 @@ export const BANKS: Record<string, BankTemplate[]> = {
   "dm-congruences": [...dmCongruencesQuestions, ...dmCongruencesGenerators],
   "py-generators": [...pyGeneratorsQuestions, ...pyGeneratorsGenerators],
   "dm-graphs": [...dmGraphsQuestions, ...dmGraphsGenerators],
+  "ds-complexity": [...dsComplexityQuestions, ...dsComplexityGenerators],
+  "calc-limits": [...calcLimitsQuestions, ...calcLimitsGenerators],
+  "ds-binary-search": [...dsBinarySearchQuestions, ...dsBinarySearchGenerators],
 };
 
 export const BANK: BankTemplate[] = Object.values(BANKS).flat();
