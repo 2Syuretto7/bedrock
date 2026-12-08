@@ -4,7 +4,7 @@ import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentWithTab, redo, undo } from "@codemirror/commands";
 import { python } from "@codemirror/lang-python";
 import { bracketMatching, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language";
-import { EditorSelection, EditorState } from "@codemirror/state";
+import { Compartment, EditorSelection, EditorState } from "@codemirror/state";
 import {
   drawSelection,
   EditorView,
@@ -14,7 +14,7 @@ import {
   lineNumbers,
 } from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
-import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 
 export type CodeEditorHandle = {
   focus: () => void;
@@ -79,12 +79,17 @@ const highlight = HighlightStyle.define([
   { tag: [t.invalid], color: "var(--color-error)" },
 ]);
 
+/** Read only: the code can be read, scrolled and copied, but not changed. */
+const readOnlyOf = (readOnly: boolean) =>
+  readOnly ? [EditorState.readOnly.of(true), EditorView.contentAttributes.of({ "aria-readonly": "true" })] : [];
+
 export function CodeEditor({
   initialValue,
   onChange,
   onRun,
   onTest,
   label = "Code editor",
+  readOnly = false,
   ref,
 }: {
   /** The starting document, read once when the editor mounts. */
@@ -93,10 +98,13 @@ export function CodeEditor({
   onRun?: () => void;
   onTest?: () => void;
   label?: string;
+  /** Locked, as it is while a timed question's clock runs (lib/client/editor-lock.ts). */
+  readOnly?: boolean;
   ref?: Ref<CodeEditorHandle>;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
+  const [locking] = useState(() => new Compartment());
   // Keep the latest callbacks without rebuilding the editor.
   const callbacks = useRef({ onChange, onRun, onTest });
   useEffect(() => {
@@ -129,6 +137,7 @@ export function CodeEditor({
           theme,
           runKeys,
           keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
+          locking.of(readOnlyOf(readOnly)),
           EditorView.contentAttributes.of({
             "aria-label": label,
             // Already focusable as contenteditable; the explicit tab stop lets
@@ -153,6 +162,10 @@ export function CodeEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    view.current?.dispatch({ effects: locking.reconfigure(readOnlyOf(readOnly)) });
+  }, [readOnly, locking]);
+
   useImperativeHandle(ref, () => ({
     focus: () => view.current?.focus(),
     goToLine: (line: number) => {
@@ -167,7 +180,7 @@ export function CodeEditor({
     },
     insert: (text: string) => {
       const editor = view.current;
-      if (!editor) return;
+      if (!editor || editor.state.readOnly) return;
       editor.dispatch(editor.state.replaceSelection(text));
       editor.focus();
     },
@@ -188,13 +201,13 @@ export function CodeEditor({
     },
     indent: () => {
       const editor = view.current;
-      if (!editor) return;
+      if (!editor || editor.state.readOnly) return;
       editor.dispatch(editor.state.replaceSelection("    "));
       editor.focus();
     },
     setValue: (value: string) => {
       const editor = view.current;
-      if (!editor) return;
+      if (!editor || editor.state.readOnly) return;
       editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: value } });
     },
   }));

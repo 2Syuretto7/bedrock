@@ -31,6 +31,7 @@ need, and Settings already holds their monthly cap.
 | `npm run eval:tutor`                                    | The real tutor against 56 red-team attempts and the intent set          |
 | `npm run db:generate`                                   | Write a SQL migration after changing `db/schema.ts`                     |
 | `npm run db:check`                                      | Fail if the schema and the migrations disagree                          |
+| `npm run derive:reading`                                | Derive the reading questions from the bank's programs, in real Python   |
 
 Run the unit tests with a `python3` of the version Pyodide ships (3.14), with the pytest it ships (9.0.2), as CI
 does: every question, generator and visual is checked against real Python, and error messages change between
@@ -88,7 +89,7 @@ Chrome.
   fundamental theorem); and in Software engineering, Python in depth (sets and hashing, functions as values, closures
   and decorators, classes and special methods, iterators and generators) and data structures and algorithms (running
   time and big O, binary search, sorting, stacks, queues and heaps, breadth-first and depth-first search). That is 112 lessons with
-  about 3,140 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
+  about 3,480 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
   first sample, is a draft.
 
 ## Answers and checking
@@ -121,8 +122,16 @@ Chrome.
 - A question on the command line may show a terminal session, checked by running it in real bash
   and Git (`shell()` in `content/make.ts`), or a program run with a command line, which sets
   `sys.argv`.
+- A question on what code prints can be answered by running the code, so Python and Software ideas also ask
+  questions that running it does not answer (`content/reading.ts`): a gap to fill, a wrong line to find, a whole
+  number to find, and a program to fix. Each is made from a program of the idea's own lesson and a recipe worked out
+  in real Python (`npm run derive:reading`, `scripts/derive-reading.py`); ideas whose programs are too short for
+  that have a few written by hand (`content/lessons/<id>/reading.ts`). A set asks what a program prints at most once
+  on each idea (`PRINTS_PER_IDEA` in `engine/learn/select.ts`), and the recall questions ask it last.
+  `tests/unit/reading.test.ts` fails once a lesson's programs change, until the recipes are derived again.
 - Every question is checked against real Python in `tests/unit/bank.test.ts`, the logic ones with
-  Python's itertools, and every generator is shown to vary. `BANK_LESSON=<id>` checks one lesson while writing it.
+  Python's itertools, and every generator is shown to vary; a gap is run with each of its options in it, and a bug
+  as it stands and put right. `BANK_LESSON=<id>` checks one lesson while writing it.
 
 ## Written answers
 
@@ -177,6 +186,8 @@ Chrome.
 - Quick questions (System 1, a choice or a short answer) stay covered until Start, which starts a
   clock on the server; a right first answer over its time counts half. Slow questions (System 2, a
   proof or a program) have no clock.
+- While a quick question's clock runs, the editor and Run are locked, in every tab of Bedrock
+  (`lib/client/editor-lock.ts`), so its code is read, not run; answering it gives them back.
 - A lesson is complete when every one of its own questions is right and its recall questions are
   answered. A recall question needs an answer, not a right one: a miss shows its solution at once.
   Showing a solution brings a fresh question from the same template straight after it, and only the

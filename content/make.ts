@@ -74,6 +74,236 @@ export function shell(script: string, expected: string, w: Words, prompt = "What
   return output(script, expected, { ...w, lang: "shell" }, prompt);
 }
 
+/**
+ * Where a program's gap is: what a gap question's options, or its typed
+ * number, fill. A program with a gap cannot be run as it is shown, so a
+ * question about it is answered by reading, never by pasting it into the
+ * editor and running it.
+ */
+export const GAP = "____";
+
+const fenced = (text: string) => "```\n" + text + "\n```";
+const ticked = (code: string) => "`" + code + "`";
+
+/**
+ * A gap to fill, System 1: a program with a gap, what it should print, and
+ * four ways to fill the gap, of which only the right one makes it print
+ * that (or, with `prints` null, makes it run forever). The bank's tests run
+ * the program with each option in the gap, in real Python. Fills are code
+ * on one line: an expression, a condition, or a whole line of the program.
+ * Served as it is, a choice of four, so it is a fluency question.
+ */
+export function gap(
+  rng: Rng,
+  program: string,
+  right: string,
+  wrong: string[],
+  prints: string | null,
+  w: Words & { prompt?: string },
+): QuickItem {
+  if (!program.includes(GAP)) throw new Error(`A gap question needs a gap: ${program}`);
+  const others = [...new Set(wrong.filter((o) => o !== right))].slice(0, 3);
+  if (others.length < 3) throw new Error(`A gap needs three wrong fills besides ${right}`);
+  if ([right, ...others].some((o) => o.includes("\n") || o.includes("`")))
+    throw new Error(`A gap's fills are code on one line: ${[right, ...others].join(" | ")}`);
+  const options = rng.shuffle([right, ...others]).map(ticked);
+  const prompt =
+    w.prompt ??
+    (prints === null
+      ? "Which of these, in the gap, makes the program run forever?"
+      : `Which of these goes in the gap, so that the program prints this?\n\n${fenced(prints)}`);
+  return {
+    prompt,
+    question: { kind: "choice", options, code: program },
+    key: { kind: "choice", correct: options.indexOf(ticked(right)), options: options.length },
+    explanation: w.explanation,
+    hints: w.hints,
+    run: { gap: prints },
+  };
+}
+
+/**
+ * A command line to choose, System 1: a program that reads its command
+ * line, what it should print, and four command lines that run it, of which
+ * only the right one makes it print that. The bank's tests run it with
+ * each, in real Python. Served as it is, a choice of four.
+ */
+export function whichCommand(
+  rng: Rng,
+  program: string,
+  right: string,
+  wrong: string[],
+  prints: string,
+  w: Words & { prompt?: string },
+): QuickItem {
+  const others = [...new Set(wrong.filter((o) => o !== right))].slice(0, 3);
+  if (others.length < 3) throw new Error(`A command line needs three wrong ones besides ${right}`);
+  const options = rng.shuffle([right, ...others]).map(ticked);
+  return {
+    prompt: w.prompt ?? `Which command line runs this program so that it prints this?\n\n${fenced(prints)}`,
+    question: { kind: "choice", options, code: program },
+    key: { kind: "choice", correct: options.indexOf(ticked(right)), options: options.length },
+    explanation: w.explanation,
+    hints: w.hints,
+    run: { gap: prints, commands: true },
+  };
+}
+
+/** One way to fill a gap, and what the program prints with it there: null when it never stops. */
+export type Fill = { fill: string; prints: string | null };
+
+const sameOutput = (a: string | null, b: string | null) =>
+  a === null || b === null ? a === b : a.replace(/[ \t]+$/gm, "").trim() === b.replace(/[ \t]+$/gm, "").trim();
+
+/**
+ * A gap question from the ways to fill it, each with what the program
+ * prints with it in place, as the generator works it out: `right` is the
+ * one the program should have, and the wrong options are three of `others`
+ * whose program prints something else, in a fresh order. Null when fewer
+ * than three differ from the right one, so the generator can try again
+ * (see `retry`) and never serve a gap that two of its options fill.
+ */
+export function gapOf(
+  rng: Rng,
+  program: string,
+  right: Fill,
+  others: Fill[],
+  w: Words & { prompt?: string },
+): QuickItem | null {
+  const seen = new Set([right.fill]);
+  const wrong = rng.shuffle(others).filter((o) => {
+    if (seen.has(o.fill) || sameOutput(o.prints, right.prints)) return false;
+    seen.add(o.fill);
+    return true;
+  });
+  if (wrong.length < 3) return null;
+  return gap(
+    rng,
+    program,
+    right.fill,
+    wrong.slice(0, 3).map((o) => o.fill),
+    right.prints,
+    w,
+  );
+}
+
+/**
+ * Makes a question, trying fresh choices up to a few dozen times while the
+ * maker returns null: for a generator whose random choices sometimes give a
+ * question that cannot be asked fairly, such as a gap two options fill.
+ */
+export function retry<T>(make: () => T | null): T {
+  for (let i = 0; i < 50; i++) {
+    const made = make();
+    if (made !== null) return made;
+  }
+  throw new Error("No fair question after 50 tries");
+}
+
+/**
+ * A number to find, System 1, reasoning: a program with a gap where a whole
+ * number goes, and what it prints. Typed, as a short answer is. The bank's
+ * tests put every whole number from `from` to `to` (by default -10 to 60)
+ * in the gap, in real Python, and only `value` prints `prints`, so the
+ * answer is never in doubt. The prompt says what the gap is, such as "What
+ * number goes in the gap?"
+ */
+export function gapNumber(
+  prompt: string,
+  program: string,
+  value: number,
+  prints: string,
+  w: Words & { from?: number; to?: number },
+): QuickItem {
+  if (!program.includes(GAP)) throw new Error(`A gap question needs a gap: ${program}`);
+  if (!Number.isInteger(value)) throw new Error(`A gap's number is whole: ${value}`);
+  const { from = -10, to = 60, explanation, hints } = w;
+  if (value < from || value > to) throw new Error(`${value} is outside ${from} to ${to}`);
+  return {
+    prompt: `${prompt}\n\n${fenced(prints)}`,
+    question: { kind: "number", code: program },
+    key: { kind: "number", value },
+    explanation,
+    hints,
+    run: { gap: prints, from, to },
+  };
+}
+
+/**
+ * A bug to find, System 1: a program, what it should print and what it
+ * prints instead, and four of its lines: which one is wrong? The bank's
+ * tests run it as it stands, in real Python, and it prints `does`; with
+ * line `line` (counted from 1) made `fix`, it prints `should`. Options are
+ * the lines as written, without their indent, so `others` names three
+ * other lines (by number) that differ from it and from one another.
+ * Served as it is, a choice of four, so it is a fluency question.
+ */
+export function bug(
+  rng: Rng,
+  program: string,
+  fix: { line: number; to: string; others: number[] },
+  should: string,
+  does: string,
+  w: Words & { prompt?: string },
+): QuickItem {
+  const lines = program.replace(/\n$/, "").split("\n");
+  const text = (n: number) => {
+    const at = lines[n - 1];
+    if (at === undefined || at.trim() === "") throw new Error(`Line ${n} is not a line of code in:\n${program}`);
+    return at.trim();
+  };
+  const right = text(fix.line);
+  const others = [...new Set(fix.others.filter((n) => n !== fix.line).map(text))].filter((t) => t !== right);
+  if (others.length < 3) throw new Error(`A bug needs three other lines besides line ${fix.line}`);
+  const options = rng.shuffle([right, ...others.slice(0, 3)]).map(ticked);
+  const indent = /^\s*/.exec(lines[fix.line - 1])![0];
+  return {
+    prompt:
+      w.prompt ??
+      `This program should print this:\n\n${fenced(should)}\n\nIt prints this instead:\n\n${fenced(does)}\n\nWhich line is wrong?`,
+    question: { kind: "choice", options, code: program },
+    key: { kind: "choice", correct: options.indexOf(ticked(right)), options: options.length },
+    explanation: w.explanation,
+    hints: w.hints,
+    run: { bug: { line: fix.line, fix: indent + fix.to.trim(), should, does } },
+  };
+}
+
+/**
+ * A program to put right, System 2: it runs, but prints the wrong thing.
+ * The learner fixes it in the editor until its tests pass; the tests check
+ * what it prints (and, with `checks`, more), and the bank's tests check that
+ * the program as given fails them and the fixed one passes.
+ */
+export function fixProgram(
+  prompt: string,
+  task: { fileName: string; buggy: string; fixed: string; prints: string; checks?: string },
+  hints: string[],
+): CodeItem {
+  const expected = JSON.stringify(normalisePrinted(task.prints));
+  const lines = normalisePrinted(task.prints).split("\n").length;
+  const tests = [
+    "def test_it_prints_as_many_lines_as_it_should():",
+    `    expect_equal(len(output().strip("\\n").split("\\n")), ${lines})`,
+    "",
+    "",
+    "def test_it_prints_what_it_should():",
+    '    printed = "\\n".join(line.rstrip() for line in output().strip("\\n").split("\\n"))',
+    `    expect_equal(printed, ${expected})`,
+    ...(task.checks ? ["", "", task.checks.trim()] : []),
+    "",
+  ].join("\n");
+  return program(prompt, { fileName: task.fileName, starterCode: task.buggy, tests }, task.fixed, hints);
+}
+
+/** Printed text as it is compared: no space at the end of a line, and no empty lines before or after. */
+const normalisePrinted = (text: string) =>
+  text
+    .split("\n")
+    .map((line) => line.replace(/[ \t]+$/, ""))
+    .join("\n")
+    .replace(/^\n+|\n+$/g, "");
+
 /** A number for an answer; with code, `run` says how a real run checks it, and otherwise `check` works it out another way. */
 export function number(prompt: string, value: number, w: Words & Checked): QuickItem {
   const { code, run, check, explanation, hints } = w;

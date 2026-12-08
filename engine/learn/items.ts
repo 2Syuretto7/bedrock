@@ -141,6 +141,17 @@ export const isQuick = (item: BankItem): item is QuickItem => !isCode(item) && !
 export const isLong = (item: BankItem): item is CodeItem | WrittenItem | FitchItem => !isQuick(item);
 
 /**
+ * Asks what a Python program prints: a question that pasting the code into
+ * the editor and running it would answer, as Arnav pointed out. The editor
+ * locks while a timed question is open (lib/client/editor-lock.ts), a set
+ * serves at most one of these on each idea (./select.ts), and the reviews
+ * ask one only when an idea has nothing else (./review.ts). A terminal
+ * session is not one: the editor runs Python only.
+ */
+export const asksWhatItPrints = (item: BankItem): boolean =>
+  isQuick(item) && item.question.kind === "output" && !item.question.lang;
+
+/**
  * Timed, as System 1 is: a quick question, a choice or a short answer. It
  * stays covered until the learner presses Start, and its first answer is
  * timed on the server from that press. Proofs and programs (System 2) have
@@ -171,6 +182,8 @@ export type BankTemplate = {
   fixed: boolean;
   /** A proof, graded against a rubric: a set carries one at most. */
   proof?: boolean;
+  /** Asks what a program prints (asksWhatItPrints): a set carries one on each idea at most, where it can. */
+  prints?: boolean;
   make(rng: Rng): BankItem;
 };
 

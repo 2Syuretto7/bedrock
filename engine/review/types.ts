@@ -38,7 +38,22 @@ export type ReviewRun =
   /** After the code runs, this Python expression equals the key's number, the typed word, or the correct option between its backticks. */
   | { value: string }
   /** The code is a test file, and what pytest -q makes of it, as this fact says, is the answer, compared as a value is. */
-  | { pytest: PytestFact };
+  | { pytest: PytestFact }
+  /**
+   * The code has a gap (____), so running it as shown answers nothing. With
+   * the correct option in the gap, between its backticks, or the key's
+   * number, it prints `prints`, or, when that is null, never stops; with
+   * any other option in it, or any other whole number from `from` to `to`,
+   * it does not. With `commands`, the options are command lines instead,
+   * and the program, which has no gap, is run with each.
+   */
+  | { gap: string | null; from?: number; to?: number; commands?: true }
+  /**
+   * The code has a bug on line `line` (counted from 1): as it stands it
+   * prints `does`, and with that line made `fix` it prints `should`
+   * instead. The correct option, between its backticks, is that line.
+   */
+  | { bug: { line: number; fix: string; should: string; does: string } };
 
 /**
  * What pytest -q makes of a test file, as a question about it asks: how

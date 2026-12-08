@@ -4,7 +4,9 @@ import "server-only";
  * lesson and the generators that make fresh ones. Server only, since every
  * question carries its answer.
  */
-import type { BankTemplate } from "@/engine/learn/items";
+import { asksWhatItPrints, type BankTemplate } from "@/engine/learn/items";
+import { seeded } from "@/engine/review/random";
+import { readingTemplates } from "./reading";
 import { questions as pyFirstProgramQuestions } from "./lessons/py-first-program/questions";
 import { generators as pyFirstProgramGenerators } from "./lessons/py-first-program/generators";
 import { questions as numPlaceValueQuestions } from "./lessons/num-place-value/questions";
@@ -232,8 +234,8 @@ import { generators as dsGraphSearchGenerators } from "./lessons/ds-graph-search
 import { questions as calcIntegralsQuestions } from "./lessons/calc-integrals/questions";
 import { generators as calcIntegralsGenerators } from "./lessons/calc-integrals/generators";
 
-/** Each lesson's bank, by lesson id, written questions first. */
-export const BANKS: Record<string, BankTemplate[]> = {
+/** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
+export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "py-first-program": [...pyFirstProgramQuestions, ...pyFirstProgramGenerators],
   "num-place-value": [...numPlaceValueQuestions, ...numPlaceValueGenerators],
   "py-arithmetic": [...pyArithmeticQuestions, ...pyArithmeticGenerators],
@@ -348,6 +350,16 @@ export const BANKS: Record<string, BankTemplate[]> = {
   "ds-graph-search": [...dsGraphSearchQuestions, ...dsGraphSearchGenerators],
   "calc-integrals": [...calcIntegralsQuestions, ...calcIntegralsGenerators],
 };
+
+/** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */
+export const BANKS: Record<string, BankTemplate[]> = Object.fromEntries(
+  Object.entries(BASE_BANKS).map(([lesson, bank]) => [
+    lesson,
+    [...bank, ...readingTemplates(lesson, bank)].map((t) =>
+      asksWhatItPrints(t.make(seeded(0))) ? { ...t, prints: true } : t,
+    ),
+  ]),
+);
 
 export const BANK: BankTemplate[] = Object.values(BANKS).flat();
 
