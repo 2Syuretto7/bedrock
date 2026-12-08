@@ -193,13 +193,15 @@ export default function Body() {
           points where <Tex>{"f"}</Tex> has opposite signs, so a root lies between them. Look at the midpoint, and keep
           whichever half still has opposite signs at its ends. Each step halves the interval the root is pinned to: from
           a length of 1, ten steps pin it within <Tex>{"\\tfrac{1}{1024}"}</Tex>, and fifty within{" "}
-          <Tex>{"10^{-15}"}</Tex>, which is as close as floating point can tell. It is binary search on the real line.
+          <Tex>{"10^{-15}"}</Tex>, close to the finest difference floating point can tell near 1. It is binary search on
+          the real line.
         </p>
       </Principle>
       <Gap>
         <p>
           The theorem needs continuity on the whole interval. <Tex>{"\\tfrac{1}{x}"}</Tex> is −1 at −1 and 1 at 1, yet
-          it is never 0; it jumps from negative to positive across 0, where it has no value.
+          it is never 0; it blows up on either side of 0, where it has no value, and passes from negative to positive
+          without ever meeting 0.
         </p>
       </Gap>
       <Slot id="ct-ivt" />
@@ -210,9 +212,11 @@ export default function Body() {
         </p>
         <Answer>
           <p>
-            Yes. Let <Tex>{"d(t)"}</Tex> be the height on the first day minus the height on the second at time{" "}
-            <Tex>{"t"}</Tex>. It is continuous, negative at 6 am (bottom against top) and positive at 6 pm (top against
-            bottom), so by the intermediate value theorem it is 0 at some time between.
+            Yes. Let <Tex>{"d(t)"}</Tex> be the walker&rsquo;s distance along the path from the foot at time{" "}
+            <Tex>{"t"}</Tex> on the first day, minus the same distance at time <Tex>{"t"}</Tex> on the second. It is
+            continuous, negative at 6 am (the foot against the top) and positive at 6 pm (the top against the foot), so
+            by the intermediate value theorem it is 0 at some time between: the same distance along the same path, so
+            the same spot. Heights alone would not do, since a path that dips can pass the same height in two places.
           </p>
         </Answer>
       </Check>

@@ -57,17 +57,20 @@ export default function Body() {
       <Interactive name="Rectangles under a curve">
         <p className="text-body text-ink-secondary">
           Choose a curve, where each rectangle takes its height, and how many rectangles there are. Double the
-          rectangles and watch the error: the left and right sums roughly halve it, the midpoint sum roughly quarters
-          it.
+          rectangles and watch the error: on a curve that ends higher or lower than it starts, the left and right sums
+          roughly halve it, and the midpoint sum roughly quarters it.
         </p>
         <RiemannSums />
       </Interactive>
       <Principle name="How fast the sums close in">
         <p>
-          On a smooth curve, the left and right sums are off by about a constant times <Tex>{"\\frac{1}{n}"}</Tex>, and
-          the midpoint sum by about a constant times <Tex>{"\\frac{1}{n^2}"}</Tex>, because on each strip the
-          midpoint&rsquo;s overshoot on one side nearly cancels its shortfall on the other. A thousand midpoint strips
-          already give about six correct digits; a thousand left ones give about three.
+          On a smooth curve, the left and right sums are off by about <Tex>{"\\frac{(b - a)(f(b) - f(a))}{2n}"}</Tex>, a
+          constant times <Tex>{"\\frac{1}{n}"}</Tex>, and the midpoint sum by about a constant times{" "}
+          <Tex>{"\\frac{1}{n^2}"}</Tex>, because on each strip the midpoint&rsquo;s overshoot on one side nearly cancels
+          its shortfall on the other. A thousand midpoint strips already give about six correct digits; a thousand left
+          ones give about three. When <Tex>{"f(b) = f(a)"}</Tex>, as for <Tex>{"\\sin x"}</Tex> on{" "}
+          <Tex>{"[0, \\pi]"}</Tex>, the <Tex>{"\\frac{1}{n}"}</Tex> term vanishes, and the left and right sums close in
+          as fast as the midpoint one.
         </p>
       </Principle>
       <Check>

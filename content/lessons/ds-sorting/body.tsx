@@ -168,20 +168,21 @@ def merge_sort(xs):
         A million items is about 20 million steps of merging, against about 500 billion comparisons for insertion sort
         on its worst input. Merge sort pays in memory: each merge builds a new list.
       </p>
-      <Principle name="No comparison sort beats n log n">
+      <Principle name="No comparison sort beats n log n in the worst case">
         <p>
           A sort that learns about its items only by comparing two of them must tell apart all <Tex>{"n!"}</Tex> orders
           they could arrive in, since each needs different moves to put right. Each comparison has two answers, so{" "}
           <Tex>{"k"}</Tex> comparisons can tell apart at most <Tex>{"2^k"}</Tex> orders, and it needs{" "}
           <Tex>{"2^k \\ge n!"}</Tex>, that is <Tex>{"k \\ge \\log_2 n!"}</Tex>. Since <Tex>{"n! \\ge (n/2)^{n/2}"}</Tex>
           , that is at least <Tex>{"\\frac{n}{2} \\log_2 \\frac{n}{2}"}</Tex>: up to a constant factor, merge sort is as
-          good as any comparison sort can be.
+          good as any comparison sort can be. The bound is on the worst input: some inputs, such as a list already
+          sorted, can take far fewer.
         </p>
       </Principle>
       <TryIt id="so-try-race">
         <p>
           Run it. Doubling <Code>n</Code> roughly quadruples insertion sort&rsquo;s time, while <Code>sorted</Code>{" "}
-          stays thousands of times faster. Python&rsquo;s <Code>sorted</Code> is Timsort, a merge sort that first finds
+          stays hundreds of times faster. Python&rsquo;s <Code>sorted</Code> is Timsort, a merge sort that first finds
           the runs already in order, so it is quickest of all on nearly sorted lists.
         </p>
       </TryIt>

@@ -156,10 +156,9 @@ print(first, list(line)) # Asha ['Ben', 'Cara']`}</CodeBlock>
       <Gap>
         <p>
           A heap is not a sorted list. Only <Code>h[0]</Code> is sure to be the smallest; the second smallest is at
-          position 1 or 2, and the largest is somewhere on the bottom level. Printing a heap shows a jumble that
-          nonetheless pops in order. And two tuples with equal priorities are compared by their next item, which fails
-          if those cannot be compared, such as two dictionaries: put a counter second, <Code>(priority, n, task)</Code>,
-          to break ties.
+          position 1 or 2, and the largest is at one of the leaves. Printing a heap shows a jumble that nonetheless pops
+          in order. And two tuples with equal priorities are compared by their next item, which fails if those cannot be
+          compared, such as two dictionaries: put a counter second, <Code>(priority, n, task)</Code>, to break ties.
         </p>
       </Gap>
       <Check>

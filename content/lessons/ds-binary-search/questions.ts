@@ -476,7 +476,7 @@ print(root(200), root(225))
     seconds: 120,
     slot: "bi-answer",
     prompt:
-      "Seven parcels weigh 3, 8, 2, 7, 5, 4 and 6 kg and must leave in that order. Each day a lorry takes parcels from the front of the queue for as long as the next one fits under its limit. What is the smallest whole-kilogram limit that ships all seven in 3 days?",
+      "Seven parcels weigh 3, 8, 2, 7, 5, 4 and 6 kg and must leave in that order. Each day a lorry takes parcels from the front of the queue for as long as the day's load, with the next one added, stays at or below its limit. What is the smallest whole-kilogram limit that ships all seven in 3 days?",
     question: { kind: "number" },
     key: { kind: "number", value: 13 },
     explanation:
@@ -545,7 +545,7 @@ print(count_between([2, 5, 5, 8, 11, 11, 14, 20], 6, 14))
     difficulty: 1.5,
     slot: "bi-answer",
     prompt:
-      "Parcels leave in the order of the list `weights`, and each day a lorry takes parcels from the front for as long as the next one fits under its limit. Define `smallest_limit(weights, days)` that returns the smallest whole-number limit that ships every parcel within `days` days. Search on the answer between the heaviest parcel and the total weight, so that it is quick even when the weights are in the billions. Then print `smallest_limit([3, 8, 2, 7, 5, 4, 6], 3)`.",
+      "Parcels leave in the order of the list `weights`, and each day a lorry takes parcels from the front for as long as the day's load, with the next one added, stays at or below its limit. Define `smallest_limit(weights, days)` that returns the smallest whole-number limit that ships every parcel within `days` days. Search on the answer between the heaviest parcel and the total weight, so that it is quick even when the weights are in the billions. Then print `smallest_limit([3, 8, 2, 7, 5, 4, 6], 3)`.",
     question: {
       kind: "code",
       fileName: "lorry.py",
@@ -632,13 +632,13 @@ print(smallest_limit([3, 8, 2, 7, 5, 4, 6], 3))
           {
             criterion: "justified",
             guide:
-              "Each branch uses that the list is sorted: every item at or before mid is at most xs[mid], and every item from mid on is at least xs[mid]; and lo ≤ mid < hi when lo < hi.",
+              "Each branch uses that the list is sorted: every item at or before mid is at most xs[mid], and every item from mid on is at least xs[mid].",
             concepts: ["ds.binary-search"],
           },
           {
             criterion: "conclusion",
             guide:
-              "Shows the loop ends, since hi − lo is a whole number that falls at every pass, and that when lo = hi the invariant makes lo the smallest position with xs[lo] >= target, or n.",
+              "Shows the loop ends, since lo ≤ mid < hi while lo < hi, so hi − lo is a whole number that falls at every pass, and that when lo = hi the invariant makes lo the smallest position with xs[lo] >= target, or n.",
             concepts: ["dm.induction"],
           },
         ],

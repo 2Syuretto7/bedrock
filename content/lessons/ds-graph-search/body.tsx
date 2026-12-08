@@ -146,6 +146,31 @@ def bfs(graph, start):
           such an order.
         </p>
       </Principle>
+      <Example name="A topological order">
+        <CodeBlock>{`recipe = {"tea": ["boil", "cup"], "boil": ["fill"], "fill": [], "cup": []}
+order = []
+
+
+def visit(step):
+    if step in order:
+        return
+    for first in recipe[step]:
+        visit(first)
+    order.append(step)
+
+
+visit("tea")
+print(order)`}</CodeBlock>
+        <p>
+          Making tea needs the water boiled and a cup; boiling needs the kettle filled.{" "}
+          <Code>visit(&quot;tea&quot;)</Code> visits <Code>boil</Code>, which visits <Code>fill</Code>. Filling needs
+          nothing, so it is placed first, then boiling, then the cup, and only then the tea: it prints{" "}
+          <Code>[&apos;fill&apos;, &apos;boil&apos;, &apos;cup&apos;, &apos;tea&apos;]</Code>, each step after the steps
+          it needs. Had filling needed the tea, the steps would form a cycle, and no order could put each after the ones
+          it needs; <Code>visit</Code> would call itself round the cycle until Python stopped it with{" "}
+          <Code>RecursionError</Code>.
+        </p>
+      </Example>
       <Check>
         <p>
           Depth-first search runs on a connected graph and uses every one of its edges to reach a new vertex. What kind

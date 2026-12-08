@@ -18,7 +18,7 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["dm.graphs", "ds.stacks-queues", "py.recursion", "py.sets", "py.dicts", "ds.big-o"],
-  revisits: ["dm.trees", "ds.heaps", "dm.relations", "py.call-stack", "py.tuples", "py.nested-loops"],
+  revisits: ["dm.trees", "ds.heaps", "dm.relations", "py.call-stack", "py.tuples", "py.nested-loops", "dm.induction"],
   links: [
     {
       type: "applies",
@@ -30,7 +30,7 @@ export const lesson = defineLesson({
       type: "applies",
       from: "dm.trees",
       to: "ds.bfs",
-      note: "The parent breadth-first search records for each vertex it reaches joins it to the start by one edge, and those edges make a spanning tree of the component: the tree of shortest paths.",
+      note: "The parent breadth-first search records for each vertex it reaches joins it by one edge to a vertex one step nearer the start, and those edges make a spanning tree of the component: the tree of shortest paths.",
     },
     {
       type: "applies",

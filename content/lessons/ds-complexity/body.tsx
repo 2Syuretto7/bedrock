@@ -95,18 +95,20 @@ export default function Body() {
       </Gap>
       <Example name="Why append is cheap">
         <p>
-          A list keeps spare room at its end. When the room runs out, Python moves the list to a block about twice the
-          size, copying every item. Appending <Tex>{"n"}</Tex> items to an empty list copies{" "}
-          <Tex>{"1 + 2 + 4 + \\cdots"}</Tex> items at its moves, a geometric series that is less than <Tex>{"2n"}</Tex>{" "}
-          in all: fewer than two copies for each append, on average. An operation that is cheap on average over any long
-          run, though now and then dear, takes amortised constant time.
+          A list keeps spare room at its end. When the room runs out, Python moves the list to a larger block, copying
+          every item. CPython makes each block about an eighth larger than the last, and the argument works for any
+          fixed fraction; to keep the sums simple, suppose each block is twice the size. Then appending <Tex>{"n"}</Tex>{" "}
+          items to an empty list copies <Tex>{"1 + 2 + 4 + \\cdots"}</Tex> items at its moves, a geometric series that
+          is less than <Tex>{"2n"}</Tex> in all: fewer than two copies for each append, on average. An operation that is
+          cheap on average over any long run, though now and then dear, takes amortised constant time.
         </p>
       </Example>
       <Slot id="cx-costs" />
       <TryIt id="cx-try-timing">
         <p>
-          Run it. Each round asks the same questions of a list and of a set holding the same values, for three sizes.
-          The list&rsquo;s time roughly doubles as <Code>n</Code> doubles; the set&rsquo;s hardly moves.
+          Run it. Each round asks a list and a set holding the same values the same hundred questions, about values near
+          the end of the list, for three sizes. The list&rsquo;s time roughly doubles as <Code>n</Code> doubles; the
+          set&rsquo;s hardly moves.
         </p>
       </TryIt>
       <Check>

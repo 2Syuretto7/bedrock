@@ -148,7 +148,7 @@ export const questions = [
         {
           criterion: "strategy",
           guide:
-            "Factorises |x² − 4| = |x − 2| |x + 2|, and bounds |x + 2| by first keeping δ ≤ 1, so that |x + 2| < 5.",
+            "Factorises |x² − 4| = |x − 2| |x + 2|, and bounds |x + 2| near 2, for instance by first keeping δ ≤ 1, so that |x + 2| < 5. Any δ shown to work earns full marks, such as δ = √(4 + ε) − 2.",
           concepts: ["calc.limits"],
         },
         {

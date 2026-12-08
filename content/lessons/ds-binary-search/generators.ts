@@ -348,7 +348,7 @@ const templates: Generator[] = [
       while (daysNeeded(weights, limit) > days) limit++;
       const shown = `${weights.slice(0, -1).join(", ")} and ${weights[weights.length - 1]}`;
       return number(
-        `${weights.length} parcels weigh ${shown} kg and must leave in that order. Each day a lorry takes parcels from the front of the queue for as long as the next one fits under its limit. What is the smallest whole-kilogram limit that ships them all in ${days} days?`,
+        `${weights.length} parcels weigh ${shown} kg and must leave in that order. Each day a lorry takes parcels from the front of the queue for as long as the day's load, with the next one added, stays at or below its limit. What is the smallest whole-kilogram limit that ships them all in ${days} days?`,
         limit,
         {
           check: `(lambda ws: min(c for c in range(max(ws), sum(ws) + 1) if (lambda c: __import__('functools').reduce(lambda s, w: (s[0] + 1, w) if s[1] + w > c else (s[0], s[1] + w), ws, (1, 0))[0])(c) <= ${days}))([${weights.join(", ")}])`,

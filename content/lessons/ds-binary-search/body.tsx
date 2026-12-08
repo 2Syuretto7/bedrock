@@ -192,11 +192,11 @@ export default function Body() {
         <p>
           A boundary need not be in a list. When a question asks for the smallest whole number that works, and any
           larger number works too, the candidates themselves are a sorted list, false then true, and binary search over
-          them finds the smallest that works in about <Tex>{"\\log_2"}</Tex> of their number of tests. The integer
-          square root of <Tex>{"n"}</Tex> is one less than the smallest <Tex>{"r"}</Tex> with <Tex>{"r^2 > n"}</Tex>;
-          the smallest lorry that can carry a day&rsquo;s parcels is the smallest load for which the parcels fit in the
-          days allowed. Each test may itself be a loop, but there are only about <Tex>{"\\log_2"}</Tex> of the range of
-          them.
+          them finds the smallest that works with a number of tests about <Tex>{"\\log_2"}</Tex> of the number of
+          candidates. The integer square root of <Tex>{"n"}</Tex> is one less than the smallest <Tex>{"r"}</Tex> with{" "}
+          <Tex>{"r^2 > n"}</Tex>; the smallest lorry that can carry a day&rsquo;s parcels is the smallest load for which
+          the parcels fit in the days allowed. Each test may itself be a loop, but a range of <Tex>{"R"}</Tex>{" "}
+          candidates needs only about <Tex>{"\\log_2 R"}</Tex> tests.
         </p>
       </Principle>
       <Example name="An integer square root">
@@ -228,8 +228,8 @@ export default function Body() {
           <Tex>{"n \\log n"}</Tex>.
         </p>
         <p>
-          <strong className="font-medium">Heaps.</strong> A list kept as a tree, half as deep as it is long in
-          logarithms, gives the smallest of a changing collection in <Tex>{"\\log n"}</Tex> steps, without keeping it
+          <strong className="font-medium">Heaps.</strong> A list kept as a tree only about <Tex>{"\\log_2 n"}</Tex>{" "}
+          levels deep gives the smallest of a changing collection in <Tex>{"\\log n"}</Tex> steps, without keeping it
           all sorted.
         </p>
         <p>

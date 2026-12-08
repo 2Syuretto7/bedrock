@@ -246,7 +246,7 @@ print(round(riemann(lambda x: x ** 3, 0, 2, 4, "midpoint"), 6))
               "For large n, (n+1)(2n+1) is about 2n², so S_n is about 2n²/(6n²) = 1/3.",
               "So S_n → 1/3.",
             ].join("\n"),
-            scores: { strategy: 2, justified: 1, conclusion: 2 },
+            scores: { strategy: 1, justified: 1, conclusion: 2 },
             failsAt: null,
           },
           {

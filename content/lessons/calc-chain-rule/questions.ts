@@ -372,7 +372,7 @@ print(round(slope, 6))
     seconds: 45,
     slot: "la-newton",
     prompt:
-      "Close to a root where $f'$ is not 0, a guess of Newton's method has 3 correct digits. About how many does the guess two steps later have?",
+      "Newton's method is closing in on a root, and each step squares the error. A guess has 3 correct digits. About how many does the guess two steps later have?",
     question: { kind: "number" },
     key: { kind: "number", value: 12 },
     wrong: ["5", "6", "9"],

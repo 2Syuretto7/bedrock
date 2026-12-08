@@ -6,7 +6,7 @@
  * descent's steps, and sums of rectangles under a curve.
  */
 
-/** A number for a readout: rounded to `places` decimals, without trailing zeros, with a true minus sign. */
+/** A number for a readout, to `places` decimals at most, without trailing zeros, with a true minus sign. */
 export function fixed(x: number, places = 3): string {
   const r = Number(x.toFixed(places));
   return (Object.is(r, -0) ? 0 : r).toString().replace("-", "−");
@@ -280,7 +280,7 @@ export const DESCENT_CASES: Record<DescentName, DescentCase> = {
     starts: [0.5, -0.2, 1.8, 0],
     rates: [0.02, 0.1, 0.2, 0.3],
     story:
-      "There are two minima, at −1 and 1, with a maximum between them at 0. The start decides which minimum the steps find, and from 0 itself the slope is 0, so they never move.",
+      "There are two minima, at −1 and 1, with a maximum between them at 0. Below η = 0.25, which is 2 over the bend f′′ = 8 at the minima, the steps settle in a minimum, usually the one on their own side, though a long first step from far out, as from 1.8 at η = 0.2, can leap into the other valley. Above 0.25 they overshoot and never settle, and from far out they run away. From 0 itself the slope is 0, so they never move.",
   },
   "x⁴": {
     f: (x) => x ** 4,
@@ -360,7 +360,7 @@ export const AREA_CASES: Record<AreaName, AreaCase> = {
     exactText: "2",
     view: { xMin: -1, xMax: 4, yMin: -1, yMax: 2 },
     story:
-      "The arch is symmetric, so the left and right sums agree here, and both close in on 2 as the rectangles narrow.",
+      "The arch ends where it began, at 0, so the left and right sums agree here, and their error falls about four times with each doubling, as fast as the midpoint sum's.",
   },
   "1/x": {
     f: (x) => 1 / x,
@@ -381,7 +381,7 @@ export const AREA_CASES: Record<AreaName, AreaCase> = {
     exactText: "0",
     view: { xMin: -3, xMax: 3, yMin: -3, yMax: 3 },
     story:
-      "Rectangles below the axis count as negative. The curve is odd: each piece above the axis has a matching piece below it on the other side of 0, so the signed area is 0.",
+      "Rectangles below the axis count as negative. The curve is odd: each piece above the axis has a matching piece below it on the other side of 0, so the signed area is 0. The midpoints pair off the same way, x with −x, so every midpoint sum is exactly 0.",
   },
 };
 

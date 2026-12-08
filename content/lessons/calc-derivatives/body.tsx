@@ -163,7 +163,10 @@ export default function Body() {
       <Principle name="The quotient rule">
         <p>
           Where <Tex>{"g(x) \\ne 0"}</Tex>, <Tex>{"\\left(\\frac{f}{g}\\right)' = \\frac{f' g - f g'}{g^2}"}</Tex>. It
-          follows from the product rule applied to <Tex>{"f = \\frac{f}{g} \\cdot g"}</Tex>.
+          follows from the product rule applied to <Tex>{"f = \\frac{f}{g} \\cdot g"}</Tex>, once{" "}
+          <Tex>{"\\frac{f}{g}"}</Tex> is known to have a derivative there, which a limit argument like the product
+          rule&rsquo;s shows: then <Tex>{"f' = \\left(\\frac{f}{g}\\right)' g + \\frac{f}{g} g'"}</Tex>, and solving for{" "}
+          <Tex>{"\\left(\\frac{f}{g}\\right)'"}</Tex> gives the rule.
         </p>
       </Principle>
       <Gap>
@@ -204,11 +207,13 @@ export default function Body() {
         <p>
           By the addition formula, <Tex>{"\\sin(x + h) = \\sin x \\cos h + \\cos x \\sin h"}</Tex>, so the difference
           quotient is <Tex>{"\\sin x \\cdot \\frac{\\cos h - 1}{h} + \\cos x \\cdot \\frac{\\sin h}{h}"}</Tex>. The last
-          lesson showed <Tex>{"\\frac{\\sin h}{h} \\to 1"}</Tex>, and <Tex>{"\\frac{\\cos h - 1}{h} \\to 0"}</Tex>,
-          since <Tex>{"\\frac{1 - \\cos h}{h^2}"}</Tex> closes in on <Tex>{"\\frac{1}{2}"}</Tex>. So the limit is{" "}
-          <Tex>{"\\cos x"}</Tex>. Both limits need <Tex>{"h"}</Tex> in radians, which is why calculus measures angles
-          that way. In the same spirit, <Tex>{"\\frac{e^{x + h} - e^x}{h} = e^x \\cdot \\frac{e^h - 1}{h}"}</Tex>, and{" "}
-          <Tex>{"e"}</Tex> is exactly the base for which <Tex>{"\\frac{e^h - 1}{h} \\to 1"}</Tex>.
+          lesson showed <Tex>{"\\frac{\\sin h}{h} \\to 1"}</Tex>. Multiplying top and bottom by{" "}
+          <Tex>{"1 + \\cos h"}</Tex> and using <Tex>{"\\cos^2 h - 1 = -\\sin^2 h"}</Tex> gives{" "}
+          <Tex>{"\\frac{\\cos h - 1}{h} = -\\frac{\\sin h}{h} \\cdot \\frac{\\sin h}{1 + \\cos h}"}</Tex>, which tends
+          to <Tex>{"-1 \\cdot \\frac{0}{2} = 0"}</Tex>. So the limit is <Tex>{"\\cos x"}</Tex>. Both limits need{" "}
+          <Tex>{"h"}</Tex> in radians, which is why calculus measures angles that way. In the same spirit,{" "}
+          <Tex>{"\\frac{e^{x + h} - e^x}{h} = e^x \\cdot \\frac{e^h - 1}{h}"}</Tex>, and <Tex>{"e"}</Tex> is exactly the
+          base for which <Tex>{"\\frac{e^h - 1}{h} \\to 1"}</Tex>.
         </p>
       </Example>
       <TryIt id="dv-try-slopes">
@@ -230,9 +235,9 @@ export default function Body() {
           Newton&rsquo;s method, to find roots fast.
         </p>
         <p>
-          <strong className="font-medium">Maxima and minima.</strong> Where a smooth function is largest or smallest its
-          tangent is flat, so the derivative is 0 there; and following the slope downhill is gradient descent, how
-          neural networks are trained.
+          <strong className="font-medium">Maxima and minima.</strong> Where a smooth function is largest or smallest,
+          away from the ends of its domain, its tangent is flat, so the derivative is 0 there; and following the slope
+          downhill is gradient descent, how neural networks are trained.
         </p>
         <p>
           <strong className="font-medium">Integrals.</strong> The area under a curve, and the fundamental theorem of

@@ -22,7 +22,8 @@ export default function Body() {
       <p>
         Training a model means making one number small: its loss, which measures how wrong its predictions are. So the
         central question of machine learning is a calculus question: where is a function smallest? This lesson answers
-        it twice, once exactly, where the derivative is 0, and once step by step, by walking downhill.
+        it twice: once exactly, among the points where the derivative is 0 and the ends of the interval, and once step
+        by step, by walking downhill.
       </p>
 
       <h2 className="text-h4">Where the slope is zero</h2>
@@ -66,12 +67,12 @@ export default function Body() {
 
       <Principle name="Telling them apart">
         <p>
-          Where <Tex>{"f' > 0"}</Tex>, <Tex>{"f"}</Tex> is increasing; where <Tex>{"f' < 0"}</Tex>, decreasing. So if{" "}
-          <Tex>{"f'"}</Tex> changes from positive to negative at a critical point, it is a local maximum; from negative
-          to positive, a local minimum; if it keeps its sign, neither. That is the <em>first derivative test</em>. The{" "}
-          <em>second derivative test</em> is quicker when it works: at a point with <Tex>{"f'(c) = 0"}</Tex>, if{" "}
-          <Tex>{"f''(c) > 0"}</Tex> the curve bends upwards and <Tex>{"c"}</Tex> is a local minimum, and if{" "}
-          <Tex>{"f''(c) < 0"}</Tex> it bends downwards and <Tex>{"c"}</Tex> is a local maximum. If{" "}
+          Where <Tex>{"f' > 0"}</Tex> on an interval, <Tex>{"f"}</Tex> is increasing on it; where <Tex>{"f' < 0"}</Tex>,
+          decreasing. So if <Tex>{"f'"}</Tex> changes from positive to negative at a critical point, it is a local
+          maximum; from negative to positive, a local minimum; if it keeps its sign, neither. That is the{" "}
+          <em>first derivative test</em>. The <em>second derivative test</em> is quicker when it works: at a point with{" "}
+          <Tex>{"f'(c) = 0"}</Tex>, if <Tex>{"f''(c) > 0"}</Tex> the curve bends upwards and <Tex>{"c"}</Tex> is a local
+          minimum, and if <Tex>{"f''(c) < 0"}</Tex> it bends downwards and <Tex>{"c"}</Tex> is a local maximum. If{" "}
           <Tex>{"f''(c) = 0"}</Tex>, the test says nothing.
         </p>
       </Principle>
@@ -120,9 +121,12 @@ export default function Body() {
       <Principle name="Convex functions">
         <p>
           If <Tex>{"f''(x) \\ge 0"}</Tex> for every <Tex>{"x"}</Tex>, <Tex>{"f"}</Tex> is <em>convex</em>: it bends
-          upwards everywhere, and any point where <Tex>{"f'(x) = 0"}</Tex> is a global minimum. A sum of squares, such
-          as the squared error of a straight-line fit, is convex, which is why least squares has one best answer. The
-          loss of a neural network is not convex, and has many valleys.
+          upwards everywhere, and any point where <Tex>{"f'(x) = 0"}</Tex> is a global minimum; if{" "}
+          <Tex>{"f''(x) > 0"}</Tex> everywhere, there is at most one such point. The squared error of a line through the
+          origin, <Tex>{"E(a) = \\sum (y_i - a x_i)^2"}</Tex> as a function of its slope <Tex>{"a"}</Tex>, has{" "}
+          <Tex>{"E''(a) = 2 \\sum x_i^2 > 0"}</Tex> unless every <Tex>{"x_i"}</Tex> is 0, which is why least squares has
+          one best answer. Not every sum of squares is convex: <Tex>{"(x^2 - 1)^2"}</Tex> has two valleys. The loss of a
+          neural network is not convex, and has many.
         </p>
       </Principle>
       <Example name="The largest product">
@@ -155,7 +159,9 @@ export default function Body() {
           By linear approximation,{" "}
           <Tex>{"f(x - \\eta f'(x)) \\approx f(x) - \\eta f'(x) \\cdot f'(x) = f(x) - \\eta f'(x)^2"}</Tex>, which is
           less than <Tex>{"f(x)"}</Tex> whenever <Tex>{"f'(x) \\ne 0"}</Tex>. The approximation holds for short steps,
-          so a small enough learning rate lowers <Tex>{"f"}</Tex> at every step.
+          so from any point where the slope is not 0, a small enough step goes downhill. One learning rate that lowers{" "}
+          <Tex>{"f"}</Tex> at every step needs a bound on how fast the slope can change: if <Tex>{"|f''| \\le M"}</Tex>{" "}
+          along the way, any <Tex>{"\\eta < \\frac{2}{M}"}</Tex> will do.
         </p>
       </Principle>
       <Example name="Down a parabola">

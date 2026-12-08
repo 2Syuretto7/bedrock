@@ -191,7 +191,7 @@ class Counted:
 
     def _seen(self, other):
         Counted.made += 1
-        return other.v
+        return other.v if isinstance(other, Counted) else other
 
     def __lt__(self, other):
         return self.v < self._seen(other)
@@ -484,10 +484,10 @@ class History:
       id: "maze",
       title: "A maze",
       prompt: [
-        "A maze is a list of strings of the same length, one for each row: `#` is a wall, `.` an open cell, `S` the start and `T` the target, one of each. A move goes up, down, left or right to the next cell, unless it is a wall. A cell is named by a pair `(row, column)`, counting from 0. Define three functions.",
-        "`fewest_moves(maze)` returns the fewest moves that take you from `S` to `T`, or `-1` when `T` cannot be reached.",
-        "`route(maze)` returns a route with the fewest moves, as a list of cells from `S` to `T`, each one move from the one before; any such route will do. It returns None when `T` cannot be reached.",
-        "`rooms(maze)` counts the rooms: the groups of open cells, `S` and `T` among them, that can reach one another by moves. The tests include mazes of 300 by 300 cells, one of them a single room that winds through about 45,000 cells, so a search that calls itself once for each step deeper would stop with a RecursionError.",
+        "A maze is a list of strings of the same length, one for each row: `#` is a wall, `.` an open cell, `S` the start and `T` the target. A move goes up, down, left or right to the next cell, unless it is a wall. A cell is named by a pair `(row, column)`, counting from 0. Define three functions.",
+        "`fewest_moves(maze)` returns the fewest moves that take you from `S` to `T`, or `-1` when `T` cannot be reached. A maze given to it has one `S` and one `T`.",
+        "`route(maze)` returns a route with the fewest moves, as a list of cells from `S` to `T`, each one move from the one before; any such route will do. It returns None when `T` cannot be reached. A maze given to it, too, has one `S` and one `T`.",
+        "`rooms(maze)` counts the rooms: the groups of open cells, `S` and `T` among them, that can reach one another by moves. A maze given to it may have no `S` or `T`, and may have no open cell at all. The tests include mazes of 300 by 300 cells, one of them a single room that winds through about 45,000 cells, so a search that calls itself once for each step deeper would stop with a RecursionError.",
       ].join("\n\n"),
       answer: {
         kind: "code",

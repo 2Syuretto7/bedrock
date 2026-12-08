@@ -80,14 +80,14 @@ const templates: Generator[] = [
       const candidates = [lo, ...inside, hi];
       const values = candidates.map((x) => polyAt(coeffs, x));
       const value = greatest ? Math.max(...values) : Math.min(...values);
-      const at = candidates[values.indexOf(value)];
+      const ats = candidates.filter((_, i) => values[i] === value);
       const fx = polyPython(coeffs);
       return number(
         `What is the ${greatest ? "greatest" : "least"} value of $f(x) = ${polyTex(coeffs)}$ on the interval $[${lo}, ${hi}]$?`,
         value,
         {
           check: `${greatest ? "max" : "min"}((lambda x: ${fx})(x) for x in [${candidates.join(", ")}])`,
-          explanation: `f′(x) = 3x² − ${3 * p * p} is 0 at x = ±${p}${inside.length === 0 ? ", neither of them inside the interval" : inside.length === 1 ? `, and only ${signed(inside[0])} is inside the interval` : ", both inside the interval"}. The candidates are ${candidates.map((x, i) => `f(${signed(x)}) = ${signed(values[i])}`).join(", ")}, so the ${greatest ? "greatest" : "least"} is ${signed(value)}, at x = ${signed(at)}.`,
+          explanation: `f′(x) = 3x² − ${3 * p * p} is 0 at x = ±${p}${inside.length === 0 ? ", neither of them inside the interval" : inside.length === 1 ? `, and only ${signed(inside[0])} is inside the interval` : ", both inside the interval"}. The candidates are ${candidates.map((x, i) => `f(${signed(x)}) = ${signed(values[i])}`).join(", ")}, so the ${greatest ? "greatest" : "least"} is ${signed(value)}, at x = ${ats.map(signed).join(" and at x = ")}.`,
           hints: ["Find the critical points inside the interval.", "Compare f at those points and at the two ends."],
         },
       );

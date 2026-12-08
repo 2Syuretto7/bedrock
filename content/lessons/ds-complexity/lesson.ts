@@ -52,7 +52,7 @@ export const lesson = defineLesson({
     {
       id: "cx-try-timing",
       fileName: "timing.py",
-      code: 'import time\n\nfor n in [10_000, 20_000, 40_000]:\n    xs = list(range(n))\n    s = set(xs)\n    start = time.perf_counter()\n    for x in range(0, n, 100):\n        x in xs\n    middle = time.perf_counter()\n    for x in range(0, n, 100):\n        x in s\n    end = time.perf_counter()\n    print(n, f"list {middle - start:.5f}s", f"set {end - middle:.5f}s")\n',
+      code: 'import time\n\nfor n in [10_000, 20_000, 40_000]:\n    xs = list(range(n))\n    s = set(xs)\n    start = time.perf_counter()\n    for x in range(n - 100, n):\n        x in xs\n    middle = time.perf_counter()\n    for x in range(n - 100, n):\n        x in s\n    end = time.perf_counter()\n    print(n, f"list {middle - start:.5f}s", f"set {end - middle:.5f}s")\n',
     },
   ],
 });

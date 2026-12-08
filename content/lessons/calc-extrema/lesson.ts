@@ -3,7 +3,7 @@ import { defineLesson } from "@/content/types";
 export const lesson = defineLesson({
   id: "calc-extrema",
   title: "Maxima, minima and gradient descent",
-  dek: "Where a smooth function is largest or smallest, its derivative is 0. Find those places, tell a maximum from a minimum, and find the best value on an interval. Then meet gradient descent, which walks downhill one small step at a time and trains nearly every model in machine learning, and see how its learning rate decides whether it creeps, lands or runs away.",
+  dek: "Where a smooth function is largest or smallest, away from the ends of its domain, its derivative is 0. Find those places, tell a maximum from a minimum, and find the best value on an interval. Then meet gradient descent, which walks downhill one small step at a time and trains nearly every model in machine learning, and see how its learning rate decides whether it creeps, lands or runs away.",
   minutes: 55,
   teaches: [
     {

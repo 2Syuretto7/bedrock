@@ -422,9 +422,11 @@ export function heapFrames(values: readonly number[]): HeapFrame[] {
       swaps,
       popped: [...popped],
       note:
-        swaps.length === 0
-          ? `Push ${v}: it goes at the end, position ${heap.length - 1}, and is no smaller than its parent, so it stays.`
-          : `Push ${v}: it goes at the end and swaps up past ${swaps.length} larger ${swaps.length === 1 ? "parent" : "parents"}, to position ${swaps[swaps.length - 1][0]}.`,
+        heap.length === 1
+          ? `Push ${v}: the heap was empty, so it goes in at the root, position 0.`
+          : swaps.length === 0
+            ? `Push ${v}: it goes at the end, position ${heap.length - 1}, and is no smaller than its parent, so it stays.`
+            : `Push ${v}: it goes at the end and swaps up past ${swaps.length} larger ${swaps.length === 1 ? "parent" : "parents"}, to position ${swaps[swaps.length - 1][0]}.`,
     });
   }
   while (heap.length > 0) {
@@ -438,7 +440,9 @@ export function heapFrames(values: readonly number[]): HeapFrame[] {
       note:
         heap.length === 0
           ? `Pop ${top}, the last item. The heap is empty, and the values came out in order.`
-          : `Pop ${top} from the root. The last item, ${before}, moves to the root and swaps down past ${swaps.length} smaller ${swaps.length === 1 ? "child" : "children"}.`,
+          : swaps.length === 0
+            ? `Pop ${top} from the root. The last item, ${before}, moves to the root and is no larger than its children, so it stays.`
+            : `Pop ${top} from the root. The last item, ${before}, moves to the root and swaps down past ${swaps.length} smaller ${swaps.length === 1 ? "child" : "children"}.`,
     });
   }
   return frames;

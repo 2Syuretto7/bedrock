@@ -18,7 +18,15 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["ds.running-time", "ds.big-o", "py.list-methods", "dm.trees", "py.call-stack", "py.tuples"],
-  revisits: ["ds.merge-sort", "ds.quadratic-sorts", "ex.logarithms", "py.imports", "py.comparisons", "py.while"],
+  revisits: [
+    "ds.merge-sort",
+    "ds.quadratic-sorts",
+    "ex.logarithms",
+    "py.imports",
+    "py.comparisons",
+    "py.while",
+    "dm.strong-induction",
+  ],
   links: [
     {
       type: "applies",

@@ -18,13 +18,13 @@ const LIMITS: WrittenPart = {
       {
         criterion: "strategy",
         guide:
-          "(i) writes |1/x − 1| as |x − 1|/|x| and keeps x away from 0 by asking first that δ ≤ 1/2, so that x > 1/2. (ii) finds a number where p is negative and one where it is positive, for instance from p(x) = x³(1 + b/x + c/x² + d/x³) for large |x|, and then applies the intermediate value theorem. Score 1 when only one of the two is set up rightly.",
+          "(i) writes |1/x − 1| as |x − 1|/|x| and keeps x away from 0, for instance by asking first that δ ≤ 1/2, so that x > 1/2; any δ shown to work earns full marks, such as δ = ε/(1 + ε). (ii) finds a number where p is negative and one where it is positive, for instance from p(x) = x³(1 + b/x + c/x² + d/x³) for large |x|, and then applies the intermediate value theorem. Score 1 when only one of the two is set up rightly.",
         concepts: ["calc.limits", "calc.continuity"],
       },
       {
         criterion: "justified",
         guide:
-          "In (i), shows |x| > 1/2 from |x − 1| < 1/2, and so |1/x − 1| < 2|x − 1| < 2δ ≤ ε. In (ii), shows why the bracket is positive for large |x|, with an explicit M such as 1 + |b| + |c| + |d|, or from b/x, c/x² and d/x³ each tending to 0; and says why p is continuous: it is a polynomial. Score 1 when p's signs far out are only asserted.",
+          "In (i), shows the bound on 1/|x| that the chosen δ gives, such as |x| > 1/2 from |x − 1| < 1/2, and so |1/x − 1| < 2|x − 1| < 2δ ≤ ε. In (ii), shows why the bracket is positive for large |x|, with an explicit M such as 1 + |b| + |c| + |d|, or from b/x, c/x² and d/x³ each tending to 0; and says why p is continuous: it is a polynomial. Score 1 when p's signs far out are only asserted.",
         concepts: ["calc.limits", "calc.continuity"],
       },
       {
@@ -197,7 +197,7 @@ const OPTIMISATION: WrittenPart = {
   id: "optimisation",
   title: "Optimisation and gradient descent",
   prompt:
-    "(i) Find the largest and the smallest value of $f(x) = x^3 - 3x$ on the interval $[-2, 3]$, and prove that they are the largest and the smallest. (ii) Gradient descent on $g(x) = (x - 3)^2$ with learning rate $\\eta = 0.1$ starts from $x_0 = 0$ and takes $x_{n+1} = x_n - \\eta\\, g'(x_n)$. Prove that $x_n = 3 - 3(0.8)^n$ for every $n \\ge 0$, and hence that $x_n \\to 3$, where $g$ is least, and that $g(x_n)$ falls at every step.",
+    "(i) Find the largest and the smallest value of $f(x) = x^3 - 3x$ on the interval $[-2, 3]$, and every point where each is taken, and prove that they are the largest and the smallest. (ii) Gradient descent on $g(x) = (x - 3)^2$ with learning rate $\\eta = 0.1$ starts from $x_0 = 0$ and takes $x_{n+1} = x_n - \\eta\\, g'(x_n)$. Prove that $x_n = 3 - 3(0.8)^n$ for every $n \\ge 0$, and hence that $x_n \\to 3$, where $g$ is least, and that $g(x_n)$ falls at every step.",
   answer: {
     kind: "written",
     genre: "proof",
@@ -317,7 +317,7 @@ const INTEGRALS: WrittenPart = {
       {
         criterion: "justified",
         guide:
-          "(i) says why each rectangle's area exceeds the integral over its interval: 1/x is decreasing, so 1/x ≤ 1/k on [k, k + 1], with equality only at x = k; or gives the same comparison as a bound from the extremes. (ii) notes the integrand √(1 + t³) is continuous for t ≥ 0, where it is used, so the fundamental theorem applies. Score 1 when one of these is left unsaid.",
+          "(i) says why each rectangle's area exceeds the integral over its interval: 1/x is decreasing, so 1/x ≤ 1/k on [k, k + 1], and on the right half of it 1/x ≤ 1/(k + 1/2), so bounding each half by its largest value puts the integral below 1/k. (ii) notes the integrand √(1 + t³) is continuous for t ≥ −1, which covers every value x² takes, so the fundamental theorem applies. Score 1 when one of these is left unsaid.",
         concepts: ["calc.integral", "calc.ftc"],
       },
       {
@@ -329,24 +329,24 @@ const INTEGRALS: WrittenPart = {
     ],
   },
   solution: [
-    "(i) On $[k, k + 1]$, where $k \\ge 1$, $\\frac{1}{x}$ is decreasing, so $\\frac{1}{x} \\le \\frac{1}{k}$, with equality only at $x = k$.",
-    "So $\\int_k^{k+1} \\frac{1}{x}\\, dx < \\int_k^{k+1} \\frac{1}{k}\\, dx = \\frac{1}{k}$: each term of the sum is the area of a rectangle of width 1 that stands above the curve.",
+    "(i) For $k \\ge 1$, $\\frac{1}{x}$ is decreasing, so $\\frac{1}{x} \\le \\frac{1}{k}$ on $[k, k + \\tfrac{1}{2}]$ and $\\frac{1}{x} \\le \\frac{1}{k + 1/2}$ on $[k + \\tfrac{1}{2}, k + 1]$.",
+    "Bounding each half by its largest value, $\\int_k^{k+1} \\frac{1}{x}\\, dx \\le \\frac{1}{2k} + \\frac{1}{2k + 1} < \\frac{1}{k}$: each term of the sum is the area of a rectangle of width 1 that stands above the curve.",
     "Adding over $k = 1, \\ldots, n$ gives $1 + \\frac{1}{2} + \\cdots + \\frac{1}{n} > \\int_1^{n+1} \\frac{1}{x}\\, dx$.",
     "$\\ln x$ is an antiderivative of $\\frac{1}{x}$ for $x > 0$, so by the fundamental theorem $\\int_1^{n+1} \\frac{1}{x}\\, dx = \\ln(n + 1) - \\ln 1 = \\ln(n + 1)$.",
     "Hence the sum is greater than $\\ln(n + 1)$ for every $n \\ge 1$, and as $\\ln(n + 1) \\to \\infty$, the sum grows without bound.",
-    "(ii) Let $G(u) = \\int_0^u \\sqrt{1 + t^3}\\, dt$ for $u \\ge 0$, so that $F(x) = G(x^2)$.",
-    "$\\sqrt{1 + t^3}$ is continuous for $t \\ge 0$, so by the fundamental theorem $G'(u) = \\sqrt{1 + u^3}$.",
+    "(ii) Let $G(u) = \\int_0^u \\sqrt{1 + t^3}\\, dt$ for $u > -1$, so that $F(x) = G(x^2)$.",
+    "$\\sqrt{1 + t^3}$ is continuous for $t \\ge -1$, so by the fundamental theorem $G'(u) = \\sqrt{1 + u^3}$ for every $u > -1$.",
     "By the chain rule, $F'(x) = G'(x^2) \\cdot 2x = 2x\\sqrt{1 + x^6}$.",
   ].join("\n"),
   anchors: [
     {
       label: "complete",
       answer: [
-        "(i) For $k \\ge 1$, $\\frac{1}{x}$ is decreasing on $[k, k + 1]$, so $\\frac{1}{x} \\le \\frac{1}{k}$ there, with equality only at $x = k$, and $\\int_k^{k+1} \\frac{dx}{x} < \\frac{1}{k}$.",
+        "(i) For $k \\ge 1$, $\\frac{1}{x}$ is decreasing, so on $[k, k + 1]$ it is at most $\\frac{1}{k}$, and on the right half at most $\\frac{1}{k + 1/2}$. Bounding each half by its largest value, $\\int_k^{k+1} \\frac{dx}{x} \\le \\frac{1}{2k} + \\frac{1}{2k + 1} < \\frac{1}{k}$.",
         "Adding for $k = 1$ to $n$: $1 + \\frac{1}{2} + \\cdots + \\frac{1}{n} > \\int_1^{n+1} \\frac{dx}{x}$.",
         "By the fundamental theorem, with the antiderivative $\\ln x$, $\\int_1^{n+1} \\frac{dx}{x} = \\ln(n + 1) - \\ln 1 = \\ln(n + 1)$.",
         "So the sum exceeds $\\ln(n + 1)$, which tends to infinity, and the sum grows without bound.",
-        "(ii) Let $G(u) = \\int_0^u \\sqrt{1 + t^3}\\, dt$, so that $F(x) = G(x^2)$. The integrand is continuous for $t \\ge 0$, so $G'(u) = \\sqrt{1 + u^3}$ by the fundamental theorem.",
+        "(ii) Let $G(u) = \\int_0^u \\sqrt{1 + t^3}\\, dt$ for $u > -1$, so that $F(x) = G(x^2)$. The integrand is continuous for $t \\ge -1$, so $G'(u) = \\sqrt{1 + u^3}$ by the fundamental theorem.",
         "By the chain rule, $F'(x) = G'(x^2) \\cdot 2x = 2x\\sqrt{1 + x^6}$.",
       ].join("\n"),
       scores: { strategy: 2, definitions: 2, justified: 2, conclusion: 2 },

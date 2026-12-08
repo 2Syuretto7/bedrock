@@ -156,6 +156,9 @@ describe.runIf(hasPython)("the gradient descent visual", () => {
     expect(last("x⁴ − 2x²", -0.2, 0.1)).toBeCloseTo(-1, 6);
     expect(last("x⁴ − 2x²", 0, 0.1)).toBe(0);
     expect(descentSteps("x⁴ − 2x²", 1.8, 0.3, 20).length).toBeLessThan(21);
+    expect(last("x⁴ − 2x²", 1.8, 0.2)).toBeCloseTo(-1, 3);
+    const unsettled = descentSteps("x⁴ − 2x²", 0.5, 0.3, 40).map((p) => p.x);
+    expect(Math.abs(unsettled[39] - unsettled[38])).toBeGreaterThan(0.1);
     for (const rate of DESCENT_CASES["x⁴"].rates) {
       const x = last("x⁴", 1.5, rate);
       expect(x, `x⁴ at ${rate}`).toBeGreaterThan(0.05);

@@ -244,7 +244,7 @@ print(text)
     difficulty: 0.5,
     slot: "sq-stack",
     prompt:
-      'Define `partners(text)` that, for a text whose round brackets are balanced, returns a dictionary from the position of each `(` to the position of the `)` that closes it. Other characters are ignored. It must cope with brackets nested 5,000 deep. Then print `partners("f(a(b)c(d))")`.',
+      'Define `partners(text)` that, for a text whose round brackets are balanced, returns a dictionary from the position of each `(` to the position of the `)` that closes it. Other characters are ignored. It must cope with brackets nested 5,000 deep. Then print the pairs for `"f(a(b)c(d))"` in order of the opening bracket, with `print(sorted(partners("f(a(b)c(d))").items()))`.',
     question: {
       kind: "code",
       fileName: "partners.py",
@@ -265,7 +265,7 @@ def test_deep():
 
 
 def test_program():
-    expect_equal(output(), "{3: 5, 7: 9, 1: 10}\\n")
+    expect_equal(output(), "[(1, 10), (3, 5), (7, 9)]\\n")
 `,
     },
     solution: `def partners(text):
@@ -279,7 +279,7 @@ def test_program():
     return found
 
 
-print(partners("f(a(b)c(d))"))
+print(sorted(partners("f(a(b)c(d))").items()))
 `,
     hints: [
       "Push the position of each opening bracket.",

@@ -76,8 +76,9 @@ export default function Body() {
 
       <Example name="The derivative of ln x">
         <p>
-          For <Tex>{"x > 0"}</Tex>, <Tex>{"e^{\\ln x} = x"}</Tex>. Both sides are functions of <Tex>{"x"}</Tex>, so they
-          have the same derivative. By the chain rule the left side&rsquo;s is{" "}
+          For <Tex>{"x > 0"}</Tex>, <Tex>{"e^{\\ln x} = x"}</Tex>. Take as given that <Tex>{"\\ln x"}</Tex> has a
+          derivative, as the inverse of <Tex>{"e^x"}</Tex>, whose slope is never 0. Both sides are functions of{" "}
+          <Tex>{"x"}</Tex>, so they have the same derivative. By the chain rule the left side&rsquo;s is{" "}
           <Tex>{"e^{\\ln x} \\cdot (\\ln x)'"}</Tex>, which is <Tex>{"x \\cdot (\\ln x)'"}</Tex>, and the right
           side&rsquo;s is 1. So <Tex>{"(\\ln x)' = \\frac{1}{x}"}</Tex>. The same trick, writing a power as a power of{" "}
           <Tex>{"e"}</Tex>, gives the derivatives of <Tex>{"2^x"}</Tex> and of <Tex>{"x^r"}</Tex> for any real{" "}
@@ -86,14 +87,16 @@ export default function Body() {
       </Example>
       <Check>
         <p>
-          A sine that takes degrees is <Tex>{"s(x) = \\sin\\left(\\frac{\\pi x}{180}\\right)"}</Tex>, with{" "}
-          <Tex>{"x"}</Tex> in radians inside. What is <Tex>{"s'(x)"}</Tex>, and why does calculus prefer radians?
+          A sine that takes degrees is <Tex>{"s(x) = \\sin\\left(\\frac{\\pi x}{180}\\right)"}</Tex>: its{" "}
+          <Tex>{"x"}</Tex> is an angle in degrees, and <Tex>{"\\frac{\\pi x}{180}"}</Tex> is the same angle in radians.
+          What is <Tex>{"s'(x)"}</Tex>, and what factor would every derivative of sine and cosine carry if angles were
+          measured in degrees?
         </p>
         <Answer>
           <p>
             By the chain rule, <Tex>{"s'(x) = \\frac{\\pi}{180} \\cos\\left(\\frac{\\pi x}{180}\\right)"}</Tex>. In
             degrees every derivative of sine or cosine carries the factor <Tex>{"\\frac{\\pi}{180}"}</Tex>; in radians
-            the factor is 1, so the rules stay clean.
+            the factor is 1, so the rules stay clean, which is why calculus measures angles in radians.
           </p>
         </Answer>
       </Check>
@@ -153,11 +156,14 @@ export default function Body() {
       </Interactive>
       <Principle name="How fast it closes in">
         <p>
-          Near a root <Tex>{"r"}</Tex> where <Tex>{"f'(r) \\ne 0"}</Tex>, each step roughly squares the error: if{" "}
-          <Tex>{"x_n"}</Tex> is <Tex>{"10^{-3}"}</Tex> from the root, <Tex>{"x_{n+1}"}</Tex> is about{" "}
-          <Tex>{"10^{-6}"}</Tex> from it, and <Tex>{"x_{n+2}"}</Tex> about <Tex>{"10^{-12}"}</Tex>. The number of
-          correct digits doubles at each step. Bisection gains one binary digit per step, so it needs about 50 steps for
-          the sixteen digits a float holds; Newton&rsquo;s method from a good start needs five or six.
+          Near a root <Tex>{"r"}</Tex> where <Tex>{"f'(r) \\ne 0"}</Tex> and <Tex>{"f''"}</Tex> exists, the error after
+          a step is about <Tex>{"\\left|\\frac{f''(r)}{2f'(r)}\\right|"}</Tex> times the square of the error before it.
+          When that factor is about 1, each step roughly squares the error: if <Tex>{"x_n"}</Tex> is{" "}
+          <Tex>{"10^{-3}"}</Tex> from the root, <Tex>{"x_{n+1}"}</Tex> is about <Tex>{"10^{-6}"}</Tex> from it, and{" "}
+          <Tex>{"x_{n+2}"}</Tex> about <Tex>{"10^{-12}"}</Tex>. The number of correct digits roughly doubles at each
+          step; a factor of 10, or of a tenth, moves the count by about one digit a step. Bisection gains one binary
+          digit per step, so it needs about 50 steps for the sixteen digits a float holds; Newton&rsquo;s method from a
+          good start needs five or six.
         </p>
       </Principle>
       <Gap>
@@ -176,7 +182,8 @@ export default function Body() {
       </TryIt>
       <Check>
         <p>
-          Write Newton&rsquo;s step for <Tex>{"f(x) = x^2 - a"}</Tex> as simply as you can. What does it say in words?
+          Write Newton&rsquo;s step for <Tex>{"f(x) = x^2 - a"}</Tex> as simply as you can, as the average of two
+          numbers.
         </p>
         <Answer>
           <p>
@@ -195,8 +202,8 @@ export default function Body() {
       <Next>
         <p>
           <strong className="font-medium">Maxima and minima.</strong> Next in mathematics: where a function is largest
-          or smallest its derivative is 0, and gradient descent, which follows the slope downhill, finds those places
-          when no formula can.
+          or smallest, away from the ends of its domain, its derivative is 0, and gradient descent, which follows the
+          slope downhill, finds those places when no formula can.
         </p>
         <p>
           <strong className="font-medium">Backpropagation.</strong> A network&rsquo;s loss is a long chain of functions
