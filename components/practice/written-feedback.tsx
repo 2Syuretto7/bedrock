@@ -32,21 +32,18 @@ export function WrittenFeedback({
     <div className="flex flex-col gap-6 border-t border-hairline pt-5" data-testid="written-feedback">
       {feedback.appeal === "raised" ? (
         <p className="text-small text-ink-secondary" data-testid="appeal-raised">
-          A fresh grading, made more carefully, raised your mark. This is the mark that counts.
+          A second grading raised your mark.
         </p>
       ) : null}
       {feedback.appeal === "upheld" ? (
         <p className="text-small text-ink-secondary" data-testid="appeal-upheld">
-          A fresh grading, made more carefully, agreed with the first, so the mark stands.
+          A second grading gave the same mark.
         </p>
       ) : null}
       {feedback.flagged ? (
         <p className="flex items-start gap-1.5 text-small text-warning" data-testid="grading-flagged">
           <AlertIcon size={16} className="mt-0.5 shrink-0" />
-          <span>
-            Two independent gradings disagreed, so this shows the lower one. If you think your answer is right, ask for
-            a fresh grading.
-          </span>
+          <span>Two gradings disagreed. You see the lower mark.</span>
         </p>
       ) : null}
 
@@ -84,9 +81,7 @@ export function WrittenFeedback({
           })}
         </ol>
         {!failing && !correct ? (
-          <p className="text-small text-ink-secondary">
-            No single line fails, but the rubric below shows what is still missing.
-          </p>
+          <p className="text-small text-ink-secondary">No line is wrong. See below for what is missing.</p>
         ) : null}
       </section>
 
@@ -113,7 +108,7 @@ export function WrittenFeedback({
           {appealing ? (
             <>
               <label htmlFor={`${id}-note`} className="block text-small text-ink">
-                What did the grader miss? Optional, and a sentence is plenty.
+                What did the grader miss? (optional)
               </label>
               <textarea
                 id={`${id}-note`}

@@ -118,9 +118,7 @@ test.describe("the Arithmetic and number sense mini-capstone", () => {
     await answerBox(page, 2).focus();
     await tutorTab(page).click();
     await expect(panel(page)).toBeVisible();
-    await expect(panel(page).getByTestId("tutor-mode")).toHaveText(
-      "Hints only, on part 2, A law of signs. The tutor can point you to an idea or an approach, and never writes any part for you.",
-    );
+    await expect(panel(page).getByTestId("tutor-mode")).toHaveText("Hints only, on part 2, A law of signs.");
     await expect(panel(page).getByText("Loading the conversation…")).toHaveCount(0);
     const box = panel(page).getByLabel("Your message to the tutor");
     await box.fill("I am stuck on where to start.");
@@ -259,9 +257,7 @@ test.describe("the First programs mini-capstone", () => {
     // The tutor gives hints on the program being written.
     await editorOf(page, 1).click();
     await tutorTab(page).click();
-    await expect(panel(page).getByTestId("tutor-mode")).toHaveText(
-      "Hints only, on part 1, Split the bill. The tutor can point you to an idea or an approach, and never writes any part for you.",
-    );
+    await expect(panel(page).getByTestId("tutor-mode")).toHaveText("Hints only, on part 1, Split the bill.");
     await expect(panel(page).getByText("Loading the conversation…")).toHaveCount(0);
     const box = panel(page).getByLabel("Your message to the tutor");
     await box.fill("How do I get the paise on their own?");
@@ -271,11 +267,9 @@ test.describe("the First programs mini-capstone", () => {
     );
     await panel(page).getByRole("button", { name: "Close the tutor" }).click();
 
-    // Submitted: the tests run once more and mark it at once, and the clock falls short.
+    // Submitted: the tests run once more and mark it at once, and it falls short.
     await page.getByRole("button", { name: "Submit", exact: true }).click();
-    await expect(
-      page.getByText("Each program's tests run once more to mark it, and this is submission 1 of 3"),
-    ).toBeVisible();
+    await expect(page.getByText("Submit now? This is submission 1 of 3 in this round.")).toBeVisible();
     await page.getByRole("button", { name: "Submit for grading" }).click();
     const verdict = page.getByTestId("capstone-verdict");
     await expect(verdict).toContainText("Not yet passed", { timeout: 60_000 });

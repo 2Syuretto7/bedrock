@@ -184,6 +184,7 @@ describe("each capstone", () => {
       });
 
       for (const part of programs(capstone)) {
+        // Real Python on each model and starter program, some with large inputs (100,000 tasks): a busy CI machine needs more than 5 s.
         it(`marks program "${part.id}" by tests its model program passes and its starter code does not`, () => {
           const label = `${capstone.id}/${part.id}`;
           expect(part.answer.fileName, label).toMatch(/^[a-z_]+\.py$/);
@@ -213,7 +214,7 @@ describe("each capstone", () => {
             starter.report.status !== "ok" || starter.report.tests?.some((t) => t.status !== "passed"),
             label,
           ).toBe(true);
-        });
+        }, 30_000);
       }
 
       for (const part of written(capstone)) {

@@ -6,11 +6,7 @@ export const metadata: Metadata = { title: "Sign in" };
 
 export default function SignInPage() {
   return (
-    <AuthHero
-      eyebrow="Sign in"
-      title="Welcome back."
-      lead="Paste your passphrase to pick up exactly where you left off, on any device."
-    >
+    <AuthHero eyebrow="Sign in" title="Welcome back." lead="Paste your passphrase to pick up where you left off.">
       <SignInForm />
     </AuthHero>
   );

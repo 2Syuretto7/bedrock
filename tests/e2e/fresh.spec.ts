@@ -88,9 +88,7 @@ test("Learn opens the first lesson with its questions, and no review before anyt
   await expect(questions(page)).toHaveCount(served.length);
   await expect(page.locator("[data-review]")).toHaveCount(0);
   await expect(page.getByTestId("spaced-review")).toHaveCount(0);
-  await expect(page.getByTestId("practice-note")).toHaveText(
-    /^(\d+|[A-Z][a-z]+) questions sit in this lesson, each just after the part it asks about\. The lesson is complete once every one is right, and only your first answer to each counts towards mastery\. Quick ones are a choice of four or a short typed answer, timed: each stays covered until you press Start, and its clock starts as it shows\. Slow ones are a proof or a program, with no clock\.$/,
-  );
+  await expect(page.getByTestId("practice-note")).toHaveText(/^\d+ questions\. Get them all right to finish\.$/);
 });
 
 test("the Lab picks the lesson up, and a right answer is the first thing learnt", async ({ page }) => {
