@@ -59,7 +59,8 @@ export function RoundingTools() {
           x
         </span>
       </div>
-      <table aria-live="polite" className="w-full border-y border-hairline text-left">
+      {/* Last in its block: the block's closing rule ends it, so it draws none below. */}
+      <table aria-live="polite" className="w-full border-t border-hairline text-left">
         <caption className="sr-only">What each function gives for x = {floatRepr(x)}</caption>
         <thead>
           <tr className="border-b border-hairline">

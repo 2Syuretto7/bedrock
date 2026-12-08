@@ -527,6 +527,21 @@
 }
 
 /*
+ * A table's rules above and below give way to a block's beside it, so the
+ * two never stand 40 px apart with nothing between. In the utilities layer,
+ * to outrank the table's own border-y.
+ */
+@layer utilities {
+  .lesson-frame + .lesson-table > table {
+    border-top-width: 0;
+  }
+
+  .lesson-table:has(+ .lesson-frame) > table {
+    border-bottom-width: 0;
+  }
+}
+
+/*
  * Maths. KaTeX formulas take the text colour around them. The MathLive
  * answer field and its keyboard are drawn from the same tokens as inputs
  * and controls: square, hairline borders, and no focus indicator.
