@@ -109,6 +109,7 @@ import DmGraphs from "./dm-graphs/body";
 import DsComplexity from "./ds-complexity/body";
 import CalcLimits from "./calc-limits/body";
 import DsBinarySearch from "./ds-binary-search/body";
+import CalcDerivatives from "./calc-derivatives/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -217,4 +218,5 @@ export const BODIES: Record<string, ComponentType> = {
   "ds-complexity": DsComplexity,
   "calc-limits": CalcLimits,
   "ds-binary-search": DsBinarySearch,
+  "calc-derivatives": CalcDerivatives,
 };

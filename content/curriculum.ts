@@ -179,7 +179,7 @@ MATHEMATICS[0].status = "published";
 MATHEMATICS[0].lessons = ["dm-sets", "dm-functions", "dm-induction", "dm-congruences", "dm-graphs"];
 MATHEMATICS[0].summary =
   "Sets and their operations, functions between sets and relations on one, proof by induction and strong induction, Bézout's identity and congruences, and graphs and trees.";
-MATHEMATICS[1].lessons = ["calc-limits"];
+MATHEMATICS[1].lessons = ["calc-limits", "calc-derivatives"];
 MATHEMATICS[1].summary =
   "Limits of functions and the ε–δ definition, continuity and the intermediate value theorem, the derivative from first principles and its rules, the chain rule with linear approximation and Newton's method, maxima, minima and gradient descent, and integrals with the fundamental theorem of calculus.";
 // Written early, as the workbench's first sample, and still a draft: open in
@@ -533,6 +533,7 @@ export const SEQUENCE: string[] = [
   "ds-complexity",
   "calc-limits",
   "ds-binary-search",
+  "calc-derivatives",
 ];
 
 /**

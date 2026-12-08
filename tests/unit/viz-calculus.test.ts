@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EPSILONS, LIMIT_CASES, LIMIT_NAMES } from "@/lib/viz/calculus";
+import { CURVE_NAMES, CURVES, EPSILONS, LIMIT_CASES, LIMIT_NAMES, SECANT_STEPS, secantSlope } from "@/lib/viz/calculus";
 import { hasPython, runPython } from "./support/python";
 
 /**
@@ -27,5 +27,47 @@ describe.runIf(hasPython)("the ε–δ visual", () => {
 
   it("finds no δ where there is no limit", () => {
     for (const eps of EPSILONS) expect(LIMIT_CASES["|x| / x as x → 0"].delta(eps)).toBeNull();
+  });
+});
+
+describe.runIf(hasPython)("the secant visual", () => {
+  const cases = CURVE_NAMES.flatMap((name) =>
+    CURVES[name].points.flatMap((a) => SECANT_STEPS.flatMap((step) => [step, -step].map((h) => ({ name, a, h })))),
+  );
+
+  it("gives each secant the slope Python works out", () => {
+    const results = runPython(
+      cases.map(({ name, a, h }) => ({
+        code: "import math\n",
+        value: `(lambda f: (f(${a} + ${h}) - f(${a})) / ${h})(lambda x: ${CURVES[name].python})`,
+      })),
+    );
+    cases.forEach(({ name, a, h }, i) => {
+      const value = results[i].value;
+      expect(value?.ok, `${name} at ${a}, h = ${h}`).toBe(true);
+      if (value?.ok) expect(secantSlope(CURVES[name].f, a, h)).toBeCloseTo(Number(value.json), 9);
+    });
+  });
+
+  it("gives the derivative that a central difference in Python closes in on, and none at the corner", () => {
+    const points = CURVE_NAMES.flatMap((name) => CURVES[name].points.map((a) => ({ name, a })));
+    const results = runPython(
+      points.map(({ name, a }) => ({
+        code: "import math\n",
+        // The slopes just right and just left of a: equal where there is a derivative.
+        value: `(lambda f: [(f(${a} + 1e-7) - f(${a})) / 1e-7, (f(${a}) - f(${a} - 1e-7)) / 1e-7])(lambda x: ${CURVES[name].python})`,
+      })),
+    );
+    points.forEach(({ name, a }, i) => {
+      const value = results[i].value;
+      if (!value?.ok) throw new Error(`${name} at ${a}`);
+      const [right, left] = value.json as [number, number];
+      const exact = CURVES[name].derivative(a);
+      if (exact === null) expect(Math.abs(right - left), `${name} at ${a}`).toBeGreaterThan(1);
+      else {
+        expect(right, `${name} at ${a}, from the right`).toBeCloseTo(exact, 5);
+        expect(left, `${name} at ${a}, from the left`).toBeCloseTo(exact, 5);
+      }
+    });
   });
 });

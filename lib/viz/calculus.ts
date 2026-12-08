@@ -93,3 +93,72 @@ export const LIMIT_CASES: Record<LimitName, LimitCase> = {
 
 export const LIMIT_NAMES = Object.keys(LIMIT_CASES) as LimitName[];
 export const EPSILONS = [1, 0.5, 0.2, 0.1, 0.05] as const;
+
+// ---------------------------------------------------------------------------
+// Secant to tangent
+
+export type CurveName = "x²" | "x³ − 3x" | "sin x" | "eˣ" | "|x|";
+
+type Curve = {
+  f: (x: number) => number;
+  /** The same function in Python, of x, with math imported. */
+  python: string;
+  view: { xMin: number; xMax: number; yMin: number; yMax: number };
+  /** The points a the visual offers. */
+  points: number[];
+  /** f′(a), or null where f has no derivative. */
+  derivative: (a: number) => number | null;
+  /** The derivative's formula, in words for the readout. */
+  formula: string;
+};
+
+export const CURVES: Record<CurveName, Curve> = {
+  "x²": {
+    f: (x) => x * x,
+    python: "x * x",
+    view: { xMin: -3, xMax: 3, yMin: -1, yMax: 5 },
+    points: [-1, 0, 1, 2],
+    derivative: (a) => 2 * a,
+    formula: "f′(x) = 2x",
+  },
+  "x³ − 3x": {
+    f: (x) => x * x * x - 3 * x,
+    python: "x * x * x - 3 * x",
+    view: { xMin: -3, xMax: 3, yMin: -3, yMax: 3 },
+    points: [-1, 0, 1, 2],
+    derivative: (a) => 3 * a * a - 3,
+    formula: "f′(x) = 3x² − 3",
+  },
+  "sin x": {
+    f: Math.sin,
+    python: "math.sin(x)",
+    view: { xMin: -1, xMax: 5, yMin: -2, yMax: 2 },
+    points: [0, 1, 2, 3],
+    derivative: Math.cos,
+    formula: "f′(x) = cos x",
+  },
+  eˣ: {
+    f: Math.exp,
+    python: "math.exp(x)",
+    view: { xMin: -3, xMax: 2, yMin: -1, yMax: 5 },
+    points: [-1, 0, 1],
+    derivative: Math.exp,
+    formula: "f′(x) = eˣ",
+  },
+  "|x|": {
+    f: Math.abs,
+    python: "abs(x)",
+    view: { xMin: -3, xMax: 3, yMin: -1, yMax: 3 },
+    points: [-1, 0, 1],
+    derivative: (a) => (a === 0 ? null : Math.sign(a)),
+    formula: "f′(x) = −1 left of 0 and 1 right of it, and none at 0",
+  },
+};
+
+export const CURVE_NAMES = Object.keys(CURVES) as CurveName[];
+
+/** The widths h the visual offers, each a step closer to 0. */
+export const SECANT_STEPS = [1, 0.5, 0.1, 0.01, 0.001] as const;
+
+/** The slope of the secant through (a, f(a)) and (a + h, f(a + h)). */
+export const secantSlope = (f: (x: number) => number, a: number, h: number) => (f(a + h) - f(a)) / h;

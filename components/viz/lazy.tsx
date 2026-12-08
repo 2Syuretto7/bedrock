@@ -101,6 +101,7 @@ export const RightTriangle = dynamic(() => import("./right-triangle").then((m) =
 export const RootSteps = dynamic(() => import("./root-steps").then((m) => m.RootSteps));
 export const RoundingTools = dynamic(() => import("./rounding-tools").then((m) => m.RoundingTools));
 export const SearchSteps = dynamic(() => import("./search-steps").then((m) => m.SearchSteps));
+export const SecantTangent = dynamic(() => import("./secant-tangent").then((m) => m.SecantTangent));
 export const SectorExplorer = dynamic(() => import("./sector-explorer").then((m) => m.SectorExplorer));
 export const SetBuckets = dynamic(() => import("./set-buckets").then((m) => m.SetBuckets));
 export const ShellSession = dynamic(() => import("./shell-session").then((m) => m.ShellSession));
