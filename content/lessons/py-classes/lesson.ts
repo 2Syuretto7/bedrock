@@ -17,8 +17,17 @@ export const lesson = defineLesson({
         "Special methods: __repr__ and __str__ for printing, __eq__ and __hash__ for == and sets, __lt__ for sorting, __len__ and __add__, and dataclasses that write them",
     },
   ],
-  requires: ["py.methods", "py.aliasing", "py.first-class", "py.dicts"],
-  revisits: ["py.closures", "py.decorators", "py.hashing", "py.sets", "py.tuples"],
+  requires: [
+    "py.methods",
+    "py.aliasing",
+    "py.first-class",
+    "py.dicts",
+    "py.closures",
+    "py.decorators",
+    "py.hashing",
+    "py.sets",
+  ],
+  revisits: ["py.tuples", "py.comprehensions"],
   links: [
     {
       type: "contrasts",

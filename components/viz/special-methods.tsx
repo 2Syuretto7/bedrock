@@ -39,7 +39,7 @@ export function SpecialMethods() {
         </div>
       </div>
       <CodeLines lines={versionClass(methods)} label="The class Version, with the methods chosen" />
-      <div className="overflow-x-auto">
+      <div role="region" aria-label="What print shows for each expression" tabIndex={0} className="overflow-x-auto">
         <table className="w-full border-collapse font-mono text-small">
           <caption className="sr-only">
             Each expression, and what print shows for it, or the error it stops with

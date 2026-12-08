@@ -46,7 +46,7 @@ export function GraphBuilder() {
         <Label>Edges</Label>
         <div className="flex flex-wrap gap-1">
           {ALL_EDGES.map((e) => (
-            <Toggle key={edgeName(e)} on={has(e)} onClick={() => flip(e)} label={`Edge from ${e[0]} to ${e[1]}`}>
+            <Toggle key={edgeName(e)} on={has(e)} onClick={() => flip(e)} label={`Edge ${edgeName(e)}`}>
               {edgeName(e)}
             </Toggle>
           ))}

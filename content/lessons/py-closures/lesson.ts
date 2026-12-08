@@ -17,8 +17,8 @@ export const lesson = defineLesson({
         "Decorators: @d above a def means f = d(f), wrappers that pass on *args and **kwargs, the order of several, functools.wraps, and functools.cache",
     },
   ],
-  requires: ["py.first-class", "py.star-args", "py.scope", "py.dicts"],
-  revisits: ["py.hashing", "py.default-args", "py.recursion", "py.call-stack", "py.dict-loops"],
+  requires: ["py.first-class", "py.star-args", "py.scope", "py.dicts", "py.hashing"],
+  revisits: ["py.default-args", "py.recursion", "py.call-stack", "py.dict-loops"],
   links: [
     {
       type: "contrasts",

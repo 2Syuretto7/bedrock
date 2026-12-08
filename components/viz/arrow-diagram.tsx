@@ -47,7 +47,7 @@ export function ArrowDiagram() {
               key={a}
               type="button"
               onClick={() => turn(i)}
-              aria-label={`f(${a}) is ${shown[i]}: send ${a} to the next letter`}
+              aria-label={`f(${a}) = ${shown[i]}: press to send ${a} to the next element of B`}
               className="min-h-8 rounded-control border border-hairline px-2.5 py-1 font-mono text-small text-ink-secondary transition-colors duration-150 ease-standard hover:bg-raised hover:text-ink"
             >
               {`f(${a}) = ${shown[i]}`}

@@ -17,8 +17,8 @@ export const lesson = defineLesson({
         "Trees: connected graphs with no cycle, n − 1 edges, exactly one path between any two vertices, leaves, forests and spanning trees",
     },
   ],
-  requires: ["dm.sets", "dm.relations", "dm.induction", "count.combinations"],
-  revisits: ["dm.strong-induction", "dm.congruences", "dm.bezout", "py.dicts", "py.sets"],
+  requires: ["dm.sets", "dm.relations", "dm.induction", "count.combinations", "dm.congruences", "dm.bezout"],
+  revisits: ["dm.strong-induction", "py.dicts", "py.sets"],
   links: [
     {
       type: "applies",
