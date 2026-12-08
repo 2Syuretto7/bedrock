@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { NameSharing } from "@/components/viz/lazy";
 
-/** Python 5, lesson 2: changing a list in place, and names that share a list. */
+/** Lists, dictionaries and strings, lesson 2: changing a list in place, and names that share a list. */
 export default function Body() {
   return (
     <>

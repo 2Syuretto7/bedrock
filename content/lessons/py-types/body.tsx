@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { Truthiness } from "@/components/viz/lazy";
 
-/** Python 2, lesson 5: types, type and isinstance, None, and truthiness. */
+/** Values and types, lesson 5: types, type and isinstance, None, and truthiness. */
 export default function Body() {
   return (
     <>
@@ -150,15 +150,15 @@ print(city or "Unknown")      # Pune`}</CodeBlock>
 
       <Next>
         <p>
-          That completes Python 2. You know the values Python works with, how exact each is, how to take text apart and
-          clean it, and how Python decides what is true.
+          That completes Values and types. You know the values Python works with, how exact each is, how to take text
+          apart and clean it, and how Python decides what is true.
         </p>
         <p>
           <strong className="font-medium">Percentages.</strong> Next in maths: percentages, which are ratios out of a
           hundred.
         </p>
         <p>
-          <strong className="font-medium">Conditions and loops.</strong> Python 3 brings conditions and loops:{" "}
+          <strong className="font-medium">Conditions and loops.</strong> The next module brings conditions and loops:{" "}
           <Code>if</Code> will choose between paths using exactly these truth values, and loops will repeat work until a
           condition fails.
         </p>

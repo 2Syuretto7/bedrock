@@ -253,7 +253,7 @@ const PART4: WrittenPart = {
 };
 
 /**
- * Mini-capstone for Maths 9, Logic and first proofs: two proofs, one about
+ * Mini-capstone for Logic and first proofs: two proofs, one about
  * whole numbers and one about logic itself, then an argument set out and
  * an objection to it with a reply, each graded against its own rubric.
  */
@@ -277,7 +277,7 @@ export const maths9: CapstoneSpec = {
   minutes: 90,
   dek: "Odd and even numbers in two proofs and a counterexample, a chain of ifs proved with a subproof and a fallacy caught by one row, every and some put in order, and an argument that passing tests prove a program correct, set out fairly and then answered.",
   brief: [
-    "This mini-capstone closes Maths 9. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: prove a statement through its contrapositive and directly, disprove one with a counterexample, prove that an argument is valid with a subproof and show that another is not with one row of its truth table, put quantifiers in the right order and negate them, and then set out an argument in words with its hidden premise brought to the surface, and object to it.",
+    "This mini-capstone closes the Logic and first proofs module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: prove a statement through its contrapositive and directly, disprove one with a counterexample, prove that an argument is valid with a subproof and show that another is not with one row of its truth table, put quantifiers in the right order and negate them, and then set out an argument in words with its hidden premise brought to the surface, and object to it.",
     "There are four parts:",
     [
       "1. **Odd and even.** A proof through the contrapositive, a direct proof of its converse, and a counterexample.",

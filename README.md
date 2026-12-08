@@ -65,8 +65,8 @@ Chrome.
   each in strands of numbered modules, and `SEQUENCE`, the written lessons in teaching order, a
   Python lesson and then a maths one, and after Foundations a Software lesson and then a
   Mathematics one, module by module. The Map lists modules in that order and Learn breaks ties by
-  it, but Learn goes by the graph: Maths 1 builds on Python 1, so it waits for Python 1's
-  mini-capstone, and a lesson that builds on the last one's ideas comes before one that does not.
+  it, but Learn goes by the graph: Arithmetic and number sense builds on First programs, so it waits for First
+  programs' mini-capstone, and a lesson that builds on the last one's ideas comes before one that does not.
 - `content/lessons/<id>/` holds a lesson: `lesson.ts` (its ideas, what it `requires`, what it
   `revisits`, optional `links`, the code to try and its bridges), `body.tsx` (the page, in Axiom's
   blocks: Definition, Principle, Theorem, Proof, Example, Picture it, Watch for, Try it and Where
@@ -77,16 +77,17 @@ Chrome.
 - A module is `draft` until it is written and reviewed. Drafts are open in previews, development and
   tests; production opens published modules only. `BEDROCK_CONTENT=all` opens drafts anywhere (CI's
   build sets it), and `BEDROCK_CONTENT=published` shows exactly what production shows.
-- Published: Python 1 to 9 (first programs, values and types, conditions and loops, functions,
-  lists, dictionaries and strings, files and errors, tracing and debugging, testing with pytest, the command line and
-  Git) and Maths 1 to 9 (arithmetic and number sense, fractions, ratios and percentages, algebra, functions and
-  graphs, exponents and logarithms, geometry and trigonometry, sequences and series, counting and chance, logic and
-  first proofs) in Foundations; Mathematics 1 (discrete maths and proof: sets, functions and relations, induction,
-  Bézout and congruences, graphs and trees) and Software 1 (Python in depth: sets and hashing, functions as values,
-  closures and decorators, classes and special methods, iterators and generators); Mathematics 2 (single-variable
-  calculus: limits and continuity, derivatives, the chain rule and linear approximation, maxima, minima and gradient
-  descent, integrals and the fundamental theorem) and Software 2 (data structures and algorithms: running time and big
-  O, binary search, sorting, stacks, queues and heaps, breadth-first and depth-first search). That is 112 lessons with
+- Modules are named by their topics, never by numbers (`content/curriculum.ts`; ids such as `python-1` stay
+  internal). Published: all of Foundations, the Python strand (first programs, values and types, conditions and loops,
+  functions, lists, dictionaries and strings, files and errors, tracing and debugging, testing with pytest, the
+  command line and Git) and the maths strand (arithmetic and number sense, fractions, ratios and percentages, algebra,
+  functions and graphs, exponents and logarithms, geometry and trigonometry, sequences and series, counting and
+  chance, logic and first proofs); in Mathematics, discrete maths and proof (sets, functions and relations,
+  induction, Bézout and congruences, graphs and trees) and single-variable calculus (limits and continuity,
+  derivatives, the chain rule and linear approximation, maxima, minima and gradient descent, integrals and the
+  fundamental theorem); and in Software engineering, Python in depth (sets and hashing, functions as values, closures
+  and decorators, classes and special methods, iterators and generators) and data structures and algorithms (running
+  time and big O, binary search, sorting, stacks, queues and heaps, breadth-first and depth-first search). That is 112 lessons with
   about 3,140 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
   first sample, is a draft.
 
@@ -112,7 +113,7 @@ Chrome.
   console shows pytest's report. A question on tests is marked by its own tests, which call `run_pytest()` to run
   the learner's tests, on the right code and with a bug put in place, to see whether they catch it
   (`runners/python/harness.ts`, `pytestCatches` in `content/make.ts`).
-- A logic question is one of Axiom's, brought over with Maths 9 (`engine/assess/logic/`): a truth
+- A logic question is one of Axiom's, brought over with Logic and first proofs (`engine/assess/logic/`): a truth
   table's column filled in row by row, an argument judged valid or shown invalid by a row, or a
   Fitch-style proof written line by line in the proof editor and checked rule by rule, so any correct
   proof is right. Each is marked on the server, `tests/unit/logic.test.ts` checks the checkers, and

@@ -3,7 +3,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { TermPlot } from "@/components/viz/lazy";
 
-/** Maths 7, lesson 1: sequences, by a formula for the nth term or a rule from term to term. */
+/** Sequences and series, lesson 1: sequences, by a formula for the nth term or a rule from term to term. */
 export default function Body() {
   return (
     <>

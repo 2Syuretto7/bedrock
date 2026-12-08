@@ -1,7 +1,7 @@
 import type { CapstoneSpec } from "./types";
 
 /**
- * Mini-capstone for Maths 2, Fractions, ratios and percentages: four proofs
+ * Mini-capstone for Fractions, ratios and percentages: four proofs
  * that gather the module's ideas, written unaided and graded against a
  * rubric.
  */
@@ -30,7 +30,7 @@ export const maths2: CapstoneSpec = {
   minutes: 90,
   dek: "Simplest form, a fraction between two others, a recurring decimal and a fair rise, each proved in your own hand from start to finish.",
   brief: [
-    "This mini-capstone closes Maths 2. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: put a fraction in simplest form and prove it is, find a fraction between two others, turn a recurring decimal into a fraction, and follow a ratio through a percentage change.",
+    "This mini-capstone closes the Fractions, ratios and percentages module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: put a fraction in simplest form and prove it is, find a fraction between two others, turn a recurring decimal into a fraction, and follow a ratio through a percentage change.",
     "There are four parts:",
     [
       "1. **Simplest form.** Why dividing by the greatest common divisor leaves nothing more to cancel.",

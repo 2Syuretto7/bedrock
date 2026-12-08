@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { GridReader } from "@/components/viz/lazy";
 
-/** Python 5, lesson 5: tuples, and lists and dictionaries inside one another. */
+/** Lists, dictionaries and strings, lesson 5: tuples, and lists and dictionaries inside one another. */
 export default function Body() {
   return (
     <>

@@ -1,7 +1,7 @@
 import type { CapstoneSpec } from "./types";
 
 /**
- * Mini-capstone for Maths 8, Counting and chance: four parts that gather
+ * Mini-capstone for Counting and chance: four parts that gather
  * the module's ideas, written unaided and graded against a rubric.
  */
 export const maths8: CapstoneSpec = {
@@ -24,7 +24,7 @@ export const maths8: CapstoneSpec = {
   minutes: 100,
   dek: "Books on a shelf kept together and kept apart, strings of two letters that prove Pascal's rule, the chance that two of four friends share a month, and a coin with two heads and a game of turns that someone is sure to win.",
   brief: [
-    "This mini-capstone closes Maths 8. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: count by the product and sum rules and by what is left out, put things in order and choose them with order thrown away, prove facts about Pascal's triangle by counting, find chances by counting equally likely outcomes, add the chances of events that overlap, and reason about what is known, about independent trials and about waiting for a first success.",
+    "This mini-capstone closes the Counting and chance module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: count by the product and sum rules and by what is left out, put things in order and choose them with order thrown away, prove facts about Pascal's triangle by counting, find chances by counting equally likely outcomes, add the chances of events that overlap, and reason about what is known, about independent trials and about waiting for a first success.",
     "There are four parts:",
     [
       "1. **Books on a shelf.** Arrangements with some books kept together and some kept apart, and PINs counted by what they leave out.",

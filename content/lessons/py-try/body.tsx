@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { TryFlow } from "@/components/viz/lazy";
 
-/** Python 6, lesson 2: catching errors with try and except, else and finally. */
+/** Files and errors, lesson 2: catching errors with try and except, else and finally. */
 export default function Body() {
   return (
     <>

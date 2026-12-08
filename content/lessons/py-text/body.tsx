@@ -25,7 +25,7 @@ function FormatRow({ spec, value, shows, means }: { spec: string; value: string;
   );
 }
 
-/** Python 1, lesson 4: strings, conversion and f-strings. */
+/** First programs, lesson 4: strings, conversion and f-strings. */
 export default function Body() {
   return (
     <>

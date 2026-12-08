@@ -15,7 +15,7 @@ import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { PairFinder } from "@/components/viz/lazy";
 
-/** Maths 3, lesson 5: simultaneous linear equations, by substitution and by elimination. */
+/** Algebra, lesson 5: simultaneous linear equations, by substitution and by elimination. */
 export default function Body() {
   return (
     <>

@@ -24,7 +24,7 @@ import {
 import { hasPython, runPython } from "./support/python";
 
 /**
- * The visuals of Mathematics 1 against Python: every set the Venn visual
+ * The visuals of Discrete maths and proof against Python: every set the Venn visual
  * builds, worked out with Python's own sets, and every region it fills,
  * worked out over the eight rows of itertools.product.
  */

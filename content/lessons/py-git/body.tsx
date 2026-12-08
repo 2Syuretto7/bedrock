@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { GitStages } from "@/components/viz/lazy";
 
-/** Python 9, lesson 4: Git's commits, and the objects it keeps them in. */
+/** The command line and Git, lesson 4: Git's commits, and the objects it keeps them in. */
 export default function Body() {
   return (
     <>

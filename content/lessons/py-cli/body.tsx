@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { ArgvSplit } from "@/components/viz/lazy";
 
-/** Python 9, lesson 3: sys.argv and argparse. */
+/** The command line and Git, lesson 3: sys.argv and argparse. */
 export default function Body() {
   return (
     <>

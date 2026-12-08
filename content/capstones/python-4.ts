@@ -30,7 +30,7 @@ def printed_by(call):
 `;
 
 /**
- * Mini-capstone for Python 4, Functions: four small toolkits of functions,
+ * Mini-capstone for Functions: four small toolkits of functions,
  * each tested by calling its functions directly, as real code is tested.
  * They use defaults and keywords, early returns, functions that build on
  * one another, local names, and recursion.
@@ -55,7 +55,7 @@ export const python4: CapstoneSpec = {
   minutes: 90,
   dek: "Split a restaurant bill, find primes on demand, multiply a number's digits down to one by recursion, and find the longest Collatz run below a hundred.",
   brief: [
-    "This mini-capstone closes Python 4. It asks you to write, unaided, four small sets of functions that use what the module taught: defining functions with parameters, returning values rather than printing them, returning early, functions that call other functions, keeping names local, defaults and keywords, and recursion.",
+    "This mini-capstone closes the Functions module. It asks you to write, unaided, four small sets of functions that use what the module taught: defining functions with parameters, returning values rather than printing them, returning early, functions that call other functions, keeping names local, defaults and keywords, and recursion.",
     "There are four parts:",
     [
       "1. **Splitting the bill.** One function with defaults, called with keywords.",

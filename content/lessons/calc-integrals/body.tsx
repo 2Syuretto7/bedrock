@@ -15,7 +15,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { RiemannSums } from "@/components/viz/lazy";
 
-/** Mathematics 2, lesson 5: the definite integral and the fundamental theorem. */
+/** Single-variable calculus, lesson 5: the definite integral and the fundamental theorem. */
 export default function Body() {
   return (
     <>

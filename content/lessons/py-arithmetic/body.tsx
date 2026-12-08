@@ -27,7 +27,7 @@ function OperatorRow({ op, name, example, result }: { op: string; name: string; 
   );
 }
 
-/** Python 1, lesson 2: arithmetic, int and float, precedence. */
+/** First programs, lesson 2: arithmetic, int and float, precedence. */
 export default function Body() {
   return (
     <>

@@ -14,7 +14,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { ClosingIn } from "@/components/viz/lazy";
 
-/** Maths 7, lesson 5: limits of sequences, and sums to infinity. */
+/** Sequences and series, lesson 5: limits of sequences, and sums to infinity. */
 export default function Body() {
   return (
     <>
@@ -163,14 +163,14 @@ export default function Body() {
 
       <Next>
         <p>
-          <strong className="font-medium">Counting and chance.</strong> Maths 8 counts arrangements and choices, and
-          turns counts into probabilities; infinite geometric series come back when a game can go on for ever, such as
-          tossing a coin until the first head.
+          <strong className="font-medium">Counting and chance.</strong> The next maths module counts arrangements and
+          choices, and turns counts into probabilities; infinite geometric series come back when a game can go on for
+          ever, such as tossing a coin until the first head.
         </p>
         <p>
-          <strong className="font-medium">Testing with pytest.</strong> Python 8 checks answers automatically, including
-          answers that are only close: a float sum compared with its limit to within a tolerance, exactly as a limit is
-          defined.
+          <strong className="font-medium">Testing with pytest.</strong> The next Python module checks answers
+          automatically, including answers that are only close: a float sum compared with its limit to within a
+          tolerance, exactly as a limit is defined.
         </p>
         <p>
           <strong className="font-medium">Convergence in training.</strong> A training run is said to converge when its

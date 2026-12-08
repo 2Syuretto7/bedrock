@@ -4,15 +4,15 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { PytestReport } from "@/components/viz/lazy";
 
-/** Python 8, lesson 1: tests as functions, and reading pytest's report. */
+/** Testing with pytest, lesson 1: tests as functions, and reading pytest's report. */
 export default function Body() {
   return (
     <>
       <p>
-        Python 7 ended on a habit: check an answer you already know, on a case small enough to work out by hand. Done by
-        hand, that check runs once. Written as a test, it runs every time the code changes, in a second, with no one
-        having to remember it. This module is about writing tests, and about pytest, the tool nearly every Python
-        project uses to run them.
+        Tracing and debugging ended on a habit: check an answer you already know, on a case small enough to work out by
+        hand. Done by hand, that check runs once. Written as a test, it runs every time the code changes, in a second,
+        with no one having to remember it. This module is about writing tests, and about pytest, the tool nearly every
+        Python project uses to run them.
       </p>
 
       <h2 className="text-h4">A test is a function</h2>

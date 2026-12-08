@@ -14,7 +14,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { PascalTriangle } from "@/components/viz/lazy";
 
-/** Maths 8, lesson 3: combinations and Pascal's triangle. */
+/** Counting and chance, lesson 3: combinations and Pascal's triangle. */
 export default function Body() {
   return (
     <>

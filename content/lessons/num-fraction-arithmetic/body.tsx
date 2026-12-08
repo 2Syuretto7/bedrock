@@ -45,7 +45,7 @@ function AreaModel() {
   );
 }
 
-/** Maths 2, lesson 2: adding, subtracting, multiplying and dividing fractions. */
+/** Fractions, ratios and percentages, lesson 2: adding, subtracting, multiplying and dividing fractions. */
 export default function Body() {
   return (
     <>

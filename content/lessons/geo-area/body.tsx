@@ -15,7 +15,7 @@ import { Tex } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { SectorExplorer } from "@/components/viz/lazy";
 
-/** Maths 6, lesson 2: the areas of shapes with straight sides, and the circle. */
+/** Geometry and trigonometry, lesson 2: the areas of shapes with straight sides, and the circle. */
 export default function Body() {
   return (
     <>

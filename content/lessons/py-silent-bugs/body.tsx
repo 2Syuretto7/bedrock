@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { DefaultList } from "@/components/viz/lazy";
 
-/** Python 7, lesson 5: bugs that give a wrong answer quietly, and shared state. */
+/** Tracing and debugging, lesson 5: bugs that give a wrong answer quietly, and shared state. */
 export default function Body() {
   return (
     <>
@@ -140,9 +140,9 @@ print(saved)`}</CodeBlock>
 
       <Next>
         <p>
-          <strong className="font-medium">Testing with pytest.</strong> Python 8 turns the habit this module ends on,
-          checking answers you already know, into tests that run every time the code changes, so a quiet bug is caught
-          the moment it appears.
+          <strong className="font-medium">Testing with pytest.</strong> The next module turns the habit this module ends
+          on, checking answers you already know, into tests that run every time the code changes, so a quiet bug is
+          caught the moment it appears.
         </p>
         <p>
           <strong className="font-medium">Where a sequence goes.</strong> Next in maths, what happens to the terms of a

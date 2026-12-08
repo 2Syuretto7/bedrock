@@ -15,7 +15,7 @@ import { Tex } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { GraphTransformer } from "@/components/viz/lazy";
 
-/** Maths 4, lesson 5: translations, reflections and stretches of graphs. */
+/** Functions and graphs, lesson 5: translations, reflections and stretches of graphs. */
 export default function Body() {
   return (
     <>
@@ -124,12 +124,12 @@ export default function Body() {
 
       <Next>
         <p>
-          That completes Maths 4. You can now treat a rule as a function, draw it, read lines and parabolas from their
-          equations, chain and undo functions, and move graphs about.
+          That completes Functions and graphs. You can now treat a rule as a function, draw it, read lines and parabolas
+          from their equations, chain and undo functions, and move graphs about.
         </p>
         <p>
-          <strong className="font-medium">Exponents and logarithms.</strong> Maths 5 meets the functions that grow by
-          multiplying, <Tex>{"y = 2^x"}</Tex>, and the logarithm, the inverse that undoes them.
+          <strong className="font-medium">Exponents and logarithms.</strong> The next module meets the functions that
+          grow by multiplying, <Tex>{"y = 2^x"}</Tex>, and the logarithm, the inverse that undoes them.
         </p>
         <p>
           <strong className="font-medium">Normalising data.</strong> Before training, data is often shifted so its mean

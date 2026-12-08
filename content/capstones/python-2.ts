@@ -1,7 +1,7 @@
 import type { CapstoneSpec } from "./types";
 
 /**
- * Mini-capstone for Python 2, Values and types: four short programs that
+ * Mini-capstone for Values and types: four short programs that
  * take text apart, decide true or false, keep money exact and find what
  * counts as nothing, each marked by its tests.
  */
@@ -29,7 +29,7 @@ export const python2: CapstoneSpec = {
   minutes: 60,
   dek: "Tidy a name someone typed, test a phrase for a palindrome, add money without losing a paisa, and count what a form left empty.",
   brief: [
-    "This mini-capstone closes Python 2. It asks you to write, unaided, four small programs that use what the module taught about values: comparisons and logic, floats and exact numbers, taking text apart, the methods text carries, and types, None and truth.",
+    "This mini-capstone closes the Values and types module. It asks you to write, unaided, four small programs that use what the module taught about values: comparisons and logic, floats and exact numbers, taking text apart, the methods text carries, and types, None and truth.",
     "There are four parts:",
     [
       "1. **Tidy a name.** String methods, indexing, and why the original text never changes.",

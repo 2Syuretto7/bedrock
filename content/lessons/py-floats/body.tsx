@@ -17,7 +17,7 @@ import { Tex } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { FloatInspector } from "@/components/viz/lazy";
 
-/** Python 2, lesson 2: how floats store numbers, comparing them, and exact ints and fractions. */
+/** Values and types, lesson 2: how floats store numbers, comparing them, and exact ints and fractions. */
 export default function Body() {
   return (
     <>

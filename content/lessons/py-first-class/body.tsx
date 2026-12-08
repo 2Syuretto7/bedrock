@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { SortByKey } from "@/components/viz/lazy";
 
-/** Software 1, lesson 2: functions as values, and any number of arguments. */
+/** Python in depth, lesson 2: functions as values, and any number of arguments. */
 export default function Body() {
   return (
     <>

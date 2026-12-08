@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { ComprehensionBuilder } from "@/components/viz/lazy";
 
-/** Python 5, lesson 3: split and join, and list comprehensions. */
+/** Lists, dictionaries and strings, lesson 3: split and join, and list comprehensions. */
 export default function Body() {
   return (
     <>

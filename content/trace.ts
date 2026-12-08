@@ -1,5 +1,5 @@
 /**
- * Checks for the questions of Python 7, Tracing and debugging, that ask what
+ * Checks for the questions of Tracing and debugging, that ask what
  * a program holds when it reaches a line, as a debugger would show it. Each
  * builds a Python expression that runs the question's code under
  * sys.settrace and stops where the question says, so the bank's tests

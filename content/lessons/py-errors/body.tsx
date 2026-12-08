@@ -26,7 +26,7 @@ function ErrorRow({ name, means, example }: { name: string; means: string; examp
   );
 }
 
-/** Python 1, lesson 5: tracebacks, the common errors and debugging. */
+/** First programs, lesson 5: tracebacks, the common errors and debugging. */
 export default function Body() {
   return (
     <>

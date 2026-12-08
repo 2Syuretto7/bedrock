@@ -23,7 +23,7 @@ import {
 import { hasPython, runPython } from "./support/python";
 
 /**
- * The visuals of Mathematics 2 against Python's own floating point: the δ
+ * The visuals of Single-variable calculus against Python's own floating point: the δ
  * each ε calls for, secant slopes, Newton's and gradient descent's steps,
  * and sums of rectangles.
  */

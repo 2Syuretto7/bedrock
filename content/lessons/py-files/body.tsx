@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { FileWriter } from "@/components/viz/lazy";
 
-/** Python 6, lesson 1: writing files and reading them back. */
+/** Files and errors, lesson 1: writing files and reading them back. */
 export default function Body() {
   return (
     <>

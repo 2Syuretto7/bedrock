@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { LazyPipeline } from "@/components/viz/lazy";
 
-/** Software 1, lesson 5: iterators, and the generators that make them. */
+/** Python in depth, lesson 5: iterators, and the generators that make them. */
 export default function Body() {
   return (
     <>

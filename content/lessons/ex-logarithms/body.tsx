@@ -15,7 +15,7 @@ import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { LogMirror } from "@/components/viz/lazy";
 
-/** Maths 5, lesson 4: logarithms and their laws. */
+/** Exponents and logarithms, lesson 4: logarithms and their laws. */
 export default function Body() {
   return (
     <>

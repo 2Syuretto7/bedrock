@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { ApproxBand } from "@/components/viz/lazy";
 
-/** Python 8, lesson 2: pytest.raises for errors, and pytest.approx for floats. */
+/** Testing with pytest, lesson 2: pytest.raises for errors, and pytest.approx for floats. */
 export default function Body() {
   return (
     <>
@@ -17,8 +17,8 @@ export default function Body() {
 
       <h2 className="text-h4">Testing that code raises</h2>
       <p>
-        Python 6 wrote functions that raise <Code>ValueError</Code> on input they cannot use. That refusal is part of
-        what the function promises, as much as its answers are, so it needs tests too.
+        Files and errors had you write functions that raise <Code>ValueError</Code> on input they cannot use. That
+        refusal is part of what the function promises, as much as its answers are, so it needs tests too.
       </p>
       <Definition term="pytest.raises">
         <p>
@@ -97,7 +97,7 @@ def test_overdrawn():
       <h2 className="text-h4">Testing floats</h2>
       <p>
         <Code>0.1 + 0.2</Code> is <Code>0.30000000000000004</Code>, as neither number has an exact binary form, so{" "}
-        <Code>assert 0.1 + 0.2 == 0.3</Code> fails though the sum is right. Python 2 compared floats with{" "}
+        <Code>assert 0.1 + 0.2 == 0.3</Code> fails though the sum is right. Values and types compared floats with{" "}
         <Code>math.isclose</Code>. In a test, pytest&rsquo;s way is to wrap the expected value.
       </p>
       <Definition term="pytest.approx">

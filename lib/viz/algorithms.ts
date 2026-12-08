@@ -1,5 +1,5 @@
 /**
- * What the visuals of Software 2, Data structures and algorithms, show,
+ * What the visuals of Data structures and algorithms, show,
  * worked out here so that the tests can hold each against real Python
  * (tests/unit/viz-algorithms.test.ts): how many times a loop's body runs,
  * the steps of a binary search, the comparisons two sorts make, a heap's

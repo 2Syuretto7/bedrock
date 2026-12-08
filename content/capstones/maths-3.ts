@@ -1,7 +1,7 @@
 import type { CapstoneSpec } from "./types";
 
 /**
- * Mini-capstone for Maths 3, Algebra: four proofs that gather the module's
+ * Mini-capstone for Algebra: four proofs that gather the module's
  * ideas, written unaided and graded against a rubric.
  */
 export const maths3: CapstoneSpec = {
@@ -24,7 +24,7 @@ export const maths3: CapstoneSpec = {
   minutes: 90,
   dek: "Odd squares, a shopping bill, the lens formula and a pair of lines that meet once or everywhere, each proved in your own hand from start to finish.",
   brief: [
-    "This mini-capstone closes Maths 3. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: write a claim about every number with letters and prove it by expanding and factorising, form an equation from words and show its answer is the only one, turn a formula round and say what must be true of it, and solve a pair of equations whose answer depends on a number you are not given.",
+    "This mini-capstone closes the Algebra module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: write a claim about every number with letters and prove it by expanding and factorising, form an equation from words and show its answer is the only one, turn a formula round and say what must be true of it, and solve a pair of equations whose answer depends on a number you are not given.",
     "There are four parts:",
     [
       "1. **Odd squares.** Why the gap between the squares of two odd numbers in a row is always a multiple of 8.",

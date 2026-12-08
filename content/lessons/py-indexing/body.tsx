@@ -6,7 +6,7 @@ import { StringSlicer } from "@/components/viz/lazy";
 
 const WORD = ["p", "y", "t", "h", "o", "n"];
 
-/** Python 2, lesson 3: indexing, slicing and why strings cannot change. */
+/** Values and types, lesson 3: indexing, slicing and why strings cannot change. */
 export default function Body() {
   return (
     <>
@@ -145,7 +145,7 @@ s[:3] + s[3:] == s   # True: the pieces fit together exactly`}</CodeBlock>
         </p>
         <p>
           <strong className="font-medium">Lists.</strong> Indexing and slicing work on every sequence in Python, not
-          just strings: the lists of Python 5 use exactly the same brackets.
+          just strings: the lists of Lists, dictionaries and strings use exactly the same brackets.
         </p>
         <p>
           <strong className="font-medium">Arrays and tensors.</strong> So do the arrays and tensors that hold a

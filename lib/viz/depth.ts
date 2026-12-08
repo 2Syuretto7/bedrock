@@ -1,5 +1,5 @@
 /**
- * Python in depth, worked out for the visuals of Software 1: a set's slots,
+ * Python in depth, worked out for the visuals of Python in depth: a set's slots,
  * sorting by a key, a decorated function's calls, a class's special methods,
  * and a lazy pipeline of generators. tests/unit/viz-depth.test.ts runs each
  * one in real Python and checks it. Pure, and safe to send to the browser.

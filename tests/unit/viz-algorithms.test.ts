@@ -23,7 +23,7 @@ import {
 import { hasPython, runPython } from "./support/python";
 
 /**
- * The visuals of Software 2 against real Python: how many times each loop's
+ * The visuals of Data structures and algorithms against real Python: how many times each loop's
  * body runs, the steps of a binary search, the comparisons of two sorts, a
  * heap's list after each push and pop, and the order a graph search visits.
  */

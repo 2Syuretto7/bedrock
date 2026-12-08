@@ -14,7 +14,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { OrderMaker } from "@/components/viz/lazy";
 
-/** Maths 8, lesson 2: factorials and permutations. */
+/** Counting and chance, lesson 2: factorials and permutations. */
 export default function Body() {
   return (
     <>

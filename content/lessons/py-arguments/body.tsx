@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { ArgumentMatcher } from "@/components/viz/lazy";
 
-/** Python 4, lesson 4: default values and keyword arguments. */
+/** Functions, lesson 4: default values and keyword arguments. */
 export default function Body() {
   return (
     <>

@@ -15,7 +15,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { EuclidTable } from "@/components/viz/lazy";
 
-/** Mathematics 1, lesson 4: Bézout's identity, and congruences. */
+/** Discrete maths and proof, lesson 4: Bézout's identity, and congruences. */
 export default function Body() {
   return (
     <>

@@ -14,7 +14,7 @@ import { Tex, TexBlock } from "@/components/maths/tex";
 import { NumberLine } from "@/components/viz/lazy";
 import { Slot } from "@/components/lesson/slot";
 
-/** Maths 1, lesson 2: the integers, the number line, absolute value and signs. */
+/** Arithmetic and number sense, lesson 2: the integers, the number line, absolute value and signs. */
 export default function Body() {
   return (
     <>

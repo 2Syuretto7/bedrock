@@ -39,7 +39,7 @@ test.describe("the curriculum", () => {
     await expect(map.locator("section[data-module]")).toHaveCount(written.length);
     for (const entry of written) {
       const section = map.locator(`section[data-module="${entry.id}"]`);
-      await expect(section.getByRole("heading", { level: 2 })).toHaveText(`${entry.label} · ${entry.title}`);
+      await expect(section.getByRole("heading", { level: 2 })).toHaveText(entry.title);
       await expect(section).toContainText(entry.summary!);
     }
     await expect(map).not.toContainText("Still to come");

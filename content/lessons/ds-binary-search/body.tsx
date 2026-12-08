@@ -16,7 +16,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { SearchSteps } from "@/components/viz/lazy";
 
-/** Software 2, lesson 2: binary search, and searching for a boundary. */
+/** Data structures and algorithms, lesson 2: binary search, and searching for a boundary. */
 export default function Body() {
   return (
     <>

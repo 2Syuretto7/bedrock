@@ -15,7 +15,7 @@ import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { ParabolaExplorer } from "@/components/viz/lazy";
 
-/** Maths 4, lesson 3: quadratics, their roots and their vertex. */
+/** Functions and graphs, lesson 3: quadratics, their roots and their vertex. */
 export default function Body() {
   return (
     <>

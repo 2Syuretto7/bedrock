@@ -6,7 +6,7 @@ import { isCodePart } from "@/content/capstones/types";
 import { testDatabase } from "./support/owner";
 
 /**
- * The Maths 1 mini-capstone in a real browser, as Axiom's test runs its
+ * The Arithmetic and number sense mini-capstone in a real browser, as Axiom's test runs its
  * first: closed until its ideas are mastered; then the brief and the rubric
  * before starting, answers that save as they are written and survive a
  * reload, the hint-only tutor, a submission graded in the background that
@@ -17,12 +17,12 @@ import { testDatabase } from "./support/owner";
  * after the three screen sizes (playwright.config.ts), so that the pages
  * they check before anything is passed stay that way, and it changes the
  * window size as it goes. Mastering all twenty-one ideas of
- * Maths 1 in a browser would take hours, so the test opens the capstone by
+ * Arithmetic and number sense in a browser would take hours, so the test opens the capstone by
  * starting a draft in the database directly, as a first save would. The
  * stand-in grader (tests/support/mock-anthropic.mjs) passes an answer that
  * is the reference answer, and finds a gap at the second line of any other.
  *
- * Then the Python 1 mini-capstone, whose parts are programs written in the
+ * Then the First programs mini-capstone, whose parts are programs written in the
  * page and marked by their tests, run in the browser. The two run in order,
  * since both end in the Portfolio.
  */
@@ -69,7 +69,7 @@ async function submit(page: Page, n: number) {
   await waitForGrade(page);
 }
 
-test.describe("the Maths 1 mini-capstone", () => {
+test.describe("the Arithmetic and number sense mini-capstone", () => {
   test("from the brief to a pass, through a revision, at every size", async ({ page }) => {
     test.setTimeout(240_000);
     await withDatabase((sql) => sql`delete from capstone_submissions`);
@@ -78,7 +78,7 @@ test.describe("the Maths 1 mini-capstone", () => {
     await page.setViewportSize(SIZES.laptop);
     await page.goto(PATH);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Whole numbers, proved");
-    await expect(page.getByText("Mini-capstone · Maths 1", { exact: true })).toBeVisible();
+    await expect(page.getByText("Mini-capstone · Arithmetic and number sense", { exact: true })).toBeVisible();
     await expect(page.getByTestId("brief")).toContainText("every criterion must score at least 1");
     await expect(page.getByTestId("capstone-locked")).toContainText("Still to practise");
     await expect(page.getByRole("textbox", { name: /Your answer/ })).toHaveCount(0);
@@ -210,7 +210,7 @@ async function setProgram(page: Page, n: number, code: string) {
   await expect(editor).toContainText(code.trim().split("\n").at(-1)!);
 }
 
-test.describe("the Python 1 mini-capstone", () => {
+test.describe("the First programs mini-capstone", () => {
   test("programs written in the page, marked by their tests, revised and passed", async ({ page }) => {
     test.setTimeout(240_000);
     await withDatabase((sql) => sql`delete from capstone_submissions where capstone_id = 'python-1'`);
@@ -222,7 +222,7 @@ test.describe("the Python 1 mini-capstone", () => {
     await page.setViewportSize(SIZES.laptop);
     await page.goto("/capstones/python-1");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Programs that pay their way");
-    await expect(page.getByText("Mini-capstone · Python 1", { exact: true })).toBeVisible();
+    await expect(page.getByText("Mini-capstone · First programs", { exact: true })).toBeVisible();
     await expect(page.getByTestId("capstone-meta")).toHaveText("About 1 hour · 4 parts · Marked by tests");
 
     // Each program starts from its starter code, with the tests it must pass there to read.
@@ -305,7 +305,7 @@ test.describe("the Python 1 mini-capstone", () => {
     await page.getByRole("link", { name: "Open your portfolio" }).click();
     await expect(page).toHaveURL(/\/portfolio$/);
     const entry = page.getByTestId("portfolio-entry").filter({ hasText: "Programs that pay their way" });
-    await expect(entry).toContainText("Mini-capstone · Python 1");
+    await expect(entry).toContainText("Mini-capstone · First programs");
     await expect(entry.getByTestId("portfolio-program")).toHaveCount(4);
     await expect(entry.getByTestId("portfolio-program").first()).toContainText("each = total_paise // people");
     await expect(entry).toContainText("Passes every test 2 of 2");

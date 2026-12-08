@@ -31,10 +31,14 @@ describe("the curriculum map", () => {
     }
   });
 
-  it("gives every module a unique id and label", () => {
+  it("gives every module a unique id, and a unique title that names its topic, never a number", () => {
     const modules = allModules();
     expect(new Set(modules.map((module) => module.id)).size).toBe(modules.length);
-    expect(new Set(modules.map((module) => module.label)).size).toBe(modules.length);
+    expect(new Set(modules.map((module) => module.title)).size).toBe(modules.length);
+    for (const unit of modules) {
+      expect(unit.title, unit.id).not.toMatch(/\d/);
+      expect(Object.keys(unit), unit.id).not.toContain("label");
+    }
   });
 
   it("places every written lesson in exactly one module, and lists no unwritten ones", () => {
@@ -55,7 +59,7 @@ describe("the curriculum map", () => {
     for (const id of SEQUENCE) expect(LESSONS[id], id).toBeDefined();
     for (const unit of allModules()) {
       const inSequence = unit.lessons.filter((id) => SEQUENCE.includes(id));
-      expect(inSequence, unit.label).toEqual([...inSequence].sort((a, b) => SEQUENCE.indexOf(a) - SEQUENCE.indexOf(b)));
+      expect(inSequence, unit.title).toEqual([...inSequence].sort((a, b) => SEQUENCE.indexOf(a) - SEQUENCE.indexOf(b)));
     }
   });
 });

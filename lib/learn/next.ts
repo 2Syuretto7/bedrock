@@ -22,10 +22,10 @@ export const nextStep = cache(async (): Promise<Decision> => {
   return decide(learning().graph, await loadSnapshot(store));
 });
 
-/** The module the next step sits in, for the home page's eyebrow ("Python 1"); the first module before any. */
+/** The module the next step sits in, by its topic, for the home page's eyebrow ("First programs"); the first module before any. */
 export function moduleLabel(step: Decision | null): string {
   const lessonId = step && "lessonId" in step ? step.lessonId : (learning().graph.lessons[0]?.id ?? SEQUENCE[0]);
-  return moduleOf(lessonId)?.module.label ?? "Bedrock";
+  return moduleOf(lessonId)?.module.title ?? "Bedrock";
 }
 
 /**

@@ -1,7 +1,7 @@
 import type { CapstoneSpec } from "./types";
 
 /**
- * Mini-capstone for Python 9, The command line and Git: four programs, each
+ * Mini-capstone for The command line and Git: four programs, each
  * marked by its tests, as the module's code questions are: a word counter
  * with a proper command line, a small shell over folders kept in Python, a
  * store that names files and commits by their hashes, and the merge Git
@@ -27,7 +27,7 @@ export const python9: CapstoneSpec = {
   minutes: 110,
   dek: "Write a word counter that reads its command line with argparse and reports a missing file the way the shell expects, a small shell that keeps track of folders and paths, a store that names files and commits by their hashes, and the three-way merge Git runs when two branches meet.",
   brief: [
-    "This mini-capstone closes Python 9. It asks you to write, unaided, four programs that use what the module taught: paths and the working directory, files and folders from the shell, standard output, standard error and the exit status, pipelines of filters, sys.argv and argparse, Git's commits and the objects it names by their hashes, branches, and merging.",
+    "This mini-capstone closes the command line and Git module. It asks you to write, unaided, four programs that use what the module taught: paths and the working directory, files and folders from the shell, standard output, standard error and the exit status, pipelines of filters, sys.argv and argparse, Git's commits and the objects it names by their hashes, branches, and merging.",
     "There are four parts:",
     [
       "1. **A word counter.** What `sort | uniq -c | sort -rn | head` answers, as one program with an argparse command line, errors on standard error and an exit status.",

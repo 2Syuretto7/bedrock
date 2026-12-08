@@ -14,7 +14,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { ArrowDiagram } from "@/components/viz/lazy";
 
-/** Mathematics 1, lesson 2: functions between sets, and relations on a set. */
+/** Discrete maths and proof, lesson 2: functions between sets, and relations on a set. */
 export default function Body() {
   return (
     <>

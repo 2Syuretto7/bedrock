@@ -61,7 +61,7 @@ def test_capped():
     assert fee(40) == 300`;
 
 /**
- * Mini-capstone for Python 8, Testing with pytest: four test files. Each
+ * Mini-capstone for Testing with pytest: four test files. Each
  * part is marked by running the learner's tests with pytest, on the right
  * code and on versions with a bug planted in them, which the tests must
  * catch, as the module's code questions are.
@@ -86,7 +86,7 @@ export const python8: CapstoneSpec = {
   minutes: 100,
   dek: "Test ticket prices at every boundary with one parametrized test, pin down an error and a sum of floats, give every test a fresh ledger with a file and a printout to check, and work out a fine from tests written first, then catch the mutant they let through.",
   brief: [
-    "This mini-capstone closes Python 8. It asks you to do, unaided, what the module taught: write test functions that pytest finds and runs, read its report, check that code raises the right error and that floats are close enough, write many cases as one parametrized test, chosen at the boundaries where bugs hide, give each test what it needs with fixtures, tmp_path and capsys among them, write code to tests written first, and judge tests by the planted bugs they catch.",
+    "This mini-capstone closes the Testing with pytest module. It asks you to do, unaided, what the module taught: write test functions that pytest finds and runs, read its report, check that code raises the right error and that floats are close enough, write many cases as one parametrized test, chosen at the boundaries where bugs hide, give each test what it needs with fixtures, tmp_path and capsys among them, write code to tests written first, and judge tests by the planted bugs they catch.",
     "There are four parts:",
     [
       "1. **Ticket prices.** One parametrized test, with cases at every boundary, that catches each wrong version of a price list.",

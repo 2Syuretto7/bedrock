@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { routePyodidePackages } from "./support/pyodide-packages";
 
 /**
- * Python 8's files of tests run with pytest in the browser. The first time
+ * Testing with pytest's files of tests run with pytest in the browser. The first time
  * a file named test_*.py runs, Pyodide fetches pytest from its CDN, as in
  * production, and the console shows pytest's report, which fits the page
  * at every size without scrolling it sideways.

@@ -14,7 +14,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { DiceUnion } from "@/components/viz/lazy";
 
-/** Maths 8, lesson 4: probability by counting equally likely outcomes. */
+/** Counting and chance, lesson 4: probability by counting equally likely outcomes. */
 export default function Body() {
   return (
     <>

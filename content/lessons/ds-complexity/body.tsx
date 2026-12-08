@@ -17,7 +17,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { StepGrowth } from "@/components/viz/lazy";
 
-/** Software 2, lesson 1: running time, and big O. */
+/** Data structures and algorithms, lesson 1: running time, and big O. */
 export default function Body() {
   return (
     <>

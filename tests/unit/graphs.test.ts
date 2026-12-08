@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { curvePath, fraction, fractionText, lineText, num, quadraticText, roots, vertexText } from "@/lib/viz/graphs";
 
-/** The sums the Maths 4 visuals show beside their graphs. */
-describe("the graphs behind the Maths 4 visuals", () => {
+/** The sums the Functions and graphs visuals show beside their graphs. */
+describe("the graphs behind the Functions and graphs visuals", () => {
   it("writes fractions in lowest terms, with the sign on top", () => {
     expect(fraction(6, -4)).toEqual({ n: -3, d: 2 });
     expect(fractionText(8, 4)).toBe("2");

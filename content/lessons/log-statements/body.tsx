@@ -14,7 +14,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { TruthTableBuilder } from "@/components/viz/lazy";
 
-/** Maths 9, lesson 1: statements, the connectives and truth tables. */
+/** Logic and first proofs, lesson 1: statements, the connectives and truth tables. */
 export default function Body() {
   return (
     <>

@@ -14,7 +14,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { MethodChain } from "@/components/viz/lazy";
 
-/** Python 2, lesson 4: methods, the everyday string methods, and in. */
+/** Values and types, lesson 4: methods, the everyday string methods, and in. */
 export default function Body() {
   return (
     <>

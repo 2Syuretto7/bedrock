@@ -15,7 +15,7 @@ import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { FunctionPlot } from "@/components/viz/lazy";
 
-/** Maths 4, lesson 1: functions, notation, graphs, domain and range. */
+/** Functions and graphs, lesson 1: functions, notation, graphs, domain and range. */
 export default function Body() {
   return (
     <>

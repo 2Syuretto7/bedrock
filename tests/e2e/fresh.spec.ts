@@ -61,7 +61,7 @@ test("the Map and an idea's page match Axiom's at every size, before anything is
 test("the home page offers the first lesson, with nothing mastered", async ({ page }) => {
   await page.goto("/");
   const main = page.getByRole("main");
-  await expect(main.getByText("Python 1", { exact: true })).toBeVisible();
+  await expect(main.getByText("First programs", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("From first code to the frontier.");
   // One short line, as Axiom's: the lesson, and where it stands.
   await expect(page.getByTestId("learn-line")).toHaveText(`${first.title}: where it all starts`);

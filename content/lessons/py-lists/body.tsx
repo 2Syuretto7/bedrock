@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { ListSlicer } from "@/components/viz/lazy";
 
-/** Python 5, lesson 1: lists, indexed, sliced, built and summed. */
+/** Lists, dictionaries and strings, lesson 1: lists, indexed, sliced, built and summed. */
 export default function Body() {
   return (
     <>

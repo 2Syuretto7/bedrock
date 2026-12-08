@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { MutantTable } from "@/components/viz/lazy";
 
-/** Python 8, lesson 5: writing tests first, and checking tests with planted bugs. */
+/** Testing with pytest, lesson 5: writing tests first, and checking tests with planted bugs. */
 export default function Body() {
   return (
     <>
@@ -137,13 +137,13 @@ def test_box():
 
       <Next>
         <p>
-          <strong className="font-medium">The command line and Git.</strong> Python 9 runs pytest from a real terminal
-          on a whole folder of test files, and keeps the code and its tests together in Git.
+          <strong className="font-medium">The command line and Git.</strong> The next module runs pytest from a real
+          terminal on a whole folder of test files, and keeps the code and its tests together in Git.
         </p>
         <p>
-          <strong className="font-medium">The mini-capstone.</strong> Python 8 closes with four files of tests, written
-          unaided, that must pass on the right code and catch the bugs planted in it; in the last, the tests come first
-          and the code after.
+          <strong className="font-medium">The mini-capstone.</strong> This module closes with four files of tests,
+          written unaided, that must pass on the right code and catch the bugs planted in it; in the last, the tests
+          come first and the code after.
         </p>
       </Next>
     </>

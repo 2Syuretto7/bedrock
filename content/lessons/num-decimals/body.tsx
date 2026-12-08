@@ -23,7 +23,7 @@ const SEVENTHS = [
   { divide: "50", digit: "7", remainder: "1" },
 ];
 
-/** Maths 2, lesson 3: fractions as decimals, terminating and recurring, and back again. */
+/** Fractions, ratios and percentages, lesson 3: fractions as decimals, terminating and recurring, and back again. */
 export default function Body() {
   return (
     <>

@@ -1,7 +1,7 @@
 import type { CapstoneSpec } from "./types";
 
 /**
- * Mini-capstone for Maths 4, Functions and graphs: four proofs that gather
+ * Mini-capstone for Functions and graphs: four proofs that gather
  * the module's ideas, written unaided and graded against a rubric.
  */
 export const maths4: CapstoneSpec = {
@@ -24,7 +24,7 @@ export const maths4: CapstoneSpec = {
   minutes: 90,
   dek: "Two taxi fares that meet once, a parabola's roots and lowest point, a composite undone in reverse, and a parabola moved and turned over, each proved in your own hand from start to finish.",
   brief: [
-    "This mini-capstone closes Maths 4. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: find a straight line from two of its points and prove what its gradient means, find a quadratic's roots and its lowest point and prove there are no others, build a composite and its inverse and prove the inverse works, and follow a graph through a translation and a reflection.",
+    "This mini-capstone closes the Functions and graphs module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: find a straight line from two of its points and prove what its gradient means, find a quadratic's roots and its lowest point and prove there are no others, build a composite and its inverse and prove the inverse works, and follow a graph through a translation and a reflection.",
     "There are four parts:",
     [
       "1. **Two taxi fares.** A fare found from two journeys, what its gradient means, and the one distance where two fares agree.",

@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { ErrorTravel } from "@/components/viz/lazy";
 
-/** Python 6, lesson 3: raising errors, and how they travel up the calls. */
+/** Files and errors, lesson 3: raising errors, and how they travel up the calls. */
 export default function Body() {
   return (
     <>

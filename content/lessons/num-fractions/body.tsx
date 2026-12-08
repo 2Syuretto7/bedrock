@@ -59,7 +59,7 @@ function FractionBars() {
   );
 }
 
-/** Maths 2, lesson 1: fractions as division, equivalent fractions, simplest form and the lcm. */
+/** Fractions, ratios and percentages, lesson 1: fractions as division, equivalent fractions, simplest form and the lcm. */
 export default function Body() {
   return (
     <>

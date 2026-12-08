@@ -14,7 +14,7 @@ import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { ExponentialExplorer } from "@/components/viz/lazy";
 
-/** Maths 5, lesson 3: exponential functions, their graphs, and growth and decay models. */
+/** Exponents and logarithms, lesson 3: exponential functions, their graphs, and growth and decay models. */
 export default function Body() {
   return (
     <>

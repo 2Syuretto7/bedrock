@@ -16,7 +16,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { NewtonSteps } from "@/components/viz/lazy";
 
-/** Mathematics 2, lesson 3: the chain rule, linear approximation and Newton's method. */
+/** Single-variable calculus, lesson 3: the chain rule, linear approximation and Newton's method. */
 export default function Body() {
   return (
     <>

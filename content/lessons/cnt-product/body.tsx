@@ -3,7 +3,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { ChoiceGrid } from "@/components/viz/lazy";
 
-/** Maths 8, lesson 1: the product rule and the sum rule. */
+/** Counting and chance, lesson 1: the product rule and the sum rule. */
 export default function Body() {
   return (
     <>
@@ -80,8 +80,8 @@ export default function Body() {
         <p>
           Cases that overlap are counted twice. The numbers from 1 to 20 divisible by 2 or by 5 are not{" "}
           <Tex>{"10 + 4"}</Tex>: 10 and 20 are in both lists. Split them so they cannot overlap, as divisible by 2, or
-          divisible by 5 and odd: <Tex>{"10 + 2 = 12"}</Tex>. Maths 8 comes back to overlaps when it turns counts into
-          chances.
+          divisible by 5 and odd: <Tex>{"10 + 2 = 12"}</Tex>. This module comes back to overlaps when it turns counts
+          into chances.
         </p>
       </Gap>
       <Slot id="cp-sum" />

@@ -5,7 +5,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { GraphSearchSteps } from "@/components/viz/lazy";
 
-/** Software 2, lesson 5: breadth-first and depth-first search. */
+/** Data structures and algorithms, lesson 5: breadth-first and depth-first search. */
 export default function Body() {
   return (
     <>

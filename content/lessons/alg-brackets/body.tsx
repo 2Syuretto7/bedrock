@@ -14,7 +14,7 @@ import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { ExpandGrid } from "@/components/viz/lazy";
 
-/** Maths 3, lesson 2: expanding brackets, the difference of two squares, and factorising. */
+/** Algebra, lesson 2: expanding brackets, the difference of two squares, and factorising. */
 export default function Body() {
   return (
     <>

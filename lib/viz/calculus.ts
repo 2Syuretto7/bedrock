@@ -1,5 +1,5 @@
 /**
- * What the visuals of Mathematics 2, Single-variable calculus, show, worked
+ * What the visuals of Single-variable calculus, show, worked
  * out here so that the tests can hold each number against Python's own
  * floating point (tests/unit/viz-calculus.test.ts): the δ an ε calls for,
  * secant slopes closing in on a derivative, Newton's steps, gradient

@@ -1,7 +1,7 @@
 import type { CapstoneSpec } from "./types";
 
 /**
- * Mini-capstone for Maths 1, Arithmetic and number sense: four proofs that
+ * Mini-capstone for Arithmetic and number sense: four proofs that
  * gather the module's ideas, written unaided and graded against a rubric.
  */
 export const maths1: CapstoneSpec = {
@@ -35,7 +35,7 @@ export const maths1: CapstoneSpec = {
   minutes: 90,
   dek: "Bit patterns, a law of signs, remainders and Euclid's algorithm, each proved in your own hand from start to finish.",
   brief: [
-    "This mini-capstone closes Maths 1. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: count what binary digits can write, prove a law of signs from the laws of arithmetic, reason about remainders, and use the greatest common divisor.",
+    "This mini-capstone closes the Arithmetic and number sense module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: count what binary digits can write, prove a law of signs from the laws of arithmetic, reason about remainders, and use the greatest common divisor.",
     "There are four parts:",
     [
       "1. **Bit patterns.** How many patterns $n$ binary digits make, and the largest number they write.",

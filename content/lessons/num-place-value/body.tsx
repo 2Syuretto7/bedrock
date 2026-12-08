@@ -15,7 +15,7 @@ import { Tex, TexBlock } from "@/components/maths/tex";
 import { BitToggles } from "@/components/viz/lazy";
 import { Slot } from "@/components/lesson/slot";
 
-/** Maths 1, lesson 1: place value in base ten, two and sixteen. */
+/** Arithmetic and number sense, lesson 1: place value in base ten, two and sixteen. */
 export default function Body() {
   return (
     <>

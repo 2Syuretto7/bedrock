@@ -16,7 +16,7 @@ import { Slot } from "@/components/lesson/slot";
 import { ProgramStepper } from "@/components/viz/lazy";
 import { FIRST_PROGRAM } from "@/lib/viz/programs";
 
-/** Python 1, lesson 1: what a program is, and print. */
+/** First programs, lesson 1: what a program is, and print. */
 export default function Body() {
   return (
     <>

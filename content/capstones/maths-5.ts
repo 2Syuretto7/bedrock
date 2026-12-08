@@ -1,7 +1,7 @@
 import type { CapstoneSpec } from "./types";
 
 /**
- * Mini-capstone for Maths 5, Exponents and logarithms: four proofs that
+ * Mini-capstone for Exponents and logarithms: four proofs that
  * gather the module's ideas, written unaided and graded against a rubric.
  */
 export const maths5: CapstoneSpec = {
@@ -24,7 +24,7 @@ export const maths5: CapstoneSpec = {
   minutes: 100,
   dek: "A tower of powers brought down to one number, a medicine that wears off by the same factor every hour, the laws of logarithms proved from their meaning, and two savings accounts that meet exactly once.",
   brief: [
-    "This mini-capstone closes Maths 5. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: bring powers, roots and surds down to a single number by the laws of indices, follow a quantity that decays by a fixed factor and prove its half-life never changes, prove the laws of logarithms from what a logarithm means, and solve an exponential equation and prove it has only one solution.",
+    "This mini-capstone closes the Exponents and logarithms module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: bring powers, roots and surds down to a single number by the laws of indices, follow a quantity that decays by a fixed factor and prove its half-life never changes, prove the laws of logarithms from what a logarithm means, and solve an exponential equation and prove it has only one solution.",
     "There are four parts:",
     [
       "1. **Powers, roots and surds.** A fraction of fractional and negative powers worked out exactly, and two facts about surds.",

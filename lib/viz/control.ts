@@ -1,5 +1,5 @@
 /**
- * What Python does in the programs the Python 3 visuals step through:
+ * What Python does in the programs the Conditions and loops visuals step through:
  * which branch of a chain runs, a while loop pass by pass, the numbers a
  * range gives, what break and continue let through, and which passes a
  * nested loop makes. tests/unit/viz.test.ts runs each one in real Python

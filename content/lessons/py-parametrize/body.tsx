@@ -4,7 +4,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { CaseTable } from "@/components/viz/lazy";
 
-/** Python 8, lesson 3: one test over a table of cases, and how to choose the cases. */
+/** Testing with pytest, lesson 3: one test over a table of cases, and how to choose the cases. */
 export default function Body() {
   return (
     <>

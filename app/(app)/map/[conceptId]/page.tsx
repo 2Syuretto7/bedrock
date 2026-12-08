@@ -169,11 +169,7 @@ async function Concept({ id }: { id: string }) {
   if (!idea) notFound();
   return (
     <article data-idea={idea.id}>
-      <PageHeader
-        eyebrow={`${idea.track.title} · ${idea.module.label} · ${idea.module.title}`}
-        title={idea.title}
-        flush
-      />
+      <PageHeader eyebrow={`${idea.track.title} · ${idea.module.title}`} title={idea.title} flush />
       <div className="mt-4">
         <StatusLabel status={idea.status} />
       </div>

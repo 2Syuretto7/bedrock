@@ -35,7 +35,7 @@ function FencePosts() {
   );
 }
 
-/** Maths 1, lesson 4: the division theorem, divisibility and modular arithmetic. */
+/** Arithmetic and number sense, lesson 4: the division theorem, divisibility and modular arithmetic. */
 export default function Body() {
   return (
     <>

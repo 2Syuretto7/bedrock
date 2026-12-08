@@ -1,7 +1,7 @@
 import type { CapstoneSpec } from "./types";
 
 /**
- * Mini-capstone for Maths 6, Geometry and trigonometry: four proofs that
+ * Mini-capstone for Geometry and trigonometry: four proofs that
  * gather the module's ideas, written unaided and graded against a rubric.
  */
 export const maths6: CapstoneSpec = {
@@ -24,7 +24,7 @@ export const maths6: CapstoneSpec = {
   minutes: 100,
   dek: "Why only three regular polygons tile a floor, a right angle found from coordinates and the circle through three points, a triangle's area from two sides and the angle between them, and an obtuse angle known only by its sine.",
   brief: [
-    "This mini-capstone closes Maths 6. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: reason with the angles of polygons, find lengths, right angles and circles from coordinates with Pythagoras' theorem, prove an area formula with sine and use it both ways, and work with an angle beyond 90° on the unit circle and in radians.",
+    "This mini-capstone closes the Geometry and trigonometry module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: reason with the angles of polygons, find lengths, right angles and circles from coordinates with Pythagoras' theorem, prove an area formula with sine and use it both ways, and work with an angle beyond 90° on the unit circle and in radians.",
     "There are four parts:",
     [
       "1. **Tiling with regular polygons.** The interior angle of a regular polygon, and a proof that only three of them fit round a point.",
