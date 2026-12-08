@@ -116,6 +116,7 @@ import { lesson as calcChainRule } from "./calc-chain-rule/lesson";
 import { lesson as dsHeaps } from "./ds-heaps/lesson";
 import { lesson as calcExtrema } from "./calc-extrema/lesson";
 import { lesson as dsGraphSearch } from "./ds-graph-search/lesson";
+import { lesson as calcIntegrals } from "./calc-integrals/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -229,6 +230,7 @@ const ALL: LessonSpec[] = [
   dsHeaps,
   calcExtrema,
   dsGraphSearch,
+  calcIntegrals,
   meanOfAList,
 ];
 

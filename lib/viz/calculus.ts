@@ -320,3 +320,86 @@ export function descentSteps(
   }
   return out;
 }
+
+// ---------------------------------------------------------------------------
+// Rectangles under a curve
+
+export type AreaName = "x²" | "sin x" | "1/x" | "x³ − 3x";
+export type AreaRule = "Left" | "Right" | "Midpoint";
+
+type AreaCase = {
+  f: (x: number) => number;
+  /** f in Python, of x, with math imported. */
+  python: string;
+  a: number;
+  b: number;
+  /** The integral itself, and how it is written. */
+  exact: number;
+  exactText: string;
+  view: { xMin: number; xMax: number; yMin: number; yMax: number };
+  story: string;
+};
+
+export const AREA_CASES: Record<AreaName, AreaCase> = {
+  "x²": {
+    f: (x) => x * x,
+    python: "x * x",
+    a: 0,
+    b: 2,
+    exact: 8 / 3,
+    exactText: "8/3",
+    view: { xMin: -1, xMax: 3, yMin: -1, yMax: 5 },
+    story: "The curve rises, so left rectangles fall short and right ones overshoot, by about the same amount.",
+  },
+  "sin x": {
+    f: Math.sin,
+    python: "math.sin(x)",
+    a: 0,
+    b: Math.PI,
+    exact: 2,
+    exactText: "2",
+    view: { xMin: -1, xMax: 4, yMin: -1, yMax: 2 },
+    story:
+      "The arch is symmetric, so the left and right sums agree here, and both close in on 2 as the rectangles narrow.",
+  },
+  "1/x": {
+    f: (x) => 1 / x,
+    python: "1 / x",
+    a: 1,
+    b: 4,
+    exact: Math.log(4),
+    exactText: "ln 4",
+    view: { xMin: 0, xMax: 5, yMin: -1, yMax: 2 },
+    story: "The area under 1/x from 1 to 4 is ln 4, about 1.386: the natural logarithm is this area.",
+  },
+  "x³ − 3x": {
+    f: (x) => x ** 3 - 3 * x,
+    python: "x ** 3 - 3 * x",
+    a: -2,
+    b: 2,
+    exact: 0,
+    exactText: "0",
+    view: { xMin: -3, xMax: 3, yMin: -3, yMax: 3 },
+    story:
+      "Rectangles below the axis count as negative. The curve is odd: each piece above the axis has a matching piece below it on the other side of 0, so the signed area is 0.",
+  },
+};
+
+export const AREA_NAMES = Object.keys(AREA_CASES) as AreaName[];
+export const AREA_RULES: AreaRule[] = ["Left", "Right", "Midpoint"];
+export const AREA_COUNTS: number[] = [2, 4, 8, 16, 32, 64];
+
+/** Where each of n rectangles takes its height, by the rule. */
+export function areaPoints(name: AreaName, rule: AreaRule, n: number): number[] {
+  const { a, b } = AREA_CASES[name];
+  const width = (b - a) / n;
+  const shift = rule === "Left" ? 0 : rule === "Right" ? 1 : 0.5;
+  return Array.from({ length: n }, (_, k) => a + (k + shift) * width);
+}
+
+/** The sum of n rectangles' signed areas, each its width times f at its point. */
+export function areaSum(name: AreaName, rule: AreaRule, n: number): number {
+  const c = AREA_CASES[name];
+  const width = (c.b - c.a) / n;
+  return areaPoints(name, rule, n).reduce((total, x) => total + c.f(x) * width, 0);
+}

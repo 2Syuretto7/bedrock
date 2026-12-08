@@ -101,6 +101,7 @@ export const QuantifierGrid = dynamic(() => import("./quantifier-grid").then((m)
 export const RangeExplorer = dynamic(() => import("./range-explorer").then((m) => m.RangeExplorer));
 export const RatioSplitter = dynamic(() => import("./ratio-splitter").then((m) => m.RatioSplitter));
 export const ReturnTracer = dynamic(() => import("./return-tracer").then((m) => m.ReturnTracer));
+export const RiemannSums = dynamic(() => import("./riemann-sums").then((m) => m.RiemannSums));
 export const RightTriangle = dynamic(() => import("./right-triangle").then((m) => m.RightTriangle));
 export const RootSteps = dynamic(() => import("./root-steps").then((m) => m.RootSteps));
 export const RoundingTools = dynamic(() => import("./rounding-tools").then((m) => m.RoundingTools));

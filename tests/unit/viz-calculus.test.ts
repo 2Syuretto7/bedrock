@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  AREA_CASES,
+  AREA_COUNTS,
+  AREA_NAMES,
+  AREA_RULES,
+  areaSum,
   CURVE_NAMES,
   CURVES,
   DESCENT_CASES,
@@ -155,6 +160,48 @@ describe.runIf(hasPython)("the gradient descent visual", () => {
       const x = last("x⁴", 1.5, rate);
       expect(x, `x⁴ at ${rate}`).toBeGreaterThan(0.05);
       expect(x, `x⁴ at ${rate}`).toBeLessThan(1.5);
+    }
+  });
+});
+
+describe.runIf(hasPython)("the rectangles visual", () => {
+  it("adds up the rectangles as Python does, and names each integral rightly", () => {
+    const cases = AREA_NAMES.flatMap((name) =>
+      AREA_RULES.flatMap((rule) => AREA_COUNTS.map((n) => ({ name, rule, n }))),
+    );
+    const shift = { Left: 0, Right: 1, Midpoint: 0.5 };
+    const results = runPython(
+      cases.map(({ name, rule, n }) => {
+        const c = AREA_CASES[name];
+        return {
+          code: `import math\n\ndef f(x):\n    return ${c.python}\n`,
+          value: `(lambda a, b, n: sum(f(a + (k + ${shift[rule]}) * (b - a) / n) * ((b - a) / n) for k in range(n)))(${c.a}, ${name === "sin x" ? "math.pi" : c.b}, ${n})`,
+        };
+      }),
+    );
+    cases.forEach(({ name, rule, n }, i) => {
+      const value = results[i].value;
+      if (!value?.ok) throw new Error(`${name}, ${rule}, ${n}: ${value?.error}`);
+      expect(areaSum(name, rule, n), `${name}, ${rule}, ${n}`).toBeCloseTo(value.json as number, 10);
+    });
+    const exact = runPython([
+      {
+        code: "import math\nfrom fractions import Fraction\n",
+        value: "[float(Fraction(8, 3)), 2.0, math.log(4), 0.0]",
+      },
+    ])[0].value;
+    if (!exact?.ok) throw new Error(String(exact?.error));
+    (exact.json as number[]).forEach((x, i) => expect(AREA_CASES[AREA_NAMES[i]].exact).toBeCloseTo(x, 12));
+  });
+
+  it("closes in on the integral as the rectangles narrow, the midpoint fastest", () => {
+    for (const name of AREA_NAMES) {
+      const c = AREA_CASES[name];
+      const err = (rule: (typeof AREA_RULES)[number], n: number) => Math.abs(areaSum(name, rule, n) - c.exact);
+      for (const rule of AREA_RULES) expect(err(rule, 64), `${name}, ${rule}`).toBeLessThan(0.15);
+      // Doubling the rectangles roughly halves the left error and quarters the midpoint error, where there is one.
+      if (err("Left", 32) > 1e-9) expect(err("Left", 64) / err("Left", 32), name).toBeLessThan(0.6);
+      if (err("Midpoint", 32) > 1e-9) expect(err("Midpoint", 64) / err("Midpoint", 32), name).toBeLessThan(0.3);
     }
   });
 });
