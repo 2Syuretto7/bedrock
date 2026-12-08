@@ -162,3 +162,81 @@ export const SECANT_STEPS = [1, 0.5, 0.1, 0.01, 0.001] as const;
 
 /** The slope of the secant through (a, f(a)) and (a + h, f(a + h)). */
 export const secantSlope = (f: (x: number) => number, a: number, h: number) => (f(a + h) - f(a)) / h;
+
+// ---------------------------------------------------------------------------
+// Newton's method, step by step
+
+export type NewtonName = "x² − 2" | "x³ − 2" | "cos x − x" | "x³ − 2x + 2";
+
+type NewtonCase = {
+  f: (x: number) => number;
+  df: (x: number) => number;
+  /** f and f′ in Python, of x, with math imported. */
+  python: string;
+  dpython: string;
+  view: { xMin: number; xMax: number; yMin: number; yMax: number };
+  starts: number[];
+  /** The root, for the error after each step. */
+  root: number;
+  /** What happens, in a sentence. */
+  story: string;
+};
+
+export const NEWTON_CASES: Record<NewtonName, NewtonCase> = {
+  "x² − 2": {
+    f: (x) => x * x - 2,
+    df: (x) => 2 * x,
+    python: "x * x - 2",
+    dpython: "2 * x",
+    view: { xMin: -1, xMax: 4, yMin: -2, yMax: 4 },
+    starts: [0.5, 1, 2],
+    root: Math.SQRT2,
+    story: "The root is √2. Each step roughly doubles the number of correct digits.",
+  },
+  "x³ − 2": {
+    f: (x) => x * x * x - 2,
+    df: (x) => 3 * x * x,
+    python: "x * x * x - 2",
+    dpython: "3 * x * x",
+    view: { xMin: -1, xMax: 3, yMin: -3, yMax: 3 },
+    starts: [0.5, 1, 2],
+    root: Math.cbrt(2),
+    story:
+      "The root is the cube root of 2. From 0.5 the first tangent is shallow and overshoots far to the right, and then the steps settle.",
+  },
+  "cos x − x": {
+    f: (x) => Math.cos(x) - x,
+    df: (x) => -Math.sin(x) - 1,
+    python: "math.cos(x) - x",
+    dpython: "-math.sin(x) - 1",
+    view: { xMin: -1, xMax: 3, yMin: -3, yMax: 2 },
+    starts: [0, 1, 2],
+    root: 0.7390851332151607,
+    story: "The root is where cos x = x, about 0.739, a number with no simpler name.",
+  },
+  "x³ − 2x + 2": {
+    f: (x) => x * x * x - 2 * x + 2,
+    df: (x) => 3 * x * x - 2,
+    python: "x * x * x - 2 * x + 2",
+    dpython: "3 * x * x - 2",
+    view: { xMin: -3, xMax: 2, yMin: -3, yMax: 3 },
+    starts: [0, -2],
+    root: -1.7692923542386314,
+    story:
+      "From 0 the tangent sends x to 1, and the tangent at 1 sends it straight back to 0: the steps cycle for ever and never reach the root near −1.77. From −2 they find it.",
+  },
+};
+
+export const NEWTON_NAMES = Object.keys(NEWTON_CASES) as NewtonName[];
+
+/** The first `count` points of Newton's method from x0: each x with f(x), the next found where the tangent at x meets the axis. */
+export function newtonSteps(name: NewtonName, x0: number, count = 6): { x: number; fx: number }[] {
+  const c = NEWTON_CASES[name];
+  const out = [{ x: x0, fx: c.f(x0) }];
+  for (let k = 1; k < count; k++) {
+    const x = out[k - 1].x;
+    const next = x - c.f(x) / c.df(x);
+    out.push({ x: next, fx: c.f(next) });
+  }
+  return out;
+}

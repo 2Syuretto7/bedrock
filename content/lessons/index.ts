@@ -112,6 +112,7 @@ import { lesson as calcLimits } from "./calc-limits/lesson";
 import { lesson as dsBinarySearch } from "./ds-binary-search/lesson";
 import { lesson as calcDerivatives } from "./calc-derivatives/lesson";
 import { lesson as dsSorting } from "./ds-sorting/lesson";
+import { lesson as calcChainRule } from "./calc-chain-rule/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -221,6 +222,7 @@ const ALL: LessonSpec[] = [
   dsBinarySearch,
   calcDerivatives,
   dsSorting,
+  calcChainRule,
   meanOfAList,
 ];
 

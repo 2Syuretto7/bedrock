@@ -77,6 +77,7 @@ export const MethodChain = dynamic(() => import("./method-chain").then((m) => m.
 export const MutantTable = dynamic(() => import("./mutant-table").then((m) => m.MutantTable));
 export const NameSharing = dynamic(() => import("./name-sharing").then((m) => m.NameSharing));
 export const NameTrace = dynamic(() => import("./name-trace").then((m) => m.NameTrace));
+export const NewtonSteps = dynamic(() => import("./newton-steps").then((m) => m.NewtonSteps));
 export const NumberLine = dynamic(() => import("./number-line").then((m) => m.NumberLine));
 export const OperatorExplorer = dynamic(() => import("./operator-explorer").then((m) => m.OperatorExplorer));
 export const OrderMaker = dynamic(() => import("./order-maker").then((m) => m.OrderMaker));

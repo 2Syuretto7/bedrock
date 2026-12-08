@@ -221,6 +221,8 @@ import { questions as calcDerivativesQuestions } from "./lessons/calc-derivative
 import { generators as calcDerivativesGenerators } from "./lessons/calc-derivatives/generators";
 import { questions as dsSortingQuestions } from "./lessons/ds-sorting/questions";
 import { generators as dsSortingGenerators } from "./lessons/ds-sorting/generators";
+import { questions as calcChainRuleQuestions } from "./lessons/calc-chain-rule/questions";
+import { generators as calcChainRuleGenerators } from "./lessons/calc-chain-rule/generators";
 
 /** Each lesson's bank, by lesson id, written questions first. */
 export const BANKS: Record<string, BankTemplate[]> = {
@@ -332,6 +334,7 @@ export const BANKS: Record<string, BankTemplate[]> = {
   "ds-binary-search": [...dsBinarySearchQuestions, ...dsBinarySearchGenerators],
   "calc-derivatives": [...calcDerivativesQuestions, ...calcDerivativesGenerators],
   "ds-sorting": [...dsSortingQuestions, ...dsSortingGenerators],
+  "calc-chain-rule": [...calcChainRuleQuestions, ...calcChainRuleGenerators],
 };
 
 export const BANK: BankTemplate[] = Object.values(BANKS).flat();

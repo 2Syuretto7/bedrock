@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { CURVE_NAMES, CURVES, EPSILONS, LIMIT_CASES, LIMIT_NAMES, SECANT_STEPS, secantSlope } from "@/lib/viz/calculus";
+import {
+  CURVE_NAMES,
+  CURVES,
+  EPSILONS,
+  LIMIT_CASES,
+  LIMIT_NAMES,
+  NEWTON_CASES,
+  NEWTON_NAMES,
+  newtonSteps,
+  SECANT_STEPS,
+  secantSlope,
+} from "@/lib/viz/calculus";
 import { hasPython, runPython } from "./support/python";
 
 /**
@@ -69,5 +80,33 @@ describe.runIf(hasPython)("the secant visual", () => {
         expect(left, `${name} at ${a}, from the left`).toBeCloseTo(exact, 5);
       }
     });
+  });
+});
+
+describe.runIf(hasPython)("the Newton's method visual", () => {
+  it("takes the steps Python takes, from every start it offers", () => {
+    const cases = NEWTON_NAMES.flatMap((name) => NEWTON_CASES[name].starts.map((x0) => ({ name, x0 })));
+    const results = runPython(
+      cases.map(({ name, x0 }) => ({
+        code: `import math\n\ndef f(x):\n    return ${NEWTON_CASES[name].python}\n\ndef df(x):\n    return ${NEWTON_CASES[name].dpython}\n`,
+        value: `(lambda xs: [xs.append(xs[-1] - f(xs[-1]) / df(xs[-1])) for _ in range(6)] and xs)([${x0}])`,
+      })),
+    );
+    cases.forEach(({ name, x0 }, i) => {
+      const value = results[i].value;
+      if (!value?.ok) throw new Error(`${name} from ${x0}: ${value?.error}`);
+      const ours = newtonSteps(name, x0, 7).map((p) => p.x);
+      (value.json as number[]).forEach((x, k) => expect(ours[k], `${name} from ${x0}, step ${k}`).toBeCloseTo(x, 10));
+    });
+  });
+
+  it("closes in on each root it names, except where it cycles", () => {
+    expect(newtonSteps("x³ − 2x + 2", 0, 7).map((p) => p.x)).toEqual([0, 1, 0, 1, 0, 1, 0]);
+    for (const name of NEWTON_NAMES) {
+      const c = NEWTON_CASES[name];
+      expect(Math.abs(c.f(c.root)), name).toBeLessThan(1e-12);
+      const far = newtonSteps(name, c.starts[c.starts.length - 1], 7);
+      expect(Math.abs(far[6].x - c.root), name).toBeLessThan(1e-6);
+    }
   });
 });
