@@ -108,6 +108,7 @@ export const ShellSession = dynamic(() => import("./shell-session").then((m) => 
 export const SigFigs = dynamic(() => import("./sig-figs").then((m) => m.SigFigs));
 export const SigmaSum = dynamic(() => import("./sigma-sum").then((m) => m.SigmaSum));
 export const SortByKey = dynamic(() => import("./sort-by-key").then((m) => m.SortByKey));
+export const SortSteps = dynamic(() => import("./sort-steps").then((m) => m.SortSteps));
 export const SpecialMethods = dynamic(() => import("./special-methods").then((m) => m.SpecialMethods));
 export const SquaresOnSides = dynamic(() => import("./squares-on-sides").then((m) => m.SquaresOnSides));
 export const StepGrowth = dynamic(() => import("./step-growth").then((m) => m.StepGrowth));

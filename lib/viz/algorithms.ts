@@ -229,3 +229,137 @@ export function searchTrace(
   });
   return { steps, answer: lo, looks };
 }
+
+// ---------------------------------------------------------------------------
+// Three sorts, step by step
+
+export type SortInput = "Shuffled" | "Already sorted" | "Reversed" | "Nearly sorted";
+
+export const SORT_INPUTS: Record<SortInput, readonly number[]> = {
+  Shuffled: [5, 2, 8, 1, 9, 3, 7, 4],
+  "Already sorted": [1, 2, 3, 4, 5, 7, 8, 9],
+  Reversed: [9, 8, 7, 5, 4, 3, 2, 1],
+  "Nearly sorted": [1, 3, 2, 4, 5, 7, 9, 8],
+};
+
+export const SORT_INPUT_NAMES = Object.keys(SORT_INPUTS) as SortInput[];
+
+export type SortName = "Insertion sort" | "Selection sort" | "Merge sort";
+
+export const SORT_NAMES: SortName[] = ["Insertion sort", "Selection sort", "Merge sort"];
+
+/** The list after one pass of a sort, the positions that pass worked on, and the comparisons made so far. */
+export type SortFrame = { xs: number[]; lo: number; hi: number; comparisons: number; note: string };
+
+const show = (xs: readonly number[]) => `[${xs.join(", ")}]`;
+
+/**
+ * A sort's passes, as the lesson writes each sort: one frame for the input,
+ * then one for each item inserted, each smallest swapped forward, or each
+ * merge, with the list as it stands after it.
+ */
+export function sortFrames(name: SortName, input: readonly number[]): SortFrame[] {
+  const xs = [...input];
+  let comparisons = 0;
+  const frames: SortFrame[] = [{ xs: [...xs], lo: 0, hi: -1, comparisons, note: "The list before sorting." }];
+  if (name === "Insertion sort") {
+    for (let i = 1; i < xs.length; i++) {
+      const v = xs[i];
+      let j = i;
+      let made = 0;
+      while (j > 0) {
+        comparisons++;
+        made++;
+        if (xs[j - 1] > xs[j]) {
+          [xs[j - 1], xs[j]] = [xs[j], xs[j - 1]];
+          j--;
+        } else break;
+      }
+      frames.push({
+        xs: [...xs],
+        lo: 0,
+        hi: i,
+        comparisons,
+        note:
+          j === i
+            ? `${v} is compared with ${xs[i - 1]}, which is smaller, and stays where it is: ${made} comparison.`
+            : `${v} moves left past ${i - j} larger ${i - j === 1 ? "item" : "items"} to position ${j}: ${made} ${made === 1 ? "comparison" : "comparisons"}.`,
+      });
+    }
+    return frames;
+  }
+  if (name === "Selection sort") {
+    for (let i = 0; i < xs.length - 1; i++) {
+      let smallest = i;
+      for (let j = i + 1; j < xs.length; j++) {
+        comparisons++;
+        if (xs[j] < xs[smallest]) smallest = j;
+      }
+      const v = xs[smallest];
+      [xs[i], xs[smallest]] = [xs[smallest], xs[i]];
+      frames.push({
+        xs: [...xs],
+        lo: i,
+        hi: xs.length - 1,
+        comparisons,
+        note: `The smallest of positions ${i} to ${xs.length - 1} is ${v}${smallest === i ? ", already in place" : `, swapped to position ${i}`}: ${xs.length - 1 - i} ${xs.length - 1 - i === 1 ? "comparison" : "comparisons"}.`,
+      });
+    }
+    return frames;
+  }
+  const sort = (lo: number, hi: number) => {
+    if (hi - lo <= 1) return;
+    const mid = Math.floor((lo + hi) / 2);
+    sort(lo, mid);
+    sort(mid, hi);
+    const a = xs.slice(lo, mid);
+    const b = xs.slice(mid, hi);
+    const out: number[] = [];
+    let i = 0;
+    let j = 0;
+    let made = 0;
+    while (i < a.length && j < b.length) {
+      comparisons++;
+      made++;
+      if (a[i] <= b[j]) out.push(a[i++]);
+      else out.push(b[j++]);
+    }
+    out.push(...a.slice(i), ...b.slice(j));
+    xs.splice(lo, hi - lo, ...out);
+    frames.push({
+      xs: [...xs],
+      lo,
+      hi: hi - 1,
+      comparisons,
+      note: `Merge ${show(a)} and ${show(b)} into ${show(out)}: ${made} ${made === 1 ? "comparison" : "comparisons"}.`,
+    });
+  };
+  sort(0, xs.length);
+  return frames;
+}
+
+/** Each sort as Python, counting its comparisons, to show beside the visual. */
+export const SORT_CODE: Record<SortName, string[]> = {
+  "Insertion sort": [
+    "for i in range(1, len(xs)):",
+    "    j = i",
+    "    while j > 0 and xs[j - 1] > xs[j]:",
+    "        xs[j - 1], xs[j] = xs[j], xs[j - 1]",
+    "        j -= 1",
+  ],
+  "Selection sort": [
+    "for i in range(len(xs) - 1):",
+    "    smallest = i",
+    "    for j in range(i + 1, len(xs)):",
+    "        if xs[j] < xs[smallest]:",
+    "            smallest = j",
+    "    xs[i], xs[smallest] = xs[smallest], xs[i]",
+  ],
+  "Merge sort": [
+    "def merge_sort(xs):",
+    "    if len(xs) <= 1:",
+    "        return xs",
+    "    mid = len(xs) // 2",
+    "    return merge(merge_sort(xs[:mid]), merge_sort(xs[mid:]))",
+  ],
+};

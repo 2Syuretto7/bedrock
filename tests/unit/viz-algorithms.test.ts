@@ -9,6 +9,10 @@ import {
   SEARCH_TARGETS,
   searchProgram,
   searchTrace,
+  SORT_INPUT_NAMES,
+  SORT_INPUTS,
+  SORT_NAMES,
+  sortFrames,
 } from "@/lib/viz/algorithms";
 import { hasPython, runPython } from "./support/python";
 
@@ -92,6 +96,81 @@ describe.runIf(hasPython)("the binary-search visual", () => {
     );
     cases.forEach(({ kind, target }, i) => {
       expect(results[i].printed, `${kind} for ${target}`).toBe(`${searchTrace(kind, SEARCH_LIST, target).answer}\n`);
+    });
+  });
+});
+
+const TRACE_SORTS = `
+def insertion(xs):
+    xs, frames, comparisons = list(xs), [], 0
+    for i in range(1, len(xs)):
+        j = i
+        while j > 0:
+            comparisons += 1
+            if xs[j - 1] > xs[j]:
+                xs[j - 1], xs[j] = xs[j], xs[j - 1]
+                j -= 1
+            else:
+                break
+        frames.append([list(xs), comparisons])
+    return frames
+
+def selection(xs):
+    xs, frames, comparisons = list(xs), [], 0
+    for i in range(len(xs) - 1):
+        smallest = i
+        for j in range(i + 1, len(xs)):
+            comparisons += 1
+            if xs[j] < xs[smallest]:
+                smallest = j
+        xs[i], xs[smallest] = xs[smallest], xs[i]
+        frames.append([list(xs), comparisons])
+    return frames
+
+def merging(xs):
+    xs, frames, count = list(xs), [], [0]
+    def merge(a, b):
+        out, i, j = [], 0, 0
+        while i < len(a) and j < len(b):
+            count[0] += 1
+            if a[i] <= b[j]:
+                out.append(a[i]); i += 1
+            else:
+                out.append(b[j]); j += 1
+        return out + a[i:] + b[j:]
+    def sort(lo, hi):
+        if hi - lo <= 1:
+            return
+        mid = (lo + hi) // 2
+        sort(lo, mid)
+        sort(mid, hi)
+        xs[lo:hi] = merge(xs[lo:mid], xs[mid:hi])
+        frames.append([list(xs), count[0]])
+    sort(0, len(xs))
+    assert xs == sorted(xs)
+    return frames
+
+SORTS = {"Insertion sort": insertion, "Selection sort": selection, "Merge sort": merging}
+`;
+
+describe.runIf(hasPython)("the sorting visual", () => {
+  it("shows the list and the comparisons after every pass as Python's own sorts do", () => {
+    const cases = SORT_NAMES.flatMap((name) => SORT_INPUT_NAMES.map((input) => ({ name, input })));
+    const results = runPython(
+      cases.map(({ name, input }) => ({
+        code: TRACE_SORTS,
+        value: `SORTS[${JSON.stringify(name)}]([${SORT_INPUTS[input].join(", ")}])`,
+      })),
+    );
+    cases.forEach(({ name, input }, i) => {
+      const value = results[i].value;
+      if (!value?.ok) throw new Error(`${name} on ${input}: ${value?.error}`);
+      const frames = sortFrames(name, SORT_INPUTS[input]).slice(1);
+      expect(
+        frames.map((f) => [f.xs, f.comparisons]),
+        `${name} on ${input}`,
+      ).toEqual(value.json);
+      expect(frames[frames.length - 1].xs).toEqual([...SORT_INPUTS[input]].sort((a, b) => a - b));
     });
   });
 });
