@@ -114,6 +114,7 @@ import DsSorting from "./ds-sorting/body";
 import CalcChainRule from "./calc-chain-rule/body";
 import DsHeaps from "./ds-heaps/body";
 import CalcExtrema from "./calc-extrema/body";
+import DsGraphSearch from "./ds-graph-search/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -227,4 +228,5 @@ export const BODIES: Record<string, ComponentType> = {
   "calc-chain-rule": CalcChainRule,
   "ds-heaps": DsHeaps,
   "calc-extrema": CalcExtrema,
+  "ds-graph-search": DsGraphSearch,
 };

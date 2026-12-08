@@ -58,6 +58,7 @@ export const FunctionPlot = dynamic(() => import("./function-plot").then((m) => 
 export const GeometricTerms = dynamic(() => import("./geometric-terms").then((m) => m.GeometricTerms));
 export const GitStages = dynamic(() => import("./git-stages").then((m) => m.GitStages));
 export const GraphBuilder = dynamic(() => import("./graph-builder").then((m) => m.GraphBuilder));
+export const GraphSearchSteps = dynamic(() => import("./graph-search").then((m) => m.GraphSearchSteps));
 export const GraphTransformer = dynamic(() => import("./graph-transformer").then((m) => m.GraphTransformer));
 export const GridReader = dynamic(() => import("./grid-reader").then((m) => m.GridReader));
 export const HalvingSearch = dynamic(() => import("./halving-search").then((m) => m.HalvingSearch));

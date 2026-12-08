@@ -227,6 +227,8 @@ import { questions as dsHeapsQuestions } from "./lessons/ds-heaps/questions";
 import { generators as dsHeapsGenerators } from "./lessons/ds-heaps/generators";
 import { questions as calcExtremaQuestions } from "./lessons/calc-extrema/questions";
 import { generators as calcExtremaGenerators } from "./lessons/calc-extrema/generators";
+import { questions as dsGraphSearchQuestions } from "./lessons/ds-graph-search/questions";
+import { generators as dsGraphSearchGenerators } from "./lessons/ds-graph-search/generators";
 
 /** Each lesson's bank, by lesson id, written questions first. */
 export const BANKS: Record<string, BankTemplate[]> = {
@@ -341,6 +343,7 @@ export const BANKS: Record<string, BankTemplate[]> = {
   "calc-chain-rule": [...calcChainRuleQuestions, ...calcChainRuleGenerators],
   "ds-heaps": [...dsHeapsQuestions, ...dsHeapsGenerators],
   "calc-extrema": [...calcExtremaQuestions, ...calcExtremaGenerators],
+  "ds-graph-search": [...dsGraphSearchQuestions, ...dsGraphSearchGenerators],
 };
 
 export const BANK: BankTemplate[] = Object.values(BANKS).flat();

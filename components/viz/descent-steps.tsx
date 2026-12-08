@@ -26,8 +26,9 @@ export function DescentSteps() {
   const [step, setStep] = useState(0);
   const c = DESCENT_CASES[name];
   const points = descentSteps(name, start, rate, STEPS);
-  const count = points.length - 1;
-  const here = points[Math.min(step, count)];
+  // One frame for each point, the start included.
+  const count = points.length;
+  const here = points[Math.min(step, count - 1)];
   const next = here.x - rate * here.slope;
   const away = Math.abs(here.x) > RUNAWAY;
   const choose = (n: DescentName, x0: number, eta: number) => {
@@ -87,7 +88,7 @@ export function DescentSteps() {
           </Reading>
         </Readout>
       </div>
-      <Steps step={Math.min(step, count)} count={count} onStep={setStep} next="Next step" where={`Step ${step}`} />
+      <Steps step={Math.min(step, count - 1)} count={count} onStep={setStep} next="Next step" where={`Step ${step}`} />
       <p aria-live="polite" className="text-small text-ink-secondary">
         {away
           ? `After ${step} steps x is past a million: with η = ${rate} the steps overshoot by more each time, and the walk has run away. `

@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
+  GRAPH_SEARCHES,
+  graphFrames,
   GROWTH_SIZES,
   growthRows,
   HEAP_VALUES,
   heapFrames,
   LOOP_NAMES,
   loopProgram,
+  SEARCH_GRAPH,
   SEARCH_KINDS,
   SEARCH_LIST,
   SEARCH_TARGETS,
+  SEARCH_VERTICES,
   searchProgram,
   searchTrace,
   SORT_INPUT_NAMES,
@@ -189,5 +193,82 @@ describe.runIf(hasPython)("the heap visual", () => {
     const frames = heapFrames(HEAP_VALUES).slice(1);
     expect(frames.map((f) => f.heap)).toEqual(result.value.json);
     expect(frames[frames.length - 1].popped).toEqual([...HEAP_VALUES].sort((a, b) => a - b));
+  });
+});
+
+describe.runIf(hasPython)("the graph search visual", () => {
+  it("visits and waits as Python's breadth-first and depth-first searches do, from every start", () => {
+    const graph = JSON.stringify(SEARCH_GRAPH);
+    const code = `from collections import deque
+
+graph = ${graph}
+
+
+def bfs(start):
+    dist = {start: 0}
+    line = deque([start])
+    visited = []
+    frames = [[[], list(line), dict(dist)]]
+    while line:
+        v = line.popleft()
+        visited.append(v)
+        for w in graph[v]:
+            if w not in dist:
+                dist[w] = dist[v] + 1
+                line.append(w)
+        frames.append([list(visited), list(line), dict(dist)])
+    return frames
+
+
+def dfs_order(v, seen, order):
+    seen.add(v)
+    order.append(v)
+    for w in graph[v]:
+        if w not in seen:
+            dfs_order(w, seen, order)
+    return order
+
+
+def dfs(start):
+    stack = [start]
+    visited = []
+    frames = [[[], list(stack), {}]]
+    while stack:
+        v = stack.pop()
+        if v not in visited:
+            visited.append(v)
+            for w in reversed(graph[v]):
+                if w not in visited:
+                    stack.append(w)
+        frames.append([list(visited), list(stack), {}])
+    return frames
+`;
+    const cases = GRAPH_SEARCHES.flatMap((kind) => SEARCH_VERTICES.map((start) => ({ kind, start })));
+    const results = runPython(
+      cases.map(({ kind, start }) => ({
+        code,
+        value:
+          kind === "Breadth first"
+            ? `bfs(${JSON.stringify(start)})`
+            : `[dfs(${JSON.stringify(start)}), dfs_order(${JSON.stringify(start)}, set(), [])]`,
+      })),
+    );
+    cases.forEach(({ kind, start }, i) => {
+      const value = results[i].value;
+      if (!value?.ok) throw new Error(`${kind} from ${start}: ${value?.error}`);
+      const theirs = (kind === "Breadth first" ? value.json : (value.json as unknown[])[0]) as [
+        string[],
+        string[],
+        Record<string, number>,
+      ][];
+      const ours = graphFrames(kind, start);
+      expect(
+        ours.map((f) => [f.visited, f.frontier, f.dist]),
+        `${kind} from ${start}`,
+      ).toEqual(theirs);
+      expect(ours.at(-1)!.visited.length, `${kind} from ${start}`).toBe(SEARCH_VERTICES.length);
+      // The stack visits in the order the recursive search does.
+      if (kind === "Depth first") expect(ours.at(-1)!.visited).toEqual((value.json as unknown[])[1]);
+    });
   });
 });

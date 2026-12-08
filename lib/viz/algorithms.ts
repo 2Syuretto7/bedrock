@@ -443,3 +443,101 @@ export function heapFrames(values: readonly number[]): HeapFrame[] {
   }
   return frames;
 }
+
+// ---------------------------------------------------------------------------
+// Searching a graph: breadth first with a queue, depth first with a stack
+
+/** The graph the visual searches, as an adjacency list with each vertex's neighbours in order. */
+export const SEARCH_GRAPH: Record<string, string[]> = {
+  A: ["B", "C", "D"],
+  B: ["A", "E"],
+  C: ["A", "F"],
+  D: ["A"],
+  E: ["B", "F", "G"],
+  F: ["C", "E", "H"],
+  G: ["E"],
+  H: ["F"],
+};
+
+export const SEARCH_VERTICES = Object.keys(SEARCH_GRAPH);
+
+export type GraphSearch = "Breadth first" | "Depth first";
+export const GRAPH_SEARCHES: GraphSearch[] = ["Breadth first", "Depth first"];
+
+/** The search after one step: the vertex just taken, the queue or stack, the vertices visited in order, the distances found, and what happened. */
+export type GraphFrame = {
+  current: string | null;
+  frontier: string[];
+  visited: string[];
+  dist: Record<string, number>;
+  note: string;
+};
+
+const listed = (xs: string[]) =>
+  xs.length === 0 ? "none" : xs.length === 1 ? xs[0] : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
+
+/**
+ * Every step of a search from `start`. Breadth first marks a vertex seen as
+ * it joins the queue, and records its distance; depth first, with a stack,
+ * marks a vertex as it is taken, pushing its neighbours last first so that
+ * it visits them in the same order as the recursive search.
+ */
+export function graphFrames(
+  kind: GraphSearch,
+  start: string,
+  graph: Record<string, string[]> = SEARCH_GRAPH,
+): GraphFrame[] {
+  const frontier = [start];
+  const visited: string[] = [];
+  const dist: Record<string, number> = kind === "Breadth first" ? { [start]: 0 } : {};
+  const frames: GraphFrame[] = [
+    {
+      current: null,
+      frontier: [...frontier],
+      visited: [],
+      dist: { ...dist },
+      note: `The ${kind === "Breadth first" ? "queue" : "stack"} starts with ${start}.`,
+    },
+  ];
+  while (frontier.length > 0) {
+    if (kind === "Breadth first") {
+      const v = frontier.shift()!;
+      visited.push(v);
+      const added = graph[v].filter((w) => !(w in dist));
+      for (const w of added) {
+        dist[w] = dist[v] + 1;
+        frontier.push(w);
+      }
+      frames.push({
+        current: v,
+        frontier: [...frontier],
+        visited: [...visited],
+        dist: { ...dist },
+        note: `Take ${v} from the front of the queue. ${added.length === 0 ? "It has no neighbours not yet seen." : `Its neighbours not yet seen, ${listed(added)}, join the back at distance ${dist[v] + 1}.`}`,
+      });
+    } else {
+      const v = frontier.pop()!;
+      if (visited.includes(v)) {
+        frames.push({
+          current: v,
+          frontier: [...frontier],
+          visited: [...visited],
+          dist: {},
+          note: `Take ${v} from the top of the stack. It has been visited already, so skip it.`,
+        });
+        continue;
+      }
+      visited.push(v);
+      const pushed = graph[v].filter((w) => !visited.includes(w));
+      for (const w of [...pushed].reverse()) frontier.push(w);
+      frames.push({
+        current: v,
+        frontier: [...frontier],
+        visited: [...visited],
+        dist: {},
+        note: `Take ${v} from the top of the stack and visit it. ${pushed.length === 0 ? "It has no neighbours not yet visited." : `Push its neighbours not yet visited, ${listed(pushed)}, last first, so ${pushed[0]} is on top.`}`,
+      });
+    }
+  }
+  return frames;
+}
