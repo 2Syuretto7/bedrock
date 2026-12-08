@@ -75,4 +75,4 @@ export function useKeptDraft<T>(key: string, value: T, restore: (kept: T) => voi
 }
 
 /** Said beside a draft that was kept through a reload for an update. */
-export const KEPT_NOTICE = "Bedrock was updated, so the page reloaded. Your answer is kept.";
+export const KEPT_NOTICE = "Page reloaded for an update. Your answer is kept.";

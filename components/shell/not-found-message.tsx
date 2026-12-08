@@ -10,9 +10,7 @@ export function NotFoundMessage() {
     <>
       <Eyebrow>Not found</Eyebrow>
       <h1 className="mt-4 text-h3 sm:text-h3-lg">Nothing here.</h1>
-      <p className="mt-4 max-w-measure text-lead text-ink-secondary">
-        This page does not exist. Everything Bedrock teaches starts from the home page.
-      </p>
+      <p className="mt-4 max-w-measure text-lead text-ink-secondary">This page does not exist.</p>
       <div className="mt-10">
         <ButtonLink href="/" variant="secondary">
           Go home

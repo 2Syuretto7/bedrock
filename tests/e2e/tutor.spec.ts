@@ -214,9 +214,7 @@ test("gives hints only on an unsolved question, and never the answer", async ({ 
   await expect(panel(page)).toBeVisible();
   await expect(box(page)).toBeFocused();
   await expect(page.getByTestId("tutor-mode")).toHaveText(
-    new RegExp(
-      `^Question ${number} of \\d+\\. Hints only until you solve it\\. A hint lowers the credit for your first try\\.$`,
-    ),
+    new RegExp(`^Question ${number} of \\d+\\. Hints only until you solve it\\.$`),
   );
   await expect(box(page)).toHaveAttribute("placeholder", "Where are you stuck?");
 
@@ -255,7 +253,7 @@ test("talks freely about a question once it is solved", async ({ page }) => {
   const number = await numberOf(q);
   await q.getByRole("button", { name: "Ask the tutor about this question" }).click();
   await expect(page.getByTestId("tutor-mode")).toHaveText(
-    new RegExp(`^Question ${number} of \\d+\\. You have finished this question\\. Ask anything about it\\.$`),
+    new RegExp(`^Question ${number} of \\d+\\. Done\\. Ask anything about it\\.$`),
   );
   await ask(page, "Why is that the answer?");
   await expect(replies(page).last()).toContainText(MOCK_OPEN);

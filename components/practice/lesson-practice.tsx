@@ -33,11 +33,6 @@ function GoTo({ next }: { next: { instanceId: string; label: string } }) {
 const doneOf = (finished: number, total: number) =>
   finished === 0 ? `None of ${say(total)} questions done yet.` : `${Say(finished)} of ${say(total)} questions done.`;
 
-/** Which answer counts. */
-const RULE = "Only your first try counts towards mastery.";
-/** How quick and slow questions are timed, said once, before any is answered. */
-const TIMED = "Quick questions are timed from when you press Start. Proofs and programs have no timer.";
-
 /**
  * At the top of the lesson: the five spaced repetition review questions on
  * earlier ideas that open its practice, the weakest first. None before
@@ -46,17 +41,12 @@ const TIMED = "Quick questions are timed from when you press Start. Proofs and p
 export function OpeningReview({ lessonId }: { lessonId: string }) {
   const p = usePractice(lessonId);
   if (p?.kind !== "set" || p.reviews.length === 0) return null;
-  // The questions first served: a fresh one in place of a shown solution is not another review.
-  const served = p.reviews.filter((q) => q.replaces === null).length;
   return (
     <section aria-labelledby="spaced-review" className="mt-10" data-testid="spaced-review">
       <h2 id="spaced-review" className="font-mono text-mono-section text-ink-faint uppercase">
         Spaced review
       </h2>
-      <p className="mt-3 text-body text-ink-secondary">
-        {Say(served)} quick questions on earlier ideas. Any answer moves you on. If you get one wrong, you will see the
-        solution.
-      </p>
+      <p className="mt-3 text-body text-ink-secondary">Questions on earlier lessons. Any answer moves you on.</p>
       {p.reviews.map((q) => (
         <PracticeQuestion key={q.instanceId} lessonId={lessonId} view={q} />
       ))}
@@ -90,8 +80,7 @@ export function PracticeNote({ lessonId }: { lessonId: string }) {
   const extra =
     p.lessonDone && !p.own ? (
       <p className="mt-6 text-body text-ink-secondary" data-testid="extra-practice">
-        You have finished this lesson. {p.summary ? "This was" : "This is"} extra practice, so it does not change the
-        lesson.
+        Lesson finished. {p.summary ? "That was" : "This is"} extra practice.
       </p>
     ) : null;
   if (!p.next) return extra;
@@ -102,15 +91,12 @@ export function PracticeNote({ lessonId }: { lessonId: string }) {
         {!p.begun ? (
           p.reviews.length > 0 ? (
             <>
-              This lesson starts with {p.reviews.length} review questions. Another {p.total - p.reviews.length} are
-              spread through it.{" "}
-              {p.own ? `To finish, answer the reviews and get the other ${p.total - p.reviews.length} right. ` : null}
-              {RULE} {TIMED}
+              {p.reviews.length} review questions, then {p.total - p.reviews.length} more.
+              {p.own ? ` Get the ${p.total - p.reviews.length} right to finish.` : null}
             </>
           ) : (
             <>
-              This lesson has {p.total} questions, spread through it. {p.own ? "Get them all right to finish. " : null}
-              {RULE} {TIMED}
+              {p.total} questions.{p.own ? " Get them all right to finish." : null}
             </>
           )
         ) : (
@@ -153,10 +139,10 @@ function PracticeSummary({ setId, summary }: { setId: string; summary: SummaryVi
       </ul>
       <p className="max-w-measure text-body text-ink-secondary">
         {summary.concepts.every((c) => c.stage === "mastered")
-          ? "Learn will bring these back before you forget them."
+          ? "These will come back before you forget them."
           : summary.concepts.every((c) => c.stage !== "learning")
-            ? "These come back as review questions in later lessons. To master an idea, get two reviews of it right in a row and pass its module's mini-capstone."
-            : "You will get more practice on these in the review questions of your next lessons."}
+            ? "These will come back for review in later lessons."
+            : "You will practise these more in later lessons."}
       </p>
       <LearnForm className="flex flex-wrap items-center gap-4">
         <Link href="/" className={LINK}>
@@ -190,9 +176,7 @@ export function LessonEnd({ lessonId }: { lessonId: string }) {
             <PracticeSummary setId={p.setId} summary={p.summary} />
             {p.lessonDone ? (
               <div className="flex flex-col gap-4">
-                <p className="max-w-measure text-body text-ink-secondary">
-                  For more practice, start a fresh set of questions.
-                </p>
+                <p className="max-w-measure text-body text-ink-secondary">Want more practice?</p>
                 <PractiseLessonButton lessonId={lessonId} variant="secondary" goToFirst>
                   Practise again
                 </PractiseLessonButton>
@@ -200,7 +184,7 @@ export function LessonEnd({ lessonId }: { lessonId: string }) {
             ) : (
               <div className="flex flex-col gap-4">
                 <p className="max-w-measure text-body text-ink-secondary">
-                  This practice ended before every question was right. Start a new set to finish the lesson.
+                  Not every question was right. Start a new set to finish.
                 </p>
                 <PractiseLessonButton lessonId={lessonId} goToFirst>
                   Start the questions again

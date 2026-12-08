@@ -77,9 +77,7 @@ export function CloudSpending() {
         <StatusTag status="idle">Under the cap</StatusTag>
         <p className="text-small text-ink-secondary">Well within the monthly cap.</p>
       </div>
-      <p className="text-small text-ink-faint">
-        No cloud runs yet. They start with the first lessons that need a GPU, and each stops itself when it finishes.
-      </p>
+      <p className="text-small text-ink-faint">No cloud runs yet. Lessons that need a GPU start them.</p>
     </div>
   );
 }

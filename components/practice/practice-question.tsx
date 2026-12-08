@@ -142,7 +142,7 @@ function useTimeOnScreen(ref: RefObject<HTMLElement | null>, active: boolean) {
 }
 
 /** An answer sent that did not come back marked, in Axiom's words. */
-const NOT_CHECKED = "Your answer could not be checked. Try again in a moment.";
+const NOT_CHECKED = "Could not check your answer. Try again.";
 
 function modeLine(view: QuestionView): string {
   // A long answer, a proof or a program, has no clock, as in Axiom.
@@ -360,7 +360,7 @@ function Frame({
           data-testid="reported"
           className="max-w-measure border-t border-hairline pt-5 text-body text-ink-secondary"
         >
-          Thanks. This question is removed and no longer counts.
+          Thanks. This question is removed.
         </p>
       ) : solution ? (
         <div data-testid="solution" className="flex flex-col gap-3 border-t border-accent-500 pt-5">
@@ -398,22 +398,20 @@ function Frame({
           )}
           {view.freshOne && !solved ? (
             <p data-testid="fresh-one" className="max-w-measure text-body text-ink-secondary">
-              A new question on the same idea is just below. Get it right to finish the lesson.{" "}
+              A new one like it is below. Get it right to finish.{" "}
               <a href={`#question-${view.freshOne.instanceId}`} className="text-link underline underline-offset-4">
                 Go to {view.freshOne.label.toLowerCase()}
               </a>
             </p>
           ) : view.review && !solved ? (
             <p data-testid="missed-recall" className="max-w-measure text-body text-ink-secondary">
-              Review questions only need an answer, so this one is done.
+              Done. Reviews only need an answer.
             </p>
           ) : null}
         </div>
       ) : view.closed ? (
         <p data-testid="unanswered" className="border-t border-hairline pt-5 text-body text-ink-secondary">
-          {attempts > 0
-            ? "This practice ended before you got it right."
-            : "This practice ended before you answered it."}
+          {attempts > 0 ? "Practice ended before you got this right." : "Practice ended before you answered this."}
         </p>
       ) : null}
 
@@ -1225,9 +1223,7 @@ function CoveredQuestion({ view, onStart }: { view: QuestionView; onStart: (show
           {modeLine(view)}
         </Eyebrow>
       </div>
-      <p className="max-w-measure text-body text-ink-secondary">
-        Timed: {seconds} seconds. Press Start to see the question. The clock keeps running if you leave.
-      </p>
+      <p className="max-w-measure text-body text-ink-secondary">{seconds} seconds. Press Start.</p>
       <div className="flex flex-wrap items-center gap-4">
         <Button type="button" onClick={start} disabled={pending}>
           {pending ? "Starting" : "Start"}

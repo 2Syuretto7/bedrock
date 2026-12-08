@@ -88,9 +88,7 @@ test("Learn opens the first lesson with its questions, and no review before anyt
   await expect(questions(page)).toHaveCount(served.length);
   await expect(page.locator("[data-review]")).toHaveCount(0);
   await expect(page.getByTestId("spaced-review")).toHaveCount(0);
-  await expect(page.getByTestId("practice-note")).toHaveText(
-    /^This lesson has \d+ questions, spread through it\. Get them all right to finish\. Only your first try counts towards mastery\. Quick questions are timed from when you press Start\. Proofs and programs have no timer\.$/,
-  );
+  await expect(page.getByTestId("practice-note")).toHaveText(/^\d+ questions\. Get them all right to finish\.$/);
 });
 
 test("the Lab picks the lesson up, and a right answer is the first thing learnt", async ({ page }) => {

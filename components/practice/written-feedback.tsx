@@ -32,21 +32,18 @@ export function WrittenFeedback({
     <div className="flex flex-col gap-6 border-t border-hairline pt-5" data-testid="written-feedback">
       {feedback.appeal === "raised" ? (
         <p className="text-small text-ink-secondary" data-testid="appeal-raised">
-          A second, more careful grading raised your mark.
+          A second grading raised your mark.
         </p>
       ) : null}
       {feedback.appeal === "upheld" ? (
         <p className="text-small text-ink-secondary" data-testid="appeal-upheld">
-          A second, more careful grading agreed with the first. Your mark stands.
+          A second grading gave the same mark.
         </p>
       ) : null}
       {feedback.flagged ? (
         <p className="flex items-start gap-1.5 text-small text-warning" data-testid="grading-flagged">
           <AlertIcon size={16} className="mt-0.5 shrink-0" />
-          <span>
-            Two gradings disagreed, so you see the lower mark. If you think your answer is right, ask for a fresh
-            grading.
-          </span>
+          <span>Two gradings disagreed. You see the lower mark.</span>
         </p>
       ) : null}
 
@@ -84,7 +81,7 @@ export function WrittenFeedback({
           })}
         </ol>
         {!failing && !correct ? (
-          <p className="text-small text-ink-secondary">No line is wrong, but the rubric below shows what is missing.</p>
+          <p className="text-small text-ink-secondary">No line is wrong. See below for what is missing.</p>
         ) : null}
       </section>
 

@@ -144,7 +144,7 @@ export function CapstoneWork({
     (kept) => {
       dirty.current = true;
       setAnswers(kept);
-      setProblem("Bedrock was updated, so the page reloaded. Your answers are kept.");
+      setProblem("Page reloaded for an update. Your answers are kept.");
     },
     writing,
   );
@@ -167,7 +167,7 @@ export function CapstoneWork({
       dirty.current = true;
       if (reloadIfStale(error)) return false;
       setSaved({ state: "idle" });
-      setProblem("Your latest changes were not saved. Check your connection. Saving will try again as you type.");
+      setProblem("Changes not saved. Check your connection.");
       return false;
     }
   }, [capstoneId]);
@@ -253,15 +253,15 @@ export function CapstoneWork({
         {writing ? (
           <p className="max-w-measure text-body text-ink-secondary">
             {submittedThisRound === 0
-              ? `Write each part below. Your answers save as you go. You can submit up to ${submissionsLeft} times this round.`
-              : `Revision ${submittedThisRound} of 2. Your last answers are here to improve. They save as you go.`}
+              ? `Answers save as you go. ${submissionsLeft} ${submissionsLeft === 1 ? "submission" : "submissions"} left in this round.`
+              : `Revision ${submittedThisRound} of 2. Answers save as you go.`}
           </p>
         ) : null}
         {status === "grading" ? (
           <div className="flex flex-col items-start gap-2" role="status">
             <StatusTag status="building">Grading</StatusTag>
             <p className="max-w-measure text-body text-ink-secondary">
-              Grading takes a few minutes. You can leave this page. The result will show here.
+              Grading takes a few minutes. You can leave this page.
             </p>
           </div>
         ) : null}
@@ -269,7 +269,7 @@ export function CapstoneWork({
           <div className="flex flex-col items-start gap-3" role="status">
             <StatusTag status="due">Grading paused</StatusTag>
             <p className="max-w-measure text-body text-ink-secondary">
-              {error ?? "Grading stopped before it finished. Your answers and any grades so far are kept."}
+              {error ?? "Grading stopped. Your answers are kept."}
             </p>
             <Button type="button" disabled={pending} onClick={() => act(() => regradeCapstone(capstoneId))}>
               {pending ? "Starting" : "Start the grading again"}
@@ -283,8 +283,8 @@ export function CapstoneWork({
             </StatusTag>
             <p className="max-w-measure text-body text-ink">
               {result.passed
-                ? `Passed with ${percent(result.score)}. It is now in your portfolio.`
-                : `${percent(result.score)} overall. To pass, you need at least 1 of 2 on every criterion, no failed lines, and 75 per cent in total.`}
+                ? `Passed with ${percent(result.score)}. It is in your portfolio.`
+                : `${percent(result.score)} overall. To pass: 75 per cent, at least 1 on every criterion, and no failed lines.`}
             </p>
             {result.passed ? <ArrowLink href="/portfolio">Open your portfolio</ArrowLink> : null}
             {status === "revise" ? (
@@ -301,8 +301,7 @@ export function CapstoneWork({
             ) : null}
             {status === "resting" && restUntil ? (
               <p className="max-w-measure text-body text-ink-secondary" data-testid="capstone-rest">
-                This round is used up. A new round opens on {restUntil}. Until then, Learn will review the ideas you
-                fell short on.
+                This round is used up. A new round opens on {restUntil}.
               </p>
             ) : null}
           </div>
@@ -396,13 +395,7 @@ export function CapstoneWork({
           {confirming ? (
             <div className="flex flex-col gap-3">
               <p className="max-w-measure text-body text-ink">
-                Submit now?{" "}
-                {programs.length === parts.length
-                  ? "Each program's tests run once more to mark it"
-                  : programs.length > 0
-                    ? "Each program's tests run first, then grading begins"
-                    : "Grading begins at once"}
-                , and this is submission {submittedThisRound + 1} of 3 in this round.
+                Submit now? This is submission {submittedThisRound + 1} of 3 in this round.
               </p>
               <div className="flex flex-wrap items-center gap-4">
                 <Button

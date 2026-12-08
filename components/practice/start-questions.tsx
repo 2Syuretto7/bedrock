@@ -113,9 +113,10 @@ export function StartQuestions({
       </p>
       <p className="mt-5">
         {done
-          ? "You have finished this lesson. For more practice, press Practise again."
-          : `This lesson has ${count} questions, spread through it. Get them all right to finish. Only your first try counts towards mastery. Quick questions are timed from when you press Start. Proofs and programs have no timer.`}
-        {reviews > 0 ? ` There are also ${reviews} review questions on earlier ideas at the top of the page.` : null}
+          ? "Lesson finished. Practise again for fresh questions."
+          : reviews > 0
+            ? `${count} questions, plus ${reviews} reviews at the top. Get the ${count} right to finish.`
+            : `${count} questions. Get them all right to finish.`}
       </p>
       <div className="mt-5">
         <PractiseLessonButton lessonId={lessonId}>

@@ -118,7 +118,7 @@ test("a page left open across an update of Bedrock reloads itself and keeps the 
   // The newer page, with the answer as it was typed, not yet marked.
   const q = question(page, s);
   await expect(q.getByLabel("Your answer")).toHaveValue(typed);
-  await expect(q.getByText("Bedrock was updated, so the page reloaded.")).toBeVisible();
+  await expect(q.getByText("Page reloaded for an update. Your answer is kept.")).toBeVisible();
   await expect(q.getByTestId("result")).not.toContainText(/Correct|Not yet/);
   await page.unroute(`**/lessons/${lesson}`);
 
@@ -203,10 +203,10 @@ test("a timed question stays covered until Start, and its clock runs on the serv
   }
   await page.reload();
   await expect(question(page, first)).not.toHaveAttribute("data-covered", "true");
-  await expect(question(page, first).getByTestId("clock")).toHaveText("Time is up: a right answer now counts half");
+  await expect(question(page, first).getByTestId("clock")).toHaveText("Time up. A right answer counts half");
   await answer(page, first, true);
   await expect(question(page, first).getByTestId("timing")).toHaveText(
-    new RegExp(`^Right in 5 min( \\d+ s)?\\. That is over ${TIME}, so it counts half\\.$`),
+    new RegExp(`^Right in 5 min( \\d+ s)?\\. Over ${TIME}, so it counts half\\.$`),
   );
   await expect(question(page, first).getByTestId("clock")).toHaveText(
     new RegExp(`^Quick · 5 min( \\d+ s)?, over ${TIME}$`),
@@ -258,7 +258,7 @@ test("a choice question marks the option chosen, and a right answer after wrong 
   }
   await answer(page, s, true);
   await expect(q().getByTestId("timing")).toHaveText(
-    /^Right on your third try, 5 min( \d+ s)? after Start\. Only first tries count towards mastery\.$/,
+    /^Right on try 3, 5 min( \d+ s)? after Start\. Only first tries count\.$/,
   );
   await expect(q().getByTestId("clock")).toHaveText(firstClock);
   await expect(q().getByTestId("solution")).toBeVisible();

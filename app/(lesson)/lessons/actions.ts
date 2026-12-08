@@ -89,7 +89,7 @@ export async function practiseLesson(lessonId: unknown): Promise<StartOutcome> {
   if (!id || !isOpenLesson(id)) return { ok: false, message: "This lesson has no practice yet." };
   const open = await openSet(store(), id);
   const setId = open ? String(open.id) : await startLessonSet(store(), id);
-  if (!setId) return { ok: false, message: "There is nothing to practise here just now. Try again later." };
+  if (!setId) return { ok: false, message: "Nothing to practise here yet." };
   // The first question a reader meets, a spaced review if there is one, for the page to go to.
   const set = await readSet(store(), setId);
   const ordered = set ? inLessonOrder(id, set.items) : null;
@@ -113,7 +113,7 @@ export type PracticeOutcome =
   | { ok: false; message: string; canReveal?: boolean };
 
 const FINISHED = "This question is already finished. Go on to the next one.";
-const NOT_STARTED = "Press Start to see the question first.";
+const NOT_STARTED = "Press Start first.";
 
 function refusal(e: unknown): { ok: false; message: string } {
   if (e instanceof NotFound) return { ok: false, message: "This question is not part of your practice." };
@@ -166,14 +166,13 @@ function gradingRefusal(e: unknown): { ok: false; message: string; canReveal?: b
   if (e === "unavailable") {
     return {
       ok: false,
-      message: "Proofs need the grader, which is not set up here. Show the solution to move on.",
+      message: "The grader is not set up here. Show the solution to move on.",
       canReveal: true,
     };
   }
-  if (e instanceof AiRefusal)
-    return { ok: false, message: "The grader would not mark this answer. Reword it and check again." };
+  if (e instanceof AiRefusal) return { ok: false, message: "The grader would not mark this. Reword it and try again." };
   if (e instanceof AiUnavailable || e instanceof AiTruncated) {
-    return { ok: false, message: "The grader could not be reached. Try again in a moment." };
+    return { ok: false, message: "The grader could not be reached. Try again soon." };
   }
   throw e;
 }
@@ -234,7 +233,7 @@ export async function answerPracticeItem(
     if (peek.attempts.length >= MAX_GRADINGS) {
       return {
         ok: false,
-        message: `This question has had its ${MAX_GRADINGS} gradings. Show the solution to move on.`,
+        message: `No gradings left. Show the solution to move on.`,
         canReveal: true,
       };
     }
@@ -339,7 +338,7 @@ export async function showPracticeSolution(
     });
     return { ok: true, solution: solutionOf(r.item), setFinished: r.setFinished };
   } catch (e) {
-    if (e instanceof NotAllowed) return { ok: false, message: "Answer once first, then you can see the solution." };
+    if (e instanceof NotAllowed) return { ok: false, message: "Answer once first." };
     return refusal(e);
   }
 }

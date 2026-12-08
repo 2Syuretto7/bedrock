@@ -70,8 +70,7 @@ async function Entries() {
     return (
       <div className="mt-10 max-w-measure space-y-4" data-testid="portfolio-empty">
         <p className="text-body text-ink-secondary">
-          Nothing here yet. Each capstone you pass is kept here, ready to print. A mini-capstone ends each module, and
-          Learn takes you to it after you have practised every idea in it.
+          Nothing here yet. Capstones you pass appear here, ready to print.
         </p>
         <Link href="/" className="inline-flex items-center gap-1 text-link underline-offset-4 hover:underline">
           Back to Learn

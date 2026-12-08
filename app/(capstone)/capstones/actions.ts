@@ -32,7 +32,7 @@ import { loadProgress, NotAllowed, type AppDb } from "@/lib/learn/store";
 export type CapstoneOutcome = { ok: true; savedAt: string } | { ok: false; message: string };
 
 const NOT_OPEN = "This capstone is not open yet.";
-const LOCKED = "This capstone opens once you have practised every idea in it.";
+const LOCKED = "Practise its ideas first.";
 
 const store = () => db() as unknown as AppDb;
 
@@ -54,11 +54,10 @@ function refused(e: unknown): { ok: false; message: string } {
 
 /** What the learner reads when a grading run cannot finish. Anything unexpected is rethrown, and logged by the run. */
 function describeFailure(e: unknown): string {
-  const kept = "Your answers and any grades so far are kept.";
-  if (e instanceof AiRefusal)
-    return `The grader would not mark one of the parts. ${kept} Start the grading again, or change that part first.`;
+  const kept = "Your answers are kept.";
+  if (e instanceof AiRefusal) return `The grader would not mark one part. ${kept} Try again, or change that part.`;
   if (e instanceof AiUnavailable || e instanceof AiTruncated)
-    return `The grader could not be reached. ${kept} Start the grading again in a moment.`;
+    return `The grader could not be reached. ${kept} Try again soon.`;
   throw e;
 }
 
@@ -109,7 +108,7 @@ export async function submitCapstone(
     await saveDraft(store(), capstone.id, answers).catch(() => null);
     return {
       ok: false,
-      message: "The grader is not available right now, so you cannot submit yet. Your answers are saved.",
+      message: "The grader is not available right now. Your answers are saved.",
     };
   }
   try {

@@ -258,11 +258,9 @@ export function TutorPanel({
     scope.kind === "lesson"
       ? "Ask about anything in this lesson."
       : scope.kind === "capstone"
-        ? `Hints only${partTitle ? `, on ${partTitle}` : ""}. The tutor will not write any of it for you.`
+        ? `Hints only${partTitle ? `, on ${partTitle}` : ""}.`
         : `${questionLabel ? `${questionLabel}. ` : ""}${
-            finished
-              ? "You have finished this question. Ask anything about it."
-              : "Hints only until you solve it. A hint lowers the credit for your first try."
+            finished ? "Done. Ask anything about it." : "Hints only until you solve it."
           }`;
 
   if (!open) return null;
@@ -304,11 +302,7 @@ export function TutorPanel({
         {lines === null ? (
           <p className="text-small text-ink-faint">Loading the conversation…</p>
         ) : lines.length === 0 ? (
-          <p className="text-small text-ink-faint">
-            {hintMode
-              ? "Stuck? Say where, and the tutor will give you a hint."
-              : "Ask a question, and the tutor will talk it through with you."}
-          </p>
+          <p className="text-small text-ink-faint">{hintMode ? "Stuck? Say where." : "Ask a question."}</p>
         ) : (
           <ol className="space-y-5" aria-label="Conversation">
             {lines.map((l) => (
