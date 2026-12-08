@@ -74,8 +74,8 @@ async function Work({ capstone }: { capstone: CapstoneSpec }) {
       <section className="space-y-4 border-t border-hairline pt-8" data-testid="capstone-locked">
         <h2 className="text-section-title">Not open yet</h2>
         <p className="max-w-measure text-body text-ink-secondary">
-          It opens once every idea it brings together has passed Practice. Still to practise: {conceptTitles(notYet)}.
-          Learn brings you here once it opens.
+          It opens once you have practised every idea in it. Still to practise: {conceptTitles(notYet)}. Learn will
+          bring you here when it opens.
         </p>
         <Link href="/" className="inline-flex items-center gap-1 text-link underline-offset-4 hover:underline">
           Back to Learn

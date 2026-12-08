@@ -42,8 +42,8 @@ export function clockLine(seconds: number, elapsed: number | null, first: FirstA
 
 const ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"];
 
-/** "at the second attempt", or "at attempt 12" past the tenth. */
-const atAttempt = (n: number) => (ORDINALS[n - 1] ? `at the ${ORDINALS[n - 1]} attempt` : `at attempt ${n}`);
+/** "on your second try", or "on try 12" past the tenth. */
+const onTry = (n: number) => (ORDINALS[n - 1] ? `on your ${ORDINALS[n - 1]} try` : `on try ${n}`);
 
 /**
  * What a right answer's time means, in a sentence: the time of this answer,
@@ -52,12 +52,12 @@ const atAttempt = (n: number) => (ORDINALS[n - 1] ? `at the ${ORDINALS[n - 1]} a
  */
 export function timingNote(t: Timing): string {
   if (t.attempt > 1) {
-    return `Right ${atAttempt(t.attempt)}, ${timeWords(t.ms)} after Start. Only a first answer counts towards mastery, so this one does not.`;
+    return `Right ${onTry(t.attempt)}, ${timeWords(t.ms)} after Start. Only first tries count towards mastery.`;
   }
   if (!t.counts) {
-    return `Right in ${timeWords(t.ms)}. It takes the place of a question whose solution was shown, so it does not count towards mastery.`;
+    return `Right in ${timeWords(t.ms)}. It does not count towards mastery, since you saw the solution to the one before.`;
   }
   return t.over
-    ? `Right in ${timeWords(t.ms)}, over the ${timeWords(t.seconds * 1000)}, so it counts half.`
+    ? `Right in ${timeWords(t.ms)}. That is over ${timeWords(t.seconds * 1000)}, so it counts half.`
     : `Right in ${timeWords(t.ms)}.`;
 }

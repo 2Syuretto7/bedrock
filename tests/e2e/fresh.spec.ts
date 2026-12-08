@@ -89,7 +89,7 @@ test("Learn opens the first lesson with its questions, and no review before anyt
   await expect(page.locator("[data-review]")).toHaveCount(0);
   await expect(page.getByTestId("spaced-review")).toHaveCount(0);
   await expect(page.getByTestId("practice-note")).toHaveText(
-    /^(\d+|[A-Z][a-z]+) questions sit in this lesson, each just after the part it asks about\. The lesson is complete once every one is right, and only your first answer to each counts towards mastery\. Quick ones are a choice of four or a short typed answer, timed: each stays covered until you press Start, and its clock starts as it shows\. Slow ones are a proof or a program, with no clock\.$/,
+    /^This lesson has \d+ questions, spread through it\. Get them all right to finish\. Only your first try counts towards mastery\. Quick questions are timed from when you press Start\. Proofs and programs have no timer\.$/,
   );
 });
 

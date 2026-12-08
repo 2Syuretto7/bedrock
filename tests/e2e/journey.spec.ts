@@ -74,7 +74,7 @@ test("a new learner: Learn opens the first lesson, with its questions and no rev
   await expect(page.getByTestId("spaced-review")).toHaveCount(0);
   // A lesson is incomplete until every question in it is right.
   await expect(page.getByTestId("lesson-state")).toHaveText("Incomplete");
-  await expect(page.getByTestId("practice-note")).toContainText("The lesson is complete once every one is right");
+  await expect(page.getByTestId("practice-note")).toContainText("Get them all right to finish.");
   await expect(note(page)).toContainText(
     new RegExp(`None of ${served.length} questions done yet\\. Go to question 1$`),
   );
@@ -111,7 +111,7 @@ test("a shown solution brings a fresh question like it, straight after, to get r
   await expect(q.getByTestId("solution")).toBeVisible();
   const pointer = q.getByTestId("fresh-one");
   await expect(pointer).toContainText(
-    "A fresh question on the same idea follows, just below. The lesson is complete once it is right.",
+    "A new question on the same idea is just below. Get it right to finish the lesson.",
   );
   await expect(pointer.getByRole("link")).toHaveText(`Go to question ${number} again`);
 
@@ -196,7 +196,7 @@ test("putting the last question right completes the lesson, and it stays complet
   }
   await expect(summary).not.toContainText("Mastered");
   await expect(summary).toContainText(
-    "Learn will bring a little more practice in the recall questions that open your next lessons.",
+    "You will get more practice on these in the review questions of your next lessons.",
   );
 
   await page.reload();
@@ -235,7 +235,7 @@ test("revisiting the finished lesson: Practise again is the learner's own, and L
   await expect(questions(page).first()).toBeAttached();
   // Still complete, and it says so: these questions are extra.
   await expect(page.getByTestId("extra-practice")).toHaveText(
-    "You have completed this lesson. These questions are extra practice on it, which changes nothing about the lesson.",
+    "You have finished this lesson. This is extra practice, so it does not change the lesson.",
   );
   expect(await lessonStatus(first.id)).toBe("completed");
 
@@ -266,9 +266,7 @@ test("the Map shows the first lesson's ideas practised where every answer was ri
   await expect(page.getByTestId("lesson-state")).toContainText("Complete");
   const ladder = page.getByTestId("ladder");
   await expect(ladder.locator("[data-stage]")).toHaveCount(5);
-  await expect(ladder).toContainText(
-    "An idea is mastered once it is past its first four stages. That takes ten days at the earliest.",
-  );
+  await expect(ladder).toContainText("Pass the first four stages to master an idea. This takes at least ten days.");
   await expect(ladder.locator('[data-stage="theory"]')).toContainText("Passed");
   await expect(ladder.locator('[data-stage="practice"]')).toContainText("Passed");
   await expect(ladder.locator('[data-stage="recall"]')).toContainText("0 of 2");

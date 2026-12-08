@@ -113,7 +113,7 @@ export type PracticeOutcome =
   | { ok: false; message: string; canReveal?: boolean };
 
 const FINISHED = "This question is already finished. Go on to the next one.";
-const NOT_STARTED = "Press Start first: the question shows and its clock starts together.";
+const NOT_STARTED = "Press Start to see the question first.";
 
 function refusal(e: unknown): { ok: false; message: string } {
   if (e instanceof NotFound) return { ok: false, message: "This question is not part of your practice." };
@@ -166,14 +166,14 @@ function gradingRefusal(e: unknown): { ok: false; message: string; canReveal?: b
   if (e === "unavailable") {
     return {
       ok: false,
-      message: "Proofs need the AI grader, which is not set up on this deployment. Show the solution to move on.",
+      message: "Proofs need the grader, which is not set up here. Show the solution to move on.",
       canReveal: true,
     };
   }
   if (e instanceof AiRefusal)
-    return { ok: false, message: "The grader declined to mark this answer. Reword it and check again." };
+    return { ok: false, message: "The grader would not mark this answer. Reword it and check again." };
   if (e instanceof AiUnavailable || e instanceof AiTruncated) {
-    return { ok: false, message: "The grader could not be reached just now. Try again in a moment." };
+    return { ok: false, message: "The grader could not be reached. Try again in a moment." };
   }
   throw e;
 }
@@ -339,7 +339,7 @@ export async function showPracticeSolution(
     });
     return { ok: true, solution: solutionOf(r.item), setFinished: r.setFinished };
   } catch (e) {
-    if (e instanceof NotAllowed) return { ok: false, message: "Answer once first; then the solution is yours." };
+    if (e instanceof NotAllowed) return { ok: false, message: "Answer once first, then you can see the solution." };
     return refusal(e);
   }
 }

@@ -53,8 +53,7 @@ export function ClaimForm() {
     <form action={formAction} className="flex flex-col gap-8">
       <input type="hidden" name="code" value={code} />
       <p className="text-body text-ink-secondary">
-        This passphrase is the only way into Bedrock. Bedrock stores only a slow, salted hash of it, so nobody can read
-        it back, including Bedrock.
+        This passphrase is the only way into Bedrock. Bedrock stores only a hash of it, so nobody can read it back.
       </p>
       <PassphraseChooser legend="Your passphrase" />
       {state.error ? (

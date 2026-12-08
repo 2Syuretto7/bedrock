@@ -119,7 +119,7 @@ test.describe("the Arithmetic and number sense mini-capstone", () => {
     await tutorTab(page).click();
     await expect(panel(page)).toBeVisible();
     await expect(panel(page).getByTestId("tutor-mode")).toHaveText(
-      "Hints only, on part 2, A law of signs. The tutor can point you to an idea or an approach, and never writes any part for you.",
+      "Hints only, on part 2, A law of signs. The tutor will not write any of it for you.",
     );
     await expect(panel(page).getByText("Loading the conversation…")).toHaveCount(0);
     const box = panel(page).getByLabel("Your message to the tutor");
@@ -260,7 +260,7 @@ test.describe("the First programs mini-capstone", () => {
     await editorOf(page, 1).click();
     await tutorTab(page).click();
     await expect(panel(page).getByTestId("tutor-mode")).toHaveText(
-      "Hints only, on part 1, Split the bill. The tutor can point you to an idea or an approach, and never writes any part for you.",
+      "Hints only, on part 1, Split the bill. The tutor will not write any of it for you.",
     );
     await expect(panel(page).getByText("Loading the conversation…")).toHaveCount(0);
     const box = panel(page).getByLabel("Your message to the tutor");

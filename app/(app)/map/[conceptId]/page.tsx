@@ -75,9 +75,9 @@ const STAGE_NAME: Record<StageId, string> = {
 const STAGE_ASKS: Record<StageId, string> = {
   theory: "Every question in its lesson right.",
   practice:
-    "Every question on it in its lesson right first time, with at least one choice and one typed answer, or the mastery bar of 85 per cent.",
+    "Every question on it right first time in its lesson, including a choice and a typed answer. Or a mastery score of 85 per cent.",
   recall:
-    "Two recall questions right first time, each on or after its recall date: the first at least three days after Practice, the next a week after that. An answer before the date neither counts nor restarts the count.",
+    "Two review questions on it right first time, on spaced dates: the first at least three days after Practice, the second at least a week later. Answers before a date do not count, right or wrong.",
   mini: "The mini-capstone that closes its module.",
   capstone: "The capstone that closes its track.",
 };
@@ -94,7 +94,7 @@ function stageWords(stage: Stage, now: Date): { tag: Status; word: string; line:
         word: `${stage.passed} of 2`,
         line:
           stage.from <= now
-            ? `${asks} Its recall date has come: the next recall comes with the recall questions that open your next lesson.`
+            ? `${asks} It is due now, and will come up in your next lesson's review questions.`
             : `${asks} The next recall date is ${day.format(stage.from)}.`,
       };
     case "open":
@@ -117,11 +117,9 @@ function Ladder({ idea }: { idea: ConceptDetail }) {
       <SectionTitle id="ladder">Mastery</SectionTitle>
       <p className="mt-2 max-w-measure text-small text-ink-secondary">
         {idea.mastered && idea.masteredAt
-          ? `Mastered on ${day.format(idea.masteredAt)}: past its first four stages.`
-          : "An idea is mastered once it is past its first four stages. That takes ten days at the earliest."}
-        {idea.lostAt
-          ? ` A recall missed on ${day.format(idea.lostAt)}, while its review was due, took Recall back to the start.`
-          : null}
+          ? `Mastered on ${day.format(idea.masteredAt)}.`
+          : "Pass the first four stages to master an idea. This takes at least ten days."}
+        {idea.lostAt ? ` You missed a due review on ${day.format(idea.lostAt)}, so Recall started again.` : null}
       </p>
       <p
         className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-body text-ink-secondary"

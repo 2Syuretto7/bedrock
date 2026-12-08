@@ -35,22 +35,22 @@ describe("the note under a right answer", () => {
   it("gives a first answer's time, and what it counts for, in Axiom's words", () => {
     expect(timingNote({ ...timing, ms: 9_000 })).toBe("Right in 9 s.");
     expect(timingNote({ ...timing, ms: 5 * 60_000 + 4_000, over: true })).toBe(
-      "Right in 5 min 4 s, over the 45 s, so it counts half.",
+      "Right in 5 min 4 s. That is over 45 s, so it counts half.",
     );
     expect(timingNote({ ...timing, seconds: 90, ms: 100_000, over: true })).toBe(
-      "Right in 1 min 40 s, over the 1 min 30 s, so it counts half.",
+      "Right in 1 min 40 s. That is over 1 min 30 s, so it counts half.",
     );
   });
 
   it("gives a right answer after a wrong one its own time from Start, and says it does not count", () => {
     expect(timingNote({ ...timing, ms: 31_000, attempt: 2, counts: false })).toBe(
-      "Right at the second attempt, 31 s after Start. Only a first answer counts towards mastery, so this one does not.",
+      "Right on your second try, 31 s after Start. Only first tries count towards mastery.",
     );
     expect(timingNote({ ...timing, ms: 6 * 60_000, over: true, attempt: 3, counts: false })).toBe(
-      "Right at the third attempt, 6 min after Start. Only a first answer counts towards mastery, so this one does not.",
+      "Right on your third try, 6 min after Start. Only first tries count towards mastery.",
     );
     expect(timingNote({ ...timing, ms: 90_000, attempt: 12, counts: false })).toMatch(
-      /^Right at attempt 12, 1 min 30 s after Start\./,
+      /^Right on try 12, 1 min 30 s after Start\./,
     );
     for (const attempt of [2, 3, 4, 12]) {
       const note = timingNote({ ...timing, ms: 31_000, attempt, counts: false });
@@ -62,7 +62,7 @@ describe("the note under a right answer", () => {
   it("says a fresh question after a shown solution does not count, even over its time", () => {
     for (const over of [false, true]) {
       expect(timingNote({ ...timing, ms: 12_000, over, counts: false })).toBe(
-        "Right in 12 s. It takes the place of a question whose solution was shown, so it does not count towards mastery.",
+        "Right in 12 s. It does not count towards mastery, since you saw the solution to the one before.",
       );
     }
   });

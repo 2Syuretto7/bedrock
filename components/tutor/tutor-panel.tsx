@@ -258,11 +258,11 @@ export function TutorPanel({
     scope.kind === "lesson"
       ? "Ask about anything in this lesson."
       : scope.kind === "capstone"
-        ? `Hints only${partTitle ? `, on ${partTitle}` : ""}. The tutor can point you to an idea or an approach, and never writes any part for you.`
+        ? `Hints only${partTitle ? `, on ${partTitle}` : ""}. The tutor will not write any of it for you.`
         : `${questionLabel ? `${questionLabel}. ` : ""}${
             finished
-              ? "You have finished this question, so ask anything about it."
-              : "Hints only until you solve it. A hint lowers the credit for a first answer, as the Hint button does."
+              ? "You have finished this question. Ask anything about it."
+              : "Hints only until you solve it. A hint lowers the credit for your first try."
           }`;
 
   if (!open) return null;
@@ -306,7 +306,7 @@ export function TutorPanel({
         ) : lines.length === 0 ? (
           <p className="text-small text-ink-faint">
             {hintMode
-              ? "Stuck? Say where, and the tutor will nudge you without giving the answer away."
+              ? "Stuck? Say where, and the tutor will give you a hint."
               : "Ask a question, and the tutor will talk it through with you."}
           </p>
         ) : (
