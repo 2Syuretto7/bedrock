@@ -35,7 +35,7 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { Input } from "@/components/ui/input";
 import { StatusTag } from "@/components/ui/status-tag";
 import { useWorkbench, type TestRun } from "@/components/workbench/workbench";
-import { holdEditorLock } from "@/lib/client/editor-lock";
+import { finishEditorLock, holdEditorLock } from "@/lib/client/editor-lock";
 import { editorIdOf } from "./practice-store";
 import type { Answer } from "@/engine/assess/answers";
 import type { LineIssue, ProofLine } from "@/engine/assess/logic/fitch";
@@ -559,6 +559,11 @@ function QuickQuestion({
     if (!clockRunning) return;
     return holdEditorLock(view.instanceId, view.label);
   }, [clockRunning, view.instanceId, view.label]);
+  // Answered or over, here or before a reload: another tab still showing it running holds the editor no longer.
+  const clockStopped = view.clock !== null && !clockRunning;
+  useEffect(() => {
+    if (clockStopped) finishEditorLock(view.instanceId);
+  }, [clockStopped, view.instanceId]);
 
   useEffect(() => {
     if (!justStarted) return;

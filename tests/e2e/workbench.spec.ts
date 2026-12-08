@@ -572,6 +572,41 @@ test.describe("scrolling", () => {
     await expect(consoleLog(page)).toContainText("unlocked");
   });
 
+  test("a timed question running in one tab locks the editor in the others, until it is answered", async ({
+    page,
+    context,
+  }, info) => {
+    test.skip(info.project.name !== "desktop", "Two tabs at laptop size");
+    const set = await openPractice(page, lesson);
+    await expect(page.getByTestId("workbench")).toHaveAttribute("data-runtime", "ready", { timeout: 45_000 });
+    const covered: Served[] = [];
+    for (const x of set.filter((x) => x.slot !== null && isTimedServed(x) && x.item.key)) {
+      if ((await question(page, x).getAttribute("data-covered")) === "true") covered.push(x);
+    }
+    expect(covered.length, "two timed questions still covered").toBeGreaterThanOrEqual(2);
+    const other = await context.newPage();
+    await openLab(other);
+    const lock = other.getByTestId("editor-lock");
+    await expect(lock).toHaveCount(0);
+
+    await uncover(page, covered[0]);
+    await expect(lock).toHaveText("Locked while a timed question is open in another tab. It opens once you answer.");
+    await expect(runButton(other)).toBeDisabled();
+    await answer(page, covered[0], true);
+    await expect(lock).toHaveCount(0);
+    await expect(runButton(other)).toBeEnabled();
+
+    // A tab opened while a question runs holds it too; once it is answered elsewhere, that older page holds no other tab.
+    await uncover(page, covered[1]);
+    await other.reload();
+    const number = await numberOf(question(other, covered[1]));
+    await expect(lock).toContainText(`Locked while question ${number} is timed.`);
+    await answer(page, covered[1], true);
+    await expect(page.getByTestId("editor-lock")).toHaveCount(0);
+    await expect(runButton(page)).toBeEnabled();
+    await other.close();
+  });
+
   test("a long run's output scrolls in its own pane, and the lesson and editor stay put", async ({ page }, info) => {
     test.skip(isPhone(info), "On phones the output sits inside the lesson");
     await openLab(page);

@@ -7,8 +7,10 @@
  * Start until its first answer, the one that counts, or until it is over
  * (its solution shown, or set aside); a reload keeps it, since the clock
  * runs on the server. Other tabs lock too: the tab that holds the lock says
- * so in local storage every few seconds, and a tab that stops saying so,
- * closed or answered, lets the others go within a few seconds.
+ * so in local storage every few seconds, naming the questions it holds,
+ * and a tab that stops saying so, closed or answered, lets the others go
+ * within a few seconds. A tab that has seen a question answered pays no heed
+ * to another tab still holding it on a page from before the answer.
  */
 import { useSyncExternalStore } from "react";
 
@@ -29,6 +31,8 @@ const STALE_MS = 6_000;
 const TAB = Math.random().toString(36).slice(2);
 
 let holds: Hold[] = [];
+/** Questions this tab has seen answered or over: another tab's hold on one is out of date. */
+const finished = new Set<string>();
 let elsewhere = false;
 let snapshot: EditorLock | null = null;
 const listeners = new Set<() => void>();
@@ -53,8 +57,9 @@ function readElsewhere(): boolean {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return false;
-    const { tab, at } = JSON.parse(raw) as { tab?: string; at?: number };
-    return tab !== TAB && typeof at === "number" && Date.now() - at < STALE_MS;
+    const { tab, at, ids } = JSON.parse(raw) as { tab?: string; at?: number; ids?: string[] };
+    if (tab === TAB || typeof at !== "number" || Date.now() - at >= STALE_MS) return false;
+    return !Array.isArray(ids) || ids.some((id) => !finished.has(id));
   } catch {
     return false;
   }
@@ -62,7 +67,8 @@ function readElsewhere(): boolean {
 
 function beat() {
   try {
-    if (holds.length > 0) localStorage.setItem(KEY, JSON.stringify({ tab: TAB, at: Date.now() }));
+    if (holds.length > 0)
+      localStorage.setItem(KEY, JSON.stringify({ tab: TAB, at: Date.now(), ids: holds.map((h) => h.questionId) }));
     else {
       const raw = localStorage.getItem(KEY);
       if (raw && (JSON.parse(raw) as { tab?: string }).tab === TAB) localStorage.removeItem(KEY);
@@ -96,6 +102,13 @@ export function holdEditorLock(questionId: string, label: string): () => void {
     syncBeat();
     emit();
   };
+}
+
+/** A question's clock has stopped for good here: answered, or its solution shown. */
+export function finishEditorLock(questionId: string) {
+  if (finished.has(questionId)) return;
+  finished.add(questionId);
+  refreshElsewhere();
 }
 
 let watching: ReturnType<typeof setInterval> | null = null;
