@@ -1180,7 +1180,6 @@ function CoveredQuestion({ view, onStart }: { view: QuestionView; onStart: (show
   const [pending, startTransition] = useTransition();
   const [notice, setNotice] = useState<string | null>(null);
   const id = view.instanceId;
-  const seconds = view.clock?.seconds ?? 45;
   const start = () =>
     startTransition(async () => {
       try {
@@ -1223,7 +1222,7 @@ function CoveredQuestion({ view, onStart }: { view: QuestionView; onStart: (show
           {modeLine(view)}
         </Eyebrow>
       </div>
-      <p className="max-w-measure text-body text-ink-secondary">{seconds} seconds. Press Start.</p>
+      <p className="max-w-measure text-body text-ink-secondary">Press Start to see the question.</p>
       <div className="flex flex-wrap items-center gap-4">
         <Button type="button" onClick={start} disabled={pending}>
           {pending ? "Starting" : "Start"}
