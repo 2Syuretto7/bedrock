@@ -65,7 +65,7 @@ export function SortByKey() {
         {key === "none"
           ? "With no key, the words themselves are compared, letter by letter by code point, so every capital comes before every small letter: 'Date' and 'Fig' go first."
           : ties
-            ? `Some words have equal keys. Look at where they came in: they keep that order${reverse ? ", even reversed, because reverse=True reverses the comparison, not the result" : ""}, because Python's sort is stable.`
+            ? `Some words have equal keys. Look at where they came in: they keep that order because Python's sort is stable.${reverse ? " reverse=True puts larger keys first but never reorders equal ones." : ""}`
             : "Every word has a different key, so the keys alone fix the order."}
       </p>
     </div>

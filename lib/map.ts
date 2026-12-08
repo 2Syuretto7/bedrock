@@ -192,11 +192,12 @@ export function trackMastered(track: Track, s: Standing): boolean {
 /**
  * What a subject is called on the Map, in a word or two as Axiom's
  * "Mathematics" and "Philosophy": the strand in Foundations, the track
- * elsewhere.
+ * elsewhere, each by its short name when it has one.
  */
 function subjectOf(track: Track, module: Module): string {
   const strand = track.strands.find((s) => s.modules.some((m) => m.id === module.id));
-  return track.strands.length > 1 && strand ? (strand.short ?? strand.title) : track.title;
+  if (strand?.short) return strand.short;
+  return track.strands.length > 1 && strand ? strand.title : track.title;
 }
 
 export type MapConcept = {

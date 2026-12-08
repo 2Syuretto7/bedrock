@@ -24,7 +24,7 @@ export const lesson = defineLesson({
       type: "formalises",
       from: "py.sets",
       to: "dm.sets",
-      note: "Python's sets are finite and hold only hashable values; mathematics' sets may be infinite, may hold other sets, and come with definitions that proofs can use.",
+      note: "Python's sets are finite and hold only hashable values, so a set inside a set must be a frozenset; mathematics' sets may be infinite, may hold other sets without needing frozenset, and come with definitions that proofs can use.",
     },
     {
       type: "applies",

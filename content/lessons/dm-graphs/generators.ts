@@ -27,8 +27,8 @@ const graphical = (degrees: number[]): boolean => {
   return true;
 };
 
-/** A graph's edges as the lessons write them: 12 for the edge joining 1 and 2. */
-const edgeList = (edges: [number, number][]) => edges.map(([u, v]) => `$${u}${v}$`).join(", ");
+/** A graph's edges as the lessons write them for numbered vertices: 1–2 for the edge joining 1 and 2. */
+const edgeList = (edges: [number, number][]) => edges.map(([u, v]) => `${u}–${v}`).join(", ");
 
 const templates: Generator[] = [
   // Graphs.
@@ -40,7 +40,9 @@ const templates: Generator[] = [
     make(rng) {
       const kind = rng.pick(["regular", "list", "complete"] as const);
       if (kind === "complete") {
-        const n = rng.int(5, 30);
+        // K_10 is written out among the questions.
+        const drawn = rng.int(5, 29);
+        const n = drawn >= 10 ? drawn + 1 : drawn;
         const value = (n * (n - 1)) / 2;
         const item = number(`How many edges has the complete graph $K_{${n}}$?`, value, {
           check: `len(list(${TOOLS}.combinations(range(${n}), 2)))`,
@@ -130,7 +132,7 @@ const templates: Generator[] = [
         n = rng.pick([12, 18, 20, 24, 30, 36, 40, 42, 60]);
         k = rng.int(2, n / 2);
         j = two ? rng.int(2, n / 2) : k;
-      } while (j === k ? two || (n === 12 && k === 8) : false);
+      } while (j === k ? two || (n === 12 && k === 4) : false);
       const d = gcd(gcd(n, k), j);
       const steps = two ? `$i \\pm ${k}$ and to $i \\pm ${j}$` : `$i + ${k}$ and $i - ${k}$`;
       const edges = two
@@ -186,15 +188,19 @@ const templates: Generator[] = [
       const kind = rng.pick(["tree", "forest-edges", "forest-trees", "remove"] as const);
       const n = rng.int(10, 80);
       if (kind === "tree") {
-        const item = number(`A tree has ${n} vertices. How many edges has it?`, n - 1, {
-          check: `${n} - 1`,
-          explanation: `Every tree has one edge fewer than vertices: ${n} − 1 = ${n - 1}.`,
+        // A tree of 57 vertices is written out among the questions.
+        const t = n === 57 ? 58 : n;
+        const item = number(`A tree has ${t} vertices. How many edges has it?`, t - 1, {
+          check: `${t} - 1`,
+          explanation: `Every tree has one edge fewer than vertices: ${t} − 1 = ${t - 1}.`,
           hints: ["How do a tree's edges compare with its vertices?", "Try a tree with 2 vertices, and one with 3."],
         });
-        return { ...item, wrong: mistakes(String(n - 1), [String(n), String(n + 1), String(n - 2)]) };
+        return { ...item, wrong: mistakes(String(t - 1), [String(t), String(t + 1), String(t - 2)]) };
       }
       let c = rng.int(2, 7);
       if (kind === "forest-edges") {
+        // The lesson's Try it asks about 20 vertices in 3 trees.
+        if (n === 20 && c === 3) c = 4;
         const item = number(`A forest has ${n} vertices and is made of ${c} trees. How many edges has it?`, n - c, {
           check: `${n} - ${c}`,
           explanation: `Each tree has one edge fewer than its vertices, so the forest has ${c} fewer: ${n} − ${c} = ${n - c}.`,
@@ -214,7 +220,9 @@ const templates: Generator[] = [
         });
         return { ...item, wrong: mistakes(String(c), [String(c + 1), String(c - 1), String(n - c)]) };
       }
-      const m = n - 1 + rng.int(1, 30);
+      const extra = rng.int(1, 30);
+      // 12 vertices and 20 edges is written out among the questions.
+      const m = n - 1 + (n === 12 && extra === 9 ? 10 : extra);
       const item = number(
         `A connected graph has ${n} vertices and ${m} edges. How many of its edges must be removed to leave a spanning tree?`,
         m - n + 1,
@@ -268,7 +276,8 @@ const templates: Generator[] = [
       const kind = rng.pick(["cycle", "shared", "bridge"] as const);
       const p = rng.int(3, 7);
       const drawn = rng.int(3, 6);
-      const q = kind === "shared" && p === 4 && drawn === 5 ? 6 : drawn;
+      // Cycles of 4 and 5 sharing a vertex are written out among the questions.
+      const q = kind === "shared" && p + drawn === 9 && p * drawn === 20 ? 6 : drawn;
       const cycle = (start: number, size: number, through: number) =>
         Array.from({ length: size }, (_, i) => {
           const at = (s: number) => (s === 0 ? through : start + s - 1);
@@ -316,7 +325,7 @@ const templates: Generator[] = [
     make(rng) {
       const n = rng.int(4, 8);
       const kind = rng.pick(["largest", "fewest"] as const);
-      const drawn = rng.int(2, n - 1);
+      const drawn = kind === "fewest" ? rng.int(3, n - 1) : rng.int(2, n - 1);
       const x = kind === "largest" && n === 7 && drawn === 3 ? 4 : drawn;
       const codes = `${TOOLS}.product(range(${n}), repeat=${n - 2})`;
       // In a Prüfer code of a tree on n vertices, each vertex appears its degree less one times, so leaves are missing.
@@ -333,14 +342,18 @@ const templates: Generator[] = [
             ],
           },
         );
-      return number(`A tree has ${n} vertices, one of them of degree ${x}. What is the fewest leaves it can have?`, x, {
-        check: `min(sum(1 for v in range(${n}) if v not in seq) for seq in ${codes} if any(seq.count(v) + 1 == ${x} for v in range(${n})))`,
-        explanation: `Each of the ${x} edges at that vertex starts a branch, and each branch ends at a leaf of its own, so there are at least ${x}. A vertex with ${x} paths hanging from it has exactly ${x}.`,
-        hints: [
-          "Follow each edge at that vertex away from it: where does it end?",
-          "Can two of those branches end at the same leaf?",
-        ],
-      });
+      return number(
+        `A tree has ${n} vertices, and some vertex has degree ${x}. What is the fewest leaves it can have?`,
+        x,
+        {
+          check: `min(sum(1 for v in range(${n}) if v not in seq) for seq in ${codes} if any(seq.count(v) + 1 == ${x} for v in range(${n})))`,
+          explanation: `Each of the ${x} edges at that vertex starts a branch, and each branch ends at a leaf of its own, so there are at least ${x}. A vertex with ${x} paths hanging from it has exactly ${x}.`,
+          hints: [
+            "Follow each edge at that vertex away from it: where does it end?",
+            "Can two of those branches end at the same leaf?",
+          ],
+        },
+      );
     },
   }),
 ];

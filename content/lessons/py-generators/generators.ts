@@ -159,7 +159,7 @@ const templates: Generator[] = [
         {
           name: "Cycle",
           params: "items, rounds",
-          ask: "an iterator that goes through the list `items` from start to end, `rounds` times over",
+          ask: "an iterator that goes through the list `items` from start to end, `rounds` times over; `items` may be empty",
           use: `print(list(Cycle(${listText(items)}, ${rounds})))`,
           printed: listText(Array.from({ length: rounds }, () => items).flat()),
           init: "self.items = items\n        self.position = 0\n        self.total = len(items) * rounds",
@@ -170,7 +170,7 @@ const templates: Generator[] = [
         {
           name: "Collatz",
           params: "n",
-          ask: "an iterator that gives `n`, then half of it if it is even or three times it plus one if it is odd, and so on, ending with the first 1",
+          ask: "an iterator that gives `n`, then half of it, as a whole number, if it is even, or three times it plus one if it is odd, and so on, ending with the first 1",
           use: `print(list(Collatz(${start})))`,
           printed: listText(collatz),
           init: "self.n = n\n        self.done = False",

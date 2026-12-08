@@ -66,7 +66,7 @@ export const questions = [
     seconds: 45,
     slot: "gr-paths",
     prompt:
-      "A graph has vertices 1 to 8 and edges $12$, $23$, $45$, $67$, $78$ and $86$. How many connected components has it?",
+      "A graph has vertices 1 to 8 and edges 1–2, 2–3, 4–5, 6–7, 7–8 and 8–6. How many connected components has it?",
     question: { kind: "number" },
     key: { kind: "number", value: 3 },
     wrong: ["2", "6", "4"],

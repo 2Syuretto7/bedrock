@@ -175,6 +175,7 @@ const MATHEMATICS: Module[] = modules(
   ],
   { 1: "parallel", 2: "spiral", 5: "spiral" },
 );
+MATHEMATICS[0].status = "published";
 MATHEMATICS[0].lessons = ["dm-sets", "dm-functions", "dm-induction", "dm-congruences", "dm-graphs"];
 MATHEMATICS[0].summary =
   "Sets and their operations, functions between sets and relations on one, proof by induction and strong induction, Bézout's identity and congruences, and graphs and trees.";
@@ -203,6 +204,7 @@ const SOFTWARE: Module[] = modules(
   ],
   { 1: "parallel" },
 );
+SOFTWARE[0].status = "published";
 SOFTWARE[0].lessons = ["py-sets", "py-first-class", "py-closures", "py-classes", "py-generators"];
 SOFTWARE[0].summary =
   "Sets and the hashing behind them, functions as values with key=, *args and **kwargs, closures and decorators, classes with their special methods and dataclasses, and iterators and generators.";
@@ -243,6 +245,7 @@ export const TRACKS: Track[] = [
       {
         id: "software",
         title: "Software engineering",
+        short: "Software",
         modules: SOFTWARE,
       },
     ],

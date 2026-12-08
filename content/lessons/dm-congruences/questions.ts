@@ -299,7 +299,7 @@ export const questions = [
     mode: "reasoning",
     difficulty: 1,
     seconds: 150,
-    slot: "cg-arith",
+    slot: "cg-inverse",
     prompt:
       "What is the smallest positive $x$ with $x \\equiv 2 \\pmod{3}$, $x \\equiv 3 \\pmod{5}$ and $x \\equiv 2 \\pmod{7}$?",
     question: { kind: "number" },

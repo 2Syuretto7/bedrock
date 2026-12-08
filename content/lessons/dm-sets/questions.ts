@@ -176,7 +176,7 @@ export const questions = [
             "Any x in A ∩ B is in A. Any x in A is in B, as A ⊆ B, so it is in A ∩ B.",
             "So A ∩ B = A, which is what was to be shown.",
           ].join("\n"),
-          scores: { cases: 0, definitions: 2, justified: 2, conclusion: 0 },
+          scores: { cases: 1, definitions: 2, justified: 2, conclusion: 0 },
           failsAt: 3,
           failure: "missing-case",
         },
@@ -345,7 +345,7 @@ export const questions = [
         {
           criterion: "justified",
           guide:
-            "Justifies the step from not (x ∈ B or x ∈ C) to x ∉ B and x ∉ C, by De Morgan's law, and each step back again.",
+            "Justifies the step from not (x ∈ B or x ∈ C) to x ∉ B and x ∉ C, by De Morgan's law or by the meaning of x ∉ B ∪ C, and each step back again.",
           concepts: ["logic.equivalence"],
         },
         {

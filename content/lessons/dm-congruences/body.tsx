@@ -162,7 +162,8 @@ export default function Body() {
         <p>
           Division does not carry over. <Tex>{"2 \\cdot 3 \\equiv 2 \\cdot 8 \\pmod{10}"}</Tex>, as 6 and 16 leave the
           same remainder, but <Tex>{"3 \\not\\equiv 8 \\pmod{10}"}</Tex>. Cancelling a factor <Tex>{"c"}</Tex> from both
-          sides is safe only when <Tex>{"\\gcd(c, n) = 1"}</Tex>, by Euclid&rsquo;s lemma.
+          sides is safe when <Tex>{"\\gcd(c, n) = 1"}</Tex>, by Euclid&rsquo;s lemma; otherwise it can fail, as it does
+          here.
         </p>
       </Gap>
       <Slot id="cg-arith" />
@@ -191,8 +192,8 @@ export default function Body() {
         <p>
           Let <Tex>{"d = \\gcd(a, n)"}</Tex>. If <Tex>{"d = 1"}</Tex>, there is exactly one solution modulo{" "}
           <Tex>{"n"}</Tex>: <Tex>{"x \\equiv a^{-1}b"}</Tex>. If <Tex>{"d"}</Tex> does not divide <Tex>{"b"}</Tex>,
-          there is none, as <Tex>{"ax - b"}</Tex> would be a combination of <Tex>{"a"}</Tex> and <Tex>{"n"}</Tex> less{" "}
-          <Tex>{"b"}</Tex>, a multiple of <Tex>{"d"}</Tex> less a number that is not. If <Tex>{"d"}</Tex> divides{" "}
+          there is none: if <Tex>{"ax - b = ny"}</Tex>, then <Tex>{"b = ax - ny"}</Tex> is a combination of{" "}
+          <Tex>{"a"}</Tex> and <Tex>{"n"}</Tex>, so a multiple of <Tex>{"d"}</Tex>. If <Tex>{"d"}</Tex> divides{" "}
           <Tex>{"b"}</Tex>, divide all three by <Tex>{"d"}</Tex>, solve the coprime congruence modulo <Tex>{"n/d"}</Tex>
           , and there are <Tex>{"d"}</Tex> solutions modulo <Tex>{"n"}</Tex>. For <Tex>{"4x \\equiv 6 \\pmod{10}"}</Tex>
           : <Tex>{"2x \\equiv 3 \\pmod{5}"}</Tex>, the inverse of 2 modulo 5 is 3, so{" "}

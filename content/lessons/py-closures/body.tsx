@@ -19,8 +19,8 @@ export default function Body() {
       <Definition term="Closure">
         <p>
           A closure is a function defined inside another function that uses names from the outer one. When the outer
-          function returns the inner one, the inner one keeps the outer names and the values they had. Each call of the
-          outer function makes a fresh inner function, with fresh names of its own.
+          function returns the inner one, the inner one keeps the outer names themselves, and reads whatever values they
+          hold when it runs. Each call of the outer function makes a fresh inner function, with fresh names of its own.
         </p>
       </Definition>
       <Example name="A factor remembered">
@@ -85,7 +85,7 @@ print(add(3))`}</CodeBlock>
       <Check>
         <p>
           After <Code>fs = [make_multiplier(k) for k in range(1, 4)]</Code>, what is <Code>[f(10) for f in fs]</Code>?
-          Does the loop trap above catch it?
+          Does it fall into the loop trap above?
         </p>
         <Answer>
           <p>

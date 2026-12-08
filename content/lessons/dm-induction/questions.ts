@@ -243,7 +243,7 @@ export const questions = [
     seconds: 40,
     slot: "si-strong",
     prompt:
-      "A strong induction proves a claim about $a_n = a_{n-1} + a_{n-2} + a_{n-3}$ for every $n \\ge 0$, using the claim for $n - 1$, $n - 2$ and $n - 3$ in its step. How many base cases does it need?",
+      "A sequence has $a_n = a_{n-1} + a_{n-2} + a_{n-3}$ for $n \\ge 3$. A strong induction proves a claim about $a_n$ for every $n \\ge 0$, using the claim for $n - 1$, $n - 2$ and $n - 3$ in its step. How many base cases does it need?",
     question: { kind: "number" },
     key: { kind: "number", value: 3 },
     wrong: ["1", "2", "4"],
@@ -295,7 +295,7 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 11 },
     explanation:
-      "12 = 3 + 3 + 3 + 3, 13 = 3 + 3 + 7 and 14 = 7 + 7, three in a row, and adding 3s reaches every amount after. 11 cannot be made: 11, 8, 5 and 2 are not multiples of 7, and 4 is not either. So 11.",
+      "12 = 3 + 3 + 3 + 3, 13 = 3 + 3 + 7 and 14 = 7 + 7, three in a row, and adding 3s reaches every amount after. 11 cannot be made: taking 3s from 11 leaves 11, 8, 5 and 2, none of them a multiple of 7. So 11.",
     hints: [
       "Find three amounts in a row that can be made: then adding 3s reaches all after.",
       "Check the amount just below them.",

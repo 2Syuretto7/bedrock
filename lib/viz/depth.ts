@@ -8,8 +8,11 @@
 // ---------------------------------------------------------------------------
 // A set's slots
 
-/** The slots of the picture: a new set's table in Python has 8. */
-export const SLOTS = 8;
+/** A new set's table in Python has 8 slots. */
+export const FIRST_SLOTS = 8;
+
+/** How many slots after the first Python tries in a row, when the table has room (setobject.c). */
+const LINEAR_PROBES = 9;
 
 /** A value the learner can add or look for, as code, with its hash and the number it equals. */
 export type SetValue = {
@@ -39,7 +42,7 @@ export const SET_VALUES: readonly SetValue[] = [
 ];
 
 /** The set the visual starts from, in the order its values were added. */
-export const SET_START = ["3", "11", "6", "42"] as const;
+export const SET_START = ["3", "6", "42"] as const;
 
 export const setValue = (code: string): SetValue => {
   const value = SET_VALUES.find((v) => v.code === code);
@@ -47,13 +50,91 @@ export const setValue = (code: string): SetValue => {
   return value;
 };
 
-/** The slot a hash starts from: hash % 8, which Python keeps from 0 to 7 even for a negative hash. */
-export const slotOf = (hash: number) => ((hash % SLOTS) + SLOTS) % SLOTS;
+/** The slot a hash starts from in a table of `size` slots: hash % size, which Python keeps from 0 up even for a negative hash. */
+export const slotOf = (hash: number, size: number) => ((hash % size) + size) % size;
 
 /** What Python 3.14 says when a list is added to a set or looked for in one. */
 export const UNHASHABLE = "TypeError: cannot use 'list' as a set element (unhashable type: 'list')";
 
-export type SetAdd = { members: string[]; added: boolean; error: string | null };
+/** A set's table: each slot holds a member, as code, or nothing. */
+export type SetTable = { size: number; slots: (string | null)[] };
+
+/**
+ * The slots Python looks at for a hash, in order, as setobject.c does: the
+ * slot hash % size, then, when the table has room after it, the next nine,
+ * and then a slot worked out from the one before and more of the hash.
+ */
+function* probes(hash: number, size: number): Generator<number> {
+  const mask = size - 1;
+  let perturb = BigInt.asUintN(64, BigInt(hash));
+  let i = slotOf(hash, size);
+  for (;;) {
+    const linear = i + LINEAR_PROBES <= mask ? LINEAR_PROBES : 0;
+    for (let j = 0; j <= linear; j++) yield i + j;
+    perturb >>= BigInt(5);
+    i = Number((BigInt(i * 5 + 1) + perturb) & BigInt(mask));
+  }
+}
+
+/** The slots a value's search looks at, ending at an empty slot or at a member equal to it. */
+function search(table: SetTable, code: string): { path: number[]; found: boolean } {
+  const value = setValue(code);
+  const path: number[] = [];
+  for (const i of probes(value.hash as number, table.size)) {
+    path.push(i);
+    const there = table.slots[i];
+    if (there === null) return { path, found: false };
+    if (setValue(there).equals === value.equals) return { path, found: true };
+  }
+  throw new Error("A search always ends.");
+}
+
+const emptyTable = (size: number): SetTable => ({ size, slots: Array.from({ length: size }, () => null) });
+
+/**
+ * Puts a new member in the first empty slot of its search. Once the table is
+ * three fifths full, Python builds a bigger one, the smallest power of 2 above
+ * four times the members, and puts every member in again, slot by slot.
+ */
+function insert(table: SetTable, code: string): { table: SetTable; landed: number; grew: boolean } {
+  const { path } = search(table, code);
+  const landed = path[path.length - 1];
+  const slots = [...table.slots];
+  slots[landed] = code;
+  const used = slots.filter((s) => s !== null).length;
+  if (used * 5 < (table.size - 1) * 3) return { table: { size: table.size, slots }, landed, grew: false };
+  let size = FIRST_SLOTS;
+  while (size <= used * 4) size *= 2;
+  let grown = emptyTable(size);
+  for (const member of slots) if (member !== null) grown = place(grown, member);
+  return { table: grown, landed, grew: true };
+}
+
+function place(table: SetTable, code: string): SetTable {
+  const { path } = search(table, code);
+  const slots = [...table.slots];
+  slots[path[path.length - 1]] = code;
+  return { size: table.size, slots };
+}
+
+/** The table of a set whose members were added in the given order. */
+export function setTable(members: readonly string[]): SetTable {
+  let table = emptyTable(FIRST_SLOTS);
+  for (const m of members) table = insert(table, m).table;
+  return table;
+}
+
+export type SetAdd = {
+  members: string[];
+  added: boolean;
+  error: string | null;
+  /** The slots the value's search looked at in the table as it was, the last the one it went in or its equal's. */
+  path: number[];
+  /** The table's size before, when adding the value made Python build a bigger one. */
+  grewFrom: number | null;
+  /** The table afterwards. */
+  table: SetTable;
+};
 
 /**
  * s.add(value) on a set whose members are given in the order they were
@@ -62,23 +143,19 @@ export type SetAdd = { members: string[]; added: boolean; error: string | null }
  */
 export function setAdd(members: readonly string[], code: string): SetAdd {
   const value = setValue(code);
-  if (value.hash === null) return { members: [...members], added: false, error: UNHASHABLE };
-  const there = members.some((m) => setValue(m).equals === value.equals);
-  return { members: there ? [...members] : [...members, code], added: !there, error: null };
-}
-
-/** The members in each of the eight slots, each slot in the order its values were added. */
-export function setSlots(members: readonly string[]): string[][] {
-  const slots: string[][] = Array.from({ length: SLOTS }, () => []);
-  for (const m of members) slots[slotOf(setValue(m).hash as number)].push(m);
-  return slots;
+  const before = setTable(members);
+  if (value.hash === null)
+    return { members: [...members], added: false, error: UNHASHABLE, path: [], grewFrom: null, table: before };
+  const { path, found } = search(before, code);
+  if (found) return { members: [...members], added: false, error: null, path, grewFrom: null, table: before };
+  const { table, grew } = insert(before, code);
+  return { members: [...members, code], added: true, error: null, path, grewFrom: grew ? before.size : null, table };
 }
 
 export type SetLookUp = {
-  slot: number | null;
+  /** The slots the search looked at, in order. */
+  path: number[];
   found: boolean;
-  /** How many values in its slot the set looks at, in the picture. */
-  checked: number;
   /** How many items `value in xs` compares with ==, for a list of the same members in the same order. */
   listComparisons: number;
   error: string | null;
@@ -89,12 +166,14 @@ export function setLookUp(members: readonly string[], code: string): SetLookUp {
   const value = setValue(code);
   const at = members.findIndex((m) => setValue(m).equals === value.equals);
   const listComparisons = at === -1 ? members.length : at + 1;
-  if (value.hash === null) return { slot: null, found: false, checked: 0, listComparisons, error: UNHASHABLE };
-  const slot = slotOf(value.hash);
-  const inSlot = setSlots(members)[slot];
-  const where = inSlot.findIndex((m) => setValue(m).equals === value.equals);
-  return { slot, found: where !== -1, checked: where === -1 ? inSlot.length : where + 1, listComparisons, error: null };
+  if (value.hash === null) return { path: [], found: false, listComparisons, error: UNHASHABLE };
+  const { path, found } = search(setTable(members), code);
+  return { path, found, listComparisons, error: null };
 }
+
+/** The members in the order Python's loop over the set gives them: slot by slot. */
+export const setOrder = (members: readonly string[]): string[] =>
+  setTable(members).slots.filter((s): s is string => s !== null);
 
 // ---------------------------------------------------------------------------
 // Sorting by a key

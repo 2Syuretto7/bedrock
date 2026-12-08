@@ -71,22 +71,22 @@ print(sorted(a & b), sorted(b - a), len(a | b))`}</CodeBlock>
         </p>
       </Example>
       <Slot id="se-ops" />
-      <TryIt id="se-try-shared">
+      <TryIt id="se-try-either">
         <p>
-          Run it, then print <Code>sorted(a ^ b)</Code> too. Which words does it give, and how are they made from the
-          other three answers?
+          Run it and compare the two lines it prints. Then change <Code>b</Code> so that the first line prints an empty
+          list.
         </p>
       </TryIt>
       <Check>
         <p>
-          With <Code>{`a = {1, 2, 3}`}</Code> and <Code>{`b = {2, 3}`}</Code>, which of <Code>a &lt;= b</Code>,{" "}
-          <Code>b &lt;= a</Code>, <Code>b &lt; a</Code> and <Code>a &lt; a</Code> are True?
+          With <Code>{`a = {1, 2, 3}`}</Code> and <Code>{`b = {3, 2, 1}`}</Code>, which of <Code>a &lt;= b</Code>,{" "}
+          <Code>a &lt; b</Code>, <Code>a &gt;= b</Code> and <Code>a == b</Code> are True?
         </p>
         <Answer>
           <p>
-            <Code>b &lt;= a</Code> and <Code>b &lt; a</Code>. Every member of <Code>b</Code> is in <Code>a</Code>, and{" "}
-            <Code>a</Code> has 1 besides. <Code>a &lt;= b</Code> is False because 1 is not in <Code>b</Code>, and{" "}
-            <Code>a &lt; a</Code> is False because a set has nothing besides itself.
+            All but <Code>a &lt; b</Code>. The two sets have the same members, and a set has no order, so they are
+            equal; each is a subset of the other, so <Code>a &lt;= b</Code> and <Code>a &gt;= b</Code> are True. But{" "}
+            <Code>a &lt; b</Code> also asks that <Code>b</Code> have a member <Code>a</Code> lacks, and it has none.
           </p>
         </Answer>
       </Check>
@@ -94,18 +94,20 @@ print(sorted(a & b), sorted(b - a), len(a | b))`}</CodeBlock>
       <h2 className="text-h4">Hashing</h2>
       <Definition term="Hash">
         <p>
-          <Code>hash(x)</Code> is a whole number worked out from the value of <Code>x</Code>, the same every time for
-          the same value, and the same for any two values that are equal. A set keeps a table of slots and puts each
-          member in the slot its hash picks; a dictionary does the same with its keys. To ask whether <Code>x</Code> is
-          in the set, Python works out <Code>hash(x)</Code> and looks in that one slot, never at the rest.
+          <Code>hash(x)</Code> is a whole number worked out from the value of <Code>x</Code>, the same throughout one
+          run of the program for the same value, and the same for any two values that are equal. A set keeps a table of
+          slots and puts each member in the slot its hash picks; a dictionary does the same with its keys. To ask
+          whether <Code>x</Code> is in the set, Python works out <Code>hash(x)</Code> and looks in that slot first,
+          then, if another value took it, in a few more that the hash picks, but never at most of the set.
         </p>
       </Definition>
       <Interactive name="The slots of a set">
         <p className="text-body text-ink-secondary">
-          Add values to a set of eight slots, and look values up. For a small whole number the hash is the number
-          itself, except that <Code>hash(-1)</Code> is -2, and the slot is the hash&rsquo;s remainder on division by 8.
-          This picture keeps values that clash together in one slot, where Python moves the second on to another slot,
-          but the slot each value starts from is Python&rsquo;s own. Then try the list.
+          Add values to a set, and look values up. For a small whole number the hash is the number itself, except that{" "}
+          <Code>hash(-1)</Code> is -2, and a new set&rsquo;s table has 8 slots, so a value starts from the hash&rsquo;s
+          remainder on division by 8. Add 11, whose slot 3 already holds, to see Python move it on; add a second value
+          to see the table grow to 32 slots once it is three fifths full. Every slot is the one Python uses. Then try
+          the list.
         </p>
         <SetBuckets />
       </Interactive>
@@ -116,7 +118,8 @@ print(sorted(a & b), sorted(b - a), len(a | b))`}</CodeBlock>
           hashable. Lists, dictionaries and sets can change where they stand, so they are not: <Code>{`{[1, 2]}`}</Code>{" "}
           stops with TypeError: cannot use &lsquo;list&rsquo; as a set element (unhashable type: &lsquo;list&rsquo;),
           and a list as a dictionary key says the same of a dict key. To key a dictionary by a pair, use a tuple:{" "}
-          <Code>grid[(0, 1)]</Code>, which can be written <Code>grid[0, 1]</Code>.
+          <Code>grid[(0, 1)]</Code>, which can be written <Code>grid[0, 1]</Code>. And <Code>frozenset(xs)</Code> is a
+          set that can never change, so it is hashable: a frozenset can be a key, or a member of another set.
         </p>
       </Principle>
       <Gap>
@@ -131,8 +134,8 @@ print(sorted(a & b), sorted(b - a), len(a | b))`}</CodeBlock>
         <p>
           <Code>x in xs</Code> for a list compares <Code>x</Code> with each item from the start until one is equal, so
           it may compare with every item: a million for a list of a million. <Code>x in s</Code> for a set goes to one
-          slot, so it takes about as long for a million members as for ten. A loop that asks <Code>in</Code> once for
-          each of a million items is a million times quicker with a set.
+          slot, or a few, so it takes about as long for a million members as for ten. For a million members, a set
+          answers <Code>in</Code> tens of thousands of times quicker than a list, or more.
         </p>
       </Principle>
       <Example name="The first repeat">
@@ -144,9 +147,9 @@ print(sorted(a & b), sorted(b - a), len(a | b))`}</CodeBlock>
         seen.add(x)
     return None`}</CodeBlock>
         <p>
-          <Code>seen</Code> holds every value met so far, and each <Code>in</Code> looks in one slot. With a list for{" "}
-          <Code>seen</Code> the function gives the same answers, but each <Code>in</Code> compares with everything met
-          so far.
+          <Code>seen</Code> holds every value met so far, and each <Code>in</Code> looks in a slot or two. With a list
+          for <Code>seen</Code> the function gives the same answers, but each <Code>in</Code> compares with everything
+          met so far.
         </p>
       </Example>
       <Slot id="hs-lookup" />

@@ -21,7 +21,7 @@ export default function Body() {
           The name of a function without brackets, such as <Code>len</Code>, is the function itself; with brackets,{" "}
           <Code>len(&quot;abc&quot;)</Code>, it is a call, and stands for what the call returns. So <Code>f = len</Code>{" "}
           makes <Code>f</Code> a second name for <Code>len</Code>, and <Code>f(&quot;abc&quot;)</Code> is 3. A function
-          can be an argument, as in <Code>apply(len, &quot;abc&quot;)</Code>, and a return value.
+          can be an argument, as <Code>len</Code> is in <Code>sorted(words, key=len)</Code>, and a return value.
         </p>
       </Definition>
       <Example name="Applying a function twice">
@@ -79,18 +79,20 @@ print(twice(halve, 20), twice(str.upper, "ok"))`}</CodeBlock>
       <TryIt id="fc-try-sort">
         <p>
           Run it. Two runs have the same loss: which comes first in the sorted list, and which does <Code>min</Code>{" "}
-          give? Then sort the runs by name, longest name first.
+          give? Then sort the runs by the length of their names, longest first.
         </p>
       </TryIt>
       <Check>
         <p>
-          What does <Code>{`sorted([3, -1, 2, -5], key=abs)`}</Code> give, and what does{" "}
-          <Code>{`max([3, -1, 2, -5], key=abs)`}</Code> give?
+          What does <Code>{`sorted(["v10", "v9", "v100"])`}</Code> give, and what does{" "}
+          <Code>{`sorted(["v10", "v9", "v100"], key=lambda s: int(s[1:]))`}</Code> give?
         </p>
         <Answer>
           <p>
-            <Code>[-1, 2, 3, -5]</Code> and <Code>-5</Code>. The keys are 3, 1, 2 and 5; the items are put in the order
-            of their keys, but it is the items, signs and all, that come back.
+            <Code>{`['v10', 'v100', 'v9']`}</Code> and <Code>{`['v9', 'v10', 'v100']`}</Code>. Strings are compared a
+            character at a time, so &quot;v1&quot; comes before &quot;v9&quot;, and &quot;v10&quot; before
+            &quot;v100&quot;, which it begins. The key turns each name into the number after its v, and the names are
+            put in the order of those numbers, but it is the names that come back.
           </p>
         </Answer>
       </Check>
@@ -138,13 +140,13 @@ print(total(), total(4, 5, 6), total(1, 2, start=10))`}</CodeBlock>
       <Slot id="sa-unpack" />
       <Check>
         <p>
-          With <Code>def f(a, b=2, *rest, **opts): return len(rest) + len(opts)</Code>, what is{" "}
-          <Code>f(1, 2, 3, 4, x=5)</Code>?
+          With <Code>def total(*xs, start=0): return start + sum(xs)</Code>, what do <Code>total(1, 2, 3)</Code> and{" "}
+          <Code>total(1, 2, start=10)</Code> give, and how could a call give <Code>start</Code> without its name?
         </p>
         <Answer>
           <p>
-            3. <Code>a</Code> takes 1 and <Code>b</Code> takes 2; the positional arguments left, 3 and 4, go into{" "}
-            <Code>rest</Code>, and <Code>x=5</Code> goes into <Code>opts</Code>. So 2 + 1.
+            6 and 13. It could not: <Code>*xs</Code> gathers every positional argument, so a parameter after it can only
+            be given by name. <Code>total(1, 2, 10)</Code> gives 13 too, but only because 10 joins <Code>xs</Code>.
           </p>
         </Answer>
       </Check>

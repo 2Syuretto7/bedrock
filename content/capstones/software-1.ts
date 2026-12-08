@@ -156,7 +156,7 @@ def twins(docs):
         "Define two functions that make functions.",
         "`compose(*functions)` takes any number of functions of one argument and returns one function of one argument that applies them from right to left: `compose(f, g, h)(x)` is `f(g(h(x)))`. With no functions, it returns its argument unchanged.",
         "`memo(f)` is a decorator. The function it returns gives the same answers as `f`, but keeps each answer in a cache of its own and answers a call it has seen before from the cache, without calling `f`. Two calls are the same when they have the same positional arguments and the same keyword arguments, in any order. A call with an argument that cannot be hashed, such as a list, calls `f` every time and is counted as neither a hit nor a miss.",
-        "The function `memo` returns has three attributes: `hits`, how many calls the cache answered; `misses`, how many called `f` and kept its answer; and `clear()`, which empties the cache and sets both counts back to 0. It keeps `f`'s name and docstring, as `functools.wraps` does.",
+        "The function `memo` returns has three attributes: `hits`, how many calls the cache answered; `misses`, how many called `f` and kept its answer; and `clear`, a function that empties the cache and sets both counts back to 0 when called as `clear()`. A function is an object, so `wrapper.hits = 0` gives the function `wrapper` an attribute, which its body can change with `wrapper.hits += 1`. It keeps `f`'s name and docstring, as `functools.wraps` does.",
       ].join("\n\n"),
       answer: {
         kind: "code",
@@ -298,7 +298,7 @@ def memo(f):
       title: "A booking",
       prompt: [
         "A booking holds a room for part of one day. Define a class `Booking`, made as `Booking(start, end)` from two whole numbers of minutes after midnight, which it keeps as the attributes `start` and `end`. It raises ValueError unless `0 <= start < end <= 1440`. Give it special methods so that it behaves like a built-in value:",
-        "- `repr(b)` is `Booking(540, 630)`, and `str(b)` is its clock times, `09:00-10:30`, with two digits each for the hours and the minutes.\n- `len(b)` is its length in minutes, and `m in b` asks whether minute `m` is booked: from `start` up to, but not including, `end`.\n- Two bookings are equal when they have the same start and the same end, and a booking is never equal to anything that is not a booking. Equal bookings have the same hash, so bookings can go in a set and be the keys of a dictionary.\n- `a < b` orders bookings by their start, and then by their end, so that a list of them can be sorted.\n- `a & b` is their overlap, as a new booking, or None when they do not overlap. Two bookings that only touch, one ending as the other starts, do not overlap.",
+        "- `repr(b)` is `Booking(540, 630)`, and `str(b)` is its clock times, `09:00-10:30`, with two digits each for the hours and the minutes.\n- `len(b)` is its length in minutes, and `m in b`, which calls the special method `__contains__(self, m)`, asks whether minute `m` is booked: from `start` up to, but not including, `end`.\n- Two bookings are equal when they have the same start and the same end, and a booking is never equal to anything that is not a booking. Equal bookings have the same hash, so bookings can go in a set and be the keys of a dictionary.\n- `a < b` orders bookings by their start, and then by their end, so that a list of them can be sorted.\n- `a & b`, which calls the special method `__and__(self, other)`, is their overlap, as a new booking, or None when they do not overlap. Two bookings that only touch, one ending as the other starts, do not overlap.",
         "Then define `clashes(bookings)`. For every two bookings at different places in the list that overlap, it finds their overlap, and it returns these overlaps sorted, each different one once.",
       ].join("\n\n"),
       answer: {
@@ -442,7 +442,7 @@ def runs(records):
 
 class Peekable:
     def __init__(self, iterable):
-        self.items = list(iterable)
+        self.items = iter(iterable)
 
     def peek(self):
         return None

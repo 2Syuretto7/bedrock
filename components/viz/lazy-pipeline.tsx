@@ -32,7 +32,7 @@ export function LazyPipeline() {
       <p aria-live="polite" className="text-small text-ink-secondary">
         {pulls === 0
           ? "Calling a generator function runs none of its body, so making the pipeline prints nothing."
-          : `${pulls} ${pulls === 1 ? "value has" : "values have"} come out, and numbers has been asked for ${asked}. Each stage works only when the stage after it asks, so numbers, which would count for ever, never runs ahead${
+          : `${pulls} ${pulls === 1 ? "value has" : "values have"} come out, and numbers has been asked for a value ${asked} ${asked === 1 ? "time" : "times"}. Each stage works only when the stage after it asks, so numbers, which would count for ever, never runs ahead${
               filter === "keep all" ? "." : `, and keep asks again each time it drops a square.`
             }`}
       </p>

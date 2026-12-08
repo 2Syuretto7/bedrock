@@ -81,7 +81,7 @@ print(tick())
 `,
     },
     key: { kind: "word", expected: "UnboundLocalError" },
-    wrong: ["NameError", "TypeError", "SyntaxError"],
+    wrong: ["AttributeError", "TypeError", "SyntaxError"],
     explanation:
       "count += 1 assigns to count, which makes count a local name of tick, and it has no value yet when 1 is added: UnboundLocalError. nonlocal count would make it the outer count.",
     hints: ["Assigning to a name in a function makes it local there.", "Which line would fix it?"],
@@ -190,7 +190,7 @@ n = acct(15)
     difficulty: 1,
     slot: "cz-write",
     prompt:
-      "Define `make_averager()` that returns a function `add(x)`. Each call of `add` takes a number and returns the mean of all the numbers given to that function so far. Then make one averager, give it 4 and then 8, printing what each call returns.",
+      "Define `make_averager()` that returns a function `add(x)`. Each call of `add` takes a number and returns the mean of all the numbers given to that function so far. Then make one averager, give it 4 and then 8, and print what each call returns, each on a line of its own.",
     question: {
       kind: "code",
       fileName: "averager.py",

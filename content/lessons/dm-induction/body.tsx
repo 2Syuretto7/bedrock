@@ -76,9 +76,10 @@ export default function Body() {
         <p>
           <Tex>{"2^n > n^2"}</Tex> for every <Tex>{"n \\ge 5"}</Tex>. Base: <Tex>{"2^5 = 32 > 25"}</Tex>. Step: suppose{" "}
           <Tex>{"2^n > n^2"}</Tex> with <Tex>{"n \\ge 5"}</Tex>. Then{" "}
-          <Tex>{"2^{n+1} = 2 \\cdot 2^n > 2n^2 = n^2 + n^2"}</Tex>, and <Tex>{"n^2 \\ge 5n > 2n + 1"}</Tex> since{" "}
-          <Tex>{"n \\ge 5"}</Tex>, so <Tex>{"2^{n+1} > n^2 + 2n + 1 = (n + 1)^2"}</Tex>. An inequality step often needs
-          the condition <Tex>{"n \\ge b"}</Tex> on the way, which is why the base case is where it is.
+          <Tex>{"2^{n+1} = 2 \\cdot 2^n > 2n^2 = n^2 + n^2"}</Tex>, and <Tex>{"n^2 \\ge 3n > 2n + 1"}</Tex> once{" "}
+          <Tex>{"n \\ge 3"}</Tex>, so <Tex>{"2^{n+1} > n^2 + 2n + 1 = (n + 1)^2"}</Tex>. The step works from{" "}
+          <Tex>{"n = 3"}</Tex>, but the claim is false at 3 and at 4, where <Tex>{"2^4 = 16 = 4^2"}</Tex>. The base case
+          must be a case that is true and from which the step works: here 5.
         </p>
       </Example>
       <Slot id="in-ineq" />

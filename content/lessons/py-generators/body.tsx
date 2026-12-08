@@ -69,7 +69,8 @@ print(list(Countdown(3)))`}</CodeBlock>
           return iterators, which work out each item only when it is asked for. <Code>map(f, xs)</Code> calls{" "}
           <Code>f</Code> on nothing until something takes its items, and <Code>zip</Code> of two million-line files
           holds one pair at a time. <Code>range</Code> is lazy too, but it is not an iterator: like a list, it hands a
-          fresh iterator to every loop. So is a file: looping over an open file reads it a line at a time.
+          fresh iterator to every loop. A file is lazy too, and is its own iterator: looping over an open file reads it
+          a line at a time, and a second loop gets nothing.
         </p>
       </Principle>
       <Gap>
@@ -78,7 +79,8 @@ print(list(Countdown(3)))`}</CodeBlock>
           <Code>pairs = zip(&quot;ab&quot;, [1, 2])</Code> then <Code>list(pairs)</Code> twice gives{" "}
           <Code>[(&apos;a&apos;, 1), (&apos;b&apos;, 2)]</Code> and then <Code>[]</Code>. Even <Code>x in pairs</Code>{" "}
           reads it as far as it has to. When the items are needed twice, keep them in a list:{" "}
-          <Code>pairs = list(zip(…))</Code>.
+          <Code>pairs = list(zip(…))</Code>. And <Code>zip</Code> asks its arguments for an item in order, for each
+          pair, so when a later one runs out, the item already taken from an earlier iterator is lost.
         </p>
       </Gap>
       <Slot id="it-lazy" />
@@ -101,7 +103,7 @@ print(list(Countdown(3)))`}</CodeBlock>
           A function with <Code>yield</Code> in its body is a generator function. Calling it runs none of the body: it
           returns a generator, which is an iterator. Each <Code>next</Code> runs the body from where it last stopped to
           the next <Code>yield</Code>, hands out that value, and pauses there with its local names kept. When the body
-          ends, the generator raises StopIteration.
+          ends, or meets <Code>return</Code>, the generator raises StopIteration.
         </p>
       </Definition>
       <Example name="Countdown, again">
@@ -159,14 +161,15 @@ print(list(countdown(3)))`}</CodeBlock>
       <Slot id="gn-pipeline" />
       <Check>
         <p>
-          A generator function prints <Code>&quot;start&quot;</Code>, then yields 1, then prints{" "}
-          <Code>&quot;middle&quot;</Code>, then yields 2. A program makes one generator from it and calls{" "}
-          <Code>next</Code> on it once. What has been printed?
+          With <Code>def halves(xs): for x in xs: yield 6 / x</Code>, a program runs <Code>g = halves([3, 0])</Code>,
+          then <Code>a = next(g)</Code>, then <Code>b = next(g)</Code>. Which of the three lines stops with
+          ZeroDivisionError?
         </p>
         <Answer>
           <p>
-            Only <Code>start</Code>. The first <Code>next</Code> runs the body as far as the first <Code>yield</Code>{" "}
-            and pauses there; <Code>&quot;middle&quot;</Code> waits for a second <Code>next</Code>.
+            <Code>b = next(g)</Code>. Making <Code>g</Code> runs none of the body, and the first <Code>next</Code> runs
+            it only as far as the first <Code>yield</Code>, giving 2.0. The second <Code>next</Code> carries on to{" "}
+            <Code>6 / 0</Code>.
           </p>
         </Answer>
       </Check>

@@ -415,7 +415,7 @@ n = len(seen)
     difficulty: 1,
     slot: "gn-write",
     prompt:
-      "Write a generator function `chunks(items, size)` that yields lists of `size` items, in order, the last list shorter if the items run out. It should work on any iterable, a generator included, going through it once. Then print `list(chunks(range(7), 3))`.",
+      "Write a generator function `chunks(items, size)` that yields lists of `size` items, in order, the last list shorter if the items run out, and never an empty list. It should work on any iterable, a generator included, going through it once. Then print `list(chunks(range(7), 3))`.",
     question: {
       kind: "code",
       fileName: "chunks.py",

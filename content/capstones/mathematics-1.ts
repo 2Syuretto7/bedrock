@@ -4,7 +4,7 @@ const SETS: WrittenPart = {
   id: "sets-functions",
   title: "Sets and functions",
   prompt:
-    "(i) Prove, by double inclusion, that for any sets $A$, $B$ and $C$, $\\; A \\cap (B \\cup C) = (A \\cap B) \\cup (A \\cap C)$. (ii) Let $f : A \\to B$ and $g : B \\to C$. Prove that if $g \\circ f$ is injective, then $f$ is injective. Then show, with an example, that $g$ need not be injective.",
+    "(i) Prove that for any sets $A$, $B$ and $C$, $\\; A \\cap (B \\cup C) = (A \\cap B) \\cup (A \\cap C)$. (ii) Let $f : A \\to B$ and $g : B \\to C$. Prove that if $g \\circ f$ is injective, then $f$ is injective. Then show, with an example, that $g$ need not be injective.",
   answer: {
     kind: "written",
     genre: "proof",
@@ -18,7 +18,7 @@ const SETS: WrittenPart = {
       {
         criterion: "cases",
         guide:
-          "In (i), covers both x ∈ B and x ∈ C in the first inclusion, and both x ∈ A ∩ B and x ∈ A ∩ C in the second, or treats each or as a split into cases within a chain of equivalences. Score 1 when the cases of only one inclusion are covered.",
+          "In (i), covers both x ∈ B and x ∈ C in the first inclusion, and both x ∈ A ∩ B and x ∈ A ∩ C in the second, or treats each or as a split into cases within a chain of equivalences. Score 1 when the cases of only one inclusion are covered, or when the cases are folded into one line rather than taken one at a time.",
         concepts: ["dm.set-operations"],
       },
       {
@@ -91,7 +91,7 @@ const SETS: WrittenPart = {
         "(ii) Let $f(x) = f(y)$. Then $(g \\circ f)(x) = g(f(x)) = g(f(y)) = (g \\circ f)(y)$, and $g \\circ f$ is injective, so $x = y$. So $f$ is injective.",
         "For $g$: take $f(x) = x$ and $g(x) = x^2$ on the integers. Then $g$ is not injective, as $g(-1) = g(1)$.",
       ].join("\n"),
-      scores: { strategy: 2, cases: 2, definitions: 2, conclusion: 0 },
+      scores: { strategy: 2, cases: 1, definitions: 2, conclusion: 0 },
       failsAt: 4,
       failure: "non-sequitur",
     },
@@ -155,7 +155,7 @@ const INDUCTION: WrittenPart = {
     "So $n = 2^k + m$ is a sum of different powers of 2, and $Q(n)$ holds. By strong induction, $Q(n)$ holds for every $n \\ge 1$.",
   ].join("\n"),
   alternatives: [
-    "(ii) By strong induction on whether $n$ is even or odd: $n = 1 = 2^0$. If $n = 2m$ is even, then $1 \\le m < n$, and doubling each of the different powers of 2 that add to $m$ gives different powers of 2, none of them $2^0$, that add to $n$. If $n = 2m + 1 > 1$ is odd, then $2m$ is even and below $n$, so it is a sum of different powers of 2 none of which is $2^0$, as the even case built it, and adding $2^0$ keeps them different.",
+    "(ii) By strong induction on whether $n$ is even or odd: $n = 1 = 2^0$. If $n = 2m$ is even, then $1 \\le m < n$, and doubling each of the different powers of 2 that add to $m$ gives different powers of 2, none of them $2^0$, that add to $n$. If $n = 2m + 1 > 1$ is odd, then $1 \\le m < n$; doubling the powers that add to $m$ gives different powers of 2, none of them $2^0$, that add to $2m$, and adding $2^0$ gives $n$ with the powers still different.",
   ],
   anchors: [
     {
@@ -221,7 +221,7 @@ const CONGRUENCES: WrittenPart = {
       {
         criterion: "justified",
         guide:
-          "Runs Euclid's algorithm and works back correctly: 41 = 3·12 + 5, 12 = 2·5 + 2, 5 = 2·2 + 1, so 1 = 5·41 − 17·12, giving s = 5, t = −17 and the inverse 24; and finds x ≡ 24·5 = 120 ≡ 38. A slip in the arithmetic that changes an answer scores 0.",
+          "Runs Euclid's algorithm and works back correctly, showing each step as asked: 41 = 3·12 + 5, 12 = 2·5 + 2, 5 = 2·2 + 1, so 1 = 5 − 2·2 = 5·5 − 2·12 = 5·41 − 17·12, giving s = 5, t = −17 and the inverse 24; and finds x ≡ 24·5 = 120 ≡ 38. Score 1 when the answers are right but the working back is not shown. A slip in the arithmetic that changes an answer scores 0.",
         concepts: ["dm.bezout"],
       },
       {
@@ -299,7 +299,7 @@ const CONGRUENCES: WrittenPart = {
         "(iii) $5 \\mid 0$, so it is reflexive. If $5 \\mid a^2 - b^2$ then $5 \\mid b^2 - a^2$, so it is symmetric. Adding $a^2 - b^2$ and $b^2 - c^2$ shows it is transitive.",
         "Now $1^2 = 1$, $4^2 = 16$, $6^2 = 36$ and $9^2 = 81$ all leave 1 on division by 5, and $2^2 = 4$, $3^2 = 9$ and $7^2 = 49$ leave 4, so those are the classes, with the multiples of 5.",
       ].join("\n"),
-      scores: { justified: 2, strategy: 2, definitions: 2, cases: 0, conclusion: 1 },
+      scores: { justified: 1, strategy: 2, definitions: 2, cases: 0, conclusion: 1 },
       failsAt: 4,
       failure: "quantifier-slip",
     },
@@ -308,10 +308,10 @@ const CONGRUENCES: WrittenPart = {
       answer: [
         "(i) Euclid: $41 = 3 \\cdot 12 + 5$, $12 = 2 \\cdot 5 + 2$, $5 = 2 \\cdot 2 + 1$. Working back, $1 = 5 \\cdot 41 + (-17) \\cdot 12$, so $s = 5$, $t = -17$, and the inverse of 12 modulo 41 is $24$.",
         "(ii) $x = 24 \\cdot 5 = 120 \\equiv 38$. Since 12 has an inverse modulo 41, the solution is unique modulo 41, so the solutions are $38 + 41k$.",
-        "(iii) The relation is reflexive ($5 \\mid 0$), symmetric ($5 \\mid d$ gives $5 \\mid -d$) and transitive (5 divides a sum of multiples of 5), so it is an equivalence relation.",
+        "(iii) The relation is reflexive ($5 \\mid 0$), symmetric ($5 \\mid a^2 - b^2$ gives $5 \\mid b^2 - a^2$) and transitive (5 divides $(a^2 - b^2) + (b^2 - c^2)$, a sum of multiples of 5), so it is an equivalence relation.",
         "$a \\equiv r$ gives $a^2 \\equiv r^2 \\pmod{5}$, and $r = 0, \\ldots, 4$ give $0, 1, 4, 4, 1$: the classes are the remainders $\\{0\\}$, $\\{1, 4\\}$ and $\\{2, 3\\}$.",
       ].join("\n"),
-      scores: { justified: 2, strategy: 1, definitions: 2, cases: 2, conclusion: 2 },
+      scores: { justified: 1, strategy: 1, definitions: 2, cases: 2, conclusion: 2 },
       failsAt: null,
     },
   ],
@@ -396,7 +396,7 @@ const GRAPHS: WrittenPart = {
         "(iii) With $L$ leaves there are $6 + L$ vertices, and as many edges, $6 + L$.",
         "The handshake lemma gives $16 + L = 2(6 + L)$, so $L = 4$.",
       ].join("\n"),
-      scores: { strategy: 2, justified: 1, cases: 2, conclusion: 0 },
+      scores: { strategy: 2, justified: 1, cases: 1, conclusion: 0 },
       failsAt: 3,
       failure: "unjustified-step",
     },
@@ -438,12 +438,12 @@ export const mathematics1: CapstoneSpec = {
     "dm.trees",
   ],
   minutes: 100,
-  dek: "Sets that distribute and functions that compose, a sum of products and every number written in binary proved by induction, an inverse found by Euclid's algorithm and squares sorted into classes, and graphs too sparse to be connected and too crowded for every degree to differ.",
+  dek: "Sets that distribute and functions that compose, a sum of products and every number written in binary proved by induction, an inverse found by Euclid's algorithm and squares sorted into classes, and graphs with too few edges to be connected and too few possible degrees for every vertex to have its own.",
   brief: [
     "This mini-capstone closes Mathematics 1. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: prove two sets equal by double inclusion and a fact about composed functions, prove a formula by induction and a statement about every number by strong induction, run the extended Euclidean algorithm and solve a congruence with an inverse, prove a relation is an equivalence relation and find its classes, and prove facts that hold in every graph and every tree.",
     "There are four parts:",
     [
-      "1. **Sets and functions.** A distributive law proved by double inclusion, and what an injective composition says about the functions composed.",
+      "1. **Sets and functions.** A distributive law proved from the definitions, and what an injective composition says about the functions composed.",
       "2. **Two inductions.** A sum of products proved by induction, and every whole number written as a sum of different powers of 2, by strong induction.",
       "3. **An inverse and a relation.** Bézout's identity found by Euclid's algorithm, every solution of a congruence, and an equivalence relation on squares with its classes.",
       "4. **Graphs and trees.** Too few edges to be connected, two vertices that must share a degree, and the leaves of a tree counted by the handshake lemma.",

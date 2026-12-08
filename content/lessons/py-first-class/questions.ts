@@ -156,7 +156,7 @@ print(sorted(rows, key=lambda r: r[1], reverse=True))
     difficulty: 0.5,
     slot: "fc-write",
     prompt:
-      'Define `longest(words, k)` that returns a list of the `k` longest words in `words`, longest first, with words of equal length in the order they came in. Use `sorted` with a key. Then print `longest(["a", "abc", "ab", "xyz", "abcd"], 3)`.',
+      'Define `longest(words, k)` that returns a list of the `k` longest words in `words`, longest first, with words of equal length in the order they came in, without changing `words`. Use `sorted` with a key. Then print `longest(["a", "abc", "ab", "xyz", "abcd"], 3)`.',
     question: {
       kind: "code",
       fileName: "longest.py",

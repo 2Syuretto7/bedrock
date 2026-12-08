@@ -10,7 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
-import { Code, CodeBlock } from "@/components/lesson/code-block";
+import { CodeBlock } from "@/components/lesson/code-block";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { GraphBuilder } from "@/components/viz/lazy";
@@ -29,10 +29,10 @@ export default function Body() {
       <Definition term="Graph">
         <p>
           A graph <Tex>{"G = (V, E)"}</Tex> is a set <Tex>{"V"}</Tex> of vertices and a set <Tex>{"E"}</Tex> of edges,
-          each edge a set <Tex>{"\\{u, v\\}"}</Tex> of two different vertices, written <Tex>{"uv"}</Tex>. Then{" "}
-          <Tex>{"u"}</Tex> and <Tex>{"v"}</Tex> are adjacent, or neighbours. The degree <Tex>{"\\deg(v)"}</Tex> of a
-          vertex is how many edges it is in. The complete graph <Tex>{"K_n"}</Tex> has <Tex>{"n"}</Tex> vertices and
-          every one of the <Tex>{"\\binom{n}{2}"}</Tex> possible edges.
+          each edge a set <Tex>{"\\{u, v\\}"}</Tex> of two different vertices, written <Tex>{"uv"}</Tex>, or 1–2 when
+          the vertices are numbered. Then <Tex>{"u"}</Tex> and <Tex>{"v"}</Tex> are adjacent, or neighbours. The degree{" "}
+          <Tex>{"\\deg(v)"}</Tex> of a vertex is how many edges it is in. The complete graph <Tex>{"K_n"}</Tex> has{" "}
+          <Tex>{"n"}</Tex> vertices and every one of the <Tex>{"\\binom{n}{2}"}</Tex> possible edges.
         </p>
       </Definition>
       <Theorem name="The handshake lemma">

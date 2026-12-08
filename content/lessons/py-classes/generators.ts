@@ -33,7 +33,7 @@ const SAMENESS = [
   {
     python: "self.text[0]",
     other: "other.text[0]",
-    words: "when they start with the same letter",
+    words: "when they start with the same character, a capital and a small letter counting as different",
     key: (w: string) => w[0],
   },
   {
@@ -45,7 +45,7 @@ const SAMENESS = [
   {
     python: '"".join(sorted(self.text))',
     other: '"".join(sorted(other.text))',
-    words: "when they have the same letters, as anagrams do",
+    words: "when they have the same characters, as anagrams do, a capital and a small letter counting as different",
     key: (w: string) => [...w].sort().join(""),
   },
 ] as const;
@@ -429,7 +429,7 @@ const templates: Generator[] = [
         },
         {
           name: "Bag",
-          ask: "a bag of items, kept as a list, so that `len` gives how many items it holds, `+` gives a new Bag with the items of both, and `==` is true when two Bags hold the same items, in any order",
+          ask: "a bag of items, kept as a list, so that `len` gives how many items it holds, `+` gives a new Bag with the items of both, and `==` is true when two Bags hold the same items, each as many times, in any order",
           use: `both = Bag(${listText(firstBag)}) + Bag(${listText(secondBag)})\nprint(len(both), Bag(["x", "y", "x"]) == Bag(["x", "x", "y"]), Bag(["x"]) == Bag(["x", "x"]))`,
           printed: `${firstBag.length + secondBag.length} True False`,
           starter:

@@ -52,20 +52,6 @@ const SUMS = [
       `The squares up to n² add to n(n + 1)(2n + 1)/6, so this is ${n} × ${n + 1} × ${2 * n + 1} / 6.`,
   },
   {
-    lo: 4,
-    hi: 15,
-    tex: (n: number) => `1^3 + 2^3 + 3^3 + \\cdots + ${n}^3`,
-    python: (n: number) => `sum(k ** 3 for k in range(1, ${n + 1}))`,
-    value: (n: number) => ((n * (n + 1)) / 2) ** 2,
-    wrong: (n: number) => [
-      (n * (n + 1)) / 2,
-      ((n * (n + 1)) / 2) ** 2 - n ** 3,
-      ((n * (n + 1)) / 2) ** 2 + (n + 1) ** 3,
-    ],
-    why: (n: number) =>
-      `The cubes up to n³ add to the square of 1 + 2 + ⋯ + n, so this is (${n} × ${n + 1} / 2)² = ${(n * (n + 1)) / 2}².`,
-  },
-  {
     lo: 5,
     hi: 16,
     tex: (k: number) => `1 + 2 + 4 + \\cdots + 2^{${k}}`,
@@ -81,14 +67,16 @@ const BEYOND = (() => {
   const forms: { tex: string; python: string; words: string; holds: (n: number) => boolean }[] = [];
   for (const a of [2, 3, 4])
     for (const k of [2, 3, 4, 5])
-      if (!(a === 3 && k === 3))
+      // 3^n > n^3 is a written question, and 2^n > n^2 the lesson's own example.
+      if (!(a === 3 && k === 3) && !(a === 2 && k === 2))
         forms.push({
           tex: `${a}^n > n^${k}`,
           python: `${a} ** n > n ** ${k}`,
           words: `${a}ⁿ against n^${k}`,
           holds: (n) => BigInt(a) ** BigInt(n) > BigInt(n) ** BigInt(k),
         });
-  for (const a of [3, 4, 5, 6])
+  // n! > 3^n is the lesson's own Try it; against 5^n and 6^n the products run to ten digits.
+  for (const a of [4])
     forms.push({
       tex: `n! > ${a}^n`,
       python: `${MATH}.factorial(n) > ${a} ** n`,
@@ -304,7 +292,7 @@ const templates: Generator[] = [
       const primes = Array.from({ length: top }, (_, i) => i + 1).filter((n) => isPrime(form.at(n)));
       return number(`For how many whole numbers $n$ from 1 to ${top} is $${form.tex}$ prime?`, primes.length, {
         check: `sum(1 for n in range(1, ${top + 1}) if ${PRIME}(${form.python}))`,
-        explanation: `It is prime for n = ${primes.join(", ")}: ${primes.length} of the ${top}. Primes in a pattern thin out and stop without warning, which is why a claim needs a proof rather than examples.`,
+        explanation: `It is prime for n = ${primes.join(", ")}: ${primes.length} of the ${top}. A pattern of primes can break at any n, which is why a claim needs a proof rather than examples.`,
         hints: ["Work out each value in turn.", "Test each value for a factor up to its square root."],
       });
     },
@@ -365,7 +353,7 @@ const templates: Generator[] = [
           ? `${steps[0]} or ${steps[1]}`
           : `${steps.slice(0, -1).join(", ")} or ${steps[steps.length - 1]}`;
       const item = number(
-        `Each step up a flight of stairs climbs ${named} stairs. In how many orders of steps can a flight of ${n} stairs be climbed?`,
+        `Each move up a flight of stairs goes up ${named} stairs. How many different sequences of moves climb a flight of ${n} stairs?`,
         value,
         {
           check: `(lambda f: f(f, ${n}))(lambda f, n: 1 if n == 0 else sum(f(f, n - s) for s in ${JSON.stringify(steps)} if s <= n))`,
@@ -386,41 +374,33 @@ const templates: Generator[] = [
     id: "dm.strong-induction.stamps",
     concept: "dm.strong-induction",
     slot: "si-strong",
-    seconds: 90,
+    seconds: 120,
     make(rng) {
+      // 3 and 5 is the lesson's Try it, 4 and 5 its proof question, and 3 and 7 a written question.
       const pairs: [number, number][] = [];
-      for (let a = 3; a <= 8; a++)
-        for (let b = a + 1; b <= 13; b++) if (Number(gcd(BigInt(a), BigInt(b))) === 1) pairs.push([a, b]);
-      const kind = rng.pick(["largest", "count"] as const);
-      const [a, b] = rng.pick(pairs.filter(([x, y]) => kind === "count" || !(x === 3 && y === 7)));
+      for (let a = 3; a <= 6; a++)
+        for (let b = a + 1; b <= 13; b++)
+          if (Number(gcd(BigInt(a), BigInt(b))) === 1 && ![35, 45, 37].includes(10 * a + b)) pairs.push([a, b]);
+      const kind = rng.pick(["largest", "from"] as const);
+      const [a, b] = rng.pick(pairs);
       const unpaid = `(n for n in range(1, 200) if not any((n - ${b} * k) % ${a} == 0 for k in range(n // ${b} + 1)))`;
-      if (kind === "largest") {
-        const value = a * b - a - b;
+      const largest = a * b - a - b;
+      const opens = Array.from({ length: a - 1 }, (_, k) => `${(k + 1) * b} (remainder ${((k + 1) * b) % a})`);
+      const why = `Sort the amounts by their remainder on division by ${a}. Those with remainder 0 are made from ${a}s alone, and those with another remainder can be made once they reach the first multiple of ${b} with that remainder: ${opens.join(", ")}. The last of these is ${(a - 1) * b}, so ${(a - 1) * b} − ${a} = ${largest} cannot be made, while the ${a} amounts from ${largest + 1} to ${largest + a} can, and adding ${a}s carries each on: a strong induction with ${a} base cases.`;
+      const hints = [
+        `Sort the amounts by their remainder on division by ${a}.`,
+        `In each remainder, what is the first amount that uses ${b}s and can be made?`,
+      ];
+      if (kind === "largest")
         return number(
           `Stamps come in values of ${a} and ${b}. What is the largest whole amount that cannot be made exactly from them?`,
-          value,
-          {
-            check: `max${unpaid}`,
-            explanation: `For two coprime values a and b the largest amount that cannot be made is ab − a − b = ${a * b} − ${a} − ${b} = ${value}. From ${value + 1} on, ${a} amounts in a row can be made, and adding ${a} carries each on: a strong induction with ${a} base cases.`,
-            hints: [
-              `Find ${a} amounts in a row that can all be made.`,
-              `Every larger amount is one of those plus some ${a}s.`,
-            ],
-          },
+          largest,
+          { check: `max${unpaid}`, explanation: `${why} So ${largest}.`, hints },
         );
-      }
-      const value = ((a - 1) * (b - 1)) / 2;
       return number(
-        `Stamps come in values of ${a} and ${b}. How many whole amounts of 1 or more cannot be made exactly from them?`,
-        value,
-        {
-          check: `sum(1 for n in ${unpaid})`,
-          explanation: `For two coprime values a and b exactly (a − 1)(b − 1)/2 amounts cannot be made: ${a - 1} × ${b - 1} / 2 = ${value}. All of them lie below ${a * b - a - b + 1}, after which every amount can be made.`,
-          hints: [
-            `Above ${a * b - a - b} every amount can be made, so only the smaller ones need checking.`,
-            `Sort the amounts by their remainder on division by ${a}.`,
-          ],
-        },
+        `Stamps come in values of ${a} and ${b}. What is the smallest whole amount from which every amount can be made exactly from them?`,
+        largest + 1,
+        { check: `max${unpaid} + 1`, explanation: `${why} So ${largest + 1}.`, hints },
       );
     },
   }),

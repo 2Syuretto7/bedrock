@@ -21,6 +21,12 @@ const RULES = [
   { tex: "a \\le 2b", python: "a <= 2 * b", holds: (a: number, b: number) => a <= 2 * b },
 ] as const;
 
+/** A set of consecutive whole numbers in TeX: listed in full when short, with dots when long. */
+const upto = (lo: number, hi: number) =>
+  hi - lo >= 4
+    ? `\\{${lo}, ${lo + 1}, \\dots, ${hi}\\}`
+    : `\\{${Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).join(", ")}\\}`;
+
 const templates: Generator[] = [
   // Functions.
   quick({
@@ -75,7 +81,7 @@ const templates: Generator[] = [
       const kind = rng.pick(["image", "missed"] as const);
       const value = kind === "image" ? size : k - size;
       const item = number(
-        `$f : \\{1, 2, \\dots, ${top}\\} \\to \\{0, 1, \\dots, ${k - 1}\\}$ is $f(x) = (${a}x + ${b}) \\bmod ${k}$. How many elements of the codomain are ${kind === "image" ? "in the image" : "not in the image"}?`,
+        `$f : ${upto(1, top)} \\to ${upto(0, k - 1)}$ is $f(x) = (${a === 1 ? "" : a}x${b === 0 ? "" : ` + ${b}`}) \\bmod ${k}$. How many elements of the codomain are ${kind === "image" ? "in the image" : "not in the image"}?`,
         value,
         {
           check: `${kind === "image" ? "" : `${k} - `}len({(${a} * x + ${b}) % ${k} for x in range(1, ${top + 1})})`,
@@ -106,7 +112,7 @@ const templates: Generator[] = [
         const r = rng.int(2, 5);
         const thing = rng.pick([
           { many: "socks", box: "colours" },
-          { many: "cards", box: "suits" },
+          { many: "beads", box: "colours" },
           { many: "integers", box: "remainders" },
           { many: "marbles", box: "colours" },
         ]);
@@ -114,7 +120,7 @@ const templates: Generator[] = [
         const boxWords =
           thing.box === "remainders"
             ? `the ${boxes} possible remainders on division by ${boxes}`
-            : `${boxes} ${thing.box}`;
+            : `${boxes} ${thing.box}, and plenty of each,`;
         return number(
           `With ${boxWords}, how many ${thing.many} must be taken to be certain that ${r} of them share ${thing.box === "remainders" ? "a remainder" : `one of the ${thing.box}`}?`,
           value,
@@ -129,7 +135,7 @@ const templates: Generator[] = [
       const boxes = rng.int(3, 9);
       const value = Math.ceil(items / boxes);
       return number(
-        `${items} letters go into ${boxes} pigeonholes. What is the largest number that some pigeonhole is certain to hold, however they are shared out?`,
+        `${items} letters go into ${boxes} pigeonholes, however they are shared out. What is the largest m such that some pigeonhole must hold at least m letters?`,
         value,
         {
           check: `-(-${items} // ${boxes})`,
@@ -168,12 +174,12 @@ const templates: Generator[] = [
         why = `All ${n}^${mm} = ${n ** mm} functions, less the ${falling(n, mm)} injective ones: ${value}.`;
       } else if (kind === "fixed") {
         value = n ** (mm - 1);
-        words = `functions $f$ from $\\{1, \\dots, ${mm}\\}$ to $\\{1, \\dots, ${n}\\}$ with $f(1) = 1$`;
+        words = `functions $f$ from $${upto(1, mm)}$ to $${upto(1, n)}$ with $f(1) = 1$`;
         test = "f[0] == 0";
         why = `f(1) is fixed, and each of the other ${mm - 1} elements has ${n} choices: ${n}^${mm - 1} = ${value}.`;
       } else {
         value = binom(n, mm);
-        words = `strictly increasing functions from $\\{1, \\dots, ${mm}\\}$ to $\\{1, \\dots, ${n}\\}$`;
+        words = `strictly increasing functions from $${upto(1, mm)}$ to $${upto(1, n)}$`;
         test = `all(f[i] < f[i + 1] for i in range(${mm - 1}))`;
         why = `A strictly increasing function is fixed by its set of ${mm} different values, which it takes in order: C(${n}, ${mm}) = ${value}.`;
       }
@@ -201,7 +207,7 @@ const templates: Generator[] = [
       for (let a = 1; a <= n; a++) for (let b = 1; b <= n; b++) if (rule.holds(a, b)) pairs.push([a, b]);
       const value = pairs.length;
       const item = number(
-        `On $\\{1, 2, \\dots, ${n}\\}$, the relation $R$ is $\\{(a, b) : ${rule.tex}\\}$. How many ordered pairs are in $R$?`,
+        `On $${upto(1, n)}$, the relation $R$ is $\\{(a, b) : ${rule.tex}\\}$. How many ordered pairs are in $R$?`,
         value,
         {
           check: `sum(1 for a in range(1, ${n + 1}) for b in range(1, ${n + 1}) if ${rule.python})`,
@@ -232,7 +238,7 @@ const templates: Generator[] = [
       const members = Array.from({ length: top }, (_, i) => i + 1).filter((x) => x % k === r % k);
       const value = kind === "size" ? members.length : k;
       const item = number(
-        `On $\\{1, 2, \\dots, ${top}\\}$, $x \\sim y$ when $x$ and $y$ leave the same remainder on division by ${k}. ${kind === "size" ? `How many elements does the class $[${r}]$ have?` : "How many equivalence classes are there?"}`,
+        `On $${upto(1, top)}$, $x \\sim y$ when $x$ and $y$ leave the same remainder on division by ${k}. ${kind === "size" ? `How many elements does the class $[${r}]$ have?` : "How many equivalence classes are there?"}`,
         value,
         {
           check:
@@ -278,7 +284,7 @@ const templates: Generator[] = [
       const value = (reflexive ? 4 : 0) + (symmetric ? 2 : 0) + (transitive ? 1 : 0);
       const R = `{(a, b) for a in range(1, ${n + 1}) for b in range(1, ${n + 1}) if ${rule.python}}`;
       return number(
-        `On $\\{1, 2, \\dots, ${n}\\}$, $a \\mathrel{R} b$ when $${rule.tex}$. Score 4 if $R$ is reflexive, 2 if it is symmetric and 1 if it is transitive, and add them. What is the total?`,
+        `On $${upto(1, n)}$, $a \\mathrel{R} b$ when $${rule.tex}$. Score 4 if $R$ is reflexive, 2 if it is symmetric and 1 if it is transitive, and add them. What is the total?`,
         value,
         {
           check: `(lambda R, A: 4 * all((a, a) in R for a in A) + 2 * all((b, a) in R for a, b in R) + all((a, d) in R for a, b in R for c, d in R if b == c))(${R}, range(1, ${n + 1}))`,

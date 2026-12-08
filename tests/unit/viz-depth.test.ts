@@ -8,9 +8,9 @@ import {
   SET_VALUES,
   setAdd,
   setLookUp,
-  setSlots,
+  setOrder,
+  setTable,
   setValue,
-  slotOf,
   SORT_KEYS,
   SORT_WORDS,
   type SortKeyName,
@@ -31,16 +31,16 @@ import { listRepr } from "@/lib/viz/python";
 import { hasPython, runPython } from "./support/python";
 
 /**
- * The visuals of Software 1 against real Python: the slot each value of the
- * set visual starts from, what adding and looking up do, and how many
- * comparisons a list makes.
+ * The visuals of Software 1 against real Python: where each value of the
+ * set visual goes, when the table grows, what adding and looking up do, and
+ * how many comparisons a list makes.
  */
 
-/** Every value added in turn to the starting set, then each pair of values in turn. */
+/** Every value and every pair of values added in turn to the starting set, then each pair of values to an empty one. */
 function addRuns(): string[][] {
   const codes = SET_VALUES.map((v) => v.code);
   const runs: string[][] = codes.map((c) => [...SET_START, c]);
-  for (const a of codes) for (const b of codes) runs.push([a, b]);
+  for (const a of codes) for (const b of codes) runs.push([...SET_START, a, b], [a, b]);
   return runs;
 }
 
@@ -58,21 +58,67 @@ function membersAfter(run: readonly string[]): { members: string[]; error: strin
 describe("the set visual's picture", () => {
   it("keeps one member for 1, 1.0 and True, whichever came first", () => {
     expect(membersAfter(["1.0", "1", "True"]).members).toEqual(["1.0"]);
-    expect(setSlots(SET_START)[3]).toEqual(["3", "11"]);
-    expect(setLookUp(SET_START, "19")).toMatchObject({ slot: 3, found: false, checked: 2, listComparisons: 4 });
-    expect(setLookUp(SET_START, "42")).toMatchObject({ slot: 2, found: true, checked: 1, listComparisons: 4 });
+  });
+
+  it("moves a value that clashes on to another slot, and grows the table at five members", () => {
+    const start = setTable(SET_START);
+    expect(start.size).toBe(8);
+    expect(start.slots).toEqual([null, null, "42", "3", null, null, "6", null]);
+    const eleven = setAdd(SET_START, "11");
+    expect(eleven).toMatchObject({ added: true, path: [3, 0], grewFrom: null });
+    expect(eleven.table.slots[0]).toBe("11");
+    expect(setLookUp(eleven.members, "19")).toMatchObject({ path: [3, 0, 1], found: false, listComparisons: 4 });
+    expect(setLookUp(eleven.members, "42")).toMatchObject({ path: [2], found: true, listComparisons: 3 });
+    const nineteen = setAdd(eleven.members, "19");
+    expect(nineteen).toMatchObject({ added: true, path: [3, 0, 1], grewFrom: 8 });
+    expect(nineteen.table.size).toBe(32);
+    expect(nineteen.table.slots.flatMap((s, i) => (s === null ? [] : [[i, s]]))).toEqual([
+      [3, "3"],
+      [6, "6"],
+      [10, "42"],
+      [11, "11"],
+      [19, "19"],
+    ]);
   });
 });
 
 describe.skipIf(!hasPython && !process.env.CI)("the set visual against Python", () => {
-  it("starts each value from Python's own slot, hash(x) % 8", () => {
+  it("hashes each value as Python does", () => {
     const hashable = SET_VALUES.filter((v) => v.hash !== null);
-    const [result] = runPython([
-      { code: "", value: `[hash(x) % 8 for x in [${hashable.map((v) => v.code).join(", ")}]]` },
-    ]);
-    expect(result.value).toEqual({ ok: true, json: hashable.map((v) => slotOf(v.hash as number)) });
     const [hashes] = runPython([{ code: "", value: `[hash(x) for x in [${hashable.map((v) => v.code).join(", ")}]]` }]);
     expect(hashes.value).toEqual({ ok: true, json: hashable.map((v) => v.hash) });
+  });
+
+  it("puts every member in Python's own slot, and grows the table when Python does", () => {
+    // A loop over a set goes slot by slot, and the size of a set in memory
+    // grows with its table, so both show where Python put each member.
+    const runs = addRuns()
+      .map((run) => membersAfter(run))
+      .filter((r) => r.error === null)
+      .map((r) => r.members);
+    for (const order of [
+      SET_VALUES.map((v) => v.code).filter((c) => c !== "[1, 2]"),
+      ["-9", "-1", "19", "11", "3", "14", "6"],
+    ])
+      runs.push(membersAfter(order).members);
+    const results = runPython(
+      runs.map((members) => ({
+        code: `import sys\ns = set()\nsizes = []\nfor x in [${members.join(", ")}]:\n    s.add(x)\n    sizes.append(sys.getsizeof(s))\n`,
+        value: "[repr(list(s)), sizes]",
+      })),
+    );
+    runs.forEach((members, i) => {
+      const sizes = members.map((_, k) => setTable(members.slice(0, k + 1)).size);
+      const bytes = (results[i].value as { ok: true; json: [string, number[]] }).json[1];
+      expect(results[i].value, members.join(", ")).toMatchObject({ ok: true });
+      expect((results[i].value as { ok: true; json: [string, number[]] }).json[0], members.join(", ")).toBe(
+        `[${setOrder(members).join(", ")}]`,
+      );
+      // The same table size always takes the same memory, and a bigger one more.
+      for (let a = 0; a < sizes.length; a++)
+        for (let b = 0; b < sizes.length; b++)
+          expect(bytes[a] === bytes[b], `${members.join(", ")}: sizes ${sizes}`).toBe(sizes[a] === sizes[b]);
+    });
   });
 
   it("adds what Python adds, and stops where Python stops", () => {

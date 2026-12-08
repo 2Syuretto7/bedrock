@@ -48,10 +48,11 @@ export default function Body() {
         <p>
           On <Tex>{"\\mathbb{Z} \\to \\mathbb{Z}"}</Tex>, <Tex>{"f(n) = 2n"}</Tex> is injective, since{" "}
           <Tex>{"2x = 2y"}</Tex> gives <Tex>{"x = y"}</Tex>, but not surjective, since 3 is not twice an integer.{" "}
-          <Tex>{"g(n) = \\lfloor n/2 \\rfloor"}</Tex> is surjective, since <Tex>{"g(2m) = m"}</Tex>, but not injective,
-          since <Tex>{"g(0) = g(1) = 0"}</Tex>. <Tex>{"h(n) = n + 3"}</Tex> is both. Which one a function is depends on
-          its domain and codomain as well as its rule: <Tex>{"f(n) = 2n"}</Tex> as a function onto the even integers is
-          a bijection.
+          <Tex>{"g(n) = \\lfloor n/2 \\rfloor"}</Tex>, where <Tex>{"\\lfloor x \\rfloor"}</Tex> rounds <Tex>{"x"}</Tex>{" "}
+          down to a whole number, as Python&rsquo;s <Tex>{"//"}</Tex> does, is surjective, since{" "}
+          <Tex>{"g(2m) = m"}</Tex>, but not injective, since <Tex>{"g(0) = g(1) = 0"}</Tex>. <Tex>{"h(n) = n + 3"}</Tex>{" "}
+          is both. Which one a function is depends on its domain and codomain as well as its rule:{" "}
+          <Tex>{"f(n) = 2n"}</Tex> as a function onto the even integers is a bijection.
         </p>
       </Example>
       <Interactive name="Arrows from A to B">
@@ -108,19 +109,20 @@ export default function Body() {
       </Proof>
       <Example name="Pigeons">
         <p>
-          Among any 13 people, two were born in the same month: send each person to their month, 13 into 12. Among any
-          five integers, two leave the same remainder on division by 4. More generally, <Tex>{"n"}</Tex> things in{" "}
-          <Tex>{"k"}</Tex> boxes put at least <Tex>{"\\lceil n/k \\rceil"}</Tex> in some box, as otherwise every box
-          would hold fewer and the boxes fewer than <Tex>{"n"}</Tex> in all.
+          Among any 8 people, two were born on the same day of the week: send each person to their day, 8 into 7. Among
+          any five integers, two leave the same remainder on division by 4. More generally, <Tex>{"n"}</Tex> things in{" "}
+          <Tex>{"k"}</Tex> boxes put at least <Tex>{"\\lceil n/k \\rceil"}</Tex> in some box, where{" "}
+          <Tex>{"\\lceil x \\rceil"}</Tex> rounds <Tex>{"x"}</Tex> up to a whole number, as otherwise every box would
+          hold fewer and the boxes fewer than <Tex>{"n"}</Tex> in all.
         </p>
       </Example>
       <Principle name="Counting functions">
         <p>
           A function from an <Tex>{"m"}</Tex>-element set to an <Tex>{"n"}</Tex>-element set picks one of{" "}
           <Tex>{"n"}</Tex> images for each of the <Tex>{"m"}</Tex> elements, so there are <Tex>{"n^m"}</Tex>. An
-          injective one picks different images in turn, so there are{" "}
-          <Tex>{"n(n-1)\\cdots(n-m+1) = \\frac{n!}{(n-m)!}"}</Tex>, which is 0 once <Tex>{"m > n"}</Tex>, as the
-          pigeonhole principle says.
+          injective one picks different images in turn, so there are <Tex>{"n(n-1)\\cdots(n-m+1)"}</Tex>. That is{" "}
+          <Tex>{"\\frac{n!}{(n-m)!}"}</Tex> when <Tex>{"m \\le n"}</Tex>, and 0 once <Tex>{"m > n"}</Tex>, as one factor
+          is 0, which is what the pigeonhole principle says.
         </p>
       </Principle>
       <Slot id="fn-count" />
@@ -211,7 +213,7 @@ export default function Body() {
       <Check>
         <p>
           On the set of words, &ldquo;has the same length as&rdquo; is an equivalence relation. What is the class of{" "}
-          <Tex>{"\\text{cat}"}</Tex>, and how are its classes like the keys of a dictionary that counts words by length?
+          <Tex>{"\\text{cat}"}</Tex>, and how are its classes like the keys of a dictionary that groups words by length?
         </p>
         <Answer>
           <p>

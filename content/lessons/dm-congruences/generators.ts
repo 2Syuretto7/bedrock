@@ -30,6 +30,28 @@ const MODULI: [number, number][] = [
   [7, 11],
 ];
 
+const SUPERSCRIPT = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+const sup = (n: number) => [...String(n)].map((d) => SUPERSCRIPT[Number(d)]).join("");
+
+/** Why a^e mod n is what it is: the powers modulo n, where they start to repeat, and where e falls in the cycle. */
+function powerCycle(a: number, e: number, n: number): string {
+  const seen = new Map<number, number>();
+  const powers: number[] = [];
+  let value = a % n;
+  for (let i = 1; !seen.has(value); i++) {
+    seen.set(value, i);
+    powers.push(value);
+    value = (value * a) % n;
+  }
+  const start = seen.get(value) as number;
+  const length = powers.length + 1 - start;
+  const at = start + ((((e - start) % length) + length) % length);
+  const listed = powers.map((p, i) => `${a}${sup(i + 1)} ≡ ${p}`).join(", ");
+  const from =
+    start === 1 ? `and then they repeat every ${length}` : `and from ${a}${sup(start)} on they repeat every ${length}`;
+  return `Modulo ${n}: ${listed}, ${from}. ${e} − ${start} = ${Math.floor((e - start) / length)} × ${length} + ${(e - start) % length}, so ${a}${sup(e)} ≡ ${a}${sup(at)} ≡ ${powMod(a, e, n)} (mod ${n}).`;
+}
+
 const templates: Generator[] = [
   // Bézout's identity.
   quick({
@@ -45,7 +67,7 @@ const templates: Generator[] = [
         g = rng.int(1, 12);
         p = rng.int(2, 9);
         q = rng.int(2, 9);
-      } while (gcd(p, q) !== 1 || (g * p === 84 && g * q === 30));
+      } while (gcd(p, q) !== 1 || (g * p === 84 && g * q === 30) || (g === 6 && p * q === 6));
       const [a, b] = [g * p, g * q];
       const { s, t } = extendedEuclid(a, b);
       const item = number(
@@ -104,11 +126,17 @@ const templates: Generator[] = [
       } while (a <= b || b / gcd(a, b) < 3 || (a === 31 && b === 22));
       const g = gcd(a, b);
       const step = b / g;
-      const x = mod(extendedEuclid(a, b).s, step);
+      const { s, t } = extendedEuclid(a, b);
+      const x = mod(s, step);
       const y = (g - a * x) / b;
+      const k = (x - s) / step;
+      const moved =
+        k === 0
+          ? `x = ${x} is already in the range asked for`
+          : `adding ${k === 1 ? step : `${k} × ${step}`} to x and taking ${k === 1 ? a / g : `${k} × ${a / g}`} from y keeps the combination equal to ${g}, and brings x into the range asked for: x = ${x}`;
       return number(`Find integers with $${g} = ${a}x + ${b}y$ and $0 < x < ${step}$. What is $y$?`, y, {
         check: `next((${g} - ${a} * x) // ${b} for x in range(1, ${step}) if (${g} - ${a} * x) % ${b} == 0)`,
-        explanation: `gcd(${a}, ${b}) = ${g}, and the extended algorithm gives ${g} = ${a} × ${x} + ${b} × (${signed(y)}), with x = ${x} in the range asked for. Any other solution moves x by a multiple of ${step}.`,
+        explanation: `gcd(${a}, ${b}) = ${g}, and the extended algorithm gives ${g} = ${a} × (${signed(s)}) + ${b} × (${signed(t)}). Then ${moved}, so y = ${signed(y)}. Any other solution moves x by a multiple of ${step}.`,
         hints: [
           `Run Euclid's algorithm on ${a} and ${b}, keeping each remainder as a combination.`,
           `Or look for the x from 1 to ${step - 1} that makes ${g} − ${a}x a multiple of ${b}.`,
@@ -156,7 +184,7 @@ const templates: Generator[] = [
       const value = powMod(a, e, n);
       const item = number(`What is the remainder when $${a}^{${e}}$ is divided by ${n}?`, value, {
         check: `pow(${a}, ${e}, ${n})`,
-        explanation: `The powers of ${a} modulo ${n} run ${Array.from({ length: Math.min(8, e) }, (_, i) => powMod(a, i + 1, n)).join(", ")}, … and repeat, so reducing at each step gives ${a}^${e} ≡ ${value} (mod ${n}).`,
+        explanation: powerCycle(a, e, n),
         hints: [
           `Work out ${a}, ${a}², ${a}³, … modulo ${n} until they repeat.`,
           `Then find where ${e} falls in the cycle.`,
@@ -221,7 +249,7 @@ const templates: Generator[] = [
           check: `sum(1 for x in range(${n}) if ${a} * x % ${n} == ${b})`,
           explanation:
             b % d === 0
-              ? `gcd(${a}, ${n}) = ${d}, which divides ${b}, so there are ${d} solutions modulo ${n}: ${solutions.join(", ")}.`
+              ? `gcd(${a}, ${n}) = ${d}, which divides ${b}, so ${d === 1 ? `there is exactly one solution modulo ${n}` : `there are ${d} solutions modulo ${n}`}: ${solutions.join(", ")}.`
               : `gcd(${a}, ${n}) = ${d}, which does not divide ${b}, so there are none: ${a}x − ${b} is never a multiple of ${n}.`,
           hints: [`Work out d = gcd(${a}, ${n}).`, `Does d divide ${b}? Then how many solutions are there?`],
         });
@@ -241,7 +269,7 @@ const templates: Generator[] = [
   short({
     id: "dm.congruences.system",
     concept: "dm.congruences",
-    slot: "cg-arith",
+    slot: "cg-inverse",
     seconds: 120,
     make(rng) {
       const [m, n] = rng.pick(MODULI);

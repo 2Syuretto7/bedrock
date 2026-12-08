@@ -52,22 +52,23 @@ print(q.x, q.y, p.distance_to(Point(0, 0)))`}</CodeBlock>
           object&rsquo;s data through it. Leave <Code>self</Code> out of a method&rsquo;s parameters and calling it
           stops with TypeError, as it is given one argument more than it takes. A method is a value like any function:{" "}
           <Code>step = p.moved</Code> keeps the method with <Code>p</Code> bound to it, and <Code>step(1, 1)</Code>{" "}
-          moves <Code>p</Code>.
+          returns <Code>p</Code> moved by (1, 1), as <Code>p.moved(1, 1)</Code> does.
         </p>
       </Principle>
       <Principle name="Objects are shared, as lists are">
         <p>
-          <Code>same = mine</Code> makes a second name for the same object, not a copy. Assigning to an attribute
-          changes the object, so every name for it sees the change, and a function given an object can change it for the
-          caller. Calling the class again is the way to make a second object.
+          Assigning one name to another, as <Code>same = mine</Code> does in the Try it below, makes a second name for
+          the same object, not a copy. Assigning to an attribute changes the object, so every name for it sees the
+          change, and a function given an object can change it for the caller. Calling the class again is the way to
+          make a second object.
         </p>
       </Principle>
       <Slot id="cl-objects" />
       <TryIt id="cl-try-account">
         <p>
           Run it: <Code>same</Code> sees the deposit made through <Code>mine</Code>, and Ravi&rsquo;s new account starts
-          empty. Then add a method <Code>withdraw(amount)</Code> that takes the money out only when the balance can
-          cover it, and returns whether it did.
+          empty. Then give each account a list of the deposits made into it, started in <Code>__init__</Code>, and a
+          method <Code>largest()</Code> that returns the largest of them.
         </p>
       </TryIt>
       <Gap>
@@ -101,13 +102,15 @@ print(c.tick(), c.count)`}</CodeBlock>
       </Example>
       <Check>
         <p>
-          With <Code>Point</Code> as above, what does <Code>print(Point(1, 2) == Point(1, 2))</Code> show?
+          With <Code>Point</Code> as above and <Code>p = Point(3, 4)</Code>, what does{" "}
+          <Code>print(p.moved(0, 0) == p)</Code> show?
         </p>
         <Answer>
           <p>
-            <Code>False</Code>. Point has no way yet to say when two points are equal, so <Code>==</Code> asks whether
-            they are the same object, as <Code>is</Code> does, and these are two objects. The next part gives a class
-            its own <Code>==</Code>.
+            <Code>False</Code>, though the two have the same <Code>x</Code> and <Code>y</Code>. <Code>moved</Code>{" "}
+            returns a new Point, and Point has no way yet to say when two points are equal, so <Code>==</Code> asks
+            whether they are the same object, as <Code>is</Code> does. The next part gives a class its own{" "}
+            <Code>==</Code>.
           </p>
         </Answer>
       </Check>
@@ -120,8 +123,8 @@ print(c.tick(), c.count)`}</CodeBlock>
           <Code>repr(x)</Code>, the text a programmer wants, ideally the code that would make the object;{" "}
           <Code>__str__</Code> gives <Code>str(x)</Code> and what <Code>print</Code> shows, and falls back to{" "}
           <Code>__repr__</Code> when a class has none. <Code>__eq__</Code> gives <Code>==</Code>, <Code>__lt__</Code>{" "}
-          gives <Code>&lt;</Code>, <Code>__len__</Code> gives <Code>len(x)</Code>, and <Code>__add__</Code> gives{" "}
-          <Code>+</Code>.
+          gives <Code>&lt;</Code>, <Code>__len__</Code> gives <Code>len(x)</Code>, <Code>__add__</Code> gives{" "}
+          <Code>+</Code>, and <Code>__mul__</Code> gives <Code>*</Code>.
         </p>
       </Definition>
       <Example name="Money">
@@ -168,7 +171,8 @@ print(total, [total])`}</CodeBlock>
       <Slot id="sm-print" />
       <Principle name="Sorting your own objects">
         <p>
-          <Code>sorted</Code>, <Code>min</Code> and <Code>max</Code> compare with <Code>&lt;</Code>, so a class with{" "}
+          <Code>sorted</Code> and <Code>min</Code> compare with <Code>&lt;</Code>, and <Code>max</Code> compares with{" "}
+          <Code>&gt;</Code>, which Python answers with the other object&rsquo;s <Code>__lt__</Code>. So a class with{" "}
           <Code>__lt__</Code> can be sorted, and Python&rsquo;s sort is still stable. Comparing tuples of fields, as{" "}
           <Code>(self.major, self.minor) &lt; (other.major, other.minor)</Code> does, orders by the first field and
           breaks ties with the next. A class without <Code>__lt__</Code> can still be sorted with a key:{" "}

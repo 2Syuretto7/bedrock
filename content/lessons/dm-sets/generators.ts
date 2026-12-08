@@ -11,11 +11,17 @@ const RULES = [
   { tex: "|n|", python: "abs(n)", of: (n: number) => Math.abs(n) },
   { tex: "n \\bmod 3", python: "n % 3", of: (n: number) => ((n % 3) + 3) % 3 },
   { tex: "n \\bmod 4", python: "n % 4", of: (n: number) => ((n % 4) + 4) % 4 },
-  { tex: "\\lfloor n/2 \\rfloor", python: "n // 2", of: (n: number) => Math.floor(n / 2) },
+  { tex: "n^2 - n", python: "n * n - n", of: (n: number) => n * n - n },
   { tex: "2n + 1", python: "2 * n + 1", of: (n: number) => 2 * n + 1 },
 ] as const;
 
 const binom = (n: number, k: number): number => (k < 0 || k > n ? 0 : k === 0 ? 1 : (binom(n - 1, k - 1) * n) / k);
+
+/** A set of consecutive whole numbers in TeX: listed in full when short, with dots when long. */
+const upto = (lo: number, hi: number) =>
+  hi - lo >= 4
+    ? `\\{${lo}, ${lo + 1}, \\dots, ${hi}\\}`
+    : `\\{${Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).join(", ")}\\}`;
 
 const templates: Generator[] = [
   // Sets and subsets.
@@ -106,7 +112,7 @@ const templates: Generator[] = [
       const value = 2 ** (n - inside - outside);
       const words = (xs: number[]) => (xs.length === 1 ? `${xs[0]}` : `${xs[0]} and ${xs[1]}`);
       return number(
-        `How many subsets of $\\{1, 2, \\dots, ${n}\\}$ contain ${words(must)} but not ${not.length === 1 ? words(not) : `${not[0]} or ${not[1]}`}?`,
+        `How many subsets of $${upto(1, n)}$ contain ${words(must)} but not ${not.length === 1 ? words(not) : `${not[0]} or ${not[1]}`}?`,
         value,
         {
           check: `sum(1 for k in range(${n + 1}) for s in ${COMBS}(range(1, ${n + 1}), k) if all(x in s for x in ${JSON.stringify(must)}) and not any(x in s for x in ${JSON.stringify(not)}))`,
@@ -140,7 +146,7 @@ const templates: Generator[] = [
       }[kind];
       const without = Array.from({ length: n }, (_, i) => i + 1).filter((x) => !test.has(x)).length;
       const value = 2 ** n - 2 ** without;
-      return number(`How many subsets of $\\{1, 2, \\dots, ${n}\\}$ contain ${test.words}?`, value, {
+      return number(`How many subsets of $${upto(1, n)}$ contain ${test.words}?`, value, {
         check: `sum(1 for k in range(${n + 1}) for s in ${COMBS}(range(1, ${n + 1}), k) if any(${test.python} for x in s))`,
         explanation: `Count the opposite. The subsets with no such number are the subsets of the ${without} numbers left, 2^${without} = ${2 ** without} of them. So 2^${n} − 2^${without} = ${2 ** n} − ${2 ** without} = ${value}.`,
         hints: [
@@ -198,7 +204,7 @@ const templates: Generator[] = [
   quick({
     id: "dm.set-operations.multiples",
     concept: "dm.set-operations",
-    slot: "so-ops",
+    slot: "so-count",
     seconds: 50,
     make(rng) {
       const [p, q] = rng.pick([
@@ -223,7 +229,7 @@ const templates: Generator[] = [
       const op = rng.pick(Object.keys(ops) as (keyof typeof ops)[]);
       const value = ops[op].of.length;
       const item = number(
-        `In the universe $U = \\{1, 2, \\dots, ${top}\\}$, $A$ is the multiples of ${p} and $B$ the multiples of ${q}. How many elements does $${op}$ have?`,
+        `In the universe $U = ${upto(1, top)}$, $A$ is the multiples of ${p} and $B$ the multiples of ${q}. How many elements does $${op}$ have?`,
         value,
         {
           check: `(lambda U: (lambda A, B: len(${ops[op].python}))({x for x in U if x % ${p} == 0}, {x for x in U if x % ${q} == 0}))(set(range(1, ${top + 1})))`,
@@ -309,12 +315,16 @@ const templates: Generator[] = [
         equal: { tex: "x = y", python: "x == y", holds: ([x, y]: [number, number]) => x === y },
       }[kind];
       const value = pairs.filter(test.holds).length;
+      const counts = Array.from(
+        { length: a },
+        (_, i) => pairs.filter(([x, y]) => x === i + 1 && test.holds([x, y])).length,
+      );
       return number(
-        `$A = \\{1, \\dots, ${a}\\}$ and $B = \\{1, \\dots, ${b}\\}$. How many pairs $(x, y) \\in A \\times B$ have $${test.tex}$?`,
+        `$A = ${upto(1, a)}$ and $B = ${upto(1, b)}$. How many pairs $(x, y) \\in A \\times B$ have $${test.tex}$?`,
         value,
         {
           check: `sum(1 for x in range(1, ${a + 1}) for y in range(1, ${b + 1}) if ${test.python})`,
-          explanation: `A × B has ${a} × ${b} = ${a * b} pairs. Going through the values of x one at a time and counting the y that fit gives ${value}.`,
+          explanation: `A × B has ${a} × ${b} = ${a * b} pairs. Fixing x and counting the y in B that fit: ${counts.map((c, i) => `x = ${i + 1} gives ${c}`).join(", ")}, so ${counts.join(" + ")} = ${value}.`,
           hints: ["Fix x, and count the y in B that go with it.", "Then add over the values of x."],
         },
       );

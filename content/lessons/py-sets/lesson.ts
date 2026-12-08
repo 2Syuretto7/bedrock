@@ -34,9 +34,9 @@ export const lesson = defineLesson({
   ],
   tries: [
     {
-      id: "se-try-shared",
-      fileName: "shared.py",
-      code: 'first = "the cat sat on the mat".split()\nsecond = "the dog sat by the door".split()\na = set(first)\nb = set(second)\nprint(sorted(a & b))\nprint(sorted(a - b))\nprint(len(a | b))\n',
+      id: "se-try-either",
+      fileName: "either.py",
+      code: 'a = {"loss", "lr", "step", "grad_norm"}\nb = {"loss", "step", "accuracy"}\nprint(sorted(a ^ b))\nprint(sorted((a - b) | (b - a)))\n',
     },
   ],
 });
