@@ -240,3 +240,83 @@ export function newtonSteps(name: NewtonName, x0: number, count = 6): { x: numbe
   }
   return out;
 }
+
+// ---------------------------------------------------------------------------
+// Gradient descent on a curve
+
+export type DescentName = "x²" | "x⁴ − 2x²" | "x⁴";
+
+type DescentCase = {
+  f: (x: number) => number;
+  df: (x: number) => number;
+  /** f and f′ in Python, of x. */
+  python: string;
+  dpython: string;
+  view: { xMin: number; xMax: number; yMin: number; yMax: number };
+  starts: number[];
+  rates: number[];
+  /** What happens, in a sentence or two. */
+  story: string;
+};
+
+export const DESCENT_CASES: Record<DescentName, DescentCase> = {
+  "x²": {
+    f: (x) => x * x,
+    df: (x) => 2 * x,
+    python: "x * x",
+    dpython: "2 * x",
+    view: { xMin: -4, xMax: 4, yMin: -1, yMax: 9 },
+    starts: [3, -2.5],
+    rates: [0.1, 0.4, 0.5, 0.9, 1.1],
+    story:
+      "Each step multiplies x by 1 − 2η. Below η = 0.5 the steps close in from one side; at 0.5 one step lands on the minimum; from 0.5 to 1 they jump from side to side and still close in; past 1 they run away.",
+  },
+  "x⁴ − 2x²": {
+    f: (x) => x ** 4 - 2 * x * x,
+    df: (x) => 4 * x ** 3 - 4 * x,
+    python: "x ** 4 - 2 * x * x",
+    dpython: "4 * x ** 3 - 4 * x",
+    view: { xMin: -2, xMax: 2, yMin: -2, yMax: 3 },
+    starts: [0.5, -0.2, 1.8, 0],
+    rates: [0.02, 0.1, 0.2, 0.3],
+    story:
+      "There are two minima, at −1 and 1, with a maximum between them at 0. The start decides which minimum the steps find, and from 0 itself the slope is 0, so they never move.",
+  },
+  "x⁴": {
+    f: (x) => x ** 4,
+    df: (x) => 4 * x ** 3,
+    python: "x ** 4",
+    dpython: "4 * x ** 3",
+    view: { xMin: -2, xMax: 2, yMin: -1, yMax: 4 },
+    starts: [1.5, -1],
+    rates: [0.01, 0.05, 0.1],
+    story:
+      "The minimum at 0 is flat: the slope near it is tiny, so the steps shrink as x does and the walk slows to a crawl, still short of 0 after every step shown.",
+  },
+};
+
+export const DESCENT_NAMES = Object.keys(DESCENT_CASES) as DescentName[];
+
+/** How far x may go before the steps count as running away. */
+export const RUNAWAY = 1e6;
+
+/**
+ * Gradient descent from x0, x ← x − η f′(x): up to `count` steps after the
+ * start, each x with f(x) and the slope there, stopping early once x has
+ * run past RUNAWAY.
+ */
+export function descentSteps(
+  name: DescentName,
+  x0: number,
+  rate: number,
+  count = 20,
+): { x: number; fx: number; slope: number }[] {
+  const c = DESCENT_CASES[name];
+  const out = [{ x: x0, fx: c.f(x0), slope: c.df(x0) }];
+  for (let k = 0; k < count && Math.abs(out[out.length - 1].x) <= RUNAWAY; k++) {
+    const { x, slope } = out[out.length - 1];
+    const next = x - rate * slope;
+    out.push({ x: next, fx: c.f(next), slope: c.df(next) });
+  }
+  return out;
+}

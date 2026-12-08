@@ -36,6 +36,7 @@ export const ComprehensionBuilder = dynamic(() =>
 );
 export const DecoratorTrace = dynamic(() => import("./decorator-trace").then((m) => m.DecoratorTrace));
 export const DefaultList = dynamic(() => import("./default-list").then((m) => m.DefaultList));
+export const DescentSteps = dynamic(() => import("./descent-steps").then((m) => m.DescentSteps));
 export const DiceGiven = dynamic(() => import("./dice-grid").then((m) => m.DiceGiven));
 export const DiceUnion = dynamic(() => import("./dice-grid").then((m) => m.DiceUnion));
 export const DivisionPosts = dynamic(() => import("./division-posts").then((m) => m.DivisionPosts));

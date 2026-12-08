@@ -2,12 +2,16 @@ import { describe, expect, it } from "vitest";
 import {
   CURVE_NAMES,
   CURVES,
+  DESCENT_CASES,
+  DESCENT_NAMES,
+  descentSteps,
   EPSILONS,
   LIMIT_CASES,
   LIMIT_NAMES,
   NEWTON_CASES,
   NEWTON_NAMES,
   newtonSteps,
+  RUNAWAY,
   SECANT_STEPS,
   secantSlope,
 } from "@/lib/viz/calculus";
@@ -107,6 +111,50 @@ describe.runIf(hasPython)("the Newton's method visual", () => {
       expect(Math.abs(c.f(c.root)), name).toBeLessThan(1e-12);
       const far = newtonSteps(name, c.starts[c.starts.length - 1], 7);
       expect(Math.abs(far[6].x - c.root), name).toBeLessThan(1e-6);
+    }
+  });
+});
+
+describe.runIf(hasPython)("the gradient descent visual", () => {
+  it("takes the steps Python takes, for every start and learning rate it offers", () => {
+    const cases = DESCENT_NAMES.flatMap((name) =>
+      DESCENT_CASES[name].starts.flatMap((x0) => DESCENT_CASES[name].rates.map((rate) => ({ name, x0, rate }))),
+    );
+    const results = runPython(
+      cases.map(({ name, x0, rate }) => ({
+        code: `def df(x):\n    return ${DESCENT_CASES[name].dpython}\n\ndef f(x):\n    return ${DESCENT_CASES[name].python}\n\ndef walk(x, rate):\n    xs = [x]\n    while len(xs) <= 20 and abs(xs[-1]) <= ${RUNAWAY}:\n        xs.append(xs[-1] - rate * df(xs[-1]))\n    return [[x, f(x)] for x in xs]\n`,
+        value: `walk(${x0}, ${rate})`,
+      })),
+    );
+    cases.forEach(({ name, x0, rate }, i) => {
+      const value = results[i].value;
+      if (!value?.ok) throw new Error(`${name} from ${x0} at ${rate}: ${value?.error}`);
+      const theirs = value.json as [number, number][];
+      const ours = descentSteps(name, x0, rate, 20);
+      expect(ours.length, `${name} from ${x0} at ${rate}`).toBe(theirs.length);
+      theirs.forEach(([x, fx], k) => {
+        const where = `${name} from ${x0} at ${rate}, step ${k}`;
+        expect(ours[k].x / Math.max(1, Math.abs(x)), where).toBeCloseTo(x / Math.max(1, Math.abs(x)), 10);
+        expect(ours[k].fx / Math.max(1, Math.abs(fx)), where).toBeCloseTo(fx / Math.max(1, Math.abs(fx)), 10);
+      });
+    });
+  });
+
+  it("does what each story says", () => {
+    const last = (name: Parameters<typeof descentSteps>[0], x0: number, rate: number) =>
+      descentSteps(name, x0, rate, 20).at(-1)!.x;
+    expect(descentSteps("x²", 3, 0.5, 1)[1].x).toBe(0);
+    expect(Math.abs(last("x²", 3, 0.1))).toBeLessThan(0.1);
+    expect(Math.abs(last("x²", 3, 0.9))).toBeLessThan(0.1);
+    expect(Math.abs(last("x²", 3, 1.1))).toBeGreaterThan(3);
+    expect(last("x⁴ − 2x²", 0.5, 0.1)).toBeCloseTo(1, 6);
+    expect(last("x⁴ − 2x²", -0.2, 0.1)).toBeCloseTo(-1, 6);
+    expect(last("x⁴ − 2x²", 0, 0.1)).toBe(0);
+    expect(descentSteps("x⁴ − 2x²", 1.8, 0.3, 20).length).toBeLessThan(21);
+    for (const rate of DESCENT_CASES["x⁴"].rates) {
+      const x = last("x⁴", 1.5, rate);
+      expect(x, `x⁴ at ${rate}`).toBeGreaterThan(0.05);
+      expect(x, `x⁴ at ${rate}`).toBeLessThan(1.5);
     }
   });
 });
