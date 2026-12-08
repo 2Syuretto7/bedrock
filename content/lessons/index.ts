@@ -107,6 +107,16 @@ import { lesson as pyClasses } from "./py-classes/lesson";
 import { lesson as dmCongruences } from "./dm-congruences/lesson";
 import { lesson as pyGenerators } from "./py-generators/lesson";
 import { lesson as dmGraphs } from "./dm-graphs/lesson";
+import { lesson as dsComplexity } from "./ds-complexity/lesson";
+import { lesson as calcLimits } from "./calc-limits/lesson";
+import { lesson as dsBinarySearch } from "./ds-binary-search/lesson";
+import { lesson as calcDerivatives } from "./calc-derivatives/lesson";
+import { lesson as dsSorting } from "./ds-sorting/lesson";
+import { lesson as calcChainRule } from "./calc-chain-rule/lesson";
+import { lesson as dsHeaps } from "./ds-heaps/lesson";
+import { lesson as calcExtrema } from "./calc-extrema/lesson";
+import { lesson as dsGraphSearch } from "./ds-graph-search/lesson";
+import { lesson as calcIntegrals } from "./calc-integrals/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -211,6 +221,16 @@ const ALL: LessonSpec[] = [
   dmCongruences,
   pyGenerators,
   dmGraphs,
+  dsComplexity,
+  calcLimits,
+  dsBinarySearch,
+  calcDerivatives,
+  dsSorting,
+  calcChainRule,
+  dsHeaps,
+  calcExtrema,
+  dsGraphSearch,
+  calcIntegrals,
   meanOfAList,
 ];
 

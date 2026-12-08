@@ -63,8 +63,8 @@ Chrome.
 
 - `content/curriculum.ts` is the outline: ten tracks, from Foundations to Security and reliability,
   each in strands of numbered modules, and `SEQUENCE`, the written lessons in teaching order, a
-  Python lesson and then a maths one, and after Foundations a Software 1 lesson and then a
-  Mathematics 1 one. The Map lists modules in that order and Learn breaks ties by
+  Python lesson and then a maths one, and after Foundations a Software lesson and then a
+  Mathematics one, module by module. The Map lists modules in that order and Learn breaks ties by
   it, but Learn goes by the graph: Maths 1 builds on Python 1, so it waits for Python 1's
   mini-capstone, and a lesson that builds on the last one's ideas comes before one that does not.
 - `content/lessons/<id>/` holds a lesson: `lesson.ts` (its ideas, what it `requires`, what it
@@ -83,8 +83,11 @@ Chrome.
   graphs, exponents and logarithms, geometry and trigonometry, sequences and series, counting and chance, logic and
   first proofs) in Foundations; Mathematics 1 (discrete maths and proof: sets, functions and relations, induction,
   Bézout and congruences, graphs and trees) and Software 1 (Python in depth: sets and hashing, functions as values,
-  closures and decorators, classes and special methods, iterators and generators). That is 102 lessons with about
-  2,880 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
+  closures and decorators, classes and special methods, iterators and generators); Mathematics 2 (single-variable
+  calculus: limits and continuity, derivatives, the chain rule and linear approximation, maxima, minima and gradient
+  descent, integrals and the fundamental theorem) and Software 2 (data structures and algorithms: running time and big
+  O, binary search, sorting, stacks, queues and heaps, breadth-first and depth-first search). That is 112 lessons with
+  about 3,140 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
   first sample, is a draft.
 
 ## Answers and checking
@@ -188,7 +191,7 @@ Chrome.
 ## Capstones
 
 - A mini-capstone closes each module (`content/capstones/`): Python ones mix written parts and
-  programs, maths ones are proofs. Learn brings the learner to one once every idea it closes has
+  programs, Software ones are programs, and maths ones are proofs. Learn brings the learner to one once every idea it closes has
   passed Practice and its last lesson is three days old, or sooner when nothing else can come next,
   and lessons that build on those ideas wait until it is passed.
 - A written part is graded against its own rubric by Opus at the highest effort; a program part is
@@ -243,7 +246,8 @@ more raises a cap there and says why.
   each visual on its own, so a lesson's page downloads its own visual and no other lesson's. Visuals share the controls in `components/viz/controls.tsx`, work from
   the keyboard, fit 375 px and say in words what they show. Whatever Python a visual shows is worked
   out in `lib/viz/` and checked against real Python (`tests/unit/viz.test.ts`, `viz-depth.test.ts`,
-  `viz-discrete.test.ts`, the set visual down to the slot of Python's table each member takes); what a terminal,
+  `viz-discrete.test.ts`, the set visual down to the slot of Python's table each member takes, `viz-algorithms.test.ts`
+  and `viz-calculus.test.ts`); what a terminal,
   Git or a logic visual shows is checked against real bash, real Git and Python's itertools
   (`tests/unit/viz-shell.test.ts`, `viz-cli.test.ts`, `viz-git.test.ts`, `viz-logic.test.ts`).
 - Everything is on the top bar, never a sidebar: the wordmark, then Map, Portfolio and Settings,

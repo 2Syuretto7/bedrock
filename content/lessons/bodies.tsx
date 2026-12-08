@@ -106,6 +106,16 @@ import PyClasses from "./py-classes/body";
 import DmCongruences from "./dm-congruences/body";
 import PyGenerators from "./py-generators/body";
 import DmGraphs from "./dm-graphs/body";
+import DsComplexity from "./ds-complexity/body";
+import CalcLimits from "./calc-limits/body";
+import DsBinarySearch from "./ds-binary-search/body";
+import CalcDerivatives from "./calc-derivatives/body";
+import DsSorting from "./ds-sorting/body";
+import CalcChainRule from "./calc-chain-rule/body";
+import DsHeaps from "./ds-heaps/body";
+import CalcExtrema from "./calc-extrema/body";
+import DsGraphSearch from "./ds-graph-search/body";
+import CalcIntegrals from "./calc-integrals/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -211,4 +221,14 @@ export const BODIES: Record<string, ComponentType> = {
   "dm-congruences": DmCongruences,
   "py-generators": PyGenerators,
   "dm-graphs": DmGraphs,
+  "ds-complexity": DsComplexity,
+  "calc-limits": CalcLimits,
+  "ds-binary-search": DsBinarySearch,
+  "calc-derivatives": CalcDerivatives,
+  "ds-sorting": DsSorting,
+  "calc-chain-rule": CalcChainRule,
+  "ds-heaps": DsHeaps,
+  "calc-extrema": CalcExtrema,
+  "ds-graph-search": DsGraphSearch,
+  "calc-integrals": CalcIntegrals,
 };
