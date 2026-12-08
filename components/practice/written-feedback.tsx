@@ -89,7 +89,8 @@ export function WrittenFeedback({
         <h4 id={`${id}-rubric`} className="font-mono text-mono-label font-normal text-ink-faint uppercase">
           Marked against the rubric
         </h4>
-        <dl className="divide-y divide-hairline border-y border-hairline" data-testid="criteria">
+        {/* No rule below: what follows (the solution, the next part of a capstone) brings its own. */}
+        <dl className="divide-y divide-hairline border-t border-hairline" data-testid="criteria">
           {feedback.criteria.map((c) => (
             <div key={c.id} className="grid gap-1 py-3 sm:grid-cols-[12rem_4rem_minmax(0,1fr)]">
               <dt className="text-small font-medium text-ink">{c.label}</dt>

@@ -12,6 +12,7 @@ import {
   uncover,
   type Served,
 } from "./support/practice";
+import { doubledRules } from "./support/rules";
 
 /**
  * The lesson workbench: Python runs in the browser, tests report
@@ -301,8 +302,10 @@ test.describe("code questions in the lesson", () => {
     const [first, second] = [withPrinted(), other()];
     const editor = page.getByRole("textbox", { name: /Code editor/ });
 
-    // The code to try holds the editor until a question takes it.
+    // The code to try holds the editor until a question takes it. On phones the editor sits inside
+    // it, its rule the block's closing one, so no rule is drawn twice.
     await expect(workbench).toHaveAttribute("data-active-question", tryIt().id);
+    expect(await doubledRules(page)).toEqual([]);
     await turnToQuestion(page, first, info);
     await setCode(page, 'print("first")\n');
 

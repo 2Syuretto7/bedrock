@@ -4,6 +4,7 @@ import { maths1 } from "@/content/capstones/maths-1";
 import { python1 } from "@/content/capstones/python-1";
 import { isCodePart } from "@/content/capstones/types";
 import { testDatabase } from "./support/owner";
+import { doubledRules } from "./support/rules";
 
 /**
  * The Arithmetic and number sense mini-capstone in a real browser, as Axiom's test runs its
@@ -138,6 +139,8 @@ test.describe("the Arithmetic and number sense mini-capstone", () => {
     await expect(divisors.getByTestId("failing-line")).toHaveCount(1);
     await expect(divisors.getByTestId("criteria")).toContainText("0 of 2");
     await expect(page.getByTestId("part-bits").getByTestId("failing-line")).toHaveCount(0);
+    // Each part's marks end it, and the next part's rule divides them from it: no rule is drawn twice.
+    expect(await doubledRules(page)).toEqual([]);
     // While it is not being written, there is no tutor to ask.
     await expect(tutorTab(page)).toHaveAttribute("aria-disabled", "true");
     await fits(page);
@@ -274,6 +277,8 @@ test.describe("the First programs mini-capstone", () => {
     const verdict = page.getByTestId("capstone-verdict");
     await expect(verdict).toContainText("Not yet passed", { timeout: 60_000 });
     await expect(verdict).toContainText("75 per cent overall");
+    // A part's rubric and its tests share their rules, and its test results end it without one of their own.
+    expect(await doubledRules(page)).toEqual([]);
     const clock = page.getByTestId("part-clock");
     await expect(clock).toContainText("The program does not pass every test yet: 1 of 4 tests passed.");
     await expect(clock.getByTestId("test-results").getByRole("listitem")).toHaveCount(4);

@@ -132,11 +132,12 @@ export function Picture({ children }: { children: ReactNode }) {
 
 /**
  * A table that may be wider than a phone. It scrolls sideways on its own,
- * and takes focus so the keyboard can scroll it too.
+ * and takes focus so the keyboard can scroll it too. Beside a block, the
+ * block's rule is the one between them (`.lesson-table` in app/globals.css).
  */
 export function WideTable({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div role="region" aria-label={label} tabIndex={0} className="overflow-x-auto">
+    <div role="region" aria-label={label} tabIndex={0} className="lesson-table overflow-x-auto">
       {children}
     </div>
   );

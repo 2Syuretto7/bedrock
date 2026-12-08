@@ -27,10 +27,10 @@ export function toCodeRun(report: RunReport): CodeRun {
   return { tests: [{ name: STOPPED, passed: false, message: why }] };
 }
 
-/** The tests a program part must pass, readable before the first run. */
+/** The tests a program part must pass, readable before the first run. Its rules are the part's, around it and its rubric. */
 export function TestsToPass({ tests }: { tests: string }) {
   return (
-    <details className="group border-y border-hairline" data-testid="part-tests">
+    <details className="group" data-testid="part-tests">
       <summary className="flex min-h-10 cursor-pointer items-center py-2 text-small text-ink-secondary hover:text-ink">
         The tests it must pass
       </summary>
@@ -53,11 +53,14 @@ export function SubmittedCode({ code }: { code: string }) {
   );
 }
 
-/** How a program's tests ran when it was submitted. */
+/**
+ * How a program's tests ran when it was submitted. It ends its part, so the
+ * next part's rule closes it: it draws none below.
+ */
 export function TestResults({ tests }: { tests: CodeTestResult[] }) {
   if (tests.length === 0) return <p className="text-small text-ink-secondary">The tests were not run.</p>;
   return (
-    <ul className="divide-y divide-hairline border-y border-hairline" data-testid="test-results" aria-label="Tests">
+    <ul className="divide-y divide-hairline border-t border-hairline" data-testid="test-results" aria-label="Tests">
       {tests.map((t) => (
         <li key={t.name} className="flex flex-col gap-1.5 py-3 sm:flex-row sm:items-start sm:gap-4">
           <StatusTag status={t.passed ? "passed" : "failed"} />

@@ -46,6 +46,7 @@ Follow the UI/UX specification. In short:
 - Mirror Axiom (github.com/2Syuretto7/axiom) in look, feel and behaviour wherever it applies: its buttons, lesson blocks, eyebrows, top bar and footer line. The newest instruction from Arnav wins over the original UI/UX PDF.
 - Square: radius 0 on app surfaces, 2 px (`rounded-control`) on controls. Only status dots and avatars are round.
 - Hairlines (1 px) draw the layout. No shadows except dropdown panels (`shadow-menu`).
+- Dividers and spacing only where needed, as Arnav set: never a rule drawn twice, never an empty gap between two rules. Blocks and questions in a row share one rule (`.lesson-frame + .lesson-frame` in `app/globals.css`), and a list or block that ends a section draws no closing rule of its own when the next section brings one. Gaps follow the lesson's rhythm: 20 px between text, 40 px either side of a block, 56 px above a heading. `doubledRules` (`tests/e2e/support/rules.ts`) finds any rule drawn twice; call it in the end-to-end test of any new page or state.
 - Type: Geist and Geist Mono. Headings weight 500, never bold. Use the named sizes (`text-display`, `text-h3`, `text-body`, `text-small`, `text-mono-label` and so on). Mono, uppercase, small and tracked for system information.
 - Motion: 150 ms `ease-standard` for state changes, `ease-out-expo` for reveals. Wrap decorative motion in `motion-safe:`. Nothing bounces.
 - Status is never colour alone: always an icon and a word (`components/status-tag.tsx`).

@@ -102,7 +102,7 @@ export function SortSteps() {
               return (
                 <tr
                   key={s}
-                  className={`border-b border-hairline ${s === name ? "bg-active-fill text-active-ink" : "text-ink"}`}
+                  className={`border-b border-hairline last:border-b-0 ${s === name ? "bg-active-fill text-active-ink" : "text-ink"}`}
                 >
                   <th scope="row" className="py-1 pr-4 text-left font-normal">
                     {s}

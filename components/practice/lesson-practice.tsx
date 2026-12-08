@@ -42,7 +42,9 @@ export function OpeningReview({ lessonId }: { lessonId: string }) {
   const p = usePractice(lessonId);
   if (p?.kind !== "set" || p.reviews.length === 0) return null;
   return (
-    <section aria-labelledby="spaced-review" className="mt-10" data-testid="spaced-review">
+    // Its last question's rule sits two steps (40 px) above the lesson's text, as any block's does:
+    // -mb-5 takes back the step the text keeps under the heading's rule.
+    <section aria-labelledby="spaced-review" className="mt-10 -mb-5" data-testid="spaced-review">
       <h2 id="spaced-review" className="font-mono text-mono-section text-ink-faint uppercase">
         Spaced review
       </h2>
@@ -163,14 +165,16 @@ export function LessonEnd({ lessonId }: { lessonId: string }) {
   return (
     <>
       {p.leftover.length > 0 ? (
-        <div className="mt-16">
+        <div className="mt-10">
           <Eyebrow>More questions</Eyebrow>
           {p.leftover.map((q) => (
             <PracticeQuestion key={q.instanceId} lessonId={lessonId} view={q} />
           ))}
         </div>
       ) : null}
-      <section className="mt-16 border-t border-hairline pt-10" aria-label="Practice" data-testid="lesson-end">
+      {/* The lesson always ends with a block (Where this goes, or a question), whose closing rule
+          divides it from this: it needs no rule of its own, only a heading's clearance (56 px). */}
+      <section className="mt-14" aria-label="Practice" data-testid="lesson-end">
         {p.summary ? (
           <div className="flex flex-col gap-10">
             <PracticeSummary setId={p.setId} summary={p.summary} />
