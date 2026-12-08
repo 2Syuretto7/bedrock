@@ -5,8 +5,10 @@
  *
  * SEQUENCE is the order the Learn button walks through the written lessons.
  * Foundations runs its two strands side by side, so their lessons alternate:
- * a Python lesson, then a maths lesson, and so on. The mastery engine will
- * take over this choice once it can measure what has been learnt.
+ * a Python lesson, then a maths lesson, and so on. Mathematics 1 and
+ * Software 1, the first modules after Foundations, alternate in the same way.
+ * The mastery engine will take over this choice once it can measure what has
+ * been learnt.
  */
 import type { Module, ModuleMode, Track } from "./types";
 
@@ -171,8 +173,12 @@ const MATHEMATICS: Module[] = modules(
     "Numerical methods and floating point",
     "High-dimensional probability",
   ],
-  { 2: "spiral", 5: "spiral" },
+  { 1: "parallel", 2: "spiral", 5: "spiral" },
 );
+MATHEMATICS[0].status = "published";
+MATHEMATICS[0].lessons = ["dm-sets", "dm-functions", "dm-induction", "dm-congruences", "dm-graphs"];
+MATHEMATICS[0].summary =
+  "Sets and their operations, functions between sets and relations on one, proof by induction and strong induction, Bézout's identity and congruences, and graphs and trees.";
 // Written early, as the workbench's first sample, and still a draft: open in
 // previews, development and tests, never in production. It waited for
 // Testing with pytest, and moved here when that module was written as one
@@ -180,6 +186,28 @@ const MATHEMATICS: Module[] = modules(
 MATHEMATICS[6].lessons = ["mean-of-a-list"];
 MATHEMATICS[6].summary =
   "The mean of a list, written early as the workbench's first sample, with your first functions and tests.";
+
+const SOFTWARE: Module[] = modules(
+  "Software",
+  "software",
+  [
+    "Python in depth",
+    "Data structures and algorithms",
+    "Computer systems: bits, memory, C, processes and Linux",
+    "C and C++ for performance",
+    "Testing, profiling and debugging",
+    "Software design and code review",
+    "Concurrency",
+    "Networking and web APIs, with TypeScript",
+    "Databases and SQL",
+    "Git, CI and containers",
+  ],
+  { 1: "parallel" },
+);
+SOFTWARE[0].status = "published";
+SOFTWARE[0].lessons = ["py-sets", "py-first-class", "py-closures", "py-classes", "py-generators"];
+SOFTWARE[0].summary =
+  "Sets and the hashing behind them, functions as values with key=, *args and **kwargs, closures and decorators, classes with their special methods and dataclasses, and iterators and generators.";
 
 export const TRACKS: Track[] = [
   {
@@ -217,18 +245,8 @@ export const TRACKS: Track[] = [
       {
         id: "software",
         title: "Software engineering",
-        modules: modules("Software", "software", [
-          "Python in depth",
-          "Data structures and algorithms",
-          "Computer systems: bits, memory, C, processes and Linux",
-          "C and C++ for performance",
-          "Testing, profiling and debugging",
-          "Software design and code review",
-          "Concurrency",
-          "Networking and web APIs, with TypeScript",
-          "Databases and SQL",
-          "Git, CI and containers",
-        ]),
+        short: "Software",
+        modules: SOFTWARE,
       },
     ],
   },
@@ -494,6 +512,18 @@ export const SEQUENCE: string[] = [
   "log-deduction",
   "py-branches",
   "log-proofs",
+  // Mathematics 1 and Software 1 run side by side, a Python lesson first, as Foundations did: the
+  // two tracks open together once Foundations is done, each module a strand of its own.
+  "py-sets",
+  "dm-sets",
+  "py-first-class",
+  "dm-functions",
+  "py-closures",
+  "dm-induction",
+  "py-classes",
+  "dm-congruences",
+  "py-generators",
+  "dm-graphs",
 ];
 
 /**

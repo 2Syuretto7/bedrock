@@ -96,6 +96,16 @@ import LogConditionals from "./log-conditionals/body";
 import LogValidity from "./log-validity/body";
 import LogDeduction from "./log-deduction/body";
 import LogProofs from "./log-proofs/body";
+import PySets from "./py-sets/body";
+import DmSets from "./dm-sets/body";
+import PyFirstClass from "./py-first-class/body";
+import DmFunctions from "./dm-functions/body";
+import PyClosures from "./py-closures/body";
+import DmInduction from "./dm-induction/body";
+import PyClasses from "./py-classes/body";
+import DmCongruences from "./dm-congruences/body";
+import PyGenerators from "./py-generators/body";
+import DmGraphs from "./dm-graphs/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -191,4 +201,14 @@ export const BODIES: Record<string, ComponentType> = {
   "log-validity": LogValidity,
   "log-deduction": LogDeduction,
   "log-proofs": LogProofs,
+  "py-sets": PySets,
+  "dm-sets": DmSets,
+  "py-first-class": PyFirstClass,
+  "dm-functions": DmFunctions,
+  "py-closures": PyClosures,
+  "dm-induction": DmInduction,
+  "py-classes": PyClasses,
+  "dm-congruences": DmCongruences,
+  "py-generators": PyGenerators,
+  "dm-graphs": DmGraphs,
 };

@@ -63,7 +63,8 @@ Chrome.
 
 - `content/curriculum.ts` is the outline: ten tracks, from Foundations to Security and reliability,
   each in strands of numbered modules, and `SEQUENCE`, the written lessons in teaching order, a
-  Python lesson and then a maths one. The Map lists modules in that order and Learn breaks ties by
+  Python lesson and then a maths one, and after Foundations a Software 1 lesson and then a
+  Mathematics 1 one. The Map lists modules in that order and Learn breaks ties by
   it, but Learn goes by the graph: Maths 1 builds on Python 1, so it waits for Python 1's
   mini-capstone, and a lesson that builds on the last one's ideas comes before one that does not.
 - `content/lessons/<id>/` holds a lesson: `lesson.ts` (its ideas, what it `requires`, what it
@@ -80,8 +81,11 @@ Chrome.
   lists, dictionaries and strings, files and errors, tracing and debugging, testing with pytest, the command line and
   Git) and Maths 1 to 9 (arithmetic and number sense, fractions, ratios and percentages, algebra, functions and
   graphs, exponents and logarithms, geometry and trigonometry, sequences and series, counting and chance, logic and
-  first proofs), 92 lessons with 2,600 question templates between them, and a mini-capstone closing each module.
-  Mean of a list, the workbench's first sample, is a draft.
+  first proofs) in Foundations; Mathematics 1 (discrete maths and proof: sets, functions and relations, induction,
+  Bézout and congruences, graphs and trees) and Software 1 (Python in depth: sets and hashing, functions as values,
+  closures and decorators, classes and special methods, iterators and generators). That is 102 lessons with about
+  2,880 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
+  first sample, is a draft.
 
 ## Answers and checking
 
@@ -238,7 +242,8 @@ more raises a cap there and says why.
   the questions on its idea. A lesson's body imports it from `components/viz/lazy.tsx`, which loads
   each visual on its own, so a lesson's page downloads its own visual and no other lesson's. Visuals share the controls in `components/viz/controls.tsx`, work from
   the keyboard, fit 375 px and say in words what they show. Whatever Python a visual shows is worked
-  out in `lib/viz/` and checked against real Python (`tests/unit/viz.test.ts`); what a terminal,
+  out in `lib/viz/` and checked against real Python (`tests/unit/viz.test.ts`, `viz-depth.test.ts`,
+  `viz-discrete.test.ts`, the set visual down to the slot of Python's table each member takes); what a terminal,
   Git or a logic visual shows is checked against real bash, real Git and Python's itertools
   (`tests/unit/viz-shell.test.ts`, `viz-cli.test.ts`, `viz-git.test.ts`, `viz-logic.test.ts`).
 - Everything is on the top bar, never a sidebar: the wordmark, then Map, Portfolio and Settings,

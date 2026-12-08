@@ -191,6 +191,26 @@ import { questions as logDeductionQuestions } from "./lessons/log-deduction/ques
 import { generators as logDeductionGenerators } from "./lessons/log-deduction/generators";
 import { questions as logProofsQuestions } from "./lessons/log-proofs/questions";
 import { generators as logProofsGenerators } from "./lessons/log-proofs/generators";
+import { questions as pySetsQuestions } from "./lessons/py-sets/questions";
+import { generators as pySetsGenerators } from "./lessons/py-sets/generators";
+import { questions as dmSetsQuestions } from "./lessons/dm-sets/questions";
+import { generators as dmSetsGenerators } from "./lessons/dm-sets/generators";
+import { questions as pyFirstClassQuestions } from "./lessons/py-first-class/questions";
+import { generators as pyFirstClassGenerators } from "./lessons/py-first-class/generators";
+import { questions as dmFunctionsQuestions } from "./lessons/dm-functions/questions";
+import { generators as dmFunctionsGenerators } from "./lessons/dm-functions/generators";
+import { questions as pyClosuresQuestions } from "./lessons/py-closures/questions";
+import { generators as pyClosuresGenerators } from "./lessons/py-closures/generators";
+import { questions as dmInductionQuestions } from "./lessons/dm-induction/questions";
+import { generators as dmInductionGenerators } from "./lessons/dm-induction/generators";
+import { questions as pyClassesQuestions } from "./lessons/py-classes/questions";
+import { generators as pyClassesGenerators } from "./lessons/py-classes/generators";
+import { questions as dmCongruencesQuestions } from "./lessons/dm-congruences/questions";
+import { generators as dmCongruencesGenerators } from "./lessons/dm-congruences/generators";
+import { questions as pyGeneratorsQuestions } from "./lessons/py-generators/questions";
+import { generators as pyGeneratorsGenerators } from "./lessons/py-generators/generators";
+import { questions as dmGraphsQuestions } from "./lessons/dm-graphs/questions";
+import { generators as dmGraphsGenerators } from "./lessons/dm-graphs/generators";
 
 /** Each lesson's bank, by lesson id, written questions first. */
 export const BANKS: Record<string, BankTemplate[]> = {
@@ -287,6 +307,16 @@ export const BANKS: Record<string, BankTemplate[]> = {
   "log-validity": [...logValidityQuestions, ...logValidityGenerators],
   "log-deduction": [...logDeductionQuestions, ...logDeductionGenerators],
   "log-proofs": [...logProofsQuestions, ...logProofsGenerators],
+  "py-sets": [...pySetsQuestions, ...pySetsGenerators],
+  "dm-sets": [...dmSetsQuestions, ...dmSetsGenerators],
+  "py-first-class": [...pyFirstClassQuestions, ...pyFirstClassGenerators],
+  "dm-functions": [...dmFunctionsQuestions, ...dmFunctionsGenerators],
+  "py-closures": [...pyClosuresQuestions, ...pyClosuresGenerators],
+  "dm-induction": [...dmInductionQuestions, ...dmInductionGenerators],
+  "py-classes": [...pyClassesQuestions, ...pyClassesGenerators],
+  "dm-congruences": [...dmCongruencesQuestions, ...dmCongruencesGenerators],
+  "py-generators": [...pyGeneratorsQuestions, ...pyGeneratorsGenerators],
+  "dm-graphs": [...dmGraphsQuestions, ...dmGraphsGenerators],
 };
 
 export const BANK: BankTemplate[] = Object.values(BANKS).flat();

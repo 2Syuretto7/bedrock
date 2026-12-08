@@ -214,7 +214,7 @@ describe("each lesson", () => {
       const reading = items.filter((i) => !isCode(i) && "code" in i.question && i.question.code).length;
       const writing = items.filter(isCode).length;
       const maths = items.filter((i) => !isCode(i) && !("code" in i.question && i.question.code)).length;
-      if (strandOf(lesson.id) === "python") {
+      if (["python", "software"].includes(strandOf(lesson.id) ?? "")) {
         expect(reading, `${lesson.id} code reading`).toBeGreaterThanOrEqual(3);
         expect(writing, `${lesson.id} code writing`).toBeGreaterThanOrEqual(3);
       } else {
