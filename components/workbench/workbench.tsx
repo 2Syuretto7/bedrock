@@ -16,8 +16,10 @@ import { Group, Panel, Separator, useDefaultLayout } from "react-resizable-panel
 import { useIsApple } from "@/lib/client/use-is-apple";
 import { Button } from "@/components/ui/button";
 import { CloseIcon, PlayIcon, StopIcon } from "@/components/ui/icons";
+import { useEditorLock } from "@/lib/client/editor-lock";
 import type { RunnerState } from "@/runners/python/client";
 import { CodeEditor, PhoneKeys, type CodeEditorHandle } from "./code-editor";
+import { LockNotice } from "./lock-notice";
 import { makeLessonScroller, type LessonScroller } from "./lesson-scroller";
 import { OutputPane, testSummary, type OutputTab } from "./output-pane";
 import { useIsolated, useRunner, type RunMode, type RunRecord } from "./use-runner";
@@ -143,6 +145,9 @@ export function Workbench({ lesson, questions: tries, tutor }: WorkbenchProps) {
   const layout = useLayout();
   const runner = useRunner();
   const { execute, stop, clear } = runner;
+  // Locked while a timed question's clock runs, here or in another tab: code is read, not run.
+  const lock = useEditorLock();
+  const locked = lock !== null;
   const isolated = useIsolated();
   const isApple = useIsApple();
   const editor = useRef<CodeEditorHandle>(null);
@@ -211,7 +216,7 @@ export function Workbench({ lesson, questions: tries, tutor }: WorkbenchProps) {
 
   const run = useCallback(
     async (mode: RunMode) => {
-      if (mode === "test" && !tests) return;
+      if (locked || (mode === "test" && !tests)) return;
       setOutputTab(mode === "test" ? "tests" : "console");
       // On phones the output sits under the editor: bring it into view.
       if (layout === "phone") output.current?.scrollIntoView({ block: "nearest" });
@@ -225,8 +230,13 @@ export function Workbench({ lesson, questions: tries, tutor }: WorkbenchProps) {
       // Every test run is evidence of learning, for the question that asked for it.
       testRuns.current.get(id)?.({ passed: summary?.passed ?? 0, total: summary?.total ?? 0, code });
     },
-    [execute, currentCode, tests, fileName, layout, id],
+    [execute, currentCode, tests, fileName, layout, id, locked],
   );
+
+  // A run going when a timed question starts stops with it.
+  useEffect(() => {
+    if (locked) stop();
+  }, [locked, stop]);
 
   const activate = useCallback(
     (next: string, focus = false) => {
@@ -297,7 +307,7 @@ export function Workbench({ lesson, questions: tries, tutor }: WorkbenchProps) {
       </span>
       <RuntimeStatus state={runner.state} loadError={runner.loadError} onRetry={runner.retry} />
       <div className="ml-auto flex items-center gap-1.5">
-        <Button variant="ghost" size="sm" onClick={reset} disabled={running}>
+        <Button variant="ghost" size="sm" onClick={reset} disabled={running || locked}>
           Reset
         </Button>
         {tests ? (
@@ -305,7 +315,7 @@ export function Workbench({ lesson, questions: tries, tutor }: WorkbenchProps) {
             variant="secondary"
             size="sm"
             onClick={() => void run("test")}
-            disabled={running}
+            disabled={running || locked}
             aria-keyshortcuts={`${mod}+Shift+Enter`}
             title={`Run the tests (${modWord}+Shift+Enter)`}
           >
@@ -318,6 +328,7 @@ export function Workbench({ lesson, questions: tries, tutor }: WorkbenchProps) {
           chevron={false}
           icon={running ? <StopIcon size={16} /> : <PlayIcon size={16} />}
           onClick={() => (running ? stop() : void run("run"))}
+          disabled={locked && !running}
           aria-keyshortcuts={running ? `${mod}+.` : `${mod}+Enter`}
           title={running ? `Stop (${modWord}+.)` : `Run (${modWord}+Enter)`}
           data-testid="run-button"
@@ -337,6 +348,7 @@ export function Workbench({ lesson, questions: tries, tutor }: WorkbenchProps) {
       className={`dark flex min-h-0 flex-col bg-code-bg text-ink ${phone ? "h-[60svh] min-h-80" : "h-full"}`}
     >
       {toolbar}
+      {lock ? <LockNotice lock={lock} /> : null}
       <div className="min-h-0 flex-1">
         <CodeEditor
           // Each question has its own document and undo history.
@@ -347,9 +359,10 @@ export function Workbench({ lesson, questions: tries, tutor }: WorkbenchProps) {
           onRun={() => void run("run")}
           onTest={() => void run("test")}
           label={`Code editor, ${fileName}`}
+          readOnly={locked}
         />
       </div>
-      {phone ? <PhoneKeys editor={editor} /> : null}
+      {phone && !locked ? <PhoneKeys editor={editor} /> : null}
     </section>
   );
 

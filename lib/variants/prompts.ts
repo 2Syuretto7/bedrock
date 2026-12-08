@@ -42,7 +42,8 @@ When in doubt, answer false and say why.`;
  * Kinds the AI writes variants for: quick questions with a typed or chosen
  * answer, and written proofs. Code questions are checked by running their
  * tests, and shell sessions and programs run with a command line by running
- * them, which the night cannot do; truth tables, validity and Fitch proofs
+ * them, which the night cannot do, and so are gaps to fill and bugs to
+ * find, whose every option is run; truth tables, validity and Fitch proofs
  * are made fresh by their generators, and arguments and objections are
  * graded on their own anchors alone.
  */
@@ -51,6 +52,8 @@ export function aiWritable(item: BankItem): item is QuickItem | WrittenItem {
   if (!isQuick(item)) return false;
   const q = item.question;
   if (("lang" in q && q.lang) || ("command" in q && q.command)) return false;
+  // A gap to fill or a bug to find is checked by running each of its options, which the night cannot do.
+  if (item.run && typeof item.run === "object" && ("gap" in item.run || "bug" in item.run)) return false;
   return q.kind !== "truth-table" && q.kind !== "validity";
 }
 

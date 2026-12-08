@@ -1,6 +1,7 @@
 import "server-only";
 import { output, quick, short } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
+import { reading } from "./reading";
 
 const lines = (xs: string[]) => xs.join("\n") + "\n";
 
@@ -232,4 +233,4 @@ const templates: Generator[] = [
   }),
 ];
 
-export const generators = generated(templates);
+export const generators = generated([...templates, ...reading]);

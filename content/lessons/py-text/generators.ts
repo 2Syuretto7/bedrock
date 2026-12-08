@@ -2,6 +2,7 @@ import "server-only";
 import { choice, number, output, program, quick, short, slow } from "@/content/make";
 import { commas, prints, pyFloat, stops, two, WORDS } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
+import { reading } from "./reading";
 
 /** Questions on Text, each made afresh from a seed. */
 const templates: Generator[] = [
@@ -627,4 +628,4 @@ const more: Generator[] = [
   }),
 ];
 
-export const generators = generated([...templates, ...more]);
+export const generators = generated([...templates, ...more, ...reading]);

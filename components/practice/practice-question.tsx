@@ -35,6 +35,7 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { Input } from "@/components/ui/input";
 import { StatusTag } from "@/components/ui/status-tag";
 import { useWorkbench, type TestRun } from "@/components/workbench/workbench";
+import { holdEditorLock } from "@/lib/client/editor-lock";
 import { editorIdOf } from "./practice-store";
 import type { Answer } from "@/engine/assess/answers";
 import type { LineIssue, ProofLine } from "@/engine/assess/logic/fitch";
@@ -553,7 +554,13 @@ function QuickQuestion({
     (view.clock?.answeredMs != null ? { ms: view.clock.answeredMs, right: view.clock.answeredRight !== false } : null);
   // The latest answer's time, from Start: the note under a right answer is about that answer, never an earlier one.
   const [timing, setTiming] = useState<Timing | null>(null);
-  const clockNow = useClock(view.clock?.elapsedMs ?? null, view.clock !== null && state.attempts === 0 && !state.over);
+  const clockRunning = view.clock !== null && state.attempts === 0 && !state.over;
+  const clockNow = useClock(view.clock?.elapsedMs ?? null, clockRunning);
+  // While the clock runs, the editor is locked: a question about code is answered by reading it, not running it.
+  useEffect(() => {
+    if (!clockRunning) return;
+    return holdEditorLock(view.instanceId, view.label);
+  }, [clockRunning, view.instanceId, view.label]);
 
   useEffect(() => {
     if (!justStarted) return;

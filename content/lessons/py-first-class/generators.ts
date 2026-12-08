@@ -5,6 +5,7 @@ import { generated, type Generator } from "@/engine/learn/items";
 import type { Rng } from "@/engine/review/random";
 import { listText } from "@/lib/viz/collections";
 import { listRepr, strRepr } from "@/lib/viz/python";
+import { reading } from "./reading";
 
 const lines = (xs: string[]) => xs.join("\n") + "\n";
 
@@ -391,4 +392,4 @@ const templates: Generator[] = [
   }),
 ];
 
-export const generators = generated(templates);
+export const generators = generated([...templates, ...reading]);

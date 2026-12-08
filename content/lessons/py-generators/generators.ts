@@ -4,6 +4,7 @@ import { number, output, program, quick, short, slow } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
 import { listText } from "@/lib/viz/collections";
 import { strRepr } from "@/lib/viz/python";
+import { reading } from "./reading";
 
 const lines = (xs: string[]) => xs.join("\n") + "\n";
 const tuple = (a: string | number, b: string | number) =>
@@ -374,4 +375,4 @@ const templates: Generator[] = [
   }),
 ];
 
-export const generators = generated(templates);
+export const generators = generated([...templates, ...reading]);

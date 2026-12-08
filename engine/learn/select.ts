@@ -7,7 +7,9 @@
  * The two are interleaved. Items the learner has seen least come first;
  * among those, the ones nearest the right difficulty. A set with room for
  * reasoning carries one proof when its ideas have any, as in Axiom, and
- * never more, since each takes a while to write and to grade.
+ * never more, since each takes a while to write and to grade. It asks what a
+ * program prints once on each idea at most, where the idea has other
+ * questions, since running the program answers that.
  */
 import { STARTING_MARGIN, type ConceptProgress, type TypicalDifficulty } from "./mastery";
 
@@ -21,7 +23,12 @@ export type ItemInfo = {
   difficulty: number;
   /** A proof, graded against a rubric. */
   proof?: boolean;
+  /** Asks what a program prints, which running it would answer: one on each idea at most, where there are others. */
+  prints?: boolean;
 };
+
+/** "What does this print?" questions a set serves on one idea, while it has other questions to serve. */
+export const PRINTS_PER_IDEA = 1;
 
 /** Proofs a set carries: one where there is room for reasoning, none in a short recall set. */
 const PROOFS: Record<SetPurpose, number> = { lesson: 1, mastery: 1, deepen: 1, recall: 0 };
@@ -91,6 +98,8 @@ export function chooseItems<T extends ItemInfo>({
     const items = itemsByConcept.get(c) ?? [];
     const t = typical.get(c) ?? { fluency: 0, reasoning: 0 };
     const p = progress.get(c);
+    // Running a program answers what it prints, so an idea's set asks that once at most, where it can ask anything else.
+    let prints = 0;
     for (const mode of ["fluency", "reasoning"] as const) {
       // Aim where about three in four are answered: just below current ability.
       const attempts = p ? (mode === "fluency" ? p.fluencyAttempts : p.reasoningAttempts) : 0;
@@ -107,7 +116,17 @@ export function chooseItems<T extends ItemInfo>({
             Math.abs(a.item.difficulty - target) - Math.abs(b.item.difficulty - target) ||
             a.order - b.order,
         );
-      ranked[mode].push(picks.slice(0, shape[mode]).map((p) => p.item));
+      const taken: T[] = [];
+      const held: T[] = [];
+      for (const { item } of picks) {
+        if (taken.length === shape[mode]) break;
+        if (item.prints && prints >= PRINTS_PER_IDEA) held.push(item);
+        else {
+          taken.push(item);
+          if (item.prints) prints += 1;
+        }
+      }
+      ranked[mode].push([...taken, ...held].slice(0, shape[mode]));
     }
   });
 

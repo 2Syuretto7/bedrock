@@ -162,7 +162,8 @@ export function reviewMode(p: ConceptProgress | undefined, typical: TypicalDiffi
  * The recall questions: one from each idea of the round in turn (see
  * recallRound), going round again while there are fewer than `n` ideas, of the
  * kind that idea needs (a choice unless `prefer` says otherwise), the
- * least served first, never the same question twice. Exactly `n` whenever
+ * least served first, never the same question twice, and what a program
+ * prints only when the idea has nothing else of that kind. Exactly `n` whenever
  * any earlier idea has a question.
  */
 export function chooseReviewItems<T extends ItemInfo>({
@@ -196,6 +197,8 @@ export function chooseReviewItems<T extends ItemInfo>({
         .sort(
           (a, b) =>
             Number(a.item.mode !== wanted) - Number(b.item.mode !== wanted) ||
+            // What a program prints is asked last: running it answers that.
+            Number(!!a.item.prints) - Number(!!b.item.prints) ||
             (served.get(a.item.id) ?? 0) - (served.get(b.item.id) ?? 0) ||
             a.order - b.order,
         )[0]?.item;

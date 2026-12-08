@@ -22,6 +22,9 @@ import { seeded } from "@/engine/review/random";
 import { pytestValue } from "./support/pytest";
 import { hasPython, runPythonInParallel, type PythonJob, type PythonResult } from "./support/python";
 import { hasBash, hasGit, runShells, type ShellResult } from "./support/shell";
+import { filled, runEach, withLine, type Program, type Ran } from "./support/gaps";
+import { GAP } from "@/content/make";
+import { recipesOf } from "@/content/reading";
 
 /**
  * The bank checks, as Axiom's item checks: every question, written or
@@ -36,6 +39,8 @@ import { hasBash, hasGit, runShells, type ShellResult } from "./support/shell";
  */
 
 const SEEDS = 40;
+/** Fills of a gap run in one job: each may take a twentieth of a second before it counts as looping forever. */
+const FILLS_PER_JOB = 16;
 /** BANK_LESSON=<lesson id> checks one lesson's bank, while writing it. */
 const only = process.env.BANK_LESSON;
 const made = (only ? BANKS[only] : BANK).map((template) => ({
@@ -150,6 +155,22 @@ function checkQuick(label: string, item: QuickItem, generated: boolean, template
     expect(item.key.correct, label).toBeLessThan(item.question.options.length);
   }
   if (item.question.kind === "output") expect(normaliseOutput(item.question.code).length, label).toBeGreaterThan(0);
+  if (item.run && typeof item.run === "object" && ("gap" in item.run || "bug" in item.run)) {
+    // A gap to fill or a bug to find is read, never run as shown: a gap has a gap, and each is a choice of four or a typed number.
+    const program = "code" in item.question ? item.question.code : undefined;
+    expect(program, `${label}: shows its program`).toBeTruthy();
+    if ("gap" in item.run && item.run.commands) {
+      expect(program, `${label}: a program run with each command line has no gap`).not.toContain(GAP);
+      if (item.question.kind === "choice")
+        for (const o of item.question.options) expect(o, label).toMatch(/^`python3 [a-z_]+\.py\b[^`]*`$/);
+    } else if ("gap" in item.run) expect(program, `${label}: has a gap`).toContain(GAP);
+    else expect(program, `${label}: a bug question has no gap`).not.toContain(GAP);
+    if (item.question.kind === "choice") expect(item.question.options, label).toHaveLength(4);
+    else expect(item.question.kind, `${label}: typed, a gap takes a number`).toBe("number");
+    if ("bug" in item.run || item.question.kind === "choice")
+      expect(template.mode, `${label}: a choice is fluency`).toBe("fluency");
+    else expect(template.mode, `${label}: a typed number is reasoning`).toBe("reasoning");
+  }
   // A generated question about code is checked against a run of it; a written one may show a traceback instead.
   if (generated && (item.question.kind === "number" || item.question.kind === "word") && item.question.code)
     expect(item.run, `${label} checks its code`).toBeDefined();
@@ -250,7 +271,10 @@ describe("each question in the bank", () => {
     if (!template.fixed) {
       it(`${template.id}: varies, so a question never has to repeat itself`, () => {
         const prints = new Set(items.map(itemFingerprint));
-        expect(prints.size, template.id).toBeGreaterThanOrEqual(SEEDS / 2);
+        // A reading question is made from one of its recipes (content/reading.ts): it serves most of them.
+        const recipes = recipesOf(template);
+        const least = recipes === undefined ? SEEDS / 2 : Math.min(SEEDS / 2, Math.ceil(recipes / 2));
+        expect(prints.size, template.id).toBeGreaterThanOrEqual(least);
       });
     }
   }
@@ -347,6 +371,74 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
             expect(normaliseOutput(printed), `${id}\n${q.code}`).toBe(normaliseOutput(item.key.expected));
         },
       });
+      return;
+    }
+    if (item.run && typeof item.run === "object" && ("gap" in item.run || "bug" in item.run)) {
+      const program = "code" in q ? q.code : undefined;
+      if (!program) throw new Error(`${id}: a gap or a bug needs a program`);
+      const same = (printed: string, wanted: string) => normaliseOutput(printed) === normaliseOutput(wanted);
+      if ("bug" in item.run) {
+        const { line, fix, should, does } = item.run.bug;
+        checks.push({
+          id,
+          job: { code: "", value: runEach([program, withLine(program, line, fix)]) },
+          verify: ({ value }) => {
+            expect(value, `${id}: the programs could not be run`).toMatchObject({ ok: true });
+            if (!value?.ok) return;
+            const [[asIs, printed], [fixed, printedFixed]] = value.json as Ran[];
+            expect(asIs, `${id}: as it stands, it runs to the end\n${program}`).toBe("ok");
+            expect(normaliseOutput(printed), `${id}: as it stands\n${program}`).toBe(normaliseOutput(does));
+            expect(fixed, `${id}: put right, it runs to the end`).toBe("ok");
+            expect(normaliseOutput(printedFixed), `${id}: put right\n${fix}`).toBe(normaliseOutput(should));
+            expect(same(does, should), `${id}: the bug changes what it prints`).toBe(false);
+            if (q.kind === "choice" && item.key.kind === "choice")
+              expect(between(q.options[item.key.correct]), `${id}: the right option is line ${line}`).toBe(
+                program.split("\n")[line - 1].trim(),
+              );
+          },
+        });
+        return;
+      }
+      const { gap: prints, from = -10, to = 60, commands } = item.run;
+      const fills =
+        q.kind === "choice"
+          ? q.options.map((o) => between(o) ?? "")
+          : Array.from({ length: to - from + 1 }, (_, k) => String(from + k));
+      // Command lines run the program as it is, with sys.argv from the words after python3.
+      const programOf = (fill: string): Program =>
+        commands ? [program, argvOf(fill).slice(1)] : filled(program, fill);
+      const right =
+        q.kind === "choice" && item.key.kind === "choice"
+          ? item.key.correct
+          : item.key.kind === "number"
+            ? fills.indexOf(String(item.key.value))
+            : -1;
+      expect(right, `${id}: the answer is among the fills`).toBeGreaterThanOrEqual(0);
+      const does = ([status, printed]: Ran) =>
+        prints === null ? status === "forever" : status === "ok" && same(printed, prints);
+      // A few fills to a job, so that each job's time limit holds even when every fill loops forever.
+      for (let at = 0; at < fills.length; at += FILLS_PER_JOB) {
+        const part = fills.slice(at, at + FILLS_PER_JOB);
+        checks.push({
+          id,
+          job: { code: "", value: runEach(part.map(programOf)) },
+          verify: ({ value }) => {
+            expect(value, `${id}: the programs could not be run`).toMatchObject({ ok: true });
+            if (!value?.ok) return;
+            const ran = value.json as Ran[];
+            // Plain checks, with a message only for a failure: a sweep runs dozens of fills a question.
+            part.forEach((fill, k) => {
+              const ok = does(ran[k]);
+              if (at + k === right && !ok)
+                throw new Error(
+                  `${id}: with ${fill} in the gap it ${prints === null ? "never stops" : "prints its output"}, but ${JSON.stringify(ran[k])}\n${program}`,
+                );
+              if (at + k !== right && ok)
+                throw new Error(`${id}: only ${fills[right]} does it, but ${fill} does too\n${program}`);
+            });
+          },
+        });
+      }
       return;
     }
     const code = "code" in q ? q.code : undefined;
@@ -465,7 +557,14 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
   let sessions: ShellResult[] = [];
   // Run every check before the tests read them, in a few processes at once.
   beforeAll(async () => {
-    if (checks.length > 0 && hasPython) results = await runPythonInParallel(checks.map((check) => check.job));
+    if (checks.length > 0 && hasPython) {
+      // A question made twice, as a reading question made from the same recipe is, is run once.
+      const keys = checks.map((check) => JSON.stringify(check.job));
+      const unique = [...new Set(keys)];
+      const ran = await runPythonInParallel(unique.map((key) => JSON.parse(key) as PythonJob));
+      const at = new Map(unique.map((key, index) => [key, index]));
+      results = keys.map((key) => ran[at.get(key)!]);
+    }
     if (shellChecks.length > 0 && hasBash && hasGit) sessions = await runShells(shellChecks.map((c) => c.script));
   }, 300_000);
 
@@ -503,7 +602,7 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
     expect(wrong.slice(0, 10).join("\n\n"), `${wrong.length} wrong`).toBe("");
   });
 
-  it("finds every answer right", () => {
+  it("finds every answer right", { timeout: 60_000 }, () => {
     const wrong: string[] = [];
     for (const [index, check] of checks.entries()) {
       try {

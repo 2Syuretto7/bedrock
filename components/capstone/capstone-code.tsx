@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import { CodeEditor, type CodeEditorHandle } from "@/components/workbench/code-editor";
 import { OutputPane, type OutputTab } from "@/components/workbench/output-pane";
+import { LockNotice } from "@/components/workbench/lock-notice";
+import { useEditorLock } from "@/lib/client/editor-lock";
 import { useIsolated, type RunMode, type useRunner } from "@/components/workbench/use-runner";
 import { Button } from "@/components/ui/button";
 import { PlayIcon, StopIcon } from "@/components/ui/icons";
@@ -101,8 +103,11 @@ export function ProgramEditor({
   const isolated = useIsolated();
   const [tab, setTab] = useState<OutputTab>("console");
   const running = runner.busy && showOutput;
+  // Locked while a timed question is open in another tab, as the lesson's editor is.
+  const lock = useEditorLock();
 
   const run = async (mode: RunMode) => {
+    if (lock) return;
     setTab(mode === "test" ? "tests" : "console");
     await onRun(mode);
   };
@@ -116,7 +121,12 @@ export function ProgramEditor({
         <div className="flex h-12 items-center justify-between gap-3 border-b border-hairline px-3">
           <span className="truncate font-mono text-mono-label text-ink-faint uppercase">{code.fileName}</span>
           <div className="flex items-center gap-2">
-            <Button variant="secondary" size="sm" disabled={runner.busy} onClick={() => void run("test")}>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={runner.busy || lock !== null}
+              onClick={() => void run("test")}
+            >
               Run tests
             </Button>
             <Button
@@ -125,12 +135,13 @@ export function ProgramEditor({
               chevron={false}
               icon={running ? <StopIcon size={16} /> : <PlayIcon size={16} />}
               onClick={() => (running ? runner.stop() : void run("run"))}
-              disabled={runner.busy && !running}
+              disabled={(runner.busy && !running) || (lock !== null && !running)}
             >
               {running ? "Stop" : "Run"}
             </Button>
           </div>
         </div>
+        {lock ? <LockNotice lock={lock} /> : null}
         <div className="h-72">
           <CodeEditor
             ref={editor}
@@ -139,6 +150,7 @@ export function ProgramEditor({
             onRun={() => void run("run")}
             onTest={() => void run("test")}
             label={`Your program for part ${n}, ${code.fileName}`}
+            readOnly={lock !== null}
           />
         </div>
       </section>

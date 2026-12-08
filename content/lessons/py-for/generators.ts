@@ -1,5 +1,5 @@
 import "server-only";
-import { number, output, program, quick, short, slow } from "@/content/make";
+import { bug, gapNumber, gapOf, GAP, number, output, program, quick, retry, short, slow } from "@/content/make";
 import { WORDS } from "@/content/shared";
 import type { Rng } from "@/engine/review/random";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -27,6 +27,18 @@ function someRange(rng: Rng): [number, number, number] {
 }
 
 const VOWELS = "aeiou";
+
+/** Tests on one character, for the counting questions, each with what it says of a character. */
+const TESTS = [
+  { test: 'ch in "aeiou"', ok: (c: string) => VOWELS.includes(c) },
+  { test: 'ch not in "aeiou"', ok: (c: string) => !VOWELS.includes(c) },
+  { test: "ch.isdigit()", ok: (c: string) => /[0-9]/.test(c) },
+  { test: 'ch == " "', ok: (c: string) => c === " " },
+  { test: 'ch != " "', ok: (c: string) => c !== " " },
+  { test: 'ch in "aeiou "', ok: (c: string) => VOWELS.includes(c) || c === " " },
+];
+
+const countOf = (text: string, ok: (c: string) => boolean) => text.split("").filter(ok).length;
 
 const templates: Generator[] = [
   // for over a string.
@@ -213,6 +225,172 @@ const templates: Generator[] = [
         },
         `word = "${word}"\nkept = ""\nfor ch in word:\n    if ch not in "aeiou":\n        kept = kept + ch\nprint(kept)\n`,
         ["Start kept as empty text.", 'Add a character only when it is not in "aeiou".'],
+      );
+    },
+  }),
+
+  // Gaps and bugs: answered by reading the loop, since a program with a gap or a bug to find cannot be run for the answer.
+  quick({
+    id: "py.for.gap-test",
+    concept: "py.for",
+    slot: "for-count",
+    make(rng) {
+      return retry(() => {
+        const text = `${rng.pick(WORDS)} ${rng.int(0, 999)} ${rng.pick(WORDS)}`;
+        const [right, ...others] = rng.shuffle(TESTS);
+        const fill = (t: (typeof TESTS)[number]) => ({ fill: t.test, prints: String(countOf(text, t.ok)) });
+        const count = countOf(text, right.ok);
+        return gapOf(
+          rng,
+          lines([
+            `text = "${text}"`,
+            "count = 0",
+            "for ch in text:",
+            `    if ${GAP}:`,
+            "        count = count + 1",
+            "print(count)",
+          ]),
+          fill(right),
+          others.map(fill),
+          {
+            explanation: `The loop looks at each of the ${text.length} characters of the text, spaces included, and count goes up by 1 for each one that passes the test. Only \`${right.test}\` passes exactly ${count} of them.`,
+            hints: [
+              "Write the text out, one character at a time, spaces included.",
+              "For each option, count the characters that pass it.",
+            ],
+          },
+        );
+      });
+    },
+  }),
+  quick({
+    id: "py.for.gap-over",
+    concept: "py.for",
+    slot: "for-chars",
+    make(rng) {
+      return retry(() => {
+        const word = rng.pick(WORDS);
+        const letter = rng.pick(word.split("").filter((c) => VOWELS.includes(c)));
+        const k = rng.int(1, word.length - 1);
+        const forms = [
+          { fill: "word", over: word },
+          { fill: '"word"', over: "word" },
+          { fill: "word.upper()", over: word.toUpperCase() },
+          { fill: `word[${k}:]`, over: word.slice(k) },
+          { fill: `word[:${k}]`, over: word.slice(0, k) },
+          { fill: "word + word", over: word + word },
+          { fill: `"${letter}" * 3`, over: letter.repeat(3) },
+        ];
+        const fill = (f: (typeof forms)[number]) => ({
+          fill: f.fill,
+          prints: String(f.over.split("").filter((c) => c === letter).length),
+        });
+        const [right, ...others] = rng.shuffle(forms);
+        const count = fill(right).prints;
+        return gapOf(
+          rng,
+          lines([
+            `word = "${word}"`,
+            "count = 0",
+            `for ch in ${GAP}:`,
+            `    if ch == "${letter}":`,
+            "        count = count + 1",
+            "print(count)",
+          ]),
+          fill(right),
+          others.map(fill),
+          {
+            explanation: `The loop counts the characters equal to "${letter}" in whatever it walks through. \`${right.fill}\` is ${JSON.stringify(right.over)}, which holds ${count} of them. Watch for "word" in quotes: that is the text w-o-r-d, not the name word.`,
+            hints: [
+              "Work out the text each option gives before the loop walks through it.",
+              `Then count the "${letter}"s in it. Capitals are different characters.`,
+            ],
+          },
+        );
+      });
+    },
+  }),
+  quick({
+    id: "py.for.bug-count",
+    concept: "py.for",
+    slot: "for-count",
+    make(rng) {
+      return retry(() => {
+        const text = `${rng.pick(WORDS)} ${rng.pick(WORDS)}`;
+        const right = rng.pick(TESTS.filter((t) => t.test !== 'ch != " "'));
+        const should = countOf(text, right.ok);
+        const flaw = rng.pick([
+          {
+            line: 5,
+            wrong: "count = 1",
+            does: Math.min(should, 1),
+            why: "sets count to 1 at every match instead of adding 1 to it, so it can never pass 1",
+          },
+          {
+            line: 2,
+            wrong: "count = 1",
+            does: should + 1,
+            why: "starts count at 1, so the count is one too many",
+          },
+          {
+            line: 3,
+            wrong: "for ch in text[1:]:",
+            does: countOf(text.slice(1), right.ok),
+            why: "skips the first character, so it is never tested",
+          },
+          {
+            line: 4,
+            wrong: `if not ${right.test}:`,
+            does: text.length - should,
+            why: "counts the characters that fail the test instead of those that pass it",
+          },
+        ]);
+        if (flaw.does === should) return null;
+        const good = [
+          "text = " + JSON.stringify(text),
+          "count = 0",
+          "for ch in text:",
+          `    if ${right.test}:`,
+          "        count = count + 1",
+          "print(count)",
+        ];
+        const program = [...good];
+        program[flaw.line - 1] = good[flaw.line - 1].replace(/\S.*$/, flaw.wrong);
+        return bug(
+          rng,
+          lines(program),
+          { line: flaw.line, to: good[flaw.line - 1], others: rng.shuffle([1, 2, 3, 4, 5, 6]) },
+          String(should),
+          String(flaw.does),
+          {
+            prompt: `This program should print how many characters of the text pass \`${right.test}\`, which is ${should}. It prints ${flaw.does} instead. Which line is wrong?`,
+            explanation: `Line ${flaw.line} ${flaw.why}. It should read \`${good[flaw.line - 1].trim()}\`.`,
+            hints: [
+              "Trace the loop on the text, one character at a time.",
+              `What would make the count come out as ${flaw.does}?`,
+            ],
+          },
+        );
+      });
+    },
+  }),
+  short({
+    id: "py.for.gap-step",
+    seconds: 90,
+    concept: "py.for",
+    slot: "for-count",
+    make(rng) {
+      const word = rng.pick(WORDS);
+      const k = rng.int(2, 9);
+      return gapNumber(
+        "This program prints the number below. What number goes in the gap?",
+        lines([`word = "${word}"`, "n = 0", "for ch in word:", `    n = n + ${GAP}`, "print(n)"]),
+        k,
+        String(word.length * k),
+        {
+          explanation: `The loop makes one pass for each of the ${word.length} characters of ${word}, and each pass adds the same number to n. ${word.length} passes of ${k} make ${word.length * k}.`,
+          hints: ["How many passes does the loop make?", "Each pass adds the number in the gap."],
+        },
       );
     },
   }),
