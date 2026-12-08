@@ -383,9 +383,13 @@ export function Workbench({ lesson, questions: tries, tutor }: WorkbenchProps) {
     />
   );
 
-  // Phones: the editor and output open inside the code question, one under the other.
+  // Phones: the editor and output open inside the code question, one under the other. Last in its
+  // block (a Try it), it reaches down over the block's padding, so its rule is the block's closing one.
   const inlineWork = phone ? (
-    <div data-testid="inline-work" className="-mx-4 flex flex-col border-y border-hairline sm:-mx-8">
+    <div
+      data-testid="inline-work"
+      className="-mx-4 flex flex-col border-y border-hairline last:-mb-[calc(1.25rem+1px)] sm:-mx-8"
+    >
       {editorPane}
       <div ref={output} className="dark h-[45svh] min-h-64 scroll-mb-4 border-t border-hairline">
         {outputPane}

@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { doubledRules } from "./support/rules";
 
 const APP_PAGES = ["/lessons", "/map", "/portfolio", "/settings", "/design"];
 const ALL_PAGES = ["/", ...APP_PAGES];
@@ -55,6 +56,12 @@ test.describe("every page", () => {
 
       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
       expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+    });
+
+    test(`${path} draws no rule twice`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      expect(await doubledRules(page)).toEqual([]);
     });
   }
 });

@@ -49,6 +49,10 @@ Chrome.
   and status always pairs an icon with a word (`components/status-tag.tsx`).
 - Square: no radius on surfaces, 2 px on controls; only status dots and avatars are round. Hairlines
   draw the layout, and only dropdown panels have a shadow.
+- Dividers and spacing only where they are needed, as Arnav asked. A rule is drawn once: blocks and
+  questions in a row share one, and a list or block that ends a section leaves its closing rule to
+  the next section's. `tests/e2e/support/rules.ts` finds any rule drawn twice, and every page, the
+  spaced review, a completed lesson, a graded capstone and the editor on a phone are checked.
 - Headings are weight 500, never bold, in the named sizes. System information is mono, uppercase,
   small and tracked.
 - There are no focus indicators anywhere, as Arnav asked: nothing changes when a control takes

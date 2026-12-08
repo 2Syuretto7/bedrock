@@ -488,7 +488,9 @@
  * apart. A block (a definition, an example, the task) is framed by hairline
  * rules above and below, a step inside each rule and two steps clear of the
  * prose around it. Blocks in a row share one rule, and a heading keeps its
- * own short gap to the block it introduces.
+ * own short gap to the block it introduces. A rule is drawn only where it
+ * separates something: what follows a block's closing rule starts below it,
+ * with no second rule of its own.
  */
 @layer components {
   .lesson-body > * + * {
@@ -514,7 +516,8 @@
     padding-block: 1.25rem;
   }
 
-  .lesson-body > .lesson-frame + .lesson-frame {
+  /* Anywhere in a lesson, the spaced review and its other questions too: one rule between two blocks, never two. */
+  .lesson-frame + .lesson-frame {
     margin-top: calc(-2.5rem - 1px);
   }
 

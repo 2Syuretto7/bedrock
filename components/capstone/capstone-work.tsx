@@ -74,7 +74,7 @@ function Lines({ text }: { text: string }) {
 
 function Rubric({ part }: { part: PartView }) {
   return (
-    <details className="group border-y border-hairline" data-testid="part-rubric">
+    <details className="group" data-testid="part-rubric">
       <summary className="flex min-h-10 cursor-pointer items-center py-2 text-small text-ink-secondary hover:text-ink">
         Marked on: {part.criteria.map((c) => c.label).join(" · ")}
       </summary>
@@ -328,8 +328,11 @@ export function CapstoneWork({
               </h2>
             </div>
             <div className={PROSE} dangerouslySetInnerHTML={{ __html: part.promptHtml }} />
-            <Rubric part={part} />
-            {part.code ? <TestsToPass tests={part.code.tests} /> : null}
+            {/* The rubric and a program's tests, folded away, share their rules: one between them, not two. */}
+            <div className="divide-y divide-hairline border-y border-hairline">
+              <Rubric part={part} />
+              {part.code ? <TestsToPass tests={part.code.tests} /> : null}
+            </div>
             {writing && part.code ? (
               <ProgramEditor
                 n={part.n}

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { answer, laneFor, openPractice, question, questions, startQuestions } from "./support/practice";
+import { doubledRules } from "./support/rules";
 
 /**
  * Every lesson's questions open with exactly five spaced-repetition review
@@ -46,6 +47,8 @@ test("the questions open with exactly five review questions, all before the less
   await expect(page.getByTestId("spaced-review")).toContainText(
     "Questions on earlier lessons. Any answer moves you on.",
   );
+  // The five share their rules, one between each two, as the lesson's own blocks do.
+  expect(await doubledRules(page)).toEqual([]);
   const order = await questions(page).evaluateAll((nodes) =>
     nodes.map((node) => (node.hasAttribute("data-review") ? "review" : "own")),
   );
