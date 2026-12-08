@@ -74,7 +74,7 @@ test("a new learner: Learn opens the first lesson, with its questions and no rev
   await expect(page.getByTestId("spaced-review")).toHaveCount(0);
   // A lesson is incomplete until every question in it is right.
   await expect(page.getByTestId("lesson-state")).toHaveText("Incomplete");
-  await expect(page.getByTestId("practice-note")).toContainText("The lesson is complete once every one is right");
+  await expect(page.getByTestId("practice-note")).toContainText("Get them all right to finish.");
   await expect(note(page)).toContainText(
     new RegExp(`None of ${served.length} questions done yet\\. Go to question 1$`),
   );
@@ -110,9 +110,7 @@ test("a shown solution brings a fresh question like it, straight after, to get r
   await q.getByRole("button", { name: "Show solution" }).click();
   await expect(q.getByTestId("solution")).toBeVisible();
   const pointer = q.getByTestId("fresh-one");
-  await expect(pointer).toContainText(
-    "A fresh question on the same idea follows, just below. The lesson is complete once it is right.",
-  );
+  await expect(pointer).toContainText("A new one like it is below. Get it right to finish.");
   await expect(pointer.getByRole("link")).toHaveText(`Go to question ${number} again`);
 
   const now = await servedIn(first.id);
@@ -195,9 +193,7 @@ test("putting the last question right completes the lesson, and it stays complet
     );
   }
   await expect(summary).not.toContainText("Mastered");
-  await expect(summary).toContainText(
-    "Learn will bring a little more practice in the recall questions that open your next lessons.",
-  );
+  await expect(summary).toContainText("You will practise these more in later lessons.");
 
   await page.reload();
   await expect(page.getByTestId("summary").getByRole("heading", { level: 2 })).toHaveText("Lesson complete");
@@ -234,9 +230,7 @@ test("revisiting the finished lesson: Practise again is the learner's own, and L
   await expect(page.getByTestId("summary")).toHaveCount(0);
   await expect(questions(page).first()).toBeAttached();
   // Still complete, and it says so: these questions are extra.
-  await expect(page.getByTestId("extra-practice")).toHaveText(
-    "You have completed this lesson. These questions are extra practice on it, which changes nothing about the lesson.",
-  );
+  await expect(page.getByTestId("extra-practice")).toHaveText("Lesson finished. This is extra practice.");
   expect(await lessonStatus(first.id)).toBe("completed");
 
   await page.goto("/");
@@ -266,13 +260,11 @@ test("the Map shows the first lesson's ideas practised where every answer was ri
   await expect(page.getByTestId("lesson-state")).toContainText("Complete");
   const ladder = page.getByTestId("ladder");
   await expect(ladder.locator("[data-stage]")).toHaveCount(5);
-  await expect(ladder).toContainText(
-    "An idea is mastered once it is past its first four stages. That takes ten days at the earliest.",
-  );
+  await expect(ladder).toContainText("Pass the first four stages to master it. It takes at least ten days.");
   await expect(ladder.locator('[data-stage="theory"]')).toContainText("Passed");
   await expect(ladder.locator('[data-stage="practice"]')).toContainText("Passed");
   await expect(ladder.locator('[data-stage="recall"]')).toContainText("0 of 2");
-  await expect(ladder.locator('[data-stage="recall"]')).toContainText("The next recall date is");
+  await expect(ladder.locator('[data-stage="recall"]')).toContainText("Next review:");
 
   // Home counts the same.
   await page.goto("/");

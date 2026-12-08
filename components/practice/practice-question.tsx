@@ -142,7 +142,7 @@ function useTimeOnScreen(ref: RefObject<HTMLElement | null>, active: boolean) {
 }
 
 /** An answer sent that did not come back marked, in Axiom's words. */
-const NOT_CHECKED = "The answer could not be checked just now. Try again in a moment.";
+const NOT_CHECKED = "Could not check your answer. Try again.";
 
 function modeLine(view: QuestionView): string {
   // A long answer, a proof or a program, has no clock, as in Axiom.
@@ -360,7 +360,7 @@ function Frame({
           data-testid="reported"
           className="max-w-measure border-t border-hairline pt-5 text-body text-ink-secondary"
         >
-          Thank you. This question is set aside, and your answers to it no longer count.
+          Thanks. This question is removed.
         </p>
       ) : solution ? (
         <div data-testid="solution" className="flex flex-col gap-3 border-t border-accent-500 pt-5">
@@ -398,22 +398,20 @@ function Frame({
           )}
           {view.freshOne && !solved ? (
             <p data-testid="fresh-one" className="max-w-measure text-body text-ink-secondary">
-              A fresh question on the same idea follows, just below. The lesson is complete once it is right.{" "}
+              A new one like it is below. Get it right to finish.{" "}
               <a href={`#question-${view.freshOne.instanceId}`} className="text-link underline underline-offset-4">
                 Go to {view.freshOne.label.toLowerCase()}
               </a>
             </p>
           ) : view.review && !solved ? (
             <p data-testid="missed-recall" className="max-w-measure text-body text-ink-secondary">
-              A recall question needs an answer, not a right one, so this one is done.
+              Done. Reviews only need an answer.
             </p>
           ) : null}
         </div>
       ) : view.closed ? (
         <p data-testid="unanswered" className="border-t border-hairline pt-5 text-body text-ink-secondary">
-          {attempts > 0
-            ? "Not yet right: this practice ended before it was."
-            : "Not answered: this practice ended before it was."}
+          {attempts > 0 ? "Practice ended before you got this right." : "Practice ended before you answered this."}
         </p>
       ) : null}
 
@@ -439,7 +437,7 @@ function Frame({
           />
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" variant="secondary" disabled={state.pending}>
-              Report and set it aside
+              Report and remove it
             </Button>
             <Button type="button" variant="tertiary" onClick={() => setReporting(false)}>
               Cancel
@@ -895,7 +893,7 @@ function WrittenQuestion({ view, question }: { view: QuestionView; question: Wri
     try {
       settle(await appealPracticeItem(view.instanceId, note), false);
     } catch (error) {
-      if (!reloadIfStale(error)) setNotice("The fresh grading could not be made. Try again.");
+      if (!reloadIfStale(error)) setNotice("The new grading failed. Try again.");
     }
   };
 
@@ -1182,7 +1180,6 @@ function CoveredQuestion({ view, onStart }: { view: QuestionView; onStart: (show
   const [pending, startTransition] = useTransition();
   const [notice, setNotice] = useState<string | null>(null);
   const id = view.instanceId;
-  const seconds = view.clock?.seconds ?? 45;
   const start = () =>
     startTransition(async () => {
       try {
@@ -1225,10 +1222,7 @@ function CoveredQuestion({ view, onStart }: { view: QuestionView; onStart: (show
           {modeLine(view)}
         </Eyebrow>
       </div>
-      <p className="max-w-measure text-body text-ink-secondary">
-        A timed question. It stays covered until you press Start. Then it shows and its {seconds} seconds begin at once,
-        and they keep running if you leave the page.
-      </p>
+      <p className="max-w-measure text-body text-ink-secondary">Press Start to see the question.</p>
       <div className="flex flex-wrap items-center gap-4">
         <Button type="button" onClick={start} disabled={pending}>
           {pending ? "Starting" : "Start"}

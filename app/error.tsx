@@ -30,8 +30,8 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
           </h1>
           <p className="mt-4 max-w-measure text-lead text-ink-secondary">
             {stale
-              ? "Bedrock was updated while this page was open. Your progress is saved."
-              : "Your progress is saved. Try again, and if it keeps happening, come back in a few minutes."}
+              ? "Bedrock was updated. Your progress is saved."
+              : "Your progress is saved. Try again, or come back in a few minutes."}
           </p>
           <div className="mt-10 flex flex-wrap gap-4">
             <Button onClick={() => retry()}>Try again</Button>

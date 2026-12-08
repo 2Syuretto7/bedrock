@@ -24,7 +24,7 @@ test("the questions open with exactly five review questions, all before the less
   // Before they start, the way to start them says so.
   const start = page.getByTestId("start-questions");
   if ((await start.count()) > 0)
-    await expect(start).toContainText("Five spaced review questions on earlier ideas open them");
+    await expect(start).toContainText(/^\d+ questions, plus 5 reviews at the top\. Get the \d+ right to finish\.$/);
 
   const served = await startQuestions(page, lesson);
   const reviews = served.filter((s) => s.slot === null);
@@ -44,14 +44,16 @@ test("the questions open with exactly five review questions, all before the less
     await expect(shown.nth(n - 1).getByRole("heading", { level: 3 })).toHaveText(`Review ${n} of 5`);
   }
   await expect(page.getByTestId("spaced-review")).toContainText(
-    "Five questions on earlier ideas, the ones due and the ones you are weakest on, before the lesson begins. They never hold this lesson back: each needs an answer, not a right one, and a wrong answer shows its worked solution at once.",
+    "Questions on earlier lessons. Any answer moves you on.",
   );
   const order = await questions(page).evaluateAll((nodes) =>
     nodes.map((node) => (node.hasAttribute("data-review") ? "review" : "own")),
   );
   expect(order.slice(0, 5)).toEqual(["review", "review", "review", "review", "review"]);
   expect(order.slice(5)).not.toContain("review");
-  await expect(page.getByTestId("practice-note")).toContainText("Five spaced review questions open this lesson");
+  await expect(page.getByTestId("practice-note")).toContainText(
+    /^5 review questions, then \d+ more\. Get the \d+ right to finish\.$/,
+  );
 });
 
 test("a review question is marked on the server, and the same five stay on reload", async ({ page }) => {
@@ -65,9 +67,7 @@ test("a review question is marked on the server, and the same five stay on reloa
   // A wrong answer needs nothing more: its worked solution shows at once, and the question is done.
   await answer(page, missed, false);
   await expect(q.getByTestId("solution")).toBeVisible();
-  await expect(q.getByTestId("missed-recall")).toHaveText(
-    "A recall question needs an answer, not a right one, so this one is done.",
-  );
+  await expect(q.getByTestId("missed-recall")).toHaveText("Done. Reviews only need an answer.");
   await expect(q).toHaveAttribute("data-done", "true");
   await expect(q.getByRole("button", { name: "Check", exact: true })).toHaveCount(0);
 

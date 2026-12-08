@@ -35,15 +35,8 @@ export function clockLine(seconds: number, elapsed: number | null, first: FirstA
   if (elapsed === null) return `Quick · ${timeWords(seconds * 1000)}`;
   const left = seconds * 1000 - elapsed;
   // As Axiom's countdown says it: the time left, then that a right answer now counts half.
-  return left > 0
-    ? `Quick · ${timeWords(Math.ceil(left / 1000) * 1000)} left`
-    : "Time is up: a right answer now counts half";
+  return left > 0 ? `Quick · ${timeWords(Math.ceil(left / 1000) * 1000)} left` : "Time up. A right answer counts half";
 }
-
-const ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"];
-
-/** "at the second attempt", or "at attempt 12" past the tenth. */
-const atAttempt = (n: number) => (ORDINALS[n - 1] ? `at the ${ORDINALS[n - 1]} attempt` : `at attempt ${n}`);
 
 /**
  * What a right answer's time means, in a sentence: the time of this answer,
@@ -52,12 +45,12 @@ const atAttempt = (n: number) => (ORDINALS[n - 1] ? `at the ${ORDINALS[n - 1]} a
  */
 export function timingNote(t: Timing): string {
   if (t.attempt > 1) {
-    return `Right ${atAttempt(t.attempt)}, ${timeWords(t.ms)} after Start. Only a first answer counts towards mastery, so this one does not.`;
+    return `Right on try ${t.attempt}, ${timeWords(t.ms)} after Start. Only first tries count.`;
   }
   if (!t.counts) {
-    return `Right in ${timeWords(t.ms)}. It takes the place of a question whose solution was shown, so it does not count towards mastery.`;
+    return `Right in ${timeWords(t.ms)}. This one does not count, as you saw the solution.`;
   }
   return t.over
-    ? `Right in ${timeWords(t.ms)}, over the ${timeWords(t.seconds * 1000)}, so it counts half.`
+    ? `Right in ${timeWords(t.ms)}. Over ${timeWords(t.seconds * 1000)}, so it counts half.`
     : `Right in ${timeWords(t.ms)}.`;
 }

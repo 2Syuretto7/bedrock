@@ -512,7 +512,7 @@ function ErrorsView({
 function PlotsView({ last }: { last: RunRecord | null }) {
   const plots = last?.report.plots ?? [];
   if (plots.length === 0) {
-    return <Empty title="No plots">Figures your code draws with Matplotlib appear here after a run.</Empty>;
+    return <Empty title="No plots">Plots from your code appear here.</Empty>;
   }
   return (
     <Scroll label="Plots">
