@@ -492,7 +492,7 @@ def test_empty(inbox):
     wrong: ["3", "2", "0"],
     explanation:
       'Every item is printed with a space after it, and the last print() adds a newline. So show(["a", "b"]) prints "a b \\n", with a space before the newline, and show([]) still prints "\\n". Only test_one expects exactly what is printed: 1 passes.',
-    hints: ["What does each print print, end included?", "What does show print for an empty list?"],
+    hints: ["What does each call of `print` print, end included?", "What does show print for an empty list?"],
     run: { pytest: "passed" },
   }),
   written({

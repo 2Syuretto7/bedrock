@@ -45,10 +45,10 @@ const MENUS: { what: string; parts: [string, number, number][] }[] = [
 const ALPHABETS: [string, number][] = [
   ["digits from 0 to 9", 10],
   ["letters from A to Z", 26],
-  ["bits, 0 or 1", 2],
+  ["bits, 0 and 1", 2],
   ["hexadecimal digits, 0 to 9 and A to F", 16],
   ["vowels, A, E, I, O or U", 5],
-  ["the letters A, B, C and D", 4],
+  ["letters A, B, C and D", 4],
 ];
 
 /** Restricted codes, counted by the product rule with the restricted choice first, and checked by listing them. */
@@ -160,6 +160,8 @@ const templates: Generator[] = [
   }),
   quick({
     id: "count.product-rule.codes",
+    // 2: "from the letters", never "from the the letters", and plainer words on repeats.
+    version: "2",
     concept: "count.product-rule",
     slot: "cp-codes",
     seconds: 35,
@@ -168,7 +170,7 @@ const templates: Generator[] = [
       const k = rng.int(2, n > 10 ? 4 : 6);
       const value = n ** k;
       const item = number(
-        `How many codes of ${k} symbols can be made from the ${what}, symbols repeating allowed?`,
+        `How many codes of ${k} symbols can be made from the ${what}, if a symbol may repeat?`,
         value,
         {
           explanation: `${k} choices in a row from ${n} symbols each: ${n}${k > 1 ? `^${k}` : ""} = ${commas(value)}.`,

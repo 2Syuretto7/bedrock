@@ -1,5 +1,5 @@
 import "server-only";
-import { expression, number, output, quick, short } from "@/content/make";
+import { counted, expression, number, output, quick, short } from "@/content/make";
 import { commas, gcd, plainFraction, signed, texFraction } from "@/content/shared";
 import { generated, type Generator, type QuickItem } from "@/engine/learn/items";
 
@@ -672,7 +672,7 @@ const more: Generator[] = [
         ? `₹${commas(x)} grows by ${p}% a year, compounded each year. After how many whole years is it first worth more than ₹${commas(target)}?`
         : `A machine worth ₹${commas(x)} loses ${p}% of its value each year. After how many whole years is it first worth less than ₹${commas(target)}?`;
       return number(prompt, n, {
-        explanation: `Each year multiplies the value by ${f}. After ${n - 1} years it is about ₹${worth(n - 1)}, and after ${n} years about ₹${worth(n)}, the first time it is ${grow ? "above" : "below"} ₹${commas(target)}.`,
+        explanation: `Each year multiplies the value by ${f}. After ${counted(n - 1, "year")} it is about ₹${worth(n - 1)}, and after ${counted(n, "year")} about ₹${worth(n)}, the first time it is ${grow ? "above" : "below"} ₹${commas(target)}.`,
         hints: [
           "Each year multiplies the value by the same number.",
           "Keep multiplying, or try powers of that number, until it passes the target.",

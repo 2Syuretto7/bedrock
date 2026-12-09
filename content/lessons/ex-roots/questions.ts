@@ -63,7 +63,7 @@ export const questions = [
     key: { kind: "number", value: 5 },
     wrong: ["6", "13", "39"],
     explanation:
-      "√12 = √4 × √3 = 2√3 and √27 = √9 × √3 = 3√3. Surds of the same root add like like terms: 2√3 + 3√3 = 5√3.",
+      "√12 = √4 × √3 = 2√3 and √27 = √9 × √3 = 3√3. Surds with the same root add as like terms do: 2√3 + 3√3 = 5√3.",
     hints: ["Simplify each surd first.", "Then add them as you would 2x + 3x."],
     check: "round((12 ** 0.5 + 27 ** 0.5) / 3 ** 0.5, 9)",
   }),

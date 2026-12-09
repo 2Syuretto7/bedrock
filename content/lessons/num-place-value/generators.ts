@@ -1,5 +1,5 @@
 import "server-only";
-import { number, quick, short } from "@/content/make";
+import { counted, number, quick, short } from "@/content/make";
 import { commas, texNumber } from "@/content/shared";
 import { shuffled } from "@/engine/review/types";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -188,6 +188,8 @@ const more: Generator[] = [
   // Place value and powers of ten.
   quick({
     id: "num.place-value.times-power",
+    // 2: the maths shows its times sign and box, which a single backslash lost.
+    version: "2",
     concept: "num.place-value",
     slot: "pv-digit",
     difficulty: -1,
@@ -195,8 +197,8 @@ const more: Generator[] = [
     make(rng) {
       const n = rng.int(12, 999);
       const k = rng.int(1, 4);
-      return number(`What is $${n} \times 10^{${k}}$?`, n * 10 ** k, {
-        explanation: `Multiplying by 10 moves every digit one place to the left, so multiplying by 10 to the ${k} moves each digit ${k} places and fills the empty places with zeros: ${commas(n * 10 ** k)}.`,
+      return number(`What is $${n} \\times 10^{${k}}$?`, n * 10 ** k, {
+        explanation: `Multiplying by 10 moves every digit one place to the left, so multiplying by 10 to the power ${k} moves each digit ${counted(k, "place")} and fills the empty places with zeros: ${commas(n * 10 ** k)}.`,
         hints: [
           "Each factor of ten moves every digit one place left.",
           "The empty places on the right fill with zeros.",
@@ -256,6 +258,8 @@ const more: Generator[] = [
   }),
   short({
     id: "num.place-value.missing-digit",
+    // 2: the maths shows its times sign and box, which a single backslash lost.
+    version: "2",
     seconds: 75,
     concept: "num.place-value",
     slot: "pv-leading-zero",
@@ -269,7 +273,7 @@ const more: Generator[] = [
       const c = rng.int(1, 9);
       const n = a * 10 ** p + d * 10 ** q + c;
       return number(
-        `$${texNumber(n)} = ${a} \times 10^{${p}} + \square \times 10^{${q}} + ${c}$. What digit goes in the box?`,
+        `$${texNumber(n)} = ${a} \\times 10^{${p}} + \\square \\times 10^{${q}} + ${c}$. What digit goes in the box?`,
         d,
         {
           explanation: `${commas(n)} has ${a} in the place worth ${commas(10 ** p)} and ${d} in the place worth ${commas(10 ** q)}. Every other place is zero except the ones, which hold ${c}.`,
@@ -540,21 +544,29 @@ const more: Generator[] = [
   }),
   quick({
     id: "num.bit-patterns.bytes",
+    // 2: the box shows, which a single backslash lost; plainer words, and wrong options a learner would choose.
+    version: "2",
     concept: "num.bit-patterns",
     slot: "pv-byte-max",
     make(rng) {
       const [unit, size] = rng.pick([
-        ["bytes, of 8 bits each", 8],
-        ["nibbles, of 4 bits each", 4],
-        ["16-bit words", 16],
-        ["32-bit words", 32],
+        ["bytes", 8],
+        ["nibbles", 4],
+        ["words", 16],
+        ["words", 32],
       ] as const);
       const k = rng.int(2, 12);
-      return number(`${k} ${unit} make $2^{\square}$ patterns. What is the power?`, size * k, {
-        explanation: `${k} lots of ${size} bits are ${size * k} bits, and ${size * k} bits make 2 to the ${size * k} patterns.`,
-        hints: ["How many bits is that altogether?", "n bits make 2 to the n patterns."],
-        check: `(2 ** (${size} * ${k})).bit_length() - 1`,
-      });
+      const item = number(
+        `${k} ${unit} of ${size} bits each make $2^{\\square}$ patterns. What is the power?`,
+        size * k,
+        {
+          explanation: `${k} lots of ${size} bits are ${size * k} bits, and ${size * k} bits make 2 to the ${size * k} patterns.`,
+          hints: ["How many bits is that altogether?", "n bits make 2 to the n patterns."],
+          check: `(2 ** (${size} * ${k})).bit_length() - 1`,
+        },
+      );
+      // Adding instead of multiplying, counting one of them only, or one too many.
+      return { ...item, wrong: [String(size + k), String(size), String(size * (k + 1))] };
     },
   }),
   quick({
@@ -596,7 +608,7 @@ const more: Generator[] = [
         `Each of ${commas(items)} parcels needs its own code of decimal digits, all codes the same length, starting from 0. What is the shortest length that works?`,
         digits,
         {
-          explanation: `${digits - 1} digits make ${commas(10 ** (digits - 1))} codes, too few; ${digits} digits make ${commas(10 ** digits)}, which is enough. Equivalently, the largest code needed, ${commas(items - 1)}, has ${digits} digits.`,
+          explanation: `${counted(digits - 1, "digit")} make ${commas(10 ** (digits - 1))} codes, too few; ${digits} digits make ${commas(10 ** digits)}, which is enough. Equivalently, the largest code needed, ${commas(items - 1)}, has ${digits} digits.`,
           hints: [
             "n decimal digits make 10 to the n codes.",
             "Find the first power of 10 that reaches the number of parcels.",
@@ -656,7 +668,7 @@ const more: Generator[] = [
         `Each of ${commas(items)} items needs its own code of base-${b} digits, all codes the same length. What is the shortest length that is enough?`,
         len,
         {
-          explanation: `n digits in base ${b} make ${b} to the n codes. ${len - 1} digits make ${commas(b ** (len - 1))}, too few; ${len} digits make ${commas(b ** len)}, which is enough.`,
+          explanation: `n digits in base ${b} make ${b} to the n codes. ${counted(len - 1, "digit")} make ${commas(b ** (len - 1))}, too few; ${len} digits make ${commas(b ** len)}, which is enough.`,
           hints: [
             `How many codes do n digits in base ${b} make?`,
             `Find the first power of ${b} that reaches ${commas(items)}.`,
@@ -810,6 +822,8 @@ const more: Generator[] = [
   }),
   short({
     id: "num.hex.bits-to-decimal",
+    // 2: a space, not a semicolon, between the two groups of four bits.
+    version: "2",
     seconds: 75,
     concept: "num.hex",
     slot: "pv-hex",
@@ -818,7 +832,7 @@ const more: Generator[] = [
       const n = rng.int(128, 255);
       const bits = n.toString(2);
       return number(
-        `Read the byte $${bits.slice(0, 4)}\;${bits.slice(4)}_2$ four bits at a time as two hex digits, then give its value in decimal.`,
+        `Read the byte $${bits.slice(0, 4)}\\;${bits.slice(4)}_2$ four bits at a time as two hex digits, then give its value in decimal.`,
         n,
         {
           explanation: `${bits.slice(0, 4)} is ${Number.parseInt(bits.slice(0, 4), 2)} and ${bits.slice(4)} is ${Number.parseInt(bits.slice(4), 2)}, so the byte is ${hexOf(n)} in hex, which is ${Number.parseInt(bits.slice(0, 4), 2)} × 16 + ${Number.parseInt(bits.slice(4), 2)} = ${n}.`,

@@ -32,10 +32,10 @@ export const maths8: CapstoneSpec = {
       "3. **Shared months and overlaps.** The chance that two of four friends share a month, multiples that overlap, and a lower bound for the chance of both.",
       "4. **Coins and turns.** A coin judged by its tosses, a game of turns that one player is more likely to win, and a proof that the game ends.",
     ].join("\n"),
-    "Set aside about an hour and forty minutes. It need not be one sitting: your answers save as you write, so you can leave and come back. You may use a calculator for arithmetic, but every count and every chance must come with its reason.",
-    "**How it is graded.** When you submit, each part is graded against the rubric shown with it. Every criterion scores 0, 1 or 2. To pass, every criterion must score at least 1, no line of reasoning may fail, and the total must reach 75 per cent. Grading takes a few minutes and runs on its own, so you can leave the page while it happens.",
-    "**If it does not pass yet.** You see what fell short, part by part, and you can revise and submit again, up to two times. Criteria that scored low send their ideas back into review either way, so Learn helps you make them solid.",
-    "**Help.** The tutor gives hints only. It can point you to the idea that matters or suggest an approach, and it never writes any part for you.",
+    "Set aside about an hour and forty minutes. Your answers save as you write, so you can leave and come back. You may use a calculator for arithmetic, but every count and every chance must come with its reason.",
+    "**How it is graded.** Each part is graded against the rubric shown with it, each criterion 0, 1 or 2. To pass, every criterion needs at least 1, no step may fail, and the total must reach 75 per cent. Grading takes a few minutes, and you can leave the page meanwhile.",
+    "**If it does not pass yet.** You see what fell short, and can submit twice more. After three tries it opens again three days later. The ideas behind a low mark come back in your reviews.",
+    "**Help.** The tutor gives hints only, never answers.",
   ].join("\n\n"),
   parts: [
     {

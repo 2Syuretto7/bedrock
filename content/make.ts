@@ -377,6 +377,15 @@ export function nth(k: number): string {
   return `${k}${["th", "st", "nd", "rd"][k % 10] ?? "th"}`;
 }
 
+/**
+ * A count in words for a prompt or an explanation: "1 place", "3 places".
+ * Give the plural when adding an s will not do: `counted(n, "child", "children")`.
+ * `tests/unit/lesson-quality.test.ts` finds "1 places" and the like in every generator.
+ */
+export function counted(n: number | string, one: string, many = `${one}s`): string {
+  return `${n} ${Number(n) === 1 ? one : many}`;
+}
+
 /** A linear expression for LaTeX, such as 3x-12 or -x+5, with terms that are 0 left out. */
 export function linear(coefficient: number, unknown: string, constant: number): string {
   const lead =

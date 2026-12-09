@@ -83,7 +83,7 @@ export default function Body() {
         <Answer>
           <p>
             73. The places in base five are 25, 5 and 1, so{" "}
-            <Tex>{"243_5 = 2 \times 25 + 4 \times 5 + 3 = 50 + 20 + 3 = 73"}</Tex>.
+            <Tex>{"243_5 = 2 \\times 25 + 4 \\times 5 + 3 = 50 + 20 + 3 = 73"}</Tex>.
           </p>
         </Answer>
       </Check>
@@ -145,7 +145,7 @@ export default function Body() {
           One digit can be any of the <Tex>{"b"}</Tex> digits from 0 to <Tex>{"b - 1"}</Tex>: that is <Tex>{"b"}</Tex>{" "}
           patterns. Every pattern of one more digit is a shorter pattern with a digit added on the left, and that digit
           can be any of the <Tex>{"b"}</Tex> choices whatever the rest is. So each extra digit multiplies the count by{" "}
-          <Tex>{"b"}</Tex>, and <Tex>{"n"}</Tex> digits make <Tex>{"b \times b \times \cdots \times b = b^n"}</Tex>{" "}
+          <Tex>{"b"}</Tex>, and <Tex>{"n"}</Tex> digits make <Tex>{"b \\times b \\times \\cdots \\times b = b^n"}</Tex>{" "}
           patterns.
         </p>
         <p>

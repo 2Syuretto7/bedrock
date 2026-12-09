@@ -15,6 +15,7 @@ import {
   rightNumber,
   startQuestions,
   typeable,
+  typedMaths,
   uncover,
   type Served,
 } from "./support/practice";
@@ -282,10 +283,46 @@ test("a choice question marks the option chosen, and a right answer after wrong 
 test("a maths question takes typed maths, turned into a formula as it is typed", async ({ page }) => {
   await openPractice(page, lesson);
   const s = ofKind("expression");
+  const q = question(page, s);
+  const field = q.locator("math-field");
+
+  // Start puts the cursor in the field, as in any other answer box, once the field has loaded.
+  await uncover(page, s);
+  await expect(q.getByTestId("maths-field")).toHaveAttribute("data-status", "ready");
+  await expect(field).toBeFocused();
+
+  // Check pressed with nothing typed is not an answer: it is not marked, and costs nothing.
+  await q.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(q.getByTestId("result")).toContainText("Write an answer first.");
+  expect(await attemptsOn(s)).toBe(0);
+
   await answer(page, s, false);
-  await answer(page, s, true);
-  await expect(question(page, s).getByTestId("solution")).toBeVisible();
+  expect(await attemptsOn(s)).toBe(1);
+
+  // Enter checks, on a keyboard or the maths keyboard's own key, so Check need not be found under it.
+  await field.click();
+  await expect(field).toBeFocused();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.type(typedMaths((s.item.key as { expected: string }).expected));
+  await page.keyboard.press("Enter");
+  await expect(q.getByTestId("result")).toContainText("Correct");
+  await expect(q.getByTestId("solution")).toBeVisible();
+  expect(await attemptsOn(s)).toBe(2);
 });
+
+/** How many answers to a question were marked and recorded. */
+async function attemptsOn(s: Served): Promise<number> {
+  const sql = testDatabase();
+  try {
+    const [row] = await sql<
+      { n: number }[]
+    >`select count(*)::int as n from item_attempts where instance_id = ${s.instanceId}`;
+    return row.n;
+  } finally {
+    await sql.end();
+  }
+}
 
 test("Go to question jumps to the next one left to do", async ({ page }) => {
   await openPractice(page, lesson);

@@ -285,10 +285,10 @@ export const maths9: CapstoneSpec = {
       "3. **Passing tests.** An argument that a module has no bugs, set out with its premises numbered and its hidden premise found.",
       "4. **An objection.** One objection to that argument, aimed at one premise or step, and the best reply to it.",
     ].join("\n"),
-    "Set aside about an hour and a half. It need not be one sitting: your answers save as you write, so you can leave and come back. Write each proof in full sentences, with a reason for every step that is not routine.",
-    "**How it is graded.** When you submit, each part is graded against the rubric shown with it. Every criterion scores 0, 1 or 2. To pass, every criterion must score at least 1, no line of reasoning may fail, and the total must reach 75 per cent. Grading takes a few minutes and runs on its own, so you can leave the page while it happens.",
-    "**If it does not pass yet.** You see what fell short, part by part, and you can revise and submit again, up to two times. Criteria that scored low send their ideas back into review either way, so Learn helps you make them solid.",
-    "**Help.** The tutor gives hints only. It can point you to the idea that matters or suggest an approach, and it never writes any part for you.",
+    "Set aside about an hour and a half. Your answers save as you write, so you can leave and come back. Write each proof in full sentences, with a reason for every step that is not routine.",
+    "**How it is graded.** Each part is graded against the rubric shown with it, each criterion 0, 1 or 2. To pass, every criterion needs at least 1, no step may fail, and the total must reach 75 per cent. Grading takes a few minutes, and you can leave the page meanwhile.",
+    "**If it does not pass yet.** You see what fell short, and can submit twice more. After three tries it opens again three days later. The ideas behind a low mark come back in your reviews.",
+    "**Help.** The tutor gives hints only, never answers.",
   ].join("\n\n"),
   parts: [
     {

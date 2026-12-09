@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkAnswer, MAX_WRITTEN, parseAnswer, readNumber } from "@/engine/assess/answers";
+import { blankAnswer } from "@/engine/assess/blank";
 
 describe("reading a typed number", () => {
   it("reads whole numbers, decimals, minus signs and digit groups", () => {
@@ -60,5 +61,25 @@ describe("answers from the browser", () => {
     expect(parseAnswer({ kind: "written", text: 3 })).toBeNull();
     expect(parseAnswer({ kind: "essay", text: "because" })).toBeNull();
     expect(parseAnswer(null)).toBeNull();
+  });
+});
+
+describe("an answer with nothing in it", () => {
+  it("is not an answer, so it is never marked or recorded", () => {
+    expect(blankAnswer({ kind: "number", text: "  " })).toBe("Write an answer first.");
+    expect(blankAnswer({ kind: "word", text: "" })).toBe("Write an answer first.");
+    expect(blankAnswer({ kind: "expression", latex: " " })).toBe("Write an answer first.");
+    expect(blankAnswer({ kind: "output", text: "\n \n" })).toBe("Write what the code prints first.");
+    expect(blankAnswer({ kind: "choice", selected: -1 })).toBe("Choose one of the answers first.");
+    expect(blankAnswer({ kind: "written", text: "\n" })).toBe("Write an answer first.");
+  });
+
+  it("lets anything typed or chosen through to the marker, wrong or not", () => {
+    expect(blankAnswer({ kind: "number", text: "0" })).toBeNull();
+    expect(blankAnswer({ kind: "word", text: "x" })).toBeNull();
+    expect(blankAnswer({ kind: "expression", latex: "x" })).toBeNull();
+    expect(blankAnswer({ kind: "output", text: " 1" })).toBeNull();
+    expect(blankAnswer({ kind: "choice", selected: 0 })).toBeNull();
+    expect(blankAnswer({ kind: "truth-table", column: [] })).toBeNull();
   });
 });

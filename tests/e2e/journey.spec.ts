@@ -177,7 +177,14 @@ test("every question right but one: the lesson is not complete, and Learn comes 
 
 test("putting the last question right completes the lesson, and it stays complete", async ({ page }) => {
   await page.goto(`/lessons/${first.id}`);
+  // Nothing above the last question moves as the lesson completes: the note under the title says
+  // it is done rather than vanishing, which would pull the question up under the learner's eyes.
+  const last = question(page, leftWrong);
+  await last.getByRole("button", { name: "Check", exact: true }).scrollIntoViewIfNeeded();
+  const before = (await last.boundingBox())!.y;
   await answer(page, leftWrong, true);
+  await expect(page.getByTestId("practice-note")).toHaveText(/^All (\d+|[a-z]+) questions done\. See how it went$/);
+  expect((await last.boundingBox())!.y).toBe(before);
   const summary = page.getByTestId("summary");
   await expect(summary.getByRole("heading", { level: 2 })).toHaveText("Lesson complete");
   // Only first answers count here: the slip, the solution shown and the one left wrong were not right first time.

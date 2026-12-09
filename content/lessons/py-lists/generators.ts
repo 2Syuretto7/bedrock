@@ -1,6 +1,6 @@
 import "server-only";
 import { mistakes } from "@/content/algebra";
-import { number, output, program, quick, short, slow } from "@/content/make";
+import { counted, number, output, program, quick, short, slow } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
 import type { Rng } from "@/engine/review/random";
 import { listText, type Item } from "@/lib/viz/collections";
@@ -91,7 +91,7 @@ const templates: Generator[] = [
       return number("What number does `n` hold after this runs?", value, {
         code: lines([`xs = ${code(xs)}`, `ys = xs[${a}:${b}] + xs[-${k}:]`, `n = len(ys * ${times})`]),
         run: { value: "n" },
-        explanation: `xs[${a}:${b}] has ${b - a} items and xs[-${k}:] has ${k}, so ys has ${ys.length}. Repeating it ${times} times makes a list of ${value}.`,
+        explanation: `xs[${a}:${b}] has ${counted(b - a, "item")} and xs[-${k}:] has ${k}, so ys has ${ys.length}. Repeating it ${times} times makes a list of ${value}.`,
         hints: ["How many items does each slice take?", "What does * do to the length of a list?"],
       });
     },

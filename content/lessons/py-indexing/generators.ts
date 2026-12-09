@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, number, output, program, quick, short, slow } from "@/content/make";
+import { choice, counted, number, output, program, quick, short, slow } from "@/content/make";
 import { prints, stops, two, WORDS } from "@/content/shared";
 import { shuffled } from "@/engine/review/types";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -334,7 +334,7 @@ const more: Generator[] = [
       const negative = rng.next() < 0.4 && b < n;
       const stop = negative ? `-${n - b}` : String(b);
       return number(`\`word = "${word}"\`. How many characters does \`word[${a}:${stop}]\` have?`, b - a, {
-        explanation: `${negative ? `word has ${n} characters, so index ${stop} is ${b}. ` : ""}A slice from ${a} up to but not including ${b} has ${b} − ${a} = ${b - a} characters.`,
+        explanation: `${negative ? `word has ${n} characters, so index ${stop} is ${b}. ` : ""}A slice from ${a} up to but not including ${b} has ${b} − ${a} = ${counted(b - a, "character")}.`,
         hints: ["A slice from a to b has b − a characters.", "Turn a negative index into one from the front first."],
         check: `len("${word}"[${a}:${stop}])`,
       });
@@ -506,7 +506,7 @@ const more: Generator[] = [
         {
           explanation: `${a} + "${extra}" makes a new string, and ${a} moves to it. ${b} still names the original string, which never changed, so it prints ${word}.`,
           hints: [
-            `What string does ${b} name after the second line?`,
+            `What string does \`${b}\` name after the second line?`,
             "Does the third line change a string, or make a new one?",
           ],
         },

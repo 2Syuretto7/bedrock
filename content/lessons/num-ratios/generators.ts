@@ -1,5 +1,5 @@
 import "server-only";
-import { expression, number, quick, short } from "@/content/make";
+import { counted, expression, number, quick, short } from "@/content/make";
 import { commas, gcd, texFraction, texNumber } from "@/content/shared";
 import type { Rng } from "@/engine/review/random";
 import { shuffled } from "@/engine/review/types";
@@ -61,7 +61,7 @@ const templates: Generator[] = [
         prompt: `Share ₹${commas(total)} in the ratio $${p} : ${q}$. How many rupees is the ${larger ? "larger" : "smaller"} share?`,
         question: { kind: "number" },
         key: { kind: "number", value },
-        explanation: `There are ${p} + ${q} = ${p + q} equal parts, each worth ₹${commas(total)} ÷ ${p + q} = ₹${commas(unit)}. The ${larger ? "larger" : "smaller"} share is ${larger ? Math.max(p, q) : Math.min(p, q)} parts: ₹${commas(value)}.`,
+        explanation: `There are ${p} + ${q} = ${p + q} equal parts, each worth ₹${commas(total)} ÷ ${p + q} = ₹${commas(unit)}. The ${larger ? "larger" : "smaller"} share is ${counted(larger ? Math.max(p, q) : Math.min(p, q), "part")}: ₹${commas(value)}.`,
         hints: ["Add the parts of the ratio to find how many equal parts there are.", "Find one part, then multiply."],
         check: `${total} * ${larger ? Math.max(p, q) : Math.min(p, q)} // ${p + q}`,
       };
@@ -582,6 +582,8 @@ const more: Generator[] = [
   }),
   short({
     id: "num.proportion.speed",
+    // 2: "1 hour", never "1 hours".
+    version: "2",
     seconds: 75,
     concept: "num.proportion",
     slot: "ra-inverse",
@@ -590,10 +592,10 @@ const more: Generator[] = [
       const speeds = [20, 30, 40, 45, 60, 72, 90, 120].filter((v) => distance % v === 0);
       const [v, w] = rng.shuffle(speeds).slice(0, 2);
       return number(
-        `A journey takes ${distance / v} hours at ${v} km per hour. How many hours does it take at ${w} km per hour?`,
+        `A journey takes ${counted(distance / v, "hour")} at ${v} km per hour. How many hours does it take at ${w} km per hour?`,
         distance / w,
         {
-          explanation: `The distance is ${v} × ${distance / v} = ${distance} km whatever the speed, so speed times time stays the same. At ${w} km per hour it takes ${distance} ÷ ${w} = ${distance / w} hours.`,
+          explanation: `The distance is ${v} × ${distance / v} = ${distance} km whatever the speed, so speed times time stays the same. At ${w} km per hour it takes ${distance} ÷ ${w} = ${counted(distance / w, "hour")}.`,
           hints: ["Work out the distance first.", "Faster means less time: divide the distance by the new speed."],
           check: `${v} * ${distance / v} / ${w}`,
         },

@@ -42,10 +42,10 @@ export const python1: CapstoneSpec = {
       "3. **Hours, minutes and seconds.** A long run's time, as a clock shows it.",
       "4. **One number, three ways.** Binary, hex and a square root, from Python's toolbox.",
     ].join("\n"),
-    "Set aside about an hour. Your programs save as you write, so you can leave and come back. Each part shows the tests it must pass, and **Run tests** runs them as often as you like.",
-    "**How it is marked.** When you submit, every program's tests run once more on the code you submit. A part passes when all its tests pass, and the capstone passes when every part does.",
-    "**If it does not pass yet.** You see which tests failed, part by part, and you can revise and submit again, up to two times. The ideas behind a program that fell short go back into review either way, so Learn helps you make them solid.",
-    "**Help.** The tutor gives hints only. It can point you to the idea that matters or suggest an approach, and it never writes any of your code.",
+    "Set aside about an hour. Your programs save as you write, so you can leave and come back. **Run tests** checks a part as often as you like.",
+    "**How it is marked.** Submitting runs every part's tests again. It passes when every part passes.",
+    "**If it does not pass yet.** You see which tests failed, and can submit twice more. After three tries it opens again three days later. The ideas behind a failed part come back in your reviews.",
+    "**Help.** The tutor gives hints only, never code.",
   ].join("\n\n"),
   parts: [
     {

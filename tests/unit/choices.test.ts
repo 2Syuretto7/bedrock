@@ -130,6 +130,25 @@ describe("wrong options", () => {
     expect(served.question.kind === "choice" && served.question.options).toContain("`ZeroDivisionError`");
   });
 
+  it("offers no negative number where nothing in the question is negative, and keeps the sign slip where something is", () => {
+    const count = (prompt: string): QuickItem => ({
+      prompt,
+      question: { kind: "number" },
+      key: { kind: "number", value: 64 },
+      explanation: "8 bits make 2 to the 8 patterns.",
+      hints: [],
+    });
+    for (let seed = 1; seed <= 40; seed++) {
+      for (const w of wrongAnswers(count("How many patterns do 6 bits make?"), seeded(seed))) {
+        expect(Number(w), w).toBeGreaterThanOrEqual(0);
+      }
+    }
+    const offered = Array.from({ length: 40 }, (_, seed) =>
+      wrongAnswers(count("Work out $-8 \\times -8$."), seeded(seed)),
+    );
+    expect(offered.flat()).toContain("-64");
+  });
+
   it("takes instructions about typing out of the prompt", () => {
     expect(chooseNotType("What does this program print? Type every line it prints, in order.")).toBe(
       "What does this program print?",

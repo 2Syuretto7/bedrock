@@ -214,7 +214,8 @@ export function checkAnswer(key: AnswerKey, answer: Answer): CheckResult {
       }
       return answer.selected === key.correct
         ? { correct: true, message: "Correct." }
-        : { correct: false, message: "Not yet. Read the code again, line by line." };
+        : // Every fluency question is a choice, maths and logic as well as code, so the message names neither.
+          { correct: false, message: "Not yet. Try again." };
     }
     case "output": {
       if (answer.kind !== "output") break;

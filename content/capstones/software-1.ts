@@ -34,10 +34,10 @@ export const software1: CapstoneSpec = {
       "3. **A booking.** A class for a booking in one day, with the special methods that let it print, compare, sort, hash and overlap like a built-in value.",
       "4. **A lazy log reader.** Generators that parse, filter and group a log a line at a time, and an iterator that can look one item ahead.",
     ].join("\n"),
-    "Set aside about an hour and forty minutes. Your programs save as you write, so you can leave and come back. Each part shows the tests it must pass, and **Run tests** runs them as often as you like. The tests call your functions and classes directly, so each must have exactly the name and parameters the part asks for.",
-    "**How it is marked.** When you submit, every program's tests run once more on the code you submit. A part passes when all its tests pass, and the capstone passes when every part does.",
-    "**If it does not pass yet.** You see which tests failed, part by part, and you can revise and submit again, up to two times. The ideas behind a program that fell short go back into review either way, so Learn helps you make them solid.",
-    "**Help.** The tutor gives hints only. It can point you to the idea that matters or suggest an approach, and it never writes any of your code.",
+    "Set aside about an hour and forty minutes. Your programs save as you write, so you can leave and come back. **Run tests** checks a part as often as you like. The tests call your functions and classes directly, so each must have exactly the name and parameters the part asks for.",
+    "**How it is marked.** Submitting runs every part's tests again. It passes when every part passes.",
+    "**If it does not pass yet.** You see which tests failed, and can submit twice more. After three tries it opens again three days later. The ideas behind a failed part come back in your reviews.",
+    "**Help.** The tutor gives hints only, never code.",
   ].join("\n\n"),
   parts: [
     {

@@ -223,7 +223,7 @@ const more: Generator[] = [
         ]),
         `${w}\n${name}\n${v} ${name}`,
         {
-          explanation: `${name} without quotes is the name, so print shows the text it refers to at that moment. "${name}" in quotes is just the word ${name}. Assigning again makes ${name} refer to "${v}".`,
+          explanation: `${name} without quotes is the name, so print shows the text it refers to at that moment. "${name}" in quotes is just the text \`${name}\`. Assigning again makes ${name} refer to "${v}".`,
           hints: ["Quotes make text; no quotes make a name.", "Which value does the name refer to on each line?"],
         },
       );

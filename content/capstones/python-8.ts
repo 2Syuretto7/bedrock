@@ -95,9 +95,9 @@ export const python8: CapstoneSpec = {
       "4. **Tests first.** A fine worked out from tests that were written before it, and a test of your own that catches a mutant they let through.",
     ].join("\n"),
     "Set aside about an hour and forty minutes. Your files save as you write, so you can leave and come back. Each part is a test file: **Run tests** runs it with pytest, shows pytest's report, and then checks your tests the way the part describes, by running them on versions of the code with a bug planted in each. A good test passes on the right code and fails on a wrong one. Keep the names the part gives you, as the checks look for them.",
-    "**How it is marked.** When you submit, every file's checks run once more on the code you submit. A part passes when all its checks pass, and the capstone passes when every part does.",
-    "**If it does not pass yet.** You see which checks failed, part by part, and you can revise and submit again, up to two times. The ideas behind a part that fell short go back into review either way, so Learn helps you make them solid.",
-    "**Help.** The tutor gives hints only. It can point you to the idea that matters or suggest an approach, and it never writes any of your code.",
+    "**How it is marked.** Submitting runs every part's checks again. It passes when every part passes.",
+    "**If it does not pass yet.** You see which checks failed, and can submit twice more. After three tries it opens again three days later. The ideas behind a failed part come back in your reviews.",
+    "**Help.** The tutor gives hints only, never code.",
   ].join("\n\n"),
   parts: [
     {

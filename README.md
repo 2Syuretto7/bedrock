@@ -81,6 +81,9 @@ Chrome.
 - Only `requires` gates learning. `revisits` brings an earlier idea back on purpose, and `links`
   join an idea to any other, in either strand: it makes the other exact (`formalises`), puts it to
   use (`applies`) or contrasts with it (`contrasts`), with a sentence on why (`content/links.ts`).
+- Before a batch goes live it passes `docs/lesson-checklist.md`: the automatic checks, among them
+  `tests/unit/lesson-quality.test.tsx` (no lost backslash, every formula typesets, no "1 places"),
+  then a learner's walk through it on the preview.
 - A module is `draft` until it is written and reviewed. Drafts are open in previews, development and
   tests; production opens published modules only. `BEDROCK_CONTENT=all` opens drafts anywhere (CI's
   build sets it), and `BEDROCK_CONTENT=published` shows exactly what production shows.
@@ -111,7 +114,7 @@ Chrome.
   holds both apps to the same table of cases.
 - A fluency question is served as a choice of four (`engine/learn/choices.ts`): its own answer and
   three wrong ones, the mistakes it names in `wrong` first, then near misses worked out from the
-  answer. Every wrong option is marked wrong by the typed question's own marker, and the same
+  answer, never a negative number where nothing in the question is negative. Every wrong option is marked wrong by the typed question's own marker, and the same
   question always shows the same options in the same order.
 - A program is marked by its tests, run in the browser by Pyodide: from tablet width up the editor
   beside the lesson turns to the question, and on a phone it opens inside the question. Plots have a

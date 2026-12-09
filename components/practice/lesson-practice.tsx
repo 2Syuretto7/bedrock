@@ -10,6 +10,7 @@
  * (./practice-data.tsx), so the lesson around them can be built once.
  */
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { LearnForm } from "@/components/learn/learn-button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { StatusTag } from "@/components/ui/status-tag";
@@ -74,6 +75,19 @@ export function LessonStateTag({ lessonId }: { lessonId: string }) {
   );
 }
 
+/**
+ * The note's two lines: where the questions stand, then what to do. Always two, and each short
+ * enough for a phone's width, so the note keeps its height as it changes with each answer and
+ * nothing below it moves under the learner's eyes.
+ */
+function Note({ status, action }: { status: ReactNode; action: ReactNode }) {
+  return (
+    <p className="mt-6 text-body text-ink-secondary" data-testid="practice-note">
+      <span className="block">{status}</span> <span className="block">{action}</span>
+    </p>
+  );
+}
+
 /** Under the lesson's title: how many questions the lesson holds, and where to pick up. */
 export function PracticeNote({ lessonId }: { lessonId: string }) {
   const p = usePractice(lessonId);
@@ -85,28 +99,42 @@ export function PracticeNote({ lessonId }: { lessonId: string }) {
         Lesson finished. {p.summary ? "That was" : "This is"} extra practice.
       </p>
     ) : null;
-  if (!p.next) return extra;
+  const own = p.total - p.reviews.length;
   return (
     <>
       {extra}
-      <p className="mt-6 text-body text-ink-secondary" data-testid="practice-note">
-        {!p.begun ? (
-          p.reviews.length > 0 ? (
-            <>
-              {p.reviews.length} review questions, then {p.total - p.reviews.length} more.
-              {p.own ? ` Get the ${p.total - p.reviews.length} right to finish.` : null}
-            </>
-          ) : (
-            <>
-              {p.total} questions.{p.own ? " Get them all right to finish." : null}
-            </>
-          )
-        ) : (
-          <>
-            {doneOf(p.finished, p.total)} <GoTo next={p.next} />
-          </>
-        )}
-      </p>
+      {!p.next ? (
+        // The set is over. The note says so rather than vanishing as the last question is answered.
+        <Note
+          status={p.finished === p.total ? `All ${say(p.total)} questions done.` : doneOf(p.finished, p.total)}
+          action={
+            p.summary ? (
+              <a href={`#summary-${p.setId}`} className="text-link underline underline-offset-4">
+                See how it went
+              </a>
+            ) : (
+              "\u00a0"
+            )
+          }
+        />
+      ) : !p.begun ? (
+        <Note
+          status={
+            p.reviews.length > 0 ? `${p.reviews.length} review questions, then ${own} more.` : `${p.total} questions.`
+          }
+          action={
+            !p.own ? (
+              <GoTo next={p.next} />
+            ) : p.reviews.length > 0 ? (
+              `Get the ${own} right to finish.`
+            ) : (
+              "Get them all right to finish."
+            )
+          }
+        />
+      ) : (
+        <Note status={doneOf(p.finished, p.total)} action={<GoTo next={p.next} />} />
+      )}
     </>
   );
 }

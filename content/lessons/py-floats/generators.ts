@@ -1,5 +1,5 @@
 import "server-only";
-import { number, output, program, quick, short, slow } from "@/content/make";
+import { counted, number, output, program, quick, short, slow } from "@/content/make";
 import { commas, gcd, pyFloat, two } from "@/content/shared";
 import { shuffled } from "@/engine/review/types";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -425,7 +425,7 @@ const more: Generator[] = [
           explanation: `10 to the −${t} of ${commas(larger)} is ${commas(larger)} ÷ ${commas(10 ** t)} = ${gap}.`,
           hints: [
             `1e-${t} means 10 to the power −${t}.`,
-            `Dividing by 10 to the ${t} moves the point ${t} places left.`,
+            `Dividing by 10 to the power ${t} moves the point ${counted(t, "place")} left.`,
           ],
           check: `${larger} / 10 ** ${t}`,
         },
@@ -451,7 +451,7 @@ const more: Generator[] = [
         ]),
       );
       return output(`import math\n\n${code}`, out, {
-        explanation: `Numbers this small are far closer than 1e-9 to each other, so a fixed gap of 1e-9 calls ${m1}e-${k} and ${m2}e-${k} equal, although the larger is ${Math.max(m1, m2)}/${Math.min(m1, m2)} times the smaller. math.isclose measures the difference relative to the size, so it tells them apart, and still accepts a change of one part in a trillion.`,
+        explanation: `Numbers this small are far closer than 1e-9 to each other, so a fixed gap of 1e-9 calls ${m1}e-${k} and ${m2}e-${k} equal, although the larger is ${Number((Math.max(m1, m2) / Math.min(m1, m2)).toFixed(2))} times the smaller. math.isclose measures the difference relative to the size, so it tells them apart, and still accepts a change of one part in a trillion.`,
         hints: [
           "How big is 10 to the −" + k + " compared with 1e-9?",
           "Relative to their own size, how far apart are the two numbers?",

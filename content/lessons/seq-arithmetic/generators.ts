@@ -1,6 +1,6 @@
 import "server-only";
 import { mistakes } from "@/content/algebra";
-import { nth, number, quick, short } from "@/content/make";
+import { counted, nth, number, quick, short } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
 import type { Rng } from "@/engine/review/random";
 
@@ -112,7 +112,7 @@ const templates: Generator[] = [
         `An arithmetic sequence has $u_{${p}} = ${up}$ and common difference ${show(d)}. What is its first term?`,
         a,
         {
-          explanation: `The ${nth(p)} term is ${p - 1} steps on from the first, so the first is ${show(up)} ${plus(-(p - 1) * d)} = ${show(a)}.`,
+          explanation: `The ${nth(p)} term is ${counted(p - 1, "step")} on from the first, so the first is ${show(up)} ${plus(-(p - 1) * d)} = ${show(a)}.`,
           hints: [`How many steps lie between the 1st term and the ${nth(p)}?`, "Take those steps back."],
           check: `${up} - (${p} - 1) * ${d}`,
         },

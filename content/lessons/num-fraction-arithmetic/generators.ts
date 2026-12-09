@@ -638,7 +638,7 @@ const more: Generator[] = [
         tf(a * d, b * c),
         {
           form: "fraction",
-          explanation: `Speed is distance ÷ time: ${a}/${b} ÷ ${c}/${d} = ${a}/${b} × ${d}/${c} = ${a * d}/${b * c}${simplifies(a * d, b * c)} kilometres per hour.`,
+          explanation: `Speed is distance ÷ time: ${a}/${b} ÷ ${c}/${d} = ${a}/${b} × ${d}/${c} = ${a * d}/${b * c}${simplifies(a * d, b * c)} km per hour.`,
           hints: ["Speed is distance divided by time.", "Divide by a fraction by multiplying by its reciprocal."],
           check: `${fraction(a, b)} / ${fraction(c, d)}`,
         },

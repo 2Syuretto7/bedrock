@@ -44,7 +44,7 @@ print(a, b)
     key: { kind: "output", expected: "10 6" },
     wrong: ["10 20", "3 6", "a b"],
     explanation:
-      "b = a * 2 works out a * 2 when that line runs, while a is 3, and gives b the value 6. Giving a a new value later does not reach back and change b.",
+      "`b = a * 2` works out `a * 2` when that line runs, while `a` is 3, and gives `b` the value 6. Giving `a` a new value later does not reach back and change `b`.",
     hints: ["Write down a and b after every line.", "Does b change when a is given a new value?"],
   }),
   written({

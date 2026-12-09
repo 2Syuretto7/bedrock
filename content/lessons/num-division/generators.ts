@@ -1,5 +1,5 @@
 import "server-only";
-import { number, output, program, quick, short, slow } from "@/content/make";
+import { counted, number, output, program, quick, short, slow } from "@/content/make";
 import { commas, pyDiv, pyMod, signed } from "@/content/shared";
 import { shuffled } from "@/engine/review/types";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -564,7 +564,10 @@ const more: Generator[] = [
         pyMod(-a, n),
         {
           explanation: `Going back ${a} steps is the same as going back ${a % n}, since whole turns of ${n} change nothing. ${n} − ${a % n} = ${pyMod(-a, n)}.`,
-          hints: [`Whole turns of ${n} steps change nothing.`, `Going back ${a % n} steps from 0 lands where?`],
+          hints: [
+            `Whole turns of ${n} steps change nothing.`,
+            `Going back ${counted(a % n, "step")} from 0 lands where?`,
+          ],
           check: `-${a} % ${n}`,
         },
       );

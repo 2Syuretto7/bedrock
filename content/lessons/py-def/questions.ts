@@ -420,7 +420,7 @@ def test_program():
 greet("Asha", 2)
 greet("Ravi", 1)
 `,
-    hints: ["A for loop over range(times) prints the line times times.", "Build the line with an f-string."],
+    hints: ["A for loop over `range(times)` prints the line `times` times.", "Build the line with an f-string."],
   }),
   written({
     id: "pa-write-rectangle",
