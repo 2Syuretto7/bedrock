@@ -9,6 +9,7 @@ import {
   laneFor,
   newestSet,
   openPractice,
+  placeOf,
   question,
   questions,
   rightNumber,
@@ -187,12 +188,17 @@ test("a timed question stays covered until Start, and its clock runs on the serv
   await expect(q.getByRole("button", { name: "Hint", exact: true })).toHaveCount(0);
   await expect(q.getByRole("button", { name: "Ask the tutor about this question" })).toHaveCount(0);
 
-  // Start shows it, puts the cursor in the answer, and starts the clock.
-  await q.getByRole("button", { name: "Start", exact: true }).click();
+  // Start shows it, puts the cursor in the answer, and starts the clock, and nothing moves: the label and
+  // the clock stay put, and the prompt takes the place of the line that asked to press Start.
+  const start = q.getByRole("button", { name: "Start", exact: true });
+  await start.scrollIntoViewIfNeeded();
+  const covered = await placeOf(q);
+  await start.click();
   await expect(q).not.toHaveAttribute("data-covered", "true");
   await expect(q.getByTestId("clock")).toHaveText(new RegExp(`^Quick · ${TIME} left$`));
   if (first.item.key?.kind === "number") await expect(q.getByLabel("Your answer")).toBeFocused();
   else await expect(q.getByRole("radio").first()).toBeFocused();
+  expect(await placeOf(q), "where the question stood before Start").toEqual(covered);
 
   // A reload keeps it started: as if the learner came back minutes over its time, the clock says time is up.
   const sql = testDatabase();
@@ -204,6 +210,8 @@ test("a timed question stays covered until Start, and its clock runs on the serv
   await page.reload();
   await expect(question(page, first)).not.toHaveAttribute("data-covered", "true");
   await expect(question(page, first).getByTestId("clock")).toHaveText("Time up. A right answer counts half");
+  // The clock's longer words never take a second line under the label, which would move the question down.
+  expect((await placeOf(question(page, first))).header, "the label's row, time up").toBe(covered.header);
   await answer(page, first, true);
   await expect(question(page, first).getByTestId("timing")).toHaveText(
     new RegExp(`^Right in 5 min( \\d+ s)?\\. Over ${TIME}, so it counts half\\.$`),
@@ -211,6 +219,7 @@ test("a timed question stays covered until Start, and its clock runs on the serv
   await expect(question(page, first).getByTestId("clock")).toHaveText(
     new RegExp(`^Quick · 5 min( \\d+ s)?, over ${TIME}$`),
   );
+  expect((await placeOf(question(page, first))).header, "the label's row, answered over time").toBe(covered.header);
   await expect(question(page, first).getByTestId("solution")).toBeVisible();
 
   // Answered at once: inside its time, and it says how long it took, as Axiom does.

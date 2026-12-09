@@ -7,6 +7,7 @@ import {
   laneFor,
   numberOf,
   openPractice,
+  placeOf,
   question,
   startQuestions,
   uncover,
@@ -529,7 +530,7 @@ test.describe("scrolling", () => {
 
   test("locks the editor and Run while a timed question's clock runs, and gives them back once it is answered", async ({
     page,
-  }) => {
+  }, info) => {
     const set = await openPractice(page, lesson);
     const workbench = page.getByTestId("workbench");
     await expect(workbench).toHaveAttribute("data-runtime", "ready", { timeout: 45_000 });
@@ -549,9 +550,22 @@ test.describe("scrolling", () => {
     await expect(editor).not.toHaveAttribute("aria-readonly", "true");
 
     // Started, its clock runs: the code is read, not run, so nothing in the editor runs or changes.
+    // Nothing moves either: the question stays where Start was pressed, and the notice that the
+    // editor is locked sits under the code, so the code beside the lesson stays put too.
+    const start = question(page, s!).getByRole("button", { name: "Start", exact: true });
+    await start.scrollIntoViewIfNeeded();
+    const codeTop = () =>
+      page
+        .locator(".cm-content .cm-line")
+        .first()
+        .evaluate((el) => el.getBoundingClientRect().top);
+    const before = { question: await placeOf(question(page, s!)), code: isPhone(info) ? null : await codeTop() };
     await uncover(page, s!);
     const number = await numberOf(question(page, s!));
     await expect(lock).toContainText(`Locked while question ${number} is timed.`);
+    expect(await placeOf(question(page, s!)), "the question, as it stood before Start").toEqual(before.question);
+    // On phones the editor sits in its own block of the lesson, which the question opening above it moves on.
+    if (!isPhone(info)) expect(await codeTop(), "the code beside the lesson").toBe(before.code);
     await expect(lock.getByRole("link", { name: `Go to question ${number}` })).toHaveAttribute(
       "href",
       `#question-${s!.instanceId}`,
