@@ -71,9 +71,8 @@ test("a review question is marked on the server, and the same five stay on reloa
   // Check pressed with nothing typed or chosen is not an answer: nothing is marked, and the
   // review stays open, its solution unshown.
   await q.getByRole("button", { name: "Check", exact: true }).click();
-  await expect(q.getByTestId("result")).toContainText(
-    /(Write an answer|Write what the code prints|Choose one of the answers) first\./,
-  );
+  // Each kind says what is missing: "Write an answer first.", "Fill in all 4 rows first." and so on.
+  await expect(q.getByTestId("result")).toContainText(/ first\.$/);
   await expect(q).not.toHaveAttribute("data-done", "true");
   await expect(q.getByTestId("solution")).toHaveCount(0);
 
