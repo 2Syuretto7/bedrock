@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { allModules, SEQUENCE } from "@/content/curriculum";
+import { pathModules, SEQUENCE } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
 
 /**
@@ -23,20 +23,28 @@ test.describe("the curriculum", () => {
     await expect(page.getByTestId("workbench")).toHaveCount(0);
   });
 
-  test("the Map lists every idea in teaching order, module by module, as Axiom's does", async ({ page }) => {
+  test("the Map lists every idea on the path in the order Learn teaches it, module by module, as Axiom's does", async ({
+    page,
+  }) => {
     await page.goto("/map");
     await expect(page.getByRole("main").getByText("Your progress", { exact: true })).toBeVisible();
     const map = page.getByTestId("map");
     await expect(map.getByTestId("map-totals")).toContainText(/\d+ of \d+ mastered/);
     await expect(map.getByTestId("map-totals")).toContainText(/\d+ modules?/);
-    for (const id of WRITTEN) {
-      for (const concept of LESSONS[id].teaches) {
-        await expect(map.locator(`[data-concept="${concept.id}"]`)).toHaveAttribute("href", `/map/${concept.id}`);
-      }
+    // Every idea of every lesson on the path, in the path's order.
+    await expect(map.locator("[data-concept]")).toHaveCount(SEQUENCE.flatMap((id) => LESSONS[id].teaches).length);
+    expect(await map.locator("[data-concept]").evaluateAll((links) => links.map((a) => a.dataset.concept))).toEqual(
+      SEQUENCE.flatMap((id) => LESSONS[id].teaches.map((concept) => concept.id)),
+    );
+    for (const concept of LESSONS[SEQUENCE[0]].teaches) {
+      await expect(map.locator(`[data-concept="${concept.id}"]`)).toHaveAttribute("href", `/map/${concept.id}`);
     }
-    // Only modules with written lessons, each with its count of ideas and what it covers; nothing still to come.
-    const written = allModules().filter((entry) => entry.lessons.some((id) => Object.hasOwn(LESSONS, id)));
+    // Only the path's modules with written lessons, in its order, each with its count of ideas and what it covers.
+    const written = pathModules().filter((entry) => entry.lessons.some((id) => Object.hasOwn(LESSONS, id)));
     await expect(map.locator("section[data-module]")).toHaveCount(written.length);
+    expect(
+      await map.locator("section[data-module]").evaluateAll((sections) => sections.map((s) => s.dataset.module)),
+    ).toEqual(written.map((entry) => entry.id));
     for (const entry of written) {
       const section = map.locator(`section[data-module="${entry.id}"]`);
       await expect(section.getByRole("heading", { level: 2 })).toHaveText(entry.title);
@@ -95,9 +103,10 @@ test.describe("the curriculum", () => {
       axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
     ).toEqual([]);
 
-    // An idea that needs earlier ones says so, and offers no lesson yet.
-    await page.goto(`/map/${opened.id}`);
-    await expect(page.getByRole("main")).toContainText("Needs earlier ideas");
+    // An idea whose lesson comes later on the path says so, and offers no lesson yet.
+    const later = LESSONS[SEQUENCE.at(-1)!].teaches[0];
+    await page.goto(`/map/${later.id}`);
+    await expect(page.getByRole("main")).toContainText("Comes later on the path");
     await expect(page.getByRole("link", { name: "Open the lesson" })).toHaveCount(0);
   });
 

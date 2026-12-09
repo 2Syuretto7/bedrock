@@ -14,8 +14,8 @@ import { testDatabase } from "./owner";
  * lesson has one set open at a time, so each kind of test practises in
  * lessons of its own, a different one at each size (`laneFor`). The fresh
  * project (tests/e2e/fresh.spec.ts) runs before them all, on the first
- * lesson, which no lane uses. No lane uses the second either, whose ideas
- * tests/e2e/curriculum.spec.ts needs still locked.
+ * lesson, which no lane uses. tests/e2e/curriculum.spec.ts needs the last
+ * lesson on the path still locked, so no lane uses it.
  */
 
 export type ServedItem = {
