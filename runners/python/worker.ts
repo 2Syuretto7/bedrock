@@ -8,7 +8,7 @@
  * (see scripts/prepare-python.mjs), so it may import types only. The
  * harness arrives in the init message.
  */
-import type { FromWorker, OutputChunk, RunReport, ToWorker } from "./protocol";
+import type { DOWNLOAD_ERROR, FromWorker, OutputChunk, RunReport, ToWorker } from "./protocol";
 
 type Pyodide = {
   version: string;
@@ -19,12 +19,20 @@ type Pyodide = {
   setStderr: (options: { batched: (text: string) => void }) => void;
   setStdin: (options: { error: true }) => void;
   setInterruptBuffer: (buffer: Int32Array) => void;
-  loadPackagesFromImports: (code: string) => Promise<void>;
+  loadPackagesFromImports: (code: string, options?: { errorCallback?: (message: string) => void }) => Promise<void>;
 };
 
 declare const self: DedicatedWorkerGlobalScope;
 
 let pyodide: Pyodide | null = null;
+
+/** What the learner reads when a package the code needs could not be fetched. */
+const DOWNLOAD_FAILED = {
+  // Written out, as the worker imports no values; the type keeps it the protocol's.
+  type: "DownloadError" satisfies typeof DOWNLOAD_ERROR,
+  message: "Python could not download a package this needs. Check your connection, then run it again.",
+  line: null,
+} as const;
 let currentRun = 0;
 
 function post(message: FromWorker) {
@@ -95,7 +103,23 @@ async function run(message: Extract<ToWorker, { type: "run" }>) {
     // Fetch any packages the code imports (NumPy, SymPy and so on) first,
     // and pytest for a test file, which the harness runs with it.
     const pytest = message.file.startsWith("test_") ? "\nimport pytest" : "";
-    await pyodide.loadPackagesFromImports(`${message.code}\n${message.tests ?? ""}${pytest}`);
+    const failed: string[] = [];
+    await pyodide.loadPackagesFromImports(`${message.code}\n${message.tests ?? ""}${pytest}`, {
+      errorCallback: (text) => {
+        if (/fail|error/i.test(text)) failed.push(text);
+      },
+    });
+    // A package that did not download is the connection's fault, never the learner's code's:
+    // say so, rather than let the import fail as if their code had.
+    if (failed.length > 0) {
+      finish({
+        status: "error",
+        error: { ...DOWNLOAD_FAILED, traceback: failed.join("\n") },
+        tests: null,
+        plots: [],
+      });
+      return;
+    }
     const runner = pyodide.globals.get("bedrock_run") as (code: string, tests: string | null, file: string) => string;
     const report = JSON.parse(runner(message.code, message.tests, message.file)) as Omit<RunReport, "ms">;
     finish(report);

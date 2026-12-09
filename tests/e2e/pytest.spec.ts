@@ -27,3 +27,20 @@ test("a file of tests runs with pytest, and the console shows its report", async
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(log).toContainText("1 failed, 2 passed", { timeout: 20_000 });
 });
+
+/**
+ * When pytest cannot be fetched, as on a dropped connection, the run says so,
+ * rather than report "No module named 'pytest'" as if the learner's code had failed.
+ */
+test("a package that does not download is said to, and never blamed on the code", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.context().route(/cdn\.jsdelivr\.net\/pyodide\/.*\/pytest-[^/]*\.whl$/, (route) => route.abort());
+  await page.goto("/lessons/py-pytest");
+  await expect(page.getByTestId("workbench")).toHaveAttribute("data-runtime", "ready", { timeout: 45_000 });
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await page.getByRole("tab", { name: /Errors/ }).click();
+  await expect(
+    page.getByText("Python could not download a package this needs. Check your connection, then run it again."),
+  ).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText("No module named 'pytest'")).toHaveCount(0);
+});
