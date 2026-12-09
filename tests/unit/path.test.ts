@@ -18,6 +18,7 @@ import { BODIES } from "@/content/lessons/bodies";
 import { decide, type LearnerSnapshot } from "@/engine/learn/engine";
 import { firstMemory, freshProgress, type ConceptProgress } from "@/engine/learn/mastery";
 import { buildGraph } from "@/lib/learn/graph";
+import { moduleLabel } from "@/lib/learn/next";
 import { conceptStatus, mapModules, NO_STANDING, nextLessonOf, type Standing } from "@/lib/map";
 
 const DAY = 86_400_000;
@@ -146,6 +147,20 @@ describe("the one path", () => {
         }
       });
     }
+  });
+
+  it("heads the home page with the module of what Learn does next", () => {
+    const lesson = (lessonId: string) =>
+      ({ action: "lesson", lessonId, previousLessonId: null, step: 1, steps: 1, reason: "", line: "" }) as const;
+    const milestone = (capstoneId: string) =>
+      ({ action: "milestone", capstoneId, resume: false, reason: "", line: "" }) as const;
+    expect(moduleLabel(null)).toBe("First programs");
+    expect(moduleLabel(lesson("num-place-value"))).toBe("Arithmetic and number sense");
+    expect(moduleLabel(milestone("python-1"))).toBe("First programs");
+    expect(moduleLabel(milestone("maths-3"))).toBe("Algebra");
+    // Waiting for a capstone's grade or rest: its module. Everything learnt: the last module on the path.
+    expect(moduleLabel({ action: "rest", reason: "", line: "", capstoneId: "python-2" })).toBe("Values and types");
+    expect(moduleLabel({ action: "rest", reason: "", line: "" })).toBe(pathModules().at(-1)!.title);
   });
 
   it("builds each lesson only on ideas taught before it on the path", () => {

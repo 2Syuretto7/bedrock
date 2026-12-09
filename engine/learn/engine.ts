@@ -99,7 +99,13 @@ export type Decision =
       line: string;
     }
   | { action: "milestone"; capstoneId: string; resume: boolean; reason: string; line: string }
-  | { action: "rest"; reason: string; line: string };
+  | {
+      action: "rest";
+      reason: string;
+      line: string;
+      /** The capstone being graded or resting, when that is what Learn waits for. */
+      capstoneId?: string;
+    };
 
 const DAY = 86_400_000;
 
@@ -261,6 +267,7 @@ function teach(graph: EngineGraph, s: LearnerSnapshot, index: number): Decision 
 function gradingRest(capstone: EngineCapstone): Decision {
   return {
     action: "rest",
+    capstoneId: capstone.id,
     reason: `${capstone.title} is being graded.`,
     line: `${capstone.title} is being graded. The result is shown when it is ready.`,
   };
@@ -269,6 +276,7 @@ function gradingRest(capstone: EngineCapstone): Decision {
 function restingRest(capstone: EngineCapstone): Decision {
   return {
     action: "rest",
+    capstoneId: capstone.id,
     reason: `${capstone.title} is resting after a round that fell short.`,
     line: `${capstone.title} opens again once its rest is over. Come back then.`,
   };

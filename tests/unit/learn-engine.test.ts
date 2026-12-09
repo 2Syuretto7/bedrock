@@ -661,6 +661,7 @@ describe("capstones in Learn", () => {
     graph.edges = graph.edges.filter((e) => e.to !== "c");
     expect(decide(graph, learnt({ capstones: waiting }))).toMatchObject({
       action: "rest",
+      capstoneId: "m1",
       line: "Cluster is being graded. The result is shown when it is ready.",
     });
 
@@ -678,6 +679,7 @@ describe("capstones in Learn", () => {
     // c still waits for the capstone, and Learn never reopens a finished lesson: it rests and says why.
     expect(decide(g(), learnt({ capstones: resting }))).toMatchObject({
       action: "rest",
+      capstoneId: "m1",
       line: "Cluster opens again once its rest is over. Come back then.",
     });
     const after = learnt({ capstones: resting, now: new Date(T0.getTime() + 3 * DAY + 1) });
