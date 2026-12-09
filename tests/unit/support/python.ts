@@ -95,13 +95,19 @@ function runPythonLater(jobs: PythonJob[]): Promise<PythonResult[]> {
     const child = spawn("python3", ["-I", "-c", DRIVER]);
     let out = "";
     let err = "";
+    let late = false;
     child.stdout.setEncoding("utf8").on("data", (chunk: string) => (out += chunk));
     child.stderr.setEncoding("utf8").on("data", (chunk: string) => (err += chunk));
-    const timer = setTimeout(() => child.kill("SIGKILL"), BATCH_LIMIT);
+    const timer = setTimeout(() => {
+      late = true;
+      child.kill("SIGKILL");
+    }, BATCH_LIMIT);
     child.on("error", reject);
     child.on("close", (code, signal) => {
       clearTimeout(timer);
       if (code === 0) resolve(JSON.parse(out) as PythonResult[]);
+      // Stopped for time, say so: what the programs wrote to standard error would only mislead.
+      else if (late) reject(new Error(`python3 ran ${jobs.length} jobs past ${BATCH_LIMIT / 1000} s and was stopped`));
       else reject(new Error(err || `python3 stopped (${signal ?? code})`));
     });
     child.stdin.end(JSON.stringify({ harness: HARNESS_SOURCE, jobs }));
@@ -109,14 +115,33 @@ function runPythonLater(jobs: PythonJob[]): Promise<PythonResult[]> {
 }
 
 /**
- * A big batch, dealt out in turn to a few processes that run side by side,
+ * The most jobs one process is given. The bank's checks grow with every
+ * lesson, and in a few processes alone each outran BATCH_LIMIT on CI (65,677
+ * jobs in December 2026, about 22,000 a process): in parts of this size each
+ * takes about half a minute there, however big the bank grows.
+ */
+const JOBS_PER_PROCESS = 8_000;
+
+/**
+ * A big batch, dealt out in turn to parts of at most JOBS_PER_PROCESS jobs,
  * so that jobs written together, such as a lesson's pytest questions, are
- * shared out between them. The results come back in the jobs' order.
+ * shared out between them, and run a few processes side by side. The results
+ * come back in the jobs' order.
  */
 export async function runPythonInParallel(jobs: PythonJob[]): Promise<PythonResult[]> {
-  // Three at most, so the other test files still have a core to run on.
-  const parts = Math.max(1, Math.min(3, availableParallelism() - 1, jobs.length));
+  // Three at a time at most, so the other test files still have a core to run on.
+  const width = Math.max(1, Math.min(3, availableParallelism() - 1, jobs.length));
+  const parts = Math.max(width, Math.ceil(jobs.length / JOBS_PER_PROCESS));
   const dealt = Array.from({ length: parts }, (_, part) => jobs.filter((_, index) => index % parts === part));
-  const done = await Promise.all(dealt.map(runPythonLater));
+  const done: PythonResult[][] = Array.from({ length: parts }, () => []);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: width }, async () => {
+      while (next < parts) {
+        const part = next++;
+        done[part] = await runPythonLater(dealt[part]);
+      }
+    }),
+  );
   return jobs.map((_, index) => done[index % parts][Math.floor(index / parts)]);
 }
