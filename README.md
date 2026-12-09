@@ -191,9 +191,12 @@ Chrome.
   in, never a proof or a program.
 - Quick questions (System 1, a choice or a short answer) stay covered until Start, which starts a
   clock on the server; a right first answer over its time counts half. Slow questions (System 2, a
-  proof or a program) have no clock.
+  proof or a program) have no clock. Start moves nothing: the label and clock stay where they were,
+  one under the other where the clock's longest words might not fit beside the label, and the prompt
+  takes the place of the line asking to press Start (`tests/e2e/lesson.spec.ts`).
 - While a quick question's clock runs, the editor and Run are locked, in every tab of Bedrock
-  (`lib/client/editor-lock.ts`), so its code is read, not run; answering it gives them back.
+  (`lib/client/editor-lock.ts`), so its code is read, not run; answering it gives them back. The
+  notice that says so sits under the code, inside the editor's height, so the code never moves.
 - A lesson is complete when every one of its own questions is right and its recall questions are
   answered. A recall question needs an answer, not a right one: a miss shows its solution at once.
   Showing a solution brings a fresh question from the same template straight after it, and only the
