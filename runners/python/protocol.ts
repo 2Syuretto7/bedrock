@@ -10,6 +10,9 @@ export type TestResult = {
   error?: PythonError;
 };
 
+/** The type of a run's error when a package it needs did not download: not the learner's code. */
+export const DOWNLOAD_ERROR = "DownloadError";
+
 export type PythonError = {
   type: string;
   message: string;

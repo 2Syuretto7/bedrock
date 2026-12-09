@@ -226,9 +226,10 @@ export function Workbench({ lesson, questions: tries, tutor }: WorkbenchProps) {
       if (!record) return;
       setAnnouncement(announce(record));
       const summary = testSummary(record);
-      if (mode !== "test") return;
-      // Every test run is evidence of learning, for the question that asked for it.
-      testRuns.current.get(id)?.({ passed: summary?.passed ?? 0, total: summary?.total ?? 0, code });
+      // Every test run is evidence of learning, for the question that asked for it. A run whose
+      // code stopped before any test ran says nothing more than the error under the editor does.
+      if (mode !== "test" || !summary) return;
+      testRuns.current.get(id)?.({ passed: summary.passed, total: summary.total, code });
     },
     [execute, currentCode, tests, fileName, layout, id, locked],
   );

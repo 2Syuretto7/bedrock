@@ -5,7 +5,7 @@ import { CheckIcon, ChevronDownIcon, CloseIcon, DownloadIcon, StopIcon } from "@
 import { StatusTag, type Status } from "@/components/ui/status-tag";
 import type { RunnerState } from "@/runners/python/client";
 import { PYODIDE_VERSION } from "@/runners/python/client";
-import type { PythonError, RunReport, TestResult } from "@/runners/python/protocol";
+import { DOWNLOAD_ERROR, type PythonError, type RunReport, type TestResult } from "@/runners/python/protocol";
 import { formatDuration, type ConsoleLine, type ConsoleState, type RunRecord, type Tone } from "./use-runner";
 
 export type OutputTab = "console" | "tests" | "errors" | "plots" | "run";
@@ -30,7 +30,8 @@ export function testSummary(record: RunRecord | null) {
 function errorsOf(report: RunReport | undefined) {
   if (!report) return [];
   const errors: { title: string; error: PythonError }[] = [];
-  if (report.error) errors.push({ title: "Your code", error: report.error });
+  if (report.error)
+    errors.push({ title: report.error.type === DOWNLOAD_ERROR ? "Python" : "Your code", error: report.error });
   for (const test of report.tests ?? []) {
     if (test.error) errors.push({ title: test.name, error: test.error });
   }
@@ -376,7 +377,15 @@ function TestsView({
   const { report } = last;
   if (report.status !== "ok") {
     return (
-      <Empty title={report.error ? "Your code stopped before the tests could run" : "The tests did not finish"}>
+      <Empty
+        title={
+          report.error?.type === DOWNLOAD_ERROR
+            ? "The tests could not start"
+            : report.error
+              ? "Your code stopped before the tests could run"
+              : "The tests did not finish"
+        }
+      >
         {report.error ? (
           <button type="button" onClick={onShowErrors} className="text-link underline-offset-4 hover:underline">
             See the error
