@@ -132,6 +132,8 @@ export function CapstoneWork({
   const [active, setActive] = useState(parts[0]?.id ?? "");
   const dirty = useRef(false);
   const latest = useRef(answers);
+  // Where the result shows, at the top, far above the Submit button.
+  const statusRef = useRef<HTMLElement>(null);
   useEffect(() => {
     latest.current = answers;
   }, [answers]);
@@ -243,6 +245,7 @@ export function CapstoneWork({
   return (
     <div className="space-y-12">
       <section
+        ref={statusRef}
         aria-labelledby={`${id}-status`}
         className="flex flex-col gap-4 border-t border-hairline pt-8"
         data-testid="capstone-status"
@@ -284,7 +287,9 @@ export function CapstoneWork({
             <p className="max-w-measure text-body text-ink">
               {result.passed
                 ? `Passed with ${percent(result.score)}. It is in your portfolio.`
-                : `${percent(result.score)} overall. To pass: 75 per cent, at least 1 on every criterion, and no failed lines.`}
+                : programs.length === parts.length
+                  ? `${result.parts.filter((p) => p.correct).length} of ${parts.length} parts pass every test. To pass, every part must.`
+                  : `${percent(result.score)} overall. To pass: 75 per cent, at least 1 on every criterion, and no failed lines.`}
             </p>
             {result.passed ? <ArrowLink href="/portfolio">Open your portfolio</ArrowLink> : null}
             {status === "revise" ? (
@@ -413,7 +418,11 @@ export function CapstoneWork({
                           message: "Python could not start, so the programs could not be tested. Try again.",
                         };
                       const r = await submitCapstone(capstoneId, latest.current, runs);
-                      if (r.ok) dirty.current = false;
+                      if (r.ok) {
+                        dirty.current = false;
+                        // Take the learner up to the result, or to the note that grading has begun.
+                        statusRef.current?.scrollIntoView({ block: "start" });
+                      }
                       return r;
                     })
                   }

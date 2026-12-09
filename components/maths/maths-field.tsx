@@ -27,10 +27,12 @@ export type MathsFieldProps = {
   defaultValue?: string;
   /** Called with the LaTeX of the answer as it changes. */
   onChange?: (latex: string) => void;
-  /** Called when the learner presses Enter. */
+  /** Called when the learner presses Enter, never when the field loses the cursor. */
   onSubmit?: (latex: string) => void;
   hint?: string;
   disabled?: boolean;
+  /** Take the cursor once the field is ready, as a timed question's answer does on Start. */
+  autoFocus?: boolean;
 };
 
 /**
@@ -38,7 +40,15 @@ export type MathsFieldProps = {
  * fraction, ^ a power) and LaTeX works too; touch screens get a maths
  * keyboard, and laptops can open it from the field.
  */
-export function MathsField({ label, defaultValue = "", onChange, onSubmit, hint, disabled }: MathsFieldProps) {
+export function MathsField({
+  label,
+  defaultValue = "",
+  onChange,
+  onSubmit,
+  hint,
+  disabled,
+  autoFocus = false,
+}: MathsFieldProps) {
   const id = useId();
   const labelId = `${id}-label`;
   const hintId = `${id}-hint`;
@@ -46,6 +56,7 @@ export function MathsField({ label, defaultValue = "", onChange, onSubmit, hint,
   const field = useRef<MathfieldElement | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const callbacks = useRef({ onChange, onSubmit });
+  const focusOnReady = useRef(autoFocus);
   useEffect(() => {
     callbacks.current = { onChange, onSubmit };
   });
@@ -63,13 +74,24 @@ export function MathsField({ label, defaultValue = "", onChange, onSubmit, hint,
         element.setAttribute("aria-labelledby", labelId);
         if (hint) element.setAttribute("aria-describedby", hintId);
         element.className = "maths-field";
-        element.addEventListener("input", () => callbacks.current.onChange?.(element!.value));
-        element.addEventListener("change", () => callbacks.current.onSubmit?.(element!.value));
+        element.addEventListener("input", (event) => {
+          // Enter, on a keyboard or on the maths keyboard, as in a number box. Not MathLive's
+          // change event, which also comes when the field loses the cursor. Safari keeps the
+          // input's type only in its data.
+          const { inputType, data } = event as InputEvent;
+          if (inputType === "insertLineBreak" || data === "insertLineBreak") {
+            callbacks.current.onSubmit?.(element!.value);
+            return;
+          }
+          callbacks.current.onChange?.(element!.value);
+        });
         host.current.append(element);
         // The menu only exists once the field is in the page.
         element.menuItems = [];
         field.current = element;
         setStatus("ready");
+        // MathLive arrives after the question is shown, so the cursor is put here only now.
+        if (focusOnReady.current) element.focus();
       })
       .catch((error: unknown) => {
         console.error("MathLive failed to load", error);

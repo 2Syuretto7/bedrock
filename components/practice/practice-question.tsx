@@ -38,6 +38,7 @@ import { useWorkbench, type TestRun } from "@/components/workbench/workbench";
 import { finishEditorLock, holdEditorLock } from "@/lib/client/editor-lock";
 import { editorIdOf } from "./practice-store";
 import type { Answer } from "@/engine/assess/answers";
+import { blankAnswer } from "@/engine/assess/blank";
 import type { LineIssue, ProofLine } from "@/engine/assess/logic/fitch";
 import { parseFormula } from "@/engine/assess/logic/formula";
 import { letters } from "@/engine/assess/logic/truth-table";
@@ -609,12 +610,19 @@ function QuickQuestion({
     !locked,
   );
 
-  const check = async () => {
+  /** Marks the answer drafted, or the one given: the maths field's own, at once on Enter. */
+  const check = async (given?: Answer) => {
     if (locked || state.pending) return;
-    const answer = logicAnswer(question, table, verdict, current);
+    const answer = logicAnswer(question, table, verdict, given ?? current);
     if (typeof answer === "string") {
       // Not sent: an unfinished table or verdict is not an answer, so it costs nothing.
       setResult({ correct: false, message: `Not yet. ${answer}` });
+      return;
+    }
+    // Nor is nothing typed or chosen: Check or Enter pressed too soon spends nothing.
+    const blank = blankAnswer(answer);
+    if (blank) {
+      setResult({ correct: false, message: blank });
       return;
     }
     let r: Awaited<ReturnType<typeof answerPracticeItem>>;
@@ -771,7 +779,16 @@ function QuickQuestion({
               defaultValue={current.latex}
               disabled={locked}
               hint="Type / for a fraction and ^ for a power."
+              autoFocus={justStarted}
               onChange={(latex) => edit({ kind: "expression", latex })}
+              // Enter checks, as in every other answer box; on a phone the maths keyboard's own
+              // Enter key does, so Check need not be found under it. The field's value is the
+              // answer: the draft may not have caught up with the last key.
+              onSubmit={(latex) => {
+                const answer: Answer = { kind: "expression", latex };
+                edit(answer);
+                startChecking(() => check(answer));
+              }}
             />
           </div>
         ) : null}

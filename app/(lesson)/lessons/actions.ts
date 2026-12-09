@@ -10,6 +10,7 @@
 import { redirect } from "next/navigation";
 import { LESSONS } from "@/content/lessons";
 import { parseAnswer, type CheckResult } from "@/engine/assess/answers";
+import { blankAnswer } from "@/engine/assess/blank";
 import type { RubricFeedback } from "@/engine/assess/rubric";
 import { isWritten, type BankQuestion } from "@/engine/learn/items";
 import { isOverTime } from "@/engine/learn/mastery";
@@ -191,6 +192,9 @@ export async function answerPracticeItem(
   const answer = parseAnswer(raw);
   if (!id) return { ok: false, message: "This question is not part of your practice." };
   if (!answer) return { ok: false, message: "Write an answer first." };
+  // Nothing typed or chosen is not an answer: it is never marked, so it costs nothing.
+  const blank = blankAnswer(answer);
+  if (blank) return { ok: false, message: blank };
   const duration = typeof durationMs === "number" && Number.isFinite(durationMs) ? durationMs : null;
   const typical = learning().graph.typical;
   try {

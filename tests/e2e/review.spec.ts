@@ -67,9 +67,18 @@ test("a review question is marked on the server, and the same five stay on reloa
   const [missed, hit] = simple.length >= 2 ? simple : reviews;
   const q = question(page, missed);
 
+  await uncover(page, missed);
+  // Check pressed with nothing typed or chosen is not an answer: nothing is marked, and the
+  // review stays open, its solution unshown.
+  await q.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(q.getByTestId("result")).toContainText(
+    /(Write an answer|Write what the code prints|Choose one of the answers) first\./,
+  );
+  await expect(q).not.toHaveAttribute("data-done", "true");
+  await expect(q.getByTestId("solution")).toHaveCount(0);
+
   // The note under the title changes with the first answer, and keeps its height, so the question
   // being answered stays where it is, at a phone's width as at a laptop's.
-  await uncover(page, missed);
   await q.getByRole("button", { name: "Check", exact: true }).scrollIntoViewIfNeeded();
   const before = (await q.boundingBox())!.y;
 

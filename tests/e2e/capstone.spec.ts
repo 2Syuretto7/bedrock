@@ -80,7 +80,7 @@ test.describe("the Arithmetic and number sense mini-capstone", () => {
     await page.goto(PATH);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Whole numbers, proved");
     await expect(page.getByText("Mini-capstone · Arithmetic and number sense", { exact: true })).toBeVisible();
-    await expect(page.getByTestId("brief")).toContainText("every criterion must score at least 1");
+    await expect(page.getByTestId("brief")).toContainText("every criterion needs at least 1");
     await expect(page.getByTestId("capstone-locked")).toContainText("Still to practise");
     await expect(page.getByRole("textbox", { name: /Your answer/ })).toHaveCount(0);
     await expect(tutorTab(page)).toHaveAttribute("aria-disabled", "true");
@@ -276,7 +276,9 @@ test.describe("the First programs mini-capstone", () => {
     await page.getByRole("button", { name: "Submit for grading" }).click();
     const verdict = page.getByTestId("capstone-verdict");
     await expect(verdict).toContainText("Not yet passed", { timeout: 60_000 });
-    await expect(verdict).toContainText("75 per cent overall");
+    // Said in parts and tests, not in criteria, and shown where the learner is taken, far above Submit.
+    await expect(verdict).toContainText("3 of 4 parts pass every test. To pass, every part must.");
+    await expect(verdict).toBeInViewport();
     // A part's rubric and its tests share their rules, and its test results end it without one of their own.
     expect(await doubledRules(page)).toEqual([]);
     const clock = page.getByTestId("part-clock");
