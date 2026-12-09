@@ -11,6 +11,7 @@ import {
   Table,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
@@ -175,11 +176,11 @@ True True`}</CodeBlock>
       </Check>
 
       <Next>
-        <p>
-          <strong className="font-medium">Valid arguments.</strong> Equivalence says when two sentences always agree.
-          The next lesson asks when premises force a conclusion: when no row makes every premise true and the conclusion
-          false. Some argument forms always pass that test, and the converse turns up again among those that fail it.
-        </p>
+        <NextLesson id="log-validity">
+          Equivalence says when two sentences always agree. Validity asks when premises force a conclusion: when no row
+          makes every premise true and the conclusion false. Some argument forms always pass that test, and the converse
+          turns up again among those that fail it.
+        </NextLesson>
         <p>
           <strong className="font-medium">Proving the contrapositive.</strong> To prove &ldquo;if <Tex>{"n^2"}</Tex> is
           even, then <Tex>{"n"}</Tex> is even&rdquo;, it is easier to prove &ldquo;if <Tex>{"n"}</Tex> is odd, then{" "}

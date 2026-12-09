@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -147,14 +148,9 @@ print(mine, theirs)`}</CodeBlock>
       <Slot id="mu-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Words and comprehensions.</strong> Next in Python, text cut into a list of
-          words and joined back, and new lists built from old ones in a single line.
-        </p>
-        <p>
-          <strong className="font-medium">Roots and fractional powers.</strong> Next in maths, square roots, surds and
-          what an index such as <Code>1/2</Code> must mean.
-        </p>
+        <NextLesson id="py-comprehensions">
+          Text cut into a list of words and joined back, and new lists built from old ones in a single line.
+        </NextLesson>
         <p>
           <strong className="font-medium">Views of a tensor.</strong> In PyTorch, slicing a tensor gives a view that
           shares its numbers, so changing the view changes the tensor, exactly as two names share one list here. Many

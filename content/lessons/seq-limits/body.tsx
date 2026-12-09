@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { ClosingIn } from "@/components/viz/lazy";
@@ -162,15 +163,14 @@ export default function Body() {
       <Slot id="lm-prove" />
 
       <Next>
+        <NextLesson id="py-pytest">
+          Back to Python, and tests that check answers automatically, including answers that are only close: a float sum
+          compared with its limit to within a tolerance, exactly as a limit is defined.
+        </NextLesson>
         <p>
-          <strong className="font-medium">Counting and chance.</strong> The next maths module counts arrangements and
-          choices, and turns counts into probabilities; infinite geometric series come back when a game can go on for
-          ever, such as tossing a coin until the first head.
-        </p>
-        <p>
-          <strong className="font-medium">Testing with pytest.</strong> The next Python module checks answers
-          automatically, including answers that are only close: a float sum compared with its limit to within a
-          tolerance, exactly as a limit is defined.
+          <strong className="font-medium">Counting and chance.</strong> The maths module after that counts arrangements
+          and choices, and turns counts into probabilities; infinite geometric series come back when a game can go on
+          for ever, such as tossing a coin until the first head.
         </p>
         <p>
           <strong className="font-medium">Convergence in training.</strong> A training run is said to converge when its

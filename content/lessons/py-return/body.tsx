@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -124,14 +125,10 @@ print(volume)`}</CodeBlock>
       <Slot id="rt-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Where names live.</strong> Next in Python: the names a function makes belong
-          to its call alone, and functions that call other functions build a program out of small pieces.
-        </p>
-        <p>
-          <strong className="font-medium">Straight lines.</strong> Next in maths, functions whose graphs are straight
-          lines, and the one number that says how steep each is.
-        </p>
+        <NextLesson id="py-scope">
+          The names a function makes belong to its call alone, and functions that call other functions build a program
+          out of small pieces.
+        </NextLesson>
         <p>
           <strong className="font-medium">Testing.</strong> A function that returns its answer can be checked by calling
           it and comparing what comes back, which is how every program you write here is marked, and how pytest checks

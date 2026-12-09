@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -176,10 +177,10 @@ print(first, list(line)) # Asha ['Ben', 'Cara']`}</CodeBlock>
       <Slot id="hp-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Searching a graph.</strong> Next in software: breadth-first search explores a
-          graph with a queue and depth-first search with a stack, and each visits every vertex once.
-        </p>
+        <NextLesson id="ds-graph-search">
+          Breadth-first search explores a graph with a queue and depth-first search with a stack, and each visits every
+          vertex once.
+        </NextLesson>
         <p>
           <strong className="font-medium">Shortest paths.</strong> With a heap in place of the queue, the same search
           finds the cheapest route through a graph whose edges have costs: Dijkstra&rsquo;s algorithm.

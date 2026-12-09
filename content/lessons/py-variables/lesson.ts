@@ -11,7 +11,7 @@ export const lesson = defineLesson({
     { id: "py.tracing", title: "Tracing a program by hand" },
   ],
   requires: ["py.program", "py.operators", "py.print"],
-  revisits: ["num.integers", "py.int-float", "num.place-value"],
+  revisits: ["py.int-float"],
   tries: [
     {
       id: "var-try-names",

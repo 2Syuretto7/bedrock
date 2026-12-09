@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code } from "@/components/lesson/code-block";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
@@ -226,16 +227,10 @@ export default function Body() {
       <Slot id="cg-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Iterators and generators.</strong> Next in Python, what a <Code>for</Code>{" "}
-          loop asks of the thing it loops over, and functions that hand out their values one at a time, only as they are
-          wanted.
-        </p>
-        <p>
-          <strong className="font-medium">Graphs and trees.</strong> Next in maths, points joined by lines: networks,
-          maps and dependencies, how to count and search them, and the trees that connect them with as few lines as
-          possible.
-        </p>
+        <NextLesson id="dm-graphs">
+          Points joined by lines: networks, maps and dependencies, how to count and search them, and the trees that
+          connect them with as few lines as possible.
+        </NextLesson>
         <p>
           <strong className="font-medium">Hashing and cryptography.</strong> A hash table puts a key in the slot its
           hash leaves modulo the table&rsquo;s size, and RSA, which secures connections across the internet, encrypts by

@@ -10,7 +10,7 @@ export const lesson = defineLesson({
     { id: "py.float-comparison", title: "Comparing floats with a tolerance: math.isclose" },
     { id: "py.exact-fractions", title: "Exact numbers: whole ints, and fractions.Fraction" },
   ],
-  requires: ["py.int-float", "py.comparisons", "num.scientific-notation", "num.fractions"],
+  requires: ["py.int-float", "py.comparisons", "num.scientific-notation", "num.prime-factorisation"],
   revisits: [
     "py.boolean-logic",
     "py.imports",
@@ -18,7 +18,7 @@ export const lesson = defineLesson({
     "num.binary",
     "num.rounding",
     "num.estimation",
-    "num.equivalent-fractions",
+    "num.gcd",
   ],
   tries: [
     {

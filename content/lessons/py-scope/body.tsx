@@ -9,6 +9,7 @@ import {
   Picture,
   Principle,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -159,14 +160,9 @@ def count_vowels(text):
       <Slot id="sc-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Defaults and keywords.</strong> Next in Python: parameters with a value
-          already set, and arguments given by name, so that calls say what they mean.
-        </p>
-        <p>
-          <strong className="font-medium">Quadratic graphs.</strong> Next in maths, the curves of functions with an x²,
-          where they cross the axis, and their lowest point.
-        </p>
+        <NextLesson id="py-arguments">
+          Parameters with a value already set, and arguments given by name, so that calls say what they mean.
+        </NextLesson>
         <p>
           <strong className="font-medium">Functions that call themselves.</strong> At the end of this module, a function
           calls itself on a smaller case, and the frames you watched here pile up and come back down.

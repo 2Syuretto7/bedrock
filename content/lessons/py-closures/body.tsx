@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -174,15 +175,10 @@ print(greet("asha"), greet("ravi", greeting="hi"))`}</CodeBlock>
       <Slot id="cz-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Induction.</strong> Next in maths, how to prove a statement for every natural
-          number, as recursion computes for every one: a base case, and a step from each case to the next.
-        </p>
-        <p>
-          <strong className="font-medium">Classes and objects.</strong> Next in Python, a closure&rsquo;s idea grown up:
-          data and the functions that work on it kept together, as classes, with special methods that let your own
-          values be printed, compared and sorted.
-        </p>
+        <NextLesson id="py-classes">
+          A closure&rsquo;s idea grown up: data and the functions that work on it kept together, as classes, with
+          special methods that let your own values be printed, compared and sorted.
+        </NextLesson>
         <p>
           <strong className="font-medium">Callbacks and compiled functions.</strong> Training libraries are handed
           callbacks, functions to call after each step, and closures carry the state each callback needs.{" "}

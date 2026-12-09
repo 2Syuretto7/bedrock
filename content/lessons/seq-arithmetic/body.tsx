@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code } from "@/components/lesson/code-block";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
@@ -152,14 +153,9 @@ export default function Body() {
       <Slot id="ar-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Sigma notation.</strong> Next in maths, a short way to write a sum of many
-          terms, and rules for working with such sums without writing them out.
-        </p>
-        <p>
-          <strong className="font-medium">Looking inside a program.</strong> Next in Python, prints and checks that show
-          what a running program holds, such as a running total that should match the sum formula on every pass.
-        </p>
+        <NextLesson id="seq-sigma">
+          A short way to write a sum of many terms, and rules for working with such sums without writing them out.
+        </NextLesson>
         <p>
           <strong className="font-medium">Schedules in training.</strong> A learning rate that warms up in equal steps
           over the first thousand updates rises along an arithmetic sequence, and the total it adds up to over the

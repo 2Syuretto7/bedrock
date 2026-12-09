@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
@@ -180,10 +181,10 @@ export default function Body() {
       <Slot id="in-python" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Simultaneous equations.</strong> Rearranging one equation to make a letter its
-          subject is the first step of solving two equations together by substitution.
-        </p>
+        <NextLesson id="alg-simultaneous">
+          Rearranging one equation to make a letter its subject is the first step of solving two equations together by
+          substitution.
+        </NextLesson>
         <p>
           <strong className="font-medium">Optimisation, later on.</strong> Inequalities describe limits, such as a
           budget or a capacity. Much of optimisation, including how a model is trained within constraints, is finding

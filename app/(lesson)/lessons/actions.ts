@@ -64,12 +64,8 @@ export async function learn(form: FormData) {
   switch (decision.action) {
     case "resume":
       return redirect(`/lessons/${decision.lessonId}`);
-    case "lesson": {
-      const from = decision.previousLessonId;
-      return redirect(
-        from ? `/lessons/${decision.lessonId}?from=${encodeURIComponent(from)}` : `/lessons/${decision.lessonId}`,
-      );
-    }
+    case "lesson":
+      return redirect(`/lessons/${decision.lessonId}`);
     case "milestone":
       return redirect(`/capstones/${decision.capstoneId}`);
     case "rest":

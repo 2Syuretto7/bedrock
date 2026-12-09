@@ -9,6 +9,7 @@ import {
   Picture,
   Principle,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { RatioSplitter } from "@/components/viz/lazy";
@@ -136,13 +137,9 @@ export default function Body() {
       </Picture>
 
       <Next>
-        <p>
-          <strong className="font-medium">Types.</strong> Next in Python: the types underneath every value, and the
-          value that stands for nothing at all.
-        </p>
-        <p>
-          <strong className="font-medium">Percentages.</strong> Then percentages, which are ratios out of a hundred.
-        </p>
+        <NextLesson id="num-percentages">
+          Ratios out of a hundred, used as multipliers, and growth that compounds.
+        </NextLesson>
         <p>
           <strong className="font-medium">Functions and graphs.</strong> You can now compare, share and scale. Direct
           proportion is the line <Tex>{"y = kx"}</Tex>, the first function you will graph in Functions and graphs.

@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { VennCompare } from "@/components/viz/lazy";
@@ -224,15 +225,10 @@ export default function Body() {
       <Slot id="ds-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Functions as values.</strong> Next in Python, functions passed to other
-          functions and returned from them, and <Tex>{"\\texttt{key=}"}</Tex> for sorting.
-        </p>
-        <p>
-          <strong className="font-medium">Functions and relations.</strong> Next in maths, a function as a set of pairs,
-          one for each element of its domain; which functions can be undone; and relations, the sets of pairs that say
-          which elements go together.
-        </p>
+        <NextLesson id="dm-functions">
+          A function as a set of pairs, one for each element of its domain; which functions can be undone; and
+          relations, the sets of pairs that say which elements go together.
+        </NextLesson>
         <p>
           <strong className="font-medium">Splits that must not meet.</strong> A model is trained on one set of examples
           and tested on another, and the test means nothing if the two share an example. Checking that the training and

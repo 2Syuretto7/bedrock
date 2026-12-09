@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -153,15 +154,10 @@ finally:
       <Slot id="te-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Raising errors.</strong> Next in Python, your own functions raising errors
-          when they are given something they cannot use, and how an error travels back up the calls until a try catches
-          it.
-        </p>
-        <p>
-          <strong className="font-medium">Area and circles.</strong> Next in maths, the area of triangles and other
-          shapes, and the circumference and area of a circle, with <Code>π</Code>.
-        </p>
+        <NextLesson id="py-raise">
+          Your own functions raising errors when they are given something they cannot use, and how an error travels back
+          up the calls until a try catches it.
+        </NextLesson>
         <p>
           <strong className="font-medium">Long runs that keep going.</strong> A data loader that meets one corrupt image
           among millions catches the error, logs it and moves on, rather than stopping a training run that has been

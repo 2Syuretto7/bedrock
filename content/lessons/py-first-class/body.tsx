@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -155,15 +156,11 @@ print(total(), total(4, 5, 6), total(1, 2, start=10))`}</CodeBlock>
       <Slot id="fc-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Functions and relations.</strong> Next in maths, functions as mathematics
-          defines them, sets of pairs, and which of them can be undone.
-        </p>
-        <p>
-          <strong className="font-medium">Closures and decorators.</strong> Next in Python, functions made inside other
-          functions that remember the names around them, and decorators, which take a function and return a new one
-          wrapped around it, written with <Code>*args</Code> and <Code>**kwargs</Code> so they fit any function.
-        </p>
+        <NextLesson id="py-closures">
+          Functions made inside other functions that remember the names around them, and decorators, which take a
+          function and return a new one wrapped around it, written with <Code>*args</Code> and <Code>**kwargs</Code> so
+          they fit any function.
+        </NextLesson>
         <p>
           <strong className="font-medium">Training loops.</strong> A training loop is handed its loss function and its
           optimiser as values, and the same loop trains a different model when handed different ones. Settings arrive as

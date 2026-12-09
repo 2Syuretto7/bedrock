@@ -21,13 +21,24 @@ test.describe.configure({ mode: "serial" });
 
 const first = LESSONS[SEQUENCE[0]];
 
-test("the Map has the first lesson's ideas ready and the next lesson's locked", async ({ page }) => {
+test("the Map has the first lesson's ideas next to learn and the next lesson's locked", async ({ page }) => {
   await page.goto("/map");
   const map = page.getByTestId("map");
   await expect(map.getByTestId("map-totals")).toContainText(/0 of \d+ mastered/);
   // A row says it in a word, as Axiom's do.
-  await expect(map.locator(`[data-concept="${first.teaches[0].id}"]`)).toContainText("Ready");
+  await expect(map.locator(`[data-concept="${first.teaches[0].id}"]`)).toContainText("Next");
   await expect(map.locator(`[data-concept="${LESSONS[SEQUENCE[1]].teaches[0].id}"]`)).toContainText("Locked");
+  // Its key says what each word means, in the order an idea moves through them.
+  await expect(map.getByTestId("map-key").locator("dt")).toHaveText([
+    "Locked",
+    "Next",
+    "Started",
+    "Learnt",
+    "Practised",
+    "Review due",
+    "Mastered",
+  ]);
+  await expect(map.getByTestId("map-key").locator("dd").first()).toHaveText("Its lesson comes later on the path.");
 });
 
 test("the Map and an idea's page match Axiom's at every size, before anything is learnt, as its baseline was", async ({
@@ -104,6 +115,6 @@ test("the Lab picks the lesson up, and a right answer is the first thing learnt"
 
   await page.goto("/map");
   await expect(page.getByTestId("map").locator(`[data-concept="${quick!.concept}"]`)).toContainText(
-    /Learning|Practised/,
+    /Started|Practised/,
   );
 });

@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -155,10 +156,10 @@ wc -l < errors.txt`}</CodeBlock>
       </TryIt>
 
       <Next>
-        <p>
-          <strong className="font-medium">Programs with a command line.</strong> A Python program can be a filter, or
-          take file names and options of its own, as <Code>sort -rn</Code> does. Reading them is the next lesson.
-        </p>
+        <NextLesson id="py-cli">
+          A Python program can be a filter, or take file names and options of its own, as <Code>sort -rn</Code> does,
+          and read them from its command line.
+        </NextLesson>
         <p>
           <strong className="font-medium">Git.</strong> Git is a command line program too: its commands print to
           standard output, fail with an exit status, and pipe into the filters met here.

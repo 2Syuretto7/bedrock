@@ -92,8 +92,11 @@ print(math.gcd(360, 84))
     },
     wrong: ["2880\n12", "360\n6", "360\n24"],
     explanation:
-      "2³ × 3² × 5 = 8 × 9 × 5 = 360. And 84 = 2² × 3 × 7, so the primes shared with 360 are 2² and 3, and the gcd is 4 × 3 = 12.",
-    hints: ["Work out the powers first.", "Factorise 84 and keep the primes it shares with 360."],
+      "2³ × 3² × 5 = 8 × 9 × 5 = 360. The divisors of 84 are 1, 2, 3, 4, 6, 7, 12, 14, 21, 28, 42 and 84, and the largest of them that also divides 360 is 12.",
+    hints: [
+      "Work out the powers first.",
+      "List what divides 84, from the largest down, and stop at the first that also divides 360.",
+    ],
   }),
   written({
     id: "pp-ceil",

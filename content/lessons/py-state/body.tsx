@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -192,14 +193,10 @@ print(a)`}</CodeBlock>
       <Slot id="st-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Off by one.</strong> Next in Python, the commonest bug of all: a loop that
-          stops one step too soon or too late, and the edge cases, such as the empty list, where such bugs hide.
-        </p>
-        <p>
-          <strong className="font-medium">Sequences.</strong> Next in maths, lists of numbers made by a rule, either
-          from where a term stands or from the term before it, as a loop makes them.
-        </p>
+        <NextLesson id="py-boundaries">
+          The commonest bug of all: a loop that stops one step too soon or too late, and the edge cases, such as the
+          empty list, where such bugs hide.
+        </NextLesson>
         <p>
           <strong className="font-medium">A debugger on a training run.</strong> When a model&rsquo;s loss turns into
           nan, a breakpoint inside the training loop, set to stop at the step where it happens, shows the learning rate,

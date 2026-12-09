@@ -10,7 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
-import { Code } from "@/components/lesson/code-block";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { EquivalentFractions } from "@/components/viz/lazy";
@@ -202,15 +202,9 @@ export default function Body() {
       <Slot id="fr-python" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Floats.</strong> In Python, fractions are a puzzle: <Code>1 / 3</Code> gives a
-          float, and a float cannot hold a third exactly. Next in Python you will see why, and meet a type that can.
-        </p>
-        <p>
-          <strong className="font-medium">Arithmetic with fractions.</strong> You can now name a fraction in its
-          simplest form and line fractions up by size. Next in maths comes arithmetic with them, where the lcm does the
-          work of adding.
-        </p>
+        <NextLesson id="num-fraction-arithmetic">
+          Adding, subtracting, multiplying and dividing fractions, where the lcm does the work of adding.
+        </NextLesson>
       </Next>
     </>
   );

@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -189,6 +190,9 @@ print(order)`}</CodeBlock>
       <Slot id="gs-prove" />
 
       <Next>
+        <NextLesson id="calc-limits">
+          Single-variable calculus starts here: limits, which say exactly what a function&rsquo;s values close in on.
+        </NextLesson>
         <p>
           <strong className="font-medium">Shortest paths with costs.</strong> When edges have lengths, a heap in place
           of the queue, taking the nearest vertex not yet settled, finds the cheapest routes: Dijkstra&rsquo;s

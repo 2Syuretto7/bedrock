@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { OrderMaker } from "@/components/viz/lazy";
@@ -144,11 +145,10 @@ export default function Body() {
       <Slot id="ca-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Choosing.</strong> A team of <Tex>{"k"}</Tex> from <Tex>{"n"}</Tex> is a
-          permutation with the order thrown away: divide by the <Tex>{"k!"}</Tex> orders of each team. That gives the
-          numbers of Pascal&rsquo;s triangle, next.
-        </p>
+        <NextLesson id="cnt-choose">
+          A team of <Tex>{"k"}</Tex> from <Tex>{"n"}</Tex> is a permutation with the order thrown away: divide by the{" "}
+          <Tex>{"k!"}</Tex> orders of each team. That gives the numbers of Pascal&rsquo;s triangle.
+        </NextLesson>
         <p>
           <strong className="font-medium">Order in a model.</strong> Attention, the heart of a transformer, has no sense
           of order of its own: shuffle the tokens, and without a signal of position each token&rsquo;s result is just

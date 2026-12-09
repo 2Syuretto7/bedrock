@@ -3,13 +3,12 @@
  * written so far. Modules with no lessons are planned; they are written in
  * focused batches, a module at a time, ahead of the learner.
  *
- * SEQUENCE is the order the Learn button walks through the written lessons.
- * Foundations runs its two strands side by side, so their lessons alternate:
- * a Python lesson, then a maths lesson, and so on. Discrete maths and proof
- * and Python in depth, the first modules after Foundations, alternate in the
- * same way. A module is named by its topic, never by a number.
- * The mastery engine will take over this choice once it can measure what has
- * been learnt.
+ * PATH is the one order the learner goes through the written modules, as
+ * Arnav set: Learn opens their lessons in this order, one after another,
+ * the Map lists them in it, and each lesson's "Where this goes" names the
+ * lesson after it. Foundations runs its two strands side by side a module
+ * at a time: a Python module, then a maths one. A module is named by its
+ * topic, never by a number.
  */
 import type { Module, ModuleMode, Track } from "./types";
 
@@ -181,7 +180,8 @@ MATHEMATICS[1].summary =
 // Written early, as the workbench's first sample, and still a draft: open in
 // previews, development and tests, never in production. It waited for
 // Testing with pytest, and moved here when that module was written as one
-// on pytest: the mean is statistics, and joins the sequence with this module.
+// on pytest: the mean is statistics, and joins the path with this module.
+// Until then neither Learn nor the Map shows it; its page stays open to try.
 MATHEMATICS[6].lessons = ["mean-of-a-list"];
 MATHEMATICS[6].summary =
   "The mean of a list, written early as the workbench's first sample, with your first functions and tests.";
@@ -415,127 +415,43 @@ export const TRACKS: Track[] = [
 ];
 
 /**
- * The written lessons, in teaching order. The Map lists modules in this
- * order and Learn breaks ties by it, but Learn goes by the graph
- * (engine/learn/engine.ts): a lesson waits for the capstone that closes what
- * it requires, and one that builds on the last lesson's ideas comes first.
+ * The one path through the written modules, as Arnav set: Learn takes the
+ * learner through them in this order, a module's lessons in its own order,
+ * with each module's mini-capstone once its ideas have settled
+ * (engine/learn/engine.ts). The Map lists the modules in the same order.
+ * Foundations alternates a Python module and a maths one; Python in depth
+ * and Data structures and algorithms come before the maths module they
+ * pair with. A lesson builds only on ideas taught earlier on the path
+ * (tests/unit/content.test.ts), and every published module is on it
+ * (tests/unit/drafts.test.ts).
  */
-export const SEQUENCE: string[] = [
-  "py-first-program",
-  "num-place-value",
-  "py-arithmetic",
-  "num-integers",
-  "py-variables",
-  "num-laws",
-  "py-text",
-  "num-division",
-  "py-errors",
-  "num-primes",
-  "py-programs",
-  "num-estimation",
-  "py-booleans",
-  "num-fractions",
-  "py-floats",
-  "num-fraction-arithmetic",
-  "py-indexing",
-  "num-decimals",
-  "py-methods",
-  "num-ratios",
-  "py-types",
-  "num-percentages",
-  "py-if",
-  "alg-expressions",
-  "py-while",
-  "alg-brackets",
-  "py-for",
-  "alg-equations",
-  "py-loop-control",
-  "alg-formulas",
-  "py-nested-loops",
-  "alg-simultaneous",
-  "py-def",
-  "fn-functions",
-  "py-return",
-  "fn-linear",
-  "py-scope",
-  "fn-quadratics",
-  "py-arguments",
-  "fn-composition",
-  "py-recursion",
-  "fn-transformations",
-  "py-lists",
-  "ex-powers",
-  "py-mutation",
-  "ex-roots",
-  "py-comprehensions",
-  "ex-growth",
-  "py-dicts",
-  "ex-logarithms",
-  "py-tuples",
-  "ex-log-equations",
-  "py-files",
-  "geo-angles",
-  "py-try",
-  "geo-area",
-  "py-raise",
-  "geo-pythagoras",
-  "py-parsing",
-  "geo-trig",
-  "py-json",
-  "geo-unit-circle",
-  "py-state",
-  "seq-sequences",
-  "py-boundaries",
-  "seq-arithmetic",
-  "py-inspect",
-  "seq-sigma",
-  "py-narrowing",
-  "seq-geometric",
-  "py-silent-bugs",
-  "seq-limits",
-  "py-pytest",
-  "cnt-product",
-  "py-raises",
-  "cnt-arrange",
-  "py-parametrize",
-  "cnt-choose",
-  "py-fixtures",
-  "prob-chance",
-  "py-tdd",
-  "prob-conditional",
-  "py-shell",
-  "log-statements",
-  "py-pipes",
-  "log-conditionals",
-  "py-cli",
-  "log-validity",
-  "py-git",
-  "log-deduction",
-  "py-branches",
-  "log-proofs",
-  // Discrete maths and proof and Python in depth run side by side, a Python lesson first, as Foundations did: the
-  // two tracks open together once Foundations is done, each module a strand of its own.
-  "py-sets",
-  "dm-sets",
-  "py-first-class",
-  "dm-functions",
-  "py-closures",
-  "dm-induction",
-  "py-classes",
-  "dm-congruences",
-  "py-generators",
-  "dm-graphs",
-  "ds-complexity",
-  "calc-limits",
-  "ds-binary-search",
-  "calc-derivatives",
-  "ds-sorting",
-  "calc-chain-rule",
-  "ds-heaps",
-  "calc-extrema",
-  "ds-graph-search",
-  "calc-integrals",
+const PATH: Module[] = [
+  PYTHON[0],
+  MATHS[0],
+  PYTHON[1],
+  MATHS[1],
+  PYTHON[2],
+  MATHS[2],
+  PYTHON[3],
+  MATHS[3],
+  PYTHON[4],
+  MATHS[4],
+  PYTHON[5],
+  MATHS[5],
+  PYTHON[6],
+  MATHS[6],
+  PYTHON[7],
+  MATHS[7],
+  PYTHON[8],
+  MATHS[8],
+  SOFTWARE[0],
+  MATHEMATICS[0],
+  SOFTWARE[1],
+  MATHEMATICS[1],
 ];
+
+/** The written lessons on the path, in the order Learn opens them. */
+export const SEQUENCE: string[] = PATH.flatMap((module) => module.lessons);
 
 /**
  * Draft modules are open in previews, in development and in tests, so work in
@@ -558,6 +474,16 @@ export function moduleOpen(module: Module, drafts = draftsVisible()): boolean {
 export function lessonOpen(lessonId: string, drafts = draftsVisible()): boolean {
   const place = moduleOf(lessonId);
   return !!place && moduleOpen(place.module, drafts);
+}
+
+/** The modules on the path the learner may meet, in its order: those the Map lists. */
+export function pathModules(drafts = draftsVisible()): Module[] {
+  return PATH.filter((module) => moduleOpen(module, drafts));
+}
+
+/** The lessons on the path the learner may meet, in the order Learn opens them. */
+export function pathLessons(drafts = draftsVisible()): string[] {
+  return pathModules(drafts).flatMap((module) => module.lessons);
 }
 
 export function allModules(): Module[] {

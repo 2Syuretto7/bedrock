@@ -7,7 +7,6 @@ import { LessonProvider } from "@/components/lesson/lesson-context";
 import { LessonEnd, LessonStateTag, OpeningReview, PracticeNote } from "@/components/practice/lesson-practice";
 import { PracticeData } from "@/components/practice/practice-data";
 import { PageTutor } from "@/components/tutor/page-tutor";
-import { Eyebrow } from "@/components/ui/eyebrow";
 import { Workbench, type WorkbenchItem } from "@/components/workbench/workbench";
 import { lessonOpen, moduleOf } from "@/content/curriculum";
 import { LESSONS, lessonSpec } from "@/content/lessons";
@@ -62,30 +61,7 @@ async function Practice({ lessonId }: { lessonId: string }) {
   return <PracticeData value={{ ...practice, lessonId, firstSlot }} />;
 }
 
-/**
- * When Learn arrives here from another lesson, a sentence on how this one
- * builds on it: the lesson's bridge from that lesson, or its general bridge.
- */
-async function Bridge({
-  lesson,
-  searchParams,
-}: {
-  lesson: LessonSpec;
-  searchParams: PageProps<"/lessons/[lesson]">["searchParams"];
-}) {
-  const { from } = await searchParams;
-  if (typeof from !== "string" || !Object.hasOwn(LESSONS, from)) return null;
-  const text = lesson.bridges?.[from] ?? lesson.bridge;
-  if (!text) return null;
-  return (
-    <aside className="mt-8 border-t border-accent-500 pt-4" data-testid="bridge">
-      <Eyebrow>From {LESSONS[from].title}</Eyebrow>
-      <p className="mt-2 text-body text-ink-secondary">{text}</p>
-    </aside>
-  );
-}
-
-export default async function LessonPage({ params, searchParams }: PageProps<"/lessons/[lesson]">) {
+export default async function LessonPage({ params }: PageProps<"/lessons/[lesson]">) {
   const { lesson: id } = await params;
   const lesson = lessonSpec(id);
   const Body = BODIES[id];
@@ -111,9 +87,6 @@ export default async function LessonPage({ params, searchParams }: PageProps<"/l
           <article className="py-4 sm:py-12 md:py-10">
             <LessonHeader eyebrow={eyebrow} title={lesson.title} dek={lesson.dek}>
               <LessonStateTag lessonId={lesson.id} />
-              <Suspense fallback={null}>
-                <Bridge lesson={lesson} searchParams={searchParams} />
-              </Suspense>
               <PracticeNote lessonId={lesson.id} />
             </LessonHeader>
             <OpeningReview lessonId={lesson.id} />

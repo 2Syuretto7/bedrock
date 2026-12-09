@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Tex } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { RightTriangle } from "@/components/viz/lazy";
@@ -152,14 +153,10 @@ export default function Body() {
       <Slot id="tg-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Radians and the unit circle.</strong> Next in maths, sine and cosine for any
-          angle at all, from a point going round a circle, and radians, the measure of angle that mathematics uses.
-        </p>
-        <p>
-          <strong className="font-medium">Saving data as JSON.</strong> Next in Python, saving lists and dictionaries to
-          a file in a form any language can read back, and keeping a log a line at a time.
-        </p>
+        <NextLesson id="geo-unit-circle">
+          Sine and cosine for any angle at all, from a point going round a circle, and radians, the measure of angle
+          that mathematics uses.
+        </NextLesson>
         <p>
           <strong className="font-medium">Waves and rotations.</strong> Sine and cosine describe every wave and every
           turn: sound, light, the seasons. A transformer, the kind of model behind today&rsquo;s language models, marks

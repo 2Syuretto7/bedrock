@@ -11,6 +11,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { ParabolaExplorer } from "@/components/viz/lazy";
@@ -163,14 +164,7 @@ export default function Body() {
       </Check>
 
       <Next>
-        <p>
-          <strong className="font-medium">Defaults and keywords.</strong> Next in Python, arguments that may be left
-          out, and arguments passed by name.
-        </p>
-        <p>
-          <strong className="font-medium">Composite and inverse functions.</strong> Next in maths, doing one function
-          after another, and undoing one.
-        </p>
+        <NextLesson id="fn-composition">Doing one function after another, and undoing one.</NextLesson>
         <p>
           <strong className="font-medium">Least squares.</strong> Fit a line to data by choosing it to make the sum of
           squared errors smallest. With one setting to choose, that sum is a parabola in it, and the best setting is its

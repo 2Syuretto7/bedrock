@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -9,10 +10,9 @@ export default function Body() {
   return (
     <>
       <p>
-        Last maths lesson ended with a promise: Python would find the 16:9 of a screen for you. It can, because you do
-        not have to write every tool yourself. Python comes with a <em>standard library</em> of thousands of ready-made
-        functions, written and tested by experts, and knowing how to reach for them is half of programming. This lesson
-        opens the toolbox, then puts everything from this module together into whole programs.
+        You do not have to write every tool yourself. Python comes with a <em>standard library</em> of thousands of
+        ready-made functions, written and tested by experts, and knowing how to reach for them is half of programming.
+        This lesson opens the toolbox, then puts everything from this module together into whole programs.
       </p>
 
       <h2 className="text-h4">Built-in functions</h2>
@@ -68,6 +68,11 @@ export default function Body() {
         <Code>AttributeError: module &apos;math&apos; has no attribute &apos;squareroot&apos;</Code>. An{" "}
         <em>attribute</em> is anything reached with a dot, so the message says exactly what is wrong.
       </p>
+      <p>
+        <Code>math.gcd(a, b)</Code> gives the greatest common divisor of two whole numbers: the largest number that
+        divides both. A screen 1,920 pixels wide and 1,080 high has <Code>math.gcd(1920, 1080)</Code> equal to 120, and
+        dividing both by 120 gives its shape, 16:9. The maths module after this one shows how the gcd is found by hand.
+      </p>
       <Slot id="pp-gcd" />
       <p>
         <Code>math.floor</Code> rounds down to a whole number and <Code>math.ceil</Code>, short for ceiling, rounds up.
@@ -83,12 +88,16 @@ export default function Body() {
 
       <h2 className="text-h4">Binary and hex in Python</h2>
       <p>
-        In the place value lesson you read binary and hex by hand. Python does it with built-ins: <Code>bin(n)</Code>{" "}
-        and <Code>hex(n)</Code> give text with <Code>0b</Code> or <Code>0x</Code> in front, and{" "}
-        <Code>int(text, base)</Code> reads text written in any base back into a number. In an f-string, the formats{" "}
-        <Code>b</Code> and <Code>x</Code> show a number in binary or hex with no prefix. A width after a 0 pads with
-        zeros: <Code>{'f"{5:08b}"'}</Code> shows all eight bits of a byte, and <Code>{'f"{7:02d}"'}</Code> shows a whole
-        number as at least two digits, <Code>07</Code>, as a clock does.
+        We count in tens: in 345, each place is worth ten times the one to its right. Computers count in twos. In{" "}
+        <em>binary</em>, base 2, each place is worth twice the one to its right, 1, 2, 4, 8 and so on, so{" "}
+        <Code>1011</Code> is 8 + 2 + 1, eleven. In <em>hex</em>, base 16, each place is worth sixteen times the one to
+        its right, and the digits run from 0 to 9 and then a to f, for ten to fifteen. The next lesson, Place value and
+        bases, works both by hand. Python does it with built-ins: <Code>bin(n)</Code> and <Code>hex(n)</Code> give text
+        with <Code>0b</Code> or <Code>0x</Code> in front, and <Code>int(text, base)</Code> reads text written in any
+        base back into a number. In an f-string, the formats <Code>b</Code> and <Code>x</Code> show a number in binary
+        or hex with no prefix. A width after a 0 pads with zeros: <Code>{'f"{5:08b}"'}</Code> shows all eight bits of a
+        byte, and <Code>{'f"{7:02d}"'}</Code> shows a whole number as at least two digits, <Code>07</Code>, as a clock
+        does.
       </p>
       <Check>
         <p>The same two digits, read three ways. What does this line print?</p>
@@ -137,17 +146,17 @@ print(f"Finishes at {finish:02d}:00")`}</CodeBlock>
           That completes First programs. You can write a program that names its values, works with numbers and text,
           prints exactly what you want, uses the standard library, and gets fixed when it breaks.
         </p>
+        <NextLesson id="num-place-value">
+          The maths module starts with how numbers are written down, and why a computer writes them in twos: the binary
+          you met above, worked by hand.
+        </NextLesson>
         <p>
-          <strong className="font-medium">Estimation.</strong> Next in maths: how to tell in seconds whether a number is
-          about right.
+          <strong className="font-medium">Values and types.</strong> After that maths module, the next Python module
+          looks harder at values and their types.
         </p>
         <p>
-          <strong className="font-medium">Values and types.</strong> Every program so far runs straight from top to
-          bottom, once. The next module looks harder at values and their types.
-        </p>
-        <p>
-          <strong className="font-medium">Decisions and loops.</strong> After that, Conditions and loops gives programs
-          the power to decide and to repeat, which is where they start to do things no calculator can.
+          <strong className="font-medium">Decisions and loops.</strong> Then Conditions and loops gives programs the
+          power to decide and to repeat, which is where they start to do things no calculator can.
         </p>
       </Next>
     </>

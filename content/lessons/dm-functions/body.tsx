@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { ArrowDiagram } from "@/components/viz/lazy";
@@ -228,14 +229,10 @@ export default function Body() {
       <Slot id="fn-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Closures and decorators.</strong> Next in Python, functions that make and
-          return functions, and decorators, which take a function and return a new one around it.
-        </p>
-        <p>
-          <strong className="font-medium">Induction.</strong> Next in maths, the way to prove a statement for every
-          natural number: show it for the first, and show each case carries it to the next.
-        </p>
+        <NextLesson id="dm-induction">
+          The way to prove a statement for every natural number: show it for the first, and show each case carries it to
+          the next.
+        </NextLesson>
         <p>
           <strong className="font-medium">Tokens and ids.</strong> A tokeniser&rsquo;s vocabulary is a bijection between
           pieces of text and whole numbers, so that every id turns back into exactly one piece. Hashing, by contrast, is

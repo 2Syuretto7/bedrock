@@ -258,8 +258,9 @@ describe("the Learn engine", () => {
 
   it("starts with a root, and says why in one line", () => {
     const d = decide(g, snapshot());
-    expect(d).toMatchObject({ action: "lesson", lessonId: "l-a", bridge: false });
+    expect(d).toMatchObject({ action: "lesson", lessonId: "l-a", previousLessonId: null, step: 1, steps: 4 });
     expect(d.line).toBe("A: where it all starts");
+    expect(d.reason).toBe("A is where the path starts.");
   });
 
   it("finishes an unfinished lesson first, with its questions", () => {
@@ -295,30 +296,24 @@ describe("the Learn engine", () => {
     }
   });
 
-  it("goes on to the next lesson after a lesson, mastered or not", () => {
+  it("goes on to the next lesson on the path after a lesson, mastered or not", () => {
     const lessons = new Map([["l-a", done()]]);
-    // Mastered: B, which builds on A, is ready, and links to A.
+    // Mastered: B, next on the path, builds on A.
     const mastered = decide(g, snapshot({ lessons, progress: new Map([["a", masteredAt(T0)]]) }));
-    expect(mastered).toMatchObject({ action: "lesson", previousLessonId: "l-a" });
-    expect(["l-b", "l-p"]).toContain((mastered as { lessonId: string }).lessonId);
-    expect(mastered.line).toMatch(/builds on A/);
-    // Not yet mastered: P, a root, is ready, so it comes before B, which builds on A.
+    expect(mastered).toMatchObject({ action: "lesson", lessonId: "l-b", previousLessonId: "l-a", step: 2 });
+    expect(mastered.line).toBe("B: builds on A");
+    expect(mastered.reason).toBe("B comes next on the path, after A.");
+    // Not yet mastered: B all the same, never a lesson further on; its review questions come back to A.
     const learning = new Map([["a", { ...freshProgress(), fluencyAttempts: 3, reasoningAttempts: 2 }]]);
-    expect(decide(g, snapshot({ lessons, progress: learning }))).toMatchObject({ action: "lesson", lessonId: "l-p" });
-    // With P learnt too, B comes next all the same: A has been taught, and its review questions come back to it.
-    const both = new Map([...lessons, ["l-p", done()]]);
-    const d = decide(g, snapshot({ lessons: both, progress: learning }));
-    expect(d).toMatchObject({ action: "lesson", lessonId: "l-b" });
-    expect(d.reason).toMatch(/review questions come back to A/);
+    const d = decide(g, snapshot({ lessons, progress: learning }));
+    expect(d).toMatchObject({ action: "lesson", lessonId: "l-b", previousLessonId: "l-a" });
+    expect(d.reason).toBe("B comes next on the path, after A; its review questions come back to A.");
   });
 
   it("never opens a lesson whose prerequisites have not been taught", () => {
     // Nothing done: only roots. A started lesson is finished first.
     expect(decide(g, snapshot())).toMatchObject({ lessonId: "l-a" });
-    const lessons = new Map([
-      ["l-a", done()],
-      ["l-p", done()],
-    ]);
+    const lessons = new Map([["l-a", done()]]);
     const d = decide(g, snapshot({ lessons }));
     // B needs A (taught); C needs B (not taught): B, never C.
     expect(d).toMatchObject({ action: "lesson", lessonId: "l-b" });
@@ -328,13 +323,12 @@ describe("the Learn engine", () => {
     const old = new Date(T0.getTime() - 40 * DAY);
     const progress = new Map([["a", masteredAt(old, 10)]]);
     const lessons = new Map([["l-a", done(old)]]);
-    // A has faded, so B, which needs it, waits while P is ready; P's first questions review A.
+    // A has faded: B, which needs it, comes next all the same, and its first questions review A.
     expect(memoryNow(progress.get("a")!.memory, T0)).toBeLessThan(MASTERY.memoryFloor);
-    expect(decide(g, snapshot({ lessons, progress }))).toMatchObject({
-      action: "lesson",
-      lessonId: "l-p",
-    });
-    expect(reviewOrder(progress, ["p"], T0)).toEqual(["a"]);
+    const d = decide(g, snapshot({ lessons, progress }));
+    expect(d).toMatchObject({ action: "lesson", lessonId: "l-b" });
+    expect(d.reason).toMatch(/review questions come back to A/);
+    expect(reviewOrder(progress, ["b"], T0)).toEqual(["a"]);
   });
 
   it("has no daily stop: lesson after lesson, as long as there are lessons", () => {
@@ -348,31 +342,24 @@ describe("the Learn engine", () => {
       taught.push(id);
       s = snapshot({ lessons: new Map([...s.lessons, [id, done()]]) });
     }
-    expect(taught.sort()).toEqual(["l-a", "l-b", "l-c", "l-d"]);
+    expect(taught).toEqual(["l-a", "l-b", "l-c", "l-d"]);
     expect(decide(flat, s)).toMatchObject({ action: "rest" });
   });
 
-  it("prefers a lesson linked to the previous one, and flags a bridge otherwise", () => {
-    // a -> b and an unrelated root x; after a, b is linked.
-    const g2 = graphOf(["a", "b", "x"], [["a", "b"]]);
-    const after = (id: string) =>
+  it("follows the one path, whatever links the lessons have", () => {
+    // a -> b, with an unrelated x between them on the path: after a, x, then b.
+    const g2 = graphOf(["a", "x", "b"], [["a", "b"]]);
+    const after = (...ids: string[]) =>
       snapshot({
-        lessons: new Map([[`l-${id}`, done()]]),
-        progress: new Map([[id, masteredAt(T0)]]),
+        lessons: new Map(ids.map((id) => [`l-${id}`, done()])),
+        progress: new Map(ids.map((id) => [id, masteredAt(T0)])),
       });
-    expect(decide(g2, after("a"))).toMatchObject({ lessonId: "l-b", bridge: false });
-    // After b, only x is left and it shares no edge with b.
-    const s = snapshot({
-      lessons: new Map([
-        ["l-a", done(new Date(T0.getTime() - DAY))],
-        ["l-b", done()],
-      ]),
-      progress: new Map([
-        ["a", masteredAt(T0)],
-        ["b", masteredAt(T0)],
-      ]),
-    });
-    expect(decide(g2, s)).toMatchObject({ lessonId: "l-x", bridge: true });
+    expect(decide(g2, after("a"))).toMatchObject({ lessonId: "l-x", previousLessonId: "l-a", step: 2 });
+    expect(decide(g2, after("a", "x"))).toMatchObject({ lessonId: "l-b", previousLessonId: "l-x", step: 3 });
+    // Its line names the lesson it builds on, which is not the one just before it.
+    expect(decide(g2, after("a", "x")).line).toBe("B: builds on A");
+    // A lesson begun out of turn is finished, and the path then goes on from its first gap.
+    expect(decide(g2, after("a", "b"))).toMatchObject({ lessonId: "l-x", previousLessonId: "l-a" });
   });
 
   it("rests when everything open is learnt", () => {
@@ -577,6 +564,15 @@ describe("capstones in Learn", () => {
     ),
     capstones: [{ id: "m1", kind: "mini", title: "Cluster", closes: ["a", "b"], minutes: 90 }],
   });
+  // The same, with x, a root outside the cluster, next on the path before c.
+  const withRoot = (): EngineGraph => {
+    const base = g();
+    return {
+      ...base,
+      concepts: new Map([...base.concepts, ["x", concept("x")]]),
+      lessons: [...base.lessons.slice(0, 2), { id: "l-x", title: "X", teaches: ["x"] }, base.lessons[2]],
+    };
+  };
   const learnt = (over: Partial<LearnerSnapshot> = {}) =>
     snapshot({
       lessons: new Map([
@@ -598,13 +594,8 @@ describe("capstones in Learn", () => {
 
   it("waits while a concept it closes is not yet mastered, until no lesson can come first", () => {
     const s = learnt({ progress: new Map([["a", masteredAt(T0)]]) });
-    // Another lesson to learn meanwhile: it comes first, and its review questions work on B.
-    const withRoot: EngineGraph = {
-      ...g(),
-      concepts: new Map([...g().concepts, ["x", concept("x")]]),
-      lessons: [...g().lessons, { id: "l-x", title: "X", teaches: ["x"] }],
-    };
-    expect(decide(withRoot, s)).toMatchObject({ action: "lesson", lessonId: "l-x" });
+    // Another lesson next on the path, before C: it comes first, and its review questions work on B.
+    expect(decide(withRoot(), s)).toMatchObject({ action: "lesson", lessonId: "l-x" });
     // Nothing else can come before it: the capstone, never a lesson already learnt.
     const d = decide(g(), s);
     expect(d).toMatchObject({ action: "milestone", capstoneId: "m1", resume: false });
@@ -624,18 +615,13 @@ describe("capstones in Learn", () => {
   });
 
   it("waits three days after the last lesson it closes while another lesson can come first", () => {
-    const withRoot: EngineGraph = {
-      ...g(),
-      concepts: new Map([...g().concepts, ["x", concept("x")]]),
-      lessons: [...g().lessons, { id: "l-x", title: "X", teaches: ["x"] }],
-    };
     const at = (days: number) => new Date(T0.getTime() + days * DAY);
     expect(CAPSTONE_AFTER_DAYS).toBe(3);
-    // Learnt today: another lesson first.
-    expect(decide(withRoot, learnt({ now: at(1) }))).toMatchObject({ action: "lesson", lessonId: "l-x" });
-    expect(decide(withRoot, learnt({ now: at(2.9) }))).toMatchObject({ action: "lesson", lessonId: "l-x" });
+    // Learnt today: the next lesson on the path first.
+    expect(decide(withRoot(), learnt({ now: at(1) }))).toMatchObject({ action: "lesson", lessonId: "l-x" });
+    expect(decide(withRoot(), learnt({ now: at(2.9) }))).toMatchObject({ action: "lesson", lessonId: "l-x" });
     // Three days on, the mini-capstone.
-    expect(decide(withRoot, learnt({ now: at(3) }))).toMatchObject({ action: "milestone", capstoneId: "m1" });
+    expect(decide(withRoot(), learnt({ now: at(3) }))).toMatchObject({ action: "milestone", capstoneId: "m1" });
     // Nothing else can come next: it comes at once, and says it has unlocked.
     const d = decide(g(), learnt({ now: at(1) }));
     expect(d).toMatchObject({ action: "milestone", capstoneId: "m1" });
@@ -675,6 +661,7 @@ describe("capstones in Learn", () => {
     graph.edges = graph.edges.filter((e) => e.to !== "c");
     expect(decide(graph, learnt({ capstones: waiting }))).toMatchObject({
       action: "rest",
+      capstoneId: "m1",
       line: "Cluster is being graded. The result is shown when it is ready.",
     });
 
@@ -692,6 +679,7 @@ describe("capstones in Learn", () => {
     // c still waits for the capstone, and Learn never reopens a finished lesson: it rests and says why.
     expect(decide(g(), learnt({ capstones: resting }))).toMatchObject({
       action: "rest",
+      capstoneId: "m1",
       line: "Cluster opens again once its rest is over. Come back then.",
     });
     const after = learnt({ capstones: resting, now: new Date(T0.getTime() + 3 * DAY + 1) });
@@ -793,13 +781,6 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
   };
 
   // Checked independently of the engine's own helpers.
-  const solid = (c: string) => {
-    const p = s.progress.get(c);
-    const recall = p?.memory
-      ? retrievability((now.getTime() - p.memory.lastReviewedAt.getTime()) / DAY, p.memory.stability)
-      : 0;
-    return !!p?.masteredAt && recall >= MASTERY.memoryFloor;
-  };
   const taught = (c: string) =>
     !!s.progress.get(c)?.masteredAt ||
     graph.lessons.some((l) => l.teaches.includes(c) && s.lessons.get(l.id)?.status === "completed");
@@ -814,14 +795,14 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
         !lesson.teaches.every((t) => c.closes.includes(t)) &&
         needs(lesson).some((p) => c.closes.includes(p)),
     );
-  const unseen = () => graph.lessons.filter((l) => !s.lessons.has(l.id) && !heldBack(l));
 
   let previous: EngineLesson | null = null;
   for (let step = 0; step < learner.steps; step++) {
     s.now = now;
     const d = decide(graph, s);
-    const ready = unseen().filter((l) => needs(l).every(solid));
-    const reachable = unseen().filter((l) => needs(l).every(taught));
+    // The next lesson on the path, and whether Learn can open it now.
+    const next = graph.lessons.find((l) => !s.lessons.has(l.id));
+    const canTeach = !!next && !heldBack(next) && needs(next).every(taught);
     if (d.action === "lesson") {
       const lesson = graph.lessons.find((l) => l.id === d.lessonId)!;
       // Never back to a lesson already begun or learnt.
@@ -830,17 +811,16 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
       for (const p of needs(lesson)) {
         if (!taught(p)) violations.push(`${lesson.id} offered with ${p} never taught`);
       }
-      if (ready.length > 0 && !ready.includes(lesson))
-        violations.push(`${lesson.id} offered while ${ready.map((l) => l.id).join(", ")} had every prerequisite solid`);
+      // One path: the first lesson on it not yet begun, and it says which lesson comes before it.
+      if (lesson !== next) violations.push(`${lesson.id} offered while ${next?.id ?? "nothing"} is next on the path`);
+      const index = graph.lessons.indexOf(lesson);
+      if (d.previousLessonId !== (graph.lessons[index - 1]?.id ?? null))
+        violations.push(`${lesson.id} says it follows ${d.previousLessonId}`);
+      if (d.step !== index + 1 || d.steps !== graph.lessons.length) violations.push(`${lesson.id} at the wrong step`);
       // Nothing beyond a cluster before its capstone is passed.
       if (heldBack(lesson)) violations.push(`${lesson.id} offered before its capstone was passed`);
-      if (previous && !d.bridge) {
-        const a = new Set(previous.teaches);
-        const linked = graph.edges.some(
-          (e) => (a.has(e.from) && lesson.teaches.includes(e.to)) || (lesson.teaches.includes(e.from) && a.has(e.to)),
-        );
-        if (!linked) violations.push(`${lesson.id} follows ${previous.id} without an edge or a bridge`);
-      }
+      if (previous && s.lessons.get(previous.id)?.status !== "completed")
+        violations.push(`${lesson.id} offered before ${previous.id} was finished`);
       previous = lesson;
       s.lessons.set(lesson.id, { status: "started", startedAt: now, completedAt: null });
     } else if (d.action === "resume" && d.kind === "lesson") {
@@ -858,7 +838,7 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
       for (const c of capstone.closes) {
         if (!taught(c)) violations.push(`capstone ${capstone.id} offered with ${c} never taught`);
       }
-      if (!started && !capstone.closes.every((c) => s.progress.get(c)?.masteredAt) && reachable.length > 0)
+      if (!started && !capstone.closes.every((c) => s.progress.get(c)?.masteredAt) && canTeach)
         violations.push(`capstone ${capstone.id} offered unmastered while a lesson could come first`);
       // A round: pass, or rest three days before the next.
       const passed = rand() < predictSuccess(learner.ability, 0.5);
@@ -870,9 +850,8 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
         restUntil: passed ? null : new Date(now.getTime() + 3 * DAY),
       });
     } else if (d.action === "rest") {
-      // Never stuck while a lesson could come next.
-      if (reachable.length > 0)
-        violations.push(`rested while ${reachable.map((l) => l.id).join(", ")} could come next`);
+      // Never stuck while the next lesson could come.
+      if (canTeach) violations.push(`rested while ${next!.id} could come next`);
     } else {
       violations.push(`unexpected ${d.action}`);
     }

@@ -11,6 +11,7 @@ import {
   Table,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code } from "@/components/lesson/code-block";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
@@ -24,7 +25,7 @@ export default function Body() {
         A car&rsquo;s speed at one instant is a strange thing: speed is distance over time, and in one instant it covers
         no distance in no time, and <Tex>{"\\tfrac{0}{0}"}</Tex> is no number. Calculus answers by looking at what the
         average speed over shorter and shorter times closes in on. That closing in is a limit, and this lesson makes it
-        exact, for a function&rsquo;s values as its input closes in on a point, as the last module did for a
+        exact, for a function&rsquo;s values as its input closes in on a point, as Sequences and series did for a
         sequence&rsquo;s terms as <Tex>{"n"}</Tex> grows.
       </p>
 
@@ -225,14 +226,10 @@ export default function Body() {
       <Slot id="lm-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">The derivative.</strong> Next in maths, the slope of a curve at a point, as
-          the limit of the slopes of lines through two points of it that close in on each other.
-        </p>
-        <p>
-          <strong className="font-medium">Binary search.</strong> Next in software, bisection&rsquo;s twin: halving a
-          sorted list instead of an interval, with the same argument for why it is right and how many steps it takes.
-        </p>
+        <NextLesson id="calc-derivatives">
+          The slope of a curve at a point, as the limit of the slopes of lines through two points of it that close in on
+          each other.
+        </NextLesson>
         <p>
           <strong className="font-medium">Integrals.</strong> Later in this module, the area under a curve as the limit
           of sums of thinner and thinner rectangles, and why continuity makes that limit exist.

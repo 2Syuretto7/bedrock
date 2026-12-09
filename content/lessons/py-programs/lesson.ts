@@ -17,16 +17,7 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["py.f-strings", "py.variables", "py.operators"],
-  revisits: [
-    "py.tracebacks",
-    "py.error-types",
-    "py.debugging",
-    "num.absolute-value",
-    "num.gcd",
-    "num.prime-factorisation",
-    "num.hex",
-    "num.modular",
-  ],
+  revisits: ["py.tracebacks", "py.error-types", "py.debugging"],
   tries: [
     {
       id: "pp-try-math",

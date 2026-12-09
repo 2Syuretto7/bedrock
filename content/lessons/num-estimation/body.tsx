@@ -11,6 +11,7 @@ import {
   Theorem,
   WideTable,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
@@ -228,9 +229,13 @@ export default function Body() {
           That completes Arithmetic and number sense. You can now work with whole numbers, negatives, the laws of
           arithmetic, remainders, primes and powers of ten, and prove things about them.
         </p>
+        <NextLesson id="py-booleans">
+          Back to Python, with values that answer a question: True and False, the comparisons that give them, and{" "}
+          <Code>and</Code>, <Code>or</Code> and <Code>not</Code>.
+        </NextLesson>
         <p>
-          <strong className="font-medium">Fractions, ratios and percentages.</strong> The next module moves from whole
-          numbers to fractions, ratios and percentages, the language of every probability you will ever meet.
+          <strong className="font-medium">Fractions, ratios and percentages.</strong> The next maths module moves from
+          whole numbers to fractions, ratios and percentages, the language of every probability you will ever meet.
         </p>
         <p>
           <strong className="font-medium">Sizing a model.</strong> Estimation becomes a daily tool from here: sizing a

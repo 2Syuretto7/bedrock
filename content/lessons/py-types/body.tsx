@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Table } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -153,14 +154,14 @@ print(city or "Unknown")      # Pune`}</CodeBlock>
           That completes Values and types. You know the values Python works with, how exact each is, how to take text
           apart and clean it, and how Python decides what is true.
         </p>
+        <NextLesson id="num-fractions">
+          The maths module on fractions starts here: the numbers between the whole ones, written as equal shares, in
+          their simplest form with the gcd.
+        </NextLesson>
         <p>
-          <strong className="font-medium">Percentages.</strong> Next in maths: percentages, which are ratios out of a
-          hundred.
-        </p>
-        <p>
-          <strong className="font-medium">Conditions and loops.</strong> The next module brings conditions and loops:{" "}
-          <Code>if</Code> will choose between paths using exactly these truth values, and loops will repeat work until a
-          condition fails.
+          <strong className="font-medium">Conditions and loops.</strong> After it, the next Python module brings
+          conditions and loops: <Code>if</Code> will choose between paths using exactly these truth values, and loops
+          will repeat work until a condition fails.
         </p>
       </Next>
     </>

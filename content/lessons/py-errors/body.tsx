@@ -10,6 +10,7 @@ import {
   Principle,
   WideTable,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -219,10 +220,10 @@ print(a + b)`}</CodeBlock>
 
       <Next>
         <p>From now on, a crash is information, read from the bottom up.</p>
-        <p>
-          <strong className="font-medium">Prime numbers.</strong> Next in maths: prime numbers, the atoms that every
-          whole number is built from.
-        </p>
+        <NextLesson id="py-programs">
+          Python comes with thousands of ready-made tools. The last lesson of this module uses the everyday ones, and
+          puts the whole module together into complete programs.
+        </NextLesson>
         <p>
           <strong className="font-medium">Functions.</strong> You will see longer tracebacks once you write functions,
           one frame for each function that was running.

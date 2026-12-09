@@ -9,6 +9,7 @@ import {
   Picture,
   WideTable,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -197,10 +198,10 @@ y = x - y`}</CodeBlock>
       <Slot id="var-write-steps" />
 
       <Next>
-        <p>
-          <strong className="font-medium">The laws of arithmetic.</strong> Next in maths: the laws arithmetic obeys, and
-          the proof that a minus times a minus must be a plus.
-        </p>
+        <NextLesson id="py-text">
+          Words as values: joining and repeating text, turning text into numbers and back, and f-strings, which print a
+          number exactly the way you want.
+        </NextLesson>
         <p>
           <strong className="font-medium">Loops.</strong> Every program from now on keeps values in variables and
           updates them. In a loop, a variable updated on each pass becomes a running total, a counter or a model&apos;s

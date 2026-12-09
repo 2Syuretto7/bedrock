@@ -9,6 +9,7 @@ import {
   Picture,
   Principle,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -145,13 +146,14 @@ echo("dhin" * 2)`}</CodeBlock>
       <Slot id="df-write" />
 
       <Next>
+        <NextLesson id="py-return">
+          A function hands a value back to the line that called it, so a call can sit inside a calculation, just as{" "}
+          <Code>len(word) + 1</Code> does.
+        </NextLesson>
         <p>
-          <strong className="font-medium">Return values.</strong> Next in Python, a function hands a value back to the
-          line that called it, so a call can sit inside a calculation, just as <Code>len(word) + 1</Code> does.
-        </p>
-        <p>
-          <strong className="font-medium">Functions in mathematics.</strong> Next in maths, a function is a rule that
-          gives one output for each input, written f(x). Python&apos;s functions are named after the same idea.
+          <strong className="font-medium">Functions in mathematics.</strong> In the next maths module, a function is a
+          rule that gives one output for each input, written f(x). Python&apos;s functions are named after the same
+          idea.
         </p>
         <p>
           <strong className="font-medium">Programs made of functions.</strong> Later in this module, small functions

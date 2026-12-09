@@ -11,6 +11,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { LineExplorer } from "@/components/viz/lazy";
@@ -142,15 +143,10 @@ export default function Body() {
       </Check>
 
       <Next>
-        <p>
-          <strong className="font-medium">Where names live.</strong> Next in Python, which names a function can see, and
-          functions built out of other functions.
-        </p>
-        <p>
-          <strong className="font-medium">Quadratic graphs.</strong> Next in maths, the curves of{" "}
-          <Tex>{"y = x^2 + bx + c"}</Tex>, whose steepness changes as you go, with the points where they cross the
-          x-axis and their lowest point.
-        </p>
+        <NextLesson id="fn-quadratics">
+          The curves of <Tex>{"y = x^2 + bx + c"}</Tex>, whose steepness changes as you go, with the points where they
+          cross the x-axis and their lowest point.
+        </NextLesson>
         <p>
           <strong className="font-medium">Gradient descent.</strong> A model learns by measuring how steeply its error
           changes as each setting changes, and stepping downhill. That steepness is the gradient, made precise for

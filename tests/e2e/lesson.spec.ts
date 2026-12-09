@@ -302,7 +302,9 @@ test("a right answer shows on the Map as an idea being learnt", async ({ page })
   const s = ofKind("number");
   expect(LESSONS[lesson].teaches.map((c) => c.id)).toContain(s.concept);
   await page.goto("/map");
-  await expect(page.getByTestId("map").locator(`[data-concept="${s.concept}"]`)).toContainText(/Learning|Practised/);
+  await expect(page.getByTestId("map").locator(`[data-concept="${s.concept}"]`)).toContainText(
+    /Started|Learnt|Practised/,
+  );
 });
 
 test("the solutions never reach the browser before the question is done", async ({ page }) => {

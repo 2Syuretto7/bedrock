@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { BitToggles } from "@/components/viz/lazy";
@@ -214,11 +215,10 @@ print(65_536)       # 65536`}</CodeBlock>
       <Slot id="pv-leading-zero" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Arithmetic in Python.</strong> Next, what Python does with numbers, and what
-          it does when a division is not exact. Place value is also the reason long multiplication and division work,
-          which the lessons after it use.
-        </p>
+        <NextLesson id="num-integers">
+          Numbers below zero, as positions on a line and as moves along it, and why a minus times a minus is forced to
+          be a plus.
+        </NextLesson>
         <p>
           <strong className="font-medium">Floating point.</strong> Binary returns when you study how computers store
           numbers that are not whole, where a fixed number of bits must stand for values as small as an atom and as

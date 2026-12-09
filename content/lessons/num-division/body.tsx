@@ -1,4 +1,5 @@
 import { Answer, Check, Example, Gap, Interactive, Next, Picture, Proof, Theorem } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
@@ -196,14 +197,9 @@ export default function Body() {
       <Slot id="div-last-digit" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Reading errors.</strong> Next in Python: reading error messages properly, so a
-          crash tells you exactly what to fix.
-        </p>
-        <p>
-          <strong className="font-medium">Primes and common divisors.</strong> The division theorem is the engine of the
-          next maths lesson, where it gives the fastest way ever found to compute a greatest common divisor.
-        </p>
+        <NextLesson id="num-primes">
+          The division theorem drives it, and gives the fastest way ever found to compute a greatest common divisor.
+        </NextLesson>
         <p>
           <strong className="font-medium">Hashing and cryptography.</strong> Modular arithmetic runs through computing:
           hash functions, which spread data evenly across machines, are built on it, and so is the cryptography that

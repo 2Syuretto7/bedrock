@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -130,11 +131,10 @@ def test_cube(x, want):
       <Slot id="pp-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Fixtures.</strong> The cases so far are numbers and words. A test that needs a
-          file, a list built afresh, or the printed output of a call gets them from a fixture, which pytest makes for
-          each test that asks for it, next.
-        </p>
+        <NextLesson id="py-fixtures">
+          The cases so far are numbers and words. A test that needs a file, a list built afresh, or the printed output
+          of a call gets them from a fixture, which pytest makes for each test that asks for it.
+        </NextLesson>
         <p>
           <strong className="font-medium">Tests first.</strong> A table of cases can be written before the function is:
           each case says what the function must do. Writing it first, then the code that passes it, and checking that it

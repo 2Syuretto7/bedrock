@@ -9,6 +9,7 @@ import {
   Principle,
   Table,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { ValidityTable } from "@/components/viz/lazy";
@@ -149,11 +150,10 @@ export default function Body() {
       </Check>
 
       <Next>
-        <p>
-          <strong className="font-medium">Proofs line by line.</strong> A truth table on 20 letters has over a million
-          rows. The next lesson builds arguments instead from small steps, each one a valid form, in a proof that a
-          computer can check line by line however many letters there are.
-        </p>
+        <NextLesson id="log-deduction">
+          A truth table on 20 letters has over a million rows. A proof builds the argument instead from small steps,
+          each one a valid form, that a computer can check line by line however many letters there are.
+        </NextLesson>
         <p>
           <strong className="font-medium">Arguments in research.</strong> A paper&rsquo;s claim rests on premises, many
           of them hidden: that the benchmark was not in the training data, that the gain is more than noise. Reviewers

@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { DiceGiven } from "@/components/viz/lazy";
@@ -132,9 +133,13 @@ export default function Body() {
       <Slot id="cd-prove" />
 
       <Next>
+        <NextLesson id="py-shell">
+          Back to Python, at a real terminal: the shell, where you move between folders and make, read, copy and delete
+          files by typing commands.
+        </NextLesson>
         <p>
           <strong className="font-medium">Logic and first proofs.</strong> The proofs so far have been written in words.
-          The next module looks at how arguments are built: statements, &ldquo;and&rdquo;, &ldquo;or&rdquo;,
+          The maths module after that looks at how arguments are built: statements, &ldquo;and&rdquo;, &ldquo;or&rdquo;,
           &ldquo;not&rdquo; and &ldquo;if&rdquo;, and when a conclusion really follows from what came before.
         </p>
         <p>

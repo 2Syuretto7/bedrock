@@ -11,6 +11,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { PowerLadder } from "@/components/viz/lazy";
@@ -160,15 +161,10 @@ export default function Body() {
       </Check>
 
       <Next>
-        <p>
-          <strong className="font-medium">Changing a list.</strong> Next in Python, lists that change where they stand,
-          and two names that share one list.
-        </p>
-        <p>
-          <strong className="font-medium">Roots and fractional powers.</strong> Next in maths, the index{" "}
-          <Tex>{"\\frac{1}{2}"}</Tex>: the laws decide that <Tex>{"a^{1/2}"}</Tex> is the square root of{" "}
+        <NextLesson id="ex-roots">
+          The index <Tex>{"\\frac{1}{2}"}</Tex>: the laws decide that <Tex>{"a^{1/2}"}</Tex> is the square root of{" "}
           <Tex>{"a"}</Tex>.
-        </p>
+        </NextLesson>
         <p>
           <strong className="font-medium">Floating point.</strong> A computer stores a number such as 0.375 as a whole
           number times a power of 2, <Tex>{"3 \\times 2^{-3}"}</Tex>, and the range of the index decides how large and

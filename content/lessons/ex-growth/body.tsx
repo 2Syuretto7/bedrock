@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { ExponentialExplorer } from "@/components/viz/lazy";
@@ -150,14 +151,10 @@ export default function Body() {
       </Check>
 
       <Next>
-        <p>
-          <strong className="font-medium">Dictionaries.</strong> Next in Python, values looked up by a key, such as a
-          count for each word, instead of by a position.
-        </p>
-        <p>
-          <strong className="font-medium">Logarithms.</strong> Next in maths, the question the other way round: how many
-          doublings make a thousand? A logarithm undoes an exponential function.
-        </p>
+        <NextLesson id="ex-logarithms">
+          The question the other way round: how many doublings make a thousand? A logarithm undoes an exponential
+          function.
+        </NextLesson>
         <p>
           <strong className="font-medium">Decay in training.</strong> Optimisers such as Adam keep a running average of
           the gradients in which a gradient from <Tex>{"k"}</Tex> steps ago counts with weight proportional to{" "}

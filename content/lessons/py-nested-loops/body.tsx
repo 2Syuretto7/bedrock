@@ -11,6 +11,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -135,13 +136,14 @@ export default function Body() {
           That completes Conditions and loops. Your programs can now decide with if, repeat with while and for, stop
           early, search, and work through grids and pairs.
         </p>
+        <NextLesson id="alg-expressions">
+          The maths module on algebra starts here: letters that stand for numbers, so that a rule can be written once
+          and hold for every number at the same time.
+        </NextLesson>
         <p>
-          <strong className="font-medium">Simultaneous equations.</strong> Next in maths: two equations at once, and the
-          one pair of numbers that makes both true. A nested loop can even search for it.
-        </p>
-        <p>
-          <strong className="font-medium">Functions.</strong> The next module lets you name a piece of code, such as a
-          loop that tests for primes, and use it again wherever you need it, with inputs of your choosing.
+          <strong className="font-medium">Functions.</strong> After algebra, the next Python module lets you name a
+          piece of code, such as a loop that tests for primes, and use it again wherever you need it, with inputs of
+          your choosing.
         </p>
         <p>
           <strong className="font-medium">Algorithms.</strong> Counting passes is the start of measuring algorithms.

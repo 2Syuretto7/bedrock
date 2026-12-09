@@ -9,6 +9,7 @@ import {
   Picture,
   Principle,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { NumberLine } from "@/components/viz/lazy";
@@ -145,9 +146,9 @@ export default function Body() {
         </p>
       </Picture>
       <p>
-        A pattern is a strong hint, not a proof. In the next maths lesson you will prove it in three lines from the
-        rules arithmetic already obeys, and see that any other answer would break those rules. Until then, take it on
-        trust: the product of two numbers with the same sign is positive, and with different signs is negative.
+        A pattern is a strong hint, not a proof. In the next lesson you will prove it in three lines from the rules
+        arithmetic already obeys, and see that any other answer would break those rules. Until then, take it on trust:
+        the product of two numbers with the same sign is positive, and with different signs is negative.
       </p>
       <Slot id="int-times" />
 
@@ -172,14 +173,9 @@ export default function Body() {
       <Slot id="int-python" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Variables.</strong> Next in Python: names for values, so a program can
-          remember and update them.
-        </p>
-        <p>
-          <strong className="font-medium">The laws of arithmetic.</strong> The next maths lesson proves that a minus
-          times a minus is a plus, from the rules arithmetic already obeys.
-        </p>
+        <NextLesson id="num-laws">
+          It proves that a minus times a minus is a plus, from the rules arithmetic already obeys.
+        </NextLesson>
         <p>
           <strong className="font-medium">Training a model.</strong> A model&apos;s weights are positive and negative,
           and training nudges each one left or right along its own number line, by a step whose sign says which way
