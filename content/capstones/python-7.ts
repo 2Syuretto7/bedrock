@@ -34,10 +34,10 @@ export const python7: CapstoneSpec = {
       "3. **Narrowing a failure down.** The first bad version found in a handful of checks, and a failing input shrunk until nothing in it can go.",
       "4. **Lists that are shared.** A default list, a list changed while a loop walks it and a grid of rows that are one row, put right, and a probe that shows a value as it really is.",
     ].join("\n"),
-    "Set aside about an hour and forty minutes. Your programs save as you write, so you can leave and come back. Each part shows the tests it must pass, and **Run tests** runs them as often as you like. Parts 1 and 4 start from code with bugs in it: run the tests first to see what goes wrong, and add probes and asserts of your own while you look, taking out any probe that prints before you submit, as the tests check what the program prints. The tests call your functions directly, so each must keep exactly the name and parameters the part gives it, and must return its answer rather than print it.",
-    "**How it is marked.** When you submit, every program's tests run once more on the code you submit. A part passes when all its tests pass, and the capstone passes when every part does.",
-    "**If it does not pass yet.** You see which tests failed, part by part, and you can revise and submit again, up to two times. The ideas behind a program that fell short go back into review either way, so Learn helps you make them solid.",
-    "**Help.** The tutor gives hints only. It can point you to the idea that matters or suggest an approach, and it never writes any of your code.",
+    "Set aside about an hour and forty minutes. Your programs save as you write, so you can leave and come back. **Run tests** checks a part as often as you like. Parts 1 and 4 start from code with bugs in it: run the tests first to see what goes wrong, and add probes and asserts of your own while you look, taking out any probe that prints before you submit, as the tests check what the program prints. The tests call your functions directly, so each must keep exactly the name and parameters the part gives it, and must return its answer rather than print it.",
+    "**How it is marked.** Submitting runs every part's tests again. It passes when every part passes.",
+    "**If it does not pass yet.** You see which tests failed, and can submit twice more. After three tries it opens again three days later. The ideas behind a failed part come back in your reviews.",
+    "**Help.** The tutor gives hints only, never code.",
   ].join("\n\n"),
   parts: [
     {
