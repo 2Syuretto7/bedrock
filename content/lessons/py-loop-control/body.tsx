@@ -9,6 +9,7 @@ import {
   Principle,
   Table,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { Slot } from "@/components/lesson/slot";
 import { BreakContinue } from "@/components/viz/lazy";
@@ -158,15 +159,10 @@ print(smallest)`}</CodeBlock>
       <Slot id="lc-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Formulas and inequalities.</strong> Next in maths: rearranging a formula to
-          find any of its letters, and inequalities, where one rule of the balance changes.
-        </p>
-        <p>
-          <strong className="font-medium">Loops inside loops.</strong> Every search here went through one sequence. The
-          next Python lesson puts a loop inside another, to go through every pair, every row and column, and counts how
-          much work that is.
-        </p>
+        <NextLesson id="py-nested-loops">
+          Every search here went through one sequence. A loop inside another goes through every pair, every row and
+          column, and the work it does can be counted.
+        </NextLesson>
       </Next>
     </>
   );

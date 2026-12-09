@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -134,14 +135,10 @@ print(", ".join([p.upper() for p in "ab cd".split()]))`}</CodeBlock>
       <Slot id="co-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Dictionaries.</strong> Next in Python, a value looked up by a key instead of a
-          position, and the classic use for split: counting how often each word comes.
-        </p>
-        <p>
-          <strong className="font-medium">Exponential growth and decay.</strong> Next in maths, quantities that grow or
-          shrink by the same factor at every step, and the graph of <Code>2 ** x</Code>.
-        </p>
+        <NextLesson id="py-dicts">
+          A value looked up by a key instead of a position, and the classic use for split: counting how often each word
+          comes.
+        </NextLesson>
         <p>
           <strong className="font-medium">Tokens.</strong> A language model never sees text as one string. A tokeniser
           first cuts it into pieces, often smaller than words, and turns each piece into a number, much as a

@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -141,14 +142,10 @@ print(total)`}</CodeBlock>
       <Slot id="fl-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Catching errors.</strong> Next in Python, what to do when a file is not there
-          or a line is not a number: catch the error with try and except, and carry on.
-        </p>
-        <p>
-          <strong className="font-medium">Angles and polygons.</strong> Next in maths, the angles where lines meet, and
-          why the angles of every triangle add up to 180 degrees.
-        </p>
+        <NextLesson id="py-try">
+          What to do when a file is not there or a line is not a number: catch the error with try and except, and carry
+          on.
+        </NextLesson>
         <p>
           <strong className="font-medium">Datasets and logs.</strong> Training data arrives as files, often millions of
           lines long, which is why a loop that reads a line at a time matters. A training run appends its step and loss

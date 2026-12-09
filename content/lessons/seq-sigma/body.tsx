@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code } from "@/components/lesson/code-block";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
@@ -147,14 +148,9 @@ export default function Body() {
       <Slot id="sg-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Geometric sequences.</strong> Next in maths, sequences that multiply by the
-          same number each time, and their sums, found by a trick close to telescoping.
-        </p>
-        <p>
-          <strong className="font-medium">Narrowing a bug down.</strong> Next in Python, finding a fault in a long run
-          by halving it, where a loop that sums terms is often the first place to look.
-        </p>
+        <NextLesson id="seq-geometric">
+          Sequences that multiply by the same number each time, and their sums, found by a trick close to telescoping.
+        </NextLesson>
         <p>
           <strong className="font-medium">Losses as sums.</strong> A training loss is a sum over the examples of a
           batch, <Tex>{"\\sum_{i=1}^{B} \\ell_i"}</Tex>, divided by <Tex>{"B"}</Tex>; the constant comes outside, and

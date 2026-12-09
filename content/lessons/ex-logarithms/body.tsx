@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
@@ -146,14 +147,10 @@ export default function Body() {
       </Check>
 
       <Next>
-        <p>
-          <strong className="font-medium">Tuples and nested data.</strong> Next in Python, fixed pairs of values and
-          lists and dictionaries inside one another.
-        </p>
-        <p>
-          <strong className="font-medium">Solving with logarithms.</strong> Next in maths, equations with the unknown in
-          the index, such as how long an investment takes to double, and the natural base <Tex>{"e"}</Tex>.
-        </p>
+        <NextLesson id="ex-log-equations">
+          Equations with the unknown in the index, such as how long an investment takes to double, and the natural base{" "}
+          <Tex>{"e"}</Tex>.
+        </NextLesson>
         <p>
           <strong className="font-medium">Log-probabilities.</strong> A language model gives each next token a
           probability, and the chance of a whole sentence is the product of many small numbers. Training works with

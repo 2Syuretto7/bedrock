@@ -11,6 +11,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Tex } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { SectorExplorer } from "@/components/viz/lazy";
@@ -154,15 +155,10 @@ export default function Body() {
       <Slot id="sa-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Pythagoras&rsquo; theorem.</strong> Next in maths, the squares on the sides of
-          a right-angled triangle, and an area proof that the two smaller ones fill the largest, then the distance
-          between two points.
-        </p>
-        <p>
-          <strong className="font-medium">Raising errors.</strong> Next in Python, raise: a function that is given
-          something it cannot use, such as a negative radius, stops with an error and a message of its own.
-        </p>
+        <NextLesson id="geo-pythagoras">
+          The squares on the sides of a right-angled triangle, and an area proof that the two smaller ones fill the
+          largest, then the distance between two points.
+        </NextLesson>
         <p>
           <strong className="font-medium">Areas under curves.</strong> Calculus finds the area of any curved shape as
           the circle&rsquo;s was found here, by cutting it into thin strips and seeing what they add up to as the strips

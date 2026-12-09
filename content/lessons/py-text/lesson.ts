@@ -14,7 +14,7 @@ export const lesson = defineLesson({
     { id: "py.f-strings", title: "f-strings and number formats" },
   ],
   requires: ["py.variables", "py.assignment", "py.int-float"],
-  revisits: ["py.tracing", "num.integers"],
+  revisits: ["py.tracing"],
   tries: [
     {
       id: "tx-try-log",

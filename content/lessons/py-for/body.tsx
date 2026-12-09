@@ -11,6 +11,7 @@ import {
   Table,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -156,15 +157,10 @@ print(shout)`}</CodeBlock>
       <Slot id="for-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Equations.</strong> Next in maths: equations, and solving them by doing the
-          same to both sides.
-        </p>
-        <p>
-          <strong className="font-medium">Stopping early.</strong> A for loop goes through everything. The next Python
-          lesson lets it stop the moment it has found what it was looking for, or skip a pass with nothing to do, with{" "}
-          <Code>break</Code> and <Code>continue</Code>.
-        </p>
+        <NextLesson id="py-loop-control">
+          A for loop goes through everything. <Code>break</Code> lets it stop the moment it has found what it was
+          looking for, and <Code>continue</Code> skips a pass with nothing to do.
+        </NextLesson>
       </Next>
     </>
   );

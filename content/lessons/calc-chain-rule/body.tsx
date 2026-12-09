@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -200,11 +201,10 @@ export default function Body() {
       <Slot id="cr-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Maxima and minima.</strong> Next in mathematics: where a function is largest
-          or smallest, away from the ends of its domain, its derivative is 0, and gradient descent, which follows the
-          slope downhill, finds those places when no formula can.
-        </p>
+        <NextLesson id="calc-extrema">
+          Where a function is largest or smallest, away from the ends of its domain, its derivative is 0, and gradient
+          descent, which follows the slope downhill, finds those places when no formula can.
+        </NextLesson>
         <p>
           <strong className="font-medium">Backpropagation.</strong> A network&rsquo;s loss is a long chain of functions
           of its weights; the chain rule, applied from the loss backwards, gives the derivative for every weight at

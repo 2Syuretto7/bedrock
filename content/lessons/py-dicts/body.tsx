@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -130,14 +131,9 @@ def fib(n):
       <Slot id="dc-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Tuples and nested data.</strong> Next in Python, fixed pairs and triples of
-          values, and lists and dictionaries inside one another: a table, a record, a tree.
-        </p>
-        <p>
-          <strong className="font-medium">Logarithms.</strong> Next in maths, how many times a base must be multiplied
-          to reach a number: the inverse of an exponential function.
-        </p>
+        <NextLesson id="py-tuples">
+          Fixed pairs and triples of values, and lists and dictionaries inside one another: a table, a record, a tree.
+        </NextLesson>
         <p>
           <strong className="font-medium">Vocabularies and state.</strong> A tokeniser&rsquo;s vocabulary is a
           dictionary from each piece of text to its number, and a PyTorch model saves its weights as a dictionary from

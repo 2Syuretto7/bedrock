@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Tex } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { UnitCircle } from "@/components/viz/lazy";
@@ -155,13 +156,13 @@ export default function Body() {
       <Slot id="rn-prove" />
 
       <Next>
+        <NextLesson id="py-state">
+          Back to Python: stopping a program at a line, in your head or in a debugger, and saying exactly what every
+          name holds there.
+        </NextLesson>
         <p>
-          <strong className="font-medium">Sequences and series.</strong> Next in maths, after the mini-capstone on
-          geometry and trigonometry: lists of numbers made by a rule, and what they add up to.
-        </p>
-        <p>
-          <strong className="font-medium">Tracing and debugging.</strong> Next in Python, after the mini-capstone on
-          files and errors: following a program line by line to find where it goes wrong.
+          <strong className="font-medium">Sequences and series.</strong> The maths module after that: lists of numbers
+          made by a rule, and what they add up to.
         </p>
         <p>
           <strong className="font-medium">The graphs of sine and cosine.</strong> As <Tex>{"P"}</Tex> goes round and

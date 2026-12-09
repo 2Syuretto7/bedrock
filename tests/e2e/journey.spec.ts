@@ -221,8 +221,13 @@ test("putting the last question right completes the lesson, and it stays complet
 
 test("Learn goes on to the next lesson, never back, and it opens with five review questions", async ({ page }) => {
   await page.goto(`/lessons/${first.id}`);
+  // Its "Where this goes" names the lesson Learn opens next.
+  await expect(page.locator(`[data-next-lesson="${SEQUENCE[1]}"]`)).toContainText(
+    `Next lesson, ${LESSONS[SEQUENCE[1]].title}.`,
+  );
   await page.getByTestId("summary").getByRole("button", { name: "Learn" }).click();
-  await expect(page).toHaveURL(new RegExp(`/lessons/(?!${first.id})[a-z-]+\\?from=${first.id}$`));
+  // The next lesson on the path, the one the first lesson's "Where this goes" names.
+  await expect(page).toHaveURL(new RegExp(`/lessons/${SEQUENCE[1]}$`));
   next = new URL(page.url()).pathname.split("/").pop()!;
   expect(next).not.toBe(first.id);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(LESSONS[next].title);
@@ -256,9 +261,7 @@ test("the Map shows the first lesson's ideas practised where every answer was ri
   const map = page.getByTestId("map");
   const wrong = new Set([corrected.concept, shown.concept, leftWrong.concept]);
   for (const idea of first.teaches) {
-    await expect(map.locator(`[data-concept="${idea.id}"]`)).toContainText(
-      wrong.has(idea.id) ? "Learning" : "Practised",
-    );
+    await expect(map.locator(`[data-concept="${idea.id}"]`)).toContainText(wrong.has(idea.id) ? "Learnt" : "Practised");
   }
   // Mastery comes over time, never on the day: nothing is mastered yet, and one lesson is complete.
   await expect(map.getByTestId("map-totals")).toContainText(/^0 of \d+ mastered/);

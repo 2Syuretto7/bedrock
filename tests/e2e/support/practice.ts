@@ -14,8 +14,8 @@ import { testDatabase } from "./owner";
  * lesson has one set open at a time, so each kind of test practises in
  * lessons of its own, a different one at each size (`laneFor`). The fresh
  * project (tests/e2e/fresh.spec.ts) runs before them all, on the first
- * lesson, which no lane uses. No lane uses the second either, whose ideas
- * tests/e2e/curriculum.spec.ts needs still locked.
+ * lesson, which no lane uses. tests/e2e/curriculum.spec.ts needs the last
+ * lesson on the path still locked, so no lane uses it.
  */
 
 export type ServedItem = {
@@ -352,4 +352,26 @@ export async function numberOf(q: Locator): Promise<number> {
   const match = /^(?:Question|Review) (\d+) of \d+$/.exec(label.trim());
   if (!match) throw new Error(`Unexpected label: ${label}`);
   return Number(match[1]);
+}
+
+/**
+ * Where a question's parts stand on screen, to the pixel: its label, its
+ * mode or clock, and the first thing under them (the line asking to press
+ * Start, then the prompt in its place), with the height of the label's row.
+ * Pressing Start, the clock running out and answering must change none of
+ * them.
+ */
+export async function placeOf(q: Locator) {
+  return q.evaluate((el) => {
+    // The label's row comes first in every question, covered or not.
+    const header = el.firstElementChild;
+    if (!header?.querySelector("h3")) throw new Error("A question opens without its label");
+    const top = (part: Element | null) => (part ? Math.round(part.getBoundingClientRect().top) : null);
+    return {
+      label: top(header.querySelector("h3")),
+      mode: top(header.querySelector("[data-part=eyebrow]")),
+      under: top(header.nextElementSibling),
+      header: Math.round(header.getBoundingClientRect().height),
+    };
+  });
 }

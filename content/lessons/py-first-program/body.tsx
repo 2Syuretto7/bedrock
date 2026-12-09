@@ -9,6 +9,7 @@ import {
   Picture,
   Principle,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { RunningYourCode } from "@/components/lesson/running-your-code";
@@ -205,13 +206,12 @@ print("D", "E", sep="")`}</CodeBlock>
           Everything you write from here is built from what you have just used: values, things done to values, and
           output you can check against what you expected.
         </p>
+        <NextLesson id="py-arithmetic">
+          It turns <Code>*</Code> into a whole set of arithmetic, with a few surprises about division.
+        </NextLesson>
         <p>
-          <strong className="font-medium">Place value.</strong> The maths strand looks at the numbers themselves next:
-          how we write them down, and why a computer writes them in twos.
-        </p>
-        <p>
-          <strong className="font-medium">Arithmetic in Python.</strong> The next Python lesson turns <Code>*</Code>{" "}
-          into a whole set of arithmetic, with a few surprises about division.
+          <strong className="font-medium">Place value.</strong> After this module, the maths module looks at the numbers
+          themselves: how we write them down, and why a computer writes them in twos.
         </p>
       </Next>
     </>

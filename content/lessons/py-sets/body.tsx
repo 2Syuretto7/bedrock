@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -170,14 +171,14 @@ print(sorted(a & b), sorted(b - a), len(a | b))`}</CodeBlock>
       <Slot id="se-write" />
 
       <Next>
+        <NextLesson id="py-first-class">
+          A function passed to another function, as <Code>key=</Code> is to <Code>sorted</Code>, and functions that take
+          any number of arguments.
+        </NextLesson>
         <p>
-          <strong className="font-medium">Sets in mathematics.</strong> Next in maths, sets as mathematics writes them:
-          set-builder notation, subsets, the power set, and laws such as De Morgan&rsquo;s for union and intersection,
-          with proofs.
-        </p>
-        <p>
-          <strong className="font-medium">Functions as values.</strong> Next in Python, a function passed to another
-          function, as <Code>key=</Code> is to <Code>sorted</Code>, and functions that take any number of arguments.
+          <strong className="font-medium">Sets in mathematics.</strong> After this module, Discrete maths and proof
+          writes sets as mathematics does: set-builder notation, subsets, the power set, and laws such as De
+          Morgan&rsquo;s for union and intersection, with proofs.
         </p>
         <p>
           <strong className="font-medium">Deduplication.</strong> Training data is full of repeated documents, and a

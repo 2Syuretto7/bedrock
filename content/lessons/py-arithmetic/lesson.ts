@@ -14,7 +14,6 @@ export const lesson = defineLesson({
     { id: "py.precedence", title: "Which operation Python does first" },
   ],
   requires: ["py.print", "py.program", "py.literals"],
-  revisits: ["num.place-value"],
   tries: [
     {
       id: "ar-try-float",

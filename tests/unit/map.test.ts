@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allModules, SEQUENCE } from "@/content/curriculum";
+import { allModules, pathLessons, pathModules, SEQUENCE } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
 import { firstMemory, freshProgress, type ConceptProgress } from "@/engine/learn/mastery";
 import type { RecallState } from "@/engine/learn/ladder";
@@ -12,6 +12,8 @@ import {
   mapModules,
   moduleMastered,
   NO_STANDING,
+  STATUS_LABEL,
+  STATUS_MEANING,
   type Standing,
 } from "@/lib/map";
 
@@ -58,40 +60,49 @@ function mastered(
   };
 }
 
-const [first, second] = SEQUENCE;
+const [first, second] = pathLessons();
 
 describe("the Map", () => {
-  it("lists every idea of every written lesson once, module by module", () => {
+  it("lists every idea of every lesson on the path once, in the path's order", () => {
     const listed = mapModules(NO_STANDING).flatMap((entry) => entry.concepts.map((concept) => concept.id));
     expect(new Set(listed).size).toBe(listed.length);
-    expect([...listed].sort()).toEqual([...conceptIds()].sort());
-    // Taught first, listed first.
-    expect(listed[0]).toBe(LESSONS[first].teaches[0].id);
+    expect(listed).toEqual(pathLessons().flatMap((id) => LESSONS[id].teaches.map((concept) => concept.id)));
+    // A module off the path has a page for each idea, and is not on the Map.
+    for (const id of listed) expect(conceptIds(), id).toContain(id);
   });
 
-  it("says an idea is ready once everything its lesson builds on has been taught, as Learn reads it", () => {
+  it("says which idea is next to learn, by the lesson Learn opens next, and the rest come later", () => {
     const idea = LESSONS[second].teaches[0].id;
-    expect(conceptStatus(LESSONS[first].teaches[0].id, NO_STANDING)).toBe("ready");
+    const own = LESSONS[first].teaches[0].id;
+    expect(conceptStatus(own, NO_STANDING)).toBe("next");
     expect(conceptStatus(idea, NO_STANDING)).toBe("locked");
-    expect(conceptStatus(LESSONS[first].teaches[0].id, mastered([first]))).toBe("practised");
-    expect(conceptStatus(idea, mastered([first]))).toBe("ready");
-    // Taught in a finished lesson, though not yet mastered: ready all the same.
+    expect(conceptStatus(own, mastered([first]))).toBe("practised");
+    expect(conceptStatus(idea, mastered([first]))).toBe("next");
+    // Learnt in a finished lesson, though a question on it was missed first time: the next idea is next all the same.
     const taughtOnly: Standing = { ...NO_STANDING, lessons: new Map([[first, "completed"]]), now: learnt };
-    expect(conceptStatus(LESSONS[first].teaches[0].id, taughtOnly)).toBe("learning");
-    expect(conceptStatus(idea, taughtOnly)).toBe("ready");
-    // Started, not finished: still locked.
-    expect(conceptStatus(idea, { ...taughtOnly, lessons: new Map([[first, "started"]]) })).toBe("locked");
+    expect(conceptStatus(own, taughtOnly)).toBe("learnt");
+    expect(conceptStatus(idea, taughtOnly)).toBe("next");
+    // Started, not finished: started, and the lesson after it is the next one Learn opens.
+    const begun: Standing = { ...taughtOnly, lessons: new Map([[first, "started"]]) };
+    expect(conceptStatus(own, begun)).toBe("started");
+    expect(conceptStatus(idea, begun)).toBe("next");
+    expect(conceptStatus(LESSONS[pathLessons()[2]].teaches[0].id, begun)).toBe("locked");
     const started: Standing = { ...mastered([first]), lessons: new Map([[second, "started"]]) };
-    expect(conceptStatus(idea, started)).toBe("learning");
+    expect(conceptStatus(idea, started)).toBe("started");
+    // Every status has a word on the Map, and a sentence in its key.
+    for (const status of ["mastered", "practised", "review", "learnt", "started", "next", "locked"] as const) {
+      expect(STATUS_LABEL[status]).toBeTruthy();
+      expect(STATUS_MEANING.find(([s]) => s === status)?.[1]).toMatch(/^[A-Z].*\.$/);
+    }
   });
 
-  it("calls an idea learning once it has been practised, before its lesson is done", () => {
+  it("calls an idea started once a question on it has been answered, before its lesson is done", () => {
     const idea = LESSONS[first].teaches[0].id;
     const practised: Standing = {
       ...NO_STANDING,
       progress: new Map([[idea, { ...freshProgress(), fluencyAttempts: 2 }]]),
     };
-    expect(conceptStatus(idea, practised)).toBe("learning");
+    expect(conceptStatus(idea, practised)).toBe("started");
   });
 
   it("links an idea to what it builds on and what it opens the way to", () => {
@@ -103,11 +114,11 @@ describe("the Map", () => {
     expect(conceptDetail("no.such-idea", NO_STANDING)).toBeNull();
   });
 
-  it("lists only modules with written lessons, each with a summary, as Axiom lists its batches", () => {
+  it("lists only modules on the path with written lessons, in its order, each with a summary, as Axiom lists its batches", () => {
     const listed = mapModules(NO_STANDING).map((entry) => entry.module.id);
-    const written = allModules().filter((entry) => entry.lessons.some((id) => Object.hasOwn(LESSONS, id)));
-    expect([...listed].sort()).toEqual(written.map((entry) => entry.id).sort());
-    for (const entry of written) expect(entry.summary, entry.id).toBeTruthy();
+    const written = pathModules().filter((entry) => entry.lessons.some((id) => Object.hasOwn(LESSONS, id)));
+    expect(listed).toEqual(written.map((entry) => entry.id));
+    for (const entry of allModules().filter((m) => m.lessons.length > 0)) expect(entry.summary, entry.id).toBeTruthy();
   });
 
   it("names a subject in a word or two, so it fits the Map's column", () => {

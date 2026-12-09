@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { CodeBlock } from "@/components/lesson/code-block";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
@@ -173,6 +174,10 @@ print(sum(degrees.values()) // 2)`}</CodeBlock>
       <Slot id="gr-prove" />
 
       <Next>
+        <NextLesson id="ds-complexity">
+          Data structures and algorithms starts here: how the number of steps a program takes grows with its input,
+          written in big O.
+        </NextLesson>
         <p>
           <strong className="font-medium">Searching graphs.</strong> Breadth-first search finds the shortest path from a
           vertex to every other, a layer at a time, with a queue; depth-first search goes as far as it can before

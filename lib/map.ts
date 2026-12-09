@@ -4,7 +4,7 @@
  * opens the way to. Pure: it reads the content and a learner's standing,
  * and the pages load the standing (lib/learn/standing.ts).
  */
-import { allModules, lessonOpen, moduleOf, moduleOpen, SEQUENCE } from "@/content/curriculum";
+import { lessonOpen, moduleOf, pathLessons, pathModules, SEQUENCE } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
 import { lessonLinks, type HorizontalLink } from "@/content/links";
 import type { Concept, LessonSpec, Module, Track } from "@/content/types";
@@ -23,25 +23,28 @@ import { dueAt, memoryNow, type ConceptProgress } from "@/engine/learn/mastery";
 import { recallWanted } from "@/engine/learn/review";
 
 /**
- * Where the learner stands with an idea, in Axiom's words and by its rules,
- * with mastery over time (engine/learn/ladder.ts): mastered once it has
- * passed Theory, Practice, two spaced recalls and its module's
- * mini-capstone; practised once it has passed Practice and the rest is still
- * to come; due for review, either way, while a recall is wanted (its recall
- * date has come, or, past Recall, its predicted recall has faded to 90 per
- * cent); learning once its lesson is started or it has been practised; and
- * ready once every idea it builds on is taught.
+ * Where the learner stands with an idea, by Axiom's rules, with mastery over
+ * time (engine/learn/ladder.ts), and in words that say plainly what has
+ * happened and what is left. In the order an idea moves through them:
+ * locked while its lesson comes later on the path; next while its lesson
+ * is the next one Learn opens; started while that lesson is open; learnt
+ * once the lesson is complete but a question on it was missed first time,
+ * so Practice is still to pass; practised once Practice has passed and
+ * Recall and the mini-capstone are left; mastered once those pass too; and
+ * review due, either way, while a recall is wanted (its recall date has
+ * come, or, past Recall, its predicted recall has faded to 90 per cent).
  */
-export type ConceptStatus = "mastered" | "practised" | "review" | "learning" | "ready" | "locked";
+export type ConceptStatus = "mastered" | "practised" | "review" | "learnt" | "started" | "next" | "locked";
 
-/** Every status with the words that name it, as Axiom's Map says them. */
+/** Every status with the words that name it. */
 export const STATUS_LABEL: Record<ConceptStatus, string> = {
   mastered: "Mastered",
   practised: "Practised",
   review: "Review due",
-  learning: "Learning",
-  ready: "Ready to learn",
-  locked: "Needs earlier ideas",
+  learnt: "Learnt",
+  started: "Started",
+  next: "Next to learn",
+  locked: "Comes later on the path",
 };
 
 /** The same, short enough for a row of the Map. */
@@ -49,10 +52,22 @@ export const STATUS_SHORT: Record<ConceptStatus, string> = {
   mastered: "Mastered",
   practised: "Practised",
   review: "Review due",
-  learning: "Learning",
-  ready: "Ready",
+  learnt: "Learnt",
+  started: "Started",
+  next: "Next",
   locked: "Locked",
 };
+
+/** What each status means, in a line, for the Map's key, in the order an idea moves through them. */
+export const STATUS_MEANING: [ConceptStatus, string][] = [
+  ["locked", "Its lesson comes later on the path."],
+  ["next", "Its lesson is the next one Learn opens."],
+  ["started", "Its lesson is open and not yet complete."],
+  ["learnt", "Its lesson is complete, but a question on it was missed first time, so it comes back in reviews."],
+  ["practised", "Every question on it was right first time. Two spaced recalls and the mini-capstone are left."],
+  ["review", "A recall on it is due. It comes in the questions that open your next lesson."],
+  ["mastered", "Practised, recalled twice on later days, and its module's mini-capstone passed."],
+];
 
 /** A lesson's state, in words: incomplete, complete or mastered. */
 export const LESSON_LABEL: Record<LessonMastery, string> = {
@@ -109,13 +124,6 @@ function taught(): Map<string, Taught> {
   return index;
 }
 
-/** Taught: mastered, or its lesson completed. */
-function taughtFor(id: string, s: Standing): boolean {
-  if (s.progress.get(id)?.masteredAt) return true;
-  const lesson = taught().get(id)?.lesson.id;
-  return lesson !== undefined && s.lessons.get(lesson) === "completed";
-}
-
 /** When its lesson was completed: Theory passed, and when. */
 function theoryAt(id: string, s: Standing): Date | null {
   const lesson = taught().get(id)?.lesson.id;
@@ -146,6 +154,11 @@ export function isMastered(id: string, s: Standing): boolean {
   return ideaMastered(factsOf(id, s));
 }
 
+/** The next lesson on the path: the first not yet begun, as Learn reads it (engine/learn/engine.ts). */
+export function nextLessonOf(s: Standing): string | null {
+  return pathLessons().find((id) => !s.lessons.has(id)) ?? null;
+}
+
 export function conceptStatus(id: string, s: Standing): ConceptStatus {
   const p = s.progress.get(id);
   if (p?.masteredAt) {
@@ -155,9 +168,10 @@ export function conceptStatus(id: string, s: Standing): ConceptStatus {
   }
   const entry = taught().get(id);
   if (!entry) return "locked";
-  if (s.lessons.has(entry.lesson.id) || (p && p.fluencyAttempts + p.reasoningAttempts > 0)) return "learning";
-  // Ready once everything its lesson builds on has been taught, as Learn reads it (engine/learn/engine.ts).
-  return entry.lesson.requires.every((needed) => taughtFor(needed, s)) ? "ready" : "locked";
+  const lesson = s.lessons.get(entry.lesson.id);
+  if (lesson === "completed") return "learnt";
+  if (lesson === "started" || (p && p.fluencyAttempts + p.reasoningAttempts > 0)) return "started";
+  return entry.lesson.id === nextLessonOf(s) ? "next" : "locked";
 }
 
 /**
@@ -220,15 +234,10 @@ export type MapModule = {
   lessons: { id: string; state: LessonMastery }[];
 };
 
-/** The modules with written lessons, in the order they are taught, each with its ideas. */
+/** The modules on the path, in the order Learn takes them, as the Map lists them, each with its ideas. */
 export function mapModules(s: Standing): MapModule[] {
-  const order = (module: Module) => {
-    const first = module.lessons.map((id) => SEQUENCE.indexOf(id)).filter((i) => i >= 0);
-    return first.length > 0 ? Math.min(...first) : SEQUENCE.length;
-  };
-  return allModules()
-    .filter((module) => moduleOpen(module) && module.lessons.some((id) => Object.hasOwn(LESSONS, id)))
-    .sort((a, b) => order(a) - order(b))
+  return pathModules()
+    .filter((module) => module.lessons.some((id) => Object.hasOwn(LESSONS, id)))
     .map((module) => {
       const track = moduleOf(module.lessons[0])!.track;
       const written = module.lessons.filter((id) => Object.hasOwn(LESSONS, id));

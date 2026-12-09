@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -178,6 +179,10 @@ print(list(countdown(3)))`}</CodeBlock>
       <Slot id="gn-write" />
 
       <Next>
+        <NextLesson id="dm-sets">
+          Discrete maths and proof starts here: sets as mathematics writes them, the language every later proof is
+          written in.
+        </NextLesson>
         <p>
           <strong className="font-medium">Data loaders.</strong> Training data is far bigger than memory. A PyTorch{" "}
           <Code>DataLoader</Code> is an iterable: each pass over it is a fresh iterator that reads, shuffles and batches

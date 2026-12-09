@@ -6,6 +6,8 @@ import type { EditorLock } from "@/lib/client/editor-lock";
 /**
  * Why the editor is locked, and the way back to the question that locked
  * it: a timed question is answered by reading its code, not running it.
+ * It sits at the foot of the code, inside the editor's own height, so the
+ * code never moves when a question is started or answered.
  */
 export function LockNotice({ lock }: { lock: EditorLock }) {
   // "Question 3 of 9" reads as question 3 here.
@@ -14,7 +16,7 @@ export function LockNotice({ lock }: { lock: EditorLock }) {
     <p
       role="status"
       data-testid="editor-lock"
-      className="flex shrink-0 items-start gap-2 border-b border-hairline bg-canvas px-3 py-2.5 text-small text-ink-secondary"
+      className="flex shrink-0 items-start gap-2 border-t border-hairline bg-canvas px-3 py-2.5 text-small text-ink-secondary"
     >
       <LockIcon size={14} className="mt-0.5 shrink-0 text-ink-faint" />
       <span>

@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { ExpandGrid } from "@/components/viz/lazy";
@@ -180,11 +181,10 @@ export default function Body() {
       <Slot id="br-python" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Equations.</strong> Many equations come with brackets, and the first move in
-          solving them is to expand. After that, collecting like terms and doing the same to both sides finishes the
-          job.
-        </p>
+        <NextLesson id="alg-equations">
+          Many equations come with brackets, and the first move in solving them is to expand. After that, collecting
+          like terms and doing the same to both sides finishes the job.
+        </NextLesson>
         <p>
           <strong className="font-medium">Quadratics, in Functions and graphs.</strong> Expanding two brackets gives an
           expression with an <Tex>{"x^2"}</Tex> term. Factorising one back into two brackets is how you find where its

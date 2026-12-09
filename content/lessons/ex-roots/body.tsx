@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { RootSteps } from "@/components/viz/lazy";
@@ -153,15 +154,10 @@ export default function Body() {
       </Check>
 
       <Next>
-        <p>
-          <strong className="font-medium">Words and comprehensions.</strong> Next in Python, text cut into a list of
-          words and joined back, and new lists built from old ones in a single line.
-        </p>
-        <p>
-          <strong className="font-medium">Exponential growth and decay.</strong> Next in maths, the index becomes the
-          variable: <Tex>{"2^x"}</Tex> is defined for every <Tex>{"x"}</Tex> now, fractions included, and its graph is
-          the shape of growth and decay.
-        </p>
+        <NextLesson id="ex-growth">
+          The index becomes the variable: <Tex>{"2^x"}</Tex> is defined for every <Tex>{"x"}</Tex> now, fractions
+          included, and its graph is the shape of growth and decay.
+        </NextLesson>
         <p>
           <strong className="font-medium">Scaling by a square root.</strong> Attention divides its scores by{" "}
           <Tex>{"\\sqrt{d}"}</Tex>, where <Tex>{"d"}</Tex> is the number of entries in each vector it compares, and many

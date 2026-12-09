@@ -11,6 +11,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -163,14 +164,10 @@ print(product)`}</CodeBlock>
       <Slot id="wh-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Brackets.</strong> Next in maths: multiplying out brackets and taking common
-          factors out of them, the distributive law put to work on letters.
-        </p>
-        <p>
-          <strong className="font-medium">Counting loops.</strong> Many loops here kept a counter by hand: start it,
-          test it, add 1. The next Python lesson hands that job to Python, with <Code>for</Code> and <Code>range</Code>.
-        </p>
+        <NextLesson id="py-for">
+          Many loops here kept a counter by hand: start it, test it, add 1. <Code>for</Code> and <Code>range</Code> hand
+          that job to Python.
+        </NextLesson>
       </Next>
     </>
   );

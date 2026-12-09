@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Tex } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { SquaresOnSides } from "@/components/viz/lazy";
@@ -125,14 +126,10 @@ export default function Body() {
       <Slot id="ph-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Sine, cosine and tangent.</strong> Next in maths, the ratios of the sides of a
-          right-angled triangle, which turn an angle into a length and a length back into an angle.
-        </p>
-        <p>
-          <strong className="font-medium">Data from files.</strong> Next in Python, reading a file of records a line at
-          a time, splitting each into its fields, and setting aside the lines that cannot be read.
-        </p>
+        <NextLesson id="geo-trig">
+          The ratios of the sides of a right-angled triangle, which turn an angle into a length and a length back into
+          an angle.
+        </NextLesson>
         <p>
           <strong className="font-medium">Distance in many dimensions.</strong> Two lists of a thousand numbers are two
           points in a space of a thousand dimensions, and the distance between them adds the squares of all thousand

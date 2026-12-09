@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
@@ -230,10 +231,10 @@ export default function Body() {
       <Slot id="gd-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Integrals.</strong> Next in mathematics: the area under a curve, as the limit
-          of sums of thin rectangles, and the fundamental theorem of calculus, which ties it back to derivatives.
-        </p>
+        <NextLesson id="calc-integrals">
+          The area under a curve, as the limit of sums of thin rectangles, and the fundamental theorem of calculus,
+          which ties it back to derivatives.
+        </NextLesson>
         <p>
           <strong className="font-medium">Gradients.</strong> With many inputs the slope becomes a vector of partial
           derivatives, the gradient, and gradient descent steps against it, moving every parameter of a network at once.

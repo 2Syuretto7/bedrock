@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { CheckIcon } from "@/components/ui/icons";
-import { mapModules, type MapModule } from "@/lib/map";
+import { mapModules, STATUS_MEANING, type MapModule } from "@/lib/map";
 import { standing } from "@/lib/learn/standing";
 import { ConceptList } from "./concept-list";
 import { StatusLabel } from "./status";
@@ -18,7 +18,32 @@ function lessonsLine(lessons: MapModule["lessons"]): string {
 }
 
 /**
- * Every module written so far, in the order it is taught, with its ideas.
+ * What each status on the Map means, in a line each, in the order an idea
+ * moves through them. At the end of the Map, so the top of the page stays
+ * as Axiom's is.
+ */
+function StatusKey() {
+  return (
+    <section aria-labelledby="map-key-title" className="mt-12" data-testid="map-key">
+      <h2 id="map-key-title" className="text-section-title">
+        What each status means
+      </h2>
+      <dl className="mt-6 grid max-w-reading grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-6 gap-y-3">
+        {STATUS_MEANING.map(([status, meaning]) => (
+          <div key={status} className="contents">
+            <dt>
+              <StatusLabel status={status} short />
+            </dt>
+            <dd className="text-small text-ink-secondary">{meaning}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+/**
+ * Every module on the path, in the order Learn takes them, with its ideas.
  * As Axiom lists its batches, with how each module's lessons stand in its
  * eyebrow, and a mark once the module is mastered.
  */
@@ -72,6 +97,7 @@ export async function MapBody() {
           </section>
         );
       })}
+      <StatusKey />
     </div>
   );
 }

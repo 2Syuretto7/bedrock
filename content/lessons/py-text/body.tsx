@@ -9,6 +9,7 @@ import {
   Picture,
   WideTable,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -171,10 +172,10 @@ print(len(name))                 # 7`}</CodeBlock>
       <Slot id="tx-write-banner" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Division with remainders.</strong> Next in maths: division with remainders,
-          where <Code>{"//"}</Code> and <Code>%</Code> get their proof.
-        </p>
+        <NextLesson id="py-errors">
+          When a program crashes, Python says what went wrong and where. Reading that message from the bottom up tells
+          you what to fix.
+        </NextLesson>
         <p>
           <strong className="font-medium">Indexing and string methods.</strong> Strings have many more tools, such as
           cutting out pieces, searching and splitting, which arrive with lists.

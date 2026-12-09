@@ -11,6 +11,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Tex } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { GraphTransformer } from "@/components/viz/lazy";
@@ -127,9 +128,13 @@ export default function Body() {
           That completes Functions and graphs. You can now treat a rule as a function, draw it, read lines and parabolas
           from their equations, chain and undo functions, and move graphs about.
         </p>
+        <NextLesson id="py-lists">
+          Back to Python: many values kept in one list, in order, each reached by its position, so a loop can visit
+          every one.
+        </NextLesson>
         <p>
-          <strong className="font-medium">Exponents and logarithms.</strong> The next module meets the functions that
-          grow by multiplying, <Tex>{"y = 2^x"}</Tex>, and the logarithm, the inverse that undoes them.
+          <strong className="font-medium">Exponents and logarithms.</strong> The next maths module meets the functions
+          that grow by multiplying, <Tex>{"y = 2^x"}</Tex>, and the logarithm, the inverse that undoes them.
         </p>
         <p>
           <strong className="font-medium">Normalising data.</strong> Before training, data is often shifted so its mean

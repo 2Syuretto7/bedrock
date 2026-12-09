@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -138,11 +139,11 @@ if __name__ == "__main__":
       </TryIt>
 
       <Next>
-        <p>
-          <strong className="font-medium">Git.</strong> Git is a program with a command line of exactly this shape:{" "}
+        <NextLesson id="py-git">
+          Git is a program with a command line of exactly this shape:{" "}
           <Code>git commit -m &quot;Fix the parser&quot;</Code> is a command, <Code>commit</Code>, an option and its
-          word. The next lesson uses it to keep every version of a project.
-        </p>
+          word. It keeps every version of a project.
+        </NextLesson>
         <p>
           <strong className="font-medium">Tools for experiments.</strong> A training run is a program started with its
           settings on the command line, <Code>python3 train.py --lr 0.001 --epochs 20</Code>, so that each run can be

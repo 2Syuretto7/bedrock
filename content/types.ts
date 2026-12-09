@@ -116,12 +116,6 @@ export type LessonSpec = {
   links?: IdeaLink[];
   /** Code to try in the editor, in the order the page shows it. */
   tries?: TryItSpec[];
-  /**
-   * When Learn arrives from another lesson, a sentence on how this one
-   * builds on it, as in Axiom: by the lesson it comes from, or in general.
-   */
-  bridge?: string;
-  bridges?: Record<string, string>;
 };
 
 export function defineLesson(spec: LessonSpec): LessonSpec {

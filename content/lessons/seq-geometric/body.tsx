@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { GeometricTerms } from "@/components/viz/lazy";
@@ -141,15 +142,10 @@ export default function Body() {
       <Slot id="gm-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Where a sequence goes.</strong> Next in maths, what happens to the sum of a
-          geometric series with a ratio between <Tex>{"-1"}</Tex> and 1 as more and more terms are added: it settles on
-          a value, its sum to infinity.
-        </p>
-        <p>
-          <strong className="font-medium">Bugs that raise no error.</strong> Next in Python, the quiet bugs that give a
-          wrong answer, such as a running sum that starts from the wrong value.
-        </p>
+        <NextLesson id="seq-limits">
+          What happens to the sum of a geometric series with a ratio between <Tex>{"-1"}</Tex> and 1 as more and more
+          terms are added: it settles on a value, its sum to infinity.
+        </NextLesson>
         <p>
           <strong className="font-medium">Discounted rewards.</strong> An agent trained by reinforcement learning values
           a reward <Tex>{"t"}</Tex> steps away at <Tex>{"\\gamma^t"}</Tex> of its size, with <Tex>{"\\gamma"}</Tex> just

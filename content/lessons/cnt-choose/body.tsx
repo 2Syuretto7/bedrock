@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { PascalTriangle } from "@/components/viz/lazy";
@@ -157,11 +158,11 @@ export default function Body() {
       <Slot id="cc-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Chance.</strong> When every outcome is as likely as every other, the chance of
-          an event is a count of the outcomes in it over a count of them all, and those counts are very often
-          combinations: the chance of a hand of cards, or of a lottery ticket winning.
-        </p>
+        <NextLesson id="prob-chance">
+          When every outcome is as likely as every other, the chance of an event is a count of the outcomes in it over a
+          count of them all, and those counts are very often combinations: the chance of a hand of cards, or of a
+          lottery ticket winning.
+        </NextLesson>
         <p>
           <strong className="font-medium">Choosing in a model.</strong> Dropout, a way of training a neural network so
           that it does not lean on any one unit, switches each unit of a layer off at random. A layer of{" "}

@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -136,9 +137,13 @@ def test_box():
       <Slot id="td-write" />
 
       <Next>
+        <NextLesson id="cnt-product">
+          The maths module on counting and chance starts here: counting the ways a choice can be made in stages, without
+          listing them.
+        </NextLesson>
         <p>
-          <strong className="font-medium">The command line and Git.</strong> The next module runs pytest from a real
-          terminal on a whole folder of test files, and keeps the code and its tests together in Git.
+          <strong className="font-medium">The command line and Git.</strong> After it, the next Python module runs
+          pytest from a real terminal on a whole folder of test files, and keeps the code and its tests together in Git.
         </p>
         <p>
           <strong className="font-medium">The mini-capstone.</strong> This module closes with four files of tests,

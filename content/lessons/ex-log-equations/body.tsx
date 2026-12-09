@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
@@ -117,13 +118,12 @@ export default function Body() {
       </Check>
 
       <Next>
+        <NextLesson id="py-files">
+          Back to Python: reading data from files, and handling the errors that come with it.
+        </NextLesson>
         <p>
-          <strong className="font-medium">Geometry and trigonometry.</strong> Next in maths, angles, triangles and
-          circles, and the functions sine and cosine that turn an angle into a length.
-        </p>
-        <p>
-          <strong className="font-medium">Files and errors.</strong> Next in Python, reading data from files, and
-          handling the errors that come with it.
+          <strong className="font-medium">Geometry and trigonometry.</strong> The maths module after that: angles,
+          triangles and circles, and the sine and cosine that turn an angle into a length.
         </p>
         <p>
           <strong className="font-medium">Softmax and the loss.</strong> A classifier turns its scores{" "}

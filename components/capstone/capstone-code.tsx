@@ -144,17 +144,20 @@ export function ProgramEditor({
             </Button>
           </div>
         </div>
-        {lock ? <LockNotice lock={lock} /> : null}
-        <div className="h-72">
-          <CodeEditor
-            ref={editor}
-            initialValue={value}
-            onChange={onChange}
-            onRun={() => void run("run")}
-            onTest={() => void run("test")}
-            label={`Your program for part ${n}, ${code.fileName}`}
-            readOnly={lock !== null}
-          />
+        {/* The notice sits under the code, inside its height, so nothing moves when a lock comes or goes. */}
+        <div className="flex h-72 flex-col">
+          <div className="min-h-0 flex-1">
+            <CodeEditor
+              ref={editor}
+              initialValue={value}
+              onChange={onChange}
+              onRun={() => void run("run")}
+              onTest={() => void run("test")}
+              label={`Your program for part ${n}, ${code.fileName}`}
+              readOnly={lock !== null}
+            />
+          </div>
+          {lock ? <LockNotice lock={lock} /> : null}
         </div>
       </section>
       {showOutput ? (

@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
@@ -223,11 +224,14 @@ True`}</CodeBlock>
       <Slot id="pf-indirect" />
 
       <Next>
+        <NextLesson id="py-sets">
+          Python in depth starts here, with sets: each value kept once, and found at once, however many a set holds.
+        </NextLesson>
         <p>
           <strong className="font-medium">Induction.</strong> Some statements about every whole number are proved a step
           at a time: true for 0, and true for <Tex>{"n + 1"}</Tex> whenever it is true for <Tex>{"n"}</Tex>. Proof by
-          induction opens Discrete maths and proof, the first module of the Mathematics track, with sets, functions and
-          relations, all written with the quantifiers of this lesson.
+          induction comes in Discrete maths and proof, after Python in depth, with sets, functions and relations, all
+          written with the quantifiers of this lesson.
         </p>
         <p>
           <strong className="font-medium">Proof from here on.</strong> The theorems of the Mathematics track come with

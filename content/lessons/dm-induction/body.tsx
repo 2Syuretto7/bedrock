@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { InductionChain } from "@/components/viz/lazy";
@@ -164,15 +165,10 @@ export default function Body() {
       <Slot id="in-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Classes and objects.</strong> Next in Python, kinds of value of your own, with
-          the special methods that let them be printed, compared and sorted.
-        </p>
-        <p>
-          <strong className="font-medium">Bézout and congruences.</strong> Next in maths, Euclid&rsquo;s algorithm run
-          backwards, proved right by strong induction, to write the greatest common divisor as a combination of two
-          numbers, and arithmetic with remainders made exact.
-        </p>
+        <NextLesson id="dm-congruences">
+          Euclid&rsquo;s algorithm run backwards, proved right by strong induction, to write the greatest common divisor
+          as a combination of two numbers, and arithmetic with remainders made exact.
+        </NextLesson>
         <p>
           <strong className="font-medium">Loops that stay right.</strong> A loop invariant is induction on the passes of
           a loop: true before the first pass, and kept by every pass. Proofs that an algorithm works, or how many steps

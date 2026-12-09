@@ -67,13 +67,15 @@ Chrome.
 ## Content
 
 - `content/curriculum.ts` is the outline: ten tracks, from Foundations to Security and reliability,
-  each in strands of numbered modules, and `SEQUENCE`, the written lessons in teaching order, a
-  Python lesson and then a maths one, and after Foundations a Software lesson and then a
-  Mathematics one, module by module. The Map lists modules in that order and Learn breaks ties by
-  it, but Learn goes by the graph: Arithmetic and number sense builds on First programs, so it waits for First
-  programs' mini-capstone, and a lesson that builds on the last one's ideas comes before one that does not.
+  each in strands of numbered modules, and the path, the one order the learner takes the written
+  modules in: a Python module and then a maths one, and after Foundations a Software module and
+  then a Mathematics one. `SEQUENCE` is its lessons. Learn opens them in that order, one after
+  another, the Map lists them in it, and each lesson's "Where this goes" names the lesson after it
+  (`NextLesson`, `components/lesson/next-lesson.tsx`); `tests/unit/path.test.ts` fails if the three
+  ever disagree, or a lesson builds on one that comes later. A lesson that builds on a module's
+  ideas waits for its mini-capstone: Arithmetic and number sense waits for First programs'.
 - `content/lessons/<id>/` holds a lesson: `lesson.ts` (its ideas, what it `requires`, what it
-  `revisits`, optional `links`, the code to try and its bridges), `body.tsx` (the page, in Axiom's
+  `revisits`, optional `links` and the code to try), `body.tsx` (the page, in Axiom's
   blocks: Definition, Principle, Theorem, Proof, Example, Picture it, Watch for, Try it and Where
   this goes), and, server only, `questions.ts` and `generators.ts`, its bank.
 - Only `requires` gates learning. `revisits` brings an earlier idea back on purpose, and `links`
@@ -192,9 +194,12 @@ Chrome.
   in, never a proof or a program.
 - Quick questions (System 1, a choice or a short answer) stay covered until Start, which starts a
   clock on the server; a right first answer over its time counts half. Slow questions (System 2, a
-  proof or a program) have no clock.
+  proof or a program) have no clock. Start moves nothing: the label and clock stay where they were,
+  one under the other where the clock's longest words might not fit beside the label, and the prompt
+  takes the place of the line asking to press Start (`tests/e2e/lesson.spec.ts`).
 - While a quick question's clock runs, the editor and Run are locked, in every tab of Bedrock
-  (`lib/client/editor-lock.ts`), so its code is read, not run; answering it gives them back.
+  (`lib/client/editor-lock.ts`), so its code is read, not run; answering it gives them back. The
+  notice that says so sits under the code, inside the editor's height, so the code never moves.
 - A lesson is complete when every one of its own questions is right and its recall questions are
   answered. A recall question needs an answer, not a right one: a miss shows its solution at once.
   Showing a solution brings a fresh question from the same template straight after it, and only the
@@ -203,9 +208,10 @@ Chrome.
   recalls in a row, the first at least three days after Practice and the second a week after that),
   then the mini-capstone and capstone that close its module and track. It is mastered once past the
   first four, as in Axiom, ten days at the earliest; Learn and the capstones open on Practice.
-- Learn (`engine/learn/engine.ts`) prefers a lesson whose every prerequisite has passed Practice
-  and is remembered, goes on to one whose prerequisites have been taught rather than stop, never
-  sends the learner back to a finished lesson, and has no daily limit.
+- Learn (`engine/learn/engine.ts`) finishes an open lesson first, brings a capstone once it is due,
+  and otherwise opens the next lesson on the path, never one further on. It never sends the learner
+  back to a finished lesson and has no daily limit; ideas a lesson builds on that are not yet
+  remembered come back in its review questions.
 
 ## Capstones
 
@@ -256,8 +262,10 @@ more raises a cap there and says why.
 
 ## Map
 
-- `/map` lists every idea of each open module in the order it is taught, with where the learner
-  stands: Mastered, Practised, Review due, Learning, Ready or Locked. Each idea has its own page
+- `/map` lists every idea on the path, module by module, in the order Learn teaches it, with where
+  the learner stands: Locked (its lesson comes later), Next (its lesson is the next one Learn
+  opens), Started, Learnt (its lesson complete, with a question on it missed first time), Practised,
+  Review due or Mastered. A key at the end says what each word means. Each idea has its own page
   (`/map/<idea>`): its memory, its lesson's state, its five stages, what it builds on, what it opens
   the way to, and its connections, each in Axiom's words with its note.
 - Every lesson has an interactive visual in `components/viz/`, introduced in a sentence just before

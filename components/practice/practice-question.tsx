@@ -143,6 +143,18 @@ function useTimeOnScreen(ref: RefObject<HTMLElement | null>, active: boolean) {
   };
 }
 
+/**
+ * Puts the cursor in an element without scrolling anything. MathLive's
+ * field scrolls itself into view when focused, whatever it is asked, so
+ * every box around it is put back where it was.
+ */
+function focusInPlace(el: HTMLElement) {
+  const kept: Array<[Element, number]> = [];
+  for (let box = el.parentElement; box; box = box.parentElement) kept.push([box, box.scrollTop]);
+  el.focus({ preventScroll: true });
+  for (const [box, top] of kept) if (box.scrollTop !== top) box.scrollTop = top;
+}
+
 /** An answer sent that did not come back marked, in Axiom's words. */
 const NOT_CHECKED = "Could not check your answer. Try again.";
 
@@ -275,6 +287,41 @@ function useQuestionState(view: QuestionView) {
 
 type State = ReturnType<typeof useQuestionState>;
 
+/**
+ * A question's label and, beside it, its mode or its clock: the same before
+ * Start and after, so pressing Start never moves the question. Side by side
+ * where the clock's longest words fit beside the longest label ("Question 15
+ * of 15" and "Quick · over an hour, over 1 min 15 s" take 414 px with the gap
+ * between them), and one under the other where they might not, so the clock's
+ * words changing as it runs never move the question either.
+ */
+function QuestionHeader({ id, label, mode }: { id: string; label: string; mode: ReactNode }) {
+  return (
+    <div className="@container">
+      <div className="flex flex-col gap-1 @min-[26rem]:flex-row @min-[26rem]:items-baseline @min-[26rem]:justify-between @min-[26rem]:gap-3">
+        <h3
+          id={`${id}-heading`}
+          tabIndex={-1}
+          data-part="block-label"
+          className="font-mono text-mono-label font-normal text-ink-faint uppercase outline-none"
+        >
+          {label}
+        </h3>
+        {mode}
+      </div>
+    </div>
+  );
+}
+
+/** A question's mode when it has no clock running: quick and its time, or slow. */
+function ModeLine({ view }: { view: QuestionView }) {
+  return (
+    <Eyebrow as="span" className="text-ink-secondary">
+      {modeLine(view)}
+    </Eyebrow>
+  );
+}
+
 /** The frame every practice question shares, quick or code. */
 function Frame({
   view,
@@ -317,21 +364,7 @@ function Frame({
         onPointerDownCapture?.(event);
       }}
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h3
-          id={`${id}-heading`}
-          tabIndex={-1}
-          data-part="block-label"
-          className="font-mono text-mono-label font-normal text-ink-faint uppercase outline-none"
-        >
-          {view.label}
-        </h3>
-        {mode ?? (
-          <Eyebrow as="span" className="text-ink-secondary">
-            {modeLine(view)}
-          </Eyebrow>
-        )}
-      </div>
+      <QuestionHeader id={id} label={view.label} mode={mode ?? <ModeLine view={view} />} />
 
       {children}
 
@@ -566,13 +599,13 @@ function QuickQuestion({
     if (clockStopped) finishEditorLock(view.instanceId);
   }, [clockStopped, view.instanceId]);
 
+  // The cursor goes to the answer without scrolling: the question stays where Start was pressed.
   useEffect(() => {
     if (!justStarted) return;
-    form.current
-      ?.querySelector<HTMLElement>(
-        "input:not([type=radio]), textarea, math-field, input[type=radio], button[aria-pressed]",
-      )
-      ?.focus();
+    const target = form.current?.querySelector<HTMLElement>(
+      "input:not([type=radio]), textarea, math-field, input[type=radio], button[aria-pressed]",
+    );
+    if (target) focusInPlace(target);
   }, [justStarted]);
   const current = draft ?? initialDraft(question.kind, view.answer);
   const locked = state.over;
@@ -662,16 +695,18 @@ function QuickQuestion({
     }
   };
 
+  // The clock is the label itself, never wrapped in another box: a wrapper's own line height stood
+  // taller than the label's, so the header grew and the question moved down when Start was pressed.
   const clock = view.clock ? (
-    <span
+    <Eyebrow
+      as="span"
       role="timer"
       data-testid="clock"
       aria-label={clockLine(view.clock.seconds, clockNow, answered).replace("Quick · ", "Timed: ")}
+      className="text-ink-secondary"
     >
-      <Eyebrow as="span" className="text-ink-secondary">
-        {clockLine(view.clock.seconds, clockNow, answered)}
-      </Eyebrow>
-    </span>
+      {clockLine(view.clock.seconds, clockNow, answered)}
+    </Eyebrow>
   ) : undefined;
 
   return (
@@ -1238,19 +1273,7 @@ function CoveredQuestion({ view, onStart }: { view: QuestionView; onStart: (show
       data-covered="true"
       className="lesson-frame flex scroll-mt-6 flex-col gap-6 border-t-accent-500"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h3
-          id={`${id}-heading`}
-          tabIndex={-1}
-          data-part="block-label"
-          className="font-mono text-mono-label font-normal text-ink-faint uppercase outline-none"
-        >
-          {view.label}
-        </h3>
-        <Eyebrow as="span" className="text-ink-secondary">
-          {modeLine(view)}
-        </Eyebrow>
-      </div>
+      <QuestionHeader id={id} label={view.label} mode={<ModeLine view={view} />} />
       <p className="max-w-measure text-body text-ink-secondary">Press Start to see the question.</p>
       <div className="flex flex-wrap items-center gap-4">
         <Button type="button" onClick={start} disabled={pending}>

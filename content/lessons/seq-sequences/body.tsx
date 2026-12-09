@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { TermPlot } from "@/components/viz/lazy";
@@ -124,14 +125,9 @@ export default function Body() {
       <Slot id="sq-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Arithmetic sequences.</strong> Next in maths, the sequences that add the same
-          number each time, and a quick way to add up their terms.
-        </p>
-        <p>
-          <strong className="font-medium">Off by one.</strong> Next in Python, loops that stop one step too soon or too
-          late, the same care with where counting starts that positions in a sequence need.
-        </p>
+        <NextLesson id="seq-arithmetic">
+          The sequences that add the same number each time, and a quick way to add up their terms.
+        </NextLesson>
         <p>
           <strong className="font-medium">Recurrences in machine learning.</strong> A recurrent network carries a hidden
           state from one word to the next by a rule, <Tex>{"h_{t+1} = f(h_t, x_t)"}</Tex>, a term-to-term rule with an

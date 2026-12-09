@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
@@ -171,16 +172,13 @@ export default function Body() {
 
       <h2 className="text-h4">Check with Python</h2>
       <p>
-        <Code>Fraction</Code> from the last Python lesson does all four operations exactly, so it is a perfect way to
-        check your working. Floats do them only approximately.
+        Python&rsquo;s <Code>Fraction</Code>, from Values and types, does all four operations exactly, so it is a
+        perfect way to check your working. Floats do them only approximately.
       </p>
       <Slot id="fa-python" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Indexing.</strong> Next in Python: text again, taken apart one character at a
-          time.
-        </p>
+        <NextLesson id="num-decimals">Fractions written as decimals, and why some of them never end.</NextLesson>
         <p>
           <strong className="font-medium">Algebra.</strong> You can now do arithmetic with fractions as readily as with
           whole numbers. The same rules come back in algebra, where the numbers become letters.

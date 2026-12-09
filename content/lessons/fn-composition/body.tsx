@@ -11,6 +11,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { FunctionMachines } from "@/components/viz/lazy";
@@ -114,14 +115,9 @@ export default function Body() {
       </Check>
 
       <Next>
-        <p>
-          <strong className="font-medium">Functions that call themselves.</strong> Next in Python, a function that calls
-          itself on a smaller input, and the stack of calls that builds up.
-        </p>
-        <p>
-          <strong className="font-medium">Transforming graphs.</strong> Next in maths, composing with the simplest
-          functions of all, adding and multiplying, slides, flips and stretches a graph.
-        </p>
+        <NextLesson id="fn-transformations">
+          Composing with the simplest functions of all, adding and multiplying, slides, flips and stretches a graph.
+        </NextLesson>
         <p>
           <strong className="font-medium">Layers.</strong> A neural network is a composite of many simple functions, one
           layer after another, and it learns by working back through them in reverse order, last layer first, the order

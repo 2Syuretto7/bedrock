@@ -11,6 +11,7 @@ import {
   Table,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
@@ -162,9 +163,13 @@ export default function Body() {
           That completes Fractions, ratios and percentages. You can now move between fractions, decimals, ratios and
           percentages, and reason about change and growth.
         </p>
+        <NextLesson id="py-if">
+          Back to Python, and a program that decides: it runs a block only when a condition is True, with{" "}
+          <Code>if</Code>, <Code>elif</Code> and <Code>else</Code>.
+        </NextLesson>
         <p>
-          <strong className="font-medium">Algebra.</strong> Fractions turn into algebra in the next module, where the
-          same rules work on letters.
+          <strong className="font-medium">Algebra.</strong> Fractions turn into algebra in the next maths module, where
+          the same rules work on letters.
         </p>
         <p>
           <strong className="font-medium">Probability.</strong> Percentages and ratios return in probability, which is

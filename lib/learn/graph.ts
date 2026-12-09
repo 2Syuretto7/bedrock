@@ -6,15 +6,15 @@ import "server-only";
  * per server.
  *
  * A lesson's `requires` are the hard prerequisites of every idea it
- * teaches; its `revisits` and its optional `links` (formalises, applies,
- * contrasts) are horizontal edges, which the engine's spiral and link scores
- * read, and never gate. A capstone is open once every idea it closes is
- * taught by an open lesson.
+ * teaches, which decide the capstones a lesson waits for; its `revisits`
+ * and its optional `links` (formalises, applies, contrasts) are horizontal
+ * edges, shown on an idea's page, and never gate. A capstone is open once
+ * every idea it closes is taught by an open lesson.
  */
 import { BANK } from "@/content/bank";
 import { CAPSTONES } from "@/content/capstones";
 import type { CapstoneSpec } from "@/content/capstones/types";
-import { draftsVisible, lessonOpen, SEQUENCE, TRACKS } from "@/content/curriculum";
+import { draftsVisible, pathLessons, TRACKS } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
 import { lessonLinks } from "@/content/links";
 import type { EngineConcept, EngineEdge, EngineGraph } from "@/engine/learn/engine";
@@ -46,10 +46,9 @@ export function templatesByConcept(bank: BankTemplate[]): Map<string, BankTempla
 export const PROGRAMMING_STRANDS: readonly string[] = ["python", "software"];
 
 /**
- * Programming or mathematics, by the strand the lesson sits in, so Learn
- * keeps the two in step as Foundations' strands were: Foundations' Python
- * and Software engineering are programming, Foundations' maths and the
- * Mathematics track are mathematics.
+ * Programming or mathematics, by the strand the lesson sits in:
+ * Foundations' Python and Software engineering are programming,
+ * Foundations' maths and the Mathematics track are mathematics.
  */
 function subjectOf(lessonId: string): EngineConcept["subject"] {
   for (const track of TRACKS) {
@@ -76,9 +75,10 @@ export function buildGraph(
     const items = byConcept.get(c) ?? [];
     return items.some((i) => i.mode === "fluency") && items.some((i) => i.mode === "reasoning");
   };
-  const ordered = SEQUENCE.filter((id) => Object.hasOwn(LESSONS, id) && lessonOpen(id, drafts)).map(
-    (id) => LESSONS[id],
-  );
+  // The lessons in the one order Learn opens them, as the Map lists them (content/curriculum.ts).
+  const ordered = pathLessons(drafts)
+    .filter((id) => Object.hasOwn(LESSONS, id))
+    .map((id) => LESSONS[id]);
   const concepts = new Map<string, EngineConcept>();
   const edges: EngineEdge[] = [];
   for (const lesson of ordered) {

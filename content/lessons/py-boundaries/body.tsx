@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -174,15 +175,10 @@ while n < 5:
       <Slot id="bd-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Looking inside a program.</strong> Next in Python, ways to see what a running
-          program holds without a debugger: prints that show a value&rsquo;s type and quotes, and checks that stop the
-          program the moment something it relies on is false.
-        </p>
-        <p>
-          <strong className="font-medium">Arithmetic sequences.</strong> Next in maths, sequences that go up by the same
-          step each time, as a range does, with the fencepost count of their terms and a quick way to add them all.
-        </p>
+        <NextLesson id="py-inspect">
+          Ways to see what a running program holds without a debugger: prints that show a value&rsquo;s type and quotes,
+          and checks that stop the program the moment something it relies on is false.
+        </NextLesson>
         <p>
           <strong className="font-medium">Off by one in a language model.</strong> A model learns to predict the next
           token, so its inputs are the tokens <Code>x[:-1]</Code> and its targets the same tokens shifted by one,{" "}

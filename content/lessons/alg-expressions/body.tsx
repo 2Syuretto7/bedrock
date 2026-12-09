@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Tex, TexBlock } from "@/components/maths/tex";
@@ -196,11 +197,10 @@ export default function Body() {
       <Slot id="ex-python" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Brackets.</strong> Expanding a bracket, and putting one back by factorising,
-          are the distributive law used on expressions. Together with collecting like terms they are the moves for
-          rewriting any expression into the form you need.
-        </p>
+        <NextLesson id="alg-brackets">
+          Expanding a bracket, and putting one back by factorising, are the distributive law used on expressions.
+          Together with collecting like terms they are the moves for rewriting any expression into the form you need.
+        </NextLesson>
         <p>
           <strong className="font-medium">Equations.</strong> An expression has a value for every number; an equation
           asks which numbers give a particular value. Solving one is a chain of the rewrites you met here, done to both

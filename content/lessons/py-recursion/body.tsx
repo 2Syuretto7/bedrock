@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -135,14 +136,14 @@ export default function Body() {
           That completes Functions. You can now name a piece of work, give it parameters and defaults, return its
           answer, build programs out of small functions, and solve a problem through smaller copies of itself.
         </p>
+        <NextLesson id="fn-functions">
+          The maths module on functions starts here: a rule that gives exactly one output for each input, written f(x),
+          the idea Python&rsquo;s functions are named after.
+        </NextLesson>
         <p>
-          <strong className="font-medium">Transforming graphs.</strong> Next in maths, sliding, flipping and stretching
-          the graph of a function, which is putting one function inside another.
-        </p>
-        <p>
-          <strong className="font-medium">Lists, dictionaries and strings.</strong> The next module gathers many values
-          into one: a list of scores, a dictionary of prices. Functions that take and return whole collections come
-          next.
+          <strong className="font-medium">Lists, dictionaries and strings.</strong> After it, the next Python module
+          gathers many values into one: a list of scores, a dictionary of prices, and functions that take and return
+          whole collections.
         </p>
         <p>
           <strong className="font-medium">Divide and conquer.</strong> Later, recursion that splits a problem in two

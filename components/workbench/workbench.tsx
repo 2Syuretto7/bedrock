@@ -348,7 +348,6 @@ export function Workbench({ lesson, questions: tries, tutor }: WorkbenchProps) {
       className={`dark flex min-h-0 flex-col bg-code-bg text-ink ${phone ? "h-[60svh] min-h-80" : "h-full"}`}
     >
       {toolbar}
-      {lock ? <LockNotice lock={lock} /> : null}
       <div className="min-h-0 flex-1">
         <CodeEditor
           // Each question has its own document and undo history.
@@ -362,7 +361,8 @@ export function Workbench({ lesson, questions: tries, tutor }: WorkbenchProps) {
           readOnly={locked}
         />
       </div>
-      {phone && !locked ? <PhoneKeys editor={editor} /> : null}
+      {/* Below the code, within the pane's own height: starting a timed question never moves the code. */}
+      {lock ? <LockNotice lock={lock} /> : phone ? <PhoneKeys editor={editor} /> : null}
     </section>
   );
 
