@@ -1,6 +1,6 @@
 import "server-only";
 import { mistakes } from "@/content/algebra";
-import { nth, number, output, quick, short } from "@/content/make";
+import { counted, nth, number, output, quick, short } from "@/content/make";
 import { stateAt, timesReached } from "@/content/trace";
 import { generated, type Generator } from "@/engine/learn/items";
 import type { Rng } from "@/engine/review/random";
@@ -212,7 +212,7 @@ const templates: Generator[] = [
                 ? `A size of ${size} is not positive, so the second check fails.`
                 : right === messages[2]
                   ? `A size of ${size} is more than the ${n} items, so the third check fails.`
-                  : `All three checks pass, so take returns the first ${size} items: ${right}.`,
+                  : `All three checks pass, so take returns the first ${counted(size, "item")}: ${right}.`,
           hints: [
             "Try the checks in order; the first that fails stops the call.",
             "Printing a caught error shows its message.",

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { answer, laneFor, openPractice, question, questions, startQuestions } from "./support/practice";
+import { answer, laneFor, openPractice, question, questions, startQuestions, uncover } from "./support/practice";
 import { doubledRules } from "./support/rules";
 
 /**
@@ -67,8 +67,15 @@ test("a review question is marked on the server, and the same five stay on reloa
   const [missed, hit] = simple.length >= 2 ? simple : reviews;
   const q = question(page, missed);
 
+  // The note under the title changes with the first answer, and keeps its height, so the question
+  // being answered stays where it is, at a phone's width as at a laptop's.
+  await uncover(page, missed);
+  await q.getByRole("button", { name: "Check", exact: true }).scrollIntoViewIfNeeded();
+  const before = (await q.boundingBox())!.y;
+
   // A wrong answer needs nothing more: its worked solution shows at once, and the question is done.
   await answer(page, missed, false);
+  expect((await q.boundingBox())!.y).toBe(before);
   await expect(q.getByTestId("solution")).toBeVisible();
   await expect(q.getByTestId("missed-recall")).toHaveText("Done. Reviews only need an answer.");
   await expect(q).toHaveAttribute("data-done", "true");

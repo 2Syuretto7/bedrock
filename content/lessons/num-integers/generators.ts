@@ -1,6 +1,9 @@
 import "server-only";
-import { number, output, quick, short } from "@/content/make";
+import { counted, number, output, quick, short } from "@/content/make";
 import { commas, pyDiv, signed } from "@/content/shared";
+
+/** A number as it follows a minus sign: in brackets when negative, as in 8 − (−30), and bare otherwise, as in −30 − 8. */
+const after = (n: number) => (n < 0 ? `(${signed(n)})` : String(n));
 import { shuffled } from "@/engine/review/types";
 import { generated, type Generator } from "@/engine/learn/items";
 
@@ -202,7 +205,7 @@ const more: Generator[] = [
       const a = rng.int(-30, -1);
       const b = rng.int(1, 30);
       return number(`How many integers lie strictly between $${a}$ and $${b}$?`, b - a - 1, {
-        explanation: `From ${signed(a)} up to 0 there are ${-a - 1} integers before 0, then 0 itself, then 1 to ${b - 1}: ${-a - 1} + 1 + ${b - 1} = ${b - a - 1}. Strictly between means the two ends do not count.`,
+        explanation: `Strictly between leaves out both ends. ${counted(-a - 1, "integer")} lie between ${signed(a)} and 0, then 0 itself${b > 1 ? `, then ${counted(b - 1, "integer")} from 1 to ${b - 1}` : ""}: ${b - a - 1} in all.`,
         hints: ["Count the negative ones, then 0, then the positive ones.", "Strictly between leaves out both ends."],
         check: `len(range(${a} + 1, ${b}))`,
       });
@@ -233,6 +236,8 @@ const more: Generator[] = [
   }),
   quick({
     id: "num.integers.fall",
+    // 2: temperatures in °C, so never "1 degrees".
+    version: "2",
     concept: "num.integers",
     slot: "int-subtract",
     make(rng) {
@@ -240,10 +245,10 @@ const more: Generator[] = [
       const b = rng.int(-25, -1);
       const city = rng.pick(["Leh", "Shimla", "Srinagar", "Manali", "Gangtok"]);
       return number(
-        `In ${city} the temperature fell from ${signed(a)} degrees at noon to ${signed(b)} degrees at midnight. By how many degrees did it fall?`,
+        `In ${city} the temperature fell from ${signed(a)} °C at noon to ${signed(b)} °C at midnight. By how many degrees did it fall?`,
         a - b,
         {
-          explanation: `The fall is the distance between the two temperatures: ${a > 0 ? `${a} degrees down to 0, then ${-b} more below it, ${a} + ${-b}` : `${signed(a)} − (${signed(b)})`} = ${a - b}.`,
+          explanation: `The fall is the distance between the two temperatures: ${a > 0 ? `${counted(a, "degree")} down to 0, then ${-b} more below it, ${a} + ${-b}` : `${signed(a)} − ${after(b)}`} = ${a - b}.`,
           hints: [
             "How far is it from the first temperature down to 0, and from 0 down to the second?",
             "The fall is the first temperature minus the second.",
@@ -269,7 +274,7 @@ const more: Generator[] = [
         `How many integers $n$ satisfy $${a} ${lowStrict ? "<" : "\\le"} n ${highStrict ? "<" : "\\le"} ${b}$?`,
         hi - lo,
         {
-          explanation: `The integers run from ${signed(lo)} to ${signed(hi - 1)}. From one integer to another, counting both ends, there are (last − first) + 1 of them: ${signed(hi - 1)} − (${signed(lo)}) + 1 = ${hi - lo}.`,
+          explanation: `The integers run from ${signed(lo)} to ${signed(hi - 1)}. From one integer to another, counting both ends, there are (last − first) + 1 of them: ${signed(hi - 1)} − ${after(lo)} + 1 = ${hi - lo}.`,
           hints: [
             "Write down the smallest and the largest integer that fit.",
             "Counting both ends, there are last − first + 1 integers.",
@@ -386,7 +391,7 @@ const more: Generator[] = [
     make(rng) {
       const [a, b] = distinct(rng, 2, -30, 30);
       return number(`What number goes in the box? $${a} + \\square = ${b}$`, b - a, {
-        explanation: `The box is the move from ${signed(a)} to ${signed(b)}: ${signed(b)} − (${signed(a)}) = ${signed(b - a)}. ${b - a < 0 ? "It is a move to the left, so it is negative." : "It is a move to the right, so it is positive."}`,
+        explanation: `The box is the move from ${signed(a)} to ${signed(b)}: ${signed(b)} − ${after(a)} = ${signed(b - a)}. ${b - a < 0 ? "It is a move to the left, so it is negative." : "It is a move to the right, so it is positive."}`,
         hints: ["How far, and which way, is it from the first number to the answer?", "Leftward moves are negative."],
         check: `${b} - (${a})`,
       });
@@ -555,7 +560,7 @@ const more: Generator[] = [
         `A model predicts ${what}. It predicts ${signed(guess)} and the true value is ${signed(truth)}. What is the size of its error?`,
         Math.abs(guess - truth),
         {
-          explanation: `The error is prediction minus truth, ${signed(guess)} − (${signed(truth)}) = ${signed(guess - truth)}, and its size is the absolute value, ${Math.abs(guess - truth)}.`,
+          explanation: `The error is prediction minus truth, ${signed(guess)} − ${after(truth)} = ${signed(guess - truth)}, and its size is the absolute value, ${Math.abs(guess - truth)}.`,
           hints: ["Find the difference between the prediction and the truth.", "The size ignores which side it is on."],
           check: `abs(${guess} - (${truth}))`,
         },
@@ -671,7 +676,7 @@ const more: Generator[] = [
         `You walk along a number line from $${a}$ to $${b}$, then from there to $${c}$. How far do you walk in all?`,
         value,
         {
-          explanation: `Each leg is a distance, the absolute value of a difference: |${signed(b)} − (${signed(a)})| = ${Math.abs(b - a)} and |${signed(c)} − (${signed(b)})| = ${Math.abs(c - b)}. Together, ${value}.`,
+          explanation: `Each leg is a distance, the absolute value of a difference: |${signed(b)} − ${after(a)}| = ${Math.abs(b - a)} and |${signed(c)} − ${after(b)}| = ${Math.abs(c - b)}. Together, ${value}.`,
           hints: ["Find the length of each leg separately.", "A distance is never negative, whichever way you walk."],
           check: `abs(${b} - (${a})) + abs(${c} - (${b}))`,
         },

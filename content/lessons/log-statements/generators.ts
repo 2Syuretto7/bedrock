@@ -19,7 +19,7 @@ import {
   trueRows,
   valuesText,
 } from "@/content/logic";
-import { number, output, quick, short, truthTable, word } from "@/content/make";
+import { counted, number, output, quick, short, truthTable, word } from "@/content/make";
 import { parseFormula } from "@/engine/assess/logic/formula";
 import { evaluate, type Valuation } from "@/engine/assess/logic/truth-table";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -291,7 +291,7 @@ const templates: Generator[] = [
         `In how many rows of a truth table on ${n} letters are exactly ${k} of the letters true?`,
         comb(n, k),
         {
-          explanation: `A row with exactly ${k} letters true is picked out by choosing which ${k} of the ${n} letters they are, so there are ${n} choose ${k} = ${comb(n, k)} such rows.`,
+          explanation: `A row with exactly ${counted(k, "letter")} true is picked out by choosing which ${k} of the ${n} letters ${k === 1 ? "it is" : "they are"}, so there are ${n} choose ${k} = ${comb(n, k)} such rows.`,
           hints: ["Each such row is a choice of which letters are true. How many ways are there to choose them?"],
           check: `sum(1 for row in __import__("itertools").product([True, False], repeat=${n}) if sum(row) == ${k})`,
         },

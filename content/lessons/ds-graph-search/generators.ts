@@ -191,7 +191,7 @@ const templates: Generator[] = [
         d,
         {
           check: `(lambda g, s, t: next(d for d in range(len(g) + 1) if t in (lambda f: f(f, {s}, d))(lambda f, seen, k: seen if k == 0 else f(f, seen | {w for v in seen for w in g[v]}, k - 1))))(${literal(graph)}, "${start}", "${goal}")`,
-          explanation: `Going out from ${start} a layer at a time, ${goal} is first reached in layer ${d}, so a shortest path has ${d} ${d === 1 ? "edge" : "edges"}.`,
+          explanation: `Going out from \`${start}\` a layer at a time, \`${goal}\` is first reached in layer ${d}, so a shortest path has ${d} ${d === 1 ? "edge" : "edges"}.`,
           hints: ["List the vertices one edge from the start, then two, and so on.", "Count edges, not vertices."],
         },
       );

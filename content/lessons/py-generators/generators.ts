@@ -220,7 +220,7 @@ const templates: Generator[] = [
         ]),
         right,
         {
-          explanation: `Calling g runs none of its body, so "made" comes first. Each of the ${pulls} calls of next runs the body as far as the next yield, printing one word and handing out one value.`,
+          explanation: `Calling g runs none of its body, so "made" comes first. ${pulls === 1 ? "The one call of next runs" : `Each of the ${pulls} calls of next runs`} the body as far as the next yield, printing one word and handing out one value.`,
           hints: ["What runs when g() is called?", "How far does each next run the body?"],
         },
       );

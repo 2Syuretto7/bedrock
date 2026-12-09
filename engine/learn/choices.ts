@@ -304,10 +304,20 @@ export function wrongAnswers(item: QuickItem, rng: Rng): string[] {
     }
   };
   take(item.wrong ?? [], true);
+  // A negative option to a question with no negative number in sight, such as how many patterns
+  // 8 bits make, is one anybody rules out at a glance: no option at all.
+  const code = "code" in item.question ? (item.question.code ?? "") : "";
+  const signless = key.kind === "number" && key.value >= 0 && !NEGATIVE.test(`${item.prompt}\n${code}`);
   // The near misses in a fresh order for each question, so where the right one sits says nothing.
-  take(rng.shuffle(nearMisses(key)), false);
+  take(
+    rng.shuffle(nearMisses(key)).filter((text) => !(signless && Number(text) < 0)),
+    false,
+  );
   return picked;
 }
+
+/** A negative number, or words about one, in a question. */
+const NEGATIVE = /[−-]\s?\d|negative|minus|below zero|overdrawn/i;
 
 const normal = (key: TypedKey, text: string) =>
   key.kind === "output" ? normaliseOutput(text) : text.trim().replace(/\s+/g, "");

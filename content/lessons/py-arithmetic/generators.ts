@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, number, output, program, quick, short, slow } from "@/content/make";
+import { choice, counted, number, output, program, quick, short, slow } from "@/content/make";
 import { commas, prints, pyFloat, stops } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 import { reading } from "./reading";
@@ -131,7 +131,7 @@ const more: Generator[] = [
         `print(${n} // ${unit.size}, ${n} % ${unit.size})\n`,
         `${whole} ${n % unit.size}`,
         {
-          explanation: `${whole} × ${unit.size} = ${whole * unit.size}, so ${n} ${unit.small} is ${whole} whole ${unit.big} with ${n % unit.size} ${unit.small} left over. // gives the whole ${unit.big} and % gives what is left.`,
+          explanation: `${whole} × ${unit.size} = ${whole * unit.size}, so ${n} ${unit.small} is ${counted(whole, `whole ${unit.big.slice(0, -1)}`, `whole ${unit.big}`)} with ${counted(n % unit.size, unit.small.slice(0, -1), unit.small)} left over. // gives the whole ${unit.big} and % gives what is left.`,
           hints: [`How many whole ${unit.size}s fit into ${n}?`, "What is left once you take those away?"],
         },
         `This program turns ${unit.small} into ${unit.big} and ${unit.small}. What does it print?`,

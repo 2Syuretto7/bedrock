@@ -1,5 +1,5 @@
 import "server-only";
-import { expression, number, quick, short } from "@/content/make";
+import { counted, expression, number, quick, short } from "@/content/make";
 import { commas, gcd, plainFraction, texFraction } from "@/content/shared";
 import type { Rng } from "@/engine/review/random";
 import { shuffled } from "@/engine/review/types";
@@ -424,7 +424,7 @@ const more: Generator[] = [
         `$\\frac{${p * k}}{${q * k}}$ is a decimal that stops. How many digits does it have after the point?`,
         places(p, q),
         {
-          explanation: `${p * k}/${q * k} simplifies to ${p}/${q}: the factor ${k} cancels. Only 2s and 5s are left below, and ${p}/${q} = ${p / q}, with ${places(p, q)} digits after the point.`,
+          explanation: `${p * k}/${q * k} simplifies to ${p}/${q}: the factor ${k} cancels. Only 2s and 5s are left below, and ${p}/${q} = ${p / q}, with ${counted(places(p, q), "digit")} after the point.`,
           hints: ["Simplify first.", "Then find the smallest power of ten the denominator divides."],
           check: `next(k for k in range(12) if 10 ** k * ${p * k} % ${q * k} == 0)`,
         },

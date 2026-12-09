@@ -1,6 +1,6 @@
 import "server-only";
 import { mistakes, nonZero, plain, put, texSpaced, type Term } from "@/content/algebra";
-import { expression, linear, number, quick, short } from "@/content/make";
+import { counted, expression, linear, number, quick, short } from "@/content/make";
 import { commas } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 import type { Rng } from "@/engine/review/random";
@@ -112,6 +112,8 @@ const templates: Generator[] = [
   }),
   short({
     id: "fn.gradient.rate",
+    // 2: "1 minute", never "1 minutes".
+    version: "2",
     concept: "fn.gradient",
     slot: "gd-rate",
     seconds: 75,
@@ -125,7 +127,7 @@ const templates: Generator[] = [
       const ask = rng.pick(["empty", "start"] as const);
       const answer = ask === "empty" ? total : rate * total;
       return number(
-        `A tank drains at a steady rate. It holds ${v1} litres ${t1} minutes after it starts draining, and ${v2} litres ${t2} minutes after. ${
+        `A tank drains at a steady rate. It holds ${v1} litres ${counted(t1, "minute")} after it starts draining, and ${v2} litres ${t2} minutes after. ${
           ask === "empty"
             ? "How many minutes after it starts draining is it empty?"
             : "How many litres did it hold when it started draining?"
@@ -134,8 +136,8 @@ const templates: Generator[] = [
         {
           explanation: `It loses ${v1} − ${v2} = ${v1 - v2} litres in ${t2 - t1} minutes, so ${rate} litres a minute: the gradient is −${rate}. ${
             ask === "empty"
-              ? `The ${v1} litres left at ${t1} minutes take ${v1} ÷ ${rate} = ${total - t1} minutes more, so it is empty after ${total} minutes.`
-              : `In the first ${t1} minutes it lost ${rate} × ${t1} = ${rate * t1} litres, so it started with ${v1} + ${rate * t1} = ${rate * total}.`
+              ? `The ${v1} litres left at ${counted(t1, "minute")} take ${v1} ÷ ${rate} = ${total - t1} minutes more, so it is empty after ${total} minutes.`
+              : `In the first ${counted(t1, "minute")} it lost ${rate} × ${t1} = ${rate * t1} litres, so it started with ${v1} + ${rate * t1} = ${rate * total}.`
           }`,
           hints: [
             "How many litres does it lose each minute?",

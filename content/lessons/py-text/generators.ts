@@ -63,7 +63,7 @@ const templates: Generator[] = [
         question: { kind: "output", code: `a = "${x}"\nb = ${y}\n${lines.map((l) => l.code).join("\n")}\n` },
         key: { kind: "output", expected: lines.map((l) => l.out).join("\n") },
         explanation: `a is the text "${x}", not a number. + and * on text join and repeat it; int and float turn text into a number you can do arithmetic with, and str turns a number into text.`,
-        hints: ["Is a a number or text?", "What does + do to two strings, and * to a string and an int?"],
+        hints: ["Is `a` a number or text?", "What does + do to two strings, and * to a string and an int?"],
       };
     },
   },

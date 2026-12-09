@@ -1,6 +1,6 @@
 import "server-only";
 import { mistakes } from "@/content/algebra";
-import { number, output, quick, short } from "@/content/make";
+import { counted, number, output, quick, short } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
 import type { Rng } from "@/engine/review/random";
 
@@ -279,8 +279,8 @@ const templates: Generator[] = [
           ...code,
         ]),
         explanation: inside
-          ? `The try is inside the loop, so the loop goes on after each error: ${xs.length - bad.length} values pass and add 1, and ${bad.length} raise and add 10, so done is ${done}.`
-          : `The try is around the whole loop, so the loop stops at the first multiple of ${m}, ${xs[first]}: ${first} values passed before it, and the except adds 10, so done is ${done}.`,
+          ? `The try is inside the loop, so the loop goes on after each error: ${counted(xs.length - bad.length, "value")} ${xs.length - bad.length === 1 ? "passes and adds" : "pass and add"} 1, and ${bad.length} ${bad.length === 1 ? "raises and adds" : "raise and add"} 10, so done is ${done}.`
+          : `The try is around the whole loop, so the loop stops at the first multiple of ${m}, ${xs[first]}: ${counted(first, "value")} passed before it, and the except adds 10, so done is ${done}.`,
         hints: ["Is the try inside the loop or around it?", "Does the loop go on after the error is caught?"],
         run: { value: "done" },
       });

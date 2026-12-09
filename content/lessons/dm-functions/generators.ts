@@ -176,7 +176,7 @@ const templates: Generator[] = [
         value = n ** (mm - 1);
         words = `functions $f$ from $${upto(1, mm)}$ to $${upto(1, n)}$ with $f(1) = 1$`;
         test = "f[0] == 0";
-        why = `f(1) is fixed, and each of the other ${mm - 1} elements has ${n} choices: ${n}^${mm - 1} = ${value}.`;
+        why = `f(1) is fixed, and ${mm === 2 ? "the other element" : `each of the other ${mm - 1} elements`} has ${n} choices: ${n}^${mm - 1} = ${value}.`;
       } else {
         value = binom(n, mm);
         words = `strictly increasing functions from $${upto(1, mm)}$ to $${upto(1, n)}$`;

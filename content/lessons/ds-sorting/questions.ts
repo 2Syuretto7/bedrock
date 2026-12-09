@@ -322,7 +322,7 @@ print(comparisons)
     key: { kind: "number", value: 6 },
     wrong: ["64", "32", "7"],
     explanation:
-      "The parts hold 64, 32, 16, 8, 4, 2 and then 1 items: six halvings, as 2⁶ = 64. So there are six levels of merging too.",
+      "The parts hold 64, 32, 16, 8, 4, 2 and then 1 item: six halvings, as 2⁶ = 64. So there are six levels of merging too.",
     hints: ["Halve 64 until you reach 1.", "Which power of 2 is 64?"],
     check: "(64).bit_length() - 1",
   }),
