@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -128,6 +129,10 @@ meet at 11
       </TryIt>
 
       <Next>
+        <NextLesson id="log-statements">
+          The maths module on logic starts here: the exact meanings of not, and, or, if and if and only if, and truth
+          tables that settle a sentence in every case at once.
+        </NextLesson>
         <p>
           <strong className="font-medium">Working with others.</strong> A repository can be copied whole, and copies can
           send each other branches: <Code>git push</Code> and <Code>git pull</Code>. Reviewing a branch before it is

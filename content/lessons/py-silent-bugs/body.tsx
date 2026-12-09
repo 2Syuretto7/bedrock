@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -139,14 +140,14 @@ print(saved)`}</CodeBlock>
       <Slot id="sl-write" />
 
       <Next>
+        <NextLesson id="seq-sequences">
+          The maths module on sequences starts here: lists of numbers made by a rule, from where a term stands or from
+          the term before it, as a loop makes them.
+        </NextLesson>
         <p>
-          <strong className="font-medium">Testing with pytest.</strong> The next module turns the habit this module ends
-          on, checking answers you already know, into tests that run every time the code changes, so a quiet bug is
-          caught the moment it appears.
-        </p>
-        <p>
-          <strong className="font-medium">Where a sequence goes.</strong> Next in maths, what happens to the terms of a
-          sequence, and to the sum of a series, as they go on for ever.
+          <strong className="font-medium">Testing with pytest.</strong> After it, the next Python module turns the habit
+          this module ends on, checking answers you already know, into tests that run every time the code changes, so a
+          quiet bug is caught the moment it appears.
         </p>
         <p>
           <strong className="font-medium">Silent bugs in machine learning.</strong> A model trained on labels shuffled

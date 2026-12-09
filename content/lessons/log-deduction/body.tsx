@@ -9,6 +9,7 @@ import {
   Principle,
   Table,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { ProofStepper } from "@/components/viz/lazy";
@@ -183,12 +184,11 @@ export default function Body() {
       </Check>
 
       <Next>
-        <p>
-          <strong className="font-medium">Quantifiers and proof.</strong> Letters stand for whole statements, so they
-          cannot say &ldquo;every number&rdquo; or &ldquo;some number&rdquo;. The last lesson of this module adds{" "}
-          <Tex>{"\\forall"}</Tex> and <Tex>{"\\exists"}</Tex>, and turns the rules into methods for proofs in words:
-          direct proof, the contrapositive, contradiction and cases.
-        </p>
+        <NextLesson id="log-proofs">
+          Letters stand for whole statements, so they cannot say &ldquo;every number&rdquo; or &ldquo;some
+          number&rdquo;. The last lesson of this module adds <Tex>{"\\forall"}</Tex> and <Tex>{"\\exists"}</Tex>, and
+          turns the rules into methods for proofs in words: direct proof, the contrapositive, contradiction and cases.
+        </NextLesson>
         <p>
           <strong className="font-medium">Proofs a computer checks.</strong> Proof assistants such as Lean check
           mathematics this way, every step against a rule, and research groups train language models to write proofs

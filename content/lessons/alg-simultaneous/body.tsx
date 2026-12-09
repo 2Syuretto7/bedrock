@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
@@ -170,6 +171,10 @@ export default function Body() {
       <Slot id="si-form" />
 
       <Next>
+        <NextLesson id="py-def">
+          Back to Python, and your own functions: a piece of code named with <Code>def</Code>, written once and run
+          wherever you call it.
+        </NextLesson>
         <p>
           <strong className="font-medium">Functions and graphs.</strong> Each linear equation in <Tex>{"x"}</Tex> and{" "}
           <Tex>{"y"}</Tex> is a straight line, and the solution of a pair is the point where the two lines cross. A pair

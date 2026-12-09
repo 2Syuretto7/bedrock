@@ -10,6 +10,7 @@ import {
   Principle,
   Table,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -23,7 +24,7 @@ export default function Body() {
         Every program so far has worked something out and printed it. Real programs also have to decide: is the loss
         still falling, is the password long enough, has the batch run out of examples? Each decision rests on a question
         with only two possible answers. This lesson is about those questions and their answers, the values{" "}
-        <Code>True</Code> and <Code>False</Code>, and the next module puts them to work.
+        <Code>True</Code> and <Code>False</Code>, and Conditions and loops puts them to work.
       </p>
 
       <h2 className="text-h4">Comparisons</h2>
@@ -204,10 +205,10 @@ export default function Body() {
       <Slot id="bo-fix-vote" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Fractions.</strong> Next in maths: fractions, where comparing two values turns
-          out to need a little cleverness.
-        </p>
+        <NextLesson id="py-floats">
+          Why <Code>0.1 + 0.2</Code> is not 0.3, how to compare floats safely, and the exact types Python offers when a
+          hair&rsquo;s error is not good enough.
+        </NextLesson>
         <p>
           <strong className="font-medium">Decisions and loops.</strong> Comparisons and bools are the raw material of
           every decision a program makes. In Conditions and loops, <Code>if</Code> runs code only when a bool is True

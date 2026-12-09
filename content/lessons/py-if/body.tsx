@@ -9,6 +9,7 @@ import {
   Picture,
   Principle,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -175,15 +176,10 @@ if speed > 120:
       <Slot id="if-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Algebra.</strong> Next in maths: letters that stand for numbers, so that a
-          rule can be written once and hold for every number at the same time.
-        </p>
-        <p>
-          <strong className="font-medium">Loops.</strong> An <Code>if</Code> runs its block once or not at all. The next
-          Python lesson asks its question again and again, and runs the block each time the answer is True: the{" "}
-          <Code>while</Code> loop.
-        </p>
+        <NextLesson id="py-while">
+          An <Code>if</Code> runs its block once or not at all. A <Code>while</Code> loop asks its question again and
+          again, and runs the block each time the answer is True.
+        </NextLesson>
       </Next>
     </>
   );

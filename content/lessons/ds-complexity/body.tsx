@@ -11,6 +11,7 @@ import {
   Table,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -225,10 +226,10 @@ export default function Body() {
       <Slot id="cx-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Binary search.</strong> Next in software, the halving loop put to work:
-          finding a value in a sorted list of a billion items in thirty steps, with a loop invariant to prove it right.
-        </p>
+        <NextLesson id="ds-binary-search">
+          The halving loop put to work: finding a value in a sorted list of a billion items in thirty steps, with a loop
+          invariant to prove it right.
+        </NextLesson>
         <p>
           <strong className="font-medium">Sorting.</strong> Why the simple sorts take <Tex>{"n^2"}</Tex> steps, and how
           merge sort, by halving, takes <Tex>{"n \\log n"}</Tex>, a running time worked out from a recurrence.

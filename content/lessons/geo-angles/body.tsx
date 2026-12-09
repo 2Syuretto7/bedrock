@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Tex } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { PolygonFan } from "@/components/viz/lazy";
@@ -149,14 +150,10 @@ export default function Body() {
       <Slot id="an-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Area and circles.</strong> Next in maths, the area of a triangle and the
-          shapes built from triangles, and the circle&rsquo;s circumference and area, with <Tex>{"\\pi"}</Tex>.
-        </p>
-        <p>
-          <strong className="font-medium">Catching errors.</strong> Next in Python, try and except: dealing with an
-          error you expect, such as a line of a file that is not a number, instead of stopping.
-        </p>
+        <NextLesson id="geo-area">
+          The area of a triangle and the shapes built from triangles, and the circle&rsquo;s circumference and area,
+          with <Tex>{"\\pi"}</Tex>.
+        </NextLesson>
         <p>
           <strong className="font-medium">Angles between lists of numbers.</strong> Two lists of a thousand numbers have
           an angle between them too, worked out from the same idea of a turn, and it measures how alike they are. Search

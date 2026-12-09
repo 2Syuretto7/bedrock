@@ -1,4 +1,5 @@
 import { Answer, Check, Example, Gap, Interactive, Next, Principle, Proof, Theorem } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { ChoiceGrid } from "@/components/viz/lazy";
@@ -103,11 +104,10 @@ export default function Body() {
       <Slot id="cp-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Arrangements.</strong> Choices that use things up, such as putting people in a
-          queue, are the product rule with one fewer option each time, <Tex>{"n \\times (n - 1) \\times \\cdots"}</Tex>:
-          factorials, next.
-        </p>
+        <NextLesson id="cnt-arrange">
+          Choices that use things up, such as putting people in a queue, are the product rule with one fewer option each
+          time, <Tex>{"n \\times (n - 1) \\times \\cdots"}</Tex>: factorials.
+        </NextLesson>
         <p>
           <strong className="font-medium">Choosing and chance.</strong> Counting a group chosen without order, and then
           dividing one count by another to get a probability, both rest on these two rules.

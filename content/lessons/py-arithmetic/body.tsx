@@ -10,6 +10,7 @@ import {
   Principle,
   WideTable,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Tex } from "@/components/maths/tex";
@@ -214,10 +215,7 @@ print(type(7.0))    # <class 'float'>`}</CodeBlock>
       <Slot id="ar-write-batches" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Variables.</strong> Next in Python: giving values names, so a program can
-          remember them.
-        </p>
+        <NextLesson id="py-variables">Giving values names, so a program can remember them.</NextLesson>
         <p>
           <strong className="font-medium">Division with remainders.</strong> <Code>{"//"}</Code> and <Code>%</Code> come
           back constantly: splitting data into batches, wrapping around the end of a list, extracting digits, and in the

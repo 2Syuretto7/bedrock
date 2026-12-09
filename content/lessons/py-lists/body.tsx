@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -135,14 +136,9 @@ print(squares)`}</CodeBlock>
       <Slot id="ls-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Changing a list.</strong> Next in Python: unlike a string, a list can be
-          changed where it stands, item by item, and two names can share one list.
-        </p>
-        <p>
-          <strong className="font-medium">Powers and their laws.</strong> Next in maths, repeated multiplication written
-          as a power, and the laws that make powers easy to combine.
-        </p>
+        <NextLesson id="py-mutation">
+          Unlike a string, a list can be changed where it stands, item by item, and two names can share one list.
+        </NextLesson>
         <p>
           <strong className="font-medium">Arrays and tensors.</strong> A list of numbers is a first vector. NumPy arrays
           and PyTorch tensors are lists of numbers made fast, indexed and sliced by the same rules, and every model you

@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -140,15 +141,10 @@ while low < high:
       <Slot id="nb-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Bugs that raise no error.</strong> Next in Python, the bugs that give a wrong
-          answer quietly: a default list that is shared between calls, two names for one list, and a list changed while
-          a loop walks it.
-        </p>
-        <p>
-          <strong className="font-medium">Geometric sequences.</strong> Next in maths, sequences that multiply by the
-          same number each time; halving 1000 again and again is one, falling below 1 after ten halvings.
-        </p>
+        <NextLesson id="py-silent-bugs">
+          The bugs that give a wrong answer quietly: a default list that is shared between calls, two names for one
+          list, and a list changed while a loop walks it.
+        </NextLesson>
         <p>
           <strong className="font-medium">git bisect.</strong> When a change some weeks ago broke a model&rsquo;s
           evaluation, <Code>git bisect</Code> halves the history in exactly this way: it checks out the commit in the

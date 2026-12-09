@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
@@ -273,10 +274,10 @@ export default function Body() {
       <Slot id="pr-python" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Whole programs.</strong> Next in Python: whole programs, built with
-          Python&apos;s library of ready-made tools, where <Code>math.gcd</Code> finds 16:9 for you.
-        </p>
+        <NextLesson id="num-estimation">
+          How to tell in seconds whether a number is about right, with powers of ten for the very large and the very
+          small.
+        </NextLesson>
         <p>
           <strong className="font-medium">Cryptography.</strong> The gap you met here, that multiplying two primes is
           easy while splitting the product back into them is very hard, is the lock on most of the internet. RSA

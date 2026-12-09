@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -148,11 +149,10 @@ ce013625030ba8dba906f756967f9e9ca394464a`}</CodeBlock>
       <Slot id="gt-commit-ids" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Branches.</strong> A branch is a name for a commit that moves forward as you
-          commit. Two branches let two lines of work go on side by side, and merging brings them back together. That is
-          the next lesson.
-        </p>
+        <NextLesson id="py-branches">
+          A branch is a name for a commit that moves forward as you commit. Two branches let two lines of work go on
+          side by side, and merging brings them back together.
+        </NextLesson>
         <p>
           <strong className="font-medium">Hashes.</strong> Naming data by a hash of itself turns up across computing:
           caches, downloads that check what arrived, and datasets and model weights that must be exactly the ones a

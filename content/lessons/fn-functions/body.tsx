@@ -11,6 +11,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { FunctionPlot } from "@/components/viz/lazy";
@@ -135,14 +136,9 @@ export default function Body() {
       </Check>
 
       <Next>
-        <p>
-          <strong className="font-medium">Return values.</strong> Next in Python, a def that hands back a value, which
-          makes a Python function behave much more like one in mathematics.
-        </p>
-        <p>
-          <strong className="font-medium">Straight lines.</strong> Next in maths, functions whose graphs are straight
-          lines, and the gradient, one number that says how steep each one is.
-        </p>
+        <NextLesson id="fn-linear">
+          Functions whose graphs are straight lines, and the gradient, one number that says how steep each one is.
+        </NextLesson>
         <p>
           <strong className="font-medium">Functions everywhere.</strong> A machine-learning model is a function, from an
           input such as an image to an output such as a label, and training it means choosing the function well.

@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -148,15 +149,10 @@ for i, x in enumerate([4, 5, 6]):
       <Slot id="ip-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Narrowing a bug down.</strong> Next in Python, what to do when the probes are
-          many and the bug could be anywhere: halve the program or the input, again and again, until one line or one
-          record is left.
-        </p>
-        <p>
-          <strong className="font-medium">Sigma notation.</strong> Next in maths, a short way to write long sums, which
-          a running total in a loop works out, and which an assert can check on every pass.
-        </p>
+        <NextLesson id="py-narrowing">
+          What to do when the probes are many and the bug could be anywhere: halve the program or the input, again and
+          again, until one line or one record is left.
+        </NextLesson>
         <p>
           <strong className="font-medium">Checks in training code.</strong> Model code is full of asserts on the shape
           of an array, such as that a batch has as many labels as inputs, because a mismatched shape often raises no

@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -121,14 +122,10 @@ stamp(month=8, day=15)`}</CodeBlock>
       <Slot id="ar-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Functions that call themselves.</strong> Next in Python, the last lesson of
-          the module: recursion, where a function solves a problem by calling itself on a smaller one.
-        </p>
-        <p>
-          <strong className="font-medium">Composite and inverse functions.</strong> Next in maths, one function applied
-          after another, and the function that undoes a function.
-        </p>
+        <NextLesson id="py-recursion">
+          The last lesson of the module: recursion, where a function solves a problem by calling itself on a smaller
+          one.
+        </NextLesson>
         <p>
           <strong className="font-medium">Libraries.</strong> Real libraries lean on defaults and keywords: a plotting
           or training call may take dozens of parameters, almost all left at their defaults, and the few you change

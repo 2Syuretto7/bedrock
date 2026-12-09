@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -139,13 +140,13 @@ print(best)`}</CodeBlock>
       <Slot id="js-write" />
 
       <Next>
+        <NextLesson id="geo-angles">
+          The maths module on geometry starts here: the angles where lines meet, and why the angles of every triangle
+          add up to 180 degrees.
+        </NextLesson>
         <p>
-          <strong className="font-medium">Tracing and debugging.</strong> Next in Python, finding out why a program does
-          what it does: reading it step by step, printing what it holds, and narrowing a bug down.
-        </p>
-        <p>
-          <strong className="font-medium">Radians and the unit circle.</strong> Next in maths, measuring angles by
-          length, and sine and cosine for every angle, not only those in a triangle.
+          <strong className="font-medium">Tracing and debugging.</strong> After it, the next Python module finds out why
+          a program does what it does: reading it step by step, printing what it holds, and narrowing a bug down.
         </p>
         <p>
           <strong className="font-medium">Configs and metrics.</strong> Training scripts save their settings as JSON,

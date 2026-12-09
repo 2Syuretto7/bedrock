@@ -193,7 +193,7 @@ export async function recordDecision(db: AppDb, d: Decision, now = new Date()) {
     reason: d.reason,
     scores:
       d.action === "lesson"
-        ? d.scores
+        ? { step: d.step, steps: d.steps }
         : d.action === "milestone"
           ? { capstoneId: d.capstoneId, resume: d.resume }
           : null,

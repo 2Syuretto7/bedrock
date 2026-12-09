@@ -11,6 +11,7 @@ import {
   Table,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
@@ -229,11 +230,10 @@ export default function Body() {
       <Slot id="dr-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">The chain rule.</strong> Next in mathematics: the derivative of a function of
-          a function, such as <Tex>{"\\sin(x^2)"}</Tex>, and the tangent line put to work, to estimate values and, in
-          Newton&rsquo;s method, to find roots fast.
-        </p>
+        <NextLesson id="calc-chain-rule">
+          The derivative of a function of a function, such as <Tex>{"\\sin(x^2)"}</Tex>, and the tangent line put to
+          work, to estimate values and, in Newton&rsquo;s method, to find roots fast.
+        </NextLesson>
         <p>
           <strong className="font-medium">Maxima and minima.</strong> Where a smooth function is largest or smallest,
           away from the ends of its domain, its tangent is flat, so the derivative is 0 there; and following the slope

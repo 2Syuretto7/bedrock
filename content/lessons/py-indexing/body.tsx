@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Table } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -139,10 +140,10 @@ s[:3] + s[3:] == s   # True: the pieces fit together exactly`}</CodeBlock>
       <Slot id="ix-write-initials" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Decimals.</strong> Next in maths: fractions as decimals, and why some of them
-          never end.
-        </p>
+        <NextLesson id="py-methods">
+          The tools every string carries with it, for changing case, trimming, replacing and searching, called with a
+          dot.
+        </NextLesson>
         <p>
           <strong className="font-medium">Lists.</strong> Indexing and slicing work on every sequence in Python, not
           just strings: the lists of Lists, dictionaries and strings use exactly the same brackets.

@@ -277,7 +277,7 @@ print(f"Total: {total:.2f}")
     difficulty: 0.5,
     slot: "err-fix-temperature",
     prompt:
-      "No error this time: it runs and prints the wrong thing. Remember the division theorem: 200 seconds is some whole minutes and a remainder.",
+      "No error this time: it runs and prints the wrong thing. 200 seconds is some whole minutes and a remainder, and // and % give one each.",
     question: {
       kind: "code",
       fileName: "minutes.py",

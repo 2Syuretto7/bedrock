@@ -11,6 +11,7 @@ import {
   Table,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Tex } from "@/components/maths/tex";
@@ -176,10 +177,10 @@ print(third + third + third)        # 1`}</CodeBlock>
       <Slot id="fl-fix-balance" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Arithmetic with fractions.</strong> Next in maths: adding, multiplying and
-          dividing fractions, and <Code>Fraction</Code> can check every answer.
-        </p>
+        <NextLesson id="py-indexing">
+          A string is a sequence of characters, each at a numbered position: pick out one, cut out a piece, or read the
+          text backwards.
+        </NextLesson>
         <p>
           <strong className="font-medium">Numerical methods.</strong> You now know what a float is, why it drifts, and
           how to compare and avoid it. The numerical methods module goes much further, into how errors grow through a

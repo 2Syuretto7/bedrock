@@ -9,6 +9,7 @@ import {
   Principle,
   Table,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -180,10 +181,9 @@ raw.strip().lower().replace(" ", "_")   # "hello_world"`}</CodeBlock>
       <Slot id="me-write-greet" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Ratios.</strong> Next in maths: ratios, the fractions that compare one amount
-          with another.
-        </p>
+        <NextLesson id="py-types">
+          The types underneath every value, and the value that stands for nothing at all.
+        </NextLesson>
         <p>
           <strong className="font-medium">Methods of every type.</strong> Every type in Python has methods: numbers,
           lists, dictionaries and files all carry their own. Reading the methods a type offers is how you learn a new

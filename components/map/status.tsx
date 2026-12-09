@@ -8,8 +8,9 @@ const STATUS_LOOK: Record<ConceptStatus, { icon: ComponentType<{ size?: number; 
     mastered: { icon: CheckIcon, text: "text-success" },
     practised: { icon: CheckIcon, text: "text-ink" },
     review: { icon: ClockIcon, text: "text-warning" },
-    learning: { icon: BookIcon, text: "text-link" },
-    ready: { icon: ArrowRightIcon, text: "text-ink" },
+    learnt: { icon: BookIcon, text: "text-ink" },
+    started: { icon: BookIcon, text: "text-link" },
+    next: { icon: ArrowRightIcon, text: "text-ink" },
     locked: { icon: LockIcon, text: "text-ink-faint" },
   };
 

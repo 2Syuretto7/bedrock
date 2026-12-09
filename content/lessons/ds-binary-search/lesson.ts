@@ -18,7 +18,7 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["ds.running-time", "py.bisect-debugging", "py.invariants", "py.while", "py.off-by-one", "ex.logarithms"],
-  revisits: ["ds.big-o", "py.search", "py.imports", "dm.induction", "calc.continuity", "py.list-methods"],
+  revisits: ["ds.big-o", "py.search", "py.imports", "dm.induction", "py.list-methods"],
   links: [
     {
       type: "applies",

@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -126,14 +127,10 @@ print(records)`}</CodeBlock>
       <Slot id="pa-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">JSON.</strong> Next in Python, saving whole lists and dictionaries to a file
-          and reading them back exactly, with the json module, and logs with one record a line.
-        </p>
-        <p>
-          <strong className="font-medium">Sine, cosine and tangent.</strong> Next in maths, the ratios of the sides of a
-          right-angled triangle, which turn an angle into a length.
-        </p>
+        <NextLesson id="py-json">
+          Saving whole lists and dictionaries to a file and reading them back exactly, with the json module, and logs
+          with one record a line.
+        </NextLesson>
         <p>
           <strong className="font-medium">Loading a dataset.</strong> pandas&rsquo; <Code>read_csv</Code> loads a CSV of
           a million rows into a table in one line, with each column&rsquo;s type and its missing values worked out.

@@ -10,6 +10,7 @@ import {
   Table,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { LongDivision } from "@/components/viz/lazy";
@@ -177,10 +178,10 @@ export default function Body() {
       <Slot id="de-binary" />
 
       <Next>
-        <p>
-          <strong className="font-medium">String methods.</strong> Next in Python: the tools that strings carry with
-          them.
-        </p>
+        <NextLesson id="num-ratios">
+          Ratios, which compare one amount with another, and proportion, which scales anything from a recipe to a
+          training run.
+        </NextLesson>
         <p>
           <strong className="font-medium">Sequences and series.</strong> You can now move freely between fractions and
           decimals and say, before dividing, whether a decimal will end. The trick of shifting and subtracting comes

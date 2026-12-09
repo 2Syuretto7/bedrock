@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { DiceUnion } from "@/components/viz/lazy";
@@ -126,11 +127,10 @@ export default function Body() {
       <Slot id="ch-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Conditional chance.</strong> Learning that one event has happened leaves fewer
-          outcomes possible, and changes the chances of the others: the chance of <Tex>{"A"}</Tex> given{" "}
-          <Tex>{"B"}</Tex>. Events whose chances it leaves alone are independent.
-        </p>
+        <NextLesson id="prob-conditional">
+          Learning that one event has happened leaves fewer outcomes possible, and changes the chances of the others:
+          the chance of <Tex>{"A"}</Tex> given <Tex>{"B"}</Tex>. Events whose chances it leaves alone are independent.
+        </NextLesson>
         <p>
           <strong className="font-medium">Chance in a model.</strong> A language model, at every step, gives each token
           in its vocabulary a probability of coming next. Like the chances here, each is between 0 and 1, and over the

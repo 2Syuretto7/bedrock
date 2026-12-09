@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -172,15 +173,10 @@ FAILED test_average.py::test_half - assert 1 == 1.5
       <Slot id="pt-fix" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Errors and floats.</strong> Next, tests that check a function raises the right
-          error, with <Code>pytest.raises</Code>, and tests of floats, which <Code>==</Code> cannot judge, with{" "}
-          <Code>pytest.approx</Code>.
-        </p>
-        <p>
-          <strong className="font-medium">Counting in stages.</strong> Next in maths, counting the ways a choice can be
-          made in stages without listing them, the start of probability.
-        </p>
+        <NextLesson id="py-raises">
+          Tests that check a function raises the right error, with <Code>pytest.raises</Code>, and tests of floats,
+          which <Code>==</Code> cannot judge, with <Code>pytest.approx</Code>.
+        </NextLesson>
         <p>
           <strong className="font-medium">Tests at a lab.</strong> Every change to a training codebase runs its tests
           before it merges, thousands of them, on every commit. A test that would have caught a bug in a loss function

@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Tex, TexBlock } from "@/components/maths/tex";
@@ -229,10 +230,10 @@ export default function Body() {
       </p>
 
       <Next>
-        <p>
-          <strong className="font-medium">Text in Python.</strong> Next in Python: text, and how to print numbers
-          exactly as you want them.
-        </p>
+        <NextLesson id="num-division">
+          Every whole-number division leaves a quotient and a remainder. From that one fact come divisibility tests,
+          clock arithmetic and the reason Python&rsquo;s <Code>{"//"}</Code> rounds down.
+        </NextLesson>
         <p>
           <strong className="font-medium">Algebra.</strong> These laws are the rules of algebra, which you will use to
           rearrange every formula from here to the transformer.

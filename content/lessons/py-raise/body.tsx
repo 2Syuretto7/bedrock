@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -161,14 +162,9 @@ ValueError: age cannot be negative`}</CodeBlock>
       <Slot id="ra-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Data from files.</strong> Next in Python, reading a file of records into lists
-          of tuples, a field at a time, and dealing with the lines that are wrong.
-        </p>
-        <p>
-          <strong className="font-medium">Pythagoras&rsquo; theorem.</strong> Next in maths, the squares on the sides of
-          a right-angled triangle, and the distance between two points.
-        </p>
+        <NextLesson id="py-parsing">
+          Reading a file of records into lists of tuples, a field at a time, and dealing with the lines that are wrong.
+        </NextLesson>
         <p>
           <strong className="font-medium">Errors that say what is wrong.</strong> PyTorch checks the shapes of the
           tensors at the top of a function and raises an error naming both shapes when they do not fit, so a mistake in

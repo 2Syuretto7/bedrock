@@ -17,7 +17,7 @@ test.describe("home page", () => {
     await expect(main.getByRole("link")).toHaveCount(0);
 
     await main.getByRole("button", { name: "Learn" }).click();
-    await expect(page).toHaveURL(/\/lessons\/[a-z-]+(\?from=[a-z-]+)?$/);
+    await expect(page).toHaveURL(/\/lessons\/[a-z-]+$/);
     await expect(page.getByTestId("workbench")).toBeVisible();
   });
 

@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -133,13 +134,13 @@ print([p["name"] for p in people if p["age"] > 30])`}</CodeBlock>
       <Slot id="tp-write" />
 
       <Next>
+        <NextLesson id="ex-powers">
+          The maths module on exponents starts here: repeated multiplication written as a power, and the laws that make
+          powers easy to combine.
+        </NextLesson>
         <p>
-          <strong className="font-medium">Files and errors.</strong> Next in Python, reading lines from a file into
-          lists and tuples like these, and handling the errors that real files bring.
-        </p>
-        <p>
-          <strong className="font-medium">Solving with logarithms.</strong> Next in maths, equations with the unknown in
-          the index, and the natural base <Code>e</Code>.
+          <strong className="font-medium">Files and errors.</strong> After it, the next Python module reads lines from a
+          file into lists and tuples like these, and handles the errors that real files bring.
         </p>
         <p>
           <strong className="font-medium">Shapes of tensors.</strong> A batch of 32 colour images is nested four deep:

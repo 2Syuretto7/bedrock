@@ -9,6 +9,7 @@ import {
   Principle,
   Table,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
@@ -180,12 +181,12 @@ False`}</CodeBlock>
       </Check>
 
       <Next>
-        <p>
-          <strong className="font-medium">Conditionals and equivalence.</strong> &ldquo;If&rdquo; is the connective that
-          reasoning turns on, and the one most often misread. The next lesson compares <Tex>{"P \\to Q"}</Tex> with its
-          converse and its contrapositive, sorts out &ldquo;only if&rdquo;, &ldquo;necessary&rdquo; and
-          &ldquo;sufficient&rdquo;, and uses truth tables to show when two sentences say the same thing.
-        </p>
+        <NextLesson id="log-conditionals">
+          &ldquo;If&rdquo; is the connective that reasoning turns on, and the one most often misread. It compares{" "}
+          <Tex>{"P \\to Q"}</Tex> with its converse and its contrapositive, sorts out &ldquo;only if&rdquo;,
+          &ldquo;necessary&rdquo; and &ldquo;sufficient&rdquo;, and uses truth tables to show when two sentences say the
+          same thing.
+        </NextLesson>
         <p>
           <strong className="font-medium">Truth tables in silicon.</strong> A chip is built from gates that compute not,
           and and or on signals that are on or off. Each addition a GPU does while training a model is a truth table

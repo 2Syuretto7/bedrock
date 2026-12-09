@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -233,16 +234,10 @@ print(sorted(releases))`}</CodeBlock>
       <Slot id="cl-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Bézout and congruences.</strong> Next in maths, arithmetic on remainders made
-          exact: when two numbers count as equal modulo n, which is an equivalence relation, and when a number can be
-          divided by in that arithmetic.
-        </p>
-        <p>
-          <strong className="font-medium">Iterators and generators.</strong> Next in Python, the special methods behind
-          every <Code>for</Code> loop, <Code>__iter__</Code> and <Code>__next__</Code>, and generators, which write them
-          for you with <Code>yield</Code>.
-        </p>
+        <NextLesson id="py-generators">
+          The special methods behind every <Code>for</Code> loop, <Code>__iter__</Code> and <Code>__next__</Code>, and
+          generators, which write them for you with <Code>yield</Code>.
+        </NextLesson>
         <p>
           <strong className="font-medium">Models as objects.</strong> A PyTorch model is a class: its{" "}
           <Code>__init__</Code> makes its layers and keeps them as attributes, and calling the model runs its{" "}

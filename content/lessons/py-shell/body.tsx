@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -163,11 +164,10 @@ call home`}</CodeBlock>
       </TryIt>
 
       <Next>
-        <p>
-          <strong className="font-medium">Pipes and redirection.</strong> Every command reads text and prints text.
-          Sending what one prints into a file, or straight into the next command, builds a small program out of commands
-          on one line, which is the next lesson.
-        </p>
+        <NextLesson id="py-pipes">
+          Every command reads text and prints text. Sending what one prints into a file, or straight into the next
+          command, builds a small program out of commands on one line.
+        </NextLesson>
         <p>
           <strong className="font-medium">Programs with a command line.</strong> <Code>python3 report.py data.csv</Code>{" "}
           runs a Python file from the shell and gives it a file name to work on. How a program reads what it was given

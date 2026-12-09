@@ -1,4 +1,5 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -164,14 +165,10 @@ def test_within_a_percent():
       <Slot id="pr-write" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Many cases, one test.</strong> Next, <Code>@pytest.mark.parametrize</Code>,
-          which runs one test on a whole table of inputs, and how to choose the inputs a bug will get wrong.
-        </p>
-        <p>
-          <strong className="font-medium">Arrangements.</strong> Next in maths, how many orders a set of things can be
-          put in, and how many ways to pick some of them in order.
-        </p>
+        <NextLesson id="py-parametrize">
+          <Code>@pytest.mark.parametrize</Code>, which runs one test on a whole table of inputs, and how to choose the
+          inputs a bug will get wrong.
+        </NextLesson>
         <p>
           <strong className="font-medium">Tolerances in machine learning.</strong> A loss, a gradient or a model&rsquo;s
           output never comes out exactly the same on two machines, or on one GPU and another, so their tests compare

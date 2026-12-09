@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -222,11 +223,10 @@ export default function Body() {
       <Slot id="bi-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Sorting.</strong> Binary search needs a sorted list. Next in software: why the
-          simple ways of sorting take about <Tex>{"n^2"}</Tex> steps, and how merge sort, by halving, takes{" "}
-          <Tex>{"n \\log n"}</Tex>.
-        </p>
+        <NextLesson id="ds-sorting">
+          Binary search needs a sorted list. Why the simple ways of sorting take about <Tex>{"n^2"}</Tex> steps, and how
+          merge sort, by halving, takes <Tex>{"n \\log n"}</Tex>.
+        </NextLesson>
         <p>
           <strong className="font-medium">Heaps.</strong> A list kept as a tree only about <Tex>{"\\log_2 n"}</Tex>{" "}
           levels deep gives the smallest of a changing collection in <Tex>{"\\log n"}</Tex> steps, without keeping it

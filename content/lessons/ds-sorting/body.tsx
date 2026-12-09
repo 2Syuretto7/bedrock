@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
@@ -237,11 +238,10 @@ def merge_sort(xs):
       <Slot id="ms-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Heaps.</strong> Next in software: when items keep arriving and you only ever
-          want the smallest, sorting everything is wasted work. A heap keeps the smallest at the front in{" "}
-          <Tex>{"\\log n"}</Tex> steps per item, and gives a sort of its own.
-        </p>
+        <NextLesson id="ds-heaps">
+          When items keep arriving and you only ever want the smallest, sorting everything is wasted work. A heap keeps
+          the smallest at the front in <Tex>{"\\log n"}</Tex> steps per item, and gives a sort of its own.
+        </NextLesson>
         <p>
           <strong className="font-medium">Searching a graph.</strong> Breadth-first and depth-first search, which visit
           every vertex of a graph once, in time proportional to its size, as merging does.

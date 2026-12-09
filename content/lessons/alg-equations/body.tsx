@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
@@ -202,11 +203,10 @@ export default function Body() {
       <Slot id="fe-python" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Formulas and inequalities.</strong> A formula is an equation with several
-          letters, and the same moves rearrange it to give any one of them. An inequality is an equation&rsquo;s cousin,
-          with one twist when you multiply by a negative number.
-        </p>
+        <NextLesson id="alg-formulas">
+          A formula is an equation with several letters, and the same moves rearrange it to give any one of them. An
+          inequality is an equation&rsquo;s cousin, with one twist when you multiply by a negative number.
+        </NextLesson>
         <p>
           <strong className="font-medium">Simultaneous equations.</strong> Problems with two unknowns need two
           equations, solved together. The method builds directly on this one: turn the pair into a single linear
