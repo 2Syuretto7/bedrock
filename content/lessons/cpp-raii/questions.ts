@@ -308,13 +308,12 @@ def test_none():
         self.log = log
         self.name = name
 
-    def __enter__(self):
+    def __enter__(self) -> "Resource":
         self.log.append("open " + self.name)
         return self
 
-    def __exit__(self, kind, value, tb):
+    def __exit__(self, exc_type, exc, traceback):
         self.log.append("close " + self.name)
-        return False
 
 
 def use_all(log, names, fail):
@@ -327,7 +326,7 @@ def use_all(log, names, fail):
         use_all(log, names[1:], fail)
 `,
     hints: [
-      "__exit__ runs on every way out of a with block; returning False lets an exception carry on.",
+      "__exit__ runs on every way out of a with block; returning nothing, or False, lets an exception carry on.",
       "Open the first name with with, and inside it deal with the rest the same way.",
     ],
   }),

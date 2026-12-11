@@ -180,6 +180,7 @@ import { lesson as laTranspose } from "./la-transpose/lesson";
 import { lesson as laDeterminants } from "./la-determinants/lesson";
 import { lesson as cppBasics } from "./cpp-basics/lesson";
 import { lesson as cppRaii } from "./cpp-raii/lesson";
+import { lesson as cppMove } from "./cpp-move/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -357,6 +358,7 @@ const ALL: LessonSpec[] = [
   laDeterminants,
   cppBasics,
   cppRaii,
+  cppMove,
   meanOfAList,
 ];
 

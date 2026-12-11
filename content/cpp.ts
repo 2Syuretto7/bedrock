@@ -41,3 +41,15 @@ export const NOISY = [
   '    ~Noisy() { std::printf("drop %s\\n", name); }',
   "};",
 ];
+
+/** A class whose special members each print which one ran, for programs on copies and moves. */
+export const LOUD = [
+  "struct Loud {",
+  '    Loud() { std::printf("make\\n"); }',
+  '    Loud(const Loud&) { std::printf("copy\\n"); }',
+  '    Loud(Loud&&) noexcept { std::printf("move\\n"); }',
+  '    Loud& operator=(const Loud&) { std::printf("copy=\\n"); return *this; }',
+  '    Loud& operator=(Loud&&) noexcept { std::printf("move=\\n"); return *this; }',
+  "    ~Loud() {}",
+  "};",
+];

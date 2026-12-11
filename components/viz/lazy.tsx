@@ -200,3 +200,4 @@ export const WordCounter = dynamic(() => import("./word-counter").then((m) => m.
 export const WrapCircle = dynamic(() => import("./wrap-circle").then((m) => m.WrapCircle));
 export const VectorGrowth = dynamic(() => import("./vector-growth").then((m) => m.VectorGrowth));
 export const LifetimeStepper = dynamic(() => import("./lifetime-stepper").then((m) => m.LifetimeStepper));
+export const CopyOrMove = dynamic(() => import("./copy-or-move").then((m) => m.CopyOrMove));

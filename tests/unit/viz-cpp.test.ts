@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { seeded } from "@/engine/review/random";
 import { LIFETIME_PROGRAMS, printedAfter } from "@/lib/viz/lifetimes";
+import { MOVE_CASES, moveProgram } from "@/lib/viz/moves";
 import { allowed, EMPTY, run, VECTOR_OPS, type VectorOp } from "@/lib/viz/vector";
 import { GPP_TIMEOUT, hasGpp } from "./support/cpp";
 import { runShell } from "./support/shell";
@@ -93,6 +94,16 @@ describe.runIf(hasGpp)("the lifetimes visual", () => {
       for (const step of program.steps) expect(step.line).toBeLessThanOrEqual(program.lines.length);
       // The last step is main's closing brace.
       expect(program.steps.at(-1)!.line).toBe(program.lines.length);
+    });
+  }
+});
+
+describe.runIf(hasGpp)("the copy-or-move visual", () => {
+  for (const c of MOVE_CASES) {
+    it(`prints what g++'s build of "${c.label}" prints`, { timeout: GPP_TIMEOUT }, () => {
+      const { stdout, stderr, status } = gpp(moveProgram(c).join("\n"));
+      expect(status, stderr).toBe(0);
+      expect(stdout.trim().split("\n")).toEqual(c.prints);
     });
   }
 });

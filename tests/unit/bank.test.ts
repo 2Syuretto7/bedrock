@@ -643,17 +643,20 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
           const count = printed === "" ? 0 : printed.split("\n").length;
           expect(item.key.kind === "number" && item.key.value, `${id}\n${script}`).toBe(count);
         } else if (item.key.kind === "output")
-          expect(printed, `${id}\n${script}\n${stderr}`).toBe(normaliseOutput(item.key.expected));
+          expect(printed, `${id}\n${stderr.slice(-800)}\n${script}`).toBe(normaliseOutput(item.key.expected));
         else if (item.key.kind === "number")
-          expect(Number(printed), `${id}\n${script}\n${stderr}`).toBe(item.key.value);
-        else if (item.key.kind === "word") expect(printed, `${id}\n${script}\n${stderr}`).toBe(item.key.expected);
+          expect(Number(printed), `${id}\n${stderr.slice(-800)}\n${script}`).toBe(item.key.value);
+        else if (item.key.kind === "word")
+          expect(printed, `${id}\n${stderr.slice(-800)}\n${script}`).toBe(item.key.expected);
         else if (item.key.kind === "choice" && q.kind === "choice") {
           const option = between(q.options[item.key.correct]);
           expect(option, `${id}: the right option names its answer between backticks`).not.toBeNull();
-          expect(printed, `${id}\n${script}\n${stderr}`).toBe(normaliseOutput(option ?? ""));
+          expect(printed, `${id}\n${stderr.slice(-800)}\n${script}`).toBe(normaliseOutput(option ?? ""));
         } else throw new Error(`${id}: a shell session answers with what it prints`);
       } catch (e) {
-        wrong.push(e instanceof Error ? e.message.split("\n").slice(0, 12).join("\n") : String(e));
+        // The program's start, and what it gave against what it should give, at the message's end.
+        const lines = e instanceof Error ? e.message.split("\n") : [String(e)];
+        wrong.push([...lines.slice(0, 12), ...lines.slice(12).slice(-1)].join("\n"));
       }
     }
     expect(wrong.slice(0, 10).join("\n\n"), `${wrong.length} wrong`).toBe("");

@@ -30,7 +30,7 @@ export const lesson = defineLesson({
       type: "contrasts",
       from: "sys.heap",
       to: "cpp.smart-pointers",
-      note: "malloc and free leave it to you to free each block once; a unique_ptr frees its object exactly once, when it goes, and a shared_ptr when its last owner goes.",
+      note: "C's malloc and free leave it to you to free each block once; a unique_ptr frees its object exactly once, when it goes, and a shared_ptr when its last owner goes.",
     },
     {
       type: "applies",

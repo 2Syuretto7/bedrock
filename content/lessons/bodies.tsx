@@ -179,6 +179,7 @@ import LaTranspose from "./la-transpose/body";
 import LaDeterminants from "./la-determinants/body";
 import CppBasics from "./cpp-basics/body";
 import CppRaii from "./cpp-raii/body";
+import CppMove from "./cpp-move/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -357,4 +358,5 @@ export const BODIES: Record<string, ComponentType> = {
   "la-determinants": LaDeterminants,
   "cpp-basics": CppBasics,
   "cpp-raii": CppRaii,
+  "cpp-move": CppMove,
 };
