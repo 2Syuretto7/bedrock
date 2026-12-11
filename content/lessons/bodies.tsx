@@ -120,6 +120,7 @@ import SysBits from "./sys-bits/body";
 import SysBytes from "./sys-bytes/body";
 import SysC from "./sys-c/body";
 import SysMemory from "./sys-memory/body";
+import SysProcesses from "./sys-processes/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -239,4 +240,5 @@ export const BODIES: Record<string, ComponentType> = {
   "sys-bytes": SysBytes,
   "sys-c": SysC,
   "sys-memory": SysMemory,
+  "sys-processes": SysProcesses,
 };

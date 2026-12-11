@@ -97,6 +97,7 @@ export const PolygonFan = dynamic(() => import("./polygon-fan").then((m) => m.Po
 export const PowerLadder = dynamic(() => import("./power-ladder").then((m) => m.PowerLadder));
 export const PrimeSieve = dynamic(() => import("./prime-sieve").then((m) => m.PrimeSieve));
 export const PrintProbe = dynamic(() => import("./print-probe").then((m) => m.PrintProbe));
+export const ProcessTable = dynamic(() => import("./process-table").then((m) => m.ProcessTable));
 export const ProgramStepper = dynamic(() => import("./program-stepper").then((m) => m.ProgramStepper));
 export const ProofStepper = dynamic(() => import("./proof-stepper").then((m) => m.ProofStepper));
 export const PytestReport = dynamic(() => import("./pytest-report").then((m) => m.PytestReport));
