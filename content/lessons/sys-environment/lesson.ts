@@ -24,7 +24,7 @@ export const lesson = defineLesson({
       type: "applies",
       from: "sys.processes",
       to: "sys.environment",
-      note: "fork copies the environment with everything else, and exec keeps it, so a child starts with its parent's variables and nothing it changes travels back.",
+      note: "A fork copies the environment with everything else, and exec keeps it, so a child starts with its parent's variables and nothing it changes travels back.",
     },
     {
       type: "contrasts",
