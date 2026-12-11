@@ -312,7 +312,7 @@ SOFTWARE[2].lessons = [
   "sys-environment",
 ];
 SOFTWARE[2].summary =
-  "Integers as rows of bits, with the bitwise operators, masks, two's complement and overflow; bytes, UTF-8 and byte order; C with its types, arrays and pointers; the stack and the heap; and processes, signals, file descriptors and permissions on Linux.";
+  "Integers as rows of bits, with the bitwise operators and masks; fixed widths, two's complement and overflow; bytes, UTF-8, byte order and binary formats; C with its types, arrays, pointers and structs; the stack, the heap, memory bugs and sanitisers; compiling and linking; virtual memory; processes and signals; file descriptors, system calls and permissions; and the environment and the tools that watch processes.";
 
 export const TRACKS: Track[] = [
   {

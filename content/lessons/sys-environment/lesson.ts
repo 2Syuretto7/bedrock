@@ -36,7 +36,7 @@ export const lesson = defineLesson({
       type: "applies",
       from: "sys.address-space",
       to: "sys.process-tools",
-      note: "/proc/<pid>/maps lists a process's regions, and VmRSS in /proc/<pid>/status counts the pages of them in real memory.",
+      note: "The file /proc/<pid>/maps lists a process's regions, and VmRSS in /proc/<pid>/status counts the pages of them in real memory.",
     },
   ],
   tries: [
