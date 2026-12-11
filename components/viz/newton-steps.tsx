@@ -93,7 +93,7 @@ export function NewtonSteps() {
           </Reading>
         </Readout>
       </div>
-      <Steps step={step} count={STEPS} onStep={setStep} next="Next step" where={`Tangent at x${"₀₁₂₃₄₅₆"[step]}`} />
+      <Steps step={step} count={STEPS} onStep={setStep} next="Next step" />
       <div className="overflow-x-auto">
         <table className="w-full border-collapse font-mono text-small">
           <caption className="sr-only">Each guess and how far it is from the root</caption>

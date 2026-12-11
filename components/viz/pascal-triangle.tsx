@@ -37,6 +37,7 @@ export function PascalTriangle() {
   return (
     <div className="flex flex-col gap-4">
       <Slider
+        code
         label="n, the row"
         value={n}
         min={1}
@@ -46,7 +47,7 @@ export function PascalTriangle() {
           setK((was) => Math.min(was, v));
         }}
       />
-      <Slider label="k, the place in the row" value={col} min={0} max={n} onChange={setK} />
+      <Slider code label="k, the place in the row" value={col} min={0} max={n} onChange={setK} />
       <div className="overflow-x-auto">
         <table className="mx-auto border-collapse font-mono text-small">
           <caption className="sr-only">{`Pascal's triangle, rows 0 to ${n}`}</caption>

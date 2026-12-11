@@ -52,7 +52,7 @@ export function SubstitutionAreas() {
   return (
     <div className="flex flex-col gap-4">
       <Choice label="Integral" options={SUBSTITUTION_NAMES} value={name} onChange={setName} />
-      <Choice code label="Rectangles" options={AREA_COUNTS} value={n} onChange={setN} />
+      <Choice label="Rectangles" options={AREA_COUNTS} value={n} onChange={setN} />
       <div className="flex flex-wrap items-start gap-6">
         <Plane
           view={c.view}
@@ -68,8 +68,12 @@ export function SubstitutionAreas() {
         </Plane>
       </div>
       <Readout className="flex min-w-0 flex-wrap gap-x-6 gap-y-2">
-        <Reading label="In x">{fixed(inX, 6)}</Reading>
-        <Reading label="In u">{fixed(inU, 6)}</Reading>
+        <Reading code label="In x">
+          {fixed(inX, 6)}
+        </Reading>
+        <Reading code label="In u">
+          {fixed(inU, 6)}
+        </Reading>
         <Reading label="Integral">{`${c.exactText} = ${fixed(c.exact, 6)}`}</Reading>
       </Readout>
       <p aria-live="polite" className="text-small text-ink-secondary">

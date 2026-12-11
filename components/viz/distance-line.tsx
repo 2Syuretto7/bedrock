@@ -116,7 +116,10 @@ export function DistanceLine() {
       <Readout className="flex flex-col gap-1">
         <Reading label="Without bars">{plain}</Reading>
         <Reading label="Interval">{interval}</Reading>
-        <Reading label="This x">{`|${minus(x)} − ${a < 0 ? `(${minus(a)})` : a}| = ${d}, so x is ${holds(d, r, b) ? "in" : "not in"} the set`}</Reading>
+        <Reading
+          code
+          label="This x"
+        >{`|${minus(x)} − ${a < 0 ? `(${minus(a)})` : a}| = ${d}, so x is ${holds(d, r, b) ? "in" : "not in"} the set`}</Reading>
       </Readout>
       <p aria-live="polite" className="text-small text-ink-secondary">
         {`|${less(a)}| is the distance from x to ${minus(a)}. `}

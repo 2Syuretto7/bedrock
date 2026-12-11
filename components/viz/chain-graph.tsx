@@ -58,11 +58,20 @@ export function ChainGraph() {
           )}
         </Plane>
         <Readout className="flex min-w-0 flex-col gap-2">
-          <Reading label="Δu ÷ Δx">{fixed(r.du, 6)}</Reading>
-          <Reading label="Δy ÷ Δu">{fixed(r.dy, 6)}</Reading>
+          <Reading code label="Δu ÷ Δx">
+            {fixed(r.du, 6)}
+          </Reading>
+          <Reading code label="Δy ÷ Δu">
+            {fixed(r.dy, 6)}
+          </Reading>
           <Reading label="Product">{fixed(r.product, 6)}</Reading>
-          <Reading label="Δy ÷ Δx">{fixed(r.direct, 6)}</Reading>
-          <Reading label="g′(a) · f′(g(a))">{`${fixed(c.innerRate, 4)} × ${fixed(c.outerRate, 4)} = ${fixed(exact, 6)}`}</Reading>
+          <Reading code label="Δy ÷ Δx">
+            {fixed(r.direct, 6)}
+          </Reading>
+          <Reading
+            code
+            label="g′(a) · f′(g(a))"
+          >{`${fixed(c.innerRate, 4)} × ${fixed(c.outerRate, 4)} = ${fixed(exact, 6)}`}</Reading>
         </Readout>
       </div>
       <p aria-live="polite" className="text-small text-ink-secondary">

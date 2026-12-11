@@ -36,7 +36,7 @@ export function RiemannSums() {
     <div className="flex flex-col gap-4">
       <Choice label="Function" options={AREA_NAMES} value={name} onChange={setName} />
       <Choice label="Height from" options={AREA_RULES} value={rule} onChange={setRule} />
-      <Choice code label="Rectangles" options={AREA_COUNTS} value={n} onChange={setN} />
+      <Choice label="Rectangles" options={AREA_COUNTS} value={n} onChange={setN} />
       <div className="flex flex-wrap items-start gap-6">
         <Plane
           view={c.view}

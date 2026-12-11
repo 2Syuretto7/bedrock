@@ -24,7 +24,7 @@ export function EpsilonDelta() {
   return (
     <div className="flex flex-col gap-4">
       <Choice label="Limit" options={LIMIT_NAMES} value={name} onChange={setName} />
-      <Choice label="ε" options={EPSILONS} value={eps as (typeof EPSILONS)[number]} onChange={setEps} />
+      <Choice code label="ε" options={EPSILONS} value={eps as (typeof EPSILONS)[number]} onChange={setEps} />
       <div className="flex flex-wrap items-start gap-6">
         <Plane
           view={view}
@@ -75,8 +75,12 @@ export function EpsilonDelta() {
           <Reading label="Band">
             {c.limit === null ? "none" : `${fixed(c.limit - eps)} < f(x) < ${fixed(c.limit + eps)}`}
           </Reading>
-          <Reading label="Largest δ">{delta === null ? "none works" : fixed(delta, 4)}</Reading>
-          <Reading label={`f(${c.a})`}>{value === null ? "not defined" : fixed(value)}</Reading>
+          <Reading code label="Largest δ">
+            {delta === null ? "none works" : fixed(delta, 4)}
+          </Reading>
+          <Reading code label={`f(${c.a})`}>
+            {value === null ? "not defined" : fixed(value)}
+          </Reading>
         </Readout>
       </div>
       <p aria-live="polite" className="text-small text-ink-secondary">

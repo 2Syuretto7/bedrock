@@ -72,11 +72,19 @@ export function ProductRuleArea() {
           ) : null}
         </svg>
         <Readout className="flex min-w-0 flex-col gap-2">
-          <Reading label="Δ(fg) ÷ h">{fixed(p.change / h, 6)}</Reading>
-          <Reading label="f·Δg ÷ h">{fixed(p.fdg / h, 6)}</Reading>
-          <Reading label="g·Δf ÷ h">{fixed(p.gdf / h, 6)}</Reading>
-          <Reading label="Δf·Δg ÷ h">{fixed(p.corner / h, 6)}</Reading>
-          <Reading label="(fg)′">{`${c.exactText} = ${fixed(c.exact, 6)}`}</Reading>
+          <Reading code label="Δ(fg) ÷ h">
+            {fixed(p.change / h, 6)}
+          </Reading>
+          <Reading code label="f·Δg ÷ h">
+            {fixed(p.fdg / h, 6)}
+          </Reading>
+          <Reading code label="g·Δf ÷ h">
+            {fixed(p.gdf / h, 6)}
+          </Reading>
+          <Reading code label="Δf·Δg ÷ h">
+            {fixed(p.corner / h, 6)}
+          </Reading>
+          <Reading code label="(fg)′">{`${c.exactText} = ${fixed(c.exact, 6)}`}</Reading>
         </Readout>
       </div>
       <p aria-live="polite" className="text-small text-ink-secondary">
