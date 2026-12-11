@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { appendProgram, appendSteps, appendTotals, GROWTH_RULES, MOST_APPENDS } from "@/lib/viz/amortised";
 import { PIVOT_RULES, QUICK_INPUT_NAMES, QUICK_INPUTS, quickFrames, quickProgram } from "@/lib/viz/quicksort";
+import { dominant, RECURRENCES, recurrenceProgram, treeLevels, treeTotal } from "@/lib/viz/recurrences";
 import { hasPython, runPython } from "./support/python";
 
 /**
  * The newer visuals of Data structures and algorithms against real Python:
- * an array that grows as it is appended to, and every partition quicksort
- * makes.
+ * an array that grows as it is appended to, every partition quicksort
+ * makes, and a recurrence's tree of calls, level by level.
  */
 
 describe.runIf(hasPython)("the appends visual", () => {
@@ -92,5 +93,49 @@ describe.runIf(hasPython)("the partition visual", () => {
     expect(sorted[sorted.length - 1].comparisons).toBe(36);
     const middle = quickFrames(QUICK_INPUTS["Already sorted"], "Middle item");
     expect(middle[middle.length - 1].comparisons).toBeLessThan(20);
+  });
+});
+
+describe.runIf(hasPython)("the recursion-tree visual", () => {
+  const cases = RECURRENCES.flatMap((r) => [1, 3, 6, 10].map((k) => ({ r, k })));
+
+  it("adds its levels up to what the program it shows prints", () => {
+    const results = runPython(cases.map(({ r, k }) => ({ code: recurrenceProgram(r, k).join("\n") + "\n" })));
+    cases.forEach(({ r, k }, i) => {
+      expect(results[i].printed, `${r.text} at n = ${r.b ** k}`).toBe(`${treeTotal(r, k)}\n`);
+    });
+  });
+
+  it("counts the calls and the work on each level as Python's tree of calls does", () => {
+    const code = `
+def levels(a, b, d, n):
+    out = {}
+    def walk(m, depth):
+        calls, work = out.get(depth, (0, 0))
+        out[depth] = (calls + 1, work + (1 if m == 1 else m ** d))
+        if m > 1:
+            for _ in range(a):
+                walk(m // b, depth + 1)
+    walk(n, 0)
+    return [list(out[i]) for i in range(len(out))]
+`;
+    const small = cases.filter(({ r, k }) => r.a ** k <= 5000);
+    const results = runPython(
+      small.map(({ r, k }) => ({ code, value: `levels(${r.a}, ${r.b}, ${r.d}, ${r.b ** k})` })),
+    );
+    small.forEach(({ r, k }, i) => {
+      const ours = treeLevels(r, k).map((l) => [l.calls, l.total]);
+      expect(results[i].value, `${r.text} at n = ${r.b ** k}`).toEqual({ ok: true, json: ours });
+    });
+  });
+
+  it("names the end of the tree that the levels' totals say carries the work", () => {
+    for (const r of RECURRENCES) {
+      const [top, next] = treeLevels(r, 8).map((l) => l.total);
+      const shape = dominant(r);
+      if (shape === "top") expect(next, r.text).toBeLessThan(top);
+      else if (shape === "even") expect(next, r.text).toBe(top);
+      else expect(next, r.text).toBeGreaterThan(top);
+    }
   });
 });

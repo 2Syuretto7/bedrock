@@ -176,8 +176,8 @@ export default function Body() {
         </p>
         <Answer>
           <p>
-            Here <Tex>{"d = \\frac{1}{2}"}</Tex> and <Tex>{"b^d = 4^{1/2} = 2 = a"}</Tex>, so every level does the same
-            work and <Tex>{"T(n) = \\Theta(\\sqrt{n} \\log n)"}</Tex>.
+            Here <Tex>{"d = \\frac{1}{2}"}</Tex> and <Tex>{"b^d = 4^{1/2} = 2 = a"}</Tex>: the middle case, with no
+            level outweighing the others, so <Tex>{"T(n) = \\Theta(\\sqrt{n} \\log n)"}</Tex>.
           </p>
         </Answer>
       </Check>

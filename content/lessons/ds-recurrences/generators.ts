@@ -34,8 +34,8 @@ const pythonT = (a: number, b: number, d: number, n: number) =>
 /** The multiplications the lesson's power(x, n) makes: a squaring for each binary digit of n, and one more for each 1. */
 const powerMultiplications = (n: number) => n.toString(2).length + [...n.toString(2)].filter((c) => c === "1").length;
 
-/** The recurrence the lesson's Check asks about, which no generated question may ask about too. */
-const isCheck = (a: number, b: number, d: number) => a === 2 && b === 2 && d === 0;
+/** The recurrences the lesson's Try its ask about, which no generated question may ask about too. */
+const isCheck = (a: number, b: number, d: number) => (a === 2 && b === 2 && d === 0) || (a === 5 && b === 3 && d === 1);
 
 /** A recurrence of the shape aT(n/b) + n^d with a whole-number answer from the master theorem, and that answer. */
 function masterCase(rng: Rng): { a: number; b: number; d: number; p: number; log: boolean } {
@@ -230,7 +230,7 @@ const templates: Generator[] = [
         const bd = b ** d;
         const leaves = rng.int(0, 1) === 0;
         const a = leaves ? rng.int(bd + 1, bd + 9) : bd > 1 ? rng.int(1, bd - 1) : 0;
-        if (a === 0 || (a === 7 && b === 2 && d === 2)) continue;
+        if (a === 0 || isCheck(a, b, d) || (a === 7 && b === 2 && d === 2)) continue;
         const factor = leaves ? a : bd;
         const item = number(
           `For large $n$, by about what factor does the running time $${recurrence(a, b, d)}$ grow when $n$ is multiplied by ${b}?`,

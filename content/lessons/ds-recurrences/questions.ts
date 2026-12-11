@@ -90,7 +90,7 @@ export const questions = [
     check: "4 ** 3 * (1024 // 2 ** 3)",
   }),
   written({
-    id: "rt-three",
+    id: "rt-thirds",
     concept: "ds.recursion-trees",
     mode: "reasoning",
     difficulty: 0.5,
