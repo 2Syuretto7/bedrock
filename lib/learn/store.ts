@@ -14,7 +14,7 @@
  * question takes the place of one whose solution was shown, and moves
  * nothing, since the learner has just seen how it goes.
  */
-import { and, asc, count, desc, eq, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, lt, lte, or, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import {
   capstoneSubmissions,
@@ -31,7 +31,7 @@ import {
 } from "@/db/schema";
 import type * as schema from "@/db/schema";
 import { checkAnswer, checkFitch, type Answer, type CheckResult } from "@/engine/assess/answers";
-import type { Decision, LearnerSnapshot, LessonState } from "@/engine/learn/engine";
+import type { Decision, LearnerSnapshot, Learnt, LessonState } from "@/engine/learn/engine";
 import {
   isCode,
   isFitch,
@@ -46,6 +46,7 @@ import {
   type QuickItem,
 } from "@/engine/learn/items";
 import { isStoredGrading, type Grade, type StoredGrading } from "@/lib/assess/grade";
+import { CAPSTONES } from "@/content/capstones";
 import { standingsOf } from "@/lib/capstone/state";
 import {
   applyAttempt,
@@ -148,28 +149,61 @@ export async function saveTimeZone(db: AppDb, timeZone: unknown) {
     .where(and(eq(users.id, 1), sql`${users.settings}->>'timeZone' is distinct from ${timeZone}`));
 }
 
+/**
+ * What has been learnt in lessons: the ideas a lesson's own questions asked
+ * about, in a set that was finished, and those past Practice; and the
+ * lessons with a finished set of their own. A finished lesson that teaches
+ * an idea outside these has gained it since, and opens again for it alone
+ * (engine/learn/engine.ts `newIdeasIn`).
+ */
+export async function loadLearnt(db: AppDb, progress?: Map<string, ConceptProgress>): Promise<Learnt> {
+  const [sets, known] = await Promise.all([
+    db
+      .select({ lessonId: practiceSets.lessonId, conceptIds: practiceSets.conceptIds })
+      .from(practiceSets)
+      .where(and(eq(practiceSets.context, "lesson"), isNotNull(practiceSets.completedAt))),
+    progress ? Promise.resolve(progress) : loadProgress(db),
+  ]);
+  const ideas = new Set(sets.flatMap((r) => r.conceptIds));
+  for (const [id, p] of known) if (p.masteredAt) ideas.add(id);
+  return { ideas, lessons: new Set(sets.map((r) => r.lessonId)) };
+}
+
 export async function loadSnapshot(db: AppDb, now = new Date()): Promise<LearnerSnapshot> {
-  const [progress, lessonRows, open, capstoneRows] = await Promise.all([
-    loadProgress(db),
+  const progress = await loadProgress(db);
+  const [lessonRows, open, ownSets, capstoneRows, learnt] = await Promise.all([
     db.select().from(lessonProgress),
-    // Only an unfinished lesson's own set: one left open on a finished lesson, by Practise
+    // A lesson's own sets left open: one on an unfinished lesson, or one on the ideas a finished
+    // lesson has gained since. One left open on a finished lesson with nothing new, by Practise
     // again or with a question still to finish, is the learner's to return to if they wish.
     db
-      .select({ set: practiceSets })
+      .select({ set: practiceSets, status: lessonProgress.status })
       .from(practiceSets)
       .innerJoin(lessonProgress, eq(lessonProgress.lessonId, practiceSets.lessonId))
-      .where(
-        and(isNull(practiceSets.completedAt), eq(practiceSets.context, "lesson"), eq(lessonProgress.status, "started")),
-      )
-      .orderBy(desc(practiceSets.createdAt), desc(practiceSets.id))
-      .limit(1),
+      .where(and(isNull(practiceSets.completedAt), eq(practiceSets.context, "lesson")))
+      .orderBy(desc(practiceSets.createdAt), desc(practiceSets.id)),
+    // When each lesson's own questions last finished: a finished lesson that gained ideas learns them later.
+    db
+      .select({
+        lessonId: practiceSets.lessonId,
+        at: sql<Date>`max(${practiceSets.completedAt})`.mapWith(practiceSets.completedAt),
+      })
+      .from(practiceSets)
+      .where(and(eq(practiceSets.context, "lesson"), isNotNull(practiceSets.completedAt)))
+      .groupBy(practiceSets.lessonId),
     db.select().from(capstoneSubmissions),
+    loadLearnt(db, progress),
   ]);
 
+  const lastOwn = new Map(ownSets.map((r) => [r.lessonId, r.at]));
   const lessons = new Map<string, LessonState>(
-    lessonRows.map((r) => [r.lessonId, { status: r.status, startedAt: r.startedAt, completedAt: r.completedAt }]),
+    lessonRows.map((r) => {
+      const own = lastOwn.get(r.lessonId);
+      const completedAt = r.status === "completed" && r.completedAt && own && own > r.completedAt ? own : r.completedAt;
+      return [r.lessonId, { status: r.status, startedAt: r.startedAt, completedAt }];
+    }),
   );
-  const openRow = open[0]?.set;
+  const openRow = open.find((r) => r.status === "started" || r.set.conceptIds.some((c) => !learnt.ideas.has(c)))?.set;
   return {
     now,
     progress,
@@ -177,7 +211,8 @@ export async function loadSnapshot(db: AppDb, now = new Date()): Promise<Learner
     openSet: openRow
       ? { id: String(openRow.id), context: openRow.context, lessonId: openRow.lessonId, conceptIds: openRow.conceptIds }
       : null,
-    capstones: standingsOf(capstoneRows, now),
+    capstones: standingsOf(capstoneRows, now, CAPSTONES),
+    learnt,
   };
 }
 
@@ -203,6 +238,14 @@ export async function recordDecision(db: AppDb, d: Decision, now = new Date()) {
 
 export async function startLesson(db: AppDb, lessonId: string, now = new Date()) {
   await db.insert(lessonProgress).values({ lessonId, status: "started", startedAt: now }).onConflictDoNothing();
+}
+
+async function lessonStatusIn(tx: Tx, lessonId: string): Promise<"started" | "completed" | null> {
+  const [row] = await tx
+    .select({ status: lessonProgress.status })
+    .from(lessonProgress)
+    .where(eq(lessonProgress.lessonId, lessonId));
+  return row?.status ?? null;
 }
 
 export async function lessonStatus(db: AppDb, lessonId: string): Promise<"started" | "completed" | null> {
@@ -1460,7 +1503,9 @@ async function settle(tx: Tx, setId: number, now: Date): Promise<boolean> {
     .set({ status: "completed", completedAt: now })
     .where(and(eq(lessonProgress.lessonId, set.lessonId), eq(lessonProgress.status, "started")))
     .returning({ lessonId: lessonProgress.lessonId });
-  if (completed.length > 0) await reviewMemories(tx, set, instances, first, now);
+  // The set on the ideas a finished lesson has gained finishes them; the lesson stays complete from when it was.
+  if (completed.length > 0 || (await lessonStatusIn(tx, set.lessonId)) === "completed")
+    await reviewMemories(tx, set, instances, first, now);
   await masterCleanIdeas(tx, set, instances, first, now);
   return true;
 }
@@ -1478,6 +1523,9 @@ async function settle(tx: Tx, setId: number, now: Date): Promise<boolean> {
  *   solution shows, as a wrong recall answer's now does at once.
  * - A lesson completed before a lesson answered right first time mastered its
  *   ideas masters them now, as of when it was done.
+ *
+ * A finished lesson that has gained ideas since stays complete for the ideas
+ * it had: the set on its new ones is worked on as any lesson's own.
  */
 export async function settleLessons(db: AppDb, now = new Date(), lessonId?: string) {
   const forLesson = lessonId === undefined ? undefined : eq(practiceSets.lessonId, lessonId);
@@ -1486,6 +1534,7 @@ export async function settleLessons(db: AppDb, now = new Date(), lessonId?: stri
       id: practiceSets.id,
       lessonId: practiceSets.lessonId,
       conceptIds: practiceSets.conceptIds,
+      createdAt: practiceSets.createdAt,
       setCompletedAt: practiceSets.completedAt,
       status: lessonProgress.status,
       completedAt: lessonProgress.completedAt,
@@ -1510,6 +1559,8 @@ export async function settleLessons(db: AppDb, now = new Date(), lessonId?: stri
       and(
         eq(practiceSets.context, "lesson"),
         eq(lessonProgress.status, "completed"),
+        // Not a set begun after the lesson was finished: the one on the ideas it has gained since.
+        or(isNull(lessonProgress.completedAt), lte(practiceSets.createdAt, lessonProgress.completedAt)),
         isNull(itemInstances.solvedAt),
         isNull(itemInstances.revealedAt),
         isNull(itemInstances.voidedAt),
@@ -1528,6 +1579,8 @@ export async function settleLessons(db: AppDb, now = new Date(), lessonId?: stri
       if (set.setCompletedAt === null) await db.transaction((tx) => settle(tx, set.id, now));
       continue;
     }
+    // The set on the ideas a finished lesson has gained, begun after it was finished and still being worked on.
+    if (set.setCompletedAt === null && set.completedAt && set.createdAt > set.completedAt) continue;
     if (unfinished.has(set.id)) {
       await db.transaction(async (tx) => {
         const [row] = await tx

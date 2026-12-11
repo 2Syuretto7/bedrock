@@ -69,10 +69,27 @@ async function Work({ capstone }: { capstone: CapstoneSpec }) {
   const locked = state.status === "new" && !(await mayBegin(store, capstone, progress));
   const writing = state.status === "new" || state.status === "writing";
 
+  // Passed before its module was written again with more in it: open again for what it has gained.
+  const again = state.passedBefore ? (
+    <p className="max-w-measure text-body text-ink-secondary" data-testid="capstone-again">
+      You passed this {capstone.kind === "mini" ? "mini-capstone" : "capstone"} on{" "}
+      {new Intl.DateTimeFormat("en-IN", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: settings.timeZone ?? DEFAULT_TIME_ZONE,
+      }).format(state.passedBefore.at)}
+      , and that pass stays in your portfolio. Its module has been written again since, with more in it:{" "}
+      {conceptTitles(state.passedBefore.gained)}. Pass it again to master{" "}
+      {state.passedBefore.gained.length === 1 ? "that idea" : "those ideas"}.
+    </p>
+  ) : null;
+
   if (locked) {
     return (
       <section className="space-y-4 border-t border-hairline pt-8" data-testid="capstone-locked">
         <h2 className="text-section-title">Not open yet</h2>
+        {again}
         <p className="max-w-measure text-body text-ink-secondary">
           Still to practise: {conceptTitles(notYet)}. Learn will bring you here when it opens.
         </p>
@@ -136,19 +153,22 @@ async function Work({ capstone }: { capstone: CapstoneSpec }) {
   );
 
   return (
-    <CapstoneWork
-      key={`${state.status}:${state.current?.draft ?? 0}`}
-      capstoneId={capstone.id}
-      parts={parts}
-      status={state.status}
-      answers={answers}
-      submissionsLeft={state.submissionsLeft}
-      submittedThisRound={state.submittedThisRound}
-      restUntil={restUntil}
-      error={state.current?.feedback.error ?? null}
-      result={result}
-      tutor={writing && tutorAvailable()}
-    />
+    <>
+      {again ? <div className="mb-10">{again}</div> : null}
+      <CapstoneWork
+        key={`${state.status}:${state.current?.draft ?? 0}`}
+        capstoneId={capstone.id}
+        parts={parts}
+        status={state.status}
+        answers={answers}
+        submissionsLeft={state.submissionsLeft}
+        submittedThisRound={state.submittedThisRound}
+        restUntil={restUntil}
+        error={state.current?.feedback.error ?? null}
+        result={result}
+        tutor={writing && tutorAvailable()}
+      />
+    </>
   );
 }
 

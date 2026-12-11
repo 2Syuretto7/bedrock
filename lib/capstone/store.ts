@@ -9,6 +9,7 @@
  * few days, and then a fresh round may begin (./state.ts).
  */
 import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { CAPSTONES } from "@/content/capstones";
 import { capstoneSubmissions } from "@/db/schema";
 import { NotAllowed, NotFound, type AppDb } from "@/lib/learn/store";
 import { PART_LIMIT, type PartGrade } from "./grade";
@@ -32,12 +33,17 @@ async function rowsFor(db: AppDb, capstoneId: string): Promise<Submission[]> {
 }
 
 export async function capstoneState(db: AppDb, capstoneId: string, now = new Date()): Promise<CapstoneState> {
-  return stateOf(await rowsFor(db, capstoneId), now);
+  return stateOf(
+    await rowsFor(db, capstoneId),
+    now,
+    CAPSTONES.find((c) => c.id === capstoneId),
+  );
 }
 
 /**
  * Saves the answers as they are written. Starts the first draft when there
- * is none; otherwise only an open draft can change.
+ * is none, or the first after a pass when the capstone has gained ideas
+ * since; otherwise only an open draft can change.
  */
 export async function saveDraft(
   db: AppDb,
@@ -49,7 +55,7 @@ export async function saveDraft(
   if (state.status === "new") {
     const [row] = await db
       .insert(capstoneSubmissions)
-      .values({ capstoneId, draft: 1, answers, status: "draft", createdAt: now, updatedAt: now })
+      .values({ capstoneId, draft: state.lastDraft + 1, answers, status: "draft", createdAt: now, updatedAt: now })
       .onConflictDoNothing()
       .returning();
     if (row) return toSubmission(row);
@@ -162,7 +168,7 @@ export async function recordGradingError(db: AppDb, id: string, message: string)
 export async function recordVerdict(
   db: AppDb,
   id: string,
-  verdict: { passed: boolean; score: number; graderVersion: string },
+  verdict: { passed: boolean; score: number; graderVersion: string; closes?: string[] },
   now = new Date(),
 ): Promise<boolean> {
   const rows = await db
