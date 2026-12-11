@@ -183,6 +183,7 @@ import { lesson as cppRaii } from "./cpp-raii/lesson";
 import { lesson as cppMove } from "./cpp-move/lesson";
 import { lesson as cppTemplates } from "./cpp-templates/lesson";
 import { lesson as cppLayout } from "./cpp-layout/lesson";
+import { lesson as cppOptimiser } from "./cpp-optimiser/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -363,6 +364,7 @@ const ALL: LessonSpec[] = [
   cppMove,
   cppTemplates,
   cppLayout,
+  cppOptimiser,
   meanOfAList,
 ];
 

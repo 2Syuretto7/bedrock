@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { seeded } from "@/engine/review/random";
 import { LIFETIME_PROGRAMS, printedAfter } from "@/lib/viz/lifetimes";
+import { ASM, ASM_FLAGS, FUNCTIONS, LEVELS, packed, SOURCE } from "@/lib/viz/asm";
 import { COUNT, draw, LAYOUTS, LINE, STRUCTS } from "@/lib/viz/layout";
 import { MOVE_CASES, moveProgram } from "@/lib/viz/moves";
 import { build, TEMPLATE_CALLS, TEMPLATE_LINES } from "@/lib/viz/templates";
@@ -213,4 +214,34 @@ describe.runIf(hasGpp)("the cache lines visual", () => {
       );
     }
   }
+});
+
+describe.runIf(hasGpp)("the assembly visual", () => {
+  for (const fn of FUNCTIONS) {
+    it(`shows g++'s own assembly of ${fn} at every level`, { timeout: GPP_TIMEOUT }, () => {
+      const script = LEVELS.map((level) =>
+        [
+          "cat > one.cpp <<'BEDROCK_CPP_END'",
+          SOURCE[fn],
+          "BEDROCK_CPP_END",
+          // Directives and the function's begin and end labels left out, names demangled, tabs made spaces.
+          `g++ ${level} ${ASM_FLAGS} -o - one.cpp | grep -vE '^\\s+\\.|^\\.LF[BE][0-9]+:|^\\s*$' | c++filt | sed -E 's/^\\t/    /; s/\\t/ /g'`,
+          "echo BEDROCK_LEVEL_END",
+        ].join("\n"),
+      ).join("\n");
+      const { stdout, stderr, status } = runShell(script);
+      expect(status, stderr).toBe(0);
+      const listings = stdout.split("BEDROCK_LEVEL_END\n").slice(0, LEVELS.length);
+      for (const [i, level] of LEVELS.entries())
+        expect(listings[i].trimEnd().split("\n"), `${fn} ${level}`).toEqual(ASM[fn][level]);
+    });
+  }
+
+  it("says what the lesson says of each: the int sum and fast-math's float sum are vectorised at -O3, the plain float sum never", () => {
+    expect(packed(ASM.sum["-O2"])).toEqual([]);
+    expect(packed(ASM.sum["-O3"])).toContain("paddd");
+    expect(packed(ASM.total["-O3"])).toEqual([]);
+    expect(packed(ASM.total["-O3 -ffast-math"])).toContain("addps");
+    expect(ASM.square["-O1"].map((l) => l.trim())).toEqual(["square(int):", "imul edi, edi", "mov eax, edi", "ret"]);
+  });
 });

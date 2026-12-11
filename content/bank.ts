@@ -365,6 +365,8 @@ import { questions as cppTemplatesQuestions } from "./lessons/cpp-templates/ques
 import { generators as cppTemplatesGenerators } from "./lessons/cpp-templates/generators";
 import { questions as cppLayoutQuestions } from "./lessons/cpp-layout/questions";
 import { generators as cppLayoutGenerators } from "./lessons/cpp-layout/generators";
+import { questions as cppOptimiserQuestions } from "./lessons/cpp-optimiser/questions";
+import { generators as cppOptimiserGenerators } from "./lessons/cpp-optimiser/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -547,6 +549,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "cpp-move": [...cppMoveQuestions, ...cppMoveGenerators],
   "cpp-templates": [...cppTemplatesQuestions, ...cppTemplatesGenerators],
   "cpp-layout": [...cppLayoutQuestions, ...cppLayoutGenerators],
+  "cpp-optimiser": [...cppOptimiserQuestions, ...cppOptimiserGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

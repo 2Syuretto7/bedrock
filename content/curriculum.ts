@@ -337,7 +337,7 @@ SOFTWARE[2].lessons = [
 SOFTWARE[2].summary =
   "Integers as rows of bits, with the bitwise operators and masks; fixed widths, two's complement and overflow; bytes, UTF-8, byte order and binary formats; C with its types, arrays, pointers and structs; the stack, the heap, memory bugs and sanitisers; compiling and linking; virtual memory; processes and signals; file descriptors, system calls and permissions; and the environment and the tools that watch processes.";
 SOFTWARE[3].status = "published";
-SOFTWARE[3].lessons = ["cpp-basics", "cpp-raii", "cpp-move", "cpp-templates", "cpp-layout"];
+SOFTWARE[3].lessons = ["cpp-basics", "cpp-raii", "cpp-move", "cpp-templates", "cpp-layout", "cpp-optimiser"];
 SOFTWARE[3].summary =
   "C++ from C, with references, const, namespaces, std::string and std::vector; constructors, destructors, RAII and smart pointers; copies, moves and the rule of five; templates, containers, iterators and algorithms; contiguous memory, cache lines, and arrays of structs against structs of arrays; optimisation levels, inlining, reading the assembly and vectorisation; undefined behaviour and the sanitiser and warnings that catch it; calling C and C++ from Python with ctypes, pybind11 and NumPy's buffers; and builds with CMake, debug and release, and link-time optimisation.";
 
