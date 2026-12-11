@@ -12,19 +12,18 @@ import {
 } from "@/components/lesson/blocks";
 import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code } from "@/components/lesson/code-block";
-import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { MatrixMap } from "@/components/viz/lazy";
 
-/** Linear algebra I, lesson 2: matrices and their products. */
+/** Linear algebra I, lesson 3: a matrix times a vector, and matrices as linear maps. */
 export default function Body() {
   return (
     <>
       <p>
         A layer of a neural network takes a vector of numbers and gives back another, and almost all of the work in
-        between is one operation: a matrix times a vector. This lesson is about that operation, read two ways, and about
-        multiplying matrices together, which is what a network does when it runs one layer after another.
+        between is one operation: a matrix times a vector. This lesson reads that operation two ways, by rows and by
+        columns, and then sees what kind of map it is, and why every map of that kind is a matrix.
       </p>
 
       <h2 className="text-h4">A matrix acting on a vector</h2>
@@ -49,7 +48,7 @@ export default function Body() {
         </TexBlock>
         <p>
           Vectors are written as columns when a matrix acts on them. The product makes sense only when <Tex>{"x"}</Tex>{" "}
-          has as many entries as <Tex>{"A"}</Tex> has columns.
+          has as many entries as <Tex>{"A"}</Tex> has columns, and it takes <Tex>{"mn"}</Tex> multiplications.
         </p>
       </Definition>
       <Principle name="A combination of the columns">
@@ -57,10 +56,61 @@ export default function Body() {
           The same product, read down the columns: <Tex>{"Ax = x_1 a_1 + x_2 a_2 + \\cdots + x_n a_n"}</Tex>, where{" "}
           <Tex>{"a_j"}</Tex> is column <Tex>{"j"}</Tex> of <Tex>{"A"}</Tex>. Above, that is{" "}
           <Tex>{"2(1, 3) + 1(2, -1) + 1(0, 4) = (4, 9)"}</Tex>. So the vectors <Tex>{"Ax"}</Tex> can reach are exactly
-          the linear combinations of the columns, and putting in <Tex>{"x = (1, 0, \\dots, 0)"}</Tex> picks out the
-          first column: each column is where its own unit vector lands.
+          the linear combinations of the columns, and putting in the unit vector <Tex>{"e_j"}</Tex>, with 1 in place{" "}
+          <Tex>{"j"}</Tex> and 0 elsewhere, picks out column <Tex>{"j"}</Tex>: <Tex>{"Ae_j = a_j"}</Tex>.
         </p>
       </Principle>
+      <Example name="Rows or columns">
+        <p>
+          A program that loops over rows works out each entry as one dot product; one that loops over columns adds up
+          scaled columns. They do the same multiplications in a different order, and numerical libraries choose
+          whichever walks through memory the faster way.
+        </p>
+      </Example>
+      <Check>
+        <p>
+          <Tex>{"A"}</Tex> has three columns, <Tex>{"a_1"}</Tex>, <Tex>{"a_2"}</Tex> and <Tex>{"a_3"}</Tex>. Which{" "}
+          <Tex>{"x"}</Tex> makes <Tex>{"Ax = a_3 - 2a_1"}</Tex>, whatever the columns are?
+        </p>
+        <Answer>
+          <p>
+            <Tex>{"x = (-2, 0, 1)"}</Tex>, since <Tex>{"Ax"}</Tex> is <Tex>{"x_1a_1 + x_2a_2 + x_3a_3"}</Tex>: the
+            entries of <Tex>{"x"}</Tex> are the numbers in the combination of the columns.
+          </p>
+        </Answer>
+      </Check>
+      <Slot id="mx-act" />
+
+      <h2 className="text-h4">Linear maps</h2>
+      <Definition term="Linear map">
+        <p>
+          A map <Tex>{"T"}</Tex> from <Tex>{"\\mathbb{R}^n"}</Tex> to <Tex>{"\\mathbb{R}^m"}</Tex> is <em>linear</em>{" "}
+          when it keeps sums and multiples: <Tex>{"T(u + v) = T(u) + T(v)"}</Tex> and <Tex>{"T(cu) = cT(u)"}</Tex> for
+          all vectors <Tex>{"u"}</Tex> and <Tex>{"v"}</Tex> and numbers <Tex>{"c"}</Tex>. Together they say{" "}
+          <Tex>{"T(au + bv) = aT(u) + bT(v)"}</Tex>: a linear map sends combinations to the same combinations. Putting
+          in <Tex>{"c = 0"}</Tex> shows that <Tex>{"T(0) = 0"}</Tex>.
+        </p>
+      </Definition>
+      <Theorem name="Matrices and linear maps are the same thing">
+        <p>
+          Every matrix gives a linear map, <Tex>{"x \\mapsto Ax"}</Tex>. And every linear map <Tex>{"T"}</Tex> from{" "}
+          <Tex>{"\\mathbb{R}^n"}</Tex> to <Tex>{"\\mathbb{R}^m"}</Tex> is <Tex>{"x \\mapsto Ax"}</Tex> for exactly one
+          matrix: the one whose column <Tex>{"j"}</Tex> is <Tex>{"T(e_j)"}</Tex>.
+        </p>
+      </Theorem>
+      <Proof>
+        <p>
+          Each entry of <Tex>{"A(au + bv)"}</Tex> is a row of <Tex>{"A"}</Tex> dotted with <Tex>{"au + bv"}</Tex>, which
+          the rules of the dot product make <Tex>{"a"}</Tex> times that row dotted with <Tex>{"u"}</Tex> plus{" "}
+          <Tex>{"b"}</Tex> times it dotted with <Tex>{"v"}</Tex>; so <Tex>{"A(au + bv) = aAu + bAv"}</Tex>. Now let{" "}
+          <Tex>{"T"}</Tex> be linear and <Tex>{"A"}</Tex> the matrix with columns <Tex>{"T(e_1), \\dots, T(e_n)"}</Tex>.
+          Every <Tex>{"x"}</Tex> is <Tex>{"x_1e_1 + \\cdots + x_ne_n"}</Tex>, so by linearity{" "}
+          <Tex>{"T(x) = x_1T(e_1) + \\cdots + x_nT(e_n)"}</Tex>, which is the combination of the columns of{" "}
+          <Tex>{"A"}</Tex> with the numbers <Tex>{"x_j"}</Tex>, that is <Tex>{"Ax"}</Tex>. Any matrix that gives{" "}
+          <Tex>{"T"}</Tex> must send <Tex>{"e_j"}</Tex> to <Tex>{"T(e_j)"}</Tex>, so its columns are these, and there is
+          only one.
+        </p>
+      </Proof>
       <Interactive name="A matrix as a map of the plane">
         <p className="text-body text-ink-secondary">
           Choose a matrix and a vector x. The shaded shape is where the unit square goes, its sides the two columns, and
@@ -68,36 +118,15 @@ export default function Body() {
         </p>
         <MatrixMap />
       </Interactive>
-      <Check>
-        <p>
-          Which 2 by 2 matrix sends <Tex>{"(1, 0)"}</Tex> to <Tex>{"(3, 1)"}</Tex> and <Tex>{"(0, 1)"}</Tex> to{" "}
-          <Tex>{"(-2, 5)"}</Tex>?
-        </p>
-        <Answer>
-          <p>
-            The columns are where the two unit vectors land, so it is{" "}
-            <Tex>{"\\begin{pmatrix} 3 & -2 \\\\ 1 & 5 \\end{pmatrix}"}</Tex>. Reading a matrix by its columns turns
-            &ldquo;where does it send things&rdquo; into &ldquo;write the answers down side by side&rdquo;.
-          </p>
-        </Answer>
-      </Check>
-      <Slot id="mx-act" />
-
-      <Principle name="Linearity">
-        <p>
-          For any vectors <Tex>{"u"}</Tex> and <Tex>{"v"}</Tex> and numbers <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex>,{" "}
-          <Tex>{"A(au + bv) = aAu + bAv"}</Tex>, since every entry of the product is a dot product and dot products obey
-          the same rule. A map with this property is called <em>linear</em>. Conversely, every linear map from{" "}
-          <Tex>{"\\mathbb{R}^n"}</Tex> to <Tex>{"\\mathbb{R}^m"}</Tex> is a matrix: write down where it sends each unit
-          vector, and those are the columns.
-        </p>
-      </Principle>
-      <Example name="Turning the plane">
+      <Example name="Turning, reflecting and stretching the plane">
         <p>
           Turning by an angle <Tex>{"\\theta"}</Tex> about the origin is linear, and the unit circle says where it sends{" "}
           <Tex>{"(1, 0)"}</Tex> and <Tex>{"(0, 1)"}</Tex>: to <Tex>{"(\\cos\\theta, \\sin\\theta)"}</Tex> and{" "}
           <Tex>{"(-\\sin\\theta, \\cos\\theta)"}</Tex>. So it is the matrix{" "}
           <Tex>{"\\begin{pmatrix} \\cos\\theta & -\\sin\\theta \\\\ \\sin\\theta & \\cos\\theta \\end{pmatrix}"}</Tex>.
+          Reflecting in the <Tex>{"x"}</Tex>-axis keeps <Tex>{"(1, 0)"}</Tex> and flips <Tex>{"(0, 1)"}</Tex>, so it is{" "}
+          <Tex>{"\\begin{pmatrix} 1 & 0 \\\\ 0 & -1 \\end{pmatrix}"}</Tex>, and stretching across by 3 is{" "}
+          <Tex>{"\\begin{pmatrix} 3 & 0 \\\\ 0 & 1 \\end{pmatrix}"}</Tex>.
         </p>
       </Example>
       <Example name="Calculus is linear">
@@ -118,107 +147,44 @@ export default function Body() {
           <Tex>{"\\begin{pmatrix} 1 & \\frac{1}{2} & \\frac{1}{3} \\end{pmatrix}"}</Tex> times <Tex>{"(a, b, c)"}</Tex>.
         </p>
       </Example>
-      <Slot id="mx-linear" />
-
-      <h2 className="text-h4">Multiplying matrices</h2>
-      <Definition term="Matrix product">
-        <p>
-          For an <Tex>{"m \\times n"}</Tex> matrix <Tex>{"A"}</Tex> and an <Tex>{"n \\times p"}</Tex> matrix{" "}
-          <Tex>{"B"}</Tex>, the product <Tex>{"AB"}</Tex> is the <Tex>{"m \\times p"}</Tex> matrix whose entry in row{" "}
-          <Tex>{"i"}</Tex> and column <Tex>{"j"}</Tex> is row <Tex>{"i"}</Tex> of <Tex>{"A"}</Tex> dotted with column{" "}
-          <Tex>{"j"}</Tex> of <Tex>{"B"}</Tex>: <Tex>{"(AB)_{ij} = \\sum_{k=1}^{n} a_{ik} b_{kj}"}</Tex>. The inner
-          sizes must agree, and the outer ones give the size of the answer. Column <Tex>{"j"}</Tex> of <Tex>{"AB"}</Tex>{" "}
-          is <Tex>{"A"}</Tex> times column <Tex>{"j"}</Tex> of <Tex>{"B"}</Tex>.
-        </p>
-      </Definition>
-      <Example name="A product of two by two matrices">
-        <TexBlock>
-          {
-            "\\begin{pmatrix} 1 & 2 \\\\ 0 & 3 \\end{pmatrix} \\begin{pmatrix} 4 & -1 \\\\ 2 & 5 \\end{pmatrix} = \\begin{pmatrix} 1 \\cdot 4 + 2 \\cdot 2 & 1 \\cdot (-1) + 2 \\cdot 5 \\\\ 0 \\cdot 4 + 3 \\cdot 2 & 0 \\cdot (-1) + 3 \\cdot 5 \\end{pmatrix} = \\begin{pmatrix} 8 & 9 \\\\ 6 & 15 \\end{pmatrix}."
-          }
-        </TexBlock>
-      </Example>
-      <Theorem name="A product is one map after another">
-        <p>
-          For matrices <Tex>{"A"}</Tex> and <Tex>{"B"}</Tex> whose product is defined and any vector <Tex>{"x"}</Tex>,{" "}
-          <Tex>{"(AB)x = A(Bx)"}</Tex>. So <Tex>{"AB"}</Tex> is the map that does <Tex>{"B"}</Tex> first and then{" "}
-          <Tex>{"A"}</Tex>, and for any three matrices whose products are defined, <Tex>{"(AB)C = A(BC)"}</Tex>.
-        </p>
-      </Theorem>
-      <Proof>
-        <p>
-          Entry <Tex>{"i"}</Tex> of <Tex>{"(AB)x"}</Tex> is{" "}
-          <Tex>{"\\sum_j \\left(\\sum_k a_{ik} b_{kj}\\right) x_j"}</Tex>, and entry <Tex>{"i"}</Tex> of{" "}
-          <Tex>{"A(Bx)"}</Tex> is <Tex>{"\\sum_k a_{ik} \\left(\\sum_j b_{kj} x_j\\right)"}</Tex>. Both are the sum of{" "}
-          <Tex>{"a_{ik} b_{kj} x_j"}</Tex> over every <Tex>{"k"}</Tex> and <Tex>{"j"}</Tex>, added in a different order,
-          so they are equal. Then for every <Tex>{"x"}</Tex>, <Tex>{"((AB)C)x = (AB)(Cx) = A(B(Cx))"}</Tex> and{" "}
-          <Tex>{"(A(BC))x = A((BC)x) = A(B(Cx))"}</Tex>. Two matrices that do the same to every vector are equal, since
-          putting in each unit vector shows each column is the same.
-        </p>
-      </Proof>
-      <Definition term="The identity">
-        <p>
-          The <Tex>{"n \\times n"}</Tex> <em>identity</em> <Tex>{"I"}</Tex> has 1s down its diagonal and 0s elsewhere.
-          It leaves every vector as it is, so <Tex>{"AI = A"}</Tex> and <Tex>{"IA = A"}</Tex> whenever the sizes fit.
-        </p>
-      </Definition>
       <Gap>
         <p>
-          Order matters. Usually <Tex>{"AB \\ne BA"}</Tex>, even when both are defined: stretching across and then
-          turning is not the same as turning and then stretching across. And <Tex>{"AB"}</Tex> can be the zero matrix
-          when neither <Tex>{"A"}</Tex> nor <Tex>{"B"}</Tex> is, so <Tex>{"AB = AC"}</Tex> does not let you cancel{" "}
-          <Tex>{"A"}</Tex>.
+          Not every map that draws a straight line is linear. Moving every point by <Tex>{"(1, 0)"}</Tex> sends 0 to{" "}
+          <Tex>{"(1, 0)"}</Tex>, so it is not linear, and no matrix does it; nor does squaring each entry, which does
+          not keep multiples. Linear maps keep the origin where it is and keep straight lines straight and evenly
+          spaced.
         </p>
       </Gap>
-      <Slot id="mm-product" />
-
-      <Principle name="What a product costs">
-        <p>
-          Each entry of the product of an <Tex>{"m \\times n"}</Tex> and an <Tex>{"n \\times p"}</Tex> matrix is a dot
-          product of <Tex>{"n"}</Tex> pairs, and there are <Tex>{"mp"}</Tex> entries, so the usual method takes{" "}
-          <Tex>{"mnp"}</Tex> multiplications: <Tex>{"n^3"}</Tex> for two square matrices, which is <Tex>{"O(n^3)"}</Tex>
-          , eight times the work when <Tex>{"n"}</Tex> doubles. A matrix times a vector takes only <Tex>{"n^2"}</Tex>.
-          Since <Tex>{"(AB)C = A(BC)"}</Tex>, a chain can be multiplied in whichever order is cheaper, and the
-          difference can be enormous.
-        </p>
-      </Principle>
-      <TryIt id="mx-try-order">
-        <p>
-          Run it. Both orders give the same vector, but one multiplies two 50 by 50 matrices first and the other never
-          does.
-        </p>
-      </TryIt>
       <Check>
         <p>
-          <Tex>{"A"}</Tex> is <Tex>{"2 \\times 10"}</Tex> and <Tex>{"B"}</Tex> is <Tex>{"10 \\times 3"}</Tex>. Is{" "}
-          <Tex>{"BA"}</Tex> defined?
+          Which 2 by 2 matrix sends <Tex>{"(1, 0)"}</Tex> to <Tex>{"(3, 1)"}</Tex> and <Tex>{"(0, 1)"}</Tex> to{" "}
+          <Tex>{"(-2, 5)"}</Tex>?
         </p>
         <Answer>
           <p>
-            No. <Tex>{"BA"}</Tex> needs <Tex>{"B"}</Tex>&rsquo;s 3 columns to match <Tex>{"A"}</Tex>&rsquo;s 2 rows.{" "}
-            <Tex>{"AB"}</Tex> is defined, with 2 rows and 3 columns.
+            The columns are where the two unit vectors land, so it is{" "}
+            <Tex>{"\\begin{pmatrix} 3 & -2 \\\\ 1 & 5 \\end{pmatrix}"}</Tex>. Reading a matrix by its columns turns
+            &ldquo;where does it send things&rdquo; into &ldquo;write the answers down side by side&rdquo;.
           </p>
         </Answer>
       </Check>
-      <Slot id="mm-cost" />
+      <Slot id="mx-linear" />
 
       <h2 className="text-h4">Prove it</h2>
-      <Slot id="mm-prove" />
+      <Slot id="mx-prove" />
 
       <Next>
-        <NextLesson id="la-elimination">
-          Turn the question round: given A and b, which x makes Ax = b? Elimination answers it for any system of linear
-          equations, and says when there is no answer or a whole line of them.
+        <NextLesson id="la-matrix-multiply">
+          Doing one linear map after another is again a linear map, so it is a matrix: the product of the two matrices,
+          which has rules of its own and a cost worth counting.
         </NextLesson>
         <p>
           <strong className="font-medium">Neural networks.</strong> A layer computes a matrix times a vector, adds a
-          vector and bends the result; training runs the products backwards, and choosing the cheap order of a chain of
-          products is what makes backpropagation fast.
+          vector and bends the result. Without the bend, any stack of layers would be one linear map, and so one matrix.
         </p>
         <p>
-          <strong className="font-medium">C and C++ for performance.</strong> The <Tex>{"n^3"}</Tex> multiplications are
-          the same on every computer, but how fast they run depends on how the loops walk through memory, which the
-          performance module measures.
+          <strong className="font-medium">Linear maps between other spaces.</strong> Linear algebra II applies the same
+          idea to polynomials, functions and matrices themselves, whenever sums and multiples are kept.
         </p>
       </Next>
     </>

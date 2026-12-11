@@ -297,14 +297,24 @@ import { questions as sysProcessesQuestions } from "./lessons/sys-processes/ques
 import { generators as sysProcessesGenerators } from "./lessons/sys-processes/generators";
 import { questions as laVectorsQuestions } from "./lessons/la-vectors/questions";
 import { generators as laVectorsGenerators } from "./lessons/la-vectors/generators";
+import { questions as laDotProductQuestions } from "./lessons/la-dot-product/questions";
+import { generators as laDotProductGenerators } from "./lessons/la-dot-product/generators";
 import { questions as laMatricesQuestions } from "./lessons/la-matrices/questions";
 import { generators as laMatricesGenerators } from "./lessons/la-matrices/generators";
+import { questions as laMatrixMultiplyQuestions } from "./lessons/la-matrix-multiply/questions";
+import { generators as laMatrixMultiplyGenerators } from "./lessons/la-matrix-multiply/generators";
 import { questions as laEliminationQuestions } from "./lessons/la-elimination/questions";
 import { generators as laEliminationGenerators } from "./lessons/la-elimination/generators";
+import { questions as laEliminationMatricesQuestions } from "./lessons/la-elimination-matrices/questions";
+import { generators as laEliminationMatricesGenerators } from "./lessons/la-elimination-matrices/generators";
 import { questions as laInversesQuestions } from "./lessons/la-inverses/questions";
 import { generators as laInversesGenerators } from "./lessons/la-inverses/generators";
 import { questions as laLuQuestions } from "./lessons/la-lu/questions";
 import { generators as laLuGenerators } from "./lessons/la-lu/generators";
+import { questions as laTransposeQuestions } from "./lessons/la-transpose/questions";
+import { generators as laTransposeGenerators } from "./lessons/la-transpose/generators";
+import { questions as laDeterminantsQuestions } from "./lessons/la-determinants/questions";
+import { generators as laDeterminantsGenerators } from "./lessons/la-determinants/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -453,10 +463,15 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "sys-memory": [...sysMemoryQuestions, ...sysMemoryGenerators],
   "sys-processes": [...sysProcessesQuestions, ...sysProcessesGenerators],
   "la-vectors": [...laVectorsQuestions, ...laVectorsGenerators],
+  "la-dot-product": [...laDotProductQuestions, ...laDotProductGenerators],
   "la-matrices": [...laMatricesQuestions, ...laMatricesGenerators],
+  "la-matrix-multiply": [...laMatrixMultiplyQuestions, ...laMatrixMultiplyGenerators],
   "la-elimination": [...laEliminationQuestions, ...laEliminationGenerators],
+  "la-elimination-matrices": [...laEliminationMatricesQuestions, ...laEliminationMatricesGenerators],
   "la-inverses": [...laInversesQuestions, ...laInversesGenerators],
   "la-lu": [...laLuQuestions, ...laLuGenerators],
+  "la-transpose": [...laTransposeQuestions, ...laTransposeGenerators],
+  "la-determinants": [...laDeterminantsQuestions, ...laDeterminantsGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

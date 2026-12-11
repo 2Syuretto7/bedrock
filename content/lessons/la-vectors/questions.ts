@@ -3,8 +3,7 @@ import { proof } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 const M = "__import__('math')";
-
-/** The questions written for Vectors and the dot product, each served as written. */
+/** The questions written for Vectors, each served as written. */
 export const questions = [
   // Vectors.
   written({
@@ -13,7 +12,7 @@ export const questions = [
     mode: "fluency",
     difficulty: -0.5,
     seconds: 45,
-    slot: "vec-combine",
+    slot: "vec-add",
     prompt: "$u = (3, -1, 2)$ and $v = (1, 4, -2)$. What is the second entry of $2u - v$?",
     question: { kind: "number" },
     key: { kind: "number", value: -6 },
@@ -24,72 +23,23 @@ export const questions = [
     check: "2 * (-1) - 4",
   }),
   written({
-    id: "vec-length",
+    id: "vec-parallel",
     concept: "la.vectors",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 45,
-    slot: "vec-length",
-    prompt: "What is the length of the vector $(2, -3, 6)$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 7 },
-    wrong: ["11", "5", "49"],
-    explanation:
-      "Square each entry, add, and take the square root: 4 + 9 + 36 = 49, and √49 = 7. Adding the entries' sizes gives 11, and forgetting the root gives 49.",
-    hints: ["Square each entry first; the minus sign goes.", "Then add the squares and take the square root."],
-    check: `${M}.sqrt(2 ** 2 + 3 ** 2 + 6 ** 2)`,
-  }),
-  written({
-    id: "vec-unit",
-    concept: "la.vectors",
-    mode: "fluency",
+    mode: "reasoning",
     difficulty: 0,
     seconds: 50,
-    slot: "vec-length",
-    prompt: "The unit vector pointing the same way as $(6, -8)$ is $(a, b)$. What is $a$?",
+    slot: "vec-add",
+    prompt: "For which number $k$ is $(-2, k, 6)$ a multiple of $(1, 3, -3)$?",
     question: { kind: "number" },
-    key: { kind: "number", value: 0.6 },
-    wrong: ["6", "-0.75", "0.8"],
-    explanation:
-      "The length of (6, −8) is √(36 + 64) = 10, and dividing every entry by it gives (0.6, −0.8), which has length 1 and points the same way.",
-    hints: ["Find the vector's length first.", "Divide each entry by the length."],
-    check: "6 / (6 ** 2 + 8 ** 2) ** 0.5",
+    key: { kind: "number", value: -6 },
+    explanation: "The first entries say the multiple is −2, and the third agree: −2 × (−3) = 6. So k = −2 × 3 = −6.",
+    hints: ["Which multiple turns 1 into −2?", "Check it against the third entries, then use it on the second."],
+    check: "-2 * 3",
   }),
-  written({
-    id: "vec-distance",
-    concept: "la.vectors",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 50,
-    slot: "vec-length",
-    prompt: "What is the distance between the points $(1, 5, -2)$ and $(3, 1, 2)$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 6 },
-    wrong: ["10", "36", "4"],
-    explanation:
-      "The vector from one point to the other is (2, −4, 4), and its length is √(4 + 16 + 16) = √36 = 6. Adding the sizes of the differences gives 10.",
-    hints: ["Subtract the points entry by entry.", "The distance is the length of the difference."],
-    check: `${M}.dist((1, 5, -2), (3, 1, 2))`,
-  }),
-  written({
-    id: "vec-scale",
-    concept: "la.vectors",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 40,
-    slot: "vec-length",
-    prompt: "A vector $v$ has length 5. What is the length of $-3v$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 15 },
-    wrong: ["-15", "5", "45"],
-    explanation:
-      "Scaling by a number multiplies the length by its size: |−3v| = 3 × 5 = 15. The minus sign turns the arrow round but a length is never negative.",
-    hints: ["What does multiplying every entry by −3 do to each square?", "|av| = |a| |v|."],
-    check: "abs(-3) * 5",
-  }),
+  // Linear combinations.
   written({
     id: "vec-solve",
-    concept: "la.vectors",
+    concept: "la.linear-combinations",
     mode: "reasoning",
     difficulty: 0.5,
     seconds: 75,
@@ -103,53 +53,8 @@ export const questions = [
     check: "next(b for a in range(-10, 11) for b in range(-10, 11) if 2 * a + b == 7 and a - b == 5)",
   }),
   written({
-    id: "vec-many",
-    concept: "la.vectors",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 60,
-    slot: "vec-length",
-    prompt: "A vector in $\\mathbb{R}^{100}$ has every one of its 100 entries equal to 3. What is its length?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 30 },
-    explanation:
-      "The squares add to 100 × 9 = 900, and √900 = 30. A vector of n equal entries c has length |c|√n, so length grows only with the square root of the number of dimensions.",
-    hints: ["Every square is the same.", "How many of them are there?"],
-    check: `${M}.sqrt(sum(3 ** 2 for _ in range(100)))`,
-  }),
-  written({
-    id: "vec-parallel",
-    concept: "la.vectors",
-    mode: "reasoning",
-    difficulty: 0,
-    seconds: 50,
-    slot: "vec-combine",
-    prompt: "For which number $k$ is $(-2, k, 6)$ a multiple of $(1, 3, -3)$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: -6 },
-    explanation: "The first entries say the multiple is −2, and the third agree: −2 × (−3) = 6. So k = −2 × 3 = −6.",
-    hints: ["Which multiple turns 1 into −2?", "Check it against the third entries, then use it on the second."],
-    check: "-2 * 3",
-  }),
-  written({
-    id: "vec-triangle",
-    concept: "la.vectors",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 50,
-    slot: "vec-length",
-    prompt:
-      "$|u| = 3$ and $|v| = 8$. What is the smallest length $u + v$ can have, whatever directions the two point in?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 5 },
-    explanation:
-      "The two arrows come closest to cancelling when they point opposite ways, and then u + v has length 8 − 3 = 5. By the triangle inequality |v| ≤ |u + v| + |−u|, so |u + v| ≥ 8 − 3 always.",
-    hints: ["Which way should u point to undo as much of v as it can?", "Think of a walk of 8 and then 3."],
-    check: "8 - 3",
-  }),
-  written({
     id: "vec-write-combine",
-    concept: "la.vectors",
+    concept: "la.linear-combinations",
     mode: "reasoning",
     difficulty: 0.5,
     slot: "vec-combine",
@@ -213,316 +118,404 @@ print(length(combine([2, -1], [[1, 2, 3], [0, 1, 0]])))
       "Check the sizes first, and raise before working anything out.",
     ],
   }),
-
-  // The dot product.
+  // Length.
   written({
-    id: "dot-compute",
-    concept: "la.dot-product",
+    id: "vec-length",
+    concept: "la.length",
     mode: "fluency",
     difficulty: -0.5,
     seconds: 45,
-    slot: "dot-angle",
-    prompt: "What is $(2, -1, 3) \\cdot (4, 5, 1)$?",
+    slot: "vec-length",
+    prompt: "What is the length of the vector $(2, -3, 6)$?",
     question: { kind: "number" },
-    key: { kind: "number", value: 6 },
-    wrong: ["16", "-6", "10"],
+    key: { kind: "number", value: 7 },
+    wrong: ["11", "5", "49"],
     explanation:
-      "Multiply matching entries and add: 2 × 4 + (−1) × 5 + 3 × 1 = 8 − 5 + 3 = 6. Dropping the minus sign gives 16.",
-    hints: ["Pair the first entries, the second and the third.", "Add the three products, minding the sign."],
-    check: "2 * 4 + (-1) * 5 + 3 * 1",
+      "Square each entry, add, and take the square root: 4 + 9 + 36 = 49, and √49 = 7. Adding the entries' sizes gives 11, and forgetting the root gives 49.",
+    hints: ["Square each entry first; the minus sign goes.", "Then add the squares and take the square root."],
+    check: `${M}.sqrt(2 ** 2 + 3 ** 2 + 6 ** 2)`,
   }),
   written({
-    id: "dot-self",
-    concept: "la.dot-product",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 40,
-    slot: "dot-angle",
-    prompt: "$v \\cdot v = 81$. What is the length of $v$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 9 },
-    wrong: ["81", "40.5", "6561"],
-    explanation: "A vector dotted with itself is its length squared, so |v|² = 81 and |v| = 9.",
-    hints: ["What is v · v in terms of the entries?", "Compare it with the formula for the length."],
-    check: `${M}.sqrt(81)`,
-  }),
-  written({
-    id: "dot-perpendicular",
-    concept: "la.dot-product",
+    id: "vec-unit",
+    concept: "la.length",
     mode: "fluency",
     difficulty: 0,
     seconds: 50,
-    slot: "dot-angle",
-    prompt: "For which number $k$ are $(3, k)$ and $(4, -6)$ perpendicular?",
+    slot: "vec-length",
+    prompt: "The unit vector pointing the same way as $(6, -8)$ is $(a, b)$. What is $a$?",
     question: { kind: "number" },
-    key: { kind: "number", value: 2 },
-    wrong: ["-2", "8", "0"],
-    explanation: "Perpendicular means a dot product of 0: 3 × 4 + k × (−6) = 12 − 6k = 0, so k = 2.",
-    hints: ["What is the dot product of perpendicular vectors?", "Write it out and solve for k."],
-    check: "12 / 6",
+    key: { kind: "number", value: 0.6 },
+    wrong: ["6", "-0.75", "0.8"],
+    explanation:
+      "The length of (6, −8) is √(36 + 64) = 10, and dividing every entry by it gives (0.6, −0.8), which has length 1 and points the same way.",
+    hints: ["Find the vector's length first.", "Divide each entry by the length."],
+    check: "6 / (6 ** 2 + 8 ** 2) ** 0.5",
   }),
   written({
-    id: "dot-sign",
-    concept: "la.dot-product",
+    id: "vec-distance",
+    concept: "la.length",
     mode: "fluency",
     difficulty: 0,
-    seconds: 45,
-    slot: "dot-angle",
-    prompt:
-      "Is the angle between $(1, 2, -1)$ and $(3, -1, 2)$ acute, a right angle or obtuse? Answer acute, right or obtuse.",
-    question: { kind: "word" },
-    key: { kind: "word", expected: "obtuse" },
-    wrong: ["acute", "right", "straight"],
+    seconds: 50,
+    slot: "vec-length",
+    prompt: "What is the distance between the points $(1, 5, -2)$ and $(3, 1, 2)$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 6 },
+    wrong: ["10", "36", "4"],
     explanation:
-      "The dot product is 3 − 2 − 2 = −1. It has the sign of the cosine of the angle, and a negative cosine means the angle is more than a right angle.",
-    hints: ["Work out the dot product.", "Its sign is the sign of cos θ."],
-    check: "'obtuse' if 3 - 2 - 2 < 0 else 'acute or right'",
+      "The vector from one point to the other is (2, −4, 4), and its length is √(4 + 16 + 16) = √36 = 6. Adding the sizes of the differences gives 10.",
+    hints: ["Subtract the points entry by entry.", "The distance is the length of the difference."],
+    check: `${M}.dist((1, 5, -2), (3, 1, 2))`,
   }),
   written({
-    id: "dot-rules",
-    concept: "la.dot-product",
+    id: "vec-scale",
+    concept: "la.length",
     mode: "fluency",
-    difficulty: 0,
-    seconds: 45,
-    slot: "dot-angle",
-    prompt: "$u \\cdot v = 4$ and $u \\cdot w = -3$. What is $u \\cdot (2v - w)$?",
+    difficulty: -0.5,
+    seconds: 40,
+    slot: "vec-length",
+    prompt: "A vector $v$ has length 5. What is the length of $-3v$?",
     question: { kind: "number" },
-    key: { kind: "number", value: 11 },
-    wrong: ["5", "7", "-11"],
+    key: { kind: "number", value: 15 },
+    wrong: ["-15", "5", "45"],
     explanation:
-      "The dot product spreads over sums and lets scalars out: u · (2v − w) = 2(u · v) − (u · w) = 8 − (−3) = 11.",
-    hints: ["Split the dot product over the difference.", "Mind the two minus signs."],
-    check: "2 * 4 - (-3)",
+      "Scaling by a number multiplies the length by its size: |−3v| = 3 × 5 = 15. The minus sign turns the arrow round but a length is never negative.",
+    hints: ["What does multiplying every entry by −3 do to each square?", "|av| = |a| |v|."],
+    check: "abs(-3) * 5",
   }),
   written({
-    id: "dot-angle",
-    concept: "la.dot-product",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 75,
-    slot: "dot-angle",
-    prompt: "What is the angle between $(1, 0, 1)$ and $(0, 1, 1)$, in degrees?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 60 },
-    explanation:
-      "The dot product is 0 + 0 + 1 = 1 and each length is √2, so cos θ = 1/(√2 × √2) = 1/2, and θ = 60 degrees.",
-    hints: ["Find the dot product and both lengths.", "Which angle has cosine 1/2?"],
-    check: `round(${M}.degrees(${M}.acos(1 / 2)), 9)`,
-  }),
-  written({
-    id: "dot-project",
-    concept: "la.dot-product",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 75,
-    slot: "dot-project",
-    prompt: "What is the first entry of the projection of $(4, 2)$ onto $(1, 1)$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 3 },
-    explanation:
-      "The projection is ((u · v)/(u · u)) u with u = (1, 1) and v = (4, 2): u · v = 6 and u · u = 2, so it is 3(1, 1) = (3, 3). What is left, (1, −1), is perpendicular to (1, 1), as it should be.",
-    hints: ["Which vector is projected onto which?", "Work out (u · v)/(u · u) and multiply u by it."],
-    check: "(1 * 4 + 1 * 2) / (1 * 1 + 1 * 1) * 1",
-  }),
-  written({
-    id: "dot-expand",
-    concept: "la.dot-product",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 75,
-    slot: "dot-project",
-    prompt: "$|u| = 3$, $|v| = 4$ and $u \\cdot v = 2$. What is $|u + v|^2$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 29 },
-    explanation:
-      "Expand: |u + v|² = (u + v) · (u + v) = |u|² + 2u · v + |v|² = 9 + 4 + 16 = 29. Without the middle term it would be 25, which holds only when u and v are perpendicular.",
-    hints: ["Write the length squared as a dot product.", "Expand it as you would (a + b)²."],
-    check: "3 ** 2 + 2 * 2 + 4 ** 2",
-  }),
-  written({
-    id: "dot-least",
-    concept: "la.dot-product",
+    id: "vec-many",
+    concept: "la.length",
     mode: "reasoning",
     difficulty: 0.5,
     seconds: 60,
-    slot: "dot-project",
-    prompt: "$|u| = 2$ and $|v| = 5$. What is the least value $u \\cdot v$ can take?",
+    slot: "vec-length",
+    prompt: "A vector in $\\mathbb{R}^{100}$ has every one of its 100 entries equal to 3. What is its length?",
     question: { kind: "number" },
-    key: { kind: "number", value: -10 },
+    key: { kind: "number", value: 30 },
     explanation:
-      "u · v = |u||v| cos θ = 10 cos θ, and cos θ is least, −1, when the vectors point opposite ways. So the least value is −10, as Cauchy–Schwarz allows.",
-    hints: ["Write the dot product with the angle.", "How small can a cosine be?"],
-    check: "-2 * 5",
+      "The squares add to 100 × 9 = 900, and √900 = 30. A vector of n equal entries c has length |c|√n, so length grows only with the square root of the number of dimensions.",
+    hints: ["Every square is the same.", "How many of them are there?"],
+    check: `${M}.sqrt(sum(3 ** 2 for _ in range(100)))`,
+  }),
+  // Vectors, more.
+  written({
+    id: "vec-missing",
+    concept: "la.vectors",
+    mode: "fluency",
+    difficulty: -1,
+    seconds: 40,
+    slot: "vec-add",
+    prompt: "$u + v = (5, -1, 3)$ and $u = (2, 4, -1)$. What is the third entry of $v$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 4 },
+    wrong: ["2", "-4", "3"],
+    explanation: "v = (u + v) − u, entry by entry, so its third entry is 3 − (−1) = 4.",
+    hints: ["v is the sum take away u.", "Only the third entries matter."],
+    check: "3 - (-1)",
   }),
   written({
-    id: "dot-write-similar",
-    concept: "la.dot-product",
+    id: "vec-tip",
+    concept: "la.vectors",
+    mode: "fluency",
+    difficulty: -1,
+    seconds: 40,
+    slot: "vec-add",
+    prompt:
+      "An arrow starts at the point $P = (-2, 7)$ and is the vector $(5, -3)$. What is the second entry of the point where it ends?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 4 },
+    wrong: ["10", "-4", "3"],
+    explanation: "It ends at P + (5, −3) = (−2 + 5, 7 − 3) = (3, 4), so the second entry is 4.",
+    hints: ["Where an arrow ends is where it starts plus the vector.", "Add the second entries."],
+    check: "7 + (-3)",
+  }),
+  written({
+    id: "vec-fourth-corner",
+    concept: "la.vectors",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 50,
+    slot: "vec-add",
+    prompt:
+      "$ABCD$ is a parallelogram, its corners in that order round it, with $A = (1, 2)$, $B = (6, 3)$ and $C = (8, 7)$. What is the first entry of $D$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 3 },
+    wrong: ["13", "-3", "15"],
+    explanation:
+      "In a parallelogram the arrow from A to D is the arrow from B to C, (8, 7) − (6, 3) = (2, 4). So D = A + (2, 4) = (3, 6), and the first entry is 3.",
+    hints: ["Opposite sides of a parallelogram are the same arrow.", "D = A + (C − B)."],
+    check: "1 + 8 - 6",
+  }),
+  written({
+    id: "vec-negative",
+    concept: "la.vectors",
+    mode: "fluency",
+    difficulty: -1,
+    seconds: 35,
+    slot: "vec-add",
+    prompt: "$v = (3, -5, 0)$. What is the second entry of $-2v$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 10 },
+    wrong: ["-10", "-7", "3"],
+    explanation:
+      "Scaling multiplies every entry: −2 × (−5) = 10. The vector points the opposite way and is twice as long.",
+    hints: ["Multiply each entry by −2.", "Two minus signs make a plus."],
+    check: "-2 * (-5)",
+  }),
+  written({
+    id: "vec-two-thirds",
+    concept: "la.vectors",
     mode: "reasoning",
     difficulty: 0.5,
-    slot: "dot-project",
+    seconds: 60,
+    slot: "vec-add",
     prompt:
-      'Define `dot(u, v)`, which raises `ValueError` when the vectors differ in size, `cosine(u, v)`, the cosine of the angle between them, which raises `ValueError` when either is the zero vector, and `most_similar(query, items)`, which returns the key of the dictionary `items` whose vector has the greatest cosine with `query`, the earliest on a tie. Then print `most_similar([1, 0, 1], {"a": [1, 1, 0], "b": [2, 0, 3], "c": [0, 5, 0]})`.',
-    question: {
-      kind: "code",
-      fileName: "similar.py",
-      starterCode: `def dot(u, v):
-    return 0
-
-
-def cosine(u, v):
-    return 0.0
-
-
-def most_similar(query, items):
-    return None
-`,
-      tests: `def test_dot():
-    expect_equal(dot([1, 2, 3], [4, -5, 6]), 12)
-    with expect_raises(ValueError):
-        dot([1, 2], [1, 2, 3])
-
-
-def test_cosine():
-    expect_close(cosine([1, 0], [0, 3]), 0)
-    expect_close(cosine([1, 1], [2, 2]), 1)
-    expect_close(cosine([1, 0], [-4, 0]), -1)
-    expect_close(cosine([1, 0, 1], [0, 1, 1]), 0.5)
-    with expect_raises(ValueError):
-        cosine([0, 0], [1, 2])
-
-
-def test_most_similar():
-    expect_equal(most_similar([1, 0], {"x": [0, 1], "y": [5, 1], "z": [1, 0]}), "z")
-    expect_equal(most_similar([0, 1], {"p": [1, 1], "q": [2, 2]}), "p")
-
-
-def test_program():
-    expect_equal(output(), "b\\n")
-`,
-    },
-    solution: `import math
-
-
-def dot(u, v):
-    if len(u) != len(v):
-        raise ValueError("vectors of different sizes")
-    return sum(x * y for x, y in zip(u, v))
-
-
-def cosine(u, v):
-    size = math.sqrt(dot(u, u) * dot(v, v))
-    if size == 0:
-        raise ValueError("a zero vector has no direction")
-    return dot(u, v) / size
-
-
-def most_similar(query, items):
-    best = None
-    for key, vector in items.items():
-        if best is None or cosine(query, vector) > cosine(query, items[best]):
-            best = key
-    return best
-
-
-print(most_similar([1, 0, 1], {"a": [1, 1, 0], "b": [2, 0, 3], "c": [0, 5, 0]}))
-`,
-    hints: [
-      "The cosine is the dot product divided by the product of the lengths.",
-      "Keep the best key so far, and replace it only when a cosine is strictly greater.",
-    ],
+      "The point $R$ lies on the segment from $P = (1, -2)$ to $Q = (10, 4)$, two thirds of the way from $P$ to $Q$. What is the first entry of $R$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 7 },
+    explanation: "R = P + ⅔(Q − P), and Q − P = (9, 6), so R = (1, −2) + (6, 4) = (7, 2). Its first entry is 7.",
+    hints: ["Find the arrow from P to Q.", "Walk two thirds of it from P."],
+    check: "1 + 2 * (10 - 1) / 3",
   }),
   written({
-    id: "dot-prove",
-    concept: "la.dot-product",
+    id: "vec-centroid",
+    concept: "la.vectors",
     mode: "reasoning",
     difficulty: 1,
-    slot: "dot-prove",
+    seconds: 80,
+    slot: "vec-add",
+    prompt:
+      "$M$ is the midpoint of $B = (4, 6)$ and $C = (8, 0)$. The point $G$ is two thirds of the way from $A = (0, 0)$ to $M$. What is the second entry of $G$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 2 },
+    explanation:
+      "M = ½(B + C) = (6, 3), and G = A + ⅔(M − A) = ⅔(6, 3) = (4, 2). G is the average of the three corners, ⅓(A + B + C) = (4, 2), the centre of the triangle.",
+    hints: ["Find M first: the average of B and C.", "Then walk two thirds of the way from A to M."],
+    check: "2 * ((6 + 0) / 2) / 3",
+  }),
+  written({
+    id: "vec-prove-midpoints",
+    concept: "la.vectors",
+    mode: "reasoning",
+    difficulty: 1,
+    slot: "vec-prove",
     ...proof(
-      "Prove the Cauchy–Schwarz inequality: for any vectors $u$ and $v$ in $\\mathbb{R}^n$, $|u \\cdot v| \\le |u||v|$. Use only the rules of the dot product, not angles. (Hint: look at $|u - tv|^2$ as a function of a number $t$.)",
+      "Let $A$, $B$ and $C$ be points, $M$ the midpoint of $AB$ and $N$ the midpoint of $AC$. Prove with vectors that $N - M = \\tfrac{1}{2}(C - B)$: the segment joining the two midpoints is parallel to $BC$ and half as long.",
       {
         rubric: [
           {
-            criterion: "cases",
-            guide:
-              "Deals with v = 0 on its own (both sides are 0), before dividing by |v|² or choosing t = (u · v)/|v|².",
-            concepts: ["la.dot-product"],
-          },
-          {
-            criterion: "strategy",
-            guide:
-              "Uses that f(t) = |u − tv|² ≥ 0 for every t, writes it as the quadratic |v|²t² − 2(u · v)t + |u|², and uses its least value, by completing the square or by putting t = (u · v)/|v|²; the discriminant argument earns full marks too.",
-            concepts: ["la.dot-product", "fn.vertex"],
+            criterion: "definitions",
+            guide: "Writes each midpoint as a vector, M = ½(A + B) and N = ½(A + C), from P + ½(Q − P) = ½(P + Q).",
+            concepts: ["la.vectors"],
           },
           {
             criterion: "justified",
             guide:
-              "Expands |u − tv|² correctly with the rules of the dot product, and works out the value at the chosen t: |u|² − (u · v)²/|v|² ≥ 0.",
-            concepts: ["la.dot-product"],
+              "Subtracts using the rules for adding and scaling vectors, entry by entry: N − M = ½(A + C) − ½(A + B) = ½C − ½B = ½(C − B), with the A terms cancelling.",
+            concepts: ["la.vectors"],
           },
           {
             criterion: "conclusion",
             guide:
-              "Gets (u · v)² ≤ |u|²|v|² and takes square roots, both sides being non-negative, to reach |u · v| ≤ |u||v|.",
+              "Concludes that N − M is a multiple of C − B, so the segments are parallel, and that its length is half, since scaling by ½ halves a length.",
+            concepts: ["la.length"],
           },
         ],
         solution: [
-          "If $v = 0$, both sides are 0 and the inequality holds. Suppose $v \\ne 0$, so $|v|^2 > 0$.",
-          "For every number $t$, $0 \\le |u - tv|^2 = (u - tv) \\cdot (u - tv) = |u|^2 - 2t(u \\cdot v) + t^2|v|^2$, by the rules of the dot product.",
-          "Put $t = \\frac{u \\cdot v}{|v|^2}$: then $0 \\le |u|^2 - 2\\frac{(u \\cdot v)^2}{|v|^2} + \\frac{(u \\cdot v)^2}{|v|^2} = |u|^2 - \\frac{(u \\cdot v)^2}{|v|^2}$.",
-          "Multiplying by $|v|^2 > 0$ gives $(u \\cdot v)^2 \\le |u|^2|v|^2$.",
-          "Both sides are squares of non-negative numbers $|u \\cdot v|$ and $|u||v|$, so taking square roots, $|u \\cdot v| \\le |u||v|$. $\\blacksquare$",
+          "The midpoint of $AB$ is $M = A + \\tfrac{1}{2}(B - A) = \\tfrac{1}{2}(A + B)$, and in the same way $N = \\tfrac{1}{2}(A + C)$.",
+          "So $N - M = \\tfrac{1}{2}(A + C) - \\tfrac{1}{2}(A + B) = \\tfrac{1}{2}A + \\tfrac{1}{2}C - \\tfrac{1}{2}A - \\tfrac{1}{2}B = \\tfrac{1}{2}(C - B)$, by the rules for adding and scaling, which work entry by entry.",
+          "So the arrow from $M$ to $N$ is $\\tfrac{1}{2}$ times the arrow from $B$ to $C$: the two are parallel, and since scaling by $\\tfrac{1}{2}$ halves a length, $|N - M| = \\tfrac{1}{2}|C - B|$. $\\blacksquare$",
         ].join("\n"),
         anchors: [
           {
             label: "complete",
             answer: [
-              "If v = 0 both sides are 0. Otherwise |v|² > 0.",
-              "For any t, 0 ≤ |u − tv|² = |u|² − 2t(u · v) + t²|v|².",
-              "Take t = (u · v)/|v|²: 0 ≤ |u|² − (u · v)²/|v|².",
-              "So (u · v)² ≤ |u|²|v|², and taking square roots of these non-negative numbers, |u · v| ≤ |u||v|.",
+              "M = (A + B)/2 and N = (A + C)/2, as a midpoint is the average of the ends.",
+              "N − M = (A + C)/2 − (A + B)/2 = (C − B)/2, the A's cancelling.",
+              "So MN is half of BC as a vector: parallel to it, and half as long since |½v| = ½|v|.",
             ].join("\n"),
-            scores: { cases: 2, strategy: 2, justified: 2, conclusion: 2 },
+            scores: { definitions: 2, justified: 2, conclusion: 2 },
             failsAt: null,
           },
           {
-            label: "divides by zero",
+            label: "a drawing for a proof",
             answer: [
-              "For any t, 0 ≤ |u − tv|² = |u|² − 2t(u · v) + t²|v|².",
-              "Take t = (u · v)/|v|², which gives 0 ≤ |u|² − (u · v)²/|v|².",
-              "Multiply by |v|²: (u · v)² ≤ |u|²|v|², so |u · v| ≤ |u||v|.",
+              "Draw a triangle and join the midpoints of two sides.",
+              "The line looks parallel to the third side and about half its length.",
+              "So N − M = ½(C − B).",
             ].join("\n"),
-            scores: { cases: 0, strategy: 2, justified: 2, conclusion: 2 },
+            scores: { definitions: 0, justified: 0, conclusion: 1 },
             failsAt: 2,
-            failure: "missing-case",
+            failure: "non-sequitur",
           },
           {
-            label: "uses the angle",
+            label: "midpoint written wrongly",
             answer: [
-              "We know u · v = |u||v| cos θ, where θ is the angle between u and v.",
-              "Since −1 ≤ cos θ ≤ 1, |u · v| = |u||v||cos θ| ≤ |u||v|.",
+              "M = B − A over 2 and N = C − A over 2.",
+              "So N − M = (C − A)/2 − (B − A)/2 = (C − B)/2.",
+              "So MN is parallel to BC and half as long.",
             ].join("\n"),
-            scores: { cases: 0, strategy: 0, justified: 0, conclusion: 1 },
+            scores: { definitions: 0, justified: 1, conclusion: 1 },
             failsAt: 1,
-            failure: "circular-step",
-          },
-          {
-            label: "expansion slip",
-            answer: [
-              "If v = 0 both sides are 0, so let v ≠ 0.",
-              "0 ≤ |u − tv|² = |u|² − t(u · v) + t²|v|² for every t.",
-              "With t = (u · v)/|v|² this is |u|² − (u · v)²/|v|² + (u · v)²/|v|² = |u|², which is at least 0.",
-              "So (u · v)² ≤ |u|²|v|², and |u · v| ≤ |u||v|.",
-            ].join("\n"),
-            scores: { cases: 2, strategy: 1, justified: 0, conclusion: 1 },
-            failsAt: 2,
             failure: "unjustified-step",
           },
         ],
-        hints: [
-          "A length squared is never negative, whatever t is.",
-          "Expand |u − tv|² as a quadratic in t and look at its least value.",
-        ],
+        hints: ["Write each midpoint as a vector in terms of the corners.", "Subtract, and see which corner cancels."],
       },
     ),
+  }),
+  // Linear combinations, more.
+  written({
+    id: "lc-e3",
+    concept: "la.linear-combinations",
+    mode: "fluency",
+    difficulty: -1,
+    seconds: 40,
+    slot: "vec-combine",
+    prompt: "$(4, -2, 7) = a(1, 0, 0) + b(0, 1, 0) + c(0, 0, 1)$. What is $c$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 7 },
+    wrong: ["4", "-2", "1"],
+    explanation:
+      "The combination is (a, b, c), so matching entries gives a = 4, b = −2 and c = 7: every vector is a combination of these three, with its own entries as the numbers.",
+    hints: ["Work out a(1, 0, 0) + b(0, 1, 0) + c(0, 0, 1).", "Match the third entries."],
+    check: "7",
+  }),
+  written({
+    id: "lc-both-ways",
+    concept: "la.linear-combinations",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 50,
+    slot: "vec-combine",
+    prompt: "$a(1, 1) + b(1, -1) = (6, 2)$. What is $a$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 4 },
+    wrong: ["2", "6", "3"],
+    explanation: "The entries say a + b = 6 and a − b = 2. Adding them gives 2a = 8, so a = 4, and b = 2.",
+    hints: ["Write one equation for each entry.", "Add the two equations."],
+    check: "next(a for a in range(-9, 10) for b in range(-9, 10) if a + b == 6 and a - b == 2)",
+  }),
+  written({
+    id: "lc-three",
+    concept: "la.linear-combinations",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 45,
+    slot: "vec-combine",
+    prompt: "$u = (1, 2)$ and $v = (3, -1)$. What is the second entry of $2u - 3v + (u + v)$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 8 },
+    wrong: ["4", "7", "-4"],
+    explanation: "Collect the multiples first: 2u − 3v + u + v = 3u − 2v. Its second entry is 3 × 2 − 2 × (−1) = 8.",
+    hints: ["Collect the u's and the v's first.", "Then work out the second entry."],
+    check: "2 * 2 - 3 * (-1) + (2 + (-1))",
+  }),
+  written({
+    id: "lc-zero-combo",
+    concept: "la.linear-combinations",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 45,
+    slot: "vec-combine",
+    prompt: "$a(2, -1) + b(4, -2) = (0, 0)$ and $a = 2$. What is $b$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: -1 },
+    wrong: ["1", "-2", "0"],
+    explanation:
+      "The first entries say 2a + 4b = 0, so 4 + 4b = 0 and b = −1; the second entries agree, −2 + 2 = 0. The two vectors are parallel, so a combination of them other than 0 times each can still be the zero vector.",
+    hints: ["Use the first entries.", "Check with the second."],
+    check: "next(b for b in range(-9, 10) if 2 * 2 + 4 * b == 0 and -2 - 2 * b == 0)",
+  }),
+  written({
+    id: "lc-plane-k",
+    concept: "la.linear-combinations",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 70,
+    slot: "vec-combine",
+    prompt: "For which number $k$ is $(1, k, 5)$ a linear combination of $(1, 0, 1)$ and $(0, 1, 2)$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 2 },
+    explanation:
+      "a(1, 0, 1) + b(0, 1, 2) = (a, b, a + 2b). Matching (1, k, 5) needs a = 1 and b = k, and then a + 2b = 1 + 2k = 5, so k = 2.",
+    hints: ["Write out a general combination.", "The first two entries fix a and b; the third must then agree."],
+    check: "next(k for k in range(-9, 10) if 1 + 2 * k == 5)",
+  }),
+  written({
+    id: "lc-not-reach",
+    concept: "la.linear-combinations",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 60,
+    slot: "vec-combine",
+    prompt: "For which number $k$ do the combinations of $(2, k)$ and $(3, 6)$ fill only a line, not the whole plane?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 4 },
+    explanation:
+      "Two vectors in the plane fill only a line when they are parallel. (2, k) is a multiple of (3, 6) when it is ⅔ of it, (2, 4), so k = 4.",
+    hints: ["When do two vectors fail to fill the plane?", "Which multiple of (3, 6) has first entry 2?"],
+    check: "next(k for k in range(-9, 10) if 2 * 6 - 3 * k == 0)",
+  }),
+  written({
+    id: "lc-two-ways",
+    concept: "la.linear-combinations",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 70,
+    slot: "vec-combine",
+    prompt: "$(5, 5) = a(1, 2) + b(3, 1)$. What is $a + b$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 3 },
+    explanation:
+      "The entries say a + 3b = 5 and 2a + b = 5. Twice the first minus the second gives 5b = 5, so b = 1 and a = 2: a + b = 3.",
+    hints: ["Write one equation for each entry.", "Eliminate a."],
+    check: "next(a + b for a in range(-9, 10) for b in range(-9, 10) if a + 3 * b == 5 and 2 * a + b == 5)",
+  }),
+  // Length, more.
+  written({
+    id: "len-unit-k",
+    concept: "la.length",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "vec-length",
+    prompt: "$(0.6, k)$ is a unit vector and $k > 0$. What is $k$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 0.8 },
+    wrong: ["0.4", "0.64", "1.6"],
+    explanation: "A unit vector has length 1, so 0.36 + k² = 1, k² = 0.64 and k = 0.8.",
+    hints: ["Its length is 1, so the squares of its entries add to 1.", "Take the square root at the end."],
+    check: "__import__('math').sqrt(1 - 0.36)",
+  }),
+  written({
+    id: "len-find-k",
+    concept: "la.length",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 60,
+    slot: "vec-length",
+    prompt: "For which positive number $k$ does $(k, 2, 4)$ have length 6?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 4 },
+    explanation: "Its length squared is k² + 4 + 16 = 36, so k² = 16 and k = 4.",
+    hints: ["Square both sides: the length squared is the sum of the squares.", "Solve for k², then k."],
+    check: "__import__('math').sqrt(36 - 4 - 16)",
+  }),
+  written({
+    id: "len-equidistant",
+    concept: "la.length",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 90,
+    slot: "vec-length",
+    prompt: "The point $(x, 0)$ is the same distance from $(1, 3)$ as from $(5, 1)$. What is $x$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 2 },
+    explanation:
+      "Equal distances have equal squares: (x − 1)² + 9 = (x − 5)² + 1. Expanding, x² − 2x + 10 = x² − 10x + 26, so 8x = 16 and x = 2. Both distances are then √10.",
+    hints: ["Square both distances so the roots go.", "The x² terms cancel."],
+    check: "next(x for x in range(-20, 21) if (x - 1) ** 2 + 9 == (x - 5) ** 2 + 1)",
   }),
 ];
