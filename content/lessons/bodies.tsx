@@ -110,8 +110,13 @@ import PyClosures from "./py-closures/body";
 import PyDecorators from "./py-decorators/body";
 import DmInduction from "./dm-induction/body";
 import PyClasses from "./py-classes/body";
+import PySpecialMethods from "./py-special-methods/body";
+import PyInheritance from "./py-inheritance/body";
 import DmCongruences from "./dm-congruences/body";
 import PyGenerators from "./py-generators/body";
+import PyContextManagers from "./py-context-managers/body";
+import PyTyping from "./py-typing/body";
+import PyPackages from "./py-packages/body";
 import DmGraphs from "./dm-graphs/body";
 import DsComplexity from "./ds-complexity/body";
 import CalcLimits from "./calc-limits/body";
@@ -251,8 +256,13 @@ export const BODIES: Record<string, ComponentType> = {
   "py-decorators": PyDecorators,
   "dm-induction": DmInduction,
   "py-classes": PyClasses,
+  "py-special-methods": PySpecialMethods,
+  "py-inheritance": PyInheritance,
   "dm-congruences": DmCongruences,
   "py-generators": PyGenerators,
+  "py-context-managers": PyContextManagers,
+  "py-typing": PyTyping,
+  "py-packages": PyPackages,
   "dm-graphs": DmGraphs,
   "ds-complexity": DsComplexity,
   "calc-limits": CalcLimits,

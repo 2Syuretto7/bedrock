@@ -36,7 +36,7 @@ export const lesson = defineLesson({
     {
       id: "dk-try-traced",
       fileName: "traced.py",
-      code: 'from functools import wraps\n\n\ndef traced(f):\n    @wraps(f)\n    def wrapper(*args):\n        print("calling", f.__name__, args)\n        answer = f(*args)\n        print(f.__name__, "returned", answer)\n        return answer\n    return wrapper\n\n\n@traced\ndef power(base, exp):\n    return base ** exp\n\n\nprint(power(2, 10))\n',
+      code: 'from functools import wraps\n\n\ndef traced(f):\n    @wraps(f)\n    def wrapper(*args):\n        print("calling", f.__name__, args)\n        result = f(*args)\n        print(f.__name__, "returned", result)\n        return result\n    return wrapper\n\n\n@traced\ndef power(base, exp):\n    return base ** exp\n\n\nprint(power(2, 10))\n',
     },
   ],
 });

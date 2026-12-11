@@ -3,12 +3,9 @@ import { mistakes } from "@/content/algebra";
 import { number, output, program, quick, short, slow } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
 import { listText } from "@/lib/viz/collections";
-import { floatRepr, strRepr } from "@/lib/viz/python";
+import { strRepr } from "@/lib/viz/python";
 
 const lines = (xs: string[]) => xs.join("\n") + "\n";
-
-/** fib(k) as written in the lessons, and how many calls it makes without a cache. */
-const fibCalls = (k: number): number => (k < 2 ? 1 : 1 + fibCalls(k - 1) + fibCalls(k - 2));
 
 const templates: Generator[] = [
   // Closures.

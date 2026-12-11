@@ -221,10 +221,20 @@ import { questions as dmInductionQuestions } from "./lessons/dm-induction/questi
 import { generators as dmInductionGenerators } from "./lessons/dm-induction/generators";
 import { questions as pyClassesQuestions } from "./lessons/py-classes/questions";
 import { generators as pyClassesGenerators } from "./lessons/py-classes/generators";
+import { questions as pySpecialMethodsQuestions } from "./lessons/py-special-methods/questions";
+import { generators as pySpecialMethodsGenerators } from "./lessons/py-special-methods/generators";
+import { questions as pyInheritanceQuestions } from "./lessons/py-inheritance/questions";
+import { generators as pyInheritanceGenerators } from "./lessons/py-inheritance/generators";
 import { questions as dmCongruencesQuestions } from "./lessons/dm-congruences/questions";
 import { generators as dmCongruencesGenerators } from "./lessons/dm-congruences/generators";
 import { questions as pyGeneratorsQuestions } from "./lessons/py-generators/questions";
 import { generators as pyGeneratorsGenerators } from "./lessons/py-generators/generators";
+import { questions as pyContextManagersQuestions } from "./lessons/py-context-managers/questions";
+import { generators as pyContextManagersGenerators } from "./lessons/py-context-managers/generators";
+import { questions as pyTypingQuestions } from "./lessons/py-typing/questions";
+import { generators as pyTypingGenerators } from "./lessons/py-typing/generators";
+import { questions as pyPackagesQuestions } from "./lessons/py-packages/questions";
+import { generators as pyPackagesGenerators } from "./lessons/py-packages/generators";
 import { questions as dmGraphsQuestions } from "./lessons/dm-graphs/questions";
 import { generators as dmGraphsGenerators } from "./lessons/dm-graphs/generators";
 import { questions as dsComplexityQuestions } from "./lessons/ds-complexity/questions";
@@ -395,8 +405,13 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "py-decorators": [...pyDecoratorsQuestions, ...pyDecoratorsGenerators],
   "dm-induction": [...dmInductionQuestions, ...dmInductionGenerators],
   "py-classes": [...pyClassesQuestions, ...pyClassesGenerators],
+  "py-special-methods": [...pySpecialMethodsQuestions, ...pySpecialMethodsGenerators],
+  "py-inheritance": [...pyInheritanceQuestions, ...pyInheritanceGenerators],
   "dm-congruences": [...dmCongruencesQuestions, ...dmCongruencesGenerators],
   "py-generators": [...pyGeneratorsQuestions, ...pyGeneratorsGenerators],
+  "py-context-managers": [...pyContextManagersQuestions, ...pyContextManagersGenerators],
+  "py-typing": [...pyTypingQuestions, ...pyTypingGenerators],
+  "py-packages": [...pyPackagesQuestions, ...pyPackagesGenerators],
   "dm-graphs": [...dmGraphsQuestions, ...dmGraphsGenerators],
   "ds-complexity": [...dsComplexityQuestions, ...dsComplexityGenerators],
   "calc-limits": [...calcLimitsQuestions, ...calcLimitsGenerators],

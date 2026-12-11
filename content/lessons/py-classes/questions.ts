@@ -325,7 +325,7 @@ print(a.watts, b.watts, Lamp.watts)
     key: { kind: "output", expected: "100 40 40" },
     wrong: ["100 60 40", "40 40 40", "100 60 60"],
     explanation:
-      "a.watts = 100 gives a a watts of its own, which hides the class's. Lamp.watts = 40 changes the class's, which b, with none of its own, reads.",
+      "a.watts = 100 gives the object named a its own watts, which hides the class's. Lamp.watts = 40 changes the class's, which b, with none of its own, reads.",
     hints: ["Where does Python look first for a.watts?", "Which objects have a watts of their own?"],
   }),
   written({
@@ -358,7 +358,10 @@ print(x.total(), y.total())
     wrong: ["120.0 100", "150.0 150.0", "120.0 120.0"],
     explanation:
       "self.tax is read when total runs. x has no tax of its own, so it reads the class's, changed to 0.5: 150.0. y was given a tax of its own, 0, so its total is 100 × 1, the int 100.",
-    hints: ["When is self.tax read: when the object is made, or when total runs?", "Which object has a tax of its own?"],
+    hints: [
+      "When is self.tax read: when the object is made, or when total runs?",
+      "Which object has a tax of its own?",
+    ],
   }),
   written({
     id: "ca-classmethod",
@@ -446,6 +449,72 @@ n = tickets[-1].number * 10 + Ticket.issued
     explanation:
       "Each new ticket adds 1 to the class's count and keeps the count as its number: 1, 2, 3 and 4. Removing a ticket from the list changes neither, so the last ticket is still number 4, and 4 × 10 + 4 = 44.",
     hints: ["What does each ticket's number hold?", "Does deleting from the list change Ticket.issued?"],
+    run: { value: "n" },
+  }),
+  written({
+    id: "ca-constant",
+    concept: "py.class-attributes",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 50,
+    slot: "ca-shared",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `class Circle:
+    PI = 3
+
+    def __init__(self, r):
+        self.r = r
+
+    def area(self):
+        return self.PI * self.r ** 2
+
+a = Circle(2)
+b = Circle(2)
+b.PI = 4
+Circle.PI = 5
+print(a.area(), b.area())
+`,
+    },
+    key: { kind: "output", expected: "20 16" },
+    wrong: ["12 16", "20 20", "12 12"],
+    explanation:
+      "area reads self.PI when it runs. b was given a PI of its own, 4, so its area is 4 × 4 = 16. a has none, so it reads the class's, changed to 5 by then: 5 × 4 = 20.",
+    hints: ["Which object has a PI of its own?", "When is self.PI read?"],
+  }),
+  written({
+    id: "ca-rooms",
+    concept: "py.class-attributes",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 90,
+    slot: "ca-shared",
+    prompt: "What number does `n` hold after this runs?",
+    question: {
+      kind: "number",
+      code: `class Room:
+    rooms = []
+
+    def __init__(self, name):
+        self.name = name
+        Room.rooms.append(name)
+
+    @classmethod
+    def count(cls):
+        return len(cls.rooms)
+
+a = Room("hall")
+b = Room("study")
+a.rooms = ["attic"]
+c = Room("den")
+n = Room.count() * 10 + len(a.rooms)
+`,
+    },
+    key: { kind: "number", value: 31 },
+    explanation:
+      "Every new Room appends to the class's list: hall, study and den, so Room.count() is 3. a.rooms = [\"attic\"] gave the object a its own list, which hides the class's from a alone and holds 1 name. 30 + 1 = 31.",
+    hints: ["Does a.rooms = [...] change the class's list?", "Which list does cls.rooms mean inside count?"],
     run: { value: "n" },
   }),
   written({
@@ -540,7 +609,8 @@ print(r.area)
     },
     key: { kind: "output", expected: "20" },
     wrong: ["12", "15", "9"],
-    explanation: "A property runs its method each time it is read, so r.area is worked out from the width as it is now, 5 × 4 = 20.",
+    explanation:
+      "A property runs its method each time it is read, so r.area is worked out from the width as it is now, 5 × 4 = 20.",
     hints: ["When does the area method run?", "What is r.w when r.area is read?"],
   }),
   written({
@@ -673,6 +743,37 @@ print(t.celsius, t.fahrenheit)
     hints: ["What does the setter change?", "Is fahrenheit stored anywhere, or worked out each time?"],
   }),
   written({
+    id: "pr-each-read",
+    concept: "py.properties",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 45,
+    slot: "pr-props",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `class Circle:
+    def __init__(self, r):
+        self.r = r
+
+    @property
+    def area(self):
+        print("working")
+        return 3 * self.r * self.r
+
+c = Circle(2)
+first = c.area
+c.r = 3
+print(first, c.area)
+`,
+    },
+    key: { kind: "output", expected: "working\nworking\n12 27" },
+    wrong: ["working\n12 27", "working\nworking\n12 12", "working\n12 12"],
+    explanation:
+      "A property's method runs every time it is read, and keeps nothing. first holds 12, worked out at the first read; the read inside print runs the method again, with r now 3, and gives 27.",
+    hints: ["How many times is c.area read?", "Does first change when c.r does?"],
+  }),
+  written({
     id: "pr-volume",
     concept: "py.properties",
     mode: "reasoning",
@@ -733,7 +834,7 @@ print(full, "|", n.full)
     },
     key: { kind: "output", expected: "Asha Rao | Asha Iyer" },
     explanation:
-      "full = n.full runs the property once and keeps the string it made, \"Asha Rao\". n.full read again later runs it again, with the new last name.",
+      'full = n.full runs the property once and keeps the string it made, "Asha Rao". n.full read again later runs it again, with the new last name.',
     hints: ["What does the name full hold: the property, or a string?", "When is each n.full worked out?"],
   }),
   written({

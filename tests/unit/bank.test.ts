@@ -639,7 +639,9 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
     for (const [index, { id, code, item }] of typeChecks.entries()) {
       const report = reports[index];
       const errors = report.filter((r) => r.severity === "error");
-      const shown = report.map((r) => `${r.line}: ${r.severity}: ${r.message}${r.code ? ` [${r.code}]` : ""}`).join("\n");
+      const shown = report
+        .map((r) => `${r.line}: ${r.severity}: ${r.message}${r.code ? ` [${r.code}]` : ""}`)
+        .join("\n");
       try {
         const fact = (item.run as { typecheck: string }).typecheck;
         const q = item.question;

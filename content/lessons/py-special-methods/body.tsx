@@ -63,8 +63,8 @@ export default function Body() {
           <Code>__lt__</Code> can be sorted, and Python&rsquo;s sort is still stable. Comparing tuples of fields, as{" "}
           <Code>(self.major, self.minor) &lt; (other.major, other.minor)</Code> does, orders by the first field and
           breaks ties with the next. A class without <Code>__lt__</Code> can still be sorted with a key:{" "}
-          <Code>sorted(points, key=lambda p: p.x)</Code>. And <Code>@functools.total_ordering</Code> above a class
-          with <Code>__eq__</Code> and <Code>__lt__</Code> writes <Code>&lt;=</Code>, <Code>&gt;</Code> and{" "}
+          <Code>sorted(points, key=lambda p: p.x)</Code>. And <Code>@functools.total_ordering</Code> above a class with{" "}
+          <Code>__eq__</Code> and <Code>__lt__</Code> writes <Code>&lt;=</Code>, <Code>&gt;</Code> and{" "}
           <Code>&gt;=</Code> from them.
         </p>
       </Principle>
@@ -73,11 +73,11 @@ export default function Body() {
       <h2 className="text-h4">Containers of your own</h2>
       <Definition term="Container protocol">
         <p>
-          A protocol is a set of special methods that Python&rsquo;s own syntax calls. Define them and your object
-          works with that syntax: <Code>len(x)</Code> calls <Code>__len__</Code>, <Code>x[k]</Code> calls{" "}
+          A protocol is a set of special methods that Python&rsquo;s own syntax calls. Define them and your object works
+          with that syntax: <Code>len(x)</Code> calls <Code>__len__</Code>, <Code>x[k]</Code> calls{" "}
           <Code>__getitem__</Code> with <Code>k</Code>, whether an index, a slice or any other key, such as a tuple,{" "}
-          <Code>x[k] = v</Code> calls <Code>__setitem__</Code>, <Code>v in x</Code> calls <Code>__contains__</Code>,
-          and a <Code>for</Code> loop calls <Code>__iter__</Code>.
+          <Code>x[k] = v</Code> calls <Code>__setitem__</Code>, <Code>v in x</Code> calls <Code>__contains__</Code>, and
+          a <Code>for</Code> loop calls <Code>__iter__</Code>.
         </p>
       </Definition>
       <Example name="A shelf of books">
@@ -161,8 +161,8 @@ print(sorted(releases))`}</CodeBlock>
         <p>
           A field can have a default, written after its type, and fields with defaults come after those without. A list
           or dictionary as a default would be one object shared by every instance, the trap of a list as a default
-          argument, so dataclass refuses it with ValueError; <Code>field(default_factory=list)</Code> makes a fresh
-          list for each object. A method <Code>__post_init__</Code> runs at the end of the <Code>__init__</Code> that
+          argument, so dataclass refuses it with ValueError; <Code>field(default_factory=list)</Code> makes a fresh list
+          for each object. A method <Code>__post_init__</Code> runs at the end of the <Code>__init__</Code> that
           dataclass writes, to check the fields or work out others, and <Code>dataclasses.replace(obj, x=…)</Code> makes
           a copy with some fields changed, the way to change a frozen object.
         </p>
@@ -200,10 +200,10 @@ print(sorted(releases))`}</CodeBlock>
           order Python looks through them, and protocols, which ask only that an object has the right methods.
         </NextLesson>
         <p>
-          <strong className="font-medium">Datasets and configurations.</strong> A PyTorch dataset is a container of
-          your own: the training loop asks it for <Code>len(dataset)</Code> and <Code>dataset[i]</Code>, and nothing
-          else. Training settings are often a frozen dataclass, so a run&rsquo;s configuration can be printed, compared,
-          kept as a dictionary key and never changed by accident.
+          <strong className="font-medium">Datasets and configurations.</strong> A PyTorch dataset is a container of your
+          own: the training loop asks it for <Code>len(dataset)</Code> and <Code>dataset[i]</Code>, and nothing else.
+          Training settings are often a frozen dataclass, so a run&rsquo;s configuration can be printed, compared, kept
+          as a dictionary key and never changed by accident.
         </p>
       </Next>
     </>

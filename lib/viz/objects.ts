@@ -109,3 +109,156 @@ export const varsText = (attributes: Record<string, number>) =>
   `{${Object.entries(attributes)
     .map(([k, v]) => `'${k}': ${v}`)
     .join(", ")}}`;
+
+// ---------------------------------------------------------------------------
+// The order Python looks through a class's bases
+
+/** The classes below A that may define hello: B(A), C(A) and D(B, C). A always defines it. */
+export const MRO_DEFINERS = ["B", "C", "D"] as const;
+export type MroDefiner = (typeof MRO_DEFINERS)[number];
+
+/** Which of B, C and D define hello, and whether each hello but A's calls super() first. */
+export type MroChoice = { defines: Record<MroDefiner, boolean>; chained: boolean };
+
+const BASES: Record<MroDefiner, string> = { B: "A", C: "A", D: "B, C" };
+
+/** The program the visual shows: the four classes, then D's method resolution order and what D().hello() returns. */
+export function mroProgram({ defines, chained }: MroChoice): string[] {
+  const body = (name: MroDefiner) =>
+    defines[name]
+      ? [
+          "    def hello(self):",
+          chained ? `        return ["${name}"] + super().hello()` : `        return ["${name}"]`,
+        ]
+      : ["    pass"];
+  return [
+    "class A:",
+    "    def hello(self):",
+    '        return ["A"]',
+    "",
+    ...MRO_DEFINERS.flatMap((name) => [`class ${name}(${BASES[name]}):`, ...body(name), ""]),
+    "print([k.__name__ for k in D.__mro__])",
+    "print(D().hello())",
+  ];
+}
+
+/**
+ * D's method resolution order is D, B, C, A, object: each class before its
+ * bases, and B before C as D lists them. D().hello() runs the first class's
+ * hello in that order; each super().hello() goes on to the next class in
+ * D's order that defines one, so B's super() reaches C, not A.
+ */
+export function mroRun({ defines, chained }: MroChoice): { mro: string[]; ran: string[]; printed: string } {
+  const mro = ["D", "B", "C", "A", "object"];
+  const definers = mro.filter((k) => k === "A" || (k !== "object" && defines[k as MroDefiner]));
+  const ran = chained ? definers : definers.slice(0, 1);
+  const list = (xs: string[]) => `[${xs.map((x) => `'${x}'`).join(", ")}]`;
+  return { mro, ran, printed: `${list(mro)}\n${list(ran)}` };
+}
+
+// ---------------------------------------------------------------------------
+// What a with statement runs
+
+/** The choices the visual offers: two managers or one, an error in the body, and whether __exit__ swallows it. */
+export type WithChoice = { nested: boolean; raises: boolean; swallows: boolean };
+
+/** The program the visual shows. */
+export function withProgram({ nested, raises, swallows }: WithChoice): string[] {
+  return [
+    "class Tag:",
+    "    def __init__(self, name):",
+    "        self.name = name",
+    "",
+    "    def __enter__(self):",
+    '        print("enter", self.name)',
+    "        return self.name.upper()",
+    "",
+    "    def __exit__(self, kind, value, tb):",
+    '        print("exit", self.name, kind.__name__ if kind else None)',
+    `        return ${swallows ? "True" : "False"}`,
+    "",
+    "try:",
+    nested ? '    with Tag("a") as x, Tag("b") as y:' : '    with Tag("a") as x:',
+    nested ? '        print("body", x, y)' : '        print("body", x)',
+    ...(raises ? ['        raise ValueError("bad")'] : []),
+    '    print("after with")',
+    "except ValueError:",
+    '    print("caught ValueError")',
+  ];
+}
+
+/**
+ * What it prints. Managers are entered in order and exited in reverse,
+ * whatever happens in the body. An error goes to each __exit__ in turn,
+ * innermost first, until one returns True, which swallows it: the managers
+ * further out then see no error, and the program carries on after the with.
+ */
+export function withRun({ nested, raises, swallows }: WithChoice): string[] {
+  const names = nested ? ["a", "b"] : ["a"];
+  const out = names.map((n) => `enter ${n}`);
+  out.push(nested ? "body A B" : "body A");
+  let error = raises;
+  for (const n of [...names].reverse()) {
+    out.push(`exit ${n} ${error ? "ValueError" : "None"}`);
+    if (error && swallows) error = false;
+  }
+  out.push(error ? "caught ValueError" : "after with");
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// What a type checker says, and what Python does
+
+/** One call of the hinted function: what mypy reports on it, and what running it prints. */
+export type TypedCall = {
+  call: string;
+  mypy: { message: string; code: string } | null;
+  python: string;
+  why: string;
+};
+
+/** Calls of area(w: float, h: float) -> float, each checked by mypy and run by Python. */
+export const TYPED_CALLS: readonly TypedCall[] = [
+  {
+    call: "area(2, 3)",
+    mypy: null,
+    python: "6",
+    why: "Both are ints, and an int is accepted where a float is asked for, so mypy is content. Python multiplies them.",
+  },
+  {
+    call: "area(2.5, 4)",
+    mypy: null,
+    python: "10.0",
+    why: "Both fit the hints. The hints change nothing about how Python runs the call.",
+  },
+  {
+    call: 'area("2", 3)',
+    mypy: { message: 'Argument 1 to "area" has incompatible type "str"; expected "float"', code: "arg-type" },
+    python: "222",
+    why: "mypy catches the string. Python does not check hints at all: it runs the body, and a string times 3 is the string three times, a wrong answer with no error.",
+  },
+  {
+    call: "area(None, 3)",
+    mypy: { message: 'Argument 1 to "area" has incompatible type "None"; expected "float"', code: "arg-type" },
+    python: "TypeError: unsupported operand type(s) for *: 'NoneType' and 'int'",
+    why: "mypy catches the None before the program runs. Python only fails when the multiplication is reached.",
+  },
+  {
+    call: "area(2)",
+    mypy: { message: 'Missing positional argument "h" in call to "area"', code: "call-arg" },
+    python: "TypeError: area() missing 1 required positional argument: 'h'",
+    why: "Both catch a missing argument, but mypy does so without running anything, in code that might run only once a month.",
+  },
+];
+
+/** The file mypy checks and Python runs for a call; its call is on line 4. */
+export const typedProgram = (call: string) => [
+  "def area(w: float, h: float) -> float:",
+  "    return w * h",
+  "",
+  `print(${call})`,
+];
+
+/** mypy's report on the file, as it prints it, with the file named main.py. */
+export const typedReport = (c: TypedCall) =>
+  c.mypy ? `main.py:4: error: ${c.mypy.message}  [${c.mypy.code}]` : "Success: no issues found in 1 source file";

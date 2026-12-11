@@ -116,10 +116,7 @@ const templates: Generator[] = [
       // down(x) calls itself on x - step until x is 0 or less.
       const depth = Math.ceil(start / step) + 1;
       const value = byAt ? depth : 1;
-      const define = [
-        "def down(x):",
-        `    return x if x <= 0 else down(x - ${step})`,
-      ];
+      const define = ["def down(x):", `    return x if x <= 0 else down(x - ${step})`];
       return number("What number does `n` hold after this runs?", value, {
         code: lines([
           "seen = []",
@@ -130,7 +127,9 @@ const templates: Generator[] = [
           "        return f(x)",
           "    return wrapper",
           "",
-          ...(byAt ? ["@counted", ...define, "", `down(${start})`] : [...define, "", "tracked = counted(down)", `tracked(${start})`]),
+          ...(byAt
+            ? ["@counted", ...define, "", `down(${start})`]
+            : [...define, "", "tracked = counted(down)", `tracked(${start})`]),
           "n = len(seen)",
         ]),
         run: { value: "n" },
@@ -138,7 +137,9 @@ const templates: Generator[] = [
           ? `@counted makes the name down mean the wrapper, and the recursive calls use that name, so every call is counted: x goes ${Array.from({ length: depth }, (_, i) => start - i * step).join(", ")}, which is ${depth} calls.`
           : "tracked is the wrapper, but the name down still means the undecorated function, and that is what the recursive calls use. Only the first call goes through the wrapper: n = 1.",
         hints: [
-          byAt ? "Which function does the name down mean after the decorator?" : "Did counted(down) change what the name down means?",
+          byAt
+            ? "Which function does the name down mean after the decorator?"
+            : "Did counted(down) change what the name down means?",
           "Which name do the recursive calls use?",
         ],
       });
@@ -268,7 +269,10 @@ const templates: Generator[] = [
           explanation: capOuter
             ? `less is cap(${top})'s wrapper around scale(${k})'s. less(${x}) is ${d}, scaled to ${d * k}, then capped at ${top}.`
             : `less is scale(${k})'s wrapper around cap(${top})'s. less(${x}) is ${d}, which the cap leaves alone, then scaled to ${d * k}.`,
-          hints: ["Which decorator is applied first, nearest the def?", "Work out less itself, then each wrapper from the inside out."],
+          hints: [
+            "Which decorator is applied first, nearest the def?",
+            "Work out less itself, then each wrapper from the inside out.",
+          ],
         },
       );
       return { ...item, wrong: mistakes(right, [String(capOuter ? d * k : top), String(d), String(top * k)]) };
@@ -360,7 +364,7 @@ const templates: Generator[] = [
           name: "repeat",
           param: "times",
           ask: "calls the function `times` times with the same arguments and returns a list of the answers",
-          target: "def label(n, unit=\"kg\"):\n    return f\"{n} {unit}\"",
+          target: 'def label(n, unit="kg"):\n    return f"{n} {unit}"',
           deco: `@repeat(2)`,
           call: `print(label(${a}), label(${b}, unit="g"), label.__name__)`,
           printed: `['${a} kg', '${a} kg'] ['${b} g', '${b} g'] label`,

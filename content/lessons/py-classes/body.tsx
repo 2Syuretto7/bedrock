@@ -12,8 +12,8 @@ export default function Body() {
       <p>
         So far every value has been of a kind Python already had: numbers, strings, lists, dictionaries. A class makes a
         new kind. Its objects hold their own data, and the class gives them functions, its methods, that work on that
-        data. The class can also hold data of its own, shared by all its objects, and attributes that run code when
-        they are read or set.
+        data. The class can also hold data of its own, shared by all its objects, and attributes that run code when they
+        are read or set.
       </p>
 
       <h2 className="text-h4">Classes</h2>
@@ -119,17 +119,16 @@ print(c.tick(), c.count)`}</CodeBlock>
       <Definition term="Class attribute">
         <p>
           A name assigned in the class body, outside any method, belongs to the class itself: a class attribute. Every
-          object of the class can read it, and there is one of it, however many objects there are. It suits what is
-          the same for all of them, such as a rate, a limit or a count of objects made.
+          object of the class can read it, and there is one of it, however many objects there are. It suits what is the
+          same for all of them, such as a rate, a limit or a count of objects made.
         </p>
       </Definition>
       <Principle name="The object first, then its class">
         <p>
           To read <Code>obj.name</Code>, Python looks in the object&rsquo;s own attributes first, which{" "}
-          <Code>vars(obj)</Code> shows as a dictionary, and only then in its class. Assigning{" "}
-          <Code>obj.name = …</Code> always gives the object an attribute of its own, which hides the class&rsquo;s from
-          then on, and leaves the class&rsquo;s alone. To change the class&rsquo;s, assign through the class:{" "}
-          <Code>Lamp.watts = 40</Code>.
+          <Code>vars(obj)</Code> shows as a dictionary, and only then in its class. Assigning <Code>obj.name = …</Code>{" "}
+          always gives the object an attribute of its own, which hides the class&rsquo;s from then on, and leaves the
+          class&rsquo;s alone. To change the class&rsquo;s, assign through the class: <Code>Lamp.watts = 40</Code>.
         </p>
       </Principle>
       <Interactive name="Where an attribute is found">
@@ -149,9 +148,9 @@ print(c.tick(), c.count)`}</CodeBlock>
       <Principle name="Class methods">
         <p>
           <Code>@classmethod</Code> above a method makes Python pass it the class, named <Code>cls</Code> by custom,
-          instead of an object. Its commonest use is another way to make an object: <Code>Date.from_text(&quot;…&quot;)</Code>{" "}
-          works out the arguments and returns <Code>cls(…)</Code>, so the parsing lives with the class and{" "}
-          <Code>__init__</Code> stays simple.
+          instead of an object. Its commonest use is another way to make an object:{" "}
+          <Code>Date.from_text(&quot;…&quot;)</Code> works out the arguments and returns <Code>cls(…)</Code>, so the
+          parsing lives with the class and <Code>__init__</Code> stays simple.
         </p>
       </Principle>
       <Slot id="ca-shared" />
@@ -172,8 +171,8 @@ print(c.tick(), c.count)`}</CodeBlock>
       <Definition term="Property">
         <p>
           <Code>@property</Code> above a method that takes only <Code>self</Code> makes it read as an attribute:{" "}
-          <Code>sq.perimeter</Code>, with no brackets, runs the method and gives its answer. The value is worked out each time
-          it is read, so it is never out of date, and the class decides how it is found.
+          <Code>sq.perimeter</Code>, with no brackets, runs the method and gives its answer. The value is worked out
+          each time it is read, so it is never out of date, and the class decides how it is found.
         </p>
       </Definition>
       <Example name="A perimeter, always up to date">
@@ -196,9 +195,9 @@ print(sq.perimeter)`}</CodeBlock>
       <Principle name="Setters">
         <p>
           A property with no setter can be read but not assigned. To allow assignment, define a second method with the
-          same name under <Code>@perimeter.setter</Code>, or whatever the property is called: Python runs it with the value
-          on every assignment, <Code>+=</Code> and the one in <Code>__init__</Code> included. A setter can check the
-          value and raise <Code>ValueError</Code>, or change it, before storing it under another name, such as{" "}
+          same name under <Code>@perimeter.setter</Code>, or whatever the property is called: Python runs it with the
+          value on every assignment, <Code>+=</Code> and the one in <Code>__init__</Code> included. A setter can check
+          the value and raise <Code>ValueError</Code>, or change it, before storing it under another name, such as{" "}
           <Code>self._side</Code>; a leading underscore tells other programmers not to touch it. Storing it under the
           property&rsquo;s own name would call the setter again, without end.
         </p>

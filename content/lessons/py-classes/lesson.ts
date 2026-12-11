@@ -8,11 +8,13 @@ export const lesson = defineLesson({
   teaches: [
     {
       id: "py.classes",
-      title: "Classes: class, __init__ and self, attributes on each object, methods, and objects shared by every name for them",
+      title:
+        "Classes: class, __init__ and self, attributes on each object, methods, and objects shared by every name for them",
     },
     {
       id: "py.class-attributes",
-      title: "Class attributes shared by every object, beside each object's own, where Python looks first, and class methods",
+      title:
+        "Class attributes shared by every object, beside each object's own, where Python looks first, and class methods",
     },
     {
       id: "py.properties",
@@ -32,7 +34,7 @@ export const lesson = defineLesson({
       type: "applies",
       from: "py.decorators",
       to: "py.properties",
-      note: "@property is a decorator: it takes the method below it and returns an object that runs the method whenever the attribute is read.",
+      note: "The @property decorator takes the method below it and returns an object that runs the method whenever the attribute is read.",
     },
     {
       type: "contrasts",

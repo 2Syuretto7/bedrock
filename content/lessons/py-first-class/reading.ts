@@ -26,6 +26,12 @@ const sortedBy = <T, K extends number | string>(xs: T[], key: (x: T) => K) =>
     return ka < kb ? -1 : ka > kb ? 1 : 0;
   });
 
+/** Compares two keys as Python does: numbers, strings, or a pair of a number and a string, item by item. */
+function compareKeys(a: number | string | [number, string], b: number | string | [number, string]): number {
+  if (Array.isArray(a) && Array.isArray(b)) return a[0] !== b[0] ? a[0] - b[0] : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0;
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 export const reading: Generator[] = [
   quick({
     id: "py.first-class.gap-key",
@@ -89,6 +95,39 @@ export const reading: Generator[] = [
           hints: [
             "Is the gap given a function, or the result of calling one?",
             "In a lambda that calls one function on another's result, which runs first?",
+          ],
+        });
+      });
+    },
+  }),
+  quick({
+    id: "py.first-class.gap-max",
+    concept: "py.key-functions",
+    slot: "fc-key",
+    seconds: 75,
+    make(rng) {
+      return retry(() => {
+        const names = rng.shuffle(["asha", "ravi", "mira", "dev", "zoya", "kiran", "om"]).slice(0, 4);
+        const marks = new Map(names.map((n) => [n, rng.pick([55, 60, 72, 85, 85, 90])]));
+        /** max with a key, as Python's: the first item whose key is largest. */
+        const maxBy = (key: (n: string) => number | string | [number, string]) =>
+          names.reduce((best, n) => (compareKeys(key(n), key(best)) > 0 ? n : best));
+        const fills: Fill[] = [
+          { fill: "marks.get", prints: maxBy((n) => marks.get(n)!) },
+          { fill: "len", prints: maxBy((n) => n.length) },
+          { fill: "None", prints: maxBy((n) => n) },
+          { fill: "lambda n: -marks[n]", prints: maxBy((n) => -marks.get(n)!) },
+          { fill: "lambda n: n[-1]", prints: maxBy((n) => n.at(-1)!) },
+          { fill: "lambda n: (marks[n], n)", prints: maxBy((n) => [marks.get(n)!, n]) },
+          { fill: "marks", prints: "TypeError" },
+        ];
+        const right = fills[rng.int(0, 5)];
+        const program = `marks = {${names.map((n) => `"${n}": ${marks.get(n)}`).join(", ")}}\nprint(max(marks, key=${GAP}))\n`;
+        return gapOf(rng, program, right, fills, {
+          explanation: `max goes through the dictionary's keys, the names, and compares what the key function gives for each; on a tie it keeps the first it met. With \`${right.fill}\`, that is ${right.prints}.`,
+          hints: [
+            "What does max go through when it is given a dictionary?",
+            "What would each name be compared by, and who comes first on a tie?",
           ],
         });
       });

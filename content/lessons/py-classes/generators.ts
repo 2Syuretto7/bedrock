@@ -206,7 +206,10 @@ const templates: Generator[] = [
         {
           explanation:
             "Reading an object's attribute looks in the object first and then in its class. Assigning to an object's attribute, as = and += do, gives that object one of its own and leaves the class's alone; assigning to Box.size changes what every object without its own reads.",
-          hints: ["Which objects end with a size of their own?", "Does assigning to Box.size reach an object that has its own?"],
+          hints: [
+            "Which objects end with a size of their own?",
+            "Does assigning to Box.size reach an object that has its own?",
+          ],
         },
       );
       return { ...item, wrong: mistakes(right, [run("class"), run("copied")]) };
@@ -241,7 +244,10 @@ const templates: Generator[] = [
         explanation: onClass
           ? `Badge.made += 1 changes the class's count, so the badges are numbered ${numbers.join(", ")}, which add to ${total}, and Badge.made ends at ${made}: ${value}.`
           : `self.made += 1 reads the class's ${start} and gives each badge a made of its own, ${start + 1}, so all ${k} badges are number ${start + 1}, adding to ${total}, and the class's made stays ${start}: ${value}.`,
-        hints: ["Does the += change the class's made, or the object's?", "Work out each badge's number, then Badge.made."],
+        hints: [
+          "Does the += change the class's made, or the object's?",
+          "Work out each badge's number, then Badge.made.",
+        ],
       });
     },
   }),
@@ -322,7 +328,10 @@ const templates: Generator[] = [
         right,
         {
           explanation: `Each += and -= reads the level and sets it through the setter, which holds it to 0 to ${top} there and then. Step by step the level goes ${[start, ...moves].reduce<number[]>((acc, m, i) => (i === 0 ? [m] : [...acc, Math.max(0, Math.min(top, acc[acc.length - 1] + m))]), []).join(", ")}.`,
-          hints: ["The setter runs on every assignment, += included.", `Hold the level to 0 to ${top} after each step.`],
+          hints: [
+            "The setter runs on every assignment, += included.",
+            `Hold the level to 0 to ${top} after each step.`,
+          ],
         },
       );
       return {
@@ -456,7 +465,7 @@ const templates: Generator[] = [
           use: `s = Score(${a})\ns.percent = ${b}\nprint(s.percent, s.passed)`,
           printed: `${b} ${b >= 40 ? "True" : "False"}`,
           starter: "class Score:\n    def __init__(self, percent):\n        self.percent = percent",
-          body: "class Score:\n    def __init__(self, percent):\n        self.percent = percent\n\n    @property\n    def percent(self):\n        return self._percent\n\n    @percent.setter\n    def percent(self, value):\n        if not 0 <= value <= 100:\n            raise ValueError(\"out of range\")\n        self._percent = value\n\n    @property\n    def passed(self):\n        return self._percent >= 40",
+          body: 'class Score:\n    def __init__(self, percent):\n        self.percent = percent\n\n    @property\n    def percent(self):\n        return self._percent\n\n    @percent.setter\n    def percent(self, value):\n        if not 0 <= value <= 100:\n            raise ValueError("out of range")\n        self._percent = value\n\n    @property\n    def passed(self):\n        return self._percent >= 40',
           tests:
             "s = Score(50)\n    expect_equal(s.passed, True)\n    s.percent = 39\n    expect_equal(s.passed, False)\n    with expect_raises(ValueError):\n        s.percent = 101\n    with expect_raises(ValueError):\n        Score(-1)\n    with expect_raises(AttributeError):\n        s.passed = True\n    expect_equal(s.percent, 39)",
         },
@@ -467,7 +476,7 @@ const templates: Generator[] = [
           use: `u = User("  Asha  ")\nu.name = "RAVI ${a}"\nprint(u.name, u.initial)`,
           printed: `ravi ${a} r`,
           starter: "class User:\n    def __init__(self, name):\n        self.name = name",
-          body: "class User:\n    def __init__(self, name):\n        self.name = name\n\n    @property\n    def name(self):\n        return self._name\n\n    @name.setter\n    def name(self, value):\n        cleaned = value.strip().lower()\n        if not cleaned:\n            raise ValueError(\"empty name\")\n        self._name = cleaned\n\n    @property\n    def initial(self):\n        return self._name[0]",
+          body: 'class User:\n    def __init__(self, name):\n        self.name = name\n\n    @property\n    def name(self):\n        return self._name\n\n    @name.setter\n    def name(self, value):\n        cleaned = value.strip().lower()\n        if not cleaned:\n            raise ValueError("empty name")\n        self._name = cleaned\n\n    @property\n    def initial(self):\n        return self._name[0]',
           tests:
             'u = User(" Mira ")\n    expect_equal(u.name, "mira")\n    expect_equal(u.initial, "m")\n    with expect_raises(ValueError):\n        u.name = "   "\n    with expect_raises(ValueError):\n        User("")\n    with expect_raises(AttributeError):\n        u.initial = "x"\n    expect_equal(u.name, "mira")',
         },
@@ -478,7 +487,7 @@ const templates: Generator[] = [
           use: `t = Kelvin(${a + 273})\nt.celsius = ${b}\nprint(t.kelvin)`,
           printed: floatRepr(b + 273.15),
           starter: "class Kelvin:\n    def __init__(self, kelvin):\n        self.kelvin = kelvin",
-          body: "class Kelvin:\n    def __init__(self, kelvin):\n        self.kelvin = kelvin\n\n    @property\n    def kelvin(self):\n        return self._kelvin\n\n    @kelvin.setter\n    def kelvin(self, value):\n        if value < 0:\n            raise ValueError(\"below absolute zero\")\n        self._kelvin = value\n\n    @property\n    def celsius(self):\n        return self._kelvin - 273.15\n\n    @celsius.setter\n    def celsius(self, value):\n        self.kelvin = value + 273.15",
+          body: 'class Kelvin:\n    def __init__(self, kelvin):\n        self.kelvin = kelvin\n\n    @property\n    def kelvin(self):\n        return self._kelvin\n\n    @kelvin.setter\n    def kelvin(self, value):\n        if value < 0:\n            raise ValueError("below absolute zero")\n        self._kelvin = value\n\n    @property\n    def celsius(self):\n        return self._kelvin - 273.15\n\n    @celsius.setter\n    def celsius(self, value):\n        self.kelvin = value + 273.15',
           tests:
             "t = Kelvin(300)\n    expect_close(t.celsius, 26.85)\n    t.celsius = 0\n    expect_close(t.kelvin, 273.15)\n    with expect_raises(ValueError):\n        t.celsius = -300\n    with expect_raises(ValueError):\n        Kelvin(-1)\n    expect_close(t.kelvin, 273.15)",
         },

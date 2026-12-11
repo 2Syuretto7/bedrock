@@ -260,7 +260,7 @@ const templates: Generator[] = [
           "    def __len__(self):",
           "        return len(self.items)",
           "",
-          `r = Ring(${listText(items.map(strRepr))})`,
+          `r = Ring(${listText(items)})`,
           `print(${asks.map((i) => `r[${i}]`).join(", ")}, len(r))`,
         ]),
         right,
@@ -334,7 +334,7 @@ const templates: Generator[] = [
           name: "Sentence",
           ask: "holds a sentence's words, from `Sentence(text)`, split on spaces. `len(s)` is its number of words, `s[i]` is word `i`, `word in s` is True when the sentence has that word whatever the case of its letters, and looping over it gives its words in order",
           use: `s = Sentence(${strRepr(words.join(" "))})\nprint(len(s), s[-1], ${strRepr(probe.toUpperCase())} in s, [w[0] for w in s])`,
-          printed: `${words.length} ${words[words.length - 1]} True ${listText(words.map((w) => strRepr(w[0])))}`,
+          printed: `${words.length} ${words[words.length - 1]} True ${listText(words.map((w) => w[0]))}`,
           starter:
             "class Sentence:\n    def __init__(self, text):\n        self.words = text.split()\n\n    def __len__(self):\n        return 0\n\n    def __getitem__(self, i):\n        return None\n\n    def __contains__(self, word):\n        return False\n\n    def __iter__(self):\n        return iter([])",
           body: "class Sentence:\n    def __init__(self, text):\n        self.words = text.split()\n\n    def __len__(self):\n        return len(self.words)\n\n    def __getitem__(self, i):\n        return self.words[i]\n\n    def __contains__(self, word):\n        return word.lower() in [w.lower() for w in self.words]\n\n    def __iter__(self):\n        return iter(self.words)",
@@ -361,7 +361,10 @@ const templates: Generator[] = [
           tests: `def test_examples():\n    ${spec.tests}\n\n\ndef test_program():\n    expect_equal(output(), ${strRepr(spec.printed + "\n")})\n`,
         },
         `${spec.body}\n\n\n${spec.use}\n`,
-        ["Each of len, [], in and the loop calls one special method.", "__iter__ must return an iterator, such as iter of a list."],
+        [
+          "Each of len, [], in and the loop calls one special method.",
+          "__iter__ must return an iterator, such as iter of a list.",
+        ],
       );
     },
   }),
@@ -378,9 +381,15 @@ const templates: Generator[] = [
       const scoreFirst = rng.int(0, 1) === 1;
       const people = names.map((name, i) => ({ name, score: scores[i] }));
       const cmp = (a: (typeof people)[0], b: (typeof people)[0], byScore: boolean) =>
-        byScore ? a.score - b.score || (a.name < b.name ? -1 : 1) : a.name < b.name ? -1 : a.name > b.name ? 1 : a.score - b.score;
+        byScore
+          ? a.score - b.score || (a.name < b.name ? -1 : 1)
+          : a.name < b.name
+            ? -1
+            : a.name > b.name
+              ? 1
+              : a.score - b.score;
       const sortedBy = (byScore: boolean) => [...people].sort((a, b) => cmp(a, b, byScore)).map((p) => p.name);
-      const right = listText(sortedBy(scoreFirst).map(strRepr));
+      const right = listText(sortedBy(scoreFirst));
       const fields = scoreFirst ? ["    score: int", "    name: str"] : ["    name: str", "    score: int"];
       const item = output(
         lines([
@@ -404,9 +413,9 @@ const templates: Generator[] = [
       return {
         ...item,
         wrong: mistakes(right, [
-          listText(sortedBy(!scoreFirst).map(strRepr)),
-          listText(names.map(strRepr)),
-          listText([...sortedBy(scoreFirst)].reverse().map(strRepr)),
+          listText(sortedBy(!scoreFirst)),
+          listText(names),
+          listText([...sortedBy(scoreFirst)].reverse()),
         ]),
       };
     },
@@ -428,7 +437,9 @@ const templates: Generator[] = [
       const right = `${pq ? "True" : "False"} ${pr ? "True" : "False"} False`;
       const item = output(
         lines([
-          ...(dc ? ["from dataclasses import dataclass", "", "@dataclass", "class Pair:", "    a: int", "    b: int"] : ["class Pair:", "    def __init__(self, a, b):", "        self.a = a", "        self.b = b"]),
+          ...(dc
+            ? ["from dataclasses import dataclass", "", "@dataclass", "class Pair:", "    a: int", "    b: int"]
+            : ["class Pair:", "    def __init__(self, a, b):", "        self.a = a", "        self.b = b"]),
           "",
           `p = Pair(${x}, ${y})`,
           `q = Pair(${x}, ${z})`,
@@ -467,7 +478,7 @@ const templates: Generator[] = [
           use: `spans = sorted({Interval(${a}, ${b}), Interval(1, ${a}), Interval(${a}, ${b})})\nprint(len(spans), spans[0].length, spans[0].overlaps(spans[1]))`,
           printed: `2 ${a - 1} True`,
           starter: "from dataclasses import dataclass\n\n\nclass Interval:\n    pass",
-          body: "from dataclasses import dataclass\n\n\n@dataclass(frozen=True, order=True)\nclass Interval:\n    lo: float\n    hi: float\n\n    def __post_init__(self):\n        if self.lo > self.hi:\n            raise ValueError(\"lo is more than hi\")\n\n    @property\n    def length(self):\n        return self.hi - self.lo\n\n    def overlaps(self, other):\n        return self.lo <= other.hi and other.lo <= self.hi",
+          body: 'from dataclasses import dataclass\n\n\n@dataclass(frozen=True, order=True)\nclass Interval:\n    lo: float\n    hi: float\n\n    def __post_init__(self):\n        if self.lo > self.hi:\n            raise ValueError("lo is more than hi")\n\n    @property\n    def length(self):\n        return self.hi - self.lo\n\n    def overlaps(self, other):\n        return self.lo <= other.hi and other.lo <= self.hi',
           tests:
             "expect_equal(Interval(1, 2), Interval(1, 2))\n    expect_equal(len({Interval(1, 2), Interval(1, 2)}), 1)\n    expect_equal(sorted([Interval(2, 3), Interval(1, 5), Interval(1, 4)])[0], Interval(1, 4))\n    with expect_raises(ValueError):\n        Interval(3, 1)\n    expect_equal(Interval(0, 2).overlaps(Interval(3, 4)), False)\n    expect_equal(Interval(0, 3).overlaps(Interval(3, 4)), True)\n    import dataclasses\n    with expect_raises(dataclasses.FrozenInstanceError):\n        Interval(1, 2).lo = 0",
         },
@@ -490,7 +501,10 @@ const templates: Generator[] = [
           tests: `def test_examples():\n    ${spec.tests}\n\n\ndef test_program():\n    expect_equal(output(), ${strRepr(spec.printed + "\n")})\n`,
         },
         `${spec.body}\n\n\n${spec.use}\n`,
-        ["List the fields with their types in the class body.", "dataclass's arguments, such as frozen and order, go in brackets after it."],
+        [
+          "List the fields with their types in the class body.",
+          "dataclass's arguments, such as frozen and order, go in brackets after it.",
+        ],
       );
     },
   }),

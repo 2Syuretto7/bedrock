@@ -5,7 +5,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { LazyPipeline } from "@/components/viz/lazy";
 
-/** Python in depth, lesson 5: iterators, and the generators that make them. */
+/** Python in depth, lesson 8: iterators, the generators that make them, and itertools. */
 export default function Body() {
   return (
     <>
@@ -136,21 +136,13 @@ print(list(countdown(3)))`}</CodeBlock>
         <LazyPipeline />
       </Interactive>
       <Slot id="gn-yield" />
-      <Principle name="Endless sequences, and itertools">
+      <Principle name="Endless sequences">
         <p>
           A generator may never end, as <Code>numbers</Code> above does not: that is safe as long as only finitely many
-          of its items are asked for. <Code>itertools</Code> has the tools for it. <Code>count(start)</Code> counts up
-          from <Code>start</Code> for ever; <Code>islice(it, n)</Code> takes the first <Code>n</Code> items of an
-          iterator; <Code>chain(a, b)</Code> goes through <Code>a</Code> and then <Code>b</Code>; and{" "}
-          <Code>takewhile(test, it)</Code> stops at the first item that fails the test.
+          of its items are asked for, by <Code>next</Code>, or by a loop that breaks. Its local names stay put between
+          items, so a generator can carry state from one item to the next, such as the last two numbers of a sequence.
         </p>
       </Principle>
-      <TryIt id="gn-try-fibonacci">
-        <p>
-          Run it: <Code>fibonacci</Code> never ends, and <Code>islice</Code> takes ten of its numbers. Then print the
-          first five Fibonacci numbers over 1,000 instead, with a generator expression that skips the smaller ones.
-        </p>
-      </TryIt>
       <Gap>
         <p>
           Nothing in a generator&rsquo;s body runs until the first <Code>next</Code>, so an error in it appears there,
@@ -175,13 +167,77 @@ print(list(countdown(3)))`}</CodeBlock>
         </Answer>
       </Check>
 
+      <h2 className="text-h4">Tools from itertools</h2>
+      <Definition term="itertools">
+        <p>
+          The <Code>itertools</Code> module holds tools that take iterators and give back iterators, all of them lazy,
+          so they work on endless sequences as well as long files. <Code>count(start, step)</Code> counts up from{" "}
+          <Code>start</Code> for ever, in steps of <Code>step</Code>, 1 if not given. <Code>islice(it, n)</Code> takes
+          the first <Code>n</Code> items of an iterator, and <Code>islice(it, start, stop)</Code> the items from{" "}
+          <Code>start</Code> up to <Code>stop</Code>, as a slice would. <Code>chain(a, b)</Code> goes through{" "}
+          <Code>a</Code> and then <Code>b</Code>.
+        </p>
+      </Definition>
+      <TryIt id="gn-try-fibonacci">
+        <p>
+          Run it: <Code>fibonacci</Code> never ends, and <Code>islice</Code> takes ten of its numbers. Then print the
+          first five Fibonacci numbers over 1,000 instead, with a generator expression that skips the smaller ones.
+        </p>
+      </TryIt>
+      <Principle name="groupby">
+        <p>
+          <Code>groupby(it, key=f)</Code> hands out pairs: a key, and an iterator over the run of items next to each
+          other that share it. It only ever looks at neighbours, so an item whose key comes back later starts a new
+          group; sort by the same key first to get one group per key. Each group is used up as <Code>groupby</Code>{" "}
+          moves on, so read it, with <Code>list(g)</Code>, before asking for the next.
+        </p>
+      </Principle>
+      <Example name="Runs of a letter">
+        <CodeBlock>{`from itertools import groupby
+
+word = "bookkeeper"
+print([k + str(len(list(g))) for k, g in groupby(word)])`}</CodeBlock>
+        <p>
+          This prints{" "}
+          <Code>
+            [&apos;b1&apos;, &apos;o2&apos;, &apos;k2&apos;, &apos;e2&apos;, &apos;p1&apos;, &apos;e1&apos;,
+            &apos;r1&apos;]
+          </Code>
+          . With no key, each character is its own key. The last <Code>e</Code> is a group of its own, as a{" "}
+          <Code>p</Code> stands between it and the others.
+        </p>
+      </Example>
+      <Principle name="product, accumulate and takewhile">
+        <p>
+          <Code>product(a, b)</Code> gives every pair of an item of <Code>a</Code> and an item of <Code>b</Code>, as
+          tuples, the last place changing fastest: the nested loops of a grid, in one line, and{" "}
+          <Code>product(a, repeat=3)</Code> takes from <Code>a</Code> three times. <Code>accumulate(xs)</Code> gives the
+          running totals, or running results of any function of two values, such as <Code>max</Code>.{" "}
+          <Code>takewhile(test, it)</Code> stops for good at the first item that fails the test, unlike a filter.
+        </p>
+      </Principle>
+      <Slot id="itx-tools" />
+      <Check>
+        <p>
+          A log has one line per request, already in time order, each starting with the hour. How would you count the
+          requests in each hour without building a list of every line?
+        </p>
+        <Answer>
+          <p>
+            <Code>groupby(lines, key=hour)</Code>, where <Code>hour</Code> takes the hour from a line, and{" "}
+            <Code>sum(1 for _ in g)</Code> for each group. The lines are already in order, so each hour is one run, and
+            only one line is held at a time.
+          </p>
+        </Answer>
+      </Check>
+
       <h2 className="text-h4">Write it</h2>
       <Slot id="gn-write" />
 
       <Next>
-        <NextLesson id="dm-sets">
-          Discrete maths and proof starts here: sets as mathematics writes them, the language every later proof is
-          written in.
+        <NextLesson id="py-context-managers">
+          <Code>with</Code>, which makes sure a file is closed or a lock released however a block ends, the protocol
+          behind it, and exceptions of your own, raised in families.
         </NextLesson>
         <p>
           <strong className="font-medium">Data loaders.</strong> Training data is far bigger than memory. A PyTorch{" "}
@@ -192,11 +248,6 @@ print(list(countdown(3)))`}</CodeBlock>
           <strong className="font-medium">Streaming replies.</strong> A language model&rsquo;s reply arrives a token at
           a time, and the code that shows it is a loop over a generator of tokens, printing each as it comes rather than
           waiting for the whole answer.
-        </p>
-        <p>
-          <strong className="font-medium">The mini-capstone.</strong> Python in depth ends in four programs that use all
-          of it together: sets and dictionaries keyed by hashable values, functions passed as values, decorators,
-          classes with special methods, and generators.
         </p>
       </Next>
     </>

@@ -39,7 +39,7 @@ export const lesson = defineLesson({
       type: "applies",
       from: "py.decorator-tools",
       to: "py.dataclasses",
-      note: "@dataclass(order=True, frozen=True) is a decorator that takes arguments: called with them, it returns the decorator that writes the class's methods.",
+      note: "The dataclass decorator can take arguments, as in @dataclass(order=True, frozen=True): called with them, it returns the decorator that writes the class's methods.",
     },
   ],
   tries: [

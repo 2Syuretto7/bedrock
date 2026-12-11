@@ -26,7 +26,16 @@ export const lesson = defineLesson({
     "py.shell-pipes",
     "py.shell-files",
   ],
-  revisits: ["ds.bfs", "ds.dfs", "py.bases", "py.dicts", "sys.fixed-width", "py.shell-paths", "py.recursion"],
+  revisits: [
+    "ds.bfs",
+    "ds.dfs",
+    "py.bases",
+    "py.dicts",
+    "sys.fixed-width",
+    "py.shell-paths",
+    "py.recursion",
+    "py.environments",
+  ],
   links: [
     {
       type: "applies",

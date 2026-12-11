@@ -514,7 +514,10 @@ n = len(ran)
     key: { kind: "number", value: 5 },
     explanation:
       "The cache keeps the 2 answers used most recently. 1 and 2 run; 1 is answered; 3 runs and pushes out 2, the one used longest ago; 2 runs again and pushes out 1; 1 runs again. Only one call of six was answered, so the body ran 5 times.",
-    hints: ["Keep a list of the two arguments the cache holds, most recent last.", "Which one leaves when a third comes in?"],
+    hints: [
+      "Keep a list of the two arguments the cache holds, most recent last.",
+      "Which one leaves when a third comes in?",
+    ],
     run: { value: "n" },
   }),
   written({
@@ -548,7 +551,10 @@ n = len(ran)
     key: { kind: "number", value: 5 },
     explanation:
       "cache keys each call by the arguments exactly as they were passed, not by the values the function ends up with. area(2, 3), area(2, h=3) and area(w=2, h=3) are three different keys, and so are area(4) and area(4, 1). Only the second area(2, 3) is answered from the cache: 5 runs.",
-    hints: ["Does cache know that h=3 and a second argument of 3 mean the same?", "Which call is an exact repeat of an earlier one?"],
+    hints: [
+      "Does cache know that h=3 and a second argument of 3 mean the same?",
+      "Which call is an exact repeat of an earlier one?",
+    ],
     run: { value: "n" },
   }),
   written({
@@ -620,7 +626,7 @@ print(hello("asha")[0])
     difficulty: 1.5,
     slot: "dk-write",
     prompt:
-      "Define a decorator that takes an argument, `retry(times)`. With `@retry(3)` above a function, a call tries the function up to 3 times, passing on any positional and keyword arguments, and returns the first answer that does not raise a `ValueError`; if every try raises one, the call raises the last. Use `functools.wraps`, so the decorated function keeps its name. Then decorate `def parse(text): return int(text)` with `@retry(2)` and print `parse(\"42\")` and `parse.__name__` on one line.",
+      'Define a decorator that takes an argument, `retry(times)`. With `@retry(3)` above a function, a call tries the function up to 3 times, passing on any positional and keyword arguments, and returns the first answer that does not raise a `ValueError`; if every try raises one, the call raises the last. Use `functools.wraps`, so the decorated function keeps its name. Then decorate `def parse(text): return int(text)` with `@retry(2)` and print `parse("42")` and `parse.__name__` on one line.',
     question: {
       kind: "code",
       fileName: "retry.py",

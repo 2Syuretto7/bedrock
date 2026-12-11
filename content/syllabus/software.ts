@@ -81,7 +81,6 @@ export const SOFTWARE = [
         ["py.environments", "Virtual environments, pip and pyproject.toml"],
       ),
     ],
-    "Grows from five lessons to eleven: Functions as values gains key functions; Closures and decorators and Classes and objects each split in two; Iterators and generators gains itertools; Inheritance and protocols, Context managers and exceptions, Type hints, and Modules, packages and environments are new.",
   ),
   plan(
     "software-2",

@@ -5,9 +5,16 @@ import {
   LOOP_MAKERS,
   lookupAfter,
   loopProgram,
+  mroProgram,
+  mroRun,
   loopRun,
+  TYPED_CALLS,
+  typedProgram,
   varsText,
+  withProgram,
+  withRun,
 } from "@/lib/viz/objects";
+import { hasMypy, runMypy } from "./support/mypy";
 import { hasPython, runPython } from "./support/python";
 
 /**
@@ -47,8 +54,61 @@ describe.skipIf(!hasPython && !process.env.CI)("the attribute visual against Pyt
       const [values, owns, has] = results[i].printed.trimEnd().split("\n");
       expect(values, `after ${done}`).toBe(state.reads.map((r) => r.value).join(" "));
       expect(owns, `after ${done}`).toBe(`${varsText(state.own.a)} ${varsText(state.own.b)}`);
-      const own = (who: "a" | "b") => (state.reads.find((r) => r.read === `${who}.watts`)!.found === `${who}'s own` ? "True" : "False");
+      const own = (who: "a" | "b") =>
+        state.reads.find((r) => r.read === `${who}.watts`)!.found === `${who}'s own` ? "True" : "False";
       expect(has, `after ${done}`).toBe(`${own("a")} ${own("b")}`);
     });
+  });
+});
+
+describe.skipIf(!hasPython && !process.env.CI)("the method order visual against Python", () => {
+  it("prints D's order and the hellos that run, for every choice of definers, with and without super()", () => {
+    const choices = [false, true].flatMap((B) =>
+      [false, true].flatMap((C) =>
+        [false, true].flatMap((D) => [false, true].map((chained) => ({ defines: { B, C, D }, chained }))),
+      ),
+    );
+    const results = runPython(choices.map((choice) => ({ code: mroProgram(choice).join("\n") })));
+    choices.forEach((choice, i) => {
+      expect(results[i].printed, JSON.stringify(choice)).toBe(mroRun(choice).printed + "\n");
+    });
+  });
+});
+
+describe.skipIf(!hasPython && !process.env.CI)("the with visual against Python", () => {
+  it("prints what Python prints, for one manager or two, with and without an error, swallowed or not", () => {
+    const choices = [false, true].flatMap((nested) =>
+      [false, true].flatMap((raises) => [false, true].map((swallows) => ({ nested, raises, swallows }))),
+    );
+    const results = runPython(choices.map((choice) => ({ code: withProgram(choice).join("\n") })));
+    choices.forEach((choice, i) => {
+      expect(results[i].printed, JSON.stringify(choice)).toBe(withRun(choice).join("\n") + "\n");
+    });
+  });
+});
+
+describe.skipIf(!hasPython && !process.env.CI)("the type checking visual against mypy and Python", () => {
+  it("reports what mypy reports on each call, and prints what Python prints", async () => {
+    expect(hasMypy, "mypy is needed to check the type checking visual").toBe(true);
+    const reports = await runMypy(TYPED_CALLS.map((c) => typedProgram(c.call).join("\n") + "\n"));
+    TYPED_CALLS.forEach((c, i) => {
+      const errors = reports[i].filter((r) => r.severity === "error");
+      expect(
+        errors.map((r) => ({ line: r.line, message: r.message, code: r.code })),
+        c.call,
+      ).toEqual(c.mypy ? [{ line: 4, ...c.mypy }] : []);
+    });
+    const runs = runPython(
+      TYPED_CALLS.map((c) => ({
+        code: [
+          ...typedProgram(c.call).slice(0, 3),
+          "try:",
+          `    print(${c.call})`,
+          "except Exception as e:",
+          '    print(f"{type(e).__name__}: {e}")',
+        ].join("\n"),
+      })),
+    );
+    TYPED_CALLS.forEach((c, i) => expect(runs[i].printed, c.call).toBe(c.python + "\n"));
   });
 });

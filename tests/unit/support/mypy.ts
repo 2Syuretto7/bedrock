@@ -37,7 +37,16 @@ export function runMypy(programs: string[]): Promise<MypyLine[][]> {
   return new Promise((resolve, reject) => {
     const child = spawn(
       "python3",
-      ["-m", "mypy", "--no-error-summary", "--no-pretty", "--no-color-output", "--cache-dir", join(folder, ".cache"), ...files],
+      [
+        "-m",
+        "mypy",
+        "--no-error-summary",
+        "--no-pretty",
+        "--no-color-output",
+        "--cache-dir",
+        join(folder, ".cache"),
+        ...files,
+      ],
       { cwd: folder, env: { ...process.env, MYPY_FORCE_COLOR: "0" } },
     );
     let out = "";

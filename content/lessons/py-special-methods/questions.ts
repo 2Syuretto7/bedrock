@@ -131,7 +131,7 @@ print(len(c), len(a))
     mode: "fluency",
     difficulty: 0,
     seconds: 45,
-    slot: "sm-dataclass",
+    slot: "dc-dataclass",
     prompt: "What does this program print?",
     question: {
       kind: "output",
@@ -155,6 +155,39 @@ print(a, a == Item("pen", 10), Item("cup"))
     explanation:
       "@dataclass writes a __repr__ that names each field with the repr of its value, and an __eq__ that compares the fields, so the two pens are equal. The cup takes the default price, 0.",
     hints: ["What does the __repr__ that @dataclass writes look like?", "Does it write an __eq__?"],
+  }),
+  written({
+    id: "sm-total-ordering",
+    concept: "py.special-methods",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 45,
+    slot: "sm-compare",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `from functools import total_ordering
+
+@total_ordering
+class Mark:
+    def __init__(self, score):
+        self.score = score
+
+    def __eq__(self, other):
+        return self.score == other.score
+
+    def __lt__(self, other):
+        return self.score < other.score
+
+a, b = Mark(70), Mark(85)
+print(a <= b, a > b, a != b, max([a, b]).score)
+`,
+    },
+    key: { kind: "output", expected: "True False True 85" },
+    wrong: ["True False False 85", "False True True 70", "True True True 85"],
+    explanation:
+      "total_ordering writes <=, > and >= from __eq__ and __lt__, and Python gives != from __eq__. 70 <= 85 is True, 70 > 85 False, and they differ; max compares with > and finds the mark of 85.",
+    hints: ["Which comparisons does total_ordering add?", "Where does != come from?"],
   }),
   written({
     id: "sm-longest-first",
@@ -306,8 +339,8 @@ print(len(full), "yes" if empty else "no", bool(full))
     key: { kind: "output", expected: "2 no True" },
     wrong: ["2 yes True", "1 no True", "2 no False"],
     explanation:
-      "len calls __len__, and list(\"ab\") has 2 items. With no __bool__, Python decides whether an object is true by its __len__: an empty Basket is false and a full one true.",
-    hints: ["What does list(\"ab\") hold?", "How does Python decide whether an object with __len__ is true?"],
+      'len calls __len__, and list("ab") has 2 items. With no __bool__, Python decides whether an object is true by its __len__: an empty Basket is false and a full one true.',
+    hints: ['What does list("ab") hold?', "How does Python decide whether an object with __len__ is true?"],
   }),
   written({
     id: "cp-getitem",
@@ -360,7 +393,8 @@ print(3 in r, 5 in r, 7 not in r)
     },
     key: { kind: "output", expected: "True False True" },
     wrong: ["True True True", "True False False", "False False True"],
-    explanation: "in calls __contains__. 3 is in [1, 5), 5 is not, as the top is left out, and 7 not in r is the opposite of 7 in r.",
+    explanation:
+      "in calls __contains__. 3 is in [1, 5), 5 is not, as the top is left out, and 7 not in r is the opposite of 7 in r.",
     hints: ["Which method does in call?", "Is the top of the span included?"],
   }),
   written({
@@ -389,7 +423,10 @@ print(list(Squares(4)), 9 in Squares(4))
     wrong: ["[1, 4, 9, 16] True", "[0, 1, 4, 9] False", "[0, 1, 4, 9, 16] True"],
     explanation:
       "With no __iter__, Python loops over an object by calling __getitem__ with 0, 1, 2 and on until it raises IndexError: here 0, 1, 4 and 9. With no __contains__, in loops the same way looking for the value, and finds 9.",
-    hints: ["How does Python loop over an object that has only __getitem__?", "With no __contains__, how can in answer?"],
+    hints: [
+      "How does Python loop over an object that has only __getitem__?",
+      "With no __contains__, how can in answer?",
+    ],
   }),
   written({
     id: "cp-no-len",
@@ -443,8 +480,39 @@ n = len(t) + sum(len(name) for name in t) + ("ravi" in t)
     key: { kind: "number", value: 16 },
     explanation:
       "len(t) is 3. Looping over t uses __iter__, which hands out the names, of 4 letters each: 12. in has no __contains__, so it loops through the names too, finds ravi, and True counts as 1. 3 + 12 + 1 = 16.",
-    hints: ["Which method does the loop in sum use?", "How does in answer without __contains__, and what is True as a number?"],
+    hints: [
+      "Which method does the loop in sum use?",
+      "How does in answer without __contains__, and what is True as a number?",
+    ],
     run: { value: "n" },
+  }),
+  written({
+    id: "cp-iter-list",
+    concept: "py.container-protocol",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 40,
+    slot: "cp-container",
+    prompt: "This program stops with an error. What is the error's name?",
+    question: {
+      kind: "word",
+      code: `class Basket:
+    def __init__(self, *fruits):
+        self.fruits = list(fruits)
+
+    def __iter__(self):
+        return self.fruits
+
+for fruit in Basket("mango", "guava"):
+    print(fruit)
+`,
+    },
+    key: { kind: "word", expected: "TypeError" },
+    wrong: ["AttributeError", "StopIteration", "ValueError"],
+    explanation:
+      "A for loop calls __iter__ and expects an iterator back, an object with __next__. A list is iterable but not an iterator, so the loop stops before printing anything: TypeError: iter() returned non-iterator of type 'list'.",
+    hints: ["What must __iter__ give back?", "Does a list have a __next__ method?"],
+    run: "error",
   }),
   written({
     id: "cp-grid",
