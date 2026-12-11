@@ -124,6 +124,7 @@ import SysProcesses from "./sys-processes/body";
 import LaVectors from "./la-vectors/body";
 import LaMatrices from "./la-matrices/body";
 import LaElimination from "./la-elimination/body";
+import LaInverses from "./la-inverses/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -247,4 +248,5 @@ export const BODIES: Record<string, ComponentType> = {
   "la-vectors": LaVectors,
   "la-matrices": LaMatrices,
   "la-elimination": LaElimination,
+  "la-inverses": LaInverses,
 };
