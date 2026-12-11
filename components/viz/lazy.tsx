@@ -42,6 +42,7 @@ export const DescentSteps = dynamic(() => import("./descent-steps").then((m) => 
 export const DeterminantArea = dynamic(() => import("./determinant-area").then((m) => m.DeterminantArea));
 export const DiceGiven = dynamic(() => import("./dice-grid").then((m) => m.DiceGiven));
 export const DiceUnion = dynamic(() => import("./dice-grid").then((m) => m.DiceUnion));
+export const DistanceLine = dynamic(() => import("./distance-line").then((m) => m.DistanceLine));
 export const DivisionPosts = dynamic(() => import("./division-posts").then((m) => m.DivisionPosts));
 export const EliminationSteps = dynamic(() => import("./elimination-steps").then((m) => m.EliminationSteps));
 export const EpsilonDelta = dynamic(() => import("./epsilon-delta").then((m) => m.EpsilonDelta));
@@ -55,6 +56,7 @@ export const FileWriter = dynamic(() => import("./file-writer").then((m) => m.Fi
 export const FlipLine = dynamic(() => import("./flip-line").then((m) => m.FlipLine));
 export const FloatInspector = dynamic(() => import("./float-inspector").then((m) => m.FloatInspector));
 export const EquivalentFractions = dynamic(() => import("./fraction-bars").then((m) => m.EquivalentFractions));
+export const FractionCancel = dynamic(() => import("./fraction-cancel").then((m) => m.FractionCancel));
 export const FractionSum = dynamic(() => import("./fraction-sum").then((m) => m.FractionSum));
 export const FrameStepper = dynamic(() => import("./frame-stepper").then((m) => m.FrameStepper));
 export const FunctionMachines = dynamic(() => import("./function-machines").then((m) => m.FunctionMachines));

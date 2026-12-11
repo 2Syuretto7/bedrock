@@ -104,8 +104,8 @@ Chrome.
   depth (sets and hashing, functions as values, closures and decorators, classes and special methods, iterators and
   generators), data structures and algorithms (running time and big O, binary search, sorting, stacks, queues and
   heaps, breadth-first and depth-first search) and computer systems (bits and integers, bytes, text and byte order,
-  C with its types, arrays and pointers, the stack and the heap, processes and Linux). That is 122 lessons with
-  about 3,830 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
+  C with its types, arrays and pointers, the stack and the heap, processes and Linux). That is 123 lessons with
+  about 3,870 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
   first sample, is a draft.
 
 ## Answers and checking
@@ -118,7 +118,9 @@ Chrome.
   written), a word such as an error's name, or what a piece of code prints, line by line. A word
   is marked as Axiom marks one: case, quotes, closing punctuation, hyphens and a leading article
   make no difference, and seven words or more is a sentence. `tests/unit/marker-agreement.test.ts`
-  holds both apps to the same table of cases.
+  holds both apps to the same table of cases. A set of solutions is a word in interval notation, such as
+  $[-2,4)$, written and checked by `content/intervals.ts`, whose Python finds the same set by testing the
+  condition at every quarter between −50 and 50.
 - A fluency question is served as a choice of four (`engine/learn/choices.ts`): its own answer and
   three wrong ones, the mistakes it names in `wrong` first, then near misses worked out from the
   answer, never a negative number where nothing in the question is negative. Every wrong option is marked wrong by the typed question's own marker, and the same

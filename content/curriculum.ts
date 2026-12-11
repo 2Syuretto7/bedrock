@@ -121,9 +121,16 @@ MATHS[1].lessons = ["num-fractions", "num-fraction-arithmetic", "num-decimals", 
 MATHS[1].summary =
   "Fractions as equal shares and their arithmetic, decimals that stop or recur, ratios and proportion, and percentages through to compound growth.";
 MATHS[2].status = "published";
-MATHS[2].lessons = ["alg-expressions", "alg-brackets", "alg-equations", "alg-formulas", "alg-simultaneous"];
+MATHS[2].lessons = [
+  "alg-expressions",
+  "alg-brackets",
+  "alg-equations",
+  "alg-formulas",
+  "alg-inequalities",
+  "alg-simultaneous",
+];
 MATHS[2].summary =
-  "Letters for numbers and like terms, expanding and factorising brackets, solving and forming linear equations, rearranging formulas and solving inequalities, and simultaneous equations.";
+  "Letters for numbers and like terms, expanding and factorising brackets, solving and forming linear equations, rearranging formulas and algebraic fractions, inequalities with interval notation and absolute values, and simultaneous equations.";
 MATHS[3].status = "published";
 MATHS[3].lessons = ["fn-functions", "fn-linear", "fn-quadratics", "fn-composition", "fn-transformations"];
 MATHS[3].summary =
