@@ -34,6 +34,33 @@ class Refused extends Error {}
 /** The longest a finished reply waits for its reveal before it is shown whole. */
 const SETTLE_LIMIT_MS = 8000;
 
+/** What a message being answered changes in the panel showing its place. */
+type Hands = {
+  lines: (change: (l: Line[] | null) => Line[]) => void;
+  pending: (pending: boolean) => void;
+  status: (status: string) => void;
+  notice: (notice: string | null) => void;
+  draft: (draft: string) => void;
+};
+
+/**
+ * A message still being answered, by the place it was asked in. The panel
+ * goes with the question the learner turns to, so it can leave a place
+ * mid-reply; a panel that comes back to that place takes the reply up where
+ * it is, rather than losing it until the page is loaded again.
+ */
+type Asking = {
+  /** The message and its reply, as they stand. */
+  lines: Line[];
+  status: string;
+  /** The saved reply's id, once the server has kept the turn. */
+  saved: string | null;
+  /** The panel showing this place now. */
+  hands: Hands;
+};
+
+const asking = new Map<string, Asking>();
+
 /** Reads the reply stream line by line. */
 async function* events(body: ReadableStream<Uint8Array>): AsyncGenerator<TutorEvent> {
   const reader = body.getReader();
@@ -168,7 +195,15 @@ export function TutorPanel({
       .then((r) => {
         if (!live) return;
         if (r.ok) {
-          setLines(r.messages);
+          const ask = asking.get(scopeKey);
+          if (ask) {
+            // Back mid-reply: the reply carries on here, unless the loaded conversation has it already.
+            ask.hands = { lines: setLines, pending: setPending, status: setStatus, notice: setNotice, draft: setDraft };
+            const kept = ask.saved !== null && r.messages.some((m) => m.id === ask.saved);
+            setLines(kept ? r.messages : [...r.messages, ...ask.lines]);
+            setPending(true);
+            setStatus(ask.status);
+          } else setLines(r.messages);
           setNotice(r.notice);
         } else {
           setLines([]);
@@ -221,7 +256,23 @@ export function TutorPanel({
     // The reply's place, where the tutor says what it is doing until its first words arrive.
     const replyId = `reply-${sent}`;
     const stream = new ReplyStream();
-    setLines((l) => [...(l ?? []), mine, { id: replyId, role: "tutor", stream, fresh: true }]);
+    const ask: Asking = {
+      lines: [],
+      status: "Thinking",
+      saved: null,
+      hands: { lines: setLines, pending: setPending, status: setStatus, notice: setNotice, draft: setDraft },
+    };
+    asking.set(scopeKey, ask);
+    // Each change goes to the panel showing this place now, which may not be this one.
+    const change = (to: (l: Line[]) => Line[]) => {
+      ask.lines = to(ask.lines);
+      ask.hands.lines((l) => to(l ?? []));
+    };
+    const say = (status: string) => {
+      ask.status = status;
+      ask.hands.status(status);
+    };
+    change((l) => [...l, mine, { id: replyId, role: "tutor", stream, fresh: true }]);
     follow.pin();
     let mode: string | null = null;
     let answered = false;
@@ -239,15 +290,16 @@ export function TutorPanel({
       for await (const e of events(res.body)) {
         if (e.type === "mode") {
           mode = e.mode;
-          setStatus(e.mode === "hint" ? "Writing a hint, then checking it gives nothing away" : "Thinking");
+          say(e.mode === "hint" ? "Writing a hint, then checking it gives nothing away" : "Thinking");
         } else if (e.type === "text") {
           stream.append(e.text);
           // A hint is sent whole, once it has been checked; open discussion streams as it is written.
           if (mode !== "open") stream.complete();
         } else if (e.type === "done") {
           answered = true;
+          ask.saved = e.id;
           stream.complete();
-          setLines((l) => (l ?? []).map((x) => (x.id === mine.id ? { ...x, html: e.learnerHtml } : x)));
+          change((l) => l.map((x) => (x.id === mine.id ? { ...x, html: e.learnerHtml } : x)));
           // Let the reveal finish, unless nobody can see it.
           if (!stream.drawing || document.visibilityState === "hidden") stream.settle();
           await Promise.race([stream.settled, new Promise((done) => setTimeout(done, SETTLE_LIMIT_MS))]);
@@ -260,8 +312,8 @@ export function TutorPanel({
             hintLevel: e.hintLevel,
             fresh: true,
           };
-          setLines((l) => (l ?? []).map((x) => (x.id === replyId ? saved : x)));
-          setStatus("The tutor replied.");
+          change((l) => l.map((x) => (x.id === replyId ? saved : x)));
+          say("The tutor replied.");
         } else {
           throw new Refused(e.message);
         }
@@ -269,14 +321,15 @@ export function TutorPanel({
       if (!answered) throw new Refused("The reply was cut off. Ask again.");
     } catch (e) {
       // Nothing was saved: take the message back so it can be sent again.
-      setLines((l) => (l ?? []).filter((x) => x.id !== mine.id && x.id !== replyId));
-      setDraft(message);
-      setStatus("");
-      setNotice(e instanceof Refused ? e.message : "The tutor could not be reached. Try again.");
+      change((l) => l.filter((x) => x.id !== mine.id && x.id !== replyId));
+      ask.hands.draft(message);
+      say("");
+      ask.hands.notice(e instanceof Refused ? e.message : "The tutor could not be reached. Try again.");
     } finally {
-      setPending(false);
+      if (asking.get(scopeKey) === ask) asking.delete(scopeKey);
+      ask.hands.pending(false);
     }
-  }, [draft, pending, scope, codeOf, follow]);
+  }, [draft, pending, scope, scopeKey, codeOf, follow]);
 
   const example = async () => {
     if (scope.kind !== "question" || pending) return;

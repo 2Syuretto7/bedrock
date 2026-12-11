@@ -336,6 +336,42 @@ test("reveals a hint, which arrives whole, at a steady pace, and then its level"
   expect(r.swap).toBeLessThan(1);
 });
 
+test("carries a reply on when the learner turns to a question and back before it has finished", async ({ page }) => {
+  await openPractice(page, place.lesson);
+  const s = ownQuick()[0];
+  await uncover(page, s);
+  await showTutorTab(page);
+  const toLesson = panel(page).getByRole("button", { name: "Talk about the lesson instead" });
+  if (await toLesson.count()) await toLesson.click();
+  await expect(page.getByTestId("tutor-mode")).toHaveText("Ask about anything in this lesson.");
+  const message = "Tell me about names and values at length.";
+  await box(page).fill(message);
+  await box(page).press("Enter");
+  const streaming = panel(page).getByTestId("tutor-streaming");
+  await expect(streaming).toContainText("name");
+
+  // Mid-reply, the learner turns to a question, so the tutor goes with them...
+  await backToLesson(page);
+  await question(page, s).getByRole("button", { name: "Ask the tutor about this question" }).click();
+  await expect(page.getByTestId("tutor-mode")).toHaveText(/^Question \d+ of \d+\. /);
+  await expect(streaming).toHaveCount(0);
+  // ...and back: the reply is still coming, where it was, and finishes there.
+  await panel(page).getByRole("button", { name: "Talk about the lesson instead" }).click();
+  await expect(streaming).toHaveCount(1);
+  await expect(panel(page).getByRole("button", { name: "Ask" })).toBeDisabled();
+  await expect(panel(page).getByRole("status")).toHaveText("The tutor replied.", { timeout: 20_000 });
+  await expect(replies(page).last()).toContainText("predict the last line before you run it.");
+  const asked = panel(page).locator('[data-role="learner"]').filter({ hasText: message });
+  await expect(asked).toHaveCount(1);
+
+  // Kept once, as it was asked.
+  await page.reload();
+  await expect(panel(page)).toBeVisible();
+  await expect(panel(page).getByText("Loading the conversation…")).toHaveCount(0);
+  await expect(asked).toHaveCount(1);
+  await expect(replies(page).last()).toContainText("predict the last line before you run it.");
+});
+
 test("passes axe with the tutor open", async ({ page }) => {
   await openLesson(page);
   await showTutorTab(page);
