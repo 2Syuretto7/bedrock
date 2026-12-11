@@ -247,6 +247,8 @@ import { questions as laVectorsQuestions } from "./lessons/la-vectors/questions"
 import { generators as laVectorsGenerators } from "./lessons/la-vectors/generators";
 import { questions as laMatricesQuestions } from "./lessons/la-matrices/questions";
 import { generators as laMatricesGenerators } from "./lessons/la-matrices/generators";
+import { questions as laEliminationQuestions } from "./lessons/la-elimination/questions";
+import { generators as laEliminationGenerators } from "./lessons/la-elimination/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -370,6 +372,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "sys-processes": [...sysProcessesQuestions, ...sysProcessesGenerators],
   "la-vectors": [...laVectorsQuestions, ...laVectorsGenerators],
   "la-matrices": [...laMatricesQuestions, ...laMatricesGenerators],
+  "la-elimination": [...laEliminationQuestions, ...laEliminationGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */
