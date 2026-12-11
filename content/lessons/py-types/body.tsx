@@ -200,15 +200,16 @@ print(city or "Unknown")      # Pune`}</CodeBlock>
           on None stops with an AttributeError, but a guard in front means the risky part only runs when it is safe:
         </p>
         <CodeBlock>{`word = ""
-print(word and word[0])           # an empty line
+print(word and word[0])           # blank
 name = None
 print(name and name.strip())      # None
 sides = 0
 print(sides > 0 and 360 / sides)  # False`}</CodeBlock>
         <p>
-          Each left-hand side settles the answer, so the right is never reached: an empty word is never indexed,{" "}
-          <Code>strip</Code> is never called on None, and nothing is divided by zero. Order matters. Swap the two sides
-          of any of these and the risky part runs first, and the program stops.
+          Each left-hand side settles the answer, so the right is never reached. The first print shows the empty word
+          itself, a blank line, without ever indexing it; the second never calls <Code>strip</Code> on None; and the
+          third never divides by zero. Order matters. Swap the two sides of any of these and the risky part runs first,
+          and the program stops.
         </p>
       </Example>
       <p>
