@@ -1,7 +1,7 @@
 /**
  * The words for where the learner stands, apart from the Map's logic
- * (./map.ts), which reads the whole curriculum: a lesson's list of ideas
- * shows them in the browser, and needs these alone.
+ * (./map.ts), which reads the whole curriculum, so that a page showing
+ * them in the browser need load these alone.
  */
 
 /**
@@ -20,7 +20,7 @@ export type ConceptStatus = "mastered" | "practised" | "review" | "learnt" | "st
 
 /**
  * Where the learner stands with a lesson, on the Map, as Arnav set: the
- * Map lists lessons, and a lesson lists its ideas. In the order a lesson
+ * Map lists lessons, never ideas. In the order a lesson
  * moves through them: locked while it comes later on the path; next while
  * it is the next one Learn opens; started while it is open and not yet
  * complete; complete once every question in it is right; mastered once
@@ -29,7 +29,7 @@ export type ConceptStatus = "mastered" | "practised" | "review" | "learnt" | "st
  */
 export type LessonStatus = "mastered" | "review" | "complete" | "started" | "next" | "locked";
 
-/** Any status the Map or a lesson's list of ideas shows. */
+/** Any status the Map or an idea's page shows. */
 export type MapStatus = ConceptStatus | LessonStatus;
 
 /** Every status with the words that name it. */

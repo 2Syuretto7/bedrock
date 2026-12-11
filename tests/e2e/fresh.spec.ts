@@ -8,8 +8,8 @@ import { answer, questions, servedIn } from "./support/practice";
 
 /**
  * A learner who has done nothing yet, as Axiom meets one: the Map lists
- * lessons alone, the first next and the rest locked, and the first lesson
- * lists its ideas, each next to learn. The Map and an idea's page match
+ * lessons alone, the first next and the rest locked, each opening the
+ * lesson, which lists no ideas of its own. The Map and an idea's page match
  * Axiom's baseline, which was measured on a new account too. The home
  * page offers the first lesson, and Learn opens it with its questions among
  * its parts and no spaced review, since nothing has been learnt to review. This runs in
@@ -22,9 +22,7 @@ test.describe.configure({ mode: "serial" });
 
 const first = LESSONS[SEQUENCE[0]];
 
-test("the Map lists lessons alone, the first next and the next locked, and the first lists its ideas inside it", async ({
-  page,
-}) => {
+test("the Map lists lessons alone, the first next and the next locked, each opening the lesson", async ({ page }) => {
   await page.goto("/map");
   const map = page.getByTestId("map");
   await expect(map.getByTestId("map-totals")).toContainText(/^0 of \d+ mastered/);
@@ -46,20 +44,12 @@ test("the Map lists lessons alone, the first next and the next locked, and the f
   ]);
   await expect(map.getByTestId("map-key").locator("dd").first()).toHaveText("It comes later on the path.");
 
-  // A lesson opened shows its ideas, each next to learn and opening its own page.
+  // A row opens the lesson, which lists no ideas of its own and links to none of their pages, as Arnav set.
   await map.locator(`[data-lesson="${first.id}"]`).click();
   await expect(page).toHaveURL(new RegExp(`/lessons/${first.id}$`));
-  const ideas = page.getByTestId("lesson-ideas");
-  await expect(ideas.getByRole("heading", { level: 2 })).toHaveText("Ideas in this lesson");
-  expect(await ideas.locator("[data-concept]").evaluateAll((rows) => rows.map((a) => a.dataset.concept))).toEqual(
-    first.teaches.map((idea) => idea.id),
-  );
-  for (const idea of first.teaches) {
-    const row = ideas.locator(`[data-concept="${idea.id}"]`);
-    await expect(row).toContainText(idea.title);
-    await expect(row).toContainText("Next");
-    await expect(row).toHaveAttribute("href", `/map/${idea.id}`);
-  }
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(first.title);
+  await expect(page.getByText("Ideas in this lesson")).toHaveCount(0);
+  await expect(page.locator('article a[href^="/map/"]')).toHaveCount(0);
 });
 
 test("the Map and an idea's page match Axiom's at every size, before anything is learnt, as its baseline was", async ({
@@ -140,10 +130,9 @@ test("the Lab picks the lesson up, and a right answer is the first thing learnt"
   await answer(page, quick!, true);
   await expect(page.getByTestId("practice-note")).toContainText(/^One of (\d+|[a-z]+) questions done\./);
 
-  // The lesson's own list of ideas says so at once, and the Map has the lesson started.
-  await expect(page.getByTestId("lesson-ideas").locator(`[data-concept="${quick!.concept}"]`)).toContainText(
-    /Started|Practised/,
-  );
+  // The idea's own page says so, and the Map has the lesson started.
+  await page.goto(`/map/${quick!.concept}`);
+  await expect(page.locator("main article [data-part=status-label]").first()).toHaveText(/Started|Practised/);
   await page.goto("/map");
   await expect(page.getByTestId("map").locator(`[data-lesson="${first.id}"]`)).toContainText("Started");
 });

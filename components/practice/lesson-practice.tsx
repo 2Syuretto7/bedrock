@@ -12,7 +12,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LearnForm } from "@/components/learn/learn-button";
-import { MapList } from "@/components/map/map-list";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { StatusTag } from "@/components/ui/status-tag";
 import type { SummaryView } from "@/lib/learn/view-types";
@@ -66,37 +65,6 @@ const LESSON_WORD = { incomplete: "Incomplete", complete: "Complete", mastered: 
  * is: past its spaced recalls and its module's mini-capstone
  * (engine/learn/ladder.ts). Once complete, never below it.
  */
-/**
- * The ideas the lesson teaches, under its title, and where the learner
- * stands with each, as Arnav set: the Map lists lessons, and a lesson opened
- * lists its ideas, each opening its own page with its five stages. The
- * titles are the lesson's own, there from the first paint; each status
- * arrives with the learner's practice into a place held for it, so nothing
- * moves, and is read again with every answer.
- */
-export function LessonIdeas({ lessonId, ideas }: { lessonId: string; ideas: { id: string; title: string }[] }) {
-  const p = usePractice(lessonId);
-  const status = new Map(p?.kind === "start" || p?.kind === "set" ? p.ideas.map((i) => [i.id, i.status]) : []);
-  return (
-    <section aria-labelledby="lesson-ideas-title" className="mt-8" data-testid="lesson-ideas">
-      <h2 id="lesson-ideas-title" className="font-mono text-mono-label text-ink-faint uppercase">
-        Ideas in this lesson
-      </h2>
-      <MapList
-        kind="concept"
-        testId="lesson-idea-list"
-        className="mt-3"
-        rows={ideas.map((idea) => ({
-          id: idea.id,
-          href: `/map/${idea.id}`,
-          title: idea.title,
-          status: status.get(idea.id) ?? null,
-        }))}
-      />
-    </section>
-  );
-}
-
 export function LessonStateTag({ lessonId }: { lessonId: string }) {
   const p = usePractice(lessonId);
   if (p?.kind !== "start" && p?.kind !== "set") return null;
