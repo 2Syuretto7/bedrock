@@ -1,15 +1,4 @@
-import {
-  Answer,
-  Check,
-  Definition,
-  Example,
-  Gap,
-  Interactive,
-  Next,
-  Principle,
-  Proof,
-  Theorem,
-} from "@/components/lesson/blocks";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Proof, Theorem } from "@/components/lesson/blocks";
 import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
@@ -169,17 +158,6 @@ def merge_sort(xs):
         A million items is about 20 million steps of merging, against about 500 billion comparisons for insertion sort
         on its worst input. Merge sort pays in memory: each merge builds a new list.
       </p>
-      <Principle name="No comparison sort beats n log n in the worst case">
-        <p>
-          A sort that learns about its items only by comparing two of them must tell apart all <Tex>{"n!"}</Tex> orders
-          they could arrive in, since each needs different moves to put right. Each comparison has two answers, so{" "}
-          <Tex>{"k"}</Tex> comparisons can tell apart at most <Tex>{"2^k"}</Tex> orders, and it needs{" "}
-          <Tex>{"2^k \\ge n!"}</Tex>, that is <Tex>{"k \\ge \\log_2 n!"}</Tex>. Since <Tex>{"n! \\ge (n/2)^{n/2}"}</Tex>
-          , that is at least <Tex>{"\\frac{n}{2} \\log_2 \\frac{n}{2}"}</Tex>: up to a constant factor, merge sort is as
-          good as any comparison sort can be. The bound is on the worst input: some inputs, such as a list already
-          sorted, can take far fewer.
-        </p>
-      </Principle>
       <TryIt id="so-try-race">
         <p>
           Run it. Doubling <Code>n</Code> roughly quadruples insertion sort&rsquo;s time, while <Code>sorted</Code>{" "}
@@ -238,17 +216,19 @@ def merge_sort(xs):
       <Slot id="ms-prove" />
 
       <Next>
-        <NextLesson id="ds-heaps">
-          When items keep arriving and you only ever want the smallest, sorting everything is wasted work. A heap keeps
-          the smallest at the front in <Tex>{"\\log n"}</Tex> steps per item, and gives a sort of its own.
+        <NextLesson id="ds-quicksort">
+          Quicksort sorts in place by splitting around a pivot rather than merging, is the fastest sort in practice, and
+          its splitting finds the median without sorting at all. Then why no sort that only compares can beat{" "}
+          <Tex>{"n \\log n"}</Tex>.
         </NextLesson>
-        <p>
-          <strong className="font-medium">Searching a graph.</strong> Breadth-first and depth-first search, which visit
-          every vertex of a graph once, in time proportional to its size, as merging does.
-        </p>
         <p>
           <strong className="font-medium">Recurrences.</strong> <Tex>{"T(n) = 2T(n/2) + n"}</Tex> is one of a family;
           the same tree of calls solves the running time of every divide-and-conquer algorithm.
+        </p>
+        <p>
+          <strong className="font-medium">Priority queues.</strong> When items keep arriving and only the smallest is
+          wanted, sorting everything is wasted work: a heap keeps the smallest at the front in <Tex>{"\\log n"}</Tex>{" "}
+          steps an item, and gives a sort of its own.
         </p>
       </Next>
     </>

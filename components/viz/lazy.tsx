@@ -13,6 +13,7 @@
  */
 import dynamic from "next/dynamic";
 
+export const AmortisedAppends = dynamic(() => import("./amortised-appends").then((m) => m.AmortisedAppends));
 export const ApproxBand = dynamic(() => import("./approx-band").then((m) => m.ApproxBand));
 export const AreaModel = dynamic(() => import("./area-model").then((m) => m.AreaModel));
 export const ArgumentMatcher = dynamic(() => import("./argument-matcher").then((m) => m.ArgumentMatcher));
@@ -93,6 +94,7 @@ export const OrderMaker = dynamic(() => import("./order-maker").then((m) => m.Or
 export const PairFinder = dynamic(() => import("./pair-finder").then((m) => m.PairFinder));
 export const PairSum = dynamic(() => import("./pair-sum").then((m) => m.PairSum));
 export const ParabolaExplorer = dynamic(() => import("./parabola-explorer").then((m) => m.ParabolaExplorer));
+export const PartitionSteps = dynamic(() => import("./partition-steps").then((m) => m.PartitionSteps));
 export const PascalTriangle = dynamic(() => import("./pascal-triangle").then((m) => m.PascalTriangle));
 export const PassGrid = dynamic(() => import("./pass-grid").then((m) => m.PassGrid));
 export const PipeStages = dynamic(() => import("./pipe-stages").then((m) => m.PipeStages));

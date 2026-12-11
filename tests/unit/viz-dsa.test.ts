@@ -1,0 +1,96 @@
+import { describe, expect, it } from "vitest";
+import { appendProgram, appendSteps, appendTotals, GROWTH_RULES, MOST_APPENDS } from "@/lib/viz/amortised";
+import { PIVOT_RULES, QUICK_INPUT_NAMES, QUICK_INPUTS, quickFrames, quickProgram } from "@/lib/viz/quicksort";
+import { hasPython, runPython } from "./support/python";
+
+/**
+ * The newer visuals of Data structures and algorithms against real Python:
+ * an array that grows as it is appended to, and every partition quicksort
+ * makes.
+ */
+
+describe.runIf(hasPython)("the appends visual", () => {
+  const cases = GROWTH_RULES.flatMap((rule) => [1, 2, 5, 17, 33, MOST_APPENDS].map((n) => ({ rule, n })));
+
+  it("prints the copies and the room that Python prints, for every rule", () => {
+    const results = runPython(cases.map(({ rule, n }) => ({ code: appendProgram(rule, n).join("\n") + "\n" })));
+    cases.forEach(({ rule, n }, i) => {
+      const steps = appendSteps(rule, n);
+      const { copies } = appendTotals(rule, n);
+      expect(results[i].printed, `${rule}, ${n} appends`).toBe(`${copies} ${steps[steps.length - 1].capacity}\n`);
+    });
+  });
+
+  it("makes doubling cost under three a step and adding a fixed amount cost more as it grows", () => {
+    for (let n = 1; n <= MOST_APPENDS; n++) expect(appendTotals("Double", n).average).toBeLessThan(3);
+    expect(appendTotals("Add 4", MOST_APPENDS).average).toBeGreaterThan(appendTotals("Add 4", 16).average);
+  });
+});
+
+const TRACE_QUICK = `
+import json
+
+def frames(xs, middle):
+    out, count = [], [0]
+    def sort(lo, hi, depth):
+        if lo >= hi:
+            return
+        if middle:
+            mid = (lo + hi) // 2
+            xs[mid], xs[hi] = xs[hi], xs[mid]
+        pivot, i = xs[hi], lo
+        for j in range(lo, hi):
+            count[0] += 1
+            if xs[j] < pivot:
+                xs[i], xs[j] = xs[j], xs[i]
+                i += 1
+        xs[i], xs[hi] = xs[hi], xs[i]
+        out.append([lo, hi, pivot, i, depth, list(xs), count[0]])
+        sort(lo, i - 1, depth + 1)
+        sort(i + 1, hi, depth + 1)
+    sort(0, len(xs) - 1, 1)
+    return out
+`;
+
+describe.runIf(hasPython)("the partition visual", () => {
+  const cases = QUICK_INPUT_NAMES.flatMap((input) => PIVOT_RULES.map((rule) => ({ input, rule })));
+
+  it("partitions as Python does, step by step", () => {
+    const results = runPython(
+      cases.map(({ input, rule }) => ({
+        code: TRACE_QUICK,
+        value: `frames(${JSON.stringify(QUICK_INPUTS[input])}, ${rule === "Middle item" ? "True" : "False"})`,
+      })),
+    );
+    cases.forEach(({ input, rule }, i) => {
+      const ours = quickFrames(QUICK_INPUTS[input], rule).map((f) => [
+        f.lo,
+        f.hi,
+        f.pivot,
+        f.at,
+        f.depth,
+        f.xs,
+        f.comparisons,
+      ]);
+      expect(results[i].value, `${input}, ${rule}`).toEqual({ ok: true, json: ours });
+    });
+  });
+
+  it("prints what the program it shows prints", () => {
+    const results = runPython(
+      cases.map(({ input, rule }) => ({ code: quickProgram(QUICK_INPUTS[input], rule).join("\n") + "\n" })),
+    );
+    cases.forEach(({ input, rule }, i) => {
+      const frames = quickFrames(QUICK_INPUTS[input], rule);
+      const last = frames[frames.length - 1];
+      expect(results[i].printed, `${input}, ${rule}`).toBe(`[${last.xs.join(", ")}] ${last.comparisons}\n`);
+    });
+  });
+
+  it("takes 36 comparisons on a sorted list with the last item as pivot, and far fewer with the middle", () => {
+    const sorted = quickFrames(QUICK_INPUTS["Already sorted"], "Last item");
+    expect(sorted[sorted.length - 1].comparisons).toBe(36);
+    const middle = quickFrames(QUICK_INPUTS["Already sorted"], "Middle item");
+    expect(middle[middle.length - 1].comparisons).toBeLessThan(20);
+  });
+});

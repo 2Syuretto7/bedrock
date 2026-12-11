@@ -16,7 +16,7 @@ import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
-import { StepGrowth } from "@/components/viz/lazy";
+import { AmortisedAppends, StepGrowth } from "@/components/viz/lazy";
 
 /** Data structures and algorithms, lesson 1: running time, and big O. */
 export default function Body() {
@@ -94,16 +94,10 @@ export default function Body() {
           loop takes about <Tex>{"n"}</Tex> steps. Read every line of a loop and ask what it costs.
         </p>
       </Gap>
-      <Example name="Why append is cheap">
-        <p>
-          A list keeps spare room at its end. When the room runs out, Python moves the list to a larger block, copying
-          every item. CPython makes each block about an eighth larger than the last, and the argument works for any
-          fixed fraction; to keep the sums simple, suppose each block is twice the size. Then appending <Tex>{"n"}</Tex>{" "}
-          items to an empty list copies <Tex>{"1 + 2 + 4 + \\cdots"}</Tex> items at its moves, a geometric series that
-          is less than <Tex>{"2n"}</Tex> in all: fewer than two copies for each append, on average. An operation that is
-          cheap on average over any long run, though now and then dear, takes amortised constant time.
-        </p>
-      </Example>
+      <p>
+        <Code>xs.append(v)</Code> is about one step on average, though now and then one append copies the whole list.
+        The last part of this lesson shows why the average holds however long the list grows.
+      </p>
       <Slot id="cx-costs" />
       <TryIt id="cx-try-timing">
         <p>
@@ -221,6 +215,101 @@ export default function Body() {
           </p>
         </Answer>
       </Check>
+
+      <h2 className="text-h4">Amortised cost</h2>
+      <p>
+        A Python list keeps its items side by side in one block of memory, with spare room at the end. An append that
+        finds room writes the item: one step. An append that finds the block full must move the list to a larger block,
+        copying every item first: as many steps as the list is long. The worst append is dear, but dear appends are
+        rare, and for a loop of appends what matters is the total.
+      </p>
+      <Definition term="Amortised cost">
+        <p>
+          An operation has amortised cost <Tex>{"c"}</Tex> when every sequence of <Tex>{"n"}</Tex> of them, from an
+          empty start, costs at most <Tex>{"c \\, n"}</Tex> in all. It bounds the total of every sequence, so it is a
+          guarantee, not an average over lucky inputs: one operation may cost far more than <Tex>{"c"}</Tex>, but never
+          often enough to take the total past <Tex>{"c \\, n"}</Tex>.
+        </p>
+      </Definition>
+      <Theorem name="Doubling makes appending cheap">
+        <p>
+          An array starts with room for one item and doubles its room whenever an append finds it full, copying every
+          item it holds into the new block. Then <Tex>{"n"}</Tex> appends copy fewer than <Tex>{"2n"}</Tex> items in
+          all, so an append has amortised cost at most 3: one step to write the item and two for copies.
+        </p>
+      </Theorem>
+      <Proof>
+        <p>
+          An append copies only when it finds the array full, holding 1, 2, 4, … items: a power of 2, and fewer than the{" "}
+          <Tex>{"n"}</Tex> items appended in all. If the largest such power is <Tex>{"2^k"}</Tex>, the copies add up to
+          the geometric series <Tex>{"1 + 2 + 4 + \\cdots + 2^k = 2^{k+1} - 1"}</Tex>, and since <Tex>{"2^k < n"}</Tex>{" "}
+          that is less than <Tex>{"2n"}</Tex>. With the <Tex>{"n"}</Tex> writes, the appends cost less than{" "}
+          <Tex>{"3n"}</Tex>.
+        </p>
+      </Proof>
+      <Interactive name="Appends and copies">
+        <p className="text-body text-ink-secondary">
+          Choose how the array grows when it is full, and how many appends to make. Each bar is one append&rsquo;s cost,
+          and the program beside it prints the copies made and the room at the end. Watch the average cost as the
+          appends go on.
+        </p>
+        <AmortisedAppends />
+      </Interactive>
+      <Slot id="am-doubling" />
+
+      <Principle name="Grow by a factor, never by a fixed amount">
+        <p>
+          Growing by a fixed amount, say four more places each time, copies 1, then 5, then 9, …: about{" "}
+          <Tex>{"n^2/8"}</Tex> items for <Tex>{"n"}</Tex> appends, so an append&rsquo;s amortised cost grows like{" "}
+          <Tex>{"n"}</Tex>. Growing by any factor <Tex>{"r > 1"}</Tex> keeps it constant. The largest copy is of fewer
+          than <Tex>{"n"}</Tex> items, the one before it of fewer than <Tex>{"n/r"}</Tex>, and so on, so the copies add
+          up to less than{" "}
+          <Tex>{"n \\left(1 + \\frac{1}{r} + \\frac{1}{r^2} + \\cdots\\right) = \\frac{r}{r - 1} \\, n"}</Tex>. CPython
+          grows a list by about an eighth each time, trading a few more copies for less spare room.
+        </p>
+      </Principle>
+      <Gap>
+        <p>
+          Shrinking needs the same care. An array that halves its room as soon as a pop leaves it half full can be made
+          to copy on every operation: full, an append doubles it and copies everything; a pop leaves it half full, and
+          halving copies everything again; and so on, back and forth. Halving only when a quarter full keeps room to
+          spare either way, and both appends and pops stay amortised constant. And amortised constant is about totals:
+          one append can still copy a million items, a pause that a program which must answer within a millisecond may
+          not be able to afford.
+        </p>
+      </Gap>
+      <Check>
+        <p>
+          A program appends ten million items to an empty list. The whole run is quick, yet one append took thousands of
+          times longer than the rest. Does that break the amortised bound?
+        </p>
+        <Answer>
+          <p>
+            No. The bound is on the total: the slow append was one that found the list full and copied millions of
+            items. Such appends are rare enough that all ten million together still cost a constant times ten million.
+          </p>
+        </Answer>
+      </Check>
+      <Slot id="am-growth" />
+
+      <Principle name="Paying ahead">
+        <p>
+          Another way to see the bound: charge every append 3. One pays for writing the item and two are saved with it.
+          When an array with room for <Tex>{"m"}</Tex> fills, the <Tex>{"m/2"}</Tex> items appended since it last grew
+          have saved <Tex>{"m"}</Tex>, exactly enough to copy all <Tex>{"m"}</Tex> items. The savings never run out, so
+          the true cost of <Tex>{"n"}</Tex> appends never passes the <Tex>{"3n"}</Tex> charged for them.
+        </p>
+      </Principle>
+      <Example name="Counting in binary">
+        <p>
+          Adding 1 to a number in binary turns the 1s at its right-hand end into 0s and the 0 before them into a 1:{" "}
+          <Code>0111</Code> becomes <Code>1000</Code>, four bits flipped. One increment can flip every bit, yet the last
+          bit flips on every increment, the one before it on every second, the next on every fourth. Counting from 0 up
+          to <Tex>{"n"}</Tex> flips fewer than <Tex>{"n + n/2 + n/4 + \\cdots = 2n"}</Tex> bits: fewer than two an
+          increment, amortised.
+        </p>
+      </Example>
+      <Slot id="am-counter" />
 
       <h2 className="text-h4">Prove it</h2>
       <Slot id="cx-prove" />
