@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, number, output, program, quick, short, slow } from "@/content/make";
+import { choice, number, output, program, quick, short, slow, word } from "@/content/make";
 import { stops, WORDS } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 
@@ -461,7 +461,7 @@ const more: Generator[] = [
   }),
   quick({
     id: "py.truthiness.or-default",
-    concept: "py.truthiness",
+    concept: "py.short-circuit",
     slot: "ty-or-default",
     make(rng) {
       const name = rng.pick(["city", "nickname", "title", "label"]);
@@ -480,8 +480,8 @@ const more: Generator[] = [
   }),
   quick({
     id: "py.truthiness.and-value",
-    concept: "py.truthiness",
-    slot: "ty-or-default",
+    concept: "py.short-circuit",
+    slot: "sc-value",
     make(rng) {
       const rows = Array.from({ length: 3 }, () => {
         const a = rng.next() < 0.4 ? 0 : rng.int(1, 20);
@@ -529,8 +529,8 @@ const more: Generator[] = [
   short({
     id: "py.truthiness.zero-trap",
     seconds: 120,
-    concept: "py.truthiness",
-    slot: "ty-or-default",
+    concept: "py.short-circuit",
+    slot: "sc-zero",
     make(rng) {
       const d = rng.int(5, 50);
       const n = rng.int(1, 9);
@@ -553,8 +553,8 @@ const more: Generator[] = [
   short({
     id: "py.truthiness.chain-or",
     seconds: 75,
-    concept: "py.truthiness",
-    slot: "ty-or-default",
+    concept: "py.short-circuit",
+    slot: "sc-value",
     make(rng) {
       const picks = rng.shuffle([...VISIBLE]).slice(0, 2);
       const falsy = rng.pick(VALUES.filter((v) => !v.truthy && v.code !== '""'));
@@ -565,6 +565,172 @@ const more: Generator[] = [
         explanation:
           "A chain of or works from the left and gives back the first truthy value. If none is truthy, it gives back the last value.",
         hints: ["Check each value from the left: is it truthy?", "or gives back a value, not always True or False."],
+      });
+    },
+  }),
+
+  // What and and or give back. The four above that ask it keep their first ids, so their history stays with them.
+  quick({
+    id: "py.short-circuit.stops-early",
+    concept: "py.short-circuit",
+    slot: "sc-stop",
+    seconds: 60,
+    make(rng) {
+      const word = rng.pick(["looked", "checked", "here", "seen", "ran"]);
+      const n = rng.int(0, 9);
+      const other = rng.pick(WORDS.filter((w) => w !== word));
+      const look = `print("${word}")`;
+      const rows = rng
+        .shuffle([
+          { code: `print(True or ${look})`, out: "True" },
+          { code: `print(0 and ${look})`, out: "0" },
+          { code: `print(1 and ${look})`, out: `${word}\nNone` },
+          { code: `print(False or ${look})`, out: `${word}\nNone` },
+          { code: `print("" or ${look})`, out: `${word}\nNone` },
+          { code: `print(${n} > 4 and ${look})`, out: n > 4 ? `${word}\nNone` : "False" },
+          { code: `print("${other}" or ${look})`, out: other },
+          { code: `print(None and ${look})`, out: "None" },
+        ])
+        .slice(0, 3);
+      return output(lines(rows.map((r) => r.code)), rows.map((r) => r.out).join("\n"), {
+        explanation: `print gives back None after printing, so the inner print shows ${word} only when Python works out the right-hand side. It does not when the left settles the answer: a truthy left side settles or, and a falsy one settles and, and that left value is what is printed.`,
+        hints: ["For each line, does the left-hand side settle the answer?", "What does print give back?"],
+      });
+    },
+  }),
+  short({
+    id: "py.short-circuit.chain-and",
+    concept: "py.short-circuit",
+    slot: "sc-value",
+    seconds: 75,
+    make(rng) {
+      const chain = Array.from({ length: 3 }, () => rng.pick(VISIBLE));
+      const last = rng.pick(VISIBLE);
+      const all = [...chain, last];
+      const answer = all.find((v) => !v.truthy) ?? last;
+      return output(`print(${all.map(inList).join(" and ")})\n`, printed(answer), {
+        explanation:
+          "A chain of and works from the left and gives back the first falsy value, without looking further. If every value is truthy, it gives back the last.",
+        hints: ["Check each value from the left: is it falsy?", "and gives back a value, not always True or False."],
+      });
+    },
+  }),
+  short({
+    id: "py.short-circuit.guard-order",
+    concept: "py.short-circuit",
+    slot: "sc-guard",
+    seconds: 75,
+    make(rng) {
+      const safe = rng.next() < 0.5;
+      const kind = rng.pick(["index", "none", "divide"] as const);
+      const prompt = "What happens when this runs? Type what it prints, or the name of the error it stops with.";
+      if (kind === "index") {
+        const text = rng.pick(["", "", rng.pick(WORDS)]);
+        const k = rng.int(1, 3);
+        const fits = text.length > k;
+        const code = safe
+          ? `text = "${text}"\nprint(len(text) > ${k} and text[${k}])\n`
+          : `text = "${text}"\nprint(text[${k}] and len(text) > ${k})\n`;
+        const expected = safe ? (fits ? text[k] : "False") : fits ? "True" : "IndexError";
+        return word(prompt, expected, {
+          code,
+          run: !safe && !fits ? "error" : "stdout",
+          explanation: safe
+            ? `len(text) > ${k} is worked out first. ${fits ? `It is True, so and gives back text[${k}], which is ${text[k]}.` : "It is False, so and gives back False and never indexes the text."}`
+            : `text[${k}] is worked out first, before anything checks the length. ${fits ? `It is ${text[k]}, which is truthy, so and gives back the comparison, True.` : `text has no position ${k}, so the program stops with an IndexError.`}`,
+          hints: ["Which side does Python work out first?", "Can the left-hand side run on this text?"],
+        });
+      }
+      if (kind === "none") {
+        const name = rng.pick([null, rng.pick(WORDS)]);
+        const value = name === null ? "None" : `"${name}"`;
+        const code = safe
+          ? `name = ${value}\nprint(name and name.upper())\n`
+          : `name = ${value}\nprint(name.upper() and name)\n`;
+        const expected = safe ? (name === null ? "None" : name.toUpperCase()) : name === null ? "AttributeError" : name;
+        return word(prompt, expected, {
+          code,
+          run: !safe && name === null ? "error" : "stdout",
+          explanation: safe
+            ? name === null
+              ? "name is None, which is falsy, so and gives back None and never calls upper."
+              : `name is truthy, so and gives back name.upper(), which is ${name.toUpperCase()}.`
+            : name === null
+              ? "name.upper() runs first, and None has no method upper, so the program stops with an AttributeError."
+              : `name.upper() is ${name.toUpperCase()}, which is truthy, so and gives back name, ${name}.`,
+          hints: ["Which side does Python work out first?", "Does None have a method upper?"],
+        });
+      }
+      const d = rng.pick([0, 0, rng.int(2, 6)]);
+      const top = d === 0 ? rng.int(10, 99) : d * rng.int(2, 9);
+      const code = safe ? `d = ${d}\nprint(d != 0 and ${top} // d)\n` : `d = ${d}\nprint(${top} // d and d != 0)\n`;
+      const expected = safe ? (d === 0 ? "False" : String(top / d)) : d === 0 ? "ZeroDivisionError" : "True";
+      return word(prompt, expected, {
+        code,
+        run: !safe && d === 0 ? "error" : "stdout",
+        explanation: safe
+          ? d === 0
+            ? "d != 0 is False, so and gives back False and never divides."
+            : `d != 0 is True, so and gives back ${top} // d, which is ${top / d}.`
+          : d === 0
+            ? "The division is worked out first, and dividing by zero stops the program with a ZeroDivisionError."
+            : `${top} // d is ${top / d}, which is truthy, so and gives back d != 0, True.`,
+        hints: ["Which side does Python work out first?", "Is it safe to divide by d here?"],
+      });
+    },
+  }),
+  slow({
+    id: "py.short-circuit.write-label",
+    concept: "py.short-circuit",
+    slot: "ty-fix-print",
+    make(rng) {
+      const title = rng.pick([
+        "",
+        "   ",
+        `  ${rng.pick(WORDS)}  `,
+        rng.pick(WORDS),
+        ` ${rng.pick(WORDS)} ${rng.pick(WORDS)}`,
+      ]);
+      const name = rng.pick(["title", "heading", "caption"]);
+      const shown = title.trim() || "Untitled";
+      return program(
+        `Set \`label\` to \`${name}\` with the spaces at its ends removed, or to \`"Untitled"\` when nothing is left, in one line with \`or\` and no \`if\`. Then print \`Label: ${shown}\` from it.`,
+        {
+          fileName: "label.py",
+          starterCode: `${name} = "${title}"\n`,
+          tests: `def test_text_unchanged():\n    expect_equal(${name}, "${title}")\n\n\ndef test_label():\n    expect_equal(label, "${shown}")\n\n\ndef test_line():\n    expect_equal(output(), "Label: ${shown}\\n")\n`,
+        },
+        `${name} = "${title}"\nlabel = ${name}.strip() or "Untitled"\nprint(f"Label: {label}")\n`,
+        ["Take off the spaces at the ends first.", "Empty text is falsy, so or hands over to its right-hand side."],
+      );
+    },
+  }),
+  // What counts as true, worked out first.
+  short({
+    id: "py.truthiness.worked-out",
+    concept: "py.truthiness",
+    slot: "ty-truthy",
+    seconds: 75,
+    make(rng) {
+      const word = rng.pick(WORDS);
+      const n = rng.int(2, 9);
+      const k = rng.int(1, 5);
+      const rows = rng
+        .shuffle([
+          { code: `bool(${n * k} % ${n})`, out: "False" },
+          { code: `bool(${n * k + 1} % ${n})`, out: "True" },
+          { code: `bool("${word}"[${word.length}:])`, out: "False" },
+          { code: `bool("${word}"[${word.length - 1}:])`, out: "True" },
+          { code: `bool(" " * ${k})`, out: "True" },
+          { code: `bool("${word}" * 0)`, out: "False" },
+          { code: `bool(${n} - ${n})`, out: "False" },
+          { code: `bool(${n} - ${n} - 1)`, out: "True" },
+        ])
+        .slice(0, 3);
+      return output(`print(${rows.map((r) => r.code).join(", ")})\n`, rows.map((r) => r.out).join(" "), {
+        explanation:
+          "Work out each value first, then ask whether it is zero or empty. A remainder of 0, a slice past the end, text repeated 0 times and a difference of 0 are all falsy; spaces are characters, and -1 is not zero.",
+        hints: ["What value is inside each bool(...)?", "Only zero and empty values are falsy."],
       });
     },
   }),

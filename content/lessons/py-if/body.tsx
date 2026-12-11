@@ -105,6 +105,11 @@ else:
         The condition need not be a comparison. Any value will do, judged by its truthiness: <Code>if name:</Code> runs
         its block when name is not empty, and <Code>if count:</Code> when count is not zero.
       </p>
+      <p>
+        A condition can carry a guard, too, since <Code>and</Code> stops as soon as its left side is falsy:{" "}
+        <Code>if name and name[0] == &quot;A&quot;:</Code> never indexes an empty name, so the program cannot stop with
+        an IndexError there. Put the check that keeps the rest safe first.
+      </p>
       <Slot id="if-truthy" />
 
       <h2 className="text-h4">elif</h2>

@@ -1,11 +1,21 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Picture, Table } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Principle,
+  Table,
+} from "@/components/lesson/blocks";
 import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { Truthiness } from "@/components/viz/lazy";
 
-/** Values and types, lesson 5: types, type and isinstance, None, and truthiness. */
+/** Values and types, lesson 5: types, type and isinstance, None, truthiness, and what and and or give back. */
 export default function Body() {
   return (
     <>
@@ -13,7 +23,8 @@ export default function Body() {
         This module has been about values: numbers that are exact or nearly so, text you can take apart, and the answers
         True and False. Each kind of value is a <em>type</em>, and the type decides everything a value can do: which
         operators work on it, which methods it carries, how it prints. This last lesson of the module looks at types
-        themselves, at the strange value that stands for nothing, and at how Python decides what counts as true.
+        themselves, at the strange value that stands for nothing, at how Python decides what counts as true, and at what{" "}
+        <Code>and</Code> and <Code>or</Code> really give back.
       </p>
 
       <h2 className="text-h4">Every value has a type</h2>
@@ -120,10 +131,41 @@ export default function Body() {
         </Answer>
       </Check>
       <Slot id="ty-truthy" />
+
+      <h2 className="text-h4">What and and or give back</h2>
       <p>
-        <Code>and</Code> and <Code>or</Code> use truthiness, and they give back one of their two values, not always a
-        bool. <Code>a or b</Code> gives a if a is truthy, and b otherwise. That makes <Code>or</Code> a short way to
-        supply a default.
+        In True or false you met <Code>and</Code> and <Code>or</Code> with bools on both sides, and saw that Python
+        stops as soon as it knows the answer. Now that every value counts as true or false, the whole truth can be told:
+        they work on any values, and the value they give back is not always a bool. It is one of the two values they
+        were given.
+      </p>
+      <Definition term="What and and or give back">
+        <p>
+          <Code>a and b</Code> gives back <Code>a</Code> if <Code>a</Code> is falsy, without looking at <Code>b</Code>,
+          and <Code>b</Code> otherwise. <Code>a or b</Code> gives back <Code>a</Code> if <Code>a</Code> is truthy,
+          without looking at <Code>b</Code>, and <Code>b</Code> otherwise. Stopping before the right-hand side is called{" "}
+          <em>short-circuiting</em>. <Code>not</Code> is different: it always gives a bool.
+        </p>
+      </Definition>
+      <p>
+        Think of each as asking the least it can. <Code>and</Code> needs both sides to be true, so the first falsy value
+        settles it, and that value is the answer. <Code>or</Code> needs only one, so the first truthy value settles it.
+        If nothing settles it early, the last value is the answer. With bools this is exactly the table from True or
+        false; with other values it hands you something useful.
+      </p>
+      <Check>
+        <p>What does this line print?</p>
+        <CodeBlock>{`print("" or 0 or None)`}</CodeBlock>
+        <Answer>
+          <p>
+            <Code>None</Code>. Each <Code>or</Code> looks for a truthy value and finds none: the empty string, 0 and
+            None are all falsy. When nothing settles a chain early, the last value is the answer, and here that is None.
+          </p>
+        </Answer>
+      </Check>
+      <Slot id="sc-value" />
+      <p>
+        That makes <Code>or</Code> a short way to supply a default.
       </p>
       <Example name="A default">
         <CodeBlock>{`city = ""
@@ -138,13 +180,52 @@ print(city or "Unknown")      # Pune`}</CodeBlock>
         <Truthiness />
       </Interactive>
       <Slot id="ty-or-default" />
-      <Picture>
+
+      <Principle name="Stop as soon as the answer is known">
         <p>
-          The last line is a real bug in waiting. If a count of 0 is a genuine answer, <Code>count or 10</Code> silently
-          replaces it. When 0 or the empty string are possible, ask the precise question, such as{" "}
+          Python works out the left-hand side first. If that settles the answer, the right-hand side is never worked out
+          at all: not its arithmetic, not its methods, not its errors.
+        </p>
+      </Principle>
+      <p>
+        You can watch this happen, because <Code>print</Code> gives back None after printing. In{" "}
+        <Code>True or print(&quot;looked&quot;)</Code> nothing is printed, since True settles the <Code>or</Code>. In{" "}
+        <Code>0 and print(&quot;looked&quot;)</Code> nothing is printed either. Only when the left fails to settle it,
+        as in <Code>1 and print(&quot;looked&quot;)</Code>, does the word appear, and the whole gives back None.
+      </p>
+      <Slot id="sc-stop" />
+      <Example name="A guard">
+        <p>
+          The left-hand side can protect the right. Indexing empty text stops with an IndexError, and calling a method
+          on None stops with an AttributeError, but a guard in front means the risky part only runs when it is safe:
+        </p>
+        <CodeBlock>{`word = ""
+print(word and word[0])           # an empty line
+name = None
+print(name and name.strip())      # None
+sides = 0
+print(sides > 0 and 360 / sides)  # False`}</CodeBlock>
+        <p>
+          Each left-hand side settles the answer, so the right is never reached: an empty word is never indexed,{" "}
+          <Code>strip</Code> is never called on None, and nothing is divided by zero. Order matters. Swap the two sides
+          of any of these and the risky part runs first, and the program stops.
+        </p>
+      </Example>
+      <p>
+        When <Code>and</Code> and <Code>or</Code> are mixed, <Code>and</Code> goes first, as the precedence rule in True
+        or false said. So <Code>a and b or c</Code> means <Code>(a and b) or c</Code>: <Code>b</Code> when{" "}
+        <Code>a</Code> and <Code>b</Code> are both truthy, and <Code>c</Code> otherwise.
+      </p>
+      <Slot id="sc-guard" />
+      <Gap>
+        <p>
+          <Code>or</Code> cannot tell a missing value from a falsy one. If 0 is a genuine count,{" "}
+          <Code>count or 10</Code> silently replaces it with 10, and an empty string that someone meant to type is
+          replaced in the same way. When 0 or empty text are real answers, ask the precise question, such as{" "}
           <Code>count is None</Code>, instead of relying on truthiness.
         </p>
-      </Picture>
+      </Gap>
+      <Slot id="sc-zero" />
 
       <h2 className="text-h4">Write it</h2>
       <Slot id="ty-fix-print" />
@@ -152,7 +233,7 @@ print(city or "Unknown")      # Pune`}</CodeBlock>
       <Next>
         <p>
           That completes Values and types. You know the values Python works with, how exact each is, how to take text
-          apart and clean it, and how Python decides what is true.
+          apart and clean it, how Python decides what is true, and what <Code>and</Code> and <Code>or</Code> give back.
         </p>
         <NextLesson id="num-fractions">
           The maths module on fractions starts here: the numbers between the whole ones, written as equal shares, in
