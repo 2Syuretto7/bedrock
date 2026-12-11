@@ -16,7 +16,7 @@ import { Tex } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { SectorExplorer } from "@/components/viz/lazy";
 
-/** Geometry and trigonometry, lesson 2: the areas of shapes with straight sides, and the circle. */
+/** Geometry and trigonometry, lesson 2: the areas of shapes with straight sides, the circle, and the volumes of solids. */
 export default function Body() {
   return (
     <>
@@ -24,7 +24,8 @@ export default function Body() {
         Area measures how much flat surface a shape covers, counted in squares: a square centimetre is a square with
         sides of 1 cm, written <Tex>{"1\\text{ cm}^2"}</Tex>. Start from the rectangle, and every shape with straight
         sides follows by cutting and moving pieces. The circle takes one more idea, and a number of its own,{" "}
-        <Tex>{"\\pi"}</Tex>.
+        <Tex>{"\\pi"}</Tex>. Then the same counting in three dimensions: how much space a solid fills, and how much
+        surface wraps it.
       </p>
 
       <h2 className="text-h4">Shapes with straight sides</h2>
@@ -151,13 +152,86 @@ export default function Body() {
         </Answer>
       </Check>
 
+      <h2 className="text-h4">Volume</h2>
+      <Definition term="Volume">
+        <p>
+          Volume measures how much space a solid fills, counted in cubes: a cubic centimetre,{" "}
+          <Tex>{"1\\text{ cm}^3"}</Tex>, is a cube with edges of 1 cm, and a litre is 1000 of them. A cuboid{" "}
+          <Tex>{"l"}</Tex> long, <Tex>{"w"}</Tex> wide and <Tex>{"h"}</Tex> tall holds <Tex>{"h"}</Tex> layers of{" "}
+          <Tex>{"l \\times w"}</Tex> unit cubes, so its volume is <Tex>{"V = lwh"}</Tex>.
+        </p>
+      </Definition>
+      <Principle name="Prisms and cylinders">
+        <p>
+          A prism has the same cross-section all the way along, as a loaf of bread does. Each layer 1 unit thick holds
+          as many unit cubes as the cross-section holds unit squares, so a prism <Tex>{"h"}</Tex> long has volume{" "}
+          <Tex>{"V = Ah"}</Tex>, where <Tex>{"A"}</Tex> is the area of its cross-section. A cylinder is a prism whose
+          cross-section is a circle: <Tex>{"V = \\pi r^2 h"}</Tex>.
+        </p>
+      </Principle>
+      <Principle name="Surface area">
+        <p>
+          The surface area of a solid is the area of all its faces together, as if it were opened out flat. A
+          cuboid&rsquo;s is <Tex>{"2(lw + lh + wh)"}</Tex>. The curved side of a cylinder unrolls into a rectangle{" "}
+          <Tex>{"h"}</Tex> tall and as long as the circle it wrapped, <Tex>{"2\\pi r"}</Tex>, so a closed cylinder has
+          surface area <Tex>{"2\\pi r^2 + 2\\pi rh"}</Tex>: two circles and the rectangle.
+        </p>
+      </Principle>
+      <Gap>
+        <p>
+          Volume is in cubic units and area in square ones, and changing units changes them by the cube and the square:
+          a cubic metre is <Tex>{"100 \\times 100 \\times 100 = 1\\,000\\,000"}</Tex> cubic centimetres, not 100, and so
+          it is 1000 litres.
+        </p>
+      </Gap>
+      <Slot id="vo-prism" />
+      <Principle name="Pyramids, cones and spheres">
+        <p>
+          A pyramid or a cone, narrowing from its base to a point, holds a third of the prism with the same base and
+          height: <Tex>{"V = \\tfrac{1}{3}Ah"}</Tex>, so a cone holds <Tex>{"\\tfrac{1}{3}\\pi r^2 h"}</Tex>. A sphere
+          of radius <Tex>{"r"}</Tex> has volume <Tex>{"\\tfrac{4}{3}\\pi r^3"}</Tex> and surface area{" "}
+          <Tex>{"4\\pi r^2"}</Tex>.
+        </p>
+      </Principle>
+      <Picture>
+        <p>
+          Why a third: three pyramids, each with a face of a cube for its base and the same far corner of the cube for
+          its tip, fill the cube between them without overlapping. Each has base <Tex>{"a^2"}</Tex> and height{" "}
+          <Tex>{"a"}</Tex>, and together they make <Tex>{"a^3"}</Tex>, so each holds{" "}
+          <Tex>{"\\tfrac{1}{3}a^2 \\times a"}</Tex>. Other pyramids and cones are these squeezed or stretched, and
+          calculus, in Single-variable calculus, proves the third for all of them by adding up thin slices, as it does
+          the sphere&rsquo;s two formulas, which Archimedes found by comparing a sphere with a cylinder and a cone.
+        </p>
+      </Picture>
+      <Example name="The curved surface of a cone">
+        <p>
+          A cone with base radius <Tex>{"r"}</Tex> and slanted edge <Tex>{"l"}</Tex>, cut down one edge and laid flat,
+          is a sector of a circle of radius <Tex>{"l"}</Tex> whose arc is the circle round the base,{" "}
+          <Tex>{"2\\pi r"}</Tex>. The whole circle of radius <Tex>{"l"}</Tex> has circumference <Tex>{"2\\pi l"}</Tex>,
+          so the sector is <Tex>{"\\tfrac{r}{l}"}</Tex> of it, and its area is{" "}
+          <Tex>{"\\tfrac{r}{l} \\times \\pi l^2 = \\pi rl"}</Tex>. A cone 3 cm in radius with a slanted edge of 5 cm has
+          a curved surface of <Tex>{"15\\pi"}</Tex> square centimetres.
+        </p>
+      </Example>
+      <Slot id="vo-round" />
+      <Check>
+        <p>A garden tank is 2 m long, 1 m wide and 50 cm deep. How many litres of water does it hold when full?</p>
+        <Answer>
+          <p>
+            Put every length in one unit first: <Tex>{"2 \\times 1 \\times 0.5 = 1"}</Tex> cubic metre, which is 1000
+            litres. Multiplying <Tex>{"2 \\times 1 \\times 50"}</Tex>, with the depth left in centimetres, gives 100,
+            which is a volume in no unit at all.
+          </p>
+        </Answer>
+      </Check>
+
       <h2 className="text-h4">Prove it</h2>
       <Slot id="sa-prove" />
 
       <Next>
-        <NextLesson id="geo-pythagoras">
-          The squares on the sides of a right-angled triangle, and an area proof that the two smaller ones fill the
-          largest, then the distance between two points.
+        <NextLesson id="geo-similarity">
+          When two triangles are exact copies of each other and how to prove it, then shapes that are scaled copies, and
+          why scaling by 2 makes an area 4 times as large and a volume 8 times.
         </NextLesson>
         <p>
           <strong className="font-medium">Areas under curves.</strong> Calculus finds the area of any curved shape as

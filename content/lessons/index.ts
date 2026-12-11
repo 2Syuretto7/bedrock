@@ -67,6 +67,9 @@ import { lesson as geoArea } from "./geo-area/lesson";
 import { lesson as geoPythagoras } from "./geo-pythagoras/lesson";
 import { lesson as geoTrig } from "./geo-trig/lesson";
 import { lesson as geoUnitCircle } from "./geo-unit-circle/lesson";
+import { lesson as geoSimilarity } from "./geo-similarity/lesson";
+import { lesson as geoTriangles } from "./geo-triangles/lesson";
+import { lesson as geoIdentities } from "./geo-identities/lesson";
 import { lesson as pyState } from "./py-state/lesson";
 import { lesson as seqSequences } from "./seq-sequences/lesson";
 import { lesson as pyBoundaries } from "./py-boundaries/lesson";
@@ -191,6 +194,9 @@ const ALL: LessonSpec[] = [
   geoTrig,
   pyJson,
   geoUnitCircle,
+  geoSimilarity,
+  geoTriangles,
+  geoIdentities,
   pyState,
   seqSequences,
   pyBoundaries,

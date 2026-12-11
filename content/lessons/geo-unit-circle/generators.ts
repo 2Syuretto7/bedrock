@@ -346,6 +346,127 @@ const templates: Generator[] = [
       };
     },
   }),
+  // The graphs.
+  quick({
+    id: "geo.trig-graphs.period",
+    concept: "geo.trig-graphs",
+    slot: "gr-waves",
+    difficulty: 0,
+    seconds: 35,
+    make(rng) {
+      const f = rng.pick(["sin", "cos", "tan"] as const);
+      const b = rng.pick([2, 3, 4, 5, 6, 8, 9, 10, 12]);
+      const a = rng.pick([1, 2, 3, 5]);
+      const d = rng.int(-3, 3);
+      const full = f === "tan" ? 180 : 360;
+      const period = full / b;
+      const rule = `${a === 1 ? "" : a}\\${f} ${b}x${d === 0 ? "" : ` ${d < 0 ? "-" : "+"} ${Math.abs(d)}`}`;
+      const item = number(`With $x$ in degrees, what is the period of $y = ${rule}$, in degrees?`, period, {
+        explanation: `${f} repeats every ${full}°, so ${f} ${b}x repeats when ${b}x has gone ${full}°, which is when x has gone ${full}° ÷ ${b} = ${period}°.${a === 1 && d === 0 ? "" : " Stretching it up and down or moving it up does not change how often it repeats."}`,
+        hints: [`How often does ${f} x repeat?`, `How far must ${b}x go, and how far has x gone then?`],
+        check: `${full} / ${b}`,
+      });
+      return {
+        ...item,
+        wrong: mistakes(String(period), [
+          String(full * b),
+          String(full),
+          String(b),
+          String((f === "tan" ? 360 : 180) / b),
+        ]),
+      };
+    },
+  }),
+  quick({
+    id: "geo.trig-graphs.range",
+    concept: "geo.trig-graphs",
+    slot: "gr-waves",
+    difficulty: 0,
+    seconds: 35,
+    make(rng) {
+      const f = rng.pick(["sin", "cos"] as const);
+      const a = rng.int(2, 6);
+      const d = rng.int(-4, 8);
+      const flip = rng.pick([true, false]);
+      const highest = rng.pick([true, false]);
+      const b = rng.pick([1, 2, 3]);
+      const inside = b === 1 ? "x" : `${b}x`;
+      // y = d + a·f or d − a·f: either way the values run from d − a to d + a.
+      const rule = flip
+        ? `${d === 0 ? "-" : `${d} - `}${a}\\${f} ${inside}`
+        : `${a}\\${f} ${inside}${d === 0 ? "" : ` ${d < 0 ? "-" : "+"} ${Math.abs(d)}`}`;
+      const value = highest ? d + a : d - a;
+      const item = number(`What is the ${highest ? "largest" : "smallest"} value of $y = ${rule}$?`, value, {
+        explanation: `${f} ${inside} runs from −1 to 1, so ${a} ${f} ${inside} runs from −${a} to ${a}, and y runs from ${m(d - a)} to ${m(d + a)}. The ${highest ? "largest" : "smallest"} is ${m(value)}.`,
+        hints: [`What are the largest and smallest values of ${f} ${inside}?`, "Then work out y at each."],
+        check: `${d} + ${highest ? 1 : -1} * ${a}`,
+      });
+      return {
+        ...item,
+        wrong: mistakes(String(value), [String(highest ? d - a : d + a), String(a), String(d), String(value + a)]),
+      };
+    },
+  }),
+  short({
+    id: "geo.trig-graphs.model",
+    concept: "geo.trig-graphs",
+    slot: "gr-waves",
+    seconds: 75,
+    make(rng) {
+      const kind = rng.pick(["middle", "amplitude", "turn", "b"] as const);
+      if (kind === "middle" || kind === "amplitude") {
+        const a = rng.int(2, 9);
+        const d = rng.int(-4, 10);
+        const [hi, lo] = [d + a, d - a];
+        const value = kind === "middle" ? d : a;
+        return number(
+          `The graph of $y = a\\sin x + d$, with $a > 0$, has a highest value of $${hi}$ and a lowest value of $${lo}$. What is $${kind === "middle" ? "d" : "a"}$?`,
+          value,
+          {
+            explanation:
+              kind === "middle"
+                ? `The middle line is halfway between the highest and lowest values: d = (${m(hi)} + ${lo < 0 ? `(${m(lo)})` : lo}) ÷ 2 = ${m(d)}.`
+                : `The wave swings a above and below its middle line, so the gap from lowest to highest is 2a: ${m(hi)} − ${lo < 0 ? `(${m(lo)})` : lo} = ${2 * a} = 2a, and a = ${a}.`,
+            hints:
+              kind === "middle"
+                ? ["The middle line is halfway between the top and the bottom."]
+                : ["How far is it from the lowest value to the highest?", "That gap is twice the amplitude."],
+            check: kind === "middle" ? `(${hi} + ${lo}) / 2` : `(${hi} - ${lo}) / 2`,
+          },
+        );
+      }
+      if (kind === "turn") {
+        const T = rng.pick([4, 6, 8, 10, 12, 16, 20, 24, 30]);
+        const half = T / 2;
+        const top = rng.int(15, 60);
+        const r = rng.int(5, top - 2);
+        return number(
+          `The height of a seat on a big wheel is $h = ${top} - ${r}\\cos\\left(\\frac{\\pi t}{${half}}\\right)$ metres, $t$ minutes after it boards. How many minutes does one turn of the wheel take?`,
+          T,
+          {
+            explanation: `The height repeats when πt/${half} grows by 2π, that is, when t grows by 2π ÷ (π/${half}) = ${T}: one turn takes ${T} minutes.`,
+            hints: [
+              "The seat is back where it started when the inside has gone round once, by 2π.",
+              `How much must t grow for πt/${half} to grow by 2π?`,
+            ],
+            check: `2 * ${half}`,
+          },
+        );
+      }
+      const b = rng.pick([2, 3, 4, 5, 6, 8, 9, 10, 12]);
+      const f = rng.pick(["sin", "cos", "tan"] as const);
+      const full = f === "tan" ? 180 : 360;
+      return number(
+        `With $x$ in degrees, $y = \\${f}(bx)$ repeats every $${full / b}^\\circ$, and $b$ is positive. What is $b$?`,
+        b,
+        {
+          explanation: `${f}(bx) repeats every ${full}° ÷ b, so ${full} ÷ b = ${full / b} and b = ${b}.`,
+          hints: [`What is the period of ${f}(bx), in terms of b?`, `Set it equal to ${full / b}°.`],
+          check: `${full} / ${full / b}`,
+        },
+      );
+    },
+  }),
 ];
 
 /** The questions made fresh for Radians and the unit circle, each with its own numbers. */
