@@ -55,6 +55,7 @@ export const DiscriminantExplorer = dynamic(() =>
 );
 export const DistanceLine = dynamic(() => import("./distance-line").then((m) => m.DistanceLine));
 export const DivisionPosts = dynamic(() => import("./division-posts").then((m) => m.DivisionPosts));
+export const EditGrid = dynamic(() => import("./edit-grid").then((m) => m.EditGrid));
 export const EliminationSteps = dynamic(() => import("./elimination-steps").then((m) => m.EliminationSteps));
 export const EpsilonDelta = dynamic(() => import("./epsilon-delta").then((m) => m.EpsilonDelta));
 export const EquivalenceChecker = dynamic(() => import("./equivalence-checker").then((m) => m.EquivalenceChecker));

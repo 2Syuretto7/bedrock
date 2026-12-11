@@ -5,6 +5,7 @@ import { bstHeight, bstNodes, bstProgram, INSERT_ORDER_NAMES, INSERT_ORDERS } fr
 import { BUCKET_COUNTS, GROWTHS, hashProgram, hashState, KEY_SET_NAMES, KEY_SETS } from "@/lib/viz/hashing";
 import { fromHead, LIST_OPERATIONS, listFrames, listProgram } from "@/lib/viz/linked";
 import { dominant, RECURRENCES, recurrenceProgram, treeLevels, treeTotal } from "@/lib/viz/recurrences";
+import { editPrinted, editProgram, editTable, PAIRS, walkBack } from "@/lib/viz/edit-grid";
 import { COIN_SETS, coinsFor, fillFrames, greedyCount, tablePrinted, tableProgram } from "@/lib/viz/coin-table";
 import { pickFrames, pickProgram, RULES } from "@/lib/viz/intervals";
 import { ALGORITHMS, EDGES, weightedFrames, weightedPrinted, weightedProgram } from "@/lib/viz/weighted";
@@ -394,5 +395,20 @@ describe.runIf(hasPython)("the coin table visual", () => {
     expect([greedyCount("1, 3 and 4", 6), fillFrames("1, 3 and 4")[6].best[6]]).toEqual([3, 2]);
     expect([greedyCount("1, 5, 6 and 9", 11), fillFrames("1, 5, 6 and 9")[11].best[11]]).toEqual([3, 2]);
     expect([greedyCount("2 and 5", 6), fillFrames("2 and 5")[6].best[6]]).toEqual([null, 3]);
+  });
+});
+
+describe.runIf(hasPython)("the edit distance visual", () => {
+  it("finds the distance and the edits Python finds, for every pair of words", () => {
+    const results = runPython(PAIRS.map((p) => ({ code: editProgram(p).join("\n") + "\n" })));
+    PAIRS.forEach((p, i) => expect(results[i].printed, p).toBe(editPrinted(p)));
+  });
+
+  it("walks back along cells that each cost what the edits say", () => {
+    expect(PAIRS.map((p) => editTable(p).at(-1)!.at(-1))).toEqual([3, 3, 3]);
+    for (const p of PAIRS) {
+      const { edits } = walkBack(p);
+      expect(edits.filter((e) => e.kind !== "keep").length, p).toBe(editTable(p).at(-1)!.at(-1));
+    }
   });
 });
