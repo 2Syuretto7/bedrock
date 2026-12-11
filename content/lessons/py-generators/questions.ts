@@ -312,11 +312,12 @@ print(sum(squares), sum(squares))
   }),
   written({
     id: "gn-islice",
-    concept: "py.generators",
+    concept: "py.itertools",
+    version: "2",
     mode: "fluency",
     difficulty: 0.5,
     seconds: 50,
-    slot: "gn-pipeline",
+    slot: "itx-tools",
     prompt: "What does this program print?",
     question: {
       kind: "output",
@@ -334,11 +335,12 @@ print(list(islice(odds, 4)), next(odds))
   }),
   written({
     id: "gn-chain",
-    concept: "py.generators",
+    concept: "py.itertools",
+    version: "2",
     mode: "fluency",
     difficulty: 0,
     seconds: 40,
-    slot: "gn-pipeline",
+    slot: "itx-tools",
     prompt: "What does this program print?",
     question: {
       kind: "output",
@@ -461,6 +463,190 @@ print(list(chunks(range(7), 3)))
     hints: [
       "Collect items in a list as you loop, and yield it whenever it is full.",
       "After the loop, yield whatever is left, if anything is.",
+    ],
+  }),
+
+  // itertools.
+  written({
+    id: "itx-groupby",
+    concept: "py.itertools",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 50,
+    slot: "itx-tools",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `from itertools import groupby
+
+words = ["ant", "bee", "bat", "ape", "cow"]
+print([(k, len(list(g))) for k, g in groupby(words, key=lambda w: w[0])])
+`,
+    },
+    key: { kind: "output", expected: "[('a', 1), ('b', 2), ('a', 1), ('c', 1)]" },
+    wrong: [
+      "[('a', 2), ('b', 2), ('c', 1)]",
+      "[('a', 1), ('b', 2), ('c', 1)]",
+      "[('a', 1), ('b', 1), ('b', 1), ('a', 1), ('c', 1)]",
+    ],
+    explanation:
+      "groupby groups items that are next to each other with the same key; it never looks further. ant, then bee and bat, then ape on its own, as it is not next to ant, then cow.",
+    hints: ["Does groupby gather all the a words, or only neighbours?", "Go through the words in order."],
+  }),
+  written({
+    id: "itx-product",
+    concept: "py.itertools",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "itx-tools",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `from itertools import product
+
+print(len(list(product("abc", repeat=2))), next(product("xy", "12")))
+`,
+    },
+    key: { kind: "output", expected: "9 ('x', '1')" },
+    wrong: ["6 ('x', '1')", "9 ('x', 'y')", "3 ('x', '1')"],
+    explanation:
+      'product gives every way of taking one item from each iterable, as tuples, the last one changing fastest. repeat=2 takes from "abc" twice: 3 × 3 = 9 pairs. The first pair of "xy" and "12" is (\'x\', \'1\').',
+    hints: ["How many ways are there to pick two letters from three, repeats allowed?", "Which item changes fastest?"],
+  }),
+  written({
+    id: "itx-accumulate",
+    concept: "py.itertools",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 50,
+    slot: "itx-tools",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `from itertools import accumulate
+
+print(list(accumulate([3, 1, 4, 1])), list(accumulate([3, 1, 4, 1], max)))
+`,
+    },
+    key: { kind: "output", expected: "[3, 4, 8, 9] [3, 3, 4, 4]" },
+    wrong: ["[3, 4, 8, 9] [3, 1, 4, 1]", "[4, 8, 9] [3, 4, 4]", "[3, 4, 8, 9] [4, 4, 4, 4]"],
+    explanation:
+      "accumulate gives each running result: running totals by default, 3, 4, 8, 9, and with max the largest so far, 3, 3, 4, 4.",
+    hints: ["What does accumulate give after each item?", "With max, what is the largest so far after each item?"],
+  }),
+  written({
+    id: "itx-takewhile",
+    concept: "py.itertools",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "itx-tools",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `from itertools import takewhile
+
+xs = [1, 4, 6, 2]
+print(list(takewhile(lambda x: x < 5, xs)), [x for x in xs if x < 5])
+`,
+    },
+    key: { kind: "output", expected: "[1, 4] [1, 4, 2]" },
+    wrong: ["[1, 4, 2] [1, 4, 2]", "[1, 4] [1, 4]", "[1, 4, 6] [1, 4, 2]"],
+    explanation:
+      "takewhile stops for good at the first item that fails the test, 6, so it never reaches 2. A filter keeps going and keeps every item that passes.",
+    hints: ["What does takewhile do at the first failure?", "Does the comprehension stop early?"],
+  }),
+  written({
+    id: "itx-groups",
+    concept: "py.itertools",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 75,
+    slot: "itx-tools",
+    prompt: "What number does `n` hold after this runs?",
+    question: {
+      kind: "number",
+      code: `from itertools import groupby
+
+words = ["ant", "bee", "bat", "ape", "cow", "bin"]
+first = lambda w: w[0]
+n = len(list(groupby(words, key=first))) * 10 + len(list(groupby(sorted(words), key=first)))
+`,
+    },
+    key: { kind: "number", value: 53 },
+    explanation:
+      "As they stand, the first letters run a, b, b, a, c, b: 5 groups of neighbours. Sorted, they run a, a, b, b, b, c: 3 groups. 5 × 10 + 3 = 53.",
+    hints: ["Write out the first letters in order.", "Sorting puts equal keys next to each other."],
+    run: { value: "n" },
+  }),
+  written({
+    id: "itx-dice",
+    concept: "py.itertools",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 60,
+    slot: "itx-tools",
+    prompt: "What number does `n` hold after this runs?",
+    question: {
+      kind: "number",
+      code: `from itertools import product
+
+n = sum(1 for a, b in product(range(1, 7), repeat=2) if a + b == 7)
+`,
+    },
+    key: { kind: "number", value: 6 },
+    explanation:
+      "product gives all 36 rolls of two dice as pairs, order mattering. The pairs adding to 7 are (1, 6), (2, 5), (3, 4), (4, 3), (5, 2) and (6, 1): 6.",
+    hints: ["What pairs does product make?", "Is (1, 6) a different pair from (6, 1)?"],
+    run: { value: "n" },
+  }),
+  written({
+    id: "itx-write-runs",
+    concept: "py.itertools",
+    mode: "reasoning",
+    difficulty: 1,
+    slot: "gn-write",
+    prompt:
+      'Using `itertools.groupby`, write `encode(text)`, which writes each run of the same character as the character and the length of the run: `encode("aaabcc")` is `"a3b1c2"`, and the empty string gives the empty string. Then print `encode("hhhooo!")`.',
+    question: {
+      kind: "code",
+      fileName: "runs.py",
+      starterCode: `from itertools import groupby
+
+
+def encode(text):
+    return ""
+`,
+      tests: `def test_runs():
+    expect_equal(encode("aaabcc"), "a3b1c2")
+    expect_equal(encode("abab"), "a1b1a1b1")
+    expect_equal(encode("zzzzzzzzzzzz"), "z12")
+
+
+def test_empty():
+    expect_equal(encode(""), "")
+
+
+def test_program():
+    expect_equal(output(), "h3o3!1\\n")
+`,
+    },
+    solution: `from itertools import groupby
+
+
+def encode(text):
+    parts = []
+    for ch, run in groupby(text):
+        parts.append(f"{ch}{len(list(run))}")
+    return "".join(parts)
+
+
+print(encode("hhhooo!"))
+`,
+    hints: [
+      "groupby(text) with no key groups equal neighbouring characters.",
+      "Each group is an iterator: len(list(group)) counts it.",
     ],
   }),
 ];

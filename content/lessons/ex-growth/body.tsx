@@ -122,7 +122,7 @@ export default function Body() {
         <p>
           By the law for multiplying powers,{" "}
           <Tex>{"A(t + s) = A_0 b^{t+s} = A_0 b^t \\times b^s = A(t) \\times b^s"}</Tex>. The factor <Tex>{"b^s"}</Tex>{" "}
-          does not depend on <Tex>{"t"}</Tex>. ∎
+          does not depend on <Tex>{"t"}</Tex>.
         </p>
       </Proof>
       <Definition term="Doubling time and half-life">

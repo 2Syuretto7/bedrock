@@ -70,7 +70,8 @@ print(add(2, 3), (lambda x: x * x)(4))
   }),
   written({
     id: "fc-sorted-len",
-    concept: "py.first-class",
+    concept: "py.key-functions",
+    version: "2",
     mode: "fluency",
     difficulty: 0,
     seconds: 45,
@@ -89,7 +90,8 @@ print(add(2, 3), (lambda x: x * x)(4))
   }),
   written({
     id: "fc-max-get",
-    concept: "py.first-class",
+    concept: "py.key-functions",
+    version: "2",
     mode: "fluency",
     difficulty: 0,
     seconds: 40,
@@ -132,7 +134,8 @@ print(pick("+")(3, 4) + pick("*")(3, 4))
   }),
   written({
     id: "fc-stable",
-    concept: "py.first-class",
+    concept: "py.key-functions",
+    version: "2",
     mode: "reasoning",
     difficulty: 0.5,
     seconds: 75,
@@ -151,7 +154,8 @@ print(sorted(rows, key=lambda r: r[1], reverse=True))
   }),
   written({
     id: "fc-write-longest",
-    concept: "py.first-class",
+    concept: "py.key-functions",
+    version: "2",
     mode: "reasoning",
     difficulty: 0.5,
     slot: "fc-write",
@@ -188,6 +192,299 @@ print(longest(["a", "abc", "ab", "xyz", "abcd"], 3))
     hints: ["Sort by length, the longest first.", "A slice takes the first k."],
   }),
 
+  written({
+    id: "fc-dispatch",
+    concept: "py.first-class",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 50,
+    slot: "fc-values",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `import operator
+
+ops = {"+": operator.add, "-": operator.sub, "*": operator.mul}
+tokens = ["7", "-", "2", "*", "3"]
+total = int(tokens[0])
+for i in range(1, len(tokens), 2):
+    total = ops[tokens[i]](total, int(tokens[i + 1]))
+print(total)
+`,
+    },
+    key: { kind: "output", expected: "15" },
+    wrong: ["1", "11", "21"],
+    explanation:
+      "The dictionary maps each sign to a function. The loop works left to right: 7 - 2 is 5, then 5 * 3 is 15. It takes no account of * going first, as Python would.",
+    hints: [
+      'What does ops["-"] give: a sign, or a function?',
+      "The loop takes the operations in order, left to right.",
+    ],
+  }),
+  written({
+    id: "fc-same-function",
+    concept: "py.first-class",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 45,
+    slot: "fc-values",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `def shout(s):
+    return s.upper() + "!"
+
+yell = shout
+del shout
+print(yell("hi"), yell.__name__)
+`,
+    },
+    key: { kind: "output", expected: "HI! shout" },
+    wrong: ["HI! yell", "hi! shout", "HI shout"],
+    explanation:
+      "yell = shout makes a second name for the one function. del removes the name shout, not the function, which yell still names. A function keeps the name it was defined with in __name__.",
+    hints: ["Does del shout delete the function, or a name for it?", "Which name did def give the function?"],
+  }),
+  written({
+    id: "fc-call-error",
+    concept: "py.first-class",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 40,
+    slot: "fc-values",
+    prompt: "This program stops with an error. What is the error's name?",
+    question: {
+      kind: "word",
+      code: `def apply(f, x):
+    return f(x)
+
+print(apply(len("hello"), "abc"))
+`,
+    },
+    key: { kind: "word", expected: "TypeError" },
+    wrong: ["NameError", "ValueError", "AttributeError"],
+    explanation:
+      "len(\"hello\") is called before apply starts, so f is the number 5, not a function. f(x) then tries to call 5: TypeError: 'int' object is not callable.",
+    hints: ["Is apply given len, or what one call of len returned?", "Can a number be called?"],
+    run: "error",
+  }),
+  written({
+    id: "fc-where",
+    concept: "py.first-class",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 75,
+    slot: "fc-values",
+    prompt: "What number does `n` hold after this runs?",
+    question: {
+      kind: "number",
+      code: `def where(test, xs):
+    return [x for x in xs if test(x)]
+
+nums = [4, -2, 9, 0, -7, 12]
+n = len(where(lambda x: x > 0, nums)) + sum(where(lambda x: x % 2 == 0, nums))
+`,
+    },
+    key: { kind: "number", value: 17 },
+    explanation:
+      "where keeps the items its test passes. The positive numbers are 4, 9 and 12: 3 of them. The even ones are 4, -2, 0 and 12, which sum to 14. 3 + 14 = 17.",
+    hints: ["Which numbers does each lambda pass?", "-2 and 0 are even; 0 is not positive."],
+    run: { value: "n" },
+  }),
+  written({
+    id: "fc-write-table",
+    concept: "py.first-class",
+    mode: "reasoning",
+    difficulty: 0.5,
+    slot: "fc-write",
+    prompt:
+      "Define `table(fs, xs)` that takes a list of functions `fs` and a list of values `xs`, and returns a list with one row for each value: a list of what each function gives for that value, in the order of `fs`. Then print `table([abs, str, lambda v: v * v], [-3, 2])`.",
+    question: {
+      kind: "code",
+      fileName: "table.py",
+      starterCode: `def table(fs, xs):
+    return []
+`,
+      tests: `def test_examples():
+    expect_equal(table([len], ["ab", ""]), [[2], [0]])
+    expect_equal(table([str.upper, str.lower], ["Hi"]), [["HI", "hi"]])
+    expect_equal(table([abs], []), [])
+
+
+def test_program():
+    expect_equal(output(), "[[3, '-3', 9], [2, '2', 4]]\\n")
+`,
+    },
+    solution: `def table(fs, xs):
+    rows = []
+    for x in xs:
+        rows.append([f(x) for f in fs])
+    return rows
+
+
+print(table([abs, str, lambda v: v * v], [-3, 2]))
+`,
+    hints: ["Each function is a value: call it on x with f(x).", "One row for each x, one entry in it for each f."],
+  }),
+
+  // Sorting by a key.
+  written({
+    id: "kf-tuple-key",
+    concept: "py.key-functions",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 50,
+    slot: "kf-several",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `people = [("asha", 31), ("ravi", 25), ("meena", 31), ("dev", 25)]
+print(sorted(people, key=lambda p: (p[1], p[0])))
+`,
+    },
+    key: { kind: "output", expected: "[('dev', 25), ('ravi', 25), ('asha', 31), ('meena', 31)]" },
+    wrong: [
+      "[('ravi', 25), ('dev', 25), ('asha', 31), ('meena', 31)]",
+      "[('asha', 31), ('dev', 25), ('meena', 31), ('ravi', 25)]",
+      "[('asha', 31), ('meena', 31), ('dev', 25), ('ravi', 25)]",
+    ],
+    explanation:
+      "The key is the pair (age, name). Tuples compare item by item, so the ages come first, 25 before 31, and the names break the ties: dev before ravi, asha before meena.",
+    hints: ["What is each person's key?", "How are two tuples compared when their first items are equal?"],
+  }),
+  written({
+    id: "kf-desc-asc",
+    concept: "py.key-functions",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 55,
+    slot: "kf-several",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `scores = [("asha", 72), ("ravi", 91), ("meena", 72), ("dev", 91)]
+print(sorted(scores, key=lambda s: (-s[1], s[0])))
+`,
+    },
+    key: { kind: "output", expected: "[('dev', 91), ('ravi', 91), ('asha', 72), ('meena', 72)]" },
+    wrong: [
+      "[('ravi', 91), ('dev', 91), ('asha', 72), ('meena', 72)]",
+      "[('asha', 72), ('meena', 72), ('dev', 91), ('ravi', 91)]",
+      "[('meena', 72), ('asha', 72), ('ravi', 91), ('dev', 91)]",
+    ],
+    explanation:
+      "Negating the score puts the highest first, as -91 is less than -72. Equal scores are then ordered by name, upwards: dev before ravi, asha before meena.",
+    hints: ["What does the minus sign do to the order of the scores?", "What breaks a tie?"],
+  }),
+  written({
+    id: "kf-lower",
+    concept: "py.key-functions",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 45,
+    slot: "kf-several",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `print(sorted(["b", "A", "c", "B"], key=str.lower))
+`,
+    },
+    key: { kind: "output", expected: "['A', 'b', 'B', 'c']" },
+    wrong: ["['A', 'B', 'b', 'c']", "['a', 'b', 'b', 'c']", "['A', 'B', 'c', 'b']"],
+    explanation:
+      "The keys are b, a, c and b. A comes first, then the two whose key is b, in the order they came in, b before B, and c last. The words themselves come back unchanged.",
+    hints: ["What is each word's key?", "b and B have the same key: which came first in the list?"],
+  }),
+  written({
+    id: "kf-itemgetter",
+    concept: "py.key-functions",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 50,
+    slot: "kf-several",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `from operator import itemgetter
+
+rows = [("x", 3, 1), ("y", 1, 2), ("z", 3, 0)]
+print(sorted(rows, key=itemgetter(1, 2)))
+`,
+    },
+    key: { kind: "output", expected: "[('y', 1, 2), ('z', 3, 0), ('x', 3, 1)]" },
+    wrong: [
+      "[('y', 1, 2), ('x', 3, 1), ('z', 3, 0)]",
+      "[('z', 3, 0), ('x', 3, 1), ('y', 1, 2)]",
+      "[('x', 3, 1), ('y', 1, 2), ('z', 3, 0)]",
+    ],
+    explanation:
+      "itemgetter(1, 2) gives each row's items 1 and 2 as a tuple: (3, 1), (1, 2) and (3, 0). In that order y comes first, then z before x, since 0 is less than 1.",
+    hints: ["Which items does itemgetter(1, 2) pick from a row?", "Item 1 ties for x and z: what breaks it?"],
+  }),
+  written({
+    id: "kf-sort-none",
+    concept: "py.key-functions",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 40,
+    slot: "kf-several",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `xs = [3, 1, 2]
+ys = xs.sort(reverse=True)
+print(ys, xs)
+`,
+    },
+    key: { kind: "output", expected: "None [3, 2, 1]" },
+    wrong: ["[3, 2, 1] [3, 1, 2]", "[3, 2, 1] [3, 2, 1]", "None [3, 1, 2]"],
+    explanation:
+      "xs.sort sorts xs where it stands and returns None, so ys is None and xs is now [3, 2, 1]. sorted(xs) would have returned a new list instead.",
+    hints: ["What does the sort method return?", "Is xs changed?"],
+  }),
+  written({
+    id: "kf-counter-ties",
+    concept: "py.key-functions",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 55,
+    slot: "fc-key",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `from collections import Counter
+
+counts = Counter("mississippi")
+print(max(counts, key=counts.get), min(counts, key=counts.get))
+`,
+    },
+    key: { kind: "output", expected: "i m" },
+    wrong: ["s m", "i p", "4 1"],
+    explanation:
+      "The counts are m 1, i 4, s 4 and p 2, in the order first seen. max and min go over the keys and compare their counts. i and s tie for the most, and max gives the first of them, i. m has the fewest.",
+    hints: ["What is each letter's count?", "When two keys tie, which does max return?"],
+  }),
+  written({
+    id: "kf-two-pass",
+    concept: "py.key-functions",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 90,
+    slot: "kf-several",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `runs = [("b", 3), ("a", 1), ("c", 3), ("a", 2)]
+runs.sort(key=lambda r: r[0], reverse=True)
+runs.sort(key=lambda r: r[1])
+print(runs)
+`,
+    },
+    key: { kind: "output", expected: "[('a', 1), ('a', 2), ('c', 3), ('b', 3)]" },
+    explanation:
+      "The first sort orders the runs by name, downwards: c, b, a, a, the two a's keeping their order. The second sorts by the number, upwards, and keeps the first sort's order among equal numbers, so c stays before b.",
+    hints: ["Do the first sort, and write the list out.", "The second sort is stable: what happens to c and b?"],
+  }),
   // Any number of arguments.
   written({
     id: "sa-total",

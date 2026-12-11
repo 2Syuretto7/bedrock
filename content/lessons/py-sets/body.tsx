@@ -5,7 +5,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { SetBuckets } from "@/components/viz/lazy";
 
-/** Python in depth, lesson 1: sets, and the hashing behind them. */
+/** Python in depth, lesson 1: sets, the hashing behind them, and counting with Counter and defaultdict. */
 export default function Body() {
   return (
     <>
@@ -163,6 +163,82 @@ print(sorted(a & b), sorted(b - a), len(a | b))`}</CodeBlock>
           <p>
             One key, and its value is <Code>&quot;y&quot;</Code>. <Code>d[2, 3]</Code> is <Code>d[(2, 3)]</Code> written
             without the brackets, so the second line changes the value of the same key.
+          </p>
+        </Answer>
+      </Check>
+
+      <h2 className="text-h4">Counting and grouping</h2>
+      <p>
+        Counting with a plain dictionary needs a check before each new key, as <Code>counts[w] += 1</Code> stops with
+        KeyError the first time <Code>w</Code> is met. The <Code>collections</Code> module has two dictionaries that
+        need no check, both keyed by hash as every dictionary is.
+      </p>
+      <Definition term="Counter">
+        <p>
+          <Code>Counter(xs)</Code> counts the items of a list, a string or anything a <Code>for</Code> loop can go over,
+          and is a dictionary from each item to how many times it came. A key never seen counts 0: <Code>c[x]</Code> is
+          0 for a missing <Code>x</Code>, and reading it adds nothing. <Code>c.update(ys)</Code> counts more items into
+          the same counter, and <Code>c.most_common(k)</Code> gives the <Code>k</Code> commonest as pairs of item and
+          count, commonest first, with equal counts in the order the items were first seen.
+        </p>
+      </Definition>
+      <Example name="The commonest words">
+        <CodeBlock>{`from collections import Counter
+
+words = "the cat and the dog and the bird".split()
+counts = Counter(words)
+print(counts["the"], counts["fish"], counts.most_common(2))`}</CodeBlock>
+        <p>
+          This prints <Code>{`3 0 [('the', 3), ('and', 2)]`}</Code>. The counter has six keys, one for each different
+          word, and asking for a word it has never seen gives 0 without adding a key.
+        </p>
+      </Example>
+      <Principle name="Counters add and subtract">
+        <p>
+          <Code>c + d</Code> adds the counts key by key, and <Code>c - d</Code> subtracts them and keeps only the keys
+          whose count is still above 0, as a stock of items does once some are taken. <Code>c &amp; d</Code> keeps the
+          smaller count of each key, and <Code>c | d</Code> the larger. A Counter prints its keys commonest first.
+        </p>
+      </Principle>
+      <Slot id="ct-count" />
+      <Definition term="defaultdict">
+        <p>
+          <Code>defaultdict(make)</Code> is a dictionary that, when a missing key is read, calls <Code>make()</Code>{" "}
+          with no arguments, stores what it returns under that key, and hands it back. <Code>defaultdict(list)</Code>{" "}
+          starts each key with an empty list, ready to append to; <Code>defaultdict(int)</Code> starts each with{" "}
+          <Code>int()</Code>, which is 0; <Code>defaultdict(set)</Code> with an empty set. Pass the type itself, not a
+          call of it: <Code>defaultdict(list)</Code>, never <Code>defaultdict([])</Code>.
+        </p>
+      </Definition>
+      <Example name="Grouping by length">
+        <CodeBlock>{`from collections import defaultdict
+
+by_length = defaultdict(list)
+for word in ["ox", "cat", "emu", "yak", "ibis"]:
+    by_length[len(word)].append(word)
+print(dict(by_length))`}</CodeBlock>
+        <p>
+          This prints <Code>{`{2: ['ox'], 3: ['cat', 'emu', 'yak'], 4: ['ibis']}`}</Code>. The first word of each length
+          finds no key, so a new empty list is made for it, and the words after it append to that list.
+        </p>
+      </Example>
+      <Gap>
+        <p>
+          Only reading a missing key with square brackets makes it. So <Code>if d[k]:</Code> on a defaultdict adds{" "}
+          <Code>k</Code> with an empty value just by asking, and the dictionary grows. To ask without adding, use{" "}
+          <Code>k in d</Code> or <Code>d.get(k)</Code>, which never call <Code>make</Code>.
+        </p>
+      </Gap>
+      <Slot id="ct-group" />
+      <Check>
+        <p>
+          How many keys does <Code>Counter(&quot;mississippi&quot;)</Code> have, and what is its count for{" "}
+          <Code>&quot;s&quot;</Code> once <Code>Counter(&quot;sss&quot;)</Code> has been taken away from it?
+        </p>
+        <Answer>
+          <p>
+            Four keys, m, i, s and p, and a count of 1 for s: mississippi has four s&rsquo;s, and taking three away
+            leaves one.
           </p>
         </Answer>
       </Check>

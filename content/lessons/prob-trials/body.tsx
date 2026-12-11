@@ -49,7 +49,7 @@ export default function Body() {
           the trials are independent and their chances multiply. The runs with exactly <Tex>{"k"}</Tex> successes are
           fixed by choosing which <Tex>{"k"}</Tex> of the <Tex>{"n"}</Tex> places hold an S, so there are{" "}
           <Tex>{"\\binom{n}{k}"}</Tex> of them. No two of them can both happen, so their chances add:{" "}
-          <Tex>{"\\binom{n}{k}"}</Tex> equal chances of <Tex>{"p^k (1 - p)^{n-k}"}</Tex> each. ∎
+          <Tex>{"\\binom{n}{k}"}</Tex> equal chances of <Tex>{"p^k (1 - p)^{n-k}"}</Tex> each.
         </p>
       </Proof>
       <Example name="Three free throws of five">
@@ -152,7 +152,7 @@ export default function Body() {
         <p>
           Adding over outcomes,{" "}
           <Tex>{"E(X + Y) = \\sum_s (X(s) + Y(s)) P(s) = \\sum_s X(s) P(s) + \\sum_s Y(s) P(s) = E(X) + E(Y)"}</Tex>, as
-          a sum of sums splits into two. ∎
+          a sum of sums splits into two.
         </p>
       </Proof>
       <Principle name="Scaling and shifting">
@@ -172,7 +172,7 @@ export default function Body() {
           Let <Tex>{"X_i"}</Tex> be 1 if trial <Tex>{"i"}</Tex> succeeds and 0 if it fails, so{" "}
           <Tex>{"E(X_i) = 1 \\times p + 0 \\times (1 - p) = p"}</Tex>. The number of successes is{" "}
           <Tex>{"X_1 + X_2 + \\cdots + X_n"}</Tex>, as each success adds 1, and expected values add, so its expected
-          value is <Tex>{"p + p + \\cdots + p = np"}</Tex>. ∎
+          value is <Tex>{"p + p + \\cdots + p = np"}</Tex>.
         </p>
       </Proof>
       <Example name="Guessing a test">

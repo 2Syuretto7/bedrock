@@ -10,12 +10,13 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { InductionChain } from "@/components/viz/lazy";
 
-/** Discrete maths and proof, lesson 3: induction, and strong induction. */
+/** Discrete maths and proof, lesson 5: induction, strong induction and recursive definitions. */
 export default function Body() {
   return (
     <>
@@ -99,7 +100,7 @@ export default function Body() {
         </Answer>
       </Check>
 
-      <h2 className="text-h4">Strong induction and recursion</h2>
+      <h2 className="text-h4">Strong induction</h2>
       <Principle name="Strong induction">
         <p>
           In strong induction, the step assumes the claim for every case from the base up to <Tex>{"n"}</Tex>,{" "}
@@ -116,13 +117,45 @@ export default function Body() {
       <Proof>
         <p>
           By strong induction from <Tex>{"n = 2"}</Tex>, which is prime. Suppose every integer from 2 to{" "}
-          <Tex>{"n"}</Tex> is a product of primes, and look at <Tex>{"n + 1"}</Tex>. If it is prime, it is a product of
-          one prime. If not, <Tex>{"n + 1 = ab"}</Tex> with <Tex>{"2 \\le a, b \\le n"}</Tex>; by the hypothesis{" "}
-          <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex> are products of primes, so <Tex>{"ab"}</Tex> is too. Ordinary induction
-          would not do: knowing about <Tex>{"n"}</Tex> alone says nothing about the factors <Tex>{"a"}</Tex> and{" "}
-          <Tex>{"b"}</Tex>.
+          <Tex>{"n"}</Tex> is a product of primes, and look at <Tex>{"n + 1"}</Tex>. Two cases cover it: it is prime or
+          it is not. If it is prime, it is a product of one prime. If not, <Tex>{"n + 1 = ab"}</Tex> with{" "}
+          <Tex>{"2 \\le a, b \\le n"}</Tex>; by the hypothesis <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex> are products of
+          primes, so <Tex>{"ab"}</Tex> is too. Ordinary induction would not do: knowing about <Tex>{"n"}</Tex> alone
+          says nothing about the factors <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex>.
         </p>
       </Proof>
+      <p>
+        The same proof reads as a proof by contradiction. If some integer of 2 or more were not a product of primes,
+        there would be a smallest such <Tex>{"m"}</Tex>. It is not prime, so <Tex>{"m = ab"}</Tex> with <Tex>{"a"}</Tex>{" "}
+        and <Tex>{"b"}</Tex> between 2 and <Tex>{"m - 1"}</Tex>, and as they are smaller than <Tex>{"m"}</Tex>, both are
+        products of primes, and so is <Tex>{"m"}</Tex>. That contradicts the choice of <Tex>{"m"}</Tex>, so there is no
+        such integer.
+      </p>
+      <Example name="Breaking a bar">
+        <p>
+          A bar of chocolate made of <Tex>{"n"}</Tex> squares is broken into single squares, each break splitting one
+          piece in two. However it is done, it takes <Tex>{"n - 1"}</Tex> breaks. By strong induction on{" "}
+          <Tex>{"n"}</Tex>: one square needs no breaks. A bar of <Tex>{"n \\ge 2"}</Tex> squares is first broken into
+          pieces of <Tex>{"a"}</Tex> and <Tex>{"n - a"}</Tex> squares, both smaller, which by the hypothesis take{" "}
+          <Tex>{"a - 1"}</Tex> and <Tex>{"n - a - 1"}</Tex> breaks: <Tex>{"1 + (a - 1) + (n - a - 1) = n - 1"}</Tex> in
+          all. The step leans on two earlier cases, and it cannot know in advance which.
+        </p>
+      </Example>
+      <Slot id="si-strong" />
+      <Check>
+        <p>
+          Every amount of 8 or more can be paid exactly in 3s and 5s. A strong induction proof steps from{" "}
+          <Tex>{"n - 3"}</Tex> to <Tex>{"n"}</Tex>, adding a 3. Which amounts must be its base cases?
+        </p>
+        <Answer>
+          <p>
+            8, 9 and 10: <Tex>{"3 + 5"}</Tex>, <Tex>{"3 + 3 + 3"}</Tex> and <Tex>{"5 + 5"}</Tex>. Each amount from 11 on
+            is 3 more than one at least 8, so it is reached from one of these three.
+          </p>
+        </Answer>
+      </Check>
+
+      <h2 className="text-h4">Recursive definitions</h2>
       <Definition term="Recursive definition">
         <p>
           A sequence can be defined by its first values and a rule that gives each later value from earlier ones. The
@@ -139,6 +172,27 @@ export default function Body() {
           <Tex>{"F_{n+1} = F_n + F_{n-1} < 2^n + 2^{n-1} < 2^n + 2^n = 2^{n+1}"}</Tex>.
         </p>
       </Example>
+      <Definition term="Recursively defined set">
+        <p>
+          A set can be defined the same way: some starting elements, and rules that build new elements from ones already
+          in the set. The set is everything the rules reach in finitely many steps, and nothing else. The balanced
+          strings of brackets are defined by: the empty string is balanced, and if <Tex>{"u"}</Tex> and <Tex>{"v"}</Tex>{" "}
+          are balanced, so is <Tex>{"(u)v"}</Tex>. So <Tex>{"()"}</Tex>, <Tex>{"()()"}</Tex> and <Tex>{"(())"}</Tex> are
+          balanced, and <Tex>{")("}</Tex> is not.
+        </p>
+      </Definition>
+      <Principle name="Structural induction">
+        <p>
+          To prove every element of a recursively defined set has a property, prove that the starting elements have it,
+          and that each rule, given elements with the property, builds one with it. This is strong induction on the
+          number of steps an element takes to build. Every balanced string has as many opening brackets as closing ones:
+          the empty string has none of each, and if <Tex>{"u"}</Tex> and <Tex>{"v"}</Tex> are level, then{" "}
+          <Tex>{"(u)v"}</Tex> adds one of each. Since every element is built in finitely many steps, listing the
+          elements built in 0 steps, then in 1, then in 2, and on, lists the whole set: a set of finite things defined
+          this way is countable.
+        </p>
+      </Principle>
+      <Slot id="rd-define" />
       <Principle name="Recursion is induction">
         <p>
           A recursive function is right for every input for the same reason. If its base cases return the right answers,
@@ -147,16 +201,36 @@ export default function Body() {
           inputs cannot shrink for ever.
         </p>
       </Principle>
-      <Slot id="si-strong" />
-      <Check>
+      <Example name="A recursive total">
+        <CodeBlock>{`def total(xs):
+    if not xs:
+        return 0
+    return xs[0] + total(xs[1:])`}</CodeBlock>
         <p>
-          Every amount of 8 or more can be paid exactly in 3s and 5s. A strong induction proof steps from{" "}
-          <Tex>{"n - 3"}</Tex> to <Tex>{"n"}</Tex>, adding a 3. Which amounts must be its base cases?
+          <Code>total(xs)</Code> returns the sum of <Code>xs</Code>, by induction on its length. Base: the empty list
+          gives 0, its sum. Step: if the function is right on every list of length <Tex>{"n"}</Tex>, a list of length{" "}
+          <Tex>{"n + 1"}</Tex> gives its first element plus the sum of the other <Tex>{"n"}</Tex>, which is its sum. The
+          same function also counts its own calls by a recursion: a list of length <Tex>{"n"}</Tex> makes{" "}
+          <Tex>{"n + 1"}</Tex> calls, one for each shorter list down to the empty one.
+        </p>
+      </Example>
+      <Slot id="rd-programs" />
+      <Check>
+        <CodeBlock>{`def half(n):
+    if n == 0:
+        return 0
+    return half(n - 2) + 1`}</CodeBlock>
+        <p>
+          For which whole numbers <Tex>{"n"}</Tex> does <Code>half(n)</Code> stop, and what does induction prove it
+          returns?
         </p>
         <Answer>
           <p>
-            8, 9 and 10: <Tex>{"3 + 5"}</Tex>, <Tex>{"3 + 3 + 3"}</Tex> and <Tex>{"5 + 5"}</Tex>. Each amount from 11 on
-            is 3 more than one at least 8, so it is reached from one of these three.
+            It stops exactly for the even <Tex>{"n \\ge 0"}</Tex>: from an odd or negative <Tex>{"n"}</Tex> the calls
+            step past 0 and never reach the base case, until Python gives up with a RecursionError. On the even numbers,
+            induction in steps of 2 proves it returns <Tex>{"n/2"}</Tex>: <Code>half(0)</Code> is 0, and{" "}
+            <Code>half(n)</Code> is <Tex>{"(n - 2)/2 + 1 = n/2"}</Tex>. A proof that a recursion is right says which
+            inputs it covers.
           </p>
         </Answer>
       </Check>
@@ -165,9 +239,10 @@ export default function Body() {
       <Slot id="in-prove" />
 
       <Next>
-        <NextLesson id="dm-congruences">
-          Euclid&rsquo;s algorithm run backwards, proved right by strong induction, to write the greatest common divisor
-          as a combination of two numbers, and arithmetic with remainders made exact.
+        <NextLesson id="dm-recurrences">
+          Recurrences solved: a recursive definition turned into a formula for its <Tex>{"n"}</Tex>-th term, by
+          unrolling it and proving the guess by induction, and the characteristic equation that gives Fibonacci&rsquo;s
+          numbers in closed form.
         </NextLesson>
         <p>
           <strong className="font-medium">Loops that stay right.</strong> A loop invariant is induction on the passes of

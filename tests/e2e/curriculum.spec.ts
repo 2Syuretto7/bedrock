@@ -5,7 +5,7 @@ import { LESSONS } from "@/content/lessons";
 
 /**
  * The curriculum as the learner meets it: the Map lists every lesson module
- * by module, laid out as Axiom's, a lesson lists its ideas, and every written
+ * by module, laid out as Axiom's, each opening its lesson, and every written
  * lesson renders whole, in order,
  * with its maths typeset, its practice in place, a Try it whose answer opens
  * from the keyboard and Where this goes at the end, at every size, with no
@@ -62,26 +62,12 @@ test.describe("the curriculum", () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
-  test("a lesson lists its ideas under its title, each with where it stands, opening its own page", async ({
-    page,
-  }) => {
+  test("a lesson lists no ideas of its own under its title, as Arnav set", async ({ page }) => {
     const last = LESSONS[SEQUENCE.at(-1)!];
     await page.goto(`/lessons/${last.id}`);
-    const ideas = page.getByTestId("lesson-ideas");
-    await expect(ideas.getByRole("heading", { level: 2 })).toHaveText("Ideas in this lesson");
-    expect(await ideas.locator("[data-concept]").evaluateAll((rows) => rows.map((a) => a.dataset.concept))).toEqual(
-      last.teaches.map((idea) => idea.id),
-    );
-    for (const idea of last.teaches) {
-      const row = ideas.locator(`[data-concept="${idea.id}"]`);
-      await expect(row).toContainText(idea.title);
-      await expect(row.locator("[data-part=status-label]")).toHaveText(
-        /^(Locked|Next|Started|Learnt|Practised|Review due|Mastered)$/,
-      );
-    }
-    await ideas.locator(`[data-concept="${last.teaches[0].id}"]`).click();
-    await expect(page).toHaveURL(new RegExp(`/map/${last.teaches[0].id.replace(/\./g, "\\.")}$`));
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(last.teaches[0].title);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(last.title);
+    await expect(page.getByText("Ideas in this lesson")).toHaveCount(0);
+    await expect(page.locator('article header a[href^="/map/"]')).toHaveCount(0);
   });
 
   test("the old Graph address opens the Map", async ({ page }) => {

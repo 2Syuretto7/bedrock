@@ -41,6 +41,9 @@ export const lesson = defineLesson({
     "num.binary",
     "py.classes",
     "py.special-methods",
+    "dm.unrolling",
+    "dm.linear-recurrences",
+    "dm.fermat",
   ],
   links: [
     {

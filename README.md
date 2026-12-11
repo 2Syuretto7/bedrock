@@ -33,8 +33,8 @@ need, and Settings already holds their monthly cap.
 | `npm run db:check`                                      | Fail if the schema and the migrations disagree                          |
 | `npm run derive:reading`                                | Derive the reading questions from the bank's programs, in real Python   |
 
-Run the unit tests with a `python3` of the version Pyodide ships (3.14), with the pytest it ships (9.0.2), as CI
-does: every question, generator and visual is checked against real Python, and error messages change between
+Run the unit tests with a `python3` of the version Pyodide ships (3.14), with the pytest it ships (9.0.2) and mypy
+2.4.1, as CI does: every question, generator and visual is checked against real Python, and error messages change between
 versions. Git is checked the same way, and needs 2.48 or later, as CI has.
 The end-to-end tests claim Bedrock afresh in a local database and talk to a stand-in for the
 Anthropic API (`tests/support/mock-anthropic.mjs`); set `PW_CHANNEL=chrome` to use an installed
@@ -97,16 +97,20 @@ Chrome.
   command line and Git) and the maths strand (arithmetic and number sense, fractions, ratios and percentages, algebra,
   functions and graphs, exponents and logarithms, geometry and trigonometry, sequences and series, counting and
   chance, logic and first proofs); in Mathematics, discrete maths and proof (sets, functions and relations,
-  induction, Bézout and congruences, graphs and trees) and single-variable calculus (limits, the ε–δ
+  countable and uncountable sets, induction and recurrences, Bézout's identity and unique factorisation,
+  congruences and Fermat's little theorem, graphs and Euler paths, trees and binary trees) and single-variable calculus (limits, the ε–δ
   definition and continuity, the derivative and its rules, the chain rule, the mean value theorem, maxima and
   minima, linear approximation and Newton's method, Taylor polynomials, gradient descent, the definite integral and
-  the fundamental theorem, techniques of integration and improper integrals, and infinite series) and linear algebra I (vectors and the dot product, matrices and their products, systems of
-  equations and elimination, inverses and determinants, LU and the transpose); and in Software engineering, Python in
-  depth (sets and hashing, functions as values, closures and decorators, classes and special methods, iterators and
-  generators), data structures and algorithms (running time and big O, binary search, sorting, stacks, queues and
+  the fundamental theorem, techniques of integration and improper integrals, and infinite series) and linear algebra I (vectors, linear combinations and length, the dot product, projection and
+  the Cauchy–Schwarz inequality, matrices as linear maps, matrix multiplication and its cost, systems of equations
+  and elimination, elimination as matrices, inverses and Gauss–Jordan, LU, the transpose and symmetric matrices, and
+  determinants and cofactors); and in Software engineering, Python in
+  depth (sets, counters and hashing, functions as values and key functions, closures, decorators, classes with
+  properties, special methods and dataclasses, inheritance and protocols, iterators, generators and itertools, context
+  managers and exceptions, type hints and a type checker, and modules, packages and environments), data structures and algorithms (running time and big O, binary search, sorting, stacks, queues and
   heaps, breadth-first and depth-first search) and computer systems (bits and integers, bytes, text and byte order,
-  C with its types, arrays and pointers, the stack and the heap, processes and Linux). That is 137 lessons with
-  about 4,490 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
+  C with its types, arrays and pointers, the stack and the heap, processes and Linux). That is 154 lessons with
+  about 5,170 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
   first sample, is a draft.
 
 ## Answers and checking
@@ -142,6 +146,9 @@ Chrome.
   and Git (`shell()` in `content/make.ts`), or a program run with a command line, which sets
   `sys.argv`. A question on C shows a C program (`cProgram()`), checked by compiling it with gcc, every
   warning an error and the sanitisers on, and running it.
+- A question on what a type checker reports (`run: { typecheck }`) shows a file and asks for the type mypy reveals,
+  the line of its first error, that error's code, or how many errors it finds; the bank's tests run real mypy on the
+  file (`tests/unit/support/mypy.ts`), never Python.
 - A question on what code prints can be answered by running the code, so Python and Software ideas also ask
   questions that running it does not answer (`content/reading.ts`): a gap to fill, a wrong line to find, a whole
   number to find, and a program to fix. Each is made from a program of the idea's own lesson and a recipe worked out
@@ -286,12 +293,14 @@ more raises a cap there and says why.
 
 ## Map
 
-- `/map` lists every idea on the path, module by module, in the order Learn teaches it, with where
-  the learner stands: Locked (its lesson comes later), Next (its lesson is the next one Learn
-  opens), Started, Learnt (its lesson complete, with a question on it missed first time), Practised,
-  Review due or Mastered. A key at the end says what each word means. Each idea has its own page
-  (`/map/<idea>`): its memory, its lesson's state, its five stages, what it builds on, what it opens
-  the way to, and its connections, each in Axiom's words with its note.
+- `/map` lists every lesson on the path, never an idea, module by module, in the order Learn
+  teaches it, each row opening the lesson, with where the learner stands (`lessonStatus` in
+  `lib/map.ts`): Locked (it comes later), Next (the next one Learn opens), Started, Complete, Review
+  due (a recall on one of its ideas is due) or Mastered. A key at the end says what each word means.
+  Each idea keeps its own page (`/map/<idea>`), with where the learner stands: Locked, Next, Started,
+  Learnt (its lesson complete, with a question on it missed first time), Practised, Review due or
+  Mastered; its memory, its lesson's state, its five stages, what it builds on, what it opens the
+  way to, and its connections, each in Axiom's words with its note.
 - Each module's eyebrow on the Map says how its lessons stand ("3 lessons · 2 complete · 1 mastered"),
   and the home page's footer says the same of every lesson on the path, in lessons alone ("61 lessons ·
   5 complete · 1 mastered"). Both count with `lessonTally` in `lib/map.ts`: complete takes in the

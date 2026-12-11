@@ -373,6 +373,177 @@ const templates: Generator[] = [
       );
     },
   }),
+
+  // itertools.
+  quick({
+    id: "py.itertools.slice-count",
+    concept: "py.itertools",
+    slot: "itx-tools",
+    seconds: 50,
+    make(rng) {
+      const start = rng.int(0, 9);
+      const step = rng.int(2, 5);
+      const n = rng.int(2, 5);
+      const taken = Array.from({ length: n }, (_, i) => start + i * step);
+      const after = start + n * step;
+      const right = `${listText(taken)} ${after}`;
+      const item = output(
+        lines([
+          "from itertools import count, islice",
+          "",
+          `c = count(${start}, ${step})`,
+          `print(list(islice(c, ${n})), next(c))`,
+        ]),
+        right,
+        {
+          explanation: `count(${start}, ${step}) counts from ${start} in steps of ${step} for ever. islice takes the first ${n} and stops, and the counter carries on from where it was left, so next gives ${after}.`,
+          hints: ["What does the second argument of count do?", "Where does the counter carry on from after islice?"],
+        },
+      );
+      return {
+        ...item,
+        wrong: mistakes(right, [
+          `${listText(taken)} ${start}`,
+          `${listText([...taken, after])} ${after + step}`,
+          `${listText(Array.from({ length: n }, (_, i) => start + i))} ${start + n}`,
+        ]),
+      };
+    },
+  }),
+  quick({
+    id: "py.itertools.runs",
+    concept: "py.itertools",
+    slot: "itx-tools",
+    seconds: 55,
+    make(rng) {
+      const letters = rng.shuffle(["a", "b", "c"]);
+      const runs: [string, number][] = [];
+      let last = "";
+      for (let i = 0; i < rng.int(3, 5); i++) {
+        const ch = rng.pick(letters.filter((l) => l !== last));
+        runs.push([ch, rng.int(1, 3)]);
+        last = ch;
+      }
+      const text = runs.map(([ch, k]) => ch.repeat(k)).join("");
+      const sorted = rng.int(0, 1) === 1;
+      const counted = (s: string): [string, number][] => {
+        const out: [string, number][] = [];
+        for (const ch of s) {
+          if (out.length && out[out.length - 1][0] === ch) out[out.length - 1][1]++;
+          else out.push([ch, 1]);
+        }
+        return out;
+      };
+      const groups = counted(sorted ? [...text].sort().join("") : text);
+      const show = (gs: [string, number][]) => `[${gs.map(([ch, k]) => `(${strRepr(ch)}, ${k})`).join(", ")}]`;
+      const right = show(groups);
+      const item = output(
+        lines([
+          "from itertools import groupby",
+          "",
+          `text = ${strRepr(text)}`,
+          `print([(k, len(list(g))) for k, g in groupby(${sorted ? "sorted(text)" : "text"})])`,
+        ]),
+        right,
+        {
+          explanation: sorted
+            ? "Sorting first puts every equal character together, so each letter makes one group."
+            : "groupby groups equal characters only where they stand next to each other, so a letter that comes back later starts a group of its own.",
+          hints: [
+            "Which characters stand next to each other?",
+            sorted ? "What does sorting do to the order?" : "Does groupby look ahead for more of a letter?",
+          ],
+        },
+      );
+      return {
+        ...item,
+        wrong: mistakes(right, [
+          show(counted(sorted ? text : [...text].sort().join(""))),
+          show(groups.map(([ch]) => [ch, 1])),
+        ]),
+      };
+    },
+  }),
+  short({
+    id: "py.itertools.pairs",
+    concept: "py.itertools",
+    slot: "itx-tools",
+    seconds: 75,
+    make(rng) {
+      const a = rng.int(2, 6);
+      const b = rng.int(2, 6);
+      const target = rng.int(2, a + b - 2);
+      const rule = rng.pick(["==", "<="] as const);
+      let value = 0;
+      for (let x = 0; x < a; x++)
+        for (let y = 0; y < b; y++) if (rule === "==" ? x + y === target : x + y <= target) value++;
+      return number("What number does `n` hold after this runs?", value, {
+        code: lines([
+          "from itertools import product",
+          "",
+          `n = sum(1 for x, y in product(range(${a}), range(${b})) if x + y ${rule} ${target})`,
+        ]),
+        run: { value: "n" },
+        explanation: `product gives all ${a} × ${b} = ${a * b} pairs (x, y) with x from 0 to ${a - 1} and y from 0 to ${b - 1}. Counting those with x + y ${rule} ${target} gives ${value}.`,
+        hints: ["How many pairs does product make?", "For each x, how many y fit?"],
+      });
+    },
+  }),
+  slow({
+    id: "py.itertools.write",
+    concept: "py.itertools",
+    slot: "gn-write",
+    make(rng) {
+      const letters = rng.shuffle(["a", "b", "c", "d"]).slice(0, rng.int(2, 3));
+      const digits = rng.int(2, 3);
+      const limit = rng.int(20, 90);
+      const n = rng.int(2, 4);
+      const squares: number[] = [];
+      for (let k = 1; squares.length < n; k++) if (k * k > limit) squares.push(k * k);
+      const spec = rng.pick([
+        {
+          name: "codes",
+          ask: '`codes(letters, n)`, which uses `itertools.product` to return every code made of one of the letters followed by a digit from 1 to `n`, as strings, in order: `codes("ab", 2)` is `["a1", "a2", "b1", "b2"]`',
+          use: `print(codes(${strRepr(letters.join(""))}, ${digits}))`,
+          printed: listText(letters.flatMap((l) => Array.from({ length: digits }, (_, i) => `${l}${i + 1}`))),
+          starter: "from itertools import product\n\n\ndef codes(letters, n):\n    return []",
+          body: 'from itertools import product\n\n\ndef codes(letters, n):\n    return [f"{a}{b}" for a, b in product(letters, range(1, n + 1))]',
+          tests:
+            'expect_equal(codes("x", 3), ["x1", "x2", "x3"])\n    expect_equal(codes("", 3), [])\n    expect_equal(codes("pq", 1), ["p1", "q1"])',
+        },
+        {
+          name: "squares_over",
+          ask: "`squares_over(limit, n)`, which uses `itertools.count` and `itertools.islice` to return a list of the first `n` square numbers, 1, 4, 9 and so on, that are larger than `limit`",
+          use: `print(squares_over(${limit}, ${n}))`,
+          printed: listText(squares),
+          starter: "from itertools import count, islice\n\n\ndef squares_over(limit, n):\n    return []",
+          body: "from itertools import count, islice\n\n\ndef squares_over(limit, n):\n    big = (k * k for k in count(1) if k * k > limit)\n    return list(islice(big, n))",
+          tests:
+            "expect_equal(squares_over(0, 3), [1, 4, 9])\n    expect_equal(squares_over(10, 2), [16, 25])\n    expect_equal(squares_over(5, 0), [])",
+        },
+        {
+          name: "longest_run",
+          ask: "`longest_run(xs)`, which uses `itertools.groupby` to return the length of the longest run of equal items next to each other in the list `xs`, and 0 for an empty list",
+          use: `print(longest_run(${listText(letters.flatMap((l, i) => Array(i + 1).fill(l)))}))`,
+          printed: String(letters.length),
+          starter: "from itertools import groupby\n\n\ndef longest_run(xs):\n    return 0",
+          body: "from itertools import groupby\n\n\ndef longest_run(xs):\n    return max((len(list(g)) for _, g in groupby(xs)), default=0)",
+          tests:
+            'expect_equal(longest_run([1, 1, 2, 1]), 2)\n    expect_equal(longest_run([]), 0)\n    expect_equal(longest_run(["a"]), 1)\n    expect_equal(longest_run([3, 3, 3, 2, 2, 3]), 3)',
+        },
+      ]);
+      return program(
+        `Write ${spec.ask}. Then run \`${spec.use}\`.`,
+        {
+          fileName: `${spec.name}.py`,
+          starterCode: `${spec.starter}\n`,
+          tests: `def test_examples():\n    ${spec.tests}\n\n\ndef test_program():\n    expect_equal(output(), ${strRepr(spec.printed + "\n")})\n`,
+        },
+        `${spec.body}\n\n\n${spec.use}\n`,
+        ["Import the tool from itertools, and let it do the looping.", "Test the empty case by hand before running."],
+      );
+    },
+  }),
 ];
 
 export const generators = generated([...templates, ...reading]);

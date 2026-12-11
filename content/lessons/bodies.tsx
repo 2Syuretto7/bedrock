@@ -101,17 +101,29 @@ import LogStatements from "./log-statements/body";
 import LogConditionals from "./log-conditionals/body";
 import LogValidity from "./log-validity/body";
 import LogDeduction from "./log-deduction/body";
+import LogQuantifiers from "./log-quantifiers/body";
 import LogProofs from "./log-proofs/body";
 import PySets from "./py-sets/body";
 import DmSets from "./dm-sets/body";
 import PyFirstClass from "./py-first-class/body";
 import DmFunctions from "./dm-functions/body";
+import DmRelations from "./dm-relations/body";
+import DmCardinality from "./dm-cardinality/body";
 import PyClosures from "./py-closures/body";
+import PyDecorators from "./py-decorators/body";
 import DmInduction from "./dm-induction/body";
+import DmRecurrences from "./dm-recurrences/body";
+import DmBezout from "./dm-bezout/body";
 import PyClasses from "./py-classes/body";
+import PySpecialMethods from "./py-special-methods/body";
+import PyInheritance from "./py-inheritance/body";
 import DmCongruences from "./dm-congruences/body";
 import PyGenerators from "./py-generators/body";
+import PyContextManagers from "./py-context-managers/body";
+import PyTyping from "./py-typing/body";
+import PyPackages from "./py-packages/body";
 import DmGraphs from "./dm-graphs/body";
+import DmTrees from "./dm-trees/body";
 import DsComplexity from "./ds-complexity/body";
 import CalcLimits from "./calc-limits/body";
 import CalcContinuity from "./calc-continuity/body";
@@ -146,10 +158,15 @@ import SysC from "./sys-c/body";
 import SysMemory from "./sys-memory/body";
 import SysProcesses from "./sys-processes/body";
 import LaVectors from "./la-vectors/body";
+import LaDotProduct from "./la-dot-product/body";
 import LaMatrices from "./la-matrices/body";
+import LaMatrixMultiply from "./la-matrix-multiply/body";
 import LaElimination from "./la-elimination/body";
+import LaEliminationMatrices from "./la-elimination-matrices/body";
 import LaInverses from "./la-inverses/body";
 import LaLu from "./la-lu/body";
+import LaTranspose from "./la-transpose/body";
+import LaDeterminants from "./la-determinants/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -250,17 +267,29 @@ export const BODIES: Record<string, ComponentType> = {
   "log-conditionals": LogConditionals,
   "log-validity": LogValidity,
   "log-deduction": LogDeduction,
+  "log-quantifiers": LogQuantifiers,
   "log-proofs": LogProofs,
   "py-sets": PySets,
   "dm-sets": DmSets,
   "py-first-class": PyFirstClass,
   "dm-functions": DmFunctions,
+  "dm-relations": DmRelations,
+  "dm-cardinality": DmCardinality,
   "py-closures": PyClosures,
+  "py-decorators": PyDecorators,
   "dm-induction": DmInduction,
+  "dm-recurrences": DmRecurrences,
+  "dm-bezout": DmBezout,
   "py-classes": PyClasses,
+  "py-special-methods": PySpecialMethods,
+  "py-inheritance": PyInheritance,
   "dm-congruences": DmCongruences,
   "py-generators": PyGenerators,
+  "py-context-managers": PyContextManagers,
+  "py-typing": PyTyping,
+  "py-packages": PyPackages,
   "dm-graphs": DmGraphs,
+  "dm-trees": DmTrees,
   "ds-complexity": DsComplexity,
   "calc-limits": CalcLimits,
   "calc-continuity": CalcContinuity,
@@ -295,8 +324,13 @@ export const BODIES: Record<string, ComponentType> = {
   "sys-memory": SysMemory,
   "sys-processes": SysProcesses,
   "la-vectors": LaVectors,
+  "la-dot-product": LaDotProduct,
   "la-matrices": LaMatrices,
+  "la-matrix-multiply": LaMatrixMultiply,
   "la-elimination": LaElimination,
+  "la-elimination-matrices": LaEliminationMatrices,
   "la-inverses": LaInverses,
   "la-lu": LaLu,
+  "la-transpose": LaTranspose,
+  "la-determinants": LaDeterminants,
 };

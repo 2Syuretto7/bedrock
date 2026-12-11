@@ -24,6 +24,7 @@ export const lesson = defineLesson({
     "ds.stacks-queues",
     "py.list-methods",
     "dm.trees",
+    "dm.rooted-trees",
     "py.tuples",
   ],
   revisits: [
@@ -40,7 +41,7 @@ export const lesson = defineLesson({
   links: [
     {
       type: "applies",
-      from: "dm.trees",
+      from: "dm.rooted-trees",
       to: "ds.heaps",
       note: "A heap is a binary tree filled level by level and stored in a list, with the children of position i at positions 2i + 1 and 2i + 2.",
     },

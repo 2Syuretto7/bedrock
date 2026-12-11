@@ -25,7 +25,7 @@ import { REVIEWS_PER_LESSON, hasEarlierIdeas } from "@/engine/learn/review";
 import { setShape } from "@/engine/learn/select";
 import { renderInline, renderMarkdown } from "@/lib/markdown";
 import { lessonTextOf } from "@/lib/tutor/lesson-text";
-import { conceptStatus, gainedIdeas, isMastered, lessonState } from "@/lib/map";
+import { gainedIdeas, isMastered, lessonState } from "@/lib/map";
 import { conceptTitles, isOpenLesson, learning } from "./graph";
 import { loadStanding } from "./standing-of";
 import {
@@ -272,8 +272,6 @@ export async function lessonPractice(db: AppDb, lessonId: string, now = new Date
   const gained = gainedIdeas(lessonId, standing);
   const lessonDone = status === "completed" && gained.length === 0;
   const state = lessonState(lessonId, standing);
-  // Its ideas, which the lesson lists under its title: the Map lists lessons alone.
-  const ideas = teaches.map((id) => ({ id, status: conceptStatus(id, standing) }));
   const onGained = !!set && !set.completedAt && set.context === "lesson";
   if (!set || set.items.length === 0 || (gained.length > 0 && !onGained)) {
     const asked = gained.length > 0 ? gained : teaches;
@@ -283,7 +281,6 @@ export async function lessonPractice(db: AppDb, lessonId: string, now = new Date
       done: lessonDone,
       gained: gained.length,
       state,
-      ideas,
       reviews: hasEarlierIdeas(standing.progress, teaches) ? REVIEWS_PER_LESSON : 0,
       count: (shape.fluency + shape.reasoning) * asked.length,
     };
@@ -322,7 +319,6 @@ export async function lessonPractice(db: AppDb, lessonId: string, now = new Date
     kind: "set",
     setId: set.id,
     state,
-    ideas,
     own: set.context === "lesson",
     closed,
     lessonDone,

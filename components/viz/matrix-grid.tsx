@@ -3,7 +3,8 @@
 /**
  * A matrix as the lessons' visuals draw it: mono entries in a grid between
  * two brackets drawn as hairlines, with an optional bar before the last
- * column of an augmented matrix [A | b]. A marked entry is filled and says
+ * column of an augmented matrix [A | b], or before any column given as
+ * `split`, as in [A | I]. A marked entry is filled and says
  * why in words for screen readers, so nothing is told by colour alone.
  */
 export function MatrixGrid({
@@ -12,6 +13,7 @@ export function MatrixGrid({
   augmented = false,
   marked = null,
   why = "marked",
+  split,
 }: {
   rows: string[][];
   label: string;
@@ -19,8 +21,11 @@ export function MatrixGrid({
   /** The row and column of an entry to mark, such as a pivot. */
   marked?: [number, number] | null;
   why?: string;
+  /** Draw the bar before this column, counting from 0. */
+  split?: number;
 }) {
   const columns = rows[0]?.length ?? 0;
+  const barAt = split ?? (augmented ? columns - 1 : null);
   return (
     <div
       role="table"
@@ -32,7 +37,7 @@ export function MatrixGrid({
         <div key={i} role="row" className="contents">
           {row.map((entry, j) => {
             const on = marked !== null && marked[0] === i && marked[1] === j;
-            const bar = augmented && j === columns - 1;
+            const bar = j === barAt;
             return (
               <span
                 key={j}

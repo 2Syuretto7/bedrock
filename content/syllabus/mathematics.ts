@@ -78,7 +78,6 @@ export const MATHEMATICS = [
         ["dm.rooted-trees", "Rooted and binary trees: height, leaves, and how many nodes fit"],
       ),
     ],
-    "Grows from five lessons to ten: Functions and relations splits in two; Sizes of infinite sets, Recurrences and Trees are new; Bézout and congruences splits in two, with Euclid's lemma, modular inverses and Fermat's little theorem.",
   ),
   plan(
     "mathematics-2",
@@ -187,7 +186,7 @@ export const MATHEMATICS = [
   ),
   plan(
     "mathematics-3",
-    "Ten lessons: vectors, the dot product, matrices as maps, matrix multiplication, elimination, elimination as matrices, inverses, determinants, LU, and the transpose. Five lessons held about twenty-five concepts; elementary and permutation matrices, Gauss–Jordan and cofactors were missing.",
+    "Ten lessons: vectors, the dot product, matrices as maps, matrix multiplication, elimination, elimination as matrices, inverses, LU, the transpose, and determinants last, since det Aᵀ = det A needs the transpose and the product of the pivots needs LU. Twenty-five concepts, two or three to a lesson.",
     [
       lesson(
         "la-vectors",
@@ -226,7 +225,7 @@ export const MATHEMATICS = [
         "la-elimination-matrices",
         "Elimination as matrices",
         ["la.elementary-matrices", "Each elimination step as a matrix E, and the product that does them all"],
-        ["la.permutation-matrices", "Permutation matrices: row exchanges, and P⁻¹ = Pᵀ"],
+        ["la.permutation-matrices", "Permutation matrices: row exchanges, products of them, and undoing them"],
       ),
       lesson(
         "la-inverses",
@@ -234,13 +233,6 @@ export const MATHEMATICS = [
         ["la.inverse", "The inverse of a square matrix, the 2 by 2 formula, and (AB)⁻¹ = B⁻¹A⁻¹"],
         ["la.gauss-jordan", "Gauss–Jordan: the inverse by elimination on [A | I], and why solving beats inverting"],
         ["la.singular", "Singular matrices: a missing pivot, no inverse, and Ax = 0 with x ≠ 0"],
-      ),
-      lesson(
-        "la-determinants",
-        "Determinants",
-        ["la.determinant", "The determinant as signed area and volume, and as the product of the pivots"],
-        ["la.determinant-rules", "How row operations change it, det(AB) = det A det B, and det Aᵀ = det A"],
-        ["la.cofactors", "Cofactor expansion, and the cofactor formula for the inverse"],
       ),
       lesson(
         "la-lu",
@@ -254,8 +246,14 @@ export const MATHEMATICS = [
         ["la.transpose", "The transpose: (AB)ᵀ = BᵀAᵀ and (Ax) · y = x · (Aᵀy)"],
         ["la.symmetric", "Symmetric matrices, and AᵀA as the dot products of A's columns"],
       ),
+      lesson(
+        "la-determinants",
+        "Determinants",
+        ["la.determinant", "The determinant as signed area and volume, and as the product of the pivots"],
+        ["la.determinant-rules", "How row operations change it, det(AB) = det A det B, and det Aᵀ = det A"],
+        ["la.cofactors", "Cofactor expansion, and the cofactor formula for the inverse"],
+      ),
     ],
-    "Grows from five lessons to ten: Vectors and the dot product, Matrices and their products, Inverses and determinants, and LU and the transpose each split in two, and Elimination as matrices is new.",
   ),
   plan(
     "mathematics-4",

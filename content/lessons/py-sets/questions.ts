@@ -390,4 +390,235 @@ print(has_pair([4, 9, 2, 7], 8))
       "Ask before you add x to the set, so x never pairs with itself.",
     ],
   }),
+  // Counter and defaultdict.
+  written({
+    id: "ct-missing",
+    concept: "py.counters",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 40,
+    slot: "ct-count",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `from collections import Counter
+
+votes = Counter(["red", "blue", "red", "red"])
+print(votes["red"], votes["green"], len(votes))
+`,
+    },
+    key: { kind: "output", expected: "3 0 2" },
+    wrong: ["3 None 2", "3 0 3", "3 0 4"],
+    explanation:
+      "red came three times. A Counter gives 0 for a key it has never seen, without adding it, so it still has two keys, red and blue.",
+    hints: ["What does a Counter give for a key it has never seen?", "Does reading green add a key?"],
+  }),
+  written({
+    id: "ct-most-common",
+    concept: "py.counters",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "ct-count",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `from collections import Counter
+
+print(Counter("banana").most_common(2))
+`,
+    },
+    key: { kind: "output", expected: "[('a', 3), ('n', 2)]" },
+    wrong: ["[('b', 1), ('a', 3)]", "[('a', 3), ('n', 2), ('b', 1)]", "['a', 'n']"],
+    explanation:
+      "A string is counted a character at a time: a 3 times, n twice, b once. most_common(2) gives the two commonest as (item, count) pairs, commonest first.",
+    hints: ["What does a Counter count in a string?", "What does each pair that most_common gives hold?"],
+  }),
+  written({
+    id: "ct-subtract",
+    concept: "py.counters",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 45,
+    slot: "ct-count",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `from collections import Counter
+
+stock = Counter(pens=3, cups=1)
+sold = Counter(pens=1, cups=2)
+print(stock - sold)
+`,
+    },
+    key: { kind: "output", expected: "Counter({'pens': 2})" },
+    wrong: ["Counter({'pens': 2, 'cups': -1})", "Counter({'pens': 2, 'cups': 0})", "Counter({'pens': 4, 'cups': 3})"],
+    explanation:
+      "Subtracting counters subtracts key by key, 3 - 1 pens and 1 - 2 cups, and keeps only the counts still above 0. The cups come to -1, so they are dropped.",
+    hints: ["Work out each key's count.", "What does - do with a count that is 0 or below?"],
+  }),
+  written({
+    id: "ct-keyerror",
+    concept: "py.counters",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 35,
+    slot: "ct-count",
+    prompt: "This program stops with an error. What is the error's name?",
+    question: {
+      kind: "word",
+      code: `counts = {}
+for word in "to be or not to be".split():
+    counts[word] += 1
+print(counts)
+`,
+    },
+    key: { kind: "word", expected: "KeyError" },
+    wrong: ["TypeError", "NameError", "ValueError"],
+    explanation:
+      "counts is a plain dictionary. counts[word] += 1 first reads counts[word], and the first word, to, is not a key yet: KeyError: 'to'. A Counter would start it at 0.",
+    hints: ["What does += read before it adds?", "Is to a key of counts the first time?"],
+    run: "error",
+  }),
+  written({
+    id: "ct-reads-add",
+    concept: "py.counters",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 50,
+    slot: "ct-group",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `from collections import defaultdict
+
+seen = defaultdict(int)
+seen["a"] += 1
+if seen["b"] > 0:
+    print("b was seen")
+print(len(seen), dict(seen))
+`,
+    },
+    key: { kind: "output", expected: "2 {'a': 1, 'b': 0}" },
+    wrong: ["1 {'a': 1}", "2 {'a': 1}", "1 {'a': 1, 'b': 0}"],
+    explanation:
+      'Reading seen["b"] with square brackets finds no key, so the defaultdict calls int(), stores 0 under b and returns it. Asking added a key: there are 2.',
+    hints: ["What happens when a defaultdict reads a missing key?", "Which line reads b?"],
+  }),
+  written({
+    id: "ct-group",
+    concept: "py.counters",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "ct-group",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `from collections import defaultdict
+
+groups = defaultdict(list)
+for word in ["ant", "bee", "wasp", "fly", "moth"]:
+    groups[len(word)].append(word)
+print(groups[3], groups[4], len(groups))
+`,
+    },
+    key: { kind: "output", expected: "['ant', 'bee', 'fly'] ['wasp', 'moth'] 2" },
+    wrong: ["['ant', 'bee', 'fly'] ['wasp', 'moth'] 5", "['fly'] ['moth'] 2", "['ant', 'bee', 'fly'] [] 2"],
+    explanation:
+      "The first word of each length makes an empty list for its key, and every word of that length appends to it. There are two lengths, 3 and 4, so two keys.",
+    hints: ["Which key does each word go under?", "Is a new list made for every word, or for every length?"],
+  }),
+  written({
+    id: "ct-update",
+    concept: "py.counters",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 75,
+    slot: "ct-count",
+    prompt: "What number does `n` hold after this runs?",
+    question: {
+      kind: "number",
+      code: `from collections import Counter
+
+c = Counter("hello")
+c.update("world")
+n = c["l"] + c["o"] + len(c)
+`,
+    },
+    key: { kind: "number", value: 12 },
+    explanation:
+      "update counts the letters of world into the same counter. l comes twice in hello and once in world, 3 in all; o once in each, 2. The different letters are h, e, l, o, w, r and d: 7 keys. 3 + 2 + 7 = 12.",
+    hints: ["update adds to the counts rather than replacing them.", "len counts the different letters."],
+    run: { value: "n" },
+  }),
+  written({
+    id: "ct-anagrams",
+    concept: "py.counters",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 90,
+    slot: "ct-group",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `from collections import defaultdict
+
+groups = defaultdict(list)
+for w in ["listen", "google", "silent", "enlist", "banana", "inlets"]:
+    groups["".join(sorted(w))].append(w)
+print(sorted(len(g) for g in groups.values()))
+`,
+    },
+    key: { kind: "output", expected: "[1, 1, 4]" },
+    explanation:
+      "Each word is filed under its letters in sorted order, so anagrams share a key. listen, silent, enlist and inlets all sort to eilnst: one group of 4. google and banana have groups of their own.",
+    hints: ["Which words have the same letters?", "How many words land in each group?"],
+  }),
+  written({
+    id: "ct-write-top",
+    concept: "py.counters",
+    mode: "reasoning",
+    difficulty: 1,
+    slot: "se-write",
+    prompt:
+      'Define `top_words(text, k)` that returns a list of the `k` commonest words of `text`, commonest first, each in lower case. A word is anything `split()` gives, put in lower case. Words with the same count come in the order they first appear. Use a `Counter`. Then print `top_words("The cat saw the dog and the cat ran", 2)`.',
+    question: {
+      kind: "code",
+      fileName: "top_words.py",
+      starterCode: `from collections import Counter
+
+
+def top_words(text, k):
+    return text.split()[:k]
+`,
+      tests: `def test_examples():
+    expect_equal(top_words("a b a c b a", 2), ["a", "b"])
+    expect_equal(top_words("x y z", 2), ["x", "y"])
+    expect_equal(top_words("", 3), [])
+
+
+def test_case_does_not_matter():
+    expect_equal(top_words("Go go GO stop", 1), ["go"])
+
+
+def test_program():
+    expect_equal(output(), "['the', 'cat']\\n")
+`,
+    },
+    solution: `from collections import Counter
+
+
+def top_words(text, k):
+    counts = Counter(text.lower().split())
+    return [word for word, _ in counts.most_common(k)]
+
+
+print(top_words("The cat saw the dog and the cat ran", 2))
+`,
+    hints: [
+      "Counter(text.lower().split()) counts the words.",
+      "most_common(k) gives pairs of word and count; keep the words.",
+    ],
+  }),
 ];

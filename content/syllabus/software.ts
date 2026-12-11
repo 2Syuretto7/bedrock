@@ -7,13 +7,14 @@ import { lesson, plan } from "./make";
 export const SOFTWARE = [
   plan(
     "software-1",
-    "Eleven lessons: sets and hashing, functions as values, closures, decorators, classes, special methods, inheritance, iterators and generators, context managers, type hints, and packages. Five lessons covered half of what a working Python engineer uses every day; inheritance, with, typing and packaging were missing.",
+    "Eleven lessons: sets, hashing and counting, functions as values, closures, decorators, classes, special methods, inheritance, iterators and generators, context managers, type hints, and packages. Five lessons covered half of what a working Python engineer uses every day; inheritance, with, typing and packaging were missing, and so were Counter and defaultdict, which join sets because both rest on hashing.",
     [
       lesson(
         "py-sets",
-        "Sets and hashing",
+        "Sets, hashing and counters",
         ["py.sets", "Sets: each value once and in no order, and union, intersection and difference"],
         ["py.hashing", "Hashing: which values can be keys, equal values as one, and why lookup is fast"],
+        ["py.counters", "Counter and defaultdict: counting and grouping without checking for a key first"],
       ),
       lesson(
         "py-first-class",
@@ -80,7 +81,6 @@ export const SOFTWARE = [
         ["py.environments", "Virtual environments, pip and pyproject.toml"],
       ),
     ],
-    "Grows from five lessons to eleven: Functions as values gains key functions; Closures and decorators and Classes and objects each split in two; Iterators and generators gains itertools; Inheritance and protocols, Context managers and exceptions, Type hints, and Modules, packages and environments are new.",
   ),
   plan(
     "software-2",

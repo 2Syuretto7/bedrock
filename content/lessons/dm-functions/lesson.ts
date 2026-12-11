@@ -2,23 +2,23 @@ import { defineLesson } from "@/content/types";
 
 export const lesson = defineLesson({
   id: "dm-functions",
-  title: "Functions and relations",
-  dek: "A function as mathematics defines it, one output in its codomain for each input in its domain: which functions miss nothing, which never send two inputs to one place, and which can be undone. Then the pigeonhole principle, and relations, with the equivalence relations that split a set into classes and the partial orders that rank it.",
+  title: "Functions between sets",
+  dek: "A function as mathematics defines it, one output in its codomain for each input in its domain, with its image, its preimages and composition. Which functions miss nothing, which never send two inputs to one place, and which can be undone. Then the pigeonhole principle, which proves that some two things must collide, however they are arranged.",
   minutes: 55,
   teaches: [
-    {
-      id: "dm.functions",
-      title:
-        "Functions between sets: domain, codomain and image; injective, surjective and bijective; composition and inverses; and the pigeonhole principle",
-    },
-    {
-      id: "dm.relations",
-      title:
-        "Relations on a set: reflexive, symmetric and transitive; equivalence relations, whose classes split the set into parts; and partial orders",
-    },
+    { id: "dm.functions", title: "Functions: domain, codomain and image, and composition" },
+    { id: "dm.injective-surjective", title: "Injective, surjective and bijective functions, and inverses" },
+    { id: "dm.pigeonhole", title: "The pigeonhole principle, and proofs with it" },
   ],
-  requires: ["dm.sets", "dm.set-operations", "fn.function", "fn.composition", "fn.inverse"],
-  revisits: ["py.first-class", "py.dicts", "count.permutations", "num.modular", "logic.quantifiers"],
+  requires: ["dm.sets", "dm.set-operations", "dm.products-power-sets", "fn.function", "fn.composition", "fn.inverse"],
+  revisits: [
+    "py.first-class",
+    "py.dicts",
+    "count.permutations",
+    "num.modular",
+    "logic.quantifiers",
+    "logic.quantifier-negation",
+  ],
   links: [
     {
       type: "formalises",
@@ -28,15 +28,15 @@ export const lesson = defineLesson({
     },
     {
       type: "formalises",
-      from: "num.modular",
-      to: "dm.relations",
-      note: "Clock arithmetic is the equivalence relation of having the same remainder: each number on the clock is a class of integers.",
+      from: "fn.inverse",
+      to: "dm.injective-surjective",
+      note: "Undoing a function, as solving y = f(x) for x did, is possible exactly when the function is a bijection: injective, so the answer is unique, and surjective, so there is always one.",
     },
     {
-      type: "contrasts",
-      from: "dm.functions",
-      to: "dm.relations",
-      note: "Both are sets of pairs; a function pairs each element of its domain with exactly one output, while a relation may pair an element with many others or with none.",
+      type: "applies",
+      from: "dm.injective-surjective",
+      to: "dm.pigeonhole",
+      note: "The pigeonhole principle is the statement that no function from a larger finite set to a smaller one is injective.",
     },
   ],
 });

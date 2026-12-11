@@ -26,7 +26,16 @@ export const lesson = defineLesson({
     "logic.connectives",
     "py.operators",
   ],
-  revisits: ["num.place-value", "py.f-strings", "dm.congruences", "py.boolean-logic", "num.integers", "py.def"],
+  revisits: [
+    "num.place-value",
+    "py.f-strings",
+    "dm.congruences",
+    "dm.modular-inverses",
+    "dm.diagonal",
+    "py.boolean-logic",
+    "num.integers",
+    "py.def",
+  ],
   links: [
     {
       type: "applies",

@@ -43,7 +43,9 @@ export default function Body() {
           the parent and 0 in the child. <Code>exec</Code> replaces the program a process runs with another, keeping its
           PID and its open files. <Code>wait</Code> makes the parent pause until a child ends, and hands it the
           child&rsquo;s <em>exit status</em>. A shell runs every command this way: fork, then exec in the child, then
-          wait in the parent.
+          wait in the parent. The child also starts with a copy of its parent&rsquo;s environment variables, such as{" "}
+          <Code>PATH</Code>, and nothing it changes reaches the parent: which is why a virtual environment&rsquo;s{" "}
+          <Code>activate</Code> script is run with <Code>source</Code>, inside the shell, and not as a command.
         </p>
       </Definition>
       <Example name="Two copies of one program">

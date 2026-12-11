@@ -34,6 +34,7 @@ export const lesson = defineLesson({
     "ds.binary-search",
     "ds.running-time",
     "dm.trees",
+    "dm.rooted-trees",
     "prob.equally-likely",
     "py.call-stack",
     "count.permutations",

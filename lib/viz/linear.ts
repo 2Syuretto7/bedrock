@@ -347,3 +347,257 @@ export function luSteps(a: number[][]): { steps: LuStep[]; l: Q[][]; u: Q[][] } 
 export function multiply(a: Q[][], b: Q[][]): Q[][] {
   return a.map((row) => b[0].map((_, j) => row.reduce((sum, x, k) => add(sum, mul(x, b[k][j])), q(0))));
 }
+
+// Projection of one vector onto another, and the Cauchy–Schwarz inequality.
+
+export const PROJECT_ONTO = ["(3, 0)", "(2, 1)", "(1, 2)", "(−1, 1)", "(2, −2)"] as const;
+export const PROJECTED = ["(2, 3)", "(3, 1)", "(−1, 2)", "(1, −3)", "(4, 2)"] as const;
+export type ProjectOnto = (typeof PROJECT_ONTO)[number];
+export type Projected = (typeof PROJECTED)[number];
+/** A vector named as the lessons write it, "(−1, 2)", as numbers. */
+export const parseVec = (name: string): Vec2 => {
+  const [x, y] = name
+    .slice(1, -1)
+    .split(", ")
+    .map((t) => Number(t.replace("−", "-")));
+  return [x, y];
+};
+
+export type Projection = {
+  dot: number;
+  /** u · u, the length of u squared. */
+  uu: number;
+  /** (u · v) / (u · u), the number u is multiplied by. */
+  coefficient: Q;
+  along: Q[];
+  across: Q[];
+  /** The part across, dotted with u: always 0. */
+  check: Q;
+  /** |u · v| squared and |u|²|v|², whose order is Cauchy–Schwarz. */
+  dotSquared: number;
+  lengthsSquared: number;
+};
+
+/** v split into a part along u and a part across it, in exact fractions. */
+export function project(u: Vec2, v: Vec2): Projection {
+  const d = dot(u, v);
+  const uu = dot(u, u);
+  const coefficient = q(d, uu);
+  const along = u.map((x) => mul(coefficient, q(x)));
+  const across = v.map((x, i) => sub(q(x), along[i]));
+  const check = across.reduce((s, x, i) => add(s, mul(x, q(u[i]))), q(0));
+  return { dot: d, uu, coefficient, along, across, check, dotSquared: d * d, lengthsSquared: uu * dot(v, v) };
+}
+
+// A product of two matrices, entry by entry.
+
+export const PRODUCT_NAMES = ["2 by 3 times 3 by 2", "Turn, then stretch", "Shear, then shear"] as const;
+export type ProductName = (typeof PRODUCT_NAMES)[number];
+export const PRODUCTS: Record<ProductName, { a: number[][]; b: number[][]; story: string }> = {
+  "2 by 3 times 3 by 2": {
+    a: [
+      [1, 2, 0],
+      [-1, 3, 1],
+    ],
+    b: [
+      [2, 1],
+      [0, -1],
+      [1, 4],
+    ],
+    story: "A is 2 by 3 and B is 3 by 2, so AB is 2 by 2 and BA is 3 by 3.",
+  },
+  "Turn, then stretch": {
+    a: [
+      [2, 0],
+      [0, 1],
+    ],
+    b: [
+      [0, -1],
+      [1, 0],
+    ],
+    story: "B turns the plane a quarter turn and A stretches it across, so AB turns first and then stretches.",
+  },
+  "Shear, then shear": {
+    a: [
+      [1, 1],
+      [0, 1],
+    ],
+    b: [
+      [1, 0],
+      [1, 1],
+    ],
+    story: "A shears across and B shears up, and the two orders give different maps.",
+  },
+};
+
+export const matmul = (a: readonly (readonly number[])[], b: readonly (readonly number[])[]) =>
+  a.map((row) => b[0].map((_, j) => row.reduce((sum, x, k) => sum + x * b[k][j], 0) + 0));
+
+/** Entry (i, j) of AB as its products, row i of A against column j of B, and their sum. */
+export function entryTerms(a: readonly (readonly number[])[], b: readonly (readonly number[])[], i: number, j: number) {
+  const terms = a[i].map((x, k) => [x, b[k][j]] as [number, number]);
+  return { terms, sum: terms.reduce((s, [x, y]) => s + x * y, 0) + 0 };
+}
+
+/** Multiplications the usual method takes for an m by n matrix times an n by p one. */
+export const productCost = (m: number, n: number, p: number) => m * n * p;
+
+/** A product of numbers as the lessons write it: 2 × (−1) + 3 × 4. */
+export const termsText = (terms: readonly (readonly [number, number])[]) =>
+  terms.map(([x, y]) => `${signed(x)} × ${y < 0 ? `(${signed(y)})` : y}`).join(" + ");
+
+// Elementary and permutation matrices.
+
+export const ELEMENTARY_A = [
+  [2, 1, 1],
+  [4, 3, 3],
+  [8, 7, 9],
+];
+
+export type RowStep =
+  { kind: "subtract"; target: number; source: number; factor: number } | { kind: "swap"; a: number; b: number };
+
+export const ROW_STEP_NAMES = [
+  "Row 2 − 2 × row 1",
+  "Row 3 − 4 × row 1",
+  "Row 3 − 3 × row 2",
+  "Swap rows 1 and 2",
+  "Swap rows 2 and 3",
+] as const;
+export type RowStepName = (typeof ROW_STEP_NAMES)[number];
+export const ROW_STEPS: Record<RowStepName, RowStep> = {
+  "Row 2 − 2 × row 1": { kind: "subtract", target: 1, source: 0, factor: 2 },
+  "Row 3 − 4 × row 1": { kind: "subtract", target: 2, source: 0, factor: 4 },
+  "Row 3 − 3 × row 2": { kind: "subtract", target: 2, source: 1, factor: 3 },
+  "Swap rows 1 and 2": { kind: "swap", a: 0, b: 1 },
+  "Swap rows 2 and 3": { kind: "swap", a: 1, b: 2 },
+};
+
+export const identity = (n: number): number[][] =>
+  Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
+
+/** The matrix of a row step, and the matrix that undoes it. */
+export function stepMatrix(step: RowStep, n = 3): { e: number[][]; inverse: number[][] } {
+  const e = identity(n);
+  const inverse = identity(n);
+  if (step.kind === "subtract") {
+    e[step.target][step.source] = -step.factor;
+    inverse[step.target][step.source] = step.factor;
+  } else {
+    [e[step.a], e[step.b]] = [e[step.b], e[step.a]];
+    [inverse[step.a], inverse[step.b]] = [inverse[step.b], inverse[step.a]];
+  }
+  return { e, inverse };
+}
+
+/** The steps that take ELEMENTARY_A to U, in order: E₂₁, E₃₁, E₃₂. */
+export const ELIMINATION_STEPS: RowStepName[] = ["Row 2 − 2 × row 1", "Row 3 − 4 × row 1", "Row 3 − 3 × row 2"];
+
+// Gauss–Jordan on [A | I].
+
+export const GAUSS_JORDAN_NAMES = ["2 by 2", "3 by 3", "A zero pivot", "Singular"] as const;
+export type GaussJordanName = (typeof GAUSS_JORDAN_NAMES)[number];
+export const GAUSS_JORDAN: Record<GaussJordanName, number[][]> = {
+  "2 by 2": [
+    [2, 1],
+    [5, 3],
+  ],
+  "3 by 3": [
+    [1, 2, 0],
+    [2, 5, 1],
+    [0, 1, 3],
+  ],
+  "A zero pivot": [
+    [0, 1, 1],
+    [1, 2, 1],
+    [1, 1, 3],
+  ],
+  Singular: [
+    [1, 2, 1],
+    [2, 4, 3],
+    [3, 6, 4],
+  ],
+};
+
+export type GjStep = { rows: Q[][]; words: string; marked: [number, number] | null };
+
+/**
+ * Gauss–Jordan elimination on [A | I]: down each column, a swap when the
+ * pivot place holds 0, the pivot row divided by its pivot, and every other
+ * entry of the column cleared, above as well as below. Ends with
+ * [I | A⁻¹], or at the first column with no pivot, when A is singular.
+ */
+export function gaussJordan(a: number[][]): { steps: GjStep[]; inverse: Q[][] | null; missing: number | null } {
+  const n = a.length;
+  let rows: Q[][] = a.map((row, i) => [...row.map((x) => q(x)), ...identity(n)[i].map((x) => q(x))]);
+  const steps: GjStep[] = [{ rows, words: "A, with the identity beside it.", marked: null }];
+  for (let c = 0; c < n; c++) {
+    const p = rows.findIndex((row, i) => i >= c && !isZero(row[c]));
+    if (p === -1) {
+      steps.push({
+        rows,
+        words: `Column ${c + 1} has no pivot: every entry from row ${c + 1} down is 0, so A is singular and has no inverse.`,
+        marked: null,
+      });
+      return { steps, inverse: null, missing: c };
+    }
+    if (p !== c) {
+      [rows[c], rows[p]] = [rows[p], rows[c]];
+      rows = rows.map((r) => [...r]);
+      steps.push({ rows, words: `Swap row ${c + 1} and row ${p + 1}, as the pivot place holds 0.`, marked: [c, c] });
+    }
+    const pivot = rows[c][c];
+    if (!(pivot.n === 1 && pivot.d === 1)) {
+      rows = rows.map((r, i) => (i === c ? r.map((x) => div(x, pivot)) : [...r]));
+      steps.push({
+        rows,
+        words: `Divide row ${c + 1} by its pivot, ${qText(pivot)}, to make the pivot 1.`,
+        marked: [c, c],
+      });
+    }
+    for (let i = 0; i < n; i++) {
+      if (i === c || isZero(rows[i][c])) continue;
+      const f = rows[i][c];
+      rows = applyOp(rows, { kind: "subtract", target: i, source: c, factor: f });
+      const size = qText(q(Math.abs(f.n), f.d));
+      steps.push({
+        rows,
+        words: `Row ${i + 1} ${f.n < 0 ? "+" : "−"} ${size === "1" ? "" : `${size} × `}row ${c + 1}, to clear the entry ${i < c ? "above" : "below"} the pivot.`,
+        marked: [i, c],
+      });
+    }
+  }
+  const inverse = rows.map((r) => r.slice(n));
+  steps.push({ rows, words: "The left half is I, so the right half is the inverse of A.", marked: null });
+  return { steps, inverse, missing: null };
+}
+
+// The transpose.
+
+export const TRANSPOSE_NAMES = ["2 by 3", "Square", "Symmetric", "Permutation"] as const;
+export type TransposeName = (typeof TRANSPOSE_NAMES)[number];
+export const TRANSPOSES: Record<TransposeName, number[][]> = {
+  "2 by 3": [
+    [1, 2, 3],
+    [4, 5, 6],
+  ],
+  Square: [
+    [2, -1, 0],
+    [1, 3, 4],
+    [0, 5, -2],
+  ],
+  Symmetric: [
+    [2, 1, 0],
+    [1, 3, -1],
+    [0, -1, 4],
+  ],
+  Permutation: [
+    [0, 1, 0],
+    [0, 0, 1],
+    [1, 0, 0],
+  ],
+};
+
+export const transposeOf = (m: readonly (readonly number[])[]) => m[0].map((_, j) => m.map((r) => r[j]));
+export const isSymmetric = (m: readonly (readonly number[])[]) =>
+  m.length === m[0].length && m.every((r, i) => r.every((x, j) => x === m[j][i]));

@@ -1,8 +1,7 @@
 /**
  * The Map's view of the curriculum: every lesson in the order it is taught
- * and where the learner stands with it, as Arnav set, and within a lesson
- * each idea, as Axiom's Map shows them, with what it builds on and what it
- * opens the way to. Pure: it reads the content and a learner's standing,
+ * and where the learner stands with it, as Arnav set, and each idea's own
+ * page, as Axiom's, with what it builds on and what it opens the way to. Pure: it reads the content and a learner's standing,
  * and the pages load the standing (lib/learn/standing.ts).
  */
 import { lessonOpen, moduleOf, pathLessons, pathModules, SEQUENCE } from "@/content/curriculum";

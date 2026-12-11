@@ -29,6 +29,7 @@ export const lesson = defineLesson({
     "ds.amortised",
     "ds.quadratic-sorts",
     "seq.recurrence",
+
     "dm.induction",
     "ex.log-laws",
     "num.binary",

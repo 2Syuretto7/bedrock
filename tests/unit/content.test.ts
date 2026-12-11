@@ -317,6 +317,9 @@ describe("each lesson", () => {
       // Each proof follows its theorem, with a sentence between at most.
       const proved = page.match(/<\/Theorem>\s*(<p>[^<]*<\/p>\s*)?<Proof>/g)?.length ?? 0;
       expect(proved, lesson.id).toBe(proofs);
+      // The Proof block draws its own end mark, so a proof's words never write a second.
+      for (const proof of page.match(/<Proof>[\s\S]*?<\/Proof>/g) ?? [])
+        expect(proof, `${lesson.id}: a proof adds a second ∎`).not.toContain("∎");
     }
   });
 

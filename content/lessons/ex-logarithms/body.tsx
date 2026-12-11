@@ -92,7 +92,7 @@ export default function Body() {
           Let <Tex>{"p = \\log_b x"}</Tex> and <Tex>{"q = \\log_b y"}</Tex>, so <Tex>{"x = b^p"}</Tex> and{" "}
           <Tex>{"y = b^q"}</Tex>. By the law for multiplying powers, <Tex>{"xy = b^p b^q = b^{p+q}"}</Tex>. So the index
           of <Tex>{"b"}</Tex> that gives <Tex>{"xy"}</Tex> is <Tex>{"p + q"}</Tex>, which says{" "}
-          <Tex>{"\\log_b (xy) = p + q = \\log_b x + \\log_b y"}</Tex>. ∎
+          <Tex>{"\\log_b (xy) = p + q = \\log_b x + \\log_b y"}</Tex>.
         </p>
       </Proof>
       <Principle name="Quotients and powers">
@@ -182,7 +182,7 @@ export default function Body() {
           power law, <Tex>{"\\log (ax^k) = \\log a + \\log (x^k) = \\log a + k \\log x"}</Tex>, so every point satisfies{" "}
           <Tex>{"Y = kX + \\log a"}</Tex>, a straight line of gradient <Tex>{"k"}</Tex> through{" "}
           <Tex>{"(0, \\log a)"}</Tex>. Conversely, if <Tex>{"Y = mX + c"}</Tex>, then{" "}
-          <Tex>{"y = 10^Y = 10^{mX + c} = 10^c \\left(10^X\\right)^m = 10^c x^m"}</Tex>. ∎
+          <Tex>{"y = 10^Y = 10^{mX + c} = 10^c \\left(10^X\\right)^m = 10^c x^m"}</Tex>.
         </p>
       </Proof>
       <Example name="A power law from two points">

@@ -189,6 +189,16 @@ print(red, green, blue)`}</CodeBlock>
           <Code>1000 0000</Code>, which reads as <Tex>{"-128"}</Tex>.
         </p>
       </Principle>
+      <Example name="Dividing by multiplying">
+        <p>
+          Modulo <Tex>{"2^n"}</Tex>, the numbers coprime to <Tex>{"2^n"}</Tex> are exactly the odd ones, so every odd
+          number has an inverse and every even one has none. In a byte,{" "}
+          <Tex>{"3 \\times 171 = 513 = 2 \\times 256 + 1"}</Tex>, so 171 is the inverse of 3: multiplying by 171 undoes
+          multiplying by 3, and divides an exact multiple of 3 by 3. Indeed{" "}
+          <Tex>{"21 \\times 171 = 3591 = 14 \\times 256 + 7"}</Tex>, which wraps round to 7. Compilers divide by a
+          constant this way, as multiplying is much faster than dividing.
+        </p>
+      </Example>
       <Example name="An overflow in the air">
         <p>
           In 2015 it was found that the Boeing 787&rsquo;s generator control units counted time in hundredths of a
@@ -239,7 +249,9 @@ print(red, green, blue)`}</CodeBlock>
         </NextLesson>
         <p>
           <strong className="font-medium">Floating point.</strong> The module on numerical methods opens up a float the
-          same way: a sign bit, an exponent and a fraction, packed into 64 bits.
+          same way: a sign bit, an exponent and a fraction, packed into 64 bits. Those are at most <Tex>{"2^{64}"}</Tex>{" "}
+          patterns, and by Cantor&rsquo;s diagonal argument the real numbers cannot even be listed, so almost every real
+          number has no float of its own: a float stands for the real numbers near it.
         </p>
         <p>
           <strong className="font-medium">Packed numbers in machine learning.</strong> Models are shrunk for serving by

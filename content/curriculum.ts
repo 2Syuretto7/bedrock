@@ -179,9 +179,16 @@ MATHS[7].lessons = [
 MATHS[7].summary =
   "The product and sum rules and counting what is left out, arrangements with factorials and permutations, choosing with combinations and Pascal's triangle through to the binomial theorem, probability with equally likely outcomes and the rule for either or both, conditional probability, independence and waiting for a first success, repeated trials with the binomial probabilities and expected value, and the law of total probability with Bayes' theorem.";
 MATHS[8].status = "published";
-MATHS[8].lessons = ["log-statements", "log-conditionals", "log-validity", "log-deduction", "log-proofs"];
+MATHS[8].lessons = [
+  "log-statements",
+  "log-conditionals",
+  "log-validity",
+  "log-deduction",
+  "log-quantifiers",
+  "log-proofs",
+];
 MATHS[8].summary =
-  "Statements joined by not, and, or, if and if and only if, with their truth tables, the converse and the contrapositive and the laws of equivalence, valid arguments and the forms that are and are not, Fitch-style proofs with subproofs, every and some with their negations and their order, and proofs in words: direct, through the contrapositive, by contradiction and by cases.";
+  "Statements joined by not, and, or, if and if and only if, with their truth tables, the converse and the contrapositive and the laws of equivalence, valid arguments and the forms that are and are not, Fitch-style proofs with subproofs, every and some with their negations and their order, and proofs in words: direct, through the contrapositive, by contradiction, with Euclid's proof that the primes never end, and by cases.";
 
 const MATHEMATICS: Module[] = modules(
   "mathematics",
@@ -201,9 +208,20 @@ const MATHEMATICS: Module[] = modules(
   { 1: "parallel", 2: "spiral", 5: "spiral" },
 );
 MATHEMATICS[0].status = "published";
-MATHEMATICS[0].lessons = ["dm-sets", "dm-functions", "dm-induction", "dm-congruences", "dm-graphs"];
+MATHEMATICS[0].lessons = [
+  "dm-sets",
+  "dm-functions",
+  "dm-relations",
+  "dm-cardinality",
+  "dm-induction",
+  "dm-recurrences",
+  "dm-bezout",
+  "dm-congruences",
+  "dm-graphs",
+  "dm-trees",
+];
 MATHEMATICS[0].summary =
-  "Sets and their operations, functions between sets and relations on one, proof by induction and strong induction, Bézout's identity and congruences, and graphs and trees.";
+  "Sets, functions and relations; the sizes of infinite sets and Cantor's diagonal argument; induction, recursive definitions and recurrences; Bézout's identity, unique factorisation, congruences, inverses and Fermat's little theorem; and graphs, Euler's theorem, trees and binary trees.";
 MATHEMATICS[1].status = "published";
 MATHEMATICS[1].lessons = [
   "calc-limits",
@@ -224,9 +242,20 @@ MATHEMATICS[1].lessons = [
 MATHEMATICS[1].summary =
   "Limits, the squeeze theorem and the ε–δ definition; continuity with the intermediate and extreme value theorems; the derivative, its rules and the chain rule with implicit differentiation; the mean value theorem and L'Hôpital's rule; extrema, convexity and optimisation; linear approximation and Newton's method; Taylor polynomials and their remainder; gradient descent and when it converges; the definite integral and numerical integration; the fundamental theorem and antiderivatives; substitution, integration by parts and improper integrals; and infinite series with power series.";
 MATHEMATICS[2].status = "published";
-MATHEMATICS[2].lessons = ["la-vectors", "la-matrices", "la-elimination", "la-inverses", "la-lu"];
+MATHEMATICS[2].lessons = [
+  "la-vectors",
+  "la-dot-product",
+  "la-matrices",
+  "la-matrix-multiply",
+  "la-elimination",
+  "la-elimination-matrices",
+  "la-inverses",
+  "la-lu",
+  "la-transpose",
+  "la-determinants",
+];
 MATHEMATICS[2].summary =
-  "Vectors, their combinations and lengths, and the dot product with angles, projection and the Cauchy–Schwarz inequality; matrices as maps and their products; systems of equations solved by elimination; inverses and determinants; and the factors L and U, with the transpose.";
+  "Vectors, their combinations and lengths; the dot product with angles, projection and the Cauchy–Schwarz and triangle inequalities; matrices as linear maps, their products, the laws of matrix algebra and what a product costs; systems of equations solved by elimination, and elimination as elementary and permutation matrices; inverses, Gauss–Jordan and singular matrices; the factors L and U and solving with them; the transpose and symmetric matrices; and determinants, their rules and cofactors.";
 // Written early, as the workbench's first sample, and still a draft: open in
 // previews, development and tests, never in production. It waited for
 // Testing with pytest, and moved here when that module was written as one
@@ -253,9 +282,21 @@ const SOFTWARE: Module[] = modules(
   { 1: "parallel" },
 );
 SOFTWARE[0].status = "published";
-SOFTWARE[0].lessons = ["py-sets", "py-first-class", "py-closures", "py-classes", "py-generators"];
+SOFTWARE[0].lessons = [
+  "py-sets",
+  "py-first-class",
+  "py-closures",
+  "py-decorators",
+  "py-classes",
+  "py-special-methods",
+  "py-inheritance",
+  "py-generators",
+  "py-context-managers",
+  "py-typing",
+  "py-packages",
+];
 SOFTWARE[0].summary =
-  "Sets and the hashing behind them, functions as values with key=, *args and **kwargs, closures and decorators, classes with their special methods and dataclasses, and iterators and generators.";
+  "Sets, counters and the hashing behind them, functions as values with key functions, *args and **kwargs, closures and decorators, classes with class attributes, properties, special methods and dataclasses, inheritance and protocols, iterators, generators and itertools, context managers and exceptions of your own, type hints and a type checker, and modules, packages and environments.";
 SOFTWARE[1].status = "published";
 SOFTWARE[1].lessons = [
   "ds-complexity",

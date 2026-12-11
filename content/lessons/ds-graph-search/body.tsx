@@ -154,6 +154,11 @@ def bfs(graph, start):
           to reach new vertices form a spanning tree, with <Tex>{"V - 1"}</Tex> edges; any edge beyond those closes a
           cycle.
         </p>
+        <p>
+          The proof of Euler&rsquo;s theorem is a search of this kind too: walk along unused edges until stuck, then
+          back up along the walk to a vertex with an edge still unused and walk again from there. Kept with a stack of
+          vertices, it finds an Euler circuit in time proportional to the number of edges.
+        </p>
       </Principle>
       <Check>
         <p>
@@ -175,8 +180,8 @@ def bfs(graph, start):
           In a <em>directed</em> graph each edge has a direction, <Tex>{"u \\to v"}</Tex>, read here as &ldquo;
           <Tex>{"u"}</Tex> must come before <Tex>{"v"}</Tex>&rdquo;: a course before the course that builds on it, a
           file compiled before the program that links it. A <em>topological order</em> lists every vertex so that every
-          edge points forwards, from earlier in the list to later. A directed graph with no cycle is a <em>DAG</em>, a
-          directed acyclic graph.
+          edge points forwards, from earlier in the list to later: a total order that respects the partial order of
+          &ldquo;must come before&rdquo;. A directed graph with no cycle is a <em>DAG</em>, a directed acyclic graph.
         </p>
       </Definition>
       <p>

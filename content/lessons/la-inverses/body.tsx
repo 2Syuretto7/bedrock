@@ -11,19 +11,19 @@ import {
   Theorem,
 } from "@/components/lesson/blocks";
 import { NextLesson } from "@/components/lesson/next-lesson";
-import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { Tex, TexBlock } from "@/components/maths/tex";
-import { DeterminantArea } from "@/components/viz/lazy";
+import { GaussJordanSteps } from "@/components/viz/lazy";
 
-/** Linear algebra I, lesson 4: inverses and determinants. */
+/** Linear algebra I, lesson 7: the inverse, Gauss–Jordan elimination, and singular matrices. */
 export default function Body() {
   return (
     <>
       <p>
         A function can be undone when no two inputs share an output. A matrix is a function of vectors, and the same
         question decides whether it can be undone: does it keep different vectors apart, or does it squash some of them
-        together? This lesson finds the matrix that undoes another, and the single number that says whether one exists.
+        together? The last lesson undid single steps of elimination. This one undoes whole matrices, finds the matrix
+        that does it by elimination, and says exactly when there is none.
       </p>
 
       <h2 className="text-h4">The inverse</h2>
@@ -31,10 +31,21 @@ export default function Body() {
         <p>
           A square matrix <Tex>{"A"}</Tex> is <em>invertible</em> when there is a matrix <Tex>{"A^{-1}"}</Tex> with{" "}
           <Tex>{"A^{-1}A = I"}</Tex> and <Tex>{"AA^{-1} = I"}</Tex>: doing <Tex>{"A"}</Tex> and then{" "}
-          <Tex>{"A^{-1}"}</Tex>, or the other way round, changes nothing. A matrix has at most one inverse. Then{" "}
-          <Tex>{"Ax = b"}</Tex> has exactly one solution for every <Tex>{"b"}</Tex>, namely <Tex>{"x = A^{-1}b"}</Tex>.
+          <Tex>{"A^{-1}"}</Tex>, or the other way round, changes nothing. Then <Tex>{"Ax = b"}</Tex> has exactly one
+          solution for every <Tex>{"b"}</Tex>, namely <Tex>{"x = A^{-1}b"}</Tex>.
         </p>
       </Definition>
+      <Theorem name="An inverse is unique">
+        <p>
+          If <Tex>{"BA = I"}</Tex> and <Tex>{"AC = I"}</Tex>, then <Tex>{"B = C"}</Tex>. So a matrix has at most one
+          inverse, and the notation <Tex>{"A^{-1}"}</Tex> names it.
+        </p>
+      </Theorem>
+      <Proof>
+        <p>
+          By the associative law, <Tex>{"B = BI = B(AC) = (BA)C = IC = C"}</Tex>.
+        </p>
+      </Proof>
       <Principle name="The inverse of a 2 by 2 matrix">
         <p>
           When <Tex>{"ad - bc \\ne 0"}</Tex>,
@@ -46,8 +57,9 @@ export default function Body() {
         </TexBlock>
         <p>
           swap the two entries on the diagonal, change the signs of the other two, and divide by <Tex>{"ad - bc"}</Tex>.
-          Multiplying out checks it: the product is <Tex>{"\\frac{1}{ad - bc}"}</Tex> times a matrix with{" "}
-          <Tex>{"ad - bc"}</Tex> on the diagonal and 0 elsewhere.
+          Multiplying out checks it: either product is <Tex>{"\\frac{1}{ad - bc}"}</Tex> times a matrix with{" "}
+          <Tex>{"ad - bc"}</Tex> on the diagonal and 0 elsewhere. The number <Tex>{"ad - bc"}</Tex> has a version for
+          every size, the subject of the lesson on determinants.
         </p>
       </Principle>
       <Example name="Undoing a matrix">
@@ -67,21 +79,79 @@ export default function Body() {
         <p>
           By the associative law, <Tex>{"(AB)(B^{-1}A^{-1}) = A(BB^{-1})A^{-1} = AIA^{-1} = AA^{-1} = I"}</Tex>, and in
           the same way <Tex>{"(B^{-1}A^{-1})(AB) = B^{-1}(A^{-1}A)B = B^{-1}B = I"}</Tex>. So{" "}
-          <Tex>{"B^{-1}A^{-1}"}</Tex> is an inverse of <Tex>{"AB"}</Tex>. The order reverses as it does for socks and
+          <Tex>{"B^{-1}A^{-1}"}</Tex> is the inverse of <Tex>{"AB"}</Tex>. The order reverses as it does for socks and
           shoes: what goes on last comes off first.
         </p>
       </Proof>
+      <p>
+        So the product <Tex>{"E = E_{32}E_{31}E_{21}"}</Tex> that elimination builds is invertible, with{" "}
+        <Tex>{"E^{-1} = E_{21}^{-1}E_{31}^{-1}E_{32}^{-1}"}</Tex>, and the same holds for any product of elementary and
+        permutation matrices.
+      </p>
+      <Check>
+        <p>
+          <Tex>{"A"}</Tex> is invertible and <Tex>{"A^2 = A"}</Tex>. What is <Tex>{"A"}</Tex>?
+        </p>
+        <Answer>
+          <p>
+            The identity. Multiply both sides of <Tex>{"AA = A"}</Tex> on the left by <Tex>{"A^{-1}"}</Tex>:{" "}
+            <Tex>{"A^{-1}AA = A^{-1}A"}</Tex>, so <Tex>{"IA = I"}</Tex> and <Tex>{"A = I"}</Tex>.
+          </p>
+        </Answer>
+      </Check>
       <Slot id="inv-two" />
 
-      <Definition term="Inverse by elimination">
+      <h2 className="text-h4">Finding the inverse by elimination</h2>
+      <Definition term="Gauss–Jordan elimination">
         <p>
-          For a larger matrix, write <Tex>{"[A \\mid I]"}</Tex> and use row operations to turn the left half into{" "}
-          <Tex>{"I"}</Tex>: eliminate below each pivot as before, then above each pivot, and divide each row by its
-          pivot. The right half is then <Tex>{"A^{-1}"}</Tex>. This is <em>Gauss–Jordan</em> elimination: it solves{" "}
-          <Tex>{"Ax = b"}</Tex> for each column <Tex>{"b"}</Tex> of <Tex>{"I"}</Tex> at once, and those solutions are
-          the columns of <Tex>{"A^{-1}"}</Tex>. If a pivot is missing, there is no inverse.
+          Write <Tex>{"[A \\mid I]"}</Tex> and use row operations on the whole of it to turn the left half into{" "}
+          <Tex>{"I"}</Tex>: down each column, exchange rows if the pivot place holds 0, divide the pivot row by its
+          pivot, and clear the rest of the column, above the pivot as well as below. If every column has a pivot, the
+          left half ends as <Tex>{"I"}</Tex> and the right half is <Tex>{"A^{-1}"}</Tex>.
         </p>
       </Definition>
+      <Theorem name="Why the right half is the inverse">
+        <p>
+          If row operations turn <Tex>{"[A \\mid I]"}</Tex> into <Tex>{"[I \\mid B]"}</Tex>, then{" "}
+          <Tex>{"B = A^{-1}"}</Tex>.
+        </p>
+      </Theorem>
+      <Proof>
+        <p>
+          Each operation is a multiplication on the left by an elementary matrix, a permutation matrix, or a diagonal
+          matrix that divides one row by a non-zero number, and each of those is invertible. Let <Tex>{"E"}</Tex> be
+          their product. It acts on both halves, so <Tex>{"EA = I"}</Tex> and <Tex>{"EI = B"}</Tex>, which says{" "}
+          <Tex>{"B = E"}</Tex> and <Tex>{"BA = I"}</Tex>. As a product of invertible matrices, <Tex>{"B"}</Tex> is
+          invertible, so <Tex>{"A = B^{-1}(BA) = B^{-1}"}</Tex>, and then <Tex>{"AB = B^{-1}B = I"}</Tex> too.
+        </p>
+      </Proof>
+      <Example name="Gauss–Jordan on a 2 by 2 matrix">
+        <p>
+          Take row 2 minus <Tex>{"\\frac{5}{2}"}</Tex> times row 1, then row 1 minus 2 times row 2, then divide each row
+          by its pivot:
+        </p>
+        <TexBlock>
+          {
+            "\\left[\\begin{array}{cc|cc} 2 & 1 & 1 & 0 \\\\ 5 & 3 & 0 & 1 \\end{array}\\right] \\to \\left[\\begin{array}{cc|cc} 2 & 1 & 1 & 0 \\\\ 0 & \\frac{1}{2} & -\\frac{5}{2} & 1 \\end{array}\\right] \\to \\left[\\begin{array}{cc|cc} 2 & 0 & 6 & -2 \\\\ 0 & \\frac{1}{2} & -\\frac{5}{2} & 1 \\end{array}\\right] \\to \\left[\\begin{array}{cc|cc} 1 & 0 & 3 & -1 \\\\ 0 & 1 & -5 & 2 \\end{array}\\right]"
+          }
+        </TexBlock>
+        <p>The right half is the inverse found above from the 2 by 2 formula.</p>
+      </Example>
+      <Principle name="Each column of the inverse solves a system">
+        <p>
+          Column <Tex>{"j"}</Tex> of <Tex>{"AA^{-1} = I"}</Tex> says that column <Tex>{"j"}</Tex> of{" "}
+          <Tex>{"A^{-1}"}</Tex> solves <Tex>{"Ax = e_j"}</Tex>, where <Tex>{"e_j"}</Tex> is column <Tex>{"j"}</Tex> of{" "}
+          <Tex>{"I"}</Tex>. Gauss–Jordan solves all <Tex>{"n"}</Tex> of these systems at once, sharing the work on the
+          left half.
+        </p>
+      </Principle>
+      <Interactive name="Gauss–Jordan, a step at a time">
+        <p className="text-body text-ink-secondary">
+          Step through Gauss–Jordan on four matrices: a 2 by 2, a 3 by 3, one whose first pivot place holds 0, and a
+          singular one, where a column runs out of pivots and the method stops.
+        </p>
+        <GaussJordanSteps />
+      </Interactive>
       <Gap>
         <p>
           The inverse is for thinking with, not for computing <Tex>{"A^{-1}b"}</Tex>. Finding <Tex>{"A^{-1}"}</Tex>{" "}
@@ -102,68 +172,22 @@ export default function Body() {
           large systems work in just this way, a few terms at a time.
         </p>
       </Example>
-      <Slot id="inv-solve" />
-
-      <h2 className="text-h4">Determinants</h2>
-      <Definition term="Determinant of a 2 by 2 matrix">
-        <p>
-          <Tex>{"\\det \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} = ad - bc"}</Tex>, the number the inverse
-          divides by. It is the area of the parallelogram whose sides are the two columns, with a minus sign when going
-          from the first column to the second turns clockwise. Since the matrix sends the unit square to that
-          parallelogram, it multiplies every area by <Tex>{"|\\det A|"}</Tex>.
-        </p>
-      </Definition>
-      <Interactive name="The determinant as an area">
-        <p className="text-body text-ink-secondary">
-          Set the four entries and watch the unit square become a parallelogram. Make the determinant negative, then 0,
-          and see what happens to the shape and to the inverse.
-        </p>
-        <DeterminantArea />
-      </Interactive>
       <Check>
-        <p>What is the determinant of the matrix that turns the plane by an angle θ, and why?</p>
+        <p>
+          Only the second column of the inverse of a 3 by 3 matrix <Tex>{"A"}</Tex> is wanted. Which system gives it,
+          without finding the rest?
+        </p>
         <Answer>
           <p>
-            1. Its columns are <Tex>{"(\\cos\\theta, \\sin\\theta)"}</Tex> and{" "}
-            <Tex>{"(-\\sin\\theta, \\cos\\theta)"}</Tex>, so the determinant is{" "}
-            <Tex>{"\\cos^2\\theta + \\sin^2\\theta = 1"}</Tex>: turning keeps every area and does not flip the plane
-            over.
+            <Tex>{"Ax = (0, 1, 0)"}</Tex>. Column 2 of <Tex>{"AA^{-1} = I"}</Tex> is <Tex>{"A"}</Tex> times column 2 of{" "}
+            <Tex>{"A^{-1}"}</Tex>, and it equals column 2 of <Tex>{"I"}</Tex>. One elimination finds it, a third of the
+            work of the whole inverse.
           </p>
         </Answer>
       </Check>
-      <Slot id="det-area" />
+      <Slot id="inv-gj" />
 
-      <Definition term="Determinant of a 3 by 3 matrix">
-        <p>
-          Expand along the first row: each entry times the determinant of the 2 by 2 matrix left when its row and column
-          are crossed out, with signs <Tex>{"+, -, +"}</Tex>:
-        </p>
-        <TexBlock>
-          {
-            "\\det A = a_{11}(a_{22}a_{33} - a_{23}a_{32}) - a_{12}(a_{21}a_{33} - a_{23}a_{31}) + a_{13}(a_{21}a_{32} - a_{22}a_{31})."
-          }
-        </TexBlock>
-        <p>
-          It is the volume of the box the three columns span, again with a sign, and the same expansion defines the
-          determinant of any size from the size below.
-        </p>
-      </Definition>
-      <Principle name="Determinants from elimination">
-        <p>
-          Adding a multiple of one row to another leaves the determinant unchanged, swapping two rows changes its sign,
-          and the determinant of a triangular matrix is the product of its diagonal. So the determinant is the product
-          of the pivots elimination finds, times −1 for each swap: about <Tex>{"\\frac{n^3}{3}"}</Tex> multiplications,
-          where expanding takes more than <Tex>{"n!"}</Tex>. And <Tex>{"\\det(AB) = \\det A \\det B"}</Tex>, as doing
-          one map after another multiplies the area by one factor and then the other.
-        </p>
-      </Principle>
-      <TryIt id="det-try-cost">
-        <p>
-          Run it. Both methods agree on every determinant, but expanding takes more than <Tex>{"n!"}</Tex>{" "}
-          multiplications, while the pivots take about <Tex>{"\\frac{n^3}{3}"}</Tex>: at 20 by 20 the first would
-          outlast the universe and the second takes a moment.
-        </p>
-      </TryIt>
+      <h2 className="text-h4">Singular matrices</h2>
       <Theorem name="A matrix that sends a vector to 0">
         <p>
           If <Tex>{"Ax = 0"}</Tex> for some vector <Tex>{"x \\ne 0"}</Tex>, then <Tex>{"A"}</Tex> has no inverse.
@@ -176,14 +200,29 @@ export default function Body() {
           <Tex>{"0"}</Tex> to the same place, and no matrix can send that place back to both.
         </p>
       </Proof>
+      <Theorem name="Invertible exactly when every column has a pivot">
+        <p>
+          A square matrix is invertible if and only if elimination, with exchanges allowed, finds a pivot in every
+          column.
+        </p>
+      </Theorem>
+      <Proof>
+        <p>
+          If every column has a pivot, Gauss–Jordan turns the left half into <Tex>{"I"}</Tex>, and by the theorem above
+          the right half is the inverse. If some column has no pivot, its unknown is free in <Tex>{"Ax = 0"}</Tex>: set
+          it to 1, the other free unknowns to 0, and back substitution gives a solution with that entry 1, so{" "}
+          <Tex>{"x \\ne 0"}</Tex>. By the last theorem, <Tex>{"A"}</Tex> has no inverse.
+        </p>
+      </Proof>
       <Principle name="Singular matrices">
         <p>
           A square matrix with no inverse is <em>singular</em>. For a square <Tex>{"A"}</Tex>, these all say the same
-          thing: <Tex>{"\\det A = 0"}</Tex>; elimination, swaps allowed, leaves a column without a pivot; the columns
-          lie in a line, a plane or some other flat space smaller than the whole; some <Tex>{"x \\ne 0"}</Tex> has{" "}
-          <Tex>{"Ax = 0"}</Tex>; and <Tex>{"A"}</Tex> has no inverse. For instance{" "}
-          <Tex>{"\\begin{pmatrix} 1 & 2 \\\\ 2 & 4 \\end{pmatrix}"}</Tex> has determinant 0, its second column is twice
-          its first, and it sends <Tex>{"(2, -1)"}</Tex> to <Tex>{"(0, 0)"}</Tex>.
+          thing: elimination leaves a column without a pivot; some <Tex>{"x \\ne 0"}</Tex> has <Tex>{"Ax = 0"}</Tex>;
+          some column is a combination of the others, so the columns lie in a line, a plane or some other flat space
+          smaller than the whole; and <Tex>{"A"}</Tex> has no inverse. For instance{" "}
+          <Tex>{"\\begin{pmatrix} 1 & 2 \\\\ 2 & 4 \\end{pmatrix}"}</Tex> has <Tex>{"ad - bc = 0"}</Tex>, its second
+          column is twice its first, it sends <Tex>{"(2, -1)"}</Tex> to <Tex>{"(0, 0)"}</Tex>, and elimination leaves
+          its second row all 0s.
         </p>
       </Principle>
       <Check>
@@ -192,32 +231,32 @@ export default function Body() {
         </p>
         <Answer>
           <p>
-            No. Every combination of the columns lies in that plane, so the matrix squashes all of space onto it: the
-            box its columns span has no volume, the determinant is 0, and points that differ only across the plane land
-            in the same place.
+            No. Every <Tex>{"Ax"}</Tex> is a combination of the columns, so it lies in that plane. A vector{" "}
+            <Tex>{"b"}</Tex> off the plane is then never <Tex>{"Ax"}</Tex>, yet an inverse would make{" "}
+            <Tex>{"x = A^{-1}b"}</Tex> a solution.
           </p>
         </Answer>
       </Check>
-      <Slot id="det-singular" />
+      <Slot id="inv-singular" />
 
       <h2 className="text-h4">Prove it</h2>
       <Slot id="inv-prove" />
 
       <Next>
         <NextLesson id="la-lu">
-          Elimination done once and kept: the multipliers it uses make a lower triangular matrix L, and A = LU, so each
-          new right-hand side is solved in about <Tex>{"n^2"}</Tex> steps. Then the transpose, which turns rows into
-          columns.
+          Elimination done once and kept: undo its steps in order and the multipliers make a lower triangular matrix{" "}
+          <Tex>{"L"}</Tex> with <Tex>{"A = LU"}</Tex>, so each new right-hand side is solved in about <Tex>{"n^2"}</Tex>{" "}
+          steps rather than <Tex>{"n^3"}</Tex>.
         </NextLesson>
         <p>
-          <strong className="font-medium">Eigenvalues.</strong> Linear algebra II asks for which numbers{" "}
-          <Tex>{"\\lambda"}</Tex> the matrix <Tex>{"A - \\lambda I"}</Tex> is singular, by setting its determinant to 0;
-          those numbers say how a matrix stretches space, and underlie principal component analysis.
+          <strong className="font-medium">Determinants.</strong> The number <Tex>{"ad - bc"}</Tex> that the 2 by 2
+          inverse divides by has a version for every size. It measures how the matrix scales areas and volumes, and it
+          is 0 exactly when the matrix is singular.
         </p>
         <p>
-          <strong className="font-medium">Change of variables.</strong> In multivariable calculus the determinant of a
-          matrix of derivatives says how a change of variables stretches areas and volumes, which is what lets
-          generative models turn simple noise into images.
+          <strong className="font-medium">Eigenvalues.</strong> Linear algebra II asks for which numbers{" "}
+          <Tex>{"\\lambda"}</Tex> the matrix <Tex>{"A - \\lambda I"}</Tex> is singular. Those numbers say how a matrix
+          stretches space, and they underlie principal component analysis.
         </p>
       </Next>
     </>
