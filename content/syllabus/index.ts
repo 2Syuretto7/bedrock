@@ -41,17 +41,5 @@ export function planFor(moduleId: string): ModulePlan | undefined {
   return SYLLABUS.find((p) => p.module === moduleId);
 }
 
-/**
- * Written lessons the syllabus drops, each merged into another lesson that
- * now teaches its concepts. Their ids are never used again.
- */
-export const RETIRED_LESSONS: Record<string, { into: string; why: string }> = {
-  "py-arguments": {
-    into: "py-def",
-    why: "Defaults and keywords were two small concepts that finish what Your own functions starts.",
-  },
-  "py-narrowing": {
-    into: "py-inspect",
-    why: "Halving and shrinking are two more ways of finding a bug, beside printing and asserting.",
-  },
-};
+// Written lessons the syllabus drops, and where their concepts went.
+export { RETIRED_LESSONS } from "@/content/retired";

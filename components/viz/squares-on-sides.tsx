@@ -103,8 +103,8 @@ export function SquaresOnSides() {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Slider label="Side a" value={a} min={1} max={8} onChange={setA} />
-        <Slider label="Side b" value={b} min={1} max={8} onChange={setB} />
+        <Slider code label="Side a" value={a} min={1} max={8} onChange={setA} />
+        <Slider code label="Side b" value={b} min={1} max={8} onChange={setB} />
       </div>
       <Choice label="Arrangement" options={ARRANGEMENTS} value={arrangement} onChange={setArrangement} />
       <div className="flex flex-wrap items-start gap-6">

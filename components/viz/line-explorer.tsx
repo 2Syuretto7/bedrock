@@ -32,10 +32,10 @@ export function LineExplorer() {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-4">
-        <Slider label="First point x" value={x1} min={-4} max={4} display={signed(x1)} onChange={setX1} />
-        <Slider label="First point y" value={y1} min={-4} max={4} display={signed(y1)} onChange={setY1} />
-        <Slider label="Second point x" value={x2} min={-4} max={4} display={signed(x2)} onChange={setX2} />
-        <Slider label="Second point y" value={y2} min={-4} max={4} display={signed(y2)} onChange={setY2} />
+        <Slider code label="First point x" value={x1} min={-4} max={4} display={signed(x1)} onChange={setX1} />
+        <Slider code label="First point y" value={y1} min={-4} max={4} display={signed(y1)} onChange={setY1} />
+        <Slider code label="Second point x" value={x2} min={-4} max={4} display={signed(x2)} onChange={setX2} />
+        <Slider code label="Second point y" value={y2} min={-4} max={4} display={signed(y2)} onChange={setY2} />
       </div>
       <div className="flex flex-wrap items-start gap-6">
         <Plane

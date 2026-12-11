@@ -15,6 +15,14 @@ export type ShellResult = { stdout: string; stderr: string; status: number | nul
 
 export const hasBash = spawnSync("bash", ["--version"]).status === 0;
 export const hasGit = spawnSync("git", ["--version"]).status === 0;
+const gitVersion = /git version (\d+)\.(\d+)/.exec(spawnSync("git", ["--version"]).stdout?.toString() ?? "");
+/**
+ * Git 2.48 or later, as CI runs: its first fetch from a remote records the
+ * branch the remote's HEAD is on as origin/HEAD, as a clone does, and the
+ * remotes visual shows what it does.
+ */
+export const hasCurrentGit =
+  gitVersion !== null && (Number(gitVersion[1]) > 2 || (Number(gitVersion[1]) === 2 && Number(gitVersion[2]) >= 48));
 
 /** The author and the clock Git is given, here and in the visuals that show commit ids. */
 export const GIT_AUTHOR = { name: "Arnav", email: "arnav@example.com" };

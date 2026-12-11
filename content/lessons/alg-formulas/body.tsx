@@ -1,22 +1,11 @@
-import {
-  Answer,
-  Check,
-  Definition,
-  Example,
-  Gap,
-  Interactive,
-  Next,
-  Principle,
-  Proof,
-  Theorem,
-} from "@/components/lesson/blocks";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
 import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { FlipLine } from "@/components/viz/lazy";
+import { FractionCancel } from "@/components/viz/lazy";
 
-/** Algebra, lesson 4: rearranging formulas, and solving linear inequalities. */
+/** Algebra, lesson 4: rearranging formulas, and algebraic fractions. */
 export default function Body() {
   return (
     <>
@@ -93,102 +82,120 @@ export default function Body() {
       </p>
       <Slot id="rf-use" />
 
-      <h2 className="text-h4">Inequalities</h2>
-      <Definition term="Inequality">
+      <h2 className="text-h4">Algebraic fractions</h2>
+      <Definition term="Algebraic fraction">
         <p>
-          An <em>inequality</em> compares two expressions with <Tex>{"<"}</Tex> (less than), <Tex>{">"}</Tex> (greater
-          than), <Tex>{"\\leq"}</Tex> (less than or equal to) or <Tex>{"\\geq"}</Tex> (greater than or equal to). Its
-          solutions are usually a whole stretch of the number line: <Tex>{"x < 6"}</Tex> is solved by 5, by 5.9, by{" "}
-          <Tex>{"-100"}</Tex> and by every other number below 6, but not by 6 itself.
+          An <em>algebraic fraction</em> is a fraction with letters in it, such as <Tex>{"\\frac{3}{x}"}</Tex> or{" "}
+          <Tex>{"\\frac{x + 2}{x^2 - 9}"}</Tex>. It is a division, so it has no value where its bottom is 0:{" "}
+          <Tex>{"\\frac{x + 2}{x^2 - 9}"}</Tex> has no value at <Tex>{"x = 3"}</Tex> or at <Tex>{"x = -3"}</Tex>.
         </p>
       </Definition>
       <p>
-        Solving one is almost the same as solving an equation. Adding or taking away the same number on both sides keeps
-        an inequality true, and so does multiplying or dividing both sides by the same positive number. Multiplying by a
-        negative number is different. <Tex>{"2 < 5"}</Tex> is true, but multiply both sides by <Tex>{"-1"}</Tex> and you
-        get <Tex>{"-2"}</Tex> and <Tex>{"-5"}</Tex>, and now <Tex>{"-2 > -5"}</Tex>. The order has turned round.
+        The letters stand for numbers, so every rule for fractions of numbers holds. The one that simplifies is the rule
+        for equivalent fractions: dividing the top and the bottom by the same number, not 0, leaves the value alone.
       </p>
-      <Theorem name="Multiplying by a negative number">
+      <Principle name="Cancel factors, never terms">
         <p>
-          If <Tex>{"a < b"}</Tex> and <Tex>{"k < 0"}</Tex>, then <Tex>{"ka > kb"}</Tex>.
-        </p>
-      </Theorem>
-      <Proof>
-        <p>
-          Since <Tex>{"a < b"}</Tex>, the difference <Tex>{"b - a"}</Tex> is positive. A negative number times a
-          positive one is negative, so <Tex>{"k(b - a) < 0"}</Tex>, that is <Tex>{"kb - ka < 0"}</Tex>. Adding{" "}
-          <Tex>{"ka"}</Tex> to both sides, which keeps the order, gives <Tex>{"kb < ka"}</Tex>, or{" "}
-          <Tex>{"ka > kb"}</Tex>. Dividing by a negative number is multiplying by its reciprocal, which is also
-          negative, so it turns the order round too.
-        </p>
-      </Proof>
-      <Principle name="Solving an inequality">
-        <p>
-          Use the moves for an equation. Each time you multiply or divide both sides by a negative number, turn the sign
-          round: <Tex>{"<"}</Tex> becomes <Tex>{">"}</Tex>, and <Tex>{"\\leq"}</Tex> becomes <Tex>{"\\geq"}</Tex>.
+          To simplify an algebraic fraction, factorise its top and its bottom, then divide both by a factor they share.
+          Only a factor can be cancelled: something that multiplies the whole of the top and the whole of the bottom.
         </p>
       </Principle>
-      <Interactive name="Turn it round">
-        <p className="text-body text-ink-secondary">
-          Choose two numbers and a move to make to both. Watch which moves keep the order and which turn it round.
-        </p>
-        <FlipLine />
-      </Interactive>
-      <Example name="Two inequalities">
-        <p>
-          <Tex>{"3x - 5 < 13"}</Tex>: add 5, <Tex>{"3x < 18"}</Tex>; divide by 3, <Tex>{"x < 6"}</Tex>. The largest
-          integer that works is 5.
-        </p>
-        <p>
-          <Tex>{"5 - 3x \\leq 11"}</Tex>: take 5, <Tex>{"-3x \\leq 6"}</Tex>; divide by <Tex>{"-3"}</Tex> and turn the
-          sign, <Tex>{"x \\geq -2"}</Tex>. Check with <Tex>{"x = 0"}</Tex>, which should work: <Tex>{"5 \\leq 11"}</Tex>
-          , true. And <Tex>{"x = -3"}</Tex>, which should not: <Tex>{"14 \\leq 11"}</Tex>, false.
-        </p>
-      </Example>
-      <Slot id="in-solve" />
-      <Check>
-        <p>
-          Solve <Tex>{"4 - 3x \\geq 10"}</Tex>.
-        </p>
-        <Answer>
-          <p>
-            <Tex>{"x \\leq -2"}</Tex>. Take 4 from both sides: <Tex>{"-3x \\geq 6"}</Tex>. Divide by <Tex>{"-3"}</Tex>,
-            turning the sign round: <Tex>{"x \\leq -2"}</Tex>. Check <Tex>{"x = -2"}</Tex>: <Tex>{"4 + 6 = 10"}</Tex>,
-            which is at least 10.
-          </p>
-        </Answer>
-      </Check>
-      <Slot id="in-flip" />
+      <TexBlock>{"\\frac{x^2 - 9}{2x + 6} = \\frac{(x - 3)(x + 3)}{2(x + 3)} = \\frac{x - 3}{2}."}</TexBlock>
       <p>
-        Two inequalities at once, such as <Tex>{"-3 < 2x + 1 \\leq 9"}</Tex>, are solved together by doing the same to
-        all three parts: take 1, <Tex>{"-4 < 2x \\leq 8"}</Tex>; divide by 2, <Tex>{"-2 < x \\leq 4"}</Tex>. The
-        integers in it are <Tex>{"-1, 0, 1, 2, 3"}</Tex> and 4: six of them, since <Tex>{"-2"}</Tex> is left out and 4
-        is let in.
+        The two fractions agree at every <Tex>{"x"}</Tex> except <Tex>{"x = -3"}</Tex>, where the first has no value and
+        the second is <Tex>{"-3"}</Tex>. Cancelling never changes a value the fraction has; it only gives a value where
+        the fraction had none. So the simplified form carries a condition with it: <Tex>{"x \\neq -3"}</Tex>.
       </p>
       <Gap>
         <p>
-          Never multiply both sides by something whose sign you do not know, such as <Tex>{"x"}</Tex> itself. If{" "}
-          <Tex>{"x"}</Tex> might be positive or negative, you do not know whether to turn the sign round, and the two
-          cases have to be taken separately.
+          In <Tex>{"\\frac{x + 6}{6}"}</Tex> the 6 on top is added to <Tex>{"x"}</Tex>: a term, not a factor. Crossing
+          out the two 6s gives <Tex>{"x + 1"}</Tex>, which is wrong. At <Tex>{"x = 6"}</Tex> the fraction is 2, not 7.
         </p>
       </Gap>
-      <Slot id="in-double" />
+      <Interactive name="Cancel or not">
+        <p className="text-body text-ink-secondary">
+          Choose a fraction and the simpler form written for it. The two are worked out exactly at every whole number
+          from −6 to 6, so you can see where they agree, where they differ, and where the fraction has no value.
+        </p>
+        <FractionCancel />
+      </Interactive>
+      <Slot id="af-simplify" />
       <p>
-        In Python, a <Code>for</Code> loop with an <Code>if</Code> can count the integers in a range that satisfy an
-        inequality, and <Code>break</Code> can stop at the first one. Solving it by algebra first tells you what the
-        loop should find.
+        Adding and subtracting work as they do for numbers: write both fractions over a common denominator, then add the
+        tops. The simplest common denominator multiplies together the different factors of the bottoms.
       </p>
-      <Slot id="in-python" />
+      <TexBlock>
+        {
+          "\\frac{2}{x} + \\frac{3}{x + 1} = \\frac{2(x + 1)}{x(x + 1)} + \\frac{3x}{x(x + 1)} = \\frac{5x + 2}{x(x + 1)}."
+        }
+      </TexBlock>
+      <p>
+        To multiply, multiply the tops and the bottoms, cancelling first where you can. To divide, multiply by the
+        reciprocal:{" "}
+        <Tex>{"\\frac{3}{x} \\div \\frac{6}{x^2} = \\frac{3}{x} \\times \\frac{x^2}{6} = \\frac{x}{2}"}</Tex>, for{" "}
+        <Tex>{"x \\neq 0"}</Tex>.
+      </p>
+      <Check>
+        <p>
+          Write <Tex>{"\\frac{4}{x - 2} - \\frac{1}{x}"}</Tex> as one fraction.
+        </p>
+        <Answer>
+          <p>
+            <Tex>{"\\frac{3x + 2}{x(x - 2)}"}</Tex>. Over the common denominator <Tex>{"x(x - 2)"}</Tex>, the tops are{" "}
+            <Tex>{"4x"}</Tex> and <Tex>{"x - 2"}</Tex>, and <Tex>{"4x - (x - 2) = 3x + 2"}</Tex>. The bracket matters:
+            the whole of the second top is taken away. Check at <Tex>{"x = 4"}</Tex>:{" "}
+            <Tex>{"2 - \\frac{1}{4} = \\frac{7}{4}"}</Tex>, and <Tex>{"\\frac{14}{8} = \\frac{7}{4}"}</Tex>.
+          </p>
+        </Answer>
+      </Check>
+      <Slot id="af-combine" />
+
+      <h2 className="text-h4">Equations with algebraic fractions</h2>
+      <Principle name="Clear the fractions, then check">
+        <p>
+          Multiply both sides by a common denominator to clear the fractions, then solve what is left. That
+          multiplication is only fair where the denominator is not 0, so check every answer against the values the
+          equation leaves out.
+        </p>
+      </Principle>
+      <Example name="One solution">
+        <p>
+          <Tex>{"\\frac{5}{x + 1} = \\frac{3}{x - 1}"}</Tex>, with <Tex>{"x \\neq -1"}</Tex> and{" "}
+          <Tex>{"x \\neq 1"}</Tex>. Multiply both sides by <Tex>{"(x + 1)(x - 1)"}</Tex>:{" "}
+          <Tex>{"5(x - 1) = 3(x + 1)"}</Tex>, so <Tex>{"5x - 5 = 3x + 3"}</Tex> and <Tex>{"x = 4"}</Tex>. Four is
+          allowed, and both sides are then 1.
+        </p>
+      </Example>
+      <Example name="No solution">
+        <p>
+          <Tex>{"\\frac{x}{x - 3} = \\frac{3}{x - 3} + 2"}</Tex>. Multiply both sides by <Tex>{"x - 3"}</Tex>:{" "}
+          <Tex>{"x = 3 + 2(x - 3) = 2x - 3"}</Tex>, so <Tex>{"x = 3"}</Tex>. But at <Tex>{"x = 3"}</Tex> both fractions
+          have no value, so 3 is not a solution, and the equation has none. Clearing the fractions let in an answer the
+          equation never had; the check sends it out again.
+        </p>
+      </Example>
+      <Slot id="af-solve" />
+      <p>
+        Rearranging and fractions meet in formulas such as the one for two resistors side by side,{" "}
+        <Tex>{"\\frac{1}{R} = \\frac{1}{a} + \\frac{1}{b}"}</Tex>. Add the right-hand side as one fraction,{" "}
+        <Tex>{"\\frac{b + a}{ab}"}</Tex>, then turn both sides upside down, which keeps two equal numbers equal when
+        neither is 0.
+      </p>
+      <Slot id="af-formula" />
 
       <Next>
-        <NextLesson id="alg-simultaneous">
-          Rearranging one equation to make a letter its subject is the first step of solving two equations together by
-          substitution.
+        <NextLesson id="alg-inequalities">
+          Inequalities are solved with the same moves as equations, with one change: multiplying or dividing by a
+          negative number turns the sign round. Their solutions are whole stretches of the number line.
         </NextLesson>
         <p>
-          <strong className="font-medium">Optimisation, later on.</strong> Inequalities describe limits, such as a
-          budget or a capacity. Much of optimisation, including how a model is trained within constraints, is finding
-          the best point that satisfies a set of inequalities.
+          <strong className="font-medium">Simultaneous equations, soon after.</strong> Making a letter the subject of
+          one equation is the first step of solving two equations together by substitution.
+        </p>
+        <p>
+          <strong className="font-medium">Rates of change, later on.</strong> The slope of a curve is first worked out
+          as an algebraic fraction, such as <Tex>{"\\frac{(x + h)^2 - x^2}{h}"}</Tex>, which simplifies to{" "}
+          <Tex>{"2x + h"}</Tex> by cancelling the factor <Tex>{"h"}</Tex>. Calculus begins there.
         </p>
       </Next>
     </>

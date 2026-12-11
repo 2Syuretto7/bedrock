@@ -2,6 +2,7 @@ import "server-only";
 import { mistakes } from "@/content/algebra";
 import { number, output, quick, short } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
+import { reading } from "./reading";
 import type { Rng } from "@/engine/review/random";
 import { listRepr, strRepr } from "@/lib/viz/python";
 
@@ -263,6 +264,151 @@ const templates: Generator[] = [
       });
     },
   }),
+  // The csv module.
+  quick({
+    id: "py.csv.fields",
+    concept: "py.csv",
+    slot: "cv-read",
+    seconds: 45,
+    make(rng) {
+      const name = rng.pick(NAMES);
+      const place = rng.pick([
+        "Flat 2, Park Street",
+        "Shop 4, MG Road",
+        "12, Lake View, Pune",
+        "Gate 3, Sector 5, Noida",
+        "Kochi, Kerala",
+        "Plot 7, Phase 2, Mohali",
+      ]);
+      const mark = rng.int(10, 99);
+      const first = rng.pick([true, false]);
+      const line = first ? `"${place}",${name},${mark}` : `${name},"${place}",${mark}`;
+      const commas = place.split(",").length - 1;
+      const right = `3 ${3 + commas}`;
+      const item = output(
+        lines([
+          "import csv",
+          "",
+          `line = '${line}'`,
+          "fields = next(csv.reader([line]))",
+          'print(len(fields), len(line.split(",")))',
+        ]),
+        right,
+        {
+          explanation: `csv.reader keeps the quoted ${first ? "first" : "second"} field, its ${commas === 1 ? "comma" : `${commas} commas`} and all, as one field, so it finds 3. split cuts at every comma, those inside the quotes too, so it finds ${3 + commas}.`,
+          hints: ["Which commas are inside the quotes?", "Does split know anything about quotes?"],
+        },
+      );
+      return {
+        ...item,
+        wrong: mistakes(right, [`${3 + commas} ${3 + commas}`, "3 3", `${3 + commas} 3`, `3 ${2 + commas}`]),
+      };
+    },
+  }),
+  quick({
+    id: "py.csv.column",
+    concept: "py.csv",
+    slot: "cv-dict",
+    seconds: 45,
+    make(rng) {
+      const cities = rng.shuffle(["Pune", "Delhi, NCR", "Chennai", "Navi Mumbai, MH", "Agra", "Kochi, Kerala"]);
+      const who = rng.shuffle(NAMES).slice(0, rng.int(2, 3));
+      const rows = who.map((n, i) => ({ name: n, city: cities[i], mark: rng.int(10, 99) }));
+      if (!rows.some((r) => r.city.includes(","))) rows[rng.int(0, rows.length - 1)].city = "Delhi, NCR";
+      const field = (s: string) => (s.includes(",") ? `"${s}"` : s);
+      const right = rows.map((r) => r.city).join("\n");
+      const item = output(
+        lines([
+          "import csv",
+          "",
+          `lines = [${["name,city,mark", ...rows.map((r) => `${r.name},${field(r.city)},${r.mark}`)].map((l) => `'${l}'`).join(", ")}]`,
+          "for row in csv.DictReader(lines):",
+          '    print(row["city"])',
+        ]),
+        right,
+        {
+          explanation: `DictReader takes the first line as the header, so it is never a record, and gives each other line as a dictionary from the header's names. row['city'] is each line's city, a quoted one with its comma and without its quotes.`,
+          hints: ["Is the header line one of the rows?", "What does the reader do with the quotes?"],
+        },
+      );
+      return {
+        ...item,
+        wrong: mistakes(right, [
+          ["city", ...rows.map((r) => r.city)].join("\n"),
+          rows.map((r) => field(r.city)).join("\n"),
+          rows.map((r) => r.city.split(",")[0]).join("\n"),
+          rows.map((r) => r.name).join("\n"),
+        ]),
+      };
+    },
+  }),
+  quick({
+    id: "py.csv.writerow",
+    concept: "py.csv",
+    slot: "cv-write",
+    seconds: 45,
+    make(rng) {
+      const item = rng.pick(["tea", "coffee", "lassi", "juice", "soup"]);
+      const extra = rng.pick(["milk, sugar", "salt, pepper", "ice, lemon", "hot, large"]);
+      const price = rng.int(10, 90);
+      const order = rng.shuffle([`"${item}"`, `"${extra}"`, String(price)]);
+      const value = (f: string) => (f.startsWith('"') ? f.slice(1, -1) : f);
+      const fields = order.map(value);
+      const quoted = (f: string) => (f.includes(",") ? `"${f}"` : f);
+      const right = fields.map(quoted).join(",");
+      const out = output(
+        lines([
+          "import csv",
+          "",
+          'with open("out.csv", "w", newline="") as f:',
+          `    csv.writer(f).writerow([${order.join(", ")}])`,
+          'with open("out.csv") as f:',
+          "    print(f.read().strip())",
+        ]),
+        right,
+        {
+          explanation: `writerow writes each field as str writes it, with commas between, and puts quotes round only the field that holds a comma, ${extra}, so that a reader gets it back as one field.`,
+          hints: ["Which field would be cut in two without quotes?", "Are the other fields quoted?"],
+        },
+      );
+      return {
+        ...out,
+        wrong: mistakes(right, [
+          fields.join(","),
+          fields.map((f) => `"${f}"`).join(","),
+          `[${order.map((f) => (f.startsWith('"') ? `'${value(f)}'` : f)).join(", ")}]`,
+        ]),
+      };
+    },
+  }),
+  short({
+    id: "py.csv.total",
+    concept: "py.csv",
+    slot: "cv-dict",
+    seconds: 75,
+    make(rng) {
+      const people = rng.shuffle(["Rao, A", "Rao, B", "Iyer, K", "Shah, P", ...NAMES.slice(0, 4)]).slice(0, 4);
+      const km = people.map(() => rng.int(1, 12));
+      const missing = rng.int(0, people.length - 1);
+      const field = (s: string) => (s.includes(",") ? `"${s}"` : s);
+      const rows = people.map((p, i) => (i === missing ? field(p) : `${field(p)},${km[i]}`));
+      const total = km.reduce((s, k, i) => (i === missing ? s : s + k), 0);
+      return number("What number does `total` hold after this runs?", total, {
+        code: lines([
+          "import csv",
+          "",
+          `lines = [${["name,km", ...rows].map((l) => `'${l}'`).join(", ")}]`,
+          "total = 0",
+          "for row in csv.DictReader(lines):",
+          '    if row["km"] is not None:',
+          '        total = total + int(row["km"])',
+        ]),
+        run: { value: "total" },
+        explanation: `The header names the fields, and a quoted name keeps its comma, so every full line has its km. ${people[missing]}'s line has no km, so it is None and passed over. The rest add up to ${total}.`,
+        hints: ["How many fields does a line with a quoted name have?", "Which line is short, and what is its km?"],
+      });
+    },
+  }),
 ];
 
-export const generators = generated(templates);
+export const generators = generated([...templates, ...reading]);

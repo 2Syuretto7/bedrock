@@ -43,7 +43,7 @@ export function GeometricTerms() {
         <Slider code label="First term a" value={a} min={1} max={10} onChange={setA} />
         <Slider code label="Number of terms n" value={n} min={1} max={10} onChange={setN} />
       </div>
-      <Choice label="Common ratio r" options={RATIOS} value={ratio} onChange={setRatio} />
+      <Choice code label="Common ratio r" options={RATIOS} value={ratio} onChange={setRatio} />
       <svg
         viewBox={`0 0 ${W} ${H}`}
         role="img"

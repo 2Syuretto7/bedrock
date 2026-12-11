@@ -56,14 +56,13 @@ export const FOUNDATIONS_PYTHON = [
   ),
   plan(
     "python-2",
-    "Five lessons: truth and comparison, floats, indexing, methods, and types with None are five distinct ideas about values, each three concepts deep, and no two of them share a lesson without crowding it.",
+    "Five lessons: truth and comparison, floats, indexing, methods, and types with None and truth are five distinct ideas about values, and no two of them share a lesson without crowding it. Short-circuiting joins the last, since what and and or give back rests on truthiness, making it the one lesson of four light ideas.",
     [
       lesson(
         "py-booleans",
         "True or false: comparisons and logic",
         ["py.comparisons", "Comparisons, and the bool type: True and False"],
         ["py.boolean-logic", "Combining conditions with and, or and not"],
-        ["py.short-circuit", "Short-circuiting: and and or stop early and give back one of their operands"],
       ),
       lesson(
         "py-floats",
@@ -92,9 +91,9 @@ export const FOUNDATIONS_PYTHON = [
         ["py.types", "Every value has a type: type and isinstance"],
         ["py.none", "None, the value that means nothing"],
         ["py.truthiness", "Truthiness: which values count as false"],
+        ["py.short-circuit", "Short-circuiting: and and or stop early and give back one of their operands"],
       ),
     ],
-    "True or false gains short-circuiting, the reason x or default and a and a.b work, with its own questions and generators.",
   ),
   plan(
     "python-3",
@@ -134,15 +133,13 @@ export const FOUNDATIONS_PYTHON = [
   ),
   plan(
     "python-4",
-    "Four lessons: defining and calling with every way to pass an argument is one lesson of four linked concepts, then return values, scope, and recursion with the call stack. Defaults and keywords were too thin for a lesson of their own.",
+    "Four lessons: defining and calling, then return values, then where names live with every way a call fills its parameters, and recursion with the call stack. Defaults and keywords were too thin for a lesson of their own, and they lean on return and local names, so they join the lesson on scope as its third and fourth ideas.",
     [
       lesson(
         "py-def",
         "Your own functions",
         ["py.def", "Defining a function with def, and calling it"],
         ["py.parameters", "Parameters and arguments: each call gives the parameters their values"],
-        ["py.default-args", "Default values for parameters"],
-        ["py.keyword-args", "Keyword arguments: naming the parameter in the call"],
       ),
       lesson(
         "py-return",
@@ -152,9 +149,11 @@ export const FOUNDATIONS_PYTHON = [
       ),
       lesson(
         "py-scope",
-        "Where names live",
+        "Where names live and how calls fill them",
         ["py.scope", "Local names belong to one call, and global names can be read inside a function"],
         ["py.composition", "Functions that call functions: a program built from small pieces"],
+        ["py.default-args", "Default values for parameters"],
+        ["py.keyword-args", "Keyword arguments: naming the parameter in the call"],
       ),
       lesson(
         "py-recursion",
@@ -163,7 +162,6 @@ export const FOUNDATIONS_PYTHON = [
         ["py.call-stack", "The call stack: each call waits for the one it made, and RecursionError"],
       ),
     ],
-    "Merge Defaults and keywords (py-arguments) into Your own functions, which then teaches all four ways in: def, parameters, defaults and keywords.",
   ),
   plan(
     "python-5",
@@ -237,7 +235,6 @@ export const FOUNDATIONS_PYTHON = [
         ["py.json-lines", "JSON lines: one record a line, appended as it goes and read back a line at a time"],
       ),
     ],
-    "Data from files gains the csv module as a third concept, with its own questions and generators.",
   ),
   plan(
     "python-7",
@@ -270,7 +267,6 @@ export const FOUNDATIONS_PYTHON = [
         ["py.shared-state", "Shared state: a default list kept between calls, aliases, a list changed mid-loop"],
       ),
     ],
-    "Merge Narrowing a bug down (py-narrowing) into Looking inside a program, renamed Finding a bug: one lesson on the four ways to locate a bug.",
   ),
   plan(
     "python-8",
@@ -349,6 +345,5 @@ export const FOUNDATIONS_PYTHON = [
         ["py.git-pull-requests", "Pull requests: a branch pushed, reviewed and merged, and keeping it up to date"],
       ),
     ],
-    "Add Remotes and pull requests after Branches and merging, with its own visual, questions and generators.",
   ),
 ];

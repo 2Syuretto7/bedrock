@@ -18,9 +18,9 @@ export function AreaModel() {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-3">
-        <Slider label="a, the height" value={a} min={1} max={8} onChange={setA} />
-        <Slider label="b, the first width" value={b} min={1} max={12} onChange={setB} />
-        <Slider label="c, the second width" value={c} min={1} max={12} onChange={setC} />
+        <Slider code label="a, the height" value={a} min={1} max={8} onChange={setA} />
+        <Slider code label="b, the first width" value={b} min={1} max={12} onChange={setB} />
+        <Slider code label="c, the second width" value={c} min={1} max={12} onChange={setC} />
       </div>
       <figure
         className="flex flex-col gap-1"

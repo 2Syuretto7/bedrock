@@ -212,23 +212,27 @@ test.describe("the curriculum", () => {
         axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
       ).toEqual([]);
 
-      // Every lesson has a visual of its own, and it answers the keyboard.
-      const visual = region.locator("[data-interactive]").first();
-      await expect(visual).toBeVisible();
-      const before = await visual.innerText();
-      const slider = visual.locator('input[type="range"]').first();
-      if (await slider.count()) {
-        const [value, max] = await slider.evaluate((input: HTMLInputElement) => [input.value, input.max]);
-        await slider.focus();
-        await page.keyboard.press(value === max ? "ArrowLeft" : "ArrowRight");
-      } else {
-        const button = visual.locator(
-          'button[aria-pressed="false"], button:not([aria-pressed]):not([aria-disabled="true"])',
-        );
-        await button.first().focus();
-        await page.keyboard.press("Enter");
+      // Every lesson has a visual of its own, and each it has answers the keyboard.
+      const visuals = region.locator("[data-interactive]");
+      expect(await visuals.count()).toBeGreaterThan(0);
+      for (const visual of await visuals.all()) {
+        await visual.scrollIntoViewIfNeeded();
+        await expect(visual).toBeVisible();
+        const before = await visual.innerText();
+        const slider = visual.locator('input[type="range"]').first();
+        if (await slider.count()) {
+          const [value, max] = await slider.evaluate((input: HTMLInputElement) => [input.value, input.max]);
+          await slider.focus();
+          await page.keyboard.press(value === max ? "ArrowLeft" : "ArrowRight");
+        } else {
+          const button = visual.locator(
+            'button[aria-pressed="false"], button:not([aria-pressed]):not([aria-disabled="true"])',
+          );
+          await button.first().focus();
+          await page.keyboard.press("Enter");
+        }
+        await expect.poll(() => visual.innerText()).not.toBe(before);
       }
-      await expect.poll(() => visual.innerText()).not.toBe(before);
       const after = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(after).toBeLessThanOrEqual(0);
     });

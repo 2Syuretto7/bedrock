@@ -90,6 +90,18 @@ export default function Body() {
           the inverse itself is wanted.
         </p>
       </Gap>
+      <Example name="A geometric series of matrices">
+        <p>
+          When the powers of a square matrix <Tex>{"A"}</Tex> shrink to the zero matrix, <Tex>{"I - A"}</Tex> is
+          invertible and <Tex>{"(I - A)^{-1} = I + A + A^2 + A^3 + \\dots"}</Tex>: the geometric series{" "}
+          <Tex>{"\\frac{1}{1 - r} = 1 + r + r^2 + \\dots"}</Tex> with a matrix for <Tex>{"r"}</Tex>. Multiplying the
+          partial sum <Tex>{"I + A + \\dots + A^N"}</Tex> by <Tex>{"I - A"}</Tex> leaves <Tex>{"I - A^{N+1}"}</Tex>,
+          which tends to <Tex>{"I"}</Tex>. For <Tex>{"A = \\begin{pmatrix} 0 & 2 \\\\ 0 & 0 \\end{pmatrix}"}</Tex>,{" "}
+          <Tex>{"A^2"}</Tex> is already zero, so{" "}
+          <Tex>{"(I - A)^{-1} = I + A = \\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix}"}</Tex>. Iterative methods for
+          large systems work in just this way, a few terms at a time.
+        </p>
+      </Example>
       <Slot id="inv-solve" />
 
       <h2 className="text-h4">Determinants</h2>

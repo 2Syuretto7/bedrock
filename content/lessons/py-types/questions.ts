@@ -215,7 +215,7 @@ False False`,
   }),
   written({
     id: "ty-or-default",
-    concept: "py.truthiness",
+    concept: "py.short-circuit",
     mode: "reasoning",
     seconds: 105,
     difficulty: 0.5,
@@ -237,6 +237,196 @@ print(count or 10)
     explanation:
       "or gives back its left side if that counts as true, and otherwise its right side. The empty name counts as false, so Anonymous is used. But 0 counts as false too, so count or 10 gives 10, even though 0 might be a perfectly good count.",
     hints: ["Is the empty string truthy?", "Is 0 truthy?"],
+  }),
+  written({
+    id: "ty-truthy-strip",
+    concept: "py.truthiness",
+    mode: "reasoning",
+    seconds: 120,
+    difficulty: 1,
+    slot: "ty-truthy",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `print(bool(" ".strip()), bool("0" * 0), bool(0.1 - 0.1))
+print(bool("0" * 3), bool(None is None), bool(None == 0))
+`,
+    },
+    key: {
+      kind: "output",
+      expected: `False False False
+True True False`,
+    },
+    explanation:
+      'Work out each value, then ask whether it is zero or empty. " ".strip() is the empty string, "0" * 0 is the empty string, and 0.1 - 0.1 is exactly 0.0, so all three are falsy. "0" * 3 is "000", text that is not empty. None is None is True, and None == 0 is False, since None equals only itself.',
+    hints: ["What value is inside each bool(...)?", "Is the text empty after the method or the repeat?"],
+  }),
+  written({
+    id: "ty-truthy-form",
+    concept: "py.truthiness",
+    mode: "fluency",
+    seconds: 50,
+    difficulty: 0,
+    slot: "ty-truthy",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `name = ""
+age = 0
+city = "Pune"
+print(bool(name) + bool(age) + bool(city))
+print(not name, not city)
+`,
+    },
+    key: {
+      kind: "output",
+      expected: `1
+True False`,
+    },
+    wrong: ["2\nTrue False", "1\nFalse True", "3\nTrue False"],
+    explanation:
+      "The empty name and the age of 0 are falsy, and Pune is truthy. True counts as 1 and False as 0, so the sum is 1. not gives True for the falsy name and False for the truthy city.",
+    hints: ["Which of the three values are zero or empty?", "True behaves as 1 and False as 0."],
+  }),
+  written({
+    id: "ty-truthy-find",
+    concept: "py.truthiness",
+    mode: "reasoning",
+    seconds: 120,
+    difficulty: 1,
+    slot: "ty-truthy",
+    prompt:
+      'How many of these six values count as false? `len("")`, `"abc".find("a")`, `"abc".find("z")`, `"Ada".lower() == "ada"`, `round(0.4)`, `"  ".strip()`',
+    question: { kind: "number" },
+    key: { kind: "number", value: 4 },
+    check:
+      'sum(1 for v in [len(""), "abc".find("a"), "abc".find("z"), "Ada".lower() == "ada", round(0.4), "  ".strip()] if not v)',
+    explanation:
+      'Work out each value first. len("") is 0, falsy. "abc".find("a") is 0, the position of a, and 0 is falsy even though a was found. "abc".find("z") is -1, which is not zero, so it is truthy even though z was not found. The comparison is True. round(0.4) is 0, falsy, and "  ".strip() is empty, falsy. That is four.',
+    hints: ["What does find give when the text starts with what it looks for?", "Is -1 zero?"],
+  }),
+  written({
+    id: "sc-not",
+    concept: "py.short-circuit",
+    mode: "fluency",
+    seconds: 60,
+    difficulty: 0.5,
+    slot: "sc-value",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `print(not "", not "hello")
+print(not 0 or "zero")
+print(not None and 7)
+`,
+    },
+    key: {
+      kind: "output",
+      expected: `True False
+True
+7`,
+    },
+    wrong: ["True False\nzero\n7", "True False\nTrue\nTrue", "False True\nTrue\n7"],
+    explanation:
+      'not always gives a bool, and it goes before and and or. not "" is True and not "hello" is False. (not 0) is True, which settles the or, so it is the answer. (not None) is True, which does not settle the and, so the and gives back its right-hand side, 7.',
+    hints: ["not gives a bool; and and or give back one of their values.", "not goes before and and or."],
+  }),
+  written({
+    id: "sc-none-guard",
+    concept: "py.short-circuit",
+    mode: "fluency",
+    seconds: 60,
+    difficulty: 0,
+    slot: "sc-guard",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `name = None
+print(name and name.upper())
+name = "ada"
+print(name and name.upper())
+print(name.upper() or "nobody")
+`,
+    },
+    key: {
+      kind: "output",
+      expected: `None
+ADA
+ADA`,
+    },
+    wrong: ["None\nADA\nnobody", "False\nADA\nADA", "None\nTrue\nADA"],
+    explanation:
+      'None is falsy, so the first and gives back None and never calls upper. Once name is "ada", which is truthy, and gives back name.upper(), ADA. ADA is truthy too, so the or gives it back and never looks at "nobody".',
+    hints: ["Is name truthy or falsy at each line?", "and and or give back one of their values, not always a bool."],
+  }),
+  written({
+    id: "sc-precedence",
+    concept: "py.short-circuit",
+    mode: "reasoning",
+    seconds: 120,
+    difficulty: 1,
+    slot: "sc-guard",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `print(0 or 5 and 7)
+print(3 or 0 and 1 / 0)
+print("" and "a" or "b")
+`,
+    },
+    key: {
+      kind: "output",
+      expected: `7
+3
+b`,
+    },
+    explanation:
+      'and goes before or. The first line is 0 or (5 and 7): 5 is truthy, so the and gives 7, and 0 or 7 gives 7. The second is 3 or (0 and 1 / 0): 3 is truthy, so the or is settled at once and the division is never worked out. The third is ("" and "a") or "b": the empty string settles the and, and "" or "b" gives b.',
+    hints: ["Put brackets round each and first.", "Does the left of each or settle it?"],
+  }),
+  written({
+    id: "sc-fix-first",
+    concept: "py.short-circuit",
+    mode: "reasoning",
+    difficulty: 0.5,
+    slot: "ty-fix-print",
+    prompt:
+      "This program stops with an IndexError on its second word. Fix the two lines that set `first` and `second`, without an `if`, so that each is the word's first letter in capitals, or a dash when the word is empty.",
+    question: {
+      kind: "code",
+      fileName: "first_letters.py",
+      starterCode: `# Each word's first letter in capitals, or a dash for an empty word.
+word = "pune"
+first = word[0].upper() or "-"
+print(f"First letter: {first}")
+word = ""
+second = word[0].upper() or "-"
+print(f"First letter: {second}")
+`,
+      tests: `def test_word():
+    expect_equal(word, "")
+
+
+def test_letters():
+    expect_equal((first, second), ("P", "-"))
+
+
+def test_lines():
+    expect_equal(output(), "First letter: P\\nFirst letter: -\\n")
+`,
+    },
+    solution: `# Each word's first letter in capitals, or a dash for an empty word.
+word = "pune"
+first = word and word[0].upper() or "-"
+print(f"First letter: {first}")
+word = ""
+second = word and word[0].upper() or "-"
+print(f"First letter: {second}")
+`,
+    hints: [
+      "Indexing empty text fails, so something must stop Python before word[0].",
+      "and stops at a falsy left-hand side, and or then supplies the dash.",
+    ],
   }),
   written({
     id: "ty-fix-print",
@@ -272,7 +462,7 @@ print(len(clean))
   }),
   written({
     id: "ty-write-default",
-    concept: "py.truthiness",
+    concept: "py.short-circuit",
     mode: "reasoning",
     difficulty: 0,
     slot: "ty-fix-print",

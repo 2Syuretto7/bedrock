@@ -14,9 +14,6 @@ const quadratic = (b: number, c: number): Term[] => [
 /** x − r as LaTeX, for a factor: x - 3, x + 2, or x for r = 0. */
 const factor = (r: number) => linear(1, "x", -r).replace(/([+-])/, " $1 ");
 
-/** x − r in a bracket, or x alone when r is 0, for a product of factors. */
-const bracket = (r: number) => (r === 0 ? "x" : `(${factor(r)})`);
-
 /** Two different whole-number roots, neither 0, and the quadratic with them. */
 function rootsOf(rng: Rng) {
   for (;;) {
@@ -139,128 +136,218 @@ const templates: Generator[] = [
     },
   }),
 
-  // The vertex.
+  // The quadratic formula.
   quick({
-    id: "fn.vertex.complete",
-    concept: "fn.vertex",
-    slot: "vx-complete",
-    seconds: 50,
+    id: "fn.quadratic-formula.exact",
+    concept: "fn.quadratic-formula",
+    slot: "qf-formula",
+    seconds: 60,
     make(rng) {
-      const p = nonZero(rng, -6, 6);
-      const c = rng.int(-9, 12);
-      const q = c - p * p;
-      const ask = rng.pick(["p", "q"] as const);
-      const answer = ask === "p" ? p : q;
-      const item = number(
-        `Write $${texSpaced(quadratic(2 * p, c))}$ in the form $(x + p)^2 + q$. What is $${ask}$?`,
-        answer,
-        {
+      for (;;) {
+        const a = rng.pick([2, 4, 5]);
+        const r = rng.int(-5, 5);
+        const u = nonZero(rng, -9, 9);
+        if (u % a === 0) continue;
+        // a(x − r)(x − u/a) = ax² − (ar + u)x + ru.
+        const b = -(a * r + u);
+        const c = r * u;
+        const d = b * b - 4 * a * c;
+        const roots = [r, u / a].sort((p, q) => p - q);
+        const ask = rng.pick(["larger", "smaller"] as const);
+        const answer = ask === "larger" ? roots[1] : roots[0];
+        const other = ask === "larger" ? roots[0] : roots[1];
+        const terms: Term[] = [
+          [a, "x^2"],
+          [b, "x"],
+          [c, ""],
+        ];
+        const item = number(`Use the quadratic formula. What is the ${ask} root of $${texSpaced(terms)}$?`, answer, {
           explanation: plain(
-            `Half of ${2 * p} is ${p}, and (${linear(1, "x", p).replace(/([+-])/, " $1 ")})² = ${texSpaced(quadratic(2 * p, p * p))}. That has ${p * p} where ${c} is wanted, so ${texSpaced(quadratic(2 * p, c))} = (${linear(1, "x", p).replace(/([+-])/, " $1 ")})²${q === 0 ? "" : ` ${q < 0 ? "−" : "+"} ${Math.abs(q)}`}: p = ${p} and q = ${q}.`,
+            `Here a = ${a}, b = ${b} and c = ${c}, so b² − 4ac = ${b * b} − ${put(4 * a * c)} = ${d}, which is ${Math.sqrt(d)}². So x = (${-b} ± ${Math.sqrt(d)}) ÷ ${2 * a}, which gives ${roots[0]} and ${roots[1]}. The ${ask} root is ${answer}.`,
           ),
-          hints: [`Halve ${plain(String(2 * p))} to find p.`, "Expand (x + p)² and compare the numbers."],
-          check: ask === "p" ? `${2 * p}/2` : `${c} - (${2 * p}/2)**2`,
-        },
-      );
-      return {
-        ...item,
-        wrong: mistakes(
-          String(answer),
-          ask === "p" ? [String(-p), String(2 * p), String(p * p)] : [String(c), String(c + p * p), String(-p * p)],
+          hints: ["Write down a, b and c, with their signs.", `Divide the whole top by 2a, which is ${2 * a}.`],
+          check: `((${-b}) ${ask === "larger" ? "+" : "-"} (${d})**0.5)/(${2 * a})`,
+        });
+        return {
+          ...item,
+          wrong: mistakes(String(answer), [String(other), String(answer * 2 * a), String(-answer)]),
+        };
+      }
+    },
+  }),
+  quick({
+    id: "fn.quadratic-formula.decimal",
+    concept: "fn.quadratic-formula",
+    slot: "qf-formula",
+    seconds: 60,
+    make(rng) {
+      for (;;) {
+        const b = rng.int(-7, 7);
+        const c = nonZero(rng, -9, 9);
+        const d = b * b - 4 * c;
+        if (d <= 0 || Number.isInteger(Math.sqrt(d))) continue;
+        const ask = rng.pick(["larger", "smaller"] as const);
+        const sign = ask === "larger" ? 1 : -1;
+        const round = (x: number) => Math.round(x * 100) / 100;
+        const answer = round((-b + sign * Math.sqrt(d)) / 2);
+        const other = round((-b - sign * Math.sqrt(d)) / 2);
+        const noHalf = round(-b + sign * Math.sqrt(d));
+        const flipped = round((b + sign * Math.sqrt(d)) / 2);
+        const item = number(
+          `What is the ${ask} root of $${texSpaced(quadratic(b, c))}$, to 2 decimal places?`,
+          answer,
+          {
+            explanation: plain(
+              `b² − 4ac = ${b * b} − ${put(4 * c)} = ${d}, so x = (${-b} ± √${d}) ÷ 2, about ${Math.min(answer, other)} and ${Math.max(answer, other)}. The ${ask} root is ${answer}.`,
+            ),
+            hints: [`Here a = 1, b = ${plain(String(b))} and c = ${plain(String(c))}.`, "Divide the whole top by 2."],
+            check: `round(((${-b}) ${sign > 0 ? "+" : "-"} (${d})**0.5)/2, 2)`,
+          },
+        );
+        return {
+          ...item,
+          key: { kind: "number", value: answer, tolerance: 0.005 },
+          wrong: mistakes(String(answer), [String(other), String(noHalf), String(flipped)]),
+        };
+      }
+    },
+  }),
+  short({
+    id: "fn.quadratic-formula.solve",
+    concept: "fn.quadratic-formula",
+    slot: "qf-formula",
+    seconds: 120,
+    make(rng) {
+      for (;;) {
+        const a = rng.pick([2, 3]);
+        const b = rng.int(-8, 8);
+        const c = nonZero(rng, -6, 6);
+        const d = b * b - 4 * a * c;
+        if (d <= 0 || Number.isInteger(Math.sqrt(d))) continue;
+        const ask = rng.pick(["larger", "smaller"] as const);
+        const sign = ask === "larger" ? 1 : -1;
+        const answer = Math.round(((-b + sign * Math.sqrt(d)) / (2 * a)) * 100) / 100;
+        const terms: Term[] = [
+          [a, "x^2"],
+          [b, "x"],
+          [c, ""],
+        ];
+        const item = number(
+          `Solve $${texSpaced(terms)} = 0$. What is the ${ask} solution, to 2 decimal places?`,
+          answer,
+          {
+            explanation: plain(
+              `Here a = ${a}, b = ${b} and c = ${c}, so b² − 4ac = ${b * b} − ${put(4 * a * c)} = ${d}, and x = (${-b} ± √${d}) ÷ ${2 * a}. The ${ask} solution is about ${answer}.`,
+            ),
+            hints: ["Write down a, b and c, with their signs.", `Divide the whole top by 2a, which is ${2 * a}.`],
+            check: `round(((${-b}) ${sign > 0 ? "+" : "-"} (${d})**0.5)/(${2 * a}), 2)`,
+          },
+        );
+        return { ...item, key: { kind: "number", value: answer, tolerance: 0.005 } };
+      }
+    },
+  }),
+
+  // The discriminant.
+  quick({
+    id: "fn.discriminant.value",
+    concept: "fn.discriminant",
+    slot: "dc-count",
+    seconds: 40,
+    make(rng) {
+      for (;;) {
+        const a = rng.pick([1, 2, 3, -1, -2]);
+        const b = nonZero(rng, -7, 7);
+        const c = nonZero(rng, -6, 6);
+        const d = b * b - 4 * a * c;
+        const terms: Term[] = [
+          [a, "x^2"],
+          [b, "x"],
+          [c, ""],
+        ];
+        const item = number(`What is the discriminant of $${texSpaced(terms)}$?`, d, {
+          explanation: plain(
+            `b² − 4ac with a = ${a}, b = ${b} and c = ${c} is ${b * b} − 4 × ${put(a)} × ${put(c)} = ${b * b} − ${put(4 * a * c)} = ${d}.`,
+          ),
+          hints: ["The discriminant is b² − 4ac.", "Keep every sign: b² is never negative."],
+          check: `(${b})**2 - 4*(${a})*(${c})`,
+        });
+        const wrong = mistakes(String(d), [
+          String(b * b + 4 * a * c),
+          String(-b * b - 4 * a * c),
+          String(b * b - 2 * a * c),
+        ]);
+        if (wrong.length < 3) continue;
+        return { ...item, wrong };
+      }
+    },
+  }),
+  quick({
+    id: "fn.discriminant.count",
+    concept: "fn.discriminant",
+    slot: "dc-count",
+    seconds: 45,
+    make(rng) {
+      for (;;) {
+        const want = rng.int(0, 2);
+        let b: number;
+        let c: number;
+        if (want === 1) {
+          const r = nonZero(rng, -6, 6);
+          b = -2 * r;
+          c = r * r;
+        } else {
+          b = rng.int(-8, 8);
+          c = nonZero(rng, -9, 12);
+        }
+        const d = b * b - 4 * c;
+        const count = d > 0 ? 2 : d === 0 ? 1 : 0;
+        if (count !== want) continue;
+        const item = number(`How many real roots has $${texSpaced(quadratic(b, c))}$?`, count, {
+          explanation: plain(
+            `The discriminant is ${b * b} − ${put(4 * c)} = ${d}, ${
+              count === 2
+                ? "above 0, so there are two different roots"
+                : count === 1
+                  ? "exactly 0, so there is one root, repeated"
+                  : "below 0, so there are no roots"
+            }.`,
+          ),
+          hints: ["Work out b² − 4ac.", "Is it above 0, equal to 0, or below 0?"],
+          check: `(lambda d: 2 if d > 0 else 1 if d == 0 else 0)((${b})**2 - 4*(${c}))`,
+        });
+        const others = [0, 1, 2].filter((n) => n !== count).map(String);
+        const wrong = mistakes(String(count), [...others, String(d)]);
+        if (wrong.length < 3) continue;
+        return { ...item, wrong };
+      }
+    },
+  }),
+  short({
+    id: "fn.discriminant.touch",
+    concept: "fn.discriminant",
+    slot: "dc-parameter",
+    seconds: 75,
+    make(rng) {
+      const m = rng.int(1, 12);
+      if (rng.int(0, 1) === 0) {
+        // x² + kx + m²: one root when k² = 4m².
+        return number(`For which positive number $k$ does $x^2 + kx + ${m * m}$ have exactly one root?`, 2 * m, {
+          explanation: plain(
+            `One root means the discriminant is 0: k² − ${4 * m * m} = 0, so k² = ${4 * m * m} and k = ${2 * m}. Then x² + ${2 * m}x + ${m * m} = (x + ${m})².`,
+          ),
+          hints: ["Exactly one root means b² − 4ac = 0.", "Keep the positive answer."],
+          check: `(4*${m * m})**0.5`,
+        });
+      }
+      const b = rng.pick([-1, 1]) * 2 * m;
+      return number(`$x^2 ${b < 0 ? "-" : "+"} ${Math.abs(b)}x + c$ has exactly one root. What is $c$?`, m * m, {
+        explanation: plain(
+          `The discriminant must be 0: ${b * b} − 4c = 0, so c = ${b * b} ÷ 4 = ${m * m}, and the quadratic is (x ${b < 0 ? "−" : "+"} ${m})².`,
         ),
-      };
-    },
-  }),
-  quick({
-    id: "fn.vertex.read",
-    concept: "fn.vertex",
-    slot: "vx-vertex",
-    seconds: 35,
-    make(rng) {
-      const h = nonZero(rng, -8, 8);
-      const k = nonZero(rng, -9, 9);
-      const ask = rng.pick(["value", "where"] as const);
-      const shape = `(${factor(h)})^2 ${k < 0 ? "-" : "+"} ${Math.abs(k)}`;
-      const answer = ask === "value" ? k : h;
-      const item = number(
-        ask === "value"
-          ? `What is the least value of $${shape}$?`
-          : `At which value of $x$ does $y = ${shape}$ take its least value?`,
-        answer,
-        {
-          explanation: plain(
-            `The square is never below 0, and is 0 when ${factor(h)} = 0, at x = ${h}. So the least value is ${k}, at x = ${h}: the vertex is (${h}, ${k}).`,
-          ),
-          hints: ["What is the smallest a square can be?", "When is the squared bracket 0?"],
-          check: ask === "value" ? `min((x - (${h}))**2 + (${k}) for x in range(-50, 50))` : `${h}`,
-        },
-      );
-      return {
-        ...item,
-        wrong: mistakes(String(answer), [
-          String(-answer),
-          String(ask === "value" ? h : k),
-          String(-(ask === "value" ? h : k)),
-        ]),
-      };
-    },
-  }),
-  short({
-    id: "fn.vertex.least",
-    concept: "fn.vertex",
-    slot: "vx-vertex",
-    seconds: 75,
-    make(rng) {
-      const p = nonZero(rng, -6, 6);
-      const c = rng.int(-10, 20);
-      const name = rng.pick(["f", "g", "h"]);
-      const least = c - p * p;
-      return number(
-        `What is the smallest number in the range of $${name}(x) = ${texSpaced(quadratic(2 * p, c))}$?`,
-        least,
-        {
-          explanation: plain(
-            `Complete the square: ${texSpaced(quadratic(2 * p, c))} = (${linear(1, "x", p).replace(/([+-])/, " $1 ")})²${least === 0 ? "" : ` ${least < 0 ? "−" : "+"} ${Math.abs(least)}`}. The square is never negative and is 0 at x = ${-p}, so the smallest output is ${least}.`,
-          ),
-          hints: ["Complete the square.", "What is the least the squared bracket can be?"],
-          check: `min(x*x + (${2 * p})*x + (${c}) for x in range(-50, 50))`,
-        },
-      );
-    },
-  }),
-  short({
-    id: "fn.vertex.from-roots",
-    concept: "fn.vertex",
-    slot: "vx-symmetry",
-    seconds: 75,
-    make(rng) {
-      const r = rng.int(-8, 6);
-      const s = r + 2 * rng.int(1, 6);
-      const m = (r + s) / 2;
-      const least = (m - r) * (m - s);
-      const ask = rng.pick(["x", "value"] as const);
-      return number(
-        `A parabola $y = x^2 + bx + c$ crosses the x-axis at $x = ${r}$ and $x = ${s}$. ${
-          ask === "x" ? "At what x is its vertex?" : "What is the least value of $y$?"
-        }`,
-        ask === "x" ? m : least,
-        {
-          explanation: plain(
-            `The vertex is halfway between the roots, at x = (${r} + ${put(s)}) ÷ 2 = ${m}.${
-              ask === "x"
-                ? ""
-                : ` The rule is y = ${bracket(r)}${bracket(s)}, so its least value is (${m} − ${put(r)})(${m} − ${put(s)}) = ${least}.`
-            }`,
-          ),
-          hints: [
-            "Where is the vertex, compared with the roots?",
-            ask === "x"
-              ? "Halfway between two numbers is their mean."
-              : "Write the rule from its roots, then put in the vertex's x.",
-          ],
-          check: ask === "x" ? `(${r} + ${s})/2` : `min((x - (${r}))*(x - (${s})) for x in range(-50, 50))`,
-        },
-      );
+        hints: ["Set b² − 4ac equal to 0.", `Here b² = ${b * b}.`],
+        check: `(${b})**2/4`,
+      });
     },
   }),
 ];

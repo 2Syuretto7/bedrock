@@ -40,7 +40,7 @@ export function RightTriangle() {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Slider label="Angle θ" value={angle} min={5} max={85} onChange={setAngle} display={`${angle}°`} />
+        <Slider code label="Angle θ" value={angle} min={5} max={85} onChange={setAngle} display={`${angle}°`} />
         <Slider label="Hypotenuse" value={hyp} min={2} max={11} onChange={setHyp} />
       </div>
       <div className="flex flex-wrap items-start gap-6">
@@ -82,9 +82,15 @@ export function RightTriangle() {
         <Readout className="flex min-w-0 flex-col gap-2">
           <Reading label="Opposite">{two(opp)}</Reading>
           <Reading label="Adjacent">{two(adj)}</Reading>
-          <Reading label="sin θ = opp ÷ hyp">{four(Math.sin(t))}</Reading>
-          <Reading label="cos θ = adj ÷ hyp">{four(Math.cos(t))}</Reading>
-          <Reading label="tan θ = opp ÷ adj">{four(Math.tan(t))}</Reading>
+          <Reading code label="sin θ = opp ÷ hyp">
+            {four(Math.sin(t))}
+          </Reading>
+          <Reading code label="cos θ = adj ÷ hyp">
+            {four(Math.cos(t))}
+          </Reading>
+          <Reading code label="tan θ = opp ÷ adj">
+            {four(Math.tan(t))}
+          </Reading>
         </Readout>
       </div>
       <p aria-live="polite" className="text-small text-ink-secondary">

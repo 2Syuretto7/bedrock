@@ -23,6 +23,7 @@ export const lesson = defineLesson({
     "num.absolute-value",
     "ex.exponential-functions",
     "alg.inequalities",
+    "alg.absolute-inequalities",
     "seq.sum-rules",
     "ex.roots",
     "fn.roots",

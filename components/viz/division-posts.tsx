@@ -26,8 +26,8 @@ export function DivisionPosts() {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Slider label="a, the number" value={a} min={-30} max={30} onChange={setA} />
-        <Slider label="b, the gap between posts" value={b} min={1} max={10} onChange={setB} />
+        <Slider code label="a, the number" value={a} min={-30} max={30} onChange={setA} />
+        <Slider code label="b, the gap between posts" value={b} min={1} max={10} onChange={setB} />
       </div>
       <div
         role="img"

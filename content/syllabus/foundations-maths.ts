@@ -139,7 +139,6 @@ export const FOUNDATIONS_MATHS = [
         ["alg.elimination", "Solving a pair by elimination, and pairs with no solution or many"],
       ),
     ],
-    "Formulas and inequalities splits: Formulas gains algebraic fractions, and a new lesson, Inequalities, teaches interval notation and inequalities with absolute values.",
   ),
   plan(
     "maths-4",
@@ -185,7 +184,6 @@ export const FOUNDATIONS_MATHS = [
         ["fn.reflection", "Reflections and stretches: −f(x), f(−x) and af(x)"],
       ),
     ],
-    "Straight lines gain perpendicular gradients; Quadratic graphs splits into Quadratic equations (factorising, the formula, the discriminant) and Quadratic graphs and polynomials (the vertex, polynomials, the factor theorem).",
   ),
   plan(
     "maths-5",
@@ -223,7 +221,6 @@ export const FOUNDATIONS_MATHS = [
         ["ex.natural-log", "The number e and the natural logarithm: continuous growth, eˣ and ln x"],
       ),
     ],
-    "Logarithms gains logarithmic scales, since loss curves and scaling laws are read on log axes.",
   ),
   plan(
     "maths-6",
