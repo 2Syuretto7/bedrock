@@ -180,18 +180,10 @@ export default function Body() {
       <Slot id="gr-prove" />
 
       <Next>
-        <NextLesson id="calc-limits">
-          Single-variable calculus starts here: limits, which say exactly what a function&rsquo;s values close in on.
+        <NextLesson id="ds-dynamic-programming">
+          When no greedy choice is safe, as with coins of 1, 3 and 4, dynamic programming tries every choice but works
+          out each smaller problem only once, keeping the answers in a table.
         </NextLesson>
-        <p>
-          <strong className="font-medium">Dynamic programming.</strong> When no greedy choice is safe, as with coins of
-          1, 3 and 4, dynamic programming tries every choice but works out each smaller problem only once, keeping the
-          answers in a table.
-        </p>
-        <p>
-          <strong className="font-medium">The mini-capstone.</strong> Data structures and algorithms ends in six
-          programs that use the whole module: searching, sorting, a scheduler, a maze, a search tree and a network.
-        </p>
         <p>
           <strong className="font-medium">Compression.</strong> Huffman coding builds the shortest code for a text by
           joining the two rarest symbols again and again, a greedy algorithm with a heap, proved by an exchange

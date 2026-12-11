@@ -168,7 +168,7 @@ export const SOFTWARE = [
         "ds-dynamic-programming",
         "Dynamic programming",
         ["ds.dp", "Overlapping subproblems: memoising a recursion, then filling a table"],
-        ["ds.dp-sequences", "Dynamic programming on sequences: coin change and the longest increasing run"],
+        ["ds.dp-sequences", "Dynamic programming on sequences: coin change and the longest increasing subsequence"],
       ),
       lesson(
         "ds-dp-tables",

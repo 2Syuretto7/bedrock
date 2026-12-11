@@ -37,6 +37,7 @@ export const CaseTable = dynamic(() => import("./case-table").then((m) => m.Case
 export const ChainGraph = dynamic(() => import("./chain-graph").then((m) => m.ChainGraph));
 export const ChoiceGrid = dynamic(() => import("./choice-grid").then((m) => m.ChoiceGrid));
 export const ClosingIn = dynamic(() => import("./closing-in").then((m) => m.ClosingIn));
+export const CoinTable = dynamic(() => import("./coin-table").then((m) => m.CoinTable));
 export const CompoundGrowth = dynamic(() => import("./compound-growth").then((m) => m.CompoundGrowth));
 export const CompoundToE = dynamic(() => import("./compound-to-e").then((m) => m.CompoundToE));
 export const ComprehensionBuilder = dynamic(() =>

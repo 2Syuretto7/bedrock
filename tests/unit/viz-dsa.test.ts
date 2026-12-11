@@ -5,6 +5,7 @@ import { bstHeight, bstNodes, bstProgram, INSERT_ORDER_NAMES, INSERT_ORDERS } fr
 import { BUCKET_COUNTS, GROWTHS, hashProgram, hashState, KEY_SET_NAMES, KEY_SETS } from "@/lib/viz/hashing";
 import { fromHead, LIST_OPERATIONS, listFrames, listProgram } from "@/lib/viz/linked";
 import { dominant, RECURRENCES, recurrenceProgram, treeLevels, treeTotal } from "@/lib/viz/recurrences";
+import { COIN_SETS, coinsFor, fillFrames, greedyCount, tablePrinted, tableProgram } from "@/lib/viz/coin-table";
 import { pickFrames, pickProgram, RULES } from "@/lib/viz/intervals";
 import { ALGORITHMS, EDGES, weightedFrames, weightedPrinted, weightedProgram } from "@/lib/viz/weighted";
 import { hasPython, runPython } from "./support/python";
@@ -366,5 +367,32 @@ describe.runIf(hasPython)("the meetings visual", () => {
   it("keeps four meetings by earliest finish, the most that fit, and fewer by the other rules", () => {
     const kept = (r: (typeof RULES)[number]) => pickFrames(r).at(-1)!.chosen.length;
     expect(RULES.map(kept)).toEqual([2, 3, 4]);
+  });
+});
+
+describe.runIf(hasPython)("the coin table visual", () => {
+  it("fills the table Python fills, for every set of coins", () => {
+    const results = runPython(COIN_SETS.map((s) => ({ code: tableProgram(s).join("\n") + "\n" })));
+    COIN_SETS.forEach((s, i) => expect(results[i].printed, s).toBe(tablePrinted(s)));
+  });
+
+  it("reads each amount back into coins that make it, and shows where greedy change loses", () => {
+    for (const s of COIN_SETS) {
+      const best = fillFrames(s).at(-1)!.best;
+      best.forEach((b, a) => {
+        const coins = coinsFor(s, a);
+        if (b === null) expect(coins, `${s} ${a}`).toBeNull();
+        else {
+          expect(coins!.length, `${s} ${a}`).toBe(b);
+          expect(
+            coins!.reduce((t, c) => t + c, 0),
+            `${s} ${a}`,
+          ).toBe(a);
+        }
+      });
+    }
+    expect([greedyCount("1, 3 and 4", 6), fillFrames("1, 3 and 4")[6].best[6]]).toEqual([3, 2]);
+    expect([greedyCount("1, 5, 6 and 9", 11), fillFrames("1, 5, 6 and 9")[11].best[11]]).toEqual([3, 2]);
+    expect([greedyCount("2 and 5", 6), fillFrames("2 and 5")[6].best[6]]).toEqual([null, 3]);
   });
 });
