@@ -292,6 +292,10 @@ more raises a cap there and says why.
   Review due or Mastered. A key at the end says what each word means. Each idea has its own page
   (`/map/<idea>`): its memory, its lesson's state, its five stages, what it builds on, what it opens
   the way to, and its connections, each in Axiom's words with its note.
+- Each module's eyebrow on the Map says how its lessons stand ("3 lessons · 2 complete · 1 mastered"),
+  and the home page's footer says the same of every lesson on the path, in lessons alone ("61 lessons ·
+  5 complete · 1 mastered"). Both count with `lessonTally` in `lib/map.ts`: complete takes in the
+  mastered lessons, since a mastered lesson is complete and more.
 - Every lesson has an interactive visual in `components/viz/`, introduced in a sentence just before
   the questions on its idea. A lesson's body imports it from `components/viz/lazy.tsx`, which loads
   each visual on its own, so a lesson's page downloads its own visual and no other lesson's. Visuals share the controls in `components/viz/controls.tsx`, work from

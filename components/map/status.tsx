@@ -1,26 +1,26 @@
 import type { ComponentType } from "react";
 import { ArrowRightIcon, BookIcon, CheckIcon, ClockIcon, LockIcon } from "@/components/ui/icons";
-import { STATUS_LABEL, STATUS_SHORT, type ConceptStatus } from "@/lib/map";
+import { STATUS_LABEL, STATUS_SHORT, type MapStatus } from "@/lib/map-status";
 
 /** Each status has an icon and a word as well as a colour, never colour alone. As in Axiom. */
-const STATUS_LOOK: Record<ConceptStatus, { icon: ComponentType<{ size?: number; className?: string }>; text: string }> =
-  {
-    mastered: { icon: CheckIcon, text: "text-success" },
-    practised: { icon: CheckIcon, text: "text-ink" },
-    review: { icon: ClockIcon, text: "text-warning" },
-    learnt: { icon: BookIcon, text: "text-ink" },
-    started: { icon: BookIcon, text: "text-link" },
-    next: { icon: ArrowRightIcon, text: "text-ink" },
-    locked: { icon: LockIcon, text: "text-ink-faint" },
-  };
+const STATUS_LOOK: Record<MapStatus, { icon: ComponentType<{ size?: number; className?: string }>; text: string }> = {
+  mastered: { icon: CheckIcon, text: "text-success" },
+  complete: { icon: CheckIcon, text: "text-ink" },
+  practised: { icon: CheckIcon, text: "text-ink" },
+  review: { icon: ClockIcon, text: "text-warning" },
+  learnt: { icon: BookIcon, text: "text-ink" },
+  started: { icon: BookIcon, text: "text-link" },
+  next: { icon: ArrowRightIcon, text: "text-ink" },
+  locked: { icon: LockIcon, text: "text-ink-faint" },
+};
 
-/** Where the learner stands with an idea, in mono capitals: the Map's rows and an idea's own page. */
+/** Where the learner stands with a lesson or an idea, in mono capitals: the Map's rows, a lesson's ideas and an idea's own page. */
 export function StatusLabel({
   status,
   short,
   className = "",
 }: {
-  status: ConceptStatus;
+  status: MapStatus;
   short?: boolean;
   className?: string;
 }) {

@@ -8,6 +8,7 @@ import type { ProofLine } from "@/engine/assess/logic/fitch";
 import type { RubricFeedback } from "@/engine/assess/rubric";
 import type { BankQuestion, Mode } from "@/engine/learn/items";
 import type { LessonMastery } from "@/engine/learn/ladder";
+import type { ConceptStatus } from "@/lib/map-status";
 
 /** A worked solution, once it is the learner's. */
 export type SolutionView =
@@ -96,6 +97,9 @@ export type SummaryView = {
   concepts: { id: string; title: string; stage: "mastered" | "practised" | "learning"; justNow: boolean }[];
 };
 
+/** Each idea the lesson teaches and where the learner stands with it, as its row in the lesson says. */
+export type LessonIdea = { id: string; status: ConceptStatus };
+
 export type LessonPractice =
   /** A lesson without practice open to the learner. */
   | { kind: "closed" }
@@ -111,12 +115,14 @@ export type LessonPractice =
       count: number;
       /** Five spaced review questions will open them, or none before anything is learnt. */
       reviews: number;
+      ideas: LessonIdea[];
     }
   | {
       kind: "set";
       setId: string;
       /** Incomplete, complete once every question in it is right, mastered while every idea it teaches is. */
       state: LessonMastery;
+      ideas: LessonIdea[];
       /** The lesson's own set, whose answers complete the lesson, rather than practice after it. */
       own: boolean;
       closed: boolean;

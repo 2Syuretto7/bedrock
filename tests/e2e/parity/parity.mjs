@@ -272,7 +272,8 @@ export const ELEMENTS = [
     bedrock: "main section [data-part=status-tag] >> nth=0",
     props: [...TYPE, ...INK, ...FRAME, "borderTopColor", ...FILL, "columnGap"],
   },
-  // The Map: a page header, totals in badges, then each batch (a module in Bedrock) and its rows.
+  // The Map: a page header, totals in badges, then each batch (a module in Bedrock) and its rows,
+  // Axiom's ideas and Bedrock's lessons, as Arnav set, laid out alike.
   {
     id: "map eyebrow",
     page: "map",
@@ -320,14 +321,14 @@ export const ELEMENTS = [
     id: "map list",
     page: "map",
     axiom: "[data-testid=concept-list] >> nth=0",
-    bedrock: "[data-testid=concept-list] >> nth=0",
+    bedrock: "[data-testid=lesson-list] >> nth=0",
     props: [...RULE_ABOVE, "maxWidth"],
   },
   {
     id: "map row",
     page: "map",
     axiom: "[data-testid=concept-list] a >> nth=0",
-    bedrock: "[data-testid=concept-list] a >> nth=0",
+    bedrock: "[data-testid=lesson-list] a >> nth=0",
     // The height follows the title, which wraps on a phone; the least height is the rule.
     props: ["minHeight", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "columnGap", ...LEFT],
   },
@@ -335,35 +336,35 @@ export const ELEMENTS = [
     id: "map row rule",
     page: "map",
     axiom: "[data-testid=concept-list] li >> nth=0",
-    bedrock: "[data-testid=concept-list] li >> nth=0",
+    bedrock: "[data-testid=lesson-list] li >> nth=0",
     props: RULE_BELOW,
   },
   {
     id: "map row number",
     page: "map",
     axiom: "[data-testid=concept-list] a > span >> nth=0",
-    bedrock: "[data-testid=concept-list] a > span >> nth=0",
+    bedrock: "[data-testid=lesson-list] a > span >> nth=0",
     props: [...TYPE, ...INK, "width"],
   },
   {
     id: "map row title",
     page: "map",
     axiom: "[data-testid=concept-list] a > span >> nth=1",
-    bedrock: "[data-testid=concept-list] a > span >> nth=1",
+    bedrock: "[data-testid=lesson-list] a > span >> nth=1",
     props: [...TYPE, ...INK],
   },
   {
     id: "map row subject",
     page: "map",
     axiom: "[data-testid=concept-list] a > span >> nth=2",
-    bedrock: "[data-testid=concept-list] a > span >> nth=2",
+    bedrock: "[data-testid=lesson-list] a > span >> nth=2",
     props: [...TYPE, ...INK, "display", "width"],
   },
   {
     id: "status label",
     page: "map",
     axiom: "[data-testid=concept-list] a > span >> nth=3",
-    bedrock: "[data-testid=concept-list] [data-part=status-label] >> nth=0",
+    bedrock: "[data-testid=lesson-list] [data-part=status-label] >> nth=0",
     props: [...TYPE, ...INK, "columnGap", "width"],
   },
   // An idea's own page.

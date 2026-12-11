@@ -254,16 +254,23 @@ test("revisiting the finished lesson: Practise again is the learner's own, and L
   await expect(page).toHaveURL(new RegExp(`/lessons/${next}$`));
 });
 
-test("the Map shows the first lesson's ideas practised where every answer was right first time, and none mastered yet", async ({
+test("the first lesson's ideas show practised where every answer was right first time, and the Map has the lesson complete, none mastered yet", async ({
   page,
 }) => {
-  await page.goto("/map");
-  const map = page.getByTestId("map");
+  // Inside the lesson: each of its ideas and how it stands.
+  await page.goto(`/lessons/${first.id}`);
+  const ideas = page.getByTestId("lesson-ideas");
   const wrong = new Set([corrected.concept, shown.concept, leftWrong.concept]);
   for (const idea of first.teaches) {
-    await expect(map.locator(`[data-concept="${idea.id}"]`)).toContainText(wrong.has(idea.id) ? "Learnt" : "Practised");
+    await expect(ideas.locator(`[data-concept="${idea.id}"]`)).toContainText(
+      wrong.has(idea.id) ? "Learnt" : "Practised",
+    );
   }
-  // Mastery comes over time, never on the day: nothing is mastered yet, and one lesson is complete.
+  // The Map: lessons alone. Mastery comes over time, never on the day: nothing is mastered yet, and one lesson is complete.
+  await page.goto("/map");
+  const map = page.getByTestId("map");
+  await expect(map.locator(`[data-lesson="${first.id}"]`)).toContainText("Complete");
+  await expect(map.locator("[data-concept]")).toHaveCount(0);
   await expect(map.getByTestId("map-totals")).toContainText(/^0 of \d+ mastered/);
   await expect(map.getByTestId("module-lessons").first()).toHaveText(/^\d+ lessons? · 1 complete$/);
 
@@ -281,5 +288,5 @@ test("the Map shows the first lesson's ideas practised where every answer was ri
 
   // Home counts the same.
   await page.goto("/");
-  await expect(page.getByRole("contentinfo")).toHaveText(/^\d+ concepts · 0 mastered · 1 lesson complete$/i);
+  await expect(page.getByRole("contentinfo")).toHaveText(/^\d+ lessons · 1 complete · 0 mastered$/i);
 });

@@ -4,8 +4,9 @@ import { pathModules, SEQUENCE } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
 
 /**
- * The curriculum as the learner meets it: the Map lists every idea module by
- * module, as Axiom's does, and every written lesson renders whole, in order,
+ * The curriculum as the learner meets it: the Map lists every lesson module
+ * by module, laid out as Axiom's, a lesson lists its ideas, and every written
+ * lesson renders whole, in order,
  * with its maths typeset, its practice in place, a Try it whose answer opens
  * from the keyboard and Where this goes at the end, at every size, with no
  * accessibility violations. What a new learner meets is in
@@ -23,23 +24,29 @@ test.describe("the curriculum", () => {
     await expect(page.getByTestId("workbench")).toHaveCount(0);
   });
 
-  test("the Map lists every idea on the path in the order Learn teaches it, module by module, as Axiom's does", async ({
+  test("the Map lists every lesson on the path in the order Learn teaches it, module by module, and no ideas", async ({
     page,
   }) => {
     await page.goto("/map");
     await expect(page.getByRole("main").getByText("Your progress", { exact: true })).toBeVisible();
     const map = page.getByTestId("map");
-    await expect(map.getByTestId("map-totals")).toContainText(/\d+ of \d+ mastered/);
+    await expect(map.getByTestId("map-totals")).toContainText(new RegExp(`^\\d+ of ${SEQUENCE.length} mastered`));
     await expect(map.getByTestId("map-totals")).toContainText(/\d+ modules?/);
-    // Every idea of every lesson on the path, in the path's order.
-    await expect(map.locator("[data-concept]")).toHaveCount(SEQUENCE.flatMap((id) => LESSONS[id].teaches).length);
-    expect(await map.locator("[data-concept]").evaluateAll((links) => links.map((a) => a.dataset.concept))).toEqual(
-      SEQUENCE.flatMap((id) => LESSONS[id].teaches.map((concept) => concept.id)),
+    // Every lesson on the path, in the path's order, each opening the lesson; no ideas, as Arnav set.
+    await expect(map.locator("[data-lesson]")).toHaveCount(SEQUENCE.length);
+    expect(await map.locator("[data-lesson]").evaluateAll((links) => links.map((a) => a.dataset.lesson))).toEqual(
+      SEQUENCE,
     );
-    for (const concept of LESSONS[SEQUENCE[0]].teaches) {
-      await expect(map.locator(`[data-concept="${concept.id}"]`)).toHaveAttribute("href", `/map/${concept.id}`);
+    for (const id of SEQUENCE.slice(0, 3)) {
+      await expect(map.locator(`[data-lesson="${id}"]`)).toHaveAttribute("href", `/lessons/${id}`);
+      await expect(map.locator(`[data-lesson="${id}"]`)).toContainText(LESSONS[id].title);
     }
-    // Only the path's modules with written lessons, in its order, each with its count of ideas and what it covers.
+    await expect(map.locator("[data-concept]")).toHaveCount(0);
+    // Each module's eyebrow counts its lessons, never its ideas.
+    for (const eyebrow of await map.getByTestId("module-lessons").allTextContents()) {
+      expect(eyebrow).toMatch(/^\d+ lessons?( · \d+ complete)?( · \d+ mastered)?$/);
+    }
+    // Only the path's modules with written lessons, in its order, each with what it covers.
     const written = pathModules().filter((entry) => entry.lessons.some((id) => Object.hasOwn(LESSONS, id)));
     await expect(map.locator("section[data-module]")).toHaveCount(written.length);
     expect(
@@ -53,6 +60,28 @@ test.describe("the curriculum", () => {
     await expect(map).not.toContainText("Still to come");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test("a lesson lists its ideas under its title, each with where it stands, opening its own page", async ({
+    page,
+  }) => {
+    const last = LESSONS[SEQUENCE.at(-1)!];
+    await page.goto(`/lessons/${last.id}`);
+    const ideas = page.getByTestId("lesson-ideas");
+    await expect(ideas.getByRole("heading", { level: 2 })).toHaveText("Ideas in this lesson");
+    expect(await ideas.locator("[data-concept]").evaluateAll((rows) => rows.map((a) => a.dataset.concept))).toEqual(
+      last.teaches.map((idea) => idea.id),
+    );
+    for (const idea of last.teaches) {
+      const row = ideas.locator(`[data-concept="${idea.id}"]`);
+      await expect(row).toContainText(idea.title);
+      await expect(row.locator("[data-part=status-label]")).toHaveText(
+        /^(Locked|Next|Started|Learnt|Practised|Review due|Mastered)$/,
+      );
+    }
+    await ideas.locator(`[data-concept="${last.teaches[0].id}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`/map/${last.teaches[0].id.replace(/\./g, "\\.")}$`));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(last.teaches[0].title);
   });
 
   test("the old Graph address opens the Map", async ({ page }) => {
