@@ -265,6 +265,8 @@ import { questions as calcGradientDescentQuestions } from "./lessons/calc-gradie
 import { generators as calcGradientDescentGenerators } from "./lessons/calc-gradient-descent/generators";
 import { questions as dsGraphSearchQuestions } from "./lessons/ds-graph-search/questions";
 import { generators as dsGraphSearchGenerators } from "./lessons/ds-graph-search/generators";
+import { questions as dsWeightedGraphsQuestions } from "./lessons/ds-weighted-graphs/questions";
+import { generators as dsWeightedGraphsGenerators } from "./lessons/ds-weighted-graphs/generators";
 import { questions as calcIntegralsQuestions } from "./lessons/calc-integrals/questions";
 import { generators as calcIntegralsGenerators } from "./lessons/calc-integrals/generators";
 import { questions as calcFtcQuestions } from "./lessons/calc-ftc/questions";
@@ -425,6 +427,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "calc-taylor": [...calcTaylorQuestions, ...calcTaylorGenerators],
   "calc-gradient-descent": [...calcGradientDescentQuestions, ...calcGradientDescentGenerators],
   "ds-graph-search": [...dsGraphSearchQuestions, ...dsGraphSearchGenerators],
+  "ds-weighted-graphs": [...dsWeightedGraphsQuestions, ...dsWeightedGraphsGenerators],
   "calc-integrals": [...calcIntegralsQuestions, ...calcIntegralsGenerators],
   "calc-ftc": [...calcFtcQuestions, ...calcFtcGenerators],
   "calc-techniques": [...calcTechniquesQuestions, ...calcTechniquesGenerators],

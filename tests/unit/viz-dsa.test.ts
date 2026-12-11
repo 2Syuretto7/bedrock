@@ -5,6 +5,7 @@ import { bstHeight, bstNodes, bstProgram, INSERT_ORDER_NAMES, INSERT_ORDERS } fr
 import { BUCKET_COUNTS, GROWTHS, hashProgram, hashState, KEY_SET_NAMES, KEY_SETS } from "@/lib/viz/hashing";
 import { fromHead, LIST_OPERATIONS, listFrames, listProgram } from "@/lib/viz/linked";
 import { dominant, RECURRENCES, recurrenceProgram, treeLevels, treeTotal } from "@/lib/viz/recurrences";
+import { ALGORITHMS, EDGES, weightedFrames, weightedPrinted, weightedProgram } from "@/lib/viz/weighted";
 import { hasPython, runPython } from "./support/python";
 
 /**
@@ -12,7 +13,8 @@ import { hasPython, runPython } from "./support/python";
  * an array that grows as it is appended to, every partition quicksort
  * makes, a recurrence's tree of calls, level by level, a linked list
  * being reversed or added to, keys falling into a hash table's buckets,
- * and a binary search tree built a key at a time.
+ * a binary search tree built a key at a time, and three greedy algorithms
+ * on a weighted graph.
  */
 
 describe.runIf(hasPython)("the appends visual", () => {
@@ -298,5 +300,54 @@ describe.runIf(hasPython)("the search-tree visual", () => {
   it("makes a path of sorted keys and a short tree of the middle first", () => {
     expect(bstHeight(bstNodes(INSERT_ORDERS.Sorted, 9))).toBe(8);
     expect(bstHeight(bstNodes(INSERT_ORDERS["Middle first"], 9))).toBe(3);
+  });
+});
+
+describe.runIf(hasPython)("the weighted-graph visual", () => {
+  it("ends where the Python program for each algorithm ends", () => {
+    const results = runPython(ALGORITHMS.map((a) => ({ code: weightedProgram(a).join("\n") + "\n" })));
+    ALGORITHMS.forEach((a, i) => expect(results[i].printed, a).toBe(weightedPrinted(a)));
+  });
+
+  it("finds the distances that relaxing every edge again and again finds, and a lightest spanning tree", () => {
+    const [check] = runPython([
+      {
+        code: `edges = ${JSON.stringify(EDGES.map(([a, b, w]) => [a, b, w]))}
+dist = {v: float("inf") for v in "ABCDEF"}
+dist["A"] = 0
+for _ in range(6):
+    for a, b, w in edges:
+        dist[b] = min(dist[b], dist[a] + w)
+        dist[a] = min(dist[a], dist[b] + w)
+from itertools import combinations
+def spans(tree):
+    leader = {v: v for v in "ABCDEF"}
+    def find(v):
+        while leader[v] != v:
+            v = leader[v]
+        return v
+    for a, b, w in tree:
+        if find(a) == find(b):
+            return False
+        leader[find(a)] = find(b)
+    return True
+lightest = min(sum(w for a, b, w in t) for t in combinations(edges, 5) if spans(t))
+`,
+        value: "[[dist[v] for v in 'ABCDEF'], lightest]",
+      },
+    ]);
+    const dijkstra = weightedFrames("Dijkstra from A");
+    const last = dijkstra[dijkstra.length - 1];
+    expect(check.value).toEqual({
+      ok: true,
+      json: [["A", "B", "C", "D", "E", "F"].map((v) => last.best[v as "A"]), 13],
+    });
+    for (const a of ["Prim from A", "Kruskal"] as const) {
+      const frames = weightedFrames(a);
+      expect(
+        frames[frames.length - 1].tree.reduce((t, e) => t + e[2], 0),
+        a,
+      ).toBe(13);
+    }
   });
 });

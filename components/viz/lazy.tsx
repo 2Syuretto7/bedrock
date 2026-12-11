@@ -167,4 +167,5 @@ export const UnitCircle = dynamic(() => import("./unit-circle").then((m) => m.Un
 export const ValidityTable = dynamic(() => import("./validity-table").then((m) => m.ValidityTable));
 export const VectorSum = dynamic(() => import("./vector-sum").then((m) => m.VectorSum));
 export const VennCompare = dynamic(() => import("./venn-compare").then((m) => m.VennCompare));
+export const WeightedSteps = dynamic(() => import("./weighted-steps").then((m) => m.WeightedSteps));
 export const WordCounter = dynamic(() => import("./word-counter").then((m) => m.WordCounter));

@@ -268,6 +268,7 @@ SOFTWARE[1].lessons = [
   "ds-heaps",
   "ds-trees",
   "ds-graph-search",
+  "ds-weighted-graphs",
 ];
 SOFTWARE[1].summary =
   "Running time and big O, binary search with its loop invariant, sorting from insertion sort to merge sort and its recurrence, stacks, queues and heaps, and breadth-first and depth-first search of a graph.";

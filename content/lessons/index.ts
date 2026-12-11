@@ -133,6 +133,7 @@ import { lesson as calcApproximation } from "./calc-approximation/lesson";
 import { lesson as calcTaylor } from "./calc-taylor/lesson";
 import { lesson as calcGradientDescent } from "./calc-gradient-descent/lesson";
 import { lesson as dsGraphSearch } from "./ds-graph-search/lesson";
+import { lesson as dsWeightedGraphs } from "./ds-weighted-graphs/lesson";
 import { lesson as calcIntegrals } from "./calc-integrals/lesson";
 import { lesson as calcFtc } from "./calc-ftc/lesson";
 import { lesson as calcTechniques } from "./calc-techniques/lesson";
@@ -277,6 +278,7 @@ const ALL: LessonSpec[] = [
   calcTaylor,
   calcGradientDescent,
   dsGraphSearch,
+  dsWeightedGraphs,
   calcIntegrals,
   calcFtc,
   calcTechniques,
