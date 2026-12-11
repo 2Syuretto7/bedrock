@@ -43,9 +43,9 @@ export const DecoratorTrace = dynamic(() => import("./decorator-trace").then((m)
 export const DefaultList = dynamic(() => import("./default-list").then((m) => m.DefaultList));
 export const DescentSteps = dynamic(() => import("./descent-steps").then((m) => m.DescentSteps));
 export const DeterminantArea = dynamic(() => import("./determinant-area").then((m) => m.DeterminantArea));
+export const DiagonalArgument = dynamic(() => import("./diagonal-argument").then((m) => m.DiagonalArgument));
 export const DiceGiven = dynamic(() => import("./dice-grid").then((m) => m.DiceGiven));
 export const DiceUnion = dynamic(() => import("./dice-grid").then((m) => m.DiceUnion));
-export const DiagonalArgument = dynamic(() => import("./diagonal-argument").then((m) => m.DiagonalArgument));
 export const DiscriminantExplorer = dynamic(() =>
   import("./discriminant-explorer").then((m) => m.DiscriminantExplorer),
 );
@@ -113,6 +113,7 @@ export const PointerMemory = dynamic(() => import("./pointer-memory").then((m) =
 export const PolygonFan = dynamic(() => import("./polygon-fan").then((m) => m.PolygonFan));
 export const PolynomialRoots = dynamic(() => import("./polynomial-roots").then((m) => m.PolynomialRoots));
 export const PowerLadder = dynamic(() => import("./power-ladder").then((m) => m.PowerLadder));
+export const PowersMod = dynamic(() => import("./powers-mod").then((m) => m.PowersMod));
 export const PrimeSieve = dynamic(() => import("./prime-sieve").then((m) => m.PrimeSieve));
 export const PrintProbe = dynamic(() => import("./print-probe").then((m) => m.PrintProbe));
 export const ProcessTable = dynamic(() => import("./process-table").then((m) => m.ProcessTable));
@@ -123,6 +124,7 @@ export const PytestReport = dynamic(() => import("./pytest-report").then((m) => 
 export const QuantifierGrid = dynamic(() => import("./quantifier-grid").then((m) => m.QuantifierGrid));
 export const RangeExplorer = dynamic(() => import("./range-explorer").then((m) => m.RangeExplorer));
 export const RatioSplitter = dynamic(() => import("./ratio-splitter").then((m) => m.RatioSplitter));
+export const RecurrenceRoots = dynamic(() => import("./recurrence-roots").then((m) => m.RecurrenceRoots));
 export const RelationGrid = dynamic(() => import("./relation-grid").then((m) => m.RelationGrid));
 export const RemoteSync = dynamic(() => import("./remote-sync").then((m) => m.RemoteSync));
 export const ReturnTracer = dynamic(() => import("./return-tracer").then((m) => m.ReturnTracer));

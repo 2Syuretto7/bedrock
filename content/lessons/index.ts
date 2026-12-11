@@ -106,6 +106,8 @@ import { lesson as dmRelations } from "./dm-relations/lesson";
 import { lesson as dmCardinality } from "./dm-cardinality/lesson";
 import { lesson as pyClosures } from "./py-closures/lesson";
 import { lesson as dmInduction } from "./dm-induction/lesson";
+import { lesson as dmRecurrences } from "./dm-recurrences/lesson";
+import { lesson as dmBezout } from "./dm-bezout/lesson";
 import { lesson as pyClasses } from "./py-classes/lesson";
 import { lesson as dmCongruences } from "./dm-congruences/lesson";
 import { lesson as pyGenerators } from "./py-generators/lesson";
@@ -242,6 +244,8 @@ const ALL: LessonSpec[] = [
   dmCardinality,
   pyClosures,
   dmInduction,
+  dmRecurrences,
+  dmBezout,
   pyClasses,
   dmCongruences,
   pyGenerators,

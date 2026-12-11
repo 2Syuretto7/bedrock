@@ -190,6 +190,8 @@ MATHEMATICS[0].lessons = [
   "dm-relations",
   "dm-cardinality",
   "dm-induction",
+  "dm-recurrences",
+  "dm-bezout",
   "dm-congruences",
   "dm-graphs",
 ];

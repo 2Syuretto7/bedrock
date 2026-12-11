@@ -105,6 +105,8 @@ import DmRelations from "./dm-relations/body";
 import DmCardinality from "./dm-cardinality/body";
 import PyClosures from "./py-closures/body";
 import DmInduction from "./dm-induction/body";
+import DmRecurrences from "./dm-recurrences/body";
+import DmBezout from "./dm-bezout/body";
 import PyClasses from "./py-classes/body";
 import DmCongruences from "./dm-congruences/body";
 import PyGenerators from "./py-generators/body";
@@ -242,6 +244,8 @@ export const BODIES: Record<string, ComponentType> = {
   "dm-cardinality": DmCardinality,
   "py-closures": PyClosures,
   "dm-induction": DmInduction,
+  "dm-recurrences": DmRecurrences,
+  "dm-bezout": DmBezout,
   "py-classes": PyClasses,
   "dm-congruences": DmCongruences,
   "py-generators": PyGenerators,

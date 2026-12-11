@@ -211,6 +211,10 @@ import { questions as pyClosuresQuestions } from "./lessons/py-closures/question
 import { generators as pyClosuresGenerators } from "./lessons/py-closures/generators";
 import { questions as dmInductionQuestions } from "./lessons/dm-induction/questions";
 import { generators as dmInductionGenerators } from "./lessons/dm-induction/generators";
+import { questions as dmRecurrencesQuestions } from "./lessons/dm-recurrences/questions";
+import { generators as dmRecurrencesGenerators } from "./lessons/dm-recurrences/generators";
+import { questions as dmBezoutQuestions } from "./lessons/dm-bezout/questions";
+import { generators as dmBezoutGenerators } from "./lessons/dm-bezout/generators";
 import { questions as pyClassesQuestions } from "./lessons/py-classes/questions";
 import { generators as pyClassesGenerators } from "./lessons/py-classes/generators";
 import { questions as dmCongruencesQuestions } from "./lessons/dm-congruences/questions";
@@ -382,6 +386,8 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "dm-cardinality": [...dmCardinalityQuestions, ...dmCardinalityGenerators],
   "py-closures": [...pyClosuresQuestions, ...pyClosuresGenerators],
   "dm-induction": [...dmInductionQuestions, ...dmInductionGenerators],
+  "dm-recurrences": [...dmRecurrencesQuestions, ...dmRecurrencesGenerators],
+  "dm-bezout": [...dmBezoutQuestions, ...dmBezoutGenerators],
   "py-classes": [...pyClassesQuestions, ...pyClassesGenerators],
   "dm-congruences": [...dmCongruencesQuestions, ...dmCongruencesGenerators],
   "py-generators": [...pyGeneratorsQuestions, ...pyGeneratorsGenerators],

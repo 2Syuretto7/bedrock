@@ -226,6 +226,23 @@ export const questions = [
     check:
       "(lambda w: sum(1 for n in range(1, 31) if not w[n]))((lambda w: [w.append(any(n >= m and not w[n - m] for m in (1, 3, 4))) or w for n in range(31)][-1])([]))",
   }),
+  written({
+    id: "si-zeckendorf",
+    concept: "dm.strong-induction",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 75,
+    slot: "si-strong",
+    prompt:
+      "Every $n \\ge 1$ is a sum of different Fibonacci numbers from $1, 2, 3, 5, 8, 13, \\dots$, by strong induction: take the largest one at most $n$, then write what is left the same way. How many Fibonacci numbers does this use for 100?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 3 },
+    explanation:
+      "The largest Fibonacci number at most 100 is 89, leaving 11; the largest at most 11 is 8, leaving 3, which is itself a Fibonacci number. So 100 = 89 + 8 + 3, three of them. What is left each time is smaller, which is why strong induction, not ordinary induction, carries the proof.",
+    hints: ["List the Fibonacci numbers up to 100.", "Take away the largest you can, and repeat."],
+    check:
+      "(lambda f: f(f, 100))(lambda f, n: 0 if n == 0 else 1 + f(f, n - max(x for x in [1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144] if x <= n)))",
+  }),
 
   // Recursive definitions.
   written({

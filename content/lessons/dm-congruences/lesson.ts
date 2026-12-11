@@ -2,23 +2,26 @@ import { defineLesson } from "@/content/types";
 
 export const lesson = defineLesson({
   id: "dm-congruences",
-  title: "Bézout and congruences",
-  dek: "Euclid's algorithm run backwards writes the greatest common divisor of two numbers as a combination of them, and that one fact settles which numbers can be divided by in arithmetic with remainders. Congruences make that arithmetic exact: when it may be reduced at every step, when a number has an inverse, and how to solve ax ≡ b.",
+  title: "Congruences",
+  dek: "Arithmetic with remainders made exact. Congruence modulo n is an equivalence relation that respects adding and multiplying, so a calculation may be reduced at every step; a number can be divided by exactly when it is coprime to n; and Fermat's little theorem, with repeated squaring, makes huge powers modulo a prime quick to find.",
   minutes: 55,
   teaches: [
+    { id: "dm.congruences", title: "a ≡ b (mod n): an equivalence relation that respects + and ×" },
     {
-      id: "dm.bezout",
-      title:
-        "Bézout's identity: the extended Euclidean algorithm, the greatest common divisor as the smallest positive combination ax + by, coprime exactly when 1 is a combination, and Euclid's lemma",
+      id: "dm.modular-inverses",
+      title: "Inverses mod n exactly when gcd(a, n) = 1, and solving ax ≡ b (mod n)",
     },
-    {
-      id: "dm.congruences",
-      title:
-        "Congruences: a ≡ b (mod n) as an equivalence relation, adding and multiplying congruences, inverses modulo n exactly when gcd(a, n) = 1, and solving ax ≡ b (mod n)",
-    },
+    { id: "dm.fermat", title: "Fermat's little theorem, and fast powers mod n by repeated squaring" },
   ],
-  requires: ["num.gcd", "num.modular", "dm.relations", "dm.strong-induction"],
-  revisits: ["dm.functions", "dm.induction", "num.prime-factorisation", "num.division-algorithm", "py.builtins"],
+  requires: ["num.modular", "dm.equivalence-classes", "dm.bezout", "dm.euclid-lemma"],
+  revisits: [
+    "dm.relations",
+    "dm.injective-surjective",
+    "dm.induction",
+    "num.division-algorithm",
+    "num.binary",
+    "py.builtins",
+  ],
   links: [
     {
       type: "formalises",
@@ -28,15 +31,21 @@ export const lesson = defineLesson({
     },
     {
       type: "applies",
-      from: "dm.strong-induction",
-      to: "dm.bezout",
-      note: "Euclid's algorithm calls itself on a smaller pair, so a strong induction on the smaller number proves that every greatest common divisor it finds is a combination of the two numbers.",
+      from: "dm.bezout",
+      to: "dm.modular-inverses",
+      note: "An inverse of a modulo n is the x of a combination ax + ny = 1, so the extended algorithm that finds Bézout's coefficients also finds inverses.",
     },
     {
       type: "applies",
-      from: "dm.bezout",
-      to: "dm.congruences",
-      note: "An inverse of a modulo n is the x of a combination ax + ny = 1, so the extended algorithm that finds Bézout's coefficients also finds inverses.",
+      from: "dm.modular-inverses",
+      to: "dm.fermat",
+      note: "Multiplying by a coprime a permutes the non-zero remainders modulo p, and multiplying them all together proves Fermat's little theorem.",
+    },
+    {
+      type: "applies",
+      from: "num.binary",
+      to: "dm.fermat",
+      note: "Repeated squaring reads the exponent in binary: one squaring for each digit, and one more multiplication for each 1.",
     },
   ],
 });

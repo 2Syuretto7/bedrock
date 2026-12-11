@@ -132,7 +132,9 @@ export default function Body() {
           that calls itself once on <Tex>{"n - 1"}</Tex> makes about <Tex>{"n"}</Tex> calls; one that calls itself twice
           on <Tex>{"n - 1"}</Tex> makes a tree of calls that doubles at every level, <Tex>{"2^{n+1} - 1"}</Tex> in all.
           The same two calls on <Tex>{"n / 2"}</Tex> make only about <Tex>{"2n"}</Tex>, because the tree has only{" "}
-          <Tex>{"\\log_2 n"}</Tex> levels.
+          <Tex>{"\\log_2 n"}</Tex> levels. Each count is a recurrence, solved by unrolling it; the plain recursive
+          Fibonacci function, which calls itself on <Tex>{"n - 1"}</Tex> and <Tex>{"n - 2"}</Tex>, makes a number of
+          calls that follows a linear recurrence and grows like <Tex>{"\\varphi^n"}</Tex>, about <Tex>{"1.618^n"}</Tex>.
         </p>
       </Example>
       <Slot id="cx-write" />

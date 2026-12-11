@@ -130,12 +130,6 @@ export function allArrows(size: number): string[][] {
 /** The values of n the induction visual shows. */
 export const INDUCTION_TOP = 12;
 
-const isPrime = (n: number) => {
-  if (n < 2) return false;
-  for (let d = 2; d * d <= n; d++) if (n % d === 0) return false;
-  return true;
-};
-
 /**
  * Claims about n, each with a test for one n, the same test as Python
  * writes it, and the algebra of its inductive step in words.
@@ -269,6 +263,58 @@ export function graphReport(edges: readonly Edge[], n = GRAPH_SIZE): GraphReport
   return { degrees, edges: edges.length, components, cycle, tree: components.length === 1 && !cycle };
 }
 
+/**
+ * Whether the edges can be drawn in one stroke, each edge once: a circuit,
+ * ending where it starts, when every degree is even; a path between the two
+ * odd vertices when there are exactly two; and neither otherwise, or when
+ * the edges lie in more than one component. Vertices with no edges do not
+ * matter.
+ */
+export type EulerReport = { odd: number[]; kind: "circuit" | "path" | "none"; reason: "odd" | "split" | null };
+
+export function eulerReport(edges: readonly Edge[], n = GRAPH_SIZE): EulerReport {
+  const { degrees, components } = graphReport(edges, n);
+  const odd = degrees.flatMap((d, v) => (d % 2 === 1 ? [v] : []));
+  const used = components.filter((c) => c.some((v) => degrees[v] > 0));
+  if (used.length > 1) return { odd, kind: "none", reason: "split" };
+  if (odd.length === 0) return { odd, kind: edges.length === 0 ? "none" : "circuit", reason: null };
+  if (odd.length === 2) return { odd, kind: "path", reason: null };
+  return { odd, kind: "none", reason: "odd" };
+}
+
+/**
+ * A tree hung from a root: each vertex's parent, the vertices at each
+ * depth, the height and the leaves (vertices with no children). Null when
+ * the edges are not a tree on all n vertices.
+ */
+export type RootedReport = { parent: (number | null)[]; levels: number[][]; height: number; leaves: number[] };
+
+export function rootedReport(edges: readonly Edge[], root: number, n = GRAPH_SIZE): RootedReport | null {
+  if (!graphReport(edges, n).tree) return null;
+  const neighbours = Array.from({ length: n }, () => [] as number[]);
+  for (const [u, v] of edges) {
+    neighbours[u].push(v);
+    neighbours[v].push(u);
+  }
+  const parent: (number | null)[] = Array.from({ length: n }, () => null);
+  const depth = Array.from({ length: n }, () => -1);
+  depth[root] = 0;
+  const queue = [root];
+  while (queue.length > 0) {
+    const v = queue.shift()!;
+    for (const w of neighbours[v].sort((a, b) => a - b))
+      if (depth[w] === -1) {
+        depth[w] = depth[v] + 1;
+        parent[w] = v;
+        queue.push(w);
+      }
+  }
+  const height = Math.max(...depth);
+  const levels = Array.from({ length: height + 1 }, (_, d) => depth.flatMap((x, v) => (x === d ? [v] : [])));
+  const leaves = depth.flatMap((_, v) => (parent.some((p) => p === v) ? [] : [v]));
+  return { parent, levels, height, leaves };
+}
+
 // ---------------------------------------------------------------------------
 // Relations on a small set
 
@@ -373,4 +419,95 @@ export function cantorUnpair(k: number): [number, number] {
   while (((s + 1) * (s + 2)) / 2 <= k) s += 1;
   const j = k - (s * (s + 1)) / 2;
   return [s - j, j];
+}
+
+// ---------------------------------------------------------------------------
+// Recurrences
+
+/** The recurrences aₙ = r·aₙ₋₁ + s·aₙ₋₂ the recurrence visual offers, each with what it shows. */
+export const RECURRENCES = [
+  { name: "Fibonacci", r: 1, s: 1 },
+  { name: "Roots 1 and 2", r: 3, s: -2 },
+  { name: "Roots 2 and 3", r: 5, s: -6 },
+  { name: "Roots 2 and −1", r: 1, s: 2 },
+  { name: "Root 2 twice", r: 4, s: -4 },
+  { name: "Complex roots", r: 1, s: -1 },
+] as const;
+
+export type RecurrenceName = (typeof RECURRENCES)[number]["name"];
+
+/** The first terms of aₙ = r·aₙ₋₁ + s·aₙ₋₂ from a₀ and a₁. */
+export function recurrenceTerms(r: number, s: number, a0: number, a1: number, count = 10): number[] {
+  const terms = [a0, a1];
+  while (terms.length < count) terms.push(r * terms.at(-1)! + s * terms.at(-2)!);
+  return terms.slice(0, count);
+}
+
+/**
+ * The closed form of aₙ = r·aₙ₋₁ + s·aₙ₋₂ from a₀ and a₁, by the roots of
+ * the characteristic equation x² = rx + s: A·αⁿ + B·βⁿ for two real roots,
+ * (A + Bn)·αⁿ for one repeated, and none for complex roots.
+ */
+export type ClosedForm =
+  | { kind: "distinct"; alpha: number; beta: number; A: number; B: number }
+  | { kind: "repeated"; alpha: number; A: number; B: number }
+  | { kind: "complex" };
+
+export function closedForm(r: number, s: number, a0: number, a1: number): ClosedForm {
+  const disc = r * r + 4 * s;
+  if (disc < 0) return { kind: "complex" };
+  if (disc === 0) {
+    const alpha = r / 2;
+    // a₀ = A and a₁ = (A + B)·α.
+    return { kind: "repeated", alpha, A: a0, B: a1 / alpha - a0 };
+  }
+  const alpha = (r + Math.sqrt(disc)) / 2;
+  const beta = (r - Math.sqrt(disc)) / 2;
+  // a₀ = A + B and a₁ = A·α + B·β.
+  return { kind: "distinct", alpha, beta, A: (a1 - beta * a0) / (alpha - beta), B: (alpha * a0 - a1) / (alpha - beta) };
+}
+
+/** The closed form's value at n. */
+export function closedFormAt(form: ClosedForm, n: number): number | null {
+  if (form.kind === "complex") return null;
+  if (form.kind === "repeated") return (form.A + form.B * n) * form.alpha ** n;
+  return form.A * form.alpha ** n + form.B * form.beta ** n;
+}
+
+/** A number as a whole number or a simple fraction when it is one, and otherwise to three decimal places. */
+export function exactish(x: number): string {
+  const sign = x < 0 ? "−" : "";
+  const v = Math.abs(x);
+  if (Math.abs(v - Math.round(v)) < 1e-9) return `${sign}${Math.round(v)}`;
+  for (let q = 2; q <= 12; q++) {
+    const p = v * q;
+    if (Math.abs(p - Math.round(p)) < 1e-9) return `${sign}${Math.round(p)}/${q}`;
+  }
+  return `${sign}${v.toFixed(3)}`;
+}
+
+// ---------------------------------------------------------------------------
+// Congruences
+
+/** The remainders a·x mod n for x = 0, 1, …, n − 1: the row of a in the multiplication table modulo n. */
+export function timesRow(a: number, n: number): number[] {
+  return Array.from({ length: n }, (_, x) => (a * x) % n);
+}
+
+/** The remainders a¹, a², …, a^count modulo n, reduced at every step. */
+export function powersMod(a: number, n: number, count: number): number[] {
+  const powers: number[] = [];
+  let value = 1 % n;
+  for (let k = 1; k <= count; k++) {
+    value = (value * a) % n;
+    powers.push(value);
+  }
+  return powers;
+}
+
+/** Whether n is prime, by trial division. */
+export function isPrime(n: number): boolean {
+  if (n < 2) return false;
+  for (let d = 2; d * d <= n; d++) if (n % d === 0) return false;
+  return true;
 }
