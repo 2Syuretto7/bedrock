@@ -89,11 +89,13 @@ const LINE_OF_RUN = `{ grep -oE '^prog\\.cpp:[0-9]+:[0-9]+: runtime error' run.t
 /**
  * The error a sanitiser reports, named as its report names it: for
  * UndefinedBehaviorSanitizer, its words up to the first colon, without the
- * type they end with ("signed integer overflow", "load of null pointer");
+ * type they end with ("signed integer overflow", "load of null pointer"),
+ * and without the number in an index or a shift, which leaves the error's
+ * kind in four words ("index out of bounds", "shift exponent too large");
  * for AddressSanitizer, the name it gives ("heap-use-after-free"), and
  * for LeakSanitizer, which runs as the program ends, "detected memory leaks".
  */
-const ERROR_OF_RUN = `{ sed -nE 's/^.*runtime error: ([^:]*).*$/\\1/p' run.txt | sed -E 's/ (of|for) (type|[0-9]+-bit type) .*$//'; sed -nE 's/^.*ERROR: (Address|Leak)Sanitizer: (attempting double-free|detected memory leaks|[a-z-]+).*$/\\2/p' run.txt; } | head -1`;
+const ERROR_OF_RUN = `{ sed -nE 's/^.*runtime error: ([^:]*).*$/\\1/p' run.txt | sed -E 's/ (of|for) (type|[0-9]+-bit type) .*$//; s/^index -?[0-9]+ /index /; s/^shift exponent -?[0-9]+ is /shift exponent /'; sed -nE 's/^.*ERROR: (Address|Leak)Sanitizer: (attempting double-free|detected memory leaks|[a-z-]+).*$/\\2/p' run.txt; } | head -1`;
 
 /**
  * A shell session, for runShell or runShells, that writes the program to

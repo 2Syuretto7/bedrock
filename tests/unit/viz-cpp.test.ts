@@ -4,6 +4,7 @@ import { LIFETIME_PROGRAMS, printedAfter } from "@/lib/viz/lifetimes";
 import { ASM, ASM_FLAGS, FUNCTIONS, LEVELS, packed, SOURCE } from "@/lib/viz/asm";
 import { COUNT, draw, LAYOUTS, LINE, STRUCTS } from "@/lib/viz/layout";
 import { MOVE_CASES, moveProgram } from "@/lib/viz/moves";
+import { BUILDS, SANITISE_FLAGS, UB_FLAGS, UB_PROGRAMS } from "@/lib/viz/ub";
 import { build, TEMPLATE_CALLS, TEMPLATE_LINES } from "@/lib/viz/templates";
 import { allowed, EMPTY, run, VECTOR_OPS, type VectorOp } from "@/lib/viz/vector";
 import { GPP_TIMEOUT, hasGpp } from "./support/cpp";
@@ -244,4 +245,35 @@ describe.runIf(hasGpp)("the assembly visual", () => {
     expect(packed(ASM.total["-O3 -ffast-math"])).toContain("addps");
     expect(ASM.square["-O1"].map((l) => l.trim())).toEqual(["square(int):", "imul edi, edi", "mov eax, edi", "ret"]);
   });
+});
+
+describe.runIf(hasGpp)("the undefined behaviour visual", () => {
+  for (const program of UB_PROGRAMS) {
+    for (const build of BUILDS) {
+      it(`shows what g++ ${build}'s build of "${program.name}" does`, { timeout: GPP_TIMEOUT }, () => {
+        const flags = `${build} ${UB_FLAGS}${build.includes("sanitize") ? ` ${SANITISE_FLAGS}` : ""}`;
+        // As a terminal shows it: standard output a line at a time, so nothing printed before an error is lost.
+        const { stdout, stderr, status } = runShell(
+          [
+            "cat > prog.cpp <<'BEDROCK_CPP_END'",
+            program.lines.join("\n"),
+            "BEDROCK_CPP_END",
+            `g++ ${flags} -Werror -o prog prog.cpp >&2 || exit 99`,
+            "timeout 2 stdbuf -oL ./prog 2>&1",
+            'echo "exit $?"',
+          ].join("\n"),
+        );
+        expect(status, stderr).toBe(0);
+        const lines = stdout.trimEnd().split("\n");
+        const exit = lines.pop();
+        const want = program.runs[build];
+        expect(
+          lines.filter((l) => l !== ""),
+          stdout,
+        ).toEqual(want.printed);
+        if (!want.stops) expect(exit).toBe("exit 124");
+        else expect(exit).not.toBe("exit 124");
+      });
+    }
+  }
 });

@@ -183,6 +183,7 @@ import CppMove from "./cpp-move/body";
 import CppTemplates from "./cpp-templates/body";
 import CppLayout from "./cpp-layout/body";
 import CppOptimiser from "./cpp-optimiser/body";
+import CppUndefined from "./cpp-undefined/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -365,4 +366,5 @@ export const BODIES: Record<string, ComponentType> = {
   "cpp-templates": CppTemplates,
   "cpp-layout": CppLayout,
   "cpp-optimiser": CppOptimiser,
+  "cpp-undefined": CppUndefined,
 };

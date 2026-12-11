@@ -204,3 +204,4 @@ export const CopyOrMove = dynamic(() => import("./copy-or-move").then((m) => m.C
 export const TemplateInstances = dynamic(() => import("./template-instances").then((m) => m.TemplateInstances));
 export const CacheLines = dynamic(() => import("./cache-lines").then((m) => m.CacheLines));
 export const AsmLevels = dynamic(() => import("./asm-levels").then((m) => m.AsmLevels));
+export const UbBuilds = dynamic(() => import("./ub-builds").then((m) => m.UbBuilds));

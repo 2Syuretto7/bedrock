@@ -18,7 +18,15 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["cpp.std-types", "cpp.references", "cpp.move"],
-  revisits: ["ds.hash-tables", "ds.balanced-trees", "ds.binary-search", "ds.big-o", "py.key-functions", "py.iterators"],
+  revisits: [
+    "cpp.copy",
+    "ds.hash-tables",
+    "ds.balanced-trees",
+    "ds.binary-search",
+    "ds.big-o",
+    "py.key-functions",
+    "py.iterators",
+  ],
   links: [
     {
       type: "contrasts",
