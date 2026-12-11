@@ -27,7 +27,6 @@ import NumPercentages from "./num-percentages/body";
 import NumPlaceValue from "./num-place-value/body";
 import NumPrimes from "./num-primes/body";
 import NumRatios from "./num-ratios/body";
-import PyArguments from "./py-arguments/body";
 import PyArithmetic from "./py-arithmetic/body";
 import PyBooleans from "./py-booleans/body";
 import PyDef from "./py-def/body";
@@ -154,7 +153,6 @@ export const BODIES: Record<string, ComponentType> = {
   "num-place-value": NumPlaceValue,
   "num-primes": NumPrimes,
   "num-ratios": NumRatios,
-  "py-arguments": PyArguments,
   "py-arithmetic": PyArithmetic,
   "py-booleans": PyBooleans,
   "py-def": PyDef,

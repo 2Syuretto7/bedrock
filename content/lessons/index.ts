@@ -28,7 +28,6 @@ import { lesson as numPercentages } from "./num-percentages/lesson";
 import { lesson as numPlaceValue } from "./num-place-value/lesson";
 import { lesson as numPrimes } from "./num-primes/lesson";
 import { lesson as numRatios } from "./num-ratios/lesson";
-import { lesson as pyArguments } from "./py-arguments/lesson";
 import { lesson as pyArithmetic } from "./py-arithmetic/lesson";
 import { lesson as pyBooleans } from "./py-booleans/lesson";
 import { lesson as pyDef } from "./py-def/lesson";
@@ -171,7 +170,6 @@ const ALL: LessonSpec[] = [
   pyScope,
   fnQuadratics,
   fnPolynomials,
-  pyArguments,
   fnComposition,
   pyRecursion,
   fnTransformations,

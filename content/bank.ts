@@ -79,8 +79,6 @@ import { questions as pyReturnQuestions } from "./lessons/py-return/questions";
 import { generators as pyReturnGenerators } from "./lessons/py-return/generators";
 import { questions as pyScopeQuestions } from "./lessons/py-scope/questions";
 import { generators as pyScopeGenerators } from "./lessons/py-scope/generators";
-import { questions as pyArgumentsQuestions } from "./lessons/py-arguments/questions";
-import { generators as pyArgumentsGenerators } from "./lessons/py-arguments/generators";
 import { questions as pyRecursionQuestions } from "./lessons/py-recursion/questions";
 import { generators as pyRecursionGenerators } from "./lessons/py-recursion/generators";
 import { questions as fnFunctionsQuestions } from "./lessons/fn-functions/questions";
@@ -300,7 +298,6 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "py-scope": [...pyScopeQuestions, ...pyScopeGenerators],
   "fn-quadratics": [...fnQuadraticsQuestions, ...fnQuadraticsGenerators],
   "fn-polynomials": [...fnPolynomialsQuestions, ...fnPolynomialsGenerators],
-  "py-arguments": [...pyArgumentsQuestions, ...pyArgumentsGenerators],
   "fn-composition": [...fnCompositionQuestions, ...fnCompositionGenerators],
   "py-recursion": [...pyRecursionQuestions, ...pyRecursionGenerators],
   "fn-transformations": [...fnTransformationsQuestions, ...fnTransformationsGenerators],

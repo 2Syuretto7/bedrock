@@ -63,7 +63,7 @@ PYTHON[2].lessons = ["py-if", "py-while", "py-for", "py-loop-control", "py-neste
 PYTHON[2].summary =
   "Choosing with if, elif and else, repeating with while and for, range, stopping early with break and continue, searching, and loops inside loops with a count of how many times they run.";
 PYTHON[3].status = "published";
-PYTHON[3].lessons = ["py-def", "py-return", "py-scope", "py-arguments", "py-recursion"];
+PYTHON[3].lessons = ["py-def", "py-return", "py-scope", "py-recursion"];
 PYTHON[3].summary =
   "Your own functions with def, parameters and arguments, return values, local and global names, functions that call functions, default and keyword arguments, and recursion.";
 PYTHON[4].status = "published";
