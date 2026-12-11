@@ -17,14 +17,7 @@ export const lesson = defineLesson({
         "Masks: an integer whose 1 bits mark the places wanted, so & keeps them, | sets them, & ~ clears them and ^ flips them; bit flags combined with | and tested with &; fields packed into one integer; and x & (x − 1), which clears the lowest 1 bit",
     },
   ],
-  requires: [
-    "py.bases",
-    "num.binary",
-    "num.hex",
-    "num.bit-patterns",
-    "logic.connectives",
-    "py.operators",
-  ],
+  requires: ["py.bases", "num.binary", "num.hex", "num.bit-patterns", "logic.connectives", "py.operators"],
   revisits: ["num.place-value", "py.f-strings", "py.boolean-logic", "num.integers", "py.def", "py.while"],
   links: [
     {

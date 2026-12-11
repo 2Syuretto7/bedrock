@@ -152,6 +152,7 @@ export const SqueezePlot = dynamic(() => import("./squeeze-plot").then((m) => m.
 export const StackHeap = dynamic(() => import("./stack-heap").then((m) => m.StackHeap));
 export const StepGrowth = dynamic(() => import("./step-growth").then((m) => m.StepGrowth));
 export const StringSlicer = dynamic(() => import("./string-slicer").then((m) => m.StringSlicer));
+export const StructPacker = dynamic(() => import("./struct-packer").then((m) => m.StructPacker));
 export const SubstitutionAreas = dynamic(() => import("./substitution-areas").then((m) => m.SubstitutionAreas));
 export const TaylorPlot = dynamic(() => import("./taylor-plot").then((m) => m.TaylorPlot));
 export const TermPlot = dynamic(() => import("./term-plot").then((m) => m.TermPlot));

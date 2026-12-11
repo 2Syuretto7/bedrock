@@ -281,6 +281,8 @@ import { questions as sysIntegersQuestions } from "./lessons/sys-integers/questi
 import { generators as sysIntegersGenerators } from "./lessons/sys-integers/generators";
 import { questions as sysBytesQuestions } from "./lessons/sys-bytes/questions";
 import { generators as sysBytesGenerators } from "./lessons/sys-bytes/generators";
+import { questions as sysBinaryFormatsQuestions } from "./lessons/sys-binary-formats/questions";
+import { generators as sysBinaryFormatsGenerators } from "./lessons/sys-binary-formats/generators";
 import { questions as sysCQuestions } from "./lessons/sys-c/questions";
 import { generators as sysCGenerators } from "./lessons/sys-c/generators";
 import { questions as sysMemoryQuestions } from "./lessons/sys-memory/questions";
@@ -437,6 +439,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "sys-bits": [...sysBitsQuestions, ...sysBitsGenerators],
   "sys-integers": [...sysIntegersQuestions, ...sysIntegersGenerators],
   "sys-bytes": [...sysBytesQuestions, ...sysBytesGenerators],
+  "sys-binary-formats": [...sysBinaryFormatsQuestions, ...sysBinaryFormatsGenerators],
   "sys-c": [...sysCQuestions, ...sysCGenerators],
   "sys-memory": [...sysMemoryQuestions, ...sysMemoryGenerators],
   "sys-processes": [...sysProcessesQuestions, ...sysProcessesGenerators],

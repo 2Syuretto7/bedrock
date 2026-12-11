@@ -140,10 +140,7 @@ const templates: Generator[] = [
             tests: `def test_positive_unchanged():\n    expect_equal(sign_extend(0b0101, 4, 8), 0b0000_0101)\n    expect_equal(sign_extend(0, 4, 16), 0)\n\n\ndef test_negative():\n    expect_equal(sign_extend(0b1011, 4, 8), 0b1111_1011)\n    expect_equal(sign_extend(0b1000, 4, 8), 0b1111_1000)\n    expect_equal(sign_extend(0xFF, 8, 16), 0xFFFF)\n    expect_equal(sign_extend(0x80, 8, 32), 0xFFFFFF80)\n\n\ndef test_same_width():\n    expect_equal(sign_extend(0b1010, 4, 4), 0b1010)\n\n\ndef test_values_kept():\n    for m in [3, 4, 8]:\n        for u in range(2 ** m):\n            value = u - 2 ** m if u >= 2 ** (m - 1) else u\n            expect_equal(sign_extend(u, m, 16), value & 0xFFFF)\n\n\ndef test_program():\n    expect_equal(output(), ${JSON.stringify(`${extended}\n`)})\n`,
           },
           `def sign_extend(u, m, n):\n    if u >> (m - 1) & 1:\n        u |= ((1 << n) - 1) & ~((1 << m) - 1)\n    return u\n\n\nprint(sign_extend(${u}, 4, 8))\n`,
-          [
-            "Is the top bit of the m-bit pattern set?",
-            "If it is, set every bit from m up to n − 1 with a mask.",
-          ],
+          ["Is the top bit of the m-bit pattern set?", "If it is, set every bit from m up to n − 1 with a mask."],
         );
       }
       const x = -rng.int(2, 3000);
@@ -156,7 +153,10 @@ const templates: Generator[] = [
           tests: `def test_positive():\n    expect_equal(as_hex16(0), "0000")\n    expect_equal(as_hex16(5), "0005")\n    expect_equal(as_hex16(32767), "7fff")\n\n\ndef test_negative():\n    expect_equal(as_hex16(-1), "ffff")\n    expect_equal(as_hex16(-2), "fffe")\n    expect_equal(as_hex16(-32768), "8000")\n    expect_equal(as_hex16(-256), "ff00")\n\n\ndef test_program():\n    expect_equal(output(), ${JSON.stringify(`${hex}\n`)})\n`,
         },
         `def as_hex16(x):\n    return f"{x & 0xFFFF:04x}"\n\n\nprint(as_hex16(${x}))\n`,
-        ["& 0xFFFF gives the 16-bit pattern, read as unsigned.", "An f-string's :04x writes four hex digits, padded with zeros."],
+        [
+          "& 0xFFFF gives the 16-bit pattern, read as unsigned.",
+          "An f-string's :04x writes four hex digits, padded with zeros.",
+        ],
       );
     },
   }),
@@ -226,7 +226,13 @@ const templates: Generator[] = [
         const a = rng.int(1, 254);
         const b = rng.int(1, 254);
         const out = circleStep("+", a, b, 8);
-        const right = out.unsignedOverflow ? (out.signedOverflow ? "both" : "unsigned") : out.signedOverflow ? "signed" : "neither";
+        const right = out.unsignedOverflow
+          ? out.signedOverflow
+            ? "both"
+            : "unsigned"
+          : out.signedOverflow
+            ? "signed"
+            : "neither";
         if (rng.int(0, 3) > 0 && right === "neither") return null;
         const sa = signed(a, 8);
         const sb = signed(b, 8);
@@ -239,7 +245,7 @@ const templates: Generator[] = [
             explanation: `Unsigned, ${a} + ${b} is ${a + b}, ${a + b > 255 ? "more than 255: a carry leaves the top bit" : "at most 255, so it fits"}. Signed, ${minus(sa)} + ${minus(sb)} is ${minus(sa + sb)}, ${
               out.signedOverflow
                 ? "outside −128 to 127: two numbers of the same sign gave one of the other"
-                : (sa < 0) !== (sb < 0)
+                : sa < 0 !== sb < 0
                   ? "and numbers of opposite signs never overflow"
                   : "within −128 to 127, so it fits"
             }. The bits are the same either way: ${spaced(bitsOf(out.bits, 8))}.`,

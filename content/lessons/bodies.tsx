@@ -140,6 +140,7 @@ import CalcSeries from "./calc-series/body";
 import SysBits from "./sys-bits/body";
 import SysIntegers from "./sys-integers/body";
 import SysBytes from "./sys-bytes/body";
+import SysBinaryFormats from "./sys-binary-formats/body";
 import SysC from "./sys-c/body";
 import SysMemory from "./sys-memory/body";
 import SysProcesses from "./sys-processes/body";
@@ -287,6 +288,7 @@ export const BODIES: Record<string, ComponentType> = {
   "sys-bits": SysBits,
   "sys-integers": SysIntegers,
   "sys-bytes": SysBytes,
+  "sys-binary-formats": SysBinaryFormats,
   "sys-c": SysC,
   "sys-memory": SysMemory,
   "sys-processes": SysProcesses,

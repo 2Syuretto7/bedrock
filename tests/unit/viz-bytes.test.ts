@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { encode, fits, fromBytes, hexBytes, NUMBERS, TEXTS, toBytes, uPlus, utf8Length } from "@/lib/viz/bytes";
+import {
+  encode,
+  fits,
+  formatOf,
+  fromBytes,
+  hexBytes,
+  NUMBERS,
+  packRecord,
+  RECORDS,
+  TEXTS,
+  toBytes,
+  uPlus,
+  utf8Length,
+} from "@/lib/viz/bytes";
 import { hasPython, runPython } from "./support/python";
 
 /**
@@ -49,6 +62,38 @@ describe.runIf(hasPython)("the byte view", () => {
       expect(results[i].value, label).toEqual({
         ok: true,
         json: [true, hexBytes(bytes), fromBytes(bytes, order, x < 0)],
+      });
+    });
+  });
+});
+
+describe.runIf(hasPython)("the struct visual", () => {
+  it("packs every record, in either order and with every value its slider offers, as struct.pack does", () => {
+    const cases = RECORDS.flatMap((spec) =>
+      (["little", "big"] as const).flatMap((order) =>
+        spec.choices.map((choice) => {
+          const values = spec.values.map((v, i) => (i === spec.vary ? choice : v));
+          return { spec, order, values };
+        }),
+      ),
+    );
+    const results = runPython(
+      cases.map(({ spec, order, values }) => ({
+        code: "import struct\n",
+        value: `[struct.pack(${JSON.stringify(formatOf(spec, order))}, ${values
+          .map((v) => (typeof v === "string" ? `b${JSON.stringify(v)}` : String(v)))
+          .join(", ")}).hex(" "), struct.calcsize(${JSON.stringify(formatOf(spec, order))})]`,
+      })),
+    );
+    cases.forEach(({ spec, order, values }, i) => {
+      const fields = packRecord(spec, values, order);
+      const bytes = fields.flatMap((f) => f.bytes);
+      expect(results[i].value, `${spec.title}, ${order}, ${values.join(" ")}`).toEqual({
+        ok: true,
+        json: [hexBytes(bytes), bytes.length],
+      });
+      fields.forEach((f, k) => {
+        if (k > 0) expect(f.offset).toBe(fields[k - 1].offset + fields[k - 1].bytes.length);
       });
     });
   });

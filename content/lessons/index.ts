@@ -141,6 +141,7 @@ import { lesson as calcSeries } from "./calc-series/lesson";
 import { lesson as sysBits } from "./sys-bits/lesson";
 import { lesson as sysIntegers } from "./sys-integers/lesson";
 import { lesson as sysBytes } from "./sys-bytes/lesson";
+import { lesson as sysBinaryFormats } from "./sys-binary-formats/lesson";
 import { lesson as sysC } from "./sys-c/lesson";
 import { lesson as sysMemory } from "./sys-memory/lesson";
 import { lesson as sysProcesses } from "./sys-processes/lesson";
@@ -287,6 +288,7 @@ const ALL: LessonSpec[] = [
   sysBits,
   sysIntegers,
   sysBytes,
+  sysBinaryFormats,
   sysC,
   sysMemory,
   sysProcesses,
