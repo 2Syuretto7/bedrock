@@ -10,13 +10,18 @@ import { GAP } from "@/content/make";
  */
 export type Ran = [status: string, printed: string];
 
-/** CPU seconds a program may take before it counts as running forever: far more than any question's program needs. */
+/**
+ * CPU seconds a program may take before it counts as running forever: far
+ * more than any question's program needs. The collector of cyclic garbage is
+ * off while a program runs, so that a collection of what earlier jobs in the
+ * same process left behind is never timed as the program's own work.
+ */
 const SECONDS = 0.05;
 
 // A timer of its own (CPU time, SIGVTALRM), so the harness's alarm on the whole job runs on undisturbed.
 const SOURCE = (programs: Program[]) =>
   [
-    "import sys, io, contextlib, signal, os, shutil, tempfile",
+    "import sys, io, contextlib, signal, os, shutil, tempfile, gc",
     `PROGRAMS = ${JSON.stringify(programs)}`,
     "class Forever(BaseException):",
     "    pass",
@@ -31,6 +36,7 @@ const SOURCE = (programs: Program[]) =>
     // Each run in an empty folder of its own, as the harness gives every run, so files one writes never reach the next.
     "    home, folder = os.getcwd(), tempfile.mkdtemp(prefix='gap-')",
     "    os.chdir(folder)",
+    "    gc.disable()",
     `    signal.setitimer(signal.ITIMER_VIRTUAL, ${SECONDS})`,
     "    try:",
     "        with contextlib.redirect_stdout(out):",
@@ -41,6 +47,7 @@ const SOURCE = (programs: Program[]) =>
     "        status = type(error).__name__",
     "    finally:",
     "        signal.setitimer(signal.ITIMER_VIRTUAL, 0)",
+    "        gc.enable()",
     "        os.chdir(home)",
     "        shutil.rmtree(folder, ignore_errors=True)",
     "    return [status, out.getvalue()]",
