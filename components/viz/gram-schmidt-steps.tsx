@@ -48,11 +48,36 @@ export function GramSchmidtSteps() {
         >
           {(p) => (
             <>
-              <Arrow p={p} from={[0, 0]} to={a1} name="a₁" className="stroke-ink-secondary fill-ink-secondary" width={step >= 3 ? 1 : 2} />
-              <Arrow p={p} from={[0, 0]} to={a2} name="a₂" className="stroke-ink-secondary fill-ink-secondary" width={step >= 3 ? 1 : 2} />
-              {step >= 1 ? <Arrow p={p} from={[0, 0]} to={proj} name="projection" className="stroke-ink-faint fill-ink-faint" dashed /> : null}
+              <Arrow
+                p={p}
+                from={[0, 0]}
+                to={a1}
+                name="a₁"
+                className="stroke-ink-secondary fill-ink-secondary"
+                width={step >= 3 ? 1 : 2}
+              />
+              <Arrow
+                p={p}
+                from={[0, 0]}
+                to={a2}
+                name="a₂"
+                className="stroke-ink-secondary fill-ink-secondary"
+                width={step >= 3 ? 1 : 2}
+              />
+              {step >= 1 ? (
+                <Arrow
+                  p={p}
+                  from={[0, 0]}
+                  to={proj}
+                  name="projection"
+                  className="stroke-ink-faint fill-ink-faint"
+                  dashed
+                />
+              ) : null}
               {step >= 2 ? <Arrow p={p} from={[0, 0]} to={b2} name="b₂" className="stroke-link fill-link" /> : null}
-              {step >= 2 ? <Arrow p={p} from={proj} to={a2} className="stroke-link fill-link" dashed width={1} /> : null}
+              {step >= 2 ? (
+                <Arrow p={p} from={proj} to={a2} className="stroke-link fill-link" dashed width={1} />
+              ) : null}
               {step >= 3 ? (
                 <>
                   <Arrow p={p} from={[0, 0]} to={q1} name="q₁" className="stroke-ink fill-ink" />

@@ -31,7 +31,15 @@ export function EigenDirections() {
   return (
     <div className="flex flex-col gap-4">
       <Choice label="Matrix" options={EIGEN_NAMES} value={name} onChange={setName} />
-      <Slider label="Angle of x" value={angle} min={0} max={ANGLES.at(-1)!} step={15} onChange={setAngle} display={`${angle}°`} />
+      <Slider
+        label="Angle of x"
+        value={angle}
+        min={0}
+        max={ANGLES.at(-1)!}
+        step={15}
+        onChange={setAngle}
+        display={`${angle}°`}
+      />
       <div className="flex flex-wrap items-start gap-6">
         <Plane
           view={{ xMin: -4, xMax: 4, yMin: -4, yMax: 4 }}

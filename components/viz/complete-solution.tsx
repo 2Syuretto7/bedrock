@@ -2,7 +2,16 @@
 
 import { useState } from "react";
 import { q, qText, signed } from "@/lib/viz/linear";
-import { COMPLETE, COMPLETE_NAMES, type CompleteName, combination, completeSolution, qMatVec, qVecText, toQ } from "@/lib/viz/spaces";
+import {
+  COMPLETE,
+  COMPLETE_NAMES,
+  type CompleteName,
+  combination,
+  completeSolution,
+  qMatVec,
+  qVecText,
+  toQ,
+} from "@/lib/viz/spaces";
 import { Choice, Readout, Reading, Slider, Steps } from "./controls";
 import { MatrixGrid } from "./matrix-grid";
 

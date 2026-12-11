@@ -14,7 +14,15 @@ const TRIPLES: [number, number, number][] = [
 
 /** A symmetric 2 by 2 whole matrix with whole eigenvalues m ± r: [[m + t, u], [u, m − t]] with t² + u² = r². */
 function symmetricWith(rng: Rng) {
-  const [t, u, r] = rng.pick([[0, 1, 1], [0, 2, 2], [1, 0, 1], [2, 0, 2], [3, 4, 5], [4, 3, 5], [0, 3, 3]] as [number, number, number][]);
+  const [t, u, r] = rng.pick([
+    [0, 1, 1],
+    [0, 2, 2],
+    [1, 0, 1],
+    [2, 0, 2],
+    [3, 4, 5],
+    [4, 3, 5],
+    [0, 3, 3],
+  ] as [number, number, number][]);
   const m = rng.int(-2, 6);
   const signs = [rng.int(0, 1) ? 1 : -1, rng.int(0, 1) ? 1 : -1];
   const a = [
@@ -59,7 +67,10 @@ const templates: Generator[] = [
           {
             check: `-(${v[0]} * ${p}) / ${v[1]}`,
             explanation: `Eigenvectors of a symmetric matrix with different eigenvalues are perpendicular, so ${s(v[0] * p)} ${v[1] < 0 ? "−" : "+"} ${Math.abs(v[1]) === 1 ? "" : Math.abs(v[1])}k = 0, which gives k = ${s(k)}.`,
-            hints: ["What does the spectral theorem say about the angle between eigenvectors?", "Set the dot product to 0."],
+            hints: [
+              "What does the spectral theorem say about the angle between eigenvectors?",
+              "Set the dot product to 0.",
+            ],
           },
         );
         return { ...item, wrong: mistakes(String(k), [-k, v[1], p, k + 1].map(String)) };
@@ -78,7 +89,10 @@ const templates: Generator[] = [
       const squares = l.reduce((t, x) => t + x * x, 0);
       const sum = l.reduce((t, x) => t + x, 0);
       const value = which === "trace of A" ? sum : squares;
-      const list = l.map((x) => (x < 0 ? `$${x}$` : String(x))).join(", ").replace(/, ([^,]*)$/, " and $1");
+      const list = l
+        .map((x) => (x < 0 ? `$${x}$` : String(x)))
+        .join(", ")
+        .replace(/, ([^,]*)$/, " and $1");
       const item = number(
         `A symmetric $${n} \\times ${n}$ matrix $A$ has eigenvalues ${list}. What is the ${which.replace("A²", "$A^2$").replace("of A", "of $A$")}?`,
         value,
@@ -91,7 +105,13 @@ const templates: Generator[] = [
           hints: ["A = QΛQᵀ, so A² = QΛ²Qᵀ.", "The trace is the sum of the eigenvalues."],
         },
       );
-      return { ...item, wrong: mistakes(String(value), [which === "trace of A" ? squares : sum, sum * sum, -value, value + 1].map(String)) };
+      return {
+        ...item,
+        wrong: mistakes(
+          String(value),
+          [which === "trace of A" ? squares : sum, sum * sum, -value, value + 1].map(String),
+        ),
+      };
     },
   }),
   short({
@@ -131,7 +151,10 @@ const templates: Generator[] = [
       const c = rng.int(1, 9);
       const value = fracTex(a * c - b * b, a);
       const item = expression(
-        `Elimination on $${mTex([[a, b], [b, c]])}$, without row exchanges, has which second pivot? Give an exact number.`,
+        `Elimination on $${mTex([
+          [a, b],
+          [b, c],
+        ])}$, without row exchanges, has which second pivot? Give an exact number.`,
         value,
         {
           check: pyq(`F(${a} * ${c} - ${b} * ${b}, ${a})`),
@@ -139,7 +162,10 @@ const templates: Generator[] = [
           hints: [`The multiplier is ${s(b)}/${a}.`, "Subtract that multiple of row 1 from row 2."],
         },
       );
-      return { ...item, wrong: mistakes(value, [String(c), fracTex(a * c + b * b, a), String(a * c - b * b), fracTex(a * c - b, a)]) };
+      return {
+        ...item,
+        wrong: mistakes(value, [String(c), fracTex(a * c + b * b, a), String(a * c - b * b), fracTex(a * c - b, a)]),
+      };
     },
   }),
   quick({
@@ -153,12 +179,27 @@ const templates: Generator[] = [
       const c = rng.int(1, 4);
       const x = [nz(rng, -2, 2), nz(rng, -2, 2)];
       const value = a * x[0] * x[0] + 2 * b * x[0] * x[1] + c * x[1] * x[1];
-      const item = number(`$A = ${mTex([[a, b], [b, c]])}$ and $x = ${vTex(x)}$. What is $x^\\mathsf{T}Ax$?`, value, {
-        check: py(`dot(${vPy(x)}, mv(${mPy([[a, b], [b, c]])}, ${vPy(x)}))`),
-        explanation: `xᵀAx = ax² + 2bxy + cy² with these entries: ${a} × ${x[0] * x[0]} + 2 × ${s(b)} × ${s(x[0] * x[1])} + ${c} × ${x[1] * x[1]} = ${s(value)}.`,
-        hints: ["Find Ax, then dot it with x.", "Or use ax² + 2bxy + cy²."],
-      });
-      return { ...item, wrong: mistakes(String(value), [value - b * x[0] * x[1], a * x[0] + c * x[1], value + 1, -value].map(String)) };
+      const item = number(
+        `$A = ${mTex([
+          [a, b],
+          [b, c],
+        ])}$ and $x = ${vTex(x)}$. What is $x^\\mathsf{T}Ax$?`,
+        value,
+        {
+          check: py(
+            `dot(${vPy(x)}, mv(${mPy([
+              [a, b],
+              [b, c],
+            ])}, ${vPy(x)}))`,
+          ),
+          explanation: `xᵀAx = ax² + 2bxy + cy² with these entries: ${a} × ${x[0] * x[0]} + 2 × ${s(b)} × ${s(x[0] * x[1])} + ${c} × ${x[1] * x[1]} = ${s(value)}.`,
+          hints: ["Find Ax, then dot it with x.", "Or use ax² + 2bxy + cy²."],
+        },
+      );
+      return {
+        ...item,
+        wrong: mistakes(String(value), [value - b * x[0] * x[1], a * x[0] + c * x[1], value + 1, -value].map(String)),
+      };
     },
   }),
   short({
@@ -184,7 +225,10 @@ const templates: Generator[] = [
         return number(`What is the smallest whole number $k$ for which $${mTex(m)}$ is positive definite?`, k, {
           check: py(`min(k for k in range(-20, 21) if det([[${a}, ${b}, 0], [${b}, ${c}, ${d}], [0, ${d}, k]]) > 0)`),
           explanation: `The first two leading determinants are ${a} and ${minor}, both positive. The whole determinant is ${minor}k − ${a * d * d}, positive when k > ${fracText(a * d * d, minor)}, so the smallest whole k is ${k}.`,
-          hints: ["Check the leading determinants in turn.", "The last one is the whole determinant, a linear expression in k."],
+          hints: [
+            "Check the leading determinants in turn.",
+            "The last one is the whole determinant, a linear expression in k.",
+          ],
         });
       }
     },
@@ -198,14 +242,24 @@ const templates: Generator[] = [
     make(rng) {
       const [a, b, c] = [nz(rng, -5, 6), nz(rng, -4, 4), nz(rng, -5, 6)];
       const which = rng.pick(["row 1, column 2", "row 2, column 1", "row 2, column 2", "row 1, column 1"] as const);
-      const value = which.includes("column 2") && which.includes("row 1") ? b : which === "row 2, column 1" ? b : which === "row 2, column 2" ? c : a;
+      const value =
+        which.includes("column 2") && which.includes("row 1")
+          ? b
+          : which === "row 2, column 1"
+            ? b
+            : which === "row 2, column 2"
+              ? c
+              : a;
       const item = number(
         `$${formTex(a, b, c)} = x^\\mathsf{T}Ax$ with $A$ symmetric. What is the entry in ${which} of $A$?`,
         value,
         {
           check: String(value),
           explanation: `ax² + 2bxy + cy² has matrix (a, b; b, c), so the xy coefficient ${s(2 * b)} is split as ${s(b)} in each place off the diagonal. A = (${s(a)}, ${s(b)}; ${s(b)}, ${s(c)}).`,
-          hints: ["The xy coefficient is twice the off-diagonal entry.", "The squares' coefficients go on the diagonal."],
+          hints: [
+            "The xy coefficient is twice the off-diagonal entry.",
+            "The squares' coefficients go on the diagonal.",
+          ],
         },
       );
       return { ...item, wrong: mistakes(String(value), [2 * b, a, c, -value].map(String)) };
@@ -225,7 +279,13 @@ const templates: Generator[] = [
         explanation: `${s(a)} × ${x * x} + ${s(2 * b)} × ${s(x * y)} + ${s(c)} × ${y * y} = ${s(value)}.`,
         hints: [`Put x = ${s(x)} and y = ${s(y)} into each term.`],
       });
-      return { ...item, wrong: mistakes(String(value), [value - b * x * y, a * x + 2 * b * x * y + c * y, -value, value + 2].map(String)) };
+      return {
+        ...item,
+        wrong: mistakes(
+          String(value),
+          [value - b * x * y, a * x + 2 * b * x * y + c * y, -value, value + 2].map(String),
+        ),
+      };
     },
   }),
   short({
@@ -241,9 +301,14 @@ const templates: Generator[] = [
         `What is the ${which} value of $${formTex(a[0][0], a[0][1], a[1][1])}$ on the unit circle $x^2 + y^2 = 1$?`,
         value,
         {
-          check: py(`${which === "smallest" ? "min" : "max"}(k for k in range(-20, 21) if det([[${a[0][0]} - k, ${a[0][1]}], [${a[1][0]}, ${a[1][1]} - k]]) == 0)`),
+          check: py(
+            `${which === "smallest" ? "min" : "max"}(k for k in range(-20, 21) if det([[${a[0][0]} - k, ${a[0][1]}], [${a[1][0]}, ${a[1][1]} - k]]) == 0)`,
+          ),
           explanation: `The matrix ${`(${s(a[0][0])}, ${s(a[0][1])}; ${s(a[1][0])}, ${s(a[1][1])})`} has eigenvalues ${s(l[0])} and ${s(l[1])}. On the unit circle the form runs between them, so its ${which} value is ${s(value)}, along the eigenvector.`,
-          hints: ["On the unit circle the form lies between the smallest and largest eigenvalues.", "Find the eigenvalues of its matrix."],
+          hints: [
+            "On the unit circle the form lies between the smallest and largest eigenvalues.",
+            "Find the eigenvalues of its matrix.",
+          ],
         },
       );
     },

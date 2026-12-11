@@ -131,7 +131,10 @@ export const questions = [
     key: { kind: "number", value: 2 },
     explanation:
       "q₃ spans the line perpendicular to both, the null space of the matrix with rows (1, 2, 2) and (2, 1, −2), which is the line through (2, −2, 1). That has length 3, so q₃ = (2, −2, 1)/3 and a = 2.",
-    hints: ["q₃ must be perpendicular to q₁ and q₂.", "Find the null space of the matrix with rows (1, 2, 2) and (2, 1, −2)."],
+    hints: [
+      "q₃ must be perpendicular to q₁ and q₂.",
+      "Find the null space of the matrix with rows (1, 2, 2) and (2, 1, −2).",
+    ],
     check: py("null([[1, 2, 2], [2, 1, -2]])[0][0]"),
   }),
   written({
@@ -271,11 +274,13 @@ export const questions = [
     difficulty: -0.5,
     seconds: 30,
     slot: "gs-qr",
-    prompt: "$A$ is a $4 \\times 4$ invertible matrix and $A = QR$ by Gram–Schmidt. How many entries of $R$ below its diagonal are nonzero?",
+    prompt:
+      "$A$ is a $4 \\times 4$ invertible matrix and $A = QR$ by Gram–Schmidt. How many entries of $R$ below its diagonal are nonzero?",
     question: { kind: "number" },
     key: { kind: "number", value: 0 },
     wrong: ["6", "4", "16"],
-    explanation: "Each aₖ is a combination of q₁ to qₖ only, so R is upper triangular: every entry below the diagonal is 0.",
+    explanation:
+      "Each aₖ is a combination of q₁ to qₖ only, so R is upper triangular: every entry below the diagonal is 0.",
     hints: ["Column k of A uses which q's?", "What shape is R?"],
     check: "0",
   }),
@@ -325,7 +330,8 @@ export const questions = [
       "$A = QR$ with $R = \\begin{pmatrix} 2 & 1 \\\\ 0 & 3 \\end{pmatrix}$, and $Q^\\mathsf{T}b = (5, 6)$. What is the first entry of the least squares solution $\\hat{x}$? Give an exact number.",
     question: { kind: "expression" },
     key: { kind: "expression", expected: "\\frac{3}{2}" },
-    explanation: "Least squares by QR solves Rx̂ = Qᵀb by back substitution: 3x̂₂ = 6 gives x̂₂ = 2, then 2x̂₁ + 2 = 5 gives x̂₁ = 3/2.",
+    explanation:
+      "Least squares by QR solves Rx̂ = Qᵀb by back substitution: 3x̂₂ = 6 gives x̂₂ = 2, then 2x̂₁ + 2 = 5 gives x̂₁ = 3/2.",
     hints: ["The normal equations reduce to Rx̂ = Qᵀb.", "Back substitution: the last equation first."],
     check: pyq("solve([[2, 1], [0, 3]], [5, 6])[0]"),
   }),

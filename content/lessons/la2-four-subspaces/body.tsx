@@ -22,16 +22,16 @@ export default function Body() {
       <p>
         Independence, bases and dimension gave the words to measure a space. Now every matrix gets measured. An{" "}
         <Tex>{"m \\times n"}</Tex> matrix <Tex>{"A"}</Tex> has four subspaces attached to it, two in{" "}
-        <Tex>{"\\mathbb{R}^m"}</Tex> and two in <Tex>{"\\mathbb{R}^n"}</Tex>, and together they say exactly which systems{" "}
-        <Tex>{"Ax = b"}</Tex> can be solved and how many solutions each has.
+        <Tex>{"\\mathbb{R}^m"}</Tex> and two in <Tex>{"\\mathbb{R}^n"}</Tex>, and together they say exactly which
+        systems <Tex>{"Ax = b"}</Tex> can be solved and how many solutions each has.
       </p>
 
       <h2 className="text-h4">The column space and the null space</h2>
       <Definition term="Column space">
         <p>
           The <em>column space</em> <Tex>{"C(A)"}</Tex> is the span of the columns of <Tex>{"A"}</Tex>: every{" "}
-          <Tex>{"Ax"}</Tex>, a subspace of <Tex>{"\\mathbb{R}^m"}</Tex>. So <Tex>{"Ax = b"}</Tex> has a solution
-          exactly when <Tex>{"b"}</Tex> is in <Tex>{"C(A)"}</Tex>.
+          <Tex>{"Ax"}</Tex>, a subspace of <Tex>{"\\mathbb{R}^m"}</Tex>. So <Tex>{"Ax = b"}</Tex> has a solution exactly
+          when <Tex>{"b"}</Tex> is in <Tex>{"C(A)"}</Tex>.
         </p>
       </Definition>
       <Definition term="Null space">
@@ -62,17 +62,16 @@ export default function Body() {
           }
         </TexBlock>
         <p>
-          So <Tex>{"(1, 2, 3)"}</Tex> and <Tex>{"(0, 1, 1)"}</Tex>, columns 1 and 3 of <Tex>{"A"}</Tex>, are a basis
-          of <Tex>{"C(A)"}</Tex>. The free variables are <Tex>{"x_2"}</Tex> and <Tex>{"x_4"}</Tex>, and the special
+          So <Tex>{"(1, 2, 3)"}</Tex> and <Tex>{"(0, 1, 1)"}</Tex>, columns 1 and 3 of <Tex>{"A"}</Tex>, are a basis of{" "}
+          <Tex>{"C(A)"}</Tex>. The free variables are <Tex>{"x_2"}</Tex> and <Tex>{"x_4"}</Tex>, and the special
           solutions are <Tex>{"(-2, 1, 0, 0)"}</Tex> and <Tex>{"(-1, 0, -2, 1)"}</Tex>.
         </p>
       </Example>
       <Gap>
         <p>
-          Elimination changes the column space: <Tex>{"U"}</Tex> above has every third entry 0, and{" "}
-          <Tex>{"A"}</Tex>&rsquo;s columns do not. Take the pivot columns of <Tex>{"A"}</Tex> itself, never of{" "}
-          <Tex>{"U"}</Tex>. The null space does not change, since <Tex>{"Ax = 0"}</Tex> and <Tex>{"Ux = 0"}</Tex> have
-          the same solutions.
+          Elimination changes the column space: <Tex>{"U"}</Tex> above has every third entry 0, and <Tex>{"A"}</Tex>
+          &rsquo;s columns do not. Take the pivot columns of <Tex>{"A"}</Tex> itself, never of <Tex>{"U"}</Tex>. The
+          null space does not change, since <Tex>{"Ax = 0"}</Tex> and <Tex>{"Ux = 0"}</Tex> have the same solutions.
         </p>
       </Gap>
       <Check>
@@ -107,10 +106,10 @@ export default function Body() {
         <p>
           A row operation replaces a row by itself minus a multiple of another, or exchanges two rows. Either way each
           new row is a combination of the old ones, and the step can be undone, so the rows span the same space before
-          and after: <Tex>{"A"}</Tex> and <Tex>{"U"}</Tex> have the same row space. The nonzero rows of{" "}
-          <Tex>{"U"}</Tex> span it, and they are independent: in a combination of them that gives 0, the first
-          row&rsquo;s weight is 0, since only that row has an entry in the first pivot column, then the second&rsquo;s
-          likewise, and so on. So the row space has a basis of <Tex>{"r"}</Tex> rows.
+          and after: <Tex>{"A"}</Tex> and <Tex>{"U"}</Tex> have the same row space. The nonzero rows of <Tex>{"U"}</Tex>{" "}
+          span it, and they are independent: in a combination of them that gives 0, the first row&rsquo;s weight is 0,
+          since only that row has an entry in the first pivot column, then the second&rsquo;s likewise, and so on. So
+          the row space has a basis of <Tex>{"r"}</Tex> rows.
         </p>
       </Proof>
       <Principle name="Full rank">
@@ -136,8 +135,8 @@ export default function Body() {
         </p>
         <Answer>
           <p>
-            2: the third row is the sum of the first two, and the first two are independent. So the row space is a plane,
-            and so, by the theorem, is the column space.
+            2: the third row is the sum of the first two, and the first two are independent. So the row space is a
+            plane, and so, by the theorem, is the column space.
           </p>
         </Answer>
       </Check>
@@ -146,15 +145,15 @@ export default function Body() {
       <h2 className="text-h4">Rank–nullity and the four subspaces</h2>
       <Theorem name="Rank–nullity">
         <p>
-          For an <Tex>{"m \\times n"}</Tex> matrix of rank <Tex>{"r"}</Tex>,{" "}
-          <Tex>{"\\dim C(A) + \\dim N(A) = n"}</Tex>: the null space has dimension <Tex>{"n - r"}</Tex>.
+          For an <Tex>{"m \\times n"}</Tex> matrix of rank <Tex>{"r"}</Tex>, <Tex>{"\\dim C(A) + \\dim N(A) = n"}</Tex>:
+          the null space has dimension <Tex>{"n - r"}</Tex>.
         </p>
       </Theorem>
       <Proof>
         <p>
-          Each of the <Tex>{"n"}</Tex> columns either has a pivot or gives a free variable. The{" "}
-          <Tex>{"r"}</Tex> pivot columns are a basis of <Tex>{"C(A)"}</Tex>, and the <Tex>{"n - r"}</Tex> special
-          solutions, one for each free variable, are a basis of <Tex>{"N(A)"}</Tex>.
+          Each of the <Tex>{"n"}</Tex> columns either has a pivot or gives a free variable. The <Tex>{"r"}</Tex> pivot
+          columns are a basis of <Tex>{"C(A)"}</Tex>, and the <Tex>{"n - r"}</Tex> special solutions, one for each free
+          variable, are a basis of <Tex>{"N(A)"}</Tex>.
         </p>
       </Proof>
       <Principle name="The four subspaces">

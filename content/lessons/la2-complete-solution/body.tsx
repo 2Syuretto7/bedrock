@@ -20,26 +20,26 @@ export default function Body() {
   return (
     <>
       <p>
-        The four fundamental subspaces came from elimination to an echelon form, with back substitution to finish.
-        Carry elimination two steps further and back substitution disappears: the matrix itself shows the pivot
-        columns, the free variables and every special solution. Then one more column, the right-hand side{" "}
-        <Tex>{"b"}</Tex>, says whether <Tex>{"Ax = b"}</Tex> can be solved and what all its solutions are.
+        The four fundamental subspaces came from elimination to an echelon form, with back substitution to finish. Carry
+        elimination two steps further and back substitution disappears: the matrix itself shows the pivot columns, the
+        free variables and every special solution. Then one more column, the right-hand side <Tex>{"b"}</Tex>, says
+        whether <Tex>{"Ax = b"}</Tex> can be solved and what all its solutions are.
       </p>
 
       <h2 className="text-h4">Reduced row echelon form</h2>
       <Definition term="Reduced row echelon form">
         <p>
-          A matrix is in <em>reduced row echelon form</em> when it is in echelon form, every pivot is 1, and each
-          pivot is the only nonzero entry in its column. Gauss–Jordan elimination, which found inverses, gets there
-          from any <Tex>{"A"}</Tex>, square or not: eliminate below the pivots as usual, divide each pivot row by its pivot, then subtract
-          multiples of each pivot row from the rows above it. The result is written <Tex>{"R"}</Tex>, or{" "}
+          A matrix is in <em>reduced row echelon form</em> when it is in echelon form, every pivot is 1, and each pivot
+          is the only nonzero entry in its column. Gauss–Jordan elimination, which found inverses, gets there from any{" "}
+          <Tex>{"A"}</Tex>, square or not: eliminate below the pivots as usual, divide each pivot row by its pivot, then
+          subtract multiples of each pivot row from the rows above it. The result is written <Tex>{"R"}</Tex>, or{" "}
           <Tex>{"\\operatorname{rref}(A)"}</Tex>.
         </p>
       </Definition>
       <Principle name="Reading the special solutions">
         <p>
-          Each nonzero row of <Tex>{"R"}</Tex> reads: its pivot variable plus its entries in the free columns times
-          the free variables equals 0. So the special solution for a free column <Tex>{"j"}</Tex> has a 1 in place{" "}
+          Each nonzero row of <Tex>{"R"}</Tex> reads: its pivot variable plus its entries in the free columns times the
+          free variables equals 0. So the special solution for a free column <Tex>{"j"}</Tex> has a 1 in place{" "}
           <Tex>{"j"}</Tex>, a 0 at every other free variable, and at each pivot variable minus that pivot row&rsquo;s
           entry in column <Tex>{"j"}</Tex>. When the pivot columns come first,
         </p>
@@ -66,9 +66,7 @@ export default function Body() {
         </p>
       </Example>
       <Theorem name="The reduced form is unique">
-        <p>
-          Every matrix has exactly one reduced row echelon form, whichever row operations reach it.
-        </p>
+        <p>Every matrix has exactly one reduced row echelon form, whichever row operations reach it.</p>
       </Theorem>
       <Proof>
         <p>
@@ -76,17 +74,17 @@ export default function Body() {
           <Tex>{"A"}</Tex> is 0 exactly when the same combination of columns of <Tex>{"R"}</Tex> is. So a column of{" "}
           <Tex>{"R"}</Tex> is a combination of the columns before it exactly when that column of <Tex>{"A"}</Tex> is:
           the pivot columns are the columns of <Tex>{"A"}</Tex> that are not combinations of earlier ones, fixed by{" "}
-          <Tex>{"A"}</Tex> alone. The <Tex>{"k"}</Tex>th pivot column of <Tex>{"R"}</Tex> is the <Tex>{"k"}</Tex>th
-          unit vector. A free column of <Tex>{"A"}</Tex> is one combination of the pivot columns before it, with
-          weights that independence makes unique, and the same weights give that column of <Tex>{"R"}</Tex>, so its
-          entries are those weights. Every column of <Tex>{"R"}</Tex> is fixed by <Tex>{"A"}</Tex>. ∎
+          <Tex>{"A"}</Tex> alone. The <Tex>{"k"}</Tex>th pivot column of <Tex>{"R"}</Tex> is the <Tex>{"k"}</Tex>th unit
+          vector. A free column of <Tex>{"A"}</Tex> is one combination of the pivot columns before it, with weights that
+          independence makes unique, and the same weights give that column of <Tex>{"R"}</Tex>, so its entries are those
+          weights. Every column of <Tex>{"R"}</Tex> is fixed by <Tex>{"A"}</Tex>.
         </p>
       </Proof>
       <Gap>
         <p>
           The entries of <Tex>{"F"}</Tex> enter the special solutions with their signs changed. A row{" "}
-          <Tex>{"x_1 + 2x_2 - 2x_4 = 0"}</Tex> gives <Tex>{"x_1 = -2x_2 + 2x_4"}</Tex>, so the 2 in{" "}
-          <Tex>{"R"}</Tex> becomes a <Tex>{"-2"}</Tex> in a special solution and the <Tex>{"-2"}</Tex> becomes a 2.
+          <Tex>{"x_1 + 2x_2 - 2x_4 = 0"}</Tex> gives <Tex>{"x_1 = -2x_2 + 2x_4"}</Tex>, so the 2 in <Tex>{"R"}</Tex>{" "}
+          becomes a <Tex>{"-2"}</Tex> in a special solution and the <Tex>{"-2"}</Tex> becomes a 2.
         </p>
       </Gap>
       <Check>
@@ -108,10 +106,10 @@ export default function Body() {
       <h2 className="text-h4">The complete solution</h2>
       <Principle name="When there is a solution">
         <p>
-          Reduce the augmented matrix <Tex>{"[\\,A \\mid b\\,]"}</Tex> to <Tex>{"[\\,R \\mid d\\,]"}</Tex>. Each zero row
-          of <Tex>{"R"}</Tex> says <Tex>{"0 = d_i"}</Tex>, so there is a solution exactly when every such{" "}
-          <Tex>{"d_i"}</Tex> is 0. Each zero row came from a combination of the rows of <Tex>{"A"}</Tex> that gives
-          the zero row, a vector <Tex>{"y"}</Tex> of the left null space, and the condition says{" "}
+          Reduce the augmented matrix <Tex>{"[\\,A \\mid b\\,]"}</Tex> to <Tex>{"[\\,R \\mid d\\,]"}</Tex>. Each zero
+          row of <Tex>{"R"}</Tex> says <Tex>{"0 = d_i"}</Tex>, so there is a solution exactly when every such{" "}
+          <Tex>{"d_i"}</Tex> is 0. Each zero row came from a combination of the rows of <Tex>{"A"}</Tex> that gives the
+          zero row, a vector <Tex>{"y"}</Tex> of the left null space, and the condition says{" "}
           <Tex>{"y^\\mathsf{T}b = 0"}</Tex>. That is <Tex>{"b"}</Tex> in the column space, put as equations.
         </p>
       </Principle>
@@ -132,13 +130,13 @@ export default function Body() {
         <p>
           If <Tex>{"x_n"}</Tex> is in <Tex>{"N(A)"}</Tex>, then <Tex>{"A(x_p + x_n) = b + 0 = b"}</Tex>. If{" "}
           <Tex>{"Ax = b"}</Tex>, then <Tex>{"A(x - x_p) = b - b = 0"}</Tex>, so <Tex>{"x - x_p"}</Tex> is in{" "}
-          <Tex>{"N(A)"}</Tex> and <Tex>{"x"}</Tex> is <Tex>{"x_p"}</Tex> plus it. ∎
+          <Tex>{"N(A)"}</Tex> and <Tex>{"x"}</Tex> is <Tex>{"x_p"}</Tex> plus it.
         </p>
       </Proof>
       <Example name="The complete solution of a 3 by 4 system">
         <p>
-          With the matrix above and <Tex>{"b = (1, 5, 6)"}</Tex>, the same steps on <Tex>{"[\\,A \\mid b\\,]"}</Tex>{" "}
-          end with
+          With the matrix above and <Tex>{"b = (1, 5, 6)"}</Tex>, the same steps on <Tex>{"[\\,A \\mid b\\,]"}</Tex> end
+          with
         </p>
         <TexBlock>
           {
@@ -153,8 +151,8 @@ export default function Body() {
       </Example>
       <Principle name="Four cases by rank">
         <p>
-          For an <Tex>{"m \\times n"}</Tex> matrix of rank <Tex>{"r"}</Tex>, the zero rows number{" "}
-          <Tex>{"m - r"}</Tex> and the free variables <Tex>{"n - r"}</Tex>, so:
+          For an <Tex>{"m \\times n"}</Tex> matrix of rank <Tex>{"r"}</Tex>, the zero rows number <Tex>{"m - r"}</Tex>{" "}
+          and the free variables <Tex>{"n - r"}</Tex>, so:
         </p>
         <ul className="flex list-disc flex-col gap-1 pl-6 text-body text-ink">
           <li>
@@ -174,8 +172,8 @@ export default function Body() {
       <Interactive name="Complete solution">
         <p className="text-body text-ink-secondary">
           Step Gauss–Jordan through an augmented matrix to its reduced form. When there is a solution, move the free
-          variables and watch <Tex>{"x"}</Tex> travel along the shifted null space while <Tex>{"Ax"}</Tex> stays
-          equal to <Tex>{"b"}</Tex>.
+          variables and watch <Tex>{"x"}</Tex> travel along the shifted null space while <Tex>{"Ax"}</Tex> stays equal
+          to <Tex>{"b"}</Tex>.
         </p>
         <CompleteSolution />
       </Interactive>
@@ -194,8 +192,8 @@ export default function Body() {
         <Answer>
           <p>
             <Tex>{"r = 1"}</Tex> is below both <Tex>{"m = 2"}</Tex> and <Tex>{"n = 2"}</Tex>, the last case. For{" "}
-            <Tex>{"b"}</Tex> off the line that is the column space there is no solution; for <Tex>{"b"}</Tex> on it
-            the solutions are a whole line in the plane, parallel to the null space.
+            <Tex>{"b"}</Tex> off the line that is the column space there is no solution; for <Tex>{"b"}</Tex> on it the
+            solutions are a whole line in the plane, parallel to the null space.
           </p>
         </Answer>
       </Check>
@@ -210,14 +208,14 @@ export default function Body() {
           changes when the bases do.
         </NextLesson>
         <p>
-          <strong className="font-medium">No solution at all.</strong> When <Tex>{"b"}</Tex> is outside the column
-          space there is nothing to solve, yet data almost always lands there. Least squares finds the{" "}
-          <Tex>{"x"}</Tex> that comes closest, and the four subspaces at right angles are what make it work.
+          <strong className="font-medium">No solution at all.</strong> When <Tex>{"b"}</Tex> is outside the column space
+          there is nothing to solve, yet data almost always lands there. Least squares finds the <Tex>{"x"}</Tex> that
+          comes closest, and the four subspaces at right angles are what make it work.
         </p>
         <p>
-          <strong className="font-medium">Solvers in practice.</strong> Numerical libraries never form the reduced
-          form: a pivot that should be 0 comes out as a tiny rounding error and changes the rank. They factor the
-          matrix instead and decide the rank with a tolerance, which the singular value decomposition makes exact.
+          <strong className="font-medium">Solvers in practice.</strong> Numerical libraries never form the reduced form:
+          a pivot that should be 0 comes out as a tiny rounding error and changes the rank. They factor the matrix
+          instead and decide the rank with a tolerance, which the singular value decomposition makes exact.
         </p>
       </Next>
     </>

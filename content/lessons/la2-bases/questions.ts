@@ -34,7 +34,10 @@ export const questions = [
     wrong: ["1", "0", "-2"],
     explanation:
       "(1, 1, k) is the sum of the first two exactly when k = 1 + 1 = 2. Otherwise the matrix with these columns has determinant k − 2, which is not 0.",
-    hints: ["Is the third vector the sum of the first two?", "Or: the determinant of the matrix with these columns is 0."],
+    hints: [
+      "Is the third vector the sum of the first two?",
+      "Or: the determinant of the matrix with these columns is 0.",
+    ],
     check: py("next(k for k in range(-5, 6) if det([[1, 0, 1], [0, 1, 1], [1, 1, k]]) == 0)"),
   }),
   written({
@@ -60,7 +63,8 @@ export const questions = [
     difficulty: -0.5,
     seconds: 45,
     slot: "ba-independence",
-    prompt: "$u = (1, 2, 3)$, $v = (2, 1, 0)$ and the relation $3u - 2v - w = 0$ holds. What is the first entry of $w$?",
+    prompt:
+      "$u = (1, 2, 3)$, $v = (2, 1, 0)$ and the relation $3u - 2v - w = 0$ holds. What is the first entry of $w$?",
     question: { kind: "number" },
     key: { kind: "number", value: -1 },
     wrong: ["7", "1", "-4"],
@@ -128,7 +132,10 @@ export const questions = [
     key: { kind: "number", value: 3 },
     explanation:
       "Every solution is a multiple of (1, 2, 0, −1), since a₁ + 2a₂ − (a₁ + 2a₂) = 0 and the first three columns are independent. That has three nonzero entries.",
-    hints: ["Write the fourth column in terms of the others.", "That gives a relation; every relation is a multiple of it."],
+    hints: [
+      "Write the fourth column in terms of the others.",
+      "That gives a relation; every relation is a multiple of it.",
+    ],
     check: "len([x for x in [1, 2, 0, -1] if x != 0])",
   }),
   written({
@@ -309,7 +316,10 @@ print(pivot_columns([[1, 0, 1], [2, 1, 0], [3, 1, 1], [0, 1, 1]]), independent([
     key: { kind: "number", value: 3 },
     explanation:
       "a(1, −1, 0) + b(0, 1, −1) = (a, b − a, −b). Matching (2, 1, −3) gives a = 2 and b = 3, and the middle entry checks: 3 − 2 = 1.",
-    hints: ["Write a general combination of the two basis vectors.", "Its first and last entries give the coordinates."],
+    hints: [
+      "Write a general combination of the two basis vectors.",
+      "Its first and last entries give the coordinates.",
+    ],
     check: "-(-3)",
   }),
   written({
@@ -464,7 +474,8 @@ print(pivot_columns([[1, 0, 1], [2, 1, 0], [3, 1, 1], [0, 1, 1]]), independent([
     question: { kind: "number" },
     key: { kind: "number", value: 2 },
     wrong: ["3", "1", "0"],
-    explanation: "y and z can be chosen freely and then x = 2y − 3z: (2, 1, 0) and (−3, 0, 1) are a basis, so dimension 2.",
+    explanation:
+      "y and z can be chosen freely and then x = 2y − 3z: (2, 1, 0) and (−3, 0, 1) are a basis, so dimension 2.",
     hints: ["Which variables can be chosen freely?", "Each free variable gives one basis vector."],
     check: py("len(null([[1, -2, 3]]))"),
   }),
@@ -507,7 +518,8 @@ print(pivot_columns([[1, 0, 1], [2, 1, 0], [3, 1, 1], [0, 1, 1]]), independent([
     difficulty: 0.5,
     seconds: 60,
     slot: "ba-dimension",
-    prompt: "What is the dimension of the space of polynomials $p$ of degree at most 3 with $p(1) = 0$ and $p(-1) = 0$?",
+    prompt:
+      "What is the dimension of the space of polynomials $p$ of degree at most 3 with $p(1) = 0$ and $p(-1) = 0$?",
     question: { kind: "number" },
     key: { kind: "number", value: 2 },
     explanation:

@@ -11,6 +11,7 @@ import {
   Theorem,
 } from "@/components/lesson/blocks";
 import { TryIt } from "@/components/lesson/code-question";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { DeterminantArea } from "@/components/viz/lazy";
@@ -259,6 +260,10 @@ export default function Body() {
       <Slot id="det-prove" />
 
       <Next>
+        <NextLesson id="la2-subspaces">
+          Linear algebra II begins: spaces of vectors in general, and the subspaces inside them, the setting for rank,
+          least squares, eigenvalues and the singular value decomposition.
+        </NextLesson>
         <p>
           <strong className="font-medium">Eigenvalues.</strong> Linear algebra II asks for which numbers{" "}
           <Tex>{"\\lambda"}</Tex> the matrix <Tex>{"A - \\lambda I"}</Tex> is singular, by setting its determinant to 0.

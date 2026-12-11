@@ -38,7 +38,9 @@ export function SvdSteps() {
     if (step === 2) return s;
     return [u1[0] * s[0] + u2[0] * s[1], u1[1] * s[0] + u2[1] * s[1]];
   };
-  const circle = Array.from({ length: 73 }, (_, k) => stage([Math.cos((k * Math.PI) / 36), Math.sin((k * Math.PI) / 36)]));
+  const circle = Array.from({ length: 73 }, (_, k) =>
+    stage([Math.cos((k * Math.PI) / 36), Math.sin((k * Math.PI) / 36)]),
+  );
   const ends: [V, V] = [stage(v1), stage(v2)];
 
   const choose = (next: SvdName) => {
@@ -62,8 +64,20 @@ export function SvdSteps() {
                 className="fill-active-fill stroke-link"
                 fillOpacity={0.4}
               />
-              <Arrow p={p} from={[0, 0]} to={ends[0]} name={step === 3 ? "σ₁u₁" : "v₁"} className="stroke-ink fill-ink" />
-              <Arrow p={p} from={[0, 0]} to={ends[1]} name={step === 3 ? "σ₂u₂" : "v₂"} className="stroke-ink-secondary fill-ink-secondary" />
+              <Arrow
+                p={p}
+                from={[0, 0]}
+                to={ends[0]}
+                name={step === 3 ? "σ₁u₁" : "v₁"}
+                className="stroke-ink fill-ink"
+              />
+              <Arrow
+                p={p}
+                from={[0, 0]}
+                to={ends[1]}
+                name={step === 3 ? "σ₂u₂" : "v₂"}
+                className="stroke-ink-secondary fill-ink-secondary"
+              />
             </>
           )}
         </Plane>

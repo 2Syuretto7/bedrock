@@ -17,7 +17,13 @@ export const lesson = defineLesson({
         "Powers Aᵏ = XΛᵏX⁻¹, the difference equation uₖ₊₁ = Auₖ solved as a sum of cᵢλᵢᵏxᵢ, Fibonacci numbers, and Markov matrices with their steady state",
     },
   ],
-  requires: ["la2.eigenvectors", "la2.characteristic-polynomial", "la2.change-of-basis", "la.inverse", "la.matrix-multiply"],
+  requires: [
+    "la2.eigenvectors",
+    "la2.characteristic-polynomial",
+    "la2.change-of-basis",
+    "la.inverse",
+    "la.matrix-multiply",
+  ],
   revisits: ["la2.independence", "la2.basis", "la2.rank-nullity", "dm.linear-recurrences", "seq.geometric"],
   links: [
     {

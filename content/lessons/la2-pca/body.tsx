@@ -19,11 +19,11 @@ export default function Body() {
   return (
     <>
       <p>
-        Data usually comes as a table: <Tex>{"n"}</Tex> rows, one for each person, image or day, and{" "}
-        <Tex>{"d"}</Tex> columns, one for each thing measured. Seen as <Tex>{"n"}</Tex> points in{" "}
-        <Tex>{"\\mathbb{R}^d"}</Tex>, the table is a cloud, and the first question to ask of a cloud is which way it
-        spreads. Principal component analysis answers with the tools of this whole module: symmetric matrices, quadratic
-        forms, the SVD and the best approximation of low rank.
+        Data usually comes as a table: <Tex>{"n"}</Tex> rows, one for each person, image or day, and <Tex>{"d"}</Tex>{" "}
+        columns, one for each thing measured. Seen as <Tex>{"n"}</Tex> points in <Tex>{"\\mathbb{R}^d"}</Tex>, the table
+        is a cloud, and the first question to ask of a cloud is which way it spreads. Principal component analysis
+        answers with the tools of this whole module: symmetric matrices, quadratic forms, the SVD and the best
+        approximation of low rank.
       </p>
 
       <h2 className="text-h4">The covariance matrix</h2>
@@ -35,7 +35,9 @@ export default function Body() {
         </p>
       </Definition>
       <Definition term="The covariance matrix">
-        <p>The covariance matrix of the data is the <Tex>{"d \\times d"}</Tex> matrix</p>
+        <p>
+          The covariance matrix of the data is the <Tex>{"d \\times d"}</Tex> matrix
+        </p>
         <TexBlock>{"C = \\frac{A^\\mathsf{T}A}{n - 1}."}</TexBlock>
         <p>
           Its diagonal entry <Tex>{"C_{jj}"}</Tex> is the variance of measurement <Tex>{"j"}</Tex>: the squares of its
@@ -59,10 +61,12 @@ export default function Body() {
           <Tex>{"u"}</Tex>, which is 0 since every column adds to 0; so their mean is 0. Their variance is the sum of
           their squares over <Tex>{"n - 1"}</Tex>:
         </p>
-        <TexBlock>{"\\frac{\\|Au\\|^2}{n - 1} = \\frac{u^\\mathsf{T}A^\\mathsf{T}Au}{n - 1} = u^\\mathsf{T}Cu."}</TexBlock>
+        <TexBlock>
+          {"\\frac{\\|Au\\|^2}{n - 1} = \\frac{u^\\mathsf{T}A^\\mathsf{T}Au}{n - 1} = u^\\mathsf{T}Cu."}
+        </TexBlock>
         <p>
-          <Tex>{"C^\\mathsf{T} = (A^\\mathsf{T}A)^\\mathsf{T}/(n - 1) = C"}</Tex>, and{" "}
-          <Tex>{"u^\\mathsf{T}Cu"}</Tex> is a sum of squares over a positive number, never negative. ∎
+          <Tex>{"C^\\mathsf{T} = (A^\\mathsf{T}A)^\\mathsf{T}/(n - 1) = C"}</Tex>, and <Tex>{"u^\\mathsf{T}Cu"}</Tex> is
+          a sum of squares over a positive number, never negative.
         </p>
       </Proof>
       <Example name="Three points">
@@ -97,8 +101,12 @@ export default function Body() {
         <Answer>
           <p>
             The mean is <Tex>{"(2, 2)"}</Tex>, the centred points are <Tex>{"(0, -2), (-2, 0), (2, 2)"}</Tex>, and{" "}
-            <Tex>{"C = \\tfrac{1}{2}\\begin{pmatrix} 8 & 4 \\\\ 4 & 8 \\end{pmatrix} = \\begin{pmatrix} 4 & 2 \\\\ 2 & 4 \\end{pmatrix}"}</Tex>.
-            With the unit vector <Tex>{"\\tfrac{1}{\\sqrt{2}}(1, 1)"}</Tex>, the variance is{" "}
+            <Tex>
+              {
+                "C = \\tfrac{1}{2}\\begin{pmatrix} 8 & 4 \\\\ 4 & 8 \\end{pmatrix} = \\begin{pmatrix} 4 & 2 \\\\ 2 & 4 \\end{pmatrix}"
+              }
+            </Tex>
+            . With the unit vector <Tex>{"\\tfrac{1}{\\sqrt{2}}(1, 1)"}</Tex>, the variance is{" "}
             <Tex>{"\\tfrac{1}{2}(4 + 4 + 4) = 6"}</Tex>.
           </p>
         </Answer>
@@ -110,9 +118,9 @@ export default function Body() {
         <p>
           The unit vector <Tex>{"u"}</Tex> along which the variance <Tex>{"u^\\mathsf{T}Cu"}</Tex> is greatest is an
           eigenvector <Tex>{"q_1"}</Tex> of <Tex>{"C"}</Tex> for its largest eigenvalue <Tex>{"\\lambda_1"}</Tex>, and
-          the variance along it is <Tex>{"\\lambda_1"}</Tex>. Among unit vectors perpendicular to <Tex>{"q_1"}</Tex>, the
-          greatest is along <Tex>{"q_2"}</Tex>, with variance <Tex>{"\\lambda_2"}</Tex>, and so on. These orthonormal
-          eigenvectors are the <em>principal components</em>. They are the right singular vectors{" "}
+          the variance along it is <Tex>{"\\lambda_1"}</Tex>. Among unit vectors perpendicular to <Tex>{"q_1"}</Tex>,
+          the greatest is along <Tex>{"q_2"}</Tex>, with variance <Tex>{"\\lambda_2"}</Tex>, and so on. These
+          orthonormal eigenvectors are the <em>principal components</em>. They are the right singular vectors{" "}
           <Tex>{"v_i"}</Tex> of <Tex>{"A"}</Tex>, and <Tex>{"\\lambda_i = \\sigma_i^2/(n - 1)"}</Tex>.
         </p>
       </Theorem>
@@ -126,19 +134,18 @@ export default function Body() {
         <p>
           with equality at <Tex>{"u = q_1"}</Tex>. Perpendicular to <Tex>{"q_1"}</Tex> means <Tex>{"c_1 = 0"}</Tex>, and
           then the largest value is <Tex>{"\\lambda_2"}</Tex>, at <Tex>{"q_2"}</Tex>. Finally, with{" "}
-          <Tex>{"A = U\\Sigma V^\\mathsf{T}"}</Tex>, <Tex>{"C = V(\\Sigma^\\mathsf{T}\\Sigma)V^\\mathsf{T}/(n - 1)"}</Tex>:
-          its eigenvectors are the columns of <Tex>{"V"}</Tex>, with eigenvalues{" "}
-          <Tex>{"\\sigma_i^2/(n - 1)"}</Tex>. ∎
+          <Tex>{"A = U\\Sigma V^\\mathsf{T}"}</Tex>,{" "}
+          <Tex>{"C = V(\\Sigma^\\mathsf{T}\\Sigma)V^\\mathsf{T}/(n - 1)"}</Tex>: its eigenvectors are the columns of{" "}
+          <Tex>{"V"}</Tex>, with eigenvalues <Tex>{"\\sigma_i^2/(n - 1)"}</Tex>.
         </p>
       </Proof>
       <Definition term="Explained variance">
         <p>
           The <em>total variance</em> is the trace of <Tex>{"C"}</Tex>, the sum of the variances of the measurements,
-          which is also <Tex>{"\\lambda_1 + \\dots + \\lambda_d"}</Tex>. Component <Tex>{"k"}</Tex>{" "}
-          <em>explains</em> the share <Tex>{"\\lambda_k/(\\lambda_1 + \\dots + \\lambda_d)"}</Tex> of it, and the first{" "}
-          <Tex>{"k"}</Tex> together explain{" "}
-          <Tex>{"(\\lambda_1 + \\dots + \\lambda_k)/(\\lambda_1 + \\dots + \\lambda_d)"}</Tex>: the same share of{" "}
-          <Tex>{"\\|A\\|_F^2"}</Tex> that <Tex>{"A_k"}</Tex> keeps.
+          which is also <Tex>{"\\lambda_1 + \\dots + \\lambda_d"}</Tex>. Component <Tex>{"k"}</Tex> <em>explains</em>{" "}
+          the share <Tex>{"\\lambda_k/(\\lambda_1 + \\dots + \\lambda_d)"}</Tex> of it, and the first <Tex>{"k"}</Tex>{" "}
+          together explain <Tex>{"(\\lambda_1 + \\dots + \\lambda_k)/(\\lambda_1 + \\dots + \\lambda_d)"}</Tex>: the
+          same share of <Tex>{"\\|A\\|_F^2"}</Tex> that <Tex>{"A_k"}</Tex> keeps.
         </p>
       </Definition>
       <Principle name="Fewer dimensions">
@@ -146,8 +153,8 @@ export default function Body() {
           Keep the first <Tex>{"k"}</Tex> components, the columns of <Tex>{"V_k"}</Tex>. Each centred point{" "}
           <Tex>{"x"}</Tex> is described by its <Tex>{"k"}</Tex> <em>scores</em>{" "}
           <Tex>{"x \\cdot v_1, \\dots, x \\cdot v_k"}</Tex>, the rows of <Tex>{"AV_k"}</Tex>, instead of its{" "}
-          <Tex>{"d"}</Tex> coordinates. Projected back, the points become <Tex>{"AV_kV_k^\\mathsf{T} = A_k"}</Tex>, so by
-          Eckart–Young the first <Tex>{"k"}</Tex> components span the <Tex>{"k"}</Tex>-dimensional subspace that fits
+          <Tex>{"d"}</Tex> coordinates. Projected back, the points become <Tex>{"AV_kV_k^\\mathsf{T} = A_k"}</Tex>, so
+          by Eckart–Young the first <Tex>{"k"}</Tex> components span the <Tex>{"k"}</Tex>-dimensional subspace that fits
           the centred points best, with the least sum of squared perpendicular distances.
         </p>
       </Principle>
@@ -155,11 +162,15 @@ export default function Body() {
         <p>
           The points <Tex>{"(0, 0), (0, 3), (3, 3), (5, 6)"}</Tex> have mean <Tex>{"(2, 3)"}</Tex> and, centred,{" "}
           <Tex>{"(-2, -3), (-2, 0), (1, 0), (3, 3)"}</Tex>, so{" "}
-          <Tex>{"C = \\tfrac{1}{3}\\begin{pmatrix} 18 & 15 \\\\ 15 & 18 \\end{pmatrix} = \\begin{pmatrix} 6 & 5 \\\\ 5 & 6 \\end{pmatrix}"}</Tex>,
-          with eigenvalues 11 along <Tex>{"(1, 1)"}</Tex> and 1 along <Tex>{"(1, -1)"}</Tex>. The first component explains{" "}
-          <Tex>{"\\tfrac{11}{12}"}</Tex> of the variance, about 92 per cent: the points lie close to the line through{" "}
-          <Tex>{"(2, 3)"}</Tex> along <Tex>{"(1, 1)"}</Tex>, and one score each, <Tex>{"\\tfrac{1}{\\sqrt{2}}(-5, -2, 1, 6)"}</Tex>,
-          says most of what there is to say about them.
+          <Tex>
+            {
+              "C = \\tfrac{1}{3}\\begin{pmatrix} 18 & 15 \\\\ 15 & 18 \\end{pmatrix} = \\begin{pmatrix} 6 & 5 \\\\ 5 & 6 \\end{pmatrix}"
+            }
+          </Tex>
+          , with eigenvalues 11 along <Tex>{"(1, 1)"}</Tex> and 1 along <Tex>{"(1, -1)"}</Tex>. The first component
+          explains <Tex>{"\\tfrac{11}{12}"}</Tex> of the variance, about 92 per cent: the points lie close to the line
+          through <Tex>{"(2, 3)"}</Tex> along <Tex>{"(1, 1)"}</Tex>, and one score each,{" "}
+          <Tex>{"\\tfrac{1}{\\sqrt{2}}(-5, -2, 1, 6)"}</Tex>, says most of what there is to say about them.
         </p>
       </Example>
       <Principle name="The power method">
@@ -181,7 +192,7 @@ export default function Body() {
       </Principle>
       <Interactive name="PCA directions">
         <p className="text-body text-ink-secondary">
-          Choose a cloud of points and turn the line through its mean: each point's projection is marked, with the
+          Choose a cloud of points and turn the line through its mean: each point&apos;s projection is marked, with the
           variance of the projections beside it. It is greatest along the first principal component, the arrow.
         </p>
         <PcaDirections />

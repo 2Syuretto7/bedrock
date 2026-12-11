@@ -30,7 +30,7 @@ export const lesson = defineLesson({
       type: "applies",
       from: "la.determinant-rules",
       to: "la2.change-of-basis",
-      note: "det(M⁻¹AM) = det(M⁻¹) det(A) det(M) = det(A), by the product rule, so similar matrices share their determinant.",
+      note: "Similar matrices share their determinant: det(M⁻¹AM) = det(M⁻¹) det(A) det(M) = det(A), by the product rule.",
     },
   ],
 });

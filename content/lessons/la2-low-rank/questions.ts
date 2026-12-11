@@ -33,7 +33,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 41 },
     wrong: ["9", "81", "36"],
-    explanation: "The sum of the squares of the entries is the trace of AᵀA, the sum of the squared singular values: 36 + 4 + 1 = 41.",
+    explanation:
+      "The sum of the squares of the entries is the trace of AᵀA, the sum of the squared singular values: 36 + 4 + 1 = 41.",
     hints: ["The sum of the squared entries is the trace of AᵀA.", "Add the squares of the singular values."],
     check: "6 ** 2 + 2 ** 2 + 1 ** 2",
   }),
@@ -49,7 +50,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 453 },
     wrong: ["5000", "450", "15000"],
-    explanation: "Each piece needs one σ, a u of 100 numbers and a v of 50: 151 numbers. Three pieces need 453, against 5000 for the whole matrix.",
+    explanation:
+      "Each piece needs one σ, a u of 100 numbers and a v of 50: 151 numbers. Three pieces need 453, against 5000 for the whole matrix.",
     hints: ["How long is each uᵢ, and each vᵢ?", "Count one piece, then multiply by 3."],
     check: "3 * (100 + 50 + 1)",
   }),
@@ -98,8 +100,13 @@ export const questions = [
     key: { kind: "number", value: 4 },
     explanation:
       "AᵀA is diagonal with entries 4, 36 and 0, so the singular values are 6 and 2. By Eckart–Young the least error is σ₂² = 4, with B keeping only the 6.",
-    hints: ["Find the singular values: what is AᵀA?", "The least error is the sum of the squares of the singular values left out."],
-    check: py("sum(sorted([mul(T([[0, 6, 0], [2, 0, 0]]), [[0, 6, 0], [2, 0, 0]])[i][i] for i in range(3)], reverse=True)[1:])"),
+    hints: [
+      "Find the singular values: what is AᵀA?",
+      "The least error is the sum of the squares of the singular values left out.",
+    ],
+    check: py(
+      "sum(sorted([mul(T([[0, 6, 0], [2, 0, 0]]), [[0, 6, 0], [2, 0, 0]])[i][i] for i in range(3)], reverse=True)[1:])",
+    ),
   }),
   written({
     id: "ey-recover",
@@ -112,8 +119,7 @@ export const questions = [
       "A $4 \\times 4$ matrix has $\\|A\\| = 8$, $\\|A - A_1\\| = 5$ and $\\|A - A_2\\| = 2$, and $A_3 = A$. What is $\\|A\\|_F^2$?",
     question: { kind: "number" },
     key: { kind: "number", value: 93 },
-    explanation:
-      "The norms give σ₁ = 8, σ₂ = 5 and σ₃ = 2, and A₃ = A means σ₄ = 0. So ‖A‖_F² = 64 + 25 + 4 = 93.",
+    explanation: "The norms give σ₁ = 8, σ₂ = 5 and σ₃ = 2, and A₃ = A means σ₄ = 0. So ‖A‖_F² = 64 + 25 + 4 = 93.",
     hints: ["‖A − Aₖ‖ = σₖ₊₁.", "‖A‖_F² is the sum of the squared singular values."],
     check: "8 ** 2 + 5 ** 2 + 2 ** 2",
   }),
@@ -223,7 +229,8 @@ print(frobenius_squared(truncate([(10, [Fraction(3, 5), Fraction(4, 5)], [1, 0])
     question: { kind: "expression" },
     key: { kind: "expression", expected: "\\frac{3}{4}" },
     wrong: ["6", "\\frac{1}{6}", "\\frac{1}{4}"],
-    explanation: "A⁺ inverts the entries that are not zero and leaves the zero alone: its diagonal is 1/4, 0 and 1/2, adding to 3/4.",
+    explanation:
+      "A⁺ inverts the entries that are not zero and leaves the zero alone: its diagonal is 1/4, 0 and 1/2, adding to 3/4.",
     hints: ["Invert each diagonal entry that is not zero.", "A zero stays zero."],
     check: pyq("sum(pinv([[4, 0, 0], [0, 0, 0], [0, 0, 2]])[i][i] for i in range(3))"),
   }),
@@ -238,7 +245,8 @@ print(frobenius_squared(truncate([(10, [Fraction(3, 5), Fraction(4, 5)], [1, 0])
     question: { kind: "expression" },
     key: { kind: "expression", expected: "\\frac{1}{2}" },
     wrong: ["5", "\\frac{1}{5}", "2"],
-    explanation: "A⁺ = VΣ⁺Uᵀ has singular values 1/5 and 1/2. The largest is 1/2, from the smallest singular value of A.",
+    explanation:
+      "A⁺ = VΣ⁺Uᵀ has singular values 1/5 and 1/2. The largest is 1/2, from the smallest singular value of A.",
     hints: ["Σ⁺ holds the reciprocals of the singular values.", "Which reciprocal is largest?"],
     check: `${F}(1, 2)`,
   }),
@@ -270,7 +278,9 @@ print(frobenius_squared(truncate([(10, [Fraction(3, 5), Fraction(4, 5)], [1, 0])
     wrong: ["4", "6", "1"],
     explanation: "A⁺A is the projection onto the row space, which has dimension 3, the rank.",
     hints: ["A⁺A is a projection.", "Onto which subspace, and of what dimension?"],
-    check: py("rank(mul(pinv([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [1, 1, 1, 0], [0, 0, 0, 0], [2, 0, 1, 0]]), [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [1, 1, 1, 0], [0, 0, 0, 0], [2, 0, 1, 0]]))"),
+    check: py(
+      "rank(mul(pinv([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [1, 1, 1, 0], [0, 0, 0, 0], [2, 0, 1, 0]]), [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [1, 1, 1, 0], [0, 0, 0, 0], [2, 0, 1, 0]]))",
+    ),
   }),
   written({
     id: "pi-row",
@@ -316,7 +326,9 @@ print(frobenius_squared(truncate([(10, [Fraction(3, 5), Fraction(4, 5)], [1, 0])
     explanation:
       "AA⁺ = UΣΣ⁺Uᵀ, and ΣΣ⁺ is diagonal with r = 2 ones and the rest zeros. The trace is the same for similar matrices, so it is 2: the trace of a projection is its rank.",
     hints: ["AA⁺ is the projection onto the column space.", "Write it as U(ΣΣ⁺)Uᵀ and take the trace."],
-    check: py("sum(mul([[1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 0], [3, 1, 0]], pinv([[1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 0], [3, 1, 0]]))[i][i] for i in range(5))"),
+    check: py(
+      "sum(mul([[1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 0], [3, 1, 0]], pinv([[1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 0], [3, 1, 0]]))[i][i] for i in range(5))",
+    ),
   }),
   written({
     id: "pi-column",
@@ -329,8 +341,7 @@ print(frobenius_squared(truncate([(10, [Fraction(3, 5), Fraction(4, 5)], [1, 0])
       "$A$ is the $3 \\times 1$ matrix whose one column is $(2, 3, 6)$. What is the sum of the entries of $A^+$? Give an exact number.",
     question: { kind: "expression" },
     key: { kind: "expression", expected: "\\frac{11}{49}" },
-    explanation:
-      "The column is independent, so A⁺ = (AᵀA)⁻¹Aᵀ = (2, 3, 6)/49, a row. Its entries add to 11/49.",
+    explanation: "The column is independent, so A⁺ = (AᵀA)⁻¹Aᵀ = (2, 3, 6)/49, a row. Its entries add to 11/49.",
     hints: ["One column is independent: use (AᵀA)⁻¹Aᵀ.", "AᵀA is the length squared of the column."],
     check: pyq("sum(pinv([[2], [3], [6]])[0])"),
   }),
@@ -403,9 +414,10 @@ print(frobenius_squared(truncate([(10, [Fraction(3, 5), Fraction(4, 5)], [1, 0])
         },
         {
           label: "A⁺A taken as I",
-          answer: ["P² = A(A⁺A)A⁺ = AIA⁺ = AA⁺ = P, since A⁺A = I.", "And P is symmetric because A⁺ is the transpose of A."].join(
-            "\n",
-          ),
+          answer: [
+            "P² = A(A⁺A)A⁺ = AIA⁺ = AA⁺ = P, since A⁺A = I.",
+            "And P is symmetric because A⁺ is the transpose of A.",
+          ].join("\n"),
           scores: { definitions: 0, strategy: 1, justified: 0, conclusion: 1 },
           failsAt: 1,
           failure: "unjustified-step",

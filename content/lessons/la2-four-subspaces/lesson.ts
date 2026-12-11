@@ -17,8 +17,7 @@ export const lesson = defineLesson({
     },
     {
       id: "la2.rank-nullity",
-      title:
-        "Rank–nullity, r + (n − r) = n, and the four subspaces with their dimensions r, n − r, r and m − r",
+      title: "Rank–nullity, r + (n − r) = n, and the four subspaces with their dimensions r, n − r, r and m − r",
     },
   ],
   requires: ["la2.dimension", "la2.basis", "la2.subspaces", "la.elimination", "la.transpose"],

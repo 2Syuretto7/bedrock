@@ -14,7 +14,7 @@ function reduced(rng: Rng, rows: number, cols: number) {
   const rest = rng.shuffle(Array.from({ length: cols - 1 }, (_, i) => i + 1)).slice(0, rows - 1);
   const pivots = [0, ...rest.sort((a, b) => a - b)];
   const free = Array.from({ length: cols }, (_, c) => c).filter((c) => !pivots.includes(c));
-  const r = pivots.map((p, i) =>
+  const r = pivots.map((p) =>
     Array.from({ length: cols }, (_, c) => {
       if (c === p) return 1;
       if (pivots.includes(c) || c < p) return 0;
@@ -47,7 +47,10 @@ const templates: Generator[] = [
           {
             check: py(`rref(${mPy(a)})[0][${i}][${j}]`),
             explanation: `Gauss–Jordan elimination ends with rows ${vText(r[0])} and ${vText(r[1])}: pivots of 1 in columns ${pivots[0] + 1} and ${pivots[1] + 1}, with 0 above and below each.`,
-            hints: ["Eliminate below the first pivot, divide each row by its pivot, then clear above the second pivot.", "Every pivot is 1 and alone in its column."],
+            hints: [
+              "Eliminate below the first pivot, divide each row by its pivot, then clear above the second pivot.",
+              "Every pivot is 1 and alone in its column.",
+            ],
           },
         );
         return { ...item, wrong: mistakes(String(value), [a[i][j], -value, value + 1, r[1 - i][j]].map(String)) };
@@ -99,7 +102,10 @@ const templates: Generator[] = [
           {
             check: py(`rref(${mPy(a)})[0][${i}][${j}]`),
             explanation: `Elimination leaves two pivot rows and a zero row. Dividing by the pivots and clearing above them gives ${vText(r[0])} and ${vText(r[1])}, with pivots in columns ${pivots[0] + 1} and ${pivots[1] + 1}.`,
-            hints: ["Eliminate down first: one row becomes zero.", "Divide each pivot row by its pivot, then clear the entry above the second pivot."],
+            hints: [
+              "Eliminate down first: one row becomes zero.",
+              "Divide each pivot row by its pivot, then clear the entry above the second pivot.",
+            ],
           },
         );
       }
@@ -122,15 +128,16 @@ const templates: Generator[] = [
         const b = [rng.int(-4, 5), rng.int(-4, 5)];
         const k = al * b[0] + be * b[1];
         const a = [r1, r2, r3];
-        const item = number(
-          `For which number $k$ does $${mTex(a)} x = (${b[0]}, ${b[1]}, k)$ have a solution?`,
-          k,
-          {
-            check: py(`next(k for k in range(-60, 61) if rank([${a.map((row, i) => `[${[...row, i < 2 ? b[i] : "k"].join(", ")}]`).join(", ")}]) == 2)`),
-            explanation: `Row 3 of A is ${s(al)} times row 1 plus ${s(be)} times row 2, so elimination ends with the zero row 0 = b₃ − (${s(al)}b₁ + ${s(be)}b₂). A solution exists exactly when k = ${s(al)} × ${s(b[0])} + ${s(be)} × ${s(b[1])} = ${s(k)}.`,
-            hints: ["Find the combination of rows 1 and 2 that gives row 3.", "The same combination of b₁ and b₂ must give k."],
-          },
-        );
+        const item = number(`For which number $k$ does $${mTex(a)} x = (${b[0]}, ${b[1]}, k)$ have a solution?`, k, {
+          check: py(
+            `next(k for k in range(-60, 61) if rank([${a.map((row, i) => `[${[...row, i < 2 ? b[i] : "k"].join(", ")}]`).join(", ")}]) == 2)`,
+          ),
+          explanation: `Row 3 of A is ${s(al)} times row 1 plus ${s(be)} times row 2, so elimination ends with the zero row 0 = b₃ − (${s(al)}b₁ + ${s(be)}b₂). A solution exists exactly when k = ${s(al)} × ${s(b[0])} + ${s(be)} × ${s(b[1])} = ${s(k)}.`,
+          hints: [
+            "Find the combination of rows 1 and 2 that gives row 3.",
+            "The same combination of b₁ and b₂ must give k.",
+          ],
+        });
         return { ...item, wrong: mistakes(String(k), [b[0] + b[1], -k, k + 1, al * b[1] + be * b[0]].map(String)) };
       }
     },
@@ -154,7 +161,10 @@ const templates: Generator[] = [
         {
           check: `${xp[k]} + ${v[k]} * (${x[known]} - ${xp[known]}) // ${v[known]}`,
           explanation: `Every solution is ${vText(xp)} + t${vText(v)}. Entry ${known + 1} matches when t = ${s(t)}, so c = ${s(xp[k])} + ${s(t)} × ${s(v[k])} = ${s(x[k])}.`,
-          hints: ["Every solution is the particular one plus a multiple of the null space vector.", "Find the multiple from an entry you know."],
+          hints: [
+            "Every solution is the particular one plus a multiple of the null space vector.",
+            "Find the multiple from an entry you know.",
+          ],
         },
       );
       return { ...item, wrong: mistakes(String(x[k]), [xp[k], xp[k] - t * v[k], x[k] + 1, t * v[k]].map(String)) };
@@ -171,7 +181,10 @@ const templates: Generator[] = [
         const d = [rng.int(-4, 5), rng.int(-4, 5)];
         const e = unimodular(rng, 2, 3);
         const a = matMul(e, r);
-        const b = matMul(e, d.map((x) => [x])).map((row) => row[0]);
+        const b = matMul(
+          e,
+          d.map((x) => [x]),
+        ).map((row) => row[0]);
         if (a.flat().some((x) => Math.abs(x) > 9) || b.some((x) => Math.abs(x) > 15)) continue;
         const i = rng.int(0, 1);
         const augmented = a.map((row, k) => [...row, b[k]]);
@@ -181,7 +194,10 @@ const templates: Generator[] = [
           {
             check: py(`rref(${mPy(augmented)})[0][${i}][4]`),
             explanation: `Reducing [A | b] gives the rows ${vText([...r[0], d[0]])} and ${vText([...r[1], d[1]])}, with pivots in columns ${pivots[0] + 1} and ${pivots[1] + 1}. With the free variables 0, each pivot variable equals the last entry of its row: x${sub(pivots[i] + 1)} = ${s(d[i])}.`,
-            hints: ["Reduce the augmented matrix [A | b] to [R | d].", "With the free variables 0, each pivot row says its pivot variable equals its entry of d."],
+            hints: [
+              "Reduce the augmented matrix [A | b] to [R | d].",
+              "With the free variables 0, each pivot row says its pivot variable equals its entry of d.",
+            ],
           },
         );
       }

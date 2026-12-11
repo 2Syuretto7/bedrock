@@ -53,7 +53,10 @@ export const questions = [
     wrong: ["-1", "2", "0"],
     explanation:
       "y must be perpendicular to each column. The first column gives 1 − 6 + 5k = 0, so k = 1, and the second agrees: 2 − 8 + 6 = 0.",
-    hints: ["The left null space is perpendicular to the column space.", "Take the dot product of y with the first column."],
+    hints: [
+      "The left null space is perpendicular to the column space.",
+      "Take the dot product of y with the first column.",
+    ],
     check: py("next(k for k in range(-9, 10) if mv(T([[1, 2], [3, 4], [5, 6]]), [1, -2, k]) == [0, 0])"),
   }),
   written({
@@ -128,13 +131,15 @@ export const questions = [
     difficulty: 0.5,
     seconds: 60,
     slot: "or-orthogonal",
-    prompt:
-      "Two planes through 0 in $\\mathbb{R}^3$ meet in a subspace. What is the smallest dimension it can have?",
+    prompt: "Two planes through 0 in $\\mathbb{R}^3$ meet in a subspace. What is the smallest dimension it can have?",
     question: { kind: "number" },
     key: { kind: "number", value: 1 },
     explanation:
       "Each plane is the null space of one nonzero row, so their meeting is the null space of a 2 by 3 matrix, of dimension at least 3 − 2 = 1. That shared line is why two planes are never orthogonal.",
-    hints: ["Each plane is the set of x perpendicular to one normal vector.", "Their meeting is the null space of a matrix with two rows."],
+    hints: [
+      "Each plane is the set of x perpendicular to one normal vector.",
+      "Their meeting is the null space of a matrix with two rows.",
+    ],
     check: "3 - 2",
   }),
   written({
@@ -181,7 +186,10 @@ def orthogonal(vs, ws):
 
 print(orthogonal([[1, 1, 1], [1, 2, 3]], [[1, -2, 1]]))
 `,
-    hints: ["Check every pair, one vector from each list.", "A single pair with a nonzero dot product makes the answer False."],
+    hints: [
+      "Check every pair, one vector from each list.",
+      "A single pair with a nonzero dot product makes the answer False.",
+    ],
   }),
   // Orthogonal complements.
   written({
@@ -243,7 +251,8 @@ print(orthogonal([[1, 1, 1], [1, 2, 3]], [[1, -2, 1]]))
     question: { kind: "number" },
     key: { kind: "number", value: 2 },
     wrong: ["1", "3", "0"],
-    explanation: "(V⊥)⊥ = V, so it is the plane again: dimension 2. In steps, V⊥ has dimension 1, and its complement 3 − 1 = 2.",
+    explanation:
+      "(V⊥)⊥ = V, so it is the plane again: dimension 2. In steps, V⊥ has dimension 1, and its complement 3 − 1 = 2.",
     hints: ["Take the complement once, then again.", "The complement of the complement is the subspace itself."],
     check: "3 - (3 - 2)",
   }),
@@ -329,8 +338,7 @@ print(orthogonal([[1, 1, 1], [1, 2, 3]], [[1, -2, 1]]))
           },
           {
             criterion: "strategy",
-            guide:
-              "Shows both inclusions: N(A) inside N(AᵀA), which is immediate, and the reverse, the real content.",
+            guide: "Shows both inclusions: N(A) inside N(AᵀA), which is immediate, and the reverse, the real content.",
             concepts: ["la2.subspaces"],
           },
           {

@@ -55,17 +55,31 @@ const templates: Generator[] = [
       const product = l.reduce((t, x) => t * x, 1);
       const sum = l.reduce((t, x) => t + x, 0);
       const value = which === "determinant" ? product : which === "trace" ? sum : product * product;
-      const entries = l.map((x) => (x < 0 ? `$${x}$` : String(x))).join(", ").replace(/, ([^,]*)$/, " and $1");
+      const entries = l
+        .map((x) => (x < 0 ? `$${x}$` : String(x)))
+        .join(", ")
+        .replace(/, ([^,]*)$/, " and $1");
       const item = number(
         `$A = X\\Lambda X^{-1}$ where $\\Lambda$ is diagonal with entries ${entries}. What is the ${which.replace("A²", "$A^2$")}?`,
         value,
         {
-          check: which === "trace" ? `sum(${vPy(l)})` : `__import__("math").prod(${vPy(l)}) ** ${which === "determinant" ? 1 : 2}`,
+          check:
+            which === "trace"
+              ? `sum(${vPy(l)})`
+              : `__import__("math").prod(${vPy(l)}) ** ${which === "determinant" ? 1 : 2}`,
           explanation: `A is similar to Λ, so it shares Λ's ${which === "trace" ? "trace, the sum of its diagonal" : "determinant, the product of its diagonal"}${which === "determinant of A²" ? `, and det A² = (det A)²` : ""}: ${s(value)}.`,
           hints: ["Similar matrices share trace and determinant.", "Read them off the diagonal of Λ."],
         },
       );
-      return { ...item, wrong: mistakes(String(value), [which === "trace" ? product : sum, -value, which === "determinant of A²" ? product : product * product].map(String)) };
+      return {
+        ...item,
+        wrong: mistakes(
+          String(value),
+          [which === "trace" ? product : sum, -value, which === "determinant of A²" ? product : product * product].map(
+            String,
+          ),
+        ),
+      };
     },
   }),
   short({
@@ -122,7 +136,10 @@ const templates: Generator[] = [
           },
         );
         const other = k === 0 ? p : q;
-        return { ...item, wrong: mistakes(value, [fracTex(other, p + q), fracTex(top, 10), fracTex(10 - top, 10), fracTex(1, 2)]) };
+        return {
+          ...item,
+          wrong: mistakes(value, [fracTex(other, p + q), fracTex(top, 10), fracTex(10 - top, 10), fracTex(1, 2)]),
+        };
       }
     },
   }),
@@ -171,7 +188,10 @@ const templates: Generator[] = [
           {
             check: py(`mul(mul(${mPy(x)}, ${mPy(diag(lk))}), inv(${mPy(x)}))[${i}][${j}]`),
             explanation: `A${"²³⁴"[k - 2]} = XΛ${"²³⁴"[k - 2]}X⁻¹, and Λ${"²³⁴"[k - 2]} has ${s(lk[0])} and ${s(lk[1])} on its diagonal. Multiplying out gives ${mText(ak)}.`,
-            hints: [`A${"²³⁴"[k - 2]} = XΛ${"²³⁴"[k - 2]}X⁻¹.`, "Raise the diagonal entries to the power, then multiply out."],
+            hints: [
+              `A${"²³⁴"[k - 2]} = XΛ${"²³⁴"[k - 2]}X⁻¹.`,
+              "Raise the diagonal entries to the power, then multiply out.",
+            ],
           },
         );
       }

@@ -18,7 +18,13 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["la2.eckart-young", "la2.svd", "la2.spectral-theorem", "la2.quadratic-forms", "la2.positive-definite"],
-  revisits: ["la2.matrix-powers", "la2.pseudoinverse", "la2.least-squares", "la2.projection-matrices", "la2.orthonormal", "stats.mean"],
+  revisits: [
+    "la2.matrix-powers",
+    "la2.pseudoinverse",
+    "la2.least-squares",
+    "la2.projection-matrices",
+    "la2.orthonormal",
+  ],
   links: [
     {
       type: "applies",

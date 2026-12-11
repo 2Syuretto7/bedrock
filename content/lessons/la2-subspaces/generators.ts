@@ -47,7 +47,10 @@ const templates: Generator[] = [
       );
       return {
         ...item,
-        wrong: mistakes(String(value), [a * p[k] - b * r[k], p[k] + r[k], a * p[k] + b * r[(k + 1) % (degree + 1)]].map(String)),
+        wrong: mistakes(
+          String(value),
+          [a * p[k] - b * r[k], p[k] + r[k], a * p[k] + b * r[(k + 1) % (degree + 1)]].map(String),
+        ),
       };
     },
   }),
@@ -133,7 +136,10 @@ const templates: Generator[] = [
             hints: ["A vector is in the span when it is a combination a u + b v.", "Two entries you know fix a and b."],
           },
         );
-        return { ...item, wrong: mistakes(String(w[hide]), [w[hide] + 1, -w[hide], a * u[hide] - b * v[hide]].map(String)) };
+        return {
+          ...item,
+          wrong: mistakes(String(w[hide]), [w[hide] + 1, -w[hide], a * u[hide] - b * v[hide]].map(String)),
+        };
       }
     },
   }),

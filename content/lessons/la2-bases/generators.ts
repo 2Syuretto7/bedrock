@@ -46,15 +46,14 @@ const templates: Generator[] = [
       const v = u.map((x) => m * x + 0);
       const hide = rng.int(1, n - 1);
       const shown = v.map((x, i) => (i === hide ? "k" : String(x)));
-      const item = number(
-        `For which number $k$ are $${vTex(u)}$ and $(${shown.join(", ")})$ dependent?`,
-        v[hide],
-        {
-          check: `${m} * ${vPy(u)}[${hide}]`,
-          explanation: `Two vectors are dependent when one is a multiple of the other. The first entries say the multiple is ${s(m)}, so k = ${s(m)} × ${s(u[hide])} = ${s(v[hide])}.`,
-          hints: ["Two vectors are dependent when they lie on one line through 0.", "Find the multiple from the first entries."],
-        },
-      );
+      const item = number(`For which number $k$ are $${vTex(u)}$ and $(${shown.join(", ")})$ dependent?`, v[hide], {
+        check: `${m} * ${vPy(u)}[${hide}]`,
+        explanation: `Two vectors are dependent when one is a multiple of the other. The first entries say the multiple is ${s(m)}, so k = ${s(m)} × ${s(u[hide])} = ${s(v[hide])}.`,
+        hints: [
+          "Two vectors are dependent when they lie on one line through 0.",
+          "Find the multiple from the first entries.",
+        ],
+      });
       return { ...item, wrong: mistakes(String(v[hide]), [u[hide], v[hide] + m, -v[hide], m].map(String)) };
     },
   }),
@@ -72,7 +71,8 @@ const templates: Generator[] = [
         const hide = rng.int(0, 2);
         // k is fixed only when the determinant really depends on it.
         const columns = [u, v, w];
-        const at = (k: number) => det3(transpose(columns.map((c, ci) => (ci === 2 ? c.map((x, i) => (i === hide ? k : x)) : c))));
+        const at = (k: number) =>
+          det3(transpose(columns.map((c, ci) => (ci === 2 ? c.map((x, i) => (i === hide ? k : x)) : c))));
         if (at(0) === at(1)) continue;
         const shown = w.map((x, i) => (i === hide ? "k" : String(x)));
         const item = number(
@@ -108,9 +108,14 @@ const templates: Generator[] = [
           `For which number $t$ are the columns of $${mTex(shown)}$ dependent? Give an exact number.`,
           fracTex(-at(0), slope),
           {
-            check: pyq(`F(-det(${withLetter(m, i, j, "0")}), det(${withLetter(m, i, j, "1")}) - det(${withLetter(m, i, j, "0")}))`),
+            check: pyq(
+              `F(-det(${withLetter(m, i, j, "0")}), det(${withLetter(m, i, j, "1")}) - det(${withLetter(m, i, j, "0")}))`,
+            ),
             explanation: `Square, so the columns are dependent exactly when the determinant is 0. Expanding, it is ${s(slope)}t${at(0) === 0 ? "" : ` ${at(0) < 0 ? "−" : "+"} ${Math.abs(at(0))}`}, which is 0 at t = ${fracText(-at(0), slope)}.`,
-            hints: ["Columns of a square matrix are dependent exactly when it is singular.", "The determinant is a linear expression in t."],
+            hints: [
+              "Columns of a square matrix are dependent exactly when it is singular.",
+              "The determinant is a linear expression in t.",
+            ],
           },
         );
       }
@@ -157,7 +162,10 @@ const templates: Generator[] = [
         {
           check: `sum(c * b[${k}] for c, b in zip(${vPy(c)}, ${mPy(basis)}))`,
           explanation: `The vector is ${s(c[0])}b₁ + ${s(c[1])}b₂ + ${s(c[2])}b₃ = ${vText(v)}.`,
-          hints: ["Coordinates are the weights on the basis vectors.", "Add up the weights times entry " + (k + 1) + " of each basis vector."],
+          hints: [
+            "Coordinates are the weights on the basis vectors.",
+            "Add up the weights times entry " + (k + 1) + " of each basis vector.",
+          ],
         },
       );
       return { ...item, wrong: mistakes(String(v[k]), [c[k], v[k] + 1, v[(k + 1) % 3]].map(String)) };
@@ -198,12 +206,18 @@ const templates: Generator[] = [
       const vectors = spanningSet(rng, n, Math.min(rank, count), count);
       const value = rankOfWhole(vectors);
       const item = number(
-        `What is the dimension of the span of ${vectors.map((v) => `$${vTex(v)}$`).join(", ").replace(/, ([^,]*)$/, " and $1")}?`,
+        `What is the dimension of the span of ${vectors
+          .map((v) => `$${vTex(v)}$`)
+          .join(", ")
+          .replace(/, ([^,]*)$/, " and $1")}?`,
         value,
         {
           check: py(`rank(${mPy(vectors)})`),
           explanation: `Drop each vector that is a combination of the ones before it; ${counted(value, "vector")} ${value === 1 ? "is" : "are"} left, independent, so the dimension is ${value}. Elimination on the matrix with these rows finds ${counted(value, "pivot")}.`,
-          hints: ["The dimension of a span is the number of independent vectors among them.", "Eliminate, and count the pivots."],
+          hints: [
+            "The dimension of a span is the number of independent vectors among them.",
+            "Eliminate, and count the pivots.",
+          ],
         },
       );
       return { ...item, wrong: mistakes(String(value), [count, value + 1, value - 1, n].map(String)) };
@@ -242,7 +256,10 @@ const templates: Generator[] = [
     make(rng) {
       const n = rng.int(2, 5);
       const k = rng.int(1, Math.min(n, 3));
-      const points = rng.shuffle([-3, -2, -1, 0, 1, 2, 3]).slice(0, k).sort((a, b) => a - b);
+      const points = rng
+        .shuffle([-3, -2, -1, 0, 1, 2, 3])
+        .slice(0, k)
+        .sort((a, b) => a - b);
       const value = n + 1 - k;
       const rows = points.map((a) => Array.from({ length: n + 1 }, (_, e) => a ** e));
       return number(

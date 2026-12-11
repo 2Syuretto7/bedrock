@@ -18,7 +18,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: -2 },
     wrong: ["2", "-1", "1"],
-    explanation: "Eigenvectors of a symmetric matrix with different eigenvalues are perpendicular, so 2 + k = 0 and k = −2.",
+    explanation:
+      "Eigenvectors of a symmetric matrix with different eigenvalues are perpendicular, so 2 + k = 0 and k = −2.",
     hints: ["What does the spectral theorem say about the angle between eigenvectors?", "Set the dot product to 0."],
     check: "-2 * 1 / 1",
   }),
@@ -36,7 +37,10 @@ export const questions = [
     wrong: ["2", "0", "16"],
     explanation:
       "By the spectral theorem every eigenvalue is real, and the characteristic polynomial has degree 4, so there are 4, counted with repeats.",
-    hints: ["Can a symmetric matrix have eigenvalues that are not real?", "What is the degree of its characteristic polynomial?"],
+    hints: [
+      "Can a symmetric matrix have eigenvalues that are not real?",
+      "What is the degree of its characteristic polynomial?",
+    ],
     check: "4",
   }),
   written({
@@ -218,7 +222,8 @@ print([[str(x) for x in row] for row in rebuild([(2, [Fraction(3, 5), Fraction(4
     question: { kind: "number" },
     key: { kind: "number", value: 2 },
     wrong: ["3", "9", "8"],
-    explanation: "The leading determinants are 1 and 9 − b². The second is positive when b² < 9, so the largest whole b is 2; b = 3 gives 0.",
+    explanation:
+      "The leading determinants are 1 and 9 − b². The second is positive when b² < 9, so the largest whole b is 2; b = 3 gives 0.",
     hints: ["Use the leading determinants.", "Which whole b make 9 − b² positive?"],
     check: py("max(b for b in range(-10, 11) if 9 - b * b > 0)"),
   }),
@@ -246,11 +251,13 @@ print([[str(x) for x in row] for row in rebuild([(2, [Fraction(3, 5), Fraction(4
     difficulty: -0.5,
     seconds: 35,
     slot: "sy-definite",
-    prompt: "Elimination on $\\begin{pmatrix} 4 & 2 \\\\ 2 & 5 \\end{pmatrix}$, without row exchanges, has which second pivot?",
+    prompt:
+      "Elimination on $\\begin{pmatrix} 4 & 2 \\\\ 2 & 5 \\end{pmatrix}$, without row exchanges, has which second pivot?",
     question: { kind: "number" },
     key: { kind: "number", value: 4 },
     wrong: ["5", "1", "3"],
-    explanation: "Subtract half of row 1 from row 2: 5 − (1/2) × 2 = 4. Both pivots, 4 and 4, are positive, so the matrix is positive definite.",
+    explanation:
+      "Subtract half of row 1 from row 2: 5 − (1/2) × 2 = 4. Both pivots, 4 and 4, are positive, so the matrix is positive definite.",
     hints: ["The multiplier is 2/4.", "Subtract that multiple of row 1 from row 2."],
     check: "5 - 2 * 2 / 4",
   }),
@@ -267,7 +274,10 @@ print([[str(x) for x in row] for row in rebuild([(2, [Fraction(3, 5), Fraction(4
     key: { kind: "number", value: 1 },
     explanation:
       "The first two leading determinants are 2 and 3. The whole determinant, expanded along the first row, is 2(2k − 1) − k = 3k − 2, positive when k > 2/3. The smallest whole k is 1.",
-    hints: ["Check the leading determinants in turn.", "The last one is the whole determinant, a linear expression in k."],
+    hints: [
+      "Check the leading determinants in turn.",
+      "The last one is the whole determinant, a linear expression in k.",
+    ],
     check: py("min(k for k in range(-10, 11) if det([[2, 1, 0], [1, 2, 1], [0, 1, k]]) > 0)"),
   }),
   written({
@@ -322,84 +332,78 @@ print([[str(x) for x in row] for row in rebuild([(2, [Fraction(3, 5), Fraction(4
     mode: "reasoning",
     difficulty: 1,
     slot: "sy-prove",
-    ...proof(
-      "$A$ is positive definite. Prove that $A$ is invertible and that $A^{-1}$ is positive definite too.",
-      {
-        rubric: [
-          {
-            criterion: "definitions",
-            guide:
-              "Uses the definition: A symmetric with xᵀAx > 0 for every x ≠ 0. Checks that A⁻¹ is symmetric, since (A⁻¹)ᵀ = (Aᵀ)⁻¹ = A⁻¹.",
-            concepts: ["la2.positive-definite", "la.transpose"],
-          },
-          {
-            criterion: "strategy",
-            guide:
-              "Shows invertibility from the null space (Ax = 0 forces xᵀAx = 0, so x = 0), then tests A⁻¹ on a vector y by writing y = Ax. Or uses positive eigenvalues and their reciprocals.",
-            concepts: ["la2.column-null-space"],
-          },
-          {
-            criterion: "justified",
-            guide:
-              "Shows yᵀA⁻¹y = (Ax)ᵀx = xᵀAx > 0 with x = A⁻¹y ≠ 0 whenever y ≠ 0; or that A⁻¹ = QΛ⁻¹Qᵀ has eigenvalues 1/λᵢ > 0.",
-            concepts: ["la2.positive-definite", "la2.spectral-theorem"],
-          },
-          {
-            criterion: "conclusion",
-            guide: "Concludes both: A is invertible, and A⁻¹ is positive definite.",
-          },
-        ],
-        solution: [
-          "If $Ax = 0$, then $x^\\mathsf{T}Ax = 0$, which forces $x = 0$; so the null space of $A$ is $\\{0\\}$ and the square matrix $A$ is invertible.",
-          "$A^{-1}$ is symmetric, since $(A^{-1})^\\mathsf{T} = (A^\\mathsf{T})^{-1} = A^{-1}$.",
-          "Take any $y \\ne 0$ and put $x = A^{-1}y$, which is not 0 since $Ax = y$.",
-          "Then $y^\\mathsf{T}A^{-1}y = (Ax)^\\mathsf{T}x = x^\\mathsf{T}A^\\mathsf{T}x = x^\\mathsf{T}Ax > 0$.",
-          "So $A^{-1}$ is positive definite. $\\blacksquare$",
-        ].join("\n"),
-        anchors: [
-          {
-            label: "complete",
-            answer: [
-              "If Ax = 0 then xᵀAx = 0, so x = 0. A is square with null space {0}, so it is invertible.",
-              "(A⁻¹)ᵀ = (Aᵀ)⁻¹ = A⁻¹, so A⁻¹ is symmetric.",
-              "For y ≠ 0 let x = A⁻¹y ≠ 0. Then yᵀA⁻¹y = (Ax)ᵀx = xᵀAx > 0, so A⁻¹ is positive definite.",
-            ].join("\n"),
-            scores: { definitions: 2, strategy: 2, justified: 2, conclusion: 2 },
-            failsAt: null,
-          },
-          {
-            label: "by eigenvalues",
-            answer: [
-              "A = QΛQᵀ with every eigenvalue positive, so none is 0 and A is invertible, with A⁻¹ = QΛ⁻¹Qᵀ.",
-              "That is symmetric with eigenvalues 1/λᵢ, all positive, so A⁻¹ is positive definite by the eigenvalue test.",
-            ].join("\n"),
-            scores: { definitions: 2, strategy: 2, justified: 2, conclusion: 2 },
-            failsAt: null,
-          },
-          {
-            label: "entry by entry",
-            answer: [
-              "A has positive entries on its diagonal, so A⁻¹ has positive entries on its diagonal too.",
-              "So A⁻¹ is positive definite, and it exists because A is positive definite.",
-            ].join("\n"),
-            scores: { definitions: 0, strategy: 0, justified: 0, conclusion: 1 },
-            failsAt: 1,
-            failure: "non-sequitur",
-          },
-          {
-            label: "inverse not shown",
-            answer: [
-              "For y ≠ 0 put x = A⁻¹y. Then yᵀA⁻¹y = xᵀAx > 0.",
-              "So A⁻¹ is positive definite.",
-            ].join("\n"),
-            scores: { definitions: 1, strategy: 1, justified: 1, conclusion: 1 },
-            failsAt: 1,
-            failure: "unjustified-step",
-          },
-        ],
-        hints: ["For invertibility, look at the null space.", "To test A⁻¹ on y, write y as Ax."],
-      },
-    ),
+    ...proof("$A$ is positive definite. Prove that $A$ is invertible and that $A^{-1}$ is positive definite too.", {
+      rubric: [
+        {
+          criterion: "definitions",
+          guide:
+            "Uses the definition: A symmetric with xᵀAx > 0 for every x ≠ 0. Checks that A⁻¹ is symmetric, since (A⁻¹)ᵀ = (Aᵀ)⁻¹ = A⁻¹.",
+          concepts: ["la2.positive-definite", "la.transpose"],
+        },
+        {
+          criterion: "strategy",
+          guide:
+            "Shows invertibility from the null space (Ax = 0 forces xᵀAx = 0, so x = 0), then tests A⁻¹ on a vector y by writing y = Ax. Or uses positive eigenvalues and their reciprocals.",
+          concepts: ["la2.column-null-space"],
+        },
+        {
+          criterion: "justified",
+          guide:
+            "Shows yᵀA⁻¹y = (Ax)ᵀx = xᵀAx > 0 with x = A⁻¹y ≠ 0 whenever y ≠ 0; or that A⁻¹ = QΛ⁻¹Qᵀ has eigenvalues 1/λᵢ > 0.",
+          concepts: ["la2.positive-definite", "la2.spectral-theorem"],
+        },
+        {
+          criterion: "conclusion",
+          guide: "Concludes both: A is invertible, and A⁻¹ is positive definite.",
+        },
+      ],
+      solution: [
+        "If $Ax = 0$, then $x^\\mathsf{T}Ax = 0$, which forces $x = 0$; so the null space of $A$ is $\\{0\\}$ and the square matrix $A$ is invertible.",
+        "$A^{-1}$ is symmetric, since $(A^{-1})^\\mathsf{T} = (A^\\mathsf{T})^{-1} = A^{-1}$.",
+        "Take any $y \\ne 0$ and put $x = A^{-1}y$, which is not 0 since $Ax = y$.",
+        "Then $y^\\mathsf{T}A^{-1}y = (Ax)^\\mathsf{T}x = x^\\mathsf{T}A^\\mathsf{T}x = x^\\mathsf{T}Ax > 0$.",
+        "So $A^{-1}$ is positive definite. $\\blacksquare$",
+      ].join("\n"),
+      anchors: [
+        {
+          label: "complete",
+          answer: [
+            "If Ax = 0 then xᵀAx = 0, so x = 0. A is square with null space {0}, so it is invertible.",
+            "(A⁻¹)ᵀ = (Aᵀ)⁻¹ = A⁻¹, so A⁻¹ is symmetric.",
+            "For y ≠ 0 let x = A⁻¹y ≠ 0. Then yᵀA⁻¹y = (Ax)ᵀx = xᵀAx > 0, so A⁻¹ is positive definite.",
+          ].join("\n"),
+          scores: { definitions: 2, strategy: 2, justified: 2, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "by eigenvalues",
+          answer: [
+            "A = QΛQᵀ with every eigenvalue positive, so none is 0 and A is invertible, with A⁻¹ = QΛ⁻¹Qᵀ.",
+            "That is symmetric with eigenvalues 1/λᵢ, all positive, so A⁻¹ is positive definite by the eigenvalue test.",
+          ].join("\n"),
+          scores: { definitions: 2, strategy: 2, justified: 2, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "entry by entry",
+          answer: [
+            "A has positive entries on its diagonal, so A⁻¹ has positive entries on its diagonal too.",
+            "So A⁻¹ is positive definite, and it exists because A is positive definite.",
+          ].join("\n"),
+          scores: { definitions: 0, strategy: 0, justified: 0, conclusion: 1 },
+          failsAt: 1,
+          failure: "non-sequitur",
+        },
+        {
+          label: "inverse not shown",
+          answer: ["For y ≠ 0 put x = A⁻¹y. Then yᵀA⁻¹y = xᵀAx > 0.", "So A⁻¹ is positive definite."].join("\n"),
+          scores: { definitions: 1, strategy: 1, justified: 1, conclusion: 1 },
+          failsAt: 1,
+          failure: "unjustified-step",
+        },
+      ],
+      hints: ["For invertibility, look at the null space.", "To test A⁻¹ on y, write y as Ax."],
+    }),
   }),
   // Quadratic forms.
   written({
@@ -443,7 +447,8 @@ print([[str(x) for x in row] for row in rebuild([(2, [Fraction(3, 5), Fraction(4
     question: { kind: "number" },
     key: { kind: "number", value: -3 },
     wrong: ["-15", "5", "3"],
-    explanation: "The matrix is (1, 2; 2, 1), half of 4 off the diagonal, with determinant 1 − 4 = −3. Negative, so the form is a saddle.",
+    explanation:
+      "The matrix is (1, 2; 2, 1), half of 4 off the diagonal, with determinant 1 − 4 = −3. Negative, so the form is a saddle.",
     hints: ["Write the matrix: the xy coefficient is split between two entries.", "Then its determinant."],
     check: "1 * 1 - 2 * 2",
   }),
@@ -475,7 +480,10 @@ print([[str(x) for x in row] for row in rebuild([(2, [Fraction(3, 5), Fraction(4
     key: { kind: "number", value: 2 },
     explanation:
       "The matrix (3, 1; 1, 3) has eigenvalues 4 and 2. On the unit circle the form runs between them, so its smallest value is 2, along (1, −1).",
-    hints: ["On the unit circle the form lies between the smallest and largest eigenvalues.", "Find the eigenvalues of its matrix."],
+    hints: [
+      "On the unit circle the form lies between the smallest and largest eigenvalues.",
+      "Find the eigenvalues of its matrix.",
+    ],
     check: "min(4, 2)",
   }),
   written({
@@ -504,7 +512,8 @@ print([[str(x) for x in row] for row in rebuild([(2, [Fraction(3, 5), Fraction(4
       "In coordinates along its eigenvectors, $7x^2 + 6xy - y^2$ becomes $\\lambda_1u^2 + \\lambda_2v^2$ with $\\lambda_1 \\ge \\lambda_2$. What is $\\lambda_1$?",
     question: { kind: "number" },
     key: { kind: "number", value: 8 },
-    explanation: "The matrix (7, 3; 3, −1) has trace 6 and determinant −16, so λ² − 6λ − 16 = (λ − 8)(λ + 2) and λ₁ = 8.",
+    explanation:
+      "The matrix (7, 3; 3, −1) has trace 6 and determinant −16, so λ² − 6λ − 16 = (λ − 8)(λ + 2) and λ₁ = 8.",
     hints: ["Write the symmetric matrix of the form.", "Its eigenvalues are λ₁ and λ₂."],
     check: "(6 + (36 + 64) ** 0.5) / 2",
   }),

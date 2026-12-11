@@ -46,10 +46,31 @@ export function RowNullSplit() {
         >
           {(p) => (
             <>
-              <line x1={p.x(-far * d0)} y1={p.y(-far * d1)} x2={p.x(far * d0)} y2={p.y(far * d1)} className="stroke-link" strokeOpacity={0.6} />
-              <line x1={p.x(far * d1)} y1={p.y(-far * d0)} x2={p.x(-far * d1)} y2={p.y(far * d0)} className="stroke-ink-secondary" strokeDasharray="4 3" />
+              <line
+                x1={p.x(-far * d0)}
+                y1={p.y(-far * d1)}
+                x2={p.x(far * d0)}
+                y2={p.y(far * d1)}
+                className="stroke-link"
+                strokeOpacity={0.6}
+              />
+              <line
+                x1={p.x(far * d1)}
+                y1={p.y(-far * d0)}
+                x2={p.x(-far * d1)}
+                y2={p.y(far * d0)}
+                className="stroke-ink-secondary"
+                strokeDasharray="4 3"
+              />
               <Arrow p={p} from={[0, 0]} to={rowEnd} name="row part" className="stroke-link fill-link" />
-              <Arrow p={p} from={rowEnd} to={x} name="null part" className="stroke-ink-secondary fill-ink-secondary" dashed />
+              <Arrow
+                p={p}
+                from={rowEnd}
+                to={x}
+                name="null part"
+                className="stroke-ink-secondary fill-ink-secondary"
+                dashed
+              />
               <Arrow p={p} from={[0, 0]} to={x} name="x" className="stroke-ink fill-ink" width={1.5} />
             </>
           )}

@@ -29,29 +29,36 @@ export default function Body() {
       <h2 className="text-h4">The spectral theorem</h2>
       <Theorem name="The spectral theorem">
         <p>
-          A real symmetric matrix <Tex>{"A"}</Tex> has real eigenvalues and an orthonormal basis of eigenvectors.
-          With them in the columns of <Tex>{"Q"}</Tex>,
+          A real symmetric matrix <Tex>{"A"}</Tex> has real eigenvalues and an orthonormal basis of eigenvectors. With
+          them in the columns of <Tex>{"Q"}</Tex>,
         </p>
-        <TexBlock>{"A = Q\\Lambda Q^\\mathsf{T} = \\lambda_1q_1q_1^\\mathsf{T} + \\dots + \\lambda_nq_nq_n^\\mathsf{T}."}</TexBlock>
+        <TexBlock>
+          {"A = Q\\Lambda Q^\\mathsf{T} = \\lambda_1q_1q_1^\\mathsf{T} + \\dots + \\lambda_nq_nq_n^\\mathsf{T}."}
+        </TexBlock>
       </Theorem>
       <Proof>
         <p>
           Two of its facts are short to prove. Eigenvectors with different eigenvalues are perpendicular: if{" "}
           <Tex>{"Ax = \\lambda_1x"}</Tex> and <Tex>{"Ay = \\lambda_2y"}</Tex>, then{" "}
-          <Tex>{"\\lambda_1x^\\mathsf{T}y = (Ax)^\\mathsf{T}y = x^\\mathsf{T}A^\\mathsf{T}y = x^\\mathsf{T}Ay = \\lambda_2x^\\mathsf{T}y"}</Tex>,
-          so <Tex>{"(\\lambda_1 - \\lambda_2)x^\\mathsf{T}y = 0"}</Tex> and <Tex>{"x^\\mathsf{T}y = 0"}</Tex>. And for{" "}
+          <Tex>
+            {
+              "\\lambda_1x^\\mathsf{T}y = (Ax)^\\mathsf{T}y = x^\\mathsf{T}A^\\mathsf{T}y = x^\\mathsf{T}Ay = \\lambda_2x^\\mathsf{T}y"
+            }
+          </Tex>
+          , so <Tex>{"(\\lambda_1 - \\lambda_2)x^\\mathsf{T}y = 0"}</Tex> and <Tex>{"x^\\mathsf{T}y = 0"}</Tex>. And for{" "}
           <Tex>{"A = \\begin{pmatrix} a & b \\\\ b & c \\end{pmatrix}"}</Tex> the characteristic polynomial has
           discriminant <Tex>{"(a + c)^2 - 4(ac - b^2) = (a - c)^2 + 4b^2 \\ge 0"}</Tex>, so both eigenvalues are real.
           The full theorem for every <Tex>{"n"}</Tex> builds on these, choosing perpendicular eigenvectors within each
           eigenspace by Gram–Schmidt. The sum form is <Tex>{"Q\\Lambda Q^\\mathsf{T}"}</Tex> multiplied out column by
-          column. ∎
+          column.
         </p>
       </Proof>
       <Example name="A sum of projections">
         <p>
           <Tex>{"A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}"}</Tex> has eigenvalues 3 and 1, with unit
-          eigenvectors <Tex>{"q_1 = \\tfrac{1}{\\sqrt{2}}(1, 1)"}</Tex> and <Tex>{"q_2 = \\tfrac{1}{\\sqrt{2}}(1, -1)"}</Tex>.
-          Each <Tex>{"q_iq_i^\\mathsf{T}"}</Tex> is the projection onto its line, and
+          eigenvectors <Tex>{"q_1 = \\tfrac{1}{\\sqrt{2}}(1, 1)"}</Tex> and{" "}
+          <Tex>{"q_2 = \\tfrac{1}{\\sqrt{2}}(1, -1)"}</Tex>. Each <Tex>{"q_iq_i^\\mathsf{T}"}</Tex> is the projection
+          onto its line, and
         </p>
         <TexBlock>
           {
@@ -91,14 +98,18 @@ export default function Body() {
         </p>
       </Definition>
       <Theorem name="Five tests">
-        <p>For a symmetric matrix <Tex>{"A"}</Tex>, each of these says the same thing:</p>
+        <p>
+          For a symmetric matrix <Tex>{"A"}</Tex>, each of these says the same thing:
+        </p>
         <ul className="flex list-disc flex-col gap-1 pl-6 text-body text-ink">
           <li>
             <Tex>{"x^\\mathsf{T}Ax > 0"}</Tex> for every <Tex>{"x \\ne 0"}</Tex>;
           </li>
           <li>every eigenvalue is positive;</li>
           <li>every pivot is positive, in elimination without row exchanges;</li>
-          <li>every leading determinant, of the top left <Tex>{"k \\times k"}</Tex> corner, is positive;</li>
+          <li>
+            every leading determinant, of the top left <Tex>{"k \\times k"}</Tex> corner, is positive;
+          </li>
           <li>
             <Tex>{"A = R^\\mathsf{T}R"}</Tex> for a matrix <Tex>{"R"}</Tex> with independent columns.
           </li>
@@ -108,12 +119,11 @@ export default function Body() {
         <p>
           Write <Tex>{"x = c_1q_1 + \\dots + c_nq_n"}</Tex> in the orthonormal eigenvectors. Then{" "}
           <Tex>{"x^\\mathsf{T}Ax = \\lambda_1c_1^2 + \\dots + \\lambda_nc_n^2"}</Tex>, which is positive for every{" "}
-          <Tex>{"x \\ne 0"}</Tex> exactly when every <Tex>{"\\lambda_i > 0"}</Tex>. If <Tex>{"A = R^\\mathsf{T}R"}</Tex>,
-          then <Tex>{"x^\\mathsf{T}Ax = \\|Rx\\|^2"}</Tex>, positive since <Tex>{"Rx \\ne 0"}</Tex> when{" "}
-          <Tex>{"x \\ne 0"}</Tex>; and positive eigenvalues give{" "}
-          <Tex>{"R = \\sqrt{\\Lambda}\\,Q^\\mathsf{T}"}</Tex>. Elimination makes each leading determinant the product of
-          the pivots so far, so the last two tests rise and fall together, and the pivots appear in{" "}
-          <Tex>{"x^\\mathsf{T}Ax"}</Tex> written as a sum of squares. ∎
+          <Tex>{"x \\ne 0"}</Tex> exactly when every <Tex>{"\\lambda_i > 0"}</Tex>. If <Tex>{"A = R^\\mathsf{T}R"}</Tex>
+          , then <Tex>{"x^\\mathsf{T}Ax = \\|Rx\\|^2"}</Tex>, positive since <Tex>{"Rx \\ne 0"}</Tex> when{" "}
+          <Tex>{"x \\ne 0"}</Tex>; and positive eigenvalues give <Tex>{"R = \\sqrt{\\Lambda}\\,Q^\\mathsf{T}"}</Tex>.
+          Elimination makes each leading determinant the product of the pivots so far, so the last two tests rise and
+          fall together, and the pivots appear in <Tex>{"x^\\mathsf{T}Ax"}</Tex> written as a sum of squares.
         </p>
       </Proof>
       <Example name="A matrix from differences">
@@ -156,11 +166,11 @@ export default function Body() {
       <Principle name="Axes along the eigenvectors">
         <p>
           Put <Tex>{"x = Qy"}</Tex>, coordinates along the orthonormal eigenvectors. Then{" "}
-          <Tex>{"x^\\mathsf{T}Ax = y^\\mathsf{T}\\Lambda y = \\lambda_1y_1^2 + \\lambda_2y_2^2"}</Tex>: the cross term is
-          gone. With both eigenvalues positive, the level curve <Tex>{"f = 1"}</Tex> is an ellipse whose axes lie along
-          the eigenvectors, with half-lengths <Tex>{"1/\\sqrt{\\lambda_1}"}</Tex> and <Tex>{"1/\\sqrt{\\lambda_2}"}</Tex>.
-          With eigenvalues of opposite signs it is a hyperbola, and the graph of <Tex>{"f"}</Tex> is a saddle; with one
-          eigenvalue 0 the graph is a valley.
+          <Tex>{"x^\\mathsf{T}Ax = y^\\mathsf{T}\\Lambda y = \\lambda_1y_1^2 + \\lambda_2y_2^2"}</Tex>: the cross term
+          is gone. With both eigenvalues positive, the level curve <Tex>{"f = 1"}</Tex> is an ellipse whose axes lie
+          along the eigenvectors, with half-lengths <Tex>{"1/\\sqrt{\\lambda_1}"}</Tex> and{" "}
+          <Tex>{"1/\\sqrt{\\lambda_2}"}</Tex>. With eigenvalues of opposite signs it is a hyperbola, and the graph of{" "}
+          <Tex>{"f"}</Tex> is a saddle; with one eigenvalue 0 the graph is a valley.
         </p>
       </Principle>
       <Example name="An ellipse on a slant">

@@ -32,7 +32,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 4 },
     wrong: ["16", "3", "25"],
-    explanation: "The singular values are the square roots of the positive eigenvalues of AᵀA: 4 and 3. The largest is 4.",
+    explanation:
+      "The singular values are the square roots of the positive eigenvalues of AᵀA: 4 and 3. The largest is 4.",
     hints: ["Singular values come from the eigenvalues of AᵀA.", "Take square roots."],
     check: "max(x ** 0.5 for x in [16, 9, 0])",
   }),
@@ -47,7 +48,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 6 },
     wrong: ["4", "24", "10"],
-    explanation: "V is square, with one column for each column of A: it is 6 × 6, so it has 6 rows. U is 4 × 4 and Σ is 4 × 6.",
+    explanation:
+      "V is square, with one column for each column of A: it is 6 × 6, so it has 6 rows. U is 4 × 4 and Σ is 4 × 6.",
     hints: ["Vᵀ multiplies x, which has as many entries as A has columns.", "V is square."],
     check: "6",
   }),
@@ -62,7 +64,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 5 },
     wrong: ["3", "-5", "25"],
-    explanation: "AᵀA = diag(25, 9), so the singular values are 5 and 3. A singular value is never negative: the sign goes into U.",
+    explanation:
+      "AᵀA = diag(25, 9), so the singular values are 5 and 3. A singular value is never negative: the sign goes into U.",
     hints: ["Find AᵀA.", "Singular values are never negative."],
     check: py("sv2([[-5, 0], [0, 3]])[0]"),
   }),
@@ -92,8 +95,7 @@ export const questions = [
       "$A = uv^\\mathsf{T}$ with $u = (1, 2, 2)$ and $v = (3, 4)$. What is the one singular value of $A$ that is not zero?",
     question: { kind: "number" },
     key: { kind: "number", value: 15 },
-    explanation:
-      "uvᵀ = ‖u‖‖v‖ (u/‖u‖)(v/‖v‖)ᵀ, which is σ₁u₁v₁ᵀ with unit vectors. So σ₁ = ‖u‖‖v‖ = 3 × 5 = 15.",
+    explanation: "uvᵀ = ‖u‖‖v‖ (u/‖u‖)(v/‖v‖)ᵀ, which is σ₁u₁v₁ᵀ with unit vectors. So σ₁ = ‖u‖‖v‖ = 3 × 5 = 15.",
     hints: ["Write uvᵀ as a number times (unit vector)(unit vector)ᵀ.", "‖u‖ = 3 and ‖v‖ = 5."],
     check: py("sv2(mul([[1], [2], [2]], [[3, 4]]))[0]"),
   }),
@@ -134,82 +136,85 @@ export const questions = [
     mode: "reasoning",
     difficulty: 1,
     slot: "sv-prove",
-    ...proof("$A$ is an $m \\times n$ matrix. Prove that $A^\\mathsf{T}A$ and $AA^\\mathsf{T}$ have the same nonzero eigenvalues.", {
-      rubric: [
-        {
-          criterion: "definitions",
-          guide: "Uses the definition of an eigenvalue: λ is one of AᵀA when AᵀAv = λv for some vector v ≠ 0.",
-          concepts: ["la2.eigenvectors"],
-        },
-        {
-          criterion: "strategy",
-          guide:
-            "Takes an eigenvector v of AᵀA for λ ≠ 0 and shows Av is an eigenvector of AAᵀ for λ, then argues the other way with Aᵀ in place of A. Or reads both matrices from the SVD.",
-          concepts: ["la2.svd"],
-        },
-        {
-          criterion: "justified",
-          guide:
-            "Shows Av ≠ 0, since Av = 0 would make λv = Aᵀ(Av) = 0 with λ ≠ 0 and v ≠ 0, and that AAᵀ(Av) = A(AᵀAv) = λAv.",
-          concepts: ["la2.svd", "la.matrix-multiply"],
-        },
-        {
-          criterion: "conclusion",
-          guide: "Concludes both ways: each nonzero eigenvalue of either matrix is an eigenvalue of the other.",
-        },
-      ],
-      solution: [
-        "Let $\\lambda \\ne 0$ be an eigenvalue of $A^\\mathsf{T}A$, with $A^\\mathsf{T}Av = \\lambda v$ for some $v \\ne 0$.",
-        "If $Av = 0$, then $\\lambda v = A^\\mathsf{T}(Av) = 0$, impossible when $\\lambda \\ne 0$ and $v \\ne 0$; so $Av \\ne 0$.",
-        "Now $AA^\\mathsf{T}(Av) = A(A^\\mathsf{T}Av) = \\lambda\\,Av$, so $\\lambda$ is an eigenvalue of $AA^\\mathsf{T}$, with eigenvector $Av$.",
-        "The same steps with $A^\\mathsf{T}$ in place of $A$ show that every nonzero eigenvalue of $AA^\\mathsf{T}$ is one of $A^\\mathsf{T}A$. $\\blacksquare$",
-      ].join("\n"),
-      anchors: [
-        {
-          label: "complete",
-          answer: [
-            "Say AᵀAv = λv with v ≠ 0 and λ ≠ 0.",
-            "Av is not 0: otherwise λv = Aᵀ(Av) = 0, but λ ≠ 0 and v ≠ 0.",
-            "AAᵀ(Av) = A(AᵀAv) = λ(Av), so λ is an eigenvalue of AAᵀ.",
-            "Swapping the roles of A and Aᵀ gives the reverse, so the nonzero eigenvalues are the same.",
-          ].join("\n"),
-          scores: { definitions: 2, strategy: 2, justified: 2, conclusion: 2 },
-          failsAt: null,
-        },
-        {
-          label: "from the SVD",
-          answer: [
-            "Write A = UΣVᵀ. Then AᵀA = V(ΣᵀΣ)Vᵀ and AAᵀ = U(ΣΣᵀ)Uᵀ, with U and V orthogonal.",
-            "ΣᵀΣ and ΣΣᵀ are diagonal, and both have σ₁², …, σᵣ² on the diagonal with every other entry 0.",
-            "So the nonzero eigenvalues of both are σ₁², …, σᵣ², the same.",
-          ].join("\n"),
-          scores: { definitions: 2, strategy: 2, justified: 2, conclusion: 2 },
-          failsAt: null,
-        },
-        {
-          label: "transposes",
-          answer: [
-            "AAᵀ is the transpose of AᵀA, and a matrix has the same eigenvalues as its transpose.",
-            "So AᵀA and AAᵀ have the same eigenvalues.",
-          ].join("\n"),
-          scores: { definitions: 0, strategy: 0, justified: 0, conclusion: 1 },
-          failsAt: 1,
-          failure: "non-sequitur",
-        },
-        {
-          label: "one way, Av unchecked",
-          answer: [
-            "Let AᵀAv = λv with λ ≠ 0.",
-            "Then AAᵀ(Av) = A(AᵀAv) = λAv, so λ is an eigenvalue of AAᵀ.",
-            "So the two matrices have the same nonzero eigenvalues.",
-          ].join("\n"),
-          scores: { definitions: 1, strategy: 1, justified: 1, conclusion: 1 },
-          failsAt: 2,
-          failure: "unjustified-step",
-        },
-      ],
-      hints: ["Start from AᵀAv = λv and multiply both sides by A.", "Why can Av not be the zero vector?"],
-    }),
+    ...proof(
+      "$A$ is an $m \\times n$ matrix. Prove that $A^\\mathsf{T}A$ and $AA^\\mathsf{T}$ have the same nonzero eigenvalues.",
+      {
+        rubric: [
+          {
+            criterion: "definitions",
+            guide: "Uses the definition of an eigenvalue: λ is one of AᵀA when AᵀAv = λv for some vector v ≠ 0.",
+            concepts: ["la2.eigenvectors"],
+          },
+          {
+            criterion: "strategy",
+            guide:
+              "Takes an eigenvector v of AᵀA for λ ≠ 0 and shows Av is an eigenvector of AAᵀ for λ, then argues the other way with Aᵀ in place of A. Or reads both matrices from the SVD.",
+            concepts: ["la2.svd"],
+          },
+          {
+            criterion: "justified",
+            guide:
+              "Shows Av ≠ 0, since Av = 0 would make λv = Aᵀ(Av) = 0 with λ ≠ 0 and v ≠ 0, and that AAᵀ(Av) = A(AᵀAv) = λAv.",
+            concepts: ["la2.svd", "la.matrix-multiply"],
+          },
+          {
+            criterion: "conclusion",
+            guide: "Concludes both ways: each nonzero eigenvalue of either matrix is an eigenvalue of the other.",
+          },
+        ],
+        solution: [
+          "Let $\\lambda \\ne 0$ be an eigenvalue of $A^\\mathsf{T}A$, with $A^\\mathsf{T}Av = \\lambda v$ for some $v \\ne 0$.",
+          "If $Av = 0$, then $\\lambda v = A^\\mathsf{T}(Av) = 0$, impossible when $\\lambda \\ne 0$ and $v \\ne 0$; so $Av \\ne 0$.",
+          "Now $AA^\\mathsf{T}(Av) = A(A^\\mathsf{T}Av) = \\lambda\\,Av$, so $\\lambda$ is an eigenvalue of $AA^\\mathsf{T}$, with eigenvector $Av$.",
+          "The same steps with $A^\\mathsf{T}$ in place of $A$ show that every nonzero eigenvalue of $AA^\\mathsf{T}$ is one of $A^\\mathsf{T}A$. $\\blacksquare$",
+        ].join("\n"),
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "Say AᵀAv = λv with v ≠ 0 and λ ≠ 0.",
+              "Av is not 0: otherwise λv = Aᵀ(Av) = 0, but λ ≠ 0 and v ≠ 0.",
+              "AAᵀ(Av) = A(AᵀAv) = λ(Av), so λ is an eigenvalue of AAᵀ.",
+              "Swapping the roles of A and Aᵀ gives the reverse, so the nonzero eigenvalues are the same.",
+            ].join("\n"),
+            scores: { definitions: 2, strategy: 2, justified: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "from the SVD",
+            answer: [
+              "Write A = UΣVᵀ. Then AᵀA = V(ΣᵀΣ)Vᵀ and AAᵀ = U(ΣΣᵀ)Uᵀ, with U and V orthogonal.",
+              "ΣᵀΣ and ΣΣᵀ are diagonal, and both have σ₁², …, σᵣ² on the diagonal with every other entry 0.",
+              "So the nonzero eigenvalues of both are σ₁², …, σᵣ², the same.",
+            ].join("\n"),
+            scores: { definitions: 2, strategy: 2, justified: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "transposes",
+            answer: [
+              "AAᵀ is the transpose of AᵀA, and a matrix has the same eigenvalues as its transpose.",
+              "So AᵀA and AAᵀ have the same eigenvalues.",
+            ].join("\n"),
+            scores: { definitions: 0, strategy: 0, justified: 0, conclusion: 1 },
+            failsAt: 1,
+            failure: "non-sequitur",
+          },
+          {
+            label: "one way, Av unchecked",
+            answer: [
+              "Let AᵀAv = λv with λ ≠ 0.",
+              "Then AAᵀ(Av) = A(AᵀAv) = λAv, so λ is an eigenvalue of AAᵀ.",
+              "So the two matrices have the same nonzero eigenvalues.",
+            ].join("\n"),
+            scores: { definitions: 1, strategy: 1, justified: 1, conclusion: 1 },
+            failsAt: 2,
+            failure: "unjustified-step",
+          },
+        ],
+        hints: ["Start from AᵀAv = λv and multiply both sides by A.", "Why can Av not be the zero vector?"],
+      },
+    ),
   }),
   // Rotate, stretch, rotate.
   written({
@@ -269,7 +274,8 @@ export const questions = [
     question: { kind: "expression" },
     key: { kind: "expression", expected: "\\frac{1}{2}" },
     wrong: ["\\frac{1}{5}", "2", "5"],
-    explanation: "A⁻¹ = VΣ⁻¹Uᵀ has singular values 1/2 and 1/5, so its norm is 1/2, one over the smaller singular value of A.",
+    explanation:
+      "A⁻¹ = VΣ⁻¹Uᵀ has singular values 1/2 and 1/5, so its norm is 1/2, one over the smaller singular value of A.",
     hints: ["Invert each factor of UΣVᵀ.", "Which is larger, 1/2 or 1/5?"],
     check: `${F}(1, 2)`,
   }),
@@ -296,10 +302,12 @@ export const questions = [
     difficulty: 0.5,
     seconds: 60,
     slot: "sv-geometry",
-    prompt: "What is $\\|A\\|$, the most $A$ lengthens a vector, for $A = \\begin{pmatrix} 2 & 4 \\\\ 1 & 2 \\end{pmatrix}$?",
+    prompt:
+      "What is $\\|A\\|$, the most $A$ lengthens a vector, for $A = \\begin{pmatrix} 2 & 4 \\\\ 1 & 2 \\end{pmatrix}$?",
     question: { kind: "number" },
     key: { kind: "number", value: 5 },
-    explanation: "A = (2, 1)(1, 2)ᵀ has rank one, so its one singular value is the product of the lengths: √5 × √5 = 5.",
+    explanation:
+      "A = (2, 1)(1, 2)ᵀ has rank one, so its one singular value is the product of the lengths: √5 × √5 = 5.",
     hints: ["Every column is a multiple of one vector.", "Write A as uvᵀ."],
     check: py("sv2([[2, 4], [1, 2]])[0]"),
   }),

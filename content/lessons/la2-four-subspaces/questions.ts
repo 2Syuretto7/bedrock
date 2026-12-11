@@ -81,8 +81,12 @@ export const questions = [
       "$A = \\begin{pmatrix} 1 & 1 & 2 \\\\ 1 & 2 & 3 \\\\ 2 & 3 & 5 \\end{pmatrix}$. The vector $(1, 1, c)$ is in its null space. What is $c$?",
     question: { kind: "number" },
     key: { kind: "number", value: -1 },
-    explanation: "The third column is the sum of the first two, so column 1 + column 2 − column 3 = 0: A(1, 1, −1) = 0.",
-    hints: ["Compare the third column with the first two.", "A relation among the columns is a vector in the null space."],
+    explanation:
+      "The third column is the sum of the first two, so column 1 + column 2 − column 3 = 0: A(1, 1, −1) = 0.",
+    hints: [
+      "Compare the third column with the first two.",
+      "A relation among the columns is a vector in the null space.",
+    ],
     check: py("null([[1, 1, 2], [1, 2, 3], [2, 3, 5]])[0][2] / null([[1, 1, 2], [1, 2, 3], [2, 3, 5]])[0][0]"),
   }),
   written({
@@ -212,8 +216,7 @@ print([[str(x) for x in v] for v in special_solutions([[1, 2, 0, 1], [2, 4, 1, 4
     difficulty: -0.5,
     seconds: 40,
     slot: "fs-rank",
-    prompt:
-      "What is the rank of $\\begin{pmatrix} 1 & 2 & 3 \\\\ 2 & 4 & 6 \\\\ 1 & 0 & 1 \\end{pmatrix}$?",
+    prompt: "What is the rank of $\\begin{pmatrix} 1 & 2 & 3 \\\\ 2 & 4 & 6 \\\\ 1 & 0 & 1 \\end{pmatrix}$?",
     question: { kind: "number" },
     key: { kind: "number", value: 2 },
     wrong: ["3", "1", "0"],
@@ -228,8 +231,7 @@ print([[str(x) for x in v] for v in special_solutions([[1, 2, 0, 1], [2, 4, 1, 4
     difficulty: -0.5,
     seconds: 35,
     slot: "fs-rank",
-    prompt:
-      "What is the rank of $uv^\\mathsf{T}$ for $u = (1, 2, 3)$ and $v = (4, 5)$, a $3 \\times 2$ matrix?",
+    prompt: "What is the rank of $uv^\\mathsf{T}$ for $u = (1, 2, 3)$ and $v = (4, 5)$, a $3 \\times 2$ matrix?",
     question: { kind: "number" },
     key: { kind: "number", value: 1 },
     wrong: ["2", "3", "6"],
@@ -402,10 +404,7 @@ print([[str(x) for x in v] for v in special_solutions([[1, 2, 0, 1], [2, 4, 1, 4
           },
           {
             label: "the wrong space",
-            answer: [
-              "(AB)x = A(Bx), so C(AB) lies inside C(B).",
-              "So rank(AB) ≤ rank(B) ≤ rank(A).",
-            ].join("\n"),
+            answer: ["(AB)x = A(Bx), so C(AB) lies inside C(B).", "So rank(AB) ≤ rank(B) ≤ rank(A)."].join("\n"),
             scores: { definitions: 1, justified: 0, strategy: 0, conclusion: 0 },
             failsAt: 1,
             failure: "non-sequitur",
@@ -500,7 +499,8 @@ print([[str(x) for x in v] for v in special_solutions([[1, 2, 0, 1], [2, 4, 1, 4
     difficulty: 0.5,
     seconds: 50,
     slot: "fs-nullity",
-    prompt: "$A$ is $3 \\times 4$ and its column space is all of $\\mathbb{R}^3$. What is the dimension of its null space?",
+    prompt:
+      "$A$ is $3 \\times 4$ and its column space is all of $\\mathbb{R}^3$. What is the dimension of its null space?",
     question: { kind: "number" },
     key: { kind: "number", value: 1 },
     explanation: "C(A) = ℝ³ means r = 3, so the null space has dimension 4 − 3 = 1: a line of solutions to Ax = 0.",

@@ -46,8 +46,24 @@ export function SubspaceTest() {
               ) : null}
               {name === "Both axes" ? (
                 <>
-                  <line x1={p.x(-5)} y1={p.y(0)} x2={p.x(5)} y2={p.y(0)} className="stroke-active-ink" strokeWidth={3} strokeOpacity={0.5} />
-                  <line x1={p.x(0)} y1={p.y(-5)} x2={p.x(0)} y2={p.y(5)} className="stroke-active-ink" strokeWidth={3} strokeOpacity={0.5} />
+                  <line
+                    x1={p.x(-5)}
+                    y1={p.y(0)}
+                    x2={p.x(5)}
+                    y2={p.y(0)}
+                    className="stroke-active-ink"
+                    strokeWidth={3}
+                    strokeOpacity={0.5}
+                  />
+                  <line
+                    x1={p.x(0)}
+                    y1={p.y(-5)}
+                    x2={p.x(0)}
+                    y2={p.y(5)}
+                    className="stroke-active-ink"
+                    strokeWidth={3}
+                    strokeOpacity={0.5}
+                  />
                 </>
               ) : null}
               {name === "The upper half" || name === "The whole plane" ? (
@@ -61,8 +77,22 @@ export function SubspaceTest() {
                 />
               ) : null}
               {name === "Only the origin" ? <circle cx={p.x(0)} cy={p.y(0)} r={5} className="fill-active-ink" /> : null}
-              <Arrow p={p} from={[0, 0]} to={t.u} name="u" className="stroke-ink-secondary fill-ink-secondary" width={1.5} />
-              <Arrow p={p} from={[0, 0]} to={t.v} name="v" className="stroke-ink-secondary fill-ink-secondary" width={1.5} />
+              <Arrow
+                p={p}
+                from={[0, 0]}
+                to={t.u}
+                name="u"
+                className="stroke-ink-secondary fill-ink-secondary"
+                width={1.5}
+              />
+              <Arrow
+                p={p}
+                from={[0, 0]}
+                to={t.v}
+                name="v"
+                className="stroke-ink-secondary fill-ink-secondary"
+                width={1.5}
+              />
               <Arrow p={p} from={[0, 0]} to={t.sum} name="u + v" className="stroke-link fill-link" />
               <Arrow p={p} from={[0, 0]} to={t.scaled} name="cu" className="stroke-link fill-link" dashed />
             </>

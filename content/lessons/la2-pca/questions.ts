@@ -32,7 +32,8 @@ export const questions = [
     difficulty: -1,
     seconds: 25,
     slot: "pc-covariance",
-    prompt: "A measurement takes the values 4, 7 and 10 over three points. What does the 10 become once the data is centred?",
+    prompt:
+      "A measurement takes the values 4, 7 and 10 over three points. What does the 10 become once the data is centred?",
     question: { kind: "number" },
     key: { kind: "number", value: 3 },
     wrong: ["10", "-3", "7"],
@@ -56,7 +57,7 @@ export const questions = [
     check: "12 * 12",
   }),
   written({
-    id: "cv-total",
+    id: "cov-total",
     concept: "la2.covariance-matrix",
     mode: "fluency",
     difficulty: -0.5,
@@ -114,7 +115,10 @@ export const questions = [
     key: { kind: "number", value: 4 },
     explanation:
       "A covariance matrix is positive semidefinite, so its determinant 16 − b² is at least 0, and b is at most 4. That is the largest a covariance can be: the product of the two standard deviations, √2 × √8.",
-    hints: ["What kind of matrix is every covariance matrix?", "A positive semidefinite 2 × 2 matrix has determinant at least 0."],
+    hints: [
+      "What kind of matrix is every covariance matrix?",
+      "A positive semidefinite 2 × 2 matrix has determinant at least 0.",
+    ],
     check: "(2 * 8) ** 0.5",
   }),
   written({
@@ -129,11 +133,16 @@ export const questions = [
     key: { kind: "number", value: 12 },
     explanation:
       "Adding 5 moves the mean by 5 too, so centring takes it away again. Doubling doubles every centred value and multiplies the squares by 4: 3 × 4 = 12.",
-    hints: ["What happens to the centred values when 5 is added to every value?", "Doubling a value multiplies its square by 4."],
-    check: py(`(lambda vs: ${COVARIANCE("[[2 * v + 5] for v in vs]", 0, 0)} / ${COVARIANCE("[[v] for v in vs]", 0, 0)} * 3)([1, 2, 6])`),
+    hints: [
+      "What happens to the centred values when 5 is added to every value?",
+      "Doubling a value multiplies its square by 4.",
+    ],
+    check: py(
+      `(lambda vs: ${COVARIANCE("[[2 * v + 5] for v in vs]", 0, 0)} / ${COVARIANCE("[[v] for v in vs]", 0, 0)} * 3)([1, 2, 6])`,
+    ),
   }),
   written({
-    id: "cv-prove",
+    id: "cov-prove",
     concept: "la2.covariance-matrix",
     mode: "reasoning",
     difficulty: 1,
@@ -161,7 +170,8 @@ export const questions = [
           },
           {
             criterion: "conclusion",
-            guide: "Concludes both: C is always positive semidefinite, and positive definite exactly when the columns are independent.",
+            guide:
+              "Concludes both: C is always positive semidefinite, and positive definite exactly when the columns are independent.",
           },
         ],
         solution: [
@@ -230,8 +240,12 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 9 },
     wrong: ["15", "3", "4"],
-    explanation: "The first principal component is the eigenvector for the largest eigenvalue, and the variance along it is that eigenvalue, 9.",
-    hints: ["Which eigenvector is the first principal component?", "The variance along an eigenvector is its eigenvalue."],
+    explanation:
+      "The first principal component is the eigenvector for the largest eigenvalue, and the variance along it is that eigenvalue, 9.",
+    hints: [
+      "Which eigenvector is the first principal component?",
+      "The variance along an eigenvector is its eigenvalue.",
+    ],
     check: "max(9, 4, 2)",
   }),
   written({
@@ -311,7 +325,8 @@ export const questions = [
       "A covariance matrix has eigenvalues 10, 5, 3, 1 and 1. How many principal components are needed to explain at least 80 per cent of the variance?",
     question: { kind: "number" },
     key: { kind: "number", value: 3 },
-    explanation: "The total is 20. One component explains 10/20 = 50 per cent, two explain 15/20 = 75, three explain 18/20 = 90. So three.",
+    explanation:
+      "The total is 20. One component explains 10/20 = 50 per cent, two explain 15/20 = 75, three explain 18/20 = 90. So three.",
     hints: ["Find the total variance.", "Add the eigenvalues from the largest until you pass 80 per cent."],
     check: "next(k for k in range(1, 6) if sum([10, 5, 3, 1, 1][:k]) >= 0.8 * 20)",
   }),

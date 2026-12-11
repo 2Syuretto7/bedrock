@@ -93,8 +93,7 @@ export const questions = [
     difficulty: 0.5,
     seconds: 80,
     slot: "cb-maps",
-    prompt:
-      "$T(X) = X - X^\\mathsf{T}$ on the $3 \\times 3$ matrices. What is the dimension of its range?",
+    prompt: "$T(X) = X - X^\\mathsf{T}$ on the $3 \\times 3$ matrices. What is the dimension of its range?",
     question: { kind: "number" },
     key: { kind: "number", value: 3 },
     explanation:
@@ -130,7 +129,10 @@ export const questions = [
     key: { kind: "number", value: -1 },
     explanation:
       "Column 3 holds the coordinates of T(1 + x + x²) = 1 + 2x in this basis. 1 + 2x = −1 · 1 + 2(1 + x) + 0, so the coordinates are (−1, 2, 0), and row 1 is −1.",
-    hints: ["Column 3 is the coordinates of the derivative of the third basis vector.", "Write 1 + 2x as a combination of 1, 1 + x and 1 + x + x²."],
+    hints: [
+      "Column 3 is the coordinates of the derivative of the third basis vector.",
+      "Write 1 + 2x as a combination of 1, 1 + x and 1 + x + x².",
+    ],
     check: py("solve([[1, 1, 1], [0, 1, 1], [0, 0, 1]], [1, 2, 0])[0]"),
   }),
   written({
@@ -257,8 +259,7 @@ export const questions = [
     difficulty: -0.5,
     seconds: 30,
     slot: "cb-change",
-    prompt:
-      "$B$ is similar to $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 3 \\end{pmatrix}$. What is $\\det B$?",
+    prompt: "$B$ is similar to $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 3 \\end{pmatrix}$. What is $\\det B$?",
     question: { kind: "number" },
     key: { kind: "number", value: 5 },
     wrong: ["6", "-5", "7"],
@@ -310,7 +311,8 @@ export const questions = [
       "$A$ is $5 \\times 5$ with rank 3, and $B = M^{-1}AM$ for an invertible $M$. What is the dimension of the null space of $B$?",
     question: { kind: "number" },
     key: { kind: "number", value: 2 },
-    explanation: "Similar matrices have the same rank, 3, so by rank–nullity the null space of B has dimension 5 − 3 = 2.",
+    explanation:
+      "Similar matrices have the same rank, 3, so by rank–nullity the null space of B has dimension 5 − 3 = 2.",
     hints: ["What does multiplying by invertible matrices do to the rank?", "Then use rank–nullity."],
     check: "5 - 3",
   }),

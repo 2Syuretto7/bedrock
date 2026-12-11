@@ -61,7 +61,10 @@ const templates: Generator[] = [
           explanation: frobenius
             ? `A − A${k === 1 ? "₁" : "ₖ"} keeps the singular values left out, ${listOf(dropped)}, so its squared Frobenius norm is the sum of their squares, ${value}.`
             : `A − Aₖ is σₖ₊₁uₖ₊₁vₖ₊₁ᵀ + …, whose largest singular value is σ${k + 1 === 2 ? "₂" : k + 1 === 3 ? "₃" : k + 1 === 4 ? "₄" : "₅"} = ${value}.`,
-          hints: ["What does Aₖ leave out?", frobenius ? "Add the squares of what is left out." : "The norm is the largest singular value left out."],
+          hints: [
+            "What does Aₖ leave out?",
+            frobenius ? "Add the squares of what is left out." : "The norm is the largest singular value left out.",
+          ],
         },
       );
       const sum = dropped.reduce((t, x) => t + x, 0);
@@ -69,9 +72,10 @@ const templates: Generator[] = [
         ...item,
         wrong: mistakes(
           String(value),
-          (frobenius ? [sum, value - dropped[0] * dropped[0], sigma[k - 1] * sigma[k - 1] + value, value + 1] : [sigma[k - 1], sigma[count - 1], sigma[k] * sigma[k], value + 1]).map(
-            String,
-          ),
+          (frobenius
+            ? [sum, value - dropped[0] * dropped[0], sigma[k - 1] * sigma[k - 1] + value, value + 1]
+            : [sigma[k - 1], sigma[count - 1], sigma[k] * sigma[k], value + 1]
+          ).map(String),
         ),
       };
     },
@@ -89,7 +93,7 @@ const templates: Generator[] = [
       const value = saved ? m * n - stored : stored;
       const item = number(
         saved
-          ? `A $${m} \\times ${n}$ matrix is replaced by its best approximation of rank ${k}, stored as ${k} numbers $\\sigma_i$ and ${k} pairs of vectors $u_i$, $v_i$. How many fewer numbers is that than the whole matrix?`
+          ? `A $${m} \\times ${n}$ matrix is replaced by its best approximation of rank ${k}, stored as ${k === 1 ? "one number $\\sigma_1$ and vectors $u_1$, $v_1$" : `${k} numbers $\\sigma_i$ and ${k} pairs of vectors $u_i$, $v_i$`}. How many fewer numbers is that than the whole matrix?`
           : `How many numbers does it take to store the best approximation of rank ${k} of a $${m} \\times ${n}$ matrix, as its ${k === 1 ? "one number $\\sigma_1$ and vectors $u_1$, $v_1$" : `${k} numbers $\\sigma_i$ and ${k} pairs of vectors $u_i$, $v_i$`}?`,
         value,
         {
@@ -156,12 +160,19 @@ const templates: Generator[] = [
               d[i] === 0
                 ? "A⁺ inverts the diagonal entries that are not zero and leaves the zeros as zeros, so this entry is 0."
                 : `A⁺ inverts the diagonal entries that are not zero, so this entry is 1/${s(d[i])} = ${fracText(1, d[i])}.`,
-            hints: ["The pseudoinverse of a diagonal matrix is diagonal.", "Invert what is not zero, and leave the zeros."],
+            hints: [
+              "The pseudoinverse of a diagonal matrix is diagonal.",
+              "Invert what is not zero, and leave the zeros.",
+            ],
           },
         );
         return {
           ...item,
-          wrong: mistakes(value, [String(d[i]), d[i] === 0 ? "1" : fracTex(-1, d[i]), d[i] === 0 ? fracTex(1, positive[0]) : "0"]),
+          wrong: mistakes(value, [
+            String(d[i]),
+            d[i] === 0 ? "1" : fracTex(-1, d[i]),
+            d[i] === 0 ? fracTex(1, positive[0]) : "0",
+          ]),
         };
       }
     },
@@ -184,21 +195,24 @@ const templates: Generator[] = [
           explanation: `AA⁺ = U(ΣΣ⁺)Uᵀ is the projection onto the column space; ΣΣ⁺ has ${count} ones, so the trace is the rank, ${count}.`,
           hints: ["AA⁺ is a projection.", "The trace of a projection is its rank."],
         });
-        return { ...item, wrong: mistakes(String(count), [m, n, sigma.reduce((t, x) => t + x, 0), count + 1].map(String)) };
+        return {
+          ...item,
+          wrong: mistakes(String(count), [m, n, sigma.reduce((t, x) => t + x, 0), count + 1].map(String)),
+        };
       }
       const value = kind === "largest" ? fracTex(1, smallest) : fracTex(1, sigma[0]);
-      const item = expression(
-        `${prompt}What is the ${kind} singular value of $A^+$? Give an exact number.`,
-        value,
-        {
-          check: pyq(`F(1, ${kind === "largest" ? `min(${vPy(sigma)})` : `max(${vPy(sigma)})`})`),
-          explanation: `A⁺ = VΣ⁺Uᵀ has singular values ${sigma.map((x) => `1/${x}`).join(", ")}. The ${kind} is ${kind === "largest" ? `1/${smallest}, from the smallest singular value of A` : `1/${sigma[0]}, from the largest singular value of A`}.`,
-          hints: ["Σ⁺ holds the reciprocals of the singular values.", "Which reciprocal is the " + kind + "?"],
-        },
-      );
+      const item = expression(`${prompt}What is the ${kind} singular value of $A^+$? Give an exact number.`, value, {
+        check: pyq(`F(1, ${kind === "largest" ? `min(${vPy(sigma)})` : `max(${vPy(sigma)})`})`),
+        explanation: `A⁺ = VΣ⁺Uᵀ has singular values ${sigma.map((x) => `1/${x}`).join(", ")}. The ${kind} is ${kind === "largest" ? `1/${smallest}, from the smallest singular value of A` : `1/${sigma[0]}, from the largest singular value of A`}.`,
+        hints: ["Σ⁺ holds the reciprocals of the singular values.", "Which reciprocal is the " + kind + "?"],
+      });
       return {
         ...item,
-        wrong: mistakes(value, [String(kind === "largest" ? smallest : sigma[0]), kind === "largest" ? fracTex(1, sigma[0]) : fracTex(1, smallest), String(kind === "largest" ? sigma[0] : smallest)]),
+        wrong: mistakes(value, [
+          String(kind === "largest" ? smallest : sigma[0]),
+          kind === "largest" ? fracTex(1, sigma[0]) : fracTex(1, smallest),
+          String(kind === "largest" ? sigma[0] : smallest),
+        ]),
       };
     },
   }),
@@ -217,7 +231,10 @@ const templates: Generator[] = [
         const length = row.reduce((t, x) => t + x * x, 0);
         const value = fracTex(row[i] * c, length);
         const terms = row
-          .map((x, j) => `${j === 0 ? (x < 0 ? "-" : "") : x < 0 ? " - " : " + "}${Math.abs(x) === 1 ? "" : Math.abs(x)}x_${j + 1}`)
+          .map(
+            (x, j) =>
+              `${j === 0 ? (x < 0 ? "-" : "") : x < 0 ? " - " : " + "}${Math.abs(x) === 1 ? "" : Math.abs(x)}x_${j + 1}`,
+          )
           .join("");
         return expression(
           `What is $x_${i + 1}$ in the shortest solution of $${terms} = ${c}$? Give an exact number.`,

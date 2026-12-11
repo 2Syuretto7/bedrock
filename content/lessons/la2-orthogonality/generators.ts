@@ -67,7 +67,10 @@ const templates: Generator[] = [
           {
             check: py(`next(k for k in range(-20, 21) if mv(T(${mPy(a)}), [${shown.join(", ")}]) == [0, 0])`),
             explanation: `The left null space is perpendicular to the column space, so y has dot product 0 with each column. With the first column, ${vText(c1)}, that fixes k = ${s(y[hide])}, and the second column agrees.`,
-            hints: ["The left null space is perpendicular to every column of A.", "Take the dot product of y with a column."],
+            hints: [
+              "The left null space is perpendicular to every column of A.",
+              "Take the dot product of y with a column.",
+            ],
           },
         );
         return { ...item, wrong: mistakes(String(y[hide]), [-y[hide], y[hide] + 1, y[0]].map(String)) };
@@ -123,7 +126,10 @@ const templates: Generator[] = [
       const r = rankOfWhole(vectors);
       const value = n - r;
       const item = number(
-        `$V$ is spanned by ${vectors.map((v) => `$${vTex(v)}$`).join(", ").replace(/, ([^,]*)$/, " and $1")} in $\\mathbb{R}^${n}$. What is the dimension of $V^\\perp$?`,
+        `$V$ is spanned by ${vectors
+          .map((v) => `$${vTex(v)}$`)
+          .join(", ")
+          .replace(/, ([^,]*)$/, " and $1")} in $\\mathbb{R}^${n}$. What is the dimension of $V^\\perp$?`,
         value,
         {
           check: py(`len(null(${mPy(vectors)}))`),
@@ -188,7 +194,9 @@ const templates: Generator[] = [
           `$A = ${mTex([r])}$. Split $x = ${vTex(x)}$ into $x_r$ in the row space of $A$ and $x_n$ in its null space. What is entry ${k + 1} of $x_n$?`,
           n[k],
           {
-            check: py(`[${vPy(x)}[i] - F(dot(${vPy(r)}, ${vPy(x)}), dot(${vPy(r)}, ${vPy(r)})) * ${vPy(r)}[i] for i in range(3)][${k}]`),
+            check: py(
+              `[${vPy(x)}[i] - F(dot(${vPy(r)}, ${vPy(x)}), dot(${vPy(r)}, ${vPy(r)})) * ${vPy(r)}[i] for i in range(3)][${k}]`,
+            ),
             explanation: `The row space is the line through ${vText(r)}. x_r = (${s(dotOf(r, x))}/${dotOf(r, r)})${vText(r)} = ${vText(r.map((a) => t * a + 0))}, so x_n = x − x_r = ${vText(n)}, which is perpendicular to ${vText(r)} as it must be.`,
             hints: ["x_r is the projection of x onto the row of A.", "x_n is what is left: x − x_r."],
           },

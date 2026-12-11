@@ -18,7 +18,13 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["la2.spectral-theorem", "la2.positive-definite", "la2.orthonormal", "la2.rank", "la.transpose"],
-  revisits: ["la2.quadratic-forms", "la2.diagonalisation", "la2.column-null-space", "la2.orthogonal-complement", "la.determinant"],
+  revisits: [
+    "la2.quadratic-forms",
+    "la2.diagonalisation",
+    "la2.column-null-space",
+    "la2.orthogonal-complement",
+    "la.determinant",
+  ],
   links: [
     {
       type: "applies",

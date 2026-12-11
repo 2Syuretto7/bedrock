@@ -18,7 +18,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 3 },
     wrong: ["2", "1", "0"],
-    explanation: "Λ holds the eigenvalues, which for a triangular matrix are its diagonal entries 1 and 3. In increasing order, the second is 3.",
+    explanation:
+      "Λ holds the eigenvalues, which for a triangular matrix are its diagonal entries 1 and 3. In increasing order, the second is 3.",
     hints: ["Λ holds the eigenvalues of A.", "A is triangular."],
     check: py("max(k for k in range(-9, 10) if det([[1 - k, 2], [0, 3 - k]]) == 0)"),
   }),
@@ -33,7 +34,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 3 },
     wrong: ["1", "2", "6"],
-    explanation: "Eigenvectors with different eigenvalues are independent, so one for each of the three eigenvalues makes 3, and the matrix can be diagonalised.",
+    explanation:
+      "Eigenvectors with different eigenvalues are independent, so one for each of the three eigenvalues makes 3, and the matrix can be diagonalised.",
     hints: ["Are eigenvectors with different eigenvalues independent?", "There are three different eigenvalues."],
     check: "3",
   }),
@@ -44,7 +46,8 @@ export const questions = [
     difficulty: -0.5,
     seconds: 35,
     slot: "dg-diagonal",
-    prompt: "What is the dimension of the eigenspace of $\\begin{pmatrix} 5 & 1 \\\\ 0 & 5 \\end{pmatrix}$ for $\\lambda = 5$?",
+    prompt:
+      "What is the dimension of the eigenspace of $\\begin{pmatrix} 5 & 1 \\\\ 0 & 5 \\end{pmatrix}$ for $\\lambda = 5$?",
     question: { kind: "number" },
     key: { kind: "number", value: 1 },
     wrong: ["2", "0", "5"],
@@ -112,7 +115,10 @@ export const questions = [
     key: { kind: "number", value: 4 },
     explanation:
       "A(2, 1) = (8, 4) = 4(2, 1) and A(1, 1) = (3, 3) = 3(1, 1), so the columns of X are eigenvectors and X⁻¹AX = Λ, with 4 and 3 on its diagonal in that order.",
-    hints: ["Check whether the columns of X are eigenvectors.", "If they are, X⁻¹AX is diagonal with their eigenvalues."],
+    hints: [
+      "Check whether the columns of X are eigenvectors.",
+      "If they are, X⁻¹AX is diagonal with their eigenvalues.",
+    ],
     check: py("mul(mul(inv([[2, 1], [1, 1]]), [[5, -2], [1, 2]]), [[2, 1], [1, 1]])[0][0]"),
   }),
   written({
@@ -128,7 +134,10 @@ export const questions = [
     key: { kind: "number", value: 3 },
     explanation:
       "The eigenspace for 2 has dimension 4 − 3 = 1, and the one for 5 has dimension at most 2, its number of repeats. So at most 1 + 2 = 3 independent eigenvectors, too few to diagonalise A.",
-    hints: ["Find the dimension of the eigenspace for 2 by rank–nullity.", "An eigenspace has at most as many dimensions as its eigenvalue has repeats."],
+    hints: [
+      "Find the dimension of the eigenspace for 2 by rank–nullity.",
+      "An eigenspace has at most as many dimensions as its eigenvalue has repeats.",
+    ],
     check: "(4 - 3) + 2",
   }),
   written({
@@ -323,8 +332,7 @@ export const questions = [
       "$G_{k+2} = G_{k+1} + 2G_k$ with $G_0 = 0$ and $G_1 = 1$. The matrix $\\begin{pmatrix} 1 & 2 \\\\ 1 & 0 \\end{pmatrix}$ has eigenvalues 2 and $-1$, and $G_k = \\frac{2^k - (-1)^k}{3}$. What is $G_{10}$?",
     question: { kind: "number" },
     key: { kind: "number", value: 341 },
-    explanation:
-      "G₁₀ = (2¹⁰ − (−1)¹⁰)/3 = (1024 − 1)/3 = 341. The eigenvalue 2 wins: Gₖ grows like 2ᵏ/3.",
+    explanation: "G₁₀ = (2¹⁰ − (−1)¹⁰)/3 = (1024 − 1)/3 = 341. The eigenvalue 2 wins: Gₖ grows like 2ᵏ/3.",
     hints: ["Put k = 10 into the formula.", "(−1)¹⁰ = 1."],
     check: "(2 ** 10 - (-1) ** 10) // 3",
   }),

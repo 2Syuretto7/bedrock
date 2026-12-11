@@ -18,7 +18,15 @@ export const qNum = (a: Q) => a.n / a.d;
 export const qVecText = (v: readonly Q[]) => `(${v.map(qText).join(", ")})`;
 export const qDot = (u: readonly Q[], v: readonly Q[]) => u.reduce((t, x, i) => add(t, mul(x, v[i])), q(0));
 export const qMatVec = (m: QMat, v: readonly Q[]) => m.map((r) => qDot(r, v));
-export const qMul = (a: QMat, b: QMat): QMat => a.map((r) => b[0].map((_, j) => qDot(r, b.map((s) => s[j]))));
+export const qMul = (a: QMat, b: QMat): QMat =>
+  a.map((r) =>
+    b[0].map((_, j) =>
+      qDot(
+        r,
+        b.map((s) => s[j]),
+      ),
+    ),
+  );
 export const qTranspose = (m: QMat): QMat => m[0].map((_, j) => m.map((r) => r[j]));
 
 /** One row operation of Gauss–Jordan, in words, and the matrix after it. */
@@ -45,7 +53,11 @@ export function rrefSteps(start: QMat, columns = start[0].length): { steps: Rref
     const pivot = rows[at][c];
     if (!(pivot.n === 1 && pivot.d === 1)) {
       rows = rows.map((r, i) => (i === at ? r.map((x) => div(x, pivot)) : r));
-      steps.push({ rows, words: `Divide row ${at + 1} by its pivot, ${qText(pivot)}, to make the pivot 1.`, pivot: [at, c] });
+      steps.push({
+        rows,
+        words: `Divide row ${at + 1} by its pivot, ${qText(pivot)}, to make the pivot 1.`,
+        pivot: [at, c],
+      });
     }
     for (let i = 0; i < rows.length; i++) {
       const factor = rows[i][c];
@@ -94,15 +106,17 @@ export const SUBSET_NAMES = [
   "The whole plane",
 ] as const;
 export type SubsetName = (typeof SUBSET_NAMES)[number];
-export const SUBSETS: Record<SubsetName, { has: (v: readonly number[]) => boolean; u: [number, number]; v: [number, number] }> =
-  {
-    "The line y = 2x": { has: ([x, y]) => y === 2 * x, u: [1, 2], v: [-2, -4] },
-    "The line y = 2x + 1": { has: ([x, y]) => y === 2 * x + 1, u: [0, 1], v: [1, 3] },
-    "Both axes": { has: ([x, y]) => x === 0 || y === 0, u: [2, 0], v: [0, 1] },
-    "The upper half": { has: ([, y]) => y >= 0, u: [1, 1], v: [-2, 1] },
-    "Only the origin": { has: ([x, y]) => x === 0 && y === 0, u: [0, 0], v: [0, 0] },
-    "The whole plane": { has: () => true, u: [1, -1], v: [2, 1] },
-  };
+export const SUBSETS: Record<
+  SubsetName,
+  { has: (v: readonly number[]) => boolean; u: [number, number]; v: [number, number] }
+> = {
+  "The line y = 2x": { has: ([x, y]) => y === 2 * x, u: [1, 2], v: [-2, -4] },
+  "The line y = 2x + 1": { has: ([x, y]) => y === 2 * x + 1, u: [0, 1], v: [1, 3] },
+  "Both axes": { has: ([x, y]) => x === 0 || y === 0, u: [2, 0], v: [0, 1] },
+  "The upper half": { has: ([, y]) => y >= 0, u: [1, 1], v: [-2, 1] },
+  "Only the origin": { has: ([x, y]) => x === 0 && y === 0, u: [0, 0], v: [0, 0] },
+  "The whole plane": { has: () => true, u: [1, -1], v: [2, 1] },
+};
 export const SUBSET_SCALARS = [-1, 0, 2] as const;
 
 /** What the subspace test finds for a set: 0 in it, u + v in it, and c times u in it. */
@@ -291,7 +305,10 @@ export function inBasis(basis: BasisName, v: readonly number[], map: readonly (r
     [b1[1], b2[1]],
   ];
   const mInverse = inverse2q(m);
-  const coords = qMatVec(mInverse, v.map((x) => q(x)));
+  const coords = qMatVec(
+    mInverse,
+    v.map((x) => q(x)),
+  );
   const similar = qMul(qMul(mInverse, toQ(map)), toQ(m));
   return { m, coords, similar };
 }
@@ -380,7 +397,17 @@ export function bestLine(points: readonly (readonly [number, number])[]) {
   const d = q(n * sty - st * sy, det);
   const residuals = points.map(([x, y]) => sub(q(y), add(c, mul(d, q(x)))));
   const error = residuals.reduce((t, e) => add(t, mul(e, e)), q(0));
-  return { normal: [[n, st], [st, stt]] as number[][], right: [sy, sty], c, d, residuals, error };
+  return {
+    normal: [
+      [n, st],
+      [st, stt],
+    ] as number[][],
+    right: [sy, sty],
+    c,
+    d,
+    residuals,
+    error,
+  };
 }
 
 /** The sum of squared errors of the line y = c + dt. */
@@ -389,7 +416,12 @@ export const squaredError = (points: readonly (readonly [number, number])[], c: 
 
 // Gram–Schmidt in the plane and in space.
 
-export const GS_NAMES = ["(3, 1) then (2, 2)", "(1, 0) then (1, 1)", "(1, 2) then (3, 1)", "(2, 1) then (−1, 3)"] as const;
+export const GS_NAMES = [
+  "(3, 1) then (2, 2)",
+  "(1, 0) then (1, 1)",
+  "(1, 2) then (3, 1)",
+  "(2, 1) then (−1, 3)",
+] as const;
 export type GsName = (typeof GS_NAMES)[number];
 export const GS_PAIRS: Record<GsName, [[number, number], [number, number]]> = {
   "(3, 1) then (2, 2)": [
@@ -699,7 +731,16 @@ export const CLOUDS: Record<CloudName, [number, number][]> = {
 /** The mean of the points, and the covariance matrix of the centred points, dividing by n − 1, exactly. */
 export function covariance(points: readonly (readonly [number, number])[]) {
   const n = points.length;
-  const mean = [q(points.reduce((t, p) => t + p[0], 0), n), q(points.reduce((t, p) => t + p[1], 0), n)];
+  const mean = [
+    q(
+      points.reduce((t, p) => t + p[0], 0),
+      n,
+    ),
+    q(
+      points.reduce((t, p) => t + p[1], 0),
+      n,
+    ),
+  ];
   const centred = points.map((p) => [sub(q(p[0]), mean[0]), sub(q(p[1]), mean[1])]);
   const entry = (i: number, j: number) =>
     div(

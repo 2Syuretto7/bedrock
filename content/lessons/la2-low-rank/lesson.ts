@@ -17,7 +17,13 @@ export const lesson = defineLesson({
         "The pseudoinverse A⁺ = VΣ⁺Uᵀ, and x⁺ = A⁺b, the shortest least-squares solution, even when AᵀA is singular",
     },
   ],
-  requires: ["la2.svd", "la2.svd-geometry", "la2.least-squares", "la2.projection-matrices", "la2.orthogonal-complement"],
+  requires: [
+    "la2.svd",
+    "la2.svd-geometry",
+    "la2.least-squares",
+    "la2.projection-matrices",
+    "la2.orthogonal-complement",
+  ],
   revisits: ["la2.complete-solution", "la2.rank-nullity", "la2.orthonormal", "la2.orthogonal-subspaces", "la.inverse"],
   links: [
     {

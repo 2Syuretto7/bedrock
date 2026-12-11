@@ -1,6 +1,22 @@
 import "server-only";
 import { mistakes } from "@/content/algebra";
-import { dotOf, fracTex, fracText, matVec, mPy, mTex, nz, py, pyq, randomVec, s, transpose, vPy, vTex, vText } from "@/content/linear";
+import {
+  dotOf,
+  fracTex,
+  fracText,
+  matVec,
+  mPy,
+  mTex,
+  nz,
+  py,
+  pyq,
+  randomVec,
+  s,
+  transpose,
+  vPy,
+  vTex,
+  vText,
+} from "@/content/linear";
 import { expression, number, quick, short } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
 
@@ -60,7 +76,10 @@ const templates: Generator[] = [
           explanation: which.endsWith("I − P")
             ? `I − P projects onto the orthogonal complement, of dimension ${n} − ${r} = ${value}, and a projection's trace and rank are both the dimension it projects onto.`
             : `A projection's rank is the dimension of the space it projects onto, and so is its trace, since tr(A(AᵀA)⁻¹Aᵀ) = tr((AᵀA)⁻¹AᵀA) = ${r}.`,
-          hints: ["What space does it project onto?", "For a projection, the trace and the rank both equal that dimension."],
+          hints: [
+            "What space does it project onto?",
+            "For a projection, the trace and the rank both equal that dimension.",
+          ],
         },
       );
       return { ...item, wrong: mistakes(String(value), [n, n - value, value + 1, n * value].map(String)) };
@@ -119,7 +138,10 @@ const templates: Generator[] = [
             hints: ["The matrix is a single column of 1s.", `AᵀA = ${m}; what is Aᵀb?`],
           },
         );
-        return { ...item, wrong: mistakes(String(c), [total, sorted[Math.floor(m / 2)], c + 1, sorted[m - 1]].map(String)) };
+        return {
+          ...item,
+          wrong: mistakes(String(c), [total, sorted[Math.floor(m / 2)], c + 1, sorted[m - 1]].map(String)),
+        };
       }
     },
   }),
@@ -147,13 +169,21 @@ const templates: Generator[] = [
         atb1: "the first entry of $A^\\mathsf{T}b$",
         atb2: "the second entry of $A^\\mathsf{T}b$",
       };
-      const points = ts.map((t, i) => `$(${t}, ${bs[i]})$`).join(", ").replace(/, ([^,]*)$/, " and $1");
+      const points = ts
+        .map((t, i) => `$(${t}, ${bs[i]})$`)
+        .join(", ")
+        .replace(/, ([^,]*)$/, " and $1");
       const a = ts.map((t) => [1, t]);
       const index = { ata12: "[0][1]", ata22: "[1][1]", atb1: "[0]", atb2: "[1]" }[which];
       const item = number(`A line $C + Dt$ is fitted by least squares to ${points}. What is ${names[which]}?`, value, {
-        check: py(which.startsWith("ata") ? `mul(T(${mPy(a)}), ${mPy(a)})${index}` : `mv(T(${mPy(a)}), ${vPy(bs)})${index}`),
+        check: py(
+          which.startsWith("ata") ? `mul(T(${mPy(a)}), ${mPy(a)})${index}` : `mv(T(${mPy(a)}), ${vPy(bs)})${index}`,
+        ),
         explanation: `A has a column of 1s and a column of the t values, so AᵀA = (m, Σt; Σt, Σt²) and Aᵀb = (Σb, Σtb). Here that entry is ${s(value)}.`,
-        hints: ["A has a column of 1s and a column of the t values.", "Each entry of AᵀA or Aᵀb is a dot product of two columns."],
+        hints: [
+          "A has a column of 1s and a column of the t values.",
+          "Each entry of AᵀA or Aᵀb is a dot product of two columns.",
+        ],
       });
       const others = Object.values(values).filter((v) => v !== value);
       return { ...item, wrong: mistakes(String(value), [...others, value + 1, ts.length].map(String)) };
@@ -166,12 +196,7 @@ const templates: Generator[] = [
     seconds: 100,
     make(rng) {
       for (;;) {
-        const ts = rng.pick([
-          [-1, 0, 1],
-          [-2, -1, 1, 2],
-          [-1, 0, 1, 2].map((t) => 2 * t - 1),
-          [-2, -1, 0, 1, 2],
-        ]);
+        const ts = rng.pick([[-1, 0, 1], [-2, -1, 1, 2], [-1, 0, 1, 2].map((t) => 2 * t - 1), [-2, -1, 0, 1, 2]]);
         const bs = ts.map(() => rng.int(-2, 7));
         const sb = bs.reduce((t, x) => t + x, 0);
         const stb = ts.reduce((t, x, i) => t + x * bs[i], 0);
@@ -179,7 +204,10 @@ const templates: Generator[] = [
         if (stb === 0) continue;
         const which = rng.pick(["slope", "intercept"] as const);
         const [top, bottom] = which === "slope" ? [stb, stt] : [sb, ts.length];
-        const points = ts.map((t, i) => `$(${t}, ${bs[i]})$`).join(", ").replace(/, ([^,]*)$/, " and $1");
+        const points = ts
+          .map((t, i) => `$(${t}, ${bs[i]})$`)
+          .join(", ")
+          .replace(/, ([^,]*)$/, " and $1");
         const a = ts.map((t) => [1, t]);
         return expression(
           `A line $C + Dt$ is fitted by least squares to ${points}. What is the ${which} ${which === "slope" ? "$D$" : "$C$"}? Give an exact number.`,

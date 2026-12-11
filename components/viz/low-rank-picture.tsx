@@ -21,7 +21,14 @@ export function LowRankPicture() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Slider label="Singular values kept" value={k} min={0} max={LAYERS.length} onChange={setK} display={`${k} of ${LAYERS.length}`} />
+      <Slider
+        label="Singular values kept"
+        value={k}
+        min={0}
+        max={LAYERS.length}
+        onChange={setK}
+        display={`${k} of ${LAYERS.length}`}
+      />
       <div
         role="table"
         aria-label={`The picture kept to rank ${k}, as 8 rows of 8 numbers`}
@@ -30,8 +37,16 @@ export function LowRankPicture() {
         {picture.map((row, i) => (
           <div key={i} role="row" className="contents">
             {row.map((v, j) => (
-              <span key={j} role="cell" className="relative flex aspect-square items-center justify-center border border-hairline text-ink">
-                <span aria-hidden className="absolute inset-0 bg-active-fill" style={{ opacity: (0.8 * (v - low)) / (high - low) }} />
+              <span
+                key={j}
+                role="cell"
+                className="relative flex aspect-square items-center justify-center border border-hairline text-ink"
+              >
+                <span
+                  aria-hidden
+                  className="absolute inset-0 bg-active-fill"
+                  style={{ opacity: (0.8 * (v - low)) / (high - low) }}
+                />
                 <span className="relative">{signed(v)}</span>
               </span>
             ))}
@@ -43,7 +58,13 @@ export function LowRankPicture() {
           {LAYERS.map((l) => l.sigma).join(", ")}
         </Reading>
         <Reading code label="‖A − Aₖ‖²">
-          {`${dropped}${k < LAYERS.length ? ` = ${LAYERS.slice(k).map((l) => `${l.sigma}²`).join(" + ")}` : ""}`}
+          {`${dropped}${
+            k < LAYERS.length
+              ? ` = ${LAYERS.slice(k)
+                  .map((l) => `${l.sigma}²`)
+                  .join(" + ")}`
+              : ""
+          }`}
         </Reading>
         <Reading label="Share of ‖A‖² kept">{`${kept} of ${total}, ${((100 * kept) / total).toFixed(1)} per cent`}</Reading>
       </Readout>

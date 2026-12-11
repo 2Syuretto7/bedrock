@@ -39,12 +39,19 @@ export function PowerSteps() {
         </div>
       </div>
       <Steps step={step} count={COUNT} onStep={setStep} where={`k = ${step}`} />
-      <div className="flex flex-col gap-2" role="img" aria-label={`The shares of the two entries of u${step}: ${values.map((v) => `${Math.round((100 * Math.abs(v)) / total)} per cent`).join(" and ")}.`}>
+      <div
+        className="flex flex-col gap-2"
+        role="img"
+        aria-label={`The shares of the two entries of u${step}: ${values.map((v) => `${Math.round((100 * Math.abs(v)) / total)} per cent`).join(" and ")}.`}
+      >
         {values.map((v, i) => (
           <div key={i} className="flex items-center gap-3 font-mono text-small">
             <span className="w-16 shrink-0 text-ink-faint">{`entry ${i + 1}`}</span>
             <div className="h-3 min-w-0 flex-1 border border-hairline">
-              <div className="h-full bg-active-fill motion-safe:transition-[width] motion-safe:duration-150 motion-safe:ease-standard" style={{ width: `${(100 * Math.abs(v)) / total}%` }} />
+              <div
+                className="h-full bg-active-fill motion-safe:transition-[width] motion-safe:duration-150 motion-safe:ease-standard"
+                style={{ width: `${(100 * Math.abs(v)) / total}%` }}
+              />
             </div>
           </div>
         ))}

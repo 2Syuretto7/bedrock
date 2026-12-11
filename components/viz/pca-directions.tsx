@@ -2,7 +2,16 @@
 
 import { useState } from "react";
 import { qText, signed } from "@/lib/viz/linear";
-import { CLOUD_NAMES, CLOUDS, type CloudName, covariance, fixed2, qNum, quadraticForm, varianceAlong } from "@/lib/viz/spaces";
+import {
+  CLOUD_NAMES,
+  CLOUDS,
+  type CloudName,
+  covariance,
+  fixed2,
+  qNum,
+  quadraticForm,
+  varianceAlong,
+} from "@/lib/viz/spaces";
 import { Arrow } from "./arrow";
 import { Choice, Readout, Reading, Slider } from "./controls";
 import { MatrixGrid } from "./matrix-grid";
@@ -39,19 +48,40 @@ export function PcaDirections() {
         >
           {(p) => (
             <>
-              <line x1={p.x(mx - 6 * u[0])} y1={p.y(my - 6 * u[1])} x2={p.x(mx + 6 * u[0])} y2={p.y(my + 6 * u[1])} className="stroke-link" strokeOpacity={0.7} />
+              <line
+                x1={p.x(mx - 6 * u[0])}
+                y1={p.y(my - 6 * u[1])}
+                x2={p.x(mx + 6 * u[0])}
+                y2={p.y(my + 6 * u[1])}
+                className="stroke-link"
+                strokeOpacity={0.7}
+              />
               {points.map(([x, y], k) => {
                 const s = (x - mx) * u[0] + (y - my) * u[1];
                 const foot: [number, number] = [mx + s * u[0], my + s * u[1]];
                 return (
                   <g key={k}>
-                    <line x1={p.x(x)} y1={p.y(y)} x2={p.x(foot[0])} y2={p.y(foot[1])} className="stroke-ink-faint" strokeDasharray="2 2" />
+                    <line
+                      x1={p.x(x)}
+                      y1={p.y(y)}
+                      x2={p.x(foot[0])}
+                      y2={p.y(foot[1])}
+                      className="stroke-ink-faint"
+                      strokeDasharray="2 2"
+                    />
                     <circle cx={p.x(foot[0])} cy={p.y(foot[1])} r={2.5} className="fill-link" />
                     <circle cx={p.x(x)} cy={p.y(y)} r={4} className="fill-ink" />
                   </g>
                 );
               })}
-              <Arrow p={p} from={[mx, my]} to={[mx + 2.5 * f.v1[0], my + 2.5 * f.v1[1]]} name="PC 1" className="stroke-ink-secondary fill-ink-secondary" dashed />
+              <Arrow
+                p={p}
+                from={[mx, my]}
+                to={[mx + 2.5 * f.v1[0], my + 2.5 * f.v1[1]]}
+                name="PC 1"
+                className="stroke-ink-secondary fill-ink-secondary"
+                dashed
+              />
             </>
           )}
         </Plane>

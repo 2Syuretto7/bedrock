@@ -40,11 +40,32 @@ export function LeastSquaresLine() {
         >
           {(p) => (
             <>
-              <line x1={p.x(-3)} y1={p.y(cb - 3 * db)} x2={p.x(4)} y2={p.y(cb + 4 * db)} className="stroke-ink-secondary" strokeDasharray="5 4" />
-              <line x1={p.x(-3)} y1={p.y(c - 3 * d)} x2={p.x(4)} y2={p.y(c + 4 * d)} className="stroke-link" strokeWidth={2} />
+              <line
+                x1={p.x(-3)}
+                y1={p.y(cb - 3 * db)}
+                x2={p.x(4)}
+                y2={p.y(cb + 4 * db)}
+                className="stroke-ink-secondary"
+                strokeDasharray="5 4"
+              />
+              <line
+                x1={p.x(-3)}
+                y1={p.y(c - 3 * d)}
+                x2={p.x(4)}
+                y2={p.y(c + 4 * d)}
+                className="stroke-link"
+                strokeWidth={2}
+              />
               {points.map(([t, y], k) => (
                 <g key={k}>
-                  <line x1={p.x(t)} y1={p.y(y)} x2={p.x(t)} y2={p.y(c + d * t)} className="stroke-link" strokeOpacity={0.6} />
+                  <line
+                    x1={p.x(t)}
+                    y1={p.y(y)}
+                    x2={p.x(t)}
+                    y2={p.y(c + d * t)}
+                    className="stroke-link"
+                    strokeOpacity={0.6}
+                  />
                   <circle cx={p.x(t)} cy={p.y(y)} r={4} className="fill-ink" />
                 </g>
               ))}

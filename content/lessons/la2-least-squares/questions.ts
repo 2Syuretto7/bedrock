@@ -16,8 +16,7 @@ export const questions = [
     difficulty: -0.5,
     seconds: 45,
     slot: "ls-projection",
-    prompt:
-      "$P$ projects onto the line through $(1, 3)$ in $\\mathbb{R}^2$. What is its entry in row 1, column 2?",
+    prompt: "$P$ projects onto the line through $(1, 3)$ in $\\mathbb{R}^2$. What is its entry in row 1, column 2?",
     question: { kind: "expression" },
     key: { kind: "expression", expected: "\\frac{3}{10}" },
     wrong: ["\\frac{1}{10}", "3", "\\frac{3}{4}"],
@@ -37,7 +36,7 @@ export const questions = [
     key: { kind: "number", value: 3 },
     wrong: ["5", "2", "1"],
     explanation:
-      "With A a 5 by 3 matrix of independent columns spanning the subspace, tr P = tr((AᵀA)⁻¹AᵀA), the trace of the 3 by 3 identity: 3.",
+      "Take A to be a 5 by 3 matrix whose independent columns span the subspace. Then tr P = tr((AᵀA)⁻¹AᵀA), the trace of the 3 by 3 identity: 3.",
     hints: ["Use tr(XY) = tr(YX) on P = A(AᵀA)⁻¹Aᵀ.", "What is left is an identity matrix: of what size?"],
     check: "3",
   }),
@@ -68,7 +67,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 0 },
     wrong: ["5", "1", "-1"],
-    explanation: "The error b − p is perpendicular to the whole column space, so its dot product with every column is 0.",
+    explanation:
+      "The error b − p is perpendicular to the whole column space, so its dot product with every column is 0.",
     hints: ["Where does the error b − p lie?", "It is perpendicular to every column."],
     check: "0",
   }),
@@ -95,8 +95,7 @@ export const questions = [
     difficulty: 0.5,
     seconds: 70,
     slot: "ls-projection",
-    prompt:
-      "$P$ projects onto the line through $(1, 1, 1)$. What is the entry in row 1, column 1 of $I - P$?",
+    prompt: "$P$ projects onto the line through $(1, 1, 1)$. What is the entry in row 1, column 1 of $I - P$?",
     question: { kind: "expression" },
     key: { kind: "expression", expected: "\\frac{2}{3}" },
     explanation:
@@ -137,7 +136,7 @@ export const questions = [
     check: "2",
   }),
   written({
-    id: "pm-prove",
+    id: "proj-prove",
     concept: "la2.projection-matrices",
     mode: "reasoning",
     difficulty: 1,
@@ -232,7 +231,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 4 },
     wrong: ["3", "7", "12"],
-    explanation: "The matrix is the column (1, 1, 1), so the normal equation is 3C = 2 + 3 + 7 = 12, and C = 4: the mean.",
+    explanation:
+      "The matrix is the column (1, 1, 1), so the normal equation is 3C = 2 + 3 + 7 = 12, and C = 4: the mean.",
     hints: ["The matrix is a single column of 1s.", "AᵀA = 3; what is Aᵀb?"],
     check: "(2 + 3 + 7) / 3",
   }),
@@ -248,8 +248,12 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 30 },
     wrong: ["10", "4", "100"],
-    explanation: "The second column of A holds the t values, so that entry is the sum of their squares: 1 + 4 + 9 + 16 = 30.",
-    hints: ["A has a column of 1s and a column of the t values.", "Row 2, column 2 is the second column dotted with itself."],
+    explanation:
+      "The second column of A holds the t values, so that entry is the sum of their squares: 1 + 4 + 9 + 16 = 30.",
+    hints: [
+      "A has a column of 1s and a column of the t values.",
+      "Row 2, column 2 is the second column dotted with itself.",
+    ],
     check: "1 + 4 + 9 + 16",
   }),
   written({
@@ -275,8 +279,7 @@ export const questions = [
     difficulty: 0,
     seconds: 40,
     slot: "ls-fit",
-    prompt:
-      "$A$ is the single column $(1, 2, 3)$ and $b = (2, 4, 6)$. What is the least squares solution $\\hat{x}$?",
+    prompt: "$A$ is the single column $(1, 2, 3)$ and $b = (2, 4, 6)$. What is the least squares solution $\\hat{x}$?",
     question: { kind: "number" },
     key: { kind: "number", value: 2 },
     wrong: ["4", "28", "14"],
@@ -301,14 +304,13 @@ export const questions = [
     check: pyq(`${xhat("[[1, -1], [1, 0], [1, 1]]", "[1, 1, 4]")}[1]`),
   }),
   written({
-    id: "ls-intercept",
+    id: "lsq-intercept",
     concept: "la2.least-squares",
     mode: "reasoning",
     difficulty: 0.5,
     seconds: 100,
     slot: "ls-fit",
-    prompt:
-      "A line $C + Dt$ is fitted by least squares to $(1, 2)$, $(2, 2)$ and $(3, 5)$. What is the intercept $C$?",
+    prompt: "A line $C + Dt$ is fitted by least squares to $(1, 2)$, $(2, 2)$ and $(3, 5)$. What is the intercept $C$?",
     question: { kind: "number" },
     key: { kind: "number", value: 0 },
     explanation:
@@ -327,7 +329,8 @@ export const questions = [
       "A horizontal line $b = C$ is fitted by least squares to points at heights 0, 4 and 5. What is the last entry of the error $b - p$?",
     question: { kind: "number" },
     key: { kind: "number", value: 2 },
-    explanation: "C is the mean, 3, so p = (3, 3, 3) and the error is (−3, 1, 2), whose entries add to 0: it is perpendicular to (1, 1, 1).",
+    explanation:
+      "C is the mean, 3, so p = (3, 3, 3) and the error is (−3, 1, 2), whose entries add to 0: it is perpendicular to (1, 1, 1).",
     hints: ["The best horizontal line is at the mean.", "The error is b minus the fitted heights."],
     check: "5 - (0 + 4 + 5) / 3",
   }),
@@ -344,7 +347,10 @@ export const questions = [
     key: { kind: "number", value: 2 },
     explanation:
       "All four points lie on 2t², so b is in the column space of the 4 by 3 matrix with columns 1, t and t², and least squares returns that parabola exactly: C = 0, D = 0, E = 2.",
-    hints: ["Check whether the points lie on a simple parabola.", "If b is in the column space, least squares gives the exact fit."],
+    hints: [
+      "Check whether the points lie on a simple parabola.",
+      "If b is in the column space, least squares gives the exact fit.",
+    ],
     check: py(`${xhat("[[1, -1, 1], [1, 0, 0], [1, 1, 1], [1, 2, 4]]", "[2, 0, 2, 8]")}[2]`),
   }),
   written({

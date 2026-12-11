@@ -20,9 +20,9 @@ export default function Body() {
   return (
     <>
       <p>
-        Eigenvectors are directions a matrix only stretches. When there are enough of them to make a basis, write
-        the matrix in that basis and every stretch acts alone: the matrix becomes diagonal. This lesson is about when
-        that happens and what it buys, above all the power <Tex>{"A^k"}</Tex>, which says where a process ends up.
+        Eigenvectors are directions a matrix only stretches. When there are enough of them to make a basis, write the
+        matrix in that basis and every stretch acts alone: the matrix becomes diagonal. This lesson is about when that
+        happens and what it buys, above all the power <Tex>{"A^k"}</Tex>, which says where a process ends up.
       </p>
 
       <h2 className="text-h4">Diagonalisation</h2>
@@ -37,26 +37,26 @@ export default function Body() {
       <Proof>
         <p>
           Column <Tex>{"i"}</Tex> of <Tex>{"AX"}</Tex> is <Tex>{"Ax_i = \\lambda_ix_i"}</Tex>, which is also column{" "}
-          <Tex>{"i"}</Tex> of <Tex>{"X\\Lambda"}</Tex>, since multiplying by <Tex>{"\\Lambda"}</Tex> on the right
-          scales column <Tex>{"i"}</Tex> by <Tex>{"\\lambda_i"}</Tex>. So <Tex>{"AX = X\\Lambda"}</Tex>. The columns of{" "}
-          <Tex>{"X"}</Tex> are independent, so <Tex>{"X"}</Tex> is invertible, and multiplying by{" "}
-          <Tex>{"X^{-1}"}</Tex> on the right or the left gives both forms. ∎
+          <Tex>{"i"}</Tex> of <Tex>{"X\\Lambda"}</Tex>, since multiplying by <Tex>{"\\Lambda"}</Tex> on the right scales
+          column <Tex>{"i"}</Tex> by <Tex>{"\\lambda_i"}</Tex>. So <Tex>{"AX = X\\Lambda"}</Tex>. The columns of{" "}
+          <Tex>{"X"}</Tex> are independent, so <Tex>{"X"}</Tex> is invertible, and multiplying by <Tex>{"X^{-1}"}</Tex>{" "}
+          on the right or the left gives both forms.
         </p>
       </Proof>
       <Principle name="When it works">
         <p>
-          Eigenvectors with different eigenvalues are always independent, so <Tex>{"n"}</Tex> different eigenvalues
-          are enough. A repeated eigenvalue needs its eigenspace to have as many dimensions as the eigenvalue has
-          repeats. The shear <Tex>{"\\begin{pmatrix} 2 & 1 \\\\ 0 & 2 \\end{pmatrix}"}</Tex> fails: 2 is a double root,
-          but its eigenvectors fill only one line, so there is no basis of them. Being diagonalisable has nothing to do
-          with being invertible: that shear is invertible, and{" "}
+          Eigenvectors with different eigenvalues are always independent, so <Tex>{"n"}</Tex> different eigenvalues are
+          enough. A repeated eigenvalue needs its eigenspace to have as many dimensions as the eigenvalue has repeats.
+          The shear <Tex>{"\\begin{pmatrix} 2 & 1 \\\\ 0 & 2 \\end{pmatrix}"}</Tex> fails: 2 is a double root, but its
+          eigenvectors fill only one line, so there is no basis of them. Being diagonalisable has nothing to do with
+          being invertible: that shear is invertible, and{" "}
           <Tex>{"\\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix}"}</Tex> is diagonal but singular.
         </p>
       </Principle>
       <Example name="Diagonalising a 2 by 2">
         <p>
-          <Tex>{"A = \\begin{pmatrix} 4 & 1 \\\\ 2 & 3 \\end{pmatrix}"}</Tex> has eigenvalues 5 and 2, with
-          eigenvectors <Tex>{"(1, 1)"}</Tex> and <Tex>{"(1, -2)"}</Tex>. So
+          <Tex>{"A = \\begin{pmatrix} 4 & 1 \\\\ 2 & 3 \\end{pmatrix}"}</Tex> has eigenvalues 5 and 2, with eigenvectors{" "}
+          <Tex>{"(1, 1)"}</Tex> and <Tex>{"(1, -2)"}</Tex>. So
         </p>
         <TexBlock>
           {
@@ -78,8 +78,8 @@ export default function Body() {
         </p>
         <Answer>
           <p>
-            The first cannot: 3 is a double eigenvalue, and <Tex>{"A - 3I"}</Tex> has rank 1, so there is only one
-            line of eigenvectors. The second can: its eigenvalues 3 and 4 are different, so its two eigenvectors are
+            The first cannot: 3 is a double eigenvalue, and <Tex>{"A - 3I"}</Tex> has rank 1, so there is only one line
+            of eigenvectors. The second can: its eigenvalues 3 and 4 are different, so its two eigenvectors are
             independent.
           </p>
         </Answer>
@@ -102,17 +102,18 @@ export default function Body() {
         </p>
         <TexBlock>{"u_k = A^ku_0 = c_1\\lambda_1^kx_1 + \\dots + c_n\\lambda_n^kx_n."}</TexBlock>
         <p>
-          In the long run the eigenvalue largest in size wins: <Tex>{"u_k"}</Tex> lines up with its eigenvector, and
-          if every <Tex>{"|\\lambda_i| < 1"}</Tex>, <Tex>{"u_k"}</Tex> dies away to 0.
+          In the long run the eigenvalue largest in size wins: <Tex>{"u_k"}</Tex> lines up with its eigenvector, and if
+          every <Tex>{"|\\lambda_i| < 1"}</Tex>, <Tex>{"u_k"}</Tex> dies away to 0.
         </p>
       </Principle>
       <Example name="Fibonacci numbers">
         <p>
           <Tex>{"F_{k+2} = F_{k+1} + F_k"}</Tex> is <Tex>{"u_{k+1} = Au_k"}</Tex> with{" "}
           <Tex>{"u_k = (F_{k+1}, F_k)"}</Tex> and <Tex>{"A = \\begin{pmatrix} 1 & 1 \\\\ 1 & 0 \\end{pmatrix}"}</Tex>.
-          Its eigenvalues solve <Tex>{"\\lambda^2 - \\lambda - 1 = 0"}</Tex>: <Tex>{"\\phi = \\frac{1 + \\sqrt{5}}{2}"}</Tex>{" "}
-          and <Tex>{"\\frac{1 - \\sqrt{5}}{2}"}</Tex>, of size below 1. So <Tex>{"F_k"}</Tex> grows like{" "}
-          <Tex>{"\\phi^k"}</Tex>, and the ratio of neighbours tends to <Tex>{"\\phi \\approx 1.618"}</Tex>.
+          Its eigenvalues solve <Tex>{"\\lambda^2 - \\lambda - 1 = 0"}</Tex>:{" "}
+          <Tex>{"\\phi = \\frac{1 + \\sqrt{5}}{2}"}</Tex> and <Tex>{"\\frac{1 - \\sqrt{5}}{2}"}</Tex>, of size below 1.
+          So <Tex>{"F_k"}</Tex> grows like <Tex>{"\\phi^k"}</Tex>, and the ratio of neighbours tends to{" "}
+          <Tex>{"\\phi \\approx 1.618"}</Tex>.
         </p>
       </Example>
       <Definition term="Markov matrix">
@@ -162,9 +163,8 @@ export default function Body() {
         </p>
         <Answer>
           <p>
-            <Tex>{"(5, 1) = 3(1, 1) + 2(1, -1)"}</Tex>, so{" "}
-            <Tex>{"u_k = 3(1, 1) + 2(\\tfrac{1}{2})^k(1, -1)"}</Tex>. The second part dies away, and{" "}
-            <Tex>{"u_k"}</Tex> tends to <Tex>{"(3, 3)"}</Tex>.
+            <Tex>{"(5, 1) = 3(1, 1) + 2(1, -1)"}</Tex>, so <Tex>{"u_k = 3(1, 1) + 2(\\tfrac{1}{2})^k(1, -1)"}</Tex>. The
+            second part dies away, and <Tex>{"u_k"}</Tex> tends to <Tex>{"(3, 3)"}</Tex>.
           </p>
         </Answer>
       </Check>
@@ -176,8 +176,8 @@ export default function Body() {
       <Next>
         <NextLesson id="la2-symmetric">
           Symmetric matrices, whose eigenvalues are always real and whose eigenvectors are perpendicular, so that{" "}
-          <Tex>{"A = Q\\Lambda Q^\\mathsf{T}"}</Tex>; positive definite matrices; and the bowls and saddles of
-          quadratic forms.
+          <Tex>{"A = Q\\Lambda Q^\\mathsf{T}"}</Tex>; positive definite matrices; and the bowls and saddles of quadratic
+          forms.
         </NextLesson>
         <p>
           <strong className="font-medium">Exploding and vanishing.</strong> A recurrent network applies the same weight

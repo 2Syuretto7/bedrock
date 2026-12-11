@@ -18,13 +18,19 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["la.determinant", "la.determinant-rules", "la.singular", "la2.column-null-space", "la2.change-of-basis"],
-  revisits: ["la.cofactors", "la2.rref", "la2.linear-transformations", "la2.projection-matrices", "fn.quadratic-formula"],
+  revisits: [
+    "la.cofactors",
+    "la2.rref",
+    "la2.linear-transformations",
+    "la2.projection-matrices",
+    "fn.quadratic-formula",
+  ],
   links: [
     {
       type: "applies",
       from: "la.singular",
       to: "la2.characteristic-polynomial",
-      note: "λ is an eigenvalue exactly when A − λI is singular, so the test for a singular matrix, a zero determinant, becomes an equation for λ.",
+      note: "A number λ is an eigenvalue exactly when A − λI is singular, so the test for a singular matrix, a zero determinant, becomes an equation for λ.",
     },
     {
       type: "applies",

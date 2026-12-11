@@ -23,7 +23,13 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["la2.eigenvectors", "la2.diagonalisation", "la2.orthonormal", "la.symmetric", "la.lu"],
-  revisits: ["la2.characteristic-polynomial", "la2.gram-schmidt", "la2.orthogonal-subspaces", "la.determinant", "calc.convexity"],
+  revisits: [
+    "la2.characteristic-polynomial",
+    "la2.gram-schmidt",
+    "la2.orthogonal-subspaces",
+    "la.determinant",
+    "calc.convexity",
+  ],
   links: [
     {
       type: "formalises",

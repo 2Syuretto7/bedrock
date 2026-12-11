@@ -21,18 +21,19 @@ export default function Body() {
     <>
       <p>
         Vector spaces and subspaces showed that every span is a subspace. This lesson asks the reverse: given a
-        subspace, how few vectors span it? The answer is a basis, and the number of vectors in it, the dimension, is
-        the first thing to know about any space, from a plane in three dimensions to the space of a network&rsquo;s
-        weights.
+        subspace, how few vectors span it? The answer is a basis, and the number of vectors in it, the dimension, is the
+        first thing to know about any space, from a plane in three dimensions to the space of a network&rsquo;s weights.
       </p>
 
       <h2 className="text-h4">Independence</h2>
       <Definition term="Linear independence">
         <p>
-          Vectors <Tex>{"v_1, \\dots, v_k"}</Tex> are <em>independent</em> when the only combination that gives 0 is
-          the one with every weight 0:
+          Vectors <Tex>{"v_1, \\dots, v_k"}</Tex> are <em>independent</em> when the only combination that gives 0 is the
+          one with every weight 0:
         </p>
-        <TexBlock>{"c_1v_1 + c_2v_2 + \\dots + c_kv_k = 0 \\quad \\text{only when} \\quad c_1 = c_2 = \\dots = c_k = 0."}</TexBlock>
+        <TexBlock>
+          {"c_1v_1 + c_2v_2 + \\dots + c_kv_k = 0 \\quad \\text{only when} \\quad c_1 = c_2 = \\dots = c_k = 0."}
+        </TexBlock>
         <p>
           Otherwise they are <em>dependent</em>, and a combination with some weight not 0 that gives 0 is a{" "}
           <em>relation</em> among them.
@@ -43,20 +44,19 @@ export default function Body() {
       </Theorem>
       <Proof>
         <p>
-          If <Tex>{"c_1v_1 + \\dots + c_kv_k = 0"}</Tex> with <Tex>{"c_j \\ne 0"}</Tex>, divide by{" "}
-          <Tex>{"c_j"}</Tex> and move the other terms across: <Tex>{"v_j"}</Tex> is minus the sum of{" "}
-          <Tex>{"(c_i/c_j)v_i"}</Tex> over <Tex>{"i \\ne j"}</Tex>. Conversely, if <Tex>{"v_j"}</Tex> equals a
-          combination of the others, subtracting it gives a relation whose weight on <Tex>{"v_j"}</Tex> is{" "}
-          <Tex>{"-1"}</Tex>, not 0.
+          If <Tex>{"c_1v_1 + \\dots + c_kv_k = 0"}</Tex> with <Tex>{"c_j \\ne 0"}</Tex>, divide by <Tex>{"c_j"}</Tex>{" "}
+          and move the other terms across: <Tex>{"v_j"}</Tex> is minus the sum of <Tex>{"(c_i/c_j)v_i"}</Tex> over{" "}
+          <Tex>{"i \\ne j"}</Tex>. Conversely, if <Tex>{"v_j"}</Tex> equals a combination of the others, subtracting it
+          gives a relation whose weight on <Tex>{"v_j"}</Tex> is <Tex>{"-1"}</Tex>, not 0.
         </p>
       </Proof>
       <Principle name="Testing with elimination">
         <p>
-          Put the vectors in <Tex>{"\\mathbb{R}^m"}</Tex> as the columns of a matrix <Tex>{"A"}</Tex>. A combination
-          of the columns is <Tex>{"Ax"}</Tex>, so the columns are independent exactly when <Tex>{"Ax = 0"}</Tex> has
-          only <Tex>{"x = 0"}</Tex>: when elimination finds a pivot in every column. A column with no pivot is a
-          combination of the pivot columns before it. For <Tex>{"n"}</Tex> vectors in <Tex>{"\\mathbb{R}^n"}</Tex>{" "}
-          the matrix is square, and they are independent exactly when it is invertible, when its determinant is not 0.
+          Put the vectors in <Tex>{"\\mathbb{R}^m"}</Tex> as the columns of a matrix <Tex>{"A"}</Tex>. A combination of
+          the columns is <Tex>{"Ax"}</Tex>, so the columns are independent exactly when <Tex>{"Ax = 0"}</Tex> has only{" "}
+          <Tex>{"x = 0"}</Tex>: when elimination finds a pivot in every column. A column with no pivot is a combination
+          of the pivot columns before it. For <Tex>{"n"}</Tex> vectors in <Tex>{"\\mathbb{R}^n"}</Tex> the matrix is
+          square, and they are independent exactly when it is invertible, when its determinant is not 0.
         </p>
       </Principle>
       <Principle name="Too many vectors">
@@ -68,8 +68,8 @@ export default function Body() {
       <Gap>
         <p>
           No two of <Tex>{"(1, 0, 0)"}</Tex>, <Tex>{"(0, 1, 0)"}</Tex> and <Tex>{"(1, 1, 0)"}</Tex> are parallel, yet
-          the three are dependent: the third is the sum of the first two. Independence is about all the vectors at
-          once, never only about pairs.
+          the three are dependent: the third is the sum of the first two. Independence is about all the vectors at once,
+          never only about pairs.
         </p>
       </Gap>
       <Check>
@@ -89,9 +89,9 @@ export default function Body() {
       <h2 className="text-h4">Bases and coordinates</h2>
       <Definition term="Basis">
         <p>
-          A <em>basis</em> of a space <Tex>{"V"}</Tex> is a list of independent vectors that span{" "}
-          <Tex>{"V"}</Tex>. If <Tex>{"v = c_1b_1 + \\dots + c_nb_n"}</Tex>, the weights{" "}
-          <Tex>{"(c_1, \\dots, c_n)"}</Tex> are the <em>coordinates</em> of <Tex>{"v"}</Tex> in the basis.
+          A <em>basis</em> of a space <Tex>{"V"}</Tex> is a list of independent vectors that span <Tex>{"V"}</Tex>. If{" "}
+          <Tex>{"v = c_1b_1 + \\dots + c_nb_n"}</Tex>, the weights <Tex>{"(c_1, \\dots, c_n)"}</Tex> are the{" "}
+          <em>coordinates</em> of <Tex>{"v"}</Tex> in the basis.
         </p>
       </Definition>
       <Theorem name="Coordinates are unique">
@@ -109,9 +109,8 @@ export default function Body() {
           The <em>standard basis</em> of <Tex>{"\\mathbb{R}^n"}</Tex> is the columns of <Tex>{"I"}</Tex>, and a
           vector&rsquo;s coordinates in it are its entries. The columns of any invertible <Tex>{"n \\times n"}</Tex>{" "}
           matrix <Tex>{"M"}</Tex> are another basis: the coordinates <Tex>{"c"}</Tex> of <Tex>{"v"}</Tex> solve{" "}
-          <Tex>{"Mc = v"}</Tex>. The polynomials <Tex>{"1, x, x^2"}</Tex> are a basis of{" "}
-          <Tex>{"\\mathbf{P}_2"}</Tex>, and the four matrices with a single 1 are a basis of the{" "}
-          <Tex>{"2 \\times 2"}</Tex> matrices.
+          <Tex>{"Mc = v"}</Tex>. The polynomials <Tex>{"1, x, x^2"}</Tex> are a basis of <Tex>{"\\mathbf{P}_2"}</Tex>,
+          and the four matrices with a single 1 are a basis of the <Tex>{"2 \\times 2"}</Tex> matrices.
         </p>
       </Example>
       <Check>
@@ -170,13 +169,14 @@ export default function Body() {
       </Interactive>
       <Check>
         <p>
-          Find a basis for the <Tex>{"2 \\times 2"}</Tex> matrices whose two columns are equal. How many matrices does it hold?
+          Find a basis for the <Tex>{"2 \\times 2"}</Tex> matrices whose two columns are equal. How many matrices does
+          it hold?
         </p>
         <Answer>
           <p>
-            Such a matrix is <Tex>{"\\begin{pmatrix} a & a \\\\ c & c \\end{pmatrix}"}</Tex>, which is{" "}
-            <Tex>{"a"}</Tex> times the matrix with top row of 1s plus <Tex>{"c"}</Tex> times the one with bottom row of
-            1s. Those two are independent and span it, so its dimension is 2.
+            Such a matrix is <Tex>{"\\begin{pmatrix} a & a \\\\ c & c \\end{pmatrix}"}</Tex>, which is <Tex>{"a"}</Tex>{" "}
+            times the matrix with top row of 1s plus <Tex>{"c"}</Tex> times the one with bottom row of 1s. Those two are
+            independent and span it, so its dimension is 2.
           </p>
         </Answer>
       </Check>
@@ -187,8 +187,8 @@ export default function Body() {
 
       <Next>
         <NextLesson id="la2-four-subspaces">
-          Every matrix has four subspaces: its column space and null space, and those of its transpose. Their
-          dimensions are fixed by one number, the rank.
+          Every matrix has four subspaces: its column space and null space, and those of its transpose. Their dimensions
+          are fixed by one number, the rank.
         </NextLesson>
         <p>
           <strong className="font-medium">Change of basis.</strong> The same vector has different coordinates in

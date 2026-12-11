@@ -205,7 +205,7 @@ export const pyq = (expr: string) =>
  */
 export function unimodular(rng: Rng, n: number, size = 4, steps = 2 * n): Mat {
   for (;;) {
-    const m = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
+    const m: number[][] = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
     for (let k = 0; k < steps; k++) {
       const i = rng.int(0, n - 1);
       const j = (i + rng.int(1, n - 1)) % n;
@@ -218,7 +218,8 @@ export function unimodular(rng: Rng, n: number, size = 4, steps = 2 * n): Mat {
       [m[i], m[j]] = [m[j], m[i]];
     }
     const flat = m.flat();
-    if (flat.every((x) => Math.abs(x) <= size) && flat.filter((x) => x !== 0).length > n) return m.map((r) => r.map((x) => x + 0));
+    if (flat.every((x) => Math.abs(x) <= size) && flat.filter((x) => x !== 0).length > n)
+      return m.map((r) => r.map((x) => x + 0));
   }
 }
 

@@ -58,7 +58,10 @@ const templates: Generator[] = [
         {
           check: `(${(k === 0 ? u : w)[0]} * ${v[0]} + ${(k === 0 ? u : w)[1]} * ${v[1]}) / ${r}`,
           explanation: `In an orthonormal basis each coordinate is a dot product: q${k === 0 ? "₁" : "₂"} · ${vText(v)} = ${s(c[k])}.`,
-          hints: ["Coordinates in an orthonormal basis are dot products.", `Dot the vector with q${k === 0 ? "₁" : "₂"}.`],
+          hints: [
+            "Coordinates in an orthonormal basis are dot products.",
+            `Dot the vector with q${k === 0 ? "₁" : "₂"}.`,
+          ],
         },
       );
       return { ...item, wrong: mistakes(String(c[k]), [c[1 - k], r * c[k], v[k], -c[k]].map(String)) };
@@ -84,7 +87,13 @@ const templates: Generator[] = [
         },
       );
       const sum = x.reduce((t, a) => t + a, 0);
-      return { ...item, wrong: mistakes(String(value), [squared ? length : length * length, sum, x.reduce((t, a) => t + Math.abs(a), 0), value + 1].map(String)) };
+      return {
+        ...item,
+        wrong: mistakes(
+          String(value),
+          [squared ? length : length * length, sum, x.reduce((t, a) => t + Math.abs(a), 0), value + 1].map(String),
+        ),
+      };
     },
   }),
   short({
@@ -127,7 +136,13 @@ const templates: Generator[] = [
           hints: ["a₁ is r₁₁ times a unit vector.", "Find the length of the first column."],
         },
       );
-      return { ...item, wrong: mistakes(String(length), [length * length, Math.abs(a[0]), a.reduce((t, x) => t + Math.abs(x), 0)].map(String)) };
+      return {
+        ...item,
+        wrong: mistakes(
+          String(length),
+          [length * length, Math.abs(a[0]), a.reduce((t, x) => t + Math.abs(x), 0)].map(String),
+        ),
+      };
     },
   }),
   quick({
@@ -138,7 +153,7 @@ const templates: Generator[] = [
     make(rng) {
       const [a1, length] = wholeLength(rng);
       const a2 = a1.map(() => rng.int(-3, 3));
-      if (a2.every((x) => x === 0)) a2[0] = 1;
+      if (!a2.some((x) => x !== 0)) a2[0] = 1;
       const top = dotOf(a1, a2);
       const value = fracTex(top, length);
       const item = expression(
@@ -176,7 +191,10 @@ const templates: Generator[] = [
           {
             check: `${a2[k]} - ${dotOf(a1, a2)} * ${a1[k]} / ${dotOf(a1, a1)}`,
             explanation: `A₂ = a₂ − (a₁ · a₂ / a₁ · a₁)a₁ = a₂ − (${s(dotOf(a1, a2))}/${dotOf(a1, a1)})a₁ = ${vText(w)}, which is perpendicular to a₁.`,
-            hints: ["Subtract from a₂ its projection onto a₁.", "Before normalising, the coefficient is a₁ · a₂ divided by a₁ · a₁."],
+            hints: [
+              "Subtract from a₂ its projection onto a₁.",
+              "Before normalising, the coefficient is a₁ · a₂ divided by a₁ · a₁.",
+            ],
           },
         );
       }

@@ -1,14 +1,4 @@
-import {
-  Answer,
-  Check,
-  Example,
-  Gap,
-  Interactive,
-  Next,
-  Principle,
-  Proof,
-  Theorem,
-} from "@/components/lesson/blocks";
+import { Answer, Check, Example, Gap, Interactive, Next, Principle, Proof, Theorem } from "@/components/lesson/blocks";
 import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex, TexBlock } from "@/components/maths/tex";
@@ -32,7 +22,9 @@ export default function Body() {
           <Tex>{"e = b - A\\hat{x}"}</Tex> is perpendicular to the column space. Perpendicular to every column means{" "}
           <Tex>{"A^\\mathsf{T}e = 0"}</Tex>, so <Tex>{"e"}</Tex> is in the left null space, and
         </p>
-        <TexBlock>{"A^\\mathsf{T}(b - A\\hat{x}) = 0, \\qquad\\text{that is}\\qquad A^\\mathsf{T}A\\hat{x} = A^\\mathsf{T}b."}</TexBlock>
+        <TexBlock>
+          {"A^\\mathsf{T}(b - A\\hat{x}) = 0, \\qquad\\text{that is}\\qquad A^\\mathsf{T}A\\hat{x} = A^\\mathsf{T}b."}
+        </TexBlock>
         <p>
           These are the <em>normal equations</em>. <Tex>{"A^\\mathsf{T}A"}</Tex> is square and symmetric, and it is
           invertible exactly when the columns of <Tex>{"A"}</Tex> are independent, since <Tex>{"A^\\mathsf{T}A"}</Tex>{" "}
@@ -46,8 +38,7 @@ export default function Body() {
         </p>
         <TexBlock>{"P = A(A^\\mathsf{T}A)^{-1}A^\\mathsf{T},"}</TexBlock>
         <p>
-          and <Tex>{"P"}</Tex> is symmetric, <Tex>{"P^\\mathsf{T} = P"}</Tex>, and idempotent,{" "}
-          <Tex>{"P^2 = P"}</Tex>.
+          and <Tex>{"P"}</Tex> is symmetric, <Tex>{"P^\\mathsf{T} = P"}</Tex>, and idempotent, <Tex>{"P^2 = P"}</Tex>.
         </p>
       </Theorem>
       <Proof>
@@ -56,7 +47,7 @@ export default function Body() {
           <Tex>{"p = A\\hat{x} = Pb"}</Tex>. Transposing reverses the order of a product, and{" "}
           <Tex>{"A^\\mathsf{T}A"}</Tex> and its inverse are symmetric, so <Tex>{"P^\\mathsf{T} = P"}</Tex>. And{" "}
           <Tex>{"P^2 = A(A^\\mathsf{T}A)^{-1}(A^\\mathsf{T}A)(A^\\mathsf{T}A)^{-1}A^\\mathsf{T} = P"}</Tex>: projecting
-          twice changes nothing, because <Tex>{"p"}</Tex> is already in the column space. ∎
+          twice changes nothing, because <Tex>{"p"}</Tex> is already in the column space.
         </p>
       </Proof>
       <Example name="Onto a plane in three dimensions">
@@ -92,8 +83,8 @@ export default function Body() {
       </Gap>
       <Check>
         <p>
-          Write down the projection matrix onto the line through <Tex>{"a = (1, 2)"}</Tex>, a matrix{" "}
-          <Tex>{"A"}</Tex> with a single column.
+          Write down the projection matrix onto the line through <Tex>{"a = (1, 2)"}</Tex>, a matrix <Tex>{"A"}</Tex>{" "}
+          with a single column.
         </p>
         <Answer>
           <p>
@@ -108,15 +99,16 @@ export default function Body() {
       <h2 className="text-h4">Least squares</h2>
       <Theorem name="Least squares">
         <p>
-          If <Tex>{"A^\\mathsf{T}A\\hat{x} = A^\\mathsf{T}b"}</Tex>, then <Tex>{"\\|b - Ax\\| \\ge \\|b - A\\hat{x}\\|"}</Tex>{" "}
-          for every <Tex>{"x"}</Tex>: <Tex>{"\\hat{x}"}</Tex> makes the sum of squared errors smallest.
+          If <Tex>{"A^\\mathsf{T}A\\hat{x} = A^\\mathsf{T}b"}</Tex>, then{" "}
+          <Tex>{"\\|b - Ax\\| \\ge \\|b - A\\hat{x}\\|"}</Tex> for every <Tex>{"x"}</Tex>: <Tex>{"\\hat{x}"}</Tex> makes
+          the sum of squared errors smallest.
         </p>
       </Theorem>
       <Proof>
         <p>
-          Write <Tex>{"b - Ax = (b - A\\hat{x}) + A(\\hat{x} - x)"}</Tex>. The first part is the error{" "}
-          <Tex>{"e"}</Tex>, in the left null space; the second is in the column space; so they are perpendicular, and
-          by Pythagoras <Tex>{"\\|b - Ax\\|^2 = \\|e\\|^2 + \\|A(\\hat{x} - x)\\|^2 \\ge \\|e\\|^2"}</Tex>. ∎
+          Write <Tex>{"b - Ax = (b - A\\hat{x}) + A(\\hat{x} - x)"}</Tex>. The first part is the error <Tex>{"e"}</Tex>,
+          in the left null space; the second is in the column space; so they are perpendicular, and by Pythagoras{" "}
+          <Tex>{"\\|b - Ax\\|^2 = \\|e\\|^2 + \\|A(\\hat{x} - x)\\|^2 \\ge \\|e\\|^2"}</Tex>.
         </p>
       </Proof>
       <Principle name="Fitting a line">
@@ -136,8 +128,8 @@ export default function Body() {
           The projection above was a line fit all along. Its matrix has a column of 1s and the column{" "}
           <Tex>{"t = (0, 1, 2)"}</Tex>, and <Tex>{"b = (6, 0, 0)"}</Tex> holds the heights of the points{" "}
           <Tex>{"(0, 6)"}</Tex>, <Tex>{"(1, 0)"}</Tex> and <Tex>{"(2, 0)"}</Tex>. So the best line is{" "}
-          <Tex>{"b = 5 - 3t"}</Tex>, its heights at the three points are <Tex>{"p = (5, 2, -1)"}</Tex>, and the
-          errors <Tex>{"(1, -2, 1)"}</Tex> have squares adding to 6, less than for any other line.
+          <Tex>{"b = 5 - 3t"}</Tex>, its heights at the three points are <Tex>{"p = (5, 2, -1)"}</Tex>, and the errors{" "}
+          <Tex>{"(1, -2, 1)"}</Tex> have squares adding to 6, less than for any other line.
         </p>
       </Example>
       <Interactive name="Least squares line">
@@ -149,8 +141,8 @@ export default function Body() {
       </Interactive>
       <Gap>
         <p>
-          Least squares measures errors straight up and down, in <Tex>{"b"}</Tex>, not as distances across to the
-          line. And it squares them, so one point far from the rest pulls the line hard towards itself.
+          Least squares measures errors straight up and down, in <Tex>{"b"}</Tex>, not as distances across to the line.
+          And it squares them, so one point far from the rest pulls the line hard towards itself.
         </p>
       </Gap>
       <Check>
@@ -175,14 +167,15 @@ export default function Body() {
           inverse, Gram–Schmidt to make one from any basis, and the factorisation <Tex>{"A = QR"}</Tex>.
         </NextLesson>
         <p>
-          <strong className="font-medium">Linear regression.</strong> Least squares is linear regression. Each column
-          of <Tex>{"A"}</Tex> is a feature, each row an example, and <Tex>{"\\hat{x}"}</Tex> the weights; a model with
-          more features adds columns, not new mathematics.
+          <strong className="font-medium">Linear regression.</strong> Least squares is linear regression. Each column of{" "}
+          <Tex>{"A"}</Tex> is a feature, each row an example, and <Tex>{"\\hat{x}"}</Tex> the weights; a model with more
+          features adds columns, not new mathematics.
         </p>
         <p>
-          <strong className="font-medium">Weight decay.</strong> Adding a penalty <Tex>{"\\lambda\\|x\\|^2"}</Tex> to the
-          squared error changes the normal equations to <Tex>{"(A^\\mathsf{T}A + \\lambda I)\\hat{x} = A^\\mathsf{T}b"}</Tex>,
-          which can always be solved. Training a network with weight decay applies the same penalty to every weight.
+          <strong className="font-medium">Weight decay.</strong> Adding a penalty <Tex>{"\\lambda\\|x\\|^2"}</Tex> to
+          the squared error changes the normal equations to{" "}
+          <Tex>{"(A^\\mathsf{T}A + \\lambda I)\\hat{x} = A^\\mathsf{T}b"}</Tex>, which can always be solved. Training a
+          network with weight decay applies the same penalty to every weight.
         </p>
       </Next>
     </>

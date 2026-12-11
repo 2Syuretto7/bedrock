@@ -87,7 +87,10 @@ export const questions = [
     key: { kind: "expression", expected: "\\frac{1}{4}" },
     explanation:
       "Row 2 minus twice row 1 is (0, 2, 1), which halves to (0, 1, 1/2). Row 1 minus that is (2, 0, 1/2), which halves to (1, 0, 1/4).",
-    hints: ["Eliminate below the first pivot, then divide row 2 by its pivot.", "Clear above the second pivot, then divide row 1 by its pivot."],
+    hints: [
+      "Eliminate below the first pivot, then divide row 2 by its pivot.",
+      "Clear above the second pivot, then divide row 1 by its pivot.",
+    ],
     check: `${F}(1, 4)`,
   }),
   written({
@@ -135,7 +138,10 @@ export const questions = [
     key: { kind: "number", value: 1 },
     explanation:
       "B is the inverse of A. Clearing upwards, row 2 minus row 3 is (0, 1, 0 | 0, 1, −1), and row 1 minus that is (1, 0, 0 | 1, −1, 1). The entry is 1.",
-    hints: ["The row operations that turn A into I turn I into the inverse of A.", "Clear the entries above the pivots, from the bottom up."],
+    hints: [
+      "The row operations that turn A into I turn I into the inverse of A.",
+      "Clear the entries above the pivots, from the bottom up.",
+    ],
     check: py("inv([[1, 1, 0], [0, 1, 1], [0, 0, 1]])[0][2]"),
   }),
   written({
@@ -272,7 +278,10 @@ print([[str(x) for x in row] for row in rref([[1, 2, 1, 1], [2, 4, 0, 6]])])
     wrong: ["4", "7", "0"],
     explanation:
       "The solutions are x_p plus the null space, whose dimension is n − r = 7 − 4 = 3. Full row rank means a solution exists for every b.",
-    hints: ["The solutions are a particular solution plus the null space.", "Rank–nullity gives the dimension of the null space."],
+    hints: [
+      "The solutions are a particular solution plus the null space.",
+      "Rank–nullity gives the dimension of the null space.",
+    ],
     check: "7 - 4",
   }),
   written({
@@ -288,7 +297,10 @@ print([[str(x) for x in row] for row in rref([[1, 2, 1, 1], [2, 4, 0, 6]])])
     key: { kind: "number", value: 7 },
     explanation:
       "Row 3 of A is row 1 plus row 2, so elimination ends with the zero row 0 = b₃ − b₁ − b₂. A solution exists exactly when k = 2 + 5 = 7, and then x = (−1, 3).",
-    hints: ["Find a combination of the rows of A that gives the zero row.", "The same combination of the entries of b must be 0."],
+    hints: [
+      "Find a combination of the rows of A that gives the zero row.",
+      "The same combination of the entries of b must be 0.",
+    ],
     check: py("next(k for k in range(-50, 51) if rank([[1, 1, 2], [1, 2, 5], [2, 3, k]]) == 2)"),
   }),
   written({
@@ -345,85 +357,81 @@ print([[str(x) for x in row] for row in rref([[1, 2, 1, 1], [2, 4, 0, 6]])])
     mode: "reasoning",
     difficulty: 1,
     slot: "cs-prove",
-    ...proof(
-      "Prove that if $Ax = b$ has two different solutions $x_1$ and $x_2$, then it has infinitely many.",
-      {
-        rubric: [
-          {
-            criterion: "definitions",
-            guide:
-              "Works from what a solution is, Ax = b, and what the null space is, the n with An = 0, and uses the linearity of multiplication by A.",
-            concepts: ["la2.column-null-space", "la.matrix-algebra"],
-          },
-          {
-            criterion: "strategy",
-            guide:
-              "Takes the difference n = x₁ − x₂, shows An = 0 with n ≠ 0, and adds multiples of it to a solution. Score 1 for adding solutions together, or treating the solutions as a subspace, without this.",
-            concepts: ["la2.complete-solution"],
-          },
-          {
-            criterion: "justified",
-            guide:
-              "Shows A(x₁ + tn) = Ax₁ + tAn = b + 0 = b for every number t, step by step.",
-            concepts: ["la2.complete-solution", "la2.subspaces"],
-          },
-          {
-            criterion: "conclusion",
-            guide:
-              "Shows that different t give different solutions, since (s − t)n ≠ 0 when s ≠ t and n ≠ 0, and concludes there are infinitely many. Score 1 when the solutions are listed without showing they differ.",
-          },
-        ],
-        solution: [
-          "Let $n = x_1 - x_2$. Then $An = Ax_1 - Ax_2 = b - b = 0$, and $n \\ne 0$ because $x_1 \\ne x_2$.",
-          "For each number $t$, $A(x_1 + tn) = Ax_1 + tAn = b + 0 = b$, so $x_1 + tn$ is a solution.",
-          "If $s \\ne t$, then $(x_1 + sn) - (x_1 + tn) = (s - t)n$, which is not 0, so different numbers give different solutions.",
-          "There are infinitely many numbers $t$, so $Ax = b$ has infinitely many solutions. $\\blacksquare$",
-        ].join("\n"),
-        anchors: [
-          {
-            label: "complete",
-            answer: [
-              "Put n = x1 − x2. An = b − b = 0 and n ≠ 0 since the solutions differ.",
-              "For any t, A(x1 + tn) = Ax1 + tAn = b, so x1 + tn solves it.",
-              "For s ≠ t the two vectors differ by (s − t)n ≠ 0, so they are different.",
-              "Infinitely many t give infinitely many solutions.",
-            ].join("\n"),
-            scores: { definitions: 2, strategy: 2, justified: 2, conclusion: 2 },
-            failsAt: null,
-          },
-          {
-            label: "by the complete solution",
-            answer: [
-              "Every solution is x1 plus a vector of N(A), and x2 − x1 is a nonzero vector of N(A), since A(x2 − x1) = b − b = 0.",
-              "N(A) is a subspace, so it holds every multiple t(x2 − x1), and these are different for different t because x2 − x1 ≠ 0.",
-              "So x1 + t(x2 − x1) is a different solution for each of the infinitely many t.",
-            ].join("\n"),
-            scores: { definitions: 2, strategy: 2, justified: 2, conclusion: 2 },
-            failsAt: null,
-          },
-          {
-            label: "adds the solutions",
-            answer: [
-              "x1 + x2 is a solution, and so is x1 + x2 + x1, and so on.",
-              "Each is new, so there are infinitely many solutions.",
-            ].join("\n"),
-            scores: { definitions: 1, strategy: 1, justified: 0, conclusion: 0 },
-            failsAt: 1,
-            failure: "non-sequitur",
-          },
-          {
-            label: "a subspace by assumption",
-            answer: [
-              "x1 − x2 is a solution of Ax = b, so 2(x1 − x2), 3(x1 − x2) and so on are solutions too.",
-              "These are all different, so there are infinitely many.",
-            ].join("\n"),
-            scores: { definitions: 1, strategy: 1, justified: 0, conclusion: 1 },
-            failsAt: 1,
-            failure: "non-sequitur",
-          },
-        ],
-        hints: ["What does A do to x₁ − x₂?", "Add multiples of that vector to x₁."],
-      },
-    ),
+    ...proof("Prove that if $Ax = b$ has two different solutions $x_1$ and $x_2$, then it has infinitely many.", {
+      rubric: [
+        {
+          criterion: "definitions",
+          guide:
+            "Works from what a solution is, Ax = b, and what the null space is, the n with An = 0, and uses the linearity of multiplication by A.",
+          concepts: ["la2.column-null-space", "la.matrix-algebra"],
+        },
+        {
+          criterion: "strategy",
+          guide:
+            "Takes the difference n = x₁ − x₂, shows An = 0 with n ≠ 0, and adds multiples of it to a solution. Score 1 for adding solutions together, or treating the solutions as a subspace, without this.",
+          concepts: ["la2.complete-solution"],
+        },
+        {
+          criterion: "justified",
+          guide: "Shows A(x₁ + tn) = Ax₁ + tAn = b + 0 = b for every number t, step by step.",
+          concepts: ["la2.complete-solution", "la2.subspaces"],
+        },
+        {
+          criterion: "conclusion",
+          guide:
+            "Shows that different t give different solutions, since (s − t)n ≠ 0 when s ≠ t and n ≠ 0, and concludes there are infinitely many. Score 1 when the solutions are listed without showing they differ.",
+        },
+      ],
+      solution: [
+        "Let $n = x_1 - x_2$. Then $An = Ax_1 - Ax_2 = b - b = 0$, and $n \\ne 0$ because $x_1 \\ne x_2$.",
+        "For each number $t$, $A(x_1 + tn) = Ax_1 + tAn = b + 0 = b$, so $x_1 + tn$ is a solution.",
+        "If $s \\ne t$, then $(x_1 + sn) - (x_1 + tn) = (s - t)n$, which is not 0, so different numbers give different solutions.",
+        "There are infinitely many numbers $t$, so $Ax = b$ has infinitely many solutions. $\\blacksquare$",
+      ].join("\n"),
+      anchors: [
+        {
+          label: "complete",
+          answer: [
+            "Put n = x1 − x2. An = b − b = 0 and n ≠ 0 since the solutions differ.",
+            "For any t, A(x1 + tn) = Ax1 + tAn = b, so x1 + tn solves it.",
+            "For s ≠ t the two vectors differ by (s − t)n ≠ 0, so they are different.",
+            "Infinitely many t give infinitely many solutions.",
+          ].join("\n"),
+          scores: { definitions: 2, strategy: 2, justified: 2, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "by the complete solution",
+          answer: [
+            "Every solution is x1 plus a vector of N(A), and x2 − x1 is a nonzero vector of N(A), since A(x2 − x1) = b − b = 0.",
+            "N(A) is a subspace, so it holds every multiple t(x2 − x1), and these are different for different t because x2 − x1 ≠ 0.",
+            "So x1 + t(x2 − x1) is a different solution for each of the infinitely many t.",
+          ].join("\n"),
+          scores: { definitions: 2, strategy: 2, justified: 2, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "adds the solutions",
+          answer: [
+            "x1 + x2 is a solution, and so is x1 + x2 + x1, and so on.",
+            "Each is new, so there are infinitely many solutions.",
+          ].join("\n"),
+          scores: { definitions: 1, strategy: 1, justified: 0, conclusion: 0 },
+          failsAt: 1,
+          failure: "non-sequitur",
+        },
+        {
+          label: "a subspace by assumption",
+          answer: [
+            "x1 − x2 is a solution of Ax = b, so 2(x1 − x2), 3(x1 − x2) and so on are solutions too.",
+            "These are all different, so there are infinitely many.",
+          ].join("\n"),
+          scores: { definitions: 1, strategy: 1, justified: 0, conclusion: 1 },
+          failsAt: 1,
+          failure: "non-sequitur",
+        },
+      ],
+      hints: ["What does A do to x₁ − x₂?", "Add multiples of that vector to x₁."],
+    }),
   }),
 ];

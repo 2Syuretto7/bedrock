@@ -20,11 +20,10 @@ export default function Body() {
   return (
     <>
       <p>
-        A photograph is a matrix of brightnesses; a table of films and the people who rated them is a matrix of
-        ratings. In both, most of what matters sits in a few directions, and the SVD finds them: it writes{" "}
-        <Tex>{"A"}</Tex> as a sum of rank-one pieces, largest first. This lesson keeps the first few pieces, which is
-        the best any matrix of that rank can do, and then turns the SVD round to solve least squares when the normal
-        equations break down.
+        A photograph is a matrix of brightnesses; a table of films and the people who rated them is a matrix of ratings.
+        In both, most of what matters sits in a few directions, and the SVD finds them: it writes <Tex>{"A"}</Tex> as a
+        sum of rank-one pieces, largest first. This lesson keeps the first few pieces, which is the best any matrix of
+        that rank can do, and then turns the SVD round to solve least squares when the normal equations break down.
       </p>
 
       <h2 className="text-h4">The best approximation of rank k</h2>
@@ -40,8 +39,9 @@ export default function Body() {
         <p>
           For <Tex>{"k \\le r"}</Tex>, keep the first <Tex>{"k"}</Tex> pieces of the SVD:{" "}
           <Tex>{"A_k = \\sigma_1u_1v_1^\\mathsf{T} + \\dots + \\sigma_ku_kv_k^\\mathsf{T}"}</Tex>, a matrix of rank{" "}
-          <Tex>{"k"}</Tex>. What it leaves out, <Tex>{"A - A_k = \\sigma_{k+1}u_{k+1}v_{k+1}^\\mathsf{T} + \\dots"}</Tex>,
-          is itself written as an SVD, so <Tex>{"\\|A - A_k\\| = \\sigma_{k+1}"}</Tex> and{" "}
+          <Tex>{"k"}</Tex>. What it leaves out,{" "}
+          <Tex>{"A - A_k = \\sigma_{k+1}u_{k+1}v_{k+1}^\\mathsf{T} + \\dots"}</Tex>, is itself written as an SVD, so{" "}
+          <Tex>{"\\|A - A_k\\| = \\sigma_{k+1}"}</Tex> and{" "}
           <Tex>{"\\|A - A_k\\|_F^2 = \\sigma_{k+1}^2 + \\dots + \\sigma_r^2"}</Tex>.
         </p>
       </Definition>
@@ -49,7 +49,9 @@ export default function Body() {
         <p>
           For every matrix <Tex>{"B"}</Tex> of rank at most <Tex>{"k"}</Tex>,
         </p>
-        <TexBlock>{"\\|A - B\\| \\ge \\|A - A_k\\| = \\sigma_{k+1} \\quad\\text{and}\\quad \\|A - B\\|_F \\ge \\|A - A_k\\|_F."}</TexBlock>
+        <TexBlock>
+          {"\\|A - B\\| \\ge \\|A - A_k\\| = \\sigma_{k+1} \\quad\\text{and}\\quad \\|A - B\\|_F \\ge \\|A - A_k\\|_F."}
+        </TexBlock>
         <p>
           No matrix of rank <Tex>{"k"}</Tex> comes closer to <Tex>{"A"}</Tex> than <Tex>{"A_k"}</Tex>, in either norm.
         </p>
@@ -63,19 +65,21 @@ export default function Body() {
           <Tex>{"x = c_1v_1 + \\dots + c_{k+1}v_{k+1}"}</Tex> with <Tex>{"Bx = 0"}</Tex>. Then
         </p>
         <TexBlock>
-          {"\\|(A - B)x\\|^2 = \\|Ax\\|^2 = c_1^2\\sigma_1^2 + \\dots + c_{k+1}^2\\sigma_{k+1}^2 \\ge \\sigma_{k+1}^2(c_1^2 + \\dots + c_{k+1}^2) = \\sigma_{k+1}^2,"}
+          {
+            "\\|(A - B)x\\|^2 = \\|Ax\\|^2 = c_1^2\\sigma_1^2 + \\dots + c_{k+1}^2\\sigma_{k+1}^2 \\ge \\sigma_{k+1}^2(c_1^2 + \\dots + c_{k+1}^2) = \\sigma_{k+1}^2,"
+          }
         </TexBlock>
         <p>
           so <Tex>{"\\|A - B\\| \\ge \\sigma_{k+1}"}</Tex>. The Frobenius norm needs the same idea applied to each
-          singular value in turn, and is taken as given here. ∎
+          singular value in turn, and is taken as given here.
         </p>
       </Proof>
       <Example name="One piece of a triangular matrix">
         <p>
           The previous lesson found the SVD of <Tex>{"A = \\begin{pmatrix} 3 & 0 \\\\ 4 & 5 \\end{pmatrix}"}</Tex>:{" "}
           <Tex>{"\\sigma_1 = 3\\sqrt{5}"}</Tex>, <Tex>{"u_1 = \\tfrac{1}{\\sqrt{10}}(1, 3)"}</Tex>,{" "}
-          <Tex>{"v_1 = \\tfrac{1}{\\sqrt{2}}(1, 1)"}</Tex> and <Tex>{"\\sigma_2 = \\sqrt{5}"}</Tex>. Its closest matrix of
-          rank one is
+          <Tex>{"v_1 = \\tfrac{1}{\\sqrt{2}}(1, 1)"}</Tex> and <Tex>{"\\sigma_2 = \\sqrt{5}"}</Tex>. Its closest matrix
+          of rank one is
         </p>
         <TexBlock>
           {
@@ -89,11 +93,12 @@ export default function Body() {
       </Example>
       <Principle name="Compression">
         <p>
-          <Tex>{"A_k"}</Tex> is stored as <Tex>{"k"}</Tex> numbers <Tex>{"\\sigma_i"}</Tex> and <Tex>{"k"}</Tex> pairs of
-          vectors, <Tex>{"k(m + n + 1)"}</Tex> numbers in all, instead of <Tex>{"mn"}</Tex>. A{" "}
+          <Tex>{"A_k"}</Tex> is stored as <Tex>{"k"}</Tex> numbers <Tex>{"\\sigma_i"}</Tex> and <Tex>{"k"}</Tex> pairs
+          of vectors, <Tex>{"k(m + n + 1)"}</Tex> numbers in all, instead of <Tex>{"mn"}</Tex>. A{" "}
           <Tex>{"1000 \\times 1000"}</Tex> picture kept to rank 50 needs about a tenth of the numbers. The share of{" "}
-          <Tex>{"\\|A\\|_F^2"}</Tex> it keeps is <Tex>{"(\\sigma_1^2 + \\dots + \\sigma_k^2)/(\\sigma_1^2 + \\dots + \\sigma_r^2)"}</Tex>,
-          which is large when the singular values fall away fast, as they do in most pictures and most data.
+          <Tex>{"\\|A\\|_F^2"}</Tex> it keeps is{" "}
+          <Tex>{"(\\sigma_1^2 + \\dots + \\sigma_k^2)/(\\sigma_1^2 + \\dots + \\sigma_r^2)"}</Tex>, which is large when
+          the singular values fall away fast, as they do in most pictures and most data.
         </p>
       </Principle>
       <Interactive name="Low-rank picture">
@@ -132,7 +137,9 @@ export default function Body() {
           diagonal and zeros elsewhere. The <em>pseudoinverse</em> of <Tex>{"A"}</Tex> is
         </p>
         <TexBlock>
-          {"A^+ = V\\Sigma^+U^\\mathsf{T} = \\frac{1}{\\sigma_1}v_1u_1^\\mathsf{T} + \\dots + \\frac{1}{\\sigma_r}v_ru_r^\\mathsf{T}."}
+          {
+            "A^+ = V\\Sigma^+U^\\mathsf{T} = \\frac{1}{\\sigma_1}v_1u_1^\\mathsf{T} + \\dots + \\frac{1}{\\sigma_r}v_ru_r^\\mathsf{T}."
+          }
         </TexBlock>
         <p>
           It sends each <Tex>{"u_i"}</Tex> in the column space back to <Tex>{"v_i/\\sigma_i"}</Tex>, undoing{" "}
@@ -156,25 +163,23 @@ export default function Body() {
       <Proof>
         <p>
           Write <Tex>{"x = c_1v_1 + \\dots + c_nv_n"}</Tex>, and let <Tex>{"\\beta_i = u_i^\\mathsf{T}b"}</Tex>, so{" "}
-          <Tex>{"b = \\beta_1u_1 + \\dots + \\beta_mu_m"}</Tex>. Then <Tex>{"Ax = c_1\\sigma_1u_1 + \\dots + c_r\\sigma_ru_r"}</Tex>{" "}
-          and, the <Tex>{"u_i"}</Tex> being orthonormal,
+          <Tex>{"b = \\beta_1u_1 + \\dots + \\beta_mu_m"}</Tex>. Then{" "}
+          <Tex>{"Ax = c_1\\sigma_1u_1 + \\dots + c_r\\sigma_ru_r"}</Tex> and, the <Tex>{"u_i"}</Tex> being orthonormal,
         </p>
-        <TexBlock>
-          {"\\|Ax - b\\|^2 = \\sum_{i \\le r}(c_i\\sigma_i - \\beta_i)^2 + \\sum_{i > r}\\beta_i^2."}
-        </TexBlock>
+        <TexBlock>{"\\|Ax - b\\|^2 = \\sum_{i \\le r}(c_i\\sigma_i - \\beta_i)^2 + \\sum_{i > r}\\beta_i^2."}</TexBlock>
         <p>
           The error is least exactly when <Tex>{"c_i = \\beta_i/\\sigma_i"}</Tex> for each <Tex>{"i \\le r"}</Tex>; the{" "}
           <Tex>{"c_i"}</Tex> beyond <Tex>{"r"}</Tex>, the part in the null space, are free. Since{" "}
           <Tex>{"\\|x\\|^2 = c_1^2 + \\dots + c_n^2"}</Tex>, the shortest choice sets them to 0, and that{" "}
-          <Tex>{"x"}</Tex> is <Tex>{"\\sum_{i \\le r}(u_i^\\mathsf{T}b/\\sigma_i)\\,v_i = A^+b"}</Tex>. ∎
+          <Tex>{"x"}</Tex> is <Tex>{"\\sum_{i \\le r}(u_i^\\mathsf{T}b/\\sigma_i)\\,v_i = A^+b"}</Tex>.
         </p>
       </Proof>
       <Example name="When the normal equations break down">
         <p>
           <Tex>{"A = \\begin{pmatrix} 1 & 1 \\\\ 1 & 1 \\end{pmatrix}"}</Tex> and <Tex>{"b = (1, 3)"}</Tex>. Here{" "}
-          <Tex>{"A^\\mathsf{T}A"}</Tex> is singular, and the normal equations reduce to <Tex>{"x + y = 2"}</Tex>: a whole
-          line of best fits. The SVD has <Tex>{"\\sigma_1 = 2"}</Tex> and <Tex>{"u_1 = v_1 = \\tfrac{1}{\\sqrt{2}}(1, 1)"}</Tex>,
-          so
+          <Tex>{"A^\\mathsf{T}A"}</Tex> is singular, and the normal equations reduce to <Tex>{"x + y = 2"}</Tex>: a
+          whole line of best fits. The SVD has <Tex>{"\\sigma_1 = 2"}</Tex> and{" "}
+          <Tex>{"u_1 = v_1 = \\tfrac{1}{\\sqrt{2}}(1, 1)"}</Tex>, so
         </p>
         <TexBlock>
           {
@@ -200,8 +205,8 @@ export default function Body() {
         <Answer>
           <p>
             Its one row is independent, so <Tex>{"A^+ = A^\\mathsf{T}(AA^\\mathsf{T})^{-1}"}</Tex>, the column{" "}
-            <Tex>{"(1, 2, 2)"}</Tex> divided by 9. The shortest solution is <Tex>{"A^+ \\cdot 9 = (1, 2, 2)"}</Tex>: it lies
-            along the row, at right angles to the plane of solutions of <Tex>{"x_1 + 2x_2 + 2x_3 = 0"}</Tex>.
+            <Tex>{"(1, 2, 2)"}</Tex> divided by 9. The shortest solution is <Tex>{"A^+ \\cdot 9 = (1, 2, 2)"}</Tex>: it
+            lies along the row, at right angles to the plane of solutions of <Tex>{"x_1 + 2x_2 + 2x_3 = 0"}</Tex>.
           </p>
         </Answer>
       </Check>
@@ -217,8 +222,8 @@ export default function Body() {
         </NextLesson>
         <p>
           <strong className="font-medium">Recommendations and compression.</strong> A table of ratings with most entries
-          missing is filled in by the matrix of low rank that fits the known ones best, and the weights of a large neural
-          network are often stored, or fine-tuned, as low-rank products.
+          missing is filled in by the matrix of low rank that fits the known ones best, and the weights of a large
+          neural network are often stored, or fine-tuned, as low-rank products.
         </p>
         <p>
           <strong className="font-medium">Regression without trouble.</strong> When features repeat one another, the

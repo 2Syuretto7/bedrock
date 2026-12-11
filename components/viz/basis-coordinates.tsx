@@ -35,7 +35,7 @@ export function BasisCoordinates() {
   const [b1, b2] = BASES[basis];
   const v = BASIS_POINTS[point];
   const { coords, similar } = inBasis(basis, v, MAPS_IN_BASIS[map]);
-  const [c1, c2] = coords.map(qNum);
+  const [c1] = coords.map(qNum);
   const corner: [number, number] = [c1 * b1[0], c1 * b1[1]];
   const lines = [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6];
 
@@ -53,12 +53,38 @@ export function BasisCoordinates() {
             <>
               {lines.map((k) => (
                 <g key={k} className="stroke-ink-faint" strokeOpacity={0.6}>
-                  <line x1={p.x(k * b1[0] - 8 * b2[0])} y1={p.y(k * b1[1] - 8 * b2[1])} x2={p.x(k * b1[0] + 8 * b2[0])} y2={p.y(k * b1[1] + 8 * b2[1])} strokeDasharray="2 3" />
-                  <line x1={p.x(k * b2[0] - 8 * b1[0])} y1={p.y(k * b2[1] - 8 * b1[1])} x2={p.x(k * b2[0] + 8 * b1[0])} y2={p.y(k * b2[1] + 8 * b1[1])} strokeDasharray="2 3" />
+                  <line
+                    x1={p.x(k * b1[0] - 8 * b2[0])}
+                    y1={p.y(k * b1[1] - 8 * b2[1])}
+                    x2={p.x(k * b1[0] + 8 * b2[0])}
+                    y2={p.y(k * b1[1] + 8 * b2[1])}
+                    strokeDasharray="2 3"
+                  />
+                  <line
+                    x1={p.x(k * b2[0] - 8 * b1[0])}
+                    y1={p.y(k * b2[1] - 8 * b1[1])}
+                    x2={p.x(k * b2[0] + 8 * b1[0])}
+                    y2={p.y(k * b2[1] + 8 * b1[1])}
+                    strokeDasharray="2 3"
+                  />
                 </g>
               ))}
-              <Arrow p={p} from={[0, 0]} to={b1} name="b₁" className="stroke-ink-secondary fill-ink-secondary" width={1.5} />
-              <Arrow p={p} from={[0, 0]} to={b2} name="b₂" className="stroke-ink-secondary fill-ink-secondary" width={1.5} />
+              <Arrow
+                p={p}
+                from={[0, 0]}
+                to={b1}
+                name="b₁"
+                className="stroke-ink-secondary fill-ink-secondary"
+                width={1.5}
+              />
+              <Arrow
+                p={p}
+                from={[0, 0]}
+                to={b2}
+                name="b₂"
+                className="stroke-ink-secondary fill-ink-secondary"
+                width={1.5}
+              />
               <Arrow p={p} from={[0, 0]} to={corner} className="stroke-ink-secondary fill-ink-secondary" dashed />
               <Arrow p={p} from={corner} to={v} className="stroke-ink-secondary fill-ink-secondary" dashed />
               <Arrow p={p} from={[0, 0]} to={v} name="v" className="stroke-link fill-link" />

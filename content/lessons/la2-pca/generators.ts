@@ -90,7 +90,15 @@ const templates: Generator[] = [
           },
         );
         const raw = values.reduce((t, x) => t + x * x, 0);
-        return { ...item, wrong: mistakes(value, [fracTex(squares, n), String(squares), fracTex(raw, n - 1), fracTex(squares + 1, n - 1)]) };
+        return {
+          ...item,
+          wrong: mistakes(value, [
+            fracTex(squares, n),
+            String(squares),
+            fracTex(raw, n - 1),
+            fracTex(squares + 1, n - 1),
+          ]),
+        };
       }
     },
   }),
@@ -104,7 +112,10 @@ const templates: Generator[] = [
       const [u, d] = rng.pick(UNITS);
       const top = c[0][0] * u[0] * u[0] + 2 * c[0][1] * u[0] * u[1] + c[1][1] * u[1] * u[1];
       const value = fracTex(top, d * d);
-      const unit = d === 1 ? `(${u.join(", ")})` : `(${u.map((x) => (x < 0 ? `-\\tfrac{${-x}}{${d}}` : `\\tfrac{${x}}{${d}}`)).join(", ")})`;
+      const unit =
+        d === 1
+          ? `(${u.join(", ")})`
+          : `(${u.map((x) => (x < 0 ? `-\\tfrac{${-x}}{${d}}` : `\\tfrac{${x}}{${d}}`)).join(", ")})`;
       const item = expression(
         `Data has covariance matrix $${mTex(c)}$. What is the variance of its projections onto the unit vector $${unit}$? Give an exact number.`,
         value,
@@ -117,7 +128,12 @@ const templates: Generator[] = [
       const trace = c[0][0] + c[1][1];
       return {
         ...item,
-        wrong: mistakes(value, [String(trace), fracTex(top - 2 * c[0][1] * u[0] * u[1], d * d), fracTex(top, d), String(c[0][0])]),
+        wrong: mistakes(value, [
+          String(trace),
+          fracTex(top - 2 * c[0][1] * u[0] * u[1], d * d),
+          fracTex(top, d),
+          String(c[0][0]),
+        ]),
       };
     },
   }),
@@ -140,12 +156,20 @@ const templates: Generator[] = [
       const top = centred.reduce((t, q) => t + q[i] * q[j], 0);
       const value = fracTex(top, n - 1);
       return expression(
-        `What is the ${i === j ? "variance" : "covariance"} $C_{${i + 1}${j + 1}}$ of the points ${p.map((q) => `$(${q.map(s).join(", ")})$`).join(", ").replace(/, ([^,]*)$/, " and $1")}? Give an exact number.`,
+        `What is the ${i === j ? "variance" : "covariance"} $C_{${i + 1}${j + 1}}$ of the points ${p
+          .map((q) => `$(${q.map(s).join(", ")})$`)
+          .join(", ")
+          .replace(/, ([^,]*)$/, " and $1")}? Give an exact number.`,
         value,
         {
           check: pyq(COVARIANCE(mPy(p), i, j)),
           explanation: `The mean is (${mean.map(s).join(", ")}), so the centred points are ${centred.map((q) => `(${q.map(s).join(", ")})`).join(", ")}. ${i === j ? `The squares of coordinate ${i + 1}` : "The products of their coordinates"} add to ${s(top)}, and dividing by n − 1 = ${n - 1} gives ${fracText(top, n - 1)}.`,
-          hints: ["Centre the points first.", i === j ? "Add the squares and divide by n − 1." : "Add the products of the coordinates and divide by n − 1."],
+          hints: [
+            "Centre the points first.",
+            i === j
+              ? "Add the squares and divide by n − 1."
+              : "Add the products of the coordinates and divide by n − 1.",
+          ],
         },
       );
     },
@@ -175,12 +199,20 @@ const templates: Generator[] = [
             {
               check: pyq(`F(sum(${vPy(l)}[:${k}]), sum(${vPy(l)}))`),
               explanation: `The total variance is ${total}, and the first ${k === 1 ? "component explains" : `${k} explain`} ${kept} of it: ${fracText(kept, total)}.`,
-              hints: ["The total variance is the sum of the eigenvalues.", "Add the largest ones and divide by the total."],
+              hints: [
+                "The total variance is the sum of the eigenvalues.",
+                "Add the largest ones and divide by the total.",
+              ],
             },
           );
           return {
             ...item,
-            wrong: mistakes(value, [fracTex(total - kept, total), fracTex(l[k - 1], total), fracTex(kept, total - kept), fracTex(kept + 1, total)]),
+            wrong: mistakes(value, [
+              fracTex(total - kept, total),
+              fracTex(l[k - 1], total),
+              fracTex(kept, total - kept),
+              fracTex(kept + 1, total),
+            ]),
           };
         }
         const target = rng.pick([50, 75, 80, 90] as const);
@@ -197,10 +229,16 @@ const templates: Generator[] = [
               .slice(0, value)
               .map((_, k) => `${k + 1} give${k === 0 ? "s" : ""} ${l.slice(0, k + 1).reduce((t, x) => t + x, 0)}`)
               .join(", ")}, and ${running}/${total} is the first share of at least ${target} per cent. So ${value}.`,
-            hints: ["Find the total variance.", `Add the eigenvalues from the largest until you reach ${target} per cent.`],
+            hints: [
+              "Find the total variance.",
+              `Add the eigenvalues from the largest until you reach ${target} per cent.`,
+            ],
           },
         );
-        return { ...item, wrong: mistakes(String(value), [value - 1, value + 1, count, 1].filter((x) => x >= 1).map(String)) };
+        return {
+          ...item,
+          wrong: mistakes(String(value), [value - 1, value + 1, count, 1].filter((x) => x >= 1).map(String)),
+        };
       }
     },
   }),
@@ -215,7 +253,8 @@ const templates: Generator[] = [
       const sigma = Array.from({ length: rng.int(2, 3) }, () => rng.int(1, 6) * per).sort((x, y) => y - x);
       const which = rng.pick(["first", "second", "total"] as const);
       const lambdas = sigma.map((x) => Math.round((x * x) / (n - 1)));
-      const value = which === "first" ? lambdas[0] : which === "second" ? lambdas[1] : lambdas.reduce((t, x) => t + x, 0);
+      const value =
+        which === "first" ? lambdas[0] : which === "second" ? lambdas[1] : lambdas.reduce((t, x) => t + x, 0);
       const words = sigma.map((x) => s(Math.round(x)));
       const item = number(
         `A centred data matrix has ${n} rows and singular values ${listOf(words.map(Number))}. What is ${
@@ -242,14 +281,23 @@ const templates: Generator[] = [
     seconds: 100,
     make(rng) {
       const { c, l, v } = covarianceWith(rng);
-      const kind = rng.pick(v[0] === 0 ? (["share", "variance"] as const) : (["share", "variance", "direction"] as const));
+      const kind = rng.pick(
+        v[0] === 0 ? (["share", "variance"] as const) : (["share", "variance", "direction"] as const),
+      );
       const disc = `math.isqrt((c[0][0] - c[1][1]) ** 2 + 4 * c[0][1] ** 2)`;
       if (kind === "variance") {
-        return number(`Data has covariance matrix $${mTex(c)}$. What is the variance along its first principal component?`, l[0], {
-          check: py(`(lambda c: (c[0][0] + c[1][1] + ${disc}) // 2)(${mPy(c)})`),
-          explanation: `The trace is ${l[0] + l[1]} and the determinant ${l[0] * l[1]}, so the eigenvalues are ${l[0]} and ${l[1]}. The variance along the first principal component is the larger, ${l[0]}.`,
-          hints: ["The variance along the first component is the largest eigenvalue.", "Use the trace and the determinant."],
-        });
+        return number(
+          `Data has covariance matrix $${mTex(c)}$. What is the variance along its first principal component?`,
+          l[0],
+          {
+            check: py(`(lambda c: (c[0][0] + c[1][1] + ${disc}) // 2)(${mPy(c)})`),
+            explanation: `The trace is ${l[0] + l[1]} and the determinant ${l[0] * l[1]}, so the eigenvalues are ${l[0]} and ${l[1]}. The variance along the first principal component is the larger, ${l[0]}.`,
+            hints: [
+              "The variance along the first component is the largest eigenvalue.",
+              "Use the trace and the determinant.",
+            ],
+          },
+        );
       }
       if (kind === "share") {
         const value = fracTex(l[0], l[0] + l[1]);
@@ -272,7 +320,10 @@ const templates: Generator[] = [
             `(lambda c, lam: null([[c[0][0] - lam, c[0][1]], [c[1][0], c[1][1] - lam]])[0][1] / null([[c[0][0] - lam, c[0][1]], [c[1][0], c[1][1] - lam]])[0][0])(${mPy(c)}, (${c[0][0]} + ${c[1][1]} + (lambda c: ${disc})(${mPy(c)})) // 2)`,
           ),
           explanation: `The eigenvalues are ${l[0]} and ${l[1]}. For ${l[0]}, C − ${l[0]}I has first row (${s(c[0][0] - l[0])}, ${s(c[0][1])}), so the eigenvector is along (${s(v[0])}, ${s(v[1])}), which is (1, ${fracText(v[1], v[0])}).`,
-          hints: ["Find the larger eigenvalue from the trace and the determinant.", "Then solve (C − λI)u = 0 with u = (1, k)."],
+          hints: [
+            "Find the larger eigenvalue from the trace and the determinant.",
+            "Then solve (C − λI)u = 0 with u = (1, k).",
+          ],
         },
       );
     },

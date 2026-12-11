@@ -17,7 +17,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 6 },
     wrong: ["0", "-6", "3"],
-    explanation: "Polynomials add and scale coefficient by coefficient: the x coefficient of 3p − q is 3 × 1 − (−3) = 6.",
+    explanation:
+      "Polynomials add and scale coefficient by coefficient: the x coefficient of 3p − q is 3 × 1 − (−3) = 6.",
     hints: ["Treat p and q as the vectors of their coefficients.", "Work on the x coefficients alone."],
     check: "3 * 1 - (-3)",
   }),

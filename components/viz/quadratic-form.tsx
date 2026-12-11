@@ -57,7 +57,13 @@ export function QuadraticForm() {
         <Readout className="flex min-w-0 flex-col gap-2">
           <div className="flex items-center gap-2">
             <span className="text-ink-faint">S</span>
-            <MatrixGrid label="The symmetric matrix S" rows={[[signed(a), signed(b)], [signed(b), signed(c)]]} />
+            <MatrixGrid
+              label="The symmetric matrix S"
+              rows={[
+                [signed(a), signed(b)],
+                [signed(b), signed(c)],
+              ]}
+            />
           </div>
           <Reading code label="xᵀSx">
             {`${signed(a)}x² + ${signed(2 * b)}xy + ${signed(c)}y²`}

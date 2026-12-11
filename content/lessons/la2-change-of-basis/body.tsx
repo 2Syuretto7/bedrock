@@ -48,8 +48,8 @@ export default function Body() {
       <Example name="Shifting a polynomial">
         <p>
           <Tex>{"T(p) = p(x + 1)"}</Tex> on the polynomials of degree at most 2 is linear. In the basis{" "}
-          <Tex>{"1, x, x^2"}</Tex>, it sends 1 to 1, <Tex>{"x"}</Tex> to <Tex>{"1 + x"}</Tex>, and{" "}
-          <Tex>{"x^2"}</Tex> to <Tex>{"1 + 2x + x^2"}</Tex>, so
+          <Tex>{"1, x, x^2"}</Tex>, it sends 1 to 1, <Tex>{"x"}</Tex> to <Tex>{"1 + x"}</Tex>, and <Tex>{"x^2"}</Tex> to{" "}
+          <Tex>{"1 + 2x + x^2"}</Tex>, so
         </p>
         <TexBlock>{"A = \\begin{pmatrix} 1 & 1 & 1 \\\\ 0 & 1 & 2 \\\\ 0 & 0 & 1 \\end{pmatrix}."}</TexBlock>
         <p>
@@ -69,14 +69,13 @@ export default function Body() {
           Let <Tex>{"c"}</Tex> be the coordinates of <Tex>{"v"}</Tex>. The coordinates of <Tex>{"T(v)"}</Tex> are{" "}
           <Tex>{"Ac"}</Tex>, so those of <Tex>{"S(T(v))"}</Tex> are <Tex>{"B(Ac) = (BA)c"}</Tex>. Taking{" "}
           <Tex>{"c"}</Tex> to be each unit vector in turn, column <Tex>{"j"}</Tex> of the matrix of{" "}
-          <Tex>{"S \\circ T"}</Tex> is column <Tex>{"j"}</Tex> of <Tex>{"BA"}</Tex>. ∎
+          <Tex>{"S \\circ T"}</Tex> is column <Tex>{"j"}</Tex> of <Tex>{"BA"}</Tex>.
         </p>
       </Proof>
       <Gap>
         <p>
-          The matrix belongs to the map and the bases together. The same map in other bases, or in the same basis
-          listed in another order, has another matrix, and the coordinates of each image go down a column, never
-          along a row.
+          The matrix belongs to the map and the bases together. The same map in other bases, or in the same basis listed
+          in another order, has another matrix, and the coordinates of each image go down a column, never along a row.
         </p>
       </Gap>
       <Check>
@@ -86,8 +85,8 @@ export default function Body() {
         </p>
         <Answer>
           <p>
-            <Tex>{"T(1) = 0 + 1 = 1"}</Tex>, with coordinates <Tex>{"(1, 0)"}</Tex>, and{" "}
-            <Tex>{"T(x) = 1 + x"}</Tex>, with coordinates <Tex>{"(1, 1)"}</Tex>. These are the columns:{" "}
+            <Tex>{"T(1) = 0 + 1 = 1"}</Tex>, with coordinates <Tex>{"(1, 0)"}</Tex>, and <Tex>{"T(x) = 1 + x"}</Tex>,
+            with coordinates <Tex>{"(1, 1)"}</Tex>. These are the columns:{" "}
             <Tex>{"\\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}"}</Tex>.
           </p>
         </Answer>
@@ -113,25 +112,26 @@ export default function Body() {
       <Proof>
         <p>
           Start from new coordinates <Tex>{"c"}</Tex>. The vector is <Tex>{"Mc"}</Tex>, <Tex>{"T"}</Tex> sends it to{" "}
-          <Tex>{"AMc"}</Tex>, and the new coordinates of that are <Tex>{"M^{-1}AMc"}</Tex>. So the matrix that takes
-          new coordinates to new coordinates is <Tex>{"M^{-1}AM"}</Tex>. ∎
+          <Tex>{"AMc"}</Tex>, and the new coordinates of that are <Tex>{"M^{-1}AMc"}</Tex>. So the matrix that takes new
+          coordinates to new coordinates is <Tex>{"M^{-1}AM"}</Tex>.
         </p>
       </Proof>
       <Definition term="Similar matrices">
         <p>
           <Tex>{"A"}</Tex> and <Tex>{"B"}</Tex> are <em>similar</em> when <Tex>{"B = M^{-1}AM"}</Tex> for some
-          invertible <Tex>{"M"}</Tex>: the same map in two bases. Similar matrices share what belongs to the map
-          rather than the basis. The determinant, since{" "}
-          <Tex>{"\\det(M^{-1}AM) = \\det(M)^{-1}\\det(A)\\det(M) = \\det(A)"}</Tex>; the trace, the sum of the
-          diagonal entries, since <Tex>{"\\operatorname{tr}(XY) = \\operatorname{tr}(YX)"}</Tex>; and the rank, since
-          invertible factors change neither the kernel&rsquo;s dimension nor the range&rsquo;s.
+          invertible <Tex>{"M"}</Tex>: the same map in two bases. Similar matrices share what belongs to the map rather
+          than the basis. The determinant, since{" "}
+          <Tex>{"\\det(M^{-1}AM) = \\det(M)^{-1}\\det(A)\\det(M) = \\det(A)"}</Tex>; the trace, the sum of the diagonal
+          entries, since <Tex>{"\\operatorname{tr}(XY) = \\operatorname{tr}(YX)"}</Tex>; and the rank, since invertible
+          factors change neither the kernel&rsquo;s dimension nor the range&rsquo;s.
         </p>
       </Definition>
       <Example name="A reflection made diagonal">
         <p>
-          Reflection in the line <Tex>{"y = x"}</Tex> has <Tex>{"A = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}"}</Tex>{" "}
-          in the standard basis. It keeps <Tex>{"(1, 1)"}</Tex> and turns <Tex>{"(1, -1)"}</Tex> into{" "}
-          <Tex>{"(-1, 1)"}</Tex>, minus itself. So in the basis <Tex>{"(1, 1), (1, -1)"}</Tex> its matrix is
+          Reflection in the line <Tex>{"y = x"}</Tex> has{" "}
+          <Tex>{"A = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}"}</Tex> in the standard basis. It keeps{" "}
+          <Tex>{"(1, 1)"}</Tex> and turns <Tex>{"(1, -1)"}</Tex> into <Tex>{"(-1, 1)"}</Tex>, minus itself. So in the
+          basis <Tex>{"(1, 1), (1, -1)"}</Tex> its matrix is
         </p>
         <TexBlock>
           {
@@ -139,14 +139,14 @@ export default function Body() {
           }
         </TexBlock>
         <p>
-          Both have determinant <Tex>{"-1"}</Tex> and trace 0. The right basis made the map plain: keep one
-          direction, flip the other.
+          Both have determinant <Tex>{"-1"}</Tex> and trace 0. The right basis made the map plain: keep one direction,
+          flip the other.
         </p>
       </Example>
       <Interactive name="Basis coordinates">
         <p className="text-body text-ink-secondary">
-          Choose a basis, drawn as its own slanted grid, and a vector, and read its coordinates in that basis. Below,
-          a map&rsquo;s matrix in the standard basis sits beside its matrix in the chosen one.
+          Choose a basis, drawn as its own slanted grid, and a vector, and read its coordinates in that basis. Below, a
+          map&rsquo;s matrix in the standard basis sits beside its matrix in the chosen one.
         </p>
         <BasisCoordinates />
       </Interactive>
@@ -186,8 +186,8 @@ export default function Body() {
         </p>
         <p>
           <strong className="font-medium">Features in a model.</strong> The numbers inside a neural network are
-          coordinates in one basis among many. Interpretability work looks for a better basis, one whose directions
-          each stand for a single feature, and reads the same activations in it.
+          coordinates in one basis among many. Interpretability work looks for a better basis, one whose directions each
+          stand for a single feature, and reads the same activations in it.
         </p>
       </Next>
     </>

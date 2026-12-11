@@ -1,10 +1,25 @@
 import "server-only";
 import { mistakes } from "@/content/algebra";
-import { det2, matMul, matVec, mPy, mTex, mText, nz, py, randomMat, s, unimodular, vTex, vText } from "@/content/linear";
+import {
+  det2,
+  matMul,
+  matVec,
+  mPy,
+  mTex,
+  mText,
+  nz,
+  py,
+  randomMat,
+  s,
+  unimodular,
+  vTex,
+  vText,
+} from "@/content/linear";
 import { number, quick, short } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
 
-const binomial = (n: number, k: number): number => (k === 0 || k === n ? 1 : binomial(n - 1, k - 1) + binomial(n - 1, k));
+const binomial = (n: number, k: number): number =>
+  k === 0 || k === n ? 1 : binomial(n - 1, k - 1) + binomial(n - 1, k);
 
 /** The inverse of a 2 by 2 matrix of determinant 1 or −1, whole like it. */
 const inverse2 = (m: number[][]) => {
@@ -35,10 +50,16 @@ const templates: Generator[] = [
         {
           check: `__import__("math").comb(${j}, ${i}) * (${a}) ** ${j - i}`,
           explanation: `Column ${j + 1} holds the coordinates of T(x${power(j)}) = (x ${a < 0 ? "−" : "+"} ${Math.abs(a)})${power(j)}. By the binomial theorem its coefficient of x${i === 0 ? "⁰" : power(i)} is C(${j}, ${i}) × (${s(a)})${power(j - i)} = ${s(value)}.`,
-          hints: [`Column ${j + 1} is where the basis vector x${power(j)} goes.`, "Expand the shifted power and read off a coefficient."],
+          hints: [
+            `Column ${j + 1} is where the basis vector x${power(j)} goes.`,
+            "Expand the shifted power and read off a coefficient.",
+          ],
         },
       );
-      return { ...item, wrong: mistakes(String(value), [a ** (j - i), binomial(j, i) * a, -value, binomial(j, i)].map(String)) };
+      return {
+        ...item,
+        wrong: mistakes(String(value), [a ** (j - i), binomial(j, i) * a, -value, binomial(j, i)].map(String)),
+      };
     },
   }),
   quick({
@@ -104,17 +125,23 @@ const templates: Generator[] = [
       const m = unimodular(rng, 2, 3);
       const which = rng.pick(["trace", "determinant"] as const);
       const value = which === "trace" ? a[0][0] + a[1][1] : det2(a);
-      const item = number(
-        `$A = ${mTex(a)}$ and $M = ${mTex(m)}$. What is the ${which} of $M^{-1}AM$?`,
-        value,
-        {
-          check: py(which === "trace" ? `sum(mul(mul(inv(${mPy(m)}), ${mPy(a)}), ${mPy(m)})[k][k] for k in range(2))` : `det(mul(mul(inv(${mPy(m)}), ${mPy(a)}), ${mPy(m)}))`),
-          explanation: `M⁻¹AM is similar to A, so it has the same ${which}, which needs no multiplying: ${which === "trace" ? `${s(a[0][0])} + ${s(a[1][1])}` : `${s(a[0][0])} × ${s(a[1][1])} − ${s(a[0][1])} × ${s(a[1][0])}`} = ${s(value)}.`,
-          hints: ["What do similar matrices share?", `Work out the ${which} of A.`],
-        },
-      );
+      const item = number(`$A = ${mTex(a)}$ and $M = ${mTex(m)}$. What is the ${which} of $M^{-1}AM$?`, value, {
+        check: py(
+          which === "trace"
+            ? `sum(mul(mul(inv(${mPy(m)}), ${mPy(a)}), ${mPy(m)})[k][k] for k in range(2))`
+            : `det(mul(mul(inv(${mPy(m)}), ${mPy(a)}), ${mPy(m)}))`,
+        ),
+        explanation: `M⁻¹AM is similar to A, so it has the same ${which}, which needs no multiplying: ${which === "trace" ? `${s(a[0][0])} + ${s(a[1][1])}` : `${s(a[0][0])} × ${s(a[1][1])} − ${s(a[0][1])} × ${s(a[1][0])}`} = ${s(value)}.`,
+        hints: ["What do similar matrices share?", `Work out the ${which} of A.`],
+      });
       const other = which === "trace" ? det2(a) : a[0][0] + a[1][1];
-      return { ...item, wrong: mistakes(String(value), [other, -value, which === "trace" ? a[0][1] + a[1][0] : a[0][0] * a[1][1] + a[0][1] * a[1][0]].map(String)) };
+      return {
+        ...item,
+        wrong: mistakes(
+          String(value),
+          [other, -value, which === "trace" ? a[0][1] + a[1][0] : a[0][0] * a[1][1] + a[0][1] * a[1][0]].map(String),
+        ),
+      };
     },
   }),
   quick({

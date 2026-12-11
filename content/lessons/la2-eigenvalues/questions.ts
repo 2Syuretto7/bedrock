@@ -132,7 +132,7 @@ export const questions = [
     check: "3 - 1",
   }),
   written({
-    id: "ev-prove",
+    id: "eig-prove",
     concept: "la2.eigenvectors",
     mode: "reasoning",
     difficulty: 1,
@@ -287,8 +287,7 @@ export const questions = [
     difficulty: 0.5,
     seconds: 70,
     slot: "ev-poly",
-    prompt:
-      "For which number $k$ does $\\begin{pmatrix} 1 & k \\\\ 2 & 3 \\end{pmatrix}$ have 5 as an eigenvalue?",
+    prompt: "For which number $k$ does $\\begin{pmatrix} 1 & k \\\\ 2 & 3 \\end{pmatrix}$ have 5 as an eigenvalue?",
     question: { kind: "number" },
     key: { kind: "number", value: 4 },
     explanation:
@@ -339,7 +338,10 @@ export const questions = [
     key: { kind: "number", value: -1 },
     explanation:
       "The characteristic polynomial is λ² − 4λ + (3 − k). A double root needs the discriminant 16 − 4(3 − k) = 4 + 4k to be 0, so k = −1, and then λ = 2 twice.",
-    hints: ["Write the characteristic polynomial from the trace and determinant.", "A quadratic has a double root when its discriminant is 0."],
+    hints: [
+      "Write the characteristic polynomial from the trace and determinant.",
+      "A quadratic has a double root when its discriminant is 0.",
+    ],
     check: "-(16 - 12) / 4",
   }),
   written({

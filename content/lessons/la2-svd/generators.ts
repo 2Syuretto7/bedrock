@@ -57,7 +57,11 @@ function wholeSingular(rng: Rng): { a: number[][]; sigma: [number, number]; why:
     const columns = rng.int(0, 1) ? [first, second] : [second, first];
     const a = [0, 1].map((i) => columns.map((c) => c[i] + 0));
     const lengths = [k * r, j * r].sort((x, y) => y - x) as [number, number];
-    return { a, sigma: lengths, why: `The columns are perpendicular, of lengths ${k * r} and ${j * r}, so AᵀA is diagonal with their squares.` };
+    return {
+      a,
+      sigma: lengths,
+      why: `The columns are perpendicular, of lengths ${k * r} and ${j * r}, so AᵀA is diagonal with their squares.`,
+    };
   }
   if (kind === 1) {
     // Perpendicular columns in three dimensions: (1, 2, 2) and (2, 1, −2), and so on.
@@ -124,7 +128,8 @@ const templates: Generator[] = [
         const values = roots.map((x) => x * x);
         const kind = rng.pick(["largest", "smallest", "rank"] as const);
         if (kind === "smallest" && positive.length < 2) continue;
-        const value = kind === "largest" ? Math.max(...positive) : kind === "smallest" ? Math.min(...positive) : positive.length;
+        const value =
+          kind === "largest" ? Math.max(...positive) : kind === "smallest" ? Math.min(...positive) : positive.length;
         const asked =
           kind === "largest"
             ? "the largest singular value of $A$"
@@ -176,9 +181,15 @@ const templates: Generator[] = [
               : kind === "left"
                 ? `u₁, …, uᵣ span the column space and the other ${m - r} span the left null space, of dimension m − r = ${m} − ${r}.`
                 : `By rank–nullity the rank is ${n} − ${n - r} = ${r}, and the rank is the number of singular values that are not zero.`,
-          hints: ["The SVD splits each basis between two of the four subspaces.", "The rank counts the singular values that are not zero."],
+          hints: [
+            "The SVD splits each basis between two of the four subspaces.",
+            "The rank counts the singular values that are not zero.",
+          ],
         });
-        return { ...item, wrong: mistakes(String(value), [r, m - r, n - r, m, n, value + 1].filter((x) => x >= 0).map(String)) };
+        return {
+          ...item,
+          wrong: mistakes(String(value), [r, m - r, n - r, m, n, value + 1].filter((x) => x >= 0).map(String)),
+        };
       }
     },
   }),
@@ -219,7 +230,9 @@ const templates: Generator[] = [
     make(rng) {
       const n = rng.int(2, 3);
       const sigma = Array.from({ length: n }, () => rng.int(1, 9)).sort((x, y) => y - x);
-      const kind = rng.pick(n === 2 ? (["det", "area", "norm", "stretch"] as const) : (["det", "norm", "stretch"] as const));
+      const kind = rng.pick(
+        n === 2 ? (["det", "area", "norm", "stretch"] as const) : (["det", "norm", "stretch"] as const),
+      );
       const product = sigma.reduce((t, x) => t * x, 1);
       const length = rng.int(2, 4);
       const value = kind === "det" || kind === "area" ? product : kind === "norm" ? sigma[0] : sigma[0] * length;
@@ -232,7 +245,12 @@ const templates: Generator[] = [
               ? "What is $\\|A\\|$?"
               : `What is the largest value of $\\|Ax\\|$ over vectors $x$ of length ${length}?`;
       const item = number(`A $${n} \\times ${n}$ matrix $A$ has singular values ${listOf(sigma)}. ${asked}`, value, {
-        check: kind === "det" || kind === "area" ? sigma.join(" * ") : kind === "norm" ? `max(${sigma.join(", ")})` : `max(${sigma.join(", ")}) * ${length}`,
+        check:
+          kind === "det" || kind === "area"
+            ? sigma.join(" * ")
+            : kind === "norm"
+              ? `max(${sigma.join(", ")})`
+              : `max(${sigma.join(", ")}) * ${length}`,
         explanation:
           kind === "det"
             ? `det U and det V are ±1, so |det A| is the product of the singular values, ${product}.`
@@ -246,7 +264,10 @@ const templates: Generator[] = [
       const sum = sigma.reduce((t, x) => t + x, 0);
       return {
         ...item,
-        wrong: mistakes(String(value), [sum, product * product, sigma[0], sigma[n - 1], value + 1, sigma[0] * sigma[0]].map(String)),
+        wrong: mistakes(
+          String(value),
+          [sum, product * product, sigma[0], sigma[n - 1], value + 1, sigma[0] * sigma[0]].map(String),
+        ),
       };
     },
   }),
@@ -308,4 +329,3 @@ const templates: Generator[] = [
 ];
 
 export const generators = generated(templates);
-

@@ -22,15 +22,11 @@ const templates: Generator[] = [
       const a = [columns.map((c) => c[0]), columns.map((c) => c[1])];
       const m = nz(rng, -3, 3);
       const b = u.map((x) => m * x);
-      const item = number(
-        `For which number $k$ is $b = (${b[0]}, k)$ in the column space of $A = ${mTex(a)}$?`,
-        b[1],
-        {
-          check: `${b[0]} * ${u[1]} / ${u[0]}`,
-          explanation: `Both columns are multiples of ${vText(u)}, so the column space is the line through it. (${s(b[0])}, k) is ${s(m)} times ${vText(u)} when k = ${s(b[1])}.`,
-          hints: ["What do the columns of A have in common?", "The column space is a line through 0."],
-        },
-      );
+      const item = number(`For which number $k$ is $b = (${b[0]}, k)$ in the column space of $A = ${mTex(a)}$?`, b[1], {
+        check: `${b[0]} * ${u[1]} / ${u[0]}`,
+        explanation: `Both columns are multiples of ${vText(u)}, so the column space is the line through it. (${s(b[0])}, k) is ${s(m)} times ${vText(u)} when k = ${s(b[1])}.`,
+        hints: ["What do the columns of A have in common?", "The column space is a line through 0."],
+      });
       return { ...item, wrong: mistakes(String(b[1]), [b[0], -b[1], b[1] + u[1], u[1]].map(String)) };
     },
   }),
@@ -77,7 +73,10 @@ const templates: Generator[] = [
           {
             check: py(`[-v / null(${mPy(a)})[0][2] for v in null(${mPy(a)})[0]][${k}]`),
             explanation: `Column 3 is ${s(al)} times column 1 plus ${s(be)} times column 2, so ${s(al)}a₁ + ${s(be)}a₂ − a₃ = 0, which says A${vText(x)} = 0. The null space is the line through ${vText(x)}.`,
-            hints: ["A vector in the null space is a recipe for 0 from the columns.", "Write column 3 as a combination of columns 1 and 2."],
+            hints: [
+              "A vector in the null space is a recipe for 0 from the columns.",
+              "Write column 3 as a combination of columns 1 and 2.",
+            ],
           },
         );
       }
@@ -113,11 +112,18 @@ const templates: Generator[] = [
       const b = nz(rng, -4, 4);
       const c = a * nz(rng, -3, 3);
       const k = (b * c) / a;
-      const item = number(`For which number $k$ does $${mTex([[a, b], [c, "k"]])}$ have rank 1?`, k, {
-        check: `${b} * ${c} / ${a}`,
-        explanation: `Rank 1 means the second row is a multiple of the first: ${s(c / a)} times it, so k = ${s(c / a)} × ${s(b)} = ${s(k)}. Then ad − bc = 0.`,
-        hints: ["A 2 by 2 matrix with a nonzero entry has rank 1 when its determinant is 0.", "Solve ak − bc = 0."],
-      });
+      const item = number(
+        `For which number $k$ does $${mTex([
+          [a, b],
+          [c, "k"],
+        ])}$ have rank 1?`,
+        k,
+        {
+          check: `${b} * ${c} / ${a}`,
+          explanation: `Rank 1 means the second row is a multiple of the first: ${s(c / a)} times it, so k = ${s(c / a)} × ${s(b)} = ${s(k)}. Then ad − bc = 0.`,
+          hints: ["A 2 by 2 matrix with a nonzero entry has rank 1 when its determinant is 0.", "Solve ak − bc = 0."],
+        },
+      );
       return { ...item, wrong: mistakes(String(k), [-k, b * c, c - b].map(String)) };
     },
   }),
@@ -144,7 +150,10 @@ const templates: Generator[] = [
           {
             check: py(`next(t for t in range(-60, 61) if rank(${withLetter(m, 2, j, "t")}) == 2)`),
             explanation: `The first two rows are independent, so the rank is 2 exactly when row 3 is a combination of them. Its other entries say row 3 = ${s(al)} row 1 + ${s(be)} row 2, which needs t = ${s(r3[j])}.`,
-            hints: ["The first two rows are independent: is the third a combination of them?", "Find the combination from the entries you know."],
+            hints: [
+              "The first two rows are independent: is the third a combination of them?",
+              "Find the combination from the entries you know.",
+            ],
           },
         );
       }
@@ -177,7 +186,10 @@ const templates: Generator[] = [
               : ["The left null space is the null space of Aᵀ.", "Aᵀ has m columns and the same rank."],
         },
       );
-      return { ...item, wrong: mistakes(String(value), [which === "null" ? m - r : n - r, r, value + 1, m + n - r].map(String)) };
+      return {
+        ...item,
+        wrong: mistakes(String(value), [which === "null" ? m - r : n - r, r, value + 1, m + n - r].map(String)),
+      };
     },
   }),
   quick({
@@ -220,7 +232,10 @@ const templates: Generator[] = [
         {
           check: py(which === "null" ? `len(null(${mPy(a)}))` : `len(null(T(${mPy(a)})))`),
           explanation: `Elimination finds rank ${r}. The matrix is ${rows} by ${n}, so the ${which === "null" ? `null space has dimension ${n} − ${r}` : `left null space has dimension ${rows} − ${r}`} = ${value}.`,
-          hints: ["Find the rank first.", which === "null" ? "Subtract it from the number of columns." : "Subtract it from the number of rows."],
+          hints: [
+            "Find the rank first.",
+            which === "null" ? "Subtract it from the number of columns." : "Subtract it from the number of rows.",
+          ],
         },
       );
     },
