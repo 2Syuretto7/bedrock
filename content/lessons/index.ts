@@ -147,6 +147,7 @@ import { lesson as sysPointers } from "./sys-pointers/lesson";
 import { lesson as sysStructs } from "./sys-structs/lesson";
 import { lesson as sysMemory } from "./sys-memory/lesson";
 import { lesson as sysMemoryBugs } from "./sys-memory-bugs/lesson";
+import { lesson as sysCompilation } from "./sys-compilation/lesson";
 import { lesson as sysProcesses } from "./sys-processes/lesson";
 import { lesson as laVectors } from "./la-vectors/lesson";
 import { lesson as laMatrices } from "./la-matrices/lesson";
@@ -297,6 +298,7 @@ const ALL: LessonSpec[] = [
   sysStructs,
   sysMemory,
   sysMemoryBugs,
+  sysCompilation,
   sysProcesses,
   laVectors,
   laMatrices,

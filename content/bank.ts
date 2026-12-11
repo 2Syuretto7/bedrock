@@ -293,6 +293,8 @@ import { questions as sysMemoryQuestions } from "./lessons/sys-memory/questions"
 import { generators as sysMemoryGenerators } from "./lessons/sys-memory/generators";
 import { questions as sysMemoryBugsQuestions } from "./lessons/sys-memory-bugs/questions";
 import { generators as sysMemoryBugsGenerators } from "./lessons/sys-memory-bugs/generators";
+import { questions as sysCompilationQuestions } from "./lessons/sys-compilation/questions";
+import { generators as sysCompilationGenerators } from "./lessons/sys-compilation/generators";
 import { questions as sysProcessesQuestions } from "./lessons/sys-processes/questions";
 import { generators as sysProcessesGenerators } from "./lessons/sys-processes/generators";
 import { questions as laVectorsQuestions } from "./lessons/la-vectors/questions";
@@ -451,6 +453,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "sys-structs": [...sysStructsQuestions, ...sysStructsGenerators],
   "sys-memory": [...sysMemoryQuestions, ...sysMemoryGenerators],
   "sys-memory-bugs": [...sysMemoryBugsQuestions, ...sysMemoryBugsGenerators],
+  "sys-compilation": [...sysCompilationQuestions, ...sysCompilationGenerators],
   "sys-processes": [...sysProcessesQuestions, ...sysProcessesGenerators],
   "la-vectors": [...laVectorsQuestions, ...laVectorsGenerators],
   "la-matrices": [...laMatricesQuestions, ...laMatricesGenerators],

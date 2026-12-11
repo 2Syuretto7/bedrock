@@ -283,6 +283,7 @@ SOFTWARE[2].lessons = [
   "sys-structs",
   "sys-memory",
   "sys-memory-bugs",
+  "sys-compilation",
   "sys-processes",
 ];
 SOFTWARE[2].summary =
