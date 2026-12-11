@@ -117,6 +117,7 @@ import CalcExtrema from "./calc-extrema/body";
 import DsGraphSearch from "./ds-graph-search/body";
 import CalcIntegrals from "./calc-integrals/body";
 import SysBits from "./sys-bits/body";
+import SysIntegers from "./sys-integers/body";
 import SysBytes from "./sys-bytes/body";
 import SysC from "./sys-c/body";
 import SysMemory from "./sys-memory/body";
@@ -242,6 +243,7 @@ export const BODIES: Record<string, ComponentType> = {
   "ds-graph-search": DsGraphSearch,
   "calc-integrals": CalcIntegrals,
   "sys-bits": SysBits,
+  "sys-integers": SysIntegers,
   "sys-bytes": SysBytes,
   "sys-c": SysC,
   "sys-memory": SysMemory,

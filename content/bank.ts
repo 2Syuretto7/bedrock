@@ -235,6 +235,8 @@ import { questions as calcIntegralsQuestions } from "./lessons/calc-integrals/qu
 import { generators as calcIntegralsGenerators } from "./lessons/calc-integrals/generators";
 import { questions as sysBitsQuestions } from "./lessons/sys-bits/questions";
 import { generators as sysBitsGenerators } from "./lessons/sys-bits/generators";
+import { questions as sysIntegersQuestions } from "./lessons/sys-integers/questions";
+import { generators as sysIntegersGenerators } from "./lessons/sys-integers/generators";
 import { questions as sysBytesQuestions } from "./lessons/sys-bytes/questions";
 import { generators as sysBytesGenerators } from "./lessons/sys-bytes/generators";
 import { questions as sysCQuestions } from "./lessons/sys-c/questions";
@@ -370,6 +372,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "ds-graph-search": [...dsGraphSearchQuestions, ...dsGraphSearchGenerators],
   "calc-integrals": [...calcIntegralsQuestions, ...calcIntegralsGenerators],
   "sys-bits": [...sysBitsQuestions, ...sysBitsGenerators],
+  "sys-integers": [...sysIntegersQuestions, ...sysIntegersGenerators],
   "sys-bytes": [...sysBytesQuestions, ...sysBytesGenerators],
   "sys-c": [...sysCQuestions, ...sysCGenerators],
   "sys-memory": [...sysMemoryQuestions, ...sysMemoryGenerators],

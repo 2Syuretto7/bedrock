@@ -118,6 +118,7 @@ import { lesson as calcExtrema } from "./calc-extrema/lesson";
 import { lesson as dsGraphSearch } from "./ds-graph-search/lesson";
 import { lesson as calcIntegrals } from "./calc-integrals/lesson";
 import { lesson as sysBits } from "./sys-bits/lesson";
+import { lesson as sysIntegers } from "./sys-integers/lesson";
 import { lesson as sysBytes } from "./sys-bytes/lesson";
 import { lesson as sysC } from "./sys-c/lesson";
 import { lesson as sysMemory } from "./sys-memory/lesson";
@@ -242,6 +243,7 @@ const ALL: LessonSpec[] = [
   dsGraphSearch,
   calcIntegrals,
   sysBits,
+  sysIntegers,
   sysBytes,
   sysC,
   sysMemory,
