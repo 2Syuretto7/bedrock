@@ -175,6 +175,13 @@ def sv2(a):
     t, d = g[0][0] + g[1][1], g[0][0] * g[1][1] - g[0][1] * g[1][0]
     r = math.sqrt(max(t * t - 4 * d, 0))
     return [math.sqrt(max((t + r) / 2, 0)), math.sqrt(max((t - r) / 2, 0))]
+def pinv_solve(a, b):
+    m, piv = rref(a)
+    r = T([m[i] for i in range(len(piv))])
+    g = mul(T(a), a)
+    c = solve(mul(T(r), mul(g, r)), mv(T(r), mv(T(a), b)))
+    return mv(r, c)
+def pinv(a): return T([pinv_solve(a, e) for e in eye(len(a))])
 def out(x):
     if isinstance(x, (list, tuple)):
         return [out(y) for y in x]

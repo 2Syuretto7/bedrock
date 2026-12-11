@@ -190,6 +190,7 @@ import { lesson as la2Eigenvalues } from "./la2-eigenvalues/lesson";
 import { lesson as la2Diagonalisation } from "./la2-diagonalisation/lesson";
 import { lesson as la2Symmetric } from "./la2-symmetric/lesson";
 import { lesson as la2Svd } from "./la2-svd/lesson";
+import { lesson as la2LowRank } from "./la2-low-rank/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -377,6 +378,7 @@ const ALL: LessonSpec[] = [
   la2Diagonalisation,
   la2Symmetric,
   la2Svd,
+  la2LowRank,
   meanOfAList,
 ];
 

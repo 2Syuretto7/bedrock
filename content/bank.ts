@@ -379,6 +379,8 @@ import { questions as la2SymmetricQuestions } from "./lessons/la2-symmetric/ques
 import { generators as la2SymmetricGenerators } from "./lessons/la2-symmetric/generators";
 import { questions as la2SvdQuestions } from "./lessons/la2-svd/questions";
 import { generators as la2SvdGenerators } from "./lessons/la2-svd/generators";
+import { questions as la2LowRankQuestions } from "./lessons/la2-low-rank/questions";
+import { generators as la2LowRankGenerators } from "./lessons/la2-low-rank/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -568,6 +570,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "la2-diagonalisation": [...la2DiagonalisationQuestions, ...la2DiagonalisationGenerators],
   "la2-symmetric": [...la2SymmetricQuestions, ...la2SymmetricGenerators],
   "la2-svd": [...la2SvdQuestions, ...la2SvdGenerators],
+  "la2-low-rank": [...la2LowRankQuestions, ...la2LowRankGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */
