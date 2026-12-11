@@ -39,7 +39,11 @@ jobs:
     name: Lint, types and unit tests
     needs: already-tested
     if: ${{ !cancelled() && needs.already-tested.outputs.skip != 'true' }}
-    runs-on: ubuntu-latest
+    # Ubuntu 24.04, whose g++ is 13: the assembly visual of C and C++ for
+    # performance shows g++ 13's own listings, and tests/unit/viz-cpp.test.ts
+    # compiles the same functions again to check them line by line. A newer
+    # g++ spells some instructions differently, so the image is pinned.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
