@@ -139,7 +139,6 @@ export const FOUNDATIONS_MATHS = [
         ["alg.elimination", "Solving a pair by elimination, and pairs with no solution or many"],
       ),
     ],
-    "Formulas and inequalities splits: Formulas gains algebraic fractions, and a new lesson, Inequalities, teaches interval notation and inequalities with absolute values.",
   ),
   plan(
     "maths-4",
