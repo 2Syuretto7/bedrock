@@ -18,6 +18,8 @@ export const lesson = defineLesson({
     "py.string-methods",
     "py.none",
     "py.types",
+    "py.short-circuit",
+    "py.indexing",
     "py.error-types",
     "num.divisibility",
     "num.absolute-value",
