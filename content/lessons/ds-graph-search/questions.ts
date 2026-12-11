@@ -26,6 +26,26 @@ const DFS = `def dfs(graph, v, seen, order):
     return order
 `;
 
+const KAHN = `from collections import deque
+
+
+def kahn(after):
+    count = {v: 0 for v in after}
+    for v in after:
+        for w in after[v]:
+            count[w] += 1
+    ready = deque(v for v in after if count[v] == 0)
+    order = []
+    while ready:
+        v = ready.popleft()
+        order.append(v)
+        for w in after[v]:
+            count[w] -= 1
+            if count[w] == 0:
+                ready.append(w)
+    return order
+`;
+
 /** The questions written for Searching a graph, each served as written. */
 export const questions = [
   // Breadth first.
@@ -540,12 +560,29 @@ print(order)
     check: "15 - (12 - 1)",
   }),
   written({
-    id: "df-topo",
+    id: "df-tree-edges",
     concept: "ds.dfs",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 40,
+    slot: "df-components",
+    prompt:
+      "Depth-first search is run from each vertex not yet seen, in turn, on a graph of 20 vertices, and finds 3 connected components. How many edges does it use, in all, to reach a new vertex?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 17 },
+    wrong: ["19", "20", "3"],
+    explanation:
+      "Every vertex except the 3 where a search starts is reached once, along one edge: 20 − 3 = 17. Each component's search makes a spanning tree of it, with one edge fewer than its vertices.",
+    hints: ["Which vertices are not reached along an edge?", "A spanning tree on s vertices has s − 1 edges."],
+    check: "20 - 3",
+  }),
+  written({
+    id: "df-topo",
+    concept: "ds.topological-sort",
     mode: "reasoning",
     difficulty: 1,
     seconds: 120,
-    slot: "df-components",
+    slot: "topo-dfs",
     prompt: "Each task lists the tasks that must be done before it. What does this program print?",
     question: {
       kind: "output",
@@ -673,6 +710,242 @@ print(components({1: [3], 2: [], 3: [1, 5], 4: [6], 5: [3], 6: [4]}))
     hints: [
       "Search from each vertex not yet found, in sorted order; each search finds one component.",
       "Use a list as a stack instead of recursion, so a long path cannot overflow the call stack.",
+    ],
+  }),
+
+  // Topological order.
+  written({
+    id: "topo-kahn-out",
+    concept: "ds.topological-sort",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 90,
+    slot: "topo-kahn",
+    prompt: "Each vertex lists the vertices that must come after it. What does this program print?",
+    question: {
+      kind: "output",
+      code: `${KAHN}
+
+after = {"g": ["e", "a"], "e": ["d"], "a": ["d", "b"], "d": ["c"], "b": ["c"], "c": [], "f": ["b"]}
+print(*kahn(after))
+`,
+    },
+    key: { kind: "output", expected: "g f e a d b c" },
+    wrong: ["g e a d f b c", "f g e a b d c", "g f a e d b c"],
+    explanation:
+      "g and f have no edges coming in, so they start the queue, in the dictionary's order. Taking g frees e and a, in that order; taking f leaves b waiting for a; e leaves d waiting for a; a frees d and then b; d leaves c waiting for b, and b frees c.",
+    hints: ["Count the edges coming into each vertex first.", "The queue serves vertices in the order they joined it."],
+  }),
+  written({
+    id: "topo-sources",
+    concept: "ds.topological-sort",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 35,
+    slot: "topo-kahn",
+    prompt:
+      "A directed graph has the edges a → b, a → c, b → d, c → d, e → c and f → e. How many vertices are in Kahn's algorithm's queue before it takes any?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 2 },
+    wrong: ["1", "6", "3"],
+    explanation:
+      "The queue starts with the vertices that wait for nothing, those with no edge coming in. b, c, d and e each have one or more; a and f have none: 2.",
+    hints: ["Which vertices have no edge pointing at them?", "Look at the second vertex of each edge."],
+    check:
+      "len({'a', 'b', 'c', 'd', 'e', 'f'} - {w for v, w in [('a', 'b'), ('a', 'c'), ('b', 'd'), ('c', 'd'), ('e', 'c'), ('f', 'e')]})",
+  }),
+  written({
+    id: "topo-cycle-word",
+    concept: "ds.topological-sort",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 25,
+    slot: "topo-kahn",
+    prompt:
+      "Kahn's algorithm returns a list holding fewer vertices than the directed graph has. What must the graph contain?",
+    question: { kind: "word" },
+    key: { kind: "word", expected: "cycle", accept: ["a cycle", "cycles"] },
+    wrong: ["tree", "source", "isolated vertex"],
+    explanation:
+      "A vertex is left out only if it waits for ever, and a vertex on no cycle and behind none is always freed in the end. So some vertices lie on a cycle, or wait behind one, and no topological order exists.",
+    hints: ["Why would a vertex never join the queue?", "When does no topological order exist?"],
+  }),
+  written({
+    id: "topo-last",
+    concept: "ds.topological-sort",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 30,
+    slot: "topo-dfs",
+    prompt:
+      "A directed graph has the edges a → b, a → c, b → d, c → d and d → e. Which vertex comes last in every topological order of it?",
+    question: { kind: "word" },
+    key: { kind: "word", expected: "e" },
+    wrong: ["d", "a", "c"],
+    explanation:
+      "Every vertex has a path to e: a through b or c, then d, then e. Every edge on such a path must point forwards, so e comes after all the others. a likewise comes first.",
+    hints: ["Which vertex can every other vertex reach?", "Every edge must point forwards in the order."],
+    check:
+      "{p[-1] for p in __import__('itertools').permutations('abcde') if all(p.index(x) < p.index(y) for x, y in ['ab', 'ac', 'bd', 'cd', 'de'])}.pop()",
+  }),
+  written({
+    id: "topo-dfs-out",
+    concept: "ds.topological-sort",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 75,
+    slot: "topo-dfs",
+    prompt: "Each vertex lists the vertices that must come after it. What does this program print?",
+    question: {
+      kind: "output",
+      code: `after = {"a": ["b", "c"], "b": ["d"], "c": ["d"], "d": [], "e": ["c"]}
+done = []
+
+
+def visit(v):
+    if v not in done:
+        for w in after[v]:
+            visit(w)
+        done.append(v)
+
+
+for v in after:
+    visit(v)
+print(*reversed(done))
+`,
+    },
+    key: { kind: "output", expected: "e a c b d" },
+    wrong: ["d b c a e", "a b c d e", "a b d c e"],
+    explanation:
+      "Each vertex is recorded only once everything after it is recorded: d, then b, then c, then a, and last e, which needs c, already done. Every edge then points backwards in done, so reversed it is a topological order: e a c b d.",
+    hints: ["A vertex is appended only after the vertices that follow it.", "The program prints done reversed."],
+  }),
+  written({
+    id: "topo-count",
+    concept: "ds.topological-sort",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 150,
+    slot: "topo-dfs",
+    prompt:
+      "A directed graph has the edges a → b, a → c, b → d, c → d and c → e. How many different topological orders does it have?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 5 },
+    explanation:
+      "a must come first. If b comes next, then c, and d and e follow in either order: 2. If c comes next, then b, d and e follow with only b before d: b d e, b e d or e b d, 3. That makes 5.",
+    hints: ["Which vertex must come first?", "Split by which vertex comes second."],
+    check:
+      "sum(all(p.index(x) < p.index(y) for x, y in ['ab', 'ac', 'bd', 'cd', 'ce']) for p in __import__('itertools').permutations('abcde'))",
+  }),
+  written({
+    id: "topo-days",
+    concept: "ds.topological-sort",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 120,
+    slot: "topo-kahn",
+    prompt:
+      "Each task below takes a day, and a task can start once every task it waits for is done; any number of tasks can run on the same day. fetch must come before build and docs; design before build; build before test and lint; and test, lint and docs before release. What is the fewest days all the tasks take?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 4 },
+    explanation:
+      "Day 1 runs fetch and design, which wait for nothing; day 2 build and docs; day 3 test and lint; day 4 release. No plan is shorter, since fetch, build, test and release must each wait for the one before: the longest chain has 4 tasks.",
+    hints: [
+      "On each day, run every task whose waiting is over.",
+      "The longest chain of tasks, each waiting for the last, sets the time.",
+    ],
+    check:
+      "(lambda after: (lambda f: max(f(f, v) for v in after))(lambda f, v: 1 + max((f(f, w) for w in after[v]), default=0)))({'fetch': ['build', 'docs'], 'design': ['build'], 'build': ['test', 'lint'], 'test': ['release'], 'lint': ['release'], 'docs': ['release'], 'release': []})",
+  }),
+  written({
+    id: "topo-cycle-left",
+    concept: "ds.topological-sort",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 100,
+    slot: "topo-kahn",
+    prompt: "The function `kahn` from the lesson runs on this graph. How many vertices does the list it returns hold?",
+    question: {
+      kind: "number",
+      code: `after = {"a": ["b"], "b": ["c"], "c": ["d"], "d": ["b", "e"], "e": [], "f": ["e"]}
+`,
+    },
+    key: { kind: "number", value: 2 },
+    explanation:
+      "a and f wait for nothing and come out first. Taking a leaves b waiting for d, and taking f leaves e waiting for d. But b, c and d form a cycle, each waiting for the one before, so none is ever freed, and e waits behind d: the list is a, f.",
+    hints: ["Which vertices are on a cycle?", "A vertex waiting for one on a cycle is never freed either."],
+    check: `(lambda ns: (exec(${JSON.stringify(KAHN)}, ns), len(ns["kahn"]({"a": ["b"], "b": ["c"], "c": ["d"], "d": ["b", "e"], "e": [], "f": ["e"]})))[1])({})`,
+  }),
+  written({
+    id: "topo-write-kahn",
+    concept: "ds.topological-sort",
+    mode: "reasoning",
+    difficulty: 1.5,
+    slot: "topo-kahn",
+    prompt:
+      "Courses are numbered 0 to `n - 1`, and each pair `(a, b)` in `prereqs` says course `a` must be taken before course `b`. Define `schedule(n, prereqs)` that returns a list of every course in an order that takes each after its prerequisites, choosing, whenever several courses are ready, the lowest-numbered of them (a heap from `heapq` keeps them), or `None` if no order exists. Then print `schedule(6, [(3, 0), (5, 0), (0, 2), (1, 2), (4, 1)])` and `schedule(3, [(0, 1), (1, 2), (2, 0)])` on one line.",
+    question: {
+      kind: "code",
+      fileName: "schedule.py",
+      starterCode: `import heapq
+
+
+def schedule(n, prereqs):
+    return list(range(n))
+`,
+      tests: `def test_chain():
+    expect_equal(schedule(3, [(2, 1), (1, 0)]), [2, 1, 0])
+
+
+def test_lowest_first():
+    expect_equal(schedule(4, []), [0, 1, 2, 3])
+    expect_equal(schedule(4, [(3, 0)]), [1, 2, 3, 0])
+
+
+def test_cycle():
+    expect_equal(schedule(2, [(0, 1), (1, 0)]), None)
+    expect_equal(schedule(4, [(0, 1), (2, 3), (3, 2)]), None)
+
+
+def test_many_courses():
+    n = 20_000
+    order = schedule(n, [(k + 1, k) for k in range(n - 1)])
+    expect_equal(order[:3], [n - 1, n - 2, n - 3])
+    expect_equal(len(order), n)
+
+
+def test_program():
+    expect_equal(output(), "[3, 4, 1, 5, 0, 2] None\\n")
+`,
+    },
+    solution: `import heapq
+
+
+def schedule(n, prereqs):
+    later = [[] for _ in range(n)]
+    blocked = [0] * n
+    for first, second in prereqs:
+        later[first].append(second)
+        blocked[second] += 1
+    free = [c for c in range(n) if blocked[c] == 0]
+    heapq.heapify(free)
+    taken = []
+    while free:
+        course = heapq.heappop(free)
+        taken.append(course)
+        for nxt in later[course]:
+            blocked[nxt] -= 1
+            if blocked[nxt] == 0:
+                heapq.heappush(free, nxt)
+    return taken if len(taken) == n else None
+
+
+print(schedule(6, [(3, 0), (5, 0), (0, 2), (1, 2), (4, 1)]), schedule(3, [(0, 1), (1, 2), (2, 0)]))
+`,
+    hints: [
+      "Count, for each course, the prerequisites it still waits for.",
+      "Keep the courses waiting for nothing in a heap, so the lowest comes out first.",
+      "If fewer than n courses come out, the rest are on or behind a cycle.",
     ],
   }),
 ];

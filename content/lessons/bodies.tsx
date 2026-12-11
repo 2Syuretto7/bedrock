@@ -131,14 +131,24 @@ import DsBinarySearch from "./ds-binary-search/body";
 import CalcDerivatives from "./calc-derivatives/body";
 import CalcRules from "./calc-rules/body";
 import DsSorting from "./ds-sorting/body";
+import DsQuicksort from "./ds-quicksort/body";
+import DsRecurrences from "./ds-recurrences/body";
+import DsLinkedLists from "./ds-linked-lists/body";
+import DsHashTables from "./ds-hash-tables/body";
 import CalcChainRule from "./calc-chain-rule/body";
 import CalcMvt from "./calc-mvt/body";
 import DsHeaps from "./ds-heaps/body";
+import DsTrees from "./ds-trees/body";
 import CalcExtrema from "./calc-extrema/body";
 import CalcApproximation from "./calc-approximation/body";
 import CalcTaylor from "./calc-taylor/body";
 import CalcGradientDescent from "./calc-gradient-descent/body";
 import DsGraphSearch from "./ds-graph-search/body";
+import DsWeightedGraphs from "./ds-weighted-graphs/body";
+import DsGreedy from "./ds-greedy/body";
+import DsDynamicProgramming from "./ds-dynamic-programming/body";
+import DsDpTables from "./ds-dp-tables/body";
+import DsBacktracking from "./ds-backtracking/body";
 import CalcIntegrals from "./calc-integrals/body";
 import CalcFtc from "./calc-ftc/body";
 import CalcTechniques from "./calc-techniques/body";
@@ -288,14 +298,24 @@ export const BODIES: Record<string, ComponentType> = {
   "calc-derivatives": CalcDerivatives,
   "calc-rules": CalcRules,
   "ds-sorting": DsSorting,
+  "ds-quicksort": DsQuicksort,
+  "ds-recurrences": DsRecurrences,
+  "ds-linked-lists": DsLinkedLists,
+  "ds-hash-tables": DsHashTables,
   "calc-chain-rule": CalcChainRule,
   "calc-mvt": CalcMvt,
   "ds-heaps": DsHeaps,
+  "ds-trees": DsTrees,
   "calc-extrema": CalcExtrema,
   "calc-approximation": CalcApproximation,
   "calc-taylor": CalcTaylor,
   "calc-gradient-descent": CalcGradientDescent,
   "ds-graph-search": DsGraphSearch,
+  "ds-weighted-graphs": DsWeightedGraphs,
+  "ds-greedy": DsGreedy,
+  "ds-dynamic-programming": DsDynamicProgramming,
+  "ds-dp-tables": DsDpTables,
+  "ds-backtracking": DsBacktracking,
   "calc-integrals": CalcIntegrals,
   "calc-ftc": CalcFtc,
   "calc-techniques": CalcTechniques,

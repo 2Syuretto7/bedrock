@@ -172,6 +172,23 @@ function callsFor(rng: Rng): { code: string[]; calls: number; why: string } {
 
 const WORDS = ["loss", "step", "grad", "lr", "seed", "batch", "epoch", "eval", "warmup", "decay"];
 
+/** The sizes at which an array that starts with room `start` and grows by `grow` copies, appending n items. */
+function copiedAt(start: number, grow: (room: number) => number, n: number): number[] {
+  const at: number[] = [];
+  let room = start;
+  for (let size = 0; size < n; size++) {
+    if (size === room) {
+      at.push(size);
+      room = grow(room);
+    }
+  }
+  return at;
+}
+
+const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+/** How many 1s there are in n's binary digits. */
+const ones = (n: number) => n.toString(2).replace(/0/g, "").length;
+
 const templates: Generator[] = [
   // Running time.
   quick({
@@ -403,6 +420,126 @@ const templates: Generator[] = [
           check: `next(n for n in range(1, 10000) if ${b} * n ** 2 < ${a} * n ** 3)`,
           explanation: `${b}n² < ${a === 1 ? "" : a}n³ is the same as ${b} < ${a === 1 ? "" : a}n, or n > ${b}/${a}. The smallest whole such n is ${value}.`,
           hints: ["Divide both sides by n².", "The inequality is strict."],
+        },
+      );
+    },
+  }),
+  // Amortised cost.
+  quick({
+    id: "ds.amortised.copies",
+    concept: "ds.amortised",
+    slot: "am-doubling",
+    seconds: 55,
+    make(rng) {
+      const start = rng.pick([1, 2, 4, 3, 5]);
+      const factor = rng.pick([2, 3]);
+      const n = rng.int(20, 400);
+      const at = copiedAt(start, (r) => r * factor, n);
+      const copies = sum(at);
+      const room = at.length === 0 ? start : at[at.length - 1] * factor;
+      const item = number(
+        `An array starts with room for ${start} ${start === 1 ? "item" : "items"} and ${factor === 2 ? "doubles" : "triples"} its room whenever an append finds it full, copying every item it holds. How many items are copied in appending ${n} items to it, from empty?`,
+        copies,
+        {
+          check: `sum(${start} * ${factor} ** j for j in range(64) if ${start} * ${factor} ** j < ${n})`,
+          explanation: `It is full, and copies, when it holds ${at.join(", ")} ${at.length === 1 ? "item" : "items"}: ${at.join(" + ")} = ${copies}. With room for ${room} it takes the last append without copying again.`,
+          hints: [
+            "At which sizes does an append find it full?",
+            `The room goes ${start}, ${start * factor}, ${start * factor * factor} and so on.`,
+          ],
+        },
+      );
+      const next = at.length === 0 ? start : at[at.length - 1] * factor;
+      return {
+        ...item,
+        wrong: mistakes(String(copies), [copies + next, copies - (at[at.length - 1] ?? 0), n, copies + n].map(String)),
+      };
+    },
+  }),
+  quick({
+    id: "ds.amortised.trace",
+    concept: "ds.amortised",
+    slot: "am-doubling",
+    seconds: 55,
+    make(rng) {
+      const start = rng.int(1, 3);
+      const fixed = rng.int(0, 2) === 0;
+      const step = rng.int(3, 5);
+      const n = rng.int(12, 40);
+      const grow = (r: number) => (fixed ? r + step : r * 2);
+      const at = copiedAt(start, grow, n);
+      const code = lines([
+        `room = ${start}`,
+        "grew = []",
+        `for size in range(${n}):`,
+        "    if size == room:",
+        "        grew.append(size)",
+        `        room = ${fixed ? `room + ${step}` : "room * 2"}`,
+        "print(grew, room)",
+      ]);
+      const room = at.length === 0 ? start : grow(at[at.length - 1]);
+      const shown = `${listText(at)} ${room}`;
+      const item = output(code, shown, {
+        explanation: `The room starts at ${start} and ${fixed ? `grows by ${step}` : "doubles"} each time size reaches it, at sizes ${at.join(", ")}. The loop stops at size ${n - 1}, leaving room for ${room}.`,
+        hints: ["Follow room and size together.", `size runs from 0 to ${n - 1}.`],
+      });
+      const withEnd = copiedAt(start, grow, n + 1);
+      const roomEnd = withEnd.length === 0 ? start : grow(withEnd[withEnd.length - 1]);
+      return {
+        ...item,
+        wrong: mistakes(shown, [
+          `${listText(withEnd)} ${roomEnd}`,
+          `${listText(at.map((a) => a + 1))} ${room}`,
+          `${listText(at.slice(0, -1))} ${at.length > 0 ? at[at.length - 1] : start}`,
+          `${listText([start, ...at])} ${room}`,
+        ]),
+      };
+    },
+  }),
+  quick({
+    id: "ds.amortised.flips",
+    concept: "ds.amortised",
+    slot: "am-counter",
+    seconds: 55,
+    make(rng) {
+      const n = rng.int(9, 70);
+      const value = 2 * n - ones(n);
+      const item = number(
+        `A binary counter starts at 0 and counts up to ${n}, adding 1 at a time. Each increment changes the 1s at its right-hand end and the 0 before them. How many bit changes are there in all?`,
+        value,
+        {
+          check: `sum(bin(k ^ (k + 1)).count("1") for k in range(${n}))`,
+          explanation: `The last bit changes on all ${n} increments, the one before it on every second, the next on every fourth, and so on: ${[...Array(Math.floor(Math.log2(n)) + 1)].map((_, j) => Math.floor(n / 2 ** j)).join(" + ")} = ${value}, fewer than 2 × ${n}.`,
+          hints: [
+            "How often does each bit change?",
+            "Bit j, counting from 0 at the right, changes once in every 2 to the j increments.",
+          ],
+        },
+      );
+      return {
+        ...item,
+        wrong: mistakes(String(value), [2 * n, n, value + 1, 2 * n - 1, n + Math.floor(n / 2)].map(String)),
+      };
+    },
+  }),
+  short({
+    id: "ds.amortised.fixed",
+    concept: "ds.amortised",
+    slot: "am-growth",
+    seconds: 90,
+    make(rng) {
+      const step = rng.pick([4, 5, 8, 10, 25, 100]);
+      const k = rng.int(4, 9);
+      const n = step * k + rng.int(1, step);
+      const at = copiedAt(step, (r) => r + step, n);
+      const copies = sum(at);
+      return number(
+        `An array starts with room for ${step} items and grows by ${step} more places whenever an append finds it full, copying every item it holds. How many items are copied in appending ${n} items to it, from empty?`,
+        copies,
+        {
+          check: `sum(range(${step}, ${n}, ${step}))`,
+          explanation: `It copies when it holds ${at.join(", ")} items, ${at.length} times: ${step} × (1 + 2 + ⋯ + ${at.length}) = ${copies}. Growing by a fixed amount, the copies grow like the square of the number of appends.`,
+          hints: ["List the sizes at which an append finds it full.", "They form an arithmetic series."],
         },
       );
     },

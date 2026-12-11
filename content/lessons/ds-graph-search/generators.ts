@@ -130,6 +130,61 @@ function pieces(rng: Rng): { n: number; edges: [number, number][]; count: number
   return { n, edges: rng.shuffle(edges).map(([a, b]) => (a < b ? [a, b] : [b, a])), count };
 }
 
+/** A directed graph with no cycle on n lettered vertices: each edge goes from earlier to later in a hidden order; vertices and lists alphabetical. */
+function randomDag(rng: Rng, n: number, edges: number): Graph {
+  const hidden = rng.shuffle(LETTERS).slice(0, n);
+  const chosen = new Set<string>();
+  let tries = 0;
+  while (chosen.size < edges && tries++ < 200) {
+    const i = rng.int(0, n - 2);
+    chosen.add(`${hidden[i]}${hidden[rng.int(i + 1, n - 1)]}`);
+  }
+  const graph: Graph = {};
+  for (const v of [...hidden].sort()) graph[v] = [];
+  for (const e of chosen) graph[e[0]].push(e[1]);
+  for (const v of Object.keys(graph)) graph[v].sort();
+  return graph;
+}
+
+const edgesOf = (graph: Graph) => Object.entries(graph).flatMap(([v, ws]) => ws.map((w) => [v, w] as const));
+const arrows = (graph: Graph) => edgesOf(graph).map(([v, w]) => `${v} → ${w}`);
+
+/** Kahn's algorithm, serving ready vertices from a queue, or from a stack when `lifo`. */
+function kahnOrder(graph: Graph, lifo = false): string[] {
+  const count: Record<string, number> = Object.fromEntries(Object.keys(graph).map((v) => [v, 0]));
+  for (const [, w] of edgesOf(graph)) count[w]++;
+  const ready = Object.keys(graph).filter((v) => count[v] === 0);
+  const order: string[] = [];
+  while (ready.length > 0) {
+    const v = lifo ? ready.pop()! : ready.shift()!;
+    order.push(v);
+    for (const w of graph[v]) if (--count[w] === 0) ready.push(w);
+  }
+  return order;
+}
+
+/** Depth-first finishing order over the vertices in the dictionary's order, reversed. */
+function finishOrder(graph: Graph): string[] {
+  const done: string[] = [];
+  const visit = (v: string) => {
+    if (done.includes(v)) return;
+    for (const w of graph[v]) visit(w);
+    done.push(v);
+  };
+  for (const v of Object.keys(graph)) visit(v);
+  return done.reverse();
+}
+
+/** The day each task can run, all tasks taking a day: one more than the latest day of what it waits for. */
+function daysOf(graph: Graph): Record<string, number> {
+  const day: Record<string, number> = {};
+  for (const v of kahnOrder(graph)) {
+    day[v] ??= 1;
+    for (const w of graph[v]) day[w] = Math.max(day[w] ?? 1, day[v] + 1);
+  }
+  return day;
+}
+
 const templates: Generator[] = [
   // Breadth first.
   quick({
@@ -356,6 +411,238 @@ const templates: Generator[] = [
         [
           "Search each piece, remembering the vertex you came from.",
           "Meeting a vertex already found, other than the one you came from, means a second way to it: a cycle.",
+        ],
+      );
+    },
+  }),
+
+  // Topological order.
+  quick({
+    id: "ds.topological-sort.kahn",
+    concept: "ds.topological-sort",
+    slot: "topo-kahn",
+    seconds: 90,
+    make(rng) {
+      for (;;) {
+        const graph = randomDag(rng, rng.int(5, 6), rng.int(5, 7));
+        const order = kahnOrder(graph);
+        const sources = Object.keys(graph).filter((v) => !edgesOf(graph).some(([, w]) => w === v));
+        if (sources.length < 2 || order.join("") === Object.keys(graph).join("")) continue;
+        const right = order.join(" ");
+        const item = output(
+          lines([
+            "from collections import deque",
+            "",
+            `after = ${literal(graph)}`,
+            "count = {v: 0 for v in after}",
+            "for v in after:",
+            "    for w in after[v]:",
+            "        count[w] += 1",
+            "ready = deque(v for v in after if count[v] == 0)",
+            "order = []",
+            "while ready:",
+            "    v = ready.popleft()",
+            "    order.append(v)",
+            "    for w in after[v]:",
+            "        count[w] -= 1",
+            "        if count[w] == 0:",
+            "            ready.append(w)",
+            "print(*order)",
+          ]),
+          right,
+          {
+            explanation: `${sources.join(" and ")} have no edges coming in, so they start the queue, in the dictionary's order. Each vertex taken from the queue strikes out its edges, and a vertex joins the queue when its last edge in is struck out: ${right}.`,
+            hints: [
+              "Count the edges coming into each vertex first.",
+              "The queue serves vertices in the order they joined it.",
+            ],
+          },
+        );
+        return {
+          ...item,
+          wrong: mistakes(right, [
+            kahnOrder(graph, true).join(" "),
+            finishOrder(graph).join(" "),
+            Object.keys(graph).join(" "),
+            [...order].reverse().join(" "),
+          ]),
+        };
+      }
+    },
+  }),
+  quick({
+    id: "ds.topological-sort.check",
+    concept: "ds.topological-sort",
+    slot: "topo-dfs",
+    seconds: 50,
+    make(rng) {
+      for (;;) {
+        const graph = randomDag(rng, rng.int(5, 6), rng.int(5, 7));
+        const edges = edgesOf(graph);
+        const order = rng.shuffle(Object.keys(graph));
+        const back = edges.filter(([v, w]) => order.indexOf(v) > order.indexOf(w));
+        if (back.length < 1 || back.length === edges.length) continue;
+        const value = back.length;
+        const item = number(
+          `A directed graph has the edges ${arrows(graph).join(", ")}. Its vertices are listed in the order ${order.join(", ")}. How many edges point backwards, from a vertex later in the list to one earlier?`,
+          value,
+          {
+            check: `sum(${JSON.stringify(order.join(""))}.index(x) > ${JSON.stringify(order.join(""))}.index(y) for x, y in ${JSON.stringify(edges.map(([v, w]) => v + w))})`,
+            explanation: `${back.map(([v, w]) => `${v} → ${w}`).join(", ")} ${value === 1 ? "points" : "point"} backwards, so the list is not a topological order: ${value} of the ${edges.length} edges.`,
+            hints: ["Take each edge in turn.", "Does its first vertex come before its second in the list?"],
+          },
+        );
+        return {
+          ...item,
+          wrong: mistakes(
+            String(value),
+            [value + 1, value - 1, edges.length - value, order.length].filter((x) => x >= 0).map(String),
+          ),
+        };
+      }
+    },
+  }),
+  short({
+    id: "ds.topological-sort.days",
+    concept: "ds.topological-sort",
+    slot: "topo-kahn",
+    seconds: 100,
+    make(rng) {
+      for (;;) {
+        const graph = randomDag(rng, rng.int(6, 7), rng.int(6, 8));
+        const day = daysOf(graph);
+        const value = Math.max(...Object.values(day));
+        if (value < 3) continue;
+        const byDay = Array.from({ length: value }, (_, d) =>
+          Object.keys(graph)
+            .filter((v) => day[v] === d + 1)
+            .join(", "),
+        );
+        return number(
+          `Tasks ${Object.keys(graph).join(", ")} each take a day, and a task can start once every task it waits for is done; any number of tasks can run on the same day. An edge u → v says v waits for u: ${arrows(graph).join(", ")}. What is the fewest days all the tasks take?`,
+          value,
+          {
+            check: `(lambda after: (lambda f: max(f(f, v) for v in after))(lambda f, v: 1 + max((f(f, w) for w in after[v]), default=0)))(${literal(graph)})`,
+            explanation: `Run each task on the first day its waiting is over: ${byDay.map((vs, d) => `day ${d + 1} ${vs}`).join("; ")}. The longest chain of tasks, each waiting for the one before, has ${value}, so no plan is shorter.`,
+            hints: ["On each day, run every task whose waiting is over.", "The longest chain of tasks sets the time."],
+          },
+        );
+      }
+    },
+  }),
+  slow({
+    id: "ds.topological-sort.write",
+    concept: "ds.topological-sort",
+    slot: "topo-kahn",
+    make(rng) {
+      const graph = randomDag(rng, rng.int(6, 7), rng.int(6, 8));
+      if (rng.int(0, 1) === 0) {
+        const day = daysOf(graph);
+        const most = Math.max(...Object.values(day));
+        const rows = Array.from({ length: most }, (_, d) => Object.keys(graph).filter((v) => day[v] === d + 1));
+        return program(
+          "Each vertex of `after` lists the vertices that must come after it, and there is no cycle. Define `layers(after)` that returns a list of lists: first the vertices with nothing before them, then those whose every earlier vertex is in the first list, and so on, each list in alphabetical order. Then print `layers(after)` for the graph in the starter code.",
+          {
+            fileName: "layers.py",
+            starterCode: lines(["def layers(after):", "    return []", "", "", `after = ${literal(graph)}`]),
+            tests: `def test_chain():
+    expect_equal(layers({"a": ["b"], "b": ["c"], "c": []}), [["a"], ["b"], ["c"]])
+
+
+def test_diamond():
+    expect_equal(layers({"d": [], "b": ["d"], "c": ["d"], "a": ["b", "c"]}), [["a"], ["b", "c"], ["d"]])
+
+
+def test_waits_for_the_slowest():
+    after = {"s": ["t", "x"], "t": ["u"], "u": ["x"], "x": [], "y": ["x"]}
+    expect_equal(layers(after), [["s", "y"], ["t"], ["u"], ["x"]])
+
+
+def test_program():
+    expect_equal(output(), ${JSON.stringify(`[${rows.map((r) => `[${r.map((v) => `'${v}'`).join(", ")}]`).join(", ")}]\n`)})
+`,
+          },
+          lines([
+            "def layers(after):",
+            "    blocked = {v: 0 for v in after}",
+            "    for v in after:",
+            "        for nxt in after[v]:",
+            "            blocked[nxt] += 1",
+            "    current = sorted(v for v in after if blocked[v] == 0)",
+            "    rounds = []",
+            "    while current:",
+            "        rounds.append(current)",
+            "        freed = []",
+            "        for v in current:",
+            "            for nxt in after[v]:",
+            "                blocked[nxt] -= 1",
+            "                if blocked[nxt] == 0:",
+            "                    freed.append(nxt)",
+            "        current = sorted(freed)",
+            "    return rounds",
+            "",
+            "",
+            `after = ${literal(graph)}`,
+            "print(layers(after))",
+          ]),
+          [
+            "Count the edges coming into each vertex.",
+            "The first list is the vertices with a count of 0; striking out their edges frees the next list.",
+          ],
+        );
+      }
+      const valid = rng.int(0, 1) === 0;
+      let order = valid ? kahnOrder(graph, true) : rng.shuffle(Object.keys(graph));
+      if (!valid && edgesOf(graph).every(([v, w]) => order.indexOf(v) < order.indexOf(w))) order = [...order].reverse();
+      const fine = edgesOf(graph).every(([v, w]) => order.indexOf(v) < order.indexOf(w));
+      const shown = `[${order.map((v) => `"${v}"`).join(", ")}]`;
+      return program(
+        `Each vertex of \`after\` lists the vertices that must come after it. Define \`is_order(after, order)\` that returns \`True\` if \`order\` lists every vertex of the graph exactly once and every edge points forwards in it, and \`False\` otherwise, in time proportional to the vertices and edges. Then print \`is_order(after, ${shown})\` for the graph in the starter code.`,
+        {
+          fileName: "check_order.py",
+          starterCode: lines(["def is_order(after, order):", "    return True", "", "", `after = ${literal(graph)}`]),
+          tests: `import time
+
+
+def test_examples():
+    diamond = {"a": ["b", "c"], "b": ["d"], "c": ["d"], "d": []}
+    expect_equal(is_order(diamond, ["a", "c", "b", "d"]), True)
+    expect_equal(is_order(diamond, ["a", "d", "b", "c"]), False)
+
+
+def test_every_vertex_once():
+    diamond = {"a": ["b", "c"], "b": ["d"], "c": ["d"], "d": []}
+    expect_equal(is_order(diamond, ["a", "b", "d"]), False)
+    expect_equal(is_order(diamond, ["a", "b", "b", "c", "d"]), False)
+
+
+def test_long_chain_is_quick():
+    n = 50_000
+    after = {k: [k + 1] for k in range(n)}
+    after[n] = []
+    start = time.perf_counter()
+    expect_equal(is_order(after, list(range(n + 1))), True)
+    expect_equal(time.perf_counter() - start < 1.0, True, "took too long: look up positions in a dictionary")
+
+
+def test_program():
+    expect_equal(output(), ${JSON.stringify(`${fine ? "True" : "False"}\n`)})
+`,
+        },
+        lines([
+          "def is_order(after, order):",
+          "    place = {v: i for i, v in enumerate(order)}",
+          "    if len(place) != len(order) or set(place) != set(after):",
+          "        return False",
+          "    return all(place[v] < place[w] for v in after for w in after[v])",
+          "",
+          "",
+          `after = ${literal(graph)}`,
+          `print(is_order(after, ${shown}))`,
+        ]),
+        [
+          "A dictionary from each vertex to its place in the order makes every look-up quick.",
+          "Check the order holds each vertex once before checking the edges.",
         ],
       );
     },

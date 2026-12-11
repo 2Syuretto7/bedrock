@@ -3,7 +3,7 @@ import { defineLesson } from "@/content/types";
 export const lesson = defineLesson({
   id: "ds-sorting",
   title: "Sorting",
-  dek: "Put a list in order two simple ways, count the comparisons each makes, and see why both take about n² steps on the worst inputs. Then merge sort: merge two sorted lists in one pass, sort by halving and merging, solve its recurrence to get n log n, and see why no sort that only compares can do better.",
+  dek: "Put a list in order two simple ways, count the comparisons each makes, and see why both take about n² steps on the worst inputs. Then merge sort: merge two sorted lists in one pass, sort by halving and merging, and solve its recurrence to get n log n.",
   minutes: 55,
   teaches: [
     {
@@ -14,7 +14,7 @@ export const lesson = defineLesson({
     {
       id: "ds.merge-sort",
       title:
-        "Merge sort: merging two sorted lists in one pass, sorting by halving and merging, the recurrence T(n) = 2T(n/2) + n with its solution n log₂ n, and why no comparison sort needs fewer than about n log₂ n comparisons",
+        "Merge sort: merging two sorted lists in one pass, sorting by halving and merging, stability, and the recurrence T(n) = 2T(n/2) + n with its solution n log₂ n",
     },
   ],
   requires: [
@@ -32,7 +32,6 @@ export const lesson = defineLesson({
     "dm.induction",
     "dm.strong-induction",
     "dm.unrolling",
-    "dm.rooted-trees",
     "py.first-class",
     "seq.arithmetic-sum",
   ],

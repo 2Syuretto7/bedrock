@@ -168,7 +168,7 @@ export const SOFTWARE = [
         "ds-dynamic-programming",
         "Dynamic programming",
         ["ds.dp", "Overlapping subproblems: memoising a recursion, then filling a table"],
-        ["ds.dp-sequences", "Dynamic programming on sequences: coin change and the longest increasing run"],
+        ["ds.dp-sequences", "Dynamic programming on sequences: coin change and the longest increasing subsequence"],
       ),
       lesson(
         "ds-dp-tables",
@@ -183,7 +183,6 @@ export const SOFTWARE = [
         ["ds.pruning", "Pruning: cutting off branches that cannot lead to an answer"],
       ),
     ],
-    "Grows from five lessons to fifteen: Sorting splits in two; Stacks, queues and heaps splits in two; Searching a graph gains topological order; Divide and conquer, Hash tables, Trees, Weighted graphs, Greedy algorithms, two lessons of dynamic programming and Backtracking are new.",
   ),
   plan(
     "software-3",

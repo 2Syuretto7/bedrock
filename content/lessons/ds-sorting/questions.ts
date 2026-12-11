@@ -343,23 +343,6 @@ print(comparisons)
     check: "(lambda T: T(T, 16))(lambda T, n: 0 if n == 1 else 2 * T(T, n // 2) + n)",
   }),
   written({
-    id: "ms-lower-bound",
-    concept: "ds.merge-sort",
-    mode: "fluency",
-    difficulty: 0.5,
-    seconds: 55,
-    slot: "ms-time",
-    prompt:
-      "Five different items can arrive in any of $5! = 120$ orders. At least how many yes-or-no comparisons must a sort be prepared to make to tell all of them apart?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 7 },
-    wrong: ["5", "10", "120"],
-    explanation:
-      "k comparisons have 2ᵏ possible outcomes, so they can tell apart at most 2ᵏ orders. 2⁶ = 64 is fewer than 120, and 2⁷ = 128 is enough, so 7.",
-    hints: ["k yes-or-no answers can come out 2ᵏ ways.", "Find the smallest power of 2 that is at least 120."],
-    check: "(120 - 1).bit_length()",
-  }),
-  written({
     id: "ms-calls",
     concept: "ds.merge-sort",
     mode: "reasoning",

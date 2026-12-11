@@ -29,6 +29,8 @@ export const lesson = defineLesson({
   revisits: [
     "ds.bfs",
     "ds.dfs",
+    "ds.backtracking",
+    "ds.pruning",
     "py.bases",
     "py.dicts",
     "sys.fixed-width",
