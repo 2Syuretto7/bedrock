@@ -7,9 +7,10 @@ import { OWNER_STATE } from "./support/owner";
 import { answer, questions, servedIn } from "./support/practice";
 
 /**
- * A learner who has done nothing yet, as Axiom meets one: the Map has the
- * first lesson's ideas ready and the rest locked, and it and an idea's page
- * match Axiom's baseline, which was measured on a new account too. The home
+ * A learner who has done nothing yet, as Axiom meets one: the Map lists
+ * lessons alone, the first next and the rest locked, and the first lesson
+ * lists its ideas, each next to learn. The Map and an idea's page match
+ * Axiom's baseline, which was measured on a new account too. The home
  * page offers the first lesson, and Learn opens it with its questions among
  * its parts and no spaced review, since nothing has been learnt to review. This runs in
  * its own project, before every other page test, which then find the first
@@ -21,24 +22,44 @@ test.describe.configure({ mode: "serial" });
 
 const first = LESSONS[SEQUENCE[0]];
 
-test("the Map has the first lesson's ideas next to learn and the next lesson's locked", async ({ page }) => {
+test("the Map lists lessons alone, the first next and the next locked, and the first lists its ideas inside it", async ({
+  page,
+}) => {
   await page.goto("/map");
   const map = page.getByTestId("map");
-  await expect(map.getByTestId("map-totals")).toContainText(/0 of \d+ mastered/);
+  await expect(map.getByTestId("map-totals")).toContainText(/^0 of \d+ mastered/);
   // A row says it in a word, as Axiom's do.
-  await expect(map.locator(`[data-concept="${first.teaches[0].id}"]`)).toContainText("Next");
-  await expect(map.locator(`[data-concept="${LESSONS[SEQUENCE[1]].teaches[0].id}"]`)).toContainText("Locked");
-  // Its key says what each word means, in the order an idea moves through them.
+  await expect(map.locator(`[data-lesson="${first.id}"]`)).toContainText("Next");
+  await expect(map.locator(`[data-lesson="${SEQUENCE[1]}"]`)).toContainText("Locked");
+  // Lessons, never ideas, as Arnav set.
+  await expect(map.locator("[data-concept]")).toHaveCount(0);
+  for (const idea of first.teaches) await expect(map).not.toContainText(idea.title);
+  await expect(map.locator("section[data-module] [data-part=eyebrow]").first()).not.toContainText(/idea|concept/i);
+  // Its key says what each word means, in the order a lesson moves through them.
   await expect(map.getByTestId("map-key").locator("dt")).toHaveText([
     "Locked",
     "Next",
     "Started",
-    "Learnt",
-    "Practised",
+    "Complete",
     "Review due",
     "Mastered",
   ]);
-  await expect(map.getByTestId("map-key").locator("dd").first()).toHaveText("Its lesson comes later on the path.");
+  await expect(map.getByTestId("map-key").locator("dd").first()).toHaveText("It comes later on the path.");
+
+  // A lesson opened shows its ideas, each next to learn and opening its own page.
+  await map.locator(`[data-lesson="${first.id}"]`).click();
+  await expect(page).toHaveURL(new RegExp(`/lessons/${first.id}$`));
+  const ideas = page.getByTestId("lesson-ideas");
+  await expect(ideas.getByRole("heading", { level: 2 })).toHaveText("Ideas in this lesson");
+  expect(await ideas.locator("[data-concept]").evaluateAll((rows) => rows.map((a) => a.dataset.concept))).toEqual(
+    first.teaches.map((idea) => idea.id),
+  );
+  for (const idea of first.teaches) {
+    const row = ideas.locator(`[data-concept="${idea.id}"]`);
+    await expect(row).toContainText(idea.title);
+    await expect(row).toContainText("Next");
+    await expect(row).toHaveAttribute("href", `/map/${idea.id}`);
+  }
 });
 
 test("the Map and an idea's page match Axiom's at every size, before anything is learnt, as its baseline was", async ({
@@ -76,13 +97,19 @@ test("the home page offers the first lesson, with nothing mastered", async ({ pa
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("From first code to the frontier.");
   // One short line, as Axiom's: the lesson, and where it stands.
   await expect(page.getByTestId("learn-line")).toHaveText(`${first.title}: where it all starts`);
+  // In lessons alone, as Arnav set: every lesson, none complete, none mastered, and no ideas counted.
   const footer = (await page.getByRole("contentinfo").textContent()) ?? "";
-  expect(footer).toMatch(/^\d+ concepts · 0 mastered · 0 lessons complete$/i);
+  expect(footer).toMatch(/^\d+ lessons · 0 complete · 0 mastered$/i);
+  expect(footer).not.toMatch(/concept|idea/i);
 
-  // The footer counts the ideas the Map lists, as Axiom's does.
+  // The footer counts the lessons the Map lists, module by module.
   await page.goto("/map");
-  const total = (await page.getByTestId("map-totals").textContent())?.match(/0 of (\d+) mastered/)?.[1];
-  expect(footer).toMatch(new RegExp(`^${total} concepts`, "i"));
+  const eyebrows = await page.getByTestId("module-lessons").allTextContents();
+  expect(eyebrows.length).toBeGreaterThan(0);
+  // A new learner's eyebrows show only how many lessons each module has.
+  for (const line of eyebrows) expect(line).toMatch(/^\d+ lessons?$/);
+  const total = eyebrows.reduce((sum, line) => sum + Number(line.match(/^(\d+) lessons?/)![1]), 0);
+  expect(footer).toMatch(new RegExp(`^${total} lessons ·`, "i"));
 });
 
 test("Learn opens the first lesson with its questions, and no review before anything is learnt", async ({ page }) => {
@@ -113,8 +140,10 @@ test("the Lab picks the lesson up, and a right answer is the first thing learnt"
   await answer(page, quick!, true);
   await expect(page.getByTestId("practice-note")).toContainText(/^One of (\d+|[a-z]+) questions done\./);
 
-  await page.goto("/map");
-  await expect(page.getByTestId("map").locator(`[data-concept="${quick!.concept}"]`)).toContainText(
+  // The lesson's own list of ideas says so at once, and the Map has the lesson started.
+  await expect(page.getByTestId("lesson-ideas").locator(`[data-concept="${quick!.concept}"]`)).toContainText(
     /Started|Practised/,
   );
+  await page.goto("/map");
+  await expect(page.getByTestId("map").locator(`[data-lesson="${first.id}"]`)).toContainText("Started");
 });
