@@ -36,6 +36,7 @@ export const lesson = defineLesson({
     "py.immutability",
     "py.shell-streams",
     "sys.bitwise",
+    "py.modules-packages",
   ],
   links: [
     {

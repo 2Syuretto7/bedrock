@@ -76,6 +76,46 @@ const MEMBERS: { code: string; hashable: boolean }[] = [
 
 const WORDS = ["oak", "elm", "ash", "fir", "yew", "pine", "teak", "palm", "lime", "bay"];
 
+/** Counts of a string's characters, or a list's items, in the order each was first seen, as a Counter keeps them. */
+function countsOf<T>(xs: Iterable<T>): [T, number][] {
+  const counts = new Map<T, number>();
+  for (const x of xs) counts.set(x, (counts.get(x) ?? 0) + 1);
+  return [...counts.entries()];
+}
+
+/** Commonest first, equal counts in the order first seen: as most_common and a Counter's repr order them. */
+const commonest = <T>(pairs: [T, number][]) => [...pairs].sort((a, b) => b[1] - a[1]);
+
+/** A Counter as Python prints it. */
+const counterRepr = (pairs: [string, number][]) =>
+  pairs.length === 0
+    ? "Counter()"
+    : `Counter({${commonest(pairs)
+        .map(([k, n]) => `${strRepr(k)}: ${n}`)
+        .join(", ")}})`;
+
+/** most_common's pairs as Python prints them. */
+const pairsRepr = (pairs: [string, number][]) => `[${pairs.map(([k, n]) => `(${strRepr(k)}, ${n})`).join(", ")}]`;
+
+type CounterOp = "+" | "-" | "&" | "|";
+/**
+ * Two counters combined as collections.Counter does it: key by key through
+ * the first, then the keys only the second has, keeping counts above 0.
+ */
+function combineCounts(a: [string, number][], op: CounterOp, b: [string, number][]): [string, number][] {
+  const other = new Map(b);
+  const mine = new Map(a);
+  const of = (x: number, y: number) =>
+    op === "+" ? x + y : op === "-" ? x - y : op === "&" ? Math.min(x, y) : Math.max(x, y);
+  const out: [string, number][] = [];
+  for (const [k, n] of a) {
+    const v = of(n, other.get(k) ?? 0);
+    if (v > 0) out.push([k, v]);
+  }
+  if (op === "+" || op === "|") for (const [k, n] of b) if (!mine.has(k) && n > 0) out.push([k, n]);
+  return out;
+}
+
 const templates: Generator[] = [
   // Sets.
   quick({
@@ -354,6 +394,198 @@ const templates: Generator[] = [
         [
           "Start with an empty set or dictionary before the loop.",
           "A tuple is hashable, so it can be a dictionary key or a set member; a list cannot.",
+        ],
+      );
+    },
+  }),
+  // Counter and defaultdict.
+  quick({
+    id: "py.counters.most-common",
+    concept: "py.counters",
+    slot: "ct-count",
+    seconds: 50,
+    make(rng) {
+      const letters = rng.shuffle(["a", "e", "r", "s", "t", "n", "o"]).slice(0, rng.int(3, 4));
+      const text = Array.from({ length: rng.int(7, 10) }, () => rng.pick(letters)).join("");
+      const k = rng.int(1, 2);
+      const order = countsOf(text);
+      const ranked = commonest(order);
+      const right = pairsRepr(ranked.slice(0, k));
+      const alphabetical = [...order].sort((p, q) => q[1] - p[1] || (p[0] < q[0] ? -1 : 1));
+      const item = output(
+        lines(["from collections import Counter", "", `print(Counter(${strRepr(text)}).most_common(${k}))`]),
+        right,
+        {
+          explanation: `The counts are ${order.map(([c, n]) => `${c} ${n}`).join(", ")}, in the order each letter first comes. most_common(${k}) gives the ${k === 1 ? "commonest" : `${k} commonest`} as (letter, count) pairs, commonest first, and equal counts in the order first seen: ${right}.`,
+          hints: ["Count each letter.", "Among equal counts, which letter came first in the string?"],
+        },
+      );
+      return {
+        ...item,
+        wrong: mistakes(right, [
+          pairsRepr(alphabetical.slice(0, k)),
+          pairsRepr(ranked.slice(0, k + 1)),
+          `[${ranked
+            .slice(0, k)
+            .map(([c]) => strRepr(c))
+            .join(", ")}]`,
+          pairsRepr([...ranked].reverse().slice(0, k)),
+          pairsRepr(order.slice(0, k)),
+        ]),
+      };
+    },
+  }),
+  quick({
+    id: "py.counters.combine",
+    concept: "py.counters",
+    slot: "ct-count",
+    seconds: 55,
+    make(rng) {
+      const names = rng.shuffle(["pens", "cups", "ink", "tape", "pins"]);
+      const a: [string, number][] = names.slice(0, 3).map((k) => [k, rng.int(1, 4)]);
+      const b: [string, number][] = rng
+        .shuffle([...names.slice(1, 3), names[3]])
+        .slice(0, 2)
+        .map((k) => [k, rng.int(1, 4)]);
+      const op = rng.pick(["+", "-", "&", "|"] as const);
+      const right = counterRepr(combineCounts(a, op, b));
+      const does = {
+        "+": "adds the counts key by key",
+        "-": "subtracts the counts key by key and keeps only those above 0",
+        "&": "keeps the smaller count of each key, and only keys above 0",
+        "|": "keeps the larger count of each key",
+      }[op];
+      const kw = (pairs: [string, number][]) => pairs.map(([k, n]) => `${k}=${n}`).join(", ");
+      const item = output(
+        lines([
+          "from collections import Counter",
+          "",
+          `a = Counter(${kw(a)})`,
+          `b = Counter(${kw(b)})`,
+          `print(a ${op} b)`,
+        ]),
+        right,
+        {
+          explanation: `${op} ${does}, and a Counter prints its keys commonest first: ${right}.`,
+          hints: ["Work key by key, a key missing from one counter counting 0 there.", "Which counts survive?"],
+        },
+      );
+      const plain = (o: CounterOp) => {
+        const keys = [...new Set([...a.map(([k]) => k), ...b.map(([k]) => k)])];
+        const am = new Map(a);
+        const bm = new Map(b);
+        const of = (x: number, y: number) =>
+          o === "+" ? x + y : o === "-" ? x - y : o === "&" ? Math.min(x, y) : Math.max(x, y);
+        return keys.map((k) => [k, of(am.get(k) ?? 0, bm.get(k) ?? 0)] as [string, number]);
+      };
+      const keepAll = (pairs: [string, number][]) =>
+        `Counter({${commonest(pairs)
+          .map(([k, n]) => `${strRepr(k)}: ${n}`)
+          .join(", ")}})`;
+      return {
+        ...item,
+        wrong: mistakes(right, [
+          keepAll(plain(op)),
+          counterRepr(combineCounts(a, op === "-" ? "+" : op === "+" ? "-" : op === "&" ? "|" : "&", b)),
+          counterRepr(combineCounts(b, op, a)),
+          keepAll(a),
+        ]),
+      };
+    },
+  }),
+  short({
+    id: "py.counters.reads",
+    concept: "py.counters",
+    slot: "ct-group",
+    seconds: 90,
+    make(rng) {
+      const xs = Array.from({ length: rng.int(5, 7) }, () => rng.int(1, 8));
+      const step = rng.int(1, 2);
+      const asked = rng.pick(["len", "sum"] as const);
+      const seen = new Map<number, number>();
+      const read = (k: number) => {
+        if (!seen.has(k)) seen.set(k, 0);
+        return seen.get(k)!;
+      };
+      for (const x of xs) if (read(x + step) === 0) seen.set(x, read(x) + 1);
+      const value = asked === "len" ? seen.size : [...seen.values()].reduce((p, q) => p + q, 0);
+      return number("What number does `n` hold after this runs?", value, {
+        code: lines([
+          "from collections import defaultdict",
+          "",
+          "seen = defaultdict(int)",
+          `for x in ${listText(xs)}:`,
+          `    if seen[x + ${step}] == 0:`,
+          "        seen[x] += 1",
+          `n = ${asked === "len" ? "len(seen)" : "sum(seen.values())"}`,
+        ]),
+        run: { value: "n" },
+        explanation:
+          asked === "len"
+            ? `Reading seen[x + ${step}] adds that key with 0 whenever it is missing, as well as seen[x] += 1 adding x. The keys at the end are ${[...seen.keys()].join(", ")}: ${value} of them.`
+            : `seen[x] goes up by 1 only when seen[x + ${step}] is still 0 at that moment. Following the loop, the counts at the end are ${[...seen.entries()].map(([k, n]) => `${k}: ${n}`).join(", ")}, which sum to ${value}.`,
+        hints: ["Reading a missing key of a defaultdict adds it.", "Follow seen item by item."],
+      });
+    },
+  }),
+  slow({
+    id: "py.counters.write",
+    concept: "py.counters",
+    slot: "se-write",
+    make(rng) {
+      const pool = ["asha", "ravi", "meena", "kabir", "zoya", "dev", "anil", "rohan"];
+      const names = Array.from({ length: 7 }, () => rng.pick(pool.slice(0, 5)));
+      const words = rng.shuffle(["apple", "avocado", "banana", "blueberry", "cherry", "apricot", "beet"]).slice(0, 5);
+      const groups = new Map<string, string[]>();
+      for (const w of words) groups.set(w[0], [...(groups.get(w[0]) ?? []), w]);
+      const twice = [...new Set(names)].filter((n) => names.filter((m) => m === n).length > 1).sort();
+      const have = rng.pick(["ban", "nab", "aabn", "bnnaa"]);
+      const short = combineCounts(countsOf("banana"), "-", countsOf(have)).reduce((p, [, n]) => p + n, 0);
+      const spec = rng.pick([
+        {
+          name: "group_by_first",
+          params: "words",
+          ask: "returns a dictionary from each first letter to the list of the words that start with it, in the order they came. Use a defaultdict, and return it as a plain dict",
+          call: `group_by_first(${listText(words)})`,
+          printed: `{${[...groups.entries()].map(([k, ws]) => `${strRepr(k)}: ${listText(ws)}`).join(", ")}}`,
+          tests: `expect_equal(group_by_first(["ab", "b", "ac"]), {"a": ["ab", "ac"], "b": ["b"]})\n    expect_equal(group_by_first([]), {})\n    expect_equal(type(group_by_first(["x"])), dict)`,
+          body: "groups = defaultdict(list)\n    for word in words:\n        groups[word[0]].append(word)\n    return dict(groups)",
+          start: "return {}",
+        },
+        {
+          name: "repeated",
+          params: "names",
+          ask: "returns a sorted list of the names that come more than once in the list `names`. Count them with a Counter",
+          call: `repeated(${listText(names)})`,
+          printed: listText(twice),
+          tests: `expect_equal(repeated(["b", "a", "b", "c", "a", "b"]), ["a", "b"])\n    expect_equal(repeated(["x"]), [])\n    expect_equal(repeated([]), [])`,
+          body: "counts = Counter(names)\n    return sorted(name for name, n in counts.items() if n > 1)",
+          start: "return []",
+        },
+        {
+          name: "missing_letters",
+          params: "word, letters",
+          ask: "returns how many more letters are needed to spell `word` from the letters in the string `letters`, each letter usable once. Subtract one Counter from another",
+          call: `missing_letters("banana", ${strRepr(have)})`,
+          printed: String(short),
+          tests: `expect_equal(missing_letters("cat", "tac"), 0)\n    expect_equal(missing_letters("cool", "col"), 1)\n    expect_equal(missing_letters("aa", ""), 2)`,
+          body: "short = Counter(word) - Counter(letters)\n    return sum(short.values())",
+          start: "return 0",
+        },
+      ]);
+      const imports =
+        spec.name === "group_by_first" ? "from collections import defaultdict" : "from collections import Counter";
+      return program(
+        `Define \`${spec.name}(${spec.params})\` that ${spec.ask}. Then print \`${spec.call}\`.`,
+        {
+          fileName: `${spec.name}.py`,
+          starterCode: `${imports}\n\n\ndef ${spec.name}(${spec.params}):\n    ${spec.start}\n`,
+          tests: `def test_examples():\n    ${spec.tests}\n\n\ndef test_program():\n    expect_equal(output(), ${strRepr(spec.printed + "\n")})\n`,
+        },
+        `${imports}\n\n\ndef ${spec.name}(${spec.params}):\n    ${spec.body}\n\n\nprint(${spec.call})\n`,
+        [
+          "A Counter counts for you; a defaultdict(list) makes each list the first time its key is read.",
+          "Try the examples in the tests by hand first.",
         ],
       );
     },

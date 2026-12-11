@@ -1,7 +1,7 @@
 import "server-only";
 import { written } from "@/engine/learn/items";
 
-/** The questions written for Closures and decorators, each served as written. */
+/** The questions written for Closures, each served as written. */
 export const questions = [
   // Closures.
   written({
@@ -89,7 +89,8 @@ print(tick())
   }),
   written({
     id: "cz-late-binding",
-    concept: "py.closures",
+    concept: "py.late-binding",
+    version: "2",
     mode: "fluency",
     difficulty: 0.5,
     seconds: 45,
@@ -109,7 +110,8 @@ print([f(10) for f in fs])
   }),
   written({
     id: "cz-default-fix",
-    concept: "py.closures",
+    concept: "py.late-binding",
+    version: "2",
     mode: "fluency",
     difficulty: 0,
     seconds: 45,
@@ -129,7 +131,8 @@ print([f(2) for f in fs])
   }),
   written({
     id: "cz-read-later",
-    concept: "py.closures",
+    concept: "py.late-binding",
+    version: "2",
     mode: "reasoning",
     difficulty: 0.5,
     seconds: 60,
@@ -184,6 +187,318 @@ n = acct(15)
     run: { value: "n" },
   }),
   written({
+    id: "cz-shared-pair",
+    concept: "py.closures",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 50,
+    slot: "cz-closures",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `def make_pair():
+    n = 0
+    def inc():
+        nonlocal n
+        n += 1
+    def get():
+        return n
+    return inc, get
+
+inc1, get1 = make_pair()
+inc2, get2 = make_pair()
+inc1()
+inc1()
+inc2()
+print(get1(), get2())
+`,
+    },
+    key: { kind: "output", expected: "2 1" },
+    wrong: ["3 3", "2 2", "0 0"],
+    explanation:
+      "Each call of make_pair makes a fresh n, shared by the two functions made in that call. inc1 and get1 share one n, raised twice; inc2 and get2 share another, raised once.",
+    hints: ["How many n's are there, and which functions share each?", "Count the calls of inc1 and of inc2."],
+  }),
+  written({
+    id: "cz-nonlocal-module",
+    concept: "py.closures",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 40,
+    slot: "cz-closures",
+    prompt: "This program stops with an error before it runs a line. What is the error's name?",
+    question: {
+      kind: "word",
+      code: `count = 0
+
+def tick():
+    nonlocal count
+    count += 1
+
+tick()
+print(count)
+`,
+    },
+    key: { kind: "word", expected: "SyntaxError" },
+    wrong: ["UnboundLocalError", "NameError", "TypeError"],
+    explanation:
+      "nonlocal names a variable of an enclosing function, and tick is not inside one: count belongs to the module. Python refuses the program before running it: SyntaxError: no binding for nonlocal 'count' found. global count would do here.",
+    hints: ["Which function encloses tick?", "Where does count live?"],
+    run: "error",
+  }),
+  written({
+    id: "cz-steps",
+    concept: "py.closures",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 75,
+    slot: "cz-closures",
+    prompt: "What number does `n` hold after this runs?",
+    question: {
+      kind: "number",
+      code: `def make_counter(step):
+    count = 0
+    def tick():
+        nonlocal count
+        count += step
+        return count
+    return tick
+
+a = make_counter(2)
+b = make_counter(5)
+a()
+b()
+a()
+n = a() + b()
+`,
+    },
+    key: { kind: "number", value: 16 },
+    explanation:
+      "a and b each keep their own count and step. a is called three times, reaching 2, 4 and 6; b twice, reaching 5 and 10. The last calls give 6 + 10 = 16.",
+    hints: ["Keep a's count and b's count apart.", "The last line calls each once more."],
+    run: { value: "n" },
+  }),
+
+  // Functions made in a loop.
+  written({
+    id: "lb-def-loop",
+    concept: "py.late-binding",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "cz-late",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `fs = []
+for name in ["a", "b", "c"]:
+    def greet():
+        return "hi " + name
+    fs.append(greet)
+
+print(fs[0](), fs[2]())
+`,
+    },
+    key: { kind: "output", expected: "hi c hi c" },
+    wrong: ["hi a hi c", "hi a hi a", "hi c hi a"],
+    explanation:
+      "Each greet keeps the loop's one name, and reads it when called. By then the loop has finished with name as c, so both calls say hi c. A def in a loop falls into the trap as a lambda does.",
+    hints: ["When does greet look up name?", "What is name after the loop?"],
+  }),
+  written({
+    id: "lb-factory",
+    concept: "py.late-binding",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 40,
+    slot: "lb-fix",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `def adder(k):
+    return lambda x: x + k
+
+fs = [adder(i) for i in range(3)]
+print([f(10) for f in fs])
+`,
+    },
+    key: { kind: "output", expected: "[10, 11, 12]" },
+    wrong: ["[12, 12, 12]", "[10, 10, 10]", "[11, 12, 13]"],
+    explanation:
+      "Each call of adder makes a fresh k, holding the value i had for that call, so the three functions keep 0, 1 and 2. The lambdas read k, never the comprehension's i.",
+    hints: ["Which name does each lambda read: i or k?", "How many k's are there?"],
+  }),
+  written({
+    id: "lb-partial",
+    concept: "py.late-binding",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 50,
+    slot: "lb-fix",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `from functools import partial
+
+def power(base, exp):
+    return base ** exp
+
+fs = [partial(power, b) for b in range(1, 4)]
+print([f(2) for f in fs])
+`,
+    },
+    key: { kind: "output", expected: "[1, 4, 9]" },
+    wrong: ["[9, 9, 9]", "[2, 4, 8]", "[1, 2, 3]"],
+    explanation:
+      "partial(power, b) fixes power's first argument, base, to b's value at that moment, so the three functions keep 1, 2 and 3. Each is then called with exp = 2: 1, 4 and 9.",
+    hints: ["Which argument does partial fill in?", "Is b's value fixed when partial is called, or when f is?"],
+  }),
+  written({
+    id: "lb-labels",
+    concept: "py.late-binding",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "cz-late",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `labels = {}
+for word in ["save", "open", "quit"]:
+    labels[word] = lambda: word.upper()
+
+print(labels["save"](), labels["open"]())
+`,
+    },
+    key: { kind: "output", expected: "QUIT QUIT" },
+    wrong: ["SAVE OPEN", "SAVE SAVE", "save open"],
+    explanation:
+      "The keys are worked out as the loop runs, so they are save, open and quit. But every lambda reads the loop's one word when it is called, after the loop, when word is quit.",
+    hints: ["The dictionary's keys and the lambdas' word: which is fixed when?", "What is word after the loop?"],
+  }),
+  written({
+    id: "lb-shared-default",
+    concept: "py.late-binding",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 50,
+    slot: "lb-fix",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `def add(item, bag=[]):
+    bag.append(item)
+    return bag
+
+first = add("pen")
+second = add("cup")
+print(first, len(second))
+`,
+    },
+    key: { kind: "output", expected: "['pen', 'cup'] 2" },
+    wrong: ["['pen'] 1", "['pen'] 2", "['pen', 'cup'] 1"],
+    explanation:
+      "The default list is made once, when def runs, and both calls append to it. first and second are two names for that one list, which holds both items by the time it is printed.",
+    hints: ["When is the default [] made?", "Are first and second two lists, or one?"],
+  }),
+  written({
+    id: "lb-none-default",
+    concept: "py.late-binding",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 75,
+    slot: "lb-fix",
+    prompt: "What number does `n` hold after this runs?",
+    question: {
+      kind: "number",
+      code: `def add(item, bag=None):
+    if bag is None:
+        bag = []
+    bag.append(item)
+    return bag
+
+a = add(1)
+b = add(2)
+c = add(3, a)
+n = len(a) + len(b) + len(c)
+`,
+    },
+    key: { kind: "number", value: 5 },
+    explanation:
+      "With None as the default, each call that leaves bag out makes a new list, so a is [1] and b is [2]. But add(3, a) is given a's list, appends to it and returns it, so a and c are one list, [1, 3]. 2 + 1 + 2 = 5.",
+    hints: ["Which calls make a new list?", "Is c a new list, or a's?"],
+    run: { value: "n" },
+  }),
+  written({
+    id: "lb-changed-after",
+    concept: "py.late-binding",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 75,
+    slot: "cz-late",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `def make():
+    fs = []
+    for i in range(3):
+        fs.append(lambda: i * i)
+    i = 5
+    return fs
+
+print([f() for f in make()])
+`,
+    },
+    key: { kind: "output", expected: "[25, 25, 25]" },
+    explanation:
+      "The lambdas keep make's name i, not its values. After the loop, make sets i to 5, and the lambdas are only called after make has returned, so each reads 5 and gives 25.",
+    hints: ["Which i do the lambdas keep?", "What is that i when they are finally called?"],
+  }),
+  written({
+    id: "lb-write-scalers",
+    concept: "py.late-binding",
+    mode: "reasoning",
+    difficulty: 0.5,
+    slot: "cz-write",
+    prompt:
+      "`make_scalers(factors)` should return a list of functions, one for each number in `factors`, each of which multiplies its argument by its own factor. As written, every function uses the last factor. Fix it, and print `[f(3) for f in make_scalers([2, 5])]`.",
+    question: {
+      kind: "code",
+      fileName: "scalers.py",
+      starterCode: `def make_scalers(factors):
+    fs = []
+    for k in factors:
+        fs.append(lambda x: x * k)
+    return fs
+`,
+      tests: `def test_each_keeps_its_factor():
+    fs = make_scalers([1, 2, 3])
+    expect_equal([f(10) for f in fs], [10, 20, 30])
+
+
+def test_no_factors():
+    expect_equal(make_scalers([]), [])
+
+
+def test_program():
+    expect_equal(output(), "[6, 15]\\n")
+`,
+    },
+    solution: `def make_scalers(factors):
+    fs = []
+    for k in factors:
+        fs.append(lambda x, k=k: x * k)
+    return fs
+
+
+print([f(3) for f in make_scalers([2, 5])])
+`,
+    hints: [
+      "Every lambda reads the loop's one k when it is called.",
+      "Give each lambda a k of its own: a default, a factory, or functools.partial.",
+    ],
+  }),
+  written({
     id: "cz-write-averager",
     concept: "py.closures",
     mode: "reasoning",
@@ -235,265 +550,5 @@ print(averager(4))
 print(averager(8))
 `,
     hints: ["Keep a running total and a count in make_averager.", "add assigns to them, so it needs nonlocal."],
-  }),
-
-  // Decorators.
-  written({
-    id: "dk-doubled",
-    concept: "py.decorators",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 40,
-    slot: "dk-decorators",
-    prompt: "What does this program print?",
-    question: {
-      kind: "output",
-      code: `def doubled(f):
-    def wrapper(x):
-        return 2 * f(x)
-    return wrapper
-
-@doubled
-def inc(x):
-    return x + 1
-
-print(inc(3))
-`,
-    },
-    key: { kind: "output", expected: "8" },
-    wrong: ["4", "7", "6"],
-    explanation: "@doubled makes inc the wrapper. inc(3) calls the old inc on 3, giving 4, and doubles it: 8.",
-    hints: ["What does the name inc stand for after the decorator?", "Which happens first, the + 1 or the doubling?"],
-  }),
-  written({
-    id: "dk-tag-twice",
-    concept: "py.decorators",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 40,
-    slot: "dk-decorators",
-    prompt: "What does this program print?",
-    question: {
-      kind: "output",
-      code: `def tag(f):
-    return lambda: "<" + f() + ">"
-
-@tag
-@tag
-def word():
-    return "hi"
-
-print(word())
-`,
-    },
-    key: { kind: "output", expected: "<<hi>>" },
-    wrong: ["<hi>", "hi", "<hi><hi>"],
-    explanation: "word is tag(tag(word)). The inner tag gives <hi>, and the outer tag wraps that again: <<hi>>.",
-    hints: ["Two decorators mean the function is wrapped twice.", "Work from the inside out."],
-  }),
-  written({
-    id: "dk-order",
-    concept: "py.decorators",
-    mode: "fluency",
-    difficulty: 0.5,
-    seconds: 50,
-    slot: "dk-decorators",
-    prompt: "What does this program print?",
-    question: {
-      kind: "output",
-      code: `def add1(f):
-    return lambda x: f(x) + 1
-
-def times2(f):
-    return lambda x: f(x) * 2
-
-@add1
-@times2
-def same(x):
-    return x
-
-print(same(5))
-`,
-    },
-    key: { kind: "output", expected: "11" },
-    wrong: ["12", "10", "7"],
-    explanation:
-      "The decorator nearest the def goes on first, so same is add1(times2(same)). A call doubles 5 to 10 inside, then adds 1 outside: 11.",
-    hints: ["Which decorator is applied first?", "Write it as one function of another."],
-  }),
-  written({
-    id: "dk-name",
-    concept: "py.decorators",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 40,
-    slot: "dk-cache",
-    prompt: "What does this program print?",
-    question: {
-      kind: "output",
-      code: `def logged(f):
-    def wrapper(*args):
-        return f(*args)
-    return wrapper
-
-@logged
-def area(w, h):
-    return w * h
-
-print(area.__name__, area(3, 4))
-`,
-    },
-    key: { kind: "output", expected: "wrapper 12" },
-    wrong: ["area 12", "logged 12", "wrapper 7"],
-    explanation:
-      "area now names the wrapper, whose __name__ is 'wrapper'; functools.wraps would copy 'area' across. The call passes 3 and 4 on, so it returns 12.",
-    hints: ["What function does the name area stand for now?", "Does the wrapper change the answer?"],
-  }),
-  written({
-    id: "dk-cache-list",
-    concept: "py.decorators",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 40,
-    slot: "dk-cache",
-    prompt: "This program stops with an error. What is the error's name?",
-    question: {
-      kind: "word",
-      code: `from functools import cache
-
-@cache
-def total(xs):
-    return sum(xs)
-
-print(total((1, 2)))
-print(total([1, 2]))
-`,
-    },
-    key: { kind: "word", expected: "TypeError" },
-    wrong: ["ValueError", "KeyError", "AttributeError"],
-    explanation:
-      "cache keys its dictionary by the arguments. A tuple is hashable, so the first call prints 3; a list is not, so the second stops with TypeError: unhashable type: 'list'.",
-    hints: ["What does cache use the arguments for?", "Which of a tuple and a list is hashable?"],
-    run: "error",
-  }),
-  written({
-    id: "dk-cache-runs",
-    concept: "py.decorators",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 75,
-    slot: "dk-cache",
-    prompt: "What number does `n` hold after this runs?",
-    question: {
-      kind: "number",
-      code: `from functools import cache
-
-ran = []
-
-@cache
-def square(k):
-    ran.append(k)
-    return k * k
-
-for k in [3, 1, 3, 2, 1, 3]:
-    square(k)
-n = len(ran)
-`,
-    },
-    key: { kind: "number", value: 3 },
-    explanation:
-      "The body runs only for arguments the cache has not seen: 3, 1 and 2, once each. The repeats are answered from the cache, so ran has 3 items.",
-    hints: ["When does the body of a cached function run?", "How many different arguments are there?"],
-    run: { value: "n" },
-  }),
-  written({
-    id: "dk-fib-calls",
-    concept: "py.decorators",
-    mode: "reasoning",
-    difficulty: 1,
-    seconds: 90,
-    slot: "dk-decorators",
-    prompt: "What number does `n` hold after this runs?",
-    question: {
-      kind: "number",
-      code: `calls = []
-
-def counted(f):
-    def wrapper(k):
-        calls.append(k)
-        return f(k)
-    return wrapper
-
-@counted
-def fib(k):
-    return k if k < 2 else fib(k - 1) + fib(k - 2)
-
-fib(5)
-n = len(calls)
-`,
-    },
-    key: { kind: "number", value: 15 },
-    explanation:
-      "The recursive calls inside fib use the name fib, which is the wrapper, so every call is counted. fib(5) makes 1 + 9 + 5 calls: itself, the 9 of fib(4) and the 5 of fib(3). That is 15.",
-    hints: [
-      "Do the recursive calls go through the wrapper?",
-      "Calls of fib(k): 1 for k = 0 or 1, and 1 + calls of fib(k − 1) + calls of fib(k − 2) after that.",
-    ],
-    run: { value: "n" },
-  }),
-  written({
-    id: "dk-write-clamp",
-    concept: "py.decorators",
-    mode: "reasoning",
-    difficulty: 1,
-    slot: "cz-write",
-    prompt:
-      "Define a decorator `percent(f)` whose wrapper passes on any positional and keyword arguments to `f` and returns its answer limited to between 0 and 100: below 0 gives 0 and above 100 gives 100. Then decorate `def score(right, total, bonus=0): return 100 * right / total + bonus` with it and print `score(9, 10, bonus=15)`.",
-    question: {
-      kind: "code",
-      fileName: "percent.py",
-      starterCode: `def percent(f):
-    return f
-`,
-      tests: `def test_limits():
-    @percent
-    def same(x):
-        return x
-
-    expect_equal(same(-5), 0)
-    expect_equal(same(50), 50)
-    expect_equal(same(130), 100)
-
-
-def test_passes_arguments_on():
-    @percent
-    def add(a, b, c=0):
-        return a + b + c
-
-    expect_equal(add(1, 2), 3)
-    expect_equal(add(1, 2, c=200), 100)
-
-
-def test_program():
-    expect_equal(output(), "100\\n")
-`,
-    },
-    solution: `def percent(f):
-    def inner(*args, **kwargs):
-        return max(0, min(100, f(*args, **kwargs)))
-    return inner
-
-
-@percent
-def score(right, total, bonus=0):
-    return 100 * right / total + bonus
-
-
-print(score(9, 10, bonus=15))
-`,
-    hints: [
-      "The wrapper takes *args and **kwargs and passes them on unchanged.",
-      "min with 100 caps the answer; max with 0 floors it.",
-    ],
   }),
 ];

@@ -219,6 +219,8 @@ import { questions as dmCardinalityQuestions } from "./lessons/dm-cardinality/qu
 import { generators as dmCardinalityGenerators } from "./lessons/dm-cardinality/generators";
 import { questions as pyClosuresQuestions } from "./lessons/py-closures/questions";
 import { generators as pyClosuresGenerators } from "./lessons/py-closures/generators";
+import { questions as pyDecoratorsQuestions } from "./lessons/py-decorators/questions";
+import { generators as pyDecoratorsGenerators } from "./lessons/py-decorators/generators";
 import { questions as dmInductionQuestions } from "./lessons/dm-induction/questions";
 import { generators as dmInductionGenerators } from "./lessons/dm-induction/generators";
 import { questions as dmRecurrencesQuestions } from "./lessons/dm-recurrences/questions";
@@ -227,10 +229,20 @@ import { questions as dmBezoutQuestions } from "./lessons/dm-bezout/questions";
 import { generators as dmBezoutGenerators } from "./lessons/dm-bezout/generators";
 import { questions as pyClassesQuestions } from "./lessons/py-classes/questions";
 import { generators as pyClassesGenerators } from "./lessons/py-classes/generators";
+import { questions as pySpecialMethodsQuestions } from "./lessons/py-special-methods/questions";
+import { generators as pySpecialMethodsGenerators } from "./lessons/py-special-methods/generators";
+import { questions as pyInheritanceQuestions } from "./lessons/py-inheritance/questions";
+import { generators as pyInheritanceGenerators } from "./lessons/py-inheritance/generators";
 import { questions as dmCongruencesQuestions } from "./lessons/dm-congruences/questions";
 import { generators as dmCongruencesGenerators } from "./lessons/dm-congruences/generators";
 import { questions as pyGeneratorsQuestions } from "./lessons/py-generators/questions";
 import { generators as pyGeneratorsGenerators } from "./lessons/py-generators/generators";
+import { questions as pyContextManagersQuestions } from "./lessons/py-context-managers/questions";
+import { generators as pyContextManagersGenerators } from "./lessons/py-context-managers/generators";
+import { questions as pyTypingQuestions } from "./lessons/py-typing/questions";
+import { generators as pyTypingGenerators } from "./lessons/py-typing/generators";
+import { questions as pyPackagesQuestions } from "./lessons/py-packages/questions";
+import { generators as pyPackagesGenerators } from "./lessons/py-packages/generators";
 import { questions as dmGraphsQuestions } from "./lessons/dm-graphs/questions";
 import { generators as dmGraphsGenerators } from "./lessons/dm-graphs/generators";
 import { questions as dmTreesQuestions } from "./lessons/dm-trees/questions";
@@ -402,12 +414,18 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "dm-relations": [...dmRelationsQuestions, ...dmRelationsGenerators],
   "dm-cardinality": [...dmCardinalityQuestions, ...dmCardinalityGenerators],
   "py-closures": [...pyClosuresQuestions, ...pyClosuresGenerators],
+  "py-decorators": [...pyDecoratorsQuestions, ...pyDecoratorsGenerators],
   "dm-induction": [...dmInductionQuestions, ...dmInductionGenerators],
   "dm-recurrences": [...dmRecurrencesQuestions, ...dmRecurrencesGenerators],
   "dm-bezout": [...dmBezoutQuestions, ...dmBezoutGenerators],
   "py-classes": [...pyClassesQuestions, ...pyClassesGenerators],
+  "py-special-methods": [...pySpecialMethodsQuestions, ...pySpecialMethodsGenerators],
+  "py-inheritance": [...pyInheritanceQuestions, ...pyInheritanceGenerators],
   "dm-congruences": [...dmCongruencesQuestions, ...dmCongruencesGenerators],
   "py-generators": [...pyGeneratorsQuestions, ...pyGeneratorsGenerators],
+  "py-context-managers": [...pyContextManagersQuestions, ...pyContextManagersGenerators],
+  "py-typing": [...pyTypingQuestions, ...pyTypingGenerators],
+  "py-packages": [...pyPackagesQuestions, ...pyPackagesGenerators],
   "dm-graphs": [...dmGraphsQuestions, ...dmGraphsGenerators],
   "dm-trees": [...dmTreesQuestions, ...dmTreesGenerators],
   "ds-complexity": [...dsComplexityQuestions, ...dsComplexityGenerators],
