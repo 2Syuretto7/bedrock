@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { appendProgram, appendSteps, appendTotals, GROWTH_RULES, MOST_APPENDS } from "@/lib/viz/amortised";
 import { PIVOT_RULES, QUICK_INPUT_NAMES, QUICK_INPUTS, quickFrames, quickProgram } from "@/lib/viz/quicksort";
+import { fromHead, LIST_OPERATIONS, listFrames, listProgram } from "@/lib/viz/linked";
 import { dominant, RECURRENCES, recurrenceProgram, treeLevels, treeTotal } from "@/lib/viz/recurrences";
 import { hasPython, runPython } from "./support/python";
 
 /**
  * The newer visuals of Data structures and algorithms against real Python:
  * an array that grows as it is appended to, every partition quicksort
- * makes, and a recurrence's tree of calls, level by level.
+ * makes, a recurrence's tree of calls, level by level, and a linked list
+ * being reversed or added to.
  */
 
 describe.runIf(hasPython)("the appends visual", () => {
@@ -137,5 +139,86 @@ def levels(a, b, d, n):
       else if (shape === "even") expect(next, r.text).toBe(top);
       else expect(next, r.text).toBeGreaterThan(top);
     }
+  });
+});
+
+const TRACE_LIST = `
+class Node:
+    made = []
+
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+        Node.made.append(self)
+
+
+def state(head, names):
+    at = lambda n: None if n is None else Node.made.index(n)
+    return {
+        "values": [n.value for n in Node.made],
+        "next": [at(n.next) for n in Node.made],
+        "head": at(head),
+        "names": {k: at(v) for k, v in names.items()},
+    }
+
+
+def frames(op):
+    Node.made = []
+    d = Node(8)
+    c = Node(7, d)
+    b = Node(4, c)
+    a = Node(2, b)
+    Node.made = [a, b, c, d]
+    head = a
+    out = [state(head, {})]
+    if op == "Reverse":
+        prev, node = None, head
+        out.append(state(head, {"prev": prev, "node": node}))
+        while node is not None:
+            after = node.next
+            node.next = prev
+            prev = node
+            node = after
+            out.append(state(head, {"prev": prev, "node": node, "after": after}))
+        head = prev
+        out.append(state(head, {"prev": prev, "node": node}))
+        return out
+    v = int(op.split()[1])
+    new = Node(v)
+    out.append(state(head, {"new": new}))
+    if head is None or head.value >= v:
+        new.next = head
+        head = new
+        out.append(state(head, {"new": new}))
+        return out
+    node = head
+    out.append(state(head, {"new": new, "node": node}))
+    while node.next is not None and node.next.value < v:
+        node = node.next
+        out.append(state(head, {"new": new, "node": node}))
+    new.next = node.next
+    out.append(state(head, {"new": new, "node": node}))
+    node.next = new
+    out.append(state(head, {"new": new, "node": node}))
+    return out
+`;
+
+describe.runIf(hasPython)("the linked-list visual", () => {
+  it("moves every next and every name as Python does", () => {
+    const results = runPython(
+      LIST_OPERATIONS.map((op) => ({ code: TRACE_LIST, value: `frames(${JSON.stringify(op)})` })),
+    );
+    LIST_OPERATIONS.forEach((op, i) => {
+      const ours = listFrames(op).map(({ values, next, head, names }) => ({ values, next, head, names }));
+      expect(results[i].value, op).toEqual({ ok: true, json: ours });
+    });
+  });
+
+  it("prints the list it shows at the end", () => {
+    const results = runPython(LIST_OPERATIONS.map((op) => ({ code: listProgram(op).join("\n") + "\n" })));
+    LIST_OPERATIONS.forEach((op, i) => {
+      const frames = listFrames(op);
+      expect(results[i].printed, op).toBe(`[${fromHead(frames[frames.length - 1]).join(", ")}]\n`);
+    });
   });
 });

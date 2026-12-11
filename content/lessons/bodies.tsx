@@ -121,6 +121,7 @@ import CalcRules from "./calc-rules/body";
 import DsSorting from "./ds-sorting/body";
 import DsQuicksort from "./ds-quicksort/body";
 import DsRecurrences from "./ds-recurrences/body";
+import DsLinkedLists from "./ds-linked-lists/body";
 import CalcChainRule from "./calc-chain-rule/body";
 import CalcMvt from "./calc-mvt/body";
 import DsHeaps from "./ds-heaps/body";
@@ -263,6 +264,7 @@ export const BODIES: Record<string, ComponentType> = {
   "ds-sorting": DsSorting,
   "ds-quicksort": DsQuicksort,
   "ds-recurrences": DsRecurrences,
+  "ds-linked-lists": DsLinkedLists,
   "calc-chain-rule": CalcChainRule,
   "calc-mvt": CalcMvt,
   "ds-heaps": DsHeaps,

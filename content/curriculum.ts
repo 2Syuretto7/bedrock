@@ -263,6 +263,7 @@ SOFTWARE[1].lessons = [
   "ds-sorting",
   "ds-quicksort",
   "ds-recurrences",
+  "ds-linked-lists",
   "ds-heaps",
   "ds-graph-search",
 ];

@@ -1,6 +1,6 @@
 import "server-only";
 import { mistakes } from "@/content/algebra";
-import { number, output, program, quick, short, slow } from "@/content/make";
+import { counted, number, output, program, quick, short, slow } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
 import type { Rng } from "@/engine/review/random";
 import { heapPop, heapPush } from "@/lib/viz/algorithms";
@@ -12,9 +12,6 @@ const lines = (xs: string[]) => xs.join("\n") + "\n";
 const distinct = (rng: Rng, n: number, top: number) =>
   rng.shuffle(Array.from({ length: top }, (_, i) => i + 1)).slice(0, n);
 
-const LETTERS = "ABCDEFGHIJKLMNOPRSTUVWY".split("");
-const NAMES = ["Asha", "Ben", "Cara", "Dev", "Eli", "Farah", "Gita", "Hari", "Ira", "Jai"];
-
 /** A heap built by pushing the values one at a time, as the lesson does. */
 function pushed(values: readonly number[]): { heap: number[]; swaps: number } {
   const heap: number[] = [];
@@ -23,169 +20,7 @@ function pushed(values: readonly number[]): { heap: number[]; swaps: number } {
   return { heap, swaps };
 }
 
-/** A string of letters and stars, a star to take an item out, never more stars than letters before it. */
-function operations(rng: Rng): string {
-  for (;;) {
-    const letters = rng.shuffle(LETTERS).slice(0, rng.int(5, 7));
-    let text = "";
-    let held = 0;
-    let stars = 0;
-    for (const c of letters) {
-      text += c;
-      held++;
-      if (held > 1 && stars < 3 && rng.int(0, 2) > 0) {
-        text += "*";
-        held--;
-        stars++;
-      }
-    }
-    if (stars >= 2) return text;
-  }
-}
-
-/** What is left after a string of operations, as a stack or as a queue. */
-function leftAfter(text: string, queue: boolean): string {
-  const items: string[] = [];
-  for (const c of text) {
-    if (c !== "*") items.push(c);
-    else if (queue) items.shift();
-    else items.pop();
-  }
-  return items.join("");
-}
-
-/** A random string of balanced round brackets, `pairs` of them, and the most that are open at once. */
-function brackets(rng: Rng, pairs: number): { text: string; deepest: number } {
-  let text = "";
-  let open = 0;
-  let used = 0;
-  let deepest = 0;
-  while (text.length < 2 * pairs) {
-    const opening = used < pairs && (open === 0 || rng.int(0, 1) === 0);
-    if (opening) {
-      open++;
-      used++;
-      deepest = Math.max(deepest, open);
-      text += "(";
-    } else {
-      open--;
-      text += ")";
-    }
-  }
-  return { text, deepest };
-}
-
-/** The players left in turn as every kth one leaves the line. */
-function leaving(players: readonly string[], k: number): string[] {
-  const line = [...players];
-  const order: string[] = [];
-  while (line.length > 1) {
-    for (let j = 0; j < k - 1; j++) line.push(line.shift()!);
-    order.push(line.shift()!);
-  }
-  return [...order, line[0]];
-}
-
 const templates: Generator[] = [
-  // Stacks and queues.
-  quick({
-    id: "ds.stacks-queues.ops",
-    concept: "ds.stacks-queues",
-    slot: "sq-queue",
-    seconds: 50,
-    make(rng) {
-      const text = operations(rng);
-      const queue = rng.int(0, 1) === 0;
-      const right = leftAfter(text, queue);
-      const code = queue
-        ? [
-            "from collections import deque",
-            "",
-            "line = deque()",
-            `for c in "${text}":`,
-            '    if c == "*":',
-            "        line.popleft()",
-            "    else:",
-            "        line.append(c)",
-            'print("".join(line))',
-          ]
-        : [
-            "stack = []",
-            `for c in "${text}":`,
-            '    if c == "*":',
-            "        stack.pop()",
-            "    else:",
-            "        stack.append(c)",
-            'print("".join(stack))',
-          ];
-      const item = output(lines(code), right, {
-        explanation: queue
-          ? `Each star takes the letter at the front of the line, the oldest still waiting, which leaves ${right}.`
-          : `Each star takes the letter on top of the stack, the newest still there, which leaves ${right}.`,
-        hints: [
-          queue ? "popleft takes the item that has waited longest." : "pop takes the item pushed most recently.",
-          "Write what is held after each character.",
-        ],
-      });
-      const other = leftAfter(text, !queue);
-      return {
-        ...item,
-        wrong: mistakes(right, [other, text.replace(/\*/g, ""), [...right].reverse().join(""), right.slice(1)]),
-      };
-    },
-  }),
-  quick({
-    id: "ds.stacks-queues.depth",
-    concept: "ds.stacks-queues",
-    slot: "sq-stack",
-    seconds: 45,
-    make(rng) {
-      const { text, deepest } = brackets(rng, rng.int(4, 7));
-      const item = number(
-        `A program reads \`${text}\` from left to right, pushing at each \`(\` and popping at each \`)\`. What is the most items its stack holds at once?`,
-        deepest,
-        {
-          check: `max(${JSON.stringify(text)}[:i].count("(") - ${JSON.stringify(text)}[:i].count(")") for i in range(${text.length + 1}))`,
-          explanation: `The stack holds the brackets still open. Counting up at each ( and down at each ), the count peaks at ${deepest}, the deepest nesting in the text.`,
-          hints: ["Keep a count: up one at (, down one at ).", "What is the highest the count reaches?"],
-        },
-      );
-      const opens = text.length / 2;
-      return { ...item, wrong: mistakes(String(deepest), [opens, deepest + 1, deepest - 1, opens - 1].map(String)) };
-    },
-  }),
-  short({
-    id: "ds.stacks-queues.sim",
-    concept: "ds.stacks-queues",
-    slot: "sq-queue",
-    seconds: 100,
-    make(rng) {
-      const players = rng.shuffle(NAMES).slice(0, rng.int(5, 7));
-      const k = rng.int(2, 3);
-      const order = leaving(players, k);
-      const last = order[order.length - 1];
-      return output(
-        lines([
-          "from collections import deque",
-          "",
-          `players = deque([${players.map((p) => `"${p}"`).join(", ")}])`,
-          "while len(players) > 1:",
-          ...Array.from({ length: k - 1 }, () => "    players.append(players.popleft())"),
-          "    players.popleft()",
-          "print(players[0])",
-        ]),
-        last,
-        {
-          explanation: `Each round ${k === 2 ? "the front player goes" : "the front two players go"} to the back and the next one leaves. They leave in the order ${order.slice(0, -1).join(", ")}, and ${last} is left.`,
-          hints: [
-            "Write the line of players after each round.",
-            `Each round, ${k - 1} ${k === 2 ? "player moves" : "players move"} to the back before one leaves.`,
-          ],
-        },
-      );
-    },
-  }),
-
   // Heaps.
   quick({
     id: "ds.heaps.push",
@@ -352,6 +187,189 @@ const templates: Generator[] = [
         [
           "Compare every item but the root with its parent, at (i - 1) // 2.",
           "One item out of place is enough to make it not a heap.",
+        ],
+      );
+    },
+  }),
+  // Priority queues at work.
+  quick({
+    id: "ds.top-k.select",
+    concept: "ds.top-k",
+    slot: "topk-smallest",
+    seconds: 45,
+    make(rng) {
+      const values = Array.from({ length: rng.int(6, 8) }, () => rng.int(1, 30));
+      const k = rng.int(2, 4);
+      const largest = rng.int(0, 1) === 0;
+      const sorted = [...values].sort((a, b) => (largest ? b - a : a - b));
+      const right = listText(sorted.slice(0, k));
+      const item = output(
+        lines(["import heapq", "", `print(heapq.${largest ? "nlargest" : "nsmallest"}(${k}, ${listText(values)}))`]),
+        right,
+        {
+          explanation: `${largest ? "nlargest" : "nsmallest"} gives back the ${k} ${largest ? "largest" : "smallest"} values, ${largest ? "largest" : "smallest"} first, each copy of a repeated value counting: ${right}.`,
+          hints: [
+            `Sort the values in your head, ${largest ? "largest" : "smallest"} first.`,
+            "Repeated values each count.",
+          ],
+        },
+      );
+      const other = [...values].sort((a, b) => (largest ? a - b : b - a)).slice(0, k);
+      return {
+        ...item,
+        wrong: mistakes(right, [
+          listText(values.slice(0, k)),
+          listText(other),
+          listText([...new Set(sorted)].slice(1, k + 1)),
+          listText(sorted.slice(0, k).reverse()),
+          listText(sorted.slice(1, k + 1)),
+        ]),
+      };
+    },
+  }),
+  quick({
+    id: "ds.top-k.kept",
+    concept: "ds.top-k",
+    slot: "topk-smallest",
+    seconds: 60,
+    make(rng) {
+      const stream = distinct(rng, rng.int(7, 9), 40);
+      const k = rng.int(2, 4);
+      const root = rng.int(0, 1) === 0;
+      let replaced = 0;
+      for (let i = k; i < stream.length; i++)
+        if (stream[i] < [...stream.slice(0, i)].sort((a, b) => a - b)[k - 1]) replaced++;
+      const kth = [...stream].sort((a, b) => a - b)[k - 1];
+      const value = root ? kth : replaced;
+      const shown = `smallest(${k}, stream)`;
+      const item = number(
+        root
+          ? `The lesson's \`${shown}\` reads the stream ${stream.join(", ")}. When the stream ends, which value does the root of its heap stand for, negated back?`
+          : `The lesson's \`${shown}\` reads the stream ${stream.join(", ")}. How many times does \`heapreplace\` run?`,
+        value,
+        {
+          check: root
+            ? `sorted(${listText(stream)})[${k - 1}]`
+            : `sum(1 for i, x in enumerate(${listText(stream)}) if i >= ${k} and x < sorted(${listText(stream)}[:i])[${k - 1}])`,
+          explanation: root
+            ? `The heap keeps the ${k} smallest so far, the largest of them at its root. At the end it holds the ${k} smallest of the whole stream, so the root stands for the ${k === 2 ? "second" : k === 3 ? "third" : "fourth"} smallest, ${kth}.`
+            : `The first ${k} values are pushed. After that, a value replaces the root only when it is smaller than the largest of the ${k} smallest so far, which happens ${counted(replaced, "time")}.`,
+          hints: root
+            ? ["Which values are kept when the stream ends?", "The root is the largest of those kept."]
+            : [
+                "The first k values are pushed, not replaced.",
+                "Compare each later value with the largest of those kept so far.",
+              ],
+        },
+      );
+      const wrongs = root
+        ? [
+            [...stream].sort((a, b) => a - b)[0],
+            [...stream].sort((a, b) => a - b)[k],
+            Math.max(...stream),
+            stream[k - 1],
+          ]
+        : [replaced + 1, replaced - 1, stream.length - k, replaced + k];
+      return { ...item, wrong: mistakes(String(value), wrongs.filter((w) => w >= 0).map(String)) };
+    },
+  }),
+  short({
+    id: "ds.top-k.merge",
+    concept: "ds.top-k",
+    slot: "topk-merge",
+    seconds: 100,
+    make(rng) {
+      const pool = distinct(rng, 6, 30);
+      const cut = rng.shuffle([0, 1, 2]);
+      const lists: number[][] = [[], [], []];
+      pool.forEach((v, i) => lists[cut[i % 3]].push(v));
+      for (const xs of lists) xs.sort((a, b) => a - b);
+      const order = [...pool].sort((a, b) => a - b).map((v) => lists.findIndex((xs) => xs.includes(v)));
+      return output(
+        lines([
+          "import heapq",
+          "",
+          `lists = [${lists.map(listText).join(", ")}]`,
+          "heap = [(xs[0], i, 0) for i, xs in enumerate(lists)]",
+          "heapq.heapify(heap)",
+          "order = []",
+          "while heap:",
+          "    value, i, j = heapq.heappop(heap)",
+          "    order.append(i)",
+          "    if j + 1 < len(lists[i]):",
+          "        heapq.heappush(heap, (lists[i][j + 1], i, j + 1))",
+          "print(order)",
+        ]),
+        listText(order),
+        {
+          explanation: `The values come out in order, ${[...pool].sort((a, b) => a - b).join(", ")}, and order records which list each came from: ${listText(order)}.`,
+          hints: [
+            "The pops come out in order of value.",
+            "order records the list each value came from, not the value.",
+          ],
+        },
+      );
+    },
+  }),
+  slow({
+    id: "ds.top-k.write",
+    concept: "ds.top-k",
+    slot: "topk-merge",
+    make(rng) {
+      const lists = [distinct(rng, 3, 40), distinct(rng, 2, 40), distinct(rng, 3, 40)].map((xs) =>
+        xs.sort((a, b) => a - b),
+      );
+      const merged = lists.flat().sort((a, b) => a - b);
+      return program(
+        `Define \`merge_sorted(lists)\` that takes a list of sorted lists and returns one sorted list of all their items, with a heap that never holds more than one item from each list. Do not use \`sorted\`, \`list.sort\` or \`heapq.merge\`. Then print \`merge_sorted([${lists.map(listText).join(", ")}])\`.`,
+        {
+          fileName: "merge_lists.py",
+          starterCode: "import heapq\n\n\ndef merge_sorted(lists):\n    return []\n",
+          tests: `import builtins
+import heapq
+import random
+
+
+class NoSort(list):
+    def sort(self, *args, **kwargs):
+        raise AssertionError("used list.sort")
+
+
+def checked(lists):
+    real_sorted, real_merge = builtins.sorted, heapq.merge
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("used sorted or heapq.merge")
+
+    builtins.sorted, heapq.merge = refuse, refuse
+    try:
+        return list(merge_sorted([NoSort(xs) for xs in lists]))
+    finally:
+        builtins.sorted, heapq.merge = real_sorted, real_merge
+
+
+def test_small():
+    expect_equal(checked([[1, 4], [2, 3]]), [1, 2, 3, 4])
+    expect_equal(checked([[], [5], []]), [5])
+    expect_equal(checked([]), [])
+    expect_equal(checked([[2, 2], [2]]), [2, 2, 2])
+
+
+def test_random():
+    rng = random.Random(9)
+    for _ in range(25):
+        lists = [sorted(rng.randint(0, 50) for _ in range(rng.randint(0, 8))) for _ in range(rng.randint(1, 6))]
+        expect_equal(checked(lists), sorted(x for xs in lists for x in xs))
+
+
+def test_program():
+    expect_equal(output(), ${JSON.stringify(`${listText(merged)}\n`)})
+`,
+        },
+        `import heapq\n\n\ndef merge_sorted(lists):\n    waiting = [(xs[0], which, 0) for which, xs in enumerate(lists) if xs]\n    heapq.heapify(waiting)\n    result = []\n    while waiting:\n        value, which, at = heapq.heappop(waiting)\n        result.append(value)\n        if at + 1 < len(lists[which]):\n            heapq.heappush(waiting, (lists[which][at + 1], which, at + 1))\n    return result\n\n\nprint(merge_sorted([${lists.map(listText).join(", ")}]))\n`,
+        [
+          "Start the heap with the first item of each list that has one, with the list it came from.",
+          "After each pop, push the next item from the same list, if there is one.",
         ],
       );
     },

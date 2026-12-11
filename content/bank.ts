@@ -243,6 +243,8 @@ import { questions as dsQuicksortQuestions } from "./lessons/ds-quicksort/questi
 import { generators as dsQuicksortGenerators } from "./lessons/ds-quicksort/generators";
 import { questions as dsRecurrencesQuestions } from "./lessons/ds-recurrences/questions";
 import { generators as dsRecurrencesGenerators } from "./lessons/ds-recurrences/generators";
+import { questions as dsLinkedListsQuestions } from "./lessons/ds-linked-lists/questions";
+import { generators as dsLinkedListsGenerators } from "./lessons/ds-linked-lists/generators";
 import { questions as calcChainRuleQuestions } from "./lessons/calc-chain-rule/questions";
 import { generators as calcChainRuleGenerators } from "./lessons/calc-chain-rule/generators";
 import { questions as calcMvtQuestions } from "./lessons/calc-mvt/questions";
@@ -408,6 +410,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "ds-sorting": [...dsSortingQuestions, ...dsSortingGenerators],
   "ds-quicksort": [...dsQuicksortQuestions, ...dsQuicksortGenerators],
   "ds-recurrences": [...dsRecurrencesQuestions, ...dsRecurrencesGenerators],
+  "ds-linked-lists": [...dsLinkedListsQuestions, ...dsLinkedListsGenerators],
   "calc-chain-rule": [...calcChainRuleQuestions, ...calcChainRuleGenerators],
   "calc-mvt": [...calcMvtQuestions, ...calcMvtGenerators],
   "ds-heaps": [...dsHeapsQuestions, ...dsHeapsGenerators],

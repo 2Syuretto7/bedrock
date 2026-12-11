@@ -85,6 +85,7 @@ export const LikeTerms = dynamic(() => import("./like-terms").then((m) => m.Like
 export const LineExplorer = dynamic(() => import("./line-explorer").then((m) => m.LineExplorer));
 export const LineParser = dynamic(() => import("./line-parser").then((m) => m.LineParser));
 export const LineStop = dynamic(() => import("./line-stop").then((m) => m.LineStop));
+export const LinkedListSteps = dynamic(() => import("./linked-list-steps").then((m) => m.LinkedListSteps));
 export const ListSlicer = dynamic(() => import("./list-slicer").then((m) => m.ListSlicer));
 export const LogAxes = dynamic(() => import("./log-axes").then((m) => m.LogAxes));
 export const LogMirror = dynamic(() => import("./log-mirror").then((m) => m.LogMirror));

@@ -398,11 +398,12 @@ const templates: Generator[] = [
       const x = rng.int(2, 99);
       const n = rng.int(10 ** 6, 10 ** 9);
       const m = rng.pick([97, 1009, 10007, 65537, 1000003]);
-      let answer = 1n;
-      let base = BigInt(x) % BigInt(m);
-      for (let e = BigInt(n); e > 0n; e >>= 1n) {
-        if (e & 1n) answer = (answer * base) % BigInt(m);
-        base = (base * base) % BigInt(m);
+      // m is at most about a million, so every product stays well below 2^53.
+      let answer = 1;
+      let base = x % m;
+      for (let e = n; e > 0; e = Math.floor(e / 2)) {
+        if (e % 2 === 1) answer = (answer * base) % m;
+        base = (base * base) % m;
       }
       return program(
         `Define \`power_mod(x, n, m)\` that returns $x^n$ mod $m$ for whole numbers $x \\ge 0$, $n \\ge 0$ and $m \\ge 1$, by squaring, without \`pow\`: it must cope with exponents of a hundred digits. Keep every number below $m^2$ by taking the remainder after each multiplication. Then print \`power_mod(${x}, ${n}, ${m})\`.`,
