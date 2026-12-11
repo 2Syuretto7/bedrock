@@ -239,6 +239,8 @@ import { questions as sysBytesQuestions } from "./lessons/sys-bytes/questions";
 import { generators as sysBytesGenerators } from "./lessons/sys-bytes/generators";
 import { questions as sysCQuestions } from "./lessons/sys-c/questions";
 import { generators as sysCGenerators } from "./lessons/sys-c/generators";
+import { questions as sysMemoryQuestions } from "./lessons/sys-memory/questions";
+import { generators as sysMemoryGenerators } from "./lessons/sys-memory/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -358,6 +360,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "sys-bits": [...sysBitsQuestions, ...sysBitsGenerators],
   "sys-bytes": [...sysBytesQuestions, ...sysBytesGenerators],
   "sys-c": [...sysCQuestions, ...sysCGenerators],
+  "sys-memory": [...sysMemoryQuestions, ...sysMemoryGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

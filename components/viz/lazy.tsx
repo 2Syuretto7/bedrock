@@ -119,6 +119,7 @@ export const SortByKey = dynamic(() => import("./sort-by-key").then((m) => m.Sor
 export const SortSteps = dynamic(() => import("./sort-steps").then((m) => m.SortSteps));
 export const SpecialMethods = dynamic(() => import("./special-methods").then((m) => m.SpecialMethods));
 export const SquaresOnSides = dynamic(() => import("./squares-on-sides").then((m) => m.SquaresOnSides));
+export const StackHeap = dynamic(() => import("./stack-heap").then((m) => m.StackHeap));
 export const StepGrowth = dynamic(() => import("./step-growth").then((m) => m.StepGrowth));
 export const StringSlicer = dynamic(() => import("./string-slicer").then((m) => m.StringSlicer));
 export const TermPlot = dynamic(() => import("./term-plot").then((m) => m.TermPlot));
