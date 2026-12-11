@@ -90,7 +90,11 @@ export function RelationGrid() {
                 </th>
                 {ELEMENTS.map((b) => (
                   <td key={b} className="py-0.5 pr-1">
-                    <Toggle on={has(a, b)} onClick={() => flip(a, b)} label={`Pair (${a}, ${b})`}>
+                    <Toggle
+                      on={has(a, b)}
+                      onClick={() => flip(a, b)}
+                      label={`Pair (${a}, ${b}): ${has(a, b) ? "in" : "not in"}`}
+                    >
                       {has(a, b) ? "in" : "–"}
                     </Toggle>
                   </td>
