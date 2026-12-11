@@ -357,6 +357,8 @@ import { questions as laDeterminantsQuestions } from "./lessons/la-determinants/
 import { generators as laDeterminantsGenerators } from "./lessons/la-determinants/generators";
 import { questions as cppBasicsQuestions } from "./lessons/cpp-basics/questions";
 import { generators as cppBasicsGenerators } from "./lessons/cpp-basics/generators";
+import { questions as cppRaiiQuestions } from "./lessons/cpp-raii/questions";
+import { generators as cppRaiiGenerators } from "./lessons/cpp-raii/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -535,6 +537,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "la-transpose": [...laTransposeQuestions, ...laTransposeGenerators],
   "la-determinants": [...laDeterminantsQuestions, ...laDeterminantsGenerators],
   "cpp-basics": [...cppBasicsQuestions, ...cppBasicsGenerators],
+  "cpp-raii": [...cppRaiiQuestions, ...cppRaiiGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

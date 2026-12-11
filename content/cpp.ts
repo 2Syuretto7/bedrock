@@ -32,3 +32,12 @@ export function lineOf(code: string, text: string): number {
   if (at < 0) throw new Error(`No line holds ${text} in:\n${code}`);
   return at + 1;
 }
+
+/** A class whose objects print when they are made and dropped, for programs on lifetimes. */
+export const NOISY = [
+  "struct Noisy {",
+  "    const char* name;",
+  '    explicit Noisy(const char* n) : name(n) { std::printf("make %s\\n", name); }',
+  '    ~Noisy() { std::printf("drop %s\\n", name); }',
+  "};",
+];

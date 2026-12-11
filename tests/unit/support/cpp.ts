@@ -90,9 +90,10 @@ const LINE_OF_RUN = `{ grep -oE '^prog\\.cpp:[0-9]+:[0-9]+: runtime error' run.t
  * The error a sanitiser reports, named as its report names it: for
  * UndefinedBehaviorSanitizer, its words up to the first colon, without the
  * type they end with ("signed integer overflow", "load of null pointer");
- * for AddressSanitizer, the name it gives ("heap-use-after-free").
+ * for AddressSanitizer, the name it gives ("heap-use-after-free"), and
+ * for LeakSanitizer, which runs as the program ends, "detected memory leaks".
  */
-const ERROR_OF_RUN = `{ sed -nE 's/^.*runtime error: ([^:]*).*$/\\1/p' run.txt | sed -E 's/ (of|for) (type|[0-9]+-bit type) .*$//'; sed -nE 's/^.*ERROR: AddressSanitizer: (attempting double-free|[a-z-]+).*$/\\1/p' run.txt; } | head -1`;
+const ERROR_OF_RUN = `{ sed -nE 's/^.*runtime error: ([^:]*).*$/\\1/p' run.txt | sed -E 's/ (of|for) (type|[0-9]+-bit type) .*$//'; sed -nE 's/^.*ERROR: (Address|Leak)Sanitizer: (attempting double-free|detected memory leaks|[a-z-]+).*$/\\2/p' run.txt; } | head -1`;
 
 /**
  * A shell session, for runShell or runShells, that writes the program to
@@ -106,12 +107,13 @@ export function cppSession(code: string, run?: ReviewRun): string {
   const write = ["cat > prog.cpp <<'BEDROCK_CPP_END'", code.replace(/\n+$/, ""), "BEDROCK_CPP_END"];
   // A compile error is read from a build without the precompiled header, exactly as g++ reports it.
   const build = (pch: boolean) => `g++ ${CPP_FLAGS} ${pch ? precompiled() : ""} -o prog prog.cpp 2> build.txt`;
-  const start = "ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=0 ./prog > out.txt 2> run.txt";
+  const start = (leaks = 0) =>
+    `ASAN_OPTIONS=detect_leaks=${leaks} UBSAN_OPTIONS=print_stacktrace=0 ./prog > out.txt 2> run.txt`;
   if (run === "line")
     return [
       ...write,
       `if ${build(false)}; then`,
-      `  ${start}`,
+      `  ${start()}`,
       `  ${LINE_OF_RUN}`,
       "else",
       `  ${LINE_OF_BUILD}`,
@@ -121,7 +123,7 @@ export function cppSession(code: string, run?: ReviewRun): string {
     return [
       ...write,
       `if ${build(true)}; then`,
-      `  ${start}`,
+      `  ${start(1)}`,
       `  ${ERROR_OF_RUN}`,
       "else",
       "  cat build.txt >&2",
@@ -130,7 +132,7 @@ export function cppSession(code: string, run?: ReviewRun): string {
   return [
     ...write,
     `if ${build(true)}; then`,
-    `  ${start}; status=$?`,
+    `  ${start()}; status=$?`,
     "  cat out.txt; cat run.txt >&2; exit $status",
     "else",
     "  cat build.txt >&2; exit 1",
