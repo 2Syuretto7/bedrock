@@ -201,9 +201,20 @@ const MATHEMATICS: Module[] = modules(
   { 1: "parallel", 2: "spiral", 5: "spiral" },
 );
 MATHEMATICS[0].status = "published";
-MATHEMATICS[0].lessons = ["dm-sets", "dm-functions", "dm-induction", "dm-congruences", "dm-graphs"];
+MATHEMATICS[0].lessons = [
+  "dm-sets",
+  "dm-functions",
+  "dm-relations",
+  "dm-cardinality",
+  "dm-induction",
+  "dm-recurrences",
+  "dm-bezout",
+  "dm-congruences",
+  "dm-graphs",
+  "dm-trees",
+];
 MATHEMATICS[0].summary =
-  "Sets and their operations, functions between sets and relations on one, proof by induction and strong induction, Bézout's identity and congruences, and graphs and trees.";
+  "Sets, functions and relations; the sizes of infinite sets and Cantor's diagonal argument; induction, recursive definitions and recurrences; Bézout's identity, unique factorisation, congruences, inverses and Fermat's little theorem; and graphs, Euler's theorem, trees and binary trees.";
 MATHEMATICS[1].status = "published";
 MATHEMATICS[1].lessons = [
   "calc-limits",

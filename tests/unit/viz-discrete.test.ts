@@ -1,7 +1,26 @@
 import { describe, expect, it } from "vitest";
 import {
   ALL_EDGES,
+  capacity,
+  cantorPair,
+  cantorUnpair,
+  closedForm,
+  closedFormAt,
+  DIAGONAL_ROWS,
+  type Edge,
+  edgeName,
+  eulerReport,
+  flipDiagonal,
   graphReport,
+  pairName,
+  powersMod,
+  presetPairs,
+  RECURRENCES,
+  recurrenceTerms,
+  relationReport,
+  rootedReport,
+  timesRow,
+  TREES,
   extendedEuclid,
   inverseMod,
   EUCLID_TOP,
@@ -219,5 +238,207 @@ def report(mask):
       expect(report.components, String(mask)).toEqual(parts);
       expect(report.cycle, String(mask)).toBe(cycle);
     });
+  });
+});
+
+describe.skipIf(!hasPython && !process.env.CI)("the newer Discrete maths visuals against Python", () => {
+  it("finds the properties, classes and covers of every relation on three elements as Python does", () => {
+    const pairs = [1, 2, 3].flatMap((a) => [1, 2, 3].map((b) => [a, b] as const));
+    const [result] = runPython([
+      {
+        code: `PAIRS = [${pairs.map(([a, b]) => `(${a}, ${b})`).join(", ")}]
+E = [1, 2, 3]
+
+def report(mask):
+    R = {p for i, p in enumerate(PAIRS) if mask >> i & 1}
+    reflexive = all((a, a) in R for a in E)
+    symmetric = all((b, a) in R for a, b in R)
+    antisymmetric = all(a == b or (b, a) not in R for a, b in R)
+    transitive = all((a, c) in R for a, b in R for b2, c in R if b == b2)
+    classes = sorted({tuple(sorted(b for b in E if (a, b) in R)) for a in E}) if reflexive and symmetric and transitive else None
+    covers = sorted((a, b) for a, b in R if a != b and not any(c not in (a, b) and (a, c) in R and (c, b) in R for c in E)) if reflexive and antisymmetric and transitive else None
+    return [reflexive, symmetric, antisymmetric, transitive, classes, covers]
+`,
+        value: "[report(mask) for mask in range(2 ** 9)]",
+      },
+    ]);
+    expect(result.value?.ok).toBe(true);
+    const expected = (
+      result.value as { ok: true; json: [boolean, boolean, boolean, boolean, number[][] | null, number[][] | null][] }
+    ).json;
+    expected.forEach(([reflexive, symmetric, antisymmetric, transitive, classes, covers], mask) => {
+      const report = relationReport(
+        pairs.filter((_, i) => (mask >> i) & 1),
+        3,
+      );
+      expect(report.notReflexive === null, `${mask} reflexive`).toBe(reflexive);
+      expect(report.notSymmetric === null, `${mask} symmetric`).toBe(symmetric);
+      expect(report.notAntisymmetric === null, `${mask} antisymmetric`).toBe(antisymmetric);
+      expect(report.notTransitive === null, `${mask} transitive`).toBe(transitive);
+      expect(report.classes, `${mask} classes`).toEqual(classes);
+      expect(report.covers?.map((p) => [...p]) ?? null, `${mask} covers`).toEqual(covers);
+    });
+    // The presets say what their names say.
+    expect(relationReport(presetPairs("Same parity")).classes).toEqual([
+      [1, 3],
+      [2, 4],
+    ]);
+    expect(relationReport(presetPairs("Divides")).covers?.map(pairName)).toEqual(["(1, 2)", "(1, 3)", "(2, 4)"]);
+  });
+
+  it("lists the pairs by diagonals as Python's listing does, and flips a diagonal no row keeps", () => {
+    const [result] = runPython([{ code: "", value: "[[s - j, j] for s in range(40) for j in range(s + 1)]" }]);
+    expect(result.value?.ok).toBe(true);
+    const listing = (result.value as { ok: true; json: [number, number][] }).json;
+    listing.forEach(([i, j], k) => {
+      expect(cantorPair(i, j), `(${i}, ${j})`).toBe(k);
+      expect(cantorUnpair(k), String(k)).toEqual([i, j]);
+    });
+    const rows = Array.from({ length: DIAGONAL_ROWS }, (_, i) =>
+      Array.from({ length: DIAGONAL_ROWS }, (_, j) => (i * 7 + j * 3) % 2),
+    );
+    const d = flipDiagonal(rows);
+    rows.forEach((row, i) => expect(d[i], `row ${i}`).not.toBe(row[i]));
+  });
+
+  it("runs every recurrence as Python does, and its closed form gives the same terms", () => {
+    const starts = [-3, -1, 0, 1, 2, 5];
+    const cases = RECURRENCES.flatMap(({ r, s }) => starts.flatMap((a0) => starts.map((a1) => ({ r, s, a0, a1 }))));
+    const [result] = runPython([
+      {
+        code: `def terms(r, s, a0, a1):
+    t = [a0, a1]
+    while len(t) < 10:
+        t.append(r * t[-1] + s * t[-2])
+    return t
+`,
+        value: `[terms(r, s, a0, a1) for r, s, a0, a1 in [${cases.map((c) => `(${c.r}, ${c.s}, ${c.a0}, ${c.a1})`).join(", ")}]]`,
+      },
+    ]);
+    expect(result.value?.ok).toBe(true);
+    const expected = (result.value as { ok: true; json: number[][] }).json;
+    cases.forEach(({ r, s, a0, a1 }, i) => {
+      const terms = recurrenceTerms(r, s, a0, a1);
+      expect(terms, `${r}, ${s} from ${a0}, ${a1}`).toEqual(expected[i]);
+      const form = closedForm(r, s, a0, a1);
+      if (r * r + 4 * s < 0) expect(form.kind).toBe("complex");
+      else terms.forEach((t, n) => expect(closedFormAt(form, n)!, `${r}, ${s}, n = ${n}`).toBeCloseTo(t, 6));
+    });
+  });
+
+  it("finds every row of the multiplication table and every run of powers modulo n as Python does", () => {
+    const cases = Array.from({ length: 19 }, (_, i) => i + 2).flatMap((n) =>
+      Array.from({ length: n }, (_, a) => [a, n]),
+    );
+    const [result] = runPython([
+      {
+        code: "",
+        value: `[[[a * x % n for x in range(n)], [pow(a, k, n) for k in range(1, 21)]] for a, n in [${cases.map(([a, n]) => `(${a}, ${n})`).join(", ")}]]`,
+      },
+    ]);
+    expect(result.value?.ok).toBe(true);
+    const expected = (result.value as { ok: true; json: [number[], number[]][] }).json;
+    cases.forEach(([a, n], i) => {
+      expect(timesRow(a, n), `${a} mod ${n}`).toEqual(expected[i][0]);
+      expect(powersMod(a, n, 20), `powers of ${a} mod ${n}`).toEqual(expected[i][1]);
+    });
+  });
+
+  it("says whether one stroke draws a graph exactly when a search for one finds it, for every graph with up to seven edges", () => {
+    const edges = ALL_EDGES.map(([u, v]) => `(${u}, ${v})`).join(", ");
+    const masks = Array.from({ length: 2 ** 15 }, (_, m) => m).filter((m) => m.toString(2).split("1").length - 1 <= 7);
+    const [result] = runPython([
+      {
+        code: `from functools import lru_cache
+EDGES = [${edges}]
+
+def kind(mask):
+    chosen = [e for i, e in enumerate(EDGES) if mask >> i & 1]
+    if not chosen:
+        return "none"
+    full = (1 << len(chosen)) - 1
+
+    @lru_cache(maxsize=None)
+    def ends(v, used):
+        # The vertices a walk on unused edges from v can finish at, having used every edge.
+        if used == full:
+            return frozenset([v])
+        out = set()
+        for i, (a, b) in enumerate(chosen):
+            if not used >> i & 1 and v in (a, b):
+                out |= ends(b if v == a else a, used | 1 << i)
+        return frozenset(out)
+
+    found = [(v, w) for v in range(6) for w in ends(v, 0)]
+    if not found:
+        return "none"
+    return "circuit" if all(v == w for v, w in found) else "path"
+`,
+        value: `[kind(mask) for mask in [${masks.join(", ")}]]`,
+      },
+    ]);
+    expect(result.value?.ok).toBe(true);
+    const expected = (result.value as { ok: true; json: string[] }).json;
+    masks.forEach((mask, i) => {
+      const chosen = ALL_EDGES.filter((_, k) => (mask >> k) & 1);
+      expect(eulerReport(chosen).kind, chosen.map(edgeName).join(" ")).toBe(expected[i]);
+    });
+    expect(eulerReport([]).kind).toBe("none");
+  });
+
+  it("hangs every tree on six vertices from every root as Python's search does", () => {
+    const [result] = runPython([
+      {
+        code: `from itertools import product
+
+def decode(code):
+    # A Prüfer code to its tree: join the smallest leaf to the code's first number, and repeat.
+    degree = [1] * 6
+    for x in code:
+        degree[x] += 1
+    edges = []
+    for x in code:
+        leaf = min(v for v in range(6) if degree[v] == 1)
+        edges.append(sorted((leaf, x)))
+        degree[leaf] -= 1
+        degree[x] -= 1
+    u, w = [v for v in range(6) if degree[v] == 1]
+    edges.append([u, w])
+    return sorted(edges)
+
+def hang(edges, root):
+    neighbours = {v: sorted(b if a == v else a for a, b in edges if v in (a, b)) for v in range(6)}
+    parent, depth, queue = {root: None}, {root: 0}, [root]
+    while queue:
+        v = queue.pop(0)
+        for w in neighbours[v]:
+            if w not in depth:
+                depth[w], parent[w] = depth[v] + 1, v
+                queue.append(w)
+    height = max(depth.values())
+    levels = [[v for v in range(6) if depth[v] == d] for d in range(height + 1)]
+    leaves = [v for v in range(6) if v not in parent.values()]
+    return [[parent[v] for v in range(6)], levels, height, leaves]
+
+TREES = [decode(code) for code in product(range(6), repeat=4)]
+`,
+        value: "[[edges, [hang(edges, root) for root in range(6)]] for edges in TREES]",
+      },
+    ]);
+    expect(result.value?.ok).toBe(true);
+    const expected = (
+      result.value as { ok: true; json: [[number, number][], [(number | null)[], number[][], number, number[]][]][] }
+    ).json;
+    expect(expected).toHaveLength(1296);
+    for (const [edges, hung] of expected) {
+      hung.forEach(([parent, levels, height, leaves], root) => {
+        const report = rootedReport(edges as unknown as Edge[], root);
+        expect(report, `${edges.join(" ")} from ${root}`).toEqual({ parent, levels, height, leaves });
+      });
+    }
+    // Nothing that is not a tree hangs, and every preset is a tree.
+    expect(rootedReport(ALL_EDGES.slice(0, 3), 0)).toBeNull();
+    for (const tree of TREES) expect(rootedReport(tree.edges, 0), tree.name).not.toBeNull();
+    expect([capacity(2, 5), capacity(3, 4), capacity(1, 3)]).toEqual([63, 121, 4]);
   });
 });

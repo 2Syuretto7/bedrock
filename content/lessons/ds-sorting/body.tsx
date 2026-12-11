@@ -172,7 +172,9 @@ def merge_sort(xs):
       <Principle name="No comparison sort beats n log n in the worst case">
         <p>
           A sort that learns about its items only by comparing two of them must tell apart all <Tex>{"n!"}</Tex> orders
-          they could arrive in, since each needs different moves to put right. Each comparison has two answers, so{" "}
+          they could arrive in, since each needs different moves to put right. Its comparisons make a binary decision
+          tree: each comparison a node with two children, one for each answer, and each order a leaf at the end of its
+          own path down. A binary tree of height <Tex>{"k"}</Tex> has at most <Tex>{"2^k"}</Tex> leaves, so{" "}
           <Tex>{"k"}</Tex> comparisons can tell apart at most <Tex>{"2^k"}</Tex> orders, and it needs{" "}
           <Tex>{"2^k \\ge n!"}</Tex>, that is <Tex>{"k \\ge \\log_2 n!"}</Tex>. Since <Tex>{"n! \\ge (n/2)^{n/2}"}</Tex>
           , that is at least <Tex>{"\\frac{n}{2} \\log_2 \\frac{n}{2}"}</Tex>: up to a constant factor, merge sort is as

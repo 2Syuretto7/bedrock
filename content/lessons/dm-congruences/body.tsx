@@ -14,111 +14,18 @@ import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code } from "@/components/lesson/code-block";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
-import { EuclidTable } from "@/components/viz/lazy";
+import { PowersMod } from "@/components/viz/lazy";
 
-/** Discrete maths and proof, lesson 4: Bézout's identity, and congruences. */
+/** Discrete maths and proof, lesson 8: congruences, inverses and Fermat's little theorem. */
 export default function Body() {
   return (
     <>
       <p>
-        Euclid&rsquo;s algorithm finds the greatest common divisor of two numbers by taking remainders. Kept track of as
-        it runs, it does more: it writes that divisor as a sum of multiples of the two numbers. That one fact decides
-        which numbers can be divided by when arithmetic is done with remainders, and congruences, the exact form of that
-        arithmetic, are the language of hashing, checksums and the cryptography that secures every website.
+        Arithmetic with remainders is the arithmetic of a clock, of the last digits of a number, and of a
+        computer&rsquo;s fixed-width integers. Congruences make it exact. They show when a calculation may be reduced at
+        every step, which numbers may be divided by, and why a power with hundreds of digits in its exponent can be
+        found in a moment: the working parts of hashing, checksums and the cryptography that secures every website.
       </p>
-
-      <h2 className="text-h4">Bézout&rsquo;s identity</h2>
-      <Definition term="Linear combination">
-        <p>
-          A linear combination of integers <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex> is a number <Tex>{"ax + by"}</Tex> with{" "}
-          <Tex>{"x"}</Tex> and <Tex>{"y"}</Tex> integers, negative ones included. The combinations of 4 and 6 are{" "}
-          <Tex>{"\\dots, -4, -2, 0, 2, 4, \\dots"}</Tex>: every even number, as{" "}
-          <Tex>{"2 = 4 \\cdot (-1) + 6 \\cdot 1"}</Tex>, and no odd one.
-        </p>
-      </Definition>
-      <Theorem name="Bézout's identity">
-        <p>
-          For integers <Tex>{"a"}</Tex> and <Tex>{"b \\ge 0"}</Tex>, not both 0, there are integers <Tex>{"x"}</Tex> and{" "}
-          <Tex>{"y"}</Tex> with <Tex>{"\\gcd(a, b) = ax + by"}</Tex>. Moreover <Tex>{"\\gcd(a, b)"}</Tex> is the
-          smallest positive linear combination of <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex>, and every combination is a
-          multiple of it.
-        </p>
-      </Theorem>
-      <Proof>
-        <p>
-          By strong induction on <Tex>{"b"}</Tex>. If <Tex>{"b = 0"}</Tex>, then{" "}
-          <Tex>{"\\gcd(a, 0) = |a| = a \\cdot (\\pm 1) + 0 \\cdot 0"}</Tex>. If <Tex>{"b > 0"}</Tex>, divide:{" "}
-          <Tex>{"a = qb + r"}</Tex> with <Tex>{"0 \\le r < b"}</Tex>. Euclid&rsquo;s algorithm rests on{" "}
-          <Tex>{"\\gcd(a, b) = \\gcd(b, r)"}</Tex>, and as <Tex>{"r < b"}</Tex> the hypothesis gives{" "}
-          <Tex>{"\\gcd(b, r) = bx' + ry'"}</Tex>. Put <Tex>{"r = a - qb"}</Tex> in:{" "}
-          <Tex>{"\\gcd(a, b) = bx' + (a - qb)y' = ay' + b(x' - qy')"}</Tex>, a combination of <Tex>{"a"}</Tex> and{" "}
-          <Tex>{"b"}</Tex>. For the rest: <Tex>{"d = \\gcd(a, b)"}</Tex> divides <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex>,
-          so it divides every <Tex>{"ax + by"}</Tex>. A positive multiple of <Tex>{"d"}</Tex> is at least{" "}
-          <Tex>{"d"}</Tex>, and <Tex>{"d"}</Tex> is itself a combination, so it is the smallest positive one.
-        </p>
-      </Proof>
-      <Example name="The extended algorithm">
-        <p>
-          For 240 and 46, run Euclid and keep each remainder written in terms of 240 and 46:{" "}
-          <Tex>{"240 = 5 \\cdot 46 + 10"}</Tex>, <Tex>{"46 = 4 \\cdot 10 + 6"}</Tex>, <Tex>{"10 = 1 \\cdot 6 + 4"}</Tex>
-          , <Tex>{"6 = 1 \\cdot 4 + 2"}</Tex>, <Tex>{"4 = 2 \\cdot 2 + 0"}</Tex>. So the greatest common divisor is 2.
-          Working back up, <Tex>{"2 = 6 - 4 = 6 - (10 - 6) = 2 \\cdot 6 - 10"}</Tex>, then{" "}
-          <Tex>{"= 2(46 - 4 \\cdot 10) - 10 = 2 \\cdot 46 - 9 \\cdot 10"}</Tex>, then{" "}
-          <Tex>{"= 2 \\cdot 46 - 9(240 - 5 \\cdot 46) = 47 \\cdot 46 - 9 \\cdot 240"}</Tex>. Check:{" "}
-          <Tex>{"2162 - 2160 = 2"}</Tex>.
-        </p>
-      </Example>
-      <Interactive name="Euclid's algorithm, extended">
-        <p className="text-body text-ink-secondary">
-          The same work as a table, kept as it goes rather than worked back. Each row is the row two above less{" "}
-          <Tex>{"q"}</Tex> times the row above, so every row stays a combination of <Tex>{"a"}</Tex> and{" "}
-          <Tex>{"b"}</Tex>. Choose <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex>, and read Bézout&rsquo;s identity off the last
-          row before 0.
-        </p>
-        <EuclidTable />
-      </Interactive>
-      <Principle name="Coprime">
-        <p>
-          <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex> are coprime, <Tex>{"\\gcd(a, b) = 1"}</Tex>, exactly when{" "}
-          <Tex>{"ax + by = 1"}</Tex> for some integers <Tex>{"x"}</Tex> and <Tex>{"y"}</Tex>. One way is Bézout. For the
-          other, a common divisor of <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex> divides <Tex>{"ax + by"}</Tex>, which is 1.
-        </p>
-      </Principle>
-      <Slot id="bz-combos" />
-      <Theorem name="Euclid's lemma">
-        <p>
-          If <Tex>{"n"}</Tex> divides <Tex>{"ab"}</Tex> and <Tex>{"\\gcd(n, a) = 1"}</Tex>, then <Tex>{"n"}</Tex>{" "}
-          divides <Tex>{"b"}</Tex>. In particular, a prime that divides a product divides one of its factors.
-        </p>
-      </Theorem>
-      <Proof>
-        <p>
-          As <Tex>{"\\gcd(n, a) = 1"}</Tex>, there are <Tex>{"x"}</Tex> and <Tex>{"y"}</Tex> with{" "}
-          <Tex>{"nx + ay = 1"}</Tex>. Multiply by <Tex>{"b"}</Tex>: <Tex>{"b = nbx + (ab)y"}</Tex>. <Tex>{"n"}</Tex>{" "}
-          divides <Tex>{"nbx"}</Tex>, and divides <Tex>{"ab"}</Tex> by assumption, so it divides their sum,{" "}
-          <Tex>{"b"}</Tex>. For a prime <Tex>{"p"}</Tex> that does not divide <Tex>{"a"}</Tex>,{" "}
-          <Tex>{"\\gcd(p, a) = 1"}</Tex>, as the only positive divisors of <Tex>{"p"}</Tex> are 1 and <Tex>{"p"}</Tex>.
-        </p>
-      </Proof>
-      <Gap>
-        <p>
-          The coefficients are never unique. From one pair, <Tex>{"x + k\\frac{b}{d}"}</Tex> and{" "}
-          <Tex>{"y - k\\frac{a}{d}"}</Tex> work for every integer <Tex>{"k"}</Tex>, with <Tex>{"d = \\gcd(a, b)"}</Tex>:{" "}
-          <Tex>{"2 = 47 \\cdot 46 - 9 \\cdot 240 = (-73) \\cdot 46 + 14 \\cdot 240"}</Tex>. And the negative ones
-          matter: with only <Tex>{"x, y \\ge 0"}</Tex>, as with stamps, 2 and 5 make every amount from 4 on but not 3,
-          though <Tex>{"3 = 2 \\cdot (-1) + 5 \\cdot 1"}</Tex>.
-        </p>
-      </Gap>
-      <Slot id="bz-lemma" />
-      <Check>
-        <p>Which of 1, 4 and 6 are linear combinations of 12 and 18?</p>
-        <Answer>
-          <p>
-            Only 6. <Tex>{"\\gcd(12, 18) = 6"}</Tex>, and <Tex>{"6 = 18 - 12"}</Tex>. Every combination of 12 and 18 is
-            a multiple of 6, so neither 1 nor 4 is one.
-          </p>
-        </Answer>
-      </Check>
 
       <h2 className="text-h4">Congruences</h2>
       <Definition term="Congruence">
@@ -159,6 +66,14 @@ export default function Body() {
           numbers hundreds of digits long.
         </p>
       </Example>
+      <Principle name="Tests for 9 and 11">
+        <p>
+          <Tex>{"10 \\equiv 1 \\pmod{9}"}</Tex>, so every power of 10 is congruent to 1, and a number is congruent to
+          the sum of its digits modulo 9: 4572 leaves the same remainder as <Tex>{"4 + 5 + 7 + 2 = 18"}</Tex>, which is
+          0. And <Tex>{"10 \\equiv -1 \\pmod{11}"}</Tex>, so a number is congruent modulo 11 to the sum of its digits
+          taken with alternating signs, starting with a plus on the units digit.
+        </p>
+      </Principle>
       <Gap>
         <p>
           Division does not carry over. <Tex>{"2 \\cdot 3 \\equiv 2 \\cdot 8 \\pmod{10}"}</Tex>, as 6 and 16 leave the
@@ -168,6 +83,7 @@ export default function Body() {
         </p>
       </Gap>
       <Slot id="cg-arith" />
+      <h2 className="text-h4">Inverses and solving ax ≡ b</h2>
       <Definition term="Inverse modulo n">
         <p>
           An inverse of <Tex>{"a"}</Tex> modulo <Tex>{"n"}</Tex> is an <Tex>{"x"}</Tex> with{" "}
@@ -184,7 +100,7 @@ export default function Body() {
       <Proof>
         <p>
           <Tex>{"ax \\equiv 1 \\pmod{n}"}</Tex> means <Tex>{"ax - 1 = -ny"}</Tex> for some integer <Tex>{"y"}</Tex>,
-          that is <Tex>{"ax + ny = 1"}</Tex>, and by the principle above such <Tex>{"x"}</Tex> and <Tex>{"y"}</Tex>{" "}
+          that is <Tex>{"ax + ny = 1"}</Tex>, and by Bézout&rsquo;s identity such <Tex>{"x"}</Tex> and <Tex>{"y"}</Tex>{" "}
           exist exactly when <Tex>{"a"}</Tex> and <Tex>{"n"}</Tex> are coprime. If <Tex>{"x"}</Tex> and{" "}
           <Tex>{"x'"}</Tex> are both inverses, then <Tex>{"x \\equiv x(ax') = (xa)x' \\equiv x' \\pmod{n}"}</Tex>.
         </p>
@@ -219,6 +135,76 @@ export default function Body() {
           <p>
             None. <Tex>{"\\gcd(6, 9) = 3"}</Tex>, and 3 does not divide 4: <Tex>{"6x - 4"}</Tex> is never a multiple of
             9, as <Tex>{"6x"}</Tex> is a multiple of 3 and 4 is not.
+          </p>
+        </Answer>
+      </Check>
+
+      <h2 className="text-h4">Fermat&rsquo;s little theorem</h2>
+      <Theorem name="Fermat's little theorem">
+        <p>
+          If <Tex>{"p"}</Tex> is prime and <Tex>{"p"}</Tex> does not divide <Tex>{"a"}</Tex>, then{" "}
+          <Tex>{"a^{p-1} \\equiv 1 \\pmod{p}"}</Tex>. So <Tex>{"a^p \\equiv a \\pmod{p}"}</Tex> for every integer{" "}
+          <Tex>{"a"}</Tex>.
+        </p>
+      </Theorem>
+      <Proof>
+        <p>
+          As <Tex>{"\\gcd(a, p) = 1"}</Tex>, multiplying by <Tex>{"a"}</Tex> is a bijection on the remainders, and it
+          sends 0 to 0, so it permutes the non-zero ones: <Tex>{"a, 2a, \\dots, (p-1)a"}</Tex> leave the remainders{" "}
+          <Tex>{"1, 2, \\dots, p - 1"}</Tex> in some order. Multiplying each list together,{" "}
+          <Tex>{"a^{p-1}(p-1)! \\equiv (p-1)! \\pmod{p}"}</Tex>. Each of <Tex>{"1, \\dots, p - 1"}</Tex> is coprime to
+          the prime <Tex>{"p"}</Tex>, so <Tex>{"(p-1)!"}</Tex> has an inverse, and multiplying by it leaves{" "}
+          <Tex>{"a^{p-1} \\equiv 1"}</Tex>. Multiplying by <Tex>{"a"}</Tex> gives <Tex>{"a^p \\equiv a"}</Tex>, which
+          also holds when <Tex>{"p"}</Tex> divides <Tex>{"a"}</Tex>, as both sides are then 0.
+        </p>
+      </Proof>
+      <Example name="Exponents modulo p − 1">
+        <p>
+          Modulo a prime <Tex>{"p"}</Tex> that does not divide <Tex>{"a"}</Tex>, the powers of <Tex>{"a"}</Tex> repeat
+          every <Tex>{"p - 1"}</Tex> steps, so an exponent can be reduced modulo <Tex>{"p - 1"}</Tex>. For{" "}
+          <Tex>{"2^{1000} \\bmod 13"}</Tex>: <Tex>{"2^{12} \\equiv 1"}</Tex> and <Tex>{"1000 = 12 \\cdot 83 + 4"}</Tex>,
+          so <Tex>{"2^{1000} \\equiv 2^4 = 16 \\equiv 3 \\pmod{13}"}</Tex>. And <Tex>{"a^{p-2}"}</Tex> is an inverse of{" "}
+          <Tex>{"a"}</Tex>, since <Tex>{"a \\cdot a^{p-2} = a^{p-1} \\equiv 1"}</Tex>.
+        </p>
+      </Example>
+      <Principle name="Repeated squaring">
+        <p>
+          To find <Tex>{"a^e \\bmod n"}</Tex> for a large <Tex>{"e"}</Tex>, square again and again,{" "}
+          <Tex>{"a, a^2, a^4, a^8, \\dots"}</Tex>, reducing modulo <Tex>{"n"}</Tex> each time, and multiply together the
+          powers that the binary digits of <Tex>{"e"}</Tex> pick out. For <Tex>{"e = 13 = 1101_2"}</Tex>,{" "}
+          <Tex>{"a^{13} = a^8 \\cdot a^4 \\cdot a"}</Tex>: three squarings and two more multiplications, where
+          multiplying by <Tex>{"a"}</Tex> twelve times would take twelve. An exponent of <Tex>{"k"}</Tex> binary digits
+          takes at most about <Tex>{"2k"}</Tex> multiplications, so even a 600-digit exponent, as in cryptography, takes
+          a few thousand.
+        </p>
+      </Principle>
+      <Interactive name="Times and powers">
+        <p className="text-body text-ink-secondary">
+          Choose a modulus <Tex>{"n"}</Tex> and a number <Tex>{"a"}</Tex>. The first row multiplies every remainder by{" "}
+          <Tex>{"a"}</Tex>, the second raises <Tex>{"a"}</Tex> to the powers 1 to <Tex>{"n - 1"}</Tex>. Compare a prime
+          modulus with 15, and then look at <Tex>{"a = 4"}</Tex> on 15.
+        </p>
+        <PowersMod />
+      </Interactive>
+      <Gap>
+        <p>
+          The converse is false. If <Tex>{"a^{n-1} \\not\\equiv 1 \\pmod{n}"}</Tex>, then <Tex>{"n"}</Tex> is certainly
+          not prime, which is a quick test that never needs a factor. But <Tex>{"a^{n-1} \\equiv 1"}</Tex> does not
+          prove <Tex>{"n"}</Tex> prime: <Tex>{"4^{14} \\equiv 1 \\pmod{15}"}</Tex>, and there are composite numbers that
+          pass the test for every <Tex>{"a"}</Tex> coprime to them, the smallest{" "}
+          <Tex>{"561 = 3 \\cdot 11 \\cdot 17"}</Tex>.
+        </p>
+      </Gap>
+      <Slot id="fe-powers" />
+      <Check>
+        <p>
+          What is <Tex>{"10^{100} \\bmod 11"}</Tex>, and why is it the same as <Tex>{"(-1)^{100}"}</Tex>?
+        </p>
+        <Answer>
+          <p>
+            1. By Fermat, <Tex>{"10^{10} \\equiv 1 \\pmod{11}"}</Tex>, and 100 is a multiple of 10. Or directly:{" "}
+            <Tex>{"10 \\equiv -1 \\pmod{11}"}</Tex>, so <Tex>{"10^{100} \\equiv (-1)^{100} = 1"}</Tex>, since
+            congruences multiply.
           </p>
         </Answer>
       </Check>

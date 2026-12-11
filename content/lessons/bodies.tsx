@@ -106,9 +106,13 @@ import PySets from "./py-sets/body";
 import DmSets from "./dm-sets/body";
 import PyFirstClass from "./py-first-class/body";
 import DmFunctions from "./dm-functions/body";
+import DmRelations from "./dm-relations/body";
+import DmCardinality from "./dm-cardinality/body";
 import PyClosures from "./py-closures/body";
 import PyDecorators from "./py-decorators/body";
 import DmInduction from "./dm-induction/body";
+import DmRecurrences from "./dm-recurrences/body";
+import DmBezout from "./dm-bezout/body";
 import PyClasses from "./py-classes/body";
 import PySpecialMethods from "./py-special-methods/body";
 import PyInheritance from "./py-inheritance/body";
@@ -118,6 +122,7 @@ import PyContextManagers from "./py-context-managers/body";
 import PyTyping from "./py-typing/body";
 import PyPackages from "./py-packages/body";
 import DmGraphs from "./dm-graphs/body";
+import DmTrees from "./dm-trees/body";
 import DsComplexity from "./ds-complexity/body";
 import CalcLimits from "./calc-limits/body";
 import CalcContinuity from "./calc-continuity/body";
@@ -252,9 +257,13 @@ export const BODIES: Record<string, ComponentType> = {
   "dm-sets": DmSets,
   "py-first-class": PyFirstClass,
   "dm-functions": DmFunctions,
+  "dm-relations": DmRelations,
+  "dm-cardinality": DmCardinality,
   "py-closures": PyClosures,
   "py-decorators": PyDecorators,
   "dm-induction": DmInduction,
+  "dm-recurrences": DmRecurrences,
+  "dm-bezout": DmBezout,
   "py-classes": PyClasses,
   "py-special-methods": PySpecialMethods,
   "py-inheritance": PyInheritance,
@@ -264,6 +273,7 @@ export const BODIES: Record<string, ComponentType> = {
   "py-typing": PyTyping,
   "py-packages": PyPackages,
   "dm-graphs": DmGraphs,
+  "dm-trees": DmTrees,
   "ds-complexity": DsComplexity,
   "calc-limits": CalcLimits,
   "calc-continuity": CalcContinuity,

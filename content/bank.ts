@@ -213,12 +213,20 @@ import { questions as pyFirstClassQuestions } from "./lessons/py-first-class/que
 import { generators as pyFirstClassGenerators } from "./lessons/py-first-class/generators";
 import { questions as dmFunctionsQuestions } from "./lessons/dm-functions/questions";
 import { generators as dmFunctionsGenerators } from "./lessons/dm-functions/generators";
+import { questions as dmRelationsQuestions } from "./lessons/dm-relations/questions";
+import { generators as dmRelationsGenerators } from "./lessons/dm-relations/generators";
+import { questions as dmCardinalityQuestions } from "./lessons/dm-cardinality/questions";
+import { generators as dmCardinalityGenerators } from "./lessons/dm-cardinality/generators";
 import { questions as pyClosuresQuestions } from "./lessons/py-closures/questions";
 import { generators as pyClosuresGenerators } from "./lessons/py-closures/generators";
 import { questions as pyDecoratorsQuestions } from "./lessons/py-decorators/questions";
 import { generators as pyDecoratorsGenerators } from "./lessons/py-decorators/generators";
 import { questions as dmInductionQuestions } from "./lessons/dm-induction/questions";
 import { generators as dmInductionGenerators } from "./lessons/dm-induction/generators";
+import { questions as dmRecurrencesQuestions } from "./lessons/dm-recurrences/questions";
+import { generators as dmRecurrencesGenerators } from "./lessons/dm-recurrences/generators";
+import { questions as dmBezoutQuestions } from "./lessons/dm-bezout/questions";
+import { generators as dmBezoutGenerators } from "./lessons/dm-bezout/generators";
 import { questions as pyClassesQuestions } from "./lessons/py-classes/questions";
 import { generators as pyClassesGenerators } from "./lessons/py-classes/generators";
 import { questions as pySpecialMethodsQuestions } from "./lessons/py-special-methods/questions";
@@ -237,6 +245,8 @@ import { questions as pyPackagesQuestions } from "./lessons/py-packages/question
 import { generators as pyPackagesGenerators } from "./lessons/py-packages/generators";
 import { questions as dmGraphsQuestions } from "./lessons/dm-graphs/questions";
 import { generators as dmGraphsGenerators } from "./lessons/dm-graphs/generators";
+import { questions as dmTreesQuestions } from "./lessons/dm-trees/questions";
+import { generators as dmTreesGenerators } from "./lessons/dm-trees/generators";
 import { questions as dsComplexityQuestions } from "./lessons/ds-complexity/questions";
 import { generators as dsComplexityGenerators } from "./lessons/ds-complexity/generators";
 import { questions as calcLimitsQuestions } from "./lessons/calc-limits/questions";
@@ -401,9 +411,13 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "dm-sets": [...dmSetsQuestions, ...dmSetsGenerators],
   "py-first-class": [...pyFirstClassQuestions, ...pyFirstClassGenerators],
   "dm-functions": [...dmFunctionsQuestions, ...dmFunctionsGenerators],
+  "dm-relations": [...dmRelationsQuestions, ...dmRelationsGenerators],
+  "dm-cardinality": [...dmCardinalityQuestions, ...dmCardinalityGenerators],
   "py-closures": [...pyClosuresQuestions, ...pyClosuresGenerators],
   "py-decorators": [...pyDecoratorsQuestions, ...pyDecoratorsGenerators],
   "dm-induction": [...dmInductionQuestions, ...dmInductionGenerators],
+  "dm-recurrences": [...dmRecurrencesQuestions, ...dmRecurrencesGenerators],
+  "dm-bezout": [...dmBezoutQuestions, ...dmBezoutGenerators],
   "py-classes": [...pyClassesQuestions, ...pyClassesGenerators],
   "py-special-methods": [...pySpecialMethodsQuestions, ...pySpecialMethodsGenerators],
   "py-inheritance": [...pyInheritanceQuestions, ...pyInheritanceGenerators],
@@ -413,6 +427,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "py-typing": [...pyTypingQuestions, ...pyTypingGenerators],
   "py-packages": [...pyPackagesQuestions, ...pyPackagesGenerators],
   "dm-graphs": [...dmGraphsQuestions, ...dmGraphsGenerators],
+  "dm-trees": [...dmTreesQuestions, ...dmTreesGenerators],
   "ds-complexity": [...dsComplexityQuestions, ...dsComplexityGenerators],
   "calc-limits": [...calcLimitsQuestions, ...calcLimitsGenerators],
   "calc-continuity": [...calcContinuityQuestions, ...calcContinuityGenerators],

@@ -107,9 +107,13 @@ import { lesson as pySets } from "./py-sets/lesson";
 import { lesson as dmSets } from "./dm-sets/lesson";
 import { lesson as pyFirstClass } from "./py-first-class/lesson";
 import { lesson as dmFunctions } from "./dm-functions/lesson";
+import { lesson as dmRelations } from "./dm-relations/lesson";
+import { lesson as dmCardinality } from "./dm-cardinality/lesson";
 import { lesson as pyClosures } from "./py-closures/lesson";
 import { lesson as pyDecorators } from "./py-decorators/lesson";
 import { lesson as dmInduction } from "./dm-induction/lesson";
+import { lesson as dmRecurrences } from "./dm-recurrences/lesson";
+import { lesson as dmBezout } from "./dm-bezout/lesson";
 import { lesson as pyClasses } from "./py-classes/lesson";
 import { lesson as pySpecialMethods } from "./py-special-methods/lesson";
 import { lesson as pyInheritance } from "./py-inheritance/lesson";
@@ -119,6 +123,7 @@ import { lesson as pyContextManagers } from "./py-context-managers/lesson";
 import { lesson as pyTyping } from "./py-typing/lesson";
 import { lesson as pyPackages } from "./py-packages/lesson";
 import { lesson as dmGraphs } from "./dm-graphs/lesson";
+import { lesson as dmTrees } from "./dm-trees/lesson";
 import { lesson as dsComplexity } from "./ds-complexity/lesson";
 import { lesson as calcLimits } from "./calc-limits/lesson";
 import { lesson as calcContinuity } from "./calc-continuity/lesson";
@@ -252,9 +257,13 @@ const ALL: LessonSpec[] = [
   dmSets,
   pyFirstClass,
   dmFunctions,
+  dmRelations,
+  dmCardinality,
   pyClosures,
   pyDecorators,
   dmInduction,
+  dmRecurrences,
+  dmBezout,
   pyClasses,
   pySpecialMethods,
   pyInheritance,
@@ -264,6 +273,7 @@ const ALL: LessonSpec[] = [
   pyTyping,
   pyPackages,
   dmGraphs,
+  dmTrees,
   dsComplexity,
   calcLimits,
   calcContinuity,
