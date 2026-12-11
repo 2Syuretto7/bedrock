@@ -31,7 +31,14 @@ export function AreaSoFar() {
   return (
     <div className="flex flex-col gap-4">
       <Choice label="Function" options={ACCUMULATE_NAMES} value={name} onChange={choose} />
-      <Slider label="Up to" value={k} min={0} max={c.points.length - 1} onChange={setK} display={`x = ${fixed(x, 2)}`} />
+      <Slider
+        label="Up to"
+        value={k}
+        min={0}
+        max={c.points.length - 1}
+        onChange={setK}
+        display={`x = ${fixed(x, 2)}`}
+      />
       <div className="flex flex-wrap items-start gap-6">
         <Plane
           view={c.view}
@@ -57,7 +64,12 @@ export function AreaSoFar() {
         >
           {(p) => (
             <>
-              <path d={p.path((t) => (c.f(t) === null ? null : c.area(t) - c.area(c.start)))} fill="none" className="stroke-ink-secondary" strokeWidth={2} />
+              <path
+                d={p.path((t) => (c.f(t) === null ? null : c.area(t) - c.area(c.start)))}
+                fill="none"
+                className="stroke-ink-secondary"
+                strokeWidth={2}
+              />
               <path
                 d={p.path((t) => area + height * (t - x))}
                 fill="none"

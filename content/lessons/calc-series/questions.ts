@@ -17,7 +17,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 3 },
     wrong: ["2", "1.5", "0.6"],
-    explanation: "It is geometric with first term 1 and ratio 2/3, which lies between −1 and 1, so it adds up to 1/(1 − 2/3) = 3.",
+    explanation:
+      "It is geometric with first term 1 and ratio 2/3, which lies between −1 and 1, so it adds up to 1/(1 − 2/3) = 3.",
     hints: ["What are the first term and the ratio?", "Use a/(1 − r)."],
     check: `float(sum(${F}(2, 3) ** n for n in range(400)))`,
   }),
@@ -62,8 +63,7 @@ export const questions = [
       "Grouping its terms in blocks shows that the harmonic series has $S_{2^k} \\ge 1 + \\frac{k}{2}$. What is the smallest $N = 2^k$ for which this bound guarantees $S_N \\ge 6$?",
     question: { kind: "number" },
     key: { kind: "number", value: 1024 },
-    explanation:
-      "1 + k/2 ≥ 6 needs k ≥ 10, so N = 2¹⁰ = 1024. The bound is generous: S_N first passes 6 at N = 227.",
+    explanation: "1 + k/2 ≥ 6 needs k ≥ 10, so N = 2¹⁰ = 1024. The bound is generous: S_N first passes 6 at N = 227.",
     hints: ["Solve 1 + k/2 ≥ 6 for k.", "Then N = 2ᵏ."],
     check: "next(2 ** k for k in range(100) if 1 + k / 2 >= 6)",
   }),
@@ -113,7 +113,10 @@ export const questions = [
     wrong: ["3", "1", "0.333"],
     explanation:
       "a_{n+1}/a_n = 3/(n + 1), which tends to 0. That is less than 1, so the series converges, whatever power stands on top: factorials outgrow powers.",
-    hints: ["Divide the (n + 1)th term by the nth; most of the factorial cancels.", "What does 3/(n + 1) do as n grows?"],
+    hints: [
+      "Divide the (n + 1)th term by the nth; most of the factorial cancels.",
+      "What does 3/(n + 1) do as n grows?",
+    ],
     check: `round(float((lambda a, n: a(n + 1) / a(n))(lambda n: ${F}(3 ** n, ${MATH}.factorial(n)), 10 ** 3)), 2)`,
   }),
   written({
@@ -194,7 +197,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 1 },
     wrong: ["0", "2", "0.5"],
-    explanation: "|c_n/c_{n+1}| = n/(n + 1), which tends to 1, so R = 1. The factor n changes nothing about the radius.",
+    explanation:
+      "|c_n/c_{n+1}| = n/(n + 1), which tends to 1, so R = 1. The factor n changes nothing about the radius.",
     hints: ["Work out |c_n/c_{n+1}|.", "What does n/(n + 1) tend to?"],
     check: `round(float((lambda c, n: c(n) / c(n + 1))(lambda n: ${F}(n), 10 ** 12)), 9)`,
   }),
@@ -220,12 +224,12 @@ export const questions = [
     difficulty: 0.5,
     seconds: 55,
     slot: "ps-series",
-    prompt: "What is $\\frac{1}{2} - \\frac{1}{2} \\cdot \\frac{1}{2^2} + \\frac{1}{3} \\cdot \\frac{1}{2^3} - \\frac{1}{4} \\cdot \\frac{1}{2^4} + \\dots$?",
+    prompt:
+      "What is $\\frac{1}{2} - \\frac{1}{2} \\cdot \\frac{1}{2^2} + \\frac{1}{3} \\cdot \\frac{1}{2^3} - \\frac{1}{4} \\cdot \\frac{1}{2^4} + \\dots$?",
     question: { kind: "expression" },
     key: { kind: "expression", expected: "\\ln\\frac{3}{2}" },
     wrong: ["\\ln 2", "\\ln\\frac{1}{2}", "\\frac{1}{2}"],
-    explanation:
-      "It is x − x²/2 + x³/3 − … at x = 1/2, the series for ln(1 + x), so it adds up to ln(3/2) ≈ 0.405.",
+    explanation: "It is x − x²/2 + x³/3 − … at x = 1/2, the series for ln(1 + x), so it adds up to ln(3/2) ≈ 0.405.",
     hints: ["Which series has terms xⁿ/n with signs taking turns?", "What is x here?"],
     check: `sum((-1) ** (n + 1) * ${F}(1, n * 2 ** n) for n in range(1, 120))`,
   }),
@@ -301,8 +305,7 @@ export const questions = [
     prompt: "What is the radius of convergence of $\\sum_{n=1}^{\\infty} \\frac{x^n}{n \\, 2^n}$?",
     question: { kind: "number" },
     key: { kind: "number", value: 2 },
-    explanation:
-      "|c_n/c_{n+1}| = ((n + 1) 2^(n+1))/(n 2ⁿ) = 2(n + 1)/n, which tends to 2. So R = 2.",
+    explanation: "|c_n/c_{n+1}| = ((n + 1) 2^(n+1))/(n 2ⁿ) = 2(n + 1)/n, which tends to 2. So R = 2.",
     hints: ["Work out |c_n/c_{n+1}|.", "The powers of 2 leave a factor of 2."],
     check: `round(float((lambda c, n: c(n) / c(n + 1))(lambda n: ${F}(1, n * 2 ** n), 10 ** 3)), 2)`,
   }),

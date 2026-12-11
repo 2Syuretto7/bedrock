@@ -344,8 +344,7 @@ print(round(m, 4), round(c, 4))
     difficulty: 1,
     seconds: 90,
     slot: "dv-where",
-    prompt:
-      "$f(x) = x^2 \\sin(1/x)$ for $x \\ne 0$, and $f(0) = 0$. Does $f$ have a derivative at 0? Give $f'(0)$.",
+    prompt: "$f(x) = x^2 \\sin(1/x)$ for $x \\ne 0$, and $f(0) = 0$. Does $f$ have a derivative at 0? Give $f'(0)$.",
     question: { kind: "number" },
     key: { kind: "number", value: 0 },
     explanation:
@@ -416,11 +415,9 @@ print(round(m, 4), round(c, 4))
           },
           {
             label: "one side only",
-            answer: [
-              "f(1) = 1.",
-              "For h < 0, ((1 + h)² − 1) / h = 2 + h, which tends to 2.",
-              "So f′(1) = 2.",
-            ].join("\n"),
+            answer: ["f(1) = 1.", "For h < 0, ((1 + h)² − 1) / h = 2 + h, which tends to 2.", "So f′(1) = 2."].join(
+              "\n",
+            ),
             scores: { cases: 0, justified: 1, definitions: 1, conclusion: 1 },
             failsAt: 3,
             failure: "missing-case",
@@ -503,7 +500,8 @@ print(round(m, 4), round(c, 4))
     wrong: ["4", "0", "1"],
     explanation: "Its velocity is s′(t) = 6t − 12, which is 0 at t = 2: there the ball stops and turns back.",
     hints: ["At rest means velocity 0.", "Velocity is the derivative of position."],
-    check: "next(k / 100 for k in range(1000) if abs((lambda s, t: (s(t + 1e-6) - s(t - 1e-6)) / 2e-6)(lambda t: 3 * t * t - 12 * t + 1, k / 100)) < 1e-6)",
+    check:
+      "next(k / 100 for k in range(1000) if abs((lambda s, t: (s(t + 1e-6) - s(t - 1e-6)) / 2e-6)(lambda t: 3 * t * t - 12 * t + 1, k / 100)) < 1e-6)",
   }),
   written({
     id: "hd-fourth",
@@ -516,7 +514,8 @@ print(round(m, 4), round(c, 4))
     question: { kind: "number" },
     key: { kind: "number", value: 0 },
     wrong: ["30", "120", "5"],
-    explanation: "f‴ = 30, a constant, and the derivative of a constant is 0, so every derivative after the third is 0.",
+    explanation:
+      "f‴ = 30, a constant, and the derivative of a constant is 0, so every derivative after the third is 0.",
     hints: ["Each derivative lowers the degree by one.", "What is the slope of a constant?"],
     check: `float((lambda f, x, h: (f(x + 2 * h) - 4 * f(x + h) + 6 * f(x) - 4 * f(x - h) + f(x - 2 * h)) / h ** 4)(lambda x: 5 * x ** 3 - 2 * x ** 2 + 9 * x, 10, ${FRACTION}(1, 10)))`,
   }),
@@ -527,8 +526,7 @@ print(round(m, 4), round(c, 4))
     difficulty: 0.5,
     seconds: 90,
     slot: "hd-higher",
-    prompt:
-      "For $f(x) = x^3$, what is $\\dfrac{f(1 + h) - 2f(1) + f(1 - h)}{h^2}$ at $h = 0.1$?",
+    prompt: "For $f(x) = x^3$, what is $\\dfrac{f(1 + h) - 2f(1) + f(1 - h)}{h^2}$ at $h = 0.1$?",
     question: { kind: "number" },
     key: { kind: "number", value: 6 },
     explanation:

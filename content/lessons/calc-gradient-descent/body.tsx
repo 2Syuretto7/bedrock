@@ -23,8 +23,8 @@ export default function Body() {
       <p>
         Solving <Tex>{"f'(x) = 0"}</Tex> works when the equation can be solved. A model with a billion parameters has a
         billion such equations, tangled together, and nobody can solve them. Gradient descent does not try. It starts
-        somewhere and walks downhill, using nothing but the slope where it stands. This lesson is about that walk:
-        why it goes down, how long its steps may be, and where it stops.
+        somewhere and walks downhill, using nothing but the slope where it stands. This lesson is about that walk: why
+        it goes down, how long its steps may be, and where it stops.
       </p>
 
       <h2 className="text-h4">Walking downhill</h2>
@@ -88,17 +88,19 @@ export default function Body() {
         <p>
           If <Tex>{"|f''(x)| \\le M"}</Tex> for every <Tex>{"x"}</Tex> and <Tex>{"0 < \\eta < \\frac{2}{M}"}</Tex>, then
           each step of gradient descent lowers <Tex>{"f"}</Tex> unless <Tex>{"f'(x) = 0"}</Tex>: with{" "}
-          <Tex>{"g = f'(x)"}</Tex>, <Tex>{"f(x - \\eta g) \\le f(x) - \\eta g^2 \\left(1 - \\frac{M\\eta}{2}\\right)"}</Tex>.
+          <Tex>{"g = f'(x)"}</Tex>,{" "}
+          <Tex>{"f(x - \\eta g) \\le f(x) - \\eta g^2 \\left(1 - \\frac{M\\eta}{2}\\right)"}</Tex>.
         </p>
       </Theorem>
       <Proof>
         <p>
           By Taylor&rsquo;s theorem with <Tex>{"n = 1"}</Tex>, about <Tex>{"x"}</Tex> and with step{" "}
-          <Tex>{"-\\eta g"}</Tex>, <Tex>{"f(x - \\eta g) = f(x) - \\eta g \\cdot g + \\frac{f''(c)}{2} \\eta^2 g^2"}</Tex>{" "}
-          for some <Tex>{"c"}</Tex>. As <Tex>{"f''(c) \\le M"}</Tex>, the last term is at most{" "}
+          <Tex>{"-\\eta g"}</Tex>,{" "}
+          <Tex>{"f(x - \\eta g) = f(x) - \\eta g \\cdot g + \\frac{f''(c)}{2} \\eta^2 g^2"}</Tex> for some{" "}
+          <Tex>{"c"}</Tex>. As <Tex>{"f''(c) \\le M"}</Tex>, the last term is at most{" "}
           <Tex>{"\\frac{M}{2} \\eta^2 g^2"}</Tex>, which gives the inequality. When <Tex>{"g \\ne 0"}</Tex> and{" "}
-          <Tex>{"\\eta < \\frac{2}{M}"}</Tex>, the amount taken off, <Tex>{"\\eta g^2 (1 - \\frac{M\\eta}{2})"}</Tex>, is
-          positive.
+          <Tex>{"\\eta < \\frac{2}{M}"}</Tex>, the amount taken off, <Tex>{"\\eta g^2 (1 - \\frac{M\\eta}{2})"}</Tex>,
+          is positive.
         </p>
       </Proof>
       <Interactive name="Gradient descent on a curve">

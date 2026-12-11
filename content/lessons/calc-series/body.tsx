@@ -32,25 +32,26 @@ export default function Body() {
         <p>
           A <em>series</em> <Tex>{"\\sum_{n=1}^{\\infty} a_n"}</Tex> has <em>partial sums</em>{" "}
           <Tex>{"S_N = a_1 + a_2 + \\dots + a_N"}</Tex>. It <em>converges</em> to <Tex>{"S"}</Tex> if{" "}
-          <Tex>{"S_N \\to S"}</Tex> as <Tex>{"N \\to \\infty"}</Tex>, and then <Tex>{"S"}</Tex> is its sum; otherwise
-          it <em>diverges</em>. An infinite sum is a limit, never an addition carried out forever.
+          <Tex>{"S_N \\to S"}</Tex> as <Tex>{"N \\to \\infty"}</Tex>, and then <Tex>{"S"}</Tex> is its sum; otherwise it{" "}
+          <em>diverges</em>. An infinite sum is a limit, never an addition carried out forever.
         </p>
       </Definition>
       <Principle name="The terms must shrink to 0">
         <p>
           If <Tex>{"\\sum a_n"}</Tex> converges, then <Tex>{"a_n = S_n - S_{n-1} \\to S - S = 0"}</Tex>. So a series
-          whose terms do not tend to 0, such as <Tex>{"\\sum \\frac{n}{n + 1}"}</Tex>, diverges at once. The converse
-          is false, and the most famous series of all shows it.
+          whose terms do not tend to 0, such as <Tex>{"\\sum \\frac{n}{n + 1}"}</Tex>, diverges at once. The converse is
+          false, and the most famous series of all shows it.
         </p>
       </Principle>
       <Example name="The harmonic series">
         <p>
           The terms of <Tex>{"\\sum \\frac{1}{n} = 1 + \\frac{1}{2} + \\frac{1}{3} + \\dots"}</Tex> tend to 0, yet the
           sum grows without bound. Group the terms:{" "}
-          <Tex>{"\\frac{1}{3} + \\frac{1}{4} > \\frac{1}{4} + \\frac{1}{4} = \\frac{1}{2}"}</Tex>, and the four terms from <Tex>{"\\frac{1}{5}"}</Tex> to <Tex>{"\\frac{1}{8}"}</Tex> are each at least{" "}
-          <Tex>{"\\frac{1}{8}"}</Tex>, so they too add to more than <Tex>{"\\frac{1}{2}"}</Tex>, and so on, block after
-          block. So <Tex>{"S_{2^k} \\ge 1 + \\frac{k}{2}"}</Tex>, which passes every number, if very slowly: it takes
-          more than 12 000 terms to pass 10.
+          <Tex>{"\\frac{1}{3} + \\frac{1}{4} > \\frac{1}{4} + \\frac{1}{4} = \\frac{1}{2}"}</Tex>, and the four terms
+          from <Tex>{"\\frac{1}{5}"}</Tex> to <Tex>{"\\frac{1}{8}"}</Tex> are each at least <Tex>{"\\frac{1}{8}"}</Tex>,
+          so they too add to more than <Tex>{"\\frac{1}{2}"}</Tex>, and so on, block after block. So{" "}
+          <Tex>{"S_{2^k} \\ge 1 + \\frac{k}{2}"}</Tex>, which passes every number, if very slowly: it takes more than 12
+          000 terms to pass 10.
         </p>
       </Example>
       <Interactive name="Partial sums closing in, or not">
@@ -66,8 +67,8 @@ export default function Body() {
       <h2 className="text-h4">Tests for convergence</h2>
       <p>
         Few series have partial sums with a formula, so convergence is settled by comparing with series whose fate is
-        known. For a series of terms that are never negative, the partial sums never decrease, so they converge
-        exactly when they are bounded above.
+        known. For a series of terms that are never negative, the partial sums never decrease, so they converge exactly
+        when they are bounded above.
       </p>
       <Theorem name="The comparison test">
         <p>
@@ -102,15 +103,28 @@ export default function Body() {
       <Principle name="The yardsticks">
         <p>
           By the integral test and the powers of <Tex>{"x"}</Tex> in the previous lesson, the <em>p-series</em>{" "}
-          <Tex>{"\\sum \\frac{1}{n^p}"}</Tex> converges exactly when <Tex>{"p > 1"}</Tex>: <Tex>{"\\sum \\frac{1}{n^2}"}</Tex>{" "}
-          converges, to <Tex>{"\\frac{\\pi^2}{6}"}</Tex> as it happens, while <Tex>{"\\sum \\frac{1}{\\sqrt{n}}"}</Tex>{" "}
-          diverges. With the geometric series, these are what other series are compared with.
+          <Tex>{"\\sum \\frac{1}{n^p}"}</Tex> converges exactly when <Tex>{"p > 1"}</Tex>:{" "}
+          <Tex>{"\\sum \\frac{1}{n^2}"}</Tex> converges, to <Tex>{"\\frac{\\pi^2}{6}"}</Tex> as it happens, while{" "}
+          <Tex>{"\\sum \\frac{1}{\\sqrt{n}}"}</Tex> diverges. With the geometric series, these are what other series are
+          compared with.
         </p>
       </Principle>
+      <Example name="The integral test, with substitution and parts">
+        <p>
+          For <Tex>{"\\sum \\frac{n}{n^2 + 1}"}</Tex>, take <Tex>{"f(x) = \\frac{x}{x^2 + 1}"}</Tex>, which is positive
+          and continuous, and decreasing from 1 on, as <Tex>{"f'(x) = \\frac{1 - x^2}{(x^2 + 1)^2}"}</Tex>. The
+          substitution <Tex>{"u = x^2 + 1"}</Tex> gives{" "}
+          <Tex>{"\\int_1^b f = \\frac{1}{2} \\ln \\frac{b^2 + 1}{2}"}</Tex>, which grows without bound, so the series
+          diverges. For <Tex>{"\\sum \\frac{\\ln n}{n^2}"}</Tex>, integration by parts with <Tex>{"u = \\ln x"}</Tex>{" "}
+          gives <Tex>{"\\int_1^b \\frac{\\ln x}{x^2} \\, dx = 1 - \\frac{1 + \\ln b}{b}"}</Tex>, which tends to 1, so
+          the integral converges. Here <Tex>{"f"}</Tex> decreases only from <Tex>{"\\sqrt{e}"}</Tex> on, which is
+          enough: a first term or two cannot change whether a series converges, so the series converges too.
+        </p>
+      </Example>
       <Theorem name="The ratio test">
         <p>
-          Let <Tex>{"a_n > 0"}</Tex> and <Tex>{"\\frac{a_{n+1}}{a_n} \\to L"}</Tex>. If <Tex>{"L < 1"}</Tex>, the
-          series converges; if <Tex>{"L > 1"}</Tex>, it diverges; if <Tex>{"L = 1"}</Tex>, the test says nothing.
+          Let <Tex>{"a_n > 0"}</Tex> and <Tex>{"\\frac{a_{n+1}}{a_n} \\to L"}</Tex>. If <Tex>{"L < 1"}</Tex>, the series
+          converges; if <Tex>{"L > 1"}</Tex>, it diverges; if <Tex>{"L = 1"}</Tex>, the test says nothing.
         </p>
       </Theorem>
       <Proof>
@@ -166,9 +180,8 @@ export default function Body() {
         <p>
           For every power series there is an <Tex>{"R"}</Tex>, with <Tex>{"0 \\le R \\le \\infty"}</Tex>, such that the
           series converges when <Tex>{"|x - a| < R"}</Tex> and diverges when <Tex>{"|x - a| > R"}</Tex>. At{" "}
-          <Tex>{"|x - a| = R"}</Tex> anything can happen. When{" "}
-          <Tex>{"\\left|\\frac{c_n}{c_{n+1}}\\right|"}</Tex> has a limit, that limit is <Tex>{"R"}</Tex>, by the ratio
-          test.
+          <Tex>{"|x - a| = R"}</Tex> anything can happen. When <Tex>{"\\left|\\frac{c_n}{c_{n+1}}\\right|"}</Tex> has a
+          limit, that limit is <Tex>{"R"}</Tex>, by the ratio test.
         </p>
       </Theorem>
       <Example name="Both ends of an interval">
@@ -181,32 +194,38 @@ export default function Body() {
       </Example>
       <Principle name="Taylor series">
         <p>
-          The Taylor series of <Tex>{"f"}</Tex> about 0 is <Tex>{"\\sum \\frac{f^{(n)}(0)}{n!} x^n"}</Tex>, and it equals{" "}
-          <Tex>{"f(x)"}</Tex> wherever the remainder of Taylor&rsquo;s theorem tends to 0. For <Tex>{"e^x"}</Tex> the
-          remainder is at most <Tex>{"e^{|x|} \\frac{|x|^{n+1}}{(n+1)!}"}</Tex>, which tends to 0 for every{" "}
+          The Taylor series of <Tex>{"f"}</Tex> about 0 is <Tex>{"\\sum \\frac{f^{(n)}(0)}{n!} x^n"}</Tex>, and it
+          equals <Tex>{"f(x)"}</Tex> wherever the remainder of Taylor&rsquo;s theorem tends to 0. For <Tex>{"e^x"}</Tex>{" "}
+          the remainder is at most <Tex>{"e^{|x|} \\frac{|x|^{n+1}}{(n+1)!}"}</Tex>, which tends to 0 for every{" "}
           <Tex>{"x"}</Tex>, as the factorial outgrows every power. So, for every <Tex>{"x"}</Tex>,
         </p>
         <TexBlock>
-          {"e^x = \\sum_{n=0}^{\\infty} \\frac{x^n}{n!}, \\qquad \\sin x = \\sum_{k=0}^{\\infty} \\frac{(-1)^k x^{2k+1}}{(2k + 1)!},"}
+          {
+            "e^x = \\sum_{n=0}^{\\infty} \\frac{x^n}{n!}, \\qquad \\sin x = \\sum_{k=0}^{\\infty} \\frac{(-1)^k x^{2k+1}}{(2k + 1)!},"
+          }
         </TexBlock>
         <p>
           and for <Tex>{"-1 < x \\le 1"}</Tex>,{" "}
-          <Tex>{"\\ln(1 + x) = \\sum_{n=1}^{\\infty} \\frac{(-1)^{n+1} x^n}{n} = x - \\frac{x^2}{2} + \\frac{x^3}{3} - \\dots"}</Tex>
+          <Tex>
+            {
+              "\\ln(1 + x) = \\sum_{n=1}^{\\infty} \\frac{(-1)^{n+1} x^n}{n} = x - \\frac{x^2}{2} + \\frac{x^3}{3} - \\dots"
+            }
+          </Tex>
         </p>
       </Principle>
       <Gap>
         <p>
           A Taylor series can converge only near its centre, even where the function is perfectly smooth:{" "}
           <Tex>{"\\ln(1 + x)"}</Tex> is defined for every <Tex>{"x > -1"}</Tex>, but its series has radius 1, and at{" "}
-          <Tex>{"x = 2"}</Tex> its terms grow without bound. And in floating point, a series is only as good as its
-          last term is small: the series for <Tex>{"\\ln 2"}</Tex> needs a thousand terms for three digits.
+          <Tex>{"x = 2"}</Tex> its terms grow without bound. And in floating point, a series is only as good as its last
+          term is small: the series for <Tex>{"\\ln 2"}</Tex> needs a thousand terms for three digits.
         </p>
       </Gap>
       <TryIt id="se-try-sums">
         <p>
-          Run it. Twenty terms of the series for <Tex>{"e^2"}</Tex> agree with <Tex>{"e^2"}</Tex> to within a
-          millionth, as the factorials take over, while a thousand terms of the series for <Tex>{"\\ln 2"}</Tex> are
-          still off in the fourth decimal place.
+          Run it. Twenty terms of the series for <Tex>{"e^2"}</Tex> agree with <Tex>{"e^2"}</Tex> to within a millionth,
+          as the factorials take over, while a thousand terms of the series for <Tex>{"\\ln 2"}</Tex> are still off in
+          the fourth decimal place.
         </p>
       </TryIt>
       <Check>
@@ -242,9 +261,10 @@ export default function Body() {
           <Tex>{"x"}</Tex> to where they converge fast.
         </p>
         <p>
-          <strong className="font-medium">The mini-capstone.</strong> Single-variable calculus ends in written proofs
-          that use the whole module: limits and continuity, derivatives and the mean value theorem, optimisation and
-          Taylor&rsquo;s theorem, integrals, and series.
+          <strong className="font-medium">The mini-capstone.</strong> Single-variable calculus ends in six written
+          proofs that use the whole module: limits and continuity, derivatives, optimisation and gradient descent, the
+          mean value theorem and Taylor&rsquo;s theorem, integrals and the fundamental theorem, and improper integrals
+          and series.
         </p>
       </Next>
     </>

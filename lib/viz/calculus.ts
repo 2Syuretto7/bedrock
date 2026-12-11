@@ -813,7 +813,8 @@ export const TAYLOR_CASES: Record<TaylorName, TaylorCase> = {
     pythonCoefficient: "1 / math.factorial(k)",
     view: { xMin: -3, xMax: 3, yMin: -1, yMax: 5 },
     points: [0.5, 1, 2],
-    story: "Every derivative of eˣ is 1 at 0, so the coefficients are 1/k!, and they shrink fast enough to win anywhere.",
+    story:
+      "Every derivative of eˣ is 1 at 0, so the coefficients are 1/k!, and they shrink fast enough to win anywhere.",
   },
   "sin x": {
     f: Math.sin,
@@ -850,7 +851,8 @@ export const TAYLOR_CASES: Record<TaylorName, TaylorCase> = {
     pythonCoefficient: "1",
     view: { xMin: -2, xMax: 2, yMin: -1, yMax: 4 },
     points: [0.5, -0.5, 1.5],
-    story: "The polynomial is 1 + x + x² + … + xⁿ, the geometric series: it closes in for |x| < 1 and runs away beyond.",
+    story:
+      "The polynomial is 1 + x + x² + … + xⁿ, the geometric series: it closes in for |x| < 1 and runs away beyond.",
   },
 };
 

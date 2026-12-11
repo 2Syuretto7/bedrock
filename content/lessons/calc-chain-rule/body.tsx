@@ -126,8 +126,8 @@ export default function Body() {
         <p>
           The curve <Tex>{"x^3 + y^3 = 6xy"}</Tex> passes through <Tex>{"(3, 3)"}</Tex>. Differentiating,{" "}
           <Tex>{"3x^2 + 3y^2 y' = 6y + 6x y'"}</Tex>, so <Tex>{"y' = \\frac{6y - 3x^2}{3y^2 - 6x}"}</Tex>, which is{" "}
-          <Tex>{"\\frac{18 - 27}{27 - 18} = -1"}</Tex> at <Tex>{"(3, 3)"}</Tex>. Solving the cubic for{" "}
-          <Tex>{"y"}</Tex> first would be far harder.
+          <Tex>{"\\frac{18 - 27}{27 - 18} = -1"}</Tex> at <Tex>{"(3, 3)"}</Tex>. Solving the cubic for <Tex>{"y"}</Tex>{" "}
+          first would be far harder.
         </p>
       </Example>
       <Slot id="im-implicit" />
@@ -147,9 +147,9 @@ export default function Body() {
         </p>
       </Proof>
       <p>
-        Reflecting a graph in the line <Tex>{"y = x"}</Tex> swaps rise and run, so every slope turns into its reciprocal.
-        Where <Tex>{"f'(x) = 0"}</Tex> the reflected tangent is vertical and the inverse has no derivative, as the cube
-        root, the inverse of <Tex>{"x^3"}</Tex>, has none at 0.
+        Reflecting a graph in the line <Tex>{"y = x"}</Tex> swaps rise and run, so every slope turns into its
+        reciprocal. Where <Tex>{"f'(x) = 0"}</Tex> the reflected tangent is vertical and the inverse has no derivative,
+        as the cube root, the inverse of <Tex>{"x^3"}</Tex>, has none at 0.
       </p>
       <Example name="arcsin">
         <p>
@@ -200,8 +200,8 @@ export default function Body() {
           once.
         </p>
         <p>
-          <strong className="font-medium">Substitution.</strong> The chain rule run backwards is substitution, one of the
-          main ways of finding areas under curves, in the lesson on techniques of integration.
+          <strong className="font-medium">Substitution.</strong> The chain rule run backwards is substitution, one of
+          the main ways of finding areas under curves, in the lesson on techniques of integration.
         </p>
       </Next>
     </>

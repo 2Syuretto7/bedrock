@@ -90,7 +90,10 @@ const templates: Generator[] = [
             // The ratio simplifies to c/(n + 1): take it at a very large n.
             check: `float((lambda n: ${F}(${c}, n + 1))(10 ** 12))`,
             explanation: `a_{n+1}/a_n = ${c}^(n+1)/(n + 1)! × n!/${c}ⁿ = ${c}/(n + 1), which tends to 0. That is less than 1, so the series converges.`,
-            hints: ["Divide the (n + 1)th term by the nth; most of the factorial cancels.", `What does ${c}/(n + 1) do as n grows?`],
+            hints: [
+              "Divide the (n + 1)th term by the nth; most of the factorial cancels.",
+              `What does ${c}/(n + 1) do as n grows?`,
+            ],
           },
         );
         return { ...item, wrong: mistakes("0", [String(c), "1", fractionTex(1, c)]) };
@@ -181,16 +184,15 @@ const templates: Generator[] = [
       if (kind === "exp") {
         const a = rng.pick([-4, -3, -2, -1, 2, 3, 4, 5, 6]);
         const answer = `e^{${a}}`;
-        const item = expression(
-          `What is $\\sum_{n=0}^{\\infty} \\frac{${a < 0 ? `(${a})` : a}^n}{n!}$?`,
-          answer,
-          {
-            check: `sum(${F}(${a}) ** n / ${MATH}.factorial(n) for n in range(80))`,
-            explanation: `It is the series for eˣ, the sum of xⁿ/n!, at x = ${a < 0 ? `−${-a}` : a}, so it adds up to e^(${a < 0 ? `−${-a}` : a}).`,
-            hints: ["Which function has the series of xⁿ/n!?", "What is x here?"],
-          },
-        );
-        return { ...item, wrong: mistakes(answer, [`e^{${-a}}`, `e^{${a + 1}}`, `\\frac{1}{1-${a < 0 ? `(${a})` : a}}`]) };
+        const item = expression(`What is $\\sum_{n=0}^{\\infty} \\frac{${a < 0 ? `(${a})` : a}^n}{n!}$?`, answer, {
+          check: `sum(${F}(${a}) ** n / ${MATH}.factorial(n) for n in range(80))`,
+          explanation: `It is the series for eˣ, the sum of xⁿ/n!, at x = ${a < 0 ? `−${-a}` : a}, so it adds up to e^(${a < 0 ? `−${-a}` : a}).`,
+          hints: ["Which function has the series of xⁿ/n!?", "What is x here?"],
+        });
+        return {
+          ...item,
+          wrong: mistakes(answer, [`e^{${-a}}`, `e^{${a + 1}}`, `\\frac{1}{1-${a < 0 ? `(${a})` : a}}`]),
+        };
       }
       if (kind === "ln") {
         const k = rng.int(2, 9);
@@ -204,11 +206,18 @@ const templates: Generator[] = [
         const item = expression(prompt, answer, {
           check: `sum((-1) ** (n + 1) * ${F}(${negative ? -1 : 1}, ${k}) ** n / n for n in range(1, 120))`,
           explanation: `It is the series for ln(1 + x), x − x²/2 + x³/3 − …, at x = ${negative ? "−" : ""}1/${k}, so it adds up to ln(1 ${negative ? "−" : "+"} 1/${k}) = ln(${top}/${bottom}).`,
-          hints: ["Which series has terms xⁿ/n with signs taking turns?", "Write each term as a power of one number, and find x."],
+          hints: [
+            "Which series has terms xⁿ/n with signs taking turns?",
+            "Write each term as a power of one number, and find x.",
+          ],
         });
         return {
           ...item,
-          wrong: mistakes(answer, [`\\ln\\frac{${bottom}}{${top}}`, `\\ln ${top}`, `\\frac{${negative ? "-" : ""}1}{${k}}`]),
+          wrong: mistakes(answer, [
+            `\\ln\\frac{${bottom}}{${top}}`,
+            `\\ln ${top}`,
+            `\\frac{${negative ? "-" : ""}1}{${k}}`,
+          ]),
         };
       }
       const options = ANGLES.filter((angle) => angle[kind] !== null);

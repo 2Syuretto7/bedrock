@@ -35,7 +35,12 @@ export function MeanValue() {
         >
           {(p) => (
             <>
-              <path d={p.path((t) => (t < c.a || t > c.b ? null : c.f(t)))} fill="none" className="stroke-link" strokeWidth={2} />
+              <path
+                d={p.path((t) => (t < c.a || t > c.b ? null : c.f(t)))}
+                fill="none"
+                className="stroke-link"
+                strokeWidth={2}
+              />
               <line
                 x1={p.x(c.a)}
                 y1={p.y(c.f(c.a))}
@@ -49,7 +54,14 @@ export function MeanValue() {
                 <path d={p.path((t) => fx + slope * (t - x))} fill="none" className="stroke-ink" strokeWidth={1.5} />
               ) : null}
               {points.map((point) => (
-                <circle key={point} cx={p.x(point)} cy={p.y(c.f(point))} r={5} className="fill-canvas stroke-ink" strokeWidth={2} />
+                <circle
+                  key={point}
+                  cx={p.x(point)}
+                  cy={p.y(c.f(point))}
+                  r={5}
+                  className="fill-canvas stroke-ink"
+                  strokeWidth={2}
+                />
               ))}
               <circle cx={p.x(x)} cy={p.y(fx)} r={4} className="fill-ink" />
             </>

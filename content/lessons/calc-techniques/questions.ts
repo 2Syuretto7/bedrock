@@ -1,5 +1,5 @@
 import "server-only";
-import { FRACTION as F, integralPython as integral, MATH, simpsonPython as simpson } from "@/content/calculus";
+import { integralPython as integral, MATH, simpsonPython as simpson } from "@/content/calculus";
 import { proof } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
@@ -143,7 +143,10 @@ export const questions = [
     key: { kind: "number", value: 1 },
     explanation:
       "Put u = cos x, so du = −sin x dx, and the ends 0 and π/3 become 1 and 1/2. The integral is the integral of −1/u² from 1 to 1/2, which is [1/u] from 1 to 1/2 = 2 − 1 = 1.",
-    hints: ["Which function's derivative is (up to sign) the top?", "Mind the minus sign in du, and the order of the new ends."],
+    hints: [
+      "Which function's derivative is (up to sign) the top?",
+      "Mind the minus sign in du, and the order of the new ends.",
+    ],
     check: integral(`lambda x: ${MATH}.sin(x) / ${MATH}.cos(x) ** 2`, 0, `${MATH}.pi / 3`),
   }),
 
@@ -271,7 +274,10 @@ export const questions = [
     key: { kind: "expression", expected: "e-2" },
     explanation:
       "By parts twice, (x² − 2x + 2)eˣ is an antiderivative: differentiate it to check. At 1 it is e and at 0 it is 2, so the integral is e − 2, about 0.718.",
-    hints: ["Take u = x² first; what is left needs parts once more.", "Check the antiderivative by differentiating it."],
+    hints: [
+      "Take u = x² first; what is left needs parts once more.",
+      "Check the antiderivative by differentiating it.",
+    ],
     check: integral(`lambda x: x * x * ${MATH}.exp(x)`, 0, 1),
   }),
   written({
@@ -581,10 +587,7 @@ print(round(tail_integral(lambda x: math.exp(-x), 0, 1e-12), 6))
             failure: "unjustified-step",
           },
         ],
-        hints: [
-          "Split the integral at 0.",
-          "In the left half, put x = −u, and change dx and both ends with it.",
-        ],
+        hints: ["Split the integral at 0.", "In the left half, put x = −u, and change dx and both ends with it."],
       },
     ),
   }),

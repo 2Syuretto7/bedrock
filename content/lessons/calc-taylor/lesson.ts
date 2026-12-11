@@ -22,7 +22,14 @@ export const lesson = defineLesson({
     "calc.linear-approximation",
     "calc.mvt",
   ],
-  revisits: ["calc.product-quotient", "calc.lhopital", "seq.geometric-sum", "seq.sigma", "ex.natural-log", "geo.radians"],
+  revisits: [
+    "calc.product-quotient",
+    "calc.lhopital",
+    "seq.geometric-sum",
+    "seq.sigma",
+    "ex.natural-log",
+    "geo.radians",
+  ],
   links: [
     {
       type: "formalises",

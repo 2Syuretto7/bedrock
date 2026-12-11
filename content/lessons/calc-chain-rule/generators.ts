@@ -88,7 +88,6 @@ const templates: Generator[] = [
     },
   }),
 
-
   // Implicit differentiation, and inverse functions.
   quick({
     id: "calc.implicit.circle",
@@ -119,7 +118,12 @@ const templates: Generator[] = [
       );
       return {
         ...item,
-        wrong: mistakes(fractionTex(-x, y), [fractionTex(x, y), fractionTex(-y, x), fractionTex(y, x), fractionTex(-x, r)]),
+        wrong: mistakes(fractionTex(-x, y), [
+          fractionTex(x, y),
+          fractionTex(-y, x),
+          fractionTex(y, x),
+          fractionTex(-x, r),
+        ]),
       };
     },
   }),
@@ -135,15 +139,14 @@ const templates: Generator[] = [
       const q = rng.int(-5, 5);
       const fa = a ** 3 + p * a + q;
       const value = 1 / target;
-      const item = number(
-        `$f(x) = ${polyTex([1, 0, p, q])}$ has an inverse $g$. What is $g'(${fa})$?`,
-        value,
-        {
-          check: `1 / (lambda f, x, h: (f(x - 2 * h) - 8 * f(x - h) + 8 * f(x + h) - f(x + 2 * h)) / (12 * h))(lambda x: ${polyPython([1, 0, p, q])}, ${a}, 1e-3)`,
-          explanation: `f(${signed(a)}) = ${signed(fa)}, so g(${signed(fa)}) = ${signed(a)}. f′(x) = 3x² + ${p} is ${target} at ${signed(a)}, so g′(${signed(fa)}) = 1/${target} = ${value}.`,
-          hints: [`Which x has f(x) = ${fa}? Try whole numbers near 0.`, "The inverse's slope is the reciprocal of f′ there."],
-        },
-      );
+      const item = number(`$f(x) = ${polyTex([1, 0, p, q])}$ has an inverse $g$. What is $g'(${fa})$?`, value, {
+        check: `1 / (lambda f, x, h: (f(x - 2 * h) - 8 * f(x - h) + 8 * f(x + h) - f(x + 2 * h)) / (12 * h))(lambda x: ${polyPython([1, 0, p, q])}, ${a}, 1e-3)`,
+        explanation: `f(${signed(a)}) = ${signed(fa)}, so g(${signed(fa)}) = ${signed(a)}. f′(x) = 3x² + ${p} is ${target} at ${signed(a)}, so g′(${signed(fa)}) = 1/${target} = ${value}.`,
+        hints: [
+          `Which x has f(x) = ${fa}? Try whole numbers near 0.`,
+          "The inverse's slope is the reciprocal of f′ there.",
+        ],
+      });
       return {
         ...item,
         wrong: mistakes(String(value), [String(target), String(1 / (3 * fa * fa + p)), String(-value), String(1 / p)]),
@@ -173,7 +176,10 @@ const templates: Generator[] = [
         {
           check: `(lambda f, x, h: (f(x - 2 * h) - 8 * f(x - h) + 8 * f(x + h) - f(x + 2 * h)) / (12 * h))(lambda x: (-x ${sign === "-" ? "-" : "+"} ${MATH}.sqrt(x * x + ${4 * k * c})) / ${2 * k}, ${a}, 1e-4)`,
           explanation: `Differentiating, y + x y′ + ${2 * k}y y′ = 0, so y′ = −y / (x + ${2 * k}y), which is ${signed(top)} / (${signed(a)} + ${signed(2 * k * b)}) = ${fractionText(top, bottom)} at (${signed(a)}, ${signed(b)}).`,
-          hints: ["The product rule gives the derivative of xy, and the chain rule that of y².", "Gather the terms with y′ and solve."],
+          hints: [
+            "The product rule gives the derivative of xy, and the chain rule that of y².",
+            "Gather the terms with y′ and solve.",
+          ],
         },
       );
     },

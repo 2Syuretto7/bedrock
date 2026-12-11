@@ -191,7 +191,10 @@ const templates: Generator[] = [
         {
           check: `float((lambda f, h: (f(${a} + h) - f(${a})) / h)(lambda x: ${k} * abs(x - (${a})) + (${m}) * x, ${right ? "" : "-"}${FRACTION}(1, 10 ** 12)))`,
           explanation: `${right ? "Just right" : "Just left"} of ${signed(a)}, |${shiftText}| is ${right ? shiftText : `−(${shiftText})`}, so f has slope ${right ? k : `−${k}`} + ${mShown} = ${signed(value)} there. The two one-sided derivatives, ${signed(m + k)} and ${signed(m - k)}, differ, so f has a corner at ${signed(a)}.`,
-          hints: [`On that side of ${a}, write |${shiftText}| without the bars.`, "Then add the slope of the other term."],
+          hints: [
+            `On that side of ${a}, write |${shiftText}| without the bars.`,
+            "Then add the slope of the other term.",
+          ],
         },
       );
       return {
@@ -220,7 +223,10 @@ const templates: Generator[] = [
         {
           check: `(lambda m: ${askC ? `${k} * (${p}) ** 2 - m * (${p})` : "m"})(float((lambda f, h: (f(${p} + h) - f(${p} - h)) / (2 * h))(lambda x: ${k} * x * x, ${FRACTION}(1, 10))))`,
           explanation: `The line must meet the curve at ${signed(p)}, where f(${signed(p)}) = ${signed(k * p * p)}, and its slope m must match the left derivative, ${2 * k} × ${pShown} = ${signed(m)}. So m = ${signed(m)} and c = ${signed(k * p * p)} − ${mShown} × ${pShown} = ${signed(c)}: the line is the tangent.`,
-          hints: [`The line's slope must equal the slope of ${polyText([k, 0, 0])} at ${p}.`, "The two pieces must also meet."],
+          hints: [
+            `The line's slope must equal the slope of ${polyText([k, 0, 0])} at ${p}.`,
+            "The two pieces must also meet.",
+          ],
         },
       );
       const slips = askC ? [k * p * p, -c, c + m, k * p * p + m * p] : [k * p, -m, m + k, k * p * p];
@@ -276,7 +282,9 @@ const templates: Generator[] = [
           check: derivativeCheck(coeffs, ask === "velocity" ? 1 : 2, t, "t"),
           explanation: `v(t) = s′(t) = ${polyText(v, "t")}${ask === "velocity" ? `, which is ${signed(value)} at t = ${t}` : `, and a(t) = v′(t) = ${polyText(acc, "t")}, which is ${signed(value)} at t = ${t}`}.`,
           hints: [
-            ask === "velocity" ? "Velocity is the derivative of position." : "Acceleration is the derivative of velocity.",
+            ask === "velocity"
+              ? "Velocity is the derivative of position."
+              : "Acceleration is the derivative of velocity.",
             `Then put t = ${t} in.`,
           ],
         },
@@ -284,7 +292,12 @@ const templates: Generator[] = [
       const other_ = ask === "velocity" ? polyAt(acc, t) : polyAt(v, t);
       return {
         ...item,
-        wrong: mistakes(String(value), [String(other_), String(polyAt(coeffs, t)), String(value * t), String(value + 1)]),
+        wrong: mistakes(String(value), [
+          String(other_),
+          String(polyAt(coeffs, t)),
+          String(value * t),
+          String(value + 1),
+        ]),
       };
     },
   }),

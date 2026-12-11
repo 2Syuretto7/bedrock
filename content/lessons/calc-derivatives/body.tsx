@@ -1,4 +1,15 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle, Proof, Theorem } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Principle,
+  Proof,
+  Theorem,
+} from "@/components/lesson/blocks";
 import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
@@ -91,7 +102,8 @@ export default function Body() {
         <p>
           A curve can also fail by turning vertical. For the cube root, the quotient at 0 is{" "}
           <Tex>{"\\frac{h^{1/3}}{h} = h^{-2/3}"}</Tex>, which grows without bound as <Tex>{"h \\to 0"}</Tex> from either
-          side. The secants stand up ever more steeply, and an infinite slope is not a number, so there is no derivative.
+          side. The secants stand up ever more steeply, and an infinite slope is not a number, so there is no
+          derivative.
         </p>
       </Example>
       <Theorem name="Differentiable means continuous">
@@ -124,9 +136,9 @@ export default function Body() {
       </Example>
       <Gap>
         <p>
-          A formula for <Tex>{"f'"}</Tex> that works on either side does not settle the join. Each piece&rsquo;s slope at
-          the join counts only if the pieces meet there: a function with a jump has no derivative at the jump, even when
-          the two pieces have the same slope.
+          A formula for <Tex>{"f'"}</Tex> that works on either side does not settle the join. Each piece&rsquo;s slope
+          at the join counts only if the pieces meet there: a function with a jump has no derivative at the jump, even
+          when the two pieces have the same slope.
         </p>
       </Gap>
       <Slot id="dv-where" />
@@ -145,13 +157,12 @@ export default function Body() {
       <Example name="Every cubic">
         <p>
           For <Tex>{"f(x) = ax^3 + bx^2 + cx + d"}</Tex>, expanding <Tex>{"f(x + h)"}</Tex> and taking{" "}
-          <Tex>{"f(x)"}</Tex> away leaves{" "}
-          <Tex>{"a(3x^2 h + 3x h^2 + h^3) + b(2xh + h^2) + ch"}</Tex>, and dividing by <Tex>{"h"}</Tex> gives{" "}
-          <Tex>{"3ax^2 + 2bx + c + (3ax + b)h + ah^2"}</Tex>. As <Tex>{"h \\to 0"}</Tex> the terms with <Tex>{"h"}</Tex>{" "}
-          vanish: <Tex>{"f'(x) = 3ax^2 + 2bx + c"}</Tex>, a quadratic. With <Tex>{"a = 0"}</Tex> this covers every
-          quadratic, <Tex>{"\\frac{d}{dx}(bx^2 + cx + d) = 2bx + c"}</Tex>, and with <Tex>{"a = b = 0"}</Tex> every
-          line, whose slope is its gradient everywhere. The constant <Tex>{"d"}</Tex> drops out: shifting a graph up
-          changes no slope.
+          <Tex>{"f(x)"}</Tex> away leaves <Tex>{"a(3x^2 h + 3x h^2 + h^3) + b(2xh + h^2) + ch"}</Tex>, and dividing by{" "}
+          <Tex>{"h"}</Tex> gives <Tex>{"3ax^2 + 2bx + c + (3ax + b)h + ah^2"}</Tex>. As <Tex>{"h \\to 0"}</Tex> the
+          terms with <Tex>{"h"}</Tex> vanish: <Tex>{"f'(x) = 3ax^2 + 2bx + c"}</Tex>, a quadratic. With{" "}
+          <Tex>{"a = 0"}</Tex> this covers every quadratic, <Tex>{"\\frac{d}{dx}(bx^2 + cx + d) = 2bx + c"}</Tex>, and
+          with <Tex>{"a = b = 0"}</Tex> every line, whose slope is its gradient everywhere. The constant{" "}
+          <Tex>{"d"}</Tex> drops out: shifting a graph up changes no slope.
         </p>
       </Example>
       <Definition term="Higher derivatives">
@@ -176,10 +187,10 @@ export default function Body() {
           Just as a secant slope estimates <Tex>{"f'"}</Tex>, a difference of two secant slopes estimates{" "}
           <Tex>{"f''"}</Tex>: the slope just right of <Tex>{"x"}</Tex> minus the slope just left of it, over{" "}
           <Tex>{"h"}</Tex>, is <Tex>{"\\frac{f(x + h) - 2f(x) + f(x - h)}{h^2}"}</Tex>, and it closes in on{" "}
-          <Tex>{"f''(x)"}</Tex> as <Tex>{"h \\to 0"}</Tex> wherever <Tex>{"f''"}</Tex> is continuous. In floating
-          point it fails sooner than a first difference does, since it divides by <Tex>{"h^2"}</Tex>: with{" "}
-          <Tex>{"h = 10^{-8}"}</Tex> that is <Tex>{"10^{-16}"}</Tex>, and rounding in <Tex>{"f"}</Tex>&rsquo;s last digit
-          is blown up past any use.
+          <Tex>{"f''(x)"}</Tex> as <Tex>{"h \\to 0"}</Tex> wherever <Tex>{"f''"}</Tex> is continuous. In floating point
+          it fails sooner than a first difference does, since it divides by <Tex>{"h^2"}</Tex>: with{" "}
+          <Tex>{"h = 10^{-8}"}</Tex> that is <Tex>{"10^{-16}"}</Tex>, and rounding in <Tex>{"f"}</Tex>&rsquo;s last
+          digit is blown up past any use.
         </p>
       </Principle>
       <Check>
@@ -189,8 +200,8 @@ export default function Body() {
         </p>
         <Answer>
           <p>
-            <Tex>{"f' = 3ax^2 + 2bx + c"}</Tex>, then <Tex>{"f'' = 6ax + 2b"}</Tex>, a line with slope{" "}
-            <Tex>{"6a"}</Tex>, so <Tex>{"f''' = 6a"}</Tex>, a constant, and the fourth derivative is 0.
+            <Tex>{"f' = 3ax^2 + 2bx + c"}</Tex>, then <Tex>{"f'' = 6ax + 2b"}</Tex>, a line with slope <Tex>{"6a"}</Tex>
+            , so <Tex>{"f''' = 6a"}</Tex>, a constant, and the fourth derivative is 0.
           </p>
         </Answer>
       </Check>

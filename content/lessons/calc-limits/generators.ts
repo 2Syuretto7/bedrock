@@ -105,7 +105,10 @@ const templates: Generator[] = [
           ],
         },
       );
-      return { ...item, wrong: mistakes(String(value), [fromLeft ? rightValue : leftValue, -value, value + 1].map(String)) };
+      return {
+        ...item,
+        wrong: mistakes(String(value), [fromLeft ? rightValue : leftValue, -value, value + 1].map(String)),
+      };
     },
   }),
   short({

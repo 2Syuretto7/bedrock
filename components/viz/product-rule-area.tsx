@@ -1,7 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { fixed, PRODUCT_CASES, PRODUCT_NAMES, PRODUCT_STEPS, type ProductName, productPieces } from "@/lib/viz/calculus";
+import {
+  fixed,
+  PRODUCT_CASES,
+  PRODUCT_NAMES,
+  PRODUCT_STEPS,
+  type ProductName,
+  productPieces,
+} from "@/lib/viz/calculus";
 import { Choice, Readout, Reading } from "./controls";
 
 /**
@@ -44,12 +51,22 @@ export function ProductRuleArea() {
             f·g
           </text>
           {dH > 14 ? (
-            <text x={left + W / 2} y={bottom - H - dH / 2 + 4} textAnchor="middle" className="fill-ink font-mono text-mono-label">
+            <text
+              x={left + W / 2}
+              y={bottom - H - dH / 2 + 4}
+              textAnchor="middle"
+              className="fill-ink font-mono text-mono-label"
+            >
               f·Δg
             </text>
           ) : null}
           {dW > 30 ? (
-            <text x={left + W + dW / 2} y={bottom - H / 2} textAnchor="middle" className="fill-ink font-mono text-mono-label">
+            <text
+              x={left + W + dW / 2}
+              y={bottom - H / 2}
+              textAnchor="middle"
+              className="fill-ink font-mono text-mono-label"
+            >
               g·Δf
             </text>
           ) : null}
@@ -64,9 +81,9 @@ export function ProductRuleArea() {
       </div>
       <p aria-live="polite" className="text-small text-ink-secondary">
         The shaded rectangle is f({c.a}) × g({c.a}), with f = {c.fText} and g = {c.gText}. Moving x on by {h} adds the
-        strip along the top, f·Δg, the strip down the side, g·Δf, and the corner, Δf·Δg. Divided by h the two strips give{" "}
-        {fixed(p.fdg / h, 4)} + {fixed(p.gdf / h, 4)}, while the corner gives only {fixed(p.corner / h, 6)}: it shrinks
-        twice over, so it vanishes in the limit, leaving f·g′ + g·f′.
+        strip along the top, f·Δg, the strip down the side, g·Δf, and the corner, Δf·Δg. Divided by h the two strips
+        give {fixed(p.fdg / h, 4)} + {fixed(p.gdf / h, 4)}, while the corner gives only {fixed(p.corner / h, 6)}: it
+        shrinks twice over, so it vanishes in the limit, leaving f·g′ + g·f′.
       </p>
     </div>
   );

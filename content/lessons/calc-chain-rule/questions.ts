@@ -389,8 +389,7 @@ print(round(slope, 6))
     prompt: "The curve $xy + y^2 = 6$ passes through $(1, 2)$. What is $\\dfrac{dy}{dx}$ there?",
     question: { kind: "number" },
     key: { kind: "number", value: -0.4 },
-    explanation:
-      "Differentiating, y + x y′ + 2y y′ = 0, so y′ = −y / (x + 2y), which is −2 / 5 = −0.4 at (1, 2).",
+    explanation: "Differentiating, y + x y′ + 2y y′ = 0, so y′ = −y / (x + 2y), which is −2 / 5 = −0.4 at (1, 2).",
     hints: ["The product rule gives the derivative of xy.", "Gather the terms with y′ and solve."],
     check: slope("lambda x: (-x + (x * x + 24) ** 0.5) / 2", "1"),
   }),
@@ -420,8 +419,7 @@ print(round(slope, 6))
     prompt: "$g$ is the inverse of $f(x) = e^x + x$. What is $g'(1)$?",
     question: { kind: "number" },
     key: { kind: "number", value: 0.5 },
-    explanation:
-      "f(0) = 1 + 0 = 1, so g(1) = 0. f′(x) = eˣ + 1 is 2 at 0, so g′(1) = 1/2 = 0.5.",
+    explanation: "f(0) = 1 + 0 = 1, so g(1) = 0. f′(x) = eˣ + 1 is 2 at 0, so g′(1) = 1/2 = 0.5.",
     hints: ["Which x has eˣ + x = 1? Try a simple one.", "Then take the reciprocal of f′ there."],
     check: `1 / ${slope(`lambda x: ${MATH}.exp(x) + x`, "0")}`,
   }),
@@ -487,10 +485,9 @@ print(round(slope, 6))
           },
           {
             label: "the inner derivative dropped",
-            answer: [
-              "tan y = x, so differentiating, 1 / cos² y = 1.",
-              "So cos² y = 1, and the derivative is 1.",
-            ].join("\n"),
+            answer: ["tan y = x, so differentiating, 1 / cos² y = 1.", "So cos² y = 1, and the derivative is 1."].join(
+              "\n",
+            ),
             scores: { strategy: 1, justified: 0, conclusion: 0 },
             failsAt: 1,
             failure: "unjustified-step",
@@ -507,9 +504,7 @@ print(round(slope, 6))
           },
           {
             label: "brief, the range unsaid",
-            answer: [
-              "tan y = x, so y′ sec² y = 1, and y′ = 1 / sec² y = 1 / (1 + tan² y) = 1 / (1 + x²).",
-            ].join("\n"),
+            answer: ["tan y = x, so y′ sec² y = 1, and y′ = 1 / sec² y = 1 / (1 + tan² y) = 1 / (1 + x²)."].join("\n"),
             scores: { strategy: 2, justified: 1, conclusion: 2 },
             failsAt: null,
           },

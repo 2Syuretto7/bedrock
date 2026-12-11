@@ -68,7 +68,10 @@ const templates: Generator[] = [
         {
           check: `(lambda f: (f(${b}) - f(${a})) / (${b} - ${a}))(lambda x: ${polyPython(coeffs)})`,
           explanation: `f′ takes the chord's slope: (f(${b}) − f(${a})) ÷ (${b} − ${bracketed(a)}) = ${signed(rise)} ÷ ${b - a} = ${signed(m)}.`,
-          hints: ["The theorem is about the chord from one end to the other.", "Divide the change in f by the length of the interval."],
+          hints: [
+            "The theorem is about the chord from one end to the other.",
+            "Divide the change in f by the length of the interval.",
+          ],
         },
       );
       return { ...item, wrong: mistakes(String(m), [String(rise), String(atMiddle), String(endsAverage), String(-m)]) };
@@ -97,7 +100,10 @@ const templates: Generator[] = [
         {
           check: `${largest ? "max" : "min"}(${v} + s * (${b} - (${a})) for s in (${lo}, ${hi}))`,
           explanation: `By the mean value theorem f(${b}) = f(${a}) + f′(c)(${b} − ${bracketed(a)}) = ${signed(v)} ${b > a ? "+" : "−"} ${Math.abs(b - a)}f′(c) for some c. ${b > a ? "The interval runs forwards, so a larger slope gives a larger value" : "The interval runs backwards, so a larger slope gives a smaller value"}; the ${largest ? "largest" : "smallest"} comes from f′(c) = ${signed(used)}: ${signed(v)} + ${bracketed(b - a)} × ${bracketed(used)} = ${signed(value)}, which a straight line of slope ${signed(used)} reaches.`,
-          hints: [`Write f(${b}) − f(${a}) as f′(c) times the change in x.`, `Is ${b} to the left or the right of ${a}?`],
+          hints: [
+            `Write f(${b}) − f(${a}) as f′(c) times the change in x.`,
+            `Is ${b} to the left or the right of ${a}?`,
+          ],
         },
       );
     },
@@ -126,7 +132,9 @@ const templates: Generator[] = [
           explanation: `f′(x) = ${polyText(prime)} = 3${[r, s]
             .sort((x, y) => Math.abs(x) - Math.abs(y))
             .map((t) => (t === 0 ? "x" : `(x ${t < 0 ? "+" : "−"} ${Math.abs(t)})`))
-            .join("")}, which is negative between its roots ${signed(r)} and ${signed(s)} and positive outside them. So f decreases on [${signed(r)}, ${signed(s)}], and ${right ? "q" : "p"} = ${signed(value)}.`,
+            .join(
+              "",
+            )}, which is negative between its roots ${signed(r)} and ${signed(s)} and positive outside them. So f decreases on [${signed(r)}, ${signed(s)}], and ${right ? "q" : "p"} = ${signed(value)}.`,
           hints: ["Differentiate, and factor the derivative.", "f decreases where f′ is negative."],
         },
       );
@@ -155,7 +163,12 @@ const templates: Generator[] = [
       );
       return {
         ...item,
-        wrong: mistakes(String(value), [String(polyAt(g, b)), String(polyAt(g, b) + A), String(A), String(value + 2 * polyAt(g, at))]),
+        wrong: mistakes(String(value), [
+          String(polyAt(g, b)),
+          String(polyAt(g, b) + A),
+          String(A),
+          String(value + 2 * polyAt(g, at)),
+        ]),
       };
     },
   }),
@@ -175,7 +188,10 @@ const templates: Generator[] = [
       return number(`How many real roots does $${polyTex(coeffs)}$ have?`, roots, {
         check: `(lambda f: sum(1 for k in range(-10000, 10000) if f(k / 1000 + 1 / 7000) * f((k + 1) / 1000 + 1 / 7000) < 0))(lambda x: ${polyPython(coeffs)})`,
         explanation: `f′(x) = 3x² − ${3 * a * a} = 3(x + ${a})(x − ${a}), so f rises to ${signed(-a)}, falls to ${a} and rises again. Its values there are f(${signed(-a)}) = ${signed(high)} and f(${a}) = ${signed(low)}. ${roots === 3 ? "The top of the hump is above 0 and the bottom of the dip below it, so f crosses 0 once on each of the three pieces" : `Both are ${low > 0 ? `above 0, so f crosses 0 only once, to the left of ${signed(-a)}` : `below 0, so f crosses 0 only once, to the right of ${a}`}`}. So it has ${roots} real ${roots === 1 ? "root" : "roots"}.`,
-        hints: ["Find where f′ is 0, and where f rises and falls.", "Work out f at the turning points: which side of 0 are they on?"],
+        hints: [
+          "Find where f′ is 0, and where f rises and falls.",
+          "Work out f at the turning points: which side of 0 are they on?",
+        ],
       });
     },
   }),
@@ -202,7 +218,11 @@ const templates: Generator[] = [
       );
       return {
         ...item,
-        wrong: mistakes(right, [fractionTex(n / d, m / d), fractionTex(m - 1, n - 1), fractionTex(m * (m - 1), n * (n - 1))]),
+        wrong: mistakes(right, [
+          fractionTex(n / d, m / d),
+          fractionTex(m - 1, n - 1),
+          fractionTex(m * (m - 1), n * (n - 1)),
+        ]),
       };
     },
   }),
@@ -223,7 +243,10 @@ const templates: Generator[] = [
       const item = number(`What is $\\displaystyle\\lim_{x \\to 0} \\frac{${term(a)} - ${term(b)}}{x}$?`, value, {
         check: limitAtZero(`lambda x: (${python(a)} - ${python(b)}) / x`),
         explanation: `At 0 it is 0/0. The derivatives give ${rate(a)} − ${b < 0 ? `(${rate(b)})` : rate(b)} ÷ 1, which is ${a} − ${bracketed(b)} = ${signed(value)} at 0.`,
-        hints: ["Check that it is 0/0 at 0.", sine ? "The derivative of sin(kx) is k cos(kx)." : "The derivative of e^(kx) is k e^(kx)."],
+        hints: [
+          "Check that it is 0/0 at 0.",
+          sine ? "The derivative of sin(kx) is k cos(kx)." : "The derivative of e^(kx) is k e^(kx).",
+        ],
       });
       return { ...item, wrong: mistakes(String(value), [String(a + b), String(b - a), String(a * b), String(a)]) };
     },

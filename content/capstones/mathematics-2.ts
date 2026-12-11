@@ -13,25 +13,25 @@ const LIMITS: WrittenPart = {
         criterion: "definitions",
         guide:
           "Uses the ε–δ definition exactly: for every ε > 0 there is a δ > 0 such that 0 < |x − 1| < δ implies |1/x − 1| < ε, with δ chosen once ε is given and depending on ε alone, never on x. In (ii), uses the intermediate value theorem with its conditions: p continuous on a closed interval, with values of opposite signs at its ends.",
-        concepts: ["calc.limits", "calc.continuity"],
+        concepts: ["calc.epsilon-delta", "calc.ivt"],
       },
       {
         criterion: "strategy",
         guide:
           "(i) writes |1/x − 1| as |x − 1|/|x| and keeps x away from 0, for instance by asking first that δ ≤ 1/2, so that x > 1/2; any δ shown to work earns full marks, such as δ = ε/(1 + ε). (ii) finds a number where p is negative and one where it is positive, for instance from p(x) = x³(1 + b/x + c/x² + d/x³) for large |x|, and then applies the intermediate value theorem. Score 1 when only one of the two is set up rightly.",
-        concepts: ["calc.limits", "calc.continuity"],
+        concepts: ["calc.epsilon-delta", "calc.limits-at-infinity", "calc.ivt"],
       },
       {
         criterion: "justified",
         guide:
           "In (i), shows the bound on 1/|x| that the chosen δ gives, such as |x| > 1/2 from |x − 1| < 1/2, and so |1/x − 1| < 2|x − 1| < 2δ ≤ ε. In (ii), shows why the bracket is positive for large |x|, with an explicit M such as 1 + |b| + |c| + |d|, or from b/x, c/x² and d/x³ each tending to 0; and says why p is continuous: it is a polynomial. Score 1 when p's signs far out are only asserted.",
-        concepts: ["calc.limits", "calc.continuity"],
+        concepts: ["calc.limits", "calc.limits-at-infinity", "calc.continuity"],
       },
       {
         criterion: "conclusion",
         guide:
           "Concludes in (i) with a δ that works for every ε, such as δ = min(1/2, ε/2), and in (ii) that p has a root between the two numbers where its signs differ, by the intermediate value theorem.",
-        concepts: ["calc.continuity"],
+        concepts: ["calc.epsilon-delta", "calc.ivt"],
       },
     ],
   },
@@ -114,19 +114,19 @@ const DERIVATIVES: WrittenPart = {
         criterion: "justified",
         guide:
           "(i) gets the algebra right: 1/(x + h) − 1/x = −h/(x(x + h)), so the quotient is −1/(x(x + h)), which tends to −1/x² since x ≠ 0. (ii) differentiates both sides of f(−x) = f(x) with the chain rule's factor −1 on the left, −f′(−x) = f′(x), or argues from difference quotients with h replaced by −h. (iii) gets the derivative 1/(2√x), which is 1/4 at 4, L(x) = 2 + (x − 4)/4, and √4.1 ≈ 2.025. Score 1 for one slip among these.",
-        concepts: ["calc.derivative", "calc.derivative-rules", "calc.chain-rule"],
+        concepts: ["calc.derivative", "calc.derivative-rules", "calc.elementary-derivatives", "calc.chain-rule"],
       },
       {
         criterion: "strategy",
         guide:
           "(iii) proves √x ≤ L(x) by an argument that covers every x ≥ 0 at once, such as writing L(x) − √x as (√x − 2)²/4, which is never negative, or a derivative argument on L(x) − √x. Checking a few values, or a picture, is not a proof and scores 0.",
-        concepts: ["calc.linear-approximation"],
+        concepts: ["calc.linear-approximation", "calc.convexity"],
       },
       {
         criterion: "conclusion",
         guide:
           "Concludes each part: the derivative is −1/x² for every x ≠ 0; f′ is odd, so f′(0) = −f′(0) and f′(0) = 0; and the estimate 2.025 is at least √4.1, because L lies on or above √x everywhere.",
-        concepts: ["calc.chain-rule", "calc.linear-approximation"],
+        concepts: ["calc.differentiability", "calc.chain-rule", "calc.linear-approximation"],
       },
     ],
   },
@@ -206,7 +206,7 @@ const OPTIMISATION: WrittenPart = {
         criterion: "strategy",
         guide:
           "(i) uses the closed interval method: f is continuous on a closed interval, so it has a largest and a smallest value, each at an end or at a critical point inside; then compares f at all of them. (ii) proves the formula by induction on n, from the recurrence x_{n+1} = 0.8x_n + 0.6. Score 1 when only one of the two is set up rightly.",
-        concepts: ["calc.extrema", "calc.gradient-descent"],
+        concepts: ["calc.evt", "calc.extrema", "calc.optimisation", "calc.gradient-descent"],
       },
       {
         criterion: "cases",
@@ -224,7 +224,7 @@ const OPTIMISATION: WrittenPart = {
         criterion: "conclusion",
         guide:
           "States the largest value, 18 at x = 3, and the smallest, −2 at x = −2 and at x = 1; and that x_n → 3 because (0.8)^n → 0, while g(x_n) = 9(0.64)^n falls at every step.",
-        concepts: ["calc.extrema", "calc.gradient-descent"],
+        concepts: ["calc.extrema", "calc.gradient-descent", "calc.gd-convergence"],
       },
     ],
   },
@@ -312,13 +312,13 @@ const INTEGRALS: WrittenPart = {
         criterion: "definitions",
         guide:
           "Uses the fundamental theorem as it is stated: the integral from a to b of a continuous function is F(b) − F(a) for any antiderivative F, here ln x, giving ln(n + 1); and the integral from a fixed point to u of a continuous function has derivative the function at u. Never differentiates with respect to t, nor puts x where x² belongs.",
-        concepts: ["calc.ftc"],
+        concepts: ["calc.ftc", "calc.antiderivatives"],
       },
       {
         criterion: "justified",
         guide:
           "(i) says why each rectangle's area exceeds the integral over its interval: 1/x is decreasing, so 1/x ≤ 1/k on [k, k + 1], and on the right half of it 1/x ≤ 1/(k + 1/2), so bounding each half by its largest value puts the integral below 1/k. (ii) notes the integrand √(1 + t³) is continuous for t ≥ −1, which covers every value x² takes, so the fundamental theorem applies. Score 1 when one of these is left unsaid.",
-        concepts: ["calc.integral", "calc.ftc"],
+        concepts: ["calc.integral-properties", "calc.monotonic", "calc.ftc"],
       },
       {
         criterion: "conclusion",
@@ -388,13 +388,224 @@ const INTEGRALS: WrittenPart = {
   ],
 };
 
+const MVT_TAYLOR: WrittenPart = {
+  id: "mvt-taylor",
+  title: "The mean value theorem and Taylor's theorem",
+  prompt:
+    "(i) Use the mean value theorem to prove that $\\ln(1 + x) < x$ for every $x > -1$ other than $x = 0$. (ii) Use Taylor's theorem to prove that $\\left|\\sin x - \\left(x - \\frac{x^3}{6}\\right)\\right| \\le \\frac{|x|^5}{120}$ for every real $x$, and hence that $\\frac{23}{48}$ is within $\\frac{1}{3840}$ of $\\sin 0.5$. (iii) Find $\\lim_{x \\to 0} \\frac{x - \\sin x}{x^3}$, from (ii) or by l'Hôpital's rule, justifying each step.",
+  answer: {
+    kind: "written",
+    genre: "proof",
+    rubric: [
+      {
+        criterion: "definitions",
+        guide:
+          "Uses the mean value theorem with its conditions met: the function continuous on a closed interval and with a derivative inside it, giving a c strictly inside where the derivative equals the chord's slope. Uses Taylor's theorem as stated: the remainder after the polynomial of degree n about 0 is f⁽ⁿ⁺¹⁾(c)xⁿ⁺¹/(n + 1)! for some c between 0 and x. If l'Hôpital's rule is used, checks that the quotient is 0/0 before each use.",
+        concepts: ["calc.mvt", "calc.taylor-remainder", "calc.lhopital"],
+      },
+      {
+        criterion: "strategy",
+        guide:
+          "(i) applies the mean value theorem to h(x) = x − ln(1 + x) on the interval between 0 and x. (ii) reads x − x³/6 as the Taylor polynomial of degree 4, since the x⁴ coefficient of sin is 0, so that the remainder carries x⁵ and the fifth derivative. (iii) divides the error of (ii) by x³ and squeezes, or applies l'Hôpital's rule three times. Score 1 when (ii) takes the polynomial as degree 3 and so reaches only |x|⁴/24, which does not give the bound asked.",
+        concepts: ["calc.monotonic", "calc.taylor-polynomials", "calc.squeeze"],
+      },
+      {
+        criterion: "cases",
+        guide:
+          "(i) treats −1 < x < 0 as well as x > 0: the interval is [x, 0] rather than [0, x], and the sign argument changes with it. Saying the negative case is the same, without the argument, scores 1. (ii) covers negative x too, which the |x| in the bound does.",
+        concepts: ["calc.mvt", "calc.monotonic"],
+      },
+      {
+        criterion: "justified",
+        guide:
+          "Gets h′(x) = 1 − 1/(1 + x) = x/(1 + x), which has the sign of x because 1 + x > 0; the derivatives of sin at 0, which run 0, 1, 0, −1, 0, and the fifth derivative, cos, which is at most 1 in size; 0.5 − 0.125/6 = 23/48 and 0.5⁵/120 = 1/3840; and in (iii) the bound x²/120, which tends to 0. Score 1 for one slip or one bare assertion among these.",
+        concepts: ["calc.elementary-derivatives", "calc.higher-derivatives", "calc.taylor-remainder"],
+      },
+      {
+        criterion: "conclusion",
+        guide:
+          "Concludes that ln(1 + x) < x for every x > −1 other than 0; that the bound holds for every real x and puts 23/48 within 1/3840 of sin 0.5; and that the limit is 1/6.",
+        concepts: ["calc.mvt", "calc.taylor-remainder", "calc.lhopital"],
+      },
+    ],
+  },
+  solution: [
+    "(i) Let $h(x) = x - \\ln(1 + x)$ for $x > -1$. Then $h(0) = 0$, and $h'(x) = 1 - \\frac{1}{1 + x} = \\frac{x}{1 + x}$, which has the sign of $x$, as $1 + x > 0$.",
+    "For $x > 0$, $h$ is continuous on $[0, x]$ with a derivative inside, so by the mean value theorem $h(x) - h(0) = h'(c)\\,x$ for some $c$ in $(0, x)$. There $h'(c) > 0$ and $x > 0$, so $h(x) > 0$.",
+    "For $-1 < x < 0$, the mean value theorem on $[x, 0]$ gives $h(0) - h(x) = h'(c)(0 - x)$ for some $c$ in $(x, 0)$. There $h'(c) < 0$ and $-x > 0$, so $h(0) - h(x) < 0$, and again $h(x) > 0$.",
+    "So $\\ln(1 + x) < x$ for every $x > -1$ other than 0.",
+    "(ii) The derivatives of $\\sin$ at 0 are $0, 1, 0, -1, 0$ in turn, so the Taylor polynomial of degree 4 about 0 is $T_4(x) = x - \\frac{x^3}{6}$: its $x^4$ coefficient is 0.",
+    "By Taylor's theorem with $n = 4$, $\\sin x - T_4(x) = \\frac{\\sin^{(5)}(c)}{5!} x^5 = \\frac{\\cos c}{120} x^5$ for some $c$ between 0 and $x$.",
+    "As $|\\cos c| \\le 1$, $\\left|\\sin x - \\left(x - \\frac{x^3}{6}\\right)\\right| \\le \\frac{|x|^5}{120}$ for every real $x$, negative or not.",
+    "At $x = 0.5$, $T_4(0.5) = 0.5 - \\frac{0.125}{6} = \\frac{23}{48}$, and the bound is $\\frac{0.5^5}{120} = \\frac{1}{32 \\cdot 120} = \\frac{1}{3840}$.",
+    "(iii) For $x \\ne 0$, $\\frac{x - \\sin x}{x^3} = \\frac{1}{6} - \\frac{\\sin x - (x - x^3/6)}{x^3}$, and by (ii) the last fraction is at most $\\frac{x^2}{120}$ in size.",
+    "As $\\frac{x^2}{120} \\to 0$, the squeeze theorem gives $\\lim_{x \\to 0} \\frac{x - \\sin x}{x^3} = \\frac{1}{6}$.",
+  ].join("\n"),
+  anchors: [
+    {
+      label: "complete",
+      answer: [
+        "(i) Let $h(x) = x - \\ln(1 + x)$, so $h(0) = 0$ and $h'(x) = \\frac{x}{1 + x}$, which has the sign of $x$ since $1 + x > 0$.",
+        "If $x > 0$, the mean value theorem on $[0, x]$ gives $h(x) = h'(c)\\,x$ with $0 < c < x$, so $h(x) > 0$.",
+        "If $-1 < x < 0$, on $[x, 0]$ it gives $-h(x) = h'(c)(-x)$ with $x < c < 0$, so $h'(c) < 0$, $-h(x) < 0$ and $h(x) > 0$.",
+        "Either way $\\ln(1 + x) < x$.",
+        "(ii) $\\sin$ has derivatives $0, 1, 0, -1, 0$ at 0, so $x - \\frac{x^3}{6}$ is $T_4$, and Taylor's theorem gives $\\sin x - T_4(x) = \\frac{\\cos c}{120} x^5$ for some $c$ between 0 and $x$.",
+        "Since $|\\cos c| \\le 1$, the error is at most $\\frac{|x|^5}{120}$ for every $x$. At 0.5, $T_4 = \\frac{23}{48}$ and the bound is $\\frac{1}{3840}$.",
+        "(iii) $\\frac{x - \\sin x}{x^3} = \\frac{1}{6} - \\frac{\\sin x - T_4(x)}{x^3}$, and the last term is at most $\\frac{x^2}{120}$ in size, which tends to 0. By the squeeze theorem the limit is $\\frac{1}{6}$.",
+      ].join("\n"),
+      scores: { definitions: 2, strategy: 2, cases: 2, justified: 2, conclusion: 2 },
+      failsAt: null,
+    },
+    {
+      label: "only positive x",
+      answer: [
+        "(i) Let $h(x) = x - \\ln(1 + x)$. Then $h(0) = 0$ and $h'(x) = \\frac{x}{1 + x}$.",
+        "For $x > 0$, by the mean value theorem $h(x) - h(0) = h'(c)\\,x$ for some $c$ in $(0, x)$, and $h'(c) > 0$, so $h(x) > 0$.",
+        "So $\\ln(1 + x) < x$ for every $x > -1$ other than 0.",
+        "(ii) $x - \\frac{x^3}{6}$ is $T_4$ for $\\sin$ at 0, as the $x^4$ term is 0, so the remainder is $\\frac{\\cos c}{120} x^5$, at most $\\frac{|x|^5}{120}$. At 0.5 this is $\\frac{1}{3840}$, about $\\frac{23}{48}$.",
+        "(iii) By l'Hôpital's rule three times, each time 0/0: $\\frac{x - \\sin x}{x^3} \\to \\frac{1 - \\cos x}{3x^2} \\to \\frac{\\sin x}{6x} \\to \\frac{\\cos x}{6} \\to \\frac{1}{6}$.",
+      ].join("\n"),
+      scores: { definitions: 2, strategy: 2, cases: 0, justified: 2, conclusion: 1 },
+      failsAt: 3,
+      failure: "missing-case",
+    },
+    {
+      label: "the remainder of degree 3",
+      answer: [
+        "(i) With $h(x) = x - \\ln(1 + x)$, $h'(x) = \\frac{x}{1 + x}$. The mean value theorem on $[0, x]$ for $x > 0$, or on $[x, 0]$ for $-1 < x < 0$, gives $h(x) - h(0) = h'(c)\\,x$ with $c$ between 0 and $x$, and $h'(c)$ has the sign of $x$, so $h(x) > 0$.",
+        "(ii) $x - \\frac{x^3}{6}$ is $T_3$ for $\\sin$ at 0, so by Taylor's theorem the remainder is $\\frac{\\sin^{(4)}(c)}{4!} x^4 = \\frac{\\sin c}{24} x^4$.",
+        "So the error is at most $\\frac{x^4}{24}$, and so at most $\\frac{|x|^5}{120}$.",
+        "At 0.5 the estimate is $\\frac{23}{48}$, within $\\frac{1}{3840}$.",
+        "(iii) Dividing by $x^3$, the limit is $\\frac{1}{6}$.",
+      ].join("\n"),
+      scores: { definitions: 2, strategy: 1, cases: 2, justified: 1, conclusion: 1 },
+      failsAt: 3,
+      failure: "non-sequitur",
+    },
+    {
+      label: "brief, the derivative's sign bare",
+      answer: [
+        "(i) $h(x) = x - \\ln(1 + x)$ has $h(0) = 0$ and $h'(x) = \\frac{x}{1 + x}$. For $x > 0$ the mean value theorem on $[0, x]$ gives $h(x) = h'(c)x > 0$; for $-1 < x < 0$, on $[x, 0]$, $h(x) = h'(c)x$ with $h'(c) < 0$ and $x < 0$, so again $h(x) > 0$.",
+        "(ii) $x - \\frac{x^3}{6}$ is $T_4$, so $|\\sin x - T_4(x)| = \\frac{|\\cos c|}{120}|x|^5 \\le \\frac{|x|^5}{120}$, which at 0.5 is $\\frac{1}{3840}$, about $\\frac{23}{48}$.",
+        "(iii) The quotient is $\\frac{1}{6}$ minus something at most $\\frac{x^2}{120}$ in size, so it tends to $\\frac{1}{6}$.",
+      ].join("\n"),
+      scores: { definitions: 2, strategy: 2, cases: 2, justified: 1, conclusion: 2 },
+      failsAt: null,
+    },
+  ],
+};
+
+const SERIES: WrittenPart = {
+  id: "improper-series",
+  title: "Improper integrals and series",
+  prompt:
+    "(i) Prove that $\\int_0^\\infty x e^{-x}\\, dx = 1$. (ii) Use the substitution $u = \\ln x$ to show that $\\int_2^\\infty \\frac{dx}{x (\\ln x)^2} = \\frac{1}{\\ln 2}$, and deduce that $\\sum_{n=2}^\\infty \\frac{1}{n (\\ln n)^2}$ converges. (iii) Find the radius of convergence of $\\sum_{n=1}^\\infty \\frac{n x^n}{2^n}$, and decide whether it converges at $x = 2$ and at $x = -2$.",
+  answer: {
+    kind: "written",
+    genre: "proof",
+    rubric: [
+      {
+        criterion: "definitions",
+        guide:
+          "Writes each improper integral as the limit of the integral over [a, b] as b → ∞, which converges only if that limit exists. Uses the integral test with its conditions checked: the function positive, continuous and decreasing from 2 on. Reads the radius of convergence as the R with convergence for |x| < R and divergence for |x| > R, which says nothing at |x| = R.",
+        concepts: ["calc.improper-integrals", "calc.series-tests", "calc.power-series"],
+      },
+      {
+        criterion: "strategy",
+        guide:
+          "(i) integrates by parts with u = x and v′ = e⁻ˣ. (ii) substitutes u = ln x, du = dx/x, moving the ends 2 and b to ln 2 and ln b. (iii) applies the ratio test to the sizes of the terms, whose ratio tends to |x|/2. Score 1 when one of the three is set up wrongly.",
+        concepts: ["calc.by-parts", "calc.substitution", "calc.series-tests"],
+      },
+      {
+        criterion: "justified",
+        guide:
+          "Gets ∫₀ᵇ xe⁻ˣ dx = 1 − (b + 1)e⁻ᵇ and says why be⁻ᵇ → 0, by l'Hôpital's rule or because eᵇ outgrows every power; gets ∫₂ᵇ = 1/ln 2 − 1/ln b, which tends to 1/ln 2; says why 1/(x(ln x)²) decreases, as x and ln x both grow and ln x > 0 there; and gets the ratio (n + 1)|x|/(2n) → |x|/2. Score 1 for one slip or one bare assertion among these.",
+        concepts: ["calc.by-parts", "calc.lhopital", "calc.limits-at-infinity", "calc.improper-integrals"],
+      },
+      {
+        criterion: "cases",
+        guide:
+          "(iii) settles both ends, x = 2 and x = −2, which the ratio test leaves open: there the terms are n and (−1)ⁿn, which do not tend to 0, so the series diverges at both. Settling one end only scores 1.",
+        concepts: ["calc.power-series", "calc.series-tests"],
+      },
+      {
+        criterion: "conclusion",
+        guide:
+          "Concludes that the first integral is 1; that the second is 1/ln 2, so the series converges by the integral test; and that the radius is 2, with convergence for |x| < 2 and divergence at both ends.",
+        concepts: ["calc.improper-integrals", "calc.series-tests", "calc.power-series"],
+      },
+    ],
+  },
+  solution: [
+    "(i) For $b > 0$, integrate by parts with $u = x$ and $v' = e^{-x}$, so $u' = 1$ and $v = -e^{-x}$: $\\int_0^b x e^{-x}\\, dx = \\left[-x e^{-x}\\right]_0^b + \\int_0^b e^{-x}\\, dx = -b e^{-b} + 1 - e^{-b}$.",
+    "As $b \\to \\infty$, $e^{-b} \\to 0$, and $b e^{-b} = \\frac{b}{e^b} \\to 0$ by l'Hôpital's rule, since $\\frac{1}{e^b} \\to 0$. So the integral converges, and $\\int_0^\\infty x e^{-x}\\, dx = \\lim_{b \\to \\infty} \\left(1 - (b + 1)e^{-b}\\right) = 1$.",
+    "(ii) For $b > 2$, put $u = \\ln x$, so $du = \\frac{dx}{x}$, and the ends $2$ and $b$ become $\\ln 2$ and $\\ln b$: $\\int_2^b \\frac{dx}{x (\\ln x)^2} = \\int_{\\ln 2}^{\\ln b} \\frac{du}{u^2} = \\frac{1}{\\ln 2} - \\frac{1}{\\ln b}$.",
+    "As $b \\to \\infty$, $\\ln b \\to \\infty$, so the integral converges to $\\frac{1}{\\ln 2}$.",
+    "$f(x) = \\frac{1}{x (\\ln x)^2}$ is continuous and positive for $x \\ge 2$, and decreasing, as $x$ and $(\\ln x)^2$ both increase there, $\\ln x$ being positive. So by the integral test, $\\sum_{n=2}^\\infty \\frac{1}{n (\\ln n)^2}$ converges.",
+    "(iii) With $a_n = \\frac{n x^n}{2^n}$ and $x \\ne 0$, $\\left|\\frac{a_{n+1}}{a_n}\\right| = \\frac{n + 1}{n} \\cdot \\frac{|x|}{2} \\to \\frac{|x|}{2}$.",
+    "By the ratio test the series converges when $\\frac{|x|}{2} < 1$ and diverges when $\\frac{|x|}{2} > 1$, so the radius of convergence is 2.",
+    "At $x = 2$ the terms are $n$, and at $x = -2$ they are $(-1)^n n$. Neither tends to 0, so the series diverges at both ends, and it converges exactly for $-2 < x < 2$.",
+  ].join("\n"),
+  anchors: [
+    {
+      label: "complete",
+      answer: [
+        "(i) By parts, with $u = x$ and $v' = e^{-x}$: $\\int_0^b x e^{-x}\\, dx = [-x e^{-x}]_0^b + \\int_0^b e^{-x}\\, dx = 1 - (b + 1)e^{-b}$.",
+        "Since $\\frac{b}{e^b} \\to 0$ by l'Hôpital's rule and $e^{-b} \\to 0$, the limit as $b \\to \\infty$ is 1, so $\\int_0^\\infty x e^{-x}\\, dx = 1$.",
+        "(ii) With $u = \\ln x$, $du = \\frac{dx}{x}$, $\\int_2^b \\frac{dx}{x(\\ln x)^2} = \\int_{\\ln 2}^{\\ln b} u^{-2}\\, du = \\frac{1}{\\ln 2} - \\frac{1}{\\ln b} \\to \\frac{1}{\\ln 2}$.",
+        "$\\frac{1}{x(\\ln x)^2}$ is positive, continuous and decreasing for $x \\ge 2$, since $x$ and $\\ln x > 0$ both increase, so the series converges by the integral test.",
+        "(iii) $\\left|\\frac{a_{n+1}}{a_n}\\right| = \\frac{n + 1}{2n}|x| \\to \\frac{|x|}{2}$, so by the ratio test the radius is 2.",
+        "At $x = \\pm 2$ the terms are $(\\pm 1)^n n$, whose size $n$ does not tend to 0, so the series diverges at both ends.",
+      ].join("\n"),
+      scores: { definitions: 2, strategy: 2, justified: 2, cases: 2, conclusion: 2 },
+      failsAt: null,
+    },
+    {
+      label: "infinity put in as a number",
+      answer: [
+        "(i) By parts, $\\int_0^\\infty x e^{-x}\\, dx = [-x e^{-x}]_0^\\infty + \\int_0^\\infty e^{-x}\\, dx = (-\\infty \\cdot 0 - 0) + 1 = 1$.",
+        "(ii) $u = \\ln x$ turns it into $\\int_{\\ln 2}^{\\infty} \\frac{du}{u^2} = \\frac{1}{\\ln 2}$, and so the series converges too.",
+        "(iii) The ratio of terms tends to $\\frac{x}{2}$, so the radius is 2.",
+        "At $x = 2$ the terms are $n$, which grow, so it diverges there.",
+      ].join("\n"),
+      scores: { definitions: 0, strategy: 2, justified: 0, cases: 1, conclusion: 1 },
+      failsAt: 1,
+      failure: "unjustified-step",
+    },
+    {
+      label: "an end taken as convergent",
+      answer: [
+        "(i) $\\int_0^b x e^{-x}\\, dx = 1 - (b + 1)e^{-b}$ by parts, and $(b + 1)e^{-b} \\to 0$ as $e^b$ outgrows $b + 1$, so the integral is 1.",
+        "(ii) With $u = \\ln x$ the integral from 2 to $b$ is $\\frac{1}{\\ln 2} - \\frac{1}{\\ln b} \\to \\frac{1}{\\ln 2}$; the function is positive, continuous and decreasing for $x \\ge 2$, so the series converges by the integral test.",
+        "(iii) By the ratio test, $\\frac{n + 1}{2n}|x| \\to \\frac{|x|}{2}$, so the radius is 2.",
+        "At $x = -2$ the signs alternate, so the series converges there, and at $x = 2$ the terms are $n$, so it diverges.",
+      ].join("\n"),
+      scores: { definitions: 2, strategy: 2, justified: 2, cases: 1, conclusion: 1 },
+      failsAt: 4,
+      failure: "non-sequitur",
+    },
+    {
+      label: "brief, the decrease unchecked",
+      answer: [
+        "(i) By parts, $\\int_0^b x e^{-x}\\, dx = 1 - (b + 1)e^{-b}$, which tends to 1 since the exponential outgrows $b + 1$.",
+        "(ii) $u = \\ln x$ gives $\\int_2^b \\frac{dx}{x(\\ln x)^2} = \\frac{1}{\\ln 2} - \\frac{1}{\\ln b} \\to \\frac{1}{\\ln 2}$, so by the integral test the series converges.",
+        "(iii) The ratio test gives $\\frac{|x|}{2}$ in the limit, so $R = 2$; at $x = \\pm 2$ the terms have size $n$, which does not tend to 0, so both ends diverge.",
+      ].join("\n"),
+      scores: { definitions: 1, strategy: 2, justified: 1, cases: 2, conclusion: 2 },
+      failsAt: null,
+    },
+  ],
+};
+
 /**
- * Mini-capstone for Single-variable calculus: four proofs
- * that gather the module's ideas, each graded against its own rubric: a
- * limit from ε and δ and a root every cubic has, derivatives from first
- * principles and the chain rule with a tangent line that never falls below
- * its curve, a largest value and gradient descent solved exactly, and the
- * harmonic sum compared with an integral.
+ * Mini-capstone for Single-variable calculus: six proofs that gather the
+ * module's ideas, each graded against its own rubric: a limit from ε and δ
+ * and a root every cubic has, derivatives from first principles and the
+ * chain rule with a tangent line that never falls below its curve, a
+ * largest value and gradient descent solved exactly, an inequality from the
+ * mean value theorem and an error bound from Taylor's theorem, the harmonic
+ * sum compared with an integral, and improper integrals and series settled
+ * by parts, by substitution and by the tests for convergence.
  */
 export const mathematics2: CapstoneSpec = {
   id: "mathematics-2",
@@ -403,31 +614,60 @@ export const mathematics2: CapstoneSpec = {
   module: "mathematics-2",
   closes: [
     "calc.limits",
+    "calc.limits-at-infinity",
+    "calc.squeeze",
+    "calc.epsilon-delta",
     "calc.continuity",
+    "calc.ivt",
+    "calc.evt",
     "calc.derivative",
+    "calc.differentiability",
+    "calc.higher-derivatives",
     "calc.derivative-rules",
+    "calc.product-quotient",
+    "calc.elementary-derivatives",
     "calc.chain-rule",
-    "calc.linear-approximation",
+    "calc.implicit",
+    "calc.mvt",
+    "calc.monotonic",
+    "calc.lhopital",
     "calc.extrema",
+    "calc.convexity",
+    "calc.optimisation",
+    "calc.linear-approximation",
+    "calc.newton",
+    "calc.taylor-polynomials",
+    "calc.taylor-remainder",
     "calc.gradient-descent",
+    "calc.gd-convergence",
     "calc.integral",
+    "calc.integral-properties",
+    "calc.numerical-integration",
     "calc.ftc",
+    "calc.antiderivatives",
+    "calc.substitution",
+    "calc.by-parts",
+    "calc.improper-integrals",
+    "calc.series-tests",
+    "calc.power-series",
   ],
-  minutes: 100,
-  dek: "A limit proved from ε and δ and a root that every cubic must have, a derivative from first principles and a tangent line that never falls below its curve, a largest value found and gradient descent solved exactly, and the harmonic sum outgrowing a logarithm.",
+  minutes: 150,
+  dek: "A limit proved from ε and δ and a root that every cubic must have, a derivative from first principles and a tangent line that never falls below its curve, a largest value found and gradient descent solved exactly, a logarithm bounded by the mean value theorem and a sine by Taylor's theorem, the harmonic sum outgrowing a logarithm, and improper integrals and series settled.",
   brief: [
-    "This mini-capstone closes the Single-variable calculus module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: prove a limit from the ε–δ definition and a root from the intermediate value theorem, differentiate from first principles and with the chain rule, bound a function by its linear approximation, find a function's extremes on a closed interval and follow gradient descent to a minimum, and compare a sum with an integral through the fundamental theorem of calculus.",
-    "There are four parts:",
+    "This mini-capstone closes the Single-variable calculus module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: prove a limit from the ε–δ definition and a root from the intermediate value theorem, differentiate from first principles and with the chain rule, bound a function by its linear approximation, find a function's extremes on a closed interval and follow gradient descent to a minimum, prove an inequality with the mean value theorem and bound an error with Taylor's theorem, compare a sum with an integral through the fundamental theorem of calculus, and settle improper integrals and series by parts, by substitution and by the tests for convergence.",
+    "There are six parts:",
     [
       "1. **Limits and continuity.** A limit proved from the ε–δ definition, and a real root that every cubic has, by the intermediate value theorem.",
       "2. **Derivatives.** A derivative from first principles, what the chain rule says about the derivative of an even function, and a linear approximation that never falls below its curve.",
       "3. **Optimisation and gradient descent.** The largest and smallest values on a closed interval, and gradient descent's steps found exactly by induction.",
-      "4. **Integrals and the fundamental theorem.** The harmonic sum compared with the integral of 1/x, and the derivative of an integral whose upper limit moves.",
+      "4. **The mean value theorem and Taylor's theorem.** A logarithm that never rises above its tangent, a sine approximated by a cubic with a bound on the error, and a limit that the bound settles.",
+      "5. **Integrals and the fundamental theorem.** The harmonic sum compared with the integral of 1/x, and the derivative of an integral whose upper limit moves.",
+      "6. **Improper integrals and series.** An improper integral by parts, another by substitution that settles a series by the integral test, and a power series's radius of convergence with both its ends.",
     ].join("\n"),
-    "Set aside about an hour and forty minutes. Your answers save as you write, so you can leave and come back. Write each proof in full sentences, with a reason for every step that is not routine.",
+    "Set aside about two and a half hours. Your answers save as you write, so you can leave and come back. Write each proof in full sentences, with a reason for every step that is not routine.",
     "**How it is graded.** Each part is graded against the rubric shown with it, each criterion 0, 1 or 2. To pass, every criterion needs at least 1, no step may fail, and the total must reach 75 per cent. Grading takes a few minutes, and you can leave the page meanwhile.",
     "**If it does not pass yet.** You see what fell short, and can submit twice more. After three tries it opens again three days later. The ideas behind a low mark come back in your reviews.",
     "**Help.** The tutor gives hints only, never answers.",
   ].join("\n\n"),
-  parts: [LIMITS, DERIVATIVES, OPTIMISATION, INTEGRALS],
+  parts: [LIMITS, DERIVATIVES, OPTIMISATION, MVT_TAYLOR, INTEGRALS, SERIES],
 };

@@ -13,8 +13,7 @@ export const questions = [
     difficulty: -1,
     seconds: 40,
     slot: "mv-mvt",
-    prompt:
-      "$f(x) = x^2$ on $[1, 5]$. At which $c$ in $(1, 5)$ is $f'(c)$ equal to the slope of the chord?",
+    prompt: "$f(x) = x^2$ on $[1, 5]$. At which $c$ in $(1, 5)$ is $f'(c)$ equal to the slope of the chord?",
     question: { kind: "number" },
     key: { kind: "number", value: 3 },
     wrong: ["6", "2.5", "4"],
@@ -49,7 +48,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 72 },
     wrong: ["90", "450", "60"],
-    explanation: "The average speed is 180 ÷ 2.5 = 72 km/h, the chord's slope, so at some instant the speed is exactly 72.",
+    explanation:
+      "The average speed is 180 ÷ 2.5 = 72 km/h, the chord's slope, so at some instant the speed is exactly 72.",
     hints: ["The speed is the derivative of the distance.", "Divide the distance by the time."],
     check: "180 / 2.5",
   }),
@@ -68,7 +68,8 @@ export const questions = [
     explanation:
       "f is 0 at 1, 2 and 3, so Rolle's theorem on [1, 2] and on [2, 3] gives a zero of f′ in each: at least two. f′ is a quadratic, so there are exactly two.",
     hints: ["Where is f equal to 0?", "Apply Rolle's theorem between neighbouring zeros."],
-    check: "(lambda d: sum(1 for k in range(100, 300) if d(k / 100) * d((k + 1) / 100) < 0))(lambda x: 3 * x * x - 12 * x + 11)",
+    check:
+      "(lambda d: sum(1 for k in range(100, 300) if d(k / 100) * d((k + 1) / 100) < 0))(lambda x: 3 * x * x - 12 * x + 11)",
   }),
   written({
     id: "mv-bound",
@@ -81,7 +82,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 13 },
     wrong: ["10", "8", "15"],
-    explanation: "f(5) − f(0) = f′(c) × 5 for some c, and f′(c) ≤ 2, so f(5) ≤ 3 + 10 = 13; the line 3 + 2x reaches it.",
+    explanation:
+      "f(5) − f(0) = f′(c) × 5 for some c, and f′(c) ≤ 2, so f(5) ≤ 3 + 10 = 13; the line 3 + 2x reaches it.",
     hints: ["Write f(5) − f(0) with the mean value theorem.", "Use the largest slope allowed."],
     check: "3 + 2 * (5 - 0)",
   }),
@@ -223,10 +225,7 @@ export const questions = [
           failsAt: null,
         },
       ],
-      hints: [
-        "Which theorem turns a difference of values into a derivative?",
-        "How large can cos ever be?",
-      ],
+      hints: ["Which theorem turns a difference of values into a derivative?", "How large can cos ever be?"],
     }),
   }),
 
@@ -260,7 +259,8 @@ export const questions = [
     explanation:
       "Its derivative, 3x² + 3, is always positive, so it is increasing and crosses 0 at most once; it is −7 at 0 and 7 at 2, so it crosses exactly once.",
     hints: ["Is the derivative ever 0?", "A rising function crosses 0 at most once."],
-    check: "sum(1 for k in range(-1000, 1000) if (lambda f: f(k / 100) * f((k + 1) / 100) < 0)(lambda x: x ** 3 + 3 * x - 7))",
+    check:
+      "sum(1 for k in range(-1000, 1000) if (lambda f: f(k / 100) * f((k + 1) / 100) < 0)(lambda x: x ** 3 + 3 * x - 7))",
   }),
   written({
     id: "mo-constant",
@@ -330,8 +330,7 @@ export const questions = [
     difficulty: 0.5,
     seconds: 90,
     slot: "mo-monotonic",
-    prompt:
-      "$f'(x) = (x + 1)(x - 2)^2(x - 4)$. At which $x$ does $f$ change from decreasing to increasing?",
+    prompt: "$f'(x) = (x + 1)(x - 2)^2(x - 4)$. At which $x$ does $f$ change from decreasing to increasing?",
     question: { kind: "number" },
     key: { kind: "number", value: 4 },
     explanation:
@@ -430,10 +429,9 @@ export const questions = [
         },
         {
           label: "from the series",
-          answer: [
-            "eˣ = 1 + x + x²/2 + x³/6 + …, and every term after 1 + x is positive.",
-            "So eˣ ≥ 1 + x.",
-          ].join("\n"),
+          answer: ["eˣ = 1 + x + x²/2 + x³/6 + …, and every term after 1 + x is positive.", "So eˣ ≥ 1 + x."].join(
+            "\n",
+          ),
           scores: { strategy: 0, cases: 0, justified: 0, conclusion: 1 },
           failsAt: 1,
           failure: "unjustified-step",
@@ -448,10 +446,7 @@ export const questions = [
           failsAt: null,
         },
       ],
-      hints: [
-        "Study g(x) = eˣ − 1 − x: what is g(0), and the sign of g′?",
-        "Treat x > 0 and x < 0 separately.",
-      ],
+      hints: ["Study g(x) = eˣ − 1 − x: what is g(0), and the sign of g′?", "Treat x > 0 and x < 0 separately."],
     }),
   }),
 
@@ -497,7 +492,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 3 },
     wrong: ["2", "1.5", "12"],
-    explanation: "It is 0/0. The derivatives give 3x² ÷ 2x, which is 12 ÷ 4 = 3 at 2. Factorising gives the same: (x² + 2x + 4) ÷ (x + 2).",
+    explanation:
+      "It is 0/0. The derivatives give 3x² ÷ 2x, which is 12 ÷ 4 = 3 at 2. Factorising gives the same: (x² + 2x + 4) ÷ (x + 2).",
     hints: ["Differentiate the top and the bottom.", "Then put x = 2 in."],
     check: "(lambda x: (x * x + 2 * x + 4) / (x + 2))(2)",
   }),
@@ -543,8 +539,7 @@ export const questions = [
     prompt: "What is $\\displaystyle\\lim_{x \\to 0} \\frac{x - \\sin x}{x^3}$? Give an exact fraction.",
     question: { kind: "expression" },
     key: { kind: "expression", expected: "\\frac{1}{6}" },
-    explanation:
-      "It is 0/0 three times over: (1 − cos x) ÷ 3x², then sin x ÷ 6x, then cos x ÷ 6, which tends to 1/6.",
+    explanation: "It is 0/0 three times over: (1 − cos x) ÷ 3x², then sin x ÷ 6x, then cos x ÷ 6, which tends to 1/6.",
     hints: ["Apply the rule, and check whether it is still 0/0.", "Keep going until the bottom is not 0."],
     check: `(lambda g: (4 * g(0.005) - g(0.01)) / 3)(lambda x: (x - ${MATH}.sin(x)) / x ** 3)`,
   }),

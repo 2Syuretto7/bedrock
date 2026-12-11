@@ -158,7 +158,11 @@ export const questions = [
     slot: "li-infinity",
     prompt: "What is $\\lim_{x \\to 3^-} \\dfrac{2}{x - 3}$?",
     question: { kind: "word" },
-    key: { kind: "word", expected: "minus infinity", accept: ["negative infinity", "-infinity", "−infinity", "-∞", "−∞"] },
+    key: {
+      kind: "word",
+      expected: "minus infinity",
+      accept: ["negative infinity", "-infinity", "−infinity", "-∞", "−∞"],
+    },
     wrong: ["plus infinity", "0", "does not exist"],
     explanation:
       "Just below 3, x − 3 is a small negative number, so 2 divided by it is a large negative number, and the closer x gets to 3, the larger. The fraction falls without bound: its limit from below is minus infinity.",
@@ -307,8 +311,7 @@ print(first_beyond(10))
     difficulty: 0,
     seconds: 45,
     slot: "sq-squeeze",
-    prompt:
-      "For every $x$, $4x - 4 \\le f(x) \\le x^2$. What is $\\lim_{x \\to 2} f(x)$?",
+    prompt: "For every $x$, $4x - 4 \\le f(x) \\le x^2$. What is $\\lim_{x \\to 2} f(x)$?",
     question: { kind: "number" },
     key: { kind: "number", value: 4 },
     wrong: ["2", "0", "8"],
@@ -369,7 +372,8 @@ print(first_beyond(10))
     difficulty: 0.5,
     seconds: 90,
     slot: "sq-squeeze",
-    prompt: "$\\lfloor x \\rfloor$ is the floor of $x$, the largest whole number at most $x$. What is $\\lim_{x \\to \\infty} \\dfrac{\\lfloor x \\rfloor}{x}$?",
+    prompt:
+      "$\\lfloor x \\rfloor$ is the floor of $x$, the largest whole number at most $x$. What is $\\lim_{x \\to \\infty} \\dfrac{\\lfloor x \\rfloor}{x}$?",
     question: { kind: "number" },
     key: { kind: "number", value: 1 },
     explanation:
@@ -418,8 +422,7 @@ print(first_beyond(10))
           },
           {
             criterion: "cases",
-            guide:
-              "Treats both sides of 2. A proof that finds one side only, or drops the absolute value, scores 0.",
+            guide: "Treats both sides of 2. A proof that finds one side only, or drops the absolute value, scores 0.",
             concepts: ["calc.limits"],
           },
           {
@@ -535,10 +538,7 @@ print(first_beyond(10))
         },
         {
           label: "the product law",
-          answer: [
-            "x → 0 as x → 0.",
-            "So by the product law, x sin(1/x) → 0 × lim sin(1/x) = 0.",
-          ].join("\n"),
+          answer: ["x → 0 as x → 0.", "So by the product law, x sin(1/x) → 0 × lim sin(1/x) = 0."].join("\n"),
           scores: { strategy: 0, justified: 0, cases: 1, conclusion: 1 },
           failsAt: 2,
           failure: "unjustified-step",

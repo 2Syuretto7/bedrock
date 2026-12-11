@@ -65,7 +65,10 @@ const templates: Generator[] = [
     slot: "la-estimate",
     seconds: 55,
     make(rng) {
-      const coeffs = rng.int(0, 1) === 0 ? [nonZero(rng, -3, 3), rng.int(-6, 6), rng.int(-9, 9)] : [rng.pick([1, -1]), 0, rng.int(-5, 5), rng.int(-9, 9)];
+      const coeffs =
+        rng.int(0, 1) === 0
+          ? [nonZero(rng, -3, 3), rng.int(-6, 6), rng.int(-9, 9)]
+          : [rng.pick([1, -1]), 0, rng.int(-5, 5), rng.int(-9, 9)];
       const a = nonZero(rng, -3, 3);
       const m = polyAt(differentiate(coeffs), a);
       const c = polyAt(coeffs, a) - a * m;
@@ -148,11 +151,15 @@ const templates: Generator[] = [
       // f(x) = (x − x₀)² + d(x − x₀) + v, so f(x₀) = v and f′(x₀) = d.
       const coeffs = [1, d - 2 * x0, x0 * x0 - d * x0 + v];
       const value = n6(x0 - v / d);
-      const item = number(`Newton's method for $f(x) = ${polyTex(coeffs)}$ starts at $x_0 = ${x0}$. What is $x_1$?`, value, {
-        check: `(lambda f: float(${x0} - f(${x0}) / ${exactSlope("f", x0)}))(lambda x: ${polyPython(coeffs)})`,
-        explanation: `f(${x0}) = ${signed(v)} and f′(${x0}) = ${signed(d)}, so x₁ = ${x0} − (${signed(v)})/(${signed(d)}) = ${signed(value)}.`,
-        hints: [`Work out f(${x0}) and f′(${x0}).`, "x₁ = x₀ − f(x₀)/f′(x₀): watch the signs."],
-      });
+      const item = number(
+        `Newton's method for $f(x) = ${polyTex(coeffs)}$ starts at $x_0 = ${x0}$. What is $x_1$?`,
+        value,
+        {
+          check: `(lambda f: float(${x0} - f(${x0}) / ${exactSlope("f", x0)}))(lambda x: ${polyPython(coeffs)})`,
+          explanation: `f(${x0}) = ${signed(v)} and f′(${x0}) = ${signed(d)}, so x₁ = ${x0} − (${signed(v)})/(${signed(d)}) = ${signed(value)}.`,
+          hints: [`Work out f(${x0}) and f′(${x0}).`, "x₁ = x₀ − f(x₀)/f′(x₀): watch the signs."],
+        },
+      );
       return { ...item, wrong: mistakes(String(value), [n6(x0 + v / d), n6(x0 - d / v), n6(-v / d)].map(String)) };
     },
   }),

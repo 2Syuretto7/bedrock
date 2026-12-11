@@ -135,7 +135,8 @@ export const questions = [
     explanation:
       "The two sums share every height except the first and the last: the right sum has f(2) where the left has f(0). So the difference is (9 − 1) × 0.25 = 2, whatever f does in between, and the integral lies between the two sums.",
     hints: ["Write both sums out: which heights do they share?", "Each strip is 0.25 wide."],
-    check: "(lambda f, h: sum(f((k + 1) * h) * h for k in range(8)) - sum(f(k * h) * h for k in range(8)))(lambda x: 2 * x * x + 1, 0.25)",
+    check:
+      "(lambda f, h: sum(f((k + 1) * h) * h for k in range(8)) - sum(f(k * h) * h for k in range(8)))(lambda x: 2 * x * x + 1, 0.25)",
   }),
 
   // Rules for integrals.
@@ -342,7 +343,8 @@ export const questions = [
     question: { kind: "number" },
     key: { kind: "number", value: 16 },
     wrong: ["4", "8", "2"],
-    explanation: "(h/2)⁴ = h⁴/16: the error falls to about a sixteenth, two more correct bits with each halving than the trapezium rule gains.",
+    explanation:
+      "(h/2)⁴ = h⁴/16: the error falls to about a sixteenth, two more correct bits with each halving than the trapezium rule gains.",
     hints: ["Put h/2 in place of h in h⁴.", "2⁴ = ?"],
     check: `round(float((lambda e: e(10) / e(20))(lambda n: abs((lambda f, h: h / 3 * (f(0) + f(1) + sum((4 if k % 2 else 2) * f(k * h) for k in range(1, n))))(lambda x: x ** 4, ${F}(1, n)) - ${F}(1, 5)))), 9)`,
   }),
@@ -409,13 +411,15 @@ print(round(riemann(lambda x: x ** 3, 0, 2, 4, "midpoint"), 6))
     difficulty: 0,
     seconds: 60,
     slot: "ni-rules",
-    prompt: "The trapezium rule gives the exact integral of every polynomial up to which degree, whatever the number of strips?",
+    prompt:
+      "The trapezium rule gives the exact integral of every polynomial up to which degree, whatever the number of strips?",
     question: { kind: "number" },
     key: { kind: "number", value: 1 },
     explanation:
       "It replaces the curve by straight chords, so it is exact for straight lines, degree 1. For x² it is already out, by h²(b − a)/6, as the chords lie above the parabola.",
     hints: ["What shape does the rule draw between neighbouring points?", "Try x² on [0, 2] with 2 strips."],
-    check: "max(d for d in range(0, 6) if all(abs((lambda f, h: h * (f(0) / 2 + f(1) + f(2) / 2))(lambda x: x ** e, 1) - 2 ** (e + 1) / (e + 1)) < 1e-12 for e in range(0, d + 1)))",
+    check:
+      "max(d for d in range(0, 6) if all(abs((lambda f, h: h * (f(0) / 2 + f(1) + f(2) / 2))(lambda x: x ** e, 1) - 2 ** (e + 1) / (e + 1)) < 1e-12 for e in range(0, d + 1)))",
   }),
   written({
     id: "ni-strips",
@@ -428,8 +432,7 @@ print(round(riemann(lambda x: x ** 3, 0, 2, 4, "midpoint"), 6))
       "The trapezium rule on $[0, 1]$ with $n$ strips is out by at most $\\frac{M h^2}{12}$, where $h = \\frac{1}{n}$ and $|f''| \\le M$. For a function with $M = 2$, what is the smallest $n$ that makes that bound less than $10^{-6}$?",
     question: { kind: "number" },
     key: { kind: "number", value: 409 },
-    explanation:
-      "2/(12n²) < 10⁻⁶ needs n² > 1 000 000/6 = 166 666.7, so n > 408.2 and n = 409.",
+    explanation: "2/(12n²) < 10⁻⁶ needs n² > 1 000 000/6 = 166 666.7, so n > 408.2 and n = 409.",
     hints: ["Write the bound as 1/(6n²).", "Solve for n², then take the square root and round up."],
     check: `next(n for n in range(1, 10000) if ${F}(2, 12 * n * n) < ${F}(1, 10 ** 6))`,
   }),

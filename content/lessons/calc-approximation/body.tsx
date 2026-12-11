@@ -1,4 +1,15 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle, Proof, Theorem } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Principle,
+  Proof,
+  Theorem,
+} from "@/components/lesson/blocks";
 import { TryIt } from "@/components/lesson/code-question";
 import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
@@ -29,8 +40,8 @@ export default function Body() {
       </Principle>
       <Theorem name="The tangent's error">
         <p>
-          If <Tex>{"|f''(x)| \\le M"}</Tex> for every <Tex>{"x"}</Tex> between <Tex>{"a"}</Tex> and{" "}
-          <Tex>{"a + h"}</Tex>, then <Tex>{"|f(a + h) - f(a) - f'(a) h| \\le M h^2"}</Tex>.
+          If <Tex>{"|f''(x)| \\le M"}</Tex> for every <Tex>{"x"}</Tex> between <Tex>{"a"}</Tex> and <Tex>{"a + h"}</Tex>
+          , then <Tex>{"|f(a + h) - f(a) - f'(a) h| \\le M h^2"}</Tex>.
         </p>
       </Theorem>
       <Proof>

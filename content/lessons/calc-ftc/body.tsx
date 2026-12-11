@@ -56,17 +56,15 @@ export default function Body() {
           For <Tex>{"h > 0"}</Tex>, joining intervals gives <Tex>{"A(x + h) - A(x) = \\int_x^{x+h} f(t) \\, dt"}</Tex>.
           By the extreme value theorem <Tex>{"f"}</Tex> has a least value <Tex>{"m_h"}</Tex> and a greatest value{" "}
           <Tex>{"M_h"}</Tex> on <Tex>{"[x, x + h]"}</Tex>, and by the bounds every integral obeys, that area lies
-          between <Tex>{"h \\, m_h"}</Tex> and <Tex>{"h \\, M_h"}</Tex>. So{" "}
-          <Tex>{"\\frac{A(x + h) - A(x)}{h}"}</Tex> lies between <Tex>{"m_h"}</Tex> and <Tex>{"M_h"}</Tex>. Both are
-          values of <Tex>{"f"}</Tex> at points within <Tex>{"h"}</Tex> of <Tex>{"x"}</Tex>, and <Tex>{"f"}</Tex> is
-          continuous, so both tend to <Tex>{"f(x)"}</Tex> as <Tex>{"h \\to 0"}</Tex>, and by the squeeze theorem so
-          does the quotient. A negative <Tex>{"h"}</Tex> works the same way, on <Tex>{"[x + h, x]"}</Tex>. That proves
-          the first part.
+          between <Tex>{"h \\, m_h"}</Tex> and <Tex>{"h \\, M_h"}</Tex>. So <Tex>{"\\frac{A(x + h) - A(x)}{h}"}</Tex>{" "}
+          lies between <Tex>{"m_h"}</Tex> and <Tex>{"M_h"}</Tex>. Both are values of <Tex>{"f"}</Tex> at points within{" "}
+          <Tex>{"h"}</Tex> of <Tex>{"x"}</Tex>, and <Tex>{"f"}</Tex> is continuous, so both tend to <Tex>{"f(x)"}</Tex>{" "}
+          as <Tex>{"h \\to 0"}</Tex>, and by the squeeze theorem so does the quotient. A negative <Tex>{"h"}</Tex> works
+          the same way, on <Tex>{"[x + h, x]"}</Tex>. That proves the first part.
         </p>
         <p>
-          For the second, <Tex>{"A - F"}</Tex> has derivative <Tex>{"f - f = 0"}</Tex> all along{" "}
-          <Tex>{"[a, b]"}</Tex>, so by the mean value theorem it is a constant, <Tex>{"C"}</Tex>. Then, as{" "}
-          <Tex>{"A(a) = 0"}</Tex>,{" "}
+          For the second, <Tex>{"A - F"}</Tex> has derivative <Tex>{"f - f = 0"}</Tex> all along <Tex>{"[a, b]"}</Tex>,
+          so by the mean value theorem it is a constant, <Tex>{"C"}</Tex>. Then, as <Tex>{"A(a) = 0"}</Tex>,{" "}
           <Tex>{"\\int_a^b f(x) \\, dx = A(b) - A(a) = (F(b) + C) - (F(a) + C) = F(b) - F(a)"}</Tex>.
         </p>
       </Proof>
@@ -92,9 +90,9 @@ export default function Body() {
       </Check>
       <TryIt id="ftc-try-rate">
         <p>
-          Run it. It works out the area under <Tex>{"\\cos"}</Tex> from 0 to <Tex>{"x"}</Tex> by the midpoint rule,
-          with no antiderivative anywhere, and then how fast that area grows, from two ends close together. The rate
-          matches <Tex>{"\\cos x"}</Tex> to every digit shown, and is negative where the curve is below the axis.
+          Run it. It works out the area under <Tex>{"\\cos"}</Tex> from 0 to <Tex>{"x"}</Tex> by the midpoint rule, with
+          no antiderivative anywhere, and then how fast that area grows, from two ends close together. The rate matches{" "}
+          <Tex>{"\\cos x"}</Tex> to every digit shown, and is negative where the curve is below the axis.
         </p>
       </TryIt>
       <Slot id="ftc-theorem" />
@@ -166,10 +164,10 @@ export default function Body() {
         <p>
           A step of gradient descent changes <Tex>{"x"}</Tex> by <Tex>{"-\\eta f'(x_k)"}</Tex>, so by linear
           approximation it changes the loss by about <Tex>{"f'(x_k) \\cdot (-\\eta f'(x_k)) = -\\eta f'(x_k)^2"}</Tex>.
-          Over many steps the loss falls by about <Tex>{"\\eta \\sum_k f'(x_k)^2"}</Tex>, a sum of small changes of
-          just the kind an integral is the limit of. With ever smaller steps, one for each <Tex>{"\\eta"}</Tex> of
-          time, <Tex>{"x"}</Tex> follows the path <Tex>{"x'(t) = -f'(x(t))"}</Tex>; by the chain rule the loss then
-          falls at the rate <Tex>{"f'(x(t))^2"}</Tex>, and over a time <Tex>{"T"}</Tex> it falls by exactly{" "}
+          Over many steps the loss falls by about <Tex>{"\\eta \\sum_k f'(x_k)^2"}</Tex>, a sum of small changes of just
+          the kind an integral is the limit of. With ever smaller steps, one for each <Tex>{"\\eta"}</Tex> of time,{" "}
+          <Tex>{"x"}</Tex> follows the path <Tex>{"x'(t) = -f'(x(t))"}</Tex>; by the chain rule the loss then falls at
+          the rate <Tex>{"f'(x(t))^2"}</Tex>, and over a time <Tex>{"T"}</Tex> it falls by exactly{" "}
           <Tex>{"\\int_0^T f'(x(t))^2 \\, dt"}</Tex>. This is how the theory of optimisation measures what training
           achieves.
         </p>
@@ -182,8 +180,8 @@ export default function Body() {
       <Next>
         <NextLesson id="calc-techniques">
           Techniques of integration and improper integrals: substitution runs the chain rule backwards, integration by
-          parts runs the product rule backwards, and an integral over an infinite range is a limit, which may or may
-          not exist.
+          parts runs the product rule backwards, and an integral over an infinite range is a limit, which may or may not
+          exist.
         </NextLesson>
         <p>
           <strong className="font-medium">Probability.</strong> A continuous random variable has a density, and the
@@ -191,9 +189,9 @@ export default function Body() {
           is the density.
         </p>
         <p>
-          <strong className="font-medium">Differential equations.</strong> Knowing how fast something changes and
-          where it starts settles where it goes, as with velocity and position here; a differential equation asks the
-          same when the rate depends on the state itself, as the path of gradient descent does.
+          <strong className="font-medium">Differential equations.</strong> Knowing how fast something changes and where
+          it starts settles where it goes, as with velocity and position here; a differential equation asks the same
+          when the rate depends on the state itself, as the path of gradient descent does.
         </p>
       </Next>
     </>

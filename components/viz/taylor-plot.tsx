@@ -27,7 +27,12 @@ export function TaylorPlot() {
   return (
     <div className="flex flex-col gap-4">
       <Choice label="Function" options={TAYLOR_NAMES} value={name} onChange={choose} />
-      <Choice label="Degree" options={[...TAYLOR_DEGREES]} value={n as (typeof TAYLOR_DEGREES)[number]} onChange={setN} />
+      <Choice
+        label="Degree"
+        options={[...TAYLOR_DEGREES]}
+        value={n as (typeof TAYLOR_DEGREES)[number]}
+        onChange={setN}
+      />
       <Choice code label="x" options={c.points} value={x} onChange={setX} />
       <div className="flex flex-wrap items-start gap-6">
         <Plane
@@ -50,15 +55,19 @@ export function TaylorPlot() {
           )}
         </Plane>
         <Readout className="flex min-w-0 flex-col gap-2">
-          <Reading code label={`${name} at ${x}`}>{value === null ? "not defined" : fixed(value, 6)}</Reading>
-          <Reading code label={`P${n}(${x})`}>{fixed(poly, 6)}</Reading>
+          <Reading code label={`${name} at ${x}`}>
+            {value === null ? "not defined" : fixed(value, 6)}
+          </Reading>
+          <Reading code label={`P${n}(${x})`}>
+            {fixed(poly, 6)}
+          </Reading>
           <Reading label="Error">{value === null ? "–" : fixed(Math.abs(value - poly), 6)}</Reading>
         </Readout>
       </div>
       <p aria-live="polite" className="text-small text-ink-secondary">
-        The solid curve is {name} and the dashed one its Taylor polynomial of degree {n} about 0; at x = {x} the dot
-        is the function and the ring the polynomial, {value === null ? "where the function is not defined" : `${fixed(Math.abs(value - poly), 6)} apart`}
-        . {c.story}
+        The solid curve is {name} and the dashed one its Taylor polynomial of degree {n} about 0; at x = {x} the dot is
+        the function and the ring the polynomial,{" "}
+        {value === null ? "where the function is not defined" : `${fixed(Math.abs(value - poly), 6)} apart`}. {c.story}
       </p>
     </div>
   );

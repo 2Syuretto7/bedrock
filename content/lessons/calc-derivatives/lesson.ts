@@ -20,7 +20,15 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["calc.limits", "calc.continuity", "fn.gradient", "fn.line-equation", "alg.expand"],
-  revisits: ["calc.squeeze", "calc.epsilon-delta", "fn.graph", "fn.polynomials", "fn.vertex", "py.float-representation", "py.first-class"],
+  revisits: [
+    "calc.squeeze",
+    "calc.epsilon-delta",
+    "fn.graph",
+    "fn.polynomials",
+    "fn.vertex",
+    "py.float-representation",
+    "py.first-class",
+  ],
   links: [
     {
       type: "formalises",

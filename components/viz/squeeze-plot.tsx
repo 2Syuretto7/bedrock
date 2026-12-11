@@ -20,7 +20,13 @@ export function SqueezePlot() {
   return (
     <div className="flex flex-col gap-4">
       <Choice label="Curve" options={SQUEEZE_NAMES} value={name} onChange={setName} />
-      <Choice code label="x" options={[...SQUEEZE_POINTS]} value={x as (typeof SQUEEZE_POINTS)[number]} onChange={setX} />
+      <Choice
+        code
+        label="x"
+        options={[...SQUEEZE_POINTS]}
+        value={x as (typeof SQUEEZE_POINTS)[number]}
+        onChange={setX}
+      />
       <div className="flex flex-wrap items-start gap-6">
         <Plane
           view={c.view}
@@ -28,8 +34,20 @@ export function SqueezePlot() {
         >
           {(p) => (
             <>
-              <path d={p.path(c.lower)} fill="none" className="stroke-ink-secondary" strokeWidth={1.5} strokeDasharray="5 4" />
-              <path d={p.path(c.upper)} fill="none" className="stroke-ink-secondary" strokeWidth={1.5} strokeDasharray="5 4" />
+              <path
+                d={p.path(c.lower)}
+                fill="none"
+                className="stroke-ink-secondary"
+                strokeWidth={1.5}
+                strokeDasharray="5 4"
+              />
+              <path
+                d={p.path(c.upper)}
+                fill="none"
+                className="stroke-ink-secondary"
+                strokeWidth={1.5}
+                strokeDasharray="5 4"
+              />
               <path d={p.path(c.f)} fill="none" className="stroke-link" strokeWidth={1.5} />
               <line x1={p.x(x)} x2={p.x(x)} y1={p.y(c.lower(x))} y2={p.y(c.upper(x))} className="stroke-ink" />
               <circle cx={p.x(x)} cy={p.y(value)} r={4} className="fill-ink" />
@@ -82,9 +100,9 @@ export function SqueezePlot() {
         </table>
       </div>
       <p aria-live="polite" className="text-small text-ink-secondary">
-        The dashed curves are the bounds and the solid one is {name}; the ring at x = 0 marks the limit, {c.limit}, which
-        the curve never reaches there. At x = {x} the curve is held in a gap {fixed(c.upper(x) - c.lower(x), 6)} wide.{" "}
-        {c.story}
+        The dashed curves are the bounds and the solid one is {name}; the ring at x = 0 marks the limit, {c.limit},
+        which the curve never reaches there. At x = {x} the curve is held in a gap {fixed(c.upper(x) - c.lower(x), 6)}{" "}
+        wide. {c.story}
       </p>
     </div>
   );

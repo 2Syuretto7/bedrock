@@ -90,7 +90,10 @@ const templates: Generator[] = [
       );
       const linear = rounded(eps / (2 * a), 4);
       const left = a * a - eps > 0 ? rounded(a - Math.sqrt(a * a - eps), 4) : rounded(2 * d, 4);
-      return { ...item, wrong: mistakes(String(d), [String(linear), String(left), String(eps), String(rounded(d / 2, 4))]) };
+      return {
+        ...item,
+        wrong: mistakes(String(d), [String(linear), String(left), String(eps), String(rounded(d / 2, 4))]),
+      };
     },
   }),
   quick({
@@ -196,8 +199,7 @@ const templates: Generator[] = [
       const c = other(rng, -5, 5, [0]);
       const value = kind === "cos" ? (a * a) / (2 * b) : a / b;
       const below = b === 1 ? "" : String(b);
-      const left =
-        kind === "cos" ? `\\dfrac{1 - \\cos ${a}x}{${below}x^2}` : `\\dfrac{\\${kind} ${a}x}{${below}x}`;
+      const left = kind === "cos" ? `\\dfrac{1 - \\cos ${a}x}{${below}x^2}` : `\\dfrac{\\${kind} ${a}x}{${below}x}`;
       const right = other_ === "line" ? `${polyTex([c, 0])} + k` : other_ === "cos" ? "k \\cos x" : "x^2 + k";
       const python =
         kind === "cos"
@@ -351,7 +353,12 @@ const templates: Generator[] = [
       const negatives = values.filter((v) => v < 0).length;
       return {
         ...item,
-        wrong: mistakes(String(changes), [String(changes + 1), String(negatives), String(Math.max(changes - 1, 0)), "5"]),
+        wrong: mistakes(String(changes), [
+          String(changes + 1),
+          String(negatives),
+          String(Math.max(changes - 1, 0)),
+          "5",
+        ]),
       };
     },
   }),
@@ -408,7 +415,10 @@ const templates: Generator[] = [
         {
           check: `${greatest ? "max" : "min"}(${polyPython(coeffs)} for x in range(${p}, ${q + 1}))`,
           explanation: `f(x) = ${vertexText(a, h, k)} has its turning point at x = ${signed(h)}, which is ${p <= h && h <= q ? "inside" : "outside"} the interval. The ${greatest ? "greatest" : "least"} value is the ${greatest ? "largest" : "smallest"} of f at the ends${p <= h && h <= q ? " and at the turning point" : ""}: ${candidates.map(signed).join(", ")}. So it is ${signed(value)}.`,
-          hints: ["Find the turning point, and check whether it lies in the interval.", "Compare f there with f at the two ends."],
+          hints: [
+            "Find the turning point, and check whether it lies in the interval.",
+            "Compare f there with f at the two ends.",
+          ],
         },
       );
       const ends = [f(p), f(q)];
@@ -439,12 +449,18 @@ const templates: Generator[] = [
         {
           check: `sum([${chosen.map((c) => (c.holds ? "True" : "False")).join(", ")}])`,
           explanation: `The theorem needs a function continuous on a closed, bounded interval. ${count === 0 ? "None of these is" : `${count} of these ${count === 1 ? "is" : "are"}`}; for the rest an end is missing, the interval runs to infinity, or the function breaks somewhere in it. Some of those may still have a greatest value, but the theorem does not promise one.`,
-          hints: ["Check each interval: does it include both ends, and are they finite?", "Then check the function has no break inside it."],
+          hints: [
+            "Check each interval: does it include both ends, and are they finite?",
+            "Then check the function has no break inside it.",
+          ],
         },
       );
       return {
         ...item,
-        wrong: mistakes(String(count), ["0", "1", "2", "3", "4"].filter((n) => Math.abs(Number(n) - count) <= 2)).slice(0, 3),
+        wrong: mistakes(
+          String(count),
+          ["0", "1", "2", "3", "4"].filter((n) => Math.abs(Number(n) - count) <= 2),
+        ).slice(0, 3),
       };
     },
   }),
@@ -469,7 +485,10 @@ const templates: Generator[] = [
         {
           check: `(lambda v: max(v) - min(v))([${polyPython(coeffs)} for x in range(${p}, ${q + 1})])`,
           explanation: `Completing the square, f(x) = ${vertexText(a, h, k)}, with its turning point at ${signed(h)}, inside [${p}, ${q}]. The extremes are among f(${signed(p)}) = ${signed(f(p))}, f(${signed(q)}) = ${signed(f(q))} and f(${signed(h)}) = ${signed(k)}, so M − m = ${signed(Math.max(...values))} − ${Math.min(...values) < 0 ? `(${signed(Math.min(...values))})` : Math.min(...values)} = ${width}.`,
-          hints: ["Complete the square to find the turning point.", "Compare f at the turning point and at the two ends."],
+          hints: [
+            "Complete the square to find the turning point.",
+            "Compare f at the turning point and at the two ends.",
+          ],
         },
       );
     },

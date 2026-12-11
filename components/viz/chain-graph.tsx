@@ -40,9 +40,20 @@ export function ChainGraph() {
                 strokeWidth={1.5}
                 strokeDasharray="5 4"
               />
-              <path d={p.path((x) => ya + r.direct * (x - c.a))} fill="none" className="stroke-ink-secondary" strokeWidth={1.5} />
+              <path
+                d={p.path((x) => ya + r.direct * (x - c.a))}
+                fill="none"
+                className="stroke-ink-secondary"
+                strokeWidth={1.5}
+              />
               <circle cx={p.x(c.a)} cy={p.y(ya)} r={4} className="fill-ink" />
-              <circle cx={p.x(c.a + h)} cy={p.y(whole(c.a + h))} r={4} className="fill-canvas stroke-ink" strokeWidth={2} />
+              <circle
+                cx={p.x(c.a + h)}
+                cy={p.y(whole(c.a + h))}
+                r={4}
+                className="fill-canvas stroke-ink"
+                strokeWidth={2}
+              />
             </>
           )}
         </Plane>

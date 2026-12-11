@@ -99,7 +99,10 @@ export const questions = [
     key: { kind: "number", value: 15 },
     explanation:
       "V(s) = s³ has V′(10) = 3 × 10² = 300, so a change of 0.05 in the side changes the volume by about 300 × 0.05 = 15 cm³.",
-    hints: ["Differentiate the volume with respect to the side.", "Multiply the derivative at 10 by the possible error in the side."],
+    hints: [
+      "Differentiate the volume with respect to the side.",
+      "Multiply the derivative at 10 by the possible error in the side.",
+    ],
     check: `${slope("lambda s: s ** 3", "10")} * 0.05`,
   }),
   written({
@@ -415,8 +418,7 @@ print(round(newton(lambda x: x * x - 2, lambda x: 2 * x, 1), 10))
         rubric: [
           {
             criterion: "strategy",
-            guide:
-              "Writes the step as x_{n+1} = (x_n² + a)/(2x_n), and studies x_{n+1} − √a and x_{n+1} − x_n.",
+            guide: "Writes the step as x_{n+1} = (x_n² + a)/(2x_n), and studies x_{n+1} − √a and x_{n+1} − x_n.",
             concepts: ["calc.newton"],
           },
           {

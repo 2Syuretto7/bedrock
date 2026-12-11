@@ -26,7 +26,13 @@ export function PartialSums() {
   return (
     <div className="flex flex-col gap-4">
       <Choice label="Terms" options={SERIES_NAMES} value={name} onChange={setName} />
-      <Choice code label="N" options={[...SERIES_COUNTS]} value={count as (typeof SERIES_COUNTS)[number]} onChange={setCount} />
+      <Choice
+        code
+        label="N"
+        options={[...SERIES_COUNTS]}
+        value={count as (typeof SERIES_COUNTS)[number]}
+        onChange={setCount}
+      />
       <div className="flex flex-wrap items-start gap-6">
         <Plane
           view={VIEW}
@@ -66,7 +72,9 @@ export function PartialSums() {
       <p aria-live="polite" className="text-small text-ink-secondary">
         Each dot is a partial sum, the first term, then the first two, and so on, with those up to N = {count} filled.
         The sum of the first {count} {count === 1 ? "term" : "terms"} is {fixed(sum, 8)}
-        {limit === null ? ", and there is no sum to close in on." : `, ${fixed(Math.abs(limit - sum), 8)} from ${c.limitText}.`}{" "}
+        {limit === null
+          ? ", and there is no sum to close in on."
+          : `, ${fixed(Math.abs(limit - sum), 8)} from ${c.limitText}.`}{" "}
         {c.story}
       </p>
     </div>

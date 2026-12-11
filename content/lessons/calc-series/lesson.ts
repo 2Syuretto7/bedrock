@@ -64,7 +64,7 @@ export const lesson = defineLesson({
     {
       id: "se-try-sums",
       fileName: "series.py",
-      code: 'import math\n\n\ndef exp_series(x, terms):\n    total, term = 0.0, 1.0\n    for n in range(terms):\n        total += term\n        term *= x / (n + 1)\n    return total\n\n\nfor terms in [5, 10, 20]:\n    print(terms, "terms of the series for e^2:", exp_series(2, terms))\nprint("math.exp(2) is", math.exp(2))\n\nln2 = sum((-1) ** (n + 1) / n for n in range(1, 1001))\nprint("1000 terms of the series for ln 2:", ln2, "off by", abs(ln2 - math.log(2)))\n',
+      code: 'import math\n\nfor terms in [5, 10, 20]:\n    partial = sum(2**n / math.factorial(n) for n in range(terms))\n    print(terms, "terms of the series for e^2:", partial)\nprint("math.exp(2) is", math.exp(2))\n\nln2 = sum((-1) ** (n + 1) / n for n in range(1, 1001))\nprint("1000 terms of the series for ln 2:", ln2, "off by", abs(ln2 - math.log(2)))\n',
     },
   ],
 });

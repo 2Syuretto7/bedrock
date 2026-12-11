@@ -97,7 +97,10 @@ export const MATHEMATICS = [
         ["calc.epsilon-delta", "The ε–δ definition of a limit, and proving limits with it"],
         ["calc.continuity", "Continuity: holes, jumps and blow-ups, and functions built from continuous ones"],
         ["calc.ivt", "The intermediate value theorem, and finding a root by bisection"],
-        ["calc.evt", "The extreme value theorem: a continuous function on a closed interval has a greatest and a least value"],
+        [
+          "calc.evt",
+          "The extreme value theorem: a continuous function on a closed interval has a greatest and a least value",
+        ],
       ),
       lesson(
         "calc-derivatives",

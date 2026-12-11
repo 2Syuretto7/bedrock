@@ -4,7 +4,8 @@ import { proof } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 /** Python for the x where a cubic's second derivative, a straight line, is 0, from its values at 0 and 1. */
-const bendRoot = (f: string) => `(lambda f: (lambda b0, b1: float(-b0 / (b1 - b0)))(${bend("f", `${F}(0)`)}, ${bend("f", `${F}(1)`)}))(${f})`;
+const bendRoot = (f: string) =>
+  `(lambda f: (lambda b0, b1: float(-b0 / (b1 - b0)))(${bend("f", `${F}(0)`)}, ${bend("f", `${F}(1)`)}))(${f})`;
 
 /** The questions written for Maxima and minima, each served as written. */
 export const questions = [
@@ -99,7 +100,10 @@ export const questions = [
     key: { kind: "number", value: -13 },
     explanation:
       "f′(x) = 4x³ − 16x = 4x(x − 2)(x + 2), which is 0 at 0 and ±2. f(0) = 3 and f(±2) = 16 − 32 + 3 = −13. As the x⁴ term makes f grow without bound either way, the least of these, −13, is the least value of all.",
-    hints: ["Factorise f′(x) to find all three critical points.", "Which of their values is smallest, and can f go lower far out?"],
+    hints: [
+      "Factorise f′(x) to find all three critical points.",
+      "Which of their values is smallest, and can f go lower far out?",
+    ],
     check: "min((lambda x: x ** 4 - 8 * x ** 2 + 3)(k / 100) for k in range(-1000, 1001))",
   }),
   written({
@@ -114,7 +118,10 @@ export const questions = [
     key: { kind: "number", value: 5 },
     explanation:
       "Away from 1, 5 and 6, f′ is the number of terms with x past their corner, less the number not yet past it: −3 left of 1, −1 from 1 to 5, 1 from 5 to 6 and 3 beyond. It changes from negative to positive at 5, a critical point where f has no derivative, so the least value is f(5) = 4 + 0 + 1 = 5.",
-    hints: ["Work out the slope of f on each piece between the corners.", "Where does the slope change from negative to positive?"],
+    hints: [
+      "Work out the slope of f on each piece between the corners.",
+      "Where does the slope change from negative to positive?",
+    ],
     check: "min(abs(x - 1) + abs(x - 5) + abs(x - 6) for x in [k / 100 for k in range(-1000, 1001)])",
   }),
   written({
@@ -129,7 +136,10 @@ export const questions = [
     key: { kind: "number", value: 2 },
     explanation:
       "By the product rule f′(x) = 2xe^(−x) − x²e^(−x) = x(2 − x)e^(−x), which is 0 at 0 and 2. Since e^(−x) > 0, f′ has the sign of x(2 − x): negative, then positive from 0 to 2, then negative. So 0 is a local minimum and 2 the local maximum.",
-    hints: ["Differentiate with the product rule, and take out the common factor.", "The exponential is never 0 or negative."],
+    hints: [
+      "Differentiate with the product rule, and take out the common factor.",
+      "The exponential is never 0 or negative.",
+    ],
     check: `max((k / 1000 for k in range(500, 5000)), key=lambda x: x * x * ${MATH}.exp(-x))`,
   }),
   written({
@@ -222,7 +232,8 @@ print(turning_points(2, -3, -12, 5))
     question: { kind: "number" },
     key: { kind: "number", value: 2 },
     wrong: ["4", "-2", "6"],
-    explanation: "f′′(x) = 6x − 12, which changes sign at x = 2: the graph bends down to the left of it and up to the right.",
+    explanation:
+      "f′′(x) = 6x − 12, which changes sign at x = 2: the graph bends down to the left of it and up to the right.",
     hints: ["Differentiate twice.", "Where does f′′ change sign?"],
     check: bendRoot("lambda x: x ** 3 - 6 * x ** 2 + 4 * x - 1"),
   }),
@@ -315,8 +326,7 @@ print(turning_points(2, -3, -12, 5))
     prompt: "$f(x) = x^3 + px^2 + 5x$ has a point of inflection at $x = 2$. What is $p$?",
     question: { kind: "number" },
     key: { kind: "number", value: -6 },
-    explanation:
-      "f′′(x) = 6x + 2p, which is 0 at x = −p/3 and changes sign there. So −p/3 = 2 and p = −6.",
+    explanation: "f′′(x) = 6x + 2p, which is 0 at x = −p/3 and changes sign there. So −p/3 = 2 and p = −6.",
     hints: ["Find f′′(x) in terms of p.", "It must be 0 at x = 2."],
     check: `(lambda b: float(-b(0) / (b(1) - b(0))))(lambda p: ${bend("lambda x: x ** 3 + p * x ** 2 + 5 * x", `${F}(2)`)})`,
   }),
@@ -327,13 +337,15 @@ print(turning_points(2, -3, -12, 5))
     difficulty: 1,
     seconds: 120,
     slot: "cv-convex",
-    prompt:
-      "$f(x) = x^4 + kx^3 + 6x^2$ is convex on the whole real line exactly when $-m \\le k \\le m$. What is $m$?",
+    prompt: "$f(x) = x^4 + kx^3 + 6x^2$ is convex on the whole real line exactly when $-m \\le k \\le m$. What is $m$?",
     question: { kind: "number" },
     key: { kind: "number", value: 4 },
     explanation:
       "f′′(x) = 12x² + 6kx + 12, a quadratic that is never negative exactly when its discriminant is at most 0: 36k² − 576 ≤ 0, so k² ≤ 16 and −4 ≤ k ≤ 4.",
-    hints: ["Convex everywhere means f′′(x) ≥ 0 for every x.", "When is a quadratic never negative? Think of its discriminant."],
+    hints: [
+      "Convex everywhere means f′′(x) ≥ 0 for every x.",
+      "When is a quadratic never negative? Think of its discriminant.",
+    ],
     check: `float(max(${F}(k, 4) for k in range(0, 40) if all(${bend(`lambda x: x ** 4 + ${F}(k, 4) * x ** 3 + 6 * x ** 2`, `${F}(j, 8)`)} >= 0 for j in range(-40, 41))))`,
   }),
   written({
@@ -380,7 +392,8 @@ print(turning_points(2, -3, -12, 5))
     question: { kind: "number" },
     key: { kind: "number", value: 6 },
     wrong: ["3", "10", "9"],
-    explanation: "The derivative 1 − 9/x² is 0 at x = 3, negative before and positive after, so the least value is 3 + 3 = 6.",
+    explanation:
+      "The derivative 1 − 9/x² is 0 at x = 3, negative before and positive after, so the least value is 3 + 3 = 6.",
     hints: ["Differentiate: 9/x is 9x⁻¹.", "Put the critical point back into the function."],
     check: "min(x + 9 / x for x in [k / 100 for k in range(1, 2001)])",
   }),
@@ -431,7 +444,10 @@ print(turning_points(2, -3, -12, 5))
     wrong: ["2.5", "2", "3"],
     explanation:
       "The derivative is −2(2 − a) − 4(5 − 2a) = 10a − 24, which is 0 at a = 2.4, and the second derivative, 10, is positive. Neither point's own slope, 2 or 2.5, is best for both.",
-    hints: ["Differentiate each square by the chain rule, minding the inner factor.", "Set the sum to 0 and solve for a."],
+    hints: [
+      "Differentiate each square by the chain rule, minding the inner factor.",
+      "Set the sum to 0 and solve for a.",
+    ],
     check: "min((k / 1000 for k in range(0, 5001)), key=lambda a: (2 - a) ** 2 + (5 - 2 * a) ** 2)",
   }),
   written({
@@ -500,7 +516,10 @@ print(turning_points(2, -3, -12, 5))
     key: { kind: "number", value: 128 },
     explanation:
       "The base is 12 − 2x across and the box x high, so V(x) = x(12 − 2x)² for 0 ≤ x ≤ 6. V′(x) = (12 − 2x)² − 4x(12 − 2x) = (12 − 2x)(12 − 6x), which is 0 at x = 2 inside the range. V is 0 at both ends, so the greatest value is V(2) = 2 × 8² = 128.",
-    hints: ["Write the volume as a function of x, and say which x make sense.", "Differentiate with the product and chain rules, and factorise."],
+    hints: [
+      "Write the volume as a function of x, and say which x make sense.",
+      "Differentiate with the product and chain rules, and factorise.",
+    ],
     check: "max(x * (12 - 2 * x) ** 2 for x in [k / 100 for k in range(0, 601)])",
   }),
 
@@ -619,7 +638,8 @@ print(turning_points(2, -3, -12, 5))
         },
         {
           criterion: "conclusion",
-          guide: "Concludes that the other side is then P/2 − P/4 = P/4 as well, so the best rectangle is the square, with area P²/16.",
+          guide:
+            "Concludes that the other side is then P/2 − P/4 = P/4 as well, so the best rectangle is the square, with area P²/16.",
         },
       ],
       solution: [

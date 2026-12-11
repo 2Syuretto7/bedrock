@@ -65,8 +65,7 @@ export const questions = [
     difficulty: -0.5,
     seconds: 40,
     slot: "ed-delta",
-    prompt:
-      "$\\lim_{x \\to 2} (3x + 1) = 7$. If $|x - 2| < 0.05$, at most how far from 7 can $3x + 1$ be?",
+    prompt: "$\\lim_{x \\to 2} (3x + 1) = 7$. If $|x - 2| < 0.05$, at most how far from 7 can $3x + 1$ be?",
     question: { kind: "number" },
     key: { kind: "number", value: 0.15 },
     wrong: ["0.05", "0.5", "0.35"],
@@ -312,8 +311,7 @@ export const questions = [
     difficulty: -0.5,
     seconds: 45,
     slot: "ct-ivt",
-    prompt:
-      "$x^3 + x - 5 = 0$ has a root between two consecutive whole numbers. What is the smaller of the two?",
+    prompt: "$x^3 + x - 5 = 0$ has a root between two consecutive whole numbers. What is the smaller of the two?",
     question: { kind: "number" },
     key: { kind: "number", value: 1 },
     wrong: ["2", "0", "5"],
@@ -449,7 +447,10 @@ print(round(bisect_root(lambda x: x * x - 2, 1, 2, 1e-9), 6))
     wrong: ["4", "3", "1"],
     explanation:
       "The theorem needs a function continuous on a closed, bounded interval. x³ on [−2, 5] and sin x on [0, 100] qualify. (0, 1] is not closed, and [0, ∞) is not bounded, so the other two are not covered, and indeed neither has a greatest value.",
-    hints: ["Check each interval: closed at both ends, and bounded?", "All four functions are continuous where they are used."],
+    hints: [
+      "Check each interval: closed at both ends, and bounded?",
+      "All four functions are continuous where they are used.",
+    ],
     check: "2",
   }),
   written({
@@ -525,8 +526,7 @@ print(round(bisect_root(lambda x: x * x - 2, 1, 2, 1e-9), 6))
     difficulty: 0.5,
     seconds: 90,
     slot: "ev-evt",
-    prompt:
-      "On $[0, 3]$, $f(x) = x^2 - 4x + 1$ has a greatest value $M$ and a least value $m$. What is $M - m$?",
+    prompt: "On $[0, 3]$, $f(x) = x^2 - 4x + 1$ has a greatest value $M$ and a least value $m$. What is $M - m$?",
     question: { kind: "number" },
     key: { kind: "number", value: 4 },
     explanation:
@@ -541,8 +541,7 @@ print(round(bisect_root(lambda x: x * x - 2, 1, 2, 1e-9), 6))
     difficulty: 0.5,
     seconds: 75,
     slot: "ev-evt",
-    prompt:
-      "$g(x) = \\sqrt{4 - x^2}$ is continuous on $[-2, 2]$. What is its greatest value plus its least value?",
+    prompt: "$g(x) = \\sqrt{4 - x^2}$ is continuous on $[-2, 2]$. What is its greatest value plus its least value?",
     question: { kind: "number" },
     key: { kind: "number", value: 2 },
     explanation:
@@ -741,10 +740,7 @@ print(round(bisect_root(lambda x: x * x - 2, 1, 2, 1e-9), 6))
             failsAt: null,
           },
         ],
-        hints: [
-          "Continuity gives a δ for every ε you name: which ε would keep f(x) above 0?",
-          "Try ε = f(a)/2.",
-        ],
+        hints: ["Continuity gives a δ for every ε you name: which ε would keep f(x) above 0?", "Try ε = f(a)/2."],
       },
     ),
   }),
@@ -866,7 +862,8 @@ print(round(bisect_root(lambda x: x * x - 2, 1, 2, 1e-9), 6))
           },
           {
             criterion: "conclusion",
-            guide: "Concludes that f(x) ≥ m > 0 for every x in [a, b], and that the example has no positive lower bound.",
+            guide:
+              "Concludes that f(x) ≥ m > 0 for every x in [a, b], and that the example has no positive lower bound.",
           },
         ],
         solution: [

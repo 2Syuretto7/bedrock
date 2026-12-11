@@ -207,14 +207,22 @@ const templates: Generator[] = [
       const productPython = { xy: "x * y", xy2: "x * y ** 2", x2y: "x ** 2 * y", "x2y-sum": "x * y" }[kind];
       const sum = kind === "x2y-sum" ? `x + 2y = ${S}` : `x + y = ${S}`;
       const yOf = kind === "x2y-sum" ? `(${S} - x) / 2` : `${S} - x`;
-      const value = { xy: best.x * best.y, xy2: best.x * best.y ** 2, x2y: best.x ** 2 * best.y, "x2y-sum": best.x * best.y }[kind];
+      const value = {
+        xy: best.x * best.y,
+        xy2: best.x * best.y ** 2,
+        x2y: best.x ** 2 * best.y,
+        "x2y-sum": best.x * best.y,
+      }[kind];
       const item = number(
         `$x$ and $y$ are at least 0, and $${sum}$. What is the largest value $${product}$ can have?`,
         value,
         {
           check: `max((lambda x, y: ${productPython})(x, ${yOf}) for x in [j / 2 for j in range(0, ${2 * S + 1})])`,
           explanation: `Put y = ${kind === "x2y-sum" ? `(${S} − x)/2` : `${S} − x`} into ${product.replace("^2", "²")}, a function of x alone on [0, ${S}]. Its derivative is 0 at x = ${best.x}, where y = ${best.y}; the ends give 0. So the largest value is ${value}.`,
-          hints: ["Use the condition to write y in terms of x.", "Then maximise a function of x alone, checking the ends too."],
+          hints: [
+            "Use the condition to write y in terms of x.",
+            "Then maximise a function of x alone, checking the ends too.",
+          ],
         },
       );
       const named = {

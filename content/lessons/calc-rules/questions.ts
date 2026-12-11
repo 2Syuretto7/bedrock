@@ -325,7 +325,8 @@ print(derivative([7, -5, 0, 4]))
     question: { kind: "number" },
     key: { kind: "number", value: 5 },
     wrong: ["12", "-11", "11"],
-    explanation: "(fg)′ = f′g + fg′ = 3 × (−1) + 2 × 4 = 5. Multiplying the derivatives, 3 × 4 = 12, is the usual slip.",
+    explanation:
+      "(fg)′ = f′g + fg′ = 3 × (−1) + 2 × 4 = 5. Multiplying the derivatives, 3 × 4 = 12, is the usual slip.",
     hints: ["Use f′g + fg′.", "Put in the four values."],
     check: `float((lambda F, h: (F(1 + h) - F(1 - h)) / (2 * h))(lambda x: (2 + 3 * (x - 1)) * (-1 + 4 * (x - 1)), ${FRACTION}(1, 10)))`,
   }),
@@ -408,76 +409,68 @@ print(derivative([7, -5, 0, 4]))
     mode: "reasoning",
     difficulty: 1,
     slot: "dr-prove",
-    ...proof(
-      "$f$, $g$ and $h$ each have a derivative at $x$. Prove that $(fgh)' = f'gh + fg'h + fgh'$ there.",
-      {
-        rubric: [
-          {
-            criterion: "strategy",
-            guide:
-              "Groups the product as two factors, such as (fg) · h, so that the product rule for two functions applies, then applies it again to fg.",
-            concepts: ["calc.product-quotient"],
-          },
-          {
-            criterion: "justified",
-            guide:
-              "Applies the product rule correctly both times: (fg · h)′ = (fg)′ h + (fg) h′, with (fg)′ = f′g + fg′, and says why it may: fg has a derivative because f and g do, by the product rule itself.",
-            concepts: ["calc.product-quotient"],
-          },
-          {
-            criterion: "conclusion",
-            guide: "Expands to f′gh + fg′h + fgh′, the three terms, each with one factor differentiated.",
-          },
-        ],
-        solution: [
-          "Write $fgh = (fg) \\cdot h$.",
-          "By the product rule, $fg$ has a derivative at $x$, namely $(fg)' = f'g + fg'$, since $f$ and $g$ do.",
-          "So the product rule applies to the two factors $fg$ and $h$: $(fgh)' = (fg)' h + (fg) h'$.",
-          "Substituting, $(fgh)' = (f'g + fg')h + fgh' = f'gh + fg'h + fgh'$.",
-        ].join("\n"),
-        anchors: [
-          {
-            label: "complete",
-            answer: [
-              "fgh = (fg)h, and fg has a derivative, f′g + fg′, by the product rule.",
-              "So (fgh)′ = (fg)′h + fgh′ = (f′g + fg′)h + fgh′ = f′gh + fg′h + fgh′.",
-            ].join("\n"),
-            scores: { strategy: 2, justified: 2, conclusion: 2 },
-            failsAt: null,
-          },
-          {
-            label: "the product of the derivatives",
-            answer: ["(fgh)′ = f′g′h′, since each factor is differentiated."].join("\n"),
-            scores: { strategy: 0, justified: 0, conclusion: 0 },
-            failsAt: 1,
-            failure: "unjustified-step",
-          },
-          {
-            label: "the inner rule skipped",
-            answer: [
-              "Write fgh = (fg)h. By the product rule, (fgh)′ = (fg)′h + fgh′.",
-              "So (fgh)′ = f′gh + fgh′.",
-            ].join("\n"),
-            scores: { strategy: 2, justified: 0, conclusion: 0 },
-            failsAt: 2,
-            failure: "non-sequitur",
-          },
-          {
-            label: "right, the reason unsaid",
-            answer: [
-              "(fgh)′ = ((fg)h)′ = (fg)′h + (fg)h′.",
-              "(fg)′ = f′g + fg′, so (fgh)′ = f′gh + fg′h + fgh′.",
-            ].join("\n"),
-            scores: { strategy: 2, justified: 1, conclusion: 2 },
-            failsAt: null,
-          },
-        ],
-        hints: [
-          "The product rule is for two factors: group three as two.",
-          "Apply it to (fg) · h, then to fg.",
-        ],
-      },
-    ),
+    ...proof("$f$, $g$ and $h$ each have a derivative at $x$. Prove that $(fgh)' = f'gh + fg'h + fgh'$ there.", {
+      rubric: [
+        {
+          criterion: "strategy",
+          guide:
+            "Groups the product as two factors, such as (fg) · h, so that the product rule for two functions applies, then applies it again to fg.",
+          concepts: ["calc.product-quotient"],
+        },
+        {
+          criterion: "justified",
+          guide:
+            "Applies the product rule correctly both times: (fg · h)′ = (fg)′ h + (fg) h′, with (fg)′ = f′g + fg′, and says why it may: fg has a derivative because f and g do, by the product rule itself.",
+          concepts: ["calc.product-quotient"],
+        },
+        {
+          criterion: "conclusion",
+          guide: "Expands to f′gh + fg′h + fgh′, the three terms, each with one factor differentiated.",
+        },
+      ],
+      solution: [
+        "Write $fgh = (fg) \\cdot h$.",
+        "By the product rule, $fg$ has a derivative at $x$, namely $(fg)' = f'g + fg'$, since $f$ and $g$ do.",
+        "So the product rule applies to the two factors $fg$ and $h$: $(fgh)' = (fg)' h + (fg) h'$.",
+        "Substituting, $(fgh)' = (f'g + fg')h + fgh' = f'gh + fg'h + fgh'$.",
+      ].join("\n"),
+      anchors: [
+        {
+          label: "complete",
+          answer: [
+            "fgh = (fg)h, and fg has a derivative, f′g + fg′, by the product rule.",
+            "So (fgh)′ = (fg)′h + fgh′ = (f′g + fg′)h + fgh′ = f′gh + fg′h + fgh′.",
+          ].join("\n"),
+          scores: { strategy: 2, justified: 2, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "the product of the derivatives",
+          answer: ["(fgh)′ = f′g′h′, since each factor is differentiated."].join("\n"),
+          scores: { strategy: 0, justified: 0, conclusion: 0 },
+          failsAt: 1,
+          failure: "unjustified-step",
+        },
+        {
+          label: "the inner rule skipped",
+          answer: ["Write fgh = (fg)h. By the product rule, (fgh)′ = (fg)′h + fgh′.", "So (fgh)′ = f′gh + fgh′."].join(
+            "\n",
+          ),
+          scores: { strategy: 2, justified: 0, conclusion: 0 },
+          failsAt: 2,
+          failure: "non-sequitur",
+        },
+        {
+          label: "right, the reason unsaid",
+          answer: ["(fgh)′ = ((fg)h)′ = (fg)′h + (fg)h′.", "(fg)′ = f′g + fg′, so (fgh)′ = f′gh + fg′h + fgh′."].join(
+            "\n",
+          ),
+          scores: { strategy: 2, justified: 1, conclusion: 2 },
+          failsAt: null,
+        },
+      ],
+      hints: ["The product rule is for two factors: group three as two.", "Apply it to (fg) · h, then to fg."],
+    }),
   }),
 
   // Four functions to know.

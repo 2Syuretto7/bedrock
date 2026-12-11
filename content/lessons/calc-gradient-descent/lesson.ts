@@ -15,13 +15,7 @@ export const lesson = defineLesson({
       title: "When gradient descent converges: step size against curvature, and where it fails",
     },
   ],
-  requires: [
-    "calc.extrema",
-    "calc.convexity",
-    "calc.linear-approximation",
-    "calc.taylor-remainder",
-    "calc.chain-rule",
-  ],
+  requires: ["calc.extrema", "calc.convexity", "calc.linear-approximation", "calc.taylor-remainder", "calc.chain-rule"],
   revisits: [
     "calc.newton",
     "calc.taylor-polynomials",

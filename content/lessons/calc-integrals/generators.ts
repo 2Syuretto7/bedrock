@@ -290,7 +290,10 @@ const templates: Generator[] = [
         {
           check: `float(${upper ? "max" : "min"}(${grid}) * ${b - a})`,
           explanation: `f is ${(kind === "reciprocal") === upper ? "decreasing" : "increasing"} on [${a}, ${b}], so its ${which} value there is f(${at}). The region lies ${upper ? "under" : "over"} a rectangle that tall and ${b - a} wide, so the integral is at ${upper ? "most" : "least"} ${fractionText(p, q)}.`,
-          hints: [`Where on [${a}, ${b}] is f ${upper ? "largest" : "smallest"}?`, "Multiply that value by the width of the interval."],
+          hints: [
+            `Where on [${a}, ${b}] is f ${upper ? "largest" : "smallest"}?`,
+            "Multiply that value by the width of the interval.",
+          ],
         },
       );
     },

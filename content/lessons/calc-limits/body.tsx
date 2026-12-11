@@ -106,12 +106,12 @@ export default function Body() {
       </Principle>
       <Definition term="Infinite limits">
         <p>
-          <Tex>{"\\lim_{x \\to a^+} f(x) = \\infty"}</Tex> means <Tex>{"f(x)"}</Tex> is larger than any number you
-          name for every <Tex>{"x"}</Tex> close enough above <Tex>{"a"}</Tex>, and likewise for{" "}
-          <Tex>{"-\\infty"}</Tex> and from below. The line <Tex>{"x = a"}</Tex> is then a <em>vertical asymptote</em>.{" "}
+          <Tex>{"\\lim_{x \\to a^+} f(x) = \\infty"}</Tex> means <Tex>{"f(x)"}</Tex> is larger than any number you name
+          for every <Tex>{"x"}</Tex> close enough above <Tex>{"a"}</Tex>, and likewise for <Tex>{"-\\infty"}</Tex> and
+          from below. The line <Tex>{"x = a"}</Tex> is then a <em>vertical asymptote</em>.{" "}
           <Tex>{"\\tfrac{1}{x - 2}"}</Tex> tends to <Tex>{"\\infty"}</Tex> as <Tex>{"x \\to 2^+"}</Tex> and to{" "}
-          <Tex>{"-\\infty"}</Tex> as <Tex>{"x \\to 2^-"}</Tex>: a small bottom of either sign makes a large fraction
-          of that sign.
+          <Tex>{"-\\infty"}</Tex> as <Tex>{"x \\to 2^-"}</Tex>: a small bottom of either sign makes a large fraction of
+          that sign.
         </p>
       </Definition>
       <Gap>
@@ -145,8 +145,8 @@ export default function Body() {
       />
       <TryIt id="lm-try-race">
         <p>
-          Run it. <Tex>{"\\tfrac{\\ln x}{x}"}</Tex> shrinks slowly and <Tex>{"\\tfrac{x^3}{e^x}"}</Tex> collapses, though
-          at <Tex>{"x = 5"}</Tex> the cube is still most of the exponential.
+          Run it. <Tex>{"\\tfrac{\\ln x}{x}"}</Tex> shrinks slowly and <Tex>{"\\tfrac{x^3}{e^x}"}</Tex> collapses,
+          though at <Tex>{"x = 5"}</Tex> the cube is still most of the exponential.
         </p>
       </TryIt>
       <Slot id="li-growth" />

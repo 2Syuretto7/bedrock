@@ -24,8 +24,7 @@ export default function Body() {
         The previous lesson turned an integral into one subtraction, once an antiderivative is known. The table gives
         antiderivatives of powers, <Tex>{"\\frac{1}{x}"}</Tex>, <Tex>{"e^x"}</Tex>, <Tex>{"\\sin"}</Tex> and{" "}
         <Tex>{"\\cos"}</Tex>, but not of <Tex>{"x e^x"}</Tex> or <Tex>{"x \\cos(x^2)"}</Tex>. Two techniques reach a
-        great many more, each a rule for derivatives run backwards. Then the ends themselves are pushed out to
-        infinity.
+        great many more, each a rule for derivatives run backwards. Then the ends themselves are pushed out to infinity.
       </p>
 
       <h2 className="text-h4">Substitution</h2>
@@ -38,8 +37,8 @@ export default function Body() {
       </Theorem>
       <Proof>
         <p>
-          Let <Tex>{"F"}</Tex> be an antiderivative of <Tex>{"f"}</Tex>, which exists by the fundamental theorem. By
-          the chain rule, <Tex>{"F(g(x))"}</Tex> has derivative <Tex>{"f(g(x)) \\, g'(x)"}</Tex>, so by the fundamental
+          Let <Tex>{"F"}</Tex> be an antiderivative of <Tex>{"f"}</Tex>, which exists by the fundamental theorem. By the
+          chain rule, <Tex>{"F(g(x))"}</Tex> has derivative <Tex>{"f(g(x)) \\, g'(x)"}</Tex>, so by the fundamental
           theorem the left side is <Tex>{"F(g(b)) - F(g(a))"}</Tex>. So is the right side, with <Tex>{"F"}</Tex> taken
           at its ends <Tex>{"g(b)"}</Tex> and <Tex>{"g(a)"}</Tex>.
         </p>
@@ -70,11 +69,10 @@ export default function Body() {
       </Interactive>
       <Gap>
         <p>
-          Change the ends along with everything else, or change back to <Tex>{"x"}</Tex> before putting the old ends
-          in; mixing the two is the commonest slip. And the derivative of the inside must really be there:{" "}
-          <Tex>{"u = x^2"}</Tex> does nothing for <Tex>{"\\int e^{x^2} \\, dx"}</Tex>, which has no{" "}
-          <Tex>{"x"}</Tex> to make <Tex>{"du"}</Tex> from, and indeed has no antiderivative made of familiar functions
-          at all.
+          Change the ends along with everything else, or change back to <Tex>{"x"}</Tex> before putting the old ends in;
+          mixing the two is the commonest slip. And the derivative of the inside must really be there:{" "}
+          <Tex>{"u = x^2"}</Tex> does nothing for <Tex>{"\\int e^{x^2} \\, dx"}</Tex>, which has no <Tex>{"x"}</Tex> to
+          make <Tex>{"du"}</Tex> from, and indeed has no antiderivative made of familiar functions at all.
         </p>
       </Gap>
       <Slot id="su-rules" />
@@ -88,28 +86,28 @@ export default function Body() {
       </Theorem>
       <Proof>
         <p>
-          By the product rule, <Tex>{"(uv)' = u'v + uv'"}</Tex>, and every term is continuous. Integrate both sides
-          from <Tex>{"a"}</Tex> to <Tex>{"b"}</Tex>: by the fundamental theorem the left side gives{" "}
+          By the product rule, <Tex>{"(uv)' = u'v + uv'"}</Tex>, and every term is continuous. Integrate both sides from{" "}
+          <Tex>{"a"}</Tex> to <Tex>{"b"}</Tex>: by the fundamental theorem the left side gives{" "}
           <Tex>{"\\left[uv\\right]_a^b"}</Tex>, and the right side splits into{" "}
           <Tex>{"\\int_a^b u'v \\, dx + \\int_a^b uv' \\, dx"}</Tex>. Rearranging gives the rule.
         </p>
       </Proof>
       <Principle name="Choosing u">
         <p>
-          The rule trades <Tex>{"\\int u v'"}</Tex> for <Tex>{"\\int u' v"}</Tex>, so it pays when <Tex>{"u"}</Tex>{" "}
-          gets simpler on being differentiated and <Tex>{"v'"}</Tex> is no worse on being integrated. A power of{" "}
+          The rule trades <Tex>{"\\int u v'"}</Tex> for <Tex>{"\\int u' v"}</Tex>, so it pays when <Tex>{"u"}</Tex> gets
+          simpler on being differentiated and <Tex>{"v'"}</Tex> is no worse on being integrated. A power of{" "}
           <Tex>{"x"}</Tex> makes a good <Tex>{"u"}</Tex>, as each round lowers it by one, against <Tex>{"e^x"}</Tex>,{" "}
           <Tex>{"\\sin x"}</Tex> or <Tex>{"\\cos x"}</Tex> as <Tex>{"v'"}</Tex>. A logarithm is the exception that goes
-          the other way: take <Tex>{"u = \\ln x"}</Tex>, whose derivative <Tex>{"\\frac{1}{x}"}</Tex> is simpler,
-          even when <Tex>{"v'"}</Tex> is just 1.
+          the other way: take <Tex>{"u = \\ln x"}</Tex>, whose derivative <Tex>{"\\frac{1}{x}"}</Tex> is simpler, even
+          when <Tex>{"v'"}</Tex> is just 1.
         </p>
       </Principle>
       <Example name="A line times a sine">
         <p>
-          For <Tex>{"\\int_0^{\\pi} x \\sin x \\, dx"}</Tex>, take <Tex>{"u = x"}</Tex> and{" "}
-          <Tex>{"v' = \\sin x"}</Tex>, so <Tex>{"u' = 1"}</Tex> and <Tex>{"v = -\\cos x"}</Tex>. The integral is{" "}
-          <Tex>{"\\left[-x \\cos x\\right]_0^{\\pi} + \\int_0^{\\pi} \\cos x \\, dx = \\pi + 0 = \\pi"}</Tex>. The
-          other choice, <Tex>{"u = \\sin x"}</Tex> and <Tex>{"v' = x"}</Tex>, leaves{" "}
+          For <Tex>{"\\int_0^{\\pi} x \\sin x \\, dx"}</Tex>, take <Tex>{"u = x"}</Tex> and <Tex>{"v' = \\sin x"}</Tex>,
+          so <Tex>{"u' = 1"}</Tex> and <Tex>{"v = -\\cos x"}</Tex>. The integral is{" "}
+          <Tex>{"\\left[-x \\cos x\\right]_0^{\\pi} + \\int_0^{\\pi} \\cos x \\, dx = \\pi + 0 = \\pi"}</Tex>. The other
+          choice, <Tex>{"u = \\sin x"}</Tex> and <Tex>{"v' = x"}</Tex>, leaves{" "}
           <Tex>{"\\int \\frac{x^2}{2} \\cos x \\, dx"}</Tex>, which is worse.
         </p>
       </Example>
@@ -149,15 +147,15 @@ export default function Body() {
       <Principle name="Powers of x">
         <p>
           <Tex>{"\\int_1^{\\infty} \\frac{1}{x^p} \\, dx"}</Tex> converges exactly when <Tex>{"p > 1"}</Tex>, to{" "}
-          <Tex>{"\\frac{1}{p - 1}"}</Tex>, as <Tex>{"\\frac{R^{1-p} - 1}{1 - p}"}</Tex> has a limit only then. Near 0
-          it is the other way round: <Tex>{"\\int_0^1 \\frac{1}{x^p} \\, dx"}</Tex> converges exactly when{" "}
+          <Tex>{"\\frac{1}{p - 1}"}</Tex>, as <Tex>{"\\frac{R^{1-p} - 1}{1 - p}"}</Tex> has a limit only then. Near 0 it
+          is the other way round: <Tex>{"\\int_0^1 \\frac{1}{x^p} \\, dx"}</Tex> converges exactly when{" "}
           <Tex>{"p < 1"}</Tex>, to <Tex>{"\\frac{1}{1 - p}"}</Tex>.
         </p>
       </Principle>
       <TryIt id="tq-try-tails">
         <p>
-          Run it. Up to 10, 100 and 1000, the area under <Tex>{"\\frac{1}{x^2}"}</Tex> settles towards 1, while the
-          area under <Tex>{"\\frac{1}{x}"}</Tex> keeps climbing by <Tex>{"\\ln 10"}</Tex> each time.
+          Run it. Up to 10, 100 and 1000, the area under <Tex>{"\\frac{1}{x^2}"}</Tex> settles towards 1, while the area
+          under <Tex>{"\\frac{1}{x}"}</Tex> keeps climbing by <Tex>{"\\ln 10"}</Tex> each time.
         </p>
       </TryIt>
       <Theorem name="Comparison">
@@ -170,11 +168,11 @@ export default function Body() {
       <Proof>
         <p>
           As <Tex>{"f \\ge 0"}</Tex>, <Tex>{"I(R) = \\int_a^R f"}</Tex> never decreases as <Tex>{"R"}</Tex> grows, and
-          by the bounds an integral obeys,{" "}
-          <Tex>{"I(R) \\le \\int_a^R g \\le \\int_a^{\\infty} g"}</Tex>. A function that never decreases and is bounded
-          above has a limit at infinity, by the completeness of the real numbers, so <Tex>{"I(R)"}</Tex> converges, to
-          at most <Tex>{"\\int_a^{\\infty} g"}</Tex>. The second statement is the first turned round: if{" "}
-          <Tex>{"\\int_a^{\\infty} g"}</Tex> converged, so would <Tex>{"\\int_a^{\\infty} f"}</Tex>.
+          by the bounds an integral obeys, <Tex>{"I(R) \\le \\int_a^R g \\le \\int_a^{\\infty} g"}</Tex>. A function
+          that never decreases and is bounded above has a limit at infinity, by the completeness of the real numbers, so{" "}
+          <Tex>{"I(R)"}</Tex> converges, to at most <Tex>{"\\int_a^{\\infty} g"}</Tex>. The second statement is the
+          first turned round: if <Tex>{"\\int_a^{\\infty} g"}</Tex> converged, so would{" "}
+          <Tex>{"\\int_a^{\\infty} f"}</Tex>.
         </p>
       </Proof>
       <Example name="A tail with no formula">
@@ -191,8 +189,8 @@ export default function Body() {
         </p>
         <Answer>
           <p>
-            Yes. For <Tex>{"x \\ge 1"}</Tex> the bottom is more than <Tex>{"x^2"}</Tex>, so the function lies between
-            0 and <Tex>{"\\frac{1}{x^2}"}</Tex>, whose integral from 1 converges, to 1. By comparison the integral
+            Yes. For <Tex>{"x \\ge 1"}</Tex> the bottom is more than <Tex>{"x^2"}</Tex>, so the function lies between 0
+            and <Tex>{"\\frac{1}{x^2}"}</Tex>, whose integral from 1 converges, to 1. By comparison the integral
             converges, to less than 1, though it has no simple formula.
           </p>
         </Answer>
@@ -205,18 +203,17 @@ export default function Body() {
       <Next>
         <NextLesson id="calc-series">
           Infinite series: adding up infinitely many numbers, as a limit of partial sums. The integral test compares a
-          sum with exactly the improper integrals here, and power series give eˣ, sin x and ln(1 + x) as sums of
-          powers.
+          sum with exactly the improper integrals here, and power series give eˣ, sin x and ln(1 + x) as sums of powers.
         </NextLesson>
         <p>
-          <strong className="font-medium">Probability.</strong> A density must have total area 1 over the whole line,
-          an improper integral, and a mean or a variance is an improper integral that may diverge, as it does for a
+          <strong className="font-medium">Probability.</strong> A density must have total area 1 over the whole line, an
+          improper integral, and a mean or a variance is an improper integral that may diverge, as it does for a
           distribution with heavy enough tails.
         </p>
         <p>
-          <strong className="font-medium">Transforms.</strong> The Laplace and Fourier transforms are improper
-          integrals of a function times an exponential, worked out by parts, and they turn differential equations and
-          convolutions into algebra.
+          <strong className="font-medium">Transforms.</strong> The Laplace and Fourier transforms are improper integrals
+          of a function times an exponential, worked out by parts, and they turn differential equations and convolutions
+          into algebra.
         </p>
       </Next>
     </>

@@ -1,6 +1,17 @@
 import "server-only";
 import { mistakes, nonZero } from "@/content/algebra";
-import { differentiate, fractionTex, gcd, MATH, other, polyAt, polyPython, polyTex, polyText, signed } from "@/content/calculus";
+import {
+  differentiate,
+  fractionTex,
+  gcd,
+  MATH,
+  other,
+  polyAt,
+  polyPython,
+  polyTex,
+  polyText,
+  signed,
+} from "@/content/calculus";
 import { expression, number, quick, short } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
 
@@ -52,7 +63,10 @@ const templates: Generator[] = [
           explanation: `${c}√x = ${c}x^(1/2), so f′(x) = ${c / 2}x^(−1/2) = ${c / 2} ÷ √x, which is ${c / 2} ÷ ${r} = ${value} at ${a}.`,
           hints: ["Write √x as x^(1/2).", "Bring the power down and lower it by one."],
         });
-        return { ...item, wrong: mistakes(String(value), [String(c / r), String(c * r / 2), String(-value), String(c / (2 * a))]) };
+        return {
+          ...item,
+          wrong: mistakes(String(value), [String(c / r), String((c * r) / 2), String(-value), String(c / (2 * a))]),
+        };
       }
       const n = shape === "over" ? 1 : 2;
       const a = rng.pick([1, 2, -1, -2, 4]);
@@ -61,11 +75,19 @@ const templates: Generator[] = [
       const item = number(`$f(x) = \\dfrac{${c}}{${n === 1 ? "x" : "x^2"}}$. What is $f'(${a})$?`, value, {
         check: `(lambda f, x, h: (f(x - 2 * h) - 8 * f(x - h) + 8 * f(x + h) - f(x + 2 * h)) / (12 * h))(lambda x: ${c} / x ** ${n}, ${a}, 1e-4)`,
         explanation: `${c}/x${n === 1 ? "" : "²"} = ${c}x^(−${n}), so f′(x) = ${-n * c}x^(−${n + 1}), which is ${signed(-n * c)} ÷ ${a ** (n + 1) < 0 ? `(${signed(a ** (n + 1))})` : a ** (n + 1)} = ${signed(value)} at ${signed(a)}.`,
-        hints: [`Write ${c}/x${n === 1 ? "" : "²"} as a negative power of x.`, "The power goes down by one: −1 becomes −2."],
+        hints: [
+          `Write ${c}/x${n === 1 ? "" : "²"} as a negative power of x.`,
+          "The power goes down by one: −1 becomes −2.",
+        ],
       });
       return {
         ...item,
-        wrong: mistakes(String(value), [String(-value), String((-n * c) / a ** n), String(c / a ** (n + 1)), String(value * 2)]),
+        wrong: mistakes(String(value), [
+          String(-value),
+          String((-n * c) / a ** n),
+          String(c / a ** (n + 1)),
+          String(value * 2),
+        ]),
       };
     },
   }),
@@ -97,7 +119,10 @@ const templates: Generator[] = [
           hints: ["Use (f′g − fg′) / g², with f′g first.", "The x terms on top cancel."],
         },
       );
-      return { ...item, wrong: mistakes(String(k), [String(-k), String(a * d + b * c), String(b * c - a * d + 1), String(a * c)]) };
+      return {
+        ...item,
+        wrong: mistakes(String(k), [String(-k), String(a * d + b * c), String(b * c - a * d + 1), String(a * c)]),
+      };
     },
   }),
 
@@ -272,7 +297,12 @@ const templates: Generator[] = [
       );
       return {
         ...item,
-        wrong: mistakes(String(value), [String(a * k + n * b * k ** (n - 1)), String(a / k + b * k ** n), String(n * b * k ** (n - 1)), String(value + 1)]),
+        wrong: mistakes(String(value), [
+          String(a * k + n * b * k ** (n - 1)),
+          String(a / k + b * k ** n),
+          String(n * b * k ** (n - 1)),
+          String(value + 1),
+        ]),
       };
     },
   }),

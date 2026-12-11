@@ -52,9 +52,9 @@ export default function Body() {
       </Principle>
       <Example name="Other powers">
         <p>
-          The last lesson found <Tex>{"\\frac{d}{dx} \\frac{1}{x} = -\\frac{1}{x^2}"}</Tex> from the definition: that
-          is <Tex>{"x^{-1}"}</Tex> becoming <Tex>{"-1 \\cdot x^{-2}"}</Tex>, the power rule with{" "}
-          <Tex>{"n = -1"}</Tex>. For <Tex>{"\\sqrt{x}"}</Tex>, multiplying the quotient by the conjugate gives{" "}
+          The last lesson found <Tex>{"\\frac{d}{dx} \\frac{1}{x} = -\\frac{1}{x^2}"}</Tex> from the definition: that is{" "}
+          <Tex>{"x^{-1}"}</Tex> becoming <Tex>{"-1 \\cdot x^{-2}"}</Tex>, the power rule with <Tex>{"n = -1"}</Tex>. For{" "}
+          <Tex>{"\\sqrt{x}"}</Tex>, multiplying the quotient by the conjugate gives{" "}
           <Tex>{"\\frac{\\sqrt{x + h} - \\sqrt{x}}{h} = \\frac{1}{\\sqrt{x + h} + \\sqrt{x}}"}</Tex>, which tends to{" "}
           <Tex>{"\\frac{1}{2\\sqrt{x}} = \\frac{1}{2} x^{-1/2}"}</Tex> for <Tex>{"x > 0"}</Tex>: the power rule with{" "}
           <Tex>{"n = \\frac{1}{2}"}</Tex>. In fact it holds for every real power when <Tex>{"x > 0"}</Tex>, which the
@@ -104,8 +104,8 @@ export default function Body() {
       <Principle name="The quotient rule">
         <p>
           Where <Tex>{"g(x) \\ne 0"}</Tex>, <Tex>{"\\left(\\frac{f}{g}\\right)' = \\frac{f' g - f g'}{g^2}"}</Tex>. Once{" "}
-          <Tex>{"\\frac{f}{g}"}</Tex> is known to have a derivative, which a limit argument like the product rule&rsquo;s
-          shows, apply the product rule to <Tex>{"f = \\frac{f}{g} \\cdot g"}</Tex>:{" "}
+          <Tex>{"\\frac{f}{g}"}</Tex> is known to have a derivative, which a limit argument like the product
+          rule&rsquo;s shows, apply the product rule to <Tex>{"f = \\frac{f}{g} \\cdot g"}</Tex>:{" "}
           <Tex>{"f' = \\left(\\frac{f}{g}\\right)' g + \\frac{f}{g} g'"}</Tex>, and solving for{" "}
           <Tex>{"\\left(\\frac{f}{g}\\right)'"}</Tex> gives the rule. The minus sign and the order on top matter:{" "}
           <Tex>{"f'g"}</Tex> first.
@@ -115,8 +115,8 @@ export default function Body() {
         <p>
           For <Tex>{"x \\cdot x"}</Tex>, multiplying the derivatives gives <Tex>{"1 \\cdot 1 = 1"}</Tex>, but{" "}
           <Tex>{"x^2"}</Tex> has derivative <Tex>{"2x"}</Tex>. And the power rule is for a variable raised to a fixed
-          power: it says nothing about <Tex>{"2^x"}</Tex>, a fixed number raised to a variable power, whose derivative is
-          not <Tex>{"x \\cdot 2^{x-1}"}</Tex>.
+          power: it says nothing about <Tex>{"2^x"}</Tex>, a fixed number raised to a variable power, whose derivative
+          is not <Tex>{"x \\cdot 2^{x-1}"}</Tex>.
         </p>
       </Gap>
       <Check>
@@ -161,18 +161,19 @@ export default function Body() {
           For <Tex>{"x > 0"}</Tex>,{" "}
           <Tex>{"\\frac{\\ln(x + h) - \\ln x}{h} = \\frac{1}{x} \\cdot \\frac{\\ln(1 + t)}{t}"}</Tex> with{" "}
           <Tex>{"t = \\frac{h}{x}"}</Tex>. Put <Tex>{"s = \\ln(1 + t)"}</Tex>, so that <Tex>{"t = e^s - 1"}</Tex>; as{" "}
-          <Tex>{"t \\to 0"}</Tex> so does <Tex>{"s"}</Tex>, and <Tex>{"\\frac{\\ln(1 + t)}{t} = \\frac{s}{e^s - 1}"}</Tex>{" "}
-          tends to 1. So <Tex>{"\\frac{d}{dx} \\ln x = \\frac{1}{x}"}</Tex>.
+          <Tex>{"t \\to 0"}</Tex> so does <Tex>{"s"}</Tex>, and{" "}
+          <Tex>{"\\frac{\\ln(1 + t)}{t} = \\frac{s}{e^s - 1}"}</Tex> tends to 1. So{" "}
+          <Tex>{"\\frac{d}{dx} \\ln x = \\frac{1}{x}"}</Tex>.
         </p>
       </Example>
       <Example name="Why the derivative of sin x is cos x">
         <p>
           By the addition formula, <Tex>{"\\sin(x + h) = \\sin x \\cos h + \\cos x \\sin h"}</Tex>, so the difference
-          quotient is <Tex>{"\\sin x \\cdot \\frac{\\cos h - 1}{h} + \\cos x \\cdot \\frac{\\sin h}{h}"}</Tex>. The first
-          lesson squeezed <Tex>{"\\frac{\\sin h}{h} \\to 1"}</Tex>. Multiplying top and bottom by{" "}
+          quotient is <Tex>{"\\sin x \\cdot \\frac{\\cos h - 1}{h} + \\cos x \\cdot \\frac{\\sin h}{h}"}</Tex>. The
+          first lesson squeezed <Tex>{"\\frac{\\sin h}{h} \\to 1"}</Tex>. Multiplying top and bottom by{" "}
           <Tex>{"1 + \\cos h"}</Tex> gives{" "}
-          <Tex>{"\\frac{\\cos h - 1}{h} = -\\frac{\\sin h}{h} \\cdot \\frac{\\sin h}{1 + \\cos h}"}</Tex>, which tends to{" "}
-          <Tex>{"-1 \\cdot \\frac{0}{2} = 0"}</Tex>. So the limit is <Tex>{"\\cos x"}</Tex>. Both limits need{" "}
+          <Tex>{"\\frac{\\cos h - 1}{h} = -\\frac{\\sin h}{h} \\cdot \\frac{\\sin h}{1 + \\cos h}"}</Tex>, which tends
+          to <Tex>{"-1 \\cdot \\frac{0}{2} = 0"}</Tex>. So the limit is <Tex>{"\\cos x"}</Tex>. Both limits need{" "}
           <Tex>{"h"}</Tex> in radians, which is why calculus measures angles that way. The same two limits give the
           derivative of <Tex>{"\\cos x"}</Tex>, as the proof at the end of this lesson asks.
         </p>

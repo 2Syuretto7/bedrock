@@ -18,8 +18,8 @@ export default function Body() {
       <Theorem name="Rolle's theorem">
         <p>
           If <Tex>{"f"}</Tex> is continuous on <Tex>{"[a, b]"}</Tex>, has a derivative at every point of{" "}
-          <Tex>{"(a, b)"}</Tex>, and <Tex>{"f(a) = f(b)"}</Tex>, then <Tex>{"f'(c) = 0"}</Tex> for some{" "}
-          <Tex>{"c"}</Tex> in <Tex>{"(a, b)"}</Tex>.
+          <Tex>{"(a, b)"}</Tex>, and <Tex>{"f(a) = f(b)"}</Tex>, then <Tex>{"f'(c) = 0"}</Tex> for some <Tex>{"c"}</Tex>{" "}
+          in <Tex>{"(a, b)"}</Tex>.
         </p>
       </Theorem>
       <Proof>
@@ -43,8 +43,8 @@ export default function Body() {
       <Proof>
         <p>
           Let <Tex>{"m"}</Tex> be the chord&rsquo;s slope, and take the chord away from <Tex>{"f"}</Tex>:{" "}
-          <Tex>{"g(x) = f(x) - f(a) - m(x - a)"}</Tex>. Then <Tex>{"g"}</Tex> is continuous on <Tex>{"[a, b]"}</Tex> with
-          a derivative inside, and <Tex>{"g(a) = 0 = g(b)"}</Tex>. By Rolle&rsquo;s theorem{" "}
+          <Tex>{"g(x) = f(x) - f(a) - m(x - a)"}</Tex>. Then <Tex>{"g"}</Tex> is continuous on <Tex>{"[a, b]"}</Tex>{" "}
+          with a derivative inside, and <Tex>{"g(a) = 0 = g(b)"}</Tex>. By Rolle&rsquo;s theorem{" "}
           <Tex>{"g'(c) = f'(c) - m = 0"}</Tex> for some <Tex>{"c"}</Tex> inside.
         </p>
       </Proof>
@@ -66,10 +66,10 @@ export default function Body() {
       </Example>
       <Gap>
         <p>
-          Every condition counts. <Tex>{"|x|"}</Tex> on <Tex>{"[-1, 2]"}</Tex> is continuous, but its corner at 0
-          leaves its slope only <Tex>{"\\pm 1"}</Tex>, never the chord&rsquo;s <Tex>{"\\frac{1}{3}"}</Tex>. A function
-          with a jump at an end, such as <Tex>{"f(x) = x"}</Tex> on <Tex>{"[0, 1)"}</Tex> with <Tex>{"f(1) = 0"}</Tex>,
-          has <Tex>{"f(0) = f(1)"}</Tex> but slope 1 everywhere inside.
+          Every condition counts. <Tex>{"|x|"}</Tex> on <Tex>{"[-1, 2]"}</Tex> is continuous, but its corner at 0 leaves
+          its slope only <Tex>{"\\pm 1"}</Tex>, never the chord&rsquo;s <Tex>{"\\frac{1}{3}"}</Tex>. A function with a
+          jump at an end, such as <Tex>{"f(x) = x"}</Tex> on <Tex>{"[0, 1)"}</Tex> with <Tex>{"f(1) = 0"}</Tex>, has{" "}
+          <Tex>{"f(0) = f(1)"}</Tex> but slope 1 everywhere inside.
         </p>
       </Gap>
       <Check>
@@ -79,8 +79,8 @@ export default function Body() {
         </p>
         <Answer>
           <p>
-            <Tex>{"f(6) - f(2) = f'(c) \\cdot 4 \\le 12"}</Tex> for some <Tex>{"c"}</Tex>, so <Tex>{"f(6) \\le 19"}</Tex>
-            , and the line <Tex>{"7 + 3(x - 2)"}</Tex> reaches it.
+            <Tex>{"f(6) - f(2) = f'(c) \\cdot 4 \\le 12"}</Tex> for some <Tex>{"c"}</Tex>, so{" "}
+            <Tex>{"f(6) \\le 19"}</Tex>, and the line <Tex>{"7 + 3(x - 2)"}</Tex> reaches it.
           </p>
         </Answer>
       </Check>
@@ -96,10 +96,10 @@ export default function Body() {
       </Theorem>
       <Proof>
         <p>
-          Take any <Tex>{"x_1 < x_2"}</Tex> in <Tex>{"I"}</Tex>. By the mean value theorem on{" "}
-          <Tex>{"[x_1, x_2]"}</Tex>, <Tex>{"f(x_2) - f(x_1) = f'(c)(x_2 - x_1)"}</Tex> for some <Tex>{"c"}</Tex> between
-          them, which is in <Tex>{"I"}</Tex>. The second factor is positive, so the change has the sign of{" "}
-          <Tex>{"f'(c)"}</Tex>: positive, negative or 0 in the three cases.
+          Take any <Tex>{"x_1 < x_2"}</Tex> in <Tex>{"I"}</Tex>. By the mean value theorem on <Tex>{"[x_1, x_2]"}</Tex>,{" "}
+          <Tex>{"f(x_2) - f(x_1) = f'(c)(x_2 - x_1)"}</Tex> for some <Tex>{"c"}</Tex> between them, which is in{" "}
+          <Tex>{"I"}</Tex>. The second factor is positive, so the change has the sign of <Tex>{"f'(c)"}</Tex>: positive,
+          negative or 0 in the three cases.
         </p>
       </Proof>
       <Principle name="Same derivative, same function up to a constant">
@@ -112,16 +112,16 @@ export default function Body() {
       <Example name="Exactly one root">
         <p>
           <Tex>{"f(x) = x^3 + x - 1"}</Tex> has <Tex>{"f'(x) = 3x^2 + 1 > 0"}</Tex>, so it is increasing on the whole
-          line and crosses 0 at most once. It is negative at 0 and positive at 1, so by the intermediate value theorem it
-          crosses exactly once, between 0 and 1. Rising everywhere and changing sign pins down the number of roots.
+          line and crosses 0 at most once. It is negative at 0 and positive at 1, so by the intermediate value theorem
+          it crosses exactly once, between 0 and 1. Rising everywhere and changing sign pins down the number of roots.
         </p>
       </Example>
       <Gap>
         <p>
-          <Tex>{"f' > 0"}</Tex> is enough, not needed: <Tex>{"x^3"}</Tex> is increasing although its derivative is 0
-          at 0. And the theorem is about intervals. <Tex>{"\\frac{1}{x}"}</Tex> has a negative derivative at every
-          point of its domain, yet <Tex>{"-1 < 1"}</Tex> while <Tex>{"\\frac{1}{-1} < \\frac{1}{1}"}</Tex>: its domain
-          has a gap at 0, and the theorem says it decreases on each side of the gap separately.
+          <Tex>{"f' > 0"}</Tex> is enough, not needed: <Tex>{"x^3"}</Tex> is increasing although its derivative is 0 at
+          0. And the theorem is about intervals. <Tex>{"\\frac{1}{x}"}</Tex> has a negative derivative at every point of
+          its domain, yet <Tex>{"-1 < 1"}</Tex> while <Tex>{"\\frac{1}{-1} < \\frac{1}{1}"}</Tex>: its domain has a gap
+          at 0, and the theorem says it decreases on each side of the gap separately.
         </p>
       </Gap>
       <Slot id="mo-monotonic" />
@@ -141,7 +141,11 @@ export default function Body() {
           The case where <Tex>{"f(a) = g(a) = 0"}</Tex>, <Tex>{"f'"}</Tex> and <Tex>{"g'"}</Tex> are continuous at{" "}
           <Tex>{"a"}</Tex> and <Tex>{"g'(a) \\ne 0"}</Tex> shows why it works. For <Tex>{"x"}</Tex> near{" "}
           <Tex>{"a"}</Tex>,{" "}
-          <Tex>{"\\frac{f(x)}{g(x)} = \\frac{f(x) - f(a)}{g(x) - g(a)} = \\frac{(f(x) - f(a))/(x - a)}{(g(x) - g(a))/(x - a)}"}</Tex>
+          <Tex>
+            {
+              "\\frac{f(x)}{g(x)} = \\frac{f(x) - f(a)}{g(x) - g(a)} = \\frac{(f(x) - f(a))/(x - a)}{(g(x) - g(a))/(x - a)}"
+            }
+          </Tex>
           , and the two quotients close in on <Tex>{"f'(a)"}</Tex> and <Tex>{"g'(a)"}</Tex>. The general case uses a
           mean value theorem for two functions at once, Cauchy&rsquo;s, proved from Rolle&rsquo;s theorem the same way.
         </p>
@@ -158,10 +162,10 @@ export default function Body() {
         <p>
           <Tex>{"\\frac{\\ln x}{x}"}</Tex> as <Tex>{"x \\to \\infty"}</Tex> is <Tex>{"\\tfrac{\\infty}{\\infty}"}</Tex>,
           and the derivatives give <Tex>{"\\frac{1/x}{1} \\to 0"}</Tex>: the logarithm grows more slowly than{" "}
-          <Tex>{"x"}</Tex>. Other forms are first rewritten as a fraction:{" "}
-          <Tex>{"x \\ln x = \\frac{\\ln x}{1/x}"}</Tex> as <Tex>{"x \\to 0^+"}</Tex>, and a power such as{" "}
-          <Tex>{"\\left(1 + \\frac{1}{n}\\right)^n"}</Tex> through its logarithm,{" "}
-          <Tex>{"n \\ln\\left(1 + \\frac{1}{n}\\right) \\to 1"}</Tex>, so the power tends to <Tex>{"e"}</Tex>.
+          <Tex>{"x"}</Tex>. Other forms are first rewritten as a fraction: <Tex>{"x \\ln x = \\frac{\\ln x}{1/x}"}</Tex>{" "}
+          as <Tex>{"x \\to 0^+"}</Tex>, and a power such as <Tex>{"\\left(1 + \\frac{1}{n}\\right)^n"}</Tex> through its
+          logarithm, <Tex>{"n \\ln\\left(1 + \\frac{1}{n}\\right) \\to 1"}</Tex>, so the power tends to <Tex>{"e"}</Tex>
+          .
         </p>
       </Example>
       <Gap>
@@ -179,8 +183,9 @@ export default function Body() {
         </p>
         <Answer>
           <p>
-            The derivatives give <Tex>{"\\frac{\\tan^2 x}{3x^2} = \\frac{1}{3}\\left(\\frac{\\tan x}{x}\\right)^2"}</Tex>
-            , and <Tex>{"\\frac{\\tan x}{x} \\to 1"}</Tex>, so the limit is <Tex>{"\\frac{1}{3}"}</Tex>.
+            The derivatives give{" "}
+            <Tex>{"\\frac{\\tan^2 x}{3x^2} = \\frac{1}{3}\\left(\\frac{\\tan x}{x}\\right)^2"}</Tex>, and{" "}
+            <Tex>{"\\frac{\\tan x}{x} \\to 1"}</Tex>, so the limit is <Tex>{"\\frac{1}{3}"}</Tex>.
           </p>
         </Answer>
       </Check>

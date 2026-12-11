@@ -104,12 +104,20 @@ const templates: Generator[] = [
         {
           check: taylorCoefficientPython(f.python, k, f.r),
           explanation: `${how} gives ${fractionText(f.p, f.q)}.`,
-          hints: [`Work out the ${k}th derivative at 0, or put ${ax(a)} into a polynomial you know.`, `Divide by ${k}!${kind === "log" || kind === "geometric" ? ", or use the pattern of the series" : ""}.`],
+          hints: [
+            `Work out the ${k}th derivative at 0, or put ${ax(a)} into a polynomial you know.`,
+            `Divide by ${k}!${kind === "log" || kind === "geometric" ? ", or use the pattern of the series" : ""}.`,
+          ],
         },
       );
       return {
         ...item,
-        wrong: mistakes(right, [fractionTex(a ** k, 1), fractionTex(-f.p, f.q), fractionTex(a, factorial(k)), fractionTex(f.p, k)]),
+        wrong: mistakes(right, [
+          fractionTex(a ** k, 1),
+          fractionTex(-f.p, f.q),
+          fractionTex(a, factorial(k)),
+          fractionTex(f.p, k),
+        ]),
       };
     },
   }),
@@ -136,18 +144,25 @@ const templates: Generator[] = [
         cos: [1, 0, -(x * x) / 2],
         geometric: Array.from({ length: n + 1 }, (_, k) => x ** k),
       }[kind];
-      const value = rounded(terms.reduce((s, t) => s + t, 0), 6);
-      const truth = rounded({ exp: Math.exp(x), log: Math.log(1 + x), cos: Math.cos(x), geometric: 1 / (1 - x) }[kind], 6);
-      const written = { exp: "1 + x + x²/2", log: "x − x²/2", cos: "1 − x²/2", geometric: ["1 + x + x²", "1 + x + x² + x³", "1 + x + x² + x³ + x⁴"][n - 2] }[kind];
-      const item = number(
-        `What is the Taylor polynomial of degree ${n} of $${f}$ about 0, at $x = ${x}$?`,
-        value,
-        {
-          check: `sum((${x}) ** k * ${taylorCoefficientPython(python, "k", kind === "log" || kind === "geometric" ? 0.25 : 0.5)} for k in range(${n + 1}))`,
-          explanation: `The polynomial is ${written}, which at ${signed(x)} is ${signed(value)}. The function itself is ${signed(truth)} there.`,
-          hints: ["Write out the polynomial up to the degree asked for.", "Put the value of x in, minding the signs."],
-        },
+      const value = rounded(
+        terms.reduce((s, t) => s + t, 0),
+        6,
       );
+      const truth = rounded(
+        { exp: Math.exp(x), log: Math.log(1 + x), cos: Math.cos(x), geometric: 1 / (1 - x) }[kind],
+        6,
+      );
+      const written = {
+        exp: "1 + x + x²/2",
+        log: "x − x²/2",
+        cos: "1 − x²/2",
+        geometric: ["1 + x + x²", "1 + x + x² + x³", "1 + x + x² + x³ + x⁴"][n - 2],
+      }[kind];
+      const item = number(`What is the Taylor polynomial of degree ${n} of $${f}$ about 0, at $x = ${x}$?`, value, {
+        check: `sum((${x}) ** k * ${taylorCoefficientPython(python, "k", kind === "log" || kind === "geometric" ? 0.25 : 0.5)} for k in range(${n + 1}))`,
+        explanation: `The polynomial is ${written}, which at ${signed(x)} is ${signed(value)}. The function itself is ${signed(truth)} there.`,
+        hints: ["Write out the polynomial up to the degree asked for.", "Put the value of x in, minding the signs."],
+      });
       const slips = {
         exp: [rounded(1 + x + x * x, 6), rounded(1 + x, 6)],
         log: [rounded(x + (x * x) / 2, 6), rounded(x - x * x, 6)],
@@ -207,7 +222,10 @@ const templates: Generator[] = [
         {
           check: `${M} * ${FRACTION}(1, ${m}) ** ${n + 1} / ${MATH}.factorial(${n + 1})`,
           explanation: `The bound is M|x|ⁿ⁺¹/(n + 1)! with M = ${M} and n + 1 = ${n + 1}: ${M === 1 ? "" : `${M} × `}(1/${m})^${n + 1} ÷ ${n + 1}! = ${M}/(${m ** (n + 1)} × ${factorial(n + 1)}), which is ${fractionText(M, q)}.`,
-          hints: ["The remainder after degree n uses the (n + 1)th power and (n + 1)!.", `Work out (1/${m})^${n + 1} and ${n + 1}!.`],
+          hints: [
+            "The remainder after degree n uses the (n + 1)th power and (n + 1)!.",
+            `Work out (1/${m})^${n + 1} and ${n + 1}!.`,
+          ],
         },
       );
       return {

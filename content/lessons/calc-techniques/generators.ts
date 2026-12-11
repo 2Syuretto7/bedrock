@@ -60,15 +60,11 @@ const templates: Generator[] = [
       const top = b * b + c;
       const p = m * (top ** (n + 1) - c ** (n + 1));
       const answer = fractionTex(p, n + 1);
-      const item = expression(
-        `What is $\\int_0^{${b}} ${2 * m}x(x^2 + ${c})^{${n}} \\, dx$?`,
-        answer,
-        {
-          check: integral(`lambda x: ${2 * m} * x * (x * x + ${c}) ** ${n}`, 0, b),
-          explanation: `Put u = x² + ${c}, so du = 2x dx, and the ends 0 and ${b} become ${c} and ${top}. The integral is ${m === 1 ? "" : `${m} × `}the integral of u${n === 1 ? "" : `^${n}`} from ${c} to ${top}: ${m === 1 ? "" : `${m} × `}(${top}^${n + 1} − ${c}^${n + 1})/${n + 1} = ${fractionText(p, n + 1)}.`,
-          hints: ["Which function sits inside, with its derivative as a factor?", "Change the ends to values of u."],
-        },
-      );
+      const item = expression(`What is $\\int_0^{${b}} ${2 * m}x(x^2 + ${c})^{${n}} \\, dx$?`, answer, {
+        check: integral(`lambda x: ${2 * m} * x * (x * x + ${c}) ** ${n}`, 0, b),
+        explanation: `Put u = x² + ${c}, so du = 2x dx, and the ends 0 and ${b} become ${c} and ${top}. The integral is ${m === 1 ? "" : `${m} × `}the integral of u${n === 1 ? "" : `^${n}`} from ${c} to ${top}: ${m === 1 ? "" : `${m} × `}(${top}^${n + 1} − ${c}^${n + 1})/${n + 1} = ${fractionText(p, n + 1)}.`,
+        hints: ["Which function sits inside, with its derivative as a factor?", "Change the ends to values of u."],
+      });
       const wrong = [
         fractionTex(p, 1),
         fractionTex(m * (b ** (n + 1) - 0), n + 1),
@@ -223,7 +219,10 @@ const templates: Generator[] = [
           {
             check: integral(`lambda x: ${c} * ${MATH}.exp(-${k} * x)`, 0, 40 / k),
             explanation: `The integral to R is ${c === 1 ? "" : `${c} × `}(1 − e^(−${k === 1 ? "" : k}R))/${k}, from the antiderivative −${c === 1 ? "" : c}e^(−${k === 1 ? "" : k}x)/${k}. As R grows, e^(−${k === 1 ? "" : k}R) tends to 0, leaving ${fractionText(c, k)}.`,
-            hints: [`An antiderivative of e^(−${k === 1 ? "" : k}x) is −e^(−${k === 1 ? "" : k}x)/${k}.`, "What does the exponential do as R grows?"],
+            hints: [
+              `An antiderivative of e^(−${k === 1 ? "" : k}x) is −e^(−${k === 1 ? "" : k}x)/${k}.`,
+              "What does the exponential do as R grows?",
+            ],
           },
         );
         return {

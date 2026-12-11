@@ -56,11 +56,13 @@ export const questions = [
     difficulty: -1,
     seconds: 30,
     slot: "ftc-theorem",
-    prompt: "$F'(x) = f(x)$ for every $x$, with $F(1) = 4$ and $F(5) = 10$, and $f$ is continuous. What is $\\int_1^5 f(x) \\, dx$?",
+    prompt:
+      "$F'(x) = f(x)$ for every $x$, with $F(1) = 4$ and $F(5) = 10$, and $f$ is continuous. What is $\\int_1^5 f(x) \\, dx$?",
     question: { kind: "number" },
     key: { kind: "number", value: 6 },
     wrong: ["14", "-6", "4"],
-    explanation: "By the second part of the theorem, the integral is F(5) − F(1) = 10 − 4 = 6. Nothing about f itself is needed.",
+    explanation:
+      "By the second part of the theorem, the integral is F(5) − F(1) = 10 − 4 = 6. Nothing about f itself is needed.",
     hints: ["F is an antiderivative of f.", "Subtract the value at the lower end from the value at the upper end."],
     check: "10 - 4",
   }),
@@ -328,7 +330,10 @@ export const questions = [
     key: { kind: "number", value: 20 },
     explanation:
       "Its height changes by the integral of v: 20 × 3 − 5 × 3² = 60 − 45 = 15 metres, from 20t − 5t². Starting at 5 metres, it is at 5 + 15 = 20 metres, on its way down.",
-    hints: ["Where it ends up is where it started plus the integral of the velocity.", "20t − 5t² has derivative 20 − 10t."],
+    hints: [
+      "Where it ends up is where it started plus the integral of the velocity.",
+      "20t − 5t² has derivative 20 − 10t.",
+    ],
     check: `5 + ${simpson("lambda t: 20 - 10 * t", 0, 3)}`,
   }),
   written({

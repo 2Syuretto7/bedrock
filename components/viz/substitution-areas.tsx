@@ -54,10 +54,16 @@ export function SubstitutionAreas() {
       <Choice label="Integral" options={SUBSTITUTION_NAMES} value={name} onChange={setName} />
       <Choice code label="Rectangles" options={AREA_COUNTS} value={n} onChange={setN} />
       <div className="flex flex-wrap items-start gap-6">
-        <Plane view={c.view} label={`The area under ${name}, with ${n} midpoint rectangles, adding up to ${fixed(inX, 6)}.`}>
+        <Plane
+          view={c.view}
+          label={`The area under ${name}, with ${n} midpoint rectangles, adding up to ${fixed(inX, 6)}.`}
+        >
           {(p) => <Bars p={p} f={c.fx} a={c.a} b={c.b} n={n} />}
         </Plane>
-        <Plane view={c.uView} label={`The area under ${c.inU}, with ${n} midpoint rectangles, adding up to ${fixed(inU, 6)}.`}>
+        <Plane
+          view={c.uView}
+          label={`The area under ${c.inU}, with ${n} midpoint rectangles, adding up to ${fixed(inU, 6)}.`}
+        >
           {(p) => <Bars p={p} f={c.fu} a={c.ua} b={c.ub} n={n} />}
         </Plane>
       </div>
@@ -67,8 +73,8 @@ export function SubstitutionAreas() {
         <Reading label="Integral">{`${c.exactText} = ${fixed(c.exact, 6)}`}</Reading>
       </Readout>
       <p aria-live="polite" className="text-small text-ink-secondary">
-        With {c.uText}, the integral of {name} becomes the integral of {c.inU}. On the left are {n} rectangles in x,
-        on the right {n} in u; shaded ones stand above the axis. The two shapes differ, but both sums close in on{" "}
+        With {c.uText}, the integral of {name} becomes the integral of {c.inU}. On the left are {n} rectangles in x, on
+        the right {n} in u; shaded ones stand above the axis. The two shapes differ, but both sums close in on{" "}
         {c.exactText} = {fixed(c.exact, 6)}: they are off by {fixed(Math.abs(inX - c.exact), 6)} and{" "}
         {fixed(Math.abs(inU - c.exact), 6)}.
       </p>

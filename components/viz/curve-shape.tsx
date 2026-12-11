@@ -46,7 +46,13 @@ export function CurveShape() {
                 strokeDasharray="5 4"
               />
               {c.critical.map((point) => (
-                <circle key={`c${point.x}`} cx={p.x(point.x)} cy={p.y(c.f(point.x))} r={4} className="fill-ink-secondary" />
+                <circle
+                  key={`c${point.x}`}
+                  cx={p.x(point.x)}
+                  cy={p.y(c.f(point.x))}
+                  r={4}
+                  className="fill-ink-secondary"
+                />
               ))}
               {c.inflections.map((point) => (
                 <circle
@@ -79,7 +85,8 @@ export function CurveShape() {
               `${fixed(p.x, 3)}, ${p.kind === "neither" ? "neither a maximum nor a minimum, since f′ keeps its sign either side" : `a local ${p.kind}`}`,
           )
           .join("; ")}
-        . The rings are the points of inflection, where the bending changes: {c.inflections.map((p) => fixed(p, 3)).join(", ")}.
+        . The rings are the points of inflection, where the bending changes:{" "}
+        {c.inflections.map((p) => fixed(p, 3)).join(", ")}.
       </p>
     </div>
   );

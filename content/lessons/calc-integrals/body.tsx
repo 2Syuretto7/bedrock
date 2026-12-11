@@ -92,9 +92,9 @@ export default function Body() {
       <Principle name="The average value">
         <p>
           The average of <Tex>{"f"}</Tex> on <Tex>{"[a, b]"}</Tex> is{" "}
-          <Tex>{"\\frac{1}{b - a} \\int_a^b f(x) \\, dx"}</Tex>: the height of the rectangle on <Tex>{"[a, b]"}</Tex> with
-          the same area. It is the limit of the averages of <Tex>{"f"}</Tex> at <Tex>{"n"}</Tex> evenly spread points.
-          For a continuous <Tex>{"f"}</Tex>, the bounds above and the intermediate value theorem show that{" "}
+          <Tex>{"\\frac{1}{b - a} \\int_a^b f(x) \\, dx"}</Tex>: the height of the rectangle on <Tex>{"[a, b]"}</Tex>{" "}
+          with the same area. It is the limit of the averages of <Tex>{"f"}</Tex> at <Tex>{"n"}</Tex> evenly spread
+          points. For a continuous <Tex>{"f"}</Tex>, the bounds above and the intermediate value theorem show that{" "}
           <Tex>{"f"}</Tex> takes its average value somewhere in <Tex>{"[a, b]"}</Tex>: the mean value theorem for
           integrals, which the proof at the end of this lesson asks for.
         </p>
@@ -103,8 +103,8 @@ export default function Body() {
         <p>
           On an interval centred on 0, an odd function, with <Tex>{"f(-x) = -f(x)"}</Tex>, has as much area below the
           axis as above it, so <Tex>{"\\int_{-a}^{a} x^3 \\, dx = 0"}</Tex>. An even function, with{" "}
-          <Tex>{"f(-x) = f(x)"}</Tex>, has the same area on each side:{" "}
-          <Tex>{"\\int_{-a}^{a} f = 2 \\int_0^{a} f"}</Tex>.
+          <Tex>{"f(-x) = f(x)"}</Tex>, has the same area on each side: <Tex>{"\\int_{-a}^{a} f = 2 \\int_0^{a} f"}</Tex>
+          .
         </p>
       </Example>
       <Slot id="in-rules" />
@@ -117,18 +117,18 @@ export default function Body() {
       </p>
       <Definition term="Midpoint, trapezium and Simpson's rules">
         <p>
-          The <em>midpoint rule</em> is the midpoint sum, <Tex>{"h \\sum f\\left(x_k + \\tfrac{h}{2}\\right)"}</Tex>. The{" "}
-          <em>trapezium rule</em> joins neighbouring points by straight lines:{" "}
-          <Tex>{"T = h\\left(\\tfrac{1}{2} f_0 + f_1 + \\cdots + f_{n-1} + \\tfrac{1}{2} f_n\\right)"}</Tex>, the average of
-          the left and right sums. <em>Simpson&rsquo;s rule</em>, for an even <Tex>{"n"}</Tex>, fits a parabola through
-          each three points in turn:{" "}
+          The <em>midpoint rule</em> is the midpoint sum, <Tex>{"h \\sum f\\left(x_k + \\tfrac{h}{2}\\right)"}</Tex>.
+          The <em>trapezium rule</em> joins neighbouring points by straight lines:{" "}
+          <Tex>{"T = h\\left(\\tfrac{1}{2} f_0 + f_1 + \\cdots + f_{n-1} + \\tfrac{1}{2} f_n\\right)"}</Tex>, the
+          average of the left and right sums. <em>Simpson&rsquo;s rule</em>, for an even <Tex>{"n"}</Tex>, fits a
+          parabola through each three points in turn:{" "}
           <Tex>{"S = \\frac{h}{3}\\left(f_0 + 4f_1 + 2f_2 + 4f_3 + \\cdots + 4f_{n-1} + f_n\\right)"}</Tex>.
         </p>
       </Definition>
       <Principle name="How fast each closes in">
         <p>
-          On a smooth curve the left and right sums are out by about a constant times <Tex>{"h"}</Tex>. The midpoint
-          and trapezium rules are out by about <Tex>{"\\frac{(b - a) h^2}{24} f''"}</Tex> and{" "}
+          On a smooth curve the left and right sums are out by about a constant times <Tex>{"h"}</Tex>. The midpoint and
+          trapezium rules are out by about <Tex>{"\\frac{(b - a) h^2}{24} f''"}</Tex> and{" "}
           <Tex>{"-\\frac{(b - a) h^2}{12} f''"}</Tex>, with <Tex>{"f''"}</Tex> taken somewhere in the interval: halve{" "}
           <Tex>{"h"}</Tex> and the error falls to a quarter. They are exact for straight lines. Simpson&rsquo;s rule is
           out by about a constant times <Tex>{"h^4 f^{(4)}"}</Tex>, so halving <Tex>{"h"}</Tex> divides its error by 16,

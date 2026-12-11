@@ -1,4 +1,15 @@
-import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle, Proof, Theorem } from "@/components/lesson/blocks";
+import {
+  Answer,
+  Check,
+  Definition,
+  Example,
+  Gap,
+  Interactive,
+  Next,
+  Principle,
+  Proof,
+  Theorem,
+} from "@/components/lesson/blocks";
 import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
@@ -11,8 +22,8 @@ export default function Body() {
       <p>
         The tangent matches a function at a point in two ways, its value and its slope, and its error shrinks like the
         square of the step. Match the second derivative as well and the error shrinks like the cube; match more, and
-        more. This is how a computer works out <Tex>{"e^x"}</Tex> and <Tex>{"\\sin x"}</Tex>: with a polynomial, a
-        sum of products it can do in hardware, chosen to agree with the function to the last digit a float holds.
+        more. This is how a computer works out <Tex>{"e^x"}</Tex> and <Tex>{"\\sin x"}</Tex>: with a polynomial, a sum
+        of products it can do in hardware, chosen to agree with the function to the last digit a float holds.
       </p>
 
       <h2 className="text-h4">Matching derivatives</h2>
@@ -20,7 +31,11 @@ export default function Body() {
         <p>
           If <Tex>{"f"}</Tex> has <Tex>{"n"}</Tex> derivatives at <Tex>{"a"}</Tex>, its Taylor polynomial of degree{" "}
           <Tex>{"n"}</Tex> about <Tex>{"a"}</Tex> is{" "}
-          <Tex>{"T_n(x) = \\sum_{k=0}^{n} \\frac{f^{(k)}(a)}{k!} (x - a)^k = f(a) + f'(a)(x - a) + \\frac{f''(a)}{2}(x - a)^2 + \\cdots"}</Tex>
+          <Tex>
+            {
+              "T_n(x) = \\sum_{k=0}^{n} \\frac{f^{(k)}(a)}{k!} (x - a)^k = f(a) + f'(a)(x - a) + \\frac{f''(a)}{2}(x - a)^2 + \\cdots"
+            }
+          </Tex>
           , where <Tex>{"f^{(k)}"}</Tex> is the <Tex>{"k"}</Tex>th derivative and <Tex>{"f^{(0)} = f"}</Tex>. About{" "}
           <Tex>{"a = 0"}</Tex> it is also called a Maclaurin polynomial.
         </p>
@@ -90,7 +105,9 @@ export default function Body() {
       <Proof>
         <p>
           Fix <Tex>{"x \\ne a"}</Tex>, and for <Tex>{"t"}</Tex> between them let{" "}
-          <Tex>{"g(t) = f(x) - \\sum_{k=0}^{n} \\frac{f^{(k)}(t)}{k!} (x - t)^k - K \\frac{(x - t)^{n+1}}{(n + 1)!}"}</Tex>
+          <Tex>
+            {"g(t) = f(x) - \\sum_{k=0}^{n} \\frac{f^{(k)}(t)}{k!} (x - t)^k - K \\frac{(x - t)^{n+1}}{(n + 1)!}"}
+          </Tex>
           , with the constant <Tex>{"K"}</Tex> chosen to make <Tex>{"g(a) = 0"}</Tex>. Also <Tex>{"g(x) = 0"}</Tex>, as
           every term but <Tex>{"f(x) - f(x)"}</Tex> has a factor <Tex>{"x - x"}</Tex>. By Rolle&rsquo;s theorem{" "}
           <Tex>{"g'(c) = 0"}</Tex> for some <Tex>{"c"}</Tex> between <Tex>{"a"}</Tex> and <Tex>{"x"}</Tex>. By the
@@ -116,8 +133,8 @@ export default function Body() {
           For <Tex>{"e = e^1"}</Tex>, every derivative of <Tex>{"e^x"}</Tex> is <Tex>{"e^c < 3"}</Tex> for{" "}
           <Tex>{"c"}</Tex> between 0 and 1, so <Tex>{"|e - T_n(1)| < \\frac{3}{(n + 1)!}"}</Tex>. That is below{" "}
           <Tex>{"10^{-6}"}</Tex> once <Tex>{"(n + 1)! > 3 \\times 10^6"}</Tex>, and <Tex>{"10! = 3628800"}</Tex>, so{" "}
-          <Tex>{"n = 9"}</Tex> will do: <Tex>{"1 + 1 + \\frac{1}{2} + \\cdots + \\frac{1}{9!} = 2.7182815\\ldots"}</Tex>,
-          against <Tex>{"e = 2.7182818\\ldots"}</Tex>.
+          <Tex>{"n = 9"}</Tex> will do: <Tex>{"1 + 1 + \\frac{1}{2} + \\cdots + \\frac{1}{9!} = 2.7182815\\ldots"}</Tex>
+          , against <Tex>{"e = 2.7182818\\ldots"}</Tex>.
         </p>
       </Example>
       <Example name="A cosine by hand">
@@ -131,8 +148,8 @@ export default function Body() {
       <Gap>
         <p>
           The remainder&rsquo;s formula is exact, but only once <Tex>{"c"}</Tex> is known, and it never is. Bound the
-          derivative over the whole stretch from <Tex>{"a"}</Tex> to <Tex>{"x"}</Tex>, not just at <Tex>{"a"}</Tex>.
-          And the sign of the remainder says which way the estimate is out, which a bound on its size does not.
+          derivative over the whole stretch from <Tex>{"a"}</Tex> to <Tex>{"x"}</Tex>, not just at <Tex>{"a"}</Tex>. And
+          the sign of the remainder says which way the estimate is out, which a bound on its size does not.
         </p>
       </Gap>
       <Slot id="tr-remainder" />

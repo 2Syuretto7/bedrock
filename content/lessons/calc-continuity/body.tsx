@@ -21,10 +21,10 @@ export default function Body() {
     <>
       <p>
         The last lesson said that <Tex>{"f(x)"}</Tex> tends to <Tex>{"L"}</Tex> when it is &ldquo;as close as you
-        like&rdquo; to <Tex>{"L"}</Tex> for every <Tex>{"x"}</Tex> &ldquo;close enough&rdquo; to <Tex>{"a"}</Tex>.
-        That is good enough to work limits out, but not to prove anything about them: how close is close enough? This
-        lesson turns the two phrases into two numbers, <Tex>{"\\varepsilon"}</Tex> and <Tex>{"\\delta"}</Tex>, and
-        then uses limits to say what it means for a graph to have no breaks.
+        like&rdquo; to <Tex>{"L"}</Tex> for every <Tex>{"x"}</Tex> &ldquo;close enough&rdquo; to <Tex>{"a"}</Tex>. That
+        is good enough to work limits out, but not to prove anything about them: how close is close enough? This lesson
+        turns the two phrases into two numbers, <Tex>{"\\varepsilon"}</Tex> and <Tex>{"\\delta"}</Tex>, and then uses
+        limits to say what it means for a graph to have no breaks.
       </p>
 
       <h2 className="text-h4">The ε–δ definition</h2>
@@ -34,7 +34,8 @@ export default function Body() {
           <Tex>{"\\delta > 0"}</Tex> such that <Tex>{"0 < |x - a| < \\delta"}</Tex> implies{" "}
           <Tex>{"|f(x) - L| < \\varepsilon"}</Tex>. Here <Tex>{"\\varepsilon"}</Tex> is how close you want{" "}
           <Tex>{"f(x)"}</Tex> to be to <Tex>{"L"}</Tex>, and <Tex>{"\\delta"}</Tex> is how close to <Tex>{"a"}</Tex>{" "}
-          that needs <Tex>{"x"}</Tex> to be. The condition <Tex>{"0 < |x - a|"}</Tex> leaves <Tex>{"a"}</Tex> itself out.
+          that needs <Tex>{"x"}</Tex> to be. The condition <Tex>{"0 < |x - a|"}</Tex> leaves <Tex>{"a"}</Tex> itself
+          out.
         </p>
       </Definition>
       <Example name="ε and δ for a line">
@@ -58,18 +59,19 @@ export default function Body() {
       <Principle name="Finding δ for a curve">
         <p>
           For <Tex>{"\\lim_{x \\to 3} x^2 = 9"}</Tex>, the gap is <Tex>{"|x^2 - 9| = |x - 3| \\, |x + 3|"}</Tex>, and{" "}
-          <Tex>{"|x + 3|"}</Tex> changes with <Tex>{"x"}</Tex>. Tame it first: ask that <Tex>{"\\delta \\le 1"}</Tex>, so{" "}
-          <Tex>{"2 < x < 4"}</Tex> and <Tex>{"|x + 3| < 7"}</Tex>. Then <Tex>{"|x^2 - 9| < 7|x - 3|"}</Tex>, which is
+          <Tex>{"|x + 3|"}</Tex> changes with <Tex>{"x"}</Tex>. Tame it first: ask that <Tex>{"\\delta \\le 1"}</Tex>,
+          so <Tex>{"2 < x < 4"}</Tex> and <Tex>{"|x + 3| < 7"}</Tex>. Then <Tex>{"|x^2 - 9| < 7|x - 3|"}</Tex>, which is
           below <Tex>{"\\varepsilon"}</Tex> once <Tex>{"|x - 3| < \\tfrac{\\varepsilon}{7}"}</Tex>. So{" "}
-          <Tex>{"\\delta = \\min\\left(1, \\tfrac{\\varepsilon}{7}\\right)"}</Tex> works: the first part keeps the
-          bound true, the second makes the gap small.
+          <Tex>{"\\delta = \\min\\left(1, \\tfrac{\\varepsilon}{7}\\right)"}</Tex> works: the first part keeps the bound
+          true, the second makes the gap small.
         </p>
       </Principle>
       <Gap>
         <p>
           The order of the quantifiers is the whole point. <Tex>{"\\varepsilon"}</Tex> is chosen first, by a sceptic;{" "}
           <Tex>{"\\delta"}</Tex> answers it, and may depend on <Tex>{"\\varepsilon"}</Tex> and <Tex>{"a"}</Tex>, but
-          never on <Tex>{"x"}</Tex>, which comes last. &ldquo;Take <Tex>{"\\delta = \\tfrac{\\varepsilon}{|x + 3|}"}</Tex>
+          never on <Tex>{"x"}</Tex>, which comes last. &ldquo;Take{" "}
+          <Tex>{"\\delta = \\tfrac{\\varepsilon}{|x + 3|}"}</Tex>
           &rdquo; is no proof: there is no one <Tex>{"\\delta"}</Tex> in it, only a different one for every{" "}
           <Tex>{"x"}</Tex>.
         </p>
@@ -208,8 +210,8 @@ export default function Body() {
       </Example>
       <p>
         The theorem says a greatest value exists, not where. Without derivatives the hunt is by hand: on{" "}
-        <Tex>{"[-1, 4]"}</Tex>, <Tex>{"(x - 1)^2"}</Tex> is least, 0, at its vertex, and greatest, 9, at the end
-        further from it. The lesson on maxima and minima gives the general method, and it stands on this theorem.
+        <Tex>{"[-1, 4]"}</Tex>, <Tex>{"(x - 1)^2"}</Tex> is least, 0, at its vertex, and greatest, 9, at the end further
+        from it. The lesson on maxima and minima gives the general method, and it stands on this theorem.
       </p>
       <Slot id="ev-evt" />
       <Check>

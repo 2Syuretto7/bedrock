@@ -56,7 +56,15 @@ const SIN_ENDS: Ends[] = [
   { lo: "0", hi: "\\frac{\\pi}{3}", loPy: "0", hiPy: `${MATH}.pi / 3`, value: 0.5, loText: "0", hiText: "π/3" },
   { lo: "0", hi: "\\frac{\\pi}{2}", loPy: "0", hiPy: `${MATH}.pi / 2`, value: 1, loText: "0", hiText: "π/2" },
   { lo: "0", hi: "\\pi", loPy: "0", hiPy: `${MATH}.pi`, value: 2, loText: "0", hiText: "π" },
-  { lo: "\\frac{\\pi}{2}", hi: "\\pi", loPy: `${MATH}.pi / 2`, hiPy: `${MATH}.pi`, value: 1, loText: "π/2", hiText: "π" },
+  {
+    lo: "\\frac{\\pi}{2}",
+    hi: "\\pi",
+    loPy: `${MATH}.pi / 2`,
+    hiPy: `${MATH}.pi`,
+    value: 1,
+    loText: "π/2",
+    hiText: "π",
+  },
 ];
 
 const templates: Generator[] = [
@@ -197,7 +205,9 @@ const templates: Generator[] = [
             ? `sin x has derivative cos x, so the integral is ${c === 1 ? "" : `${c} × `}(sin ${ends.hiText} − sin ${ends.loText}) = ${value}.`
             : `−cos x has derivative sin x, so the integral is ${c === 1 ? "" : `${c} × `}(−cos ${ends.hiText} + cos ${ends.loText}) = ${value}.`,
         hints: [
-          kind === "cos" ? "Which function has derivative cos x?" : "Which function has derivative sin x? Mind the sign.",
+          kind === "cos"
+            ? "Which function has derivative cos x?"
+            : "Which function has derivative sin x? Mind the sign.",
           "Take its value at the top end minus its value at the bottom one.",
         ],
       });

@@ -18,7 +18,16 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["la.elimination", "la.linear-systems", "la.matrix-multiply", "fn.inverse", "geo.area"],
-  revisits: ["la.matrix-vector", "la.vectors", "dm.functions", "py.exact-fractions", "ds.big-o", "geo.unit-circle"],
+  revisits: [
+    "la.matrix-vector",
+    "la.vectors",
+    "dm.functions",
+    "py.exact-fractions",
+    "ds.big-o",
+    "geo.unit-circle",
+    "calc.series-tests",
+    "calc.power-series",
+  ],
   links: [
     {
       type: "applies",

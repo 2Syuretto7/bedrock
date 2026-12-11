@@ -73,7 +73,8 @@ export const questions = [
     difficulty: -0.5,
     seconds: 35,
     slot: "tp-taylor",
-    prompt: "The Taylor polynomial of degree 4 of $\\cos x$ about 0 is $1 - \\frac{x^2}{2} + \\frac{x^4}{k}$. What is $k$?",
+    prompt:
+      "The Taylor polynomial of degree 4 of $\\cos x$ about 0 is $1 - \\frac{x^2}{2} + \\frac{x^4}{k}$. What is $k$?",
     question: { kind: "number" },
     key: { kind: "number", value: 24 },
     wrong: ["4", "12", "6"],
@@ -253,7 +254,10 @@ print(round(taylor_exp(1, 10), 8))
     wrong: ["3", "5", "24"],
     explanation:
       "The remainder after degree n uses the next derivative, the (n + 1)th, with (x − a)ⁿ⁺¹ over (n + 1)!: here 4, matching f⁽⁴⁾ and 4!.",
-    hints: ["The remainder uses the next derivative after the polynomial's degree.", "Its power matches that derivative's order."],
+    hints: [
+      "The remainder uses the next derivative after the polynomial's degree.",
+      "Its power matches that derivative's order.",
+    ],
     check: `round(${MATH}.log2(${ratio(3)}))`,
   }),
   written({
@@ -302,7 +306,10 @@ print(round(taylor_exp(1, 10), 8))
     wrong: ["too large", "exact", "neither"],
     explanation:
       "cos c > 0 for c in (0, 0.3), and 0.3⁵ > 0, so the remainder is positive: sin 0.3 is more than the estimate, which is too small.",
-    hints: ["What is the sign of cos c for c between 0 and 0.3?", "A positive remainder means the true value is larger."],
+    hints: [
+      "What is the sign of cos c for c between 0 and 0.3?",
+      "A positive remainder means the true value is larger.",
+    ],
   }),
   written({
     id: "tr-e-terms",
@@ -315,7 +322,8 @@ print(round(taylor_exp(1, 10), 8))
       "The Taylor polynomial of degree $n$ of $e^x$ about 0 is within $\\frac{3}{(n + 1)!}$ of $e$ at $x = 1$. What is the smallest $n$ for which that bound is below 0.001?",
     question: { kind: "number" },
     key: { kind: "number", value: 6 },
-    explanation: "3/(n + 1)! < 0.001 needs (n + 1)! > 3000. 6! = 720 is not enough and 7! = 5040 is, so n + 1 = 7 and n = 6.",
+    explanation:
+      "3/(n + 1)! < 0.001 needs (n + 1)! > 3000. 6! = 720 is not enough and 7! = 5040 is, so n + 1 = 7 and n = 6.",
     hints: ["Rearrange to (n + 1)! > 3000.", "List the factorials until one passes 3000."],
     check: `next(n for n in range(1, 20) if 3 / ${MATH}.factorial(n + 1) < 0.001)`,
   }),
