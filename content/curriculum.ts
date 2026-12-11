@@ -280,6 +280,7 @@ SOFTWARE[2].lessons = [
   "sys-binary-formats",
   "sys-c",
   "sys-pointers",
+  "sys-structs",
   "sys-memory",
   "sys-processes",
 ];
