@@ -92,6 +92,7 @@ export const ParabolaExplorer = dynamic(() => import("./parabola-explorer").then
 export const PascalTriangle = dynamic(() => import("./pascal-triangle").then((m) => m.PascalTriangle));
 export const PassGrid = dynamic(() => import("./pass-grid").then((m) => m.PassGrid));
 export const PipeStages = dynamic(() => import("./pipe-stages").then((m) => m.PipeStages));
+export const PointerMemory = dynamic(() => import("./pointer-memory").then((m) => m.PointerMemory));
 export const PolygonFan = dynamic(() => import("./polygon-fan").then((m) => m.PolygonFan));
 export const PowerLadder = dynamic(() => import("./power-ladder").then((m) => m.PowerLadder));
 export const PrimeSieve = dynamic(() => import("./prime-sieve").then((m) => m.PrimeSieve));

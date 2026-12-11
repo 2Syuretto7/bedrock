@@ -119,6 +119,7 @@ import { lesson as dsGraphSearch } from "./ds-graph-search/lesson";
 import { lesson as calcIntegrals } from "./calc-integrals/lesson";
 import { lesson as sysBits } from "./sys-bits/lesson";
 import { lesson as sysBytes } from "./sys-bytes/lesson";
+import { lesson as sysC } from "./sys-c/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -235,6 +236,7 @@ const ALL: LessonSpec[] = [
   calcIntegrals,
   sysBits,
   sysBytes,
+  sysC,
   meanOfAList,
 ];
 
