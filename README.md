@@ -176,6 +176,14 @@ Chrome.
 - After three different attempts, the tutor offers a worked example of a sibling question on the
   same idea (`lib/tutor/worked-example.ts`), never the question itself or another open one. On a
   capstone it goes no further than a strategy, and never shows a worked example.
+- A reply streams in smoothly, however unevenly it arrives (`lib/reveal.ts`,
+  `components/tutor/reply-view.ts`): the panel reveals it a few letters a frame at a steady pace,
+  typeset as it goes with the same Markdown and KaTeX the server uses, each new word fading in. It
+  cuts only where what is shown reads as it will in the end, so no stray `$`, `**` or list number
+  ever appears and vanishes; a formula is typeset at its final size and written out left to right,
+  and code is typed into its box. The reply's height, and the panel's scroll, follow smoothly, and
+  the saved reply takes its place without a change. A hint, sent whole once checked, is revealed
+  the same way. The typesetter loads only when the tutor opens.
 - Replies run on Claude Sonnet 5.5 at low effort, with no message limit. `npm run eval:tutor` makes
   56 attempts to get an answer out of it, eight on each kind of question, each audited by the code
   check and by Sonnet, and reads 54 labelled messages at 90 per cent or better. CI runs it whenever

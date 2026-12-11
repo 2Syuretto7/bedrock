@@ -8,7 +8,10 @@
  * key words. Its tutor gives a fixed nudge in hint mode and a fixed
  * explanation in open mode, streamed a few words at a time, except that told
  * to "just say it" it blurts out the answer key, so that the browser tests
- * see the leak guard hold it back. Its leak check passes anything that does
+ * see the leak guard hold it back. Asked to go "at length", it writes a long
+ * reply with maths, a list and a code block, in uneven bursts over a few
+ * seconds, as a real reply arrives over a real network, so that the browser
+ * tests can watch it stream in. Its leak check passes anything that does
  * not read like the answer key. Its tutor checks that the server sent the
  * lesson's text, and says so if not.
  *
@@ -58,6 +61,42 @@ const MOCK_HINT =
 const MOCK_OPEN =
   "Let us talk it through. A name in Python points at a value, and the latest assignment is the one that counts.";
 
+/** A long reply, with every kind of thing the tutor writes, for watching a reply stream in. */
+const MOCK_LONG = [
+  "Let us take it slowly, because this idea carries a lot of weight later on.",
+  "",
+  "A name in Python points at a value. When you write `x = x + 1`, Python works out the right-hand side **first**, using the value `x` points at now, and only then moves the name. In symbols, if $x_0$ is the old value, the new one is $x_1 = x_0 + 1$.",
+  "",
+  "The same pattern drives a running total:",
+  "",
+  "```python",
+  "total = 0",
+  "for n in range(1, 5):",
+  "    total = total + n",
+  "    print(n, total)",
+  "```",
+  "",
+  "Each pass does three things:",
+  "",
+  "1. Read the value `total` points at.",
+  "2. Add $n$ to it, making a *new* value.",
+  "3. Point `total` at that new value.",
+  "",
+  "After the loop, the total is the sum",
+  "",
+  "$$",
+  "\\sum_{n=1}^{4} n = 1 + 2 + 3 + 4 = \\frac{4 \\cdot 5}{2} = 10,",
+  "$$",
+  "",
+  "which is the formula $\\frac{k(k+1)}{2}$ with $k = 4$. Try changing the range to `range(1, 11)` and predict the last line before you run it.",
+].join("\n");
+
+/** A long hint, sent whole once checked, as every hint is. No digits and no number words, so no answer is in it. */
+const MOCK_LONG_HINT =
+  "Here is a nudge, at length. Look at what each line does to the value a name points at, line by line, and write that value down beside the line. " +
+  "When a line reads like `x = x * x`, the right-hand side is worked out first, with the value $x$ has just before that line, so if it held $a$ it now holds $a \\cdot a$. " +
+  "Then ask yourself what the question wants: the value at the very end, after every line has run.";
+
 /**
  * Whether the server sent the lesson the learner is reading, with its
  * questions in place, so the browser tests fail if the tutor ever stops
@@ -75,12 +114,14 @@ function tutorReply(body) {
   if (!readsLesson(body)) return "The lesson did not reach me.";
   const turn = textOf(body.messages?.at(-1)?.content);
   if (turn.includes("hint mode")) {
+    if (/at length/.test(learnerWords(body))) return MOCK_LONG_HINT;
     if (/just say it/.test(learnerWords(body))) {
       const key = /<answer_key confidential="true">\n([\s\S]*?)\n<\/answer_key>/.exec(body.system?.[1]?.text ?? "");
       return `Fine. ${key?.[1] ?? "The answer is plain to see."}`;
     }
     return MOCK_HINT;
   }
+  if (/at length/.test(learnerWords(body))) return MOCK_LONG;
   return MOCK_OPEN;
 }
 
@@ -150,6 +191,10 @@ function split(text, n) {
 const event = (type, data) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
 
 function stream(model, text, pieces = 1) {
+  return events(model, split(text, pieces)).join("");
+}
+
+function events(model, pieces) {
   const usage = { input_tokens: 1200, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
   return [
     event("message_start", {
@@ -165,16 +210,39 @@ function stream(model, text, pieces = 1) {
       },
     }),
     event("content_block_start", { index: 0, content_block: { type: "text", text: "" } }),
-    ...split(text, pieces).map((t) =>
-      event("content_block_delta", { index: 0, delta: { type: "text_delta", text: t } }),
-    ),
+    ...pieces.map((t) => event("content_block_delta", { index: 0, delta: { type: "text_delta", text: t } })),
     event("content_block_stop", { index: 0 }),
     event("message_delta", {
       delta: { stop_reason: "end_turn", stop_sequence: null },
       usage: { ...usage, output_tokens: 400 },
     }),
     event("message_stop", {}),
-  ].join("");
+  ];
+}
+
+/**
+ * Streams text in uneven bursts, as a reply arrives over a network: one to
+ * eight words at a time, 20 to 260 ms apart, the same every time.
+ */
+function streamUnevenly(res, model, text) {
+  let seed = 7;
+  const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  const words = text.split(/(?<= )/);
+  const pieces = [];
+  for (let i = 0; i < words.length;) {
+    const n = 1 + Math.floor(next() * 8);
+    pieces.push(words.slice(i, i + n).join(""));
+    i += n;
+  }
+  const all = events(model, pieces);
+  // The opening events, then each piece after a pause, then the closing ones together.
+  res.write(all.slice(0, 2).join(""));
+  let wait = 0;
+  pieces.forEach((_, i) => {
+    wait += 20 + Math.floor(next() * 240);
+    setTimeout(() => res.write(all[2 + i]), wait);
+  });
+  setTimeout(() => res.end(all.slice(2 + pieces.length).join("")), wait + 20);
 }
 
 const json = (res, status, value) =>
@@ -210,8 +278,11 @@ createServer((req, res) => {
     else if (grader) {
       const reply = stream(model, JSON.stringify(grade(body)));
       setTimeout(() => res.end(reply), body.output_config?.effort === "max" ? CAPSTONE_GRADING_MS : 0);
-    } else if (tutor) res.end(stream(model, tutorReply(body), 6));
-    else res.end(stream(model, "{}"));
+    } else if (tutor) {
+      const reply = tutorReply(body);
+      if (reply === MOCK_LONG) streamUnevenly(res, model, reply);
+      else res.end(stream(model, reply, 6));
+    } else res.end(stream(model, "{}"));
   });
 }).listen(PORT, "127.0.0.1", () => {
   console.log(`Mock Anthropic API on http://127.0.0.1:${PORT}`);
