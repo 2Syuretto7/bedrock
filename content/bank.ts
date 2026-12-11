@@ -243,6 +243,8 @@ import { questions as sysMemoryQuestions } from "./lessons/sys-memory/questions"
 import { generators as sysMemoryGenerators } from "./lessons/sys-memory/generators";
 import { questions as sysProcessesQuestions } from "./lessons/sys-processes/questions";
 import { generators as sysProcessesGenerators } from "./lessons/sys-processes/generators";
+import { questions as laVectorsQuestions } from "./lessons/la-vectors/questions";
+import { generators as laVectorsGenerators } from "./lessons/la-vectors/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -364,6 +366,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "sys-c": [...sysCQuestions, ...sysCGenerators],
   "sys-memory": [...sysMemoryQuestions, ...sysMemoryGenerators],
   "sys-processes": [...sysProcessesQuestions, ...sysProcessesGenerators],
+  "la-vectors": [...laVectorsQuestions, ...laVectorsGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

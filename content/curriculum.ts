@@ -177,6 +177,9 @@ MATHEMATICS[1].status = "published";
 MATHEMATICS[1].lessons = ["calc-limits", "calc-derivatives", "calc-chain-rule", "calc-extrema", "calc-integrals"];
 MATHEMATICS[1].summary =
   "Limits of functions and the ε–δ definition, continuity and the intermediate value theorem, the derivative from first principles and its rules, the chain rule with linear approximation and Newton's method, maxima, minima and gradient descent, and integrals with the fundamental theorem of calculus.";
+MATHEMATICS[2].lessons = ["la-vectors"];
+MATHEMATICS[2].summary =
+  "Vectors, their combinations and lengths, and the dot product with angles, projection and the Cauchy–Schwarz inequality; matrices as maps and their products; systems of equations solved by elimination; inverses and determinants; and the factors L and U, with the transpose.";
 // Written early, as the workbench's first sample, and still a draft: open in
 // previews, development and tests, never in production. It waited for
 // Testing with pytest, and moved here when that module was written as one

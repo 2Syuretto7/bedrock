@@ -122,6 +122,7 @@ import { lesson as sysBytes } from "./sys-bytes/lesson";
 import { lesson as sysC } from "./sys-c/lesson";
 import { lesson as sysMemory } from "./sys-memory/lesson";
 import { lesson as sysProcesses } from "./sys-processes/lesson";
+import { lesson as laVectors } from "./la-vectors/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -241,6 +242,7 @@ const ALL: LessonSpec[] = [
   sysC,
   sysMemory,
   sysProcesses,
+  laVectors,
   meanOfAList,
 ];
 

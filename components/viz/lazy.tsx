@@ -39,9 +39,11 @@ export const ComprehensionBuilder = dynamic(() =>
 export const DecoratorTrace = dynamic(() => import("./decorator-trace").then((m) => m.DecoratorTrace));
 export const DefaultList = dynamic(() => import("./default-list").then((m) => m.DefaultList));
 export const DescentSteps = dynamic(() => import("./descent-steps").then((m) => m.DescentSteps));
+export const DeterminantArea = dynamic(() => import("./determinant-area").then((m) => m.DeterminantArea));
 export const DiceGiven = dynamic(() => import("./dice-grid").then((m) => m.DiceGiven));
 export const DiceUnion = dynamic(() => import("./dice-grid").then((m) => m.DiceUnion));
 export const DivisionPosts = dynamic(() => import("./division-posts").then((m) => m.DivisionPosts));
+export const EliminationSteps = dynamic(() => import("./elimination-steps").then((m) => m.EliminationSteps));
 export const EpsilonDelta = dynamic(() => import("./epsilon-delta").then((m) => m.EpsilonDelta));
 export const EquivalenceChecker = dynamic(() => import("./equivalence-checker").then((m) => m.EquivalenceChecker));
 export const ErrorTravel = dynamic(() => import("./error-travel").then((m) => m.ErrorTravel));
@@ -78,6 +80,8 @@ export const LogicTable = dynamic(() => import("./logic-table").then((m) => m.Lo
 export const LongDivision = dynamic(() => import("./long-division").then((m) => m.LongDivision));
 export const LoopBounds = dynamic(() => import("./loop-bounds").then((m) => m.LoopBounds));
 export const LoopTrace = dynamic(() => import("./loop-trace").then((m) => m.LoopTrace));
+export const LuSteps = dynamic(() => import("./lu-steps").then((m) => m.LuSteps));
+export const MatrixMap = dynamic(() => import("./matrix-map").then((m) => m.MatrixMap));
 export const MethodChain = dynamic(() => import("./method-chain").then((m) => m.MethodChain));
 export const MutantTable = dynamic(() => import("./mutant-table").then((m) => m.MutantTable));
 export const NameSharing = dynamic(() => import("./name-sharing").then((m) => m.NameSharing));
@@ -131,5 +135,6 @@ export const Truthiness = dynamic(() => import("./truthiness").then((m) => m.Tru
 export const TryFlow = dynamic(() => import("./try-flow").then((m) => m.TryFlow));
 export const UnitCircle = dynamic(() => import("./unit-circle").then((m) => m.UnitCircle));
 export const ValidityTable = dynamic(() => import("./validity-table").then((m) => m.ValidityTable));
+export const VectorSum = dynamic(() => import("./vector-sum").then((m) => m.VectorSum));
 export const VennCompare = dynamic(() => import("./venn-compare").then((m) => m.VennCompare));
 export const WordCounter = dynamic(() => import("./word-counter").then((m) => m.WordCounter));
