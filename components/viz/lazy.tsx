@@ -61,6 +61,7 @@ export const EpsilonDelta = dynamic(() => import("./epsilon-delta").then((m) => 
 export const EquivalenceChecker = dynamic(() => import("./equivalence-checker").then((m) => m.EquivalenceChecker));
 export const EquivalentFractions = dynamic(() => import("./fraction-bars").then((m) => m.EquivalentFractions));
 export const ErrorTravel = dynamic(() => import("./error-travel").then((m) => m.ErrorTravel));
+export const EuclidPrimes = dynamic(() => import("./euclid-primes").then((m) => m.EuclidPrimes));
 export const EuclidTable = dynamic(() => import("./euclid-table").then((m) => m.EuclidTable));
 export const ExpandGrid = dynamic(() => import("./expand-grid").then((m) => m.ExpandGrid));
 export const ExponentialExplorer = dynamic(() => import("./exponential-explorer").then((m) => m.ExponentialExplorer));

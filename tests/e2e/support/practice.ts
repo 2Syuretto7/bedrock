@@ -308,6 +308,8 @@ export async function writeProof(page: Page, s: Served, right: boolean) {
     : [...model.filter((l) => l.rule === "PR"), { depth: 0, formula: goal, rule: "R", cites: "1" }];
   const premises = s.item.question.premises.length;
   const press = (name: string) => q.getByRole("button", { name, exact: true }).click();
+  // The editor loads on its own: wait for it, or the blank line below is counted before it is drawn.
+  await expect(q.getByLabel("Line 1 sentence")).toBeVisible();
   // The editor opens with the premises and a blank line, unless that line was taken away.
   let blank = (await q.getByLabel(`Line ${premises + 1} sentence`).count()) > 0;
   let depth = 0;

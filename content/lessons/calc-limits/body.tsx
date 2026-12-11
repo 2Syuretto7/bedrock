@@ -39,6 +39,12 @@ export default function Body() {
           <Tex>{"a"}</Tex> itself. The value <Tex>{"f(a)"}</Tex>, if there is one, plays no part. The next lesson makes
           &ldquo;as close as you like&rdquo; exact.
         </p>
+        <p>
+          The order of the quantifiers is the one For all and there exists warned about: <Tex>{"\\varepsilon"}</Tex>{" "}
+          comes first and <Tex>{"\\delta"}</Tex> is chosen after it, so <Tex>{"\\delta"}</Tex> may depend on{" "}
+          <Tex>{"\\varepsilon"}</Tex>. One <Tex>{"\\delta"}</Tex> for every <Tex>{"\\varepsilon"}</Tex> at once would be
+          a far stronger claim, and almost never true.
+        </p>
       </Definition>
       <Example name="A hole">
         <p>

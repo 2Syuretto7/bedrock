@@ -48,7 +48,7 @@ export default function Body() {
           <Tex>{"A \\text{ and } B_1"}</Tex>, …, <Tex>{"A \\text{ and } B_m"}</Tex>, no two of which can happen
           together. Chances of events that cannot happen together add, by the rule for either or both used one event at
           a time, so <Tex>{"P(A) = P(A \\text{ and } B_1) + \\cdots + P(A \\text{ and } B_m)"}</Tex>. By the
-          multiplication rule each <Tex>{"P(A \\text{ and } B_i)"}</Tex> is <Tex>{"P(A \\mid B_i)P(B_i)"}</Tex>. ∎
+          multiplication rule each <Tex>{"P(A \\text{ and } B_i)"}</Tex> is <Tex>{"P(A \\mid B_i)P(B_i)"}</Tex>.
         </p>
       </Proof>
       <Example name="Bolts from two machines">
@@ -85,7 +85,7 @@ export default function Body() {
           <Tex>{"P(B \\mid A)\\,P(A) = P(A \\mid B)\\,P(B)"}</Tex>, and dividing by <Tex>{"P(A)"}</Tex>, which is not 0,
           gives the theorem. The bottom line is the law of total probability with the two cases <Tex>{"B"}</Tex> and not{" "}
           <Tex>{"B"}</Tex>, both of positive chance unless <Tex>{"P(B) = 1"}</Tex>, when{" "}
-          <Tex>{"P(A) = P(A \\mid B)"}</Tex> directly. ∎
+          <Tex>{"P(A) = P(A \\mid B)"}</Tex> directly.
         </p>
       </Proof>
       <Principle name="Prior, likelihood and posterior">

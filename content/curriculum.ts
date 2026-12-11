@@ -179,9 +179,16 @@ MATHS[7].lessons = [
 MATHS[7].summary =
   "The product and sum rules and counting what is left out, arrangements with factorials and permutations, choosing with combinations and Pascal's triangle through to the binomial theorem, probability with equally likely outcomes and the rule for either or both, conditional probability, independence and waiting for a first success, repeated trials with the binomial probabilities and expected value, and the law of total probability with Bayes' theorem.";
 MATHS[8].status = "published";
-MATHS[8].lessons = ["log-statements", "log-conditionals", "log-validity", "log-deduction", "log-proofs"];
+MATHS[8].lessons = [
+  "log-statements",
+  "log-conditionals",
+  "log-validity",
+  "log-deduction",
+  "log-quantifiers",
+  "log-proofs",
+];
 MATHS[8].summary =
-  "Statements joined by not, and, or, if and if and only if, with their truth tables, the converse and the contrapositive and the laws of equivalence, valid arguments and the forms that are and are not, Fitch-style proofs with subproofs, every and some with their negations and their order, and proofs in words: direct, through the contrapositive, by contradiction and by cases.";
+  "Statements joined by not, and, or, if and if and only if, with their truth tables, the converse and the contrapositive and the laws of equivalence, valid arguments and the forms that are and are not, Fitch-style proofs with subproofs, every and some with their negations and their order, and proofs in words: direct, through the contrapositive, by contradiction, with Euclid's proof that the primes never end, and by cases.";
 
 const MATHEMATICS: Module[] = modules(
   "mathematics",

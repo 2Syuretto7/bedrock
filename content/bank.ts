@@ -203,6 +203,8 @@ import { questions as logValidityQuestions } from "./lessons/log-validity/questi
 import { generators as logValidityGenerators } from "./lessons/log-validity/generators";
 import { questions as logDeductionQuestions } from "./lessons/log-deduction/questions";
 import { generators as logDeductionGenerators } from "./lessons/log-deduction/generators";
+import { questions as logQuantifiersQuestions } from "./lessons/log-quantifiers/questions";
+import { generators as logQuantifiersGenerators } from "./lessons/log-quantifiers/generators";
 import { questions as logProofsQuestions } from "./lessons/log-proofs/questions";
 import { generators as logProofsGenerators } from "./lessons/log-proofs/generators";
 import { questions as pySetsQuestions } from "./lessons/py-sets/questions";
@@ -434,6 +436,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "log-conditionals": [...logConditionalsQuestions, ...logConditionalsGenerators],
   "log-validity": [...logValidityQuestions, ...logValidityGenerators],
   "log-deduction": [...logDeductionQuestions, ...logDeductionGenerators],
+  "log-quantifiers": [...logQuantifiersQuestions, ...logQuantifiersGenerators],
   "log-proofs": [...logProofsQuestions, ...logProofsGenerators],
   "py-sets": [...pySetsQuestions, ...pySetsGenerators],
   "dm-sets": [...dmSetsQuestions, ...dmSetsGenerators],

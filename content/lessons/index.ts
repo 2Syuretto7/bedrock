@@ -102,6 +102,7 @@ import { lesson as logStatements } from "./log-statements/lesson";
 import { lesson as logConditionals } from "./log-conditionals/lesson";
 import { lesson as logValidity } from "./log-validity/lesson";
 import { lesson as logDeduction } from "./log-deduction/lesson";
+import { lesson as logQuantifiers } from "./log-quantifiers/lesson";
 import { lesson as logProofs } from "./log-proofs/lesson";
 import { lesson as pySets } from "./py-sets/lesson";
 import { lesson as dmSets } from "./dm-sets/lesson";
@@ -266,6 +267,7 @@ const ALL: LessonSpec[] = [
   logConditionals,
   logValidity,
   logDeduction,
+  logQuantifiers,
   logProofs,
   pySets,
   dmSets,

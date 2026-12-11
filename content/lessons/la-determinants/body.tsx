@@ -86,7 +86,7 @@ export default function Body() {
           Elimination uses only the first two operations, so it leaves the determinant unchanged except for a change of
           sign at each exchange: <Tex>{"\\det U = (-1)^k \\det A"}</Tex>, and <Tex>{"\\det U"}</Tex> is the product of
           its diagonal. That product is 0 exactly when a pivot is missing, which is exactly when <Tex>{"A"}</Tex> is
-          singular. ∎
+          singular.
         </p>
       </Proof>
       <Example name="The pivots of an LU">
@@ -124,7 +124,7 @@ export default function Body() {
           inverses of its steps, and peeling them off one at a time gives{" "}
           <Tex>{"\\det(AB) = \\det E_1 \\cdots \\det E_k \\det B = \\det A \\det B"}</Tex>. If <Tex>{"A"}</Tex> is
           singular, elimination gives <Tex>{"EA = U"}</Tex> with a row of 0s, so <Tex>{"EAB = UB"}</Tex> has a row of 0s
-          too and determinant 0. Then <Tex>{"\\det(AB) = \\pm\\det(EAB) = 0 = \\det A \\det B"}</Tex>. ∎
+          too and determinant 0. Then <Tex>{"\\det(AB) = \\pm\\det(EAB) = 0 = \\det A \\det B"}</Tex>.
         </p>
       </Proof>
       <Theorem name="The transpose changes nothing">
@@ -140,7 +140,7 @@ export default function Body() {
           <Tex>{"\\det P^\\mathsf{T}\\det P = \\det I = 1"}</Tex>, which with <Tex>{"\\det P = \\pm 1"}</Tex> gives{" "}
           <Tex>{"\\det P^\\mathsf{T} = \\det P"}</Tex>. Taking determinants of both factorisations with the product
           rule, <Tex>{"\\det A^\\mathsf{T} \\det P = \\det U = \\det P \\det A"}</Tex>, and dividing by{" "}
-          <Tex>{"\\det P"}</Tex> finishes it. ∎
+          <Tex>{"\\det P"}</Tex> finishes it.
         </p>
       </Proof>
       <Principle name="What follows">
@@ -191,7 +191,7 @@ export default function Body() {
           top row and column <Tex>{"j"}</Tex> of the new matrix leaves the same minor <Tex>{"M_{ij}"}</Tex>. Expanding
           the new matrix along its first row gives <Tex>{"\\sum_j (-1)^{1+j}a_{ij}M_{ij}"}</Tex>, so{" "}
           <Tex>{"\\det A = (-1)^{i-1}\\sum_j (-1)^{1+j}a_{ij}M_{ij} = \\sum_j a_{ij}C_{ij}"}</Tex>. For a column, expand
-          the transpose along the same row, as <Tex>{"\\det A^\\mathsf{T} = \\det A"}</Tex>. ∎
+          the transpose along the same row, as <Tex>{"\\det A^\\mathsf{T} = \\det A"}</Tex>.
         </p>
       </Proof>
       <Theorem name="The cofactor formula for the inverse">
@@ -208,7 +208,7 @@ export default function Body() {
           <Tex>{"i"}</Tex> of <Tex>{"A"}</Tex> into row <Tex>{"k"}</Tex>, whose cofactors along that row are the same{" "}
           <Tex>{"C_{kj}"}</Tex>. That matrix has two equal rows, so it is 0. Hence{" "}
           <Tex>{"AC^\\mathsf{T} = (\\det A)I"}</Tex>, and dividing by <Tex>{"\\det A"}</Tex> gives a matrix that undoes{" "}
-          <Tex>{"A"}</Tex>, which by uniqueness is <Tex>{"A^{-1}"}</Tex>. ∎
+          <Tex>{"A"}</Tex>, which by uniqueness is <Tex>{"A^{-1}"}</Tex>.
         </p>
       </Proof>
       <Example name="A 3 by 3 inverse by cofactors">

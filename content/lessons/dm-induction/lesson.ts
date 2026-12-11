@@ -20,6 +20,8 @@ export const lesson = defineLesson({
     "num.divisibility",
     "num.prime-factorisation",
     "logic.quantifiers",
+    "logic.contradiction",
+    "logic.cases",
     "py.call-stack",
     "dm.countable",
   ],
