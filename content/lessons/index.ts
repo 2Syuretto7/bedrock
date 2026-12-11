@@ -139,6 +139,7 @@ import { lesson as calcFtc } from "./calc-ftc/lesson";
 import { lesson as calcTechniques } from "./calc-techniques/lesson";
 import { lesson as calcSeries } from "./calc-series/lesson";
 import { lesson as sysBits } from "./sys-bits/lesson";
+import { lesson as sysIntegers } from "./sys-integers/lesson";
 import { lesson as sysBytes } from "./sys-bytes/lesson";
 import { lesson as sysC } from "./sys-c/lesson";
 import { lesson as sysMemory } from "./sys-memory/lesson";
@@ -284,6 +285,7 @@ const ALL: LessonSpec[] = [
   calcTechniques,
   calcSeries,
   sysBits,
+  sysIntegers,
   sysBytes,
   sysC,
   sysMemory,

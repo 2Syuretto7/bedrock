@@ -168,3 +168,4 @@ export const ValidityTable = dynamic(() => import("./validity-table").then((m) =
 export const VectorSum = dynamic(() => import("./vector-sum").then((m) => m.VectorSum));
 export const VennCompare = dynamic(() => import("./venn-compare").then((m) => m.VennCompare));
 export const WordCounter = dynamic(() => import("./word-counter").then((m) => m.WordCounter));
+export const WrapCircle = dynamic(() => import("./wrap-circle").then((m) => m.WrapCircle));

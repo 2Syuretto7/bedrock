@@ -138,6 +138,7 @@ import CalcFtc from "./calc-ftc/body";
 import CalcTechniques from "./calc-techniques/body";
 import CalcSeries from "./calc-series/body";
 import SysBits from "./sys-bits/body";
+import SysIntegers from "./sys-integers/body";
 import SysBytes from "./sys-bytes/body";
 import SysC from "./sys-c/body";
 import SysMemory from "./sys-memory/body";
@@ -284,6 +285,7 @@ export const BODIES: Record<string, ComponentType> = {
   "calc-techniques": CalcTechniques,
   "calc-series": CalcSeries,
   "sys-bits": SysBits,
+  "sys-integers": SysIntegers,
   "sys-bytes": SysBytes,
   "sys-c": SysC,
   "sys-memory": SysMemory,

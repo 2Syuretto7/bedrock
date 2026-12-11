@@ -33,16 +33,20 @@ export function range(n: number, isSigned: boolean): [number, number] {
   return isSigned ? [-(2 ** (n - 1)), 2 ** (n - 1) - 1] : [0, 2 ** n - 1];
 }
 
-export type Op = "a & b" | "a | b" | "a ^ b" | "~a" | "a << 1" | "a >> 1" | "a + b" | "-a";
+export type Op = "a & b" | "a | b" | "a ^ b" | "a & ~b" | "~a" | "a << 1" | "a >> 1" | "a + b" | "-a";
 
 /** The operations the bit lab offers, in the order it shows them. */
-export const OPS: readonly Op[] = ["a & b", "a | b", "a ^ b", "~a", "a << 1", "a >> 1", "a + b", "-a"];
+export const OPS: readonly Op[] = ["a & b", "a | b", "a ^ b", "a & ~b", "~a", "a << 1", "a >> 1", "a + b", "-a"];
+
+/** The bitwise operations alone, for the lesson on bitwise operations and masks. */
+export const BITWISE_OPS: readonly Op[] = ["a & b", "a | b", "a ^ b", "a & ~b", "~a", "a << 1", "a >> 1"];
 
 /** What each operation does to the bits, in words. */
 export const OP_WORDS: Record<Op, string> = {
   "a & b": "1 where both bits are 1",
   "a | b": "1 where either bit is 1",
   "a ^ b": "1 where exactly one bit is 1",
+  "a & ~b": "a with every bit that is 1 in b cleared",
   "~a": "every bit of a flipped",
   "a << 1": "every bit moved one place left, a 0 coming in on the right and the top bit falling off",
   "a >> 1": "every bit moved one place right, the lowest bit falling off and a 0 coming in on the left",
@@ -80,6 +84,10 @@ export function apply(op: Op, a: number, b: number, n: number): Outcome {
       break;
     case "a ^ b":
       unsignedTrue = ua ^ ub;
+      signedTrue = signed(unsignedTrue, n);
+      break;
+    case "a & ~b":
+      unsignedTrue = ua & (2 ** n - 1 - ub);
       signedTrue = signed(unsignedTrue, n);
       break;
     case "~a":
@@ -120,4 +128,35 @@ export function popcount(x: number): number {
   let count = 0;
   for (let v = x; v > 0; v = Math.floor(v / 2)) count += v % 2;
   return count;
+}
+
+/** A step round the circle of n-bit patterns: a + b or a − b, as n-bit hardware does it. */
+export type CircleStep = {
+  /** The answer's n-bit pattern: where the step lands. */
+  bits: number;
+  /** The true answers, had there been bits enough, with a and b read as unsigned and as signed. */
+  unsignedTrue: number;
+  signedTrue: number;
+  /** An unsigned overflow: the step passed the cut between 2ⁿ − 1 and 0. */
+  unsignedOverflow: boolean;
+  /** A signed overflow: the step passed the cut between 2ⁿ⁻¹ − 1 and −2ⁿ⁻¹. */
+  signedOverflow: boolean;
+};
+
+/** Adds or subtracts two n-bit patterns as n-bit hardware does, and says which readings overflowed. */
+export function circleStep(op: "+" | "−", a: number, b: number, n: number): CircleStep {
+  const ua = pattern(a, n);
+  const ub = pattern(b, n);
+  const sa = signed(ua, n);
+  const sb = signed(ub, n);
+  const unsignedTrue = op === "+" ? ua + ub : ua - ub;
+  const signedTrue = op === "+" ? sa + sb : sa - sb;
+  const [smin, smax] = range(n, true);
+  return {
+    bits: pattern(unsignedTrue, n),
+    unsignedTrue,
+    signedTrue,
+    unsignedOverflow: unsignedTrue < 0 || unsignedTrue >= 2 ** n,
+    signedOverflow: signedTrue < smin || signedTrue > smax,
+  };
 }

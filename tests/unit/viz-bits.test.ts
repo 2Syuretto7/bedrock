@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { apply, bitsOf, OPS, pattern, popcount, range, signed } from "@/lib/viz/bits";
+import { apply, bitsOf, circleStep, OPS, pattern, popcount, range, signed } from "@/lib/viz/bits";
 import { hasPython, runPython } from "./support/python";
 
 /**
@@ -12,6 +12,7 @@ const PYTHON: Record<(typeof OPS)[number], string> = {
   "a & b": "ua & ub",
   "a | b": "ua | ub",
   "a ^ b": "ua ^ ub",
+  "a & ~b": "ua & ~ub",
   "~a": "0xFF ^ ua",
   "a << 1": "ua << 1",
   "a >> 1": "ua >> 1",
@@ -22,6 +23,7 @@ const SIGNED: Record<(typeof OPS)[number], string> = {
   "a & b": "s(ua & ub)",
   "a | b": "s(ua | ub)",
   "a ^ b": "s(ua ^ ub)",
+  "a & ~b": "s(ua & ~ub & 0xFF)",
   "~a": "~sa",
   "a << 1": "sa << 1",
   "a >> 1": "s(ua >> 1)",
@@ -76,5 +78,29 @@ describe("the ranges of n bits", () => {
       expect(smax - smin + 1).toBe(2 ** n);
       expect(-smin).toBe(smax + 1);
     }
+  });
+});
+
+describe.runIf(hasPython)("the circle of four bits", () => {
+  it("lands each sum and difference where Python's masked arithmetic does, and flags each overflow", () => {
+    const cases = (["+", "−"] as const).flatMap((op) =>
+      Array.from({ length: 16 }, (_, a) => Array.from({ length: 16 }, (_, b) => ({ op, a, b }))).flat(),
+    );
+    const results = runPython(
+      cases.map(({ op, a, b }) => {
+        const py = op === "+" ? "+" : "-";
+        return {
+          code: `ua, ub = ${a}, ${b}\ns = lambda u: u - 16 if u >= 8 else u\nsa, sb = s(ua), s(ub)\n`,
+          value: `[(ua ${py} ub) & 0xF, ua ${py} ub, sa ${py} sb, not 0 <= ua ${py} ub <= 15, not -8 <= sa ${py} sb <= 7]`,
+        };
+      }),
+    );
+    cases.forEach(({ op, a, b }, i) => {
+      const out = circleStep(op, a, b, 4);
+      expect(results[i].value, `${a} ${op} ${b}`).toEqual({
+        ok: true,
+        json: [out.bits, out.unsignedTrue, out.signedTrue, out.unsignedOverflow, out.signedOverflow],
+      });
+    });
   });
 });
