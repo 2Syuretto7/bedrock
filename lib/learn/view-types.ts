@@ -103,6 +103,8 @@ export type LessonPractice =
   | {
       kind: "start";
       done: boolean;
+      /** How many ideas the lesson has gained since it was finished, which its questions are on; 0 for none. */
+      gained: number;
       /** Incomplete, complete once every question in it is right, mastered while every idea it teaches is. */
       state: LessonMastery;
       /** How many questions the lesson's own set will hold, besides the reviews. */
