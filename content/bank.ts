@@ -263,12 +263,22 @@ import { questions as calcRulesQuestions } from "./lessons/calc-rules/questions"
 import { generators as calcRulesGenerators } from "./lessons/calc-rules/generators";
 import { questions as dsSortingQuestions } from "./lessons/ds-sorting/questions";
 import { generators as dsSortingGenerators } from "./lessons/ds-sorting/generators";
+import { questions as dsQuicksortQuestions } from "./lessons/ds-quicksort/questions";
+import { generators as dsQuicksortGenerators } from "./lessons/ds-quicksort/generators";
+import { questions as dsRecurrencesQuestions } from "./lessons/ds-recurrences/questions";
+import { generators as dsRecurrencesGenerators } from "./lessons/ds-recurrences/generators";
+import { questions as dsLinkedListsQuestions } from "./lessons/ds-linked-lists/questions";
+import { generators as dsLinkedListsGenerators } from "./lessons/ds-linked-lists/generators";
+import { questions as dsHashTablesQuestions } from "./lessons/ds-hash-tables/questions";
+import { generators as dsHashTablesGenerators } from "./lessons/ds-hash-tables/generators";
 import { questions as calcChainRuleQuestions } from "./lessons/calc-chain-rule/questions";
 import { generators as calcChainRuleGenerators } from "./lessons/calc-chain-rule/generators";
 import { questions as calcMvtQuestions } from "./lessons/calc-mvt/questions";
 import { generators as calcMvtGenerators } from "./lessons/calc-mvt/generators";
 import { questions as dsHeapsQuestions } from "./lessons/ds-heaps/questions";
 import { generators as dsHeapsGenerators } from "./lessons/ds-heaps/generators";
+import { questions as dsTreesQuestions } from "./lessons/ds-trees/questions";
+import { generators as dsTreesGenerators } from "./lessons/ds-trees/generators";
 import { questions as calcExtremaQuestions } from "./lessons/calc-extrema/questions";
 import { generators as calcExtremaGenerators } from "./lessons/calc-extrema/generators";
 import { questions as calcApproximationQuestions } from "./lessons/calc-approximation/questions";
@@ -279,6 +289,16 @@ import { questions as calcGradientDescentQuestions } from "./lessons/calc-gradie
 import { generators as calcGradientDescentGenerators } from "./lessons/calc-gradient-descent/generators";
 import { questions as dsGraphSearchQuestions } from "./lessons/ds-graph-search/questions";
 import { generators as dsGraphSearchGenerators } from "./lessons/ds-graph-search/generators";
+import { questions as dsWeightedGraphsQuestions } from "./lessons/ds-weighted-graphs/questions";
+import { generators as dsWeightedGraphsGenerators } from "./lessons/ds-weighted-graphs/generators";
+import { questions as dsGreedyQuestions } from "./lessons/ds-greedy/questions";
+import { generators as dsGreedyGenerators } from "./lessons/ds-greedy/generators";
+import { questions as dsDynamicProgrammingQuestions } from "./lessons/ds-dynamic-programming/questions";
+import { generators as dsDynamicProgrammingGenerators } from "./lessons/ds-dynamic-programming/generators";
+import { questions as dsDpTablesQuestions } from "./lessons/ds-dp-tables/questions";
+import { generators as dsDpTablesGenerators } from "./lessons/ds-dp-tables/generators";
+import { questions as dsBacktrackingQuestions } from "./lessons/ds-backtracking/questions";
+import { generators as dsBacktrackingGenerators } from "./lessons/ds-backtracking/generators";
 import { questions as calcIntegralsQuestions } from "./lessons/calc-integrals/questions";
 import { generators as calcIntegralsGenerators } from "./lessons/calc-integrals/generators";
 import { questions as calcFtcQuestions } from "./lessons/calc-ftc/questions";
@@ -466,14 +486,24 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "calc-derivatives": [...calcDerivativesQuestions, ...calcDerivativesGenerators],
   "calc-rules": [...calcRulesQuestions, ...calcRulesGenerators],
   "ds-sorting": [...dsSortingQuestions, ...dsSortingGenerators],
+  "ds-quicksort": [...dsQuicksortQuestions, ...dsQuicksortGenerators],
+  "ds-recurrences": [...dsRecurrencesQuestions, ...dsRecurrencesGenerators],
+  "ds-linked-lists": [...dsLinkedListsQuestions, ...dsLinkedListsGenerators],
+  "ds-hash-tables": [...dsHashTablesQuestions, ...dsHashTablesGenerators],
   "calc-chain-rule": [...calcChainRuleQuestions, ...calcChainRuleGenerators],
   "calc-mvt": [...calcMvtQuestions, ...calcMvtGenerators],
   "ds-heaps": [...dsHeapsQuestions, ...dsHeapsGenerators],
+  "ds-trees": [...dsTreesQuestions, ...dsTreesGenerators],
   "calc-extrema": [...calcExtremaQuestions, ...calcExtremaGenerators],
   "calc-approximation": [...calcApproximationQuestions, ...calcApproximationGenerators],
   "calc-taylor": [...calcTaylorQuestions, ...calcTaylorGenerators],
   "calc-gradient-descent": [...calcGradientDescentQuestions, ...calcGradientDescentGenerators],
   "ds-graph-search": [...dsGraphSearchQuestions, ...dsGraphSearchGenerators],
+  "ds-weighted-graphs": [...dsWeightedGraphsQuestions, ...dsWeightedGraphsGenerators],
+  "ds-greedy": [...dsGreedyQuestions, ...dsGreedyGenerators],
+  "ds-dynamic-programming": [...dsDynamicProgrammingQuestions, ...dsDynamicProgrammingGenerators],
+  "ds-dp-tables": [...dsDpTablesQuestions, ...dsDpTablesGenerators],
+  "ds-backtracking": [...dsBacktrackingQuestions, ...dsBacktrackingGenerators],
   "calc-integrals": [...calcIntegralsQuestions, ...calcIntegralsGenerators],
   "calc-ftc": [...calcFtcQuestions, ...calcFtcGenerators],
   "calc-techniques": [...calcTechniquesQuestions, ...calcTechniquesGenerators],

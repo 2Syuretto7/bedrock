@@ -31,6 +31,8 @@ export const lesson = defineLesson({
     "py.classes",
     "py.shell-paths",
     "sys.fixed-width",
+    "ds.backtracking",
+    "ds.pruning",
   ],
   links: [
     {

@@ -132,14 +132,24 @@ import { lesson as dsBinarySearch } from "./ds-binary-search/lesson";
 import { lesson as calcDerivatives } from "./calc-derivatives/lesson";
 import { lesson as calcRules } from "./calc-rules/lesson";
 import { lesson as dsSorting } from "./ds-sorting/lesson";
+import { lesson as dsQuicksort } from "./ds-quicksort/lesson";
+import { lesson as dsRecurrences } from "./ds-recurrences/lesson";
+import { lesson as dsLinkedLists } from "./ds-linked-lists/lesson";
+import { lesson as dsHashTables } from "./ds-hash-tables/lesson";
 import { lesson as calcChainRule } from "./calc-chain-rule/lesson";
 import { lesson as calcMvt } from "./calc-mvt/lesson";
 import { lesson as dsHeaps } from "./ds-heaps/lesson";
+import { lesson as dsTrees } from "./ds-trees/lesson";
 import { lesson as calcExtrema } from "./calc-extrema/lesson";
 import { lesson as calcApproximation } from "./calc-approximation/lesson";
 import { lesson as calcTaylor } from "./calc-taylor/lesson";
 import { lesson as calcGradientDescent } from "./calc-gradient-descent/lesson";
 import { lesson as dsGraphSearch } from "./ds-graph-search/lesson";
+import { lesson as dsWeightedGraphs } from "./ds-weighted-graphs/lesson";
+import { lesson as dsGreedy } from "./ds-greedy/lesson";
+import { lesson as dsDynamicProgramming } from "./ds-dynamic-programming/lesson";
+import { lesson as dsDpTables } from "./ds-dp-tables/lesson";
+import { lesson as dsBacktracking } from "./ds-backtracking/lesson";
 import { lesson as calcIntegrals } from "./calc-integrals/lesson";
 import { lesson as calcFtc } from "./calc-ftc/lesson";
 import { lesson as calcTechniques } from "./calc-techniques/lesson";
@@ -297,14 +307,24 @@ const ALL: LessonSpec[] = [
   calcDerivatives,
   calcRules,
   dsSorting,
+  dsQuicksort,
+  dsRecurrences,
+  dsLinkedLists,
+  dsHashTables,
   calcChainRule,
   calcMvt,
   dsHeaps,
+  dsTrees,
   calcExtrema,
   calcApproximation,
   calcTaylor,
   calcGradientDescent,
   dsGraphSearch,
+  dsWeightedGraphs,
+  dsGreedy,
+  dsDynamicProgramming,
+  dsDpTables,
+  dsBacktracking,
   calcIntegrals,
   calcFtc,
   calcTechniques,

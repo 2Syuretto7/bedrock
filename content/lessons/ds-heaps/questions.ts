@@ -2,291 +2,8 @@ import "server-only";
 import { proof } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
-const BALANCED = `def balanced(text):
-    pairs = {")": "(", "]": "[", "}": "{"}
-    stack = []
-    for c in text:
-        if c in "([{":
-            stack.append(c)
-        elif c in pairs:
-            if not stack or stack.pop() != pairs[c]:
-                return False
-    return not stack
-`;
-
-/** The questions written for Stacks, queues and heaps, each served as written. */
+/** The questions written for Heaps and priority queues, each served as written. */
 export const questions = [
-  // Stacks and queues.
-  written({
-    id: "sq-pops",
-    concept: "ds.stacks-queues",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 45,
-    slot: "sq-stack",
-    prompt: "What does this program print?",
-    question: {
-      kind: "output",
-      code: `stack = []
-for c in "BEDROCK":
-    if c in "DO":
-        stack.pop()
-    else:
-        stack.append(c)
-print("".join(stack))
-`,
-    },
-    key: { kind: "output", expected: "BCK" },
-    wrong: ["BERCK", "ECK", "KCB"],
-    explanation:
-      "B and E are pushed, then D pops the E. R is pushed and O pops it. C and K are pushed, leaving B, C and K, bottom to top.",
-    hints: ["Which letters push, and which pop?", "A pop removes the letter pushed most recently."],
-  }),
-  written({
-    id: "sq-top",
-    concept: "ds.stacks-queues",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 40,
-    slot: "sq-stack",
-    prompt: "What does this program print?",
-    question: {
-      kind: "output",
-      code: `stack = [1, 2, 3]
-stack.pop()
-stack.append(4)
-stack.append(5)
-stack.pop()
-stack.pop()
-print(stack[-1])
-`,
-    },
-    key: { kind: "output", expected: "2" },
-    wrong: ["5", "3", "1"],
-    explanation:
-      "The first pop takes the 3. The 4 and the 5 are pushed and then popped again, newest first, which leaves [1, 2] with the 2 on top.",
-    hints: ["Write the list down after each line.", "The top of a list used as a stack is its last item."],
-  }),
-  written({
-    id: "sq-deque",
-    concept: "ds.stacks-queues",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 45,
-    slot: "sq-queue",
-    prompt: "What does this program print?",
-    question: {
-      kind: "output",
-      code: `from collections import deque
-
-q = deque([4, 7])
-q.append(1)
-q.append(9)
-q.popleft()
-first = q.popleft()
-print(first, list(q))
-`,
-    },
-    key: { kind: "output", expected: "7 [1, 9]" },
-    wrong: ["4 [1, 9]", "1 [4, 7]", "9 [4, 7, 1]"],
-    explanation:
-      "The 1 and the 9 join at the back, making 4, 7, 1, 9. Two items leave from the front: the 4, which is not kept, and then the 7. The 1 and the 9 are left.",
-    hints: ["append joins at the back; popleft leaves from the front.", "Which item does the second popleft take?"],
-  }),
-  written({
-    id: "sq-brackets",
-    concept: "ds.stacks-queues",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 55,
-    slot: "sq-stack",
-    prompt: "What does this program print?",
-    question: {
-      kind: "output",
-      code: `${BALANCED}
-
-print(balanced("{[()]}"), balanced("([)]"), balanced("(()"))
-`,
-    },
-    key: { kind: "output", expected: "True False False" },
-    wrong: ["True True False", "True False True", "False False False"],
-    explanation:
-      "In {[()]} each closing bracket meets the opening one just before it. In ([)] the ) pops the [ and fails, although each kind of bracket appears twice. In (() nothing fails, but one ( is still on the stack at the end.",
-    hints: ["At each closing bracket, what is on top of the stack?", "What does the last line return?"],
-  }),
-  written({
-    id: "sq-which",
-    concept: "ds.stacks-queues",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 45,
-    slot: "sq-queue",
-    prompt:
-      "A printer prints its jobs in the order they were sent, each as soon as the one before it is done. Which structure should hold the jobs waiting to be printed?",
-    question: { kind: "word" },
-    key: { kind: "word", expected: "queue", accept: ["a queue", "deque", "fifo queue"] },
-    wrong: ["stack", "heap", "set"],
-    explanation:
-      "The job sent first is printed first: first in, first out, which is a queue. A stack would print the newest job first, and a heap the smallest.",
-    hints: ["Which job leaves first: the oldest or the newest?"],
-  }),
-  written({
-    id: "sq-pop-front",
-    concept: "ds.stacks-queues",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 75,
-    slot: "sq-queue",
-    prompt:
-      "A list of 1000 items is used as a queue, and every item is taken out with `pop(0)`, one at a time, until the list is empty. How many times is an item moved one place along, in all?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 499500 },
-    explanation:
-      "Each pop(0) moves every item behind the front one place: 999 the first time, then 998, and so on down to 0. That is 999 × 1000 / 2 = 499500 moves, growing as n squared, where a deque would make none.",
-    hints: [
-      "How many items move when the front one of 1000 is taken?",
-      "Add up the moves for every pop: an arithmetic series.",
-    ],
-    check: "sum(range(1000))",
-  }),
-  written({
-    id: "sq-two-stacks",
-    concept: "ds.stacks-queues",
-    mode: "reasoning",
-    difficulty: 1,
-    seconds: 120,
-    slot: "sq-queue",
-    prompt: "What does this program print?",
-    question: {
-      kind: "output",
-      code: `inbox, outbox = [], []
-
-
-def join(x):
-    inbox.append(x)
-
-
-def leave():
-    if not outbox:
-        while inbox:
-            outbox.append(inbox.pop())
-    return outbox.pop()
-
-
-for x in [1, 2, 3]:
-    join(x)
-a = leave()
-join(4)
-b = leave()
-c = leave()
-print(a, b, c, inbox, outbox)
-`,
-    },
-    key: { kind: "output", expected: "1 2 3 [4] []" },
-    explanation:
-      "The first leave finds the outbox empty and pours the inbox into it, which reverses it: [3, 2, 1], so it pops the 1. The 4 joins the inbox. The next two leaves pop the 2 and the 3 from the outbox, leaving the 4 waiting in the inbox. The two stacks together behave as a queue.",
-    hints: ["Pouring one stack into another reverses its order.", "The outbox is refilled only when it is empty."],
-  }),
-  written({
-    id: "sq-rotate",
-    concept: "ds.stacks-queues",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 100,
-    slot: "sq-queue",
-    prompt: "What does this program print?",
-    question: {
-      kind: "output",
-      code: `from collections import deque
-
-players = deque(["Asha", "Ben", "Cara", "Dev", "Eli"])
-while len(players) > 1:
-    players.append(players.popleft())
-    players.popleft()
-print(players[0])
-`,
-    },
-    key: { kind: "output", expected: "Cara" },
-    explanation:
-      "Each round the front player goes to the back and the next one leaves. Ben leaves, then Dev, then Asha, then Eli, and Cara is left.",
-    hints: ["Write the line of players after each round.", "Each round, one player moves to the back and one leaves."],
-  }),
-  written({
-    id: "sq-undo",
-    concept: "ds.stacks-queues",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 100,
-    slot: "sq-stack",
-    prompt: "What does this program print?",
-    question: {
-      kind: "output",
-      code: `text = ""
-undo = []
-for action in ["type a", "type b", "undo", "type c", "type d", "undo", "undo", "type e"]:
-    if action == "undo":
-        text = undo.pop()
-    else:
-        undo.append(text)
-        text += action[-1]
-print(text)
-`,
-    },
-    key: { kind: "output", expected: "ae" },
-    explanation:
-      "Before each letter is typed, the text so far is pushed. Typing a and b gives ab, and undo pops back to a. Typing c and d gives acd; two undos pop back to ac and then a. Typing e gives ae.",
-    hints: ["What is pushed before each letter is typed?", "Each undo goes back to the text before the latest typing."],
-  }),
-  written({
-    id: "sq-write-partners",
-    concept: "ds.stacks-queues",
-    mode: "reasoning",
-    difficulty: 0.5,
-    slot: "sq-stack",
-    prompt:
-      'Define `partners(text)` that, for a text whose round brackets are balanced, returns a dictionary from the position of each `(` to the position of the `)` that closes it. Other characters are ignored. It must cope with brackets nested 5,000 deep. Then print the pairs for `"f(a(b)c(d))"` in order of the opening bracket, with `print(sorted(partners("f(a(b)c(d))").items()))`.',
-    question: {
-      kind: "code",
-      fileName: "partners.py",
-      starterCode: `def partners(text):
-    return {}
-`,
-      tests: `def test_examples():
-    expect_equal(partners(""), {})
-    expect_equal(partners("()"), {0: 1})
-    expect_equal(partners("(())"), {0: 3, 1: 2})
-    expect_equal(partners("()()"), {0: 1, 2: 3})
-    expect_equal(partners("x = (a + (b * c)) - (d)"), {4: 16, 9: 15, 20: 22})
-
-
-def test_deep():
-    text = "(" * 5000 + ")" * 5000
-    expect_equal(partners(text), {i: 9999 - i for i in range(5000)})
-
-
-def test_program():
-    expect_equal(output(), "[(1, 10), (3, 5), (7, 9)]\\n")
-`,
-    },
-    solution: `def partners(text):
-    waiting = []
-    found = {}
-    for i, ch in enumerate(text):
-        if ch == "(":
-            waiting.append(i)
-        elif ch == ")":
-            found[waiting.pop()] = i
-    return found
-
-
-print(sorted(partners("f(a(b)c(d))").items()))
-`,
-    hints: [
-      "Push the position of each opening bracket.",
-      "A closing bracket closes the opening bracket pushed most recently.",
-    ],
-  }),
-
   // Heaps.
   written({
     id: "hp-parent",
@@ -561,6 +278,248 @@ print(pop(h), h)
     hints: [
       "Write push first: append, then swap with the parent at (i - 1) // 3 while it is larger.",
       "In pop, take care when the heap has one item: popping the last item empties it.",
+    ],
+  }),
+  // Priority queues at work.
+  written({
+    id: "tk-nsmallest-out",
+    concept: "ds.top-k",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 40,
+    slot: "topk-smallest",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `import heapq
+
+print(heapq.nsmallest(3, [8, 3, 9, 1, 7, 3, 5]))
+`,
+    },
+    key: { kind: "output", expected: "[1, 3, 3]" },
+    wrong: ["[1, 3, 5]", "[8, 3, 9]", "[3, 1, 3]"],
+    explanation: "nsmallest returns the three smallest values, smallest first, and both 3s count: [1, 3, 3].",
+    hints: ["Equal values each count.", "The result comes back in order, smallest first."],
+  }),
+  written({
+    id: "tk-kept-root",
+    concept: "ds.top-k",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 60,
+    slot: "topk-smallest",
+    prompt:
+      "The lesson's `smallest(3, stream)` reads the stream 5, 9, 2, 8, 6, 1, 7. When the stream ends, which value does the root of its heap stand for, negated back?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 5 },
+    wrong: ["1", "9", "2"],
+    explanation:
+      "The heap keeps the three smallest so far with the largest of them at the root. The three smallest of the whole stream are 1, 2 and 5, so the root stands for 5: the third smallest.",
+    hints: ["Which three values are kept at the end?", "The root is the largest of those kept."],
+    check: "sorted([5, 9, 2, 8, 6, 1, 7])[2]",
+  }),
+  written({
+    id: "tk-merge-size",
+    concept: "ds.top-k",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 30,
+    slot: "topk-merge",
+    prompt:
+      "Four sorted lists of 250 numbers each are merged with a heap, as in the lesson. At most how many items does the heap hold at once?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 4 },
+    wrong: ["1000", "250", "8"],
+    explanation:
+      "The heap holds the next item of each list, and each pop is replaced by at most one item from the same list, so it never holds more than 4.",
+    hints: ["What goes into the heap at the start?", "Each pop is followed by at most one push."],
+    check: "4",
+  }),
+  written({
+    id: "tk-merge-out",
+    concept: "ds.top-k",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 40,
+    slot: "topk-merge",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `import heapq
+
+print(list(heapq.merge([1, 4, 9], [2, 3, 10], [5])))
+`,
+    },
+    key: { kind: "output", expected: "[1, 2, 3, 4, 5, 9, 10]" },
+    wrong: ["[1, 4, 9, 2, 3, 10, 5]", "[1, 2, 5, 3, 4, 9, 10]", "[[1, 2, 5], [4, 3], [9, 10]]"],
+    explanation:
+      "heapq.merge takes sorted lists and gives back all their items in one sorted run, taking the smallest of the lists' next items each time.",
+    hints: ["Each list is already sorted.", "The result is one list, sorted."],
+  }),
+  written({
+    id: "tk-heap-sort-out",
+    concept: "ds.top-k",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 50,
+    slot: "topk-sort",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `import heapq
+
+xs = [5, 1, 4, 2, 3]
+heapq.heapify(xs)
+out = [heapq.heappop(xs) for _ in range(3)]
+print(out, len(xs))
+`,
+    },
+    key: { kind: "output", expected: "[1, 2, 3] 2" },
+    wrong: ["[1, 2, 3] 5", "[5, 1, 4] 2", "[1, 4, 2] 2"],
+    explanation:
+      "heapify rearranges the list into a heap in place, and each pop takes the smallest left: 1, 2, 3. The pops remove them from the list, so 2 items remain.",
+    hints: ["Each pop takes the smallest item left.", "Does popping change the list's length?"],
+  }),
+  written({
+    id: "tk-replace-count",
+    concept: "ds.top-k",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 75,
+    slot: "topk-smallest",
+    prompt:
+      "The lesson's `smallest(3, stream)` reads the stream 9, 7, 8, 6, 5, 4, 3, 2. How many times does `heapreplace` run?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 5 },
+    explanation:
+      "The first three values are pushed. After that each value, 6, 5, 4, 3 and 2, is smaller than every value kept, so each replaces the largest: 5 times. A stream that falls steadily replaces every time.",
+    hints: ["The first k values are pushed, not replaced.", "Is each later value smaller than the largest kept?"],
+    check:
+      "sum(1 for i, x in enumerate([9, 7, 8, 6, 5, 4, 3, 2]) if i >= 3 and x < sorted([9, 7, 8, 6, 5, 4, 3, 2][:i])[2])",
+  }),
+  written({
+    id: "tk-heapify-bound",
+    concept: "ds.top-k",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 150,
+    slot: "topk-sort",
+    prompt:
+      "heapify turns a list of 1023 items, a heap of 10 full levels, into a heap by sinking each parent into place, the last first. An item with $h$ levels below it sinks at most $h$ levels, one swap each. At most how many swaps can it make in all?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 1013 },
+    explanation:
+      "The 512 leaves have nothing below them. 256 items have 1 level below, 128 have 2, and so on up to the root with 9: 256 × 1 + 128 × 2 + 64 × 3 + 32 × 4 + 16 × 5 + 8 × 6 + 4 × 7 + 2 × 8 + 1 × 9 = 1013. Fewer than one per item, where pushing the items one by one can make 8194.",
+    hints: ["How many items are there on each level?", "Multiply each level's count by the levels below it, and add."],
+    check: "sum(h * 2 ** (9 - h) for h in range(10))",
+  }),
+  written({
+    id: "tk-merge-trace",
+    concept: "ds.top-k",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 100,
+    slot: "topk-merge",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `import heapq
+
+lists = [[3, 8], [1, 9], [2, 4]]
+heap = [(xs[0], i, 0) for i, xs in enumerate(lists)]
+heapq.heapify(heap)
+order = []
+while heap:
+    value, i, j = heapq.heappop(heap)
+    order.append(i)
+    if j + 1 < len(lists[i]):
+        heapq.heappush(heap, (lists[i][j + 1], i, j + 1))
+print(order)
+`,
+    },
+    key: { kind: "output", expected: "[1, 2, 0, 2, 0, 1]" },
+    explanation:
+      "The values come out in order, 1, 2, 3, 4, 8, 9, and the program records which list each came from: 1 from list 1, 2 from list 2, 3 from list 0, 4 from list 2, 8 from list 0 and 9 from list 1.",
+    hints: ["The pops come out in order of value.", "order records the list each value came from, not the value."],
+  }),
+  written({
+    id: "tk-write-smallest",
+    concept: "ds.top-k",
+    mode: "reasoning",
+    difficulty: 1,
+    slot: "topk-smallest",
+    prompt:
+      "Define `k_largest(k, stream)` that returns the `k` largest values of `stream`, largest first, reading the stream once and keeping at most `k` values at any time in a heap. `stream` may be a generator, which can be read only once, and `k` is at least 1. Do not use `heapq.nlargest`, and sort nothing longer than `k`. Then print `k_largest(3, iter([4, 11, 7, 2, 11, 9]))`.",
+    question: {
+      kind: "code",
+      fileName: "largest.py",
+      starterCode: `import heapq
+
+
+def k_largest(k, stream):
+    return sorted(stream, reverse=True)[:k]
+`,
+      tests: `import builtins
+import heapq
+import random
+
+
+def checked(k, values):
+    real_sorted, real_nlargest = builtins.sorted, heapq.nlargest
+
+    def small_sorted(xs, *args, **kwargs):
+        xs = list(xs)
+        assert len(xs) <= k, "sorted a list longer than k"
+        return real_sorted(xs, *args, **kwargs)
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("used heapq.nlargest")
+
+    builtins.sorted, heapq.nlargest = small_sorted, refuse
+    try:
+        return k_largest(k, (v for v in values))
+    finally:
+        builtins.sorted, heapq.nlargest = real_sorted, real_nlargest
+
+
+def test_small():
+    expect_equal(checked(2, [5, 1, 9, 3]), [9, 5])
+    expect_equal(checked(1, [4]), [4])
+    expect_equal(checked(3, [2, 2, 2, 2]), [2, 2, 2])
+    expect_equal(checked(4, [3, 1]), [3, 1])
+
+
+def test_random_streams():
+    rng = random.Random(4)
+    for _ in range(30):
+        values = [rng.randint(0, 100) for _ in range(rng.randint(1, 300))]
+        k = rng.randint(1, 10)
+        expect_equal(checked(k, values), sorted(values, reverse=True)[:k])
+
+
+def test_program():
+    expect_equal(output(), "[11, 11, 9]\\n")
+`,
+    },
+    solution: `import heapq
+
+
+def k_largest(k, stream):
+    best = []
+    for value in stream:
+        if len(best) < k:
+            heapq.heappush(best, value)
+        elif value > best[0]:
+            heapq.heapreplace(best, value)
+    return sorted(best, reverse=True)
+
+
+print(k_largest(3, iter([4, 11, 7, 2, 11, 9])))
+`,
+    hints: [
+      "For the k largest, keep the smallest of those kept at the root: an ordinary heapq heap.",
+      "A new value earns a place only if it beats the root.",
+      "Sorting the k kept values at the end is allowed.",
     ],
   }),
   written({

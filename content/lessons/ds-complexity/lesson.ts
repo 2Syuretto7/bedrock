@@ -3,8 +3,8 @@ import { defineLesson } from "@/content/types";
 export const lesson = defineLesson({
   id: "ds-complexity",
   title: "Running time and big O",
-  dek: "Two programs can give the same answer and differ by hours in how long they take. Count the steps a program takes as its input grows, learn what Python's own operations cost, and describe the growth with big O, the language every discussion of an algorithm's speed is held in.",
-  minutes: 55,
+  dek: "Two programs can give the same answer and differ by hours in how long they take. Count the steps a program takes as its input grows, learn what Python's own operations cost, and describe the growth with big O, the language every discussion of an algorithm's speed is held in. Then amortised cost: why appending to a list is cheap although an append now and then copies the whole list.",
+  minutes: 60,
   teaches: [
     {
       id: "ds.running-time",
@@ -15,6 +15,11 @@ export const lesson = defineLesson({
       id: "ds.big-o",
       title:
         "Big O: a running time's growth, its dominant term, the ladder from O(1) through O(log n), O(n) and O(n log n) to O(n²) and O(2ⁿ), Θ and Ω, and the doubling test",
+    },
+    {
+      id: "ds.amortised",
+      title:
+        "Amortised cost: a bound on the total of every sequence of operations, why an array that doubles when full makes appending O(1), why growing by a fixed amount does not, and paying ahead",
     },
   ],
   requires: [
@@ -33,6 +38,9 @@ export const lesson = defineLesson({
     "py.recursion",
     "seq.geometric-sum",
     "ex.exponential-functions",
+    "num.binary",
+    "py.classes",
+    "py.special-methods",
     "dm.unrolling",
     "dm.linear-recurrences",
     "dm.fermat",
@@ -55,6 +63,12 @@ export const lesson = defineLesson({
       from: "seq.limits",
       to: "ds.big-o",
       note: "A limit asks where a sequence settles; big O asks only how fast a running time grows, up to a constant factor, and ignores where it starts.",
+    },
+    {
+      type: "applies",
+      from: "seq.geometric-sum",
+      to: "ds.amortised",
+      note: "The copies an array makes as it doubles are 1 + 2 + 4 + ⋯, a geometric series whose sum is less than twice its last term, so appending n items copies fewer than 2n.",
     },
   ],
   tries: [

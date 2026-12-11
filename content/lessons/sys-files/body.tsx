@@ -122,6 +122,17 @@ close(3)                                = 0`}</CodeBlock>
           run and the script is only read. And to reach a file you need x on every directory on its path.
         </p>
       </Gap>
+      <Principle name="Searching a tree of directories">
+        <p>
+          <Code>find</Code> walks a tree of directories depth first. It keeps the path it has reached, adds a name to it
+          to go down into a directory and takes the name off to come back up: the choose, explore and undo of
+          backtracking. A directory without x for you cannot be entered, so <Code>find</Code> prints &ldquo;Permission
+          denied&rdquo; and skips everything below it, and <Code>-prune</Code> skips a branch on purpose:{" "}
+          <Code>find . -name .git -prune -o -name &apos;*.py&apos; -print</Code> lists the Python files without ever
+          walking through <Code>.git</Code>. Cutting a branch before it is searched is pruning, and on a large disk it
+          is most of the speed.
+        </p>
+      </Principle>
       <Slot id="fs-perms" />
 
       <Principle name="umask">

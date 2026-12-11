@@ -17,77 +17,21 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { HeapTree } from "@/components/viz/lazy";
 
-/** Data structures and algorithms, lesson 4: stacks and queues, and heaps. */
+/** Data structures and algorithms, lesson 8: heaps, and priority queues at work. */
 export default function Body() {
   return (
     <>
       <p>
-        Much of computing is items waiting their turn: keystrokes to undo, requests to answer, jobs to run, paths to
-        explore. What matters is which item comes out next. A stack hands back the newest, a queue the oldest, and a
-        heap the smallest, and each does it without searching through the rest.
+        A stack hands back the newest item and a queue the oldest. Often neither is wanted: an emergency ward treats the
+        most urgent patient first, and a route planner extends the cheapest path found so far, whatever order they
+        arrived in. That needs a <em>priority queue</em>, which hands back the smallest item while new ones keep
+        arriving.
       </p>
-
-      <h2 className="text-h4">Stacks and queues</h2>
-      <Definition term="Stack">
-        <p>
-          A stack hands items back last in, first out: <em>push</em> puts an item on top and <em>pop</em> takes the top
-          one off, like a pile of plates. A Python list is a stack: <Code>append</Code> pushes and <Code>pop()</Code>{" "}
-          pops, each in about one step, since both work at the end of the list. Undo, the browser&rsquo;s back button
-          and the call stack all work this way.
-        </p>
-      </Definition>
-      <Example name="Matching brackets">
-        <p>
-          In <Code>{"([]{})"}</Code> every bracket closes the most recent one still open, which is exactly what a stack
-          remembers. Push each opening bracket; at a closing bracket, pop, and check that the two match.
-        </p>
-        <CodeBlock>{`def balanced(text):
-    pairs = {")": "(", "]": "[", "}": "{"}
-    stack = []
-    for c in text:
-        if c in "([{":
-            stack.append(c)
-        elif c in pairs:
-            if not stack or stack.pop() != pairs[c]:
-                return False
-    return not stack`}</CodeBlock>
-        <p>
-          The last line matters: <Code>{'"(("'}</Code> never meets a wrong bracket, but leaves two open.
-        </p>
-      </Example>
-      <Slot id="sq-stack" />
-
-      <Definition term="Queue">
-        <p>
-          A queue hands items back first in, first out: items join at the back and leave from the front, like people
-          waiting in line. A list is a poor queue, since <Code>pop(0)</Code> moves every item behind the front one
-          place. <Code>collections.deque</Code>, a double-ended queue, adds and removes at either end in about one step:{" "}
-          <Code>append</Code> to join, <Code>popleft</Code> to leave.
-        </p>
-      </Definition>
-      <CodeBlock>{`from collections import deque
-
-line = deque(["Asha", "Ben"])
-line.append("Cara")      # Cara joins at the back
-first = line.popleft()   # Asha leaves from the front
-print(first, list(line)) # Asha ['Ben', 'Cara']`}</CodeBlock>
-      <Check>
-        <p>Why must the calls of a running program be kept on a stack, not in a queue?</p>
-        <Answer>
-          <p>
-            A function cannot finish until every call it made has returned, so the call made most recently must be the
-            first to finish. That is last in, first out. In a queue the first call, the one that started everything,
-            would have to finish first.
-          </p>
-        </Answer>
-      </Check>
-      <Slot id="sq-queue" />
 
       <h2 className="text-h4">Heaps</h2>
       <p>
-        A priority queue hands back the smallest item, the most urgent job or the cheapest path so far, while new items
-        keep arriving. A sorted list makes taking the smallest quick but adding an item slow, since every larger item
-        has to move; an unsorted list is the other way round. A heap does both in about <Tex>{"\\log_2 n"}</Tex> steps.
+        A sorted list makes taking the smallest quick but adding an item slow, since every larger item has to move; an
+        unsorted list is the other way round. A heap does both in about <Tex>{"\\log_2 n"}</Tex> steps.
       </p>
       <Definition term="Heap">
         <p>
@@ -136,8 +80,7 @@ print(first, list(line)) # Asha ['Ben', 'Cara']`}</CodeBlock>
           The <Code>heapq</Code> module keeps a heap in an ordinary list: <Code>heapq.heappush(h, v)</Code>,{" "}
           <Code>heapq.heappop(h)</Code>, and <Code>heapq.heapify(xs)</Code>, which turns a whole list into a heap in
           about <Tex>{"n"}</Tex> steps. For a priority queue, push tuples: <Code>(priority, task)</Code> compares by
-          priority first. <Code>heapq.nsmallest(k, xs)</Code> finds the <Tex>{"k"}</Tex> smallest without sorting
-          everything. It is a min-heap only; to pop the largest first, push the negatives.
+          priority first. It is a min-heap only; to pop the largest first, push the negatives.
         </p>
       </Example>
       <TryIt id="hp-try-tasks">
@@ -146,14 +89,6 @@ print(first, list(line)) # Asha ['Ben', 'Cara']`}</CodeBlock>
           urgent first, and the late arrival with priority 0 jumps the queue.
         </p>
       </TryIt>
-      <Principle name="Heap sort">
-        <p>
-          Push every item, then pop them all: they come out in order, after at most{" "}
-          <Tex>{"\\lfloor \\log_2 n \\rfloor"}</Tex> swaps each, so about <Tex>{"n \\log_2 n"}</Tex> in all, the same
-          growth as merge sort. Heap sort can do it within the one list, with no second list for merging, but it is not
-          stable.
-        </p>
-      </Principle>
       <Gap>
         <p>
           A heap is not a sorted list. Only <Code>h[0]</Code> is sure to be the smallest; the second smallest is at
@@ -173,17 +108,96 @@ print(first, list(line)) # Asha ['Ben', 'Cara']`}</CodeBlock>
       </Check>
       <Slot id="hp-heapq" />
 
+      <h2 className="text-h4">Priority queues at work</h2>
+      <Principle name="The k smallest in one pass">
+        <p>
+          To find the <Tex>{"k"}</Tex> smallest of <Tex>{"n"}</Tex> items arriving one at a time, keep the{" "}
+          <Tex>{"k"}</Tex> smallest seen so far in a heap with the <em>largest</em> of them at the root. Each new item
+          need only beat that one: if it is smaller, it replaces the root and sinks to its place. That costs about{" "}
+          <Tex>{"\\log_2 k"}</Tex> swaps an item, <Tex>{"n \\log_2 k"}</Tex> in all, and the heap never holds more than{" "}
+          <Tex>{"k"}</Tex> items, so the stream can be far too large to keep. <Code>heapq.nsmallest(k, xs)</Code> works
+          this way.
+        </p>
+      </Principle>
+      <CodeBlock>{`import heapq
+
+
+def smallest(k, stream):
+    kept = []  # the k smallest so far, negated, so the largest is at the root
+    for x in stream:
+        if len(kept) < k:
+            heapq.heappush(kept, -x)
+        elif x < -kept[0]:
+            heapq.heapreplace(kept, -x)
+    return sorted(-v for v in kept)`}</CodeBlock>
+      <p>
+        Sorting everything costs about <Tex>{"n \\log_2 n"}</Tex>, and quickselect about <Tex>{"n"}</Tex> but needs the
+        whole list at once. For the ten slowest of a billion requests streaming past, the heap of ten is the only one of
+        the three that fits.
+      </p>
+      <Slot id="topk-smallest" />
+
+      <Example name="Merging sorted lists">
+        <p>
+          To merge <Tex>{"k"}</Tex> sorted lists, put the first item of each in a heap as a tuple{" "}
+          <Code>(value, which list, position)</Code>. Pop the smallest, and push the next item from the same list. The
+          heap never holds more than <Tex>{"k"}</Tex> items, so merging <Tex>{"N"}</Tex> items in all costs about{" "}
+          <Tex>{"N \\log_2 k"}</Tex>. <Code>heapq.merge</Code> does exactly this, and it is how databases sort data too
+          large for memory: sort pieces that fit, write each to disk, then merge them all in one pass.
+        </p>
+      </Example>
+      <Slot id="topk-merge" />
+
+      <Principle name="Building a heap in linear time">
+        <p>
+          Pushing <Tex>{"n"}</Tex> items one by one can make about <Tex>{"n \\log_2 n"}</Tex> swaps.{" "}
+          <Code>heapify</Code> does better by working from the bottom: it sinks each parent into place, the last parent
+          first and the root last. An item sinks at most as many levels as there are below it, and most items have few
+          below them: half the items are leaves and sink not at all, a quarter sink at most one level, an eighth at most
+          two. Added up a level at a time, as in a recursion tree, that is at most{" "}
+          <Tex>{"n(\\frac{1}{4} + \\frac{2}{8} + \\frac{3}{16} + \\cdots) = n"}</Tex> swaps: linear.
+        </p>
+      </Principle>
+      <Principle name="Heap sort">
+        <p>
+          Heapify the list, then pop every item: they come out in order, after at most{" "}
+          <Tex>{"\\lfloor \\log_2 n \\rfloor"}</Tex> swaps each, so about <Tex>{"n \\log_2 n"}</Tex> in all, the same
+          growth as merge sort and, by the lower bound for sorting, the best any comparison sort can do. Heap sort can
+          do it within the one list, with no second list for merging, but it is not stable.
+        </p>
+      </Principle>
+      <Gap>
+        <p>
+          The heap of the <Tex>{"k"}</Tex> smallest has the largest at its root, not the smallest: the question for each
+          new item is whether it beats the worst of those kept. With Python&rsquo;s min-heap that means storing
+          negatives, or for the <Tex>{"k"}</Tex> largest, the values themselves. When <Tex>{"k"}</Tex> is close to{" "}
+          <Tex>{"n"}</Tex>, sorting is simpler and as quick, and for <Tex>{"k = 1"}</Tex> plain <Code>min</Code> does
+          it.
+        </p>
+      </Gap>
+      <Check>
+        <p>Merging 8 sorted files of a million numbers each with a heap, how many numbers must be in memory at once?</p>
+        <Answer>
+          <p>
+            Only 8, one from each file: the heap holds the next number of every file, and each pop is replaced by the
+            next number from the same file. Sixteen million numbers pass through, never more than 8 at a time.
+          </p>
+        </Answer>
+      </Check>
+      <Slot id="topk-sort" />
+
       <h2 className="text-h4">Prove it</h2>
       <Slot id="hp-prove" />
 
       <Next>
-        <NextLesson id="ds-graph-search">
-          Breadth-first search explores a graph with a queue and depth-first search with a stack, and each visits every
-          vertex once.
+        <NextLesson id="ds-trees">
+          A heap is a tree with one rule, every parent at most its children. A binary search tree has a stricter rule,
+          smaller items to the left and larger to the right, which lets it find any item, not just the smallest, in time
+          set by its height.
         </NextLesson>
         <p>
-          <strong className="font-medium">Shortest paths.</strong> With a heap in place of the queue, the same search
-          finds the cheapest route through a graph whose edges have costs: Dijkstra&rsquo;s algorithm.
+          <strong className="font-medium">Shortest paths.</strong> With a heap in place of a queue, a graph search finds
+          the cheapest route through a graph whose edges have costs: Dijkstra&rsquo;s algorithm.
         </p>
         <p>
           <strong className="font-medium">Schedulers.</strong> Operating systems, simulations and the servers that run

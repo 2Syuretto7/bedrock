@@ -172,11 +172,11 @@ print(count)
   }),
   written({
     id: "rt-copies",
-    concept: "ds.running-time",
+    concept: "ds.amortised",
     mode: "reasoning",
     difficulty: 0.5,
     seconds: 90,
-    slot: "cx-costs",
+    slot: "am-doubling",
     prompt:
       "A list starts with room for 1 item. Whenever an append finds it full, it moves to a block with twice the room, copying every item it holds first. How many item copies are made in appending 1,000 items, one at a time, to the empty list?",
     question: { kind: "number" },
@@ -466,5 +466,259 @@ print(smallest_n0(lambda n: 3 * n * n + 10 * n + 5, lambda n: n * n, 4, 1000))
         "For the second, suppose some c and n₀ work, divide by n², and find an n that breaks it.",
       ],
     }),
+  }),
+  // Amortised cost.
+  written({
+    id: "am-dear",
+    concept: "ds.amortised",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 50,
+    slot: "am-doubling",
+    prompt:
+      "An array starts with room for 1 item and doubles its room whenever an append finds it full, copying every item it holds. Appends are numbered 1, 2, 3 and so on from an empty array. Which is the first append to copy more than 100 items?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 129 },
+    wrong: ["101", "128", "65"],
+    explanation:
+      "An append copies when it finds the array full, holding 1, 2, 4, 8, … items. The first power of 2 above 100 is 128, and the array holds 128 items just before append 129.",
+    hints: ["At which sizes is the array full?", "The append that finds 128 items there is the 129th."],
+    check: "next(k + 1 for k in range(1, 1000) if k & (k - 1) == 0 and k > 100)",
+  }),
+  written({
+    id: "am-fixed",
+    concept: "ds.amortised",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 55,
+    slot: "am-growth",
+    prompt:
+      "An array starts with room for 10 items and grows by 10 more places whenever an append finds it full, copying every item it holds. How many items are copied in appending 50 items to it, from empty?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 100 },
+    wrong: ["150", "50", "40"],
+    explanation:
+      "It is full when it holds 10, 20, 30 and 40 items, and copies them each time: 10 + 20 + 30 + 40 = 100. Room for 50 is enough for the last append, so there is no copy at 50.",
+    hints: ["At which sizes does an append find it full?", "Is it full again before the 50th append?"],
+    check: "sum(range(10, 50, 10))",
+  }),
+  written({
+    id: "am-factor",
+    concept: "ds.amortised",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 50,
+    slot: "am-growth",
+    prompt:
+      "An array triples its room whenever an append finds it full. By the bound in the lesson, at most how many items does it copy for each append, on average, however many appends are made?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 1.5 },
+    wrong: ["3", "2", "0.5"],
+    explanation:
+      "With growth by a factor r, the copies add up to less than r / (r − 1) times the number of appends. For r = 3 that is 3 / 2 = 1.5.",
+    hints: ["The bound is r / (r − 1) copies an append.", "Put r = 3."],
+    check: "3 / (3 - 1)",
+  }),
+  written({
+    id: "am-flip",
+    concept: "ds.amortised",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 40,
+    slot: "am-counter",
+    prompt: "A binary counter shows `10110111`. How many of its bits change when 1 is added to it?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 4 },
+    wrong: ["3", "1", "8"],
+    explanation:
+      "Adding 1 turns the three 1s at the right-hand end into 0s and the 0 before them into a 1: 10110111 becomes 10111000, four bits changed.",
+    hints: ["Which 1s at the right-hand end become 0?", "Count the 0 that becomes 1 as well."],
+    check: "bin(0b10110111 ^ (0b10110111 + 1)).count('1')",
+  }),
+  written({
+    id: "am-thrash",
+    concept: "ds.amortised",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 120,
+    slot: "am-growth",
+    prompt:
+      "An array has room for 6 items and holds 6. It doubles its room when an append finds it full, and halves its room when a pop leaves it holding half its room or less, copying the items it keeps each time. Then come ten operations: append, pop, append, pop, and so on. How many items are copied in all?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 60 },
+    explanation:
+      "The first append finds 6 of 6 and copies 6 into room for 12. The pop leaves 6 of 12, half, so the room halves to 6 and the 6 items are copied again. Every operation copies 6, so ten operations copy 60, however long it goes on. Halving only at a quarter full would copy none of them.",
+    hints: [
+      "Follow the room and the count through the first two operations.",
+      "What state are you back in after them?",
+    ],
+    check:
+      "(lambda: [s := {'room': 6, 'n': 6, 'copies': 0}, [(s.update(copies=s['copies'] + s['n'], room=s['room'] * 2) if s['n'] == s['room'] else None, s.update(n=s['n'] + 1)) if k % 2 == 0 else (s.update(n=s['n'] - 1), s.update(copies=s['copies'] + s['n'], room=s['room'] // 2) if s['n'] <= s['room'] // 2 else None) for k in range(10)], s['copies']][-1])()",
+  }),
+  written({
+    id: "am-pop-all",
+    concept: "ds.amortised",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 100,
+    slot: "am-counter",
+    prompt:
+      "A stack starts empty. A program makes 300 operations on it, each either a push of one item or `pop_all`, which pops every item the stack holds, one at a time. At least one of the 300 is a `pop_all`. At most how many single pops can the 300 operations make in all?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 299 },
+    explanation:
+      "An item can be popped only once, after it was pushed, so the pops are at most the pushes. With at least one pop_all, there are at most 299 pushes, and one pop_all at the end pops all 299. So although one pop_all can cost up to 299, the 300 operations cost at most about 600 steps: amortised 2 each.",
+    hints: ["How many times can one item be popped?", "How many of the 300 can be pushes?"],
+    check: "max(p for p in range(301) if 300 - p >= 1)",
+  }),
+  written({
+    id: "am-write-array",
+    concept: "ds.amortised",
+    mode: "reasoning",
+    difficulty: 1,
+    slot: "am-doubling",
+    prompt:
+      'Write a class `Array` that keeps its items in a Python list of fixed length, its room, with `None` in the places not yet used, as a block of memory would. It starts with room for 1. `append(v)` puts `v` in the first unused place, first moving everything to a new list with twice the room when there is none, and adds the items it moved to `self.copies`, which starts at 0. `len(a)` is the number of items appended, `a[i]` is item `i` for `0 <= i < len(a)` and raises `IndexError` otherwise, and `a.room` is the length of the list it keeps. Then append the letters of `"amortised"` to an `Array` and print `len(a)`, `a.room`, `a.copies` and `a[8]` on one line.',
+    question: {
+      kind: "code",
+      fileName: "array.py",
+      starterCode: `class Array:
+    def __init__(self):
+        self.items = []
+        self.copies = 0
+
+    def append(self, v):
+        self.items.append(v)
+`,
+      tests: `def test_starts_empty():
+    a = Array()
+    expect_equal(len(a), 0)
+    expect_equal(a.room, 1)
+    expect_equal(a.copies, 0)
+
+
+def test_doubles():
+    a = Array()
+    rooms = []
+    for v in range(9):
+        a.append(v)
+        rooms.append(a.room)
+    expect_equal(rooms, [1, 2, 4, 4, 8, 8, 8, 8, 16])
+    expect_equal(a.copies, 1 + 2 + 4 + 8)
+    expect_equal([a[i] for i in range(9)], list(range(9)))
+
+
+def test_index_error():
+    a = Array()
+    a.append("x")
+    a.append("y")
+    a.append("z")
+    for bad in [3, 10]:
+        try:
+            a[bad]
+        except IndexError:
+            pass
+        else:
+            raise AssertionError(f"a[{bad}] gave no IndexError")
+
+
+def test_many():
+    a = Array()
+    for v in range(100_000):
+        a.append(v)
+    expect_equal(a.copies < 2 * 100_000, True, f"{a.copies} copies")
+    expect_equal(a.room, 131072)
+    expect_equal(a[99_999], 99_999)
+
+
+def test_program():
+    expect_equal(output(), "9 16 15 d\\n")
+`,
+    },
+    solution: `class Array:
+    def __init__(self):
+        self.room = 1
+        self.block = [None]
+        self.size = 0
+        self.copies = 0
+
+    def append(self, v):
+        if self.size == self.room:
+            bigger = [None] * (2 * self.room)
+            for i in range(self.size):
+                bigger[i] = self.block[i]
+            self.copies += self.size
+            self.block = bigger
+            self.room *= 2
+        self.block[self.size] = v
+        self.size += 1
+
+    def __len__(self):
+        return self.size
+
+    def __getitem__(self, i):
+        if not 0 <= i < self.size:
+            raise IndexError(i)
+        return self.block[i]
+
+
+a = Array()
+for ch in "amortised":
+    a.append(ch)
+print(len(a), a.room, a.copies, a[8])
+`,
+    hints: [
+      "Keep the size apart from the room: the list you keep is always as long as the room.",
+      "In append, check for a full block first, then write the item at position size.",
+    ],
+  }),
+  written({
+    id: "am-write-flips",
+    concept: "ds.amortised",
+    mode: "reasoning",
+    difficulty: 0.5,
+    slot: "am-counter",
+    prompt:
+      "Define `flips(n)` that returns how many bits change, in all, when a binary counter counts from 0 up to `n` by adding 1 at a time. Adding 1 to `k` changes the 1s at the right-hand end of `k` and the 0 before them. It must answer for `n` up to 100,000 in well under a second. Then print `flips(16)` and `flips(1000)` on one line.",
+    question: {
+      kind: "code",
+      fileName: "flips.py",
+      starterCode: `def flips(n):
+    return n
+`,
+      tests: `def test_small():
+    expect_equal([flips(n) for n in range(9)], [0, 1, 3, 4, 7, 8, 10, 11, 15])
+
+
+def test_fewer_than_twice():
+    for n in [10, 100, 1000, 4096, 99_999]:
+        expect_equal(flips(n) < 2 * n, True, f"flips({n}) = {flips(n)}")
+
+
+def test_large():
+    expect_equal(flips(100_000), 199_994)
+
+
+def test_program():
+    expect_equal(output(), "31 1994\\n")
+`,
+    },
+    solution: `def flips(n):
+    total = 0
+    for k in range(n):
+        changed = 1
+        while k % 2 == 1:
+            changed += 1
+            k //= 2
+        total += changed
+    return total
+
+
+print(flips(16), flips(1000))
+`,
+    hints: [
+      "Adding 1 to k changes one bit for each 1 at its right-hand end, and one more.",
+      "Count the 1s at the right-hand end by halving k while it is odd.",
+    ],
   }),
 ];

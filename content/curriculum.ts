@@ -298,9 +298,25 @@ SOFTWARE[0].lessons = [
 SOFTWARE[0].summary =
   "Sets, counters and the hashing behind them, functions as values with key functions, *args and **kwargs, closures and decorators, classes with class attributes, properties, special methods and dataclasses, inheritance and protocols, iterators, generators and itertools, context managers and exceptions of your own, type hints and a type checker, and modules, packages and environments.";
 SOFTWARE[1].status = "published";
-SOFTWARE[1].lessons = ["ds-complexity", "ds-binary-search", "ds-sorting", "ds-heaps", "ds-graph-search"];
+SOFTWARE[1].lessons = [
+  "ds-complexity",
+  "ds-binary-search",
+  "ds-sorting",
+  "ds-quicksort",
+  "ds-recurrences",
+  "ds-linked-lists",
+  "ds-hash-tables",
+  "ds-heaps",
+  "ds-trees",
+  "ds-graph-search",
+  "ds-weighted-graphs",
+  "ds-greedy",
+  "ds-dynamic-programming",
+  "ds-dp-tables",
+  "ds-backtracking",
+];
 SOFTWARE[1].summary =
-  "Running time and big O, binary search with its loop invariant, sorting from insertion sort to merge sort and its recurrence, stacks, queues and heaps, and breadth-first and depth-first search of a graph.";
+  "Running time, big O and amortised cost; binary search and bisect; sorting from insertion sort to merge sort and quicksort, selection and the lower bound; recurrences and divide and conquer; linked lists, stacks and queues; hash tables; heaps; trees, search trees and balancing; graph search and topological order; Dijkstra's algorithm, union-find and spanning trees; greedy algorithms and exchange arguments; dynamic programming in one and two dimensions; and backtracking with pruning.";
 SOFTWARE[2].status = "published";
 SOFTWARE[2].lessons = [
   "sys-bits",
