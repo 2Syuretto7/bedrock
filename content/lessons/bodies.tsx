@@ -107,6 +107,7 @@ import DmSets from "./dm-sets/body";
 import PyFirstClass from "./py-first-class/body";
 import DmFunctions from "./dm-functions/body";
 import PyClosures from "./py-closures/body";
+import PyDecorators from "./py-decorators/body";
 import DmInduction from "./dm-induction/body";
 import PyClasses from "./py-classes/body";
 import DmCongruences from "./dm-congruences/body";
@@ -247,6 +248,7 @@ export const BODIES: Record<string, ComponentType> = {
   "py-first-class": PyFirstClass,
   "dm-functions": DmFunctions,
   "py-closures": PyClosures,
+  "py-decorators": PyDecorators,
   "dm-induction": DmInduction,
   "py-classes": PyClasses,
   "dm-congruences": DmCongruences,

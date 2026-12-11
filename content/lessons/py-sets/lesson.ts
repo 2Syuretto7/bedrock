@@ -2,9 +2,9 @@ import { defineLesson } from "@/content/types";
 
 export const lesson = defineLesson({
   id: "py-sets",
-  title: "Sets and hashing",
-  dek: "Keep each value once, whatever order it came in: the different words of a text, the users who logged in, the files two runs share. Combine sets with union, intersection and difference, then see the hashing that lets a set or a dictionary find a value at once, and why a list cannot be a key.",
-  minutes: 50,
+  title: "Sets, hashing and counters",
+  dek: "Keep each value once, whatever order it came in: the different words of a text, the users who logged in, the files two runs share. Combine sets with union, intersection and difference, see the hashing that lets a set or a dictionary find a value at once, and why a list cannot be a key. Then count and group with Counter and defaultdict, without checking for a key first.",
+  minutes: 55,
   teaches: [
     {
       id: "py.sets",
@@ -15,6 +15,10 @@ export const lesson = defineLesson({
       title:
         "Hashing: which values can be set members and dictionary keys, equal values as one, and why looking up is fast",
     },
+    {
+      id: "py.counters",
+      title: "Counter and defaultdict: counting and grouping without checking for a key first",
+    },
   ],
   requires: ["py.dicts", "py.comprehensions", "py.tuples"],
   revisits: ["py.dict-loops", "py.split-join", "py.aliasing", "py.error-types"],
@@ -24,6 +28,12 @@ export const lesson = defineLesson({
       from: "py.lists",
       to: "py.sets",
       note: "A list keeps its items in order, repeats and all, and finds one by comparing from the start; a set keeps each value once, in no order, and finds it by its hash.",
+    },
+    {
+      type: "applies",
+      from: "py.dict-loops",
+      to: "py.counters",
+      note: "Counting with a dictionary needs a check for each new key; a Counter starts every key at 0 and a defaultdict makes each missing value, so the check goes.",
     },
     {
       type: "applies",

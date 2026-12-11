@@ -23,6 +23,7 @@ import { pytestValue } from "./support/pytest";
 import { hasPython, runPythonInParallel, type PythonJob, type PythonResult } from "./support/python";
 import { hasBash, hasGit, runShells, type ShellResult } from "./support/shell";
 import { cSession, hasGcc } from "./support/c";
+import { hasMypy, revealed, runMypy, type MypyLine } from "./support/mypy";
 import { filled, runEach, withLine, type Program, type Ran } from "./support/gaps";
 import { GAP } from "@/content/make";
 import { recipesOf } from "@/content/reading";
@@ -294,6 +295,8 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
   type Check = { id: string; job: PythonJob; verify: (result: PythonResult) => void };
   const checks: Check[] = [];
   const shellChecks: Array<{ id: string; script: string; item: QuickItem }> = [];
+  /** Questions on what a type checker reports, checked by running mypy on their code. */
+  const typeChecks: Array<{ id: string; code: string; item: QuickItem }> = [];
   /** Generated questions with nothing to run: a few choices about maths that no expression settles. */
   let unchecked = 0;
   let generated = 0;
@@ -373,6 +376,11 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
       return;
     }
     const q = item.question;
+    if (item.run && typeof item.run === "object" && "typecheck" in item.run) {
+      if (!shown) throw new Error(`${id}: a type checker needs code to check`);
+      typeChecks.push({ id, code: shown, item });
+      return;
+    }
     if (q.kind === "output") {
       const argv = "command" in q && q.command ? argvOf(q.command).slice(1) : undefined;
       checks.push({
@@ -568,6 +576,7 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
 
   let results: PythonResult[] = [];
   let sessions: ShellResult[] = [];
+  let reports: MypyLine[][] = [];
   // Run every check before the tests read them, in a few processes at once.
   beforeAll(async () => {
     if (checks.length > 0 && hasPython) {
@@ -580,6 +589,13 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
     }
     if (shellChecks.length > 0 && hasBash && hasGit && hasGcc)
       sessions = await runShells(shellChecks.map((c) => c.script));
+    if (typeChecks.length > 0 && hasMypy) {
+      // A question made twice is checked once.
+      const unique = [...new Set(typeChecks.map((c) => c.code))];
+      const ran = await runMypy(unique);
+      const at = new Map(unique.map((code, index) => [code, ran[index]]));
+      reports = typeChecks.map((c) => at.get(c.code)!);
+    }
   }, 300_000);
 
   it("has Python to run with, and checks nearly every generated answer", () => {
@@ -611,6 +627,42 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
         } else throw new Error(`${id}: a shell session answers with what it prints`);
       } catch (e) {
         wrong.push(e instanceof Error ? e.message.split("\n").slice(0, 12).join("\n") : String(e));
+      }
+    }
+    expect(wrong.slice(0, 10).join("\n\n"), `${wrong.length} wrong`).toBe("");
+  });
+
+  it("finds every type checker's report as its question says, checked by real mypy", () => {
+    if (typeChecks.length === 0) return;
+    expect(hasMypy, "mypy is needed to check questions on what a type checker reports").toBe(true);
+    const wrong: string[] = [];
+    for (const [index, { id, code, item }] of typeChecks.entries()) {
+      const report = reports[index];
+      const errors = report.filter((r) => r.severity === "error");
+      const shown = report.map((r) => `${r.line}: ${r.severity}: ${r.message}${r.code ? ` [${r.code}]` : ""}`).join("\n");
+      try {
+        const fact = (item.run as { typecheck: string }).typecheck;
+        const q = item.question;
+        const answer =
+          item.key.kind === "number"
+            ? String(item.key.value)
+            : item.key.kind === "word"
+              ? item.key.expected
+              : item.key.kind === "choice" && q.kind === "choice"
+                ? between(q.options[item.key.correct])
+                : null;
+        expect(answer, `${id}: a type checker's question answers with a number, a word or a choice`).not.toBeNull();
+        const found =
+          fact === "line"
+            ? String(errors[0]?.line ?? "none")
+            : fact === "count"
+              ? String(errors.length)
+              : fact === "code"
+                ? (errors[0]?.code ?? "none")
+                : (report.map((r) => revealed(r.message)).find((t) => t !== null) ?? "none");
+        expect(found, `${id}\n${code}\nmypy says:\n${shown}`).toBe(answer);
+      } catch (e) {
+        wrong.push(e instanceof Error ? e.message.split("\n").slice(0, 30).join("\n") : String(e));
       }
     }
     expect(wrong.slice(0, 10).join("\n\n"), `${wrong.length} wrong`).toBe("");

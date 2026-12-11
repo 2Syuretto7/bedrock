@@ -253,7 +253,7 @@ const SOFTWARE: Module[] = modules(
   { 1: "parallel" },
 );
 SOFTWARE[0].status = "published";
-SOFTWARE[0].lessons = ["py-sets", "py-first-class", "py-closures", "py-classes", "py-generators"];
+SOFTWARE[0].lessons = ["py-sets", "py-first-class", "py-closures", "py-decorators", "py-classes", "py-generators"];
 SOFTWARE[0].summary =
   "Sets and the hashing behind them, functions as values with key=, *args and **kwargs, closures and decorators, classes with their special methods and dataclasses, and iterators and generators.";
 SOFTWARE[1].status = "published";

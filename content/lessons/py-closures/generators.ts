@@ -61,7 +61,8 @@ const templates: Generator[] = [
   }),
   quick({
     id: "py.closures.loop",
-    concept: "py.closures",
+    concept: "py.late-binding",
+    version: "2",
     slot: "cz-late",
     seconds: 50,
     make(rng) {
@@ -139,6 +140,51 @@ const templates: Generator[] = [
       });
     },
   }),
+  quick({
+    id: "py.closures.counter",
+    concept: "py.closures",
+    slot: "cz-closures",
+    seconds: 50,
+    make(rng) {
+      const sa = rng.int(1, 4);
+      const sb = rng.int(5, 9);
+      const calls = rng.shuffle(["a", "a", "b", rng.pick(["a", "b"])]);
+      const count: Record<string, number> = { a: 0, b: 0 };
+      const step: Record<string, number> = { a: sa, b: sb };
+      const seen = calls.map((who) => (count[who] += step[who]));
+      const right = seen.join(" ");
+      const item = output(
+        lines([
+          "def make_counter(step):",
+          "    count = 0",
+          "    def tick():",
+          "        nonlocal count",
+          "        count += step",
+          "        return count",
+          "    return tick",
+          "",
+          `a = make_counter(${sa})`,
+          `b = make_counter(${sb})`,
+          `print(${calls.map((c) => `${c}()`).join(", ")})`,
+        ]),
+        right,
+        {
+          explanation: `a and b each keep their own count, started at 0, and their own step. The calls run left to right: ${calls.map((c, i) => `${c}() gives ${seen[i]}`).join(", ")}.`,
+          hints: ["Does b share a's count?", "The arguments of print are worked out left to right."],
+        },
+      );
+      let shared = 0;
+      const together = calls.map((c) => (shared += step[c]));
+      return {
+        ...item,
+        wrong: mistakes(right, [
+          together.join(" "),
+          calls.map((c) => step[c]).join(" "),
+          calls.map((c) => count[c]).join(" "),
+        ]),
+      };
+    },
+  }),
   slow({
     id: "py.closures.write",
     concept: "py.closures",
@@ -195,183 +241,152 @@ const templates: Generator[] = [
       );
     },
   }),
-
-  // Decorators.
+  // Functions made in a loop.
   quick({
-    id: "py.decorators.stack",
-    concept: "py.decorators",
-    slot: "dk-decorators",
-    seconds: 50,
+    id: "py.late-binding.defaults",
+    concept: "py.late-binding",
+    slot: "lb-fix",
+    seconds: 55,
     make(rng) {
-      const a = rng.int(1, 9);
-      const m = rng.int(2, 4);
-      const x = rng.int(1, 9);
-      const plusFirst = rng.int(0, 1) === 1;
-      // The decorator nearest the def is applied first, so its change happens nearest the function.
-      const value = plusFirst ? x * m + a : (x + a) * m;
-      const right = String(value);
-      const order = plusFirst ? ["@plus", "@times"] : ["@times", "@plus"];
+      const items = rng.shuffle(["pen", "cup", "ink", "map", "key"]).slice(0, 3);
+      const fresh = rng.int(0, 2);
+      // The default list is one list, shared by every call that leaves bag out.
+      const shared: string[] = [];
+      const results: string[][] = items.map((item, i) => {
+        if (i === fresh) return [item];
+        shared.push(item);
+        return shared;
+      });
+      const shown = results.map((r) => listText(r === shared ? shared : r));
+      const right = shown.join(" ");
       const item = output(
         lines([
-          "def plus(f):",
-          `    return lambda x: f(x) + ${a}`,
+          "def add(item, bag=[]):",
+          "    bag.append(item)",
+          "    return bag",
           "",
-          "def times(f):",
-          `    return lambda x: f(x) * ${m}`,
-          "",
-          ...order,
-          "def same(x):",
-          "    return x",
-          "",
-          `print(same(${x}))`,
+          ...items.map((it, i) => `r${i + 1} = add("${it}"${i === fresh ? ", []" : ""})`),
+          "print(r1, r2, r3)",
         ]),
         right,
         {
-          explanation: plusFirst
-            ? `same is plus(times(same)). The inner wrapper multiplies ${x} by ${m}, then the outer one adds ${a}: ${value}.`
-            : `same is times(plus(same)). The inner wrapper adds ${a} to ${x}, then the outer one multiplies by ${m}: ${value}.`,
-          hints: ["Which decorator is applied first?", "Write same as one decorator applied to the other."],
+          explanation: `The default list is made once, when def runs, and every call that leaves bag out appends to it and returns it. The call given [] works on a new list of its own. So the names given the default all name one list, which holds ${listText(shared)} by the time it is printed.`,
+          hints: ["When is the default list made?", "Which results are names for the same list?"],
         },
       );
-      return {
-        ...item,
-        wrong: mistakes(right, [
-          String(plusFirst ? (x + a) * m : x * m + a),
-          String(x + a + m),
-          String(x * m),
-          String(x + a),
-        ]),
-      };
-    },
-  }),
-  quick({
-    id: "py.decorators.cache-runs",
-    concept: "py.decorators",
-    slot: "dk-cache",
-    seconds: 50,
-    make(rng) {
-      const pool = Array.from({ length: rng.int(2, 4) }, () => rng.int(1, 9));
-      const calls = Array.from({ length: rng.int(5, 8) }, () => rng.pick(pool));
-      const cached = rng.int(0, 1) === 1;
-      const value = cached ? new Set(calls).size : calls.length;
-      const item = number("What number does `n` hold after this runs?", value, {
-        code: lines([
-          "from functools import cache",
-          "",
-          "ran = []",
-          "",
-          ...(cached ? ["@cache"] : []),
-          "def cube(k):",
-          "    ran.append(k)",
-          "    return k ** 3",
-          "",
-          `for k in ${listText(calls)}:`,
-          "    cube(k)",
-          "n = len(ran)",
-        ]),
-        run: { value: "n" },
-        explanation: cached
-          ? `The body runs once for each different argument, ${[...new Set(calls)].join(", ")}; the repeats are answered by the cache. So n = ${value}.`
-          : `There is no cache on cube, so its body runs on every one of the ${value} calls.`,
-        hints: ["Is cube decorated?", "When does a cached function run its body?"],
+      let grown: string[] = [];
+      const asCalled = items.map((it, i) => {
+        if (i === fresh) return listText([it]);
+        grown = [...grown, it];
+        return listText(grown);
       });
       return {
         ...item,
-        wrong: mistakes(String(value), [
-          String(cached ? calls.length : new Set(calls).size),
-          String(value - 1),
-          String(value + 1),
-          "1",
+        wrong: mistakes(right, [
+          asCalled.join(" "),
+          items.map((it) => listText([it])).join(" "),
+          items.map(() => listText(items)).join(" "),
         ]),
       };
     },
   }),
   short({
-    id: "py.decorators.fib-calls",
-    concept: "py.decorators",
-    slot: "dk-decorators",
-    seconds: 90,
+    id: "py.late-binding.sum",
+    concept: "py.late-binding",
+    slot: "cz-late",
+    seconds: 75,
     make(rng) {
-      const k = rng.int(2, 8);
-      const cached = rng.int(0, 1) === 1;
-      const twice = rng.int(0, 1) === 1;
-      const value = cached ? k + 1 : fibCalls(k) * (twice ? 2 : 1);
+      const n = rng.int(3, 5);
+      const x = rng.int(2, 9);
+      const fixed = rng.int(0, 2);
+      const op = rng.pick(["+", "*"] as const);
+      const apply = (i: number) => (op === "+" ? x + i : x * i);
+      const maker =
+        fixed === 0
+          ? `lambda x: x ${op} i`
+          : fixed === 1
+            ? `lambda x, i=i: x ${op} i`
+            : `partial(lambda i, x: x ${op} i, i)`;
+      const values = Array.from({ length: n }, (_, i) => (fixed === 0 ? apply(n - 1) : apply(i)));
+      const value = values.reduce((p, q) => p + q, 0);
       return number("What number does `n` hold after this runs?", value, {
         code: lines([
-          "from functools import cache",
-          "",
-          "seen = []",
-          "",
-          ...(cached ? ["@cache"] : []),
-          "def fib(k):",
-          "    seen.append(k)",
-          "    return k if k < 2 else fib(k - 1) + fib(k - 2)",
-          "",
-          `fib(${k})`,
-          ...(twice ? [`fib(${k})`] : []),
-          "n = len(seen)",
+          ...(fixed === 2 ? ["from functools import partial", ""] : []),
+          "fs = []",
+          `for i in range(${n}):`,
+          `    fs.append(${maker})`,
+          `n = sum([f(${x}) for f in fs])`,
         ]),
         run: { value: "n" },
-        explanation: cached
-          ? `With the cache, the body runs once for each k from ${k} down to 0, as each is first asked for: ${k + 1} times.${twice ? " The second call is answered by the cache." : ""}`
-          : `Without a cache, every call makes two more until k is below 2. Calls of fib(k) are 1 for k below 2 and 1 + calls(k − 1) + calls(k − 2) after: ${fibCalls(k)} for k = ${k}.${twice ? ` The second call makes them all again: ${value}.` : ""}`,
+        explanation:
+          fixed === 0
+            ? `Every lambda reads the loop's one i when called, after the loop, when i is ${n - 1}. So each gives ${apply(n - 1)}, and ${n} of them sum to ${value}.`
+            : `${fixed === 1 ? "The default i=i is worked out as each lambda is made" : "partial fixes i's value as each function is made"}, so the functions keep ${Array.from({ length: n }, (_, i) => i).join(", ")} and give ${values.join(", ")}, which sum to ${value}.`,
         hints: [
-          cached
-            ? "Which values of k does the body ever run for?"
-            : "Count the calls of fib(2), fib(3) and so on in turn.",
-          "The recursive calls use the name fib.",
+          "Is i's value fixed when each function is made, or looked up when it is called?",
+          "Then add up what each gives.",
         ],
       });
     },
   }),
   slow({
-    id: "py.decorators.write",
-    concept: "py.decorators",
+    id: "py.late-binding.write",
+    concept: "py.late-binding",
     slot: "cz-write",
     make(rng) {
-      const a = rng.int(2, 9);
-      const b = rng.int(10, 30);
+      const limits = Array.from({ length: 3 }, () => rng.int(1, 9)).sort((a, b) => a - b);
+      const x = rng.int(1, 10);
+      const names = rng.shuffle(["asha", "ravi", "meena", "dev"]).slice(0, 2);
+      const powers = [rng.int(1, 2), 3];
       const spec = rng.pick([
         {
-          name: "never_negative",
-          ask: "whose wrapper passes on any positional and keyword arguments to `f`, and returns 0 in place of any negative answer",
-          target: "def gap(a, b):\n    return a - b",
-          call: `print(gap(${a}, ${b}), gap(${b}, b=${a}))`,
-          printed: `0 ${b - a}`,
-          tests: `@never_negative\n    def less(a, b=0):\n        return a - b\n\n    expect_equal(less(1, 5), 0)\n    expect_equal(less(5, b=1), 4)\n    expect_equal(less(3), 3)`,
-          body: "def inner(*args, **kwargs):\n        return max(0, f(*args, **kwargs))\n    return inner",
+          name: "make_checks",
+          params: "limits",
+          ask: "returns a list of functions, one for each number in `limits`, each of which takes `x` and returns whether `x` is above its own limit",
+          buggy: "fs = []\n    for limit in limits:\n        fs.append(lambda x: x > limit)\n    return fs",
+          fixed:
+            "fs = []\n    for limit in limits:\n        fs.append(lambda x, limit=limit: x > limit)\n    return fs",
+          call: `[f(${x}) for f in make_checks(${listText(limits)})]`,
+          printed: `[${limits.map((l) => (x > l ? "True" : "False")).join(", ")}]`,
+          tests:
+            "fs = make_checks([1, 5])\n    expect_equal([f(3) for f in fs], [True, False])\n    expect_equal(make_checks([]), [])",
         },
         {
-          name: "safe",
-          ask: "whose wrapper passes on any positional and keyword arguments to `f`, returns its answer, and returns None instead if `f` raises a ValueError",
-          target: "def as_number(text, base=10):\n    return int(text, base)",
-          call: `print(as_number("${a}${a}"), as_number("x${a}"), as_number("ff", base=16))`,
-          printed: `${a}${a} None 255`,
-          tests: `@safe\n    def half(n):\n        if n % 2:\n            raise ValueError("odd")\n        return n // 2\n\n    expect_equal(half(8), 4)\n    expect_equal(half(7), None)\n    expect_equal(safe(int)("12", base=3), 5)`,
-          body: "def inner(*args, **kwargs):\n        try:\n            answer = f(*args, **kwargs)\n        except ValueError:\n            answer = None\n        return answer\n    return inner",
+          name: "make_greeters",
+          params: "names",
+          ask: 'returns a dictionary from each name in `names` to a function of no arguments that returns `"hi "` followed by that name',
+          buggy:
+            'greeters = {}\n    for name in names:\n        greeters[name] = lambda: "hi " + name\n    return greeters',
+          fixed:
+            'greeters = {}\n    for name in names:\n        greeters[name] = lambda name=name: "hi " + name\n    return greeters',
+          call: `make_greeters(${listText(names)})[${strRepr(names[0])}]()`,
+          printed: `hi ${names[0]}`,
+          tests:
+            'g = make_greeters(["a", "b"])\n    expect_equal(g["a"](), "hi a")\n    expect_equal(g["b"](), "hi b")',
         },
         {
-          name: "rounded",
-          ask: "whose wrapper passes on any positional and keyword arguments to `f` and returns its answer rounded to 2 decimal places with `round`",
-          target: "def share(total, people=3):\n    return total / people",
-          call: `print(share(${b}), share(${a}, people=7))`,
-          printed: `${floatRepr(Math.round((b / 3) * 100) / 100)} ${floatRepr(Math.round((a / 7) * 100) / 100)}`,
-          tests: `@rounded\n    def ratio(a, b=3):\n        return a / b\n\n    expect_equal(ratio(1), 0.33)\n    expect_equal(ratio(2, b=3), 0.67)\n    expect_equal(ratio(1, 4), 0.25)`,
-          body: "def inner(*args, **kwargs):\n        return round(f(*args, **kwargs), 2)\n    return inner",
+          name: "make_powers",
+          params: "exps",
+          ask: "returns a list of functions, one for each number in `exps`, each of which raises its argument to its own power",
+          buggy: "fs = []\n    for e in exps:\n        fs.append(lambda x: x ** e)\n    return fs",
+          fixed: "fs = []\n    for e in exps:\n        fs.append(lambda x, e=e: x ** e)\n    return fs",
+          call: `[f(${x}) for f in make_powers(${listText(powers)})]`,
+          printed: `[${powers.map((p) => x ** p).join(", ")}]`,
+          tests:
+            "fs = make_powers([1, 2, 3])\n    expect_equal([f(2) for f in fs], [2, 4, 8])\n    expect_equal(make_powers([]), [])",
         },
       ]);
-      const [head] = spec.target.split("\n");
       return program(
-        `Define a decorator \`${spec.name}(f)\` ${spec.ask}. Then decorate this function with it:\n\n\`\`\`python\n${spec.target}\n\`\`\`\n\nand run \`${spec.call}\`.`,
+        `\`${spec.name}(${spec.params})\` should return ${spec.ask.replace(/^returns /, "")}. As written, every function uses the last value of the loop. Fix it, and print \`${spec.call}\`.`,
         {
           fileName: `${spec.name}.py`,
-          starterCode: `def ${spec.name}(f):\n    return f\n`,
-          tests: `def test_examples():\n    ${spec.tests}\n\n\ndef test_program():\n    expect_equal(output(), ${strRepr(spec.printed + "\n")})\n`,
+          starterCode: `def ${spec.name}(${spec.params}):\n    ${spec.buggy}\n`,
+          tests: `def test_each_keeps_its_own():\n    ${spec.tests}\n\n\ndef test_program():\n    expect_equal(output(), ${strRepr(spec.printed + "\n")})\n`,
         },
-        `def ${spec.name}(f):\n    ${spec.body}\n\n\n@${spec.name}\n${head}\n${spec.target.split("\n").slice(1).join("\n")}\n\n\n${spec.call}\n`,
+        `def ${spec.name}(${spec.params}):\n    ${spec.fixed}\n\n\nprint(${spec.call})\n`,
         [
-          "The wrapper takes *args and **kwargs and passes them on unchanged.",
-          "Return the wrapper from the decorator.",
+          "Every function made in the loop reads the loop's one name when it is called.",
+          "Give each function a name of its own: a default, a factory, or functools.partial.",
         ],
       );
     },

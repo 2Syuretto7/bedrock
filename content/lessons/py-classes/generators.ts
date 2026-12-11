@@ -3,7 +3,7 @@ import { mistakes } from "@/content/algebra";
 import { number, output, program, quick, short, slow } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
 import { listText } from "@/lib/viz/collections";
-import { strRepr } from "@/lib/viz/python";
+import { floatRepr, strRepr } from "@/lib/viz/python";
 
 const lines = (xs: string[]) => xs.join("\n") + "\n";
 
@@ -21,52 +21,6 @@ const COUNTERS = [
   { name: "Visitor", field: "count" },
   { name: "Order", field: "made" },
 ] as const;
-
-/** Rules for when two names count as equal, as Python, with the key they compare. */
-const SAMENESS = [
-  {
-    python: "self.text.lower()",
-    other: "other.text.lower()",
-    words: "ignoring case",
-    key: (w: string) => w.toLowerCase(),
-  },
-  {
-    python: "self.text[0]",
-    other: "other.text[0]",
-    words: "when they start with the same character, a capital and a small letter counting as different",
-    key: (w: string) => w[0],
-  },
-  {
-    python: "len(self.text)",
-    other: "len(other.text)",
-    words: "when they are the same length",
-    key: (w: string) => String(w.length),
-  },
-  {
-    python: '"".join(sorted(self.text))',
-    other: '"".join(sorted(other.text))',
-    words: "when they have the same characters, as anagrams do, a capital and a small letter counting as different",
-    key: (w: string) => [...w].sort().join(""),
-  },
-] as const;
-
-const WORDS = [
-  "Tab",
-  "tab",
-  "Esc",
-  "esc",
-  "TAB",
-  "Enter",
-  "act",
-  "cat",
-  "tac",
-  "dog",
-  "god",
-  "Dog",
-  "pen",
-  "Pen",
-  "nep",
-];
 
 const templates: Generator[] = [
   // Classes.
@@ -117,9 +71,55 @@ const templates: Generator[] = [
     },
   }),
   quick({
-    id: "py.classes.class-attribute",
+    id: "py.classes.bound",
     concept: "py.classes",
-    slot: "cl-state",
+    slot: "cl-objects",
+    seconds: 50,
+    make(rng) {
+      const picks = Array.from({ length: rng.int(3, 4) }, () => rng.pick(["t", "u"]));
+      if (!picks.includes("u")) picks[rng.int(0, picks.length - 1)] = "u";
+      if (!picks.includes("t")) picks[rng.int(0, picks.length - 1)] = "t";
+      const adds = picks.map(() => rng.int(1, 9));
+      const sum = (who: string) => picks.reduce((total, p, i) => total + (p === who ? adds[i] : 0), 0);
+      const [t, u] = [sum("t"), sum("u")];
+      const right = `${t} ${u}`;
+      const all = t + u;
+      const item = output(
+        lines([
+          "class Tally:",
+          "    def __init__(self):",
+          "        self.n = 0",
+          "",
+          "    def add(self, k):",
+          "        self.n += k",
+          "",
+          "t = Tally()",
+          "u = Tally()",
+          `steps = [${picks.map((p) => `${p}.add`).join(", ")}]`,
+          `for f, k in zip(steps, ${listText(adds)}):`,
+          "    f(k)",
+          "print(t.n, u.n)",
+        ]),
+        right,
+        {
+          explanation: `Each method in the list keeps the object it was taken from, so each call adds to that object's n: t gets ${picks
+            .map((p, i) => (p === "t" ? adds[i] : null))
+            .filter((x) => x !== null)
+            .join(" + ")}, and u gets ${picks
+            .map((p, i) => (p === "u" ? adds[i] : null))
+            .filter((x) => x !== null)
+            .join(" + ")}.`,
+          hints: ["t.add is a method with t bound to it.", "Which object does each call change?"],
+        },
+      );
+      return { ...item, wrong: mistakes(right, [`${u} ${t}`, `${all} ${all}`, `${all} 0`, `${adds[0]} ${adds[1]}`]) };
+    },
+  }),
+  quick({
+    id: "py.classes.class-attribute",
+    concept: "py.class-attributes",
+    version: "2",
+    slot: "ca-shared",
     seconds: 55,
     make(rng) {
       const c = rng.pick(COUNTERS);
@@ -159,6 +159,175 @@ const templates: Generator[] = [
             ? [`${start} ${start + step}`, `${total} ${start + step}`, `${start + step} ${start + step}`]
             : [`${total} ${total}`, `${start} ${start}`, `${total} ${start + step}`],
         ),
+      };
+    },
+  }),
+  quick({
+    id: "py.class-attributes.override",
+    concept: "py.class-attributes",
+    slot: "ca-shared",
+    seconds: 55,
+    make(rng) {
+      const start = rng.int(1, 9) * 10;
+      const pool = [
+        () => `a.size = ${rng.int(1, 9)}`,
+        () => `Box.size = ${rng.int(1, 9) * 10 + 5}`,
+        () => `b.size += ${rng.int(1, 9)}`,
+      ];
+      const order = rng.shuffle([0, 1, 2]).slice(0, rng.int(2, 3));
+      const steps = order.map((k) => pool[k]());
+      // Python: an object's own attribute first, then the class's; += reads, then sets on the object.
+      const run = (rule: "python" | "class" | "copied") => {
+        let cls = start;
+        const own: Record<string, number> = {};
+        const made: Record<string, number> = { a: start, b: start, c: start };
+        const read = (o: string) => (rule === "copied" ? (own[o] ?? made[o]) : (own[o] ?? cls));
+        for (const line of steps) {
+          const m = line.match(/^(a|b|Box)\.size (\+?=) (\d+)$/)!;
+          const value = m[2] === "+=" ? (m[1] === "Box" ? cls : read(m[1])) + Number(m[3]) : Number(m[3]);
+          if (m[1] === "Box" || rule === "class") cls = value;
+          else own[m[1]] = value;
+        }
+        return ["a", "b", "c"].map(read).join(" ");
+      };
+      const right = run("python");
+      const item = output(
+        lines([
+          "class Box:",
+          `    size = ${start}`,
+          "",
+          "a = Box()",
+          "b = Box()",
+          "c = Box()",
+          ...steps,
+          "print(a.size, b.size, c.size)",
+        ]),
+        right,
+        {
+          explanation:
+            "Reading an object's attribute looks in the object first and then in its class. Assigning to an object's attribute, as = and += do, gives that object one of its own and leaves the class's alone; assigning to Box.size changes what every object without its own reads.",
+          hints: ["Which objects end with a size of their own?", "Does assigning to Box.size reach an object that has its own?"],
+        },
+      );
+      return { ...item, wrong: mistakes(right, [run("class"), run("copied")]) };
+    },
+  }),
+  short({
+    id: "py.class-attributes.ids",
+    concept: "py.class-attributes",
+    slot: "ca-shared",
+    seconds: 75,
+    make(rng) {
+      const k = rng.int(2, 7);
+      const start = rng.int(0, 4);
+      const onClass = rng.int(0, 1) === 1;
+      const numbers = Array.from({ length: k }, (_, i) => (onClass ? start + i + 1 : start + 1));
+      const made = onClass ? start + k : start;
+      const total = numbers.reduce((a, b) => a + b, 0);
+      const value = total + made;
+      return number("What number does `n` hold after this runs?", value, {
+        code: lines([
+          "class Badge:",
+          `    made = ${start}`,
+          "",
+          "    def __init__(self):",
+          `        ${onClass ? "Badge" : "self"}.made += 1`,
+          `        self.number = ${onClass ? "Badge" : "self"}.made`,
+          "",
+          `badges = [Badge() for _ in range(${k})]`,
+          "n = sum(b.number for b in badges) + Badge.made",
+        ]),
+        run: { value: "n" },
+        explanation: onClass
+          ? `Badge.made += 1 changes the class's count, so the badges are numbered ${numbers.join(", ")}, which add to ${total}, and Badge.made ends at ${made}: ${value}.`
+          : `self.made += 1 reads the class's ${start} and gives each badge a made of its own, ${start + 1}, so all ${k} badges are number ${start + 1}, adding to ${total}, and the class's made stays ${start}: ${value}.`,
+        hints: ["Does the += change the class's made, or the object's?", "Work out each badge's number, then Badge.made."],
+      });
+    },
+  }),
+
+  // Properties.
+  quick({
+    id: "py.properties.computed",
+    concept: "py.properties",
+    slot: "pr-props",
+    seconds: 50,
+    make(rng) {
+      const w = rng.int(2, 9);
+      const h = rng.int(2, 9);
+      const w2 = rng.int(2, 9);
+      const fresh = rng.int(0, 1) === 1;
+      const now = w2 * h;
+      const before = w * h;
+      const right = String(fresh ? now : before);
+      const item = output(
+        lines([
+          "class Room:",
+          "    def __init__(self, width, length):",
+          "        self.width = width",
+          "        self.length = length",
+          ...(fresh
+            ? ["", "    @property", "    def floor(self):", "        return self.width * self.length"]
+            : ["        self.floor = width * length"]),
+          "",
+          `r = Room(${w}, ${h})`,
+          `r.width = ${w2}`,
+          "print(r.floor)",
+        ]),
+        right,
+        {
+          explanation: fresh
+            ? `floor is a property, worked out each time it is read, from the width as it is then: ${w2} × ${h} = ${now}.`
+            : `floor is a plain attribute, worked out once in __init__ as ${w} × ${h} = ${before}. Changing the width later does not change it.`,
+          hints: ["Is floor worked out once, or each time it is read?", "What is the width when floor is worked out?"],
+        },
+      );
+      return { ...item, wrong: mistakes(right, [String(fresh ? before : now), String(w2 + h), String(w * w2)]) };
+    },
+  }),
+  quick({
+    id: "py.properties.clamp",
+    concept: "py.properties",
+    slot: "pr-props",
+    seconds: 55,
+    make(rng) {
+      const top = rng.int(5, 12);
+      const start = rng.int(1, top - 1);
+      const moves = Array.from({ length: 3 }, () => (rng.int(0, 1) === 1 ? rng.int(2, 8) : -rng.int(2, 8)));
+      let held = start;
+      let free = start;
+      for (const m of moves) {
+        held = Math.max(0, Math.min(top, held + m));
+        free += m;
+      }
+      const right = String(held);
+      const item = output(
+        lines([
+          "class Dial:",
+          "    def __init__(self, level):",
+          "        self.level = level",
+          "",
+          "    @property",
+          "    def level(self):",
+          "        return self._level",
+          "",
+          "    @level.setter",
+          "    def level(self, value):",
+          `        self._level = max(0, min(${top}, value))`,
+          "",
+          `d = Dial(${start})`,
+          ...moves.map((m) => `d.level ${m > 0 ? "+=" : "-="} ${Math.abs(m)}`),
+          "print(d.level)",
+        ]),
+        right,
+        {
+          explanation: `Each += and -= reads the level and sets it through the setter, which holds it to 0 to ${top} there and then. Step by step the level goes ${[start, ...moves].reduce<number[]>((acc, m, i) => (i === 0 ? [m] : [...acc, Math.max(0, Math.min(top, acc[acc.length - 1] + m))]), []).join(", ")}.`,
+          hints: ["The setter runs on every assignment, += included.", `Hold the level to 0 to ${top} after each step.`],
+        },
+      );
+      return {
+        ...item,
+        wrong: mistakes(right, [String(Math.max(0, Math.min(top, free))), String(start), String(top)]),
       };
     },
   }),
@@ -272,175 +441,50 @@ const templates: Generator[] = [
     },
   }),
 
-  // Special methods.
-  quick({
-    id: "py.special-methods.sorting",
-    concept: "py.special-methods",
-    slot: "sm-compare",
-    seconds: 55,
-    make(rng) {
-      const pool = rng.shuffle(Array.from({ length: 20 }, (_, i) => i + 1));
-      const values = pool.slice(0, 4);
-      const longestFirst = rng.int(0, 1) === 1;
-      const up = [...values].sort((a, b) => a - b);
-      const order = longestFirst ? [...up].reverse() : up;
-      const show = (xs: number[]) => `[${xs.map((v) => `J${v}`).join(", ")}]`;
-      const right = `${show(order)} J${order[0]}`;
-      const item = output(
-        lines([
-          "class Job:",
-          "    def __init__(self, priority):",
-          "        self.priority = priority",
-          "",
-          "    def __lt__(self, other):",
-          `        return self.priority ${longestFirst ? ">" : "<"} other.priority`,
-          "",
-          "    def __repr__(self):",
-          '        return f"J{self.priority}"',
-          "",
-          `jobs = [Job(p) for p in ${listText(values)}]`,
-          "print(sorted(jobs), min(jobs))",
-        ]),
-        right,
-        {
-          explanation: longestFirst
-            ? `This __lt__ says a job is less when its priority is greater, so sorted puts the highest priority first, and min, the least by <, is J${order[0]}.`
-            : `__lt__ compares priorities, so sorted puts the lowest first, and min is J${order[0]}.`,
-          hints: ["When is one Job less than another here?", "sorted and min both go by <."],
-        },
-      );
-      const other = [...order].reverse();
-      return {
-        ...item,
-        wrong: mistakes(right, [
-          `${show(other)} J${other[0]}`,
-          `${show(order)} J${other[0]}`,
-          `${show(values)} J${order[0]}`,
-        ]),
-      };
-    },
-  }),
-  quick({
-    id: "py.special-methods.operators",
-    concept: "py.special-methods",
-    slot: "sm-print",
-    seconds: 55,
-    make(rng) {
-      const [a, b, c] = [rng.int(2, 9), rng.int(2, 9), rng.int(2, 9)];
-      const form = rng.pick([
-        { code: `Num(${a}) + Num(${b}) * Num(${c})`, value: a + b * c, slip: (a + b) * c },
-        { code: `Num(${a}) * Num(${b}) + Num(${c})`, value: a * b + c, slip: a * (b + c) },
-        { code: `(Num(${a}) + Num(${b})) * Num(${c})`, value: (a + b) * c, slip: a + b * c },
-      ]);
-      const right = `Num(${form.value})`;
-      const item = output(
-        lines([
-          "class Num:",
-          "    def __init__(self, v):",
-          "        self.v = v",
-          "",
-          "    def __add__(self, other):",
-          "        return Num(self.v + other.v)",
-          "",
-          "    def __mul__(self, other):",
-          "        return Num(self.v * other.v)",
-          "",
-          "    def __repr__(self):",
-          '        return f"Num({self.v})"',
-          "",
-          `print(${form.code})`,
-        ]),
-        right,
-        {
-          explanation: `+ calls __add__ and * calls __mul__, but the order is Python's own: * before +, unless brackets say otherwise. That gives ${form.value}, and print shows the Num by its __repr__.`,
-          hints: ["Which operation does Python do first?", "Each operation returns a new Num."],
-        },
-      );
-      return {
-        ...item,
-        wrong: mistakes(right, [`Num(${form.slip})`, String(form.value), `Num(${a + b + c})`]),
-      };
-    },
-  }),
-  short({
-    id: "py.special-methods.set-size",
-    concept: "py.special-methods",
-    slot: "sm-compare",
-    seconds: 80,
-    make(rng) {
-      const rule = rng.pick(SAMENESS);
-      const words = rng.shuffle(WORDS).slice(0, rng.int(5, 7));
-      const value = new Set(words.map(rule.key)).size;
-      return number("What number does `n` hold after this runs?", value, {
-        code: lines([
-          "class Name:",
-          "    def __init__(self, text):",
-          "        self.text = text",
-          "",
-          "    def __eq__(self, other):",
-          `        return ${rule.python} == ${rule.other}`,
-          "",
-          "    def __hash__(self):",
-          `        return hash(${rule.python})`,
-          "",
-          `names = {Name(w) for w in ${listText(words)}}`,
-          "n = len(names)",
-        ]),
-        run: { value: "n" },
-        explanation: `Two Names are equal, and hash alike, ${rule.words}. The set keeps one of each group of equal names, and the words fall into ${value} groups.`,
-        hints: ["When are two Names equal here?", "Group the words that are equal; the set keeps one of each group."],
-      });
-    },
-  }),
   slow({
-    id: "py.special-methods.write",
-    concept: "py.special-methods",
+    id: "py.properties.write",
+    concept: "py.properties",
     slot: "cl-write",
     make(rng) {
-      const [p, q, r, s] = [rng.int(1, 6), rng.int(2, 9), rng.int(1, 6), rng.int(2, 9)];
-      const k = rng.int(2, 5);
-      const people = rng.shuffle(["Asha", "Ravi", "Meera", "Kabir", "Zoya"]).slice(0, 3);
-      const points = rng.shuffle([3, 5, 8, 10, 12, 15]).slice(0, 3);
-      const firstBag = rng.shuffle(["a", "b", "c", "d"]).slice(0, rng.int(1, 3));
-      const secondBag = rng.shuffle(["a", "b", "c", "d"]).slice(0, rng.int(1, 3));
-      const ranked = people.map((name, i) => ({ name, points: points[i] })).sort((x, y) => x.points - y.points);
+      const a = rng.int(10, 90);
+      const b = rng.int(10, 90);
       const spec = rng.pick([
         {
-          name: "Ratio",
-          ask: "a ratio `top/bottom` of whole numbers, kept as given, so that `*` multiplies two Ratios, tops together and bottoms together, `==` is true when the two are the same number, as `1/2` and `2/4` are, and `repr` gives text such as `1/2`",
-          use: `print(Ratio(${p}, ${q}) * Ratio(${r}, ${s}), Ratio(1, 2) == Ratio(${k}, ${2 * k}))`,
-          printed: `${p * r}/${q * s} True`,
-          starter:
-            "class Ratio:\n    def __init__(self, top, bottom):\n        self.top = top\n        self.bottom = bottom\n\n    def __mul__(self, other):\n        return self\n\n    def __eq__(self, other):\n        return False\n\n    def __repr__(self):\n        return '?'",
-          body: 'class Ratio:\n    def __init__(self, top, bottom):\n        self.top = top\n        self.bottom = bottom\n\n    def __mul__(self, other):\n        return Ratio(self.top * other.top, self.bottom * other.bottom)\n\n    def __eq__(self, other):\n        return self.top * other.bottom == other.top * self.bottom\n\n    def __repr__(self):\n        return f"{self.top}/{self.bottom}"',
+          name: "Score",
+          attr: "percent",
+          ask: "holds a mark out of 100 in the property `percent`: setting it to a number below 0 or above 100 raises `ValueError`, in `__init__` as well as later, and a read-only property `passed` is True when the mark is 40 or more",
+          use: `s = Score(${a})\ns.percent = ${b}\nprint(s.percent, s.passed)`,
+          printed: `${b} ${b >= 40 ? "True" : "False"}`,
+          starter: "class Score:\n    def __init__(self, percent):\n        self.percent = percent",
+          body: "class Score:\n    def __init__(self, percent):\n        self.percent = percent\n\n    @property\n    def percent(self):\n        return self._percent\n\n    @percent.setter\n    def percent(self, value):\n        if not 0 <= value <= 100:\n            raise ValueError(\"out of range\")\n        self._percent = value\n\n    @property\n    def passed(self):\n        return self._percent >= 40",
           tests:
-            'expect_equal(repr(Ratio(2, 3) * Ratio(5, 7)), "10/21")\n    expect_equal(Ratio(3, 9) == Ratio(1, 3), True)\n    expect_equal(Ratio(1, 3) == Ratio(1, 2), False)\n    expect_equal(Ratio(1, 3) != Ratio(2, 6), False)',
+            "s = Score(50)\n    expect_equal(s.passed, True)\n    s.percent = 39\n    expect_equal(s.passed, False)\n    with expect_raises(ValueError):\n        s.percent = 101\n    with expect_raises(ValueError):\n        Score(-1)\n    with expect_raises(AttributeError):\n        s.passed = True\n    expect_equal(s.percent, 39)",
         },
         {
-          name: "Player",
-          ask: "a player with a `name` and `points`, so that `<` compares points, and `repr` gives text such as `Asha:12`",
-          use: `team = [${people.map((name, i) => `Player(${strRepr(name)}, ${points[i]})`).join(", ")}]\nprint(sorted(team), max(team))`,
-          printed: `[${ranked.map((x) => `${x.name}:${x.points}`).join(", ")}] ${ranked[2].name}:${ranked[2].points}`,
-          starter:
-            "class Player:\n    def __init__(self, name, points):\n        self.name = name\n        self.points = points\n\n    def __lt__(self, other):\n        return False\n\n    def __repr__(self):\n        return '?'",
-          body: 'class Player:\n    def __init__(self, name, points):\n        self.name = name\n        self.points = points\n\n    def __lt__(self, other):\n        return self.points < other.points\n\n    def __repr__(self):\n        return f"{self.name}:{self.points}"',
+          name: "User",
+          attr: "name",
+          ask: "holds a user name in the property `name`: setting it stores the text stripped of spaces at either end and in small letters, raises `ValueError` if nothing is left, in `__init__` as well as later, and a read-only property `initial` is the name's first letter",
+          use: `u = User("  Asha  ")\nu.name = "RAVI ${a}"\nprint(u.name, u.initial)`,
+          printed: `ravi ${a} r`,
+          starter: "class User:\n    def __init__(self, name):\n        self.name = name",
+          body: "class User:\n    def __init__(self, name):\n        self.name = name\n\n    @property\n    def name(self):\n        return self._name\n\n    @name.setter\n    def name(self, value):\n        cleaned = value.strip().lower()\n        if not cleaned:\n            raise ValueError(\"empty name\")\n        self._name = cleaned\n\n    @property\n    def initial(self):\n        return self._name[0]",
           tests:
-            'a = Player("a", 3)\n    b = Player("b", 7)\n    expect_equal(a < b, True)\n    expect_equal(b < a, False)\n    expect_equal(repr(sorted([b, a])), "[a:3, b:7]")',
+            'u = User(" Mira ")\n    expect_equal(u.name, "mira")\n    expect_equal(u.initial, "m")\n    with expect_raises(ValueError):\n        u.name = "   "\n    with expect_raises(ValueError):\n        User("")\n    with expect_raises(AttributeError):\n        u.initial = "x"\n    expect_equal(u.name, "mira")',
         },
         {
-          name: "Bag",
-          ask: "a bag of items, kept as a list, so that `len` gives how many items it holds, `+` gives a new Bag with the items of both, and `==` is true when two Bags hold the same items, each as many times, in any order",
-          use: `both = Bag(${listText(firstBag)}) + Bag(${listText(secondBag)})\nprint(len(both), Bag(["x", "y", "x"]) == Bag(["x", "x", "y"]), Bag(["x"]) == Bag(["x", "x"]))`,
-          printed: `${firstBag.length + secondBag.length} True False`,
-          starter:
-            "class Bag:\n    def __init__(self, items):\n        self.items = list(items)\n\n    def __len__(self):\n        return 0\n\n    def __add__(self, other):\n        return self\n\n    def __eq__(self, other):\n        return False",
-          body: "class Bag:\n    def __init__(self, items):\n        self.items = list(items)\n\n    def __len__(self):\n        return len(self.items)\n\n    def __add__(self, other):\n        return Bag(self.items + other.items)\n\n    def __eq__(self, other):\n        return sorted(self.items) == sorted(other.items)",
+          name: "Kelvin",
+          attr: "kelvin",
+          ask: "holds a temperature in the property `kelvin`: setting it below 0 raises `ValueError`, in `__init__` as well as later, and a property `celsius` reads as the kelvin less 273.15 and, when set, sets the kelvin to the value plus 273.15, with the same check",
+          use: `t = Kelvin(${a + 273})\nt.celsius = ${b}\nprint(t.kelvin)`,
+          printed: floatRepr(b + 273.15),
+          starter: "class Kelvin:\n    def __init__(self, kelvin):\n        self.kelvin = kelvin",
+          body: "class Kelvin:\n    def __init__(self, kelvin):\n        self.kelvin = kelvin\n\n    @property\n    def kelvin(self):\n        return self._kelvin\n\n    @kelvin.setter\n    def kelvin(self, value):\n        if value < 0:\n            raise ValueError(\"below absolute zero\")\n        self._kelvin = value\n\n    @property\n    def celsius(self):\n        return self._kelvin - 273.15\n\n    @celsius.setter\n    def celsius(self, value):\n        self.kelvin = value + 273.15",
           tests:
-            "expect_equal(len(Bag([1, 2]) + Bag([3])), 3)\n    expect_equal(Bag([1, 2]) == Bag([2, 1]), True)\n    expect_equal(Bag([1, 1]) == Bag([1]), False)\n    first = Bag([1])\n    first + Bag([2])\n    expect_equal(len(first), 1)",
+            "t = Kelvin(300)\n    expect_close(t.celsius, 26.85)\n    t.celsius = 0\n    expect_close(t.kelvin, 273.15)\n    with expect_raises(ValueError):\n        t.celsius = -300\n    with expect_raises(ValueError):\n        Kelvin(-1)\n    expect_close(t.kelvin, 273.15)",
         },
       ]);
       return program(
-        `Complete the class \`${spec.name}\`, ${spec.ask}. Then run:\n\n\`\`\`python\n${spec.use}\n\`\`\``,
+        `Complete the class \`${spec.name}\`, which ${spec.ask}. Then run:\n\n\`\`\`python\n${spec.use}\n\`\`\``,
         {
           fileName: `${spec.name.toLowerCase()}.py`,
           starterCode: `${spec.starter}\n`,
@@ -448,8 +492,8 @@ const templates: Generator[] = [
         },
         `${spec.body}\n\n\n${spec.use}\n`,
         [
-          "Each special method answers for one operator or built-in: work out what it should return.",
-          "+ and * return a new object; == and < return True or False.",
+          `Store the value under another name, such as self._${spec.attr}, or the setter would call itself.`,
+          "Check the value in the setter, before storing it.",
         ],
       );
     },

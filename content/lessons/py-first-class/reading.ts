@@ -29,7 +29,8 @@ const sortedBy = <T, K extends number | string>(xs: T[], key: (x: T) => K) =>
 export const reading: Generator[] = [
   quick({
     id: "py.first-class.gap-key",
-    concept: "py.first-class",
+    concept: "py.key-functions",
+    version: "2",
     slot: "fc-key",
     seconds: 75,
     make(rng) {

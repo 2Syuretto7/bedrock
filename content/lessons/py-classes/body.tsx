@@ -3,17 +3,17 @@ import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { SpecialMethods } from "@/components/viz/lazy";
+import { AttributeLookup } from "@/components/viz/lazy";
 
-/** Python in depth, lesson 4: classes and objects, and the special methods that make them work with Python. */
+/** Python in depth, lesson 5: classes and objects, class attributes, and properties. */
 export default function Body() {
   return (
     <>
       <p>
         So far every value has been of a kind Python already had: numbers, strings, lists, dictionaries. A class makes a
         new kind. Its objects hold their own data, and the class gives them functions, its methods, that work on that
-        data. With a few special methods, Python then prints your objects, compares them, keeps them in sets and sorts
-        them as readily as its own.
+        data. The class can also hold data of its own, shared by all its objects, and attributes that run code when
+        they are read or set.
       </p>
 
       <h2 className="text-h4">Classes</h2>
@@ -72,15 +72,14 @@ print(q.x, q.y, p.distance_to(Point(0, 0)))`}</CodeBlock>
           method <Code>largest()</Code> that returns the largest of them.
         </p>
       </TryIt>
-      <Gap>
+      <Principle name="Attributes appear when assigned">
         <p>
-          A name assigned in the class body, outside any method, belongs to the class, and every object reads it there.
-          A list made there is one list shared by every object: with <Code>items = []</Code> in the class body,
-          appending to <Code>self.items</Code> in one object shows up in all of them. Make each object&rsquo;s list in{" "}
-          <Code>__init__</Code>, with <Code>self.items = []</Code>. Assigning <Code>self.name = …</Code> never changes
-          the class&rsquo;s name: it gives this one object a name of its own, which hides the class&rsquo;s.
+          An object has the attributes that have been assigned to it so far, and no others. One assigned only in a
+          method that has not run yet is not there: reading it stops with AttributeError. So give every attribute a
+          value in <Code>__init__</Code>, even if only <Code>None</Code>, and every object of the class has the same
+          ones from the start.
         </p>
-      </Gap>
+      </Principle>
       <Slot id="cl-state" />
       <Example name="A closure, or a class">
         <CodeBlock>{`class Counter:
@@ -110,122 +109,135 @@ print(c.tick(), c.count)`}</CodeBlock>
           <p>
             <Code>False</Code>, though the two have the same <Code>x</Code> and <Code>y</Code>. <Code>moved</Code>{" "}
             returns a new Point, and Point has no way yet to say when two points are equal, so <Code>==</Code> asks
-            whether they are the same object, as <Code>is</Code> does. The next part gives a class its own{" "}
+            whether they are the same object, as <Code>is</Code> does. The next lesson gives a class its own{" "}
             <Code>==</Code>.
           </p>
         </Answer>
       </Check>
 
-      <h2 className="text-h4">Special methods</h2>
-      <Definition term="Special method">
+      <h2 className="text-h4">Class attributes</h2>
+      <Definition term="Class attribute">
         <p>
-          A special method has two underscores either side of its name, and Python calls it itself, for an operator or a
-          built-in function. <Code>__init__</Code> runs when the class is called. <Code>__repr__</Code> gives{" "}
-          <Code>repr(x)</Code>, the text a programmer wants, ideally the code that would make the object;{" "}
-          <Code>__str__</Code> gives <Code>str(x)</Code> and what <Code>print</Code> shows, and falls back to{" "}
-          <Code>__repr__</Code> when a class has none. <Code>__eq__</Code> gives <Code>==</Code>, <Code>__lt__</Code>{" "}
-          gives <Code>&lt;</Code>, <Code>__len__</Code> gives <Code>len(x)</Code>, <Code>__add__</Code> gives{" "}
-          <Code>+</Code>, and <Code>__mul__</Code> gives <Code>*</Code>.
+          A name assigned in the class body, outside any method, belongs to the class itself: a class attribute. Every
+          object of the class can read it, and there is one of it, however many objects there are. It suits what is
+          the same for all of them, such as a rate, a limit or a count of objects made.
         </p>
       </Definition>
-      <Example name="Money">
-        <CodeBlock>{`class Money:
-    def __init__(self, paise):
-        self.paise = paise
-
-    def __add__(self, other):
-        return Money(self.paise + other.paise)
-
-    def __str__(self):
-        return f"₹{self.paise // 100}.{self.paise % 100:02d}"
-
-    def __repr__(self):
-        return f"Money({self.paise})"
-
-total = Money(250) + Money(1999)
-print(total, [total])`}</CodeBlock>
+      <Principle name="The object first, then its class">
         <p>
-          This prints <Code>₹22.49 [Money(2249)]</Code>. <Code>+</Code> calls <Code>__add__</Code>, and{" "}
-          <Code>print</Code> shows the total by its <Code>__str__</Code>. A list shows each of its items by its{" "}
-          <Code>__repr__</Code>, so the same object shows the other way inside a list.
-        </p>
-      </Example>
-      <Principle name="Equality and hashing">
-        <p>
-          With no <Code>__eq__</Code>, <Code>==</Code> is <Code>is</Code>: an object equals itself and nothing else.
-          Define <Code>__eq__</Code> to compare what matters, and <Code>!=</Code> follows, as Python inverts it. But a
-          set or a dictionary finds a member by its hash and only then confirms it with <Code>==</Code>, so equal
-          objects must have equal hashes. Python cannot know how to hash what your <Code>__eq__</Code> compares, so
-          defining <Code>__eq__</Code> sets <Code>__hash__</Code> to None, and the objects can no longer go in a set.
-          Define <Code>__hash__</Code> to hash a tuple of the same fields, and only fields that never change, or a
-          member could be lost in its own set.
+          To read <Code>obj.name</Code>, Python looks in the object&rsquo;s own attributes first, which{" "}
+          <Code>vars(obj)</Code> shows as a dictionary, and only then in its class. Assigning{" "}
+          <Code>obj.name = …</Code> always gives the object an attribute of its own, which hides the class&rsquo;s from
+          then on, and leaves the class&rsquo;s alone. To change the class&rsquo;s, assign through the class:{" "}
+          <Code>Lamp.watts = 40</Code>.
         </p>
       </Principle>
-      <Interactive name="Special methods at work">
+      <Interactive name="Where an attribute is found">
         <p className="text-body text-ink-secondary">
-          Give the class <Code>Version</Code> any of four special methods, and see what printing, <Code>==</Code>, a set
-          and <Code>sorted</Code> make of its objects. Try <Code>__eq__</Code> on its own, then add{" "}
-          <Code>__hash__</Code>.
+          Run the lines one at a time, and watch which objects have a <Code>watts</Code> of their own and where each
+          read finds its value. Look closely at <Code>+=</Code>: it reads from one place and assigns to another.
         </p>
-        <SpecialMethods />
+        <AttributeLookup />
       </Interactive>
-      <Slot id="sm-print" />
-      <Principle name="Sorting your own objects">
-        <p>
-          <Code>sorted</Code> and <Code>min</Code> compare with <Code>&lt;</Code>, and <Code>max</Code> compares with{" "}
-          <Code>&gt;</Code>, which Python answers with the other object&rsquo;s <Code>__lt__</Code>. So a class with{" "}
-          <Code>__lt__</Code> can be sorted, and Python&rsquo;s sort is still stable. Comparing tuples of fields, as{" "}
-          <Code>(self.major, self.minor) &lt; (other.major, other.minor)</Code> does, orders by the first field and
-          breaks ties with the next. A class without <Code>__lt__</Code> can still be sorted with a key:{" "}
-          <Code>sorted(points, key=lambda p: p.x)</Code>.
-        </p>
-      </Principle>
-      <Slot id="sm-compare" />
-      <Definition term="Dataclass">
-        <p>
-          <Code>@dataclass</Code>, from <Code>dataclasses</Code>, is a decorator that reads the fields listed in a class
-          body with their types, as <Code>major: int</Code>, and writes <Code>__init__</Code>, <Code>__repr__</Code> and{" "}
-          <Code>__eq__</Code> from them. <Code>order=True</Code> also writes <Code>__lt__</Code> and the other
-          comparisons, comparing the fields as a tuple in the order they are listed, and <Code>frozen=True</Code> stops
-          any assignment to a field and writes <Code>__hash__</Code>.
-        </p>
-      </Definition>
-      <Example name="A version number, written for you">
-        <CodeBlock>{`from dataclasses import dataclass
-
-@dataclass(order=True, frozen=True)
-class Version:
-    major: int
-    minor: int
-
-releases = {Version(1, 10), Version(1, 2), Version(1, 10)}
-print(sorted(releases))`}</CodeBlock>
-        <p>
-          This prints <Code>[Version(major=1, minor=2), Version(major=1, minor=10)]</Code>. The two Version(1, 10)s are
-          equal and hash alike, so the set keeps one, and 2 comes before 10 because the minors are compared as numbers,
-          not text.
-        </p>
-      </Example>
       <Gap>
         <p>
-          A plain <Code>@dataclass</Code> writes <Code>__eq__</Code> but not <Code>__hash__</Code>, so its objects
-          cannot go in a set or be dictionary keys: TypeError, unhashable type. That is deliberate, as its fields can be
-          changed. Use <Code>frozen=True</Code> for a value that should never change, and assigning to a field then
-          stops with FrozenInstanceError.
+          A list made in the class body is one list shared by every object: with <Code>items = []</Code> there,
+          appending to <Code>self.items</Code> in one object shows up in all of them, as appending does not assign. Make
+          each object&rsquo;s list in <Code>__init__</Code>, with <Code>self.items = []</Code>.
         </p>
       </Gap>
-      <Slot id="sm-dataclass" />
+      <Principle name="Class methods">
+        <p>
+          <Code>@classmethod</Code> above a method makes Python pass it the class, named <Code>cls</Code> by custom,
+          instead of an object. Its commonest use is another way to make an object: <Code>Date.from_text(&quot;…&quot;)</Code>{" "}
+          works out the arguments and returns <Code>cls(…)</Code>, so the parsing lives with the class and{" "}
+          <Code>__init__</Code> stays simple.
+        </p>
+      </Principle>
+      <Slot id="ca-shared" />
       <Check>
         <p>
-          A <Code>@dataclass(order=True)</Code> class <Code>Card</Code> lists <Code>suit: str</Code> and then{" "}
-          <Code>rank: int</Code>. Which card is smallest of <Code>Card(&quot;spades&quot;, 2)</Code>,{" "}
-          <Code>Card(&quot;clubs&quot;, 12)</Code> and <Code>Card(&quot;clubs&quot;, 9)</Code>?
+          A class <Code>Box</Code> has <Code>size = 10</Code> in its body. After <Code>b = Box()</Code> and{" "}
+          <Code>b.size = b.size * 2</Code>, what are <Code>b.size</Code> and <Code>Box.size</Code>?
         </p>
         <Answer>
           <p>
-            <Code>Card(&quot;clubs&quot;, 9)</Code>. The suits are compared first, as strings, and{" "}
-            <Code>&quot;clubs&quot;</Code> comes before <Code>&quot;spades&quot;</Code>; the ranks only break the tie
-            between the two clubs. To order by rank first, list <Code>rank</Code> first.
+            20 and 10. The right side reads <Code>b.size</Code>, found in the class as 10, and the assignment gives{" "}
+            <Code>b</Code> a size of its own, 20. The class&rsquo;s is never assigned to.
+          </p>
+        </Answer>
+      </Check>
+
+      <h2 className="text-h4">Properties</h2>
+      <Definition term="Property">
+        <p>
+          <Code>@property</Code> above a method that takes only <Code>self</Code> makes it read as an attribute:{" "}
+          <Code>sq.perimeter</Code>, with no brackets, runs the method and gives its answer. The value is worked out each time
+          it is read, so it is never out of date, and the class decides how it is found.
+        </p>
+      </Definition>
+      <Example name="A perimeter, always up to date">
+        <CodeBlock>{`class Square:
+    def __init__(self, side):
+        self.side = side
+
+    @property
+    def perimeter(self):
+        return 4 * self.side
+
+sq = Square(3)
+sq.side = 4
+print(sq.perimeter)`}</CodeBlock>
+        <p>
+          This prints 16. Had <Code>__init__</Code> stored <Code>self.perimeter = 4 * side</Code>, the perimeter would
+          still be 12 after the side changed.
+        </p>
+      </Example>
+      <Principle name="Setters">
+        <p>
+          A property with no setter can be read but not assigned. To allow assignment, define a second method with the
+          same name under <Code>@perimeter.setter</Code>, or whatever the property is called: Python runs it with the value
+          on every assignment, <Code>+=</Code> and the one in <Code>__init__</Code> included. A setter can check the
+          value and raise <Code>ValueError</Code>, or change it, before storing it under another name, such as{" "}
+          <Code>self._side</Code>; a leading underscore tells other programmers not to touch it. Storing it under the
+          property&rsquo;s own name would call the setter again, without end.
+        </p>
+      </Principle>
+      <Example name="A checked side">
+        <CodeBlock>{`class Square:
+    def __init__(self, side):
+        self.side = side
+
+    @property
+    def side(self):
+        return self._side
+
+    @side.setter
+    def side(self, value):
+        if value < 0:
+            raise ValueError("a side cannot be negative")
+        self._side = value
+
+sq = Square(3)
+sq.side += 2
+print(sq.side)
+Square(-1)`}</CodeBlock>
+        <p>
+          This prints 5, then stops with ValueError: a side cannot be negative. Code that uses <Code>Square</Code> reads
+          and sets <Code>side</Code> as if it were a plain attribute, and cannot get round the check.
+        </p>
+      </Example>
+      <Slot id="pr-props" />
+      <Check>
+        <p>
+          A class begins with a plain attribute <Code>self.price</Code>, and a year later needs every price checked. Why
+          does a property make that change easy for the code that already uses the class?
+        </p>
+        <Answer>
+          <p>
+            Reading and setting a property look exactly like reading and setting an attribute, so every{" "}
+            <Code>item.price</Code> elsewhere stays as it is, and now runs the check. Without properties the class would
+            need methods such as <Code>set_price</Code>, and every use of it would have to change.
           </p>
         </Answer>
       </Check>
@@ -234,15 +246,15 @@ print(sorted(releases))`}</CodeBlock>
       <Slot id="cl-write" />
 
       <Next>
-        <NextLesson id="py-generators">
-          The special methods behind every <Code>for</Code> loop, <Code>__iter__</Code> and <Code>__next__</Code>, and
-          generators, which write them for you with <Code>yield</Code>.
+        <NextLesson id="py-special-methods">
+          The special methods that let Python print your objects, compare them, put them in sets, sort them and loop
+          over them, and dataclasses, which write most of them for you.
         </NextLesson>
         <p>
           <strong className="font-medium">Models as objects.</strong> A PyTorch model is a class: its{" "}
-          <Code>__init__</Code> makes its layers and keeps them as attributes, and calling the model runs its{" "}
-          <Code>forward</Code> method through the special method <Code>__call__</Code>. Training settings are often a
-          frozen dataclass, so a run&rsquo;s configuration can be printed, compared and never changed by accident.
+          <Code>__init__</Code> makes its layers and keeps them as attributes, and its parameters are found by looking
+          through those attributes. Properties are how a library shows a value worked out from others, such as a
+          tensor&rsquo;s <Code>shape</Code>, without making you call a method.
         </p>
       </Next>
     </>

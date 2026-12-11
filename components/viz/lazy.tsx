@@ -79,6 +79,8 @@ export const HalvingSearch = dynamic(() => import("./halving-search").then((m) =
 export const HeapTree = dynamic(() => import("./heap-tree").then((m) => m.HeapTree));
 export const InductionChain = dynamic(() => import("./induction-chain").then((m) => m.InductionChain));
 export const JsonMirror = dynamic(() => import("./json-mirror").then((m) => m.JsonMirror));
+export const LoopClosures = dynamic(() => import("./loop-closures").then((m) => m.LoopClosures));
+export const AttributeLookup = dynamic(() => import("./attribute-lookup").then((m) => m.AttributeLookup));
 export const LazyPipeline = dynamic(() => import("./lazy-pipeline").then((m) => m.LazyPipeline));
 export const LikeTerms = dynamic(() => import("./like-terms").then((m) => m.LikeTerms));
 export const LineExplorer = dynamic(() => import("./line-explorer").then((m) => m.LineExplorer));

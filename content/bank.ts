@@ -215,6 +215,8 @@ import { questions as dmFunctionsQuestions } from "./lessons/dm-functions/questi
 import { generators as dmFunctionsGenerators } from "./lessons/dm-functions/generators";
 import { questions as pyClosuresQuestions } from "./lessons/py-closures/questions";
 import { generators as pyClosuresGenerators } from "./lessons/py-closures/generators";
+import { questions as pyDecoratorsQuestions } from "./lessons/py-decorators/questions";
+import { generators as pyDecoratorsGenerators } from "./lessons/py-decorators/generators";
 import { questions as dmInductionQuestions } from "./lessons/dm-induction/questions";
 import { generators as dmInductionGenerators } from "./lessons/dm-induction/generators";
 import { questions as pyClassesQuestions } from "./lessons/py-classes/questions";
@@ -390,6 +392,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "py-first-class": [...pyFirstClassQuestions, ...pyFirstClassGenerators],
   "dm-functions": [...dmFunctionsQuestions, ...dmFunctionsGenerators],
   "py-closures": [...pyClosuresQuestions, ...pyClosuresGenerators],
+  "py-decorators": [...pyDecoratorsQuestions, ...pyDecoratorsGenerators],
   "dm-induction": [...dmInductionQuestions, ...dmInductionGenerators],
   "py-classes": [...pyClassesQuestions, ...pyClassesGenerators],
   "dm-congruences": [...dmCongruencesQuestions, ...dmCongruencesGenerators],

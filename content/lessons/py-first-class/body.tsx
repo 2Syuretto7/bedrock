@@ -5,7 +5,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { SortByKey } from "@/components/viz/lazy";
 
-/** Python in depth, lesson 2: functions as values, and any number of arguments. */
+/** Python in depth, lesson 2: functions as values, sorting by a key, and any number of arguments. */
 export default function Body() {
   return (
     <>
@@ -54,7 +54,20 @@ print(twice(halve, 20), twice(str.upper, "ok"))`}</CodeBlock>
         </p>
       </Gap>
       <Slot id="fc-values" />
-      <Principle name="Sorting by a key">
+      <Example name="A table of functions">
+        <CodeBlock>{`import operator
+
+ops = {"+": operator.add, "*": operator.mul, "max": max}
+print(ops["*"](6, 7), ops["max"](3, 8))`}</CodeBlock>
+        <p>
+          This prints <Code>42 8</Code>. A dictionary from names to functions chooses what to do by looking up a key,
+          where a chain of <Code>if</Code> and <Code>elif</Code> would test each name in turn. <Code>operator</Code>{" "}
+          holds Python&rsquo;s operators as plain functions: <Code>operator.add(a, b)</Code> is <Code>a + b</Code>.
+        </p>
+      </Example>
+
+      <h2 className="text-h4">Sorting by a key</h2>
+      <Principle name="A key function">
         <p>
           <Code>sorted(xs, key=f)</Code> works out <Code>f(x)</Code> for each item once, and puts the items in the order
           of those keys; the items themselves are not changed. <Code>min</Code> and <Code>max</Code> take a key too:{" "}
@@ -64,9 +77,9 @@ print(twice(halve, 20), twice(str.upper, "ok"))`}</CodeBlock>
       </Principle>
       <Principle name="Sorting is stable">
         <p>
-          Items with equal keys keep the order they had. So sorting runs by loss keeps runs with equal losses in the
-          order they were logged, and sorting twice, first by a lesser key and then by the main one, sorts by both. With
-          ties in a <Code>max</Code> or <Code>min</Code>, the first of them wins.
+          Items with equal keys keep the order they had, with <Code>reverse=True</Code> too. So sorting runs by loss
+          keeps runs with equal losses in the order they were logged. With ties in a <Code>max</Code> or{" "}
+          <Code>min</Code>, the first of them wins.
         </p>
       </Principle>
       <Interactive name="Sorting by a key">
@@ -83,6 +96,29 @@ print(twice(halve, 20), twice(str.upper, "ok"))`}</CodeBlock>
           give? Then sort the runs by the length of their names, longest first.
         </p>
       </TryIt>
+      <Principle name="Several keys at once">
+        <p>
+          A key can return a tuple. Tuples are compared item by item, so <Code>key=lambda p: (p.age, p.name)</Code>{" "}
+          sorts by age and breaks ties by name. To sort one number downwards and the rest upwards, negate it:{" "}
+          <Code>key=lambda r: (-r[1], r[0])</Code> puts the highest score first and orders equal scores by name.{" "}
+          <Code>operator.itemgetter(1, 2)</Code> is a ready-made key that gives <Code>(x[1], x[2])</Code>, and{" "}
+          <Code>key=str.lower</Code> sorts words ignoring case.
+        </p>
+      </Principle>
+      <Principle name="Sorting twice">
+        <p>
+          A key that cannot be negated, such as a name to be sorted downwards, needs another way. Because sorting is
+          stable, sort by the lesser key first and by the main key second: the second sort keeps the first&rsquo;s order
+          among its ties. Each pass may use its own <Code>reverse</Code>.
+        </p>
+      </Principle>
+      <Gap>
+        <p>
+          <Code>xs.sort()</Code> sorts the list where it stands and returns None, so <Code>ys = xs.sort()</Code> leaves{" "}
+          <Code>ys</Code> as None. <Code>sorted(xs)</Code> returns a new list and leaves <Code>xs</Code> as it was.
+        </p>
+      </Gap>
+      <Slot id="kf-several" />
       <Check>
         <p>
           What does <Code>{`sorted(["v10", "v9", "v100"])`}</Code> give, and what does{" "}
@@ -157,9 +193,8 @@ print(total(), total(4, 5, 6), total(1, 2, start=10))`}</CodeBlock>
 
       <Next>
         <NextLesson id="py-closures">
-          Functions made inside other functions that remember the names around them, and decorators, which take a
-          function and return a new one wrapped around it, written with <Code>*args</Code> and <Code>**kwargs</Code> so
-          they fit any function.
+          Functions made inside other functions that keep the names around them, a fresh set for each call, and the trap
+          that catches functions made in a loop.
         </NextLesson>
         <p>
           <strong className="font-medium">Training loops.</strong> A training loop is handed its loss function and its
