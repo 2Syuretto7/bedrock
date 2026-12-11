@@ -10,8 +10,8 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
-import { NextLesson } from "@/components/lesson/next-lesson";
 import { TryIt } from "@/components/lesson/code-question";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { DeterminantArea } from "@/components/viz/lazy";

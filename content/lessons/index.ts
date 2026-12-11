@@ -187,6 +187,20 @@ import { lesson as cppOptimiser } from "./cpp-optimiser/lesson";
 import { lesson as cppUndefined } from "./cpp-undefined/lesson";
 import { lesson as cppBindings } from "./cpp-bindings/lesson";
 import { lesson as cppBuilds } from "./cpp-builds/lesson";
+import { lesson as la2Subspaces } from "./la2-subspaces/lesson";
+import { lesson as la2Bases } from "./la2-bases/lesson";
+import { lesson as la2FourSubspaces } from "./la2-four-subspaces/lesson";
+import { lesson as la2CompleteSolution } from "./la2-complete-solution/lesson";
+import { lesson as la2ChangeOfBasis } from "./la2-change-of-basis/lesson";
+import { lesson as la2Orthogonality } from "./la2-orthogonality/lesson";
+import { lesson as la2LeastSquares } from "./la2-least-squares/lesson";
+import { lesson as la2GramSchmidt } from "./la2-gram-schmidt/lesson";
+import { lesson as la2Eigenvalues } from "./la2-eigenvalues/lesson";
+import { lesson as la2Diagonalisation } from "./la2-diagonalisation/lesson";
+import { lesson as la2Symmetric } from "./la2-symmetric/lesson";
+import { lesson as la2Svd } from "./la2-svd/lesson";
+import { lesson as la2LowRank } from "./la2-low-rank/lesson";
+import { lesson as la2Pca } from "./la2-pca/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -371,6 +385,20 @@ const ALL: LessonSpec[] = [
   cppUndefined,
   cppBindings,
   cppBuilds,
+  la2Subspaces,
+  la2Bases,
+  la2FourSubspaces,
+  la2CompleteSolution,
+  la2ChangeOfBasis,
+  la2Orthogonality,
+  la2LeastSquares,
+  la2GramSchmidt,
+  la2Eigenvalues,
+  la2Diagonalisation,
+  la2Symmetric,
+  la2Svd,
+  la2LowRank,
+  la2Pca,
   meanOfAList,
 ];
 

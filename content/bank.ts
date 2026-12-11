@@ -373,6 +373,34 @@ import { questions as cppBindingsQuestions } from "./lessons/cpp-bindings/questi
 import { generators as cppBindingsGenerators } from "./lessons/cpp-bindings/generators";
 import { questions as cppBuildsQuestions } from "./lessons/cpp-builds/questions";
 import { generators as cppBuildsGenerators } from "./lessons/cpp-builds/generators";
+import { questions as la2SubspacesQuestions } from "./lessons/la2-subspaces/questions";
+import { generators as la2SubspacesGenerators } from "./lessons/la2-subspaces/generators";
+import { questions as la2BasesQuestions } from "./lessons/la2-bases/questions";
+import { generators as la2BasesGenerators } from "./lessons/la2-bases/generators";
+import { questions as la2FourSubspacesQuestions } from "./lessons/la2-four-subspaces/questions";
+import { generators as la2FourSubspacesGenerators } from "./lessons/la2-four-subspaces/generators";
+import { questions as la2CompleteSolutionQuestions } from "./lessons/la2-complete-solution/questions";
+import { generators as la2CompleteSolutionGenerators } from "./lessons/la2-complete-solution/generators";
+import { questions as la2ChangeOfBasisQuestions } from "./lessons/la2-change-of-basis/questions";
+import { generators as la2ChangeOfBasisGenerators } from "./lessons/la2-change-of-basis/generators";
+import { questions as la2OrthogonalityQuestions } from "./lessons/la2-orthogonality/questions";
+import { generators as la2OrthogonalityGenerators } from "./lessons/la2-orthogonality/generators";
+import { questions as la2LeastSquaresQuestions } from "./lessons/la2-least-squares/questions";
+import { generators as la2LeastSquaresGenerators } from "./lessons/la2-least-squares/generators";
+import { questions as la2GramSchmidtQuestions } from "./lessons/la2-gram-schmidt/questions";
+import { generators as la2GramSchmidtGenerators } from "./lessons/la2-gram-schmidt/generators";
+import { questions as la2EigenvaluesQuestions } from "./lessons/la2-eigenvalues/questions";
+import { generators as la2EigenvaluesGenerators } from "./lessons/la2-eigenvalues/generators";
+import { questions as la2DiagonalisationQuestions } from "./lessons/la2-diagonalisation/questions";
+import { generators as la2DiagonalisationGenerators } from "./lessons/la2-diagonalisation/generators";
+import { questions as la2SymmetricQuestions } from "./lessons/la2-symmetric/questions";
+import { generators as la2SymmetricGenerators } from "./lessons/la2-symmetric/generators";
+import { questions as la2SvdQuestions } from "./lessons/la2-svd/questions";
+import { generators as la2SvdGenerators } from "./lessons/la2-svd/generators";
+import { questions as la2LowRankQuestions } from "./lessons/la2-low-rank/questions";
+import { generators as la2LowRankGenerators } from "./lessons/la2-low-rank/generators";
+import { questions as la2PcaQuestions } from "./lessons/la2-pca/questions";
+import { generators as la2PcaGenerators } from "./lessons/la2-pca/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -559,6 +587,20 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "cpp-undefined": [...cppUndefinedQuestions, ...cppUndefinedGenerators],
   "cpp-bindings": [...cppBindingsQuestions, ...cppBindingsGenerators],
   "cpp-builds": [...cppBuildsQuestions, ...cppBuildsGenerators],
+  "la2-subspaces": [...la2SubspacesQuestions, ...la2SubspacesGenerators],
+  "la2-bases": [...la2BasesQuestions, ...la2BasesGenerators],
+  "la2-four-subspaces": [...la2FourSubspacesQuestions, ...la2FourSubspacesGenerators],
+  "la2-complete-solution": [...la2CompleteSolutionQuestions, ...la2CompleteSolutionGenerators],
+  "la2-change-of-basis": [...la2ChangeOfBasisQuestions, ...la2ChangeOfBasisGenerators],
+  "la2-orthogonality": [...la2OrthogonalityQuestions, ...la2OrthogonalityGenerators],
+  "la2-least-squares": [...la2LeastSquaresQuestions, ...la2LeastSquaresGenerators],
+  "la2-gram-schmidt": [...la2GramSchmidtQuestions, ...la2GramSchmidtGenerators],
+  "la2-eigenvalues": [...la2EigenvaluesQuestions, ...la2EigenvaluesGenerators],
+  "la2-diagonalisation": [...la2DiagonalisationQuestions, ...la2DiagonalisationGenerators],
+  "la2-symmetric": [...la2SymmetricQuestions, ...la2SymmetricGenerators],
+  "la2-svd": [...la2SvdQuestions, ...la2SvdGenerators],
+  "la2-low-rank": [...la2LowRankQuestions, ...la2LowRankGenerators],
+  "la2-pca": [...la2PcaQuestions, ...la2PcaGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

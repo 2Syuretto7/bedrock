@@ -12,6 +12,7 @@ import {
 } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { CmakeTargets } from "@/components/viz/lazy";
 
@@ -269,6 +270,10 @@ g++ -O2 -flto square.o main.o -o lto    # square is inlined into main, and gone`
       <Slot id="bf-lto" />
 
       <Next>
+        <NextLesson id="la2-subspaces">
+          Linear algebra II begins: spaces of vectors in general, and the subspaces inside them, the setting for rank,
+          least squares, eigenvalues and the singular value decomposition that the fast code of this module computes.
+        </NextLesson>
         <p>
           <strong className="font-medium">Building PyTorch.</strong> PyTorch&rsquo;s C++ core is built by CMake, with
           one build folder for each configuration, and a custom operator in C++ is built for it by{" "}

@@ -257,7 +257,7 @@ export const MATHEMATICS = [
   ),
   plan(
     "mathematics-4",
-    "Fourteen lessons: subspaces, independence and bases, the four fundamental subspaces, the complete solution, change of basis, orthogonality, projection and least squares, Gram–Schmidt, eigenvalues, diagonalisation, symmetric and positive definite matrices, the SVD, low-rank approximation and PCA. About forty concepts, each a step the next one stands on.",
+    "Fourteen lessons: subspaces, independence and bases, the four fundamental subspaces, the complete solution, change of basis, orthogonality, projection and least squares, Gram–Schmidt and QR, eigenvalues, diagonalisation, symmetric and positive definite matrices, the SVD, low-rank approximation and PCA. Thirty-one concepts, two or three to a lesson, each a step the next one stands on: rank needs a basis, least squares needs the four subspaces at right angles, the spectral theorem needs orthonormal bases, and the SVD stands on the spectral theorem applied to AᵀA.",
     [
       lesson(
         "la2-subspaces",

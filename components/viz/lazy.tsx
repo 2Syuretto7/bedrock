@@ -21,6 +21,7 @@ export const ArgumentMatcher = dynamic(() => import("./argument-matcher").then((
 export const ArgvSplit = dynamic(() => import("./argv-split").then((m) => m.ArgvSplit));
 export const ArrowDiagram = dynamic(() => import("./arrow-diagram").then((m) => m.ArrowDiagram));
 export const BalanceSolver = dynamic(() => import("./balance-solver").then((m) => m.BalanceSolver));
+export const BasisCoordinates = dynamic(() => import("./basis-coordinates").then((m) => m.BasisCoordinates));
 export const BayesSquare = dynamic(() => import("./bayes-square").then((m) => m.BayesSquare));
 export const BinomialBars = dynamic(() => import("./binomial-bars").then((m) => m.BinomialBars));
 export const BitLab = dynamic(() => import("./bit-lab").then((m) => m.BitLab));
@@ -39,6 +40,7 @@ export const ChainGraph = dynamic(() => import("./chain-graph").then((m) => m.Ch
 export const ChoiceGrid = dynamic(() => import("./choice-grid").then((m) => m.ChoiceGrid));
 export const ClosingIn = dynamic(() => import("./closing-in").then((m) => m.ClosingIn));
 export const CoinTable = dynamic(() => import("./coin-table").then((m) => m.CoinTable));
+export const CompleteSolution = dynamic(() => import("./complete-solution").then((m) => m.CompleteSolution));
 export const CompoundGrowth = dynamic(() => import("./compound-growth").then((m) => m.CompoundGrowth));
 export const CompoundToE = dynamic(() => import("./compound-to-e").then((m) => m.CompoundToE));
 export const ComprehensionBuilder = dynamic(() =>
@@ -59,6 +61,7 @@ export const DiscriminantExplorer = dynamic(() =>
 export const DistanceLine = dynamic(() => import("./distance-line").then((m) => m.DistanceLine));
 export const DivisionPosts = dynamic(() => import("./division-posts").then((m) => m.DivisionPosts));
 export const EditGrid = dynamic(() => import("./edit-grid").then((m) => m.EditGrid));
+export const EigenDirections = dynamic(() => import("./eigen-directions").then((m) => m.EigenDirections));
 export const ElementaryMatrix = dynamic(() => import("./elementary-matrix").then((m) => m.ElementaryMatrix));
 export const EliminationSteps = dynamic(() => import("./elimination-steps").then((m) => m.EliminationSteps));
 export const EpsilonDelta = dynamic(() => import("./epsilon-delta").then((m) => m.EpsilonDelta));
@@ -73,6 +76,7 @@ export const FairShares = dynamic(() => import("./fair-shares").then((m) => m.Fa
 export const FileWriter = dynamic(() => import("./file-writer").then((m) => m.FileWriter));
 export const FlipLine = dynamic(() => import("./flip-line").then((m) => m.FlipLine));
 export const FloatInspector = dynamic(() => import("./float-inspector").then((m) => m.FloatInspector));
+export const FourSubspaces = dynamic(() => import("./four-subspaces").then((m) => m.FourSubspaces));
 export const FractionCancel = dynamic(() => import("./fraction-cancel").then((m) => m.FractionCancel));
 export const FractionSum = dynamic(() => import("./fraction-sum").then((m) => m.FractionSum));
 export const FrameStepper = dynamic(() => import("./frame-stepper").then((m) => m.FrameStepper));
@@ -81,6 +85,7 @@ export const FunctionPlot = dynamic(() => import("./function-plot").then((m) => 
 export const GaussJordanSteps = dynamic(() => import("./gauss-jordan-steps").then((m) => m.GaussJordanSteps));
 export const GeometricTerms = dynamic(() => import("./geometric-terms").then((m) => m.GeometricTerms));
 export const GitStages = dynamic(() => import("./git-stages").then((m) => m.GitStages));
+export const GramSchmidtSteps = dynamic(() => import("./gram-schmidt-steps").then((m) => m.GramSchmidtSteps));
 export const GraphBuilder = dynamic(() => import("./graph-builder").then((m) => m.GraphBuilder));
 export const GraphSearchSteps = dynamic(() => import("./graph-search").then((m) => m.GraphSearchSteps));
 export const GraphTransformer = dynamic(() => import("./graph-transformer").then((m) => m.GraphTransformer));
@@ -88,13 +93,22 @@ export const GridReader = dynamic(() => import("./grid-reader").then((m) => m.Gr
 export const HalvingSearch = dynamic(() => import("./halving-search").then((m) => m.HalvingSearch));
 export const HashBuckets = dynamic(() => import("./hash-buckets").then((m) => m.HashBuckets));
 export const HeapTree = dynamic(() => import("./heap-tree").then((m) => m.HeapTree));
+export const IndependenceCheck = dynamic(() => import("./independence-check").then((m) => m.IndependenceCheck));
 export const InductionChain = dynamic(() => import("./induction-chain").then((m) => m.InductionChain));
 export const IntervalPicker = dynamic(() => import("./interval-picker").then((m) => m.IntervalPicker));
 export const JsonMirror = dynamic(() => import("./json-mirror").then((m) => m.JsonMirror));
+export const LeastSquaresLine = dynamic(() => import("./least-squares-line").then((m) => m.LeastSquaresLine));
 export const LoopClosures = dynamic(() => import("./loop-closures").then((m) => m.LoopClosures));
 export const AttributeLookup = dynamic(() => import("./attribute-lookup").then((m) => m.AttributeLookup));
+export const LowRankPicture = dynamic(() => import("./low-rank-picture").then((m) => m.LowRankPicture));
 export const MethodOrder = dynamic(() => import("./method-order").then((m) => m.MethodOrder));
+export const PcaDirections = dynamic(() => import("./pca-directions").then((m) => m.PcaDirections));
+export const PowerSteps = dynamic(() => import("./power-steps").then((m) => m.PowerSteps));
+export const QuadraticForm = dynamic(() => import("./quadratic-form").then((m) => m.QuadraticForm));
 export const QueensSearch = dynamic(() => import("./queens-search").then((m) => m.QueensSearch));
+export const RowNullSplit = dynamic(() => import("./row-null-split").then((m) => m.RowNullSplit));
+export const SubspaceTest = dynamic(() => import("./subspace-test").then((m) => m.SubspaceTest));
+export const SvdSteps = dynamic(() => import("./svd-steps").then((m) => m.SvdSteps));
 export const WithTrace = dynamic(() => import("./with-trace").then((m) => m.WithTrace));
 export const TypeCheck = dynamic(() => import("./type-check").then((m) => m.TypeCheck));
 export const ImportTrace = dynamic(() => import("./import-trace").then((m) => m.ImportTrace));
