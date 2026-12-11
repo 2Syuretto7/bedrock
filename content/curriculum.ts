@@ -75,7 +75,7 @@ PYTHON[5].lessons = ["py-files", "py-try", "py-raise", "py-parsing", "py-json"];
 PYTHON[5].summary =
   "Writing and reading text files, catching errors with try and except, else and finally, raising errors of your own and how they travel up the calls, reading records a line at a time while setting bad lines aside, and saving data as JSON and JSON lines.";
 PYTHON[6].status = "published";
-PYTHON[6].lessons = ["py-state", "py-boundaries", "py-inspect", "py-narrowing", "py-silent-bugs"];
+PYTHON[6].lessons = ["py-state", "py-boundaries", "py-inspect", "py-silent-bugs"];
 PYTHON[6].summary =
   "Stopping a program at a line and saying what it holds, loop invariants, off-by-one errors and edge cases, looking inside a running program with print and assert, narrowing a bug down by halving, and the bugs that raise no error.";
 PYTHON[7].status = "published";
@@ -83,9 +83,9 @@ PYTHON[7].lessons = ["py-pytest", "py-raises", "py-parametrize", "py-fixtures", 
 PYTHON[7].summary =
   "Tests as functions that pytest finds and runs, reading its report, testing errors with pytest.raises and floats with pytest.approx, one test for many cases with parametrize, fixtures with tmp_path and capsys, and writing tests first, then checking they catch bugs.";
 PYTHON[8].status = "published";
-PYTHON[8].lessons = ["py-shell", "py-pipes", "py-cli", "py-git", "py-branches"];
+PYTHON[8].lessons = ["py-shell", "py-pipes", "py-cli", "py-git", "py-branches", "py-remotes"];
 PYTHON[8].summary =
-  "Working at a terminal with paths, files and folders, standard output, standard error and the exit status, pipelines of filters, programs that read their command line with sys.argv and argparse, Git's commits and the hashes it names everything by, and branches and merging.";
+  "Working at a terminal with paths, files and folders, standard output, standard error and the exit status, pipelines of filters, programs that read their command line with sys.argv and argparse, Git's commits and the hashes it names everything by, branches and merging, and remotes: clone, fetch, pull and push, and pull requests.";
 
 const MATHS: Module[] = modules(
   "maths",

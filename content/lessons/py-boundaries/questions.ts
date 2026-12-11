@@ -434,7 +434,10 @@ def test_all_equal():
 `,
     },
     solution: `def second_distinct(xs):
-    values = sorted(set(xs))
+    values = []
+    for x in sorted(xs):
+        if x not in values:
+            values.append(x)
     if len(values) < 2:
         return None
     return values[-2]

@@ -16,7 +16,16 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["py.parse-lines", "py.dicts", "py.files-write", "py.nested"],
-  revisits: ["py.bad-lines", "py.tuples", "py.dict-loops", "py.none", "py.try-except", "py.files-read", "py.raise"],
+  revisits: [
+    "py.csv",
+    "py.bad-lines",
+    "py.tuples",
+    "py.dict-loops",
+    "py.none",
+    "py.try-except",
+    "py.files-read",
+    "py.raise",
+  ],
   links: [
     {
       type: "contrasts",

@@ -35,7 +35,7 @@ need, and Settings already holds their monthly cap.
 
 Run the unit tests with a `python3` of the version Pyodide ships (3.14), with the pytest it ships (9.0.2), as CI
 does: every question, generator and visual is checked against real Python, and error messages change between
-versions.
+versions. Git is checked the same way, and needs 2.48 or later, as CI has.
 The end-to-end tests claim Bedrock afresh in a local database and talk to a stand-in for the
 Anthropic API (`tests/support/mock-anthropic.mjs`); set `PW_CHANNEL=chrome` to use an installed
 Chrome.
@@ -106,7 +106,7 @@ Chrome.
   generators), data structures and algorithms (running time and big O, binary search, sorting, stacks, queues and
   heaps, breadth-first and depth-first search) and computer systems (bits and integers, bytes, text and byte order,
   C with its types, arrays and pointers, the stack and the heap, processes and Linux). That is 132 lessons with
-  about 4,260 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
+  about 4,310 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
   first sample, is a draft.
 
 ## Answers and checking

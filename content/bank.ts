@@ -147,8 +147,6 @@ import { questions as pyInspectQuestions } from "./lessons/py-inspect/questions"
 import { generators as pyInspectGenerators } from "./lessons/py-inspect/generators";
 import { questions as seqSigmaQuestions } from "./lessons/seq-sigma/questions";
 import { generators as seqSigmaGenerators } from "./lessons/seq-sigma/generators";
-import { questions as pyNarrowingQuestions } from "./lessons/py-narrowing/questions";
-import { generators as pyNarrowingGenerators } from "./lessons/py-narrowing/generators";
 import { questions as seqGeometricQuestions } from "./lessons/seq-geometric/questions";
 import { generators as seqGeometricGenerators } from "./lessons/seq-geometric/generators";
 import { questions as pySilentBugsQuestions } from "./lessons/py-silent-bugs/questions";
@@ -185,6 +183,8 @@ import { questions as pyGitQuestions } from "./lessons/py-git/questions";
 import { generators as pyGitGenerators } from "./lessons/py-git/generators";
 import { questions as pyBranchesQuestions } from "./lessons/py-branches/questions";
 import { generators as pyBranchesGenerators } from "./lessons/py-branches/generators";
+import { questions as pyRemotesQuestions } from "./lessons/py-remotes/questions";
+import { generators as pyRemotesGenerators } from "./lessons/py-remotes/generators";
 import { questions as logStatementsQuestions } from "./lessons/log-statements/questions";
 import { generators as logStatementsGenerators } from "./lessons/log-statements/generators";
 import { questions as logConditionalsQuestions } from "./lessons/log-conditionals/questions";
@@ -346,7 +346,6 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "seq-arithmetic": [...seqArithmeticQuestions, ...seqArithmeticGenerators],
   "py-inspect": [...pyInspectQuestions, ...pyInspectGenerators],
   "seq-sigma": [...seqSigmaQuestions, ...seqSigmaGenerators],
-  "py-narrowing": [...pyNarrowingQuestions, ...pyNarrowingGenerators],
   "seq-geometric": [...seqGeometricQuestions, ...seqGeometricGenerators],
   "py-silent-bugs": [...pySilentBugsQuestions, ...pySilentBugsGenerators],
   "seq-limits": [...seqLimitsQuestions, ...seqLimitsGenerators],
@@ -365,6 +364,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "py-cli": [...pyCliQuestions, ...pyCliGenerators],
   "py-git": [...pyGitQuestions, ...pyGitGenerators],
   "py-branches": [...pyBranchesQuestions, ...pyBranchesGenerators],
+  "py-remotes": [...pyRemotesQuestions, ...pyRemotesGenerators],
   "log-statements": [...logStatementsQuestions, ...logStatementsGenerators],
   "log-conditionals": [...logConditionalsQuestions, ...logConditionalsGenerators],
   "log-validity": [...logValidityQuestions, ...logValidityGenerators],

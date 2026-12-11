@@ -18306,6 +18306,796 @@
           "from": "0"
         }
       ]
+    },
+    "py.minimal-case": {
+      "slot": "mc-test",
+      "bug": [
+        {
+          "t": "mc-one-at-a-time",
+          "v": "1",
+          "s": null,
+          "line": 7,
+          "at": [30, 31],
+          "from": "1",
+          "to": "0",
+          "does": "[4, 1, 6, 2, 5]",
+          "others": [2, 4, 8]
+        },
+        {
+          "t": "mc-keep-half",
+          "v": "1",
+          "s": null,
+          "line": 5,
+          "at": [14, 15],
+          "from": ">",
+          "to": "<=",
+          "does": "[3, 9, 7, 1, 4, 8, 2, 5]",
+          "others": [2, 6, 8]
+        },
+        {
+          "t": "py.minimal-case.one-at-a-time",
+          "v": "1",
+          "s": 7,
+          "line": 2,
+          "at": [21, 23],
+          "from": "14",
+          "to": "24",
+          "does": "[6, 8, 4, 2, 3]",
+          "others": [7, 1, 8]
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 1,
+          "line": 5,
+          "at": [14, 15],
+          "from": ">",
+          "to": "==",
+          "does": "[59, 54, 28, 42, 50, 48, 41, 15, 55, 38, 58, 35, 27, 60, 45, 31]",
+          "others": [6, 4, 7]
+        },
+        {
+          "t": "py.minimal-case.one-at-a-time",
+          "v": "1",
+          "s": 6,
+          "line": 7,
+          "at": [28, 29],
+          "from": "+",
+          "to": "-",
+          "does": "[7, 7, 6, 6, 4, 4, 8, 8, 3]",
+          "others": [8, 10, 9]
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 3,
+          "line": 5,
+          "at": [16, 17],
+          "from": "1",
+          "to": "2",
+          "does": "[54, 42]",
+          "others": [2, 1, 8]
+        },
+        {
+          "t": "py.minimal-case.one-at-a-time",
+          "v": "1",
+          "s": 3,
+          "line": 5,
+          "at": [12, 13],
+          "from": "-",
+          "to": "%",
+          "does": "[6, 5, 2, 9]",
+          "others": [10, 6, 2]
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 5,
+          "line": 2,
+          "at": [11, 13],
+          "from": "19",
+          "to": "0",
+          "does": "[30]",
+          "others": [4, 1, 7]
+        },
+        {
+          "t": "py.minimal-case.one-at-a-time",
+          "v": "1",
+          "s": 1,
+          "line": 2,
+          "at": [21, 23],
+          "from": "14",
+          "to": "0",
+          "does": "[8]",
+          "others": [7, 5, 8]
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 2,
+          "line": 5,
+          "at": [16, 17],
+          "from": "1",
+          "to": "11",
+          "does": "[46, 35, 14, 52, 19, 13, 44, 23]",
+          "others": [2, 6, 1]
+        },
+        {
+          "t": "py.minimal-case.one-at-a-time",
+          "v": "1",
+          "s": 4,
+          "line": 6,
+          "at": [8, 10],
+          "from": ">=",
+          "to": "<",
+          "does": "[4, 5, 6, 8, 7]",
+          "others": [8, 10, 7]
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 7,
+          "line": 5,
+          "at": [14, 15],
+          "from": ">",
+          "to": "<=",
+          "does": "[43, 56, 37, 33, 29, 15, 16, 12]",
+          "others": [8, 2, 4]
+        },
+        {
+          "t": "py.minimal-case.one-at-a-time",
+          "v": "1",
+          "s": 2,
+          "line": 7,
+          "at": [28, 29],
+          "from": "+",
+          "to": "-",
+          "does": "[6, 6, 1, 1, 9, 9, 8, 8, 5]",
+          "others": [10, 5, 2]
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 4,
+          "line": 5,
+          "at": [16, 17],
+          "from": "1",
+          "to": "3",
+          "does": "[47, 46]",
+          "others": [8, 7, 2]
+        },
+        {
+          "t": "py.minimal-case.one-at-a-time",
+          "v": "1",
+          "s": 8,
+          "line": 2,
+          "at": [19, 20],
+          "from": ">",
+          "to": "==",
+          "does": "[4, 1, 8, 9, 7]",
+          "others": [6, 10, 8]
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 6,
+          "line": 2,
+          "at": [11, 13],
+          "from": "26",
+          "to": "27",
+          "does": "[27]",
+          "others": [6, 5, 4]
+        },
+        {
+          "t": "py.minimal-case.one-at-a-time",
+          "v": "1",
+          "s": 5,
+          "line": 7,
+          "at": [28, 29],
+          "from": "+",
+          "to": "*",
+          "does": "[8, 5, 6, 3, 1]",
+          "others": [8, 1, 5]
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 8,
+          "line": 5,
+          "at": [14, 15],
+          "from": ">",
+          "to": "<=",
+          "does": "[47, 24, 60, 45, 35, 37, 31, 55]",
+          "others": [6, 1, 2]
+        }
+      ],
+      "gap": [
+        {
+          "t": "mc-one-at-a-time",
+          "v": "1",
+          "s": null,
+          "line": 6,
+          "at": [8, 10],
+          "from": ">=",
+          "wrong": ["==", "<", "<="]
+        },
+        {
+          "t": "mc-keep-half",
+          "v": "1",
+          "s": null,
+          "line": 5,
+          "at": [14, 15],
+          "from": ">",
+          "wrong": ["==", "<", "<="]
+        },
+        {
+          "t": "py.minimal-case.one-at-a-time",
+          "v": "1",
+          "s": 7,
+          "line": 6,
+          "at": [8, 10],
+          "from": ">=",
+          "wrong": ["<=", "<", "=="]
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 1,
+          "line": 5,
+          "at": [14, 15],
+          "from": ">",
+          "wrong": ["<=", "<", "=="]
+        },
+        {
+          "t": "py.minimal-case.one-at-a-time",
+          "v": "1",
+          "s": 6,
+          "line": 2,
+          "at": [21, 23],
+          "from": "25",
+          "wrong": ["1", "23", "24"]
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 3,
+          "line": 5,
+          "at": [14, 15],
+          "from": ">",
+          "wrong": ["==", "<", "<="]
+        },
+        {
+          "t": "py.minimal-case.one-at-a-time",
+          "v": "1",
+          "s": 3,
+          "line": 5,
+          "at": [14, 15],
+          "from": "1",
+          "wrong": ["3", "11", "2"]
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 5,
+          "line": 5,
+          "at": [14, 15],
+          "from": ">",
+          "wrong": ["==", "<", "<="]
+        },
+        {
+          "t": "py.minimal-case.one-at-a-time",
+          "v": "1",
+          "s": 1,
+          "line": 6,
+          "at": [8, 10],
+          "from": ">=",
+          "wrong": ["<", "==", "<="]
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 2,
+          "line": 5,
+          "at": [16, 17],
+          "from": "1",
+          "wrong": ["11", "2", "3"]
+        },
+        {
+          "t": "py.minimal-case.one-at-a-time",
+          "v": "1",
+          "s": 4,
+          "line": 2,
+          "at": [19, 20],
+          "from": ">",
+          "wrong": ["<=", "!=", "<"]
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 7,
+          "line": 5,
+          "at": [14, 15],
+          "from": ">",
+          "wrong": ["<", "==", "<="]
+        },
+        {
+          "t": "py.minimal-case.one-at-a-time",
+          "v": "1",
+          "s": 2,
+          "line": 6,
+          "at": [8, 10],
+          "from": ">=",
+          "wrong": ["==", "<=", "<"]
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 4,
+          "line": 5,
+          "at": [14, 15],
+          "from": ">",
+          "wrong": ["<", "==", "<="]
+        },
+        {
+          "t": "py.minimal-case.one-at-a-time",
+          "v": "1",
+          "s": 8,
+          "line": 2,
+          "at": [21, 23],
+          "from": "18",
+          "wrong": ["28", "36", "16"]
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 6,
+          "line": 5,
+          "at": [14, 15],
+          "from": ">",
+          "wrong": ["<=", "<", "=="]
+        },
+        {
+          "t": "py.minimal-case.one-at-a-time",
+          "v": "1",
+          "s": 5,
+          "line": 2,
+          "at": [21, 23],
+          "from": "19",
+          "wrong": ["18", "17", "0"]
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 8,
+          "line": 5,
+          "at": [14, 15],
+          "from": ">",
+          "wrong": ["<", "==", "<="]
+        }
+      ],
+      "number": [
+        {
+          "t": "mc-one-at-a-time",
+          "v": "1",
+          "s": null,
+          "line": 2,
+          "at": [21, 23],
+          "from": "10"
+        },
+        {
+          "t": "mc-keep-half",
+          "v": "1",
+          "s": null,
+          "line": 5,
+          "at": [16, 17],
+          "from": "1"
+        },
+        {
+          "t": "py.minimal-case.one-at-a-time",
+          "v": "1",
+          "s": 7,
+          "line": 10,
+          "at": [9, 10],
+          "from": "1"
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 1,
+          "line": 5,
+          "at": [16, 17],
+          "from": "1"
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 3,
+          "line": 5,
+          "at": [16, 17],
+          "from": "1"
+        },
+        {
+          "t": "py.minimal-case.one-at-a-time",
+          "v": "1",
+          "s": 3,
+          "line": 10,
+          "at": [9, 10],
+          "from": "1"
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 5,
+          "line": 5,
+          "at": [16, 17],
+          "from": "1"
+        },
+        {
+          "t": "py.minimal-case.one-at-a-time",
+          "v": "1",
+          "s": 1,
+          "line": 10,
+          "at": [9, 10],
+          "from": "1"
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 2,
+          "line": 5,
+          "at": [16, 17],
+          "from": "1"
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 7,
+          "line": 5,
+          "at": [16, 17],
+          "from": "1"
+        },
+        {
+          "t": "py.minimal-case.one-at-a-time",
+          "v": "1",
+          "s": 2,
+          "line": 2,
+          "at": [21, 23],
+          "from": "23"
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 4,
+          "line": 5,
+          "at": [16, 17],
+          "from": "1"
+        },
+        {
+          "t": "py.minimal-case.one-at-a-time",
+          "v": "1",
+          "s": 8,
+          "line": 7,
+          "at": [30, 31],
+          "from": "1"
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 6,
+          "line": 5,
+          "at": [16, 17],
+          "from": "1"
+        },
+        {
+          "t": "py.minimal-case.keep-half",
+          "v": "1",
+          "s": 8,
+          "line": 5,
+          "at": [16, 17],
+          "from": "1"
+        }
+      ]
+    },
+    "py.bisect-debugging": {
+      "slot": "nb-code",
+      "bug": [
+        {
+          "t": "nb-json-log",
+          "v": "1",
+          "s": null,
+          "line": 12,
+          "at": [19, 20],
+          "from": "1",
+          "to": "2",
+          "does": "10",
+          "others": [8, 2, 11]
+        },
+        {
+          "t": "nb-lo",
+          "v": "1",
+          "s": null,
+          "line": 3,
+          "at": [9, 10],
+          "from": "<",
+          "to": ">",
+          "does": "0",
+          "others": [5, 9, 6]
+        },
+        {
+          "t": "nb-mid-hi",
+          "v": "1",
+          "s": null,
+          "line": 2,
+          "at": [10, 11],
+          "from": "+",
+          "to": "*",
+          "does": "20 270",
+          "others": [6, 4, 8]
+        },
+        {
+          "t": "py.bisect-debugging.first",
+          "v": "1",
+          "s": 2,
+          "line": 8,
+          "at": [19, 20],
+          "from": "1",
+          "to": "2",
+          "does": "22",
+          "others": [7, 3, 1]
+        },
+        {
+          "t": "py.bisect-debugging.first",
+          "v": "1",
+          "s": 5,
+          "line": 3,
+          "at": [9, 10],
+          "from": "<",
+          "to": "==",
+          "does": "0",
+          "others": [7, 5, 8]
+        },
+        {
+          "t": "py.bisect-debugging.first",
+          "v": "1",
+          "s": 8,
+          "line": 8,
+          "at": [19, 20],
+          "from": "1",
+          "to": "3",
+          "does": "10",
+          "others": [5, 6, 7]
+        },
+        {
+          "t": "py.bisect-debugging.first",
+          "v": "1",
+          "s": 4,
+          "line": 1,
+          "at": [12, 14],
+          "from": "33",
+          "to": "31",
+          "does": "31",
+          "others": [3, 6, 8]
+        },
+        {
+          "t": "py.bisect-debugging.first",
+          "v": "1",
+          "s": 3,
+          "line": 1,
+          "at": [15, 16],
+          "from": "4",
+          "to": "8",
+          "does": "8",
+          "others": [4, 5, 6]
+        },
+        {
+          "t": "py.bisect-debugging.first",
+          "v": "1",
+          "s": 6,
+          "line": 3,
+          "at": [9, 10],
+          "from": "<",
+          "to": "==",
+          "does": "0",
+          "others": [7, 5, 6]
+        },
+        {
+          "t": "py.bisect-debugging.first",
+          "v": "1",
+          "s": 1,
+          "line": 4,
+          "at": [14, 15],
+          "from": "+",
+          "to": "-",
+          "does": "0",
+          "others": [8, 9, 1]
+        },
+        {
+          "t": "py.bisect-debugging.first",
+          "v": "1",
+          "s": 7,
+          "line": 8,
+          "at": [19, 20],
+          "from": "1",
+          "to": "2",
+          "does": "3",
+          "others": [7, 9, 5]
+        }
+      ],
+      "gap": [
+        {
+          "t": "nb-json-log",
+          "v": "1",
+          "s": null,
+          "line": 4,
+          "at": [57, 58],
+          "from": "<",
+          "wrong": ["==", ">", "<="]
+        },
+        {
+          "t": "nb-lo",
+          "v": "1",
+          "s": null,
+          "line": 1,
+          "at": [9, 11],
+          "from": ">=",
+          "wrong": ["<=", ">", "<"]
+        },
+        {
+          "t": "nb-mid-hi",
+          "v": "1",
+          "s": null,
+          "line": 1,
+          "at": [13, 15],
+          "from": "27",
+          "wrong": ["37", "54", "0"]
+        },
+        {
+          "t": "py.bisect-debugging.first",
+          "v": "1",
+          "s": 2,
+          "line": 8,
+          "at": [19, 20],
+          "from": "1",
+          "wrong": ["3", "11", "2"]
+        },
+        {
+          "t": "py.bisect-debugging.first",
+          "v": "1",
+          "s": 5,
+          "line": 1,
+          "at": [9, 11],
+          "from": ">=",
+          "wrong": [">", "<", "=="]
+        },
+        {
+          "t": "py.bisect-debugging.first",
+          "v": "1",
+          "s": 8,
+          "line": 3,
+          "at": [9, 10],
+          "from": "<",
+          "wrong": [">=", ">", "=="]
+        },
+        {
+          "t": "py.bisect-debugging.first",
+          "v": "1",
+          "s": 4,
+          "line": 8,
+          "at": [19, 20],
+          "from": "1",
+          "wrong": ["11", "3", "0"]
+        },
+        {
+          "t": "py.bisect-debugging.first",
+          "v": "1",
+          "s": 3,
+          "line": 3,
+          "at": [9, 10],
+          "from": "<",
+          "wrong": [">", ">=", "=="]
+        },
+        {
+          "t": "py.bisect-debugging.first",
+          "v": "1",
+          "s": 6,
+          "line": 3,
+          "at": [9, 10],
+          "from": "<",
+          "wrong": ["==", ">=", ">"]
+        },
+        {
+          "t": "py.bisect-debugging.first",
+          "v": "1",
+          "s": 1,
+          "line": 8,
+          "at": [19, 20],
+          "from": "1",
+          "wrong": ["2", "3", "11"]
+        },
+        {
+          "t": "py.bisect-debugging.first",
+          "v": "1",
+          "s": 7,
+          "line": 3,
+          "at": [9, 10],
+          "from": "<",
+          "wrong": [">", ">=", "=="]
+        }
+      ],
+      "number": [
+        {
+          "t": "nb-json-log",
+          "v": "1",
+          "s": null,
+          "line": 8,
+          "at": [23, 24],
+          "from": "2"
+        },
+        {
+          "t": "nb-lo",
+          "v": "1",
+          "s": null,
+          "line": 4,
+          "at": [23, 24],
+          "from": "2"
+        },
+        {
+          "t": "nb-mid-hi",
+          "v": "1",
+          "s": null,
+          "line": 2,
+          "at": [19, 20],
+          "from": "2"
+        },
+        {
+          "t": "py.bisect-debugging.first",
+          "v": "1",
+          "s": 5,
+          "line": 4,
+          "at": [23, 24],
+          "from": "2"
+        },
+        {
+          "t": "py.bisect-debugging.first",
+          "v": "1",
+          "s": 8,
+          "line": 4,
+          "at": [23, 24],
+          "from": "2"
+        },
+        {
+          "t": "py.bisect-debugging.first",
+          "v": "1",
+          "s": 3,
+          "line": 8,
+          "at": [19, 20],
+          "from": "1"
+        },
+        {
+          "t": "py.bisect-debugging.first",
+          "v": "1",
+          "s": 6,
+          "line": 8,
+          "at": [19, 20],
+          "from": "1"
+        },
+        {
+          "t": "py.bisect-debugging.first",
+          "v": "1",
+          "s": 1,
+          "line": 8,
+          "at": [19, 20],
+          "from": "1"
+        },
+        {
+          "t": "py.bisect-debugging.first",
+          "v": "1",
+          "s": 7,
+          "line": 8,
+          "at": [19, 20],
+          "from": "1"
+        }
+      ]
     }
   },
   "py-json": {
@@ -21872,798 +22662,6 @@
       "number": []
     }
   },
-  "py-narrowing": {
-    "py.minimal-case": {
-      "slot": "mc-test",
-      "bug": [
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 6,
-          "line": 5,
-          "at": [14, 15],
-          "from": ">",
-          "to": "<=",
-          "does": "[56, 26, 10, 21, 15, 34, 49, 28, 16, 55, 8, 30, 27, 51, 13, 19]",
-          "others": [8, 4, 7]
-        },
-        {
-          "t": "mc-keep-half",
-          "v": "1",
-          "s": null,
-          "line": 2,
-          "at": [11, 12],
-          "from": "7",
-          "to": "5",
-          "does": "[5]",
-          "others": [7, 5, 1]
-        },
-        {
-          "t": "mc-one-at-a-time",
-          "v": "1",
-          "s": null,
-          "line": 10,
-          "at": [9, 10],
-          "from": "1",
-          "to": "3",
-          "does": "[4, 6, 2]",
-          "others": [2, 4, 9]
-        },
-        {
-          "t": "py.minimal-case.one-at-a-time",
-          "v": "1",
-          "s": 6,
-          "line": 2,
-          "at": [19, 20],
-          "from": ">",
-          "to": "<=",
-          "does": "[]",
-          "others": [9, 4, 11]
-        },
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 5,
-          "line": 5,
-          "at": [16, 17],
-          "from": "1",
-          "to": "11",
-          "does": "[43, 29, 18, 54, 15, 19, 2, 7]",
-          "others": [2, 8, 6]
-        },
-        {
-          "t": "py.minimal-case.one-at-a-time",
-          "v": "1",
-          "s": 8,
-          "line": 5,
-          "at": [14, 15],
-          "from": "1",
-          "to": "2",
-          "does": "[4, 8, 7]",
-          "others": [10, 8, 11]
-        },
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 7,
-          "line": 5,
-          "at": [14, 15],
-          "from": ">",
-          "to": "<",
-          "does": "[43, 56, 37, 33, 29, 15, 16, 12]",
-          "others": [8, 4, 7]
-        },
-        {
-          "t": "py.minimal-case.one-at-a-time",
-          "v": "1",
-          "s": 7,
-          "line": 2,
-          "at": [21, 23],
-          "from": "14",
-          "to": "28",
-          "does": "[6, 8, 4, 2, 3]",
-          "others": [4, 8, 10]
-        },
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 1,
-          "line": 5,
-          "at": [16, 17],
-          "from": "1",
-          "to": "2",
-          "does": "[27, 60]",
-          "others": [7, 1, 8]
-        },
-        {
-          "t": "py.minimal-case.one-at-a-time",
-          "v": "1",
-          "s": 3,
-          "line": 5,
-          "at": [12, 13],
-          "from": "-",
-          "to": "%",
-          "does": "[6, 5, 2, 9]",
-          "others": [1, 7, 10]
-        },
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 4,
-          "line": 2,
-          "at": [11, 13],
-          "from": "47",
-          "to": "45",
-          "does": "[38]",
-          "others": [7, 5, 1]
-        },
-        {
-          "t": "py.minimal-case.one-at-a-time",
-          "v": "1",
-          "s": 4,
-          "line": 7,
-          "at": [28, 29],
-          "from": "+",
-          "to": "%",
-          "does": "[4, 4, 5, 4, 5, 6, 4, 5, 6, 8, 4, 5, 6, 8, 7]",
-          "others": [1, 11, 2]
-        },
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 2,
-          "line": 2,
-          "at": [11, 13],
-          "from": "46",
-          "to": "48",
-          "does": "[23]",
-          "others": [6, 8, 7]
-        },
-        {
-          "t": "py.minimal-case.one-at-a-time",
-          "v": "1",
-          "s": 1,
-          "line": 7,
-          "at": [28, 29],
-          "from": "+",
-          "to": "-",
-          "does": "[8, 8, 3, 3, 7, 7, 2, 2, 5]",
-          "others": [8, 5, 11]
-        },
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 8,
-          "line": 2,
-          "at": [11, 13],
-          "from": "31",
-          "to": "32",
-          "does": "[55]",
-          "others": [6, 5, 8]
-        },
-        {
-          "t": "py.minimal-case.one-at-a-time",
-          "v": "1",
-          "s": 2,
-          "line": 6,
-          "at": [11, 12],
-          "from": "0",
-          "to": "10",
-          "does": "[6, 1, 9, 8, 5]",
-          "others": [7, 8, 5]
-        },
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 3,
-          "line": 5,
-          "at": [16, 17],
-          "from": "1",
-          "to": "11",
-          "does": "[6, 11, 54, 42, 32, 24, 25, 49]",
-          "others": [7, 1, 4]
-        },
-        {
-          "t": "py.minimal-case.one-at-a-time",
-          "v": "1",
-          "s": 5,
-          "line": 5,
-          "at": [14, 15],
-          "from": "1",
-          "to": "2",
-          "does": "[8, 5, 6, 1]",
-          "others": [1, 10, 6]
-        }
-      ],
-      "gap": [
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 6,
-          "line": 5,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["3", "2", "11"]
-        },
-        {
-          "t": "mc-keep-half",
-          "v": "1",
-          "s": null,
-          "line": 5,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["11", "3", "2"]
-        },
-        {
-          "t": "mc-one-at-a-time",
-          "v": "1",
-          "s": null,
-          "line": 7,
-          "at": [28, 29],
-          "from": "+",
-          "wrong": ["*", "-", "//"]
-        },
-        {
-          "t": "py.minimal-case.one-at-a-time",
-          "v": "1",
-          "s": 6,
-          "line": 2,
-          "at": [19, 20],
-          "from": ">",
-          "wrong": ["==", "<", "<="]
-        },
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 5,
-          "line": 5,
-          "at": [14, 15],
-          "from": ">",
-          "wrong": ["<=", "<", "=="]
-        },
-        {
-          "t": "py.minimal-case.one-at-a-time",
-          "v": "1",
-          "s": 8,
-          "line": 7,
-          "at": [28, 29],
-          "from": "+",
-          "wrong": ["//", "%", "*"]
-        },
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 7,
-          "line": 5,
-          "at": [14, 15],
-          "from": ">",
-          "wrong": ["<=", "==", "<"]
-        },
-        {
-          "t": "py.minimal-case.one-at-a-time",
-          "v": "1",
-          "s": 7,
-          "line": 7,
-          "at": [28, 29],
-          "from": "+",
-          "wrong": ["//", "*", "%"]
-        },
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 1,
-          "line": 5,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["2", "11", "3"]
-        },
-        {
-          "t": "py.minimal-case.one-at-a-time",
-          "v": "1",
-          "s": 3,
-          "line": 5,
-          "at": [14, 15],
-          "from": "1",
-          "wrong": ["3", "11", "2"]
-        },
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 4,
-          "line": 5,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["2", "11", "3"]
-        },
-        {
-          "t": "py.minimal-case.one-at-a-time",
-          "v": "1",
-          "s": 4,
-          "line": 5,
-          "at": [14, 15],
-          "from": "1",
-          "wrong": ["3", "11", "2"]
-        },
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 2,
-          "line": 5,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["2", "3", "11"]
-        },
-        {
-          "t": "py.minimal-case.one-at-a-time",
-          "v": "1",
-          "s": 1,
-          "line": 10,
-          "at": [9, 10],
-          "from": "1",
-          "wrong": ["3", "2", "11"]
-        },
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 8,
-          "line": 5,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["2", "3", "11"]
-        },
-        {
-          "t": "py.minimal-case.one-at-a-time",
-          "v": "1",
-          "s": 2,
-          "line": 7,
-          "at": [28, 29],
-          "from": "+",
-          "wrong": ["%", "-", "*"]
-        },
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 3,
-          "line": 5,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["11", "3", "2"]
-        },
-        {
-          "t": "py.minimal-case.one-at-a-time",
-          "v": "1",
-          "s": 5,
-          "line": 5,
-          "at": [14, 15],
-          "from": "1",
-          "wrong": ["2", "11", "3"]
-        }
-      ],
-      "number": [
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 6,
-          "line": 5,
-          "at": [16, 17],
-          "from": "1"
-        },
-        {
-          "t": "mc-keep-half",
-          "v": "1",
-          "s": null,
-          "line": 5,
-          "at": [16, 17],
-          "from": "1"
-        },
-        {
-          "t": "mc-one-at-a-time",
-          "v": "1",
-          "s": null,
-          "line": 2,
-          "at": [21, 23],
-          "from": "10"
-        },
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 5,
-          "line": 5,
-          "at": [16, 17],
-          "from": "1"
-        },
-        {
-          "t": "py.minimal-case.one-at-a-time",
-          "v": "1",
-          "s": 8,
-          "line": 7,
-          "at": [30, 31],
-          "from": "1"
-        },
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 7,
-          "line": 5,
-          "at": [16, 17],
-          "from": "1"
-        },
-        {
-          "t": "py.minimal-case.one-at-a-time",
-          "v": "1",
-          "s": 7,
-          "line": 10,
-          "at": [9, 10],
-          "from": "1"
-        },
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 1,
-          "line": 5,
-          "at": [16, 17],
-          "from": "1"
-        },
-        {
-          "t": "py.minimal-case.one-at-a-time",
-          "v": "1",
-          "s": 3,
-          "line": 10,
-          "at": [9, 10],
-          "from": "1"
-        },
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 4,
-          "line": 5,
-          "at": [16, 17],
-          "from": "1"
-        },
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 2,
-          "line": 5,
-          "at": [16, 17],
-          "from": "1"
-        },
-        {
-          "t": "py.minimal-case.one-at-a-time",
-          "v": "1",
-          "s": 1,
-          "line": 7,
-          "at": [30, 31],
-          "from": "1"
-        },
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 8,
-          "line": 5,
-          "at": [16, 17],
-          "from": "1"
-        },
-        {
-          "t": "py.minimal-case.one-at-a-time",
-          "v": "1",
-          "s": 2,
-          "line": 2,
-          "at": [21, 23],
-          "from": "23"
-        },
-        {
-          "t": "py.minimal-case.keep-half",
-          "v": "1",
-          "s": 3,
-          "line": 5,
-          "at": [16, 17],
-          "from": "1"
-        }
-      ]
-    },
-    "py.bisect-debugging": {
-      "slot": "nb-code",
-      "bug": [
-        {
-          "t": "nb-mid-hi",
-          "v": "1",
-          "s": null,
-          "line": 3,
-          "at": [6, 10],
-          "from": "True",
-          "to": "False",
-          "does": "24 27",
-          "others": [4, 7, 5]
-        },
-        {
-          "t": "py.bisect-debugging.first",
-          "v": "1",
-          "s": 2,
-          "line": 1,
-          "at": [9, 11],
-          "from": ">=",
-          "to": "<",
-          "does": "63",
-          "others": [2, 9, 4]
-        },
-        {
-          "t": "nb-json-log",
-          "v": "1",
-          "s": null,
-          "line": 4,
-          "at": [59, 60],
-          "from": "9",
-          "to": "18",
-          "does": "12",
-          "others": [7, 8, 13]
-        },
-        {
-          "t": "nb-lo",
-          "v": "1",
-          "s": null,
-          "line": 1,
-          "at": [9, 11],
-          "from": ">=",
-          "to": "==",
-          "does": "63",
-          "others": [9, 3, 8]
-        },
-        {
-          "t": "py.bisect-debugging.first",
-          "v": "1",
-          "s": 6,
-          "line": 1,
-          "at": [12, 14],
-          "from": ">=",
-          "to": "<",
-          "does": "49",
-          "others": [6, 8, 2]
-        },
-        {
-          "t": "py.bisect-debugging.first",
-          "v": "1",
-          "s": 4,
-          "line": 1,
-          "at": [9, 11],
-          "from": ">=",
-          "to": "<",
-          "does": "99",
-          "others": [6, 5, 2]
-        },
-        {
-          "t": "py.bisect-debugging.first",
-          "v": "1",
-          "s": 3,
-          "line": 3,
-          "at": [9, 10],
-          "from": "<",
-          "to": ">=",
-          "does": "0",
-          "others": [7, 1, 6]
-        },
-        {
-          "t": "py.bisect-debugging.first",
-          "v": "1",
-          "s": 5,
-          "line": 3,
-          "at": [9, 10],
-          "from": "<",
-          "to": "==",
-          "does": "0",
-          "others": [8, 7, 4]
-        },
-        {
-          "t": "py.bisect-debugging.first",
-          "v": "1",
-          "s": 1,
-          "line": 3,
-          "at": [9, 10],
-          "from": "<",
-          "to": "==",
-          "does": "0",
-          "others": [9, 4, 6]
-        },
-        {
-          "t": "py.bisect-debugging.first",
-          "v": "1",
-          "s": 8,
-          "line": 3,
-          "at": [9, 10],
-          "from": "<",
-          "to": ">",
-          "does": "0",
-          "others": [1, 6, 8]
-        },
-        {
-          "t": "py.bisect-debugging.first",
-          "v": "1",
-          "s": 7,
-          "line": 1,
-          "at": [15, 16],
-          "from": "2",
-          "to": "12",
-          "does": "12",
-          "others": [4, 5, 2]
-        }
-      ],
-      "gap": [
-        {
-          "t": "nb-mid-hi",
-          "v": "1",
-          "s": null,
-          "line": 2,
-          "at": [16, 18],
-          "from": "//",
-          "wrong": ["%", "+", "-"]
-        },
-        {
-          "t": "py.bisect-debugging.first",
-          "v": "1",
-          "s": 2,
-          "line": 1,
-          "at": [9, 11],
-          "from": ">=",
-          "wrong": ["==", "!=", "<"]
-        },
-        {
-          "t": "nb-json-log",
-          "v": "1",
-          "s": null,
-          "line": 7,
-          "at": [9, 10],
-          "from": "<",
-          "wrong": [">=", ">", "=="]
-        },
-        {
-          "t": "nb-lo",
-          "v": "1",
-          "s": null,
-          "line": 8,
-          "at": [19, 20],
-          "from": "1",
-          "wrong": ["3", "11", "2"]
-        },
-        {
-          "t": "py.bisect-debugging.first",
-          "v": "1",
-          "s": 6,
-          "line": 8,
-          "at": [19, 20],
-          "from": "1",
-          "wrong": ["11", "2", "3"]
-        },
-        {
-          "t": "py.bisect-debugging.first",
-          "v": "1",
-          "s": 4,
-          "line": 8,
-          "at": [19, 20],
-          "from": "1",
-          "wrong": ["11", "3", "0"]
-        },
-        {
-          "t": "py.bisect-debugging.first",
-          "v": "1",
-          "s": 3,
-          "line": 1,
-          "at": [12, 14],
-          "from": ">=",
-          "wrong": [">", "!=", "=="]
-        },
-        {
-          "t": "py.bisect-debugging.first",
-          "v": "1",
-          "s": 5,
-          "line": 1,
-          "at": [9, 11],
-          "from": ">=",
-          "wrong": ["<=", "!=", ">"]
-        },
-        {
-          "t": "py.bisect-debugging.first",
-          "v": "1",
-          "s": 1,
-          "line": 8,
-          "at": [19, 20],
-          "from": "1",
-          "wrong": ["11", "2", "3"]
-        },
-        {
-          "t": "py.bisect-debugging.first",
-          "v": "1",
-          "s": 8,
-          "line": 8,
-          "at": [19, 20],
-          "from": "1",
-          "wrong": ["11", "3", "0"]
-        },
-        {
-          "t": "py.bisect-debugging.first",
-          "v": "1",
-          "s": 7,
-          "line": 1,
-          "at": [12, 14],
-          "from": ">=",
-          "wrong": [">", "==", "<="]
-        }
-      ],
-      "number": [
-        {
-          "t": "nb-mid-hi",
-          "v": "1",
-          "s": null,
-          "line": 2,
-          "at": [19, 20],
-          "from": "2"
-        },
-        {
-          "t": "nb-json-log",
-          "v": "1",
-          "s": null,
-          "line": 8,
-          "at": [23, 24],
-          "from": "2"
-        },
-        {
-          "t": "nb-lo",
-          "v": "1",
-          "s": null,
-          "line": 4,
-          "at": [23, 24],
-          "from": "2"
-        },
-        {
-          "t": "py.bisect-debugging.first",
-          "v": "1",
-          "s": 6,
-          "line": 8,
-          "at": [19, 20],
-          "from": "1"
-        },
-        {
-          "t": "py.bisect-debugging.first",
-          "v": "1",
-          "s": 3,
-          "line": 8,
-          "at": [19, 20],
-          "from": "1"
-        },
-        {
-          "t": "py.bisect-debugging.first",
-          "v": "1",
-          "s": 5,
-          "line": 4,
-          "at": [23, 24],
-          "from": "2"
-        },
-        {
-          "t": "py.bisect-debugging.first",
-          "v": "1",
-          "s": 1,
-          "line": 8,
-          "at": [19, 20],
-          "from": "1"
-        },
-        {
-          "t": "py.bisect-debugging.first",
-          "v": "1",
-          "s": 8,
-          "line": 4,
-          "at": [23, 24],
-          "from": "2"
-        },
-        {
-          "t": "py.bisect-debugging.first",
-          "v": "1",
-          "s": 7,
-          "line": 8,
-          "at": [19, 20],
-          "from": "1"
-        }
-      ]
-    }
-  },
   "py-nested-loops": {
     "py.nested-loops": {
       "slot": "nl-break",
@@ -23349,6 +23347,233 @@
     }
   },
   "py-parsing": {
+    "py.parse-lines": {
+      "slot": "pa-records",
+      "bug": [
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 8,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "to": "2",
+          "does": "[('Arjun', 61), ('Asha', 29)]",
+          "others": [6, 4, 2],
+          "shown": 1
+        },
+        {
+          "t": "pa-dict",
+          "v": "1",
+          "s": null,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "to": "11",
+          "does": "{}",
+          "others": [2, 1, 6],
+          "shown": 1
+        },
+        {
+          "t": "pa-records",
+          "v": "1",
+          "s": null,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "to": "2",
+          "does": "[('jam', 45)]",
+          "others": [4, 6, 2],
+          "shown": 1
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 5,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "to": "11",
+          "does": "[]",
+          "others": [5, 6, 2],
+          "shown": 1
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 3,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "to": "3",
+          "does": "[]",
+          "others": [1, 2, 6],
+          "shown": 1
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 4,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "to": "2",
+          "does": "[('Rohan', 75)]",
+          "others": [2, 5, 1],
+          "shown": 1
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 2,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "to": "2",
+          "does": "[('Diya', 48)]",
+          "others": [5, 2, 6],
+          "shown": 1
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 1,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "to": "3",
+          "does": "[]",
+          "others": [4, 1, 2],
+          "shown": 1
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 6,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "to": "2",
+          "does": "[('Zoya', 12)]",
+          "others": [2, 6, 4],
+          "shown": 1
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 7,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "to": "11",
+          "does": "[]",
+          "others": [2, 4, 6],
+          "shown": 1
+        }
+      ],
+      "gap": [
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 8,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "wrong": ["3", "11", "2"]
+        },
+        {
+          "t": "pa-dict",
+          "v": "1",
+          "s": null,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "wrong": ["11", "3", "2"]
+        },
+        {
+          "t": "pa-convert",
+          "v": "1",
+          "s": null,
+          "line": 3,
+          "at": [22, 23],
+          "from": "+",
+          "wrong": ["*", "-", "%"]
+        },
+        {
+          "t": "pa-records",
+          "v": "1",
+          "s": null,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "wrong": ["11", "2", "3"]
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 5,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "wrong": ["11", "3", "2"]
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 3,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "wrong": ["2", "3", "11"]
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 4,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "wrong": ["3", "11", "2"]
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 2,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "wrong": ["11", "3", "2"]
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 1,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "wrong": ["2", "3", "11"]
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 6,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "wrong": ["3", "11", "2"]
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 7,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "wrong": ["11", "2", "3"]
+        }
+      ],
+      "number": []
+    },
     "py.bad-lines": {
       "slot": "pa-report",
       "bug": [
@@ -23871,233 +24096,6 @@
           "from": "0"
         }
       ]
-    },
-    "py.parse-lines": {
-      "slot": "pa-records",
-      "bug": [
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 8,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "to": "2",
-          "does": "[('Arjun', 61), ('Asha', 29)]",
-          "others": [6, 4, 2],
-          "shown": 1
-        },
-        {
-          "t": "pa-dict",
-          "v": "1",
-          "s": null,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "to": "11",
-          "does": "{}",
-          "others": [2, 1, 6],
-          "shown": 1
-        },
-        {
-          "t": "pa-records",
-          "v": "1",
-          "s": null,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "to": "2",
-          "does": "[('jam', 45)]",
-          "others": [4, 6, 2],
-          "shown": 1
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 5,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "to": "11",
-          "does": "[]",
-          "others": [5, 6, 2],
-          "shown": 1
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 3,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "to": "3",
-          "does": "[]",
-          "others": [1, 2, 6],
-          "shown": 1
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 4,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "to": "2",
-          "does": "[('Rohan', 75)]",
-          "others": [2, 5, 1],
-          "shown": 1
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 2,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "to": "2",
-          "does": "[('Diya', 48)]",
-          "others": [5, 2, 6],
-          "shown": 1
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 1,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "to": "3",
-          "does": "[]",
-          "others": [4, 1, 2],
-          "shown": 1
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 6,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "to": "2",
-          "does": "[('Zoya', 12)]",
-          "others": [2, 6, 4],
-          "shown": 1
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 7,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "to": "11",
-          "does": "[]",
-          "others": [2, 4, 6],
-          "shown": 1
-        }
-      ],
-      "gap": [
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 8,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["3", "11", "2"]
-        },
-        {
-          "t": "pa-dict",
-          "v": "1",
-          "s": null,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["11", "3", "2"]
-        },
-        {
-          "t": "pa-convert",
-          "v": "1",
-          "s": null,
-          "line": 3,
-          "at": [22, 23],
-          "from": "+",
-          "wrong": ["*", "-", "%"]
-        },
-        {
-          "t": "pa-records",
-          "v": "1",
-          "s": null,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["11", "2", "3"]
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 5,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["11", "3", "2"]
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 3,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["2", "3", "11"]
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 4,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["3", "11", "2"]
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 2,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["11", "3", "2"]
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 1,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["2", "3", "11"]
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 6,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["3", "11", "2"]
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 7,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["11", "2", "3"]
-        }
-      ],
-      "number": []
     }
   },
   "py-programs": {
