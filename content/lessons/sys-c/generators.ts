@@ -1,6 +1,6 @@
 import "server-only";
 import { mistakes } from "@/content/algebra";
-import { cProgram, number, program, quick, retry, short, slow } from "@/content/make";
+import { cProgram, number, program, quick, retry, short, slow, word } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
 
 /** A C program's main, with stdio included, around the lines given. */
@@ -10,6 +10,16 @@ const main = (body: string[]) =>
 /** C's integer division and remainder: the quotient truncated towards zero. */
 const cDiv = (a: number, b: number) => Math.trunc(a / b);
 const cMod = (a: number, b: number) => a - cDiv(a, b) * b;
+
+const minus = (x: number) => String(x).replace("-", "−");
+
+/** C's signed integer types on 64-bit Linux, smallest first, with their bits. */
+const C_TYPES = [
+  ["char", 8],
+  ["short", 16],
+  ["int", 32],
+  ["long", 64],
+] as const;
 
 const TYPES = [
   { type: "char", size: 1 },
@@ -35,7 +45,7 @@ const WORDS = [
 ];
 
 const templates: Generator[] = [
-  // C programs, types, arrays and strings.
+  // C programs and their types.
   quick({
     id: "sys.c-basics.divide",
     concept: "sys.c-basics",
@@ -74,8 +84,153 @@ const templates: Generator[] = [
     },
   }),
   quick({
-    id: "sys.c-basics.sizeof",
+    id: "sys.c-basics.format",
     concept: "sys.c-basics",
+    slot: "c-types",
+    seconds: 50,
+    make(rng) {
+      return retry(() => {
+        const kind = rng.pick(["hex", "char"] as const);
+        if (kind === "hex") {
+          const n = rng.int(26, 255);
+          const hex = n.toString(16);
+          if (!/[a-f]/.test(hex)) return null;
+          const answer = `${n} ${hex}`;
+          const wrong = mistakes(answer, [`${n} ${hex.toUpperCase()}`, `${n} 0x${hex}`, `${hex} ${n}`]);
+          if (wrong.length < 3) return null;
+          return {
+            ...cProgram(main([`int n = ${n};`, 'printf("%d %x\\n", n, n);']), answer, {
+              explanation: `printf replaces each code in its format with the next value: %d writes n in decimal, ${n}, and %x in hex with small letters and no 0x, ${hex}.`,
+              hints: ["%d is decimal and %x is hex.", "%x writes the digits alone, with small letters."],
+            }),
+            wrong,
+          };
+        }
+        const n = rng.pick([rng.int(65, 89), rng.int(97, 121)]);
+        const c = String.fromCharCode(n);
+        const other = n < 97 ? c.toLowerCase() : c.toUpperCase();
+        const answer = `${n} ${c}`;
+        const wrong = mistakes(answer, [
+          `${n} ${String.fromCharCode(n + 1)}`,
+          `${n} ${other}`,
+          `${c} ${n}`,
+          `${n} ${n}`,
+        ]);
+        if (wrong.length < 3) return null;
+        return {
+          ...cProgram(main([`int n = ${n};`, 'printf("%d %c\\n", n, n);']), answer, {
+            explanation: `%d writes the number, ${n}, and %c writes the character whose code it is: ${n} is ${c}${
+              n < 97 ? ", a capital, since the capitals run from 65" : ", since the small letters run from 97"
+            }.`,
+            hints: ["%c writes a number as the character with that code.", "'A' is 65 and 'a' is 97."],
+          }),
+          wrong,
+        };
+      });
+    },
+  }),
+  quick({
+    id: "sys.c-basics.smallest",
+    concept: "sys.c-basics",
+    slot: "c-types",
+    seconds: 45,
+    make(rng) {
+      const target = rng.int(1, 3);
+      const [name, bits] = C_TYPES[target];
+      const low = C_TYPES[target - 1][1];
+      const top = Math.min(2 ** (bits - 1) - 1, 10 ** 12);
+      const n = rng.pick([1, -1]) * rng.int(2 ** (low - 1) + 1, top);
+      const item = word(
+        `On 64-bit Linux, which is the smallest of C's signed types char, short, int and long that can hold ${minus(n)}?`,
+        name,
+        {
+          check: `[t for t, b in [("char", 8), ("short", 16), ("int", 32), ("long", 64)] if -(2 ** (b - 1)) <= ${n} < 2 ** (b - 1)][0]`,
+          explanation: `A signed type of b bits holds −2 to the b − 1 up to 2 to the b − 1, minus 1. ${minus(n)} is outside the ${low}-bit range of ${C_TYPES[target - 1][0]}, from ${minus(-(2 ** (low - 1)))} to ${2 ** (low - 1) - 1}, but inside the ${bits}-bit range of ${name}.`,
+          hints: [
+            "char, short, int and long are 1, 2, 4 and 8 bytes on 64-bit Linux.",
+            "A signed 16-bit type holds −32768 to 32767.",
+          ],
+        },
+      );
+      return { ...item, wrong: C_TYPES.map(([t]) => t).filter((t) => t !== name) };
+    },
+  }),
+  short({
+    id: "sys.c-basics.mixed",
+    concept: "sys.c-basics",
+    slot: "c-types",
+    seconds: 90,
+    make(rng) {
+      return retry(() => {
+        const b = rng.pick([2, 4, 5]);
+        const a = rng.pick([1, -1]) * rng.int(b + 1, 60);
+        if (a % b === 0) return null;
+        const x = cDiv(a, b).toFixed(2);
+        const y = (a / b).toFixed(2);
+        return cProgram(
+          main([
+            `int a = ${a}, b = ${b};`,
+            "double x = a / b * 1.0;",
+            "double y = 1.0 * a / b;",
+            'printf("%.2f %.2f\\n", x, y);',
+          ]),
+          `${x} ${y}`,
+          {
+            explanation: `C works from left to right. In x, a / b comes first, between two ints, so the fraction is dropped towards zero: ${cDiv(a, b)}. Only then does * 1.0 make it a double, ${x}. In y, 1.0 * a is a double first, so the division is exact: ${y}.`,
+            hints: [
+              "* and / work from left to right.",
+              "A division between two ints drops its fraction, whatever comes after.",
+            ],
+          },
+        );
+      });
+    },
+  }),
+  slow({
+    id: "sys.c-basics.write",
+    concept: "sys.c-basics",
+    slot: "c-types",
+    make(rng) {
+      const kind = rng.pick(["average", "format"] as const);
+      if (kind === "format") {
+        const a = rng.int(1, 99);
+        const b = rng.int(2, 40);
+        return program(
+          `C's \`printf\` replaces each \`%d\` in its format with the next of its values, and writes \`%%\` as one \`%\`. Define \`c_format(fmt, values)\` that does the same for a format and a list of ints, returning the text, without Python's own \`%\` formatting. Then print \`c_format("%d%% of %d", [${a}, ${b}])\`.`,
+          {
+            fileName: "c_format.py",
+            starterCode: "def c_format(fmt, values):\n    return fmt\n",
+            tests: `def test_plain():\n    expect_equal(c_format("no codes", []), "no codes")\n    expect_equal(c_format("%d", [7]), "7")\n\n\ndef test_several():\n    expect_equal(c_format("%d + %d = %d", [2, 3, 5]), "2 + 3 = 5")\n    expect_equal(c_format("%d,%d", [-1, 10]), "-1,10")\n\n\ndef test_percent():\n    expect_equal(c_format("100%%", []), "100%")\n    expect_equal(c_format("%d%%", [50]), "50%")\n    expect_equal(c_format("%%d", []), "%d")\n\n\ndef test_program():\n    expect_equal(output(), ${JSON.stringify(`${a}% of ${b}\n`)})\n`,
+          },
+          `def c_format(fmt, values):\n    out = ""\n    i = 0\n    k = 0\n    while i < len(fmt):\n        if fmt[i] == "%" and fmt[i + 1] == "d":\n            out += str(values[k])\n            k += 1\n            i += 2\n        elif fmt[i] == "%" and fmt[i + 1] == "%":\n            out += "%"\n            i += 2\n        else:\n            out += fmt[i]\n            i += 1\n    return out\n\n\nprint(c_format("%d%% of %d", [${a}, ${b}]))\n`,
+          [
+            "Walk along the format with an index, and look at the character after each %.",
+            "Keep a second index for the next value to use.",
+          ],
+        );
+      }
+      const xs = Array.from({ length: 4 }, () => rng.pick([1, -1]) * rng.int(1, 30));
+      const total = xs.reduce((s, x) => s + x, 0);
+      return program(
+        `A C function averages ints as \`total / n\`, both ints, so the answer is an int with its fraction dropped towards zero. Define \`c_average(xs)\` that gives the same answer for a list of ints, which is never empty. Then print \`c_average([${xs.join(", ")}])\`.`,
+        {
+          fileName: "average.py",
+          starterCode: "def c_average(xs):\n    return sum(xs) // len(xs)\n",
+          tests: `def test_exact():\n    expect_equal(c_average([2, 4, 6]), 4)\n\n\ndef test_positive():\n    expect_equal(c_average([1, 2]), 1)\n    expect_equal(c_average([5, 5, 6]), 5)\n\n\ndef test_negative():\n    expect_equal(c_average([-1, -2]), -1)\n    expect_equal(c_average([-7, 0]), -3)\n    expect_equal(c_average([3, -10]), -3)\n\n\ndef test_program():\n    expect_equal(output(), ${JSON.stringify(`${cDiv(total, xs.length)}\n`)})\n`,
+        },
+        `def c_average(xs):\n    total = sum(xs)\n    n = len(xs)\n    q = abs(total) // n\n    return -q if total < 0 else q\n\n\nprint(c_average([${xs.join(", ")}]))\n`,
+        [
+          "Python's // rounds down, which differs from C's / when the total is negative.",
+          "Divide the size of the total, then put the sign back.",
+        ],
+      );
+    },
+  }),
+
+  // Arrays and strings.
+  quick({
+    id: "sys.c-arrays.sizeof",
+    concept: "sys.c-arrays",
     slot: "c-arrays",
     seconds: 40,
     make(rng) {
@@ -93,36 +248,9 @@ const templates: Generator[] = [
       };
     },
   }),
-  quick({
-    id: "sys.c-basics.char",
-    concept: "sys.c-basics",
-    slot: "c-arrays",
-    seconds: 50,
-    make(rng) {
-      const start = rng.int(0, 19);
-      const k = rng.int(1, 6);
-      const from = String.fromCharCode(97 + start);
-      const to = String.fromCharCode(97 + start + k);
-      const code = 97 + start + k;
-      const answer = `${to} ${code}`;
-      const wrong = mistakes(answer, [
-        `${String.fromCharCode(code - 1)} ${code - 1}`,
-        `${to.toUpperCase()} ${code - 32}`,
-        `${from} ${97 + start}`,
-        `${String.fromCharCode(code + 1)} ${code + 1}`,
-      ]);
-      return {
-        ...cProgram(main([`char c = '${from}' + ${k};`, 'printf("%c %d\\n", c, c);']), answer, {
-          explanation: `A char is a small integer: '${from}' is ${97 + start}, so c is ${code}, the code of ${to}. %c prints it as the character and %d as the number.`,
-          hints: ["'a' is 97, and the letters follow in order.", "%c prints a number as its character."],
-        }),
-        wrong,
-      };
-    },
-  }),
   short({
-    id: "sys.c-basics.loop",
-    concept: "sys.c-basics",
+    id: "sys.c-arrays.loop",
+    concept: "sys.c-arrays",
     slot: "c-arrays",
     seconds: 90,
     make(rng) {
@@ -155,12 +283,39 @@ const templates: Generator[] = [
       });
     },
   }),
-  slow({
-    id: "sys.c-basics.write",
-    concept: "sys.c-basics",
-    slot: "c-types",
+  quick({
+    id: "sys.c-arrays.char",
+    concept: "sys.c-arrays",
+    slot: "c-strings",
+    seconds: 50,
     make(rng) {
-      const kind = rng.pick(["atoi", "average", "shift"] as const);
+      const start = rng.int(0, 19);
+      const k = rng.int(1, 6);
+      const from = String.fromCharCode(97 + start);
+      const to = String.fromCharCode(97 + start + k);
+      const code = 97 + start + k;
+      const answer = `${to} ${code}`;
+      const wrong = mistakes(answer, [
+        `${String.fromCharCode(code - 1)} ${code - 1}`,
+        `${to.toUpperCase()} ${code - 32}`,
+        `${from} ${97 + start}`,
+        `${String.fromCharCode(code + 1)} ${code + 1}`,
+      ]);
+      return {
+        ...cProgram(main([`char c = '${from}' + ${k};`, 'printf("%c %d\\n", c, c);']), answer, {
+          explanation: `A char is a small integer: '${from}' is ${97 + start}, so c is ${code}, the code of ${to}. %c prints it as the character and %d as the number.`,
+          hints: ["'a' is 97, and the letters follow in order.", "%c prints a number as its character."],
+        }),
+        wrong,
+      };
+    },
+  }),
+  slow({
+    id: "sys.c-arrays.write",
+    concept: "sys.c-arrays",
+    slot: "c-strings",
+    make(rng) {
+      const kind = rng.pick(["atoi", "shift"] as const);
       if (kind === "atoi") {
         const text = rng.pick(["  42abc", "-17 apples", "+8", "300px", "  -5", "7.5", "12 34", "0x1F"]);
         const m = /^\s*([+-]?)(\d*)/.exec(text)!;
@@ -179,23 +334,6 @@ const templates: Generator[] = [
           ],
         );
       }
-      if (kind === "average") {
-        const xs = Array.from({ length: 4 }, () => rng.pick([1, -1]) * rng.int(1, 30));
-        const total = xs.reduce((s, x) => s + x, 0);
-        return program(
-          `A C function averages ints as \`total / n\`, both ints, so the answer is an int with its fraction dropped towards zero. Define \`c_average(xs)\` that gives the same answer for a list of ints, which is never empty. Then print \`c_average([${xs.join(", ")}])\`.`,
-          {
-            fileName: "average.py",
-            starterCode: "def c_average(xs):\n    return sum(xs) // len(xs)\n",
-            tests: `def test_exact():\n    expect_equal(c_average([2, 4, 6]), 4)\n\n\ndef test_positive():\n    expect_equal(c_average([1, 2]), 1)\n    expect_equal(c_average([5, 5, 6]), 5)\n\n\ndef test_negative():\n    expect_equal(c_average([-1, -2]), -1)\n    expect_equal(c_average([-7, 0]), -3)\n    expect_equal(c_average([3, -10]), -3)\n\n\ndef test_program():\n    expect_equal(output(), ${JSON.stringify(`${cDiv(total, xs.length)}\n`)})\n`,
-          },
-          `def c_average(xs):\n    total = sum(xs)\n    n = len(xs)\n    q = abs(total) // n\n    return -q if total < 0 else q\n\n\nprint(c_average([${xs.join(", ")}]))\n`,
-          [
-            "Python's // rounds down, which differs from C's / when the total is negative.",
-            "Divide the size of the total, then put the sign back.",
-          ],
-        );
-      }
       const k = rng.int(1, 25);
       const word = rng.pick(WORDS);
       const shifted = [...word].map((c) => String.fromCharCode(97 + ((c.charCodeAt(0) - 97 + k) % 26))).join("");
@@ -208,226 +346,6 @@ const templates: Generator[] = [
         },
         `def shift(text, k):\n    out = ""\n    for c in text:\n        out += chr(ord("a") + (ord(c) - ord("a") + k) % 26)\n    return out\n\n\nprint(shift("${word}", ${k}))\n`,
         ['ord(c) - ord("a") is the letter\'s place, 0 to 25.', 'Add k, take it modulo 26, and add ord("a") back.'],
-      );
-    },
-  }),
-
-  // Pointers.
-  quick({
-    id: "sys.pointers.arith",
-    concept: "sys.pointers",
-    slot: "c-pointers",
-    seconds: 55,
-    make(rng) {
-      return retry(() => {
-        const xs = Array.from({ length: 6 }, (_, i) => (i + 1) * 10 + rng.int(1, 9));
-        const k = rng.int(1, 3);
-        const j = rng.pick([-1, 1, 2]);
-        if (k + j < 0 || k + j > 5) return null;
-        const answer = `${xs[k]} ${xs[k + j]}`;
-        const wrong = mistakes(
-          answer,
-          [
-            `${xs[k - 1]} ${xs[k + j - 1]}`,
-            `${xs[k + 1]} ${xs[k + j + 1]}`,
-            `${xs[k]} ${xs[j < 0 ? 0 : j]}`,
-            `${xs[k] + j} ${xs[k + j]}`,
-          ].filter((w) => !w.includes("undefined")),
-        );
-        if (wrong.length < 3) return null;
-        return {
-          ...cProgram(
-            main([`int xs[6] = {${xs.join(", ")}};`, `int *p = xs + ${k};`, `printf("%d %d\\n", *p, p[${j}]);`]),
-            answer,
-            {
-              explanation: `xs + ${k} points at xs[${k}], which is ${xs[k]}. p[${j}] is *(p ${j < 0 ? "−" : "+"} ${Math.abs(j)}), counted from where p points, so it is xs[${k + j}], which is ${xs[k + j]}.`,
-              hints: [`Which element does xs + ${k} point at?`, "p[i] means *(p + i)."],
-            },
-          ),
-          wrong,
-        };
-      });
-    },
-  }),
-  quick({
-    id: "sys.pointers.address",
-    concept: "sys.pointers",
-    slot: "c-pointers",
-    seconds: 45,
-    make(rng) {
-      const { type, size } = rng.pick(TYPES);
-      const base = rng.pick([1000, 1200, 2000, 2400, 4000, 4096, 8000, 6000]);
-      const i = rng.int(2, 9);
-      const value = base + i * size;
-      const item = number(
-        `An array \`xs\` of \`${type}\` starts at address ${base}. At what address does \`xs[${i}]\` start?`,
-        value,
-        {
-          check: `${base} + ${i} * ${size}`,
-          explanation: `A ${type} takes ${size} ${size === 1 ? "byte" : "bytes"}, and xs[${i}] is ${i} elements after the start: ${base} + ${i} × ${size} = ${value}.`,
-          hints: [`How many bytes does one ${type} take?`, "Indexes count elements from 0."],
-        },
-      );
-      return {
-        ...item,
-        wrong: mistakes(
-          String(value),
-          [base + i, base + (i + 1) * size, base + i * size * 2, base + (i - 1) * size].map(String),
-        ),
-      };
-    },
-  }),
-  quick({
-    id: "sys.pointers.deref",
-    concept: "sys.pointers",
-    slot: "c-pointers",
-    seconds: 55,
-    make(rng) {
-      return retry(() => {
-        const a0 = rng.int(2, 9);
-        const b0 = rng.int(2, 9);
-        const m = rng.int(2, 4);
-        const d = rng.int(1, 9);
-        const a = a0 * m;
-        const b = b0 + a;
-        if (a0 === b0) return null;
-        const answer = `${a} ${b + d}`;
-        const wrong = mistakes(answer, [`${a0} ${b + d}`, `${a} ${b0 + d}`, `${a + d} ${b}`, `${a} ${b}`]);
-        if (wrong.length < 3) return null;
-        return {
-          ...cProgram(
-            main([
-              `int a = ${a0}, b = ${b0};`,
-              "int *p = &a;",
-              `*p = *p * ${m};`,
-              "p = &b;",
-              "*p = *p + a;",
-              `b = b + ${d};`,
-              'printf("%d %d\\n", a, *p);',
-            ]),
-            answer,
-            {
-              explanation: `p first points at a, so *p = *p * ${m} makes a ${a}. Then p points at b, so *p = *p + a makes b ${b0} + ${a} = ${b}, and b = b + ${d} makes it ${b + d}. *p reads b, so the line prints ${a} and ${b + d}.`,
-              hints: ["*p is whichever variable p points at just then.", "Follow a and b through each line."],
-            },
-          ),
-          wrong,
-        };
-      });
-    },
-  }),
-  short({
-    id: "sys.pointers.grid",
-    concept: "sys.pointers",
-    slot: "c-pointers",
-    seconds: 90,
-    make(rng) {
-      const rows = rng.int(3, 6);
-      const cols = rng.int(3, 8);
-      const { type, size } = rng.pick(TYPES.filter((t) => t.type !== "char"));
-      const i = rng.int(1, rows - 1);
-      const j = rng.int(0, cols - 1);
-      const base = rng.pick([1000, 2000, 4000, 8000]);
-      const value = base + (i * cols + j) * size;
-      return number(
-        `\`${type} grid[${rows}][${cols}];\` holds its ${type}s row after row, ${cols} to a row, starting at address ${base}. At what address does \`grid[${i}][${j}]\` start?`,
-        value,
-        {
-          check: `${base} + (${i} * ${cols} + ${j}) * ${size}`,
-          explanation: `Before grid[${i}][${j}] come ${i} whole ${i === 1 ? "row" : "rows"} of ${cols} and ${j} more: ${i} × ${cols} + ${j} = ${i * cols + j} elements of ${size} bytes, which is ${(i * cols + j) * size} bytes. So it starts at ${base} + ${(i * cols + j) * size} = ${value}.`,
-          hints: [`How many elements come before grid[${i}][${j}]?`, `How many bytes does one ${type} take?`],
-        },
-      );
-    },
-  }),
-  short({
-    id: "sys.pointers.walk",
-    concept: "sys.pointers",
-    slot: "c-pointers",
-    seconds: 90,
-    make(rng) {
-      return retry(() => {
-        const word = rng.pick(WORDS);
-        const [x, y] = rng.shuffle([..."aeiort"]).slice(0, 2);
-        const n = [...word].filter((c) => c === x || c === y).length;
-        if (n === 0) return null;
-        return cProgram(
-          main([
-            `char s[] = "${word}";`,
-            "char *p = s;",
-            "int n = 0;",
-            "while (*p != '\\0') {",
-            `    if (*p == '${x}' || *p == '${y}') {`,
-            "        n++;",
-            "    }",
-            "    p++;",
-            "}",
-            'printf("%d %td\\n", n, p - s);',
-          ]),
-          `${n} ${word.length}`,
-          {
-            explanation: `p walks along "${word}" a char at a time until it reaches the zero byte, and n counts each ${x} and ${y} on the way: ${n}. The loop stops with p on the zero, ${word.length} chars after the start, so p − s is ${word.length}.`,
-            hints: [
-              "p++ moves p one char on, and the loop stops at the zero byte.",
-              "p − s is how many chars p has moved.",
-            ],
-          },
-        );
-      });
-    },
-  }),
-  slow({
-    id: "sys.pointers.write",
-    concept: "sys.pointers",
-    slot: "c-calls",
-    make(rng) {
-      const kind = rng.pick(["memchr", "strcmp", "reverse"] as const);
-      if (kind === "memchr") {
-        const word = rng.pick(WORDS);
-        const c = rng.pick([...word]);
-        return program(
-          `C's \`memchr(p, c, n)\` looks at the \`n\` bytes from address \`p\` and returns the address of the first that equals \`c\`, or NULL. With memory modelled as a \`bytearray\` and addresses as indexes, define \`memchr(memory, p, c, n)\` that does the same, returning \`None\` for NULL. Then, with \`memory = bytearray(b"..${word}")\`, print \`memchr(memory, 2, ord("${c}"), ${word.length})\`.`,
-          {
-            fileName: "memchr.py",
-            starterCode: "def memchr(memory, p, c, n):\n    return None\n",
-            tests: `def test_found():\n    memory = bytearray(b"abcabc")\n    expect_equal(memchr(memory, 0, ord("c"), 6), 2)\n    expect_equal(memchr(memory, 3, ord("a"), 3), 3)\n\n\ndef test_not_found():\n    memory = bytearray(b"abcabc")\n    expect_equal(memchr(memory, 0, ord("z"), 6), None)\n    expect_equal(memchr(memory, 0, ord("c"), 2), None)\n    expect_equal(memchr(memory, 1, ord("a"), 0), None)\n\n\ndef test_program():\n    expect_equal(output(), ${JSON.stringify(`${2 + word.indexOf(c)}\n`)})\n`,
-          },
-          `def memchr(memory, p, c, n):\n    for i in range(p, p + n):\n        if memory[i] == c:\n            return i\n    return None\n\n\nmemory = bytearray(b"..${word}")\nprint(memchr(memory, 2, ord("${c}"), ${word.length}))\n`,
-          ["Look at the addresses p, p + 1, up to p + n − 1.", "Return the address, not the byte, of the first match."],
-        );
-      }
-      if (kind === "strcmp") {
-        const [a, b] = rng.shuffle([...WORDS]).slice(0, 2);
-        let i = 0;
-        while (i < Math.min(a.length, b.length) && a[i] === b[i]) i++;
-        const diff = (a.charCodeAt(i) || 0) - (b.charCodeAt(i) || 0);
-        return program(
-          `C's \`strcmp(a, b)\` walks two strings together and returns the difference of the first bytes that differ, the zero byte counting as 0, or 0 if they are equal. With memory modelled as a \`bytearray\` and addresses as indexes, define \`strcmp(memory, a, b)\` for C strings at the addresses \`a\` and \`b\`. Then, with \`memory = bytearray(b"${a}\\x00${b}\\x00")\`, print \`strcmp(memory, 0, ${a.length + 1})\`.`,
-          {
-            fileName: "strcmp.py",
-            starterCode: "def strcmp(memory, a, b):\n    return 0\n",
-            tests: `def test_equal():\n    memory = bytearray(b"cat\\x00cat\\x00")\n    expect_equal(strcmp(memory, 0, 4), 0)\n\n\ndef test_differ():\n    memory = bytearray(b"cat\\x00cot\\x00")\n    expect_equal(strcmp(memory, 0, 4), ord("a") - ord("o"))\n    expect_equal(strcmp(memory, 4, 0), ord("o") - ord("a"))\n\n\ndef test_prefix():\n    memory = bytearray(b"ca\\x00cat\\x00")\n    expect_equal(strcmp(memory, 0, 3), -ord("t"))\n\n\ndef test_program():\n    expect_equal(output(), ${JSON.stringify(`${diff}\n`)})\n`,
-          },
-          `def strcmp(memory, a, b):\n    while memory[a] != 0 and memory[a] == memory[b]:\n        a += 1\n        b += 1\n    return memory[a] - memory[b]\n\n\nmemory = bytearray(b"${a}\\x00${b}\\x00")\nprint(strcmp(memory, 0, ${a.length + 1}))\n`,
-          [
-            "Move both addresses on together while the bytes match and the first string has not ended.",
-            "Then return the difference of the bytes where you stopped.",
-          ],
-        );
-      }
-      const xs = Array.from({ length: rng.int(5, 8) }, () => rng.int(1, 99));
-      const i = rng.int(0, 1);
-      const j = xs.length - 1 - rng.int(0, 1);
-      const out = [...xs.slice(0, i), ...xs.slice(i, j + 1).reverse(), ...xs.slice(j + 1)];
-      return program(
-        `In C an array is reversed between two places with two pointers, one from each end, swapping and moving towards each other until they meet. Define \`reverse_between(xs, i, j)\` that reverses the elements of the list \`xs\` from index \`i\` to index \`j\`, both included, in place, the same way, with two indexes and no slicing. Then print \`xs\` after \`reverse_between(xs, ${i}, ${j})\`, with \`xs = [${xs.join(", ")}]\`.`,
-        {
-          fileName: "reverse.py",
-          starterCode: `def reverse_between(xs, i, j):\n    pass\n\n\nxs = [${xs.join(", ")}]\n`,
-          tests: `def test_whole():\n    ys = [1, 2, 3, 4]\n    reverse_between(ys, 0, 3)\n    expect_equal(ys, [4, 3, 2, 1])\n\n\ndef test_middle():\n    ys = [1, 2, 3, 4, 5]\n    reverse_between(ys, 1, 3)\n    expect_equal(ys, [1, 4, 3, 2, 5])\n\n\ndef test_one():\n    ys = [7, 8]\n    reverse_between(ys, 1, 1)\n    expect_equal(ys, [7, 8])\n\n\ndef test_program():\n    expect_equal(output(), ${JSON.stringify(`[${out.join(", ")}]\n`)})\n`,
-        },
-        `def reverse_between(xs, i, j):\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1\n\n\nxs = [${xs.join(", ")}]\nreverse_between(xs, ${i}, ${j})\nprint(xs)\n`,
-        ["Swap xs[i] and xs[j], then move i up and j down.", "Stop once i is no longer below j."],
       );
     },
   }),
