@@ -216,6 +216,7 @@ SOFTWARE[1].lessons = [
   "ds-binary-search",
   "ds-sorting",
   "ds-quicksort",
+  "ds-recurrences",
   "ds-heaps",
   "ds-graph-search",
 ];

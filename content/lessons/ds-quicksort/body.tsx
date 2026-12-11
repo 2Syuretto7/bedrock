@@ -197,8 +197,8 @@ def quicksort(xs, lo, hi):
 
       <h2 className="text-h4">The lower bound</h2>
       <p>
-        Merge sort and heap sort take about <Tex>{"n \\log_2 n"}</Tex> comparisons on their worst inputs, and quicksort
-        on average. No cleverness gets below that, so long as the sort learns about the items only by comparing them.
+        Merge sort takes about <Tex>{"n \\log_2 n"}</Tex> comparisons on its worst input, and quicksort on average. No
+        cleverness gets below that, so long as the sort learns about the items only by comparing them.
       </p>
       <Theorem name="No comparison sort beats log₂ n!">
         <p>

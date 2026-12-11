@@ -110,6 +110,7 @@ export const PytestReport = dynamic(() => import("./pytest-report").then((m) => 
 export const QuantifierGrid = dynamic(() => import("./quantifier-grid").then((m) => m.QuantifierGrid));
 export const RangeExplorer = dynamic(() => import("./range-explorer").then((m) => m.RangeExplorer));
 export const RatioSplitter = dynamic(() => import("./ratio-splitter").then((m) => m.RatioSplitter));
+export const RecursionTree = dynamic(() => import("./recursion-tree").then((m) => m.RecursionTree));
 export const ReturnTracer = dynamic(() => import("./return-tracer").then((m) => m.ReturnTracer));
 export const RiemannSums = dynamic(() => import("./riemann-sums").then((m) => m.RiemannSums));
 export const RightTriangle = dynamic(() => import("./right-triangle").then((m) => m.RightTriangle));

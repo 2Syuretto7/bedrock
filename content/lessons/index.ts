@@ -113,6 +113,7 @@ import { lesson as dsBinarySearch } from "./ds-binary-search/lesson";
 import { lesson as calcDerivatives } from "./calc-derivatives/lesson";
 import { lesson as dsSorting } from "./ds-sorting/lesson";
 import { lesson as dsQuicksort } from "./ds-quicksort/lesson";
+import { lesson as dsRecurrences } from "./ds-recurrences/lesson";
 import { lesson as calcChainRule } from "./calc-chain-rule/lesson";
 import { lesson as dsHeaps } from "./ds-heaps/lesson";
 import { lesson as calcExtrema } from "./calc-extrema/lesson";
@@ -238,6 +239,7 @@ const ALL: LessonSpec[] = [
   calcDerivatives,
   dsSorting,
   dsQuicksort,
+  dsRecurrences,
   calcChainRule,
   dsHeaps,
   calcExtrema,

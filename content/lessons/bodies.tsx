@@ -112,6 +112,7 @@ import DsBinarySearch from "./ds-binary-search/body";
 import CalcDerivatives from "./calc-derivatives/body";
 import DsSorting from "./ds-sorting/body";
 import DsQuicksort from "./ds-quicksort/body";
+import DsRecurrences from "./ds-recurrences/body";
 import CalcChainRule from "./calc-chain-rule/body";
 import DsHeaps from "./ds-heaps/body";
 import CalcExtrema from "./calc-extrema/body";
@@ -238,6 +239,7 @@ export const BODIES: Record<string, ComponentType> = {
   "calc-derivatives": CalcDerivatives,
   "ds-sorting": DsSorting,
   "ds-quicksort": DsQuicksort,
+  "ds-recurrences": DsRecurrences,
   "calc-chain-rule": CalcChainRule,
   "ds-heaps": DsHeaps,
   "calc-extrema": CalcExtrema,
