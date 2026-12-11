@@ -44,6 +44,7 @@ export const ComprehensionBuilder = dynamic(() =>
 export const CurveShape = dynamic(() => import("./curve-shape").then((m) => m.CurveShape));
 export const DecoratorTrace = dynamic(() => import("./decorator-trace").then((m) => m.DecoratorTrace));
 export const DefaultList = dynamic(() => import("./default-list").then((m) => m.DefaultList));
+export const DescriptorTable = dynamic(() => import("./descriptor-table").then((m) => m.DescriptorTable));
 export const DescentSteps = dynamic(() => import("./descent-steps").then((m) => m.DescentSteps));
 export const DeterminantArea = dynamic(() => import("./determinant-area").then((m) => m.DeterminantArea));
 export const DiceGiven = dynamic(() => import("./dice-grid").then((m) => m.DiceGiven));
@@ -116,6 +117,7 @@ export const ParabolaExplorer = dynamic(() => import("./parabola-explorer").then
 export const PartialSums = dynamic(() => import("./partial-sums").then((m) => m.PartialSums));
 export const PascalTriangle = dynamic(() => import("./pascal-triangle").then((m) => m.PascalTriangle));
 export const PassGrid = dynamic(() => import("./pass-grid").then((m) => m.PassGrid));
+export const PathSearch = dynamic(() => import("./path-search").then((m) => m.PathSearch));
 export const PerpendicularTurn = dynamic(() => import("./perpendicular-turn").then((m) => m.PerpendicularTurn));
 export const PipeStages = dynamic(() => import("./pipe-stages").then((m) => m.PipeStages));
 export const PointerMemory = dynamic(() => import("./pointer-memory").then((m) => m.PointerMemory));

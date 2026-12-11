@@ -1,40 +1,63 @@
 import type { CapstoneSpec } from "./types";
 /**
- * Mini-capstone for Computer systems: four programs, each marked by its
+ * Mini-capstone for Computer systems: six programs, each marked by its
  * tests, as the module's code questions are: tools for bits and integers
  * of fixed width, a binary file of scores written and read with struct, an
- * allocator that hands out and takes back blocks of a heap, and the
- * processes, calls and permissions of a small Linux machine.
+ * allocator that hands out and takes back blocks of a heap, the processes,
+ * calls and permissions of a small Linux machine, a struct's layout and an
+ * address translated through a page table, and the steps that build and
+ * start a program.
  */
 export const software3: CapstoneSpec = {
   id: "software-3",
   kind: "mini",
-  title: "Bits, a binary file, an allocator and a process table",
+  title: "Bits, a binary file, an allocator, memory and a small Linux machine",
   module: "software-3",
   closes: [
     "sys.bitwise",
+    "sys.masks",
     "sys.fixed-width",
+    "sys.overflow",
     "sys.bytes",
+    "sys.utf8",
     "sys.byte-order",
+    "sys.binary-formats",
     "sys.c-basics",
+    "sys.c-arrays",
     "sys.pointers",
+    "sys.pointer-arithmetic",
+    "sys.structs",
+    "sys.alignment",
     "sys.stack",
     "sys.heap",
+    "sys.memory-bugs",
+    "sys.sanitisers",
+    "sys.compilation",
+    "sys.linking",
+    "sys.address-space",
+    "sys.virtual-memory",
     "sys.processes",
+    "sys.signals",
     "sys.files",
+    "sys.syscalls",
+    "sys.permissions",
+    "sys.environment",
+    "sys.process-tools",
   ],
-  minutes: 110,
-  dek: "Write the bit tricks fixed-width hardware does, a binary file format read and written byte for byte, a heap allocator that catches double frees and stray pointers, and the tools that read a machine's processes, calls and permissions.",
+  minutes: 170,
+  dek: "Write the bit tricks fixed-width hardware does, a binary file format read and written byte for byte, a heap allocator that catches double frees and stray pointers, a struct laid out and an address translated as the hardware does, and the tools that build, find, run and watch a machine's programs.",
   brief: [
-    "This mini-capstone closes the Computer systems module. It asks you to write, unaided, four Python programs that model what the module taught: bits and integers of fixed width, bytes, UTF-8 and byte order, C's memory with its pointers, its stack and its heap, and Linux's processes and permissions.",
-    "There are four parts:",
+    "This mini-capstone closes the Computer systems module. It asks you to write, unaided, six Python programs that model what the module taught: bits and integers of fixed width, bytes, UTF-8 and byte order, C's memory with its pointers, structs, stack and heap, virtual memory, building programs, and Linux's processes, files and permissions.",
+    "There are six parts:",
     [
       "1. **Bits.** Two's complement, wrapping addition, counting and rotating bits, and colours packed into 16 bits.",
       "2. **A binary file.** A file of scores, with a header and records of varying length, written and read with `struct`, and UTF-8 counted without decoding.",
       "3. **An allocator.** A heap in a `bytearray`, with first-fit allocation, freeing that joins neighbouring free blocks, and loads and stores that refuse to touch memory not handed out.",
       "4. **Processes, calls and files.** A process's descendants, the status a shell shows, how deep a trace of calls goes, and permissions as letters and under a umask.",
+      "5. **Memory.** A C struct laid out with its padding, an address found in a process's regions and translated through a page table, and a bad access named as AddressSanitizer names it.",
+      "6. **Building and running.** Header files pasted in, object files linked, a command found on PATH, a buffered writer's system calls counted, and zombies found in what ps prints.",
     ].join("\n"),
-    "Set aside about an hour and fifty minutes. Your programs save as you write, so you can leave and come back. **Run tests** checks a part as often as you like. The tests call your functions and classes directly, so each must have exactly the name and parameters the part asks for.",
+    "Set aside about two hours and fifty minutes. Your programs save as you write, so you can leave and come back. **Run tests** checks a part as often as you like. The tests call your functions and classes directly, so each must have exactly the name and parameters the part asks for.",
     "**How it is marked.** Submitting runs every part's tests again. It passes when every part passes.",
     "**If it does not pass yet.** You see which tests failed, and can submit twice more. After three tries it opens again three days later. The ideas behind a failed part come back in your reviews.",
     "**Help.** The tutor gives hints only, never code.",
@@ -125,7 +148,7 @@ def test_pack565():
     for c in [0, 1, 0x1234, 0xABCD, 0xFFFF]:
         expect_equal(pack565(*unpack565(c)), c)
 `,
-        concepts: ["sys.bitwise", "sys.fixed-width"],
+        concepts: ["sys.bitwise", "sys.masks", "sys.fixed-width", "sys.overflow"],
       },
       solution: `def to_signed(u, n):
     if u & (1 << (n - 1)):
@@ -228,7 +251,7 @@ def test_utf8_count():
     for text in ["café", "₹100", "日本語", "naïve Ελλάδα"]:
         expect_equal(utf8_count(text.encode()), len(text))
 `,
-        concepts: ["sys.bytes", "sys.byte-order"],
+        concepts: ["sys.bytes", "sys.utf8", "sys.byte-order", "sys.binary-formats"],
       },
       solution: `import struct
 
@@ -362,7 +385,14 @@ def test_past_the_end():
     with expect_raises(ValueError):
         heap.load_int(14)
 `,
-        concepts: ["sys.heap", "sys.pointers", "sys.c-basics"],
+        concepts: [
+          "sys.heap",
+          "sys.pointers",
+          "sys.pointer-arithmetic",
+          "sys.c-basics",
+          "sys.c-arrays",
+          "sys.memory-bugs",
+        ],
       },
       solution: `class Heap:
     def __init__(self, size):
@@ -489,7 +519,7 @@ def test_new_mode():
     expect_equal(new_mode(0o027, True), 0o750)
     expect_equal(new_mode(0o111, False), 0o666)
 `,
-        concepts: ["sys.processes", "sys.files", "sys.stack"],
+        concepts: ["sys.processes", "sys.signals", "sys.permissions", "sys.stack"],
       },
       solution: `from collections import deque
 
@@ -537,6 +567,258 @@ def mode_string(mode):
 
 def new_mode(umask, is_dir):
     return (0o777 if is_dir else 0o666) & ~umask
+`,
+    },
+    {
+      id: "memory",
+      title: "Memory",
+      prompt: [
+        "Define four functions about how a C program's memory is laid out and reached.",
+        '`layout(fields)` lays out a C struct as gcc does on 64-bit Linux. `fields` is a list of `(name, type)` pairs, each type one of `"char"`, `"short"`, `"int"`, `"long"`, `"double"` and `"pointer"`, of sizes 1, 2, 4, 8, 8 and 8, each aligned to its own size. Each field goes at the first offset after the one before that is a multiple of its alignment, and the struct\'s size is rounded up to a multiple of its largest alignment. Return a tuple of a dictionary from each name to its offset, and the size.',
+        "`region_of(regions, address)` takes a list of `(start, end, name)` tuples, a region holding the addresses from `start` up to but not including `end`, and returns the name of the region holding `address`, or `None`.",
+        '`translate(table, address, write)` translates a virtual address with 4096-byte pages. `table` maps a page number to a pair `(frame, writable)`. Return the physical address, or the string `"SIGSEGV"` if the page is not in the table, or if `write` is true and the page is not writable.',
+        '`asan(blocks, address)` names a bad access as AddressSanitizer would. `blocks` is a list of `(start, size, freed)` tuples, and every block has 16 poisoned bytes just after it. Return `"heap-use-after-free"` for an address inside a freed block, `"heap-buffer-overflow"` for one in the 16 bytes after any block, `"ok"` for one inside a block in use, and `"wild"` otherwise.',
+      ].join("\n\n"),
+      answer: {
+        kind: "code",
+        fileName: "memory.py",
+        starterCode: `def layout(fields):
+    return ({}, 0)
+
+
+def region_of(regions, address):
+    return None
+
+
+def translate(table, address, write):
+    return address
+
+
+def asan(blocks, address):
+    return "ok"
+`,
+        tests: `def test_layout_pads():
+    expect_equal(layout([("c", "char"), ("n", "int")]), ({"c": 0, "n": 4}, 8))
+    expect_equal(layout([("a", "char"), ("d", "double"), ("b", "char")]), ({"a": 0, "d": 8, "b": 16}, 24))
+
+
+def test_layout_without_padding():
+    expect_equal(layout([("p", "pointer"), ("n", "int"), ("s", "short"), ("c", "char")]), ({"p": 0, "n": 8, "s": 12, "c": 14}, 16))
+    expect_equal(layout([("x", "short")]), ({"x": 0}, 2))
+    expect_equal(layout([]), ({}, 0))
+
+
+def test_region_of():
+    regions = [(0x1000, 0x3000, "code"), (0x8000, 0x9000, "[heap]"), (0x7FF0000, 0x8000000, "[stack]")]
+    expect_equal(region_of(regions, 0x1000), "code")
+    expect_equal(region_of(regions, 0x8FFF), "[heap]")
+    expect_equal(region_of(regions, 0x3000), None)
+    expect_equal(region_of(regions, 0), None)
+
+
+def test_translate():
+    table = {0x12: (0x7A, True), 0x13: (0x3C, False)}
+    expect_equal(translate(table, 0x12ABC, True), 0x7AABC)
+    expect_equal(translate(table, 0x13004, False), 0x3C004)
+    expect_equal(translate(table, 0x13004, True), "SIGSEGV")
+    expect_equal(translate(table, 0x14000, False), "SIGSEGV")
+
+
+def test_asan():
+    blocks = [(0, 8, False), (40, 4, True)]
+    expect_equal(asan(blocks, 7), "ok")
+    expect_equal(asan(blocks, 41), "heap-use-after-free")
+    expect_equal(asan(blocks, 8), "heap-buffer-overflow")
+    expect_equal(asan(blocks, 59), "heap-buffer-overflow")
+    expect_equal(asan(blocks, 24), "wild")
+`,
+        concepts: ["sys.structs", "sys.alignment", "sys.address-space", "sys.virtual-memory", "sys.sanitisers"],
+      },
+      solution: `SIZES = {"char": 1, "short": 2, "int": 4, "long": 8, "double": 8, "pointer": 8}
+
+
+def layout(fields):
+    offsets = {}
+    at = 0
+    largest = 1
+    for name, kind in fields:
+        size = SIZES[kind]
+        at = (at + size - 1) // size * size
+        offsets[name] = at
+        at += size
+        largest = max(largest, size)
+    size = (at + largest - 1) // largest * largest if fields else 0
+    return (offsets, size)
+
+
+def region_of(regions, address):
+    for start, end, name in regions:
+        if start <= address < end:
+            return name
+    return None
+
+
+def translate(table, address, write):
+    page, offset = divmod(address, 4096)
+    if page not in table:
+        return "SIGSEGV"
+    frame, writable = table[page]
+    if write and not writable:
+        return "SIGSEGV"
+    return frame * 4096 + offset
+
+
+def asan(blocks, address):
+    for start, size, freed in blocks:
+        if start <= address < start + size:
+            return "heap-use-after-free" if freed else "ok"
+        if start + size <= address < start + size + 16:
+            return "heap-buffer-overflow"
+    return "wild"
+`,
+    },
+    {
+      id: "build",
+      title: "Building and running",
+      prompt: [
+        "Define five functions about how a program is built, found, run and watched.",
+        '`preprocess(files, name)` takes a dictionary from each file\'s name to its list of lines and returns the lines file `name` becomes, each line `#include "other"` replaced by the lines of that file, themselves preprocessed, and each file pasted in at most once, as include guards make it.',
+        "`link(objects)` takes a dictionary from each object file's name to a pair of lists, the names it defines and the names it uses, and returns a dictionary from every name used to the file that defines it. It raises `ValueError` for a name used but defined nowhere, and for a name defined in two files.",
+        "`find(path, programs, name)` finds a command as bash does: `path` is a PATH string and `programs` maps each full path on disk to whether its x bit is set. It returns a pair: the full path of the first program of that name that can run and 0; or, if none can, the first full path of that name that exists and 126; or `None` and 127.",
+        "`write_calls(pieces, size)` counts the write system calls a buffered writer makes for a list of strings written one after another: it writes exactly `size` characters each time its buffer holds that many, and what is left once at the end, if anything.",
+        "`zombies(ps)` takes what `ps -o pid,ppid,stat,comm` prints, a header line and then a line for each process, and returns the sorted list of the PIDs whose state starts with `Z`.",
+      ].join("\n\n"),
+      answer: {
+        kind: "code",
+        fileName: "build.py",
+        starterCode: `def preprocess(files, name):
+    return files[name]
+
+
+def link(objects):
+    return {}
+
+
+def find(path, programs, name):
+    return (None, 127)
+
+
+def write_calls(pieces, size):
+    return 0
+
+
+def zombies(ps):
+    return []
+`,
+        tests: `def test_preprocess():
+    files = {"a.c": ['#include "b.h"', '#include "c.h"', "int a;"], "b.h": ['#include "c.h"', "int b;"], "c.h": ["int c;"]}
+    expect_equal(preprocess(files, "a.c"), ["int c;", "int b;", "int a;"])
+    expect_equal(preprocess({"x.c": ["int x;"]}, "x.c"), ["int x;"])
+
+
+def test_link():
+    objects = {"main.o": (["main"], ["area", "puts"]), "geo.o": (["area"], ["sqrt"]), "libc.o": (["puts", "sqrt"], [])}
+    expect_equal(link(objects), {"area": "geo.o", "puts": "libc.o", "sqrt": "libc.o"})
+
+
+def test_link_errors():
+    with expect_raises(ValueError):
+        link({"a.o": (["main"], ["cube"])})
+    with expect_raises(ValueError):
+        link({"a.o": (["f"], []), "b.o": (["f"], [])})
+
+
+def test_find():
+    programs = {"/a/tool": True, "/b/tool": True, "/a/draft": False, "/c/draft": False}
+    expect_equal(find("/a:/b", programs, "tool"), ("/a/tool", 0))
+    expect_equal(find("/b:/a", programs, "tool"), ("/b/tool", 0))
+    expect_equal(find("/c:/a", programs, "draft"), ("/c/draft", 126))
+    expect_equal(find("/a:/b", programs, "nope"), (None, 127))
+
+
+def test_write_calls():
+    expect_equal(write_calls([], 4), 0)
+    expect_equal(write_calls(["abcdefgh"], 4), 2)
+    expect_equal(write_calls(["a", "bc", "def", "g"], 3), 3)
+    expect_equal(write_calls(["x"] * 10000, 4096), 3)
+
+
+def test_zombies():
+    ps = "    PID    PPID STAT COMMAND\\n   4087    4001 Ss   bash\\n   4133    4120 Z    python3\\n   4131    4120 Z+   python3\\n   4120    4087 S    python3\\n"
+    expect_equal(zombies(ps), [4131, 4133])
+    expect_equal(zombies("PID PPID STAT COMMAND\\n"), [])
+`,
+        concepts: [
+          "sys.compilation",
+          "sys.linking",
+          "sys.environment",
+          "sys.syscalls",
+          "sys.files",
+          "sys.process-tools",
+        ],
+      },
+      solution: `def preprocess(files, name, seen=None):
+    if seen is None:
+        seen = set()
+    seen.add(name)
+    out = []
+    for line in files[name]:
+        if line.startswith('#include "'):
+            other = line.split('"')[1]
+            if other not in seen:
+                out += preprocess(files, other, seen)
+        else:
+            out.append(line)
+    return out
+
+
+def link(objects):
+    where = {}
+    for obj, (defines, uses) in objects.items():
+        for symbol in defines:
+            if symbol in where:
+                raise ValueError(f"multiple definition of {symbol}")
+            where[symbol] = obj
+    found = {}
+    for obj, (defines, uses) in objects.items():
+        for symbol in uses:
+            if symbol not in where:
+                raise ValueError(f"undefined reference to {symbol}")
+            found[symbol] = where[symbol]
+    return found
+
+
+def find(path, programs, name):
+    denied = None
+    for folder in path.split(":"):
+        full = folder + "/" + name
+        if full in programs:
+            if programs[full]:
+                return (full, 0)
+            if denied is None:
+                denied = full
+    if denied is not None:
+        return (denied, 126)
+    return (None, 127)
+
+
+def write_calls(pieces, size):
+    held = 0
+    calls = 0
+    for piece in pieces:
+        held += len(piece)
+        calls += held // size
+        held %= size
+    return calls + (1 if held else 0)
+
+
+def zombies(ps):
+    pids = []
+    for line in ps.splitlines()[1:]:
+        words = line.split()
+        if words[2].startswith("Z"):
+            pids.append(int(words[0]))
+    return sorted(pids)
 `,
     },
   ],

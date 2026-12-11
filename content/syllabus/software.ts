@@ -275,7 +275,6 @@ export const SOFTWARE = [
         ["sys.process-tools", "Watching processes: ps, top, kill and /proc"],
       ),
     ],
-    "Grows from five lessons to fourteen: each of the five splits by its bundled concepts, and Structs and memory layout, Memory bugs, Compiling and linking, Virtual memory, and The environment and process tools are new.",
   ),
   plan(
     "software-4",

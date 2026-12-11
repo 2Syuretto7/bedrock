@@ -4,7 +4,7 @@ import { written } from "@/engine/learn/items";
 const lines = (xs: string[]) => xs.join("\n") + "\n";
 const fenced = (code: string) => "```c\n" + code.replace(/\n$/, "") + "\n```";
 
-/** The questions written for Processes and Linux, each served as written. */
+/** The questions written for Processes and signals, each served as written. */
 export const questions = [
   // Processes.
   written({
@@ -68,7 +68,7 @@ export const questions = [
   }),
   written({
     id: "pr-term-status",
-    concept: "sys.processes",
+    concept: "sys.signals",
     mode: "fluency",
     difficulty: -0.5,
     seconds: 35,
@@ -83,7 +83,7 @@ export const questions = [
   }),
   written({
     id: "pr-interrupt",
-    concept: "sys.processes",
+    concept: "sys.signals",
     mode: "fluency",
     difficulty: 0,
     seconds: 45,
@@ -114,11 +114,11 @@ export const questions = [
   }),
   written({
     id: "pr-sigkill",
-    concept: "sys.processes",
+    concept: "sys.signals",
     mode: "fluency",
     difficulty: 0,
     seconds: 35,
-    slot: "proc-signals",
+    slot: "proc-handlers",
     prompt: "Which signal can a program neither catch nor ignore, so that it always ends the process?",
     question: { kind: "word" },
     key: { kind: "word", expected: "SIGKILL", accept: ["kill", "signal 9", "9"] },
@@ -133,7 +133,7 @@ export const questions = [
     mode: "reasoning",
     difficulty: 0.5,
     seconds: 60,
-    slot: "proc-signals",
+    slot: "proc-status",
     prompt: "What does this session print?",
     question: { kind: "output", lang: "shell", code: lines(["bash -c 'exit 300'", "echo $?"]) },
     key: { kind: "output", expected: "44" },
@@ -146,7 +146,7 @@ export const questions = [
     mode: "reasoning",
     difficulty: 0.5,
     seconds: 60,
-    slot: "proc-signals",
+    slot: "proc-status",
     prompt: "What does this session print?",
     question: {
       kind: "output",
@@ -266,7 +266,7 @@ for line in tree_lines({2: 1, 3: 2, 4: 2, 5: 3}, {1: "init", 2: "bash", 3: "pyth
   }),
   written({
     id: "pr-write-status",
-    concept: "sys.processes",
+    concept: "sys.signals",
     mode: "reasoning",
     difficulty: 1,
     slot: "proc-signals",
@@ -313,277 +313,175 @@ print(describe(768), describe(15), shell_status(15))
     hints: ["status & 0x7F keeps the lowest 7 bits.", "When those are 0, shift the status right by 8 and keep a byte."],
   }),
 
-  // Files and permissions.
   written({
-    id: "fs-octal",
-    concept: "sys.files",
+    id: "sg-default",
+    concept: "sys.signals",
     mode: "fluency",
     difficulty: -0.5,
-    seconds: 40,
-    slot: "fs-perms",
-    prompt: "What is the mode `rwxr-x---` in octal, as three digits?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 750 },
-    wrong: ["751", "570", "740"],
-    explanation:
-      "Each group of three is one digit, r worth 4, w worth 2 and x worth 1. rwx is 4 + 2 + 1 = 7, r-x is 4 + 1 = 5, and --- is 0: 750.",
-    hints: ["Split the nine letters into three groups of three.", "r is 4, w is 2 and x is 1."],
-    check: "int(oct(0b111101000)[2:])",
-  }),
-  written({
-    id: "fs-letters",
-    concept: "sys.files",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 40,
-    slot: "fs-perms",
-    prompt: "How does `ls -l` show the mode 640, as nine letters and dashes?",
+    seconds: 35,
+    slot: "proc-signals",
+    prompt: "Which signal does `kill 4120` send to process 4120, with no option to say which?",
     question: { kind: "word" },
-    key: { kind: "word", expected: "rw-r-----" },
-    wrong: ["rw-r--r--", "rwxr-----", "r--rw----"],
+    key: { kind: "word", expected: "SIGTERM", accept: ["TERM", "signal 15", "15"] },
+    wrong: ["SIGKILL", "SIGINT", "SIGHUP"],
     explanation:
-      "6 is 4 + 2, read and write, for the owner; 4 is read alone for the group; 0 is nothing for everyone else: rw- r-- ---.",
-    hints: ["Each digit is one group of three letters.", "6 is 4 + 2."],
-    check: '__import__("stat").filemode(0o640)[1:]',
+      "kill sends SIGTERM, signal 15, unless told otherwise: a polite request to end, which a program may catch to tidy up first. kill -9 sends SIGKILL, and Ctrl-C at a terminal sends SIGINT.",
+    hints: ["It is the polite one, which a program can catch.", "Its number is 15."],
   }),
   written({
-    id: "fs-chmod",
-    concept: "sys.files",
+    id: "sg-trap",
+    concept: "sys.signals",
     mode: "fluency",
     difficulty: 0,
     seconds: 45,
-    slot: "fs-perms",
-    prompt: "What does this session print?",
-    question: { kind: "output", lang: "shell", code: lines(["umask 022", "touch f", "chmod 640 f", "stat -c %A f"]) },
-    key: { kind: "output", expected: "-rw-r-----" },
-    wrong: ["-rw-r--r--", "-rwxr-----", "-rw-------"],
-    explanation:
-      "chmod 640 sets all nine bits whatever they were: read and write for the owner, read for the group, nothing for others. stat -c %A shows them as ls -l does, after a - that says f is a plain file.",
-    hints: ["Does chmod with three digits keep any of the old bits?", "Turn each digit into three letters."],
-  }),
-  written({
-    id: "fs-umask",
-    concept: "sys.files",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 55,
-    slot: "fs-perms",
-    prompt: "What does this session print?",
-    question: {
-      kind: "output",
-      lang: "shell",
-      code: lines(["umask 027", "touch notes.txt", "mkdir logs", "stat -c '%a %n' notes.txt logs"]),
-    },
-    key: { kind: "output", expected: "640 notes.txt\n750 logs" },
-    wrong: ["750 notes.txt\n750 logs", "640 notes.txt\n640 logs", "666 notes.txt\n777 logs"],
-    explanation:
-      "A new file starts at 666 and a new directory at 777, and umask 027 clears write for the group and everything for others. 666 & ~027 is 640, and 777 & ~027 is 750.",
-    hints: [
-      "What modes do new files and directories start from?",
-      "umask clears its bits: 0, 2 and 7 from each digit.",
-    ],
-  }),
-  written({
-    id: "fs-next-fd",
-    concept: "sys.files",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 40,
-    slot: "fs-fds",
+    slot: "proc-handlers",
     prompt:
-      "A process has only descriptors 0, 1 and 2 open. It opens a file, then a second file. What descriptor does the second file get?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 4 },
-    wrong: ["2", "5", "1"],
-    explanation:
-      "Opening a file takes the lowest number free. 0, 1 and 2 are taken, so the first file gets 3 and the second 4.",
-    hints: ["Which numbers are already in use?", "Each open takes the lowest number free."],
-    check: "3 + 1",
-  }),
-  written({
-    id: "fs-dir-x",
-    concept: "sys.files",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 40,
-    slot: "fs-perms",
-    prompt: "What does the x bit allow on a directory?",
-    question: {
-      kind: "choice",
-      options: [
-        "Going into it and reaching the files it holds",
-        "Running it as a program",
-        "Listing the names in it",
-        "Adding and removing files in it",
-      ],
-    },
-    key: { kind: "choice", correct: 0, options: 4 },
-    explanation:
-      "On a directory, r lets you list its names, w lets you add and remove entries, and x lets you go into it with cd and reach anything inside. A directory is never run as a program.",
-    hints: ["Which of r, w and x covers each of the other three?", "A directory cannot be run."],
-  }),
-  written({
-    id: "fs-redirect-order",
-    concept: "sys.files",
-    mode: "reasoning",
-    difficulty: 1,
-    seconds: 100,
-    slot: "fs-fds",
-    prompt: "What does this session print?",
+      "In bash, `trap 'commands' SIGNAL` runs the commands when the shell receives that signal. What does this session print?",
     question: {
       kind: "output",
       lang: "shell",
-      code: lines([
-        "echo hello > a.txt",
-        "cat a.txt nope > out.txt 2>&1",
-        "wc -l < out.txt",
-        "cat a.txt nope 2>&1 > out2.txt | wc -l",
-      ]),
+      code: lines(["trap 'echo caught' TERM", "kill -TERM $$", "echo after"]),
     },
-    key: { kind: "output", expected: "2\n1" },
+    key: { kind: "output", expected: "caught\nafter" },
+    wrong: ["caught", "after", "Terminated"],
     explanation:
-      "cat prints hello and one line of complaint about nope. In the first, 1 goes to out.txt, then 2 is made a copy of 1, so both lines go to the file: 2. In the second, 2 is first made a copy of 1, which is still the pipe, and only then is 1 sent to out2.txt, so just the complaint goes down the pipe: 1.",
-    hints: ["Redirections are done from left to right.", "2>&1 copies wherever 1 points at that moment."],
+      "kill is given the shell's own PID, so it sends SIGTERM to the shell itself. The trap is its handler: it runs echo caught instead of the default, which would end the shell, and then the shell carries on to echo after.",
+    hints: ["Which process does kill send the signal to?", "A handler runs in place of the signal's default action."],
   }),
   written({
-    id: "fs-symbolic",
-    concept: "sys.files",
+    id: "sg-handler-c",
+    concept: "sys.signals",
     mode: "reasoning",
     difficulty: 0.5,
     seconds: 75,
-    slot: "fs-perms",
-    prompt: "What does this session print?",
+    slot: "proc-handlers",
+    prompt: "`raise(sig)` sends a signal to the process that calls it. What does this C program print?",
+    question: {
+      kind: "output",
+      lang: "c",
+      code: `#include <signal.h>
+#include <stdio.h>
+
+static volatile sig_atomic_t caught = 0;
+
+static void on_term(int sig) {
+    caught = sig;
+}
+
+int main(void) {
+    signal(SIGTERM, on_term);
+    raise(SIGTERM);
+    printf("caught %d\\n", caught);
+    signal(SIGINT, SIG_IGN);
+    raise(SIGINT);
+    printf("still running\\n");
+    return 0;
+}
+`,
+    },
+    key: { kind: "output", expected: "caught 15\nstill running" },
+    explanation:
+      "signal(SIGTERM, on_term) makes on_term the handler, so raising SIGTERM runs it with the signal's number, 15, instead of ending the program. SIG_IGN tells the kernel to drop SIGINT altogether, so the second raise does nothing and the program carries on to the end.",
+    hints: ["A handler is called with the number of the signal.", "SIG_IGN means ignore it."],
+  }),
+  written({
+    id: "sg-ignore",
+    concept: "sys.signals",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 60,
+    slot: "proc-handlers",
+    prompt:
+      'A trap with an empty command, `trap "" INT`, makes a shell ignore the signal. What does this session print?',
     question: {
       kind: "output",
       lang: "shell",
-      code: lines(["umask 022", "touch run.sh", "chmod u+x,go-r run.sh", "stat -c %a run.sh"]),
+      code: lines(["sh -c 'trap \"\" INT; kill -INT $$; echo still here'", "echo $?"]),
     },
-    key: { kind: "output", expected: "700" },
+    key: { kind: "output", expected: "still here\n0" },
     explanation:
-      "With umask 022 the new file is 644, rw-r--r--. u+x adds execute for the owner, giving 744, and go-r takes read from the group and others, giving 700.",
-    hints: ["What mode does touch give a new file with umask 022?", "u is the owner, g the group and o everyone else."],
+      "The inner shell ignores SIGINT, so sending it to itself changes nothing: it prints still here and exits by itself with status 0. Without the trap it would have been killed, and the outer shell would have shown 130.",
+    hints: ["What does an empty trap do with the signal?", "Does the inner shell reach its echo?"],
   }),
   written({
-    id: "fs-write-modes",
-    concept: "sys.files",
+    id: "sg-pipe",
+    concept: "sys.signals",
     mode: "reasoning",
     difficulty: 0.5,
-    slot: "fs-perms",
+    seconds: 60,
+    slot: "proc-signals",
     prompt:
-      'Define `mode_string(mode)` that returns the nine letters `ls -l` shows for a mode such as `0o750`, and `parse_mode(text)` that turns nine such letters back into the mode, using the bits rather than looking modes up. Then print `mode_string(0o754)` and `oct(parse_mode("rw-r-----"))` on one line.',
-    question: {
-      kind: "code",
-      fileName: "modes.py",
-      starterCode: 'def mode_string(mode):\n    return "---------"\n\n\ndef parse_mode(text):\n    return 0\n',
-      tests: `def test_mode_string():
-    expect_equal(mode_string(0o755), "rwxr-xr-x")
-    expect_equal(mode_string(0o600), "rw-------")
-    expect_equal(mode_string(0), "---------")
-    expect_equal(mode_string(0o777), "rwxrwxrwx")
-
-
-def test_parse_mode():
-    expect_equal(parse_mode("rwxr-x---"), 0o750)
-    expect_equal(parse_mode("r--r--r--"), 0o444)
-
-
-def test_round_trip():
-    for mode in range(0o1000):
-        expect_equal(parse_mode(mode_string(mode)), mode)
-
-
-def test_program():
-    expect_equal(output(), "rwxr-xr-- 0o640\\n")
-`,
-    },
-    solution: `def mode_string(mode):
-    out = ""
-    for k in range(8, -1, -1):
-        out += "rwx"[(8 - k) % 3] if mode & (1 << k) else "-"
-    return out
-
-
-def parse_mode(text):
-    mode = 0
-    for letter in text:
-        mode = (mode << 1) | (letter != "-")
-    return mode
-
-
-print(mode_string(0o754), oct(parse_mode("rw-r-----")))
-`,
-    hints: [
-      "The nine letters are the nine bits of the mode, highest first: bit 8 is the owner's r, bit 0 everyone else's x.",
-      "Each letter that is not a dash is a 1 bit.",
-    ],
+      "In `yes | head -n 1`, yes prints y for ever, but head exits after one line. The next time yes writes to the pipe, which no process reads any more, the kernel sends it a signal that ends it. Which?",
+    question: { kind: "word" },
+    key: { kind: "word", expected: "SIGPIPE", accept: ["PIPE", "signal 13", "13"] },
+    explanation:
+      "Writing to a pipe with no reader left raises SIGPIPE, signal 13, whose default action ends the process. That is how a pipeline stops its earlier commands once a later one has had enough, without each having to check.",
+    hints: ["It is named after what yes is writing to.", "Its number is 13."],
   }),
   written({
-    id: "fs-write-fds",
-    concept: "sys.files",
+    id: "sg-pipestatus",
+    concept: "sys.signals",
     mode: "reasoning",
     difficulty: 1,
-    slot: "fs-fds",
+    seconds: 75,
+    slot: "proc-signals",
     prompt:
-      'Model a process\'s table of descriptors. Define a class `Fds` that starts with 0, 1 and 2 open on `"terminal"`, kept in a dictionary `table` from number to what it leads to, with `open(self, name)` that puts `name` at the lowest number free and returns that number, `close(self, fd)` that removes it, and `dup2(self, old, new)` that makes `new` lead where `old` leads. Then, with `p = Fds()`, run `a = p.open("log.txt")`, `p.dup2(a, 1)`, `p.close(a)` and `b = p.open("data.csv")`, and print `b` and `p.table` on one line.',
+      "In bash, `${PIPESTATUS[0]}` is the exit status of the first command of the last pipeline. What does this session print?",
+    question: { kind: "output", lang: "shell", code: lines(["yes | head -n 1", "echo ${PIPESTATUS[0]}"]) },
+    key: { kind: "output", expected: "y\n141" },
+    explanation:
+      "head prints one y and exits. yes's next write finds no reader, so the kernel kills it with SIGPIPE, signal 13, and bash shows a death by signal 13 as 128 + 13 = 141.",
+    hints: ["What ends yes, which never stops by itself?", "A death by signal n shows as 128 + n."],
+  }),
+  written({
+    id: "sg-write-outcome",
+    concept: "sys.signals",
+    mode: "reasoning",
+    difficulty: 1,
+    slot: "proc-handlers",
+    prompt:
+      'A process has handlers for some signals: `handlers` maps a signal\'s number to `"catch"` or `"ignore"`, and a signal not in it gets its default action, which ends the process. SIGKILL, 9, and SIGSTOP, 19, can be neither caught nor ignored. Define `outcome(handlers, signals)`, which takes the signals sent, in order, and returns the `$?` a shell would show if one ends the process, 128 plus its number, or else the number of signals caught. Then print `outcome({2: "catch", 15: "catch", 1: "ignore"}, [2, 1, 15, 2, 9, 15])`.',
     question: {
       kind: "code",
-      fileName: "fds.py",
-      starterCode:
-        'class Fds:\n    def __init__(self):\n        self.table = {0: "terminal", 1: "terminal", 2: "terminal"}\n\n    def open(self, name):\n        return 0\n\n    def close(self, fd):\n        pass\n\n    def dup2(self, old, new):\n        pass\n',
-      tests: `def test_lowest_free():
-    p = Fds()
-    expect_equal(p.open("a"), 3)
-    expect_equal(p.open("b"), 4)
-    p.close(3)
-    expect_equal(p.open("c"), 3)
+      fileName: "outcome.py",
+      starterCode: "def outcome(handlers, signals):\n    return 0\n",
+      tests: `def test_caught():
+    expect_equal(outcome({2: "catch"}, [2, 2]), 2)
 
 
-def test_close_standard():
-    p = Fds()
-    p.close(0)
-    expect_equal(p.open("input.txt"), 0)
+def test_ignored():
+    expect_equal(outcome({2: "ignore"}, [2, 2, 2]), 0)
 
 
-def test_dup2():
-    p = Fds()
-    fd = p.open("out.txt")
-    p.dup2(fd, 1)
-    p.dup2(1, 2)
-    expect_equal(p.table, {0: "terminal", 1: "out.txt", 2: "out.txt", 3: "out.txt"})
+def test_default_ends():
+    expect_equal(outcome({}, [15, 2]), 143)
+    expect_equal(outcome({2: "catch"}, [2, 13, 2]), 141)
+
+
+def test_kill_cannot_be_caught():
+    expect_equal(outcome({9: "catch"}, [9]), 137)
 
 
 def test_program():
-    expect_equal(output(), "3 {0: 'terminal', 1: 'log.txt', 2: 'terminal', 3: 'data.csv'}\\n")
+    expect_equal(output(), "137\\n")
 `,
     },
-    solution: `class Fds:
-    def __init__(self):
-        self.table = {0: "terminal", 1: "terminal", 2: "terminal"}
-
-    def open(self, name):
-        fd = 0
-        while fd in self.table:
-            fd += 1
-        self.table[fd] = name
-        return fd
-
-    def close(self, fd):
-        del self.table[fd]
-
-    def dup2(self, old, new):
-        self.table[new] = self.table[old]
+    solution: `def outcome(handlers, signals):
+    caught = 0
+    for sig in signals:
+        action = handlers.get(sig) if sig not in (9, 19) else None
+        if action == "catch":
+            caught += 1
+        elif action != "ignore":
+            return 128 + sig
+    return caught
 
 
-p = Fds()
-a = p.open("log.txt")
-p.dup2(a, 1)
-p.close(a)
-b = p.open("data.csv")
-print(b, p.table)
+print(outcome({2: "catch", 15: "catch", 1: "ignore"}, [2, 1, 15, 2, 9, 15]))
 `,
     hints: [
-      "open counts up from 0 to the first number not in the table.",
-      "dup2 copies what old leads to into new; closing a removes only a.",
+      "Look up each signal's handler, treating 9 and 19 as having none.",
+      "The first signal with no handler ends everything: return at once.",
     ],
   }),
 ];

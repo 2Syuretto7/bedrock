@@ -148,6 +148,8 @@ import SysMemory from "./sys-memory/body";
 import SysMemoryBugs from "./sys-memory-bugs/body";
 import SysCompilation from "./sys-compilation/body";
 import SysVirtualMemory from "./sys-virtual-memory/body";
+import SysFiles from "./sys-files/body";
+import SysEnvironment from "./sys-environment/body";
 import SysProcesses from "./sys-processes/body";
 import LaVectors from "./la-vectors/body";
 import LaMatrices from "./la-matrices/body";
@@ -302,6 +304,8 @@ export const BODIES: Record<string, ComponentType> = {
   "sys-compilation": SysCompilation,
   "sys-virtual-memory": SysVirtualMemory,
   "sys-processes": SysProcesses,
+  "sys-files": SysFiles,
+  "sys-environment": SysEnvironment,
   "la-vectors": LaVectors,
   "la-matrices": LaMatrices,
   "la-elimination": LaElimination,

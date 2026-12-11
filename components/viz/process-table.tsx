@@ -12,7 +12,7 @@ const STATE_WORDS = { running: "Running", waiting: "Waiting", exited: "Exited" }
  * process table with each process's ID, its parent, its program, its state
  * and where its descriptors 0, 1 and 2 lead, through fork, exec, exit and
  * wait, and the exit status the shell is left with. Built for the lesson on
- * processes and Linux.
+ * processes and signals.
  */
 export function ProcessTable() {
   const [title, setTitle] = useState(TITLES[0]);

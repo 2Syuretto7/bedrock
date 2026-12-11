@@ -297,6 +297,10 @@ import { questions as sysCompilationQuestions } from "./lessons/sys-compilation/
 import { generators as sysCompilationGenerators } from "./lessons/sys-compilation/generators";
 import { questions as sysVirtualMemoryQuestions } from "./lessons/sys-virtual-memory/questions";
 import { generators as sysVirtualMemoryGenerators } from "./lessons/sys-virtual-memory/generators";
+import { questions as sysFilesQuestions } from "./lessons/sys-files/questions";
+import { generators as sysFilesGenerators } from "./lessons/sys-files/generators";
+import { questions as sysEnvironmentQuestions } from "./lessons/sys-environment/questions";
+import { generators as sysEnvironmentGenerators } from "./lessons/sys-environment/generators";
 import { questions as sysProcessesQuestions } from "./lessons/sys-processes/questions";
 import { generators as sysProcessesGenerators } from "./lessons/sys-processes/generators";
 import { questions as laVectorsQuestions } from "./lessons/la-vectors/questions";
@@ -458,6 +462,8 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "sys-compilation": [...sysCompilationQuestions, ...sysCompilationGenerators],
   "sys-virtual-memory": [...sysVirtualMemoryQuestions, ...sysVirtualMemoryGenerators],
   "sys-processes": [...sysProcessesQuestions, ...sysProcessesGenerators],
+  "sys-files": [...sysFilesQuestions, ...sysFilesGenerators],
+  "sys-environment": [...sysEnvironmentQuestions, ...sysEnvironmentGenerators],
   "la-vectors": [...laVectorsQuestions, ...laVectorsGenerators],
   "la-matrices": [...laMatricesQuestions, ...laMatricesGenerators],
   "la-elimination": [...laEliminationQuestions, ...laEliminationGenerators],

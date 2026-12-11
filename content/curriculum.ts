@@ -286,6 +286,8 @@ SOFTWARE[2].lessons = [
   "sys-compilation",
   "sys-virtual-memory",
   "sys-processes",
+  "sys-files",
+  "sys-environment",
 ];
 SOFTWARE[2].summary =
   "Integers as rows of bits, with the bitwise operators, masks, two's complement and overflow; bytes, UTF-8 and byte order; C with its types, arrays and pointers; the stack and the heap; and processes, signals, file descriptors and permissions on Linux.";
