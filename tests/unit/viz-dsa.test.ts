@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { appendProgram, appendSteps, appendTotals, GROWTH_RULES, MOST_APPENDS } from "@/lib/viz/amortised";
 import { PIVOT_RULES, QUICK_INPUT_NAMES, QUICK_INPUTS, quickFrames, quickProgram } from "@/lib/viz/quicksort";
+import { BUCKET_COUNTS, GROWTHS, hashProgram, hashState, KEY_SET_NAMES, KEY_SETS } from "@/lib/viz/hashing";
 import { fromHead, LIST_OPERATIONS, listFrames, listProgram } from "@/lib/viz/linked";
 import { dominant, RECURRENCES, recurrenceProgram, treeLevels, treeTotal } from "@/lib/viz/recurrences";
 import { hasPython, runPython } from "./support/python";
@@ -8,8 +9,8 @@ import { hasPython, runPython } from "./support/python";
 /**
  * The newer visuals of Data structures and algorithms against real Python:
  * an array that grows as it is appended to, every partition quicksort
- * makes, a recurrence's tree of calls, level by level, and a linked list
- * being reversed or added to.
+ * makes, a recurrence's tree of calls, level by level, a linked list
+ * being reversed or added to, and keys falling into a hash table's buckets.
  */
 
 describe.runIf(hasPython)("the appends visual", () => {
@@ -219,6 +220,27 @@ describe.runIf(hasPython)("the linked-list visual", () => {
     LIST_OPERATIONS.forEach((op, i) => {
       const frames = listFrames(op);
       expect(results[i].printed, op).toBe(`[${fromHead(frames[frames.length - 1]).join(", ")}]\n`);
+    });
+  });
+});
+
+describe.runIf(hasPython)("the hash-table visual", () => {
+  const cases = KEY_SET_NAMES.flatMap((set) =>
+    BUCKET_COUNTS.flatMap((m) => GROWTHS.flatMap((growth) => [0, 1, 5, 9, 12].map((n) => ({ set, m, growth, n })))),
+  );
+
+  it("puts every key in the bucket Python's hash puts it in, and prints what the program prints", () => {
+    const results = runPython(
+      cases.map(({ set, m, growth, n }) => ({
+        code: hashProgram(KEY_SETS[set], m, growth, n).join("\n") + "\n",
+        value: "buckets",
+      })),
+    );
+    cases.forEach(({ set, m, growth, n }, i) => {
+      const { buckets } = hashState(KEY_SETS[set], m, growth, n);
+      const label = `${set}, ${m} buckets, ${growth}, ${n} keys`;
+      expect(results[i].value, label).toEqual({ ok: true, json: buckets });
+      expect(results[i].printed, label).toBe(`${buckets.length} ${Math.max(...buckets.map((b) => b.length))}\n`);
     });
   });
 });

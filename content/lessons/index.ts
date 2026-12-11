@@ -123,6 +123,7 @@ import { lesson as dsSorting } from "./ds-sorting/lesson";
 import { lesson as dsQuicksort } from "./ds-quicksort/lesson";
 import { lesson as dsRecurrences } from "./ds-recurrences/lesson";
 import { lesson as dsLinkedLists } from "./ds-linked-lists/lesson";
+import { lesson as dsHashTables } from "./ds-hash-tables/lesson";
 import { lesson as calcChainRule } from "./calc-chain-rule/lesson";
 import { lesson as calcMvt } from "./calc-mvt/lesson";
 import { lesson as dsHeaps } from "./ds-heaps/lesson";
@@ -265,6 +266,7 @@ const ALL: LessonSpec[] = [
   dsQuicksort,
   dsRecurrences,
   dsLinkedLists,
+  dsHashTables,
   calcChainRule,
   calcMvt,
   dsHeaps,
