@@ -106,8 +106,8 @@ Chrome.
   depth (sets and hashing, functions as values, closures and decorators, classes and special methods, iterators and
   generators), data structures and algorithms (running time and big O, binary search, sorting, stacks, queues and
   heaps, breadth-first and depth-first search) and computer systems (bits and integers, bytes, text and byte order,
-  C with its types, arrays and pointers, the stack and the heap, processes and Linux). That is 140 lessons with
-  about 4,640 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
+  C with its types, arrays and pointers, the stack and the heap, processes and Linux). That is 142 lessons with
+  about 4,690 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
   first sample, is a draft.
 
 ## Answers and checking
@@ -287,12 +287,18 @@ more raises a cap there and says why.
 
 ## Map
 
-- `/map` lists every idea on the path, module by module, in the order Learn teaches it, with where
-  the learner stands: Locked (its lesson comes later), Next (its lesson is the next one Learn
-  opens), Started, Learnt (its lesson complete, with a question on it missed first time), Practised,
-  Review due or Mastered. A key at the end says what each word means. Each idea has its own page
-  (`/map/<idea>`): its memory, its lesson's state, its five stages, what it builds on, what it opens
-  the way to, and its connections, each in Axiom's words with its note.
+- `/map` lists every lesson on the path, never an idea, module by module, in the order Learn
+  teaches it, each row opening the lesson, with where the learner stands (`lessonStatus` in
+  `lib/map.ts`): Locked (it comes later), Next (the next one Learn opens), Started, Complete, Review
+  due (a recall on one of its ideas is due) or Mastered. A key at the end says what each word means.
+  Each idea keeps its own page (`/map/<idea>`), with where the learner stands: Locked, Next, Started,
+  Learnt (its lesson complete, with a question on it missed first time), Practised, Review due or
+  Mastered; its memory, its lesson's state, its five stages, what it builds on, what it opens the
+  way to, and its connections, each in Axiom's words with its note.
+- Each module's eyebrow on the Map says how its lessons stand ("3 lessons · 2 complete · 1 mastered"),
+  and the home page's footer says the same of every lesson on the path, in lessons alone ("61 lessons ·
+  5 complete · 1 mastered"). Both count with `lessonTally` in `lib/map.ts`: complete takes in the
+  mastered lessons, since a mastered lesson is complete and more.
 - Every lesson has an interactive visual in `components/viz/`, introduced in a sentence just before
   the questions on its idea. A lesson's body imports it from `components/viz/lazy.tsx`, which loads
   each visual on its own, so a lesson's page downloads its own visual and no other lesson's. Visuals share the controls in `components/viz/controls.tsx`, work from

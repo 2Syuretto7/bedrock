@@ -9,6 +9,9 @@ import {
   conceptStatus,
   isMastered,
   lessonState,
+  lessonStatus,
+  lessonTally,
+  LESSON_STATUS_MEANING,
   mapModules,
   moduleMastered,
   NO_STANDING,
@@ -205,6 +208,62 @@ describe("the Map", () => {
       recalls: new Map([...s.recalls, [one, { passed: 0, passedAt: [], nextFrom: later, lostAt: null }]]),
     };
     expect(lessonState(first, missed)).toBe("complete");
+  });
+
+  it("lists lessons on the Map, each locked, next, started, complete, review due or mastered", () => {
+    const later = new Date(learnt.getTime() + 11 * DAY);
+    const second = pathLessons()[1];
+    // A new learner: the first lesson next, the rest locked.
+    expect(lessonStatus(first, NO_STANDING)).toBe("next");
+    expect(lessonStatus(second, NO_STANDING)).toBe("locked");
+    // Begun: started, and the lesson after it next.
+    const begun: Standing = { ...NO_STANDING, lessons: new Map([[first, "started"]]) };
+    expect(lessonStatus(first, begun)).toBe("started");
+    expect(lessonStatus(second, begun)).toBe("next");
+    // Complete the day after, its ideas short of Recall and no recall due yet; then mastered once they are
+    // recalled and the mini-capstone passed.
+    expect(lessonStatus(first, mastered([first]))).toBe("complete");
+    expect(lessonStatus(first, mastered([first], later, 2, later))).toBe("mastered");
+    // A recall wanted on one of its ideas says review due, as the idea's own row does.
+    const due = mastered([first], new Date(learnt.getTime() + 4 * DAY));
+    expect(LESSONS[first].teaches.some((c) => conceptStatus(c.id, due) === "review")).toBe(true);
+    expect(lessonStatus(first, due)).toBe("review");
+    // The key names each status once, in the order a lesson moves through them.
+    expect(LESSON_STATUS_MEANING.map(([status]) => status)).toEqual([
+      "locked",
+      "next",
+      "started",
+      "complete",
+      "review",
+      "mastered",
+    ]);
+    // Each module lists its written lessons in the path's order, with their titles and statuses.
+    const rows = mapModules(NO_STANDING).flatMap((m) => m.lessons);
+    expect(rows.map((l) => l.id)).toEqual(pathLessons().filter((id) => Object.hasOwn(LESSONS, id)));
+    expect(rows[0]).toMatchObject({ id: first, title: LESSONS[first].title, state: "incomplete", status: "next" });
+  });
+
+  it("counts lessons, those complete with the mastered among them, and those mastered", () => {
+    const later = new Date(learnt.getTime() + 11 * DAY);
+    const lessons = (s: Standing) => mapModules(s).flatMap((m) => m.lessons);
+    const total = lessons(NO_STANDING).length;
+    // A new learner: every lesson, none complete, none mastered.
+    expect(lessonTally(lessons(NO_STANDING))).toEqual({ lessons: total, complete: 0, mastered: 0 });
+    // Complete, its ideas short of Recall.
+    expect(lessonTally(lessons(mastered([first], later, 0, later)))).toEqual({
+      lessons: total,
+      complete: 1,
+      mastered: 0,
+    });
+    // Mastered: still counted complete, so mastering a lesson never lowers the complete count.
+    expect(lessonTally(lessons(mastered([first], later, 2, later)))).toEqual({
+      lessons: total,
+      complete: 1,
+      mastered: 1,
+    });
+    expect(
+      lessonTally([{ state: "incomplete" }, { state: "complete" }, { state: "mastered" }, { state: "mastered" }]),
+    ).toEqual({ lessons: 4, complete: 3, mastered: 2 });
   });
 
   it("masters a module once every idea in it is mastered, its mini-capstone included", () => {

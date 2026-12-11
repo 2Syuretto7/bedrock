@@ -9,7 +9,7 @@ export const lesson = defineLesson({
     {
       id: "prob.conditional",
       title:
-        "Conditional probability: P(A given B) = P(A and B)/P(B), the multiplication rule P(A and B) = P(B) × P(A given B), and adding the branches of a tree",
+        "Conditional probability: P(A given B) = P(A and B)/P(B), the multiplication rule P(A and B) = P(B) × P(A given B), and multiplying along the branches of a tree",
     },
     {
       id: "prob.independence",

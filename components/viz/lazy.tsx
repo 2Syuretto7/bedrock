@@ -20,6 +20,8 @@ export const ArgumentMatcher = dynamic(() => import("./argument-matcher").then((
 export const ArgvSplit = dynamic(() => import("./argv-split").then((m) => m.ArgvSplit));
 export const ArrowDiagram = dynamic(() => import("./arrow-diagram").then((m) => m.ArrowDiagram));
 export const BalanceSolver = dynamic(() => import("./balance-solver").then((m) => m.BalanceSolver));
+export const BayesSquare = dynamic(() => import("./bayes-square").then((m) => m.BayesSquare));
+export const BinomialBars = dynamic(() => import("./binomial-bars").then((m) => m.BinomialBars));
 export const BitLab = dynamic(() => import("./bit-lab").then((m) => m.BitLab));
 export const BitToggles = dynamic(() => import("./bit-toggles").then((m) => m.BitToggles));
 export const BranchGraph = dynamic(() => import("./branch-graph").then((m) => m.BranchGraph));

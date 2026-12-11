@@ -346,13 +346,15 @@ test("Go to question jumps to the next one left to do", async ({ page }) => {
   await expect(page.locator(href).getByRole("heading", { level: 3 })).toBeInViewport();
 });
 
-test("a right answer shows on the Map as an idea being learnt", async ({ page }) => {
+test("a right answer shows on its idea's page as one being learnt, and on the Map as the lesson started", async ({
+  page,
+}) => {
   const s = ofKind("number");
   expect(LESSONS[lesson].teaches.map((c) => c.id)).toContain(s.concept);
+  await page.goto(`/map/${s.concept}`);
+  await expect(page.locator("main article [data-part=status-label]").first()).toHaveText(/Started|Learnt|Practised/);
   await page.goto("/map");
-  await expect(page.getByTestId("map").locator(`[data-concept="${s.concept}"]`)).toContainText(
-    /Started|Learnt|Practised/,
-  );
+  await expect(page.getByTestId("map").locator(`[data-lesson="${lesson}"]`)).toContainText(/Started|Complete/);
 });
 
 test("the solutions never reach the browser before the question is done", async ({ page }) => {

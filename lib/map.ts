@@ -1,7 +1,7 @@
 /**
- * The Map's view of the curriculum, as Axiom's: every idea in the order it
- * is taught, where the learner stands with it, what it builds on and what it
- * opens the way to. Pure: it reads the content and a learner's standing,
+ * The Map's view of the curriculum: every lesson in the order it is taught
+ * and where the learner stands with it, as Arnav set, and each idea's own
+ * page, as Axiom's, with what it builds on and what it opens the way to. Pure: it reads the content and a learner's standing,
  * and the pages load the standing (lib/learn/standing.ts).
  */
 import { lessonOpen, moduleOf, pathLessons, pathModules, SEQUENCE } from "@/content/curriculum";
@@ -22,44 +22,27 @@ import {
 import { newIdeasIn, type Learnt } from "@/engine/learn/engine";
 import { dueAt, memoryNow, type ConceptProgress } from "@/engine/learn/mastery";
 import { recallWanted } from "@/engine/learn/review";
+import type { ConceptStatus, LessonStatus } from "./map-status";
 
-/**
- * Where the learner stands with an idea, by Axiom's rules, with mastery over
- * time (engine/learn/ladder.ts), and in words that say plainly what has
- * happened and what is left. In the order an idea moves through them:
- * locked while its lesson comes later on the path; next while its lesson
- * is the next one Learn opens; started while that lesson is open; learnt
- * once the lesson is complete but a question on it was missed first time,
- * so Practice is still to pass; practised once Practice has passed and
- * Recall and the mini-capstone are left; mastered once those pass too; and
- * review due, either way, while a recall is wanted (its recall date has
- * come, or, past Recall, its predicted recall has faded to 90 per cent).
- */
-export type ConceptStatus = "mastered" | "practised" | "review" | "learnt" | "started" | "next" | "locked";
+export { STATUS_LABEL, STATUS_SHORT, type ConceptStatus, type LessonStatus, type MapStatus } from "./map-status";
 
-/** Every status with the words that name it. */
-export const STATUS_LABEL: Record<ConceptStatus, string> = {
-  mastered: "Mastered",
-  practised: "Practised",
-  review: "Review due",
-  learnt: "Learnt",
-  started: "Started",
-  next: "Next to learn",
-  locked: "Comes later on the path",
-};
+/** What each status means, in a line, for the Map's key, in the order a lesson moves through them. */
+export const LESSON_STATUS_MEANING: [LessonStatus, string][] = [
+  ["locked", "It comes later on the path."],
+  ["next", "It is the next lesson Learn opens."],
+  ["started", "It is open and not yet complete."],
+  [
+    "complete",
+    "Every question in it is right. Its ideas are still to be recalled on later days and closed by the mini-capstone.",
+  ],
+  ["review", "A recall on one of its ideas is due. It comes in the questions that open your next lesson."],
+  [
+    "mastered",
+    "Complete, and every idea in it practised, recalled twice on later days, and closed by its module's mini-capstone.",
+  ],
+];
 
-/** The same, short enough for a row of the Map. */
-export const STATUS_SHORT: Record<ConceptStatus, string> = {
-  mastered: "Mastered",
-  practised: "Practised",
-  review: "Review due",
-  learnt: "Learnt",
-  started: "Started",
-  next: "Next",
-  locked: "Locked",
-};
-
-/** What each status means, in a line, for the Map's key, in the order an idea moves through them. */
+/** What each status of an idea means, in a line, in the order an idea moves through them. */
 export const STATUS_MEANING: [ConceptStatus, string][] = [
   ["locked", "Its lesson comes later on the path."],
   ["next", "Its lesson is the next one Learn opens."],
@@ -213,6 +196,21 @@ export function lessonState(lessonId: string, s: Standing): LessonMastery {
   return lessonMastery(complete, lesson?.teaches.map((c) => c.id) ?? [], (id) => isMastered(id, s));
 }
 
+/**
+ * Where the learner stands with a lesson, for its row on the Map: its state
+ * (incomplete, complete or mastered), told apart while incomplete into
+ * started, next and locked as its ideas are, and review due while a recall
+ * on one of its ideas is wanted, as an idea's row says.
+ */
+export function lessonStatus(lessonId: string, s: Standing): LessonStatus {
+  const state = lessonState(lessonId, s);
+  const ideas = Object.hasOwn(LESSONS, lessonId) ? LESSONS[lessonId].teaches.map((c) => c.id) : [];
+  if (state !== "incomplete") return ideas.some((id) => conceptStatus(id, s) === "review") ? "review" : state;
+  // Begun, or complete once and open again for ideas it has gained since.
+  if (s.lessons.has(lessonId)) return "started";
+  return lessonId === nextLessonOf(s) ? "next" : "locked";
+}
+
 /** The ideas of a module's written lessons. */
 function moduleIdeas(module: Module): string[] {
   return module.lessons
@@ -252,15 +250,43 @@ export type MapConcept = {
   mastered: boolean;
 };
 
+export type MapLesson = {
+  id: string;
+  title: string;
+  subject: string;
+  /** Incomplete, complete or mastered, as the lesson's own page says. */
+  state: LessonMastery;
+  /** Where the learner stands with it, for its row on the Map. */
+  status: LessonStatus;
+};
+
 export type MapModule = {
   module: Module;
   track: Track;
   concepts: MapConcept[];
   /** Once every idea in it is mastered, its mini-capstone included. */
   mastered: boolean;
-  /** Its lessons, each with its state. */
-  lessons: { id: string; state: LessonMastery }[];
+  /** Its lessons, in the order Learn takes them, each with its state. */
+  lessons: MapLesson[];
 };
+
+export type LessonTally = { lessons: number; complete: number; mastered: number };
+
+/**
+ * How a run of lessons stands, as the home page's footer and each module's
+ * eyebrow on the Map count it ("61 lessons · 5 complete · 1 mastered"): every
+ * lesson, those complete (every question right, mastered ones included,
+ * since a mastered lesson is complete and more), and those mastered (complete,
+ * and every idea they teach mastered). So mastering a lesson never takes it
+ * off the complete count, and mastered is never more than complete.
+ */
+export function lessonTally(lessons: { state: LessonMastery }[]): LessonTally {
+  return {
+    lessons: lessons.length,
+    complete: lessons.filter((l) => l.state !== "incomplete").length,
+    mastered: lessons.filter((l) => l.state === "mastered").length,
+  };
+}
 
 /** The modules on the path, in the order Learn takes them, as the Map lists them, each with its ideas. */
 export function mapModules(s: Standing): MapModule[] {
@@ -284,7 +310,13 @@ export function mapModules(s: Standing): MapModule[] {
         track,
         concepts,
         mastered: moduleMastered(module, s),
-        lessons: written.map((id) => ({ id, state: lessonState(id, s) })),
+        lessons: written.map((id) => ({
+          id,
+          title: LESSONS[id].title,
+          subject: subjectOf(track, module),
+          state: lessonState(id, s),
+          status: lessonStatus(id, s),
+        })),
       };
     });
 }

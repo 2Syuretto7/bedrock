@@ -167,9 +167,17 @@ MATHS[6].lessons = ["seq-sequences", "seq-arithmetic", "seq-sigma", "seq-geometr
 MATHS[6].summary =
   "Sequences given by a formula for the nth term or by a rule from one term to the next, arithmetic sequences and their sums, sigma notation, geometric sequences and their sums, and what a sequence tends to.";
 MATHS[7].status = "published";
-MATHS[7].lessons = ["cnt-product", "cnt-arrange", "cnt-choose", "prob-chance", "prob-conditional"];
+MATHS[7].lessons = [
+  "cnt-product",
+  "cnt-arrange",
+  "cnt-choose",
+  "prob-chance",
+  "prob-conditional",
+  "prob-trials",
+  "prob-bayes",
+];
 MATHS[7].summary =
-  "The product and sum rules and counting what is left out, arrangements with factorials and permutations, choosing with combinations and Pascal's triangle through to the binomial theorem, probability with equally likely outcomes and the rule for either or both, and conditional probability, independence and waiting for a first success.";
+  "The product and sum rules and counting what is left out, arrangements with factorials and permutations, choosing with combinations and Pascal's triangle through to the binomial theorem, probability with equally likely outcomes and the rule for either or both, conditional probability, independence and waiting for a first success, repeated trials with the binomial probabilities and expected value, and the law of total probability with Bayes' theorem.";
 MATHS[8].status = "published";
 MATHS[8].lessons = ["log-statements", "log-conditionals", "log-validity", "log-deduction", "log-proofs"];
 MATHS[8].summary =
