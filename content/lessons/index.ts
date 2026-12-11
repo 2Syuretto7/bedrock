@@ -155,9 +155,18 @@ import { lesson as calcFtc } from "./calc-ftc/lesson";
 import { lesson as calcTechniques } from "./calc-techniques/lesson";
 import { lesson as calcSeries } from "./calc-series/lesson";
 import { lesson as sysBits } from "./sys-bits/lesson";
+import { lesson as sysIntegers } from "./sys-integers/lesson";
 import { lesson as sysBytes } from "./sys-bytes/lesson";
+import { lesson as sysBinaryFormats } from "./sys-binary-formats/lesson";
 import { lesson as sysC } from "./sys-c/lesson";
+import { lesson as sysPointers } from "./sys-pointers/lesson";
+import { lesson as sysStructs } from "./sys-structs/lesson";
 import { lesson as sysMemory } from "./sys-memory/lesson";
+import { lesson as sysMemoryBugs } from "./sys-memory-bugs/lesson";
+import { lesson as sysCompilation } from "./sys-compilation/lesson";
+import { lesson as sysVirtualMemory } from "./sys-virtual-memory/lesson";
+import { lesson as sysFiles } from "./sys-files/lesson";
+import { lesson as sysEnvironment } from "./sys-environment/lesson";
 import { lesson as sysProcesses } from "./sys-processes/lesson";
 import { lesson as laVectors } from "./la-vectors/lesson";
 import { lesson as laDotProduct } from "./la-dot-product/lesson";
@@ -321,10 +330,19 @@ const ALL: LessonSpec[] = [
   calcTechniques,
   calcSeries,
   sysBits,
+  sysIntegers,
   sysBytes,
+  sysBinaryFormats,
   sysC,
+  sysPointers,
+  sysStructs,
   sysMemory,
+  sysMemoryBugs,
+  sysCompilation,
+  sysVirtualMemory,
   sysProcesses,
+  sysFiles,
+  sysEnvironment,
   laVectors,
   laDotProduct,
   laMatrices,

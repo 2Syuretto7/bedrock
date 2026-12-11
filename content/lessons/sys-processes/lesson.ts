@@ -2,41 +2,31 @@ import { defineLesson } from "@/content/types";
 
 export const lesson = defineLesson({
   id: "sys-processes",
-  title: "Processes and Linux",
-  dek: "Every program Linux runs is a process, with its own memory, its own open files and a parent that started it. See how one process starts another with fork, exec and wait, how signals stop them and exit statuses report back, and how a process reaches its files through descriptors, guarded by permissions.",
-  minutes: 60,
+  title: "Processes and signals",
+  dek: "Every program Linux runs is a process, with its own address space and a parent that started it. See how one process starts another with fork, exec and wait, how an exit status reports how it went, and how signals stop processes, or are caught by handlers that tidy up first.",
+  minutes: 50,
   teaches: [
     {
       id: "sys.processes",
       title:
-        "Processes: a running program with its own memory, an ID and a parent; fork copies the process, exec replaces its program, and the parent waits for the child's exit status; signals such as SIGINT, SIGTERM and SIGKILL stop a process, and the shell reports a process killed by signal n as the exit status 128 + n",
+        "Processes: a running program with its own address space, an ID and a parent; fork copies the process, its pages shared until either writes (copy on write), exec replaces its program, and the parent waits for the child's exit status, one byte with 0 for success, which && and || act on",
     },
     {
-      id: "sys.files",
+      id: "sys.signals",
       title:
-        "Files on Linux: a process reaches each open file through a file descriptor, 0, 1 and 2 being standard input, output and error, which redirection rearranges before the program starts; and permissions, read, write and execute for a file's owner, its group and everyone else, written rwxr-x--- or 750, changed with chmod and narrowed for new files by umask",
+        "Signals: numbered messages from the kernel, such as SIGINT from Ctrl-C, SIGTERM from kill, SIGKILL from kill -9, SIGSEGV and SIGPIPE; each with a default action, most of them ending the process, which a handler can replace (signal in C, trap in the shell) or ignore, except SIGKILL and SIGSTOP; and a shell showing a process killed by signal n as the exit status 128 + n",
     },
   ],
-  requires: [
-    "sys.c-basics",
-    "sys.stack",
-    "sys.heap",
-    "sys.bitwise",
-    "py.shell-streams",
-    "py.shell-pipes",
-    "py.shell-files",
-  ],
+  requires: ["sys.c-basics", "sys.stack", "sys.heap", "sys.address-space", "sys.virtual-memory", "py.shell-pipes"],
   revisits: [
     "ds.bfs",
     "ds.dfs",
-    "ds.backtracking",
-    "ds.pruning",
-    "py.bases",
     "py.dicts",
-    "sys.fixed-width",
-    "py.shell-paths",
     "py.recursion",
-    "py.environments",
+    "py.try-except",
+    "sys.bitwise",
+    "sys.masks",
+    "py.shell-streams",
   ],
   links: [
     {
@@ -47,22 +37,22 @@ export const lesson = defineLesson({
     },
     {
       type: "applies",
-      from: "sys.bitwise",
-      to: "sys.files",
-      note: "A file's permissions are nine bits, three each for its owner, its group and everyone else, and umask clears bits from a new file's mode with & ~.",
+      from: "sys.virtual-memory",
+      to: "sys.processes",
+      note: "A fork copies a whole address space in an instant by copying only its page table: parent and child share every frame, marked read-only, until one of them writes and the kernel copies that page alone.",
     },
     {
-      type: "formalises",
-      from: "py.shell-streams",
-      to: "sys.files",
-      note: "Standard input, output and error are file descriptors 0, 1 and 2, and each redirection opens a file or copies one descriptor onto another before the program starts.",
+      type: "applies",
+      from: "sys.masks",
+      to: "sys.signals",
+      note: "The raw status wait returns packs how a child ended into one int: its low seven bits, status & 0x7f, are the signal that killed it, and the exit status sits in the next eight.",
     },
   ],
   tries: [
     {
-      id: "proc-try-modes",
-      fileName: "modes.py",
-      code: 'def mode_string(mode):\n    """The nine letters ls -l shows for a mode, from the owner\'s bits to everyone else\'s."""\n    out = ""\n    for shift in [6, 3, 0]:\n        bits = (mode >> shift) & 0o7\n        out += "r" if bits & 4 else "-"\n        out += "w" if bits & 2 else "-"\n        out += "x" if bits & 1 else "-"\n    return out\n\n\nfor mode in [0o755, 0o644, 0o600, 0o666 & ~0o022, 0o777 & ~0o077]:\n    print(oct(mode), mode_string(mode))\n',
+      id: "proc-try-interrupt",
+      fileName: "interrupt.py",
+      code: 'def train():\n    step = 0\n    try:\n        for step in range(1, 6):\n            print("step", step)\n            if step == 3:\n                raise KeyboardInterrupt  # what Python\'s own SIGINT handler raises on Ctrl-C\n    finally:\n        print("checkpoint saved at step", step)\n\n\ntry:\n    train()\nexcept KeyboardInterrupt:\n    print("stopped by Ctrl-C")\n',
     },
   ],
 });

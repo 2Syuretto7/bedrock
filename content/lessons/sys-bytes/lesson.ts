@@ -2,23 +2,23 @@ import { defineLesson } from "@/content/types";
 
 export const lesson = defineLesson({
   id: "sys-bytes",
-  title: "Bytes, text and byte order",
-  dek: "Memory is a long row of bytes, each with an address, and everything a program keeps is laid out in them. Work with bytes in Python, see how UTF-8 turns text into one to four bytes a character, and lay integers wider than a byte out in either order, reading the fields of a binary file with struct.",
+  title: "Bytes and text",
+  dek: "Memory is a long row of bytes, each with an address, and everything a program keeps is laid out in them. Work with bytes in Python and read them in hex, then see how UTF-8 turns any text into one to four bytes a character, why a text's length in characters and in bytes differ, and what goes wrong when bytes are cut or decoded wrongly.",
   minutes: 50,
   teaches: [
     {
       id: "sys.bytes",
       title:
-        "Bytes: values 0 to 255 at numbered addresses; Python's bytes and bytearray, indexed as integers and written in hex; text encoded as UTF-8, one to four bytes a character, the first saying how many follow, so a text's length in characters and in bytes can differ",
+        "Bytes: values 0 to 255 at numbered addresses, written as two hex digits; Python's bytes, which cannot change, and bytearray, which can, both indexed as integers; and hex dumps",
     },
     {
-      id: "sys.byte-order",
+      id: "sys.utf8",
       title:
-        "Byte order: an integer wider than a byte stored lowest byte first (little-endian) or highest byte first (big-endian); int.to_bytes and int.from_bytes, and struct.pack and struct.unpack with their format codes, for reading and writing the fields of binary data",
+        "UTF-8: every character a code point, encoded as one to four bytes, the first byte saying how many follow and each later byte starting 10; encode and decode, and lengths in characters and in bytes",
     },
   ],
-  requires: ["sys.bitwise", "sys.fixed-width", "py.strings", "py.indexing", "py.files-read", "py.lists"],
-  revisits: ["num.hex", "py.bases", "py.slicing", "py.tuples", "py.json", "py.try-except", "py.files-write"],
+  requires: ["sys.fixed-width", "sys.masks", "py.strings", "py.indexing", "num.hex", "py.lists"],
+  revisits: ["py.bases", "py.slicing", "py.string-methods", "py.error-types", "py.for", "py.comprehensions"],
   links: [
     {
       type: "applies",
@@ -27,23 +27,23 @@ export const lesson = defineLesson({
       note: "Two hex digits are exactly one byte, which is why memory, files and network traffic are shown in hex.",
     },
     {
-      type: "contrasts",
-      from: "py.json",
-      to: "sys.byte-order",
-      note: "JSON writes a number as its decimal digits, readable anywhere at the cost of space; a binary format writes its bytes, compact and fast, but only readable by a program that knows their width and their order.",
+      type: "applies",
+      from: "sys.masks",
+      to: "sys.utf8",
+      note: "Encoding a code point as UTF-8 is packing fields: its bits are cut into groups of six with shifts and masks, and each group ORed into a byte after its marker bits.",
     },
     {
-      type: "applies",
-      from: "sys.fixed-width",
-      to: "sys.byte-order",
-      note: "An integer of 16, 32 or 64 bits is two, four or eight bytes in memory, and a negative one's bytes are its two's complement pattern.",
+      type: "contrasts",
+      from: "py.strings",
+      to: "sys.utf8",
+      note: "A Python str is a sequence of code points, each counted once by len; its UTF-8 bytes are what a file or a network sees, and there a character may take four.",
     },
   ],
   tries: [
     {
-      id: "by-try-struct",
-      fileName: "packed.py",
-      code: 'import struct\n\ndata = struct.pack("<HIf", 7, 100000, 0.5)\nprint(len(data), data.hex(" "))\nprint(struct.unpack("<HIf", data))\nprint(int.from_bytes(data[2:6], "little"))\n',
+      id: "by-try-text",
+      fileName: "text.py",
+      code: 'for text in ["Hi", "café", "₹100", "日本"]:\n    data = text.encode()\n    print(text, len(text), len(data), data.hex(" "))\n\nprint(bytes([0xE2, 0x82, 0xB9]).decode())\nprint(b"caf\\xc3".decode(errors="replace"))\n',
     },
   ],
 });

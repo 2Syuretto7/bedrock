@@ -15,7 +15,7 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { StackHeap } from "@/components/viz/lazy";
 
-/** Computer systems, lesson 4: the stack and the heap. */
+/** Computer systems, lesson 8: the stack and the heap. */
 export default function Body() {
   return (
     <>
@@ -23,8 +23,8 @@ export default function Body() {
         Every variable of a running program lives somewhere in memory, and C makes you decide how long it lives. A
         function&rsquo;s own variables are kept on the <em>stack</em> and vanish when it returns. Anything that must
         outlast the function, or whose size is known only once the program runs, goes on the <em>heap</em>, and stays
-        there until the program gives it back. Most of the worst bugs in C come from mixing the two up, and the same two
-        regions are at work, out of sight, under every Python program.
+        there until the program gives it back. The same two regions are at work, out of sight, under every Python
+        program.
       </p>
 
       <h2 className="text-h4">The stack</h2>
@@ -98,8 +98,10 @@ export default function Body() {
           <Code>malloc(n)</Code>, from <Code>&lt;stdlib.h&gt;</Code>, finds <Code>n</Code> bytes on the heap that
           nothing else is using and returns their address, or <Code>NULL</Code> if there are none. The block stays
           yours, whichever function is running, until you pass its address to <Code>free</Code>, which gives it back.
-          Ask for room by elements, not bytes: <Code>malloc(n * sizeof(int))</Code> is room for <Code>n</Code> ints.{" "}
-          <Code>realloc(p, m)</Code> resizes a block, moving it if it must.
+          Ask for room by elements, not bytes: <Code>malloc(n * sizeof(int))</Code> is room for <Code>n</Code> ints, and{" "}
+          <Code>malloc(sizeof(struct point))</Code> room for one struct, whose fields are then reached with{" "}
+          <Code>-&gt;</Code>. A block from <Code>malloc</Code> starts at an address aligned for any type, a multiple of
+          16 on 64-bit Linux. <Code>realloc(p, m)</Code> resizes a block, moving it if it must.
         </p>
       </Definition>
       <Example name="A list that grows">
@@ -120,27 +122,14 @@ free(xs);`}</CodeBlock>
           the final size, so appending stays fast on average. A Python list grows the same way underneath.
         </p>
       </Example>
-      <Principle name="Every block freed exactly once">
+      <Principle name="Giving blocks back">
         <p>
-          C never frees a block for you. Each one must be freed exactly once, after its last use. Forget, and the block
-          stays taken for as long as the program runs, a <em>memory leak</em>; a program that leaks a little on every
-          request grows until it is stopped. Free it twice, a <em>double free</em>, or read it after freeing it, a{" "}
-          <em>use after free</em>, and the program may crash at once, much later, or never, while quietly reading memory
-          that now belongs to something else.
+          C never frees a block for you: once a program has finished with a block, it passes the block&rsquo;s address
+          to <Code>free</Code>, once. Any number of pointers may hold that address, since copying a pointer copies the
+          address and not the block, so it matters which part of a program owns each block, and frees it. Getting that
+          wrong is the subject of the next lesson.
         </p>
       </Principle>
-      <Check>
-        <p>
-          <Code>int *a = malloc(40); int *b = a; free(a);</Code> Is it safe to read <Code>b[0]</Code> now?
-        </p>
-        <Answer>
-          <p>
-            No. <Code>b</Code> holds the same address as <Code>a</Code>, so it points at the freed block too. Freeing a
-            block makes every pointer to it dangle, however many there are, which is why ownership, knowing which part
-            of a program is responsible for freeing each block, matters so much in C.
-          </p>
-        </Answer>
-      </Check>
       <Picture>
         <p>
           Think of the stack as a pile of trays: each call puts one on top and takes it off again when it is done, and
@@ -169,19 +158,14 @@ free(xs);`}</CodeBlock>
       <Slot id="mem-python" />
 
       <Next>
-        <NextLesson id="sys-processes">
-          Processes and Linux: a running program as the operating system sees it, with its own memory, its open files
-          and its permissions, and how one program starts another.
+        <NextLesson id="sys-memory-bugs">
+          Memory bugs: what goes wrong when a block is never freed, freed twice, used after it is freed or written past
+          its end, and the tools that catch each one as it happens.
         </NextLesson>
         <p>
           <strong className="font-medium">GPU memory.</strong> Training a model is often limited by memory on the GPU,
           where PyTorch keeps its own heap of blocks, a caching allocator, so that the tensors made and freed on every
           step do not each cost a call to the device.
-        </p>
-        <p>
-          <strong className="font-medium">Ownership.</strong> Rust and modern C++ make the compiler track which part of
-          a program owns each block on the heap, so that leaks, double frees and use after free are caught before the
-          program ever runs.
         </p>
       </Next>
     </>

@@ -309,12 +309,30 @@ import { questions as calcSeriesQuestions } from "./lessons/calc-series/question
 import { generators as calcSeriesGenerators } from "./lessons/calc-series/generators";
 import { questions as sysBitsQuestions } from "./lessons/sys-bits/questions";
 import { generators as sysBitsGenerators } from "./lessons/sys-bits/generators";
+import { questions as sysIntegersQuestions } from "./lessons/sys-integers/questions";
+import { generators as sysIntegersGenerators } from "./lessons/sys-integers/generators";
 import { questions as sysBytesQuestions } from "./lessons/sys-bytes/questions";
 import { generators as sysBytesGenerators } from "./lessons/sys-bytes/generators";
+import { questions as sysBinaryFormatsQuestions } from "./lessons/sys-binary-formats/questions";
+import { generators as sysBinaryFormatsGenerators } from "./lessons/sys-binary-formats/generators";
 import { questions as sysCQuestions } from "./lessons/sys-c/questions";
 import { generators as sysCGenerators } from "./lessons/sys-c/generators";
+import { questions as sysPointersQuestions } from "./lessons/sys-pointers/questions";
+import { generators as sysPointersGenerators } from "./lessons/sys-pointers/generators";
+import { questions as sysStructsQuestions } from "./lessons/sys-structs/questions";
+import { generators as sysStructsGenerators } from "./lessons/sys-structs/generators";
 import { questions as sysMemoryQuestions } from "./lessons/sys-memory/questions";
 import { generators as sysMemoryGenerators } from "./lessons/sys-memory/generators";
+import { questions as sysMemoryBugsQuestions } from "./lessons/sys-memory-bugs/questions";
+import { generators as sysMemoryBugsGenerators } from "./lessons/sys-memory-bugs/generators";
+import { questions as sysCompilationQuestions } from "./lessons/sys-compilation/questions";
+import { generators as sysCompilationGenerators } from "./lessons/sys-compilation/generators";
+import { questions as sysVirtualMemoryQuestions } from "./lessons/sys-virtual-memory/questions";
+import { generators as sysVirtualMemoryGenerators } from "./lessons/sys-virtual-memory/generators";
+import { questions as sysFilesQuestions } from "./lessons/sys-files/questions";
+import { generators as sysFilesGenerators } from "./lessons/sys-files/generators";
+import { questions as sysEnvironmentQuestions } from "./lessons/sys-environment/questions";
+import { generators as sysEnvironmentGenerators } from "./lessons/sys-environment/generators";
 import { questions as sysProcessesQuestions } from "./lessons/sys-processes/questions";
 import { generators as sysProcessesGenerators } from "./lessons/sys-processes/generators";
 import { questions as laVectorsQuestions } from "./lessons/la-vectors/questions";
@@ -491,10 +509,19 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "calc-techniques": [...calcTechniquesQuestions, ...calcTechniquesGenerators],
   "calc-series": [...calcSeriesQuestions, ...calcSeriesGenerators],
   "sys-bits": [...sysBitsQuestions, ...sysBitsGenerators],
+  "sys-integers": [...sysIntegersQuestions, ...sysIntegersGenerators],
   "sys-bytes": [...sysBytesQuestions, ...sysBytesGenerators],
+  "sys-binary-formats": [...sysBinaryFormatsQuestions, ...sysBinaryFormatsGenerators],
   "sys-c": [...sysCQuestions, ...sysCGenerators],
+  "sys-pointers": [...sysPointersQuestions, ...sysPointersGenerators],
+  "sys-structs": [...sysStructsQuestions, ...sysStructsGenerators],
   "sys-memory": [...sysMemoryQuestions, ...sysMemoryGenerators],
+  "sys-memory-bugs": [...sysMemoryBugsQuestions, ...sysMemoryBugsGenerators],
+  "sys-compilation": [...sysCompilationQuestions, ...sysCompilationGenerators],
+  "sys-virtual-memory": [...sysVirtualMemoryQuestions, ...sysVirtualMemoryGenerators],
   "sys-processes": [...sysProcessesQuestions, ...sysProcessesGenerators],
+  "sys-files": [...sysFilesQuestions, ...sysFilesGenerators],
+  "sys-environment": [...sysEnvironmentQuestions, ...sysEnvironmentGenerators],
   "la-vectors": [...laVectorsQuestions, ...laVectorsGenerators],
   "la-dot-product": [...laDotProductQuestions, ...laDotProductGenerators],
   "la-matrices": [...laMatricesQuestions, ...laMatricesGenerators],

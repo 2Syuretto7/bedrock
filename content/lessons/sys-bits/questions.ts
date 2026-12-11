@@ -1,10 +1,9 @@
 import "server-only";
-import { proof } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
-/** The questions written for Bits and integers, each served as written. */
+/** The questions written for Bitwise operations, each served as written. */
 export const questions = [
-  // Bitwise operations.
+  // Bitwise operations and the shifts.
   written({
     id: "bt-and",
     concept: "sys.bitwise",
@@ -27,7 +26,7 @@ export const questions = [
     mode: "fluency",
     difficulty: -0.5,
     seconds: 35,
-    slot: "bt-ops",
+    slot: "bt-shifts",
     prompt: "What is `3 << 4`?",
     question: { kind: "number" },
     key: { kind: "number", value: 48 },
@@ -38,45 +37,12 @@ export const questions = [
     check: "3 << 4",
   }),
   written({
-    id: "bt-low-byte",
-    concept: "sys.bitwise",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 45,
-    slot: "bt-masks",
-    prompt: "What is `0x1234 & 0xFF`, written in decimal?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 52 },
-    wrong: ["18", "4660", "255"],
-    explanation:
-      "0xFF has a 1 in each of the lowest eight bits, so the & keeps the lowest byte of 0x1234, which is the last two hex digits, 0x34. That is 3 × 16 + 4 = 52.",
-    hints: ["Each hex digit is four bits, so 0xFF covers the last two hex digits.", "Then turn 0x34 into decimal."],
-    check: "0x1234 & 0xFF",
-  }),
-  written({
-    id: "bt-test-bit",
-    concept: "sys.bitwise",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 45,
-    slot: "bt-masks",
-    prompt: "Which expression is 1 when bit 3 of `x` is set, and 0 when it is not, counting bits from 0 at the right?",
-    question: {
-      kind: "choice",
-      options: ["`(x >> 3) & 1`", "`x & 3`", "`(x << 3) & 1`", "`x >> 3`"],
-    },
-    key: { kind: "choice", correct: 0, options: 4 },
-    explanation:
-      "Shifting right by 3 brings bit 3 down to place 0, and & 1 clears every other bit. x & 3 keeps bits 0 and 1, since 3 is 11 in binary. Shifting left moves bits away from place 0, and x >> 3 keeps every bit from 3 up, not only bit 3.",
-    hints: ["First move bit 3 down to the bottom place.", "Then clear everything but the bottom bit."],
-  }),
-  written({
     id: "bt-words",
     concept: "sys.bitwise",
     mode: "fluency",
     difficulty: 0,
     seconds: 45,
-    slot: "bt-masks",
+    slot: "bt-ops",
     prompt: "What does this program print?",
     question: { kind: "output", code: "print(6 and 3, 6 & 3, 6 or 3, 6 | 3)\n" },
     key: { kind: "output", expected: "3 2 6 7" },
@@ -84,54 +50,6 @@ export const questions = [
     explanation:
       "The words work on whole values: 6 and 3 is 3, the last value it had to look at, and 6 or 3 is 6, the first true one. The symbols work bit by bit: 110 & 011 is 010, which is 2, and 110 | 011 is 111, which is 7.",
     hints: ["and and or hand back one of the values they were given.", "& and | combine the bits of 110 and 011."],
-  }),
-  written({
-    id: "bt-set-clear",
-    concept: "sys.bitwise",
-    mode: "fluency",
-    difficulty: 0.5,
-    seconds: 60,
-    slot: "bt-masks",
-    prompt: "What is `0b1011_0110 & ~0b0011_0000 | 0b0000_0001`, written in binary with eight digits?",
-    question: { kind: "word" },
-    key: { kind: "word", expected: "10000111", accept: ["1000 0111", "0b10000111"] },
-    wrong: ["10110111", "10000110", "00000111"],
-    explanation:
-      "~ binds tightest, then &, then |. & ~0b0011_0000 clears bits 4 and 5, giving 1000 0110, and | 0b0000_0001 sets bit 0, giving 1000 0111.",
-    hints: ["& ~mask clears the bits of the mask; | mask sets them.", "Which runs first, & or |?"],
-    check: 'f"{0b1011_0110 & ~0b0011_0000 | 0b0000_0001:08b}"',
-  }),
-  written({
-    id: "bt-lowest-bits",
-    concept: "sys.bitwise",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 75,
-    slot: "bt-masks",
-    prompt:
-      "`x & (x - 1)` is `x` with its lowest 1 bit cleared. Starting from `x = 200`, how many times can `x = x & (x - 1)` run before `x` is 0?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 3 },
-    explanation:
-      "Each run clears one bit that is set, so it runs once for each set bit of 200. In binary 200 is 1100 1000, which has three: 200 becomes 192, then 128, then 0.",
-    hints: ["Write 200 in binary.", "Each run clears exactly one bit that is set."],
-    check: "bin(200).count('1')",
-  }),
-  written({
-    id: "bt-field",
-    concept: "sys.bitwise",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 90,
-    slot: "bt-masks",
-    prompt:
-      "A colour packs 5 bits of red, then 6 of green, then 5 of blue into 16 bits, red at the top. For the colour `0x7E0F`, what is the green field, `(c >> 5) & 0x3F`, in decimal?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 48 },
-    explanation:
-      "0x7E0F is 0111 1110 0000 1111. Shifting right by 5 drops the 5 blue bits, 01111, leaving 0111 1110 000, and & 0x3F keeps the lowest six of those, 110000, which is 48.",
-    hints: ["Write the colour out in binary, four bits to each hex digit.", "Green is bits 5 to 10."],
-    check: "(0x7E0F >> 5) & 0x3F",
   }),
   written({
     id: "bt-xor-swap",
@@ -157,11 +75,291 @@ print(a, b, a ^ b)
     hints: ["x ^ y ^ y is x again, whatever y is.", "Write what a and b hold after each line, as xors of 12 and 10."],
   }),
   written({
-    id: "bt-write-flags",
+    id: "bt-not",
+    concept: "sys.bitwise",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 40,
+    slot: "bt-ops",
+    prompt: "What is `~12` in Python?",
+    question: { kind: "number" },
+    key: { kind: "number", value: -13 },
+    wrong: ["243", "-12", "3"],
+    explanation:
+      "Python behaves as if its integers had endlessly many bits, the sign repeated to the left, so flipping every bit of 12 gives a negative number: ~x is always -x - 1, which is -13. In a single byte the flipped bits would read as 243 unsigned.",
+    hints: ["Python's integers have no fixed width.", "~x is always -x - 1 in Python."],
+    check: "~12",
+  }),
+  written({
+    id: "bt-shift-negative",
+    concept: "sys.bitwise",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 50,
+    slot: "bt-shifts",
+    prompt: "What does this program print?",
+    question: { kind: "output", code: "print(-7 >> 1, 7 >> 1, -1 >> 5, 5 >> 3)\n" },
+    key: { kind: "output", expected: "-4 3 -1 0" },
+    wrong: ["-3 3 -1 0", "-4 3 0 0", "-3 3 0 0"],
+    explanation:
+      "a >> k is a // 2 ** k, which rounds down, towards minus infinity: -7 // 2 is -4, 7 // 2 is 3, -1 // 32 is -1 and 5 // 8 is 0. Rounding towards zero, as C's / does, would give -3 and 0 instead of -4 and -1.",
+    hints: ["a >> k is the same as a // 2 ** k.", "// rounds down, so a negative number stays negative."],
+  }),
+  written({
+    id: "bt-precedence",
+    concept: "sys.bitwise",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 35,
+    slot: "bt-shifts",
+    prompt: "What is `1 << 2 + 1`?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 8 },
+    wrong: ["5", "6", "3"],
+    explanation:
+      "+ binds more tightly than <<, so this is 1 << (2 + 1), which is 1 << 3, or 8. Reading it as (1 << 2) + 1 would give 5.",
+    hints: ["Which runs first, + or <<?", "Shifts bind more loosely than arithmetic."],
+    check: "1 << 2 + 1",
+  }),
+  written({
+    id: "bt-xor-back",
     concept: "sys.bitwise",
     mode: "reasoning",
     difficulty: 0.5,
+    seconds: 60,
+    slot: "bt-ops",
+    prompt: "`a` is `0b1101`. `c = a ^ b` turns out to be `0b0110`. What is `b`, in decimal?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 11 },
+    explanation:
+      "Exclusive or with a twice gives back what you started with, so b = a ^ c: 1101 ^ 0110 is 1011, which is 11. Check: 1101 ^ 1011 is 0110.",
+    hints: ["x ^ a ^ a is x again.", "So b is a ^ c."],
+    check: "0b1101 ^ 0b0110",
+  }),
+  written({
+    id: "bt-bit-length",
+    concept: "sys.bitwise",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 60,
+    slot: "bt-shifts",
+    prompt: "Starting from `x = 5000`, how many times does `x >>= 1` run before `x` is 0?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 13 },
+    explanation:
+      "Each shift drops one bit, so it runs once for each bit 5000 needs. 2 to the 12 is 4096 and 2 to the 13 is 8192, so 5000 needs 13 bits: (5000).bit_length() is 13.",
+    hints: ["Each shift right drops the lowest bit.", "Between which two powers of two does 5000 lie?"],
+    check: "(5000).bit_length()",
+  }),
+  written({
+    id: "bt-write-multiply",
+    concept: "sys.bitwise",
+    mode: "reasoning",
+    difficulty: 1,
+    slot: "bt-shifts",
+    prompt:
+      "A processor without a multiply instruction multiplies by shifting and adding: for each bit of `b` that is 1, it adds `a` shifted left by that bit's place. Define `multiply(a, b)` for whole numbers `a` and `b`, 0 or more, that works this way, using `&`, `>>`, `<<` and `+` but never `*`. Then print `multiply(13, 11)`.",
+    question: {
+      kind: "code",
+      fileName: "multiply.py",
+      starterCode: `def multiply(a, b):
+    total = 0
+    return total
+`,
+      tests: `def test_small():
+    expect_equal(multiply(0, 5), 0)
+    expect_equal(multiply(5, 0), 0)
+    expect_equal(multiply(1, 1), 1)
+    expect_equal(multiply(6, 7), 42)
+
+
+def test_powers_of_two():
+    expect_equal(multiply(9, 8), 72)
+    expect_equal(multiply(8, 9), 72)
+
+
+def test_many():
+    for a in range(0, 60, 7):
+        for b in range(0, 60, 5):
+            expect_equal(multiply(a, b), a * b)
+
+
+def test_large():
+    expect_equal(multiply(123456789, 987654321), 123456789 * 987654321)
+
+
+def test_no_star():
+    import inspect
+    expect_equal("*" in inspect.getsource(multiply), False)
+
+
+def test_program():
+    expect_equal(output(), "143\\n")
+`,
+    },
+    solution: `def multiply(a, b):
+    total = 0
+    while b:
+        if b & 1:
+            total += a
+        a <<= 1
+        b >>= 1
+    return total
+
+
+print(multiply(13, 11))
+`,
+    hints: [
+      "Look at the lowest bit of b with b & 1, then shift b right to bring the next bit down.",
+      "Each time b moves one place right, a must move one place left, since the next bit of b is worth twice as much.",
+    ],
+  }),
+
+  // Masks, flags and fields.
+  written({
+    id: "bt-low-byte",
+    concept: "sys.masks",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
     slot: "bt-masks",
+    prompt: "What is `0x1234 & 0xFF`, written in decimal?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 52 },
+    wrong: ["18", "4660", "255"],
+    explanation:
+      "0xFF has a 1 in each of the lowest eight bits, so the & keeps the lowest byte of 0x1234, which is the last two hex digits, 0x34. That is 3 × 16 + 4 = 52.",
+    hints: ["Each hex digit is four bits, so 0xFF covers the last two hex digits.", "Then turn 0x34 into decimal."],
+    check: "0x1234 & 0xFF",
+  }),
+  written({
+    id: "bt-test-bit",
+    concept: "sys.masks",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "bt-masks",
+    prompt: "Which expression is 1 when bit 3 of `x` is set, and 0 when it is not, counting bits from 0 at the right?",
+    question: {
+      kind: "choice",
+      options: ["`(x >> 3) & 1`", "`x & 3`", "`(x << 3) & 1`", "`x >> 3`"],
+    },
+    key: { kind: "choice", correct: 0, options: 4 },
+    explanation:
+      "Shifting right by 3 brings bit 3 down to place 0, and & 1 clears every other bit. x & 3 keeps bits 0 and 1, since 3 is 11 in binary. Shifting left moves bits away from place 0, and x >> 3 keeps every bit from 3 up, not only bit 3.",
+    hints: ["First move bit 3 down to the bottom place.", "Then clear everything but the bottom bit."],
+  }),
+  written({
+    id: "bt-set-clear",
+    concept: "sys.masks",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 60,
+    slot: "bt-masks",
+    prompt: "What is `0b1011_0110 & ~0b0011_0000 | 0b0000_0001`, written in binary with eight digits?",
+    question: { kind: "word" },
+    key: { kind: "word", expected: "10000111", accept: ["1000 0111", "0b10000111"] },
+    wrong: ["10110111", "10000110", "00000111"],
+    explanation:
+      "~ binds tightest, then &, then |. & ~0b0011_0000 clears bits 4 and 5, giving 1000 0110, and | 0b0000_0001 sets bit 0, giving 1000 0111.",
+    hints: ["& ~mask clears the bits of the mask; | mask sets them.", "Which runs first, & or |?"],
+    check: 'f"{0b1011_0110 & ~0b0011_0000 | 0b0000_0001:08b}"',
+  }),
+  written({
+    id: "bt-field",
+    concept: "sys.masks",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 90,
+    slot: "bt-masks",
+    prompt:
+      "A colour packs 5 bits of red, then 6 of green, then 5 of blue into 16 bits, red at the top. For the colour `0x7E0F`, what is the green field, `(c >> 5) & 0x3F`, in decimal?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 48 },
+    explanation:
+      "0x7E0F is 0111 1110 0000 1111. Shifting right by 5 drops the 5 blue bits, 01111, leaving 0111 1110 000, and & 0x3F keeps the lowest six of those, 110000, which is 48.",
+    hints: ["Write the colour out in binary, four bits to each hex digit.", "Green is bits 5 to 10."],
+    check: "(0x7E0F >> 5) & 0x3F",
+  }),
+  written({
+    id: "bt-write-pack",
+    concept: "sys.masks",
+    mode: "reasoning",
+    difficulty: 1,
+    slot: "bt-masks",
+    prompt:
+      "A colour in 16 bits holds 5 bits of red at the top, then 6 bits of green, then 5 bits of blue at the bottom. Define `pack(r, g, b)` that returns the 16-bit number, and `unpack(c)` that returns the tuple `(r, g, b)`. Then print `hex(pack(31, 0, 31))` and `unpack(0x07E0)` on one line.",
+    question: {
+      kind: "code",
+      fileName: "colour.py",
+      starterCode: `def pack(r, g, b):
+    return r + g + b
+
+
+def unpack(c):
+    return (0, 0, 0)
+`,
+      tests: `def test_pack():
+    expect_equal(pack(0, 0, 0), 0)
+    expect_equal(pack(31, 63, 31), 0xFFFF)
+    expect_equal(pack(31, 0, 0), 0xF800)
+    expect_equal(pack(0, 63, 0), 0x07E0)
+    expect_equal(pack(0, 0, 31), 0x001F)
+    expect_equal(pack(31, 32, 16), 0xFC10)
+
+
+def test_unpack():
+    expect_equal(unpack(0xFC10), (31, 32, 16))
+    expect_equal(unpack(0xFFFF), (31, 63, 31))
+    expect_equal(unpack(0x0001), (0, 0, 1))
+
+
+def test_round_trip():
+    for c in [0, 1, 0x1234, 0xABCD, 0x8000, 0xFFFF]:
+        expect_equal(pack(*unpack(c)), c)
+
+
+def test_program():
+    expect_equal(output(), "0xf81f (0, 63, 0)\\n")
+`,
+    },
+    solution: `def pack(r, g, b):
+    return (r << 11) | (g << 5) | b
+
+
+def unpack(c):
+    return (c >> 11) & 0x1F, (c >> 5) & 0x3F, c & 0x1F
+
+
+print(hex(pack(31, 0, 31)), unpack(0x07E0))
+`,
+    hints: [
+      "Shift each field up to where it starts: red starts at bit 11 and green at bit 5.",
+      "To unpack, shift each field down to the bottom, then mask off what lies above it.",
+    ],
+  }),
+  written({
+    id: "bt-lowest-bits",
+    concept: "sys.masks",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 75,
+    slot: "bt-flags",
+    prompt:
+      "`x & (x - 1)` is `x` with its lowest 1 bit cleared. Starting from `x = 200`, how many times can `x = x & (x - 1)` run before `x` is 0?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 3 },
+    explanation:
+      "Each run clears one bit that is set, so it runs once for each set bit of 200. In binary 200 is 1100 1000, which has three: 200 becomes 192, then 128, then 0.",
+    hints: ["Write 200 in binary.", "Each run clears exactly one bit that is set."],
+    check: "bin(200).count('1')",
+  }),
+  written({
+    id: "bt-write-flags",
+    concept: "sys.masks",
+    mode: "reasoning",
+    difficulty: 0.5,
+    slot: "bt-flags",
     prompt:
       "A program keeps eight yes-or-no settings as the bits of one integer, bit 0 to bit 7. Define `set_bit(flags, k)`, `clear_bit(flags, k)`, `flip_bit(flags, k)` and `has_bit(flags, k)`, the first three returning the new integer and the last `True` or `False`, using `&`, `|`, `^`, `~` and `<<`. Then print `set_bit(0b1000, 1)`, `clear_bit(0b1111, 0)` and `has_bit(0b0100, 2)` on one line.",
     question: {
@@ -236,341 +434,69 @@ print(set_bit(0b1000, 1), clear_bit(0b1111, 0), has_bit(0b0100, 2))
     ],
   }),
   written({
-    id: "bt-write-pack",
-    concept: "sys.bitwise",
-    mode: "reasoning",
-    difficulty: 1,
-    slot: "bt-masks",
-    prompt:
-      "A colour in 16 bits holds 5 bits of red at the top, then 6 bits of green, then 5 bits of blue at the bottom. Define `pack(r, g, b)` that returns the 16-bit number, and `unpack(c)` that returns the tuple `(r, g, b)`. Then print `hex(pack(31, 0, 31))` and `unpack(0x07E0)` on one line.",
-    question: {
-      kind: "code",
-      fileName: "colour.py",
-      starterCode: `def pack(r, g, b):
-    return r + g + b
-
-
-def unpack(c):
-    return (0, 0, 0)
-`,
-      tests: `def test_pack():
-    expect_equal(pack(0, 0, 0), 0)
-    expect_equal(pack(31, 63, 31), 0xFFFF)
-    expect_equal(pack(31, 0, 0), 0xF800)
-    expect_equal(pack(0, 63, 0), 0x07E0)
-    expect_equal(pack(0, 0, 31), 0x001F)
-    expect_equal(pack(31, 32, 16), 0xFC10)
-
-
-def test_unpack():
-    expect_equal(unpack(0xFC10), (31, 32, 16))
-    expect_equal(unpack(0xFFFF), (31, 63, 31))
-    expect_equal(unpack(0x0001), (0, 0, 1))
-
-
-def test_round_trip():
-    for c in [0, 1, 0x1234, 0xABCD, 0x8000, 0xFFFF]:
-        expect_equal(pack(*unpack(c)), c)
-
-
-def test_program():
-    expect_equal(output(), "0xf81f (0, 63, 0)\\n")
-`,
-    },
-    solution: `def pack(r, g, b):
-    return (r << 11) | (g << 5) | b
-
-
-def unpack(c):
-    return (c >> 11) & 0x1F, (c >> 5) & 0x3F, c & 0x1F
-
-
-print(hex(pack(31, 0, 31)), unpack(0x07E0))
-`,
-    hints: [
-      "Shift each field up to where it starts: red starts at bit 11 and green at bit 5.",
-      "To unpack, shift each field down to the bottom, then mask off what lies above it.",
-    ],
-  }),
-
-  // Fixed-width integers.
-  written({
-    id: "fw-signed-16",
-    concept: "sys.fixed-width",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 40,
-    slot: "fw-range",
-    prompt: "What is the least value a signed 16-bit integer can hold?",
-    question: { kind: "number" },
-    key: { kind: "number", value: -32768 },
-    wrong: ["-32767", "-65536", "-65535"],
-    explanation:
-      "In two's complement the top bit of 16 is worth −2 to the 15, which is −32768, and the least value has only that bit set. There is one more negative value than positive: the most is 32767.",
-    hints: ["The least value has only the top bit set.", "What is the top bit of 16 worth?"],
-    check: "-(2 ** 15)",
-  }),
-  written({
-    id: "fw-wrap-byte",
-    concept: "sys.fixed-width",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 40,
-    slot: "fw-range",
-    prompt: "In an unsigned 8-bit integer, what is `200 + 100`?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 44 },
-    wrong: ["300", "255", "100"],
-    explanation:
-      "The true sum, 300, needs nine bits. The ninth bit, worth 256, is lost, leaving 300 − 256 = 44: the sum modulo 256.",
-    hints: ["What is the largest number 8 bits hold?", "What is left once the bit worth 256 is dropped?"],
-    check: "(200 + 100) % 256",
-  }),
-  written({
-    id: "fw-read",
-    concept: "sys.fixed-width",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 45,
-    slot: "fw-range",
-    prompt: "In 8-bit two's complement, what number is `1111 0110`?",
-    question: { kind: "number" },
-    key: { kind: "number", value: -10 },
-    wrong: ["246", "-118", "-9"],
-    explanation:
-      "The top bit is worth −128 and the rest add to 64 + 32 + 16 + 4 + 2 = 118, so it is −128 + 118 = −10. Read as unsigned it would be 246, which is 256 more.",
-    hints: ["The top bit is worth −128.", "Add the worths of the other bits that are set."],
-    check: "0b11110110 - 256",
-  }),
-  written({
-    id: "fw-negate",
-    concept: "sys.fixed-width",
+    id: "bt-flags-print",
+    concept: "sys.masks",
     mode: "fluency",
     difficulty: 0,
     seconds: 50,
-    slot: "fw-range",
-    prompt: "What is −20 as an 8-bit two's complement pattern?",
-    question: { kind: "word" },
-    key: { kind: "word", expected: "11101100", accept: ["1110 1100", "0b11101100"] },
-    wrong: ["00010100", "11101011", "10010100"],
-    explanation:
-      "20 is 0001 0100. Flipping every bit gives 1110 1011, and adding 1 gives 1110 1100. Check: −128 + 64 + 32 + 8 + 4 = −20.",
-    hints: ["Write 20 in eight bits.", "Flip every bit, then add 1."],
-    check: 'f"{-20 & 0xFF:08b}"',
-  }),
-  written({
-    id: "fw-mask-python",
-    concept: "sys.fixed-width",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 45,
-    slot: "fw-wrap",
+    slot: "bt-flags",
     prompt: "What does this program print?",
-    question: { kind: "output", code: "print((250 + 10) & 0xFF, -1 & 0xFF, ~5, -7 >> 1)\n" },
-    key: { kind: "output", expected: "4 255 -6 -4" },
-    wrong: ["4 255 250 -3", "260 -1 -6 -4", "4 -1 250 -3"],
+    question: {
+      kind: "output",
+      code: "READ, WRITE, EXEC = 4, 2, 1\nmode = READ | WRITE\nprint(mode, mode & EXEC, bool(mode & WRITE), mode & ~WRITE)\n",
+    },
+    key: { kind: "output", expected: "6 0 True 4" },
+    wrong: ["6 1 True 4", "7 0 True 4", "6 0 2 4"],
     explanation:
-      "& 0xFF keeps the lowest byte: 260 becomes 4, and −1, all ones, becomes 255. Python's ~5 is −5 − 1 = −6, as if it had endless bits, and −7 >> 1 is −4, rounded down.",
-    hints: [
-      "& 0xFF gives the byte that holds a number, read as unsigned.",
-      "Python's ~x is −x − 1, and >> rounds down.",
-    ],
+      "READ | WRITE is 100 | 010, which is 110, or 6. & EXEC keeps bit 0, which is 0. & WRITE keeps bit 1, which is set, so it is 2 and bool makes that True. & ~WRITE clears bit 1, leaving 100, which is 4.",
+    hints: ["Write each flag as three bits: READ is 100, WRITE 010 and EXEC 001.", "& keeps, and & ~ clears."],
   }),
   written({
-    id: "fw-days",
-    concept: "sys.fixed-width",
-    mode: "reasoning",
+    id: "bt-power-two",
+    concept: "sys.masks",
+    mode: "fluency",
     difficulty: 0.5,
-    seconds: 90,
-    slot: "fw-wrap",
-    prompt:
-      "A program counts the milliseconds since it started in a signed 32-bit integer, starting at 0. To the nearest whole day, how long does it run before the count overflows?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 25 },
+    seconds: 50,
+    slot: "bt-flags",
+    prompt: "For a whole number `x` of 1 or more, which test is `True` exactly when `x` is a power of two?",
+    question: {
+      kind: "choice",
+      options: ["`x & (x - 1) == 0`", "`x & 1 == 0`", "`x | (x - 1) == 0`", "`x ^ (x - 1) == 1`"],
+    },
+    key: { kind: "choice", correct: 0, options: 4 },
     explanation:
-      "The largest signed 32-bit value is 2 to the 31 minus 1, so the count overflows at 2147483648 milliseconds. That is about 2147484 seconds, which divided by 86400 seconds a day is about 24.86 days: 25 to the nearest day.",
-    hints: ["Where does a signed 32-bit integer overflow?", "Turn that many milliseconds into days."],
-    check: "round(2 ** 31 / 1000 / 86400)",
+      "A power of two has a single 1 bit, and x & (x - 1) clears the lowest 1 bit, so it is 0 exactly when there was only one. x & 1 == 0 says only that x is even, which 6 is too. x | (x - 1) is never 0 for x of 1 or more, and x ^ (x - 1) is 1 only when x is odd.",
+    hints: ["How many bits set to 1 does a power of two have?", "x & (x - 1) clears the lowest 1 bit."],
   }),
   written({
-    id: "fw-widen",
-    concept: "sys.fixed-width",
+    id: "bt-isolate",
+    concept: "sys.masks",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 75,
+    slot: "bt-flags",
+    prompt: "`x & -x` keeps only the lowest 1 bit of `x`. What is `176 & -176`?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 16 },
+    explanation:
+      "176 is 1011 0000 in binary, so its lowest 1 bit is bit 4, worth 16, and x & -x keeps that bit alone. Negating flips every bit and adds 1, which leaves bit 4 and the zeros below it as they were and flips every bit above it, so only bit 4 survives the &.",
+    hints: ["Write 176 in binary.", "Which is the lowest bit that is 1, and what is it worth?"],
+    check: "176 & -176",
+  }),
+  written({
+    id: "bt-field-mask",
+    concept: "sys.masks",
     mode: "reasoning",
     difficulty: 0.5,
     seconds: 75,
-    slot: "fw-range",
+    slot: "bt-masks",
     prompt:
-      "The 4-bit two's complement pattern `1011` is copied into an 8-bit signed integer, keeping its value. What are the eight bits?",
-    question: { kind: "word" },
-    key: { kind: "word", expected: "11111011", accept: ["1111 1011", "0b11111011"] },
-    explanation:
-      "In 4 bits, 1011 is −8 + 2 + 1 = −5. In 8 bits −5 is 1111 1011: the sign bit is copied into every new place on the left. Padding with zeros, 0000 1011, would make it 11.",
-    hints: ["What value does 1011 hold in 4 bits?", "Write that value in 8 bits."],
-    check: 'f"{(0b1011 - 16) & 0xFF:08b}"',
-  }),
-  written({
-    id: "fw-multiply",
-    concept: "sys.fixed-width",
-    mode: "reasoning",
-    difficulty: 1,
-    seconds: 100,
-    slot: "fw-wrap",
-    prompt: "In a signed 8-bit integer, what does `100 * 3` give?",
+      "A field of 6 bits sits at bits 4 to 9 of an integer, counting from 0 at the right. What mask, in decimal, has 1s at exactly those bits?",
     question: { kind: "number" },
-    key: { kind: "number", value: 44 },
+    key: { kind: "number", value: 1008 },
     explanation:
-      "The true product is 300. Modulo 256 that is 44, whose top bit is 0, so it reads as 44 even as a signed number. The answer is wrong, but positive: an overflow need not change the sign.",
-    hints: ["Work out 300 modulo 256.", "Then read those eight bits as a signed number."],
-    check: "(lambda u: u - 256 if u >= 128 else u)((100 * 3) % 256)",
-  }),
-  written({
-    id: "fw-write-convert",
-    concept: "sys.fixed-width",
-    mode: "reasoning",
-    difficulty: 0.5,
-    slot: "fw-wrap",
-    prompt:
-      "Define `to_unsigned(x, n)`, which returns the `n`-bit pattern that holds the integer `x`, read as unsigned, and `to_signed(u, n)`, which reads an `n`-bit pattern `u` from 0 to 2ⁿ − 1 as two's complement. Then print `to_unsigned(-1, 8)`, `to_signed(200, 8)` and `to_signed(to_unsigned(-12345, 16), 16)` on one line.",
-    question: {
-      kind: "code",
-      fileName: "widths.py",
-      starterCode: `def to_unsigned(x, n):
-    return x
-
-
-def to_signed(u, n):
-    return u
-`,
-      tests: `def test_to_unsigned():
-    expect_equal(to_unsigned(5, 8), 5)
-    expect_equal(to_unsigned(-1, 8), 255)
-    expect_equal(to_unsigned(-128, 8), 128)
-    expect_equal(to_unsigned(256, 8), 0)
-    expect_equal(to_unsigned(-1, 32), 4294967295)
-
-
-def test_to_signed():
-    expect_equal(to_signed(127, 8), 127)
-    expect_equal(to_signed(128, 8), -128)
-    expect_equal(to_signed(255, 8), -1)
-    expect_equal(to_signed(0, 8), 0)
-    expect_equal(to_signed(0x8000, 16), -32768)
-
-
-def test_round_trip():
-    for n in [4, 8, 16, 64]:
-        for x in [0, 1, -1, 2 ** (n - 1) - 1, -(2 ** (n - 1))]:
-            expect_equal(to_signed(to_unsigned(x, n), n), x)
-
-
-def test_program():
-    expect_equal(output(), "255 -56 -12345\\n")
-`,
-    },
-    solution: `def to_unsigned(x, n):
-    return x & ((1 << n) - 1)
-
-
-def to_signed(u, n):
-    if u >= 1 << (n - 1):
-        return u - (1 << n)
-    return u
-
-
-print(to_unsigned(-1, 8), to_signed(200, 8), to_signed(to_unsigned(-12345, 16), 16))
-`,
-    hints: [
-      "Masking with 2 to the n, minus 1, keeps the lowest n bits.",
-      "A pattern whose top bit is set reads as 2 to the n less than its unsigned value.",
-    ],
-  }),
-  written({
-    id: "fw-prove",
-    concept: "sys.fixed-width",
-    mode: "reasoning",
-    difficulty: 1,
-    slot: "fw-prove",
-    ...proof(
-      "Signed $n$-bit integers hold the whole numbers from $-2^{n-1}$ to $2^{n-1} - 1$. Prove that if $x$ and $y$ are both in that range and have opposite signs, $x < 0 \\le y$, then $x + y$ is in the range too, so adding two numbers of opposite signs never overflows. Then give two signed 8-bit numbers of the same sign whose sum does overflow.",
-      {
-        rubric: [
-          {
-            criterion: "justified",
-            guide:
-              "Shows both bounds from the inequalities given: x + y < y ≤ 2ⁿ⁻¹ − 1, since x < 0, and x + y ≥ x ≥ −2ⁿ⁻¹, since y ≥ 0. Score 1 when only one bound is shown.",
-            concepts: ["sys.fixed-width"],
-          },
-          {
-            criterion: "cases",
-            guide:
-              "Covers every pair with x < 0 ≤ y, y = 0 included, by an argument from the inequalities, not by trying a few numbers.",
-            concepts: ["sys.fixed-width"],
-          },
-          {
-            criterion: "conclusion",
-            guide:
-              "Concludes that x + y lies in the range, so no overflow occurs, and gives a correct example of an overflow with two 8-bit numbers of the same sign, such as 100 + 100 = 200 > 127, or −100 + −100 = −200 < −128.",
-          },
-        ],
-        solution: [
-          "Let $-2^{n-1} \\le x < 0 \\le y \\le 2^{n-1} - 1$.",
-          "Upper bound: since $x < 0$, $x + y < y \\le 2^{n-1} - 1$.",
-          "Lower bound: since $y \\ge 0$, $x + y \\ge x \\ge -2^{n-1}$.",
-          "So $-2^{n-1} \\le x + y \\le 2^{n-1} - 1$: the sum is in the range, and adding numbers of opposite signs never overflows.",
-          "With the same sign it can: in 8 bits, $100 + 100 = 200 > 127$, so the sum of two signed bytes, each in range, overflows. $\\blacksquare$",
-        ].join("\n"),
-        anchors: [
-          {
-            label: "complete",
-            answer: [
-              "Take −2ⁿ⁻¹ ≤ x < 0 ≤ y ≤ 2ⁿ⁻¹ − 1.",
-              "As x is negative, x + y < y, and y is at most 2ⁿ⁻¹ − 1.",
-              "As y is not negative, x + y ≥ x, and x is at least −2ⁿ⁻¹.",
-              "So x + y is between −2ⁿ⁻¹ and 2ⁿ⁻¹ − 1 and cannot overflow.",
-              "Example: 120 + 10 = 130, more than 127, so two positive bytes overflow.",
-            ].join("\n"),
-            scores: { justified: 2, cases: 2, conclusion: 2 },
-            failsAt: null,
-          },
-          {
-            label: "one bound only",
-            answer: [
-              "x is negative, so x + y is less than y, which is at most 2ⁿ⁻¹ − 1.",
-              "So the sum is never too big, and there is no overflow.",
-              "Example of overflow: 100 + 100 = 200 in a signed byte, more than 127.",
-            ].join("\n"),
-            scores: { justified: 1, cases: 1, conclusion: 1 },
-            failsAt: 2,
-            failure: "missing-case",
-          },
-          {
-            label: "checked by examples",
-            answer: [
-              "In 8 bits: −128 + 127 = −1, −1 + 0 = −1, −50 + 100 = 50 and −100 + 1 = −99 are all in range.",
-              "So adding opposite signs never overflows.",
-              "But 100 + 100 overflows.",
-            ].join("\n"),
-            scores: { justified: 0, cases: 0, conclusion: 1 },
-            failsAt: 2,
-            failure: "unjustified-step",
-          },
-          {
-            label: "a wrong example",
-            answer: [
-              "Since x < 0 ≤ y, we have x ≤ x + y < y.",
-              "So −2ⁿ⁻¹ ≤ x ≤ x + y < y ≤ 2ⁿ⁻¹ − 1, and the sum is in range.",
-              "Example of overflow with the same sign: −1 + −1 = −2 in 8 bits.",
-            ].join("\n"),
-            scores: { justified: 2, cases: 2, conclusion: 1 },
-            failsAt: 3,
-            failure: "unjustified-step",
-          },
-        ],
-        hints: [
-          "Since x is negative, how does x + y compare with y?",
-          "Since y is not negative, how does x + y compare with x?",
-        ],
-      },
-    ),
+      "Six ones is (1 << 6) - 1, which is 63, or 11 1111. Shifting them up to start at bit 4 gives 11 1111 0000, which is 63 × 16 = 1008.",
+    hints: ["First make six 1s at the bottom.", "Then shift them up to where the field starts."],
+    check: "((1 << 6) - 1) << 4",
   }),
 ];

@@ -15,15 +15,15 @@ import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { ProcessTable } from "@/components/viz/lazy";
 
-/** Computer systems, lesson 5: processes, signals, file descriptors and permissions. */
+/** Computer systems, lesson 12: processes, how they start and end, and the signals that stop them. */
 export default function Body() {
   return (
     <>
       <p>
-        So far a program has had the machine to itself. In fact Linux runs hundreds of programs at once, your shell,
-        your editor, a Python script, a training job, and keeps each one from seeing or spoiling the others. This lesson
-        looks at a program as the operating system sees it: a process, which is started by another, can be stopped by a
-        signal, reports how it ended, and reaches its files through numbers it was given, if its permissions allow.
+        The last lesson gave every process an address space of its own. Linux runs hundreds of them at once, your shell,
+        your editor, a Python script, a training job, and keeps each from seeing or spoiling the others. This lesson
+        looks at a program as the operating system sees it: a process, started by another, which reports how it ended,
+        and which can be stopped by a signal, or catch one and tidy up first.
       </p>
 
       <h2 className="text-h4">Processes</h2>
@@ -31,21 +31,20 @@ export default function Body() {
         <p>
           A <em>process</em> is a program while it runs: its code, its own memory with its stack and heap, its open
           files, a process ID or <em>PID</em>, and the ID of its <em>parent</em>, the process that started it. The
-          kernel switches the processor between processes many times a second, so each seems to run on its own, and it
-          gives each its own memory: the same address in two processes holds two different bytes, so one cannot read or
-          wreck another&rsquo;s. <Code>ps</Code> lists them.
+          kernel switches the processor between processes many times a second, so each seems to run on its own, and each
+          has its own address space, so one cannot read or wreck another&rsquo;s memory.
         </p>
       </Definition>
       <Definition term="fork, exec and wait">
         <p>
           A process starts another in three steps. <Code>fork()</Code> makes a copy of the process that calls it, the{" "}
-          <em>child</em>, with a copy of its memory and the same open files; it returns twice, the child&rsquo;s PID in
-          the parent and 0 in the child. <Code>exec</Code> replaces the program a process runs with another, keeping its
+          <em>child</em>, with a copy of its address space and the same open files; it returns twice, the child&rsquo;s
+          PID in the parent and 0 in the child. The copy is quick, however large the process: the kernel copies only the
+          page table, marks every page read-only in both, and copies a page only when one of them writes to it, which is
+          called <em>copy on write</em>. <Code>exec</Code> replaces the program a process runs with another, keeping its
           PID and its open files. <Code>wait</Code> makes the parent pause until a child ends, and hands it the
           child&rsquo;s <em>exit status</em>. A shell runs every command this way: fork, then exec in the child, then
-          wait in the parent. The child also starts with a copy of its parent&rsquo;s environment variables, such as{" "}
-          <Code>PATH</Code>, and nothing it changes reaches the parent: which is why a virtual environment&rsquo;s{" "}
-          <Code>activate</Code> script is run with <Code>source</Code>, inside the shell, and not as a command.
+          wait in the parent.
         </p>
       </Definition>
       <Example name="Two copies of one program">
@@ -91,123 +90,104 @@ int main(void) {
       </Check>
       <Slot id="proc-fork" />
 
-      <Definition term="Exit status and signals">
+      <Definition term="Exit status">
         <p>
-          A process ends by exiting, with a status from 0 to 255, 0 meaning success, or it is stopped by a{" "}
-          <em>signal</em>, a numbered message from the kernel. A program can catch most signals and do something first,
-          such as saving its work; <Code>SIGKILL</Code> cannot be caught. A shell shows a process killed by signal{" "}
-          <Code>n</Code> as the exit status <Code>128 + n</Code>.
+          A process that ends by itself, by returning from <Code>main</Code> or calling <Code>exit</Code>, gives an{" "}
+          <em>exit status</em> from 0 to 255: 0 for success, anything else for a failure the program numbers as it
+          likes. A shell keeps the last one in <Code>$?</Code>, and acts on it: <Code>a &amp;&amp; b</Code> runs{" "}
+          <Code>b</Code> only if <Code>a</Code> succeeded, and <Code>a || b</Code> only if it failed, which is how a
+          script stops at the first step that goes wrong.
         </p>
       </Definition>
-      <Table
-        label="Some common signals"
-        columns={["Signal", "Number", "Sent by", "$? if it kills"]}
-        rows={[
-          [<Code key="int">SIGINT</Code>, "2", "Ctrl-C at the terminal", "130"],
-          [<Code key="kill">SIGKILL</Code>, "9", <Code key="k9">kill -9</Code>, "137"],
-          [<Code key="segv">SIGSEGV</Code>, "11", "the kernel, on a bad memory access", "139"],
-          [<Code key="term">SIGTERM</Code>, "15", <Code key="kt">kill</Code>, "143"],
-        ]}
-      />
+      <Gap>
+        <p>
+          The status is one byte, so only the number given modulo 256 is kept: <Code>exit(256)</Code> reports 0,
+          success, the very opposite of what was meant.
+        </p>
+      </Gap>
+      <Slot id="proc-status" />
+
+      <h2 className="text-h4">Signals</h2>
+      <Definition term="Signal">
+        <p>
+          A <em>signal</em> is a numbered message the kernel delivers to a process, sent by another process, by the
+          terminal, or by the kernel itself. Each has a <em>default action</em>, for most of them ending the process at
+          once. A shell shows a process killed by signal <Code>n</Code> as the exit status <Code>128 + n</Code>.
+        </p>
+        <Table
+          label="Some common signals"
+          columns={["Signal", "Number", "Sent when", "$? if it kills"]}
+          rows={[
+            [<Code key="hup">SIGHUP</Code>, "1", "the terminal closes", "129"],
+            [<Code key="int">SIGINT</Code>, "2", "Ctrl-C is pressed at the terminal", "130"],
+            [<Code key="kill">SIGKILL</Code>, "9", <Code key="k9">kill -9</Code>, "137"],
+            [<Code key="segv">SIGSEGV</Code>, "11", "the kernel refuses a memory access", "139"],
+            [<Code key="pipe">SIGPIPE</Code>, "13", "a process writes to a pipe no process reads", "141"],
+            [<Code key="term">SIGTERM</Code>, "15", <Code key="kt">kill</Code>, "143"],
+          ]}
+        />
+      </Definition>
+      <Slot id="proc-signals" />
+
+      <Principle name="Handlers">
+        <p>
+          A process may replace a signal&rsquo;s default action with a <em>handler</em>, a function the kernel runs when
+          the signal arrives, or tell the kernel to ignore it. In C, <Code>signal(SIGTERM, on_term)</Code> makes{" "}
+          <Code>on_term</Code> the handler and <Code>signal(SIGTERM, SIG_IGN)</Code> ignores it; a shell script uses{" "}
+          <Code>trap &apos;commands&apos; TERM</Code>, and <Code>trap &quot;&quot; TERM</Code> ignores it. Python
+          installs a handler for <Code>SIGINT</Code> that raises <Code>KeyboardInterrupt</Code>, so Ctrl-C unwinds
+          through every <Code>finally</Code>. Two signals can be neither caught nor ignored: <Code>SIGKILL</Code> ends
+          the process and <Code>SIGSTOP</Code> pauses it, whatever it wants.
+        </p>
+      </Principle>
+      <Example name="Saving work before stopping">
+        <CodeBlock label="In C">{`#include <signal.h>
+#include <stdio.h>
+
+static volatile sig_atomic_t stopping = 0;
+
+static void on_term(int sig) {
+    stopping = 1;
+}
+
+int main(void) {
+    signal(SIGTERM, on_term);
+    for (int step = 0; !stopping; step++) {
+        /* one step of training */
+    }
+    puts("saving a checkpoint");
+    return 0;
+}`}</CodeBlock>
+        <p>
+          The handler only sets a flag, since it may run between any two instructions of the loop; the loop sees the
+          flag, finishes its step and saves. A training job on a cluster does exactly this when its machine is about to
+          be taken away.
+        </p>
+      </Example>
       <Gap>
         <p>
           <Code>kill</Code> sends <Code>SIGTERM</Code>, a request a program can answer by tidying up first; reach for{" "}
-          <Code>kill -9</Code> only when that fails, since nothing gets saved. And an exit status is one byte:{" "}
-          <Code>exit(256)</Code> reports 0, success, because only the status modulo 256 is kept.
+          <Code>kill -9</Code> only when that fails, since nothing gets saved.
         </p>
       </Gap>
-      <Slot id="proc-signals" />
-
-      <h2 className="text-h4">Files and permissions</h2>
-      <Definition term="File descriptors">
+      <TryIt id="proc-try-interrupt">
         <p>
-          Each process has a table of the files it has open, and reaches each through its number there, a{" "}
-          <em>file descriptor</em>. Every process starts with 0, 1 and 2 open, its standard input, output and error, and
-          opening a file takes the lowest number free. Everything is read and written this way, files, pipes, terminals
-          and network connections alike, and a Python file object wraps one: <Code>f.fileno()</Code> gives its number.
-        </p>
-      </Definition>
-      <Principle name="Redirection rearranges descriptors">
-        <p>
-          A redirection is done by the shell in the child, after the fork and before the exec, from left to right.{" "}
-          <Code>&gt; out.txt</Code> opens the file and puts it at descriptor 1, and <Code>2&gt;&amp;1</Code> makes
-          descriptor 2 a copy of whatever 1 is <em>at that moment</em>. So <Code>cmd &gt; out.txt 2&gt;&amp;1</Code>{" "}
-          sends both to the file, while <Code>cmd 2&gt;&amp;1 &gt; out.txt</Code> sends errors to where output went
-          before, often the terminal or a pipe, and only output to the file.
-        </p>
-      </Principle>
-      <Slot id="fs-fds" />
-
-      <Definition term="Permissions">
-        <p>
-          Every file has an owner and a group, and nine permission bits: read, write and execute, <Code>rwx</Code>, for
-          its owner, then its group, then everyone else. <Code>ls -l</Code> shows them as <Code>rwxr-x---</Code>, and
-          each group of three is one octal digit, with r worth 4, w worth 2 and x worth 1, so that is 750. On a
-          directory, r lets you list the names in it, w lets you add or remove them, and x lets you go into it and reach
-          what it holds. <Code>chmod 640 notes.txt</Code> sets all nine bits, and <Code>chmod u+x run.sh</Code> or{" "}
-          <Code>chmod go-w notes.txt</Code> sets or clears a few.
-        </p>
-      </Definition>
-      <Principle name="umask">
-        <p>
-          A new file starts from mode 666 and a new directory from 777, and the bits of the process&rsquo;s{" "}
-          <em>umask</em> are cleared from it: the mode is <Code>start &amp; ~umask</Code>. With the usual umask, 022,
-          new files are 644 and new directories 755: everyone may read, only the owner may write. With 077 they are 600
-          and 700, private to the owner.
-        </p>
-      </Principle>
-      <Check>
-        <p>Why can a umask take permissions away from a new file but never add any?</p>
-        <Answer>
-          <p>
-            The mode is the starting mode <Code>&amp; ~umask</Code>, and <Code>&amp;</Code> can only keep or clear a
-            bit, never set one. A file starts without any x bits, so no umask makes a new file executable; that takes a{" "}
-            <Code>chmod</Code>.
-          </p>
-        </Answer>
-      </Check>
-      <TryIt id="proc-try-modes">
-        <p>
-          Run it. Each mode&rsquo;s three octal digits become three groups of <Code>rwx</Code>, and the last two lines
-          are what a new file gets with umask 022 and a new directory with umask 077.
+          Run it. The program raises <Code>KeyboardInterrupt</Code> itself, as Python&rsquo;s handler would on Ctrl-C,
+          and the <Code>finally</Code> still saves before the exception reaches the caller. Against <Code>SIGKILL</Code>
+          , no <Code>finally</Code> would run.
         </p>
       </TryIt>
-      <Gap>
-        <p>
-          A script needs its x bit to be run by name: <Code>./train.sh</Code> fails with &ldquo;Permission denied&rdquo;
-          until <Code>chmod u+x train.sh</Code>, though <Code>bash train.sh</Code> works, since then bash is the program
-          run and the script is only read. And a file&rsquo;s own bits are not the whole story: to reach it you need x
-          on every directory on its path.
-        </p>
-      </Gap>
-      <Principle name="Searching a tree of directories">
-        <p>
-          <Code>find</Code> walks a tree of directories depth first. It keeps the path it has reached, adds a name to it
-          to go down into a directory and takes the name off to come back up: the choose, explore and undo of
-          backtracking. A directory without x for you cannot be entered, so <Code>find</Code> prints &ldquo;Permission
-          denied&rdquo; and skips everything below it, and <Code>-prune</Code> skips a branch on purpose:{" "}
-          <Code>find . -name .git -prune -o -name &apos;*.py&apos; -print</Code> lists the Python files without ever
-          walking through <Code>.git</Code>. Cutting a branch before it is searched is pruning, and on a large disk it
-          is most of the speed.
-        </p>
-      </Principle>
-      <Slot id="fs-perms" />
+      <Slot id="proc-handlers" />
 
       <Next>
-        <NextLesson id="la-vectors">
-          Linear algebra begins: vectors, lists of numbers that can be added, scaled and measured, from which every
-          model in machine learning is built.
+        <NextLesson id="sys-files">
+          Files and permissions: the descriptors through which a process reaches its files, the system calls behind
+          every read and write, and the permission bits that decide who may do what.
         </NextLesson>
         <p>
           <strong className="font-medium">Concurrency.</strong> Processes share nothing unless they arrange to; the
           threads of one process share all its memory, which makes them quicker to start and to talk to, and much easier
           to get wrong.
-        </p>
-        <p>
-          <strong className="font-medium">Containers and training jobs.</strong> A container is a group of processes
-          given their own view of the files, the process IDs and the network. A training job on a cluster runs as many
-          processes, one for each GPU, and a well-written one catches <Code>SIGTERM</Code> to save a checkpoint before
-          its machine is taken away.
         </p>
       </Next>
     </>

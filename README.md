@@ -110,9 +110,10 @@ Chrome.
   managers and exceptions, type hints and a type checker, and modules, packages and environments), data structures and algorithms (running time, big O and amortised cost, binary search, sorting,
   quicksort and selection, recurrences and divide and conquer, linked lists, stacks and queues, hash tables, heaps,
   trees and balanced search trees, graph search and topological order, Dijkstra's algorithm, union-find and spanning
-  trees, greedy algorithms, dynamic programming, and backtracking) and computer systems (bits and integers, bytes, text and byte order,
-  C with its types, arrays and pointers, the stack and the heap, processes and Linux). That is 165 lessons with
-  about 5,580 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
+  trees, greedy algorithms, dynamic programming, and backtracking) and computer systems (bitwise operations and masks, fixed-width integers and overflow, bytes, UTF-8 and byte order,
+  binary formats, C with its types and arrays, pointers, structs and alignment, the stack and the heap, memory bugs
+  and sanitisers, compiling and linking, virtual memory, processes and signals, file descriptors, system calls and
+  permissions, and the environment and process tools). That is 174 lessons with about 5,820 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
   first sample, is a draft.
 
 ## Answers and checking

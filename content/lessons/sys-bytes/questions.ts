@@ -1,9 +1,9 @@
 import "server-only";
 import { written } from "@/engine/learn/items";
 
-/** The questions written for Bytes, text and byte order, each served as written. */
+/** The questions written for Bytes and text, each served as written. */
 export const questions = [
-  // Bytes and UTF-8.
+  // Bytes, bytearray and hex dumps.
   written({
     id: "by-index",
     concept: "sys.bytes",
@@ -53,127 +53,11 @@ export const questions = [
     hints: ["A bytearray, unlike bytes, can be changed.", "What does each line do to the bytes?"],
   }),
   written({
-    id: "by-len",
-    concept: "sys.bytes",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 40,
-    slot: "by-utf8",
-    prompt: 'The euro sign, €, is U+20AC. What is `len("€5".encode())`?',
-    question: { kind: "number" },
-    key: { kind: "number", value: 4 },
-    wrong: ["2", "3", "5"],
-    explanation:
-      "U+20AC is between U+0800 and U+FFFF, so UTF-8 gives it three bytes, and the digit 5 is ASCII, one byte. That makes 4 bytes for 2 characters.",
-    hints: ["len of the bytes counts bytes, not characters.", "Which range of code points does U+20AC fall in?"],
-    check: 'len("€5".encode())',
-  }),
-  written({
-    id: "by-utf8-count",
-    concept: "sys.bytes",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 40,
-    slot: "by-utf8",
-    prompt: "How many bytes does UTF-8 use for ß, code point U+00DF?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 2 },
-    wrong: ["1", "3", "4"],
-    explanation:
-      "U+00DF is 223, which is 128 or more, so it is not ASCII, but it is below U+0800, so it takes two bytes: 110xxxxx 10xxxxxx.",
-    hints: ["Is the code point below 128?", "Is it below U+0800?"],
-    check: "len(chr(0xDF).encode())",
-  }),
-  written({
-    id: "by-decode-error",
-    concept: "sys.bytes",
-    mode: "fluency",
-    difficulty: 0.5,
-    seconds: 45,
-    slot: "by-utf8",
-    prompt: "This program stops with an error. What is the error's name?",
-    question: { kind: "word", code: 'data = "née".encode()\nprint(data[:2].decode())\n' },
-    key: { kind: "word", expected: "UnicodeDecodeError" },
-    wrong: ["UnicodeEncodeError", "IndexError", "TypeError"],
-    explanation:
-      "é takes two bytes, c3 a9, so data is n, c3, a9, e. The slice keeps n and c3, the first byte of é without the byte that should follow it, and those bytes are not UTF-8, so decoding them raises UnicodeDecodeError. Encoding the text worked; decoding the cut bytes failed.",
-    hints: ["How many bytes does é take?", "Where does the slice cut?"],
-    run: "error",
-  }),
-  written({
-    id: "by-count-bytes",
-    concept: "sys.bytes",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 60,
-    slot: "by-utf8",
-    prompt: "The Hindi word नमस्ते is 6 code points, each between U+0900 and U+097F. How many bytes is it in UTF-8?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 18 },
-    explanation:
-      "Every code point from U+0800 to U+FFFF takes three bytes, and U+0900 to U+097F lies in that range, so 6 code points take 6 × 3 = 18 bytes.",
-    hints: ["Which range of the UTF-8 table holds U+0900?", "How many bytes does each code point in that range take?"],
-    check: 'len("नमस्ते".encode())',
-  }),
-  written({
-    id: "by-utf8-bits",
-    concept: "sys.bytes",
-    mode: "reasoning",
-    difficulty: 1,
-    seconds: 120,
-    slot: "by-utf8",
-    prompt: 'ñ is code point 241. What are its UTF-8 bytes, in hex, as `"ñ".encode().hex(" ")` would print them?',
-    question: { kind: "word" },
-    key: { kind: "word", expected: "c3 b1", accept: ["c3b1", "0xc3 0xb1"] },
-    explanation:
-      "241 is 1111 0001, which is 000 1111 0001 in the 11 bits of a two-byte character. The top five, 00011, fill 110xxxxx to give 1100 0011, which is c3, and the low six, 110001, fill 10xxxxxx to give 1011 0001, which is b1.",
-    hints: [
-      "241 is at least 128 and below 2048, so it takes two bytes: 110xxxxx 10xxxxxx.",
-      "Write 241 in 11 bits and split them five and six.",
-    ],
-    check: '"ñ".encode().hex(" ")',
-  }),
-  written({
-    id: "by-chars",
-    concept: "sys.bytes",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 75,
-    slot: "by-utf8",
-    prompt: "A text's UTF-8 bytes are `e2 82 b9 31 30 30`. How many characters does it hold?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 4 },
-    explanation:
-      "e2 is 1110 0010: it starts 1110, so it begins a character of three bytes, e2 82 b9. The other three bytes are below 0x80, so each is an ASCII character of its own. That is 1 + 3 = 4 characters: ₹100.",
-    hints: [
-      "The first byte of a character says how many bytes it has.",
-      "A byte that starts 10 continues a character rather than starting one.",
-    ],
-    check: 'len(bytes.fromhex("e282b9313030").decode())',
-  }),
-  written({
-    id: "by-extra",
-    concept: "sys.bytes",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 75,
-    slot: "by-utf8",
-    prompt: "What does this program print?",
-    question: {
-      kind: "output",
-      code: 'words = ["tea", "chai", "café", "₹20"]\nprint([len(w.encode()) - len(w) for w in words])\n',
-    },
-    key: { kind: "output", expected: "[0, 0, 1, 2]" },
-    explanation:
-      "Each number is how many more bytes than characters a word has. tea and chai are ASCII, a byte a character. é takes two bytes, one more than its one character, and ₹ takes three, two more.",
-    hints: ["len of a text counts characters; len of its bytes counts bytes.", "How many bytes do é and ₹ take?"],
-  }),
-  written({
     id: "by-write-hexdump",
     concept: "sys.bytes",
     mode: "reasoning",
     difficulty: 0.5,
-    slot: "by-bytes",
+    slot: "by-dump",
     prompt:
       'A hex dump shows bytes eight to a line, each line starting with the offset of its first byte as four hex digits, then two spaces, then its bytes in hex separated by spaces. Define `hexdump(data)` that returns the list of lines for the bytes `data`. Then print each line of `hexdump(b"Hello, world!")`.',
     question: {
@@ -216,11 +100,156 @@ for line in hexdump(b"Hello, world!"):
     ],
   }),
   written({
-    id: "by-write-utf8",
+    id: "by-fromhex-len",
+    concept: "sys.bytes",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 35,
+    slot: "by-bytes",
+    prompt: 'What is `len(bytes.fromhex("de ad be ef 00"))`?',
+    question: { kind: "number" },
+    key: { kind: "number", value: 5 },
+    wrong: ["10", "4", "14"],
+    explanation:
+      "Each pair of hex digits is one byte, and fromhex ignores the spaces between them: de, ad, be, ef and 00 are 5 bytes. 10 is the number of hex digits.",
+    hints: ["How many hex digits make one byte?", "The spaces are ignored."],
+    check: 'len(bytes.fromhex("de ad be ef 00"))',
+  }),
+  written({
+    id: "by-immutable",
+    concept: "sys.bytes",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 40,
+    slot: "by-bytes",
+    prompt: "This program stops with an error. What is the error's name?",
+    question: { kind: "word", code: 'data = b"cat"\ndata[0] = 98\nprint(data)\n' },
+    key: { kind: "word", expected: "TypeError" },
+    wrong: ["ValueError", "IndexError", "AttributeError"],
+    explanation:
+      "bytes cannot be changed once made, like a str or a tuple, so assigning to one of its elements raises TypeError. A bytearray, which can be changed, would accept it and print bytearray(b'bat').",
+    hints: ["Can a bytes object be changed?", "Which error does assigning to an element of a str raise?"],
+    run: "error",
+  }),
+  written({
+    id: "by-range-error",
+    concept: "sys.bytes",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 40,
+    slot: "by-bytes",
+    prompt: "This program stops with an error. What is the error's name?",
+    question: { kind: "word", code: 'buf = bytearray(b"ab")\nbuf.append(256)\nprint(buf)\n' },
+    key: { kind: "word", expected: "ValueError" },
+    wrong: ["TypeError", "OverflowError", "IndexError"],
+    explanation:
+      "A byte holds 0 to 255, and 256 needs nine bits. The type of the value is right, an int, but the value is not, so append raises ValueError: byte must be in range(0, 256).",
+    hints: ["What is the largest value a byte holds?", "Is the problem the type of 256, or its value?"],
+    run: "error",
+  }),
+  written({
+    id: "by-repr",
     concept: "sys.bytes",
     mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 60,
+    slot: "by-bytes",
+    prompt: "What does this program print?",
+    question: { kind: "output", code: "data = bytes([65, 10, 255, 32])\nprint(data, len(data))\n" },
+    key: { kind: "output", expected: "b'A\\n\\xff ' 4" },
+    explanation:
+      "Python shows each byte as its character when it is printable ASCII, so 65 is A and 32 a space. 10 is a newline, shown as \\n, and 255 has no ASCII character, so it is shown as \\xff. There are four bytes, whatever the escapes look like.",
+    hints: ["65 is A and 32 is a space.", "How does Python show a newline byte, and one above 127?"],
+  }),
+  written({
+    id: "by-hex-digits",
+    concept: "sys.bytes",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 35,
+    slot: "by-dump",
+    prompt: "A file is 1 KiB, 1024 bytes. How many hex digits does a hex dump of it show, not counting the offsets?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 2048 },
+    wrong: ["1024", "4096", "8192"],
+    explanation:
+      "Each byte is 8 bits and each hex digit 4, so a byte is two hex digits: 1024 bytes are 2048 hex digits. 8192 is the number of bits.",
+    hints: ["How many bits does one hex digit stand for?", "How many hex digits make a byte?"],
+    check: "len(bytes(1024).hex())",
+  }),
+  written({
+    id: "by-dump-offset",
+    concept: "sys.bytes",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 60,
+    slot: "by-dump",
+    prompt:
+      "A hex dump shows 16 bytes a line, each line starting with the offset of its first byte in hex. One line starts `000001a0`. What is the offset, in decimal, of the last byte on that line?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 431 },
+    explanation:
+      "0x1a0 is 1 × 256 + 10 × 16 = 416, the offset of the line's first byte. Sixteen bytes run from 416 to 416 + 15 = 431.",
+    hints: ["Turn 0x1a0 into decimal.", "The last of sixteen bytes is 15 after the first."],
+    check: "0x1a0 + 15",
+  }),
+
+  // UTF-8.
+  written({
+    id: "by-utf8-count",
+    concept: "sys.utf8",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 40,
+    slot: "u8-encode",
+    prompt: "How many bytes does UTF-8 use for ß, code point U+00DF?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 2 },
+    wrong: ["1", "3", "4"],
+    explanation:
+      "U+00DF is 223, which is 128 or more, so it is not ASCII, but it is below U+0800, so it takes two bytes: 110xxxxx 10xxxxxx.",
+    hints: ["Is the code point below 128?", "Is it below U+0800?"],
+    check: "len(chr(0xDF).encode())",
+  }),
+  written({
+    id: "by-count-bytes",
+    concept: "sys.utf8",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 60,
+    slot: "u8-encode",
+    prompt: "The Hindi word नमस्ते is 6 code points, each between U+0900 and U+097F. How many bytes is it in UTF-8?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 18 },
+    explanation:
+      "Every code point from U+0800 to U+FFFF takes three bytes, and U+0900 to U+097F lies in that range, so 6 code points take 6 × 3 = 18 bytes.",
+    hints: ["Which range of the UTF-8 table holds U+0900?", "How many bytes does each code point in that range take?"],
+    check: 'len("नमस्ते".encode())',
+  }),
+  written({
+    id: "by-utf8-bits",
+    concept: "sys.utf8",
+    mode: "reasoning",
     difficulty: 1,
-    slot: "by-utf8",
+    seconds: 120,
+    slot: "u8-encode",
+    prompt: 'ñ is code point 241. What are its UTF-8 bytes, in hex, as `"ñ".encode().hex(" ")` would print them?',
+    question: { kind: "word" },
+    key: { kind: "word", expected: "c3 b1", accept: ["c3b1", "0xc3 0xb1"] },
+    explanation:
+      "241 is 1111 0001, which is 000 1111 0001 in the 11 bits of a two-byte character. The top five, 00011, fill 110xxxxx to give 1100 0011, which is c3, and the low six, 110001, fill 10xxxxxx to give 1011 0001, which is b1.",
+    hints: [
+      "241 is at least 128 and below 2048, so it takes two bytes: 110xxxxx 10xxxxxx.",
+      "Write 241 in 11 bits and split them five and six.",
+    ],
+    check: '"ñ".encode().hex(" ")',
+  }),
+  written({
+    id: "by-write-utf8",
+    concept: "sys.utf8",
+    mode: "reasoning",
+    difficulty: 1,
+    slot: "u8-encode",
     prompt:
       'Define `encode_char(cp)` that returns the UTF-8 bytes of the code point `cp`, from 0 to 0x10FFFF, built with shifts and masks from the table of bit patterns rather than with `.encode()`. Then print `encode_char(0xE9).hex(" ")` and `encode_char(0x20B9).hex(" ")` on one line.',
     question: {
@@ -272,273 +301,102 @@ print(encode_char(0xE9).hex(" "), encode_char(0x20B9).hex(" "))
       "Each byte after the first is 0x80 | six bits of the code point; the first is 0xC0, 0xE0 or 0xF0 | the bits left at the top.",
     ],
   }),
-
-  // Byte order.
   written({
-    id: "bo-little",
-    concept: "sys.byte-order",
+    id: "by-len",
+    concept: "sys.utf8",
     mode: "fluency",
-    difficulty: -0.5,
+    difficulty: 0,
     seconds: 40,
-    slot: "bo-order",
-    prompt:
-      "The 32-bit integer 0x0A0B0C0D is stored little-endian at the addresses 100 to 103. Which byte is at address 100, in hex?",
-    question: { kind: "word" },
-    key: { kind: "word", expected: "0d", accept: ["0x0d", "d"] },
-    wrong: ["0a", "0b", "0c"],
-    explanation:
-      "Little-endian puts the lowest byte at the lowest address. The lowest byte of 0x0A0B0C0D is its last two hex digits, 0d, so the bytes run 0d 0c 0b 0a from address 100 up.",
-    hints: ["Which byte does little-endian put first?", "The lowest byte is the last two hex digits."],
-    check: '(0x0A0B0C0D).to_bytes(4, "little")[:1].hex()',
-  }),
-  written({
-    id: "bo-to-bytes",
-    concept: "sys.byte-order",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 40,
-    slot: "bo-order",
-    prompt: "What does this program print?",
-    question: { kind: "output", code: 'print((258).to_bytes(2, "little").hex(), (258).to_bytes(2, "big").hex())\n' },
-    key: { kind: "output", expected: "0201 0102" },
-    wrong: ["0102 0201", "0201 0201", "0102 0102"],
-    explanation:
-      "258 is 256 + 2, which is 0x0102: a high byte of 01 and a low byte of 02. Little-endian writes the low byte first, 02 01, and big-endian the high byte first, 01 02.",
-    hints: ["Write 258 in hex as two bytes.", "Which byte does each order put first?"],
-  }),
-  written({
-    id: "bo-from-bytes",
-    concept: "sys.byte-order",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 45,
-    slot: "bo-order",
-    prompt: "What does this program print?",
-    question: {
-      kind: "output",
-      code: 'data = bytes([1, 0, 0, 0])\nprint(int.from_bytes(data, "little"), int.from_bytes(data, "big"))\n',
-    },
-    key: { kind: "output", expected: "1 16777216" },
-    wrong: ["16777216 1", "1 1", "1 256"],
-    explanation:
-      "Read little-endian, the first byte is the lowest, so the number is 1. Read big-endian, the first byte is the highest of four, worth 256 to the 3, so the number is 16777216.",
-    hints: ["Which byte is the lowest in each order?", "The highest of four bytes is worth 256 × 256 × 256."],
-  }),
-  written({
-    id: "bo-calcsize",
-    concept: "sys.byte-order",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 45,
-    slot: "bo-struct",
-    prompt: 'What is `struct.calcsize("<HIq")`?',
+    slot: "u8-decode",
+    prompt: 'The euro sign, €, is U+20AC. What is `len("€5".encode())`?',
     question: { kind: "number" },
-    key: { kind: "number", value: 14 },
-    wrong: ["16", "3", "12"],
+    key: { kind: "number", value: 4 },
+    wrong: ["2", "3", "5"],
     explanation:
-      "With an order given there are no gaps, so the size is the sum of the fields: H is 2 bytes, I is 4 and q is 8, which makes 14. With no order character, the machine's own layout puts 2 bytes of padding after the H, making 16.",
-    hints: ["How many bytes is each of H, I and q?", "With < there is no padding between fields."],
-    check: '__import__("struct").calcsize("<HIq")',
+      "U+20AC is between U+0800 and U+FFFF, so UTF-8 gives it three bytes, and the digit 5 is ASCII, one byte. That makes 4 bytes for 2 characters.",
+    hints: ["len of the bytes counts bytes, not characters.", "Which range of code points does U+20AC fall in?"],
+    check: 'len("€5".encode())',
   }),
   written({
-    id: "bo-signed",
-    concept: "sys.byte-order",
+    id: "by-decode-error",
+    concept: "sys.utf8",
     mode: "fluency",
-    difficulty: 0,
+    difficulty: 0.5,
     seconds: 45,
-    slot: "bo-struct",
-    prompt: "What does this program print?",
-    question: {
-      kind: "output",
-      code: 'import struct\n\ndata = b"\\xff\\xff"\nprint(struct.unpack("<H", data)[0], struct.unpack("<h", data)[0])\n',
-    },
-    key: { kind: "output", expected: "65535 -1" },
-    wrong: ["-1 65535", "65535 65535", "255 -1"],
+    slot: "u8-decode",
+    prompt: "This program stops with an error. What is the error's name?",
+    question: { kind: "word", code: 'data = "née".encode()\nprint(data[:2].decode())\n' },
+    key: { kind: "word", expected: "UnicodeDecodeError" },
+    wrong: ["UnicodeEncodeError", "IndexError", "TypeError"],
     explanation:
-      "Both read the same 16 bits, all ones. H reads them as unsigned, 2 to the 16, minus 1, which is 65535, and h as two's complement, where all ones is −1.",
-    hints: ["Which of h and H is signed?", "What is the pattern of sixteen ones in each reading?"],
+      "é takes two bytes, c3 a9, so data is n, c3, a9, e. The slice keeps n and c3, the first byte of é without the byte that should follow it, and those bytes are not UTF-8, so decoding them raises UnicodeDecodeError. Encoding the text worked; decoding the cut bytes failed.",
+    hints: ["How many bytes does é take?", "Where does the slice cut?"],
+    run: "error",
   }),
   written({
-    id: "bo-port",
-    concept: "sys.byte-order",
-    mode: "reasoning",
-    difficulty: 0,
-    seconds: 60,
-    slot: "bo-order",
-    prompt:
-      "A network packet holds a port number in two bytes, in network order, which is big-endian: `1f 90`. What is the port?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 8080 },
-    explanation:
-      "Big-endian puts the high byte first, so the number is 0x1F90, which is 31 × 256 + 144 = 8080. Read little-endian by mistake, it would be 0x901F, which is 36895.",
-    hints: ["Which byte is the high one?", "The high byte is worth 256 times its value."],
-    check: 'int.from_bytes(bytes.fromhex("1f90"), "big")',
-  }),
-  written({
-    id: "bo-wrong-order",
-    concept: "sys.byte-order",
-    mode: "reasoning",
-    difficulty: 1,
-    seconds: 120,
-    slot: "bo-order",
-    prompt:
-      "One program writes 500 to a file as a 4-byte little-endian integer, and another reads those four bytes as big-endian. What number does it read?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 4093706240 },
-    explanation:
-      "500 is 0x000001F4, so little-endian writes f4 01 00 00. Read big-endian, those bytes are 0xF4010000, which is 244 × 256 to the 3 + 1 × 256 to the 2 = 4093706240. The wrong order gives no error, only a wrong and much larger number.",
-    hints: [
-      "Write 500 in hex as four bytes, then in little-endian order.",
-      "Read those bytes with the first one highest.",
-    ],
-    check: 'int.from_bytes((500).to_bytes(4, "little"), "big")',
-  }),
-  written({
-    id: "bo-swap",
-    concept: "sys.byte-order",
+    id: "by-chars",
+    concept: "sys.utf8",
     mode: "reasoning",
     difficulty: 0.5,
     seconds: 75,
-    slot: "bo-order",
-    prompt:
-      "Swapping the byte order of a 32-bit number turns its little-endian bytes into its big-endian ones. What is 0xCAFE0123 with its byte order swapped, as eight hex digits?",
-    question: { kind: "word" },
-    key: { kind: "word", expected: "2301feca", accept: ["0x2301feca", "23 01 fe ca"] },
+    slot: "u8-decode",
+    prompt: "A text's UTF-8 bytes are `e2 82 b9 31 30 30`. How many characters does it hold?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 4 },
     explanation:
-      "Its bytes, highest first, are ca fe 01 23. Reversing whole bytes, not single hex digits, gives 23 01 fe ca, which is 0x2301FECA.",
+      "e2 is 1110 0010: it starts 1110, so it begins a character of three bytes, e2 82 b9. The other three bytes are below 0x80, so each is an ASCII character of its own. That is 1 + 3 = 4 characters: ₹100.",
     hints: [
-      "Split the number into its four bytes, two hex digits each.",
-      "Reverse the order of the bytes, not of the digits.",
+      "The first byte of a character says how many bytes it has.",
+      "A byte that starts 10 continues a character rather than starting one.",
     ],
-    check: '(0xCAFE0123).to_bytes(4, "little").hex()',
+    check: 'len(bytes.fromhex("e282b9313030").decode())',
   }),
   written({
-    id: "bo-header",
-    concept: "sys.byte-order",
+    id: "by-extra",
+    concept: "sys.utf8",
     mode: "reasoning",
-    difficulty: 1,
-    seconds: 120,
-    slot: "bo-struct",
+    difficulty: 0.5,
+    seconds: 75,
+    slot: "u8-decode",
     prompt: "What does this program print?",
     question: {
       kind: "output",
-      code: 'import struct\n\nheader = bytes.fromhex("4d 4f 44 4c 00 03 00 00 01 00")\nmagic, version, count = struct.unpack(">4sHI", header)\nprint(magic.decode(), version, count)\n',
+      code: 'words = ["tea", "chai", "café", "₹20"]\nprint([len(w.encode()) - len(w) for w in words])\n',
     },
-    key: { kind: "output", expected: "MODL 3 256" },
+    key: { kind: "output", expected: "[0, 0, 1, 2]" },
     explanation:
-      "4s takes the first four bytes, 4d 4f 44 4c, the ASCII codes of MODL. The format is big-endian, so H reads 00 03 as 3 and I reads 00 00 01 00 as 0x100, which is 256.",
-    hints: [
-      "4d is 77, the code of M, and the next three follow on.",
-      "> means big-endian: the first byte of each field is the highest.",
-    ],
+      "Each number is how many more bytes than characters a word has. tea and chai are ASCII, a byte a character. é takes two bytes, one more than its one character, and ₹ takes three, two more.",
+    hints: ["len of a text counts characters; len of its bytes counts bytes.", "How many bytes do é and ₹ take?"],
   }),
   written({
-    id: "bo-write-convert",
-    concept: "sys.byte-order",
-    mode: "reasoning",
+    id: "u8-lead",
+    concept: "sys.utf8",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 35,
+    slot: "u8-encode",
+    prompt:
+      "A character's first byte in UTF-8 is `1110 0010`. How many bytes does the character take, this one included?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 3 },
+    wrong: ["2", "4", "1"],
+    explanation:
+      "A first byte starts with as many 1s as the character has bytes, then a 0. 1110 has three 1s, so the character takes three bytes: this one and two continuation bytes, each starting 10.",
+    hints: ["Count the 1s before the first 0.", "Continuation bytes start 10."],
+    check: "len(bytes.fromhex('e2 82 b9').decode().encode())",
+  }),
+  written({
+    id: "u8-start-byte",
+    concept: "sys.utf8",
+    mode: "fluency",
     difficulty: 0.5,
-    slot: "bo-order",
-    prompt:
-      'Define `to_little(x, n)` that returns the `n` little-endian bytes of the whole number `x`, and `from_little(data)` that reads little-endian bytes back into a whole number, both with shifts and masks rather than `int.to_bytes` and `int.from_bytes`. Then print `to_little(1000, 4).hex()` and `from_little(b"\\x01\\x02")` on one line.',
-    question: {
-      kind: "code",
-      fileName: "little.py",
-      starterCode: "def to_little(x, n):\n    return bytes(n)\n\n\ndef from_little(data):\n    return 0\n",
-      tests: `def test_to_little():
-    expect_equal(to_little(1, 2), b"\\x01\\x00")
-    expect_equal(to_little(258, 2), b"\\x02\\x01")
-    expect_equal(to_little(0x12345678, 4), b"\\x78\\x56\\x34\\x12")
-    expect_equal(to_little(0, 3), b"\\x00\\x00\\x00")
-
-
-def test_from_little():
-    expect_equal(from_little(b"\\x01\\x00\\x00\\x00"), 1)
-    expect_equal(from_little(b"\\x00\\x01"), 256)
-    expect_equal(from_little(b""), 0)
-
-
-def test_agrees_with_python():
-    for x in [0, 255, 256, 65535, 10 ** 9, 2 ** 63]:
-        expect_equal(to_little(x, 8), x.to_bytes(8, "little"))
-        expect_equal(from_little(x.to_bytes(8, "little")), x)
-
-
-def test_program():
-    expect_equal(output(), "e8030000 513\\n")
-`,
-    },
-    solution: `def to_little(x, n):
-    out = []
-    for _ in range(n):
-        out.append(x & 0xFF)
-        x >>= 8
-    return bytes(out)
-
-
-def from_little(data):
-    x = 0
-    for k, b in enumerate(data):
-        x |= b << (8 * k)
-    return x
-
-
-print(to_little(1000, 4).hex(), from_little(b"\\x01\\x02"))
-`,
-    hints: [
-      "x & 0xFF is the lowest byte of x, and x >> 8 moves the next one down.",
-      "Byte k of little-endian data is worth 256 to the k, which is a shift left by 8 × k.",
-    ],
-  }),
-  written({
-    id: "bo-write-record",
-    concept: "sys.byte-order",
-    mode: "reasoning",
-    difficulty: 1,
-    slot: "bo-struct",
-    prompt:
-      'A scores file holds records of 12 bytes: a name as UTF-8, padded with zero bytes to 8, then a score as a 4-byte unsigned little-endian integer. Define `write_record(name, score)` that returns a record\'s bytes and `read_record(data)` that returns the tuple `(name, score)`, using `struct`. Then print `write_record("asha", 300).hex()`.',
-    question: {
-      kind: "code",
-      fileName: "records.py",
-      starterCode:
-        'import struct\n\n\ndef write_record(name, score):\n    return b""\n\n\ndef read_record(data):\n    return ("", 0)\n',
-      tests: `def test_write():
-    record = write_record("ravi", 70000)
-    expect_equal(len(record), 12)
-    expect_equal(record[:8], b"ravi\\x00\\x00\\x00\\x00")
-    expect_equal(record[8:], b"\\x70\\x11\\x01\\x00")
-
-
-def test_read():
-    expect_equal(read_record(bytes.fromhex("6d6565726100000005000000")), ("meera", 5))
-
-
-def test_round_trip():
-    for name, score in [("a", 0), ("zoë", 1), ("abcdefgh", 2 ** 32 - 1)]:
-        expect_equal(read_record(write_record(name, score)), (name, score))
-
-
-def test_program():
-    expect_equal(output(), "61736861000000002c010000\\n")
-`,
-    },
-    solution: `import struct
-
-
-def write_record(name, score):
-    return struct.pack("<8sI", name.encode(), score)
-
-
-def read_record(data):
-    raw, score = struct.unpack("<8sI", data)
-    return raw.rstrip(b"\\x00").decode(), score
-
-
-print(write_record("asha", 300).hex())
-`,
-    hints: [
-      'The format "<8sI" is 8 raw bytes, padded with zeros by struct, then a 4-byte unsigned integer, little-endian.',
-      "Encode the name before packing it, and strip the zero bytes before decoding it.",
-    ],
+    seconds: 50,
+    slot: "u8-decode",
+    prompt: "Which of these bytes can never be the first byte of a character in UTF-8?",
+    question: { kind: "choice", options: ["`9f`", "`41`", "`e2`", "`c3`"] },
+    key: { kind: "choice", correct: 0, options: 4 },
+    explanation:
+      "0x9f is 1001 1111: it starts 10, which marks a continuation byte, so it only ever follows a first byte. 0x41 is A, an ASCII character of its own; 0xe2 starts 1110, the first of three bytes; 0xc3 starts 110, the first of two.",
+    hints: ["Write each byte's top bits in binary.", "Which pattern do continuation bytes start with?"],
   }),
 ];

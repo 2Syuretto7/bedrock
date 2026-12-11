@@ -9,9 +9,9 @@ const main = (body: string, before = "") =>
     .map((l) => (l ? `    ${l}` : ""))
     .join("\n")}\n    return 0;\n}\n`;
 
-/** The questions written for C: types, arrays and pointers, each served as written. */
+/** The questions written for C: types and arrays, each served as written. */
 export const questions = [
-  // C programs, types, arrays and strings.
+  // C programs and their types.
   written({
     id: "c-divide",
     concept: "sys.c-basics",
@@ -47,94 +47,36 @@ export const questions = [
     hints: ["How many bytes does each type take?", "Unsigned arithmetic is done modulo 2 to the number of bits."],
   }),
   written({
-    id: "c-sizeof",
-    concept: "sys.c-basics",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 35,
-    slot: "c-arrays",
-    prompt: "On 64-bit Linux, where an int is 4 bytes, what is `sizeof xs` after `int xs[10];`?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 40 },
-    wrong: ["10", "80", "4"],
-    explanation:
-      "sizeof gives a size in bytes, not a count of elements. Ten ints of 4 bytes each take 40 bytes. The length is sizeof xs / sizeof xs[0], which is 10.",
-    hints: ["sizeof counts bytes.", "How many bytes do ten ints take?"],
-    check: "10 * 4",
-  }),
-  written({
-    id: "c-char",
+    id: "c-ub",
     concept: "sys.c-basics",
     mode: "fluency",
     difficulty: 0,
-    seconds: 45,
-    slot: "c-arrays",
-    prompt: "What does this C program print?",
-    question: {
-      kind: "output",
-      lang: "c",
-      code: main("char c = 'a' + 2;\nprintf(\"%c %d %c\\n\", c, c, c - 32);\n"),
-    },
-    key: { kind: "output", expected: "c 99 C" },
-    wrong: ["c 99 c", "99 c C", "b 98 B"],
+    seconds: 40,
+    slot: "c-types",
+    prompt:
+      "A C program adds 1 to an `int` that already holds the largest value an int can hold. What does the C standard call what happens next?",
+    question: { kind: "word" },
+    key: { kind: "word", expected: "undefined behaviour", accept: ["undefined behavior", "ub"] },
+    wrong: ["wrapping", "overflow error", "saturation"],
     explanation:
-      "A char is a small integer: 'a' is 97, so c is 99, which %c prints as c and %d as 99. Each capital letter's code is 32 below its small letter's, so c − 32 is 67, which is C.",
-    hints: ["'a' is 97.", "%c prints a number as the character with that code, and %d as the number."],
+      "Unsigned types wrap round, but a signed type that overflows has no defined behaviour: the standard says nothing about what happens, the compiler may assume it never does, and the program may then do anything at all.",
+    hints: ["The int is signed, not unsigned.", "The standard does not say what happens."],
   }),
   written({
-    id: "c-string-len",
+    id: "c-compiler",
     concept: "sys.c-basics",
     mode: "fluency",
-    difficulty: -0.5,
-    seconds: 35,
-    slot: "c-arrays",
-    prompt: 'How many bytes does `char s[] = "Bedrock";` set aside?',
-    question: { kind: "number" },
-    key: { kind: "number", value: 8 },
-    wrong: ["7", "9", "14"],
+    difficulty: -1,
+    seconds: 30,
+    slot: "c-types",
+    prompt:
+      "Which kind of program, such as gcc, turns a whole C program into the processor's own instructions before it runs?",
+    question: { kind: "word" },
+    key: { kind: "word", expected: "compiler", accept: ["a compiler", "c compiler"] },
+    wrong: ["interpreter", "shell", "kernel"],
     explanation:
-      "The array holds the seven bytes of the text and the zero byte after them that marks its end: 8 bytes. strlen would give 7, the bytes before the zero.",
-    hints: ["Every C string ends with one more byte.", "That byte is the zero that marks the end."],
-    check: 'len(b"Bedrock") + 1',
-  }),
-  written({
-    id: "c-string-cut",
-    concept: "sys.c-basics",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 45,
-    slot: "c-arrays",
-    prompt: "What does this C program print?",
-    question: {
-      kind: "output",
-      lang: "c",
-      code: main('char word[] = "systems";\nword[3] = \'\\0\';\nprintf("%s %zu\\n", word, sizeof word);\n'),
-    },
-    key: { kind: "output", expected: "sys 8" },
-    wrong: ["sys 3", "systems 8", "sys 7"],
-    explanation:
-      "%s prints bytes up to the first zero, and word[3] is now zero, so it prints sys. The array is still the 8 bytes it was declared with, seven letters and a zero, so sizeof word is 8.",
-    hints: ["Where does %s stop?", "Does changing a byte change the array's size?"],
-  }),
-  written({
-    id: "c-best",
-    concept: "sys.c-basics",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 90,
-    slot: "c-arrays",
-    prompt: "What does this C program print?",
-    question: {
-      kind: "output",
-      lang: "c",
-      code: main(
-        'int xs[] = {3, 1, 4, 1, 5, 9};\nint n = sizeof xs / sizeof xs[0];\nint best = 0;\nfor (int i = 1; i < n; i++) {\n    if (xs[i] > xs[best]) {\n        best = i;\n    }\n}\nprintf("%d %d\\n", n, best);\n',
-      ),
-    },
-    key: { kind: "output", expected: "6 5" },
-    explanation:
-      "The array has 24 bytes and an int has 4, so n is 6. The loop keeps the index of the largest element seen so far, and the largest, 9, is at index 5.",
-    hints: ["sizeof xs / sizeof xs[0] is the number of elements.", "best is an index, not a value."],
+      "A compiler translates the whole program, checking every type on the way, before it runs. Python's interpreter works the other way, reading and running a program as it goes.",
+    hints: ["It is not Python's way of running a program.", "gcc is the GNU C ..."],
   }),
   written({
     id: "c-mixed",
@@ -232,12 +174,141 @@ print(c_div(-17, 5), c_mod(-17, 5))
       "The remainder follows from the rule: a − c_div(a, b) × b.",
     ],
   }),
+
+  // Arrays and strings.
   written({
-    id: "c-write-string",
-    concept: "sys.c-basics",
+    id: "c-sizeof",
+    concept: "sys.c-arrays",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 35,
+    slot: "c-arrays",
+    prompt: "On 64-bit Linux, where an int is 4 bytes, what is `sizeof xs` after `int xs[10];`?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 40 },
+    wrong: ["10", "80", "4"],
+    explanation:
+      "sizeof gives a size in bytes, not a count of elements. Ten ints of 4 bytes each take 40 bytes. The length is sizeof xs / sizeof xs[0], which is 10.",
+    hints: ["sizeof counts bytes.", "How many bytes do ten ints take?"],
+    check: "10 * 4",
+  }),
+  written({
+    id: "c-length-idiom",
+    concept: "sys.c-arrays",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 40,
+    slot: "c-arrays",
+    prompt:
+      "On 64-bit Linux, a `long` is 8 bytes. What is `sizeof xs / sizeof xs[0]` after `long xs[] = {3, 1, 4, 1, 5, 9};`?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 6 },
+    wrong: ["48", "8", "5"],
+    explanation:
+      "sizeof xs is the whole array's bytes, 6 × 8 = 48, and sizeof xs[0] is one element's, 8. Their quotient is the number of elements, 6, which is how C finds an array's length where the array is declared.",
+    hints: ["sizeof gives bytes.", "Divide the array's bytes by one element's bytes."],
+    check: "(6 * 8) // 8",
+  }),
+  written({
+    id: "c-best",
+    concept: "sys.c-arrays",
     mode: "reasoning",
     difficulty: 0.5,
+    seconds: 90,
     slot: "c-arrays",
+    prompt: "What does this C program print?",
+    question: {
+      kind: "output",
+      lang: "c",
+      code: main(
+        'int xs[] = {3, 1, 4, 1, 5, 9};\nint n = sizeof xs / sizeof xs[0];\nint best = 0;\nfor (int i = 1; i < n; i++) {\n    if (xs[i] > xs[best]) {\n        best = i;\n    }\n}\nprintf("%d %d\\n", n, best);\n',
+      ),
+    },
+    key: { kind: "output", expected: "6 5" },
+    explanation:
+      "The array has 24 bytes and an int has 4, so n is 6. The loop keeps the index of the largest element seen so far, and the largest, 9, is at index 5.",
+    hints: ["sizeof xs / sizeof xs[0] is the number of elements.", "best is an index, not a value."],
+  }),
+  written({
+    id: "c-char",
+    concept: "sys.c-arrays",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "c-strings",
+    prompt: "What does this C program print?",
+    question: {
+      kind: "output",
+      lang: "c",
+      code: main("char c = 'a' + 2;\nprintf(\"%c %d %c\\n\", c, c, c - 32);\n"),
+    },
+    key: { kind: "output", expected: "c 99 C" },
+    wrong: ["c 99 c", "99 c C", "b 98 B"],
+    explanation:
+      "A char is a small integer: 'a' is 97, so c is 99, which %c prints as c and %d as 99. Each capital letter's code is 32 below its small letter's, so c − 32 is 67, which is C.",
+    hints: ["'a' is 97.", "%c prints a number as the character with that code, and %d as the number."],
+  }),
+  written({
+    id: "c-string-len",
+    concept: "sys.c-arrays",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 35,
+    slot: "c-strings",
+    prompt: 'How many bytes does `char s[] = "Bedrock";` set aside?',
+    question: { kind: "number" },
+    key: { kind: "number", value: 8 },
+    wrong: ["7", "9", "14"],
+    explanation:
+      "The array holds the seven bytes of the text and the zero byte after them that marks its end: 8 bytes. strlen would give 7, the bytes before the zero.",
+    hints: ["Every C string ends with one more byte.", "That byte is the zero that marks the end."],
+    check: 'len(b"Bedrock") + 1',
+  }),
+  written({
+    id: "c-string-cut",
+    concept: "sys.c-arrays",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "c-strings",
+    prompt: "What does this C program print?",
+    question: {
+      kind: "output",
+      lang: "c",
+      code: main('char word[] = "systems";\nword[3] = \'\\0\';\nprintf("%s %zu\\n", word, sizeof word);\n'),
+    },
+    key: { kind: "output", expected: "sys 8" },
+    wrong: ["sys 3", "systems 8", "sys 7"],
+    explanation:
+      "%s prints bytes up to the first zero, and word[3] is now zero, so it prints sys. The array is still the 8 bytes it was declared with, seven letters and a zero, so sizeof word is 8.",
+    hints: ["Where does %s stop?", "Does changing a byte change the array's size?"],
+  }),
+  written({
+    id: "c-string-sum",
+    concept: "sys.c-arrays",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 75,
+    slot: "c-strings",
+    prompt: "What does this C program print?",
+    question: {
+      kind: "output",
+      lang: "c",
+      code: main(
+        "char s[] = \"bad\";\nint n = 0;\nfor (int i = 0; s[i] != '\\0'; i++) {\n    n += s[i] - 'a';\n}\nprintf(\"%d %zu\\n\", n, sizeof s);\n",
+      ),
+    },
+    key: { kind: "output", expected: "4 4" },
+    explanation:
+      "s[i] − 'a' is each letter's place in the alphabet from 0: b is 1, a is 0 and d is 3, so n is 4. The loop stops at the zero byte. sizeof s counts every byte of the array, the zero included: 3 letters and the zero make 4.",
+    hints: ["'a' − 'a' is 0, 'b' − 'a' is 1, and so on.", "Does sizeof count the zero byte?"],
+  }),
+  written({
+    id: "c-write-string",
+    concept: "sys.c-arrays",
+    mode: "reasoning",
+    difficulty: 0.5,
+    slot: "c-strings",
     prompt:
       'Memory is modelled as a `bytearray`, and an address as an index into it. Define `read_c_string(memory, address)` that returns the text of the C string that starts at `address`: its bytes up to, not including, the next zero byte, decoded as UTF-8. Then print `read_c_string(bytearray(b"\\x00hi\\x00there\\x00"), 4)`.',
     question: {
@@ -277,286 +348,5 @@ print(read_c_string(bytearray(b"\\x00hi\\x00there\\x00"), 4))
       "Walk forward from the address until the byte there is 0.",
       "Slice out the bytes from the start up to that point, and decode them.",
     ],
-  }),
-
-  // Pointers.
-  written({
-    id: "p-deref",
-    concept: "sys.pointers",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 45,
-    slot: "c-pointers",
-    prompt: "What does this C program print?",
-    question: {
-      kind: "output",
-      lang: "c",
-      code: main('int x = 5;\nint *p = &x;\n*p = *p * 3;\nx = x + 1;\nprintf("%d %d\\n", x, *p);\n'),
-    },
-    key: { kind: "output", expected: "16 16" },
-    wrong: ["15 16", "16 15", "6 15"],
-    explanation:
-      "p holds the address of x, so *p is x itself. *p = *p * 3 makes x 15, and x + 1 makes it 16. *p reads x again, so it is 16 too: they are one int, not two.",
-    hints: ["*p and x are the same int.", "Follow x through each line."],
-  }),
-  written({
-    id: "p-arith",
-    concept: "sys.pointers",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 50,
-    slot: "c-pointers",
-    prompt: "What does this C program print?",
-    question: {
-      kind: "output",
-      lang: "c",
-      code: main('int xs[5] = {10, 20, 30, 40, 50};\nint *p = xs + 1;\nprintf("%d %d %d\\n", *p, p[2], *(p + 3));\n'),
-    },
-    key: { kind: "output", expected: "20 40 50" },
-    wrong: ["10 30 40", "20 30 40", "11 40 50"],
-    explanation:
-      "xs + 1 points at xs[1], which is 20. p[2] is *(p + 2), two elements further on, xs[3], which is 40, and *(p + 3) is xs[4], which is 50.",
-    hints: ["Which element does xs + 1 point at?", "p[i] means *(p + i), counted from where p points."],
-  }),
-  written({
-    id: "p-step",
-    concept: "sys.pointers",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 40,
-    slot: "c-pointers",
-    prompt: "A pointer to an int, `p`, holds the address 1000, and an int is 4 bytes. What address does `p + 3` hold?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 1012 },
-    wrong: ["1003", "1024", "1006"],
-    explanation:
-      "Adding to a pointer counts in elements, not bytes. Three ints on is 3 × 4 = 12 bytes on, so p + 3 holds 1012.",
-    hints: ["p + 1 is the next int, not the next byte.", "How many bytes is three ints?"],
-    check: "1000 + 3 * 4",
-  }),
-  written({
-    id: "p-swap",
-    concept: "sys.pointers",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 60,
-    slot: "c-calls",
-    prompt: "What does this C program print?",
-    question: {
-      kind: "output",
-      lang: "c",
-      code: main(
-        'int x = 1, y = 2;\nswap_copies(x, y);\nprintf("%d %d ", x, y);\nswap(&x, &y);\nprintf("%d %d\\n", x, y);\n',
-        "void swap_copies(int a, int b) {\n    int t = a;\n    a = b;\n    b = t;\n}\n\nvoid swap(int *a, int *b) {\n    int t = *a;\n    *a = *b;\n    *b = t;\n}\n\n",
-      ),
-    },
-    key: { kind: "output", expected: "1 2 2 1" },
-    wrong: ["2 1 2 1", "1 2 1 2", "2 1 1 2"],
-    explanation:
-      "swap_copies is given copies of x and y and swaps the copies, which leaves x and y as they were: 1 2. swap is given their addresses, so *a and *b are x and y themselves, and it swaps them: 2 1.",
-    hints: ["C passes every argument by value.", "Which function is given the addresses of x and y?"],
-  }),
-  written({
-    id: "p-sizeof-param",
-    concept: "sys.pointers",
-    mode: "fluency",
-    difficulty: 0.5,
-    seconds: 55,
-    slot: "c-calls",
-    prompt: "What does this C program print?",
-    question: {
-      kind: "output",
-      lang: "c",
-      code: main(
-        'int xs[6] = {0};\nprintf("%zu %d\\n", sizeof xs, count(xs));\n',
-        "int count(int *xs) {\n    return sizeof xs;\n}\n\n",
-      ),
-    },
-    key: { kind: "output", expected: "24 8" },
-    wrong: ["24 24", "6 6", "24 6"],
-    explanation:
-      "In main, xs is the array, six ints of 4 bytes, so sizeof xs is 24. Passed to count, it arrives as a pointer to its first element, and a pointer is 8 bytes on a 64-bit machine, so count returns 8. The function cannot see the array's length.",
-    hints: ["sizeof gives bytes, not elements.", "What does an array become when it is passed to a function?"],
-  }),
-  written({
-    id: "p-null",
-    concept: "sys.pointers",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 40,
-    slot: "c-calls",
-    prompt: "A C program follows a pointer that holds `NULL`, and Linux stops it at once. What is this failure called?",
-    question: { kind: "word" },
-    key: { kind: "word", expected: "segmentation fault", accept: ["segfault", "sigsegv", "seg fault"] },
-    wrong: ["stack overflow", "buffer overflow", "null reference"],
-    explanation:
-      "NULL points nowhere, and the memory near address 0 belongs to no program. Touching it, or any address the program was not given, makes Linux stop the program with a segmentation fault.",
-    hints: ["The program touched memory that is not its own.", "Linux names the failure after segments of memory."],
-  }),
-  written({
-    id: "p-count",
-    concept: "sys.pointers",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 90,
-    slot: "c-pointers",
-    prompt: "What does this C program print?",
-    question: {
-      kind: "output",
-      lang: "c",
-      code: main(
-        "char s[] = \"pointer\";\nchar *p = s;\nint n = 0;\nwhile (*p != '\\0') {\n    if (*p == 'o' || *p == 'e') {\n        n++;\n    }\n    p++;\n}\nprintf(\"%d %td\\n\", n, p - s);\n",
-      ),
-    },
-    key: { kind: "output", expected: "2 7" },
-    explanation:
-      "p walks along the string a char at a time until it meets the zero byte, and n counts the o and the e on the way: 2. The loop stops with p on the zero, seven chars after the start, so p − s is 7, the string's length.",
-    hints: [
-      "p++ moves p one char on.",
-      "Subtracting two pointers into an array gives how many elements apart they are.",
-    ],
-  }),
-  written({
-    id: "p-reverse",
-    concept: "sys.pointers",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 90,
-    slot: "c-pointers",
-    prompt: "What does this C program print?",
-    question: {
-      kind: "output",
-      lang: "c",
-      code: main(
-        'int xs[4] = {1, 2, 3, 4};\nint *p = xs;\nint *q = xs + 3;\nwhile (p < q) {\n    int t = *p;\n    *p = *q;\n    *q = t;\n    p++;\n    q--;\n}\nprintf("%d %d %d %d\\n", xs[0], xs[1], xs[2], xs[3]);\n',
-      ),
-    },
-    key: { kind: "output", expected: "4 3 2 1" },
-    explanation:
-      "p starts at the first element and q at the last. Each pass swaps the ints they point at and moves them towards each other, so xs[0] swaps with xs[3], then xs[1] with xs[2]. Then p is past q and the loop stops, the array reversed.",
-    hints: ["Which elements do p and q point at on each pass?", "The loop stops once p is no longer before q."],
-  }),
-  written({
-    id: "p-grid",
-    concept: "sys.pointers",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 90,
-    slot: "c-pointers",
-    prompt:
-      "`int grid[3][4];` holds 12 ints of 4 bytes, the first row's four, then the second row's, then the third's, starting at address 2000. At what address does `grid[2][1]` start?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 2036 },
-    explanation:
-      "Before grid[2][1] come two whole rows of 4 ints and one more int: 2 × 4 + 1 = 9 ints, which is 36 bytes. So it starts at 2000 + 36 = 2036.",
-    hints: ["How many ints come before grid[2][1] in memory?", "Each row has 4 ints, and each int is 4 bytes."],
-    check: "2000 + (2 * 4 + 1) * 4",
-  }),
-  written({
-    id: "p-write-memory",
-    concept: "sys.pointers",
-    mode: "reasoning",
-    difficulty: 1,
-    slot: "c-pointers",
-    prompt:
-      "Memory is modelled as a `bytearray`, and an address as an index into it. Define `load_int(memory, address)` that returns the signed 4-byte little-endian int at `address`, as `*p` would for an int pointer, and `store_int(memory, address, value)` that writes one there. Then, with `memory = bytearray(16)`, store 7 at address 4 and -2 at address 8, and print `load_int(memory, 4) + load_int(memory, 8)` and `memory[8:12].hex()` on one line.",
-    question: {
-      kind: "code",
-      fileName: "memory.py",
-      starterCode:
-        "def load_int(memory, address):\n    return 0\n\n\ndef store_int(memory, address, value):\n    pass\n\n\nmemory = bytearray(16)\n",
-      tests: `def test_store():
-    memory = bytearray(8)
-    store_int(memory, 0, 258)
-    expect_equal(memory[:4], bytearray(b"\\x02\\x01\\x00\\x00"))
-    store_int(memory, 4, -1)
-    expect_equal(memory[4:], bytearray(b"\\xff\\xff\\xff\\xff"))
-
-
-def test_load():
-    memory = bytearray(b"\\x00\\x10\\x00\\x00\\x00\\xfe\\xff\\xff\\xff")
-    expect_equal(load_int(memory, 0), 4096)
-    expect_equal(load_int(memory, 5), -2)
-
-
-def test_round_trip():
-    memory = bytearray(12)
-    for value in [0, 1, -1, 2 ** 31 - 1, -(2 ** 31), 123456]:
-        store_int(memory, 4, value)
-        expect_equal(load_int(memory, 4), value)
-        expect_equal(memory[:4], bytearray(4))
-
-
-def test_program():
-    expect_equal(output(), "5 feffffff\\n")
-`,
-    },
-    solution: `def load_int(memory, address):
-    return int.from_bytes(memory[address:address + 4], "little", signed=True)
-
-
-def store_int(memory, address, value):
-    memory[address:address + 4] = value.to_bytes(4, "little", signed=True)
-
-
-memory = bytearray(16)
-store_int(memory, 4, 7)
-store_int(memory, 8, -2)
-print(load_int(memory, 4) + load_int(memory, 8), memory[8:12].hex())
-`,
-    hints: [
-      "An int at an address is the four bytes from that address, lowest first.",
-      "int.from_bytes and to_bytes both take signed=True; assigning to a slice of a bytearray writes bytes in place.",
-    ],
-  }),
-  written({
-    id: "p-write-strcpy",
-    concept: "sys.pointers",
-    mode: "reasoning",
-    difficulty: 1,
-    slot: "c-calls",
-    prompt:
-      'C\'s `strcpy(dst, src)` copies the string at address `src`, its zero byte included, to address `dst`, a byte at a time, and returns `dst`. With memory modelled as a `bytearray` and addresses as indexes, define `strcpy(memory, dst, src)` that does the same. Then, with `memory = bytearray(b"hello\\x00" + bytes(10))`, call `strcpy(memory, 8, 0)` and print `memory[8:14]`.',
-    question: {
-      kind: "code",
-      fileName: "strcpy.py",
-      starterCode: 'def strcpy(memory, dst, src):\n    return dst\n\n\nmemory = bytearray(b"hello\\x00" + bytes(10))\n',
-      tests: `def test_copies():
-    memory = bytearray(b"cat\\x00" + bytes(8))
-    expect_equal(strcpy(memory, 4, 0), 4)
-    expect_equal(memory[4:8], bytearray(b"cat\\x00"))
-
-
-def test_copies_the_zero():
-    memory = bytearray(b"ab\\x00" + b"\\xff" * 5)
-    strcpy(memory, 4, 0)
-    expect_equal(memory[4:8], bytearray(b"ab\\x00\\xff"))
-
-
-def test_empty():
-    memory = bytearray(b"\\x00\\x07")
-    strcpy(memory, 1, 0)
-    expect_equal(memory, bytearray(2))
-
-
-def test_program():
-    expect_equal(output(), "bytearray(b'hello\\\\x00')\\n")
-`,
-    },
-    solution: `def strcpy(memory, dst, src):
-    i = 0
-    while True:
-        memory[dst + i] = memory[src + i]
-        if memory[src + i] == 0:
-            break
-        i += 1
-    return dst
-
-
-memory = bytearray(b"hello\\x00" + bytes(10))
-strcpy(memory, 8, 0)
-print(memory[8:14])
-`,
-    hints: ["Copy one byte at a time, moving both addresses on together.", "Copy the zero byte too, then stop."],
   }),
 ];

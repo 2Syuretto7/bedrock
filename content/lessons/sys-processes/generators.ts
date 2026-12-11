@@ -17,13 +17,6 @@ const SIGNALS = [
   { name: "SIGTERM", n: 15 },
 ] as const;
 
-/** A mode's nine letters, as ls -l shows them. */
-const letters = (mode: number) =>
-  Array.from({ length: 9 }, (_, i) => (mode & (1 << (8 - i)) ? "rwx"[i % 3] : "-")).join("");
-
-/** A mode's three octal digits, as a number written in decimal: 0o750 is 750. */
-const digits = (mode: number) => Number(mode.toString(8));
-
 /** A random tree of processes under one root, as a table from each PID to its parent's, with PIDs rising down the tree. */
 function processTree(rng: Rng, root: number): Record<number, number> {
   const parents: Record<number, number> = {};
@@ -64,23 +57,9 @@ const templates: Generator[] = [
   quick({
     id: "sys.processes.status",
     concept: "sys.processes",
-    slot: "proc-signals",
+    slot: "proc-status",
     seconds: 40,
     make(rng) {
-      if (rng.int(0, 1) === 0) {
-        const { name, n } = rng.pick(SIGNALS);
-        const value = 128 + n;
-        const item = number(
-          `A process is killed by \`${name}\`, signal ${n}. What exit status does the shell then show in \`$?\`?`,
-          value,
-          {
-            check: `128 + ${n}`,
-            explanation: `A shell shows a process killed by signal n as 128 + n, so signal ${n} gives ${value}.`,
-            hints: ["A death by signal is shown as 128 plus the signal's number.", `${name} is ${n}.`],
-          },
-        );
-        return { ...item, wrong: mistakes(String(value), [n, 128, 256 - n, 127 + n].map(String)) };
-      }
       const n = rng.int(257, 900);
       const value = n % 256;
       const item = number(`A program ends with \`exit(${n})\`. What exit status does its parent see?`, value, {
@@ -158,7 +137,7 @@ const templates: Generator[] = [
   quick({
     id: "sys.processes.chain",
     concept: "sys.processes",
-    slot: "proc-signals",
+    slot: "proc-status",
     seconds: 50,
     make(rng) {
       return retry(() => {
@@ -196,7 +175,7 @@ const templates: Generator[] = [
   short({
     id: "sys.processes.wrap",
     concept: "sys.processes",
-    slot: "proc-signals",
+    slot: "proc-status",
     seconds: 60,
     make(rng) {
       const n = rng.int(256, 1100);
@@ -241,7 +220,7 @@ const templates: Generator[] = [
     concept: "sys.processes",
     slot: "proc-fork",
     make(rng) {
-      const kind = rng.pick(["descendants", "ancestors", "status"] as const);
+      const kind = rng.pick(["descendants", "ancestors"] as const);
       if (kind === "descendants") {
         const parents = processTree(rng, 1);
         const inner = Object.keys(parents)
@@ -259,21 +238,123 @@ const templates: Generator[] = [
           ["First turn the table round: for each parent, its children.", "Then search breadth first with a queue."],
         );
       }
-      if (kind === "ancestors") {
-        const parents = processTree(rng, 1);
-        const pids = Object.keys(parents).map(Number);
-        const pick = pids[pids.length - 1];
-        const chain: number[] = [];
-        for (let p = pick; p in parents; p = parents[p]) chain.push(parents[p]);
+      const parents = processTree(rng, 1);
+      const pids = Object.keys(parents).map(Number);
+      const pick = pids[pids.length - 1];
+      const chain: number[] = [];
+      for (let p = pick; p in parents; p = parents[p]) chain.push(parents[p]);
+      return program(
+        `A table of processes maps each PID to its parent's PID; the first process, init, has PID 1 and no entry. Define \`ancestors(parents, pid)\` that returns the PIDs of the parent of \`pid\`, its parent's parent, and so on up to 1, in that order. Then print \`ancestors(${pyDict(parents)}, ${pick})\`.`,
+        {
+          fileName: "ancestors.py",
+          starterCode: "def ancestors(parents, pid):\n    return []\n",
+          tests: `def test_init():\n    expect_equal(ancestors({}, 1), [])\n\n\ndef test_child_of_init():\n    expect_equal(ancestors({5: 1}, 5), [1])\n\n\ndef test_chain():\n    expect_equal(ancestors({2: 1, 3: 2, 4: 3, 9: 1}, 4), [3, 2, 1])\n\n\ndef test_program():\n    expect_equal(output(), ${JSON.stringify(`[${chain.join(", ")}]\n`)})\n`,
+        },
+        `def ancestors(parents, pid):\n    found = []\n    while pid in parents:\n        pid = parents[pid]\n        found.append(pid)\n    return found\n\n\nprint(ancestors(${pyDict(parents)}, ${pick}))\n`,
+        ["Look up the parent, then the parent's parent.", "Stop at a PID with no entry, which is init."],
+      );
+    },
+  }),
+
+  // Signals.
+  quick({
+    id: "sys.signals.status",
+    concept: "sys.signals",
+    slot: "proc-signals",
+    seconds: 40,
+    make(rng) {
+      const { name, n } = rng.pick(SIGNALS);
+      const value = 128 + n;
+      const command = rng.pick(["./train", "python3 job.py", "./server", "make test", "./simulate", "sleep 600"]);
+      const item = number(
+        `\`${command}\` is killed by \`${name}\`, signal ${n}. What exit status does the shell then show in \`$?\`?`,
+        value,
+        {
+          check: `128 + __import__("signal").${name}.value`,
+          explanation: `A shell shows a process killed by signal n as 128 + n, so signal ${n} gives ${value}.`,
+          hints: ["A death by signal is shown as 128 plus the signal's number.", `${name} is ${n}.`],
+        },
+      );
+      return { ...item, wrong: mistakes(String(value), [n, 128, 256 - n, 127 + n].map(String)) };
+    },
+  }),
+  quick({
+    id: "sys.signals.name",
+    concept: "sys.signals",
+    slot: "proc-signals",
+    seconds: 40,
+    make(rng) {
+      const { name, n } = rng.pick(SIGNALS);
+      const command = rng.pick(["./train", "python3 job.py", "./server", "make test", "./simulate"]);
+      const item = word(`After \`${command}\`, \`echo $?\` prints ${128 + n}. Which signal ended it?`, name, {
+        accept: [name.slice(3), `signal ${n}`],
+        check: `__import__("signal").Signals(${128 + n} - 128).name`,
+        explanation: `A status above 128 means a death by signal: ${128 + n} − 128 = ${n}, which is ${name}.`,
+        hints: ["Take 128 away.", "Which signal has that number?"],
+      });
+      return { ...item, wrong: rng.shuffle(SIGNALS.filter((s) => s.n !== n).map((s) => s.name)).slice(0, 3) };
+    },
+  }),
+  short({
+    id: "sys.signals.trap",
+    concept: "sys.signals",
+    slot: "proc-handlers",
+    seconds: 75,
+    make(rng) {
+      const sig = rng.pick([
+        { name: "TERM", n: 15 },
+        { name: "HUP", n: 1 },
+        { name: "USR1", n: 10 },
+      ]);
+      const k = rng.int(2, 9);
+      const kind = rng.pick(["handler", "ignore", "default"] as const);
+      const inner =
+        kind === "handler"
+          ? `trap "echo bye; exit ${k}" ${sig.name}; kill -${sig.name} $$; echo never`
+          : kind === "ignore"
+            ? `trap "" ${sig.name}; kill -${sig.name} $$; echo here; exit ${k}`
+            : `kill -${sig.name} $$; echo never; exit ${k}`;
+      const answer = kind === "handler" ? `bye\n${k}` : kind === "ignore" ? `here\n${k}` : String(128 + sig.n);
+      return shell(lines([`sh -c '${inner}'`, "echo $?"]), answer, {
+        explanation:
+          kind === "handler"
+            ? `The inner shell's trap is its handler for SIG${sig.name}: it prints bye and exits with ${k} itself, so echo never is never reached, and the outer shell shows ${k}.`
+            : kind === "ignore"
+              ? `An empty trap ignores SIG${sig.name}, so the signal changes nothing: the inner shell prints here and exits with ${k}.`
+              : `With no trap, SIG${sig.name}, signal ${sig.n}, has its default action and ends the inner shell at once, so nothing more is printed, and the outer shell shows 128 + ${sig.n} = ${128 + sig.n}.`,
+        hints: ["Is there a trap for the signal, and what does it do?", "A death by signal n shows as 128 + n."],
+      });
+    },
+  }),
+  slow({
+    id: "sys.signals.write",
+    concept: "sys.signals",
+    slot: "proc-signals",
+    make(rng) {
+      if (rng.pick([true, false])) {
+        const handlers: Record<number, string> = {};
+        for (const n of rng.shuffle([1, 2, 15]).slice(0, 2)) handlers[n] = rng.pick(["catch", "ignore"]);
+        const sent = Array.from({ length: rng.int(4, 6) }, () => rng.pick([1, 2, 2, 15, 15, 9, 13]));
+        let result: number | null = null;
+        let caught = 0;
+        for (const n of sent) {
+          const action = n === 9 ? undefined : handlers[n];
+          if (action === "catch") caught += 1;
+          else if (action !== "ignore") {
+            result = 128 + n;
+            break;
+          }
+        }
+        const answer = result ?? caught;
         return program(
-          `A table of processes maps each PID to its parent's PID; the first process, init, has PID 1 and no entry. Define \`ancestors(parents, pid)\` that returns the PIDs of the parent of \`pid\`, its parent's parent, and so on up to 1, in that order. Then print \`ancestors(${pyDict(parents)}, ${pick})\`.`,
+          `A process has handlers for some signals: \`handlers\` maps a signal's number to \`"catch"\` or \`"ignore"\`, and a signal not in it gets its default action, which ends the process. SIGKILL, 9, can be neither caught nor ignored. Define \`outcome(handlers, signals)\`, which takes the signals sent, in order, and returns the \`$?\` a shell would show if one ends the process, 128 plus its number, or else the number of signals caught. Then print \`outcome(${pyDict(handlers)}, ${JSON.stringify(sent).replace(/,/g, ", ")})\`.`,
           {
-            fileName: "ancestors.py",
-            starterCode: "def ancestors(parents, pid):\n    return []\n",
-            tests: `def test_init():\n    expect_equal(ancestors({}, 1), [])\n\n\ndef test_child_of_init():\n    expect_equal(ancestors({5: 1}, 5), [1])\n\n\ndef test_chain():\n    expect_equal(ancestors({2: 1, 3: 2, 4: 3, 9: 1}, 4), [3, 2, 1])\n\n\ndef test_program():\n    expect_equal(output(), ${JSON.stringify(`[${chain.join(", ")}]\n`)})\n`,
+            fileName: "outcome.py",
+            starterCode: "def outcome(handlers, signals):\n    return 0\n",
+            tests: `def test_caught():\n    expect_equal(outcome({2: "catch"}, [2, 2]), 2)\n\n\ndef test_ignored():\n    expect_equal(outcome({2: "ignore"}, [2, 2, 2]), 0)\n\n\ndef test_default_ends():\n    expect_equal(outcome({}, [15, 2]), 143)\n\n\ndef test_kill():\n    expect_equal(outcome({9: "catch"}, [9]), 137)\n\n\ndef test_program():\n    expect_equal(output(), ${JSON.stringify(`${answer}\n`)})\n`,
           },
-          `def ancestors(parents, pid):\n    found = []\n    while pid in parents:\n        pid = parents[pid]\n        found.append(pid)\n    return found\n\n\nprint(ancestors(${pyDict(parents)}, ${pick}))\n`,
-          ["Look up the parent, then the parent's parent.", "Stop at a PID with no entry, which is init."],
+          `def outcome(handlers, signals):\n    caught = 0\n    for sig in signals:\n        action = None if sig == 9 else handlers.get(sig)\n        if action == "catch":\n            caught += 1\n        elif action != "ignore":\n            return 128 + sig\n    return caught\n\n\nprint(outcome(${pyDict(handlers)}, ${JSON.stringify(sent).replace(/,/g, ", ")}))\n`,
+          ["Look up each signal's handler; 9 never has one.", "The first signal with no handler ends everything."],
         );
       }
       const exited = rng.int(0, 1) === 0;
@@ -288,258 +369,6 @@ const templates: Generator[] = [
         },
         `def shell_status(status):\n    signal = status & 0x7F\n    if signal:\n        return 128 + signal\n    return (status >> 8) & 0xFF\n\n\nprint(shell_status(${status}))\n`,
         ["status & 0x7F keeps the lowest 7 bits.", "When those are 0, shift the status right by 8 and keep a byte."],
-      );
-    },
-  }),
-
-  // Files and permissions.
-  quick({
-    id: "sys.files.octal",
-    concept: "sys.files",
-    slot: "fs-perms",
-    seconds: 45,
-    make(rng) {
-      return retry(() => {
-        const mode = rng.pick([7, 6, 5, 4]) * 64 + rng.int(0, 7) * 8 + rng.int(0, 7);
-        const value = digits(mode);
-        const s = letters(mode);
-        const reversed = Number(
-          [0, 3, 6]
-            .map((i) => [...s.slice(i, i + 3)].reduce((n, c, j) => n + (c === "-" ? 0 : [1, 2, 4][j]), 0))
-            .join(""),
-        );
-        const wrong = mistakes(
-          String(value),
-          [reversed, Number(String(value).split("").reverse().join("")), value + 1, value - 10].map(String),
-        );
-        if (wrong.length < 3 || value % 111 === 0) return null;
-        const item = number(`What is the mode \`${s}\` in octal, as three digits?`, value, {
-          check: `int(oct(0b${mode.toString(2)})[2:])`,
-          explanation: `Each group of three letters is one digit, r worth 4, w worth 2 and x worth 1: ${[0, 3, 6]
-            .map((i) => `${s.slice(i, i + 3)} is ${(mode >> (6 - i)) & 7}`)
-            .join(", ")}. So the mode is ${String(value).padStart(3, "0")}.`,
-          hints: ["Split the nine letters into three groups of three.", "r is 4, w is 2 and x is 1."],
-        });
-        return { ...item, wrong };
-      });
-    },
-  }),
-  quick({
-    id: "sys.files.letters",
-    concept: "sys.files",
-    slot: "fs-perms",
-    seconds: 45,
-    make(rng) {
-      return retry(() => {
-        const mode = rng.pick([7, 6, 5, 4]) * 64 + rng.int(0, 7) * 8 + rng.int(0, 7);
-        const s = letters(mode);
-        const owner = (mode >> 6) & 7;
-        const wrong = mistakes(s, [
-          letters(((mode & 7) << 6) | (mode & 0o70) | owner),
-          letters(mode ^ 0o111),
-          letters(mode | 0o044),
-          letters(mode & 0o770),
-        ]);
-        if (wrong.length < 3) return null;
-        const item = word(
-          `How does \`ls -l\` show the mode ${digits(mode).toString().padStart(3, "0")}, as nine letters and dashes?`,
-          s,
-          {
-            check: `__import__("stat").filemode(0o${mode.toString(8)})[1:]`,
-            explanation: `Each digit is one group of three letters, from the owner to everyone else, with 4 for r, 2 for w and 1 for x: ${[
-              6, 3, 0,
-            ]
-              .map((k) => `${(mode >> k) & 7} is ${letters(((mode >> k) & 7) << 6).slice(0, 3)}`)
-              .join(", ")}.`,
-            hints: ["Each digit is one group of three letters.", "Split each digit into 4, 2 and 1."],
-          },
-        );
-        return { ...item, wrong };
-      });
-    },
-  }),
-  quick({
-    id: "sys.files.umask",
-    concept: "sys.files",
-    slot: "fs-perms",
-    seconds: 50,
-    make(rng) {
-      const umask = rng.pick([
-        0o022, 0o027, 0o077, 0o002, 0o007, 0o037, 0o026, 0o033, 0o066, 0o023, 0o073, 0o017, 0o006, 0o003, 0o011, 0o044,
-        0o055, 0o012, 0o021, 0o035,
-      ]);
-      const dir = rng.int(0, 1) === 1;
-      const mode = (dir ? 0o777 : 0o666) & ~umask;
-      const value = digits(mode);
-      const u = umask.toString(8).padStart(3, "0");
-      const item = number(
-        `With \`umask ${u}\`, what mode does a new ${dir ? "directory" : "file"} get, as three octal digits?`,
-        value,
-        {
-          check: `int(oct(0o${dir ? 777 : 666} & ~0o${u})[2:])`,
-          explanation: `A new ${dir ? "directory" : "file"} starts at ${dir ? 777 : 666}, and the umask's bits are cleared: ${dir ? 777 : 666} & ~${u} is ${String(value).padStart(3, "0")}.`,
-          hints: [
-            `What mode does a new ${dir ? "directory" : "file"} start from?`,
-            "Clear each bit the umask has set.",
-          ],
-        },
-      );
-      return {
-        ...item,
-        wrong: mistakes(
-          String(value),
-          [
-            digits((dir ? 0o666 : 0o777) & ~umask),
-            Number(u),
-            digits((dir ? 0o777 : 0o666) - umask),
-            digits(0o777 ^ umask),
-          ].map(String),
-        ),
-      };
-    },
-  }),
-  short({
-    id: "sys.files.chmod",
-    concept: "sys.files",
-    slot: "fs-perms",
-    seconds: 75,
-    make(rng) {
-      return retry(() => {
-        const OPS = [
-          { op: "u+x", f: (m: number) => m | 0o100 },
-          { op: "g+w", f: (m: number) => m | 0o020 },
-          { op: "o-r", f: (m: number) => m & ~0o004 },
-          { op: "go-r", f: (m: number) => m & ~0o044 },
-          { op: "a+x", f: (m: number) => m | 0o111 },
-          { op: "u-w", f: (m: number) => m & ~0o200 },
-          { op: "g-r", f: (m: number) => m & ~0o040 },
-          { op: "o+w", f: (m: number) => m | 0o002 },
-        ];
-        const picked = rng.shuffle(OPS).slice(0, 2);
-        let mode = 0o644;
-        for (const p of picked) mode = p.f(mode);
-        if (mode === 0o644) return null;
-        const ops = picked.map((p) => p.op).join(",");
-        return shell(
-          lines(["umask 022", "touch run.sh", `chmod ${ops} run.sh`, "stat -c %a run.sh"]),
-          mode.toString(8),
-          {
-            explanation: `With umask 022 the new file is 644, rw-r--r--. ${picked
-              .map((p) => p.op)
-              .join(
-                " then ",
-              )} ${picked.length > 1 ? "set and clear" : "sets or clears"} only the bits they name, u for the owner, g the group, o everyone else and a all three, leaving ${mode.toString(8)}.`,
-            hints: [
-              "What mode does touch give a new file with umask 022?",
-              "+ sets bits and - clears them; the rest stay.",
-            ],
-          },
-        );
-      });
-    },
-  }),
-  short({
-    id: "sys.files.descriptors",
-    concept: "sys.files",
-    slot: "fs-fds",
-    seconds: 75,
-    make(rng) {
-      return retry(() => {
-        const open = new Set([0, 1, 2]);
-        const steps: string[] = [];
-        const lowest = () => {
-          let fd = 0;
-          while (open.has(fd)) fd++;
-          return fd;
-        };
-        const names = ["a.txt", "b.txt", "c.txt", "d.txt", "e.txt"];
-        let last = -1;
-        for (let i = 0; i < 4; i++) {
-          if (i > 0 && rng.int(0, 2) === 0) {
-            const fd = rng.pick([...open].filter((f) => f >= 0));
-            open.delete(fd);
-            steps.push(`close(${fd});`);
-          } else {
-            last = lowest();
-            open.add(last);
-            steps.push(`int fd${i} = open("${names[i]}", O_RDONLY);`);
-          }
-        }
-        last = lowest();
-        open.add(last);
-        steps.push(`int last = open("${names[4]}", O_RDONLY);`);
-        if (!steps.some((s) => s.startsWith("close"))) return null;
-        return number(
-          `A process starts with descriptors 0, 1 and 2 open and runs these lines, every open succeeding. What number does \`last\` get?\n\n${fenced(steps)}`,
-          last,
-          {
-            check: String(last),
-            explanation: `Each open takes the lowest number not in use, and close frees a number for the next open. Following the lines, the numbers in use before the last open are ${[
-              ...open,
-            ]
-              .filter((f) => f !== last)
-              .sort((a, b) => a - b)
-              .join(", ")}, so it gets ${last}.`,
-            hints: [
-              "Keep a list of the numbers in use, starting 0, 1, 2.",
-              "open takes the lowest number free, even one freed by close.",
-            ],
-          },
-        );
-      });
-    },
-  }),
-  slow({
-    id: "sys.files.write",
-    concept: "sys.files",
-    slot: "fs-perms",
-    make(rng) {
-      const kind = rng.pick(["string", "umask", "can"] as const);
-      const mode = rng.pick([7, 6, 5]) * 64 + rng.int(0, 7) * 8 + rng.int(0, 7);
-      if (kind === "string") {
-        return program(
-          `Define \`mode_string(mode)\` that returns the nine letters \`ls -l\` shows for a mode such as \`0o750\`, working them out from the mode's bits. Then print \`mode_string(0o${mode.toString(8)})\`.`,
-          {
-            fileName: "modes.py",
-            starterCode: 'def mode_string(mode):\n    return "---------"\n',
-            tests: `def test_examples():\n    expect_equal(mode_string(0o755), "rwxr-xr-x")\n    expect_equal(mode_string(0o600), "rw-------")\n    expect_equal(mode_string(0), "---------")\n    expect_equal(mode_string(0o777), "rwxrwxrwx")\n    expect_equal(mode_string(0o421), "r---w---x")\n\n\ndef test_program():\n    expect_equal(output(), ${JSON.stringify(`${letters(mode)}\n`)})\n`,
-          },
-          `def mode_string(mode):\n    out = ""\n    for shift in [6, 3, 0]:\n        bits = (mode >> shift) & 0o7\n        out += "r" if bits & 4 else "-"\n        out += "w" if bits & 2 else "-"\n        out += "x" if bits & 1 else "-"\n    return out\n\n\nprint(mode_string(0o${mode.toString(8)}))\n`,
-          [
-            "(mode >> 6) & 0o7 is the owner's three bits; shift by 3 and 0 for the others.",
-            "In each group, 4 is r, 2 is w and 1 is x.",
-          ],
-        );
-      }
-      if (kind === "umask") {
-        const umask = rng.pick([0o022, 0o027, 0o077, 0o002]);
-        const u = umask.toString(8).padStart(3, "0");
-        return program(
-          `Define \`new_mode(umask, is_dir)\` that returns the mode a new file, or a new directory when \`is_dir\` is true, gets under a umask: 0o666 for a file or 0o777 for a directory, with the umask's bits cleared. Then print \`oct(new_mode(0o${u}, False))\` and \`oct(new_mode(0o${u}, True))\` on one line.`,
-          {
-            fileName: "umask.py",
-            starterCode: "def new_mode(umask, is_dir):\n    return 0o666\n",
-            tests: `def test_usual():\n    expect_equal(new_mode(0o022, False), 0o644)\n    expect_equal(new_mode(0o022, True), 0o755)\n\n\ndef test_private():\n    expect_equal(new_mode(0o077, False), 0o600)\n    expect_equal(new_mode(0o077, True), 0o700)\n\n\ndef test_never_adds():\n    expect_equal(new_mode(0o111, False), 0o666)\n    expect_equal(new_mode(0, True), 0o777)\n\n\ndef test_program():\n    expect_equal(output(), ${JSON.stringify(`0o${(0o666 & ~umask).toString(8)} 0o${(0o777 & ~umask).toString(8)}\n`)})\n`,
-          },
-          `def new_mode(umask, is_dir):\n    start = 0o777 if is_dir else 0o666\n    return start & ~umask\n\n\nprint(oct(new_mode(0o${u}, False)), oct(new_mode(0o${u}, True)))\n`,
-          ["Pick the starting mode first.", "& ~umask clears exactly the umask's bits."],
-        );
-      }
-      const who = rng.pick(["owner", "group", "other"] as const);
-      const action = rng.pick(["r", "w", "x"] as const);
-      const shift = { owner: 6, group: 3, other: 0 }[who] + { r: 2, w: 1, x: 0 }[action];
-      return program(
-        `Define \`can(mode, who, action)\` that returns whether a file's mode lets \`who\`, one of \`"owner"\`, \`"group"\` and \`"other"\`, do \`action\`, one of \`"r"\`, \`"w"\` and \`"x"\`, by testing the one bit that decides it. Then print \`can(0o${mode.toString(8)}, "${who}", "${action}")\`.`,
-        {
-          fileName: "can.py",
-          starterCode: "def can(mode, who, action):\n    return False\n",
-          tests: `def test_owner():\n    expect_equal(can(0o700, "owner", "r"), True)\n    expect_equal(can(0o500, "owner", "w"), False)\n\n\ndef test_group_and_other():\n    expect_equal(can(0o750, "group", "x"), True)\n    expect_equal(can(0o750, "other", "r"), False)\n    expect_equal(can(0o001, "other", "x"), True)\n\n\ndef test_every_bit():\n    for k in range(9):\n        mode = 1 << k\n        found = [(w, a) for w in ["owner", "group", "other"] for a in "rwx" if can(mode, w, a)]\n        expect_equal(len(found), 1)\n\n\ndef test_program():\n    expect_equal(output(), ${JSON.stringify(`${mode & (1 << shift) ? "True" : "False"}\n`)})\n`,
-        },
-        `def can(mode, who, action):\n    shift = {"owner": 6, "group": 3, "other": 0}[who] + {"r": 2, "w": 1, "x": 0}[action]\n    return (mode >> shift) & 1 == 1\n\n\nprint(can(0o${mode.toString(8)}, "${who}", "${action}"))\n`,
-        [
-          "The owner's bits are the top three, then the group's, then everyone else's.",
-          "Within each three, r is the highest bit and x the lowest.",
-        ],
       );
     },
   }),

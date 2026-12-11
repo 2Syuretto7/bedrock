@@ -318,9 +318,24 @@ SOFTWARE[1].lessons = [
 SOFTWARE[1].summary =
   "Running time, big O and amortised cost; binary search and bisect; sorting from insertion sort to merge sort and quicksort, selection and the lower bound; recurrences and divide and conquer; linked lists, stacks and queues; hash tables; heaps; trees, search trees and balancing; graph search and topological order; Dijkstra's algorithm, union-find and spanning trees; greedy algorithms and exchange arguments; dynamic programming in one and two dimensions; and backtracking with pruning.";
 SOFTWARE[2].status = "published";
-SOFTWARE[2].lessons = ["sys-bits", "sys-bytes", "sys-c", "sys-memory", "sys-processes"];
+SOFTWARE[2].lessons = [
+  "sys-bits",
+  "sys-integers",
+  "sys-bytes",
+  "sys-binary-formats",
+  "sys-c",
+  "sys-pointers",
+  "sys-structs",
+  "sys-memory",
+  "sys-memory-bugs",
+  "sys-compilation",
+  "sys-virtual-memory",
+  "sys-processes",
+  "sys-files",
+  "sys-environment",
+];
 SOFTWARE[2].summary =
-  "Integers as rows of bits, with the bitwise operators, masks, two's complement and overflow; bytes, UTF-8 and byte order; C with its types, arrays and pointers; the stack and the heap; and processes, signals, file descriptors and permissions on Linux.";
+  "Integers as rows of bits, with the bitwise operators and masks; fixed widths, two's complement and overflow; bytes, UTF-8, byte order and binary formats; C with its types, arrays, pointers and structs; the stack, the heap, memory bugs and sanitisers; compiling and linking; virtual memory; processes and signals; file descriptors, system calls and permissions; and the environment and the tools that watch processes.";
 
 export const TRACKS: Track[] = [
   {

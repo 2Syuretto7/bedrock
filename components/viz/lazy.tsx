@@ -29,6 +29,7 @@ export const BranchGraph = dynamic(() => import("./branch-graph").then((m) => m.
 export const BranchPicker = dynamic(() => import("./branch-picker").then((m) => m.BranchPicker));
 export const BreakContinue = dynamic(() => import("./break-continue").then((m) => m.BreakContinue));
 export const BstBuilder = dynamic(() => import("./bst-builder").then((m) => m.BstBuilder));
+export const BuildSteps = dynamic(() => import("./build-steps").then((m) => m.BuildSteps));
 export const ByteView = dynamic(() => import("./byte-view").then((m) => m.ByteView));
 export const CallMaker = dynamic(() => import("./call-maker").then((m) => m.CallMaker));
 export const CallStack = dynamic(() => import("./call-stack").then((m) => m.CallStack));
@@ -46,6 +47,7 @@ export const ComprehensionBuilder = dynamic(() =>
 export const CurveShape = dynamic(() => import("./curve-shape").then((m) => m.CurveShape));
 export const DecoratorTrace = dynamic(() => import("./decorator-trace").then((m) => m.DecoratorTrace));
 export const DefaultList = dynamic(() => import("./default-list").then((m) => m.DefaultList));
+export const DescriptorTable = dynamic(() => import("./descriptor-table").then((m) => m.DescriptorTable));
 export const DescentSteps = dynamic(() => import("./descent-steps").then((m) => m.DescentSteps));
 export const DeterminantArea = dynamic(() => import("./determinant-area").then((m) => m.DeterminantArea));
 export const DiagonalArgument = dynamic(() => import("./diagonal-argument").then((m) => m.DiagonalArgument));
@@ -121,6 +123,7 @@ export const NewtonSteps = dynamic(() => import("./newton-steps").then((m) => m.
 export const NumberLine = dynamic(() => import("./number-line").then((m) => m.NumberLine));
 export const OperatorExplorer = dynamic(() => import("./operator-explorer").then((m) => m.OperatorExplorer));
 export const OrderMaker = dynamic(() => import("./order-maker").then((m) => m.OrderMaker));
+export const PageTable = dynamic(() => import("./page-table").then((m) => m.PageTable));
 export const PairFinder = dynamic(() => import("./pair-finder").then((m) => m.PairFinder));
 export const PairSum = dynamic(() => import("./pair-sum").then((m) => m.PairSum));
 export const ParabolaExplorer = dynamic(() => import("./parabola-explorer").then((m) => m.ParabolaExplorer));
@@ -128,6 +131,7 @@ export const PartialSums = dynamic(() => import("./partial-sums").then((m) => m.
 export const PartitionSteps = dynamic(() => import("./partition-steps").then((m) => m.PartitionSteps));
 export const PascalTriangle = dynamic(() => import("./pascal-triangle").then((m) => m.PascalTriangle));
 export const PassGrid = dynamic(() => import("./pass-grid").then((m) => m.PassGrid));
+export const PathSearch = dynamic(() => import("./path-search").then((m) => m.PathSearch));
 export const PerpendicularTurn = dynamic(() => import("./perpendicular-turn").then((m) => m.PerpendicularTurn));
 export const PipeStages = dynamic(() => import("./pipe-stages").then((m) => m.PipeStages));
 export const PointerMemory = dynamic(() => import("./pointer-memory").then((m) => m.PointerMemory));
@@ -156,6 +160,7 @@ export const RightTriangle = dynamic(() => import("./right-triangle").then((m) =
 export const RootedTree = dynamic(() => import("./rooted-tree").then((m) => m.RootedTree));
 export const RootSteps = dynamic(() => import("./root-steps").then((m) => m.RootSteps));
 export const RoundingTools = dynamic(() => import("./rounding-tools").then((m) => m.RoundingTools));
+export const SanitiserReport = dynamic(() => import("./sanitiser-report").then((m) => m.SanitiserReport));
 export const ScaleCopy = dynamic(() => import("./scale-copy").then((m) => m.ScaleCopy));
 export const SearchSteps = dynamic(() => import("./search-steps").then((m) => m.SearchSteps));
 export const SecantTangent = dynamic(() => import("./secant-tangent").then((m) => m.SecantTangent));
@@ -172,6 +177,8 @@ export const SqueezePlot = dynamic(() => import("./squeeze-plot").then((m) => m.
 export const StackHeap = dynamic(() => import("./stack-heap").then((m) => m.StackHeap));
 export const StepGrowth = dynamic(() => import("./step-growth").then((m) => m.StepGrowth));
 export const StringSlicer = dynamic(() => import("./string-slicer").then((m) => m.StringSlicer));
+export const StructLayout = dynamic(() => import("./struct-layout").then((m) => m.StructLayout));
+export const StructPacker = dynamic(() => import("./struct-packer").then((m) => m.StructPacker));
 export const SubstitutionAreas = dynamic(() => import("./substitution-areas").then((m) => m.SubstitutionAreas));
 export const TaylorPlot = dynamic(() => import("./taylor-plot").then((m) => m.TaylorPlot));
 export const TermPlot = dynamic(() => import("./term-plot").then((m) => m.TermPlot));
@@ -190,3 +197,4 @@ export const VectorSum = dynamic(() => import("./vector-sum").then((m) => m.Vect
 export const VennCompare = dynamic(() => import("./venn-compare").then((m) => m.VennCompare));
 export const WeightedSteps = dynamic(() => import("./weighted-steps").then((m) => m.WeightedSteps));
 export const WordCounter = dynamic(() => import("./word-counter").then((m) => m.WordCounter));
+export const WrapCircle = dynamic(() => import("./wrap-circle").then((m) => m.WrapCircle));

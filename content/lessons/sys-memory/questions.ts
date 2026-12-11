@@ -234,7 +234,7 @@ print(max_depth(["call f", "call g", "return", "call h", "call k", "return", "re
     difficulty: 1,
     slot: "mem-depth",
     prompt:
-      "A recursive `flatten` of a list nested 5000 deep would run out of Python's stack. Define `flatten(nested)` that returns all the numbers in a list of numbers and lists, nested to any depth, in order, without recursion: keep your own stack of the lists you are part way through. Then print `flatten([1, [2, [3, [4]], 5], [], 6])`.",
+      "A recursive `flatten` of a list nested 1500 deep would pass Python's limit of about a thousand calls. Define `flatten(nested)` that returns all the numbers in a list of numbers and lists, nested to any depth, in order, without recursion: keep your own stack of the lists you are part way through. Then print `flatten([1, [2, [3, [4]], 5], [], 6])`.",
     question: {
       kind: "code",
       fileName: "flatten.py",
@@ -251,9 +251,9 @@ def test_nested():
 
 def test_very_deep():
     deep = [0]
-    for i in range(1, 5000):
+    for i in range(1, 1500):
         deep = [deep, i]
-    expect_equal(flatten(deep), list(range(5000)))
+    expect_equal(flatten(deep), list(range(1500)))
 
 
 def test_program():
@@ -341,37 +341,6 @@ print(flatten([1, [2, [3, [4]], 5], [], 6]))
     hints: ["Does int *b = a; make a second block?", "a and b are two names for the same memory."],
   }),
   written({
-    id: "hp-leak",
-    concept: "sys.heap",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 35,
-    slot: "mem-heap",
-    prompt:
-      "A server calls `malloc` for every request and never calls `free`, so the memory it uses grows until it is stopped. What is this bug called?",
-    question: { kind: "word" },
-    key: { kind: "word", expected: "memory leak", accept: ["leak"] },
-    wrong: ["stack overflow", "double free", "use after free"],
-    explanation:
-      "Each block stays taken until it is freed. Never freeing them leaks memory: the blocks can no longer be used, yet are never given back.",
-    hints: ["Nothing gives the blocks back.", "The memory drains away a little at a time."],
-  }),
-  written({
-    id: "hp-use-after-free",
-    concept: "sys.heap",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 40,
-    slot: "mem-heap",
-    prompt: `What is the bug in these lines called?\n\n${fenced('int *p = malloc(sizeof(int));\n*p = 7;\nfree(p);\nprintf("%d\\n", *p);\n')}`,
-    question: { kind: "word" },
-    key: { kind: "word", expected: "use after free" },
-    wrong: ["memory leak", "double free", "stack overflow"],
-    explanation:
-      "The block is given back by free, and then read through p. That is a use after free: the memory may already belong to something else, so the read may give anything.",
-    hints: ["What does free do to the block?", "What happens to it on the last line?"],
-  }),
-  written({
     id: "hp-where",
     concept: "sys.heap",
     mode: "fluency",
@@ -422,22 +391,6 @@ print(flatten([1, [2, [3, [4]], 5], [], 6]))
       "The first block of 8 is freed through a. The block of 8 that b points at is freed through c, which holds the same address. That leaves a's new block of 16 and d's 4: 20 bytes.",
     hints: ["Follow each block, not each name.", "c = b copies an address, so free(c) frees b's block."],
     check: "16 + 4",
-  }),
-  written({
-    id: "hp-leak-time",
-    concept: "sys.heap",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 100,
-    slot: "mem-heap",
-    prompt:
-      "A server leaks 512 bytes on every request and handles 200 requests a second. After how many whole minutes has it leaked 1 GiB, which is 2³⁰ bytes?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 174 },
-    explanation:
-      "It leaks 512 × 200 = 102400 bytes a second. 2 to the 30 is 1073741824, and 1073741824 / 102400 is about 10486 seconds, which is 174 whole minutes, nearly three hours.",
-    hints: ["How many bytes does it leak each second?", "Divide 2 to the 30 by that, then by 60."],
-    check: "2 ** 30 // (512 * 200) // 60",
   }),
   written({
     id: "hp-write-arena",

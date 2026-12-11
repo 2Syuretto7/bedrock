@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { apply, bitsOf, OP_WORDS, OPS, type Op, pattern, signed } from "@/lib/viz/bits";
+import { apply, BITWISE_OPS, bitsOf, OP_WORDS, OPS, type Op, pattern, signed } from "@/lib/viz/bits";
 import { Choice, Readout, Reading } from "./controls";
 
 const N = 8;
@@ -63,9 +63,11 @@ const minus = (x: number) => String(x).replace("-", "−");
  * an operation, and the result's eight bits, each row read as unsigned, as
  * two's complement and in hex. For + and − it says whether the true answer
  * fits in eight bits, read each way, and what it wraps to when it does
- * not. Built for the lesson on bits and integers.
+ * not. Built for the lesson on bitwise operations and masks, where it
+ * offers the bitwise operations alone (`ops="bitwise"`).
  */
-export function BitLab() {
+export function BitLab({ ops = "all" }: { ops?: "all" | "bitwise" }) {
+  const offered = ops === "bitwise" ? BITWISE_OPS : OPS;
   const [a, setA] = useState(0b0110_0100);
   const [b, setB] = useState(0b0011_0010);
   const [op, setOp] = useState<Op>("a & b");
@@ -87,7 +89,7 @@ export function BitLab() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Choice code label="Operation" options={OPS} value={op} onChange={setOp} />
+      <Choice code label="Operation" options={offered} value={op} onChange={setOp} />
       <Row name="a" value={a} onFlip={(place) => setA((v) => v ^ (1 << place))} />
       {unary ? null : <Row name="b" value={b} onFlip={(place) => setB((v) => v ^ (1 << place))} />}
       <Row name={op} value={out.bits} />

@@ -154,9 +154,18 @@ import CalcFtc from "./calc-ftc/body";
 import CalcTechniques from "./calc-techniques/body";
 import CalcSeries from "./calc-series/body";
 import SysBits from "./sys-bits/body";
+import SysIntegers from "./sys-integers/body";
 import SysBytes from "./sys-bytes/body";
+import SysBinaryFormats from "./sys-binary-formats/body";
 import SysC from "./sys-c/body";
+import SysPointers from "./sys-pointers/body";
+import SysStructs from "./sys-structs/body";
 import SysMemory from "./sys-memory/body";
+import SysMemoryBugs from "./sys-memory-bugs/body";
+import SysCompilation from "./sys-compilation/body";
+import SysVirtualMemory from "./sys-virtual-memory/body";
+import SysFiles from "./sys-files/body";
+import SysEnvironment from "./sys-environment/body";
 import SysProcesses from "./sys-processes/body";
 import LaVectors from "./la-vectors/body";
 import LaDotProduct from "./la-dot-product/body";
@@ -321,10 +330,19 @@ export const BODIES: Record<string, ComponentType> = {
   "calc-techniques": CalcTechniques,
   "calc-series": CalcSeries,
   "sys-bits": SysBits,
+  "sys-integers": SysIntegers,
   "sys-bytes": SysBytes,
+  "sys-binary-formats": SysBinaryFormats,
   "sys-c": SysC,
+  "sys-pointers": SysPointers,
+  "sys-structs": SysStructs,
   "sys-memory": SysMemory,
+  "sys-memory-bugs": SysMemoryBugs,
+  "sys-compilation": SysCompilation,
+  "sys-virtual-memory": SysVirtualMemory,
   "sys-processes": SysProcesses,
+  "sys-files": SysFiles,
+  "sys-environment": SysEnvironment,
   "la-vectors": LaVectors,
   "la-dot-product": LaDotProduct,
   "la-matrices": LaMatrices,
