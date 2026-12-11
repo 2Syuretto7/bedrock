@@ -28,6 +28,7 @@ export const BitToggles = dynamic(() => import("./bit-toggles").then((m) => m.Bi
 export const BranchGraph = dynamic(() => import("./branch-graph").then((m) => m.BranchGraph));
 export const BranchPicker = dynamic(() => import("./branch-picker").then((m) => m.BranchPicker));
 export const BreakContinue = dynamic(() => import("./break-continue").then((m) => m.BreakContinue));
+export const BstBuilder = dynamic(() => import("./bst-builder").then((m) => m.BstBuilder));
 export const ByteView = dynamic(() => import("./byte-view").then((m) => m.ByteView));
 export const CallMaker = dynamic(() => import("./call-maker").then((m) => m.CallMaker));
 export const CallStack = dynamic(() => import("./call-stack").then((m) => m.CallStack));

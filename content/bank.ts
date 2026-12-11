@@ -253,6 +253,8 @@ import { questions as calcMvtQuestions } from "./lessons/calc-mvt/questions";
 import { generators as calcMvtGenerators } from "./lessons/calc-mvt/generators";
 import { questions as dsHeapsQuestions } from "./lessons/ds-heaps/questions";
 import { generators as dsHeapsGenerators } from "./lessons/ds-heaps/generators";
+import { questions as dsTreesQuestions } from "./lessons/ds-trees/questions";
+import { generators as dsTreesGenerators } from "./lessons/ds-trees/generators";
 import { questions as calcExtremaQuestions } from "./lessons/calc-extrema/questions";
 import { generators as calcExtremaGenerators } from "./lessons/calc-extrema/generators";
 import { questions as calcApproximationQuestions } from "./lessons/calc-approximation/questions";
@@ -417,6 +419,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "calc-chain-rule": [...calcChainRuleQuestions, ...calcChainRuleGenerators],
   "calc-mvt": [...calcMvtQuestions, ...calcMvtGenerators],
   "ds-heaps": [...dsHeapsQuestions, ...dsHeapsGenerators],
+  "ds-trees": [...dsTreesQuestions, ...dsTreesGenerators],
   "calc-extrema": [...calcExtremaQuestions, ...calcExtremaGenerators],
   "calc-approximation": [...calcApproximationQuestions, ...calcApproximationGenerators],
   "calc-taylor": [...calcTaylorQuestions, ...calcTaylorGenerators],

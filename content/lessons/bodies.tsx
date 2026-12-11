@@ -126,6 +126,7 @@ import DsHashTables from "./ds-hash-tables/body";
 import CalcChainRule from "./calc-chain-rule/body";
 import CalcMvt from "./calc-mvt/body";
 import DsHeaps from "./ds-heaps/body";
+import DsTrees from "./ds-trees/body";
 import CalcExtrema from "./calc-extrema/body";
 import CalcApproximation from "./calc-approximation/body";
 import CalcTaylor from "./calc-taylor/body";
@@ -270,6 +271,7 @@ export const BODIES: Record<string, ComponentType> = {
   "calc-chain-rule": CalcChainRule,
   "calc-mvt": CalcMvt,
   "ds-heaps": DsHeaps,
+  "ds-trees": DsTrees,
   "calc-extrema": CalcExtrema,
   "calc-approximation": CalcApproximation,
   "calc-taylor": CalcTaylor,

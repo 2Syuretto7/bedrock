@@ -127,6 +127,7 @@ import { lesson as dsHashTables } from "./ds-hash-tables/lesson";
 import { lesson as calcChainRule } from "./calc-chain-rule/lesson";
 import { lesson as calcMvt } from "./calc-mvt/lesson";
 import { lesson as dsHeaps } from "./ds-heaps/lesson";
+import { lesson as dsTrees } from "./ds-trees/lesson";
 import { lesson as calcExtrema } from "./calc-extrema/lesson";
 import { lesson as calcApproximation } from "./calc-approximation/lesson";
 import { lesson as calcTaylor } from "./calc-taylor/lesson";
@@ -270,6 +271,7 @@ const ALL: LessonSpec[] = [
   calcChainRule,
   calcMvt,
   dsHeaps,
+  dsTrees,
   calcExtrema,
   calcApproximation,
   calcTaylor,

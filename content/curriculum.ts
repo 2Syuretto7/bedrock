@@ -266,6 +266,7 @@ SOFTWARE[1].lessons = [
   "ds-linked-lists",
   "ds-hash-tables",
   "ds-heaps",
+  "ds-trees",
   "ds-graph-search",
 ];
 SOFTWARE[1].summary =

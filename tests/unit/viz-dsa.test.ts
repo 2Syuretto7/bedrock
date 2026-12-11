@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { appendProgram, appendSteps, appendTotals, GROWTH_RULES, MOST_APPENDS } from "@/lib/viz/amortised";
 import { PIVOT_RULES, QUICK_INPUT_NAMES, QUICK_INPUTS, quickFrames, quickProgram } from "@/lib/viz/quicksort";
+import { bstHeight, bstNodes, bstProgram, INSERT_ORDER_NAMES, INSERT_ORDERS } from "@/lib/viz/bst";
 import { BUCKET_COUNTS, GROWTHS, hashProgram, hashState, KEY_SET_NAMES, KEY_SETS } from "@/lib/viz/hashing";
 import { fromHead, LIST_OPERATIONS, listFrames, listProgram } from "@/lib/viz/linked";
 import { dominant, RECURRENCES, recurrenceProgram, treeLevels, treeTotal } from "@/lib/viz/recurrences";
@@ -10,7 +11,8 @@ import { hasPython, runPython } from "./support/python";
  * The newer visuals of Data structures and algorithms against real Python:
  * an array that grows as it is appended to, every partition quicksort
  * makes, a recurrence's tree of calls, level by level, a linked list
- * being reversed or added to, and keys falling into a hash table's buckets.
+ * being reversed or added to, keys falling into a hash table's buckets,
+ * and a binary search tree built a key at a time.
  */
 
 describe.runIf(hasPython)("the appends visual", () => {
@@ -242,5 +244,59 @@ describe.runIf(hasPython)("the hash-table visual", () => {
       expect(results[i].value, label).toEqual({ ok: true, json: buckets });
       expect(results[i].printed, label).toBe(`${buckets.length} ${Math.max(...buckets.map((b) => b.length))}\n`);
     });
+  });
+});
+
+const TRACE_BST = `
+def place(keys):
+    left, right, out = {}, {}, []
+    root = None
+    for key in keys:
+        if root is None:
+            root = key
+            out.append([key, None, 0, 0])
+            continue
+        at, depth, comparisons = root, 0, 0
+        while True:
+            comparisons += 1
+            depth += 1
+            side = left if key < at else right
+            if at not in side:
+                side[at] = key
+                out.append([key, at, depth, comparisons])
+                break
+            at = side[at]
+    ranks = sorted(keys)
+    return [row[:3] + [ranks.index(row[0]), row[3]] for row in out]
+`;
+
+describe.runIf(hasPython)("the search-tree visual", () => {
+  const cases = INSERT_ORDER_NAMES.flatMap((order) => [0, 1, 4, 9].map((n) => ({ order, n })));
+
+  it("places every key where Python's insert puts it, and prints what the program prints", () => {
+    const placed = runPython(
+      cases.map(({ order, n }) => ({
+        code: TRACE_BST,
+        value: `place(${JSON.stringify(INSERT_ORDERS[order].slice(0, n))})`,
+      })),
+    );
+    const printed = runPython(
+      cases.map(({ order, n }) => ({ code: bstProgram(INSERT_ORDERS[order], n).join("\n") + "\n" })),
+    );
+    cases.forEach(({ order, n }, i) => {
+      const nodes = bstNodes(INSERT_ORDERS[order], n);
+      const label = `${order}, ${n} keys`;
+      expect(placed[i].value, label).toEqual({
+        ok: true,
+        json: nodes.map((x) => [x.key, x.parent, x.depth, x.rank, x.comparisons]),
+      });
+      const sorted = [...INSERT_ORDERS[order].slice(0, n)].sort((a, b) => a - b);
+      expect(printed[i].printed, label).toBe(`${bstHeight(nodes)} [${sorted.join(", ")}]\n`);
+    });
+  });
+
+  it("makes a path of sorted keys and a short tree of the middle first", () => {
+    expect(bstHeight(bstNodes(INSERT_ORDERS.Sorted, 9))).toBe(8);
+    expect(bstHeight(bstNodes(INSERT_ORDERS["Middle first"], 9))).toBe(3);
   });
 });
