@@ -577,26 +577,35 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
   let results: PythonResult[] = [];
   let sessions: ShellResult[] = [];
   let reports: MypyLine[][] = [];
-  // Run every check before the tests read them, in a few processes at once.
+  // Run every check before the tests read them, in a few processes at once. The Python checks,
+  // the terminal sessions and the type checks run side by side: one after another, the bank of
+  // December 2026 outran five minutes on CI's four cores (about 190 s of Python, then the
+  // sessions, which C and C++ made heavier). The limit is nine minutes, so that the bank can
+  // grow and the job still finishes within its fifteen (.github/workflows/ci.yml).
   beforeAll(async () => {
-    if (checks.length > 0 && hasPython) {
+    const python = async () => {
+      if (checks.length === 0 || !hasPython) return;
       // A question made twice, as a reading question made from the same recipe is, is run once.
       const keys = checks.map((check) => JSON.stringify(check.job));
       const unique = [...new Set(keys)];
       const ran = await runPythonInParallel(unique.map((key) => JSON.parse(key) as PythonJob));
       const at = new Map(unique.map((key, index) => [key, index]));
       results = keys.map((key) => ran[at.get(key)!]);
-    }
-    if (shellChecks.length > 0 && hasBash && hasGit && hasGcc)
-      sessions = await runShells(shellChecks.map((c) => c.script));
-    if (typeChecks.length > 0 && hasMypy) {
+    };
+    const shells = async () => {
+      if (shellChecks.length > 0 && hasBash && hasGit && hasGcc)
+        sessions = await runShells(shellChecks.map((c) => c.script));
+    };
+    const types = async () => {
+      if (typeChecks.length === 0 || !hasMypy) return;
       // A question made twice is checked once.
       const unique = [...new Set(typeChecks.map((c) => c.code))];
       const ran = await runMypy(unique);
       const at = new Map(unique.map((code, index) => [code, ran[index]]));
       reports = typeChecks.map((c) => at.get(c.code)!);
-    }
-  }, 300_000);
+    };
+    await Promise.all([python(), shells(), types()]);
+  }, 540_000);
 
   it("has Python to run with, and checks nearly every generated answer", () => {
     expect(hasPython).toBe(true);
