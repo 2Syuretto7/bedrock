@@ -5,6 +5,7 @@ import { bstHeight, bstNodes, bstProgram, INSERT_ORDER_NAMES, INSERT_ORDERS } fr
 import { BUCKET_COUNTS, GROWTHS, hashProgram, hashState, KEY_SET_NAMES, KEY_SETS } from "@/lib/viz/hashing";
 import { fromHead, LIST_OPERATIONS, listFrames, listProgram } from "@/lib/viz/linked";
 import { dominant, RECURRENCES, recurrenceProgram, treeLevels, treeTotal } from "@/lib/viz/recurrences";
+import { pickFrames, pickProgram, RULES } from "@/lib/viz/intervals";
 import { ALGORITHMS, EDGES, weightedFrames, weightedPrinted, weightedProgram } from "@/lib/viz/weighted";
 import { hasPython, runPython } from "./support/python";
 
@@ -13,8 +14,8 @@ import { hasPython, runPython } from "./support/python";
  * an array that grows as it is appended to, every partition quicksort
  * makes, a recurrence's tree of calls, level by level, a linked list
  * being reversed or added to, keys falling into a hash table's buckets,
- * a binary search tree built a key at a time, and three greedy algorithms
- * on a weighted graph.
+ * a binary search tree built a key at a time, three greedy algorithms
+ * on a weighted graph, and three greedy rules for choosing meetings.
  */
 
 describe.runIf(hasPython)("the appends visual", () => {
@@ -349,5 +350,21 @@ lightest = min(sum(w for a, b, w in t) for t in combinations(edges, 5) if spans(
         a,
       ).toBe(13);
     }
+  });
+});
+
+describe.runIf(hasPython)("the meetings visual", () => {
+  it("keeps the meetings Python keeps, for every rule", () => {
+    const results = runPython(RULES.map((r) => ({ code: pickProgram(r).join("\n") + "\n" })));
+    RULES.forEach((r, i) => {
+      const frames = pickFrames(r);
+      const chosen = frames[frames.length - 1].chosen;
+      expect(results[i].printed, r).toBe(`${chosen.join(" ")} ${chosen.length}\n`);
+    });
+  });
+
+  it("keeps four meetings by earliest finish, the most that fit, and fewer by the other rules", () => {
+    const kept = (r: (typeof RULES)[number]) => pickFrames(r).at(-1)!.chosen.length;
+    expect(RULES.map(kept)).toEqual([2, 3, 4]);
   });
 });

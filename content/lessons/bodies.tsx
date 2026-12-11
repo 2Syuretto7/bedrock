@@ -133,6 +133,7 @@ import CalcTaylor from "./calc-taylor/body";
 import CalcGradientDescent from "./calc-gradient-descent/body";
 import DsGraphSearch from "./ds-graph-search/body";
 import DsWeightedGraphs from "./ds-weighted-graphs/body";
+import DsGreedy from "./ds-greedy/body";
 import CalcIntegrals from "./calc-integrals/body";
 import CalcFtc from "./calc-ftc/body";
 import CalcTechniques from "./calc-techniques/body";
@@ -279,6 +280,7 @@ export const BODIES: Record<string, ComponentType> = {
   "calc-gradient-descent": CalcGradientDescent,
   "ds-graph-search": DsGraphSearch,
   "ds-weighted-graphs": DsWeightedGraphs,
+  "ds-greedy": DsGreedy,
   "calc-integrals": CalcIntegrals,
   "calc-ftc": CalcFtc,
   "calc-techniques": CalcTechniques,

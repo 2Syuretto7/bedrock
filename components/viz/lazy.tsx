@@ -81,6 +81,7 @@ export const HalvingSearch = dynamic(() => import("./halving-search").then((m) =
 export const HashBuckets = dynamic(() => import("./hash-buckets").then((m) => m.HashBuckets));
 export const HeapTree = dynamic(() => import("./heap-tree").then((m) => m.HeapTree));
 export const InductionChain = dynamic(() => import("./induction-chain").then((m) => m.InductionChain));
+export const IntervalPicker = dynamic(() => import("./interval-picker").then((m) => m.IntervalPicker));
 export const JsonMirror = dynamic(() => import("./json-mirror").then((m) => m.JsonMirror));
 export const LazyPipeline = dynamic(() => import("./lazy-pipeline").then((m) => m.LazyPipeline));
 export const LikeTerms = dynamic(() => import("./like-terms").then((m) => m.LikeTerms));
