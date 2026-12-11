@@ -383,4 +383,283 @@ export const questions = [
       },
     ),
   }),
+
+  // Logarithmic scales.
+  written({
+    id: "ls-midpoint",
+    concept: "ex.log-scales",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 35,
+    slot: "ls-read",
+    prompt:
+      "On a logarithmic scale, a point lies exactly halfway between the marks 1 and 100. What number does it stand for?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 10 },
+    wrong: ["50.5", "50", "5"],
+    explanation:
+      "A logarithmic scale places each number at its logarithm: 1 at 0 and 100 at 2. Halfway is at 1, which is the place of 10. Equal steps on it multiply by equal factors: 1 times 10 is 10, and 10 times 10 is 100.",
+    hints: ["Where do 1 and 100 sit, as logarithms to base 10?", "Which number has logarithm 1?"],
+    check: "round(10 ** ((__import__('math').log10(1) + __import__('math').log10(100)) / 2), 9)",
+  }),
+  written({
+    id: "ls-distance",
+    concept: "ex.log-scales",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 40,
+    slot: "ls-read",
+    prompt:
+      "On a logarithmic scale, the marks 10 and 1000 are 6 cm apart. How far is the mark 100 from the mark 10, in centimetres?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 3 },
+    wrong: ["0.55", "2", "5.45"],
+    explanation:
+      "From 10 to 1000 is two tenfold steps, so each step is 6 ÷ 2 = 3 cm. From 10 to 100 is one tenfold step, so 3 cm. Measuring 90 out of 990 as on an ordinary scale gives 0.55 cm, which is wrong here.",
+    hints: ["How many tenfold steps are there from 10 to 1000?", "Each tenfold step takes the same room."],
+    check:
+      "round(6 * (__import__('math').log10(100) - __import__('math').log10(10)) / (__import__('math').log10(1000) - __import__('math').log10(10)), 9)",
+  }),
+  written({
+    id: "ls-third",
+    concept: "ex.log-scales",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 45,
+    slot: "ls-read",
+    prompt:
+      "On a logarithmic scale, a point lies 0.3 of the way from the mark 10 to the mark 100. To the nearest whole number, what number does it stand for?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 20 },
+    wrong: ["37", "13", "30"],
+    explanation:
+      "The point sits at logarithm 1 + 0.3 = 1.3, so it stands for 10 to the power 1.3, which is about 19.95, or 20. Since log 2 is about 0.301, the mark for 20 lies almost a third of the way along. On an ordinary scale it would be 10 + 0.3 × 90 = 37.",
+    hints: ["Where do 10 and 100 sit, as logarithms?", "The point sits at logarithm 1.3."],
+    check: "round(10 ** 1.3)",
+  }),
+  written({
+    id: "ls-decades",
+    concept: "ex.log-scales",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 30,
+    slot: "ls-read",
+    prompt: "A logarithmic scale runs from 0.01 to 1000. How many tenfold steps does it span?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 5 },
+    wrong: ["6", "4", "3"],
+    explanation:
+      "0.01, 0.1, 1, 10, 100, 1000: six marks with five steps between them. In logarithms, it runs from −2 to 3, which is 3 − (−2) = 5.",
+    hints: ["List the powers of ten from 0.01 up to 1000.", "Count the steps between the marks, not the marks."],
+    check: "round(__import__('math').log10(1000) - __import__('math').log10(0.01), 9)",
+  }),
+  written({
+    id: "ls-gradient",
+    concept: "ex.log-scales",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 30,
+    slot: "ls-power",
+    prompt: "On log axes both ways, the graph of $y = 5x^3$ is a straight line. What is its gradient?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 3 },
+    wrong: ["5", "15", "0.7"],
+    explanation:
+      "Taking logarithms, log y = log 5 + 3 log x, a straight line in log x of gradient 3. The power is the gradient; the 5 only moves the line up, by log 5, which is about 0.7.",
+    hints: ["Take logarithms of both sides.", "Which number multiplies log x?"],
+    check: "round(__import__('math').log10(5 * 100 ** 3) - __import__('math').log10(5 * 10 ** 3), 9)",
+  }),
+  written({
+    id: "ls-intercept",
+    concept: "ex.log-scales",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 40,
+    slot: "ls-power",
+    prompt:
+      "With $\\log_{10} x$ across and $\\log_{10} y$ up, the graph of $y = 1000x^{-2}$ is a straight line. Where does it cross the vertical axis, $\\log_{10} x = 0$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 3 },
+    wrong: ["1000", "-2", "0"],
+    explanation:
+      "Taking logarithms, log y = log 1000 − 2 log x = 3 − 2 log x. Where log x = 0, log y = 3. The axes count logarithms, so the line crosses at 3, the place of the number 1000.",
+    hints: ["Take logarithms of both sides.", "What is log y when log x = 0, that is when x = 1?"],
+    check: "round(__import__('math').log10(1000 * 1 ** -2), 9)",
+  }),
+  written({
+    id: "ls-semi-gradient",
+    concept: "ex.log-scales",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 40,
+    slot: "ls-straight",
+    prompt:
+      "With $x$ across on an ordinary scale and $\\log_{10} y$ up, the graph of $y = 4 \\times 10^{3x}$ is a straight line. What is its gradient?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 3 },
+    wrong: ["4", "30", "0.6"],
+    explanation:
+      "Taking logarithms, log y = log 4 + 3x, a straight line in x of gradient 3. Each step of 1 in x multiplies y by 10³, which is a rise of 3 in log y.",
+    hints: ["Take logarithms of both sides.", "What is log of 10 to the power 3x?"],
+    check: "round(__import__('math').log10(4 * 10 ** (3 * 2)) - __import__('math').log10(4 * 10 ** (3 * 1)), 9)",
+  }),
+  written({
+    id: "ls-two-points",
+    concept: "ex.log-scales",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 75,
+    slot: "ls-power",
+    prompt: "The points $(10, 400)$ and $(1000, 4)$ lie on the graph of a power law $y = ax^k$. What is $k$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: -1 },
+    explanation:
+      "On log axes the points are (1, log 400) and (3, log 4), and the gradient between them is k. log 4 − log 400 = log(1/100) = −2, over 3 − 1 = 2, so k = −1. Indeed y = 4000/x.",
+    hints: [
+      "The power is the gradient on log axes both ways.",
+      "Work out the change in log y over the change in log x.",
+    ],
+    check:
+      "round((__import__('math').log10(4) - __import__('math').log10(400)) / (__import__('math').log10(1000) - __import__('math').log10(10)), 9)",
+  }),
+  written({
+    id: "ls-predict",
+    concept: "ex.log-scales",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 90,
+    slot: "ls-power",
+    prompt:
+      "A model's error, in per cent, is a power law in the number of examples it trains on. It is 8 with 10,000 examples and 2 with 1,000,000. What does the same law give with 100,000,000 examples?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 0.5 },
+    explanation:
+      "A power law is a straight line on log axes, so equal steps in log n bring equal steps in log E. From 10,000 to 1,000,000 is a hundredfold step that divides the error by 4. The next hundredfold step, to 100,000,000, divides it by 4 again: 2 ÷ 4 = 0.5.",
+    hints: [
+      "How many tenfold steps is each jump in the number of examples?",
+      "Equal steps along a straight line rise or fall equally.",
+    ],
+    check: "round(2 * 100 ** ((__import__('math').log10(2) - __import__('math').log10(8)) / 2), 9)",
+  }),
+  written({
+    id: "ls-semi-read",
+    concept: "ex.log-scales",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 75,
+    slot: "ls-straight",
+    prompt:
+      "A count of bacteria $N$ is plotted with the time $t$ in hours across and $\\log_{10} N$ up. The points lie on a straight line through $(0, 2)$ and $(3, 5)$. What is $N$ when $t = 2$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 10000 },
+    explanation:
+      "The line has gradient (5 − 2) ÷ 3 = 1, so log N = 2 + t. At t = 2, log N = 4, so N = 10⁴ = 10,000. The count grows tenfold every hour, which is exponential growth.",
+    hints: ["Find the line's equation in t and log N.", "The vertical axis gives log N, not N."],
+    check: "round(10 ** (2 + (5 - 2) / 3 * 2), 9)",
+  }),
+  written({
+    id: "ls-factor",
+    concept: "ex.log-scales",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 75,
+    slot: "ls-straight",
+    prompt:
+      "With time in hours across on an ordinary scale and $\\log_{10} y$ up, a quantity $y$ falls along a straight line of gradient $-0.3$. By what factor is $y$ multiplied each hour? Give it to two decimal places.",
+    question: { kind: "number" },
+    key: { kind: "number", value: 0.5, tolerance: 0.005 },
+    explanation:
+      "Each hour, log y falls by 0.3, so y is multiplied by 10 to the power −0.3, which is about 0.50. The quantity halves every hour: its half-life is an hour.",
+    hints: ["What does a fall of 0.3 in log y do to y itself?", "Work out 10 to the power −0.3."],
+    check: "round(10 ** -0.3, 2)",
+  }),
+  written({
+    id: "ls-proof",
+    concept: "ex.log-scales",
+    mode: "reasoning",
+    difficulty: 1,
+    slot: "ls-straight",
+    ...proof(
+      "Let $a > 0$. Prove that if $y = ax^k$ for $x > 0$, the points $(\\log_{10} x, \\log_{10} y)$ all lie on one straight line, and give its gradient and where it crosses the vertical axis. Then prove that if $y = a \\times b^x$ with $b > 0$, the points $(x, \\log_{10} y)$ all lie on one straight line, and give its gradient.",
+      {
+        rubric: [
+          {
+            criterion: "strategy",
+            guide:
+              "Takes logarithms to base 10 of both sides of each law, and names the new coordinates, $X = \\log_{10} x$ and $Y = \\log_{10} y$, so that the result can be read as the equation of a line $Y = mX + c$.",
+            concepts: ["ex.log-scales", "fn.line-equation"],
+          },
+          {
+            criterion: "justified",
+            guide:
+              "Splits $\\log (ax^k)$ into $\\log a + \\log (x^k)$ by the product law and brings the power down as $k \\log x$ by the power law, naming each; in the same way gets $\\log (ab^x) = \\log a + x \\log b$. Writing $\\log (ax^k) = k \\log (ax)$ scores 0.",
+            concepts: ["ex.log-laws"],
+          },
+          {
+            criterion: "conclusion",
+            guide:
+              "Concludes that the first set of points lies on $Y = kX + \\log a$, a line of gradient $k$ crossing the vertical axis at $\\log a$, and the second on $Y = (\\log b) x + \\log a$, a line of gradient $\\log b$, for every $x$ and not only those checked.",
+          },
+        ],
+        solution: [
+          "Take logarithms to base 10 of $y = ax^k$, which is positive since $a > 0$ and $x > 0$.",
+          "By the product law, $\\log y = \\log a + \\log (x^k)$, and by the power law, $\\log (x^k) = k \\log x$.",
+          "So with $X = \\log x$ and $Y = \\log y$, every point satisfies $Y = kX + \\log a$: they lie on one straight line, of gradient $k$, crossing the vertical axis $X = 0$ at $\\log a$.",
+          "For $y = ab^x$, positive as $a, b > 0$, the same two laws give $\\log y = \\log a + \\log (b^x) = \\log a + x \\log b$.",
+          "So every point $(x, \\log y)$ satisfies $Y = (\\log b) x + \\log a$, a straight line of gradient $\\log b$.",
+        ].join("\n"),
+        alternatives: [
+          "Show instead that the gradient between any two points of the set is the same: for $x_1 \\neq x_2$, $\\frac{\\log y_2 - \\log y_1}{\\log x_2 - \\log x_1} = \\frac{\\log (x_2 / x_1)^k}{\\log (x_2 / x_1)} = k$, by the quotient and power laws, and likewise $\\log b$ for the exponential.",
+        ],
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "$\\log y = \\log (ax^k) = \\log a + \\log x^k = \\log a + k \\log x$, by the product and power laws.",
+              "With $X = \\log x$ and $Y = \\log y$, that is $Y = kX + \\log a$: a straight line of gradient $k$ meeting the vertical axis at $\\log a$.",
+              "Likewise $\\log (ab^x) = \\log a + x \\log b$, so the points $(x, \\log y)$ lie on a line of gradient $\\log b$.",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "by equal gradients",
+            answer: [
+              "Take any two points with $x_1 \\neq x_2$. The gradient between them on log axes is $\\frac{\\log a x_2^k - \\log a x_1^k}{\\log x_2 - \\log x_1}$.",
+              "By the quotient law the top is $\\log (x_2 / x_1)^k$, and by the power law that is $k \\log (x_2 / x_1)$, so the gradient is $k$ for every pair: the points lie on one line, and at $x = 1$ it passes through $(0, \\log a)$.",
+              "For $ab^x$ the gradient between $(x_1, \\log y_1)$ and $(x_2, \\log y_2)$ is $\\frac{(x_2 - x_1) \\log b}{x_2 - x_1} = \\log b$, the same for every pair.",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "two points checked",
+            answer: [
+              "Take $y = 3x^2$. At $x = 1$, $y = 3$, and at $x = 10$, $y = 300$.",
+              "On log axes these are $(0, 0.48)$ and $(1, 2.48)$, a gradient of 2, which is $k$.",
+              "So power laws are straight on log axes with gradient $k$, and exponentials are straight with log y.",
+            ].join("\n"),
+            scores: { strategy: 0, justified: 0, conclusion: 1 },
+            failsAt: 3,
+            failure: "quantifier-slip",
+          },
+          {
+            label: "the power law misused",
+            answer: [
+              "$\\log y = \\log (ax^k) = k \\log (ax) = k \\log a + k \\log x$.",
+              "So $Y = kX + k \\log a$, a line of gradient $k$ crossing at $k \\log a$.",
+              "And $\\log (ab^x) = x \\log (ab)$, a line of gradient $\\log (ab)$.",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 0, conclusion: 1 },
+            failsAt: 1,
+            failure: "unjustified-step",
+          },
+        ],
+        hints: [
+          "Take logarithms of both sides, and call $\\log x$ and $\\log y$ by new names, $X$ and $Y$.",
+          "Which laws of logarithms split $\\log (ax^k)$?",
+        ],
+      },
+    ),
+  }),
 ];

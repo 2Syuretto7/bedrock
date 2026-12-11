@@ -13,7 +13,15 @@ export const lesson = defineLesson({
     { id: "ex.natural-log", title: "The number e and the natural logarithm ln: continuous growth, eˣ and ln x" },
   ],
   requires: ["ex.logarithms", "ex.log-laws", "ex.growth-models", "alg.linear-equations", "alg.rearrange"],
-  revisits: ["ex.exponential-functions", "ex.laws", "ex.roots", "num.compound", "num.rounding", "num.percentages"],
+  revisits: [
+    "ex.exponential-functions",
+    "ex.laws",
+    "ex.roots",
+    "ex.log-scales",
+    "num.compound",
+    "num.rounding",
+    "num.percentages",
+  ],
   links: [
     {
       type: "applies",

@@ -95,6 +95,11 @@ export default function Body() {
           <Tex>{"e^{0.09t} = 2"}</Tex>, that is when <Tex>{"0.09t = \\ln 2"}</Tex>, so{" "}
           <Tex>{"t = \\frac{\\ln 2}{0.09} \\approx \\frac{0.693}{0.09} \\approx 7.7"}</Tex> years.
         </p>
+        <p>
+          Plotted with a logarithmic scale up the side, the population is a straight line, as every exponential is. With{" "}
+          <Tex>{"\\ln A"}</Tex> up the side in place of <Tex>{"\\log_{10} A"}</Tex>, its gradient is the rate itself,
+          0.09, since <Tex>{"\\ln A = \\ln A_0 + 0.09t"}</Tex>.
+        </p>
       </Example>
       <Slot id="ne-value" />
       <Gap>

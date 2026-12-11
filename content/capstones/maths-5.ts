@@ -18,21 +18,23 @@ export const maths5: CapstoneSpec = {
     "ex.growth-models",
     "ex.logarithms",
     "ex.log-laws",
+    "ex.log-scales",
     "ex.exponential-equations",
     "ex.natural-log",
   ],
-  minutes: 100,
-  dek: "A tower of powers brought down to one number, a medicine that wears off by the same factor every hour, the laws of logarithms proved from their meaning, and two savings accounts that meet exactly once.",
+  minutes: 120,
+  dek: "A tower of powers brought down to one number, a medicine that wears off by the same factor every hour, the laws of logarithms proved from their meaning, a scaling law read off log axes, and two savings accounts that meet exactly once.",
   brief: [
-    "This mini-capstone closes the Exponents and logarithms module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: bring powers, roots and surds down to a single number by the laws of indices, follow a quantity that decays by a fixed factor and prove its half-life never changes, prove the laws of logarithms from what a logarithm means, and solve an exponential equation and prove it has only one solution.",
-    "There are four parts:",
+    "This mini-capstone closes the Exponents and logarithms module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: bring powers, roots and surds down to a single number by the laws of indices, follow a quantity that decays by a fixed factor and prove its half-life never changes, prove the laws of logarithms from what a logarithm means, read a law off a graph drawn on logarithmic scales, and solve an exponential equation and prove it has only one solution.",
+    "There are five parts:",
     [
       "1. **Powers, roots and surds.** A fraction of fractional and negative powers worked out exactly, and two facts about surds.",
       "2. **A medicine wearing off.** The factor over any stretch of time, a half-life that is the same at every time, and how long until 50 mg is left.",
       "3. **The laws of logarithms.** The quotient law proved from the meaning of a logarithm, used once, and the change of base to natural logarithms.",
-      "4. **Two savings that meet.** The one time two accounts hold the same, and how continuous compounding changes a doubling time.",
+      "4. **A scaling law on log axes.** A power law found from a straight line on log axes, a prediction from it, and why a line on a log scale up the side alone means exponential change.",
+      "5. **Two savings that meet.** The one time two accounts hold the same, and how continuous compounding changes a doubling time.",
     ].join("\n"),
-    "Set aside about an hour and forty minutes. Your answers save as you write, so you can leave and come back. You may use a calculator for the final decimals, but every step before them must be exact and given a reason.",
+    "Set aside about two hours. Your answers save as you write, so you can leave and come back. You may use a calculator for the final decimals, but every step before them must be exact and given a reason.",
     "**How it is graded.** Each part is graded against the rubric shown with it, each criterion 0, 1 or 2. To pass, every criterion needs at least 1, no step may fail, and the total must reach 75 per cent. Grading takes a few minutes, and you can leave the page meanwhile.",
     "**If it does not pass yet.** You see what fell short, and can submit twice more. After three tries it opens again three days later. The ideas behind a low mark come back in your reviews.",
     "**Help.** The tutor gives hints only, never answers.",
@@ -320,6 +322,94 @@ export const maths5: CapstoneSpec = {
           scores: { strategy: 1, definitions: 1, justified: 0, conclusion: 1 },
           failsAt: 1,
           failure: "quantifier-slip",
+        },
+      ],
+    },
+    {
+      id: "scales",
+      title: "A scaling law on log axes",
+      prompt:
+        "A team trains models of several sizes and plots each one's test loss $L$ against its number of parameters $N$ on log axes both ways, with $X = \\log_{10} N$ across and $Y = \\log_{10} L$ up. The points lie on the straight line through $(6, 1)$ and $(9, 0)$. Prove that the loss follows a power law $L = aN^k$, find $a$ and $k$ exactly, and predict the loss of a model with $10^{12}$ parameters. A second team's points lie on a straight line when $\\log_{10} L$ is plotted against $N$ itself instead. Say what kind of law that is, and prove that their loss is multiplied by the same factor whenever $N$ grows by the same amount, wherever it starts.",
+      answer: {
+        kind: "written",
+        genre: "proof",
+        rubric: [
+          {
+            criterion: "strategy",
+            guide:
+              "Finds the line in the logarithms, $Y = mX + c$, from the two points, and then undoes the logarithms, $L = 10^Y$, to turn the line back into a law between $L$ and $N$; does the same for the second team's line in $N$.",
+            concepts: ["ex.log-scales", "fn.line-equation"],
+          },
+          {
+            criterion: "justified",
+            guide:
+              "Works the gradient out in logarithms, $\\frac{0 - 1}{9 - 6} = -\\frac{1}{3}$, never from the numbers the marks stand for; turns $10^{3 - \\frac{1}{3}\\log_{10} N}$ into $1000N^{-1/3}$ by naming the laws of indices and $10^{\\log_{10} N} = N$; and shows the second team's factor over a step $h$ is $\\frac{10^{m(N + h) + c}}{10^{mN + c}} = 10^{mh}$, which has no $N$ in it.",
+            concepts: ["ex.log-scales", "ex.laws", "ex.logarithms"],
+          },
+          {
+            criterion: "conclusion",
+            guide:
+              "States that $L = 1000N^{-1/3}$, so $a = 1000$ and $k = -\\frac{1}{3}$; that a model with $10^{12}$ parameters has loss $0.1$; and that the second team's law is exponential in $N$, multiplied by $10^{mh}$ for every step of $h$, whatever $N$ it starts from.",
+            concepts: ["ex.log-scales", "ex.exponential-functions"],
+          },
+        ],
+      },
+      solution: [
+        "The line through $(6, 1)$ and $(9, 0)$ has gradient $\\frac{0 - 1}{9 - 6} = -\\frac{1}{3}$, so $Y = 1 - \\frac{1}{3}(X - 6) = 3 - \\frac{1}{3}X$.",
+        "So for every model $\\log_{10} L = 3 - \\frac{1}{3}\\log_{10} N$, and undoing the logarithm, $L = 10^{3 - \\frac{1}{3}\\log_{10} N} = 10^3 \\left(10^{\\log_{10} N}\\right)^{-1/3} = 1000N^{-1/3}$, by the laws of indices.",
+        "That is a power law $L = aN^k$ with $a = 1000$ and $k = -\\frac{1}{3}$.",
+        "With $N = 10^{12}$, $L = 1000 \\times \\left(10^{12}\\right)^{-1/3} = 10^3 \\times 10^{-4} = 0.1$. On the line, $X = 12$ gives $Y = 3 - 4 = -1$, the same.",
+        "If instead $\\log_{10} L = mN + c$ for every $N$, then $L = 10^{mN + c} = 10^c \\left(10^m\\right)^N$, an exponential law in $N$ with base $10^m$.",
+        "When $N$ grows by $h$, $\\frac{L(N + h)}{L(N)} = \\frac{10^{m(N + h) + c}}{10^{mN + c}} = 10^{mh}$, which does not depend on $N$. So the loss is multiplied by the same factor $10^{mh}$ for every step of $h$, wherever it starts.",
+      ].join("\n"),
+      alternatives: [
+        "Use the theorem that data straight on log axes both ways, on $Y = mX + c$, follow $y = 10^c x^m$, quoting it with its reason, and read off $a = 10^3$ and $k = -\\frac{1}{3}$ directly.",
+      ],
+      anchors: [
+        {
+          label: "complete",
+          answer: [
+            "Gradient $= \\frac{0 - 1}{9 - 6} = -\\frac{1}{3}$, so $Y = 3 - \\frac{1}{3}X$.",
+            "Then $L = 10^{3 - \\frac{1}{3}\\log N} = 10^3 \\times (10^{\\log N})^{-1/3} = 1000N^{-1/3}$ by the laws of indices, so $a = 1000$ and $k = -\\frac{1}{3}$.",
+            "At $N = 10^{12}$, $L = 1000 \\times 10^{-4} = 0.1$.",
+            "If $\\log L = mN + c$, then $L = 10^c (10^m)^N$, exponential in $N$.",
+            "$\\frac{L(N + h)}{L(N)} = 10^{m(N + h) + c - mN - c} = 10^{mh}$, the same for every $N$.",
+          ].join("\n"),
+          scores: { strategy: 2, justified: 2, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "the indices not named",
+          answer: [
+            "The line has gradient $-\\frac{1}{3}$ and meets $X = 0$ at 3, so $\\log L = 3 - \\frac{1}{3}\\log N$.",
+            "So $L = 1000N^{-1/3}$, with $a = 1000$ and $k = -\\frac{1}{3}$, and at $10^{12}$ parameters $L = 0.1$.",
+            "For the second team $L = 10^{mN + c}$, an exponential, and a step of $h$ multiplies it by $10^{mh}$ whatever $N$ is.",
+          ].join("\n"),
+          scores: { strategy: 2, justified: 1, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "the factor checked at two places",
+          answer: [
+            "Gradient $-\\frac{1}{3}$, so $\\log L = 3 - \\frac{1}{3}\\log N$ and $L = 10^3 N^{-1/3}$ by the laws of indices: $a = 1000$, $k = -\\frac{1}{3}$.",
+            "At $N = 10^{12}$, $L = 0.1$.",
+            "The second team's law is exponential, $L = 10^{mN + c}$.",
+            "From $N = 0$ to $1$ it is multiplied by $10^m$, and from $N = 5$ to $6$ also by $10^m$, so the factor is always the same.",
+          ].join("\n"),
+          scores: { strategy: 2, justified: 1, conclusion: 1 },
+          failsAt: 4,
+          failure: "quantifier-slip",
+        },
+        {
+          label: "gradient from the numbers on the marks",
+          answer: [
+            "The points are $(10^6, 10)$ and $(10^9, 1)$, so the gradient is $\\frac{1 - 10}{10^9 - 10^6} \\approx -9 \\times 10^{-9}$.",
+            "So $L = 10 - 9 \\times 10^{-9}(N - 10^6)$, a straight line, and at $N = 10^{12}$ the loss is negative.",
+            "The second team's law is also a straight line.",
+          ].join("\n"),
+          scores: { strategy: 0, justified: 0, conclusion: 0 },
+          failsAt: 1,
+          failure: "unjustified-step",
         },
       ],
     },
