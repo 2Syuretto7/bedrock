@@ -116,6 +116,18 @@ export default function Body() {
           critical point.
         </p>
       </Example>
+      <Example name="A wave on an interval">
+        <p>
+          On <Tex>{"[0, 2\\pi]"}</Tex>, <Tex>{"f(x) = \\sin x + \\cos x"}</Tex> has{" "}
+          <Tex>{"f'(x) = \\cos x - \\sin x"}</Tex>, which is 0 where <Tex>{"\\tan x = 1"}</Tex>. That equation has two
+          solutions in the interval, <Tex>{"\\tfrac{\\pi}{4}"}</Tex> and <Tex>{"\\tfrac{5\\pi}{4}"}</Tex>, not only the
+          one a calculator gives, and missing the second would miss the least value. The candidates are{" "}
+          <Tex>{"f(0) = f(2\\pi) = 1"}</Tex>, <Tex>{"f\\left(\\tfrac{\\pi}{4}\\right) = \\sqrt{2}"}</Tex> and{" "}
+          <Tex>{"f\\left(\\tfrac{5\\pi}{4}\\right) = -\\sqrt{2}"}</Tex>: the greatest and least values are{" "}
+          <Tex>{"\\pm\\sqrt{2}"}</Tex>, the amplitude of the one wave{" "}
+          <Tex>{"\\sqrt{2}\\sin\\left(x + \\tfrac{\\pi}{4}\\right)"}</Tex>.
+        </p>
+      </Example>
       <Gap>
         <p>
           On an open or unbounded interval there may be no greatest or least value at all, so look at what happens near

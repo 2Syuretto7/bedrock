@@ -16,7 +16,15 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["alg.expressions", "fn.function", "alg.linear-equations"],
-  revisits: ["fn.roots", "alg.factorise", "alg.inequalities", "fn.composition", "geo.unit-circle", "geo.radians"],
+  revisits: [
+    "fn.roots",
+    "alg.factorise",
+    "alg.inequalities",
+    "fn.composition",
+    "geo.unit-circle",
+    "geo.radians",
+    "geo.trig-graphs",
+  ],
   links: [
     {
       type: "formalises",

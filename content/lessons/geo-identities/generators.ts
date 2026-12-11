@@ -37,6 +37,11 @@ const TRIPLES = [
   [8, 15, 17],
   [7, 24, 25],
   [20, 21, 29],
+  [9, 40, 41],
+  [12, 35, 37],
+  [28, 45, 53],
+  [33, 56, 65],
+  [16, 63, 65],
 ] as const;
 
 /** An acute angle given by its sine and cosine as fractions from a triple, the legs either way round. */
@@ -51,19 +56,24 @@ function ratios(rng: Rng, avoid?: readonly number[]) {
 
 const frac = (a: number, b: number) => `\\frac{${a}}{${b}}`;
 
-/** Every solution of f(nx) = k from 0° up to 360°, from the calculator's angle and the curve's symmetry, in order. */
-function every(f: "sin" | "cos", n: number, k: number) {
+/**
+ * Every solution of f(nx) = k from 0° up to (not including) top, in order:
+ * u = nx runs over n × top, and the calculator's angle and the curve's
+ * symmetry give two values of u in each whole turn.
+ */
+function every(f: "sin" | "cos", n: number, k: number, top = 360) {
   const a = f === "sin" ? deg(Math.asin(k)) : deg(Math.acos(k));
+  const turns = (n * top) / 360;
   const out: number[] = [];
-  for (let turn = -1; turn <= n; turn++) {
+  for (let turn = -1; turn <= turns; turn++) {
     for (const u of f === "sin" ? [a + 360 * turn, 180 - a + 360 * turn] : [a + 360 * turn, 360 - a + 360 * turn]) {
-      if (u >= 0 && u < 360 * n) out.push(u / n);
+      if (u >= 0 && u < n * top) out.push(u / n);
     }
   }
   return [...new Set(out.map((x) => Math.round(x * 1e9) / 1e9))].sort((x, y) => x - y);
 }
-const pyEvery = (f: "sin" | "cos", n: number, k: number) =>
-  `sorted({round(u / ${n}, 9) for t in range(-1, ${n + 1}) for u in ((lambda a: (a + 360 * t, ${f === "sin" ? "180 - a" : "360 - a"} + 360 * t))(${pyInverse(f === "sin" ? "asin" : "acos", String(k))})) if 0 <= u < ${360 * n}})`;
+const pyEvery = (f: "sin" | "cos", n: number, k: number, top = 360) =>
+  `sorted({round(u / ${n}, 9) for t in range(-1, ${(n * top) / 360 + 1}) for u in ((lambda a: (a + 360 * t, ${f === "sin" ? "180 - a" : "360 - a"} + 360 * t))(${pyInverse(f === "sin" ? "asin" : "acos", String(k))})) if 0 <= u < ${n * top}})`;
 
 const templates: Generator[] = [
   // The addition formulas.
@@ -219,6 +229,26 @@ const templates: Generator[] = [
     difficulty: 0,
     seconds: 50,
     make(rng) {
+      if (rng.pick([true, false])) {
+        // A sine or cosine given as a decimal: cos 2x needs neither the other ratio nor its sign.
+        const given = rng.pick(["sin", "cos"] as const);
+        const k = rng.int(1, 9) / 10;
+        const exact = given === "sin" ? 1 - 2 * k * k : 2 * k * k - 1;
+        const value = places(exact, 2);
+        const item = number(`$\\${given} x = ${k}$. What is $\\cos 2x$?`, value, {
+          explanation:
+            given === "sin"
+              ? `cos 2x = 1 − 2 sin²x = 1 − 2 × ${places(k * k, 2)} = ${m(value)}.`
+              : `cos 2x = 2cos²x − 1 = 2 × ${places(k * k, 2)} − 1 = ${m(value)}.`,
+          hints: ["cos 2x is not 2 cos x.", `Which form of cos 2x uses only ${given} x?`],
+          check: py(given === "sin" ? `1 - 2 * ${k} ** 2` : `2 * ${k} ** 2 - 1`, 2),
+        });
+        return {
+          ...item,
+          key: { kind: "number" as const, value, tolerance: 0.005 },
+          wrong: mistakes(String(value), unsigned(value, [at(2 * k, 2), at(k * k, 2), at(1 - k * k, 2)])),
+        };
+      }
       const X = ratios(rng);
       const which = rng.pick(["sin", "cos"] as const);
       const given = rng.pick(["sin", "cos"] as const);
@@ -389,17 +419,17 @@ const templates: Generator[] = [
       let k: number;
       do k = rng.int(-9, 9) / 10;
       while (k === 0);
-      const top = rng.pick([180, 360, 720]);
-      const per = (top / 360) * n;
-      const value = every(f, n * (top / 360), k).length;
+      const top = rng.pick([360, 720]);
+      const turns = (n * top) / 360;
+      const value = every(f, n, k, top).length;
       const inner = n === 1 ? "x" : `${n}x`;
       const item = number(
         `How many solutions does $\\${f} ${inner} = ${k}$ have for $0^\\circ \\le x < ${top}^\\circ$?`,
         value,
         {
-          explanation: `Let u = ${inner}, which runs from 0° up to ${n * top}°, ${per === 0.5 ? "half a turn" : per === 1 ? "one whole turn" : `${per} whole turns`}. ${f} u = ${m(k)} has two solutions in each whole turn${per === 0.5 ? `, and ${value === 1 ? "one" : value} in this half turn` : ""}, so there are ${value}.`,
+          explanation: `Let u = ${inner}, which runs from 0° up to ${n * top}°, ${turns === 1 ? "one whole turn" : `${turns} whole turns`}. ${f} u = ${m(k)} has two solutions in each whole turn, so there are ${value}.`,
           hints: [`Over what range does ${inner} run?`, `How many solutions does ${f} u = k have in each turn?`],
-          check: `len(${pyEvery(f, n * (top / 360), k)})`.replace(`/ ${n * (top / 360)}`, `/ ${n * (top / 360)}`),
+          check: `len(${pyEvery(f, n, k, top)})`,
         },
       );
       return {

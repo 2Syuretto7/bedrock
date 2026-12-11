@@ -27,6 +27,7 @@ export const lesson = defineLesson({
     "dm.induction",
     "ex.exponential-functions",
     "geo.radians",
+    "geo.addition-formulas",
     "py.float-representation",
   ],
   links: [

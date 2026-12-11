@@ -40,6 +40,7 @@ export const lesson = defineLesson({
     "geo.area",
     "fn.quadratic-formula",
     "fn.discriminant",
+    "geo.trig-equations",
   ],
   links: [
     {
