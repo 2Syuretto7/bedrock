@@ -35,7 +35,7 @@ need, and Settings already holds their monthly cap.
 
 Run the unit tests with a `python3` of the version Pyodide ships (3.14), with the pytest it ships (9.0.2), as CI
 does: every question, generator and visual is checked against real Python, and error messages change between
-versions.
+versions. Git is checked the same way, and needs 2.48 or later, as CI has.
 The end-to-end tests claim Bedrock afresh in a local database and talk to a stand-in for the
 Anthropic API (`tests/support/mock-anthropic.mjs`); set `PW_CHANNEL=chrome` to use an installed
 Chrome.

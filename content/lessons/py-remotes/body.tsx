@@ -53,7 +53,8 @@ git branch -a`}</CodeBlock>
         <p>
           The clone in <Code>you</Code> holds every commit <Code>me</Code> pushed, and its own <Code>main</Code>. After
           it, <Code>git branch -a</Code> lists <Code>remotes/origin/main</Code>, a remote-tracking branch, and{" "}
-          <Code>origin/HEAD</Code>, which records that <Code>main</Code> was the branch the clone was made from.
+          <Code>origin/HEAD</Code>, which records that <Code>main</Code> was the branch the clone was made from.{" "}
+          <Code>me</Code>, which was not cloned, records it the first time it fetches.
         </p>
       </Example>
       <Definition term="Remote-tracking branch">

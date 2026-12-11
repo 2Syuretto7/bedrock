@@ -105,7 +105,11 @@ export type GitState = {
   remotes: Map<string, { folder: string; shown: string | null }>;
   /** Remote-tracking branches, such as origin/main: where each of a remote's branches was when last heard from. */
   tracking: Map<string, string>;
-  /** The branch a cloned repository was on, which a clone lists as origin/HEAD. */
+  /**
+   * The branch origin's HEAD was on when this repository cloned it or first
+   * fetched from it, which it lists as origin/HEAD. A fetch records it only
+   * when it is missing (Git 2.48 on), and never moves it after.
+   */
   remoteHead: string | null;
   /** Each branch's upstream, such as origin/main, that status, pull and push go by. */
   upstream: Map<string, string>;
@@ -415,6 +419,9 @@ function fetch(world: World, repo: GitState, name: string) {
   const there = repoAt(world, remote.folder);
   copyCommits(there, repo);
   for (const [b, id] of there.branches) if (id) repo.tracking.set(`${name}/${b}`, id);
+  // As a clone does, the first fetch records the branch origin's HEAD is on as origin/HEAD.
+  if (name === "origin" && repo.remoteHead === null && there.branches.get(there.current))
+    repo.remoteHead = there.current;
 }
 
 /** A line's outcome: what it printed, and the errors it wrote, which mean it failed. */
@@ -547,7 +554,7 @@ export type RepoView = {
   tracking: Array<[string, string]>;
   /** Each branch's upstream. */
   upstream: Array<[string, string]>;
-  /** origin/HEAD's branch, for a clone. */
+  /** origin/HEAD's branch, once cloned or fetched. */
   remoteHead: string | null;
   /** Each remote and the folder it is. */
   remotes: Array<[string, string]>;

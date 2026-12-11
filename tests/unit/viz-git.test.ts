@@ -12,7 +12,7 @@ import {
   sha1,
   treeId,
 } from "@/lib/viz/git";
-import { hasGit, runShell } from "./support/shell";
+import { hasCurrentGit, hasGit, runShell } from "./support/shell";
 
 /**
  * The Git visual against real Git: each session a line at a time, with
@@ -149,7 +149,8 @@ const listing = (repo: RepoView) =>
     ...(repo.bare ? [] : [`git -C "$W/${repo.folder}" ls-files -s`]),
   ].join("\n");
 
-describe("the remote sessions", () => {
+// An older Git than CI's keeps no origin/HEAD after a first fetch; CI always runs these.
+describe.skipIf(!hasCurrentGit && !process.env.CI)("the remote sessions", () => {
   for (const [name, commands] of Object.entries(REMOTE_SESSIONS)) {
     it(`"${name}" prints, clones, fetches, pulls and pushes as Git does, a line at a time`, () => {
       const steps = runWorldSession(commands);
