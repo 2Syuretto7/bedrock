@@ -97,6 +97,7 @@ import LogStatements from "./log-statements/body";
 import LogConditionals from "./log-conditionals/body";
 import LogValidity from "./log-validity/body";
 import LogDeduction from "./log-deduction/body";
+import LogQuantifiers from "./log-quantifiers/body";
 import LogProofs from "./log-proofs/body";
 import PySets from "./py-sets/body";
 import DmSets from "./dm-sets/body";
@@ -224,6 +225,7 @@ export const BODIES: Record<string, ComponentType> = {
   "log-conditionals": LogConditionals,
   "log-validity": LogValidity,
   "log-deduction": LogDeduction,
+  "log-quantifiers": LogQuantifiers,
   "log-proofs": LogProofs,
   "py-sets": PySets,
   "dm-sets": DmSets,

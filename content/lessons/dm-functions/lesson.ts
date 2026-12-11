@@ -18,7 +18,14 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["dm.sets", "dm.set-operations", "fn.function", "fn.composition", "fn.inverse"],
-  revisits: ["py.first-class", "py.dicts", "count.permutations", "num.modular", "logic.quantifiers"],
+  revisits: [
+    "py.first-class",
+    "py.dicts",
+    "count.permutations",
+    "num.modular",
+    "logic.quantifiers",
+    "logic.quantifier-negation",
+  ],
   links: [
     {
       type: "formalises",

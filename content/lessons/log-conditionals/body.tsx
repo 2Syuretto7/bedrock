@@ -54,7 +54,7 @@ export default function Body() {
           is false exactly when <Tex>{"P"}</Tex> is true and <Tex>{"Q"}</Tex> false, and{" "}
           <Tex>{"\\lnot Q \\to \\lnot P"}</Tex> is false exactly when <Tex>{"\\lnot Q"}</Tex> is true and{" "}
           <Tex>{"\\lnot P"}</Tex> false, which is again <Tex>{"Q"}</Tex> false and <Tex>{"P"}</Tex> true. They are false
-          in the same row and true in the other three. ∎
+          in the same row and true in the other three.
         </p>
       </Proof>
       <p>

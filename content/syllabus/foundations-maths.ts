@@ -409,6 +409,5 @@ export const FOUNDATIONS_MATHS = [
         ["logic.cases", "Proof by cases, and disproof by a counterexample"],
       ),
     ],
-    "For all, there exists, and proof splits into For all and there exists (with negation and nested quantifiers) and Proofs in words (direct and contrapositive, contradiction, cases).",
   ),
 ];

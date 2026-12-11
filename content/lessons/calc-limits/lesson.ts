@@ -26,6 +26,7 @@ export const lesson = defineLesson({
     "ex.exponential-functions",
     "py.float-comparison",
     "py.bisect-debugging",
+    "logic.nested-quantifiers",
   ],
   links: [
     {

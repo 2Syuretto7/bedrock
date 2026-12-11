@@ -25,7 +25,7 @@ const PART2: WrittenPart = {
         criterion: "definitions",
         guide:
           "In (iii), negates ∃y ∀x (y > x) correctly, to ∀y ∃x ¬(y > x), that is ∀y ∃x (x ≥ y), swapping both quantifiers, and proves it by taking x = y for an arbitrary y.",
-        concepts: ["logic.quantifiers"],
+        concepts: ["logic.quantifier-negation", "logic.nested-quantifiers"],
       },
       {
         criterion: "conclusion",
@@ -252,10 +252,138 @@ const PART4: WrittenPart = {
   ],
 };
 
+const PRIME = "p \\text{ is prime}";
+
+const PART5: WrittenPart = {
+  id: "primes",
+  title: "Primes without end",
+  prompt: `Over the whole numbers $0, 1, 2, \\ldots$, take the statement $\\forall n\\, \\exists p\\, (${PRIME} \\land p > n)$. (i) Write its negation with the not moved all the way in, and say in words what the negation claims. (ii) Swap the quantifiers to $\\exists p\\, \\forall n\\, (${PRIME} \\land p > n)$. Say what this claims, why it is a different claim from the first, and prove it false. (iii) Prove the first statement by contradiction. Suppose its negation, multiply together every prime up to that $n$, add 1, and show that the number you get has a prime factor, in two cases, whether it is prime or not. Then show that this factor leads to a contradiction, and say what follows.`,
+  answer: {
+    kind: "written",
+    genre: "proof",
+    rubric: [
+      {
+        criterion: "definitions",
+        guide:
+          "In (i), moves the not in past both quantifiers, swapping each, and past the and by De Morgan: ∃n ∀p (p is not prime ∨ p ≤ n). Says in words that some whole number n has every prime at most n, so the primes stop by n.",
+        concepts: ["logic.quantifier-negation", "logic.equivalence"],
+      },
+      {
+        criterion: "claim",
+        guide:
+          "In (ii), reads ∃p ∀n as one prime bigger than every whole number at once, says that in the first statement p is chosen after n and may depend on it while here one p must serve every n, and proves it false: for any p, the whole number n = p makes p > n fail.",
+        concepts: ["logic.nested-quantifiers"],
+      },
+      {
+        criterion: "strategy",
+        guide:
+          "In (iii), assumes exactly the negation from (i), some n with every prime at most n, and aims for a contradiction. Builds N as the product P of all the primes up to n, plus 1 (P is 1 if there are none).",
+        concepts: ["logic.contradiction", "logic.proof-methods"],
+      },
+      {
+        criterion: "cases",
+        guide:
+          "Shows N has a prime factor in two cases that cover every N of 2 or more: if N is prime, N itself; if not, its smallest factor greater than 1, which is prime, since a factor of that factor would be smaller. Does not claim that N must be prime: 2 × 3 × 5 × 7 × 11 × 13 + 1 = 30,031 = 59 × 509.",
+        concepts: ["logic.cases", "num.primes"],
+      },
+      {
+        criterion: "justified",
+        guide:
+          "Gives the reasons for the contradiction: the prime factor q is at most n by the assumption, so it is one of the primes multiplied into P and divides P; it also divides N; so it divides N − P = 1, and no prime divides 1.",
+        concepts: ["num.divisibility"],
+      },
+      {
+        criterion: "conclusion",
+        guide:
+          "Concludes that the assumption is false, so ∀n ∃p (p is prime ∧ p > n) is true: whatever n, some prime is bigger, and the primes never end. Concludes (ii) as false.",
+        concepts: ["logic.contradiction"],
+      },
+    ],
+  },
+  solution: [
+    `(i) $\\lnot \\forall n\\, \\exists p\\, (${PRIME} \\land p > n)$ is $\\exists n\\, \\lnot \\exists p\\, (${PRIME} \\land p > n)$, which is $\\exists n\\, \\forall p\\, \\lnot(${PRIME} \\land p > n)$, and by De Morgan $\\exists n\\, \\forall p\\, (p \\text{ is not prime} \\lor p \\le n)$. In words: some whole number $n$ has every prime at most $n$, so the primes stop by $n$.`,
+    `(ii) $\\exists p\\, \\forall n\\, (${PRIME} \\land p > n)$ claims that one prime is bigger than every whole number at once. In the first statement $p$ is chosen after $n$, so it may be different for each $n$; here a single $p$ must serve every $n$. It is false: whatever $p$, the whole number $n = p$ makes $p > n$ false.`,
+    "(iii) Suppose, for a contradiction, that some whole number $n$ has every prime at most $n$. Let $P$ be the product of all the primes up to $n$, with $P = 1$ if there are none, and let $N = P + 1$. Then $N \\ge 2$.",
+    "$N$ has a prime factor, in two cases. If $N$ is prime, $N$ itself is one. If $N$ is not prime, its smallest factor greater than 1 is prime, since any factor of it greater than 1 would be a smaller factor of $N$.",
+    "Call that prime factor $q$. By the assumption $q \\le n$, so $q$ is one of the primes multiplied into $P$, and $q$ divides $P$. It also divides $N$, so it divides $N - P = 1$. No prime divides 1, which is a contradiction.",
+    `So the assumption is false, and $\\forall n\\, \\exists p\\, (${PRIME} \\land p > n)$ is true: whatever $n$, some prime is bigger than it, and the primes never end. The statement in (ii) is false.`,
+  ].join("\n"),
+  anchors: [
+    {
+      label: "complete",
+      answer: [
+        "(i) The negation is $\\exists n\\, \\forall p\\, (p \\text{ not prime} \\lor p \\le n)$: there is a whole number $n$ with every prime at most $n$.",
+        "(ii) $\\exists p\\, \\forall n$ says one prime beats every number at once, not a prime for each $n$ chosen after it. It is false: given $p$, take $n = p$, and $p > p$ fails.",
+        "(iii) Suppose some $n$ has every prime at most $n$. Let $P$ be the product of the primes up to $n$ (1 if none), and $N = P + 1 \\ge 2$.",
+        "If $N$ is prime, it is a prime factor of itself. If not, its smallest factor above 1 is prime. Either way $N$ has a prime factor $q$.",
+        "By the assumption $q \\le n$, so $q$ divides $P$; it divides $N$ too, so it divides $N - P = 1$, which no prime does.",
+        "Contradiction, so every $n$ has a prime above it: the primes never end, and (ii) is false.",
+      ].join("\n"),
+      scores: { definitions: 2, claim: 2, strategy: 2, cases: 2, justified: 2, conclusion: 2 },
+      failsAt: null,
+    },
+    {
+      label: "the not stops at the first quantifier",
+      answer: [
+        "(i) The negation is $\\forall n\\, \\exists p\\, \\lnot(p \\text{ prime} \\land p > n)$: for every $n$ there is a number that is not a prime above $n$.",
+        "(ii) $\\exists p\\, \\forall n$ asks for one prime above every number; taking $n = p$ shows no such $p$ exists, so it is false.",
+        "(iii) Suppose the primes stop at some $n$. Let $P$ be the product of the primes up to $n$ and $N = P + 1$.",
+        "Whether $N$ is prime or not, it has a prime factor $q$: itself, or its smallest factor above 1.",
+        "Then $q \\le n$, so $q$ divides $P$ and $N$, and so divides 1, which is impossible.",
+        "So the primes never end.",
+      ].join("\n"),
+      scores: { definitions: 0, claim: 2, strategy: 1, cases: 2, justified: 2, conclusion: 1 },
+      failsAt: 1,
+      failure: "quantifier-slip",
+    },
+    {
+      label: "the order taken to make no difference",
+      answer: [
+        "(i) $\\exists n\\, \\forall p\\, (p \\text{ not prime} \\lor p \\le n)$: some $n$ has every prime at most $n$.",
+        "(ii) $\\exists p\\, \\forall n\\, (p \\text{ prime} \\land p > n)$ says the same thing in another order, and it is true: the primes never end, so just take $p$ very large.",
+        "(iii) Suppose some $n$ has every prime at most $n$. Let $P$ be their product, or 1 if there are none, and $N = P + 1$.",
+        "If $N$ is prime it is its own prime factor; if not, its smallest factor above 1 is prime. So $N$ has a prime factor $q$.",
+        "As $q \\le n$, $q$ divides $P$ as well as $N$, so it divides 1: a contradiction.",
+        "So the first statement is true.",
+      ].join("\n"),
+      scores: { definitions: 2, claim: 0, strategy: 2, cases: 2, justified: 2, conclusion: 1 },
+      failsAt: 2,
+      failure: "quantifier-slip",
+    },
+    {
+      label: "the number taken to be prime",
+      answer: [
+        "(i) $\\exists n\\, \\forall p\\, (p \\text{ not prime} \\lor p \\le n)$, that is, some $n$ with every prime at most $n$.",
+        "(ii) $\\exists p\\, \\forall n$ wants one prime above every $n$ at once, whereas the first lets $p$ depend on $n$. It is false, since $n = p$ makes $p > n$ fail.",
+        "(iii) Suppose some $n$ has every prime at most $n$, and let $N$ be the product of those primes plus 1.",
+        "Dividing $N$ by any prime up to $n$ leaves 1, so none of them divides $N$, and so $N$ is a new prime.",
+        "$N$ is bigger than $n$, which contradicts the assumption, so the primes never end.",
+      ].join("\n"),
+      scores: { definitions: 2, claim: 2, strategy: 2, cases: 0, justified: 1, conclusion: 2 },
+      failsAt: 4,
+      failure: "missing-case",
+    },
+    {
+      label: "the last step left to the reader",
+      answer: [
+        "(i) Negation: $\\exists n\\, \\forall p\\, (p \\text{ is not prime} \\lor p \\le n)$, some $n$ with no prime above it.",
+        "(ii) One prime $p$ larger than every $n$ at once, unlike the first, where $p$ may change with $n$. False: $n = p$ is a counterexample for any $p$.",
+        "(iii) For a contradiction, take such an $n$, the product $P$ of the primes up to it (1 if none), and $N = P + 1$.",
+        "Case $N$ prime: $N$ is a prime factor of $N$. Case $N$ not prime: its least factor above 1 is a prime factor. Call it $q$.",
+        "Then $q \\le n$ divides $P$ and $N$, so it divides 1. Impossible.",
+      ].join("\n"),
+      scores: { definitions: 2, claim: 2, strategy: 2, cases: 2, justified: 2, conclusion: 1 },
+      failsAt: null,
+    },
+  ],
+};
+
 /**
  * Mini-capstone for Logic and first proofs: two proofs, one about
- * whole numbers and one about logic itself, then an argument set out and
- * an objection to it with a reply, each graded against its own rubric.
+ * whole numbers and one about logic itself, an argument set out and an
+ * objection to it with a reply, and Euclid's proof that the primes never
+ * end, with its quantifiers negated and swapped, each graded against its
+ * own rubric.
  */
 export const maths9: CapstoneSpec = {
   id: "maths-9",
@@ -272,20 +400,25 @@ export const maths9: CapstoneSpec = {
     "logic.fitch-basics",
     "logic.fitch-subproofs",
     "logic.quantifiers",
+    "logic.quantifier-negation",
+    "logic.nested-quantifiers",
     "logic.proof-methods",
+    "logic.contradiction",
+    "logic.cases",
   ],
-  minutes: 90,
-  dek: "Odd and even numbers in two proofs and a counterexample, a chain of ifs proved with a subproof and a fallacy caught by one row, every and some put in order, and an argument that passing tests prove a program correct, set out fairly and then answered.",
+  minutes: 120,
+  dek: "Odd and even numbers in two proofs and a counterexample, a chain of ifs proved with a subproof and a fallacy caught by one row, every and some put in order, an argument that passing tests prove a program correct, set out fairly and then answered, and a proof by contradiction and by cases that the primes never end.",
   brief: [
-    "This mini-capstone closes the Logic and first proofs module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: prove a statement through its contrapositive and directly, disprove one with a counterexample, prove that an argument is valid with a subproof and show that another is not with one row of its truth table, put quantifiers in the right order and negate them, and then set out an argument in words with its hidden premise brought to the surface, and object to it.",
-    "There are four parts:",
+    "This mini-capstone closes the Logic and first proofs module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: prove a statement through its contrapositive and directly, disprove one with a counterexample, prove that an argument is valid with a subproof and show that another is not with one row of its truth table, put quantifiers in the right order and negate them, set out an argument in words with its hidden premise brought to the surface and object to it, and then prove by contradiction and by cases that the primes never end.",
+    "There are five parts:",
     [
       "1. **Odd and even.** A proof through the contrapositive, a direct proof of its converse, and a counterexample.",
       "2. **Valid and invalid.** A chain of ifs proved with a subproof, a fallacy shown by one row, and two orders of the same quantifiers.",
       "3. **Passing tests.** An argument that a module has no bugs, set out with its premises numbered and its hidden premise found.",
       "4. **An objection.** One objection to that argument, aimed at one premise or step, and the best reply to it.",
+      "5. **Primes without end.** A statement with two quantifiers negated and swapped, and proved by contradiction and by cases.",
     ].join("\n"),
-    "Set aside about an hour and a half. Your answers save as you write, so you can leave and come back. Write each proof in full sentences, with a reason for every step that is not routine.",
+    "Set aside about two hours. Your answers save as you write, so you can leave and come back. Write each proof in full sentences, with a reason for every step that is not routine.",
     "**How it is graded.** Each part is graded against the rubric shown with it, each criterion 0, 1 or 2. To pass, every criterion needs at least 1, no step may fail, and the total must reach 75 per cent. Grading takes a few minutes, and you can leave the page meanwhile.",
     "**If it does not pass yet.** You see what fell short, and can submit twice more. After three tries it opens again three days later. The ideas behind a low mark come back in your reviews.",
     "**Help.** The tutor gives hints only, never answers.",
@@ -321,12 +454,13 @@ export const maths9: CapstoneSpec = {
             criterion: "cases",
             guide:
               "In (ii), covers both a even and b even, or says that the case b even is the same with the letters swapped.",
+            concepts: ["logic.cases"],
           },
           {
             criterion: "conclusion",
             guide:
               "Concludes each part: (i) as stated, not only its contrapositive; (ii) as stated; and (iii) with a counterexample that really is one, such as a = b = 1, where a + b = 2 is even and neither a nor b is even.",
-            concepts: ["logic.quantifiers"],
+            concepts: ["logic.quantifiers", "logic.cases"],
           },
         ],
       },
@@ -403,5 +537,6 @@ export const maths9: CapstoneSpec = {
     PART2,
     PART3,
     PART4,
+    PART5,
   ],
 };

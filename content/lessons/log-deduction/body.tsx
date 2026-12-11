@@ -184,10 +184,11 @@ export default function Body() {
       </Check>
 
       <Next>
-        <NextLesson id="log-proofs">
+        <NextLesson id="log-quantifiers">
           Letters stand for whole statements, so they cannot say &ldquo;every number&rdquo; or &ldquo;some
-          number&rdquo;. The last lesson of this module adds <Tex>{"\\forall"}</Tex> and <Tex>{"\\exists"}</Tex>, and
-          turns the rules into methods for proofs in words: direct proof, the contrapositive, contradiction and cases.
+          number&rdquo;. The next lesson adds <Tex>{"\\forall"}</Tex> and <Tex>{"\\exists"}</Tex>: what each claims, how
+          to negate them, and why their order matters. The lesson after it turns the rules of this one into methods for
+          proofs in words: direct proof, the contrapositive, contradiction and cases.
         </NextLesson>
         <p>
           <strong className="font-medium">Proofs a computer checks.</strong> Proof assistants such as Lean check

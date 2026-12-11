@@ -51,6 +51,7 @@ export const EliminationSteps = dynamic(() => import("./elimination-steps").then
 export const EpsilonDelta = dynamic(() => import("./epsilon-delta").then((m) => m.EpsilonDelta));
 export const EquivalenceChecker = dynamic(() => import("./equivalence-checker").then((m) => m.EquivalenceChecker));
 export const ErrorTravel = dynamic(() => import("./error-travel").then((m) => m.ErrorTravel));
+export const EuclidPrimes = dynamic(() => import("./euclid-primes").then((m) => m.EuclidPrimes));
 export const EuclidTable = dynamic(() => import("./euclid-table").then((m) => m.EuclidTable));
 export const ExpandGrid = dynamic(() => import("./expand-grid").then((m) => m.ExpandGrid));
 export const ExponentialExplorer = dynamic(() => import("./exponential-explorer").then((m) => m.ExponentialExplorer));

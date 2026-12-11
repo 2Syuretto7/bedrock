@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   ALL_EDGES,
+  EUCLID_PRIMES,
+  euclidNumber,
   graphReport,
   extendedEuclid,
   inverseMod,
@@ -219,5 +221,26 @@ def report(mask):
       expect(report.components, String(mask)).toEqual(parts);
       expect(report.cycle, String(mask)).toBe(cycle);
     });
+  });
+});
+
+describe.skipIf(!hasPython && !process.env.CI)("the visual on Euclid's proof against Python", () => {
+  it("multiplies every choice of primes, adds 1, and factorises the result as Python does", () => {
+    const choices = Array.from({ length: 2 ** EUCLID_PRIMES.length - 1 }, (_, i) =>
+      EUCLID_PRIMES.filter((_, j) => (i + 1) & (1 << j)),
+    );
+    const results = runPython(
+      choices.map((primes) => ({
+        code: "def factors(n):\n    out, d = [], 2\n    while d * d <= n:\n        while n % d == 0:\n            out.append(d)\n            n //= d\n        d += 1\n    return out + ([n] if n > 1 else [])\n",
+        value: `(lambda n: [n, factors(n), [n % p for p in ${JSON.stringify(primes)}]])(__import__('math').prod(${JSON.stringify(primes)}) + 1)`,
+      })),
+    );
+    choices.forEach((primes, i) => {
+      const e = euclidNumber(primes);
+      expect(results[i].value, primes.join(", ")).toEqual({ ok: true, json: [e.n, e.factors, e.remainders] });
+      expect(e.remainders.every((r) => r === 1)).toBe(true);
+      expect(e.factors.some((f) => primes.includes(f as (typeof EUCLID_PRIMES)[number]))).toBe(false);
+    });
+    expect(euclidNumber(EUCLID_PRIMES).factors).toEqual([59, 509]);
   });
 });

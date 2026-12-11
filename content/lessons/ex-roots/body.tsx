@@ -64,7 +64,7 @@ export default function Body() {
           <Tex>{"\\sqrt{a}"}</Tex> and <Tex>{"\\sqrt{b}"}</Tex> are each 0 or more, so their product is too. Its square
           is <Tex>{"(\\sqrt{a}\\,\\sqrt{b})^2 = (\\sqrt{a})^2 (\\sqrt{b})^2 = ab"}</Tex>, because the order of factors
           in a product does not matter. So <Tex>{"\\sqrt{a}\\,\\sqrt{b}"}</Tex> is a number, 0 or more, whose square is{" "}
-          <Tex>{"ab"}</Tex>, and there is only one such number: <Tex>{"\\sqrt{ab}"}</Tex>. ∎
+          <Tex>{"ab"}</Tex>, and there is only one such number: <Tex>{"\\sqrt{ab}"}</Tex>.
         </p>
       </Proof>
       <Definition term="Surd">

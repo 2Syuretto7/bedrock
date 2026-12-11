@@ -116,13 +116,20 @@ export default function Body() {
       <Proof>
         <p>
           By strong induction from <Tex>{"n = 2"}</Tex>, which is prime. Suppose every integer from 2 to{" "}
-          <Tex>{"n"}</Tex> is a product of primes, and look at <Tex>{"n + 1"}</Tex>. If it is prime, it is a product of
-          one prime. If not, <Tex>{"n + 1 = ab"}</Tex> with <Tex>{"2 \\le a, b \\le n"}</Tex>; by the hypothesis{" "}
-          <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex> are products of primes, so <Tex>{"ab"}</Tex> is too. Ordinary induction
-          would not do: knowing about <Tex>{"n"}</Tex> alone says nothing about the factors <Tex>{"a"}</Tex> and{" "}
-          <Tex>{"b"}</Tex>.
+          <Tex>{"n"}</Tex> is a product of primes, and look at <Tex>{"n + 1"}</Tex>. Two cases cover it: it is prime or
+          it is not. If it is prime, it is a product of one prime. If not, <Tex>{"n + 1 = ab"}</Tex> with{" "}
+          <Tex>{"2 \\le a, b \\le n"}</Tex>; by the hypothesis <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex> are products of
+          primes, so <Tex>{"ab"}</Tex> is too. Ordinary induction would not do: knowing about <Tex>{"n"}</Tex> alone
+          says nothing about the factors <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex>.
         </p>
       </Proof>
+      <p>
+        The same proof reads as a proof by contradiction. If some integer of 2 or more were not a product of primes,
+        there would be a smallest such <Tex>{"m"}</Tex>. It is not prime, so <Tex>{"m = ab"}</Tex> with <Tex>{"a"}</Tex>{" "}
+        and <Tex>{"b"}</Tex> between 2 and <Tex>{"m - 1"}</Tex>, and as they are smaller than <Tex>{"m"}</Tex>, both are
+        products of primes, and so is <Tex>{"m"}</Tex>. That contradicts the choice of <Tex>{"m"}</Tex>, so there is no
+        such integer.
+      </p>
       <Definition term="Recursive definition">
         <p>
           A sequence can be defined by its first values and a rule that gives each later value from earlier ones. The

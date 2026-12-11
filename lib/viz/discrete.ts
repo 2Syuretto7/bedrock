@@ -268,3 +268,31 @@ export function graphReport(edges: readonly Edge[], n = GRAPH_SIZE): GraphReport
   const cycle = edges.length > n - components.length;
   return { degrees, edges: edges.length, components, cycle, tree: components.length === 1 && !cycle };
 }
+
+/** The primes the visual on Euclid's proof offers, the first six. */
+export const EUCLID_PRIMES = [2, 3, 5, 7, 11, 13] as const;
+
+/** The prime factors of n ≥ 2, smallest first and repeated as often as they divide it: 30031 is [59, 509]. */
+export function primeFactors(n: number): number[] {
+  const out: number[] = [];
+  let rest = n;
+  for (let d = 2; d * d <= rest; d++) {
+    while (rest % d === 0) {
+      out.push(d);
+      rest /= d;
+    }
+  }
+  if (rest > 1) out.push(rest);
+  return out;
+}
+
+/**
+ * Euclid's number for a list of primes, their product plus 1, with its prime
+ * factors and what each listed prime leaves over when it divides it, which
+ * is always 1.
+ */
+export function euclidNumber(primes: readonly number[]) {
+  const product = primes.reduce((a, p) => a * p, 1);
+  const n = product + 1;
+  return { product, n, factors: primeFactors(n), remainders: primes.map((p) => n % p) };
+}
