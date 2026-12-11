@@ -93,9 +93,9 @@ int main(void) {
       <Gap>
         <p>
           C&rsquo;s <Code>/</Code> on integers is not Python&rsquo;s <Code>{"//"}</Code>. Python rounds down, so{" "}
-          <Code>{"-7 // 2"}</Code> is <Tex>{"-4"}</Tex>; C rounds towards zero, giving <Tex>{"-3"}</Tex>. They agree only
-          when both numbers have the same sign. And comparing a negative int with an unsigned one turns the int unsigned
-          first: <Tex>{"-1"}</Tex> becomes 4294967295, so <Code>-1 &lt; 1u</Code> is false.
+          <Code>{"-7 // 2"}</Code> is <Tex>{"-4"}</Tex>; C rounds towards zero, giving <Tex>{"-3"}</Tex>. They agree
+          only when both numbers have the same sign. And comparing a negative int with an unsigned one turns the int
+          unsigned first: <Tex>{"-1"}</Tex> becomes 4294967295, so <Code>-1 &lt; 1u</Code> is false.
         </p>
       </Gap>
       <Slot id="c-types" />
