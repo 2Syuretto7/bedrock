@@ -154,18 +154,18 @@ export default function Body() {
       <Proof>
         <p>
           By induction on <Tex>{"h"}</Tex>. A tree of height 0 is a single node, a leaf: <Tex>{"1 = 2^0"}</Tex> leaf and{" "}
-          <Tex>{"1 = 2^1 - 1"}</Tex> node. For <Tex>{"h \ge 1"}</Tex>, the root has a left and a right subtree, each
+          <Tex>{"1 = 2^1 - 1"}</Tex> node. For <Tex>{"h \\ge 1"}</Tex>, the root has a left and a right subtree, each
           empty or of height at most <Tex>{"h - 1"}</Tex>, so by the hypothesis each has at most <Tex>{"2^{h-1}"}</Tex>{" "}
           leaves and <Tex>{"2^h - 1"}</Tex> nodes. The root is not a leaf, so the tree has at most{" "}
-          <Tex>{"2 \cdot 2^{h-1} = 2^h"}</Tex> leaves and <Tex>{"1 + 2(2^h - 1) = 2^{h+1} - 1"}</Tex> nodes. Then{" "}
-          <Tex>{"n \le 2^{h+1} - 1"}</Tex> gives <Tex>{"h \ge \log_2(n + 1) - 1"}</Tex>.
+          <Tex>{"2 \\cdot 2^{h-1} = 2^h"}</Tex> leaves and <Tex>{"1 + 2(2^h - 1) = 2^{h+1} - 1"}</Tex> nodes. Then{" "}
+          <Tex>{"n \\le 2^{h+1} - 1"}</Tex> gives <Tex>{"h \\ge \\log_2(n + 1) - 1"}</Tex>.
         </p>
       </Proof>
       <p>
         Level by level, the same count reads: depth <Tex>{"d"}</Tex> holds at most <Tex>{"2^d"}</Tex> nodes, and{" "}
-        <Tex>{"1 + 2 + \dots + 2^h = 2^{h+1} - 1"}</Tex>. A tree whose nodes have at most <Tex>{"k"}</Tex> children
+        <Tex>{"1 + 2 + \\dots + 2^h = 2^{h+1} - 1"}</Tex>. A tree whose nodes have at most <Tex>{"k"}</Tex> children
         holds at most <Tex>{"k^d"}</Tex> nodes at depth <Tex>{"d"}</Tex>, and so at most{" "}
-        <Tex>{"1 + k + \dots + k^h"}</Tex> in all. And a full binary tree always has one more leaf than nodes with
+        <Tex>{"1 + k + \\dots + k^h"}</Tex> in all. And a full binary tree always has one more leaf than nodes with
         children, which the proofs at the end ask you to show.
       </p>
       <Principle name="A tree in a list">

@@ -193,9 +193,9 @@ print(red, green, blue)`}</CodeBlock>
         <p>
           Modulo <Tex>{"2^n"}</Tex>, the numbers coprime to <Tex>{"2^n"}</Tex> are exactly the odd ones, so every odd
           number has an inverse and every even one has none. In a byte,{" "}
-          <Tex>{"3 \times 171 = 513 = 2 \times 256 + 1"}</Tex>, so 171 is the inverse of 3: multiplying by 171 undoes
+          <Tex>{"3 \\times 171 = 513 = 2 \\times 256 + 1"}</Tex>, so 171 is the inverse of 3: multiplying by 171 undoes
           multiplying by 3, and divides an exact multiple of 3 by 3. Indeed{" "}
-          <Tex>{"21 \times 171 = 3591 = 14 \times 256 + 7"}</Tex>, which wraps round to 7. Compilers divide by a
+          <Tex>{"21 \\times 171 = 3591 = 14 \\times 256 + 7"}</Tex>, which wraps round to 7. Compilers divide by a
           constant this way, as multiplying is much faster than dividing.
         </p>
       </Example>

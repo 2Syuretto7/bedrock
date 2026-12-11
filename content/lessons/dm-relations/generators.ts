@@ -3,8 +3,6 @@ import { mistakes } from "@/content/algebra";
 import { counted, number, quick, short } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
 
-const PRODUCT = "__import__('itertools').product";
-
 /** Relations on {1, ..., n} given by a rule, as TeX, Python and a test. */
 const RULES = [
   { tex: "a < b", python: "a < b", holds: (a: number, b: number) => a < b },
