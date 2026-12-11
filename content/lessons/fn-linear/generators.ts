@@ -1,7 +1,7 @@
 import "server-only";
 import { mistakes, nonZero, plain, put, texSpaced, type Term } from "@/content/algebra";
 import { counted, expression, linear, number, quick, short } from "@/content/make";
-import { commas } from "@/content/shared";
+import { commas, plainFraction, texFraction } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 import type { Rng } from "@/engine/review/random";
 
@@ -302,6 +302,107 @@ const templates: Generator[] = [
             `Find the line's equation, then put in ${want}.`,
           ],
           check: `${cost(a)} + ((${cost(b)} - ${cost(a)})/(${b} - ${a}))*(${want} - ${a})`,
+        },
+      );
+    },
+  }),
+
+  // Parallel and perpendicular lines.
+  quick({
+    id: "fn.perpendicular.gradient",
+    concept: "fn.perpendicular",
+    slot: "pp-gradient",
+    seconds: 40,
+    make(rng) {
+      for (;;) {
+        const p = nonZero(rng, -6, 6);
+        const q = rng.int(1, 5);
+        if (Math.abs(p) === q && q !== 1) continue;
+        const given = texFraction(p, q);
+        const answer = texFraction(-q, p);
+        const asLine = rng.int(0, 1) === 0;
+        const coefficient = given === "1" ? "" : given === "-1" ? "-" : given;
+        const item = expression(
+          asLine
+            ? `What is the gradient of a line perpendicular to $y = ${coefficient}x ${rng.pick(["+ 1", "- 3", "+ 5", "- 2"])}$?`
+            : `A line has gradient $${given}$. What is the gradient of a line perpendicular to it?`,
+          answer,
+          {
+            explanation: `Turn the gradient upside down and change its sign: ${plainFraction(p, q)} becomes ${plainFraction(-q, p)}. Check: the two multiply to −1.`,
+            hints: ["Perpendicular gradients multiply to −1.", "Turn it upside down, then change its sign."],
+            check: `-1 / __import__('fractions').Fraction(${p}, ${q})`,
+            form: "fraction",
+          },
+        );
+        return {
+          ...item,
+          wrong: mistakes(answer, [texFraction(q, p), texFraction(-p, q), given]),
+        };
+      }
+    },
+  }),
+  quick({
+    id: "fn.perpendicular.through",
+    concept: "fn.perpendicular",
+    slot: "pp-through",
+    seconds: 50,
+    make(rng) {
+      const m = rng.pick([-4, -3, -2, 2, 3, 4]);
+      const c = rng.int(-5, 6);
+      const k = nonZero(rng, -3, 3);
+      const x0 = m * k;
+      const y0 = rng.int(-6, 6);
+      const perpendicular = rng.int(0, 2) > 0;
+      // Through (x0, y0): parallel gives y0 − m·x0, perpendicular y0 + x0 ÷ m = y0 + k.
+      const answer = perpendicular ? y0 + k : y0 - m * x0;
+      const item = number(
+        `The line through $${point(x0, y0)}$ ${perpendicular ? "perpendicular" : "parallel"} to $y = ${texSpaced(line(m, c))}$ crosses the y-axis at $(0, c)$. What is $c$?`,
+        answer,
+        {
+          explanation: plain(
+            perpendicular
+              ? `The perpendicular gradient is ${plainFraction(-1, m)}. Then ${y0} = (${plainFraction(-1, m)}) × ${put(x0)} + c = ${-k} + c, so c = ${answer}.`
+              : `A parallel line has the same gradient, ${m}. Then ${y0} = ${m} × ${put(x0)} + c = ${m * x0} + c, so c = ${answer}.`,
+          ),
+          hints: [
+            perpendicular ? "Find the perpendicular gradient first." : "What gradient does a parallel line have?",
+            "Put the point into y = mx + c to find c.",
+          ],
+          check: perpendicular ? `${y0} - (-1/(${m}))*(${x0})` : `${y0} - (${m})*(${x0})`,
+        },
+      );
+      return {
+        ...item,
+        wrong: mistakes(String(answer), [
+          String(perpendicular ? y0 - m * x0 : y0 + k),
+          String(perpendicular ? y0 - k : y0 + m * x0),
+          String(c),
+        ]),
+      };
+    },
+  }),
+  short({
+    id: "fn.perpendicular.corner",
+    concept: "fn.perpendicular",
+    slot: "pp-shape",
+    seconds: 90,
+    make(rng) {
+      const run = rng.int(1, 3);
+      const rise = nonZero(rng, -3, 3);
+      const t = nonZero(rng, -2, 2);
+      const a = { x: rng.int(-4, 2), y: rng.int(-4, 3) };
+      const b = { x: a.x + run, y: a.y + rise };
+      // A quarter turn of the step (run, rise) is (−rise, run), so C = B + t·(−rise, run).
+      const c = { x: b.x - t * rise, y: b.y + t * run };
+      return number(
+        `The points $A${point(a.x, a.y)}$, $B${point(b.x, b.y)}$ and $C(${c.x}, k)$ make a right angle at $B$. What is $k$?`,
+        c.y,
+        {
+          explanation: plain(
+            `AB has gradient ${rise} ÷ ${run}, so BC must have gradient ${plainFraction(-run, rise)}. From B to C the run is ${c.x - b.x}, so the rise is ${c.x - b.x} × (${plainFraction(-run, rise)}) = ${c.y - b.y}, and k = ${b.y} + ${put(c.y - b.y)} = ${c.y}.`,
+          ),
+          hints: ["What is the gradient of AB?", "BC's gradient times AB's must be −1."],
+          check: `${b.y} + (-(${run})/(${rise}))*((${c.x}) - (${b.x}))`,
         },
       );
     },

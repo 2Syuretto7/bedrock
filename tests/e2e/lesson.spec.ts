@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { LESSONS } from "@/content/lessons";
+import { RETIRED_LESSONS } from "@/content/retired";
 import { testDatabase } from "./support/owner";
 import {
   answer,
@@ -94,6 +95,16 @@ test("a practice set's address opens its lesson's page, as Axiom's does, and an 
     await page.goto(`/practice/${unknown}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing here.");
     await expect(page.getByTestId("top-bar")).toHaveCount(1);
+  }
+});
+
+test("a retired lesson's address opens the lesson that teaches its ideas now", async ({ page }) => {
+  const retired = Object.entries(RETIRED_LESSONS).filter(([id]) => !Object.hasOwn(LESSONS, id));
+  expect(retired.length).toBeGreaterThan(0);
+  for (const [id, { into }] of retired) {
+    await page.goto(`/lessons/${id}`);
+    await expect(page).toHaveURL(new RegExp(`/lessons/${into}$`));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(LESSONS[into].title);
   }
 });
 

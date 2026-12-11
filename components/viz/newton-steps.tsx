@@ -15,7 +15,7 @@ const tiny = (x: number) => (x === 0 ? "0" : x.toExponential(1).replace("-", "�
  * and the next guess where it meets the x-axis. A table of the guesses
  * and their errors shows the correct digits doubling near a root, and one
  * function shows the method cycling for ever from a bad start. Built for
- * the lesson on the chain rule and linear approximation.
+ * the lesson on linear approximation and Newton's method.
  */
 export function NewtonSteps() {
   const [name, setName] = useState<NewtonName>("x² − 2");
@@ -93,7 +93,7 @@ export function NewtonSteps() {
           </Reading>
         </Readout>
       </div>
-      <Steps step={step} count={STEPS} onStep={setStep} next="Next step" where={`Tangent at x${"₀₁₂₃₄₅₆"[step]}`} />
+      <Steps step={step} count={STEPS} onStep={setStep} next="Next step" />
       <div className="overflow-x-auto">
         <table className="w-full border-collapse font-mono text-small">
           <caption className="sr-only">Each guess and how far it is from the root</caption>

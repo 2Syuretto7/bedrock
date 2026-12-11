@@ -46,7 +46,7 @@ import {
   submitCodeRun,
   type AppDb,
 } from "@/lib/learn/store";
-import { pressLearn, startLessonSet } from "@/lib/learn/press";
+import { gainedIdeas, pressLearn, startLessonSet } from "@/lib/learn/press";
 import { choicesOf, inLessonOrder, publicQuestion, solutionOf, type SolutionView } from "@/lib/learn/view";
 import type { ChoiceView, Timing } from "@/lib/learn/view-types";
 import { renderMarkdown } from "@/lib/markdown";
@@ -85,7 +85,9 @@ export async function practiseLesson(lessonId: unknown): Promise<StartOutcome> {
   const id = typeof lessonId === "string" && Object.hasOwn(LESSONS, lessonId) ? lessonId : null;
   if (!id || !isOpenLesson(id)) return { ok: false, message: "This lesson has no practice yet." };
   const open = await openSet(store(), id);
-  const setId = open ? String(open.id) : await startLessonSet(store(), id);
+  // More practice left open gives way to the ideas the lesson has gained since it was finished.
+  const resume = open && (open.context === "lesson" || (await gainedIdeas(store(), id)).length === 0);
+  const setId = resume ? String(open.id) : await startLessonSet(store(), id);
   if (!setId) return { ok: false, message: "Nothing to practise here yet." };
   // The first question a reader meets, a spaced review if there is one, for the page to go to.
   const set = await readSet(store(), setId);

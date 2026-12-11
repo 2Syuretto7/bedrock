@@ -35,7 +35,7 @@ need, and Settings already holds their monthly cap.
 
 Run the unit tests with a `python3` of the version Pyodide ships (3.14), with the pytest it ships (9.0.2), as CI
 does: every question, generator and visual is checked against real Python, and error messages change between
-versions.
+versions. Git is checked the same way, and needs 2.48 or later, as CI has.
 The end-to-end tests claim Bedrock afresh in a local database and talk to a stand-in for the
 Anthropic API (`tests/support/mock-anthropic.mjs`); set `PW_CHANNEL=chrome` to use an installed
 Chrome.
@@ -97,15 +97,16 @@ Chrome.
   command line and Git) and the maths strand (arithmetic and number sense, fractions, ratios and percentages, algebra,
   functions and graphs, exponents and logarithms, geometry and trigonometry, sequences and series, counting and
   chance, logic and first proofs); in Mathematics, discrete maths and proof (sets, functions and relations,
-  induction, Bézout and congruences, graphs and trees) and single-variable calculus (limits and continuity,
-  derivatives, the chain rule and linear approximation, maxima, minima and gradient descent, integrals and the
-  fundamental theorem) and linear algebra I (vectors and the dot product, matrices and their products, systems of
+  induction, Bézout and congruences, graphs and trees) and single-variable calculus (limits, the ε–δ
+  definition and continuity, the derivative and its rules, the chain rule, the mean value theorem, maxima and
+  minima, linear approximation and Newton's method, Taylor polynomials, gradient descent, the definite integral and
+  the fundamental theorem, techniques of integration and improper integrals, and infinite series) and linear algebra I (vectors and the dot product, matrices and their products, systems of
   equations and elimination, inverses and determinants, LU and the transpose); and in Software engineering, Python in
   depth (sets and hashing, functions as values, closures and decorators, classes and special methods, iterators and
   generators), data structures and algorithms (running time and big O, binary search, sorting, stacks, queues and
   heaps, breadth-first and depth-first search) and computer systems (bits and integers, bytes, text and byte order,
-  C with its types, arrays and pointers, the stack and the heap, processes and Linux). That is 122 lessons with
-  about 3,810 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
+  C with its types, arrays and pointers, the stack and the heap, processes and Linux). That is 132 lessons with
+  about 4,310 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
   first sample, is a draft.
 
 ## Answers and checking
@@ -118,7 +119,9 @@ Chrome.
   written), a word such as an error's name, or what a piece of code prints, line by line. A word
   is marked as Axiom marks one: case, quotes, closing punctuation, hyphens and a leading article
   make no difference, and seven words or more is a sentence. `tests/unit/marker-agreement.test.ts`
-  holds both apps to the same table of cases.
+  holds both apps to the same table of cases. A set of solutions is a word in interval notation, such as
+  $[-2,4)$, written and checked by `content/intervals.ts`, whose Python finds the same set by testing the
+  condition at every quarter between −50 and 50.
 - A fluency question is served as a choice of four (`engine/learn/choices.ts`): its own answer and
   three wrong ones, the mistakes it names in `wrong` first, then near misses worked out from the
   answer, never a negative number where nothing in the question is negative. Every wrong option is marked wrong by the typed question's own marker, and the same
@@ -227,7 +230,9 @@ Chrome.
 - Learn (`engine/learn/engine.ts`) finishes an open lesson first, brings a capstone once it is due,
   and otherwise opens the next lesson on the path, never one further on. It never sends the learner
   back to a finished lesson and has no daily limit; ideas a lesson builds on that are not yet
-  remembered come back in its review questions.
+  remembered come back in its review questions. A finished lesson that gains ideas when its module
+  is written again opens again for those alone (`newIdeasIn`), and Learn brings the learner there
+  first; its other ideas keep every stage they have passed.
 
 ## Capstones
 
@@ -241,6 +246,9 @@ Chrome.
 - Drafts save as they are written, grading runs in the background, and a stalled grading can be
   started again (`lib/capstone/`). A round allows three submissions; after a round falls short the
   capstone rests for three days.
+- A pass marks the ideas the capstone closed when it was graded, recorded with the verdict
+  (`content/capstones/earlier-closes.ts` for passes before that). A capstone that gains ideas when
+  its module is written again opens again for them, and only lessons that build on them wait.
 - `/portfolio` keeps every passed capstone, typeset and ready to print.
 
 ## On a device

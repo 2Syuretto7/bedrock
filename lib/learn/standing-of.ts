@@ -12,7 +12,7 @@ import { recallState } from "@/engine/learn/ladder";
 import { DEFAULT_TIME_ZONE } from "@/engine/learn/time";
 import { standingsOf } from "@/lib/capstone/state";
 import type { Standing } from "@/lib/map";
-import { learnerSettings, loadProgress, loadRecallAnswers, type AppDb } from "./store";
+import { learnerSettings, loadLearnt, loadProgress, loadRecallAnswers, type AppDb } from "./store";
 
 /** The track a module sits in, or the track itself when a capstone names one. */
 function trackOf(id: string): string | null {
@@ -24,8 +24,8 @@ function trackOf(id: string): string | null {
 }
 
 export async function loadStanding(db: AppDb, now = new Date()): Promise<Standing> {
-  const [progress, lessonRows, answers, settings, submissions] = await Promise.all([
-    loadProgress(db),
+  const progress = await loadProgress(db);
+  const [lessonRows, answers, settings, submissions, learnt] = await Promise.all([
     db
       .select({
         lessonId: lessonProgress.lessonId,
@@ -36,6 +36,7 @@ export async function loadStanding(db: AppDb, now = new Date()): Promise<Standin
     loadRecallAnswers(db),
     learnerSettings(db),
     db.select().from(capstoneSubmissions),
+    loadLearnt(db, progress),
   ]);
   const lessons = new Map(lessonRows.map((r) => [r.lessonId, r.status]));
   const completedAt = new Map(
@@ -43,20 +44,22 @@ export async function loadStanding(db: AppDb, now = new Date()): Promise<Standin
       r.status === "completed" && r.completedAt ? [[r.lessonId, r.completedAt] as const] : [],
     ),
   );
-  const capstones = standingsOf(submissions, now);
+  const capstones = standingsOf(submissions, now, CAPSTONES);
   const timeZone = settings.timeZone ?? DEFAULT_TIME_ZONE;
   const recalls = new Map(
     [...progress].map(([id, p]) => [id, recallState(p.masteredAt, answers.get(id) ?? [], timeZone)] as const),
   );
   const closing: Standing["closing"] = { ideas: new Map(), tracks: new Map() };
   for (const capstone of CAPSTONES) {
-    const passedAt = capstones.get(capstone.id)?.passedAt ?? null;
-    // A mini-capstone's pass marks every idea it closes, as in Axiom.
-    if (capstone.kind === "mini") for (const id of capstone.closes) closing.ideas.set(id, passedAt);
+    const standing = capstones.get(capstone.id);
+    // A mini-capstone's pass marks every idea it closed when it was graded, as in Axiom; an idea
+    // it has closed only since waits for a pass of its own.
+    if (capstone.kind === "mini")
+      for (const id of capstone.closes) closing.ideas.set(id, standing?.credited?.get(id) ?? null);
     else {
       const track = trackOf(capstone.module);
-      if (track) closing.tracks.set(track, passedAt);
+      if (track) closing.tracks.set(track, standing?.passedAt ?? null);
     }
   }
-  return { progress, lessons, completedAt, recalls, closing, now };
+  return { progress, lessons, completedAt, recalls, closing, learnt, now };
 }

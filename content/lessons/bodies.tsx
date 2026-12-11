@@ -7,11 +7,13 @@ import AlgBrackets from "./alg-brackets/body";
 import AlgEquations from "./alg-equations/body";
 import AlgExpressions from "./alg-expressions/body";
 import AlgFormulas from "./alg-formulas/body";
+import AlgInequalities from "./alg-inequalities/body";
 import AlgSimultaneous from "./alg-simultaneous/body";
 import FnComposition from "./fn-composition/body";
 import FnFunctions from "./fn-functions/body";
 import FnLinear from "./fn-linear/body";
 import FnQuadratics from "./fn-quadratics/body";
+import FnPolynomials from "./fn-polynomials/body";
 import FnTransformations from "./fn-transformations/body";
 import MeanOfAList from "./mean-of-a-list/body";
 import NumDecimals from "./num-decimals/body";
@@ -25,7 +27,6 @@ import NumPercentages from "./num-percentages/body";
 import NumPlaceValue from "./num-place-value/body";
 import NumPrimes from "./num-primes/body";
 import NumRatios from "./num-ratios/body";
-import PyArguments from "./py-arguments/body";
 import PyArithmetic from "./py-arithmetic/body";
 import PyBooleans from "./py-booleans/body";
 import PyDef from "./py-def/body";
@@ -75,7 +76,6 @@ import PyBoundaries from "./py-boundaries/body";
 import SeqArithmetic from "./seq-arithmetic/body";
 import PyInspect from "./py-inspect/body";
 import SeqSigma from "./seq-sigma/body";
-import PyNarrowing from "./py-narrowing/body";
 import SeqGeometric from "./seq-geometric/body";
 import PySilentBugs from "./py-silent-bugs/body";
 import SeqLimits from "./seq-limits/body";
@@ -94,6 +94,7 @@ import PyPipes from "./py-pipes/body";
 import PyCli from "./py-cli/body";
 import PyGit from "./py-git/body";
 import PyBranches from "./py-branches/body";
+import PyRemotes from "./py-remotes/body";
 import LogStatements from "./log-statements/body";
 import LogConditionals from "./log-conditionals/body";
 import LogValidity from "./log-validity/body";
@@ -111,14 +112,23 @@ import PyGenerators from "./py-generators/body";
 import DmGraphs from "./dm-graphs/body";
 import DsComplexity from "./ds-complexity/body";
 import CalcLimits from "./calc-limits/body";
+import CalcContinuity from "./calc-continuity/body";
 import DsBinarySearch from "./ds-binary-search/body";
 import CalcDerivatives from "./calc-derivatives/body";
+import CalcRules from "./calc-rules/body";
 import DsSorting from "./ds-sorting/body";
 import CalcChainRule from "./calc-chain-rule/body";
+import CalcMvt from "./calc-mvt/body";
 import DsHeaps from "./ds-heaps/body";
 import CalcExtrema from "./calc-extrema/body";
+import CalcApproximation from "./calc-approximation/body";
+import CalcTaylor from "./calc-taylor/body";
+import CalcGradientDescent from "./calc-gradient-descent/body";
 import DsGraphSearch from "./ds-graph-search/body";
 import CalcIntegrals from "./calc-integrals/body";
+import CalcFtc from "./calc-ftc/body";
+import CalcTechniques from "./calc-techniques/body";
+import CalcSeries from "./calc-series/body";
 import SysBits from "./sys-bits/body";
 import SysBytes from "./sys-bytes/body";
 import SysC from "./sys-c/body";
@@ -135,11 +145,13 @@ export const BODIES: Record<string, ComponentType> = {
   "alg-equations": AlgEquations,
   "alg-expressions": AlgExpressions,
   "alg-formulas": AlgFormulas,
+  "alg-inequalities": AlgInequalities,
   "alg-simultaneous": AlgSimultaneous,
   "fn-composition": FnComposition,
   "fn-functions": FnFunctions,
   "fn-linear": FnLinear,
   "fn-quadratics": FnQuadratics,
+  "fn-polynomials": FnPolynomials,
   "fn-transformations": FnTransformations,
   "mean-of-a-list": MeanOfAList,
   "num-decimals": NumDecimals,
@@ -153,7 +165,6 @@ export const BODIES: Record<string, ComponentType> = {
   "num-place-value": NumPlaceValue,
   "num-primes": NumPrimes,
   "num-ratios": NumRatios,
-  "py-arguments": PyArguments,
   "py-arithmetic": PyArithmetic,
   "py-booleans": PyBooleans,
   "py-def": PyDef,
@@ -203,7 +214,6 @@ export const BODIES: Record<string, ComponentType> = {
   "seq-arithmetic": SeqArithmetic,
   "py-inspect": PyInspect,
   "seq-sigma": SeqSigma,
-  "py-narrowing": PyNarrowing,
   "seq-geometric": SeqGeometric,
   "py-silent-bugs": PySilentBugs,
   "seq-limits": SeqLimits,
@@ -222,6 +232,7 @@ export const BODIES: Record<string, ComponentType> = {
   "py-cli": PyCli,
   "py-git": PyGit,
   "py-branches": PyBranches,
+  "py-remotes": PyRemotes,
   "log-statements": LogStatements,
   "log-conditionals": LogConditionals,
   "log-validity": LogValidity,
@@ -239,14 +250,23 @@ export const BODIES: Record<string, ComponentType> = {
   "dm-graphs": DmGraphs,
   "ds-complexity": DsComplexity,
   "calc-limits": CalcLimits,
+  "calc-continuity": CalcContinuity,
   "ds-binary-search": DsBinarySearch,
   "calc-derivatives": CalcDerivatives,
+  "calc-rules": CalcRules,
   "ds-sorting": DsSorting,
   "calc-chain-rule": CalcChainRule,
+  "calc-mvt": CalcMvt,
   "ds-heaps": DsHeaps,
   "calc-extrema": CalcExtrema,
+  "calc-approximation": CalcApproximation,
+  "calc-taylor": CalcTaylor,
+  "calc-gradient-descent": CalcGradientDescent,
   "ds-graph-search": DsGraphSearch,
   "calc-integrals": CalcIntegrals,
+  "calc-ftc": CalcFtc,
+  "calc-techniques": CalcTechniques,
+  "calc-series": CalcSeries,
   "sys-bits": SysBits,
   "sys-bytes": SysBytes,
   "sys-c": SysC,

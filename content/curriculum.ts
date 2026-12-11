@@ -63,7 +63,7 @@ PYTHON[2].lessons = ["py-if", "py-while", "py-for", "py-loop-control", "py-neste
 PYTHON[2].summary =
   "Choosing with if, elif and else, repeating with while and for, range, stopping early with break and continue, searching, and loops inside loops with a count of how many times they run.";
 PYTHON[3].status = "published";
-PYTHON[3].lessons = ["py-def", "py-return", "py-scope", "py-arguments", "py-recursion"];
+PYTHON[3].lessons = ["py-def", "py-return", "py-scope", "py-recursion"];
 PYTHON[3].summary =
   "Your own functions with def, parameters and arguments, return values, local and global names, functions that call functions, default and keyword arguments, and recursion.";
 PYTHON[4].status = "published";
@@ -75,7 +75,7 @@ PYTHON[5].lessons = ["py-files", "py-try", "py-raise", "py-parsing", "py-json"];
 PYTHON[5].summary =
   "Writing and reading text files, catching errors with try and except, else and finally, raising errors of your own and how they travel up the calls, reading records a line at a time while setting bad lines aside, and saving data as JSON and JSON lines.";
 PYTHON[6].status = "published";
-PYTHON[6].lessons = ["py-state", "py-boundaries", "py-inspect", "py-narrowing", "py-silent-bugs"];
+PYTHON[6].lessons = ["py-state", "py-boundaries", "py-inspect", "py-silent-bugs"];
 PYTHON[6].summary =
   "Stopping a program at a line and saying what it holds, loop invariants, off-by-one errors and edge cases, looking inside a running program with print and assert, narrowing a bug down by halving, and the bugs that raise no error.";
 PYTHON[7].status = "published";
@@ -83,9 +83,9 @@ PYTHON[7].lessons = ["py-pytest", "py-raises", "py-parametrize", "py-fixtures", 
 PYTHON[7].summary =
   "Tests as functions that pytest finds and runs, reading its report, testing errors with pytest.raises and floats with pytest.approx, one test for many cases with parametrize, fixtures with tmp_path and capsys, and writing tests first, then checking they catch bugs.";
 PYTHON[8].status = "published";
-PYTHON[8].lessons = ["py-shell", "py-pipes", "py-cli", "py-git", "py-branches"];
+PYTHON[8].lessons = ["py-shell", "py-pipes", "py-cli", "py-git", "py-branches", "py-remotes"];
 PYTHON[8].summary =
-  "Working at a terminal with paths, files and folders, standard output, standard error and the exit status, pipelines of filters, programs that read their command line with sys.argv and argparse, Git's commits and the hashes it names everything by, and branches and merging.";
+  "Working at a terminal with paths, files and folders, standard output, standard error and the exit status, pipelines of filters, programs that read their command line with sys.argv and argparse, Git's commits and the hashes it names everything by, branches and merging, and remotes: clone, fetch, pull and push, and pull requests.";
 
 const MATHS: Module[] = modules(
   "maths",
@@ -121,13 +121,27 @@ MATHS[1].lessons = ["num-fractions", "num-fraction-arithmetic", "num-decimals", 
 MATHS[1].summary =
   "Fractions as equal shares and their arithmetic, decimals that stop or recur, ratios and proportion, and percentages through to compound growth.";
 MATHS[2].status = "published";
-MATHS[2].lessons = ["alg-expressions", "alg-brackets", "alg-equations", "alg-formulas", "alg-simultaneous"];
+MATHS[2].lessons = [
+  "alg-expressions",
+  "alg-brackets",
+  "alg-equations",
+  "alg-formulas",
+  "alg-inequalities",
+  "alg-simultaneous",
+];
 MATHS[2].summary =
-  "Letters for numbers and like terms, expanding and factorising brackets, solving and forming linear equations, rearranging formulas and solving inequalities, and simultaneous equations.";
+  "Letters for numbers and like terms, expanding and factorising brackets, solving and forming linear equations, rearranging formulas and algebraic fractions, inequalities with interval notation and absolute values, and simultaneous equations.";
 MATHS[3].status = "published";
-MATHS[3].lessons = ["fn-functions", "fn-linear", "fn-quadratics", "fn-composition", "fn-transformations"];
+MATHS[3].lessons = [
+  "fn-functions",
+  "fn-linear",
+  "fn-quadratics",
+  "fn-polynomials",
+  "fn-composition",
+  "fn-transformations",
+];
 MATHS[3].summary =
-  "Functions as rules with one output for each input, their graphs, straight lines and their gradients, quadratics with their roots and vertex, composite and inverse functions, and moving graphs by translations, reflections and stretches.";
+  "Functions as rules with one output for each input, their graphs, straight lines with their gradients, parallel and perpendicular, quadratic equations by factorising, completing the square and the formula, with the discriminant, the vertex of a parabola, polynomials and the factor theorem, composite and inverse functions, and moving graphs by translations, reflections and stretches.";
 
 MATHS[4].status = "published";
 MATHS[4].lessons = ["ex-powers", "ex-roots", "ex-growth", "ex-logarithms", "ex-log-equations"];
@@ -183,9 +197,24 @@ MATHEMATICS[0].lessons = ["dm-sets", "dm-functions", "dm-induction", "dm-congrue
 MATHEMATICS[0].summary =
   "Sets and their operations, functions between sets and relations on one, proof by induction and strong induction, Bézout's identity and congruences, and graphs and trees.";
 MATHEMATICS[1].status = "published";
-MATHEMATICS[1].lessons = ["calc-limits", "calc-derivatives", "calc-chain-rule", "calc-extrema", "calc-integrals"];
+MATHEMATICS[1].lessons = [
+  "calc-limits",
+  "calc-continuity",
+  "calc-derivatives",
+  "calc-rules",
+  "calc-chain-rule",
+  "calc-mvt",
+  "calc-extrema",
+  "calc-approximation",
+  "calc-taylor",
+  "calc-gradient-descent",
+  "calc-integrals",
+  "calc-ftc",
+  "calc-techniques",
+  "calc-series",
+];
 MATHEMATICS[1].summary =
-  "Limits of functions and the ε–δ definition, continuity and the intermediate value theorem, the derivative from first principles and its rules, the chain rule with linear approximation and Newton's method, maxima, minima and gradient descent, and integrals with the fundamental theorem of calculus.";
+  "Limits, the squeeze theorem and the ε–δ definition; continuity with the intermediate and extreme value theorems; the derivative, its rules and the chain rule with implicit differentiation; the mean value theorem and L'Hôpital's rule; extrema, convexity and optimisation; linear approximation and Newton's method; Taylor polynomials and their remainder; gradient descent and when it converges; the definite integral and numerical integration; the fundamental theorem and antiderivatives; substitution, integration by parts and improper integrals; and infinite series with power series.";
 MATHEMATICS[2].status = "published";
 MATHEMATICS[2].lessons = ["la-vectors", "la-matrices", "la-elimination", "la-inverses", "la-lu"];
 MATHEMATICS[2].summary =

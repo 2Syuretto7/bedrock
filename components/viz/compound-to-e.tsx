@@ -65,10 +65,18 @@ export function CompoundToE() {
         })}
       </ol>
       <Readout className="flex flex-col gap-1">
-        <Reading label="n">{n.toLocaleString("en-US")}</Reading>
-        <Reading label="(1 + 1/n)ⁿ">{fixed(value)}</Reading>
-        <Reading label="e">{fixed(Math.E)}</Reading>
-        <Reading label="Short of e by">{fixed(Math.E - value)}</Reading>
+        <Reading code label="n">
+          {n.toLocaleString("en-US")}
+        </Reading>
+        <Reading code label="(1 + 1/n)ⁿ">
+          {fixed(value)}
+        </Reading>
+        <Reading code label="e">
+          {fixed(Math.E)}
+        </Reading>
+        <Reading code label="Short of e by">
+          {fixed(Math.E - value)}
+        </Reading>
       </Readout>
       <p aria-live="polite" className="text-small text-ink-secondary">
         {`At 100 per cent a year, added ${n === 1 ? "once" : `${n.toLocaleString("en-US")} times`}, each time at 1/${n.toLocaleString("en-US")} of the rate, 1 grows to (1 + 1/${n.toLocaleString("en-US")})^${n.toLocaleString("en-US")} = ${fixed(value)}. Each bar is longer than the one above it, but none reaches the upright line, which marks e = ${fixed(Math.E)}: adding interest more often helps less and less, and never takes 1 past e.`}

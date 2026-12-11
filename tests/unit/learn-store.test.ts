@@ -853,9 +853,13 @@ describe("mastery, by Axiom's rule", () => {
 
       // The mini-capstone passed on 5 December, before Recall: its pass marks every idea it closes.
       const passed = new Date("2026-12-05T09:00:00Z");
-      await store
-        .insert(capstoneSubmissions)
-        .values({ capstoneId: mini.id, draft: 1, status: "graded", feedback: { passed: true }, gradedAt: passed });
+      await store.insert(capstoneSubmissions).values({
+        capstoneId: mini.id,
+        draft: 1,
+        status: "graded",
+        feedback: { passed: true, closes: mini.closes },
+        gradedAt: passed,
+      });
       standing = await loadStanding(store, read);
       for (const id of mini.closes) expect(standing.closing.ideas.get(id)).toEqual(passed);
       for (const id of ideas) {

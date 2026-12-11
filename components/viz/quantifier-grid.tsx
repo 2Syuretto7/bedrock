@@ -31,6 +31,7 @@ export function QuantifierGrid() {
   return (
     <div className="flex flex-col gap-4">
       <Choice
+        code
         label="Statement about x and y"
         options={PREDICATES.map((_, i) => i)}
         value={which}

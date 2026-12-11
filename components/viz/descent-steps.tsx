@@ -17,7 +17,7 @@ const brief = (x: number) =>
  * learning rate decides whether it creeps, lands, jumps from side to side
  * or runs away; a curve with two minima shows the start deciding which it
  * finds, and a flat one shows the walk slowing down. Built for the lesson
- * on maxima, minima and gradient descent.
+ * on gradient descent.
  */
 export function DescentSteps() {
   const [name, setName] = useState<DescentName>("x²");

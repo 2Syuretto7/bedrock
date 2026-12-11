@@ -124,24 +124,19 @@ meet at 11
         <p>
           A history as a dictionary from each commit to its parents, with <Code>e</Code> a merge commit. Run it: the
           walk prints every commit <Code>e</Code> can reach, but <Code>b</Code> and <Code>a</Code> twice, once through
-          each parent. Change it to print each commit once, by keeping a set of those already seen.
+          each parent. Change it to print each commit once, by keeping a list of those already seen.
         </p>
       </TryIt>
 
       <Next>
-        <NextLesson id="log-statements">
-          The maths module on logic starts here: the exact meanings of not, and, or, if and if and only if, and truth
-          tables that settle a sentence in every case at once.
+        <NextLesson id="py-remotes">
+          A repository can be copied whole, and the copies can send each other commits: clone, fetch, pull and push. A
+          branch pushed to a shared copy and offered for review before it is merged into <Code>main</Code> is a pull
+          request, which is how labs routinely ship code.
         </NextLesson>
         <p>
-          <strong className="font-medium">Working with others.</strong> A repository can be copied whole, and copies can
-          send each other branches: <Code>git push</Code> and <Code>git pull</Code>. Reviewing a branch before it is
-          merged into <Code>main</Code> is how labs routinely ship code.
-        </p>
-        <p>
-          <strong className="font-medium">The mini-capstone.</strong> The command line and Git end in four programs: a
-          counting tool with a proper command line, a small shell over folders, a store that names content by its hash,
-          and a simpler form of the merge base and three-way merge that Git runs on every merge.
+          <strong className="font-medium">Merges everywhere.</strong> Every pull brings in someone else&rsquo;s work by
+          a merge, by exactly the rules here, so a conflict settled by hand is a routine part of working with others.
         </p>
       </Next>
     </>

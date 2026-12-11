@@ -574,4 +574,343 @@ def test_nothing_left_out():
       "else on the try is the place to write a line that passed.",
     ],
   }),
+  // The csv module.
+  written({
+    id: "cv-quoted",
+    concept: "py.csv",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 40,
+    slot: "cv-read",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `import csv
+
+line = 'Ravi,"Flat 2, Park Street",64'
+fields = next(csv.reader([line]))
+print(len(fields), len(line.split(",")))
+`,
+    },
+    key: { kind: "output", expected: "3 4" },
+    wrong: ["4 4", "3 3", "4 3"],
+    explanation:
+      "csv.reader keeps the quoted address, comma and all, as one field, so it finds 3. split cuts at every comma, the one inside the quotes too, so it finds 4.",
+    hints: ["Which comma is inside the quotes?", "Does split know anything about quotes?"],
+  }),
+  written({
+    id: "cv-text",
+    concept: "py.csv",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 35,
+    slot: "cv-read",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `import csv
+
+row = next(csv.reader(["Meera,36"]))
+print(row[1] * 2)
+`,
+    },
+    key: { kind: "output", expected: "3636" },
+    wrong: ["72", "36 36", "36"],
+    explanation:
+      "csv.reader gives every field as a string, so row[1] is '36', and a string times 2 is the string twice: 3636. Convert with int first to get 72.",
+    hints: ["What type is each field the reader gives?", "What does * 2 do to a string?"],
+  }),
+  written({
+    id: "cv-blank",
+    concept: "py.csv",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "cv-read",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `import csv
+
+lines = ["a,b", "", '"c,d"']
+print([len(row) for row in csv.reader(lines)])
+`,
+    },
+    key: { kind: "output", expected: "[2, 0, 1]" },
+    wrong: ["[2, 1, 2]", "[2, 0, 2]", "[2, 1, 1]"],
+    explanation:
+      "The first line has two fields. A blank line gives an empty list, with no fields at all, unlike split, which gives one empty field. The last line is one field in quotes, comma and all.",
+    hints: ["What does the reader give for a blank line?", "How many fields is a quoted value with a comma in it?"],
+  }),
+  written({
+    id: "cv-column",
+    concept: "py.csv",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "cv-dict",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `import csv
+
+lines = ["name,city,mark", "Asha,Pune,72", 'Ravi,"Delhi, NCR",64']
+for row in csv.DictReader(lines):
+    print(row["city"])
+`,
+    },
+    key: { kind: "output", expected: "Pune\nDelhi, NCR" },
+    wrong: ["city\nPune\nDelhi, NCR", 'Pune\n"Delhi', "Pune\nDelhi"],
+    explanation:
+      "DictReader takes the first line as the header, so it is never a record, and gives each other line as a dictionary. row['city'] is Pune, then the quoted Delhi, NCR, comma and all.",
+    hints: ["Is the header line one of the rows?", "What does the reader do with the quotes?"],
+  }),
+  written({
+    id: "cv-short",
+    concept: "py.csv",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 45,
+    slot: "cv-dict",
+    prompt: "This program stops with an error. What is the error's name?",
+    question: {
+      kind: "word",
+      code: `import csv
+
+lines = ["name,mark", "Ravi"]
+for row in csv.DictReader(lines):
+    print(int(row["mark"]) + 1)
+`,
+    },
+    key: { kind: "word", expected: "TypeError" },
+    wrong: ["ValueError", "KeyError", "IndexError"],
+    explanation:
+      "DictReader does not raise for a short line: the field Ravi's line lacks is None in its dictionary. int(None) is then a TypeError, since None is not text or a number at all.",
+    hints: ["What does DictReader put for a field the line lacks?", "What does int do with None?"],
+    run: "error",
+  }),
+  written({
+    id: "cv-written",
+    concept: "py.csv",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "cv-write",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `import csv
+
+with open("out.csv", "w", newline="") as f:
+    csv.writer(f).writerow(["tea", "milk, sugar", 20])
+with open("out.csv") as f:
+    print(f.read().strip())
+`,
+    },
+    key: { kind: "output", expected: 'tea,"milk, sugar",20' },
+    wrong: ["tea,milk, sugar,20", '"tea","milk, sugar","20"', "['tea', 'milk, sugar', 20]"],
+    explanation:
+      "writerow writes each field as str writes it, with commas between, and puts quotes round only the field that holds a comma, so a reader gets it back as one field.",
+    hints: ["Which field would be cut in two without quotes?", "Are the other fields quoted?"],
+  }),
+  written({
+    id: "cv-doubled",
+    concept: "py.csv",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 60,
+    slot: "cv-read",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `import csv
+
+row = next(csv.reader(['"She said ""no""",5']))
+print(row[0], len(row))
+`,
+    },
+    key: { kind: "output", expected: 'She said "no" 2' },
+    explanation:
+      'The first field is in quotes, and inside it each doubled quote is read as one quote, so it is She said "no". The comma after the closing quote ends it, and 5 is the second field: two fields.',
+    hints: ["Where does the quoted field end?", 'What does "" inside quotes stand for?'],
+  }),
+  written({
+    id: "cv-space",
+    concept: "py.csv",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 75,
+    slot: "cv-read",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `import csv
+
+print(next(csv.reader(['Asha, "Pune, MH"'])))
+`,
+    },
+    key: { kind: "output", expected: "['Asha', ' \"Pune', ' MH\"']" },
+    explanation:
+      "A quote starts a quoted field only as the field's very first character. Here the second field starts with a space, so its quote is plain text, and the comma inside cuts it in two, just as split would: ' \"Pune' and ' MH\"'.",
+    hints: ["What is the first character of the second field?", "When does a quote mark the start of a quoted field?"],
+  }),
+  written({
+    id: "cv-total",
+    concept: "py.csv",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 75,
+    slot: "cv-dict",
+    prompt: "What number does `total` hold after this runs?",
+    question: {
+      kind: "number",
+      code: `import csv
+
+lines = ["name,km", '"Rao, A",5', "Ravi,3", '"Rao, B",4', "Meera"]
+total = 0
+for row in csv.DictReader(lines):
+    if row["km"] is not None:
+        total = total + int(row["km"])
+`,
+    },
+    key: { kind: "number", value: 12 },
+    explanation:
+      "The header names the fields, and the quoted names keep their commas, so each of the first three rows has its km: 5, 3 and 4. Meera's line is short, so its km is None and it is passed over. 5 + 3 + 4 = 12.",
+    hints: ["How many fields does '\"Rao, A\",5' have?", "What is row['km'] for Meera?"],
+    run: { value: "total" },
+  }),
+  written({
+    id: "cv-round-trip",
+    concept: "py.csv",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 90,
+    slot: "cv-write",
+    prompt: "What does this program print?",
+    question: {
+      kind: "output",
+      code: `import csv
+
+with open("t.csv", "w", newline="") as f:
+    csv.writer(f).writerow(["a,b", 'say "hi"', None])
+with open("t.csv") as f:
+    print(f.read().strip())
+`,
+    },
+    key: { kind: "output", expected: '"a,b","say ""hi""",' },
+    explanation:
+      "The first field holds a comma and the second a quote, so both are put in quotes, and the quotes inside the second are doubled. None is written as nothing at all, so the line ends with a comma and an empty field.",
+    hints: ["Which fields need quotes, and why?", "What is written for None?"],
+  }),
+  written({
+    id: "cv-write-shops",
+    concept: "py.csv",
+    mode: "reasoning",
+    difficulty: 0.5,
+    slot: "pa-write",
+    prompt:
+      "Define `read_shops(name)` that reads the CSV file called `name`, whose header is `shop,address,rating`, with the csv module, and returns a list of `(shop, address, rating)` tuples, the rating as a float. Addresses may hold commas, in quotes.",
+    question: {
+      kind: "code",
+      fileName: "shops.py",
+      starterCode: `def read_shops(name):
+    shops = []
+    with open(name) as f:
+        for line in f.read().splitlines()[1:]:
+            shop, address, rating = line.split(",")
+            shops.append((shop, address, float(rating)))
+    return shops
+`,
+      tests: `def make(name, text):
+    with open(name, "w", newline="") as f:
+        f.write(text)
+
+
+def test_plain():
+    make("a.csv", "shop,address,rating\\r\\nChai Point,Baner,4.5\\r\\n")
+    expect_equal(read_shops("a.csv"), [("Chai Point", "Baner", 4.5)])
+
+
+def test_commas_in_quotes():
+    make("b.csv", 'shop,address,rating\\r\\nAsha Stores,"Shop 4, MG Road",4\\r\\n"Rao, Sons","1, Main St, Pune",3.5\\r\\n')
+    expect_equal(read_shops("b.csv"), [("Asha Stores", "Shop 4, MG Road", 4.0), ("Rao, Sons", "1, Main St, Pune", 3.5)])
+
+
+def test_header_only():
+    make("c.csv", "shop,address,rating\\r\\n")
+    expect_equal(read_shops("c.csv"), [])
+`,
+    },
+    solution: `import csv
+
+
+def read_shops(name):
+    shops = []
+    with open(name, newline="") as f:
+        for row in csv.DictReader(f):
+            shops.append((row["shop"], row["address"], float(row["rating"])))
+    return shops
+`,
+    hints: [
+      'Open the file with newline="" and read it with csv.DictReader.',
+      "Each row is a dictionary: find the fields by their names.",
+    ],
+  }),
+  written({
+    id: "cv-write-save",
+    concept: "py.csv",
+    mode: "reasoning",
+    difficulty: 0.5,
+    slot: "pa-write",
+    prompt:
+      "Define `save_marks(name, marks)` that writes the dictionary `marks`, from names to marks, to the CSV file called `name` with the csv module: the header `name,mark`, then one line for each name, in the dictionary's order. A name may hold a comma or a quote.",
+    question: {
+      kind: "code",
+      fileName: "save.py",
+      starterCode: `def save_marks(name, marks):
+    with open(name, "w") as f:
+        f.write("name,mark\\n")
+        for who in marks:
+            f.write(who + "," + str(marks[who]) + "\\n")
+`,
+      tests: `import csv
+
+
+def text(name):
+    with open(name, newline="") as f:
+        return f.read()
+
+
+def test_plain_names():
+    save_marks("a.csv", {"Asha": 72, "Ravi": 64})
+    expect_equal(text("a.csv"), "name,mark\\r\\nAsha,72\\r\\nRavi,64\\r\\n")
+
+
+def test_commas_and_quotes():
+    save_marks("b.csv", {"Rao, A": 81, 'Meera "M"': 90})
+    expect_equal(text("b.csv"), 'name,mark\\r\\n"Rao, A",81\\r\\n"Meera ""M""",90\\r\\n')
+
+
+def test_read_back():
+    marks = {"Iyer, K": 55, "Zoya": 77}
+    save_marks("c.csv", marks)
+    with open("c.csv", newline="") as f:
+        expect_equal({row["name"]: int(row["mark"]) for row in csv.DictReader(f)}, marks)
+`,
+    },
+    solution: `import csv
+
+
+def save_marks(name, marks):
+    with open(name, "w", newline="") as f:
+        out = csv.writer(f)
+        out.writerow(["name", "mark"])
+        for who in marks:
+            out.writerow([who, marks[who]])
+`,
+    hints: [
+      'Open the file with newline="" and make a csv.writer for it.',
+      "writerow takes a list of the fields of one line.",
+    ],
+  }),
 ];

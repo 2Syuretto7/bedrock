@@ -99,6 +99,20 @@ export type GitState = {
   branches: Map<string, string | null>;
   /** The branch HEAD is on. */
   current: string;
+  /** A bare repository holds the history alone, with no folder of files to work in, as a server keeps one. */
+  bare: boolean;
+  /** Each remote by name: the folder it is, and the path it was given as, or null for a clone's, which Git keeps in full. */
+  remotes: Map<string, { folder: string; shown: string | null }>;
+  /** Remote-tracking branches, such as origin/main: where each of a remote's branches was when last heard from. */
+  tracking: Map<string, string>;
+  /**
+   * The branch origin's HEAD was on when this repository cloned it or first
+   * fetched from it, which it lists as origin/HEAD. A fetch records it only
+   * when it is missing (Git 2.48 on), and never moves it after.
+   */
+  remoteHead: string | null;
+  /** Each branch's upstream, such as origin/main, that status, pull and push go by. */
+  upstream: Map<string, string>;
 };
 
 export const emptyGit = (): GitState => ({
@@ -108,12 +122,46 @@ export const emptyGit = (): GitState => ({
   commits: new Map(),
   branches: new Map([["main", null]]),
   current: "main",
+  bare: false,
+  remotes: new Map(),
+  tracking: new Map(),
+  remoteHead: null,
+  upstream: new Map(),
 });
 
 const head = (state: GitState) => {
   const id = state.branches.get(state.current);
   return id ? state.commits.get(id)! : null;
 };
+
+/** The commit a name stands for: HEAD, a branch, a remote-tracking branch such as origin/main, or an id. */
+export function resolve(state: GitState, ref: string): string {
+  const id =
+    ref === "HEAD"
+      ? state.branches.get(state.current)
+      : (state.branches.get(ref) ??
+        state.tracking.get(ref) ??
+        (ref.length >= 4 ? [...state.commits.keys()].find((c) => c.startsWith(ref)) : undefined));
+  if (!id) throw new Error(`${ref}: no such branch or commit here`);
+  return id;
+}
+
+/** The commits `git rev-list` lists for a name, or for `a..b`: those b can reach and a cannot, nearest first. */
+export function range(state: GitState, spec: string): string[] {
+  const [from, to] = spec.includes("..") ? spec.split("..") : [null, spec];
+  const left = from === null ? new Set<string>() : new Set(ancestors(state, resolve(state, from || "HEAD")));
+  return ancestors(state, resolve(state, to || "HEAD")).filter((id) => !left.has(id));
+}
+
+/** What `git status -sb` prints first: the branch, its upstream, and how far each is ahead of the other. */
+export function branchLine(state: GitState): string {
+  const up = state.upstream.get(state.current);
+  if (!up) return `## ${state.current}`;
+  const ahead = range(state, `${up}..HEAD`).length;
+  const behind = range(state, `HEAD..${up}`).length;
+  const counts = [ahead ? `ahead ${ahead}` : "", behind ? `behind ${behind}` : ""].filter(Boolean).join(", ");
+  return `## ${state.current}...${up}${counts ? ` [${counts}]` : ""}`;
+}
 
 /** Every commit a commit can reach by its parents, itself first, nearest first. */
 export function ancestors(state: GitState, id: string): string[] {
@@ -174,12 +222,26 @@ function checkOut(state: GitState, id: string | null) {
   state.index = new Map(files);
 }
 
-/** Joins another branch into the current one: a fast-forward when one holds the other, or a merge commit. */
-function merge(state: GitState, other: string, message: string) {
+/** The message Git gives a merge commit when none is given: what was merged, and into what unless main. */
+function mergeMessage(state: GitState, other: string, from?: string): string {
+  const what = from
+    ? `branch '${other}' of ${from}`
+    : state.tracking.has(other) && !state.branches.has(other)
+      ? `remote-tracking branch '${other}'`
+      : `branch '${other}'`;
+  return `Merge ${what}${state.current === "main" || state.current === "master" ? "" : ` into ${state.current}`}`;
+}
+
+/**
+ * Joins another branch into the current one: a fast-forward when one holds
+ * the other, or a merge commit. With `noFastForward`, as a pull request's
+ * merge button does, a merge commit even when the name could move forward.
+ */
+function merge(state: GitState, other: string, message: string, noFastForward = false) {
   const ours = state.branches.get(state.current)!;
-  const theirs = state.branches.get(other)!;
+  const theirs = resolve(state, other);
   if (ancestors(state, ours).includes(theirs)) return;
-  if (ancestors(state, theirs).includes(ours)) {
+  if (ancestors(state, theirs).includes(ours) && !noFastForward) {
     state.branches.set(state.current, theirs);
     checkOut(state, theirs);
     return;
@@ -199,8 +261,16 @@ function merge(state: GitState, other: string, message: string) {
   commit(state, message, [ours, theirs]);
 }
 
-/** Runs one line of a session and returns what it prints. */
+/** C's order, which Git lists names in: capitals before small letters. */
+const byName = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
+/** Runs one line of a session in one repository and returns what it prints. */
 export function runGitLine(state: GitState, line: string): string {
+  const quiet = / > \/dev\/null$/.exec(line);
+  if (quiet) {
+    runGitLine(state, line.slice(0, quiet.index));
+    return "";
+  }
   const redirect = /^echo (.*?) (>>?) (\S+)$/.exec(line);
   if (redirect) {
     const [, said, how, name] = redirect;
@@ -210,9 +280,10 @@ export function runGitLine(state: GitState, line: string): string {
   }
   const argv = words(line);
   if (argv[0] === "cat") return state.work.get(argv[1]) ?? "";
-  if (argv[0] === "ls") return text([...state.work.keys()].sort((a, b) => (a < b ? -1 : 1)));
+  if (argv[0] === "ls") return text([...state.work.keys()].sort(byName));
   if (argv[0] !== "git") throw new Error(`${line}: not a command these visuals run`);
   const [, command, ...rest] = argv;
+  const named = rest.filter((w) => !w.startsWith("-"));
   switch (command) {
     case "init":
       state.started = true;
@@ -221,17 +292,29 @@ export function runGitLine(state: GitState, line: string): string {
       for (const name of rest[0] === "." ? [...state.work.keys()] : rest) state.index.set(name, state.work.get(name)!);
       return "";
     case "commit": {
+      // -a stages every change to a file Git already tracks first.
+      if (rest.some((w) => /^-[a-z]*a[a-z]*$/.test(w)))
+        for (const name of state.index.keys()) if (state.work.has(name)) state.index.set(name, state.work.get(name)!);
       const parent = state.branches.get(state.current);
-      commit(state, rest[rest.indexOf("-m") + 1], parent ? [parent] : []);
+      commit(state, rest[rest.findIndex((w) => /^-[a-z]*m$/.test(w)) + 1], parent ? [parent] : []);
       return "";
     }
     case "status":
-      return text(statusLines(state));
+      return text([
+        ...(rest.includes("-sb") || rest.includes("--branch") ? [branchLine(state)] : []),
+        ...statusLines(state),
+      ]);
     case "log": {
-      const tip = state.branches.get(state.current);
       // Only a line of commits, each with one parent, has an order these visuals can be sure of.
-      const line = tip ? ancestors(state, tip) : [];
-      return text(line.map((id) => `${id.slice(0, 7)} ${state.commits.get(id)!.message}`));
+      const spec = named[0] ?? "HEAD";
+      const listed = spec === "HEAD" && !state.branches.get(state.current) ? [] : range(state, spec);
+      return text(listed.map((id) => `${id.slice(0, 7)} ${state.commits.get(id)!.message}`));
+    }
+    case "rev-list":
+      return `${range(state, named[0]).length}\n`;
+    case "rev-parse": {
+      const id = resolve(state, named[0]);
+      return `${rest.includes("--short") ? id.slice(0, 7) : id}\n`;
     }
     case "restore": {
       const staged = rest[0] === "--staged";
@@ -243,22 +326,42 @@ export function runGitLine(state: GitState, line: string): string {
       } else state.work.set(name, state.index.get(name)!);
       return "";
     }
-    case "branch":
-      if (rest.length === 0) {
-        return text(
-          [...state.branches.keys()]
-            .filter((b) => state.branches.get(b) !== null)
-            .sort()
-            .map((b) => `${b === state.current ? "*" : " "} ${b}`),
-        );
+    case "branch": {
+      const local = () =>
+        [...state.branches.keys()]
+          .filter((b) => state.branches.get(b) !== null)
+          .sort(byName)
+          .map((b) => `${b === state.current ? "*" : " "} ${b}`);
+      const remote = (prefix: string) =>
+        [...state.tracking.keys(), ...(state.remoteHead ? ["origin/HEAD"] : [])]
+          .sort(byName)
+          .map((r) => `  ${prefix}${r}${r === "origin/HEAD" ? ` -> origin/${state.remoteHead}` : ""}`);
+      if (rest.includes("-d")) {
+        const name = named[0];
+        const id = state.branches.get(name)!;
+        const up = state.upstream.get(name);
+        const merged =
+          ancestors(state, resolve(state, "HEAD")).includes(id) ||
+          (up && ancestors(state, resolve(state, up)).includes(id));
+        if (!merged) throw new Error(`${name}: not merged, which these visuals do not delete`);
+        state.branches.delete(name);
+        state.upstream.delete(name);
+        return rest.includes("-q") ? "" : `Deleted branch ${name} (was ${id.slice(0, 7)}).\n`;
       }
-      state.branches.set(rest[0], state.branches.get(state.current)!);
+      if (rest.includes("-r")) return text(remote(""));
+      if (rest.includes("-a")) return text([...local(), ...remote("remotes/")]);
+      if (named.length === 0) return text(local());
+      state.branches.set(named[0], state.branches.get(state.current)!);
       return "";
+    }
     case "switch": {
-      const plain = rest.filter((w) => w !== "-q");
-      const create = plain[0] === "-c";
-      const name = create ? plain[1] : plain[0];
-      if (create) state.branches.set(name, state.branches.get(state.current)!);
+      const name = named[0];
+      if (rest.includes("-c")) state.branches.set(name, state.branches.get(state.current)!);
+      else if (!state.branches.has(name) && state.tracking.has(`origin/${name}`)) {
+        // A branch only the remote has: Git makes it here, at the remote's commit, tracking it.
+        state.branches.set(name, state.tracking.get(`origin/${name}`)!);
+        state.upstream.set(name, `origin/${name}`);
+      }
       state.current = name;
       checkOut(state, state.branches.get(name)!);
       return "";
@@ -266,12 +369,238 @@ export function runGitLine(state: GitState, line: string): string {
     case "merge": {
       const other = rest[rest.length - 1];
       const m = rest.indexOf("-m");
-      merge(state, other, m >= 0 ? rest[m + 1] : `Merge branch '${other}'`);
+      merge(state, other, m >= 0 ? rest[m + 1] : mergeMessage(state, other), rest.includes("--no-ff"));
       return "";
     }
     default:
       throw new Error(`git ${command}: not a command these visuals run`);
   }
+}
+
+/**
+ * Several repositories side by side, as the lesson on remotes has them: a
+ * bare one standing for the copy a hosting service keeps, and a clone for
+ * each person, in folders of one top folder, `""`, where a session starts.
+ */
+export type World = { repos: Map<string, GitState>; cwd: string };
+
+export const emptyWorld = (): World => ({ repos: new Map(), cwd: "" });
+
+/** The folder a path names from the current one: a name, `..`, or `../name`. */
+function folderOf(world: World, path: string): string {
+  const parts = world.cwd ? world.cwd.split("/") : [];
+  for (const p of path.split("/")) {
+    if (p === "..") parts.pop();
+    else if (p && p !== ".") parts.push(p);
+  }
+  return parts.join("/");
+}
+
+const repoAt = (world: World, folder: string) => {
+  const repo = world.repos.get(folder);
+  if (!repo) throw new Error(`${folder || "the top folder"}: not a repository`);
+  return repo;
+};
+
+/** A remote as Git shows it in a message: its path as given, without a closing .git, as a merge names it. */
+const shownAs = (remote: { shown: string | null }) => {
+  if (remote.shown === null) throw new Error("a clone keeps its remote's full path, which these sessions never print");
+  return remote.shown;
+};
+
+/** Copies every commit one repository has and another lacks, in the order they were made. */
+function copyCommits(from: GitState, to: GitState) {
+  for (const [id, c] of from.commits) if (!to.commits.has(id)) to.commits.set(id, c);
+}
+
+/** `git fetch`: the remote's commits, and its branches as remote-tracking ones. Nothing of yours moves. */
+function fetch(world: World, repo: GitState, name: string) {
+  const remote = repo.remotes.get(name)!;
+  const there = repoAt(world, remote.folder);
+  copyCommits(there, repo);
+  for (const [b, id] of there.branches) if (id) repo.tracking.set(`${name}/${b}`, id);
+  // As a clone does, the first fetch records the branch origin's HEAD is on as origin/HEAD.
+  if (name === "origin" && repo.remoteHead === null && there.branches.get(there.current))
+    repo.remoteHead = there.current;
+}
+
+/** A line's outcome: what it printed, and the errors it wrote, which mean it failed. */
+export type Ran = { printed: string; errors: string[] };
+
+/**
+ * Runs one line in whichever folder the session is in: the commands that
+ * reach between repositories (init with a folder, clone, cd, remote, fetch,
+ * pull and push) here, and the rest in the current repository. `2> /dev/null`
+ * hides a line's errors, and `a || b` and `a && b` run b by whether a failed.
+ */
+export function runWorldLine(world: World, line: string): Ran {
+  const or = line.lastIndexOf(" || ");
+  const and = line.lastIndexOf(" && ");
+  if (or > 0 || and > 0) {
+    const at = Math.max(or, and);
+    const first = runWorldLine(world, line.slice(0, at));
+    const failed = first.errors.length > 0;
+    if (failed === (at === or)) {
+      const then = runWorldLine(world, line.slice(at + 4));
+      return { printed: first.printed + then.printed, errors: [...first.errors, ...then.errors] };
+    }
+    return first;
+  }
+  const hidden = / 2> \/dev\/null$/.exec(line);
+  if (hidden) {
+    const ran = runWorldLine(world, line.slice(0, hidden.index));
+    // Hidden, but still failed: an || after it still runs.
+    return { printed: ran.printed, errors: ran.errors.map(() => "") };
+  }
+  const argv = words(line);
+  const [program, command, ...rest] = argv;
+  const named = rest.filter((w) => !w.startsWith("-"));
+  const none: Ran = { printed: "", errors: [] };
+  if (program === "cd") {
+    world.cwd = folderOf(world, command);
+    return none;
+  }
+  if (program === "echo" && !line.includes(">")) return { printed: `${words(line).slice(1).join(" ")}\n`, errors: [] };
+  if (program === "git" && command === "init") {
+    const folder = folderOf(world, named[0] ?? ".");
+    world.repos.set(folder, { ...emptyGit(), started: true, bare: rest.includes("--bare") });
+    return none;
+  }
+  if (program === "git" && command === "clone") {
+    const from = repoAt(world, folderOf(world, named[0]));
+    const repo: GitState = { ...emptyGit(), started: true };
+    repo.remotes.set("origin", { folder: folderOf(world, named[0]), shown: null });
+    copyCommits(from, repo);
+    for (const [b, id] of from.branches) if (id) repo.tracking.set(`origin/${b}`, id);
+    repo.remoteHead = from.current;
+    repo.current = from.current;
+    repo.branches = new Map([[from.current, from.branches.get(from.current)!]]);
+    repo.upstream.set(from.current, `origin/${from.current}`);
+    checkOut(repo, from.branches.get(from.current)!);
+    world.repos.set(folderOf(world, named[1]), repo);
+    return none;
+  }
+  const repo = repoAt(world, world.cwd);
+  if (program === "git" && command === "remote") {
+    if (named[0] === "add") {
+      repo.remotes.set(named[1], { folder: folderOf(world, named[2]), shown: named[2] });
+      return none;
+    }
+    if (rest.includes("-v"))
+      return {
+        printed: text(
+          [...repo.remotes].flatMap(([n, r]) => [`${n}\t${shownAs(r)} (fetch)`, `${n}\t${shownAs(r)} (push)`]),
+        ),
+        errors: [],
+      };
+    return { printed: text([...repo.remotes.keys()]), errors: [] };
+  }
+  if (program === "git" && command === "fetch") {
+    fetch(world, repo, named[0] ?? "origin");
+    return none;
+  }
+  if (program === "git" && command === "pull") {
+    const up = repo.upstream.get(repo.current)!;
+    const [name, branch] = up.split("/");
+    fetch(world, repo, name);
+    const ours = resolve(repo, "HEAD");
+    const theirs = resolve(repo, up);
+    const diverged = !ancestors(repo, theirs).includes(ours) && !ancestors(repo, ours).includes(theirs);
+    if (diverged && !rest.includes("--no-rebase"))
+      return { printed: "", errors: ["fatal: Need to specify how to reconcile divergent branches."] };
+    const from = shownAs(repo.remotes.get(name)!).replace(/\.git$/, "");
+    merge(repo, up, mergeMessage(repo, branch, from));
+    return none;
+  }
+  if (program === "git" && command === "push") {
+    const [name, branch] =
+      named.length >= 2 ? [named[0], named[1]] : (repo.upstream.get(repo.current)?.split("/") ?? ["", ""]);
+    const remote = repo.remotes.get(name);
+    if (!remote) return { printed: "", errors: [`fatal: The current branch ${repo.current} has no upstream branch.`] };
+    const there = repoAt(world, remote.folder);
+    if (!there.bare && there.current === branch) throw new Error("a push to a branch checked out there is refused");
+    const ours = resolve(repo, branch);
+    const theirs = there.branches.get(branch) ?? null;
+    if (theirs && theirs !== ours && !ancestors(repo, ours).includes(theirs)) {
+      // Turned away: the remote's branch has commits this one lacks, so moving it would lose them.
+      const why = repo.commits.has(theirs) ? "non-fast-forward" : "fetch first";
+      const to = remote.shown;
+      return {
+        printed: "",
+        errors: [
+          ...(to ? [`To ${to}`] : []),
+          ` ! [rejected]        ${branch} -> ${branch} (${why})`,
+          ...(to ? [`error: failed to push some refs to '${to}'`] : []),
+        ],
+      };
+    }
+    copyCommits(repo, there);
+    there.branches.set(branch, ours);
+    repo.tracking.set(`${name}/${branch}`, ours);
+    if (rest.includes("-u")) repo.upstream.set(branch, `${name}/${branch}`);
+    return none;
+  }
+  return { printed: runGitLine(repo, line), errors: [] };
+}
+
+/** One repository as a step of a session leaves it. */
+export type RepoView = {
+  folder: string;
+  bare: boolean;
+  current: string;
+  /** Each branch with a commit, and the commit it names, in order of name. */
+  branches: Array<[string, string]>;
+  /** Each remote-tracking branch and the commit it names, in order of name. */
+  tracking: Array<[string, string]>;
+  /** Each branch's upstream. */
+  upstream: Array<[string, string]>;
+  /** origin/HEAD's branch, once cloned or fetched. */
+  remoteHead: string | null;
+  /** Each remote and the folder it is. */
+  remotes: Array<[string, string]>;
+  /** Every commit it holds, in the order they were made or arrived. */
+  commits: Array<{ id: string; parents: string[]; message: string }>;
+  work: Array<[string, string]>;
+  index: Array<[string, string]>;
+  /** What `git status -sb` says of the current branch: its upstream and how far ahead and behind. */
+  status: string;
+};
+
+export type WorldStep = { command: string; cwd: string; printed: string; errors: string[]; repos: RepoView[] };
+
+const sortedEntries = <T>(m: Map<string, T>) => [...m.entries()].sort(([a], [b]) => byName(a, b));
+
+function view(folder: string, repo: GitState): RepoView {
+  return {
+    folder,
+    bare: repo.bare,
+    current: repo.current,
+    branches: sortedEntries(repo.branches).filter((e): e is [string, string] => e[1] !== null),
+    tracking: sortedEntries(repo.tracking),
+    upstream: sortedEntries(repo.upstream),
+    remoteHead: repo.remoteHead,
+    remotes: sortedEntries(repo.remotes).map(([n, r]) => [n, r.folder]),
+    commits: [...repo.commits.values()].map((c) => ({ id: c.id, parents: c.parents, message: c.message })),
+    work: sortedEntries(repo.work),
+    index: sortedEntries(repo.index),
+    status: repo.bare || !repo.branches.get(repo.current) ? "" : branchLine(repo),
+  };
+}
+
+/** A session over several repositories, a line at a time, with every repository after each line. */
+export function runWorldSession(commands: readonly string[]): WorldStep[] {
+  const world = emptyWorld();
+  return commands.map((command) => {
+    const cwd = world.cwd;
+    const { printed, errors } = runWorldLine(world, command);
+    return {
+      command,
+      cwd,
+      printed,
+      errors: errors.filter(Boolean),
+      repos: [...world.repos].map(([folder, repo]) => view(folder, repo)),
+    };
+  });
 }
 
 export type GitStep = {
@@ -416,3 +745,92 @@ export const BRANCH_SESSIONS = {
 } as const satisfies Record<string, readonly string[]>;
 
 export type BranchSessionName = keyof typeof BRANCH_SESSIONS;
+
+/** A shared repository, standing for one on a hosting service, and your project pushed to it. */
+const SHARED = [
+  "git init -q --bare hub.git",
+  "git init -q me",
+  "cd me",
+  "echo 1 > a.txt",
+  "git add a.txt",
+  'git commit -q -m "One"',
+  "git remote add origin ../hub.git",
+  "git push -q -u origin main",
+];
+
+/** The sessions the lesson on remotes steps through, each across several repositories. */
+export const REMOTE_SESSIONS = {
+  "Push, then clone": [
+    ...SHARED,
+    "git status -sb",
+    "git branch -a",
+    "cd ..",
+    "git clone -q hub.git you",
+    "cd you",
+    "ls",
+    "git branch -a",
+  ],
+  "Fetch, then pull": [
+    ...SHARED,
+    "cd ..",
+    "git clone -q hub.git you",
+    "cd you",
+    "echo 2 > b.txt",
+    "git add b.txt",
+    'git commit -q -m "Two"',
+    "git status -sb",
+    "git push -q",
+    "git status -sb",
+    "cd ../me",
+    "git status -sb",
+    "git fetch -q",
+    "git status -sb",
+    "ls",
+    "git pull -q",
+    "ls",
+    "git status -sb",
+  ],
+  "A push turned away": [
+    ...SHARED,
+    "cd ..",
+    "git clone -q hub.git you",
+    "cd you",
+    "echo 2 > b.txt",
+    "git add b.txt",
+    'git commit -q -m "Two"',
+    "git push -q",
+    "cd ../me",
+    "echo 3 > c.txt",
+    "git add c.txt",
+    'git commit -q -m "Three"',
+    "git push -q",
+    "git fetch -q",
+    "git status -sb",
+    "git pull -q --no-rebase",
+    "git status -sb",
+    "git push -q",
+    "git status -sb",
+  ],
+  "A pull request": [
+    ...SHARED,
+    "git switch -q -c feature",
+    "echo test > test.py",
+    "git add test.py",
+    'git commit -q -m "Add a test"',
+    "git push -q -u origin feature",
+    "cd ..",
+    "git clone -q hub.git you",
+    "cd you",
+    "git log --oneline main..origin/feature",
+    'git merge -q --no-ff -m "Merge pull request" origin/feature',
+    "git push -q",
+    "cd ../me",
+    "git switch -q main",
+    "git pull -q",
+    "ls",
+    "git branch -q -d feature",
+    "git branch -a",
+  ],
+} as const satisfies Record<string, readonly string[]>;
+
+export type RemoteSessionName = keyof typeof REMOTE_SESSIONS;

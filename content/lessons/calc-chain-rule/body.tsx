@@ -1,23 +1,10 @@
-import {
-  Answer,
-  Check,
-  Definition,
-  Example,
-  Gap,
-  Interactive,
-  Next,
-  Principle,
-  Proof,
-  Theorem,
-} from "@/components/lesson/blocks";
+import { Answer, Check, Example, Gap, Interactive, Next, Principle, Proof, Theorem } from "@/components/lesson/blocks";
 import { NextLesson } from "@/components/lesson/next-lesson";
-import { Code } from "@/components/lesson/code-block";
-import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
-import { NewtonSteps } from "@/components/viz/lazy";
+import { ChainGraph } from "@/components/viz/lazy";
 
-/** Single-variable calculus, lesson 3: the chain rule, linear approximation and Newton's method. */
+/** Single-variable calculus, lesson 5: the chain rule, implicit differentiation and the derivatives of inverse functions. */
 export default function Body() {
   return (
     <>
@@ -55,6 +42,14 @@ export default function Body() {
           quotient for <Tex>{"f"}</Tex> would divide by 0.
         </p>
       </Proof>
+      <Interactive name="Rates along a chain">
+        <p className="text-body text-ink-secondary">
+          Choose a function and shrink the step. The readout splits the secant&rsquo;s slope into how fast the inside
+          moves and how fast the outside moves with it; their product is the slope, and as the step shrinks the two
+          rates close in on the two derivatives the chain rule multiplies.
+        </p>
+        <ChainGraph />
+      </Interactive>
       <Example name="Three chains">
         <p>
           <Tex>{"\\frac{d}{dx} \\sin(x^2) = \\cos(x^2) \\cdot 2x"}</Tex>: the outer derivative, <Tex>{"\\cos"}</Tex>,
@@ -75,17 +70,17 @@ export default function Body() {
       </Gap>
       <Slot id="cr-chain" />
 
-      <Example name="The derivative of ln x">
+      <h2 className="text-h4">Exponentials and logarithms in chains</h2>
+      <Principle name="Logarithms of functions">
         <p>
-          For <Tex>{"x > 0"}</Tex>, <Tex>{"e^{\\ln x} = x"}</Tex>. Take as given that <Tex>{"\\ln x"}</Tex> has a
-          derivative, as the inverse of <Tex>{"e^x"}</Tex>, whose slope is never 0. Both sides are functions of{" "}
-          <Tex>{"x"}</Tex>, so they have the same derivative. By the chain rule the left side&rsquo;s is{" "}
-          <Tex>{"e^{\\ln x} \\cdot (\\ln x)'"}</Tex>, which is <Tex>{"x \\cdot (\\ln x)'"}</Tex>, and the right
-          side&rsquo;s is 1. So <Tex>{"(\\ln x)' = \\frac{1}{x}"}</Tex>. The same trick, writing a power as a power of{" "}
-          <Tex>{"e"}</Tex>, gives the derivatives of <Tex>{"2^x"}</Tex> and of <Tex>{"x^r"}</Tex> for any real{" "}
-          <Tex>{"r"}</Tex>: the proof at the end of this lesson asks for both.
+          With <Tex>{"\\ln"}</Tex> outside, <Tex>{"\\frac{d}{dx} \\ln g(x) = \\frac{g'(x)}{g(x)}"}</Tex> wherever{" "}
+          <Tex>{"g(x) > 0"}</Tex>: the rate of change of <Tex>{"g"}</Tex> as a fraction of <Tex>{"g"}</Tex> itself, its
+          relative rate. And any base is a power of <Tex>{"e"}</Tex>: <Tex>{"a^x = e^{x \\ln a}"}</Tex> and, for{" "}
+          <Tex>{"x > 0"}</Tex>, <Tex>{"x^r = e^{r \\ln x}"}</Tex>. Through the chain rule these give the derivatives of{" "}
+          <Tex>{"a^x"}</Tex> and of <Tex>{"x^r"}</Tex> for every real <Tex>{"r"}</Tex>, the power rule at last in full:
+          the proof at the end of this lesson asks for both.
         </p>
-      </Example>
+      </Principle>
       <Check>
         <p>
           A sine that takes degrees is <Tex>{"s(x) = \\sin\\left(\\frac{\\pi x}{180}\\right)"}</Tex>: its{" "}
@@ -103,107 +98,101 @@ export default function Body() {
       </Check>
       <Slot id="cr-inverse" />
 
-      <h2 className="text-h4">The tangent as an estimate</h2>
-      <Principle name="Linear approximation">
+      <h2 className="text-h4">Implicit differentiation</h2>
+      <p>
+        The circle <Tex>{"x^2 + y^2 = 25"}</Tex> is not the graph of one function: above the axis{" "}
+        <Tex>{"y = \\sqrt{25 - x^2}"}</Tex> and below it <Tex>{"y = -\\sqrt{25 - x^2}"}</Tex>. Near any point where it
+        is not vertical, though, it is the graph of some function <Tex>{"y(x)"}</Tex>, and its slope can be found
+        without solving for <Tex>{"y"}</Tex> at all.
+      </p>
+      <Principle name="Implicit differentiation">
         <p>
-          Near <Tex>{"a"}</Tex>, a function with a derivative is close to its tangent:{" "}
-          <Tex>{"f(a + h) \\approx f(a) + f'(a) \\, h"}</Tex>. The error, divided by <Tex>{"h"}</Tex>, closes in on 0 as{" "}
-          <Tex>{"h"}</Tex> does, which is exactly what having a derivative means; when <Tex>{"f'"}</Tex> has a
-          derivative of its own, <Tex>{"f''"}</Tex>, the error is about <Tex>{"\\frac{1}{2} f''(a) \\, h^2"}</Tex>, so
-          halving <Tex>{"h"}</Tex> quarters it.
+          Differentiate both sides of the equation with respect to <Tex>{"x"}</Tex>, treating <Tex>{"y"}</Tex> as a
+          function of <Tex>{"x"}</Tex>: by the chain rule, <Tex>{"\\frac{d}{dx} y^2 = 2y \\frac{dy}{dx}"}</Tex>, and by
+          the product rule <Tex>{"\\frac{d}{dx} (xy) = y + x \\frac{dy}{dx}"}</Tex>. Then solve for{" "}
+          <Tex>{"\\frac{dy}{dx}"}</Tex>.
         </p>
       </Principle>
-      <Example name="A square root by hand">
+      <Example name="The circle">
         <p>
-          For <Tex>{"f(x) = \\sqrt{x}"}</Tex> at 4, <Tex>{"f(4) = 2"}</Tex> and{" "}
-          <Tex>{"f'(4) = \\frac{1}{2\\sqrt{4}} = \\frac{1}{4}"}</Tex>, so{" "}
-          <Tex>{"\\sqrt{4.1} \\approx 2 + \\frac{0.1}{4} = 2.025"}</Tex>. The true value is 2.02485…, and the error,
-          about 0.00015, is close to <Tex>{"\\frac{1}{2} |f''(4)| (0.1)^2 \\approx 0.00016"}</Tex>, with{" "}
-          <Tex>{"f''(4) = -\\frac{1}{32}"}</Tex>.
+          From <Tex>{"x^2 + y^2 = 25"}</Tex>, <Tex>{"2x + 2y \\frac{dy}{dx} = 0"}</Tex>, so{" "}
+          <Tex>{"\\frac{dy}{dx} = -\\frac{x}{y}"}</Tex> wherever <Tex>{"y \\ne 0"}</Tex>. The radius to{" "}
+          <Tex>{"(x, y)"}</Tex> has slope <Tex>{"\\frac{y}{x}"}</Tex>, and the product of the two slopes is{" "}
+          <Tex>{"-1"}</Tex>: the tangent to a circle is perpendicular to the radius, as geometry says. At{" "}
+          <Tex>{"y = 0"}</Tex> the formula divides by 0, and there the tangent is vertical.
         </p>
       </Example>
-      <Slot id="la-estimate" />
-
-      <Example name="Derivatives in floating point">
+      <Example name="A curve no formula untangles">
         <p>
-          A program can estimate <Tex>{"f'(a)"}</Tex> by <Tex>{"\\frac{f(a + h) - f(a)}{h}"}</Tex> with a small{" "}
-          <Tex>{"h"}</Tex>, and two errors pull against each other. The tangent&rsquo;s error is about{" "}
-          <Tex>{"\\frac{1}{2} |f''(a)| \\, h"}</Tex>, which wants <Tex>{"h"}</Tex> small. But <Tex>{"f(a + h)"}</Tex>{" "}
-          and <Tex>{"f(a)"}</Tex> each carry a rounding error of about <Tex>{"2^{-52} |f(a)|"}</Tex>, and dividing their
-          difference by <Tex>{"h"}</Tex> magnifies it to about <Tex>{"2^{-52} |f(a)| / h"}</Tex>, which wants{" "}
-          <Tex>{"h"}</Tex> large. The total is least near <Tex>{"h = \\sqrt{2^{-52}} \\approx 10^{-8}"}</Tex>, about
-          where the last lesson&rsquo;s table of slopes was most accurate. This is why machine learning works its
-          derivatives out exactly, by the chain rule, rather than by nudging each input.
+          The curve <Tex>{"x^3 + y^3 = 6xy"}</Tex> passes through <Tex>{"(3, 3)"}</Tex>. Differentiating,{" "}
+          <Tex>{"3x^2 + 3y^2 y' = 6y + 6x y'"}</Tex>, so <Tex>{"y' = \\frac{6y - 3x^2}{3y^2 - 6x}"}</Tex>, which is{" "}
+          <Tex>{"\\frac{18 - 27}{27 - 18} = -1"}</Tex> at <Tex>{"(3, 3)"}</Tex>. Solving the cubic for <Tex>{"y"}</Tex>{" "}
+          first would be far harder.
         </p>
       </Example>
-      <Slot id="la-float" />
+      <Slot id="im-implicit" />
 
-      <h2 className="text-h4">Newton&rsquo;s method</h2>
-      <Definition term="Newton's method">
+      <h2 className="text-h4">Inverse functions</h2>
+      <Theorem name="The derivative of an inverse">
         <p>
-          To solve <Tex>{"f(x) = 0"}</Tex>, start from a guess <Tex>{"x_0"}</Tex>, replace <Tex>{"f"}</Tex> by its
-          tangent there, and solve the tangent instead: it meets the axis at{" "}
-          <Tex>{"x_1 = x_0 - \\frac{f(x_0)}{f'(x_0)}"}</Tex>. Repeat:{" "}
-          <Tex>{"x_{n+1} = x_n - \\frac{f(x_n)}{f'(x_n)}"}</Tex>.
+          If <Tex>{"f"}</Tex> has an inverse <Tex>{"g"}</Tex> with a derivative at <Tex>{"y = f(x)"}</Tex>, and{" "}
+          <Tex>{"f'(x) \\ne 0"}</Tex>, then <Tex>{"g'(y) = \\frac{1}{f'(x)}"}</Tex>.
         </p>
-      </Definition>
-      <Interactive name="Newton's method, step by step">
-        <p className="text-body text-ink-secondary">
-          Choose a function and a first guess, then step. The dashed tangent at each guess meets the axis at the next
-          one, and the table shows how far each guess is from the root. Watch the distance once it is small, and try the
-          last function from 0.
-        </p>
-        <NewtonSteps />
-      </Interactive>
-      <Principle name="How fast it closes in">
+      </Theorem>
+      <Proof>
         <p>
-          Near a root <Tex>{"r"}</Tex> where <Tex>{"f'(r) \\ne 0"}</Tex> and <Tex>{"f''"}</Tex> exists, the error after
-          a step is about <Tex>{"\\left|\\frac{f''(r)}{2f'(r)}\\right|"}</Tex> times the square of the error before it.
-          When that factor is about 1, each step roughly squares the error: if <Tex>{"x_n"}</Tex> is{" "}
-          <Tex>{"10^{-3}"}</Tex> from the root, <Tex>{"x_{n+1}"}</Tex> is about <Tex>{"10^{-6}"}</Tex> from it, and{" "}
-          <Tex>{"x_{n+2}"}</Tex> about <Tex>{"10^{-12}"}</Tex>. The number of correct digits roughly doubles at each
-          step; a factor of 10, or of a tenth, moves the count by about one digit a step. Bisection gains one binary
-          digit per step, so it needs about 50 steps for the sixteen digits a float holds; Newton&rsquo;s method from a
-          good start needs five or six.
+          <Tex>{"f(g(y)) = y"}</Tex> for every <Tex>{"y"}</Tex> near the point. Differentiate both sides with respect to{" "}
+          <Tex>{"y"}</Tex>, by the chain rule: <Tex>{"f'(g(y)) \\, g'(y) = 1"}</Tex>. Since <Tex>{"g(y) = x"}</Tex> and{" "}
+          <Tex>{"f'(x) \\ne 0"}</Tex>, dividing gives <Tex>{"g'(y) = \\frac{1}{f'(x)}"}</Tex>.
         </p>
-      </Principle>
-      <Gap>
+      </Proof>
+      <p>
+        Reflecting a graph in the line <Tex>{"y = x"}</Tex> swaps rise and run, so every slope turns into its
+        reciprocal. Where <Tex>{"f'(x) = 0"}</Tex> the reflected tangent is vertical and the inverse has no derivative,
+        as the cube root, the inverse of <Tex>{"x^3"}</Tex>, has none at 0.
+      </p>
+      <Example name="arcsin">
         <p>
-          Newton&rsquo;s method can fail. Where <Tex>{"f'(x_n) = 0"}</Tex> the tangent is flat and never meets the axis.
-          From a poor start the tangent can throw the next guess far away, or into a cycle, as{" "}
-          <Tex>{"x^3 - 2x + 2"}</Tex> does from 0. Bisection is slow but sure; a careful root finder starts with
-          bisection and switches to Newton&rsquo;s steps once it is close.
+          <Tex>{"y = \\arcsin x"}</Tex> means <Tex>{"\\sin y = x"}</Tex> with{" "}
+          <Tex>{"-\\frac{\\pi}{2} \\le y \\le \\frac{\\pi}{2}"}</Tex>. Differentiating,{" "}
+          <Tex>{"\\cos y \\cdot y' = 1"}</Tex>, so <Tex>{"y' = \\frac{1}{\\cos y}"}</Tex>. On that range{" "}
+          <Tex>{"\\cos y \\ge 0"}</Tex>, so <Tex>{"\\cos y = \\sqrt{1 - \\sin^2 y} = \\sqrt{1 - x^2}"}</Tex>, and{" "}
+          <Tex>{"\\frac{d}{dx} \\arcsin x = \\frac{1}{\\sqrt{1 - x^2}}"}</Tex> for <Tex>{"-1 < x < 1"}</Tex>. The same
+          steps give <Tex>{"\\frac{d}{dx} \\arctan x = \\frac{1}{1 + x^2}"}</Tex>, which the proof at the end asks for.
         </p>
-      </Gap>
-      <TryIt id="cr-try-newton">
+      </Example>
+      <Example name="Taking logarithms first">
         <p>
-          Run it. It takes Newton&rsquo;s steps for <Tex>{"x^2 - 2"}</Tex> with 60 digits instead of a float&rsquo;s 16,
-          and prints each guess under the true <Tex>{"\\sqrt{2}"}</Tex>. Count the digits that agree at each step.
+          <Tex>{"y = x^x"}</Tex> for <Tex>{"x > 0"}</Tex> is neither a power of <Tex>{"x"}</Tex> nor an exponential with
+          a fixed base. Take logarithms: <Tex>{"\\ln y = x \\ln x"}</Tex>. Differentiating implicitly,{" "}
+          <Tex>{"\\frac{y'}{y} = \\ln x + 1"}</Tex>, so <Tex>{"y' = x^x (\\ln x + 1)"}</Tex>. It is 0 at{" "}
+          <Tex>{"x = \\frac{1}{e}"}</Tex>, where <Tex>{"x^x"}</Tex> is least.
         </p>
-      </TryIt>
+      </Example>
       <Check>
         <p>
-          Write Newton&rsquo;s step for <Tex>{"f(x) = x^2 - a"}</Tex> as simply as you can, as the average of two
-          numbers.
+          <Tex>{"\\sqrt{x}"}</Tex> is the inverse of <Tex>{"x^2"}</Tex> for <Tex>{"x \\ge 0"}</Tex>. Use the theorem to
+          find its derivative at <Tex>{"y = 9"}</Tex>, and check it against the power rule.
         </p>
         <Answer>
           <p>
-            <Tex>{"x - \\frac{x^2 - a}{2x} = \\frac{x^2 + a}{2x} = \\frac{1}{2}\\left(x + \\frac{a}{x}\\right)"}</Tex>:
-            average the guess with <Tex>{"a"}</Tex> divided by the guess. If <Tex>{"x"}</Tex> is too large,{" "}
-            <Code>a / x</Code> is too small, and their average is closer. It is the Babylonian method for square roots,
-            three thousand years older than Newton.
+            <Tex>{"9 = 3^2"}</Tex> and the derivative of <Tex>{"x^2"}</Tex> at 3 is 6, so the slope of{" "}
+            <Tex>{"\\sqrt{y}"}</Tex> at 9 is <Tex>{"\\frac{1}{6}"}</Tex>. The power rule gives{" "}
+            <Tex>{"\\frac{1}{2\\sqrt{9}} = \\frac{1}{6}"}</Tex>, the same.
           </p>
         </Answer>
       </Check>
-      <Slot id="la-newton" />
+      <Slot id="im-inverse" />
 
       <h2 className="text-h4">Prove it</h2>
       <Slot id="cr-prove" />
 
       <Next>
-        <NextLesson id="calc-extrema">
-          Where a function is largest or smallest, away from the ends of its domain, its derivative is 0, and gradient
-          descent, which follows the slope downhill, finds those places when no formula can.
+        <NextLesson id="calc-mvt">
+          The mean value theorem: somewhere between two points the tangent is parallel to the chord. It is the bridge
+          from a derivative at a point to what a function does over a whole interval, and it proves that a positive
+          derivative means a rising function, and L&rsquo;Hôpital&rsquo;s rule for limits of the{" "}
+          <Tex>{"\\tfrac{0}{0}"}</Tex> kind.
         </NextLesson>
         <p>
           <strong className="font-medium">Backpropagation.</strong> A network&rsquo;s loss is a long chain of functions
@@ -211,8 +200,8 @@ export default function Body() {
           once.
         </p>
         <p>
-          <strong className="font-medium">Integrals.</strong> The chain rule run backwards is substitution, one of the
-          main ways of finding areas under curves.
+          <strong className="font-medium">Substitution.</strong> The chain rule run backwards is substitution, one of
+          the main ways of finding areas under curves, in the lesson on techniques of integration.
         </p>
       </Next>
     </>

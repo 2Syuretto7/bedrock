@@ -1,7 +1,7 @@
 import type { CapstoneSpec } from "./types";
 
 /**
- * Mini-capstone for Algebra: four proofs that gather the module's
+ * Mini-capstone for Algebra: five proofs that gather the module's
  * ideas, written unaided and graded against a rubric.
  */
 export const maths3: CapstoneSpec = {
@@ -17,22 +17,26 @@ export const maths3: CapstoneSpec = {
     "alg.linear-equations",
     "alg.forming-equations",
     "alg.rearrange",
+    "alg.algebraic-fractions",
     "alg.inequalities",
+    "alg.interval-notation",
+    "alg.absolute-inequalities",
     "alg.substitution",
     "alg.elimination",
   ],
-  minutes: 90,
-  dek: "Odd squares, a shopping bill, the lens formula and a pair of lines that meet once or everywhere, each proved in your own hand from start to finish.",
+  minutes: 110,
+  dek: "Odd squares, a shopping bill, the lens formula, the numbers within a distance and a pair of lines that meet once or everywhere, each proved in your own hand from start to finish.",
   brief: [
-    "This mini-capstone closes the Algebra module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: write a claim about every number with letters and prove it by expanding and factorising, form an equation from words and show its answer is the only one, turn a formula round and say what must be true of it, and solve a pair of equations whose answer depends on a number you are not given.",
-    "There are four parts:",
+    "This mini-capstone closes the Algebra module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: write a claim about every number with letters and prove it by expanding and factorising, form an equation from words and show its answer is the only one, turn a formula with fractions in it round and say what must be true of it, solve an inequality with an absolute value and write its answer as an interval, and solve a pair of equations whose answer depends on a number you are not given.",
+    "There are five parts:",
     [
       "1. **Odd squares.** Why the gap between the squares of two odd numbers in a row is always a multiple of 8.",
       "2. **Pens and notebooks.** An equation formed from a bill, its only solution, and a bill that cannot happen.",
       "3. **The lens formula.** A formula made to give $v$, and an inequality it forces.",
-      "4. **Where two lines meet.** A pair of equations with exactly one solution, or infinitely many.",
+      "4. **Within a distance.** An inequality with an absolute value, its solutions as an interval, and a bound on a fraction they give.",
+      "5. **Where two lines meet.** A pair of equations with exactly one solution, or infinitely many.",
     ].join("\n"),
-    "Set aside about an hour and a half. Your answers save as you write, so you can leave and come back.",
+    "Set aside about two hours. Your answers save as you write, so you can leave and come back.",
     "**How it is graded.** Each part is graded against the rubric shown with it, each criterion 0, 1 or 2. To pass, every criterion needs at least 1, no step may fail, and the total must reach 75 per cent. Grading takes a few minutes, and you can leave the page meanwhile.",
     "**If it does not pass yet.** You see what fell short, and can submit twice more. After three tries it opens again three days later. The ideas behind a low mark come back in your reviews.",
     "**Help.** The tutor gives hints only, never answers.",
@@ -195,7 +199,7 @@ export const maths3: CapstoneSpec = {
             criterion: "strategy",
             guide:
               "Makes $v$ the subject: either isolates $\\frac{1}{v}$ and writes $\\frac{1}{f} - \\frac{1}{u}$ over the common denominator $fu$, or clears the fractions by multiplying through by $fuv$ and gathers the $v$ terms to reach $v(u - f) = fu$. Either route earns full marks.",
-            concepts: ["alg.rearrange", "num.fraction-add"],
+            concepts: ["alg.rearrange", "alg.algebraic-fractions", "num.fraction-add"],
           },
           {
             criterion: "justified",
@@ -255,6 +259,97 @@ export const maths3: CapstoneSpec = {
             "Take $f = 10$ and $u = 30$: $\\frac{1}{v} = \\frac{1}{10} - \\frac{1}{30} = \\frac{1}{15}$, so $v = 15$, and $\\frac{10 \\times 30}{30 - 10} = 15$.\nSo the formula holds, and $u > f$ always.",
           scores: { strategy: 0, justified: 0, conclusion: 1 },
           failsAt: 2,
+          failure: "quantifier-slip",
+        },
+      ],
+    },
+    {
+      id: "distance",
+      title: "Within a distance",
+      prompt:
+        "Let $S$ be the set of numbers $x$ with $|2x - 5| \\leq 3$. Write $S$ in interval notation, and prove that it is exactly that interval. Then prove that every $x$ in $S$ has $\\frac{1}{x + 1} \\geq \\frac{1}{5}$.",
+      answer: {
+        kind: "written",
+        genre: "proof",
+        rubric: [
+          {
+            criterion: "strategy",
+            guide:
+              "Removes the bars: $|2x - 5| \\leq 3$ exactly when $-3 \\leq 2x - 5 \\leq 3$, by the distance reading or by the two cases for the sign of $2x - 5$. Then bounds $x + 1$ on $S$ and takes reciprocals.",
+            concepts: ["alg.absolute-inequalities"],
+          },
+          {
+            criterion: "justified",
+            guide:
+              "Each move on the inequality adds a number to every part or divides every part by a positive number, so keeps its direction, and the steps run both ways, so $S$ is exactly the interval. For the second claim, $2 \\leq x + 1 \\leq 5$ makes $x + 1$ positive, and the reciprocal step is given a reason: dividing $x + 1 \\leq 5$ by the positive number $5(x + 1)$, or that larger positive numbers have smaller reciprocals.",
+            concepts: ["alg.inequalities", "alg.algebraic-fractions"],
+          },
+          {
+            criterion: "definitions",
+            guide:
+              "Writes $S$ as $[1, 4]$, with square brackets because both ends satisfy the inequality: $|2 - 5| = |8 - 5| = 3$. Round brackets, or a set that leaves out an end, scores 0.",
+            concepts: ["alg.interval-notation"],
+          },
+          {
+            criterion: "conclusion",
+            guide: "States both results: $S = [1, 4]$, and $\\frac{1}{x + 1} \\geq \\frac{1}{5}$ for every $x$ in $S$.",
+          },
+        ],
+      },
+      solution: [
+        "For $b \\geq 0$, $|y| \\leq b$ exactly when $-b \\leq y \\leq b$: $y$ is at most $b$ from 0. So $|2x - 5| \\leq 3$ exactly when $-3 \\leq 2x - 5 \\leq 3$.",
+        "Adding 5 to every part, which keeps the order and can be undone, this holds exactly when $2 \\leq 2x \\leq 8$.",
+        "Halving every part, which keeps the order and can be undone, this holds exactly when $1 \\leq x \\leq 4$. So $S = [1, 4]$, both ends in.",
+        "For $x$ in $S$, adding 1 gives $2 \\leq x + 1 \\leq 5$, so $x + 1$ is positive.",
+        "Dividing $x + 1 \\leq 5$ by $5(x + 1)$, which is positive, keeps the order: $\\frac{1}{5} \\leq \\frac{1}{x + 1}$.",
+      ].join("\n"),
+      alternatives: [
+        "Take the cases $2x - 5 \\geq 0$, where the inequality is $2x - 5 \\leq 3$, giving $\\frac{5}{2} \\leq x \\leq 4$, and $2x - 5 < 0$, where it is $5 - 2x \\leq 3$, giving $1 \\leq x < \\frac{5}{2}$; together they make $[1, 4]$.",
+        "Show $\\frac{1}{x + 1} - \\frac{1}{5} = \\frac{4 - x}{5(x + 1)}$, which is at least 0 as $4 - x \\geq 0$ and $5(x + 1) > 0$.",
+      ],
+      anchors: [
+        {
+          label: "complete",
+          answer: [
+            "$|2x - 5| \\leq 3$ exactly when $-3 \\leq 2x - 5 \\leq 3$, since $2x - 5$ is at most 3 from 0.",
+            "Adding 5 and halving, which keep the order and can be undone: $1 \\leq x \\leq 4$. So $S = [1, 4]$.",
+            "For $x$ in $S$, $2 \\leq x + 1 \\leq 5$, so $x + 1 > 0$.",
+            "Dividing $x + 1 \\leq 5$ by the positive $5(x + 1)$: $\\frac{1}{5} \\leq \\frac{1}{x + 1}$.",
+          ].join("\n"),
+          scores: { strategy: 2, justified: 2, definitions: 2, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "round brackets",
+          answer: [
+            "$-3 \\leq 2x - 5 \\leq 3$, so $2 \\leq 2x \\leq 8$ and $1 \\leq x \\leq 4$.",
+            "So $S = (1, 4)$.",
+            "Then $2 \\leq x + 1 \\leq 5$, and as these are positive, $\\frac{1}{x + 1} \\geq \\frac{1}{5}$.",
+          ].join("\n"),
+          scores: { strategy: 2, justified: 1, definitions: 0, conclusion: 1 },
+          failsAt: 2,
+          failure: "unjustified-step",
+        },
+        {
+          label: "turns the reciprocals the wrong way",
+          answer: [
+            "$|2x - 5| \\leq 3$ means $-3 \\leq 2x - 5 \\leq 3$, so $1 \\leq x \\leq 4$ and $S = [1, 4]$.",
+            "Then $2 \\leq x + 1 \\leq 5$, so $\\frac{1}{2} \\leq \\frac{1}{x + 1} \\leq \\frac{1}{5}$.",
+            "So $\\frac{1}{x + 1} \\geq \\frac{1}{5}$ fails, except at $x = 4$.",
+          ].join("\n"),
+          scores: { strategy: 2, justified: 0, definitions: 2, conclusion: 0 },
+          failsAt: 2,
+          failure: "unjustified-step",
+        },
+        {
+          label: "checks the ends",
+          answer: [
+            "At $x = 1$, $|2 - 5| = 3$, and at $x = 4$, $|8 - 5| = 3$, so $S = [1, 4]$.",
+            "At $x = 1$, $\\frac{1}{2} \\geq \\frac{1}{5}$, and at $x = 4$, $\\frac{1}{5} \\geq \\frac{1}{5}$.",
+            "So it holds for every $x$ in $S$.",
+          ].join("\n"),
+          scores: { strategy: 0, justified: 0, definitions: 1, conclusion: 1 },
+          failsAt: 1,
           failure: "quantifier-slip",
         },
       ],

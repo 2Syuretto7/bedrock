@@ -105,7 +105,11 @@ export function StartQuestions({
   lessonId: string;
   start: Extract<PracticeState, { kind: "start" }>;
 }) {
-  const { done, count, reviews } = start;
+  const { done, count, reviews, gained } = start;
+  const since =
+    gained > 0
+      ? `This lesson has gained ${gained === 1 ? "a new idea" : `${say(gained)} new ideas`} since you finished it. `
+      : "";
   return (
     <section className="lesson-frame border-t-accent-500" data-testid="start-questions">
       <p data-part="block-label" className="font-mono text-mono-label text-ink-faint uppercase">
@@ -115,8 +119,8 @@ export function StartQuestions({
         {done
           ? "Lesson finished. Practise again for fresh questions."
           : reviews > 0
-            ? `${count} questions, plus ${reviews} reviews at the top. Get the ${count} right to finish.`
-            : `${count} questions. Get them all right to finish.`}
+            ? `${since}${count} questions${gained > 0 ? ` on ${gained === 1 ? "it" : "them"}` : ""}, plus ${reviews} reviews at the top. Get the ${count} right to finish.`
+            : `${since}${count} questions. Get them all right to finish.`}
       </p>
       <div className="mt-5">
         <PractiseLessonButton lessonId={lessonId}>

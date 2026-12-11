@@ -1,30 +1,24 @@
 import "server-only";
 import { mistakes, nonZero } from "@/content/algebra";
-import { polyAt, polyPython, polyTex, polyText, signed } from "@/content/calculus";
+import { differentiate, other, polyAt, polyPython, polyTex, polyText, signed } from "@/content/calculus";
 import { expression, number, quick, short } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
 import type { Rng } from "@/engine/review/random";
 
-const MATH = "__import__('math')";
+const FRACTION = "__import__('fractions').Fraction";
 
 /** A number as it is typed: at most three decimals, without float noise. */
 const n3 = (x: number) => Number(x.toFixed(3));
 
-/** A polynomial's derivative, coefficients from the highest power down. */
-function differentiate(coeffs: readonly number[]): number[] {
-  const top = coeffs.length - 1;
-  const out = coeffs.slice(0, -1).map((c, i) => c * (top - i));
-  return out.length === 0 ? [0] : out;
-}
-
-const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b));
-
-/** A fraction in lowest terms as the checker writes it: a whole number, or \frac with any minus sign in front. */
-function fractionTex(p: number, q: number): string {
-  const g = gcd(p, q);
-  const [n, d] = [p / g, q / g];
-  if (d === 1) return String(n);
-  return n < 0 ? `-\\frac{${-n}}{${d}}` : `\\frac{${n}}{${d}}`;
+/** Python for the kth derivative of a polynomial at a point, by finite differences in exact fractions, which are exact for a cubic. */
+function derivativeCheck(coeffs: readonly number[], k: 1 | 2 | 3, at: number, v = "x"): string {
+  const f = `lambda ${v}: ${polyPython(coeffs, v)}`;
+  const formula = {
+    1: "(f(x - 2 * h) - 8 * f(x - h) + 8 * f(x + h) - f(x + 2 * h)) / (12 * h)",
+    2: "(f(x + h) - 2 * f(x) + f(x - h)) / h ** 2",
+    3: "(f(x + 2 * h) - 2 * f(x + h) + 2 * f(x - h) - f(x - 2 * h)) / (2 * h ** 3)",
+  }[k];
+  return `float((lambda f, x, h: ${formula})(${f}, ${FRACTION}(${at}), ${FRACTION}(1, 10)))`;
 }
 
 /** A function of x with corners at whole numbers, written three ways, and how many corners it has. */
@@ -159,7 +153,7 @@ const templates: Generator[] = [
   }),
   short({
     id: "calc.derivative.corners",
-    concept: "calc.derivative",
+    concept: "calc.differentiability",
     slot: "dv-where",
     seconds: 75,
     make(rng) {
@@ -175,149 +169,162 @@ const templates: Generator[] = [
     },
   }),
 
-  // Rules for derivatives.
+  // Where a derivative fails.
   quick({
-    id: "calc.derivative-rules.polynomial",
-    concept: "calc.derivative-rules",
-    slot: "dr-power",
+    id: "calc.differentiability.sides",
+    concept: "calc.differentiability",
+    slot: "dv-where",
     seconds: 50,
     make(rng) {
-      const degree = rng.int(3, 4);
-      const coeffs = [
-        nonZero(rng, -6, 6),
-        ...Array.from({ length: degree - 1 }, () => rng.int(-9, 9)),
-        nonZero(rng, -9, 9),
-      ];
-      const right = differentiate(coeffs);
-      const item = expression(`Differentiate $${polyTex(coeffs)}$.`, polyTex(right), {
-        check: polyPython(right),
-        explanation: `Term by term with the power rule, each c xⁿ becoming n c xⁿ⁻¹ and the constant ${signed(coeffs[coeffs.length - 1])} giving 0: ${polyText(right)}.`,
-        hints: ["Each xⁿ becomes n xⁿ⁻¹.", "What is the slope of a constant?"],
-      });
-      const top = coeffs.length - 1;
-      const keptPower = [...coeffs.slice(0, -1).map((c, i) => c * (top - i)), 0];
-      const notTimes = coeffs.slice(0, -1);
-      const keptConstant = [...right.slice(0, -1), right[right.length - 1] + coeffs[coeffs.length - 1]];
+      const k = rng.int(1, 5);
+      const m = other(rng, -5, 5, [0]);
+      const a = rng.int(-5, 5);
+      const right = rng.int(0, 1) === 0;
+      const value = right ? m + k : m - k;
+      const shiftTex = a === 0 ? "x" : `x ${a < 0 ? "+" : "-"} ${Math.abs(a)}`;
+      const shiftText = polyText([1, -a]);
+      const mTerm = `${m < 0 ? "-" : "+"} ${Math.abs(m) === 1 ? "" : Math.abs(m)}x`;
+      const mShown = m < 0 ? `(${signed(m)})` : String(m);
+      const item = number(
+        `$f(x) = ${k === 1 ? "" : k}|${shiftTex}| ${mTerm}$. What is the ${right ? "right" : "left"} derivative of $f$ at ${a}, the limit of the difference quotient as $h \\to 0$ ${right ? "from above" : "from below"}?`,
+        value,
+        {
+          check: `float((lambda f, h: (f(${a} + h) - f(${a})) / h)(lambda x: ${k} * abs(x - (${a})) + (${m}) * x, ${right ? "" : "-"}${FRACTION}(1, 10 ** 12)))`,
+          explanation: `${right ? "Just right" : "Just left"} of ${signed(a)}, |${shiftText}| is ${right ? shiftText : `−(${shiftText})`}, so f has slope ${right ? k : `−${k}`} + ${mShown} = ${signed(value)} there. The two one-sided derivatives, ${signed(m + k)} and ${signed(m - k)}, differ, so f has a corner at ${signed(a)}.`,
+          hints: [
+            `On that side of ${a}, write |${shiftText}| without the bars.`,
+            "Then add the slope of the other term.",
+          ],
+        },
+      );
       return {
         ...item,
-        wrong: mistakes(polyTex(right), [polyTex(keptPower), polyTex(notTimes), polyTex(keptConstant)]),
+        wrong: mistakes(String(value), [String(right ? m - k : m + k), String(m), String(k), String(-value)]),
       };
     },
   }),
   quick({
-    id: "calc.derivative-rules.at",
-    concept: "calc.derivative-rules",
-    slot: "dr-product",
+    id: "calc.differentiability.match",
+    concept: "calc.differentiability",
+    slot: "dv-where",
     seconds: 60,
     make(rng) {
-      const p = nonZero(rng, -4, 4);
-      const q = nonZero(rng, -3, 3);
-      const r = rng.int(-5, 5);
-      const a = nonZero(rng, -2, 3);
-      const f = [1, 0, p];
-      const g = [q, r];
-      const value = polyAt(differentiate(f), a) * polyAt(g, a) + polyAt(f, a) * polyAt(differentiate(g), a);
-      const item = number(`$f(x) = (${polyTex(f)})(${polyTex(g)})$. What is $f'(${a})$?`, value, {
-        check: `(lambda x: 2 * x * (${polyPython(g)}) + (${polyPython(f)}) * ${q})(${a})`,
-        explanation: `By the product rule, f′(x) = 2x(${polyText(g)}) + (${polyText(f)}) · ${signed(q)}. At ${a} that is ${signed(2 * a)} × ${signed(polyAt(g, a))} + ${signed(polyAt(f, a))} × ${signed(q)} = ${signed(value)}.`,
-        hints: ["Use f′g + fg′ with the two brackets.", `Work out each bracket and its derivative at ${a} first.`],
+      const k = rng.pick([1, 2, 3, -1, -2]);
+      const p = other(rng, -4, 4, [0]);
+      const m = 2 * k * p;
+      const c = k * p * p - m * p;
+      const askC = rng.int(0, 1) === 0;
+      const value = askC ? c : m;
+      const pShown = p < 0 ? `(${signed(p)})` : String(p);
+      const mShown = m < 0 ? `(${signed(m)})` : String(m);
+      const item = number(
+        `$f(x) = ${polyTex([k, 0, 0])}$ for $x \\le ${p}$ and $f(x) = mx + c$ for $x > ${p}$. For one pair $m$, $c$ the function has a derivative at ${p}. What is $${askC ? "c" : "m"}$?`,
+        value,
+        {
+          check: `(lambda m: ${askC ? `${k} * (${p}) ** 2 - m * (${p})` : "m"})(float((lambda f, h: (f(${p} + h) - f(${p} - h)) / (2 * h))(lambda x: ${k} * x * x, ${FRACTION}(1, 10))))`,
+          explanation: `The line must meet the curve at ${signed(p)}, where f(${signed(p)}) = ${signed(k * p * p)}, and its slope m must match the left derivative, ${2 * k} × ${pShown} = ${signed(m)}. So m = ${signed(m)} and c = ${signed(k * p * p)} − ${mShown} × ${pShown} = ${signed(c)}: the line is the tangent.`,
+          hints: [
+            `The line's slope must equal the slope of ${polyText([k, 0, 0])} at ${p}.`,
+            "The two pieces must also meet.",
+          ],
+        },
+      );
+      const slips = askC ? [k * p * p, -c, c + m, k * p * p + m * p] : [k * p, -m, m + k, k * p * p];
+      return { ...item, wrong: mistakes(String(value), slips.map(String)) };
+    },
+  }),
+
+  // The derivative as a function, and higher derivatives.
+  quick({
+    id: "calc.higher-derivatives.cubic",
+    concept: "calc.higher-derivatives",
+    slot: "hd-higher",
+    seconds: 50,
+    make(rng) {
+      const coeffs = [other(rng, -4, 4, [0]), rng.int(-6, 6), rng.int(-9, 9), rng.int(-9, 9)];
+      const a = rng.int(-3, 3);
+      const order = rng.pick([2, 2, 3] as const);
+      const d1 = differentiate(coeffs);
+      const d2 = differentiate(d1);
+      const value = order === 2 ? polyAt(d2, a) : 6 * coeffs[0];
+      const name = order === 2 ? "f''" : "f'''";
+      const item = number(`$f(x) = ${polyTex(coeffs)}$. What is $${name}(${a})$?`, value, {
+        check: derivativeCheck(coeffs, order, a),
+        explanation: `f′(x) = ${polyText(d1)} and f″(x) = ${polyText(d2)}${order === 3 ? `, so f‴(x) = ${signed(value)} at every x` : `, which is ${signed(value)} at ${signed(a)}`}.`,
+        hints: [
+          "Differentiate the cubic as the lesson's cubic example does.",
+          order === 2 ? "Then differentiate again." : "Differentiate three times: the result is a constant.",
+        ],
       });
-      const slip = 2 * a * q;
-      const half = polyAt(differentiate(f), a) * polyAt(g, a);
+      const slips =
+        order === 2
+          ? [polyAt(d1, a), polyAt(d2, a) + 2 * coeffs[1], 3 * coeffs[0] * a + coeffs[1], value + 1]
+          : [3 * coeffs[0], 2 * coeffs[0], 0, value + 6];
+      return { ...item, wrong: mistakes(String(value), slips.map(String)) };
+    },
+  }),
+  quick({
+    id: "calc.higher-derivatives.motion",
+    concept: "calc.higher-derivatives",
+    slot: "hd-higher",
+    seconds: 55,
+    make(rng) {
+      const coeffs = [rng.pick([1, 2, -1]), rng.int(-6, 6), rng.int(-9, 9), rng.int(0, 9)];
+      const t = rng.int(1, 4);
+      const ask = rng.pick(["velocity", "acceleration"] as const);
+      const v = differentiate(coeffs);
+      const acc = differentiate(v);
+      const value = ask === "velocity" ? polyAt(v, t) : polyAt(acc, t);
+      const item = number(
+        `A particle is at $s(t) = ${polyTex(coeffs, "t")}$ metres after $t$ seconds. What is its ${ask} at $t = ${t}$?`,
+        value,
+        {
+          check: derivativeCheck(coeffs, ask === "velocity" ? 1 : 2, t, "t"),
+          explanation: `v(t) = s′(t) = ${polyText(v, "t")}${ask === "velocity" ? `, which is ${signed(value)} at t = ${t}` : `, and a(t) = v′(t) = ${polyText(acc, "t")}, which is ${signed(value)} at t = ${t}`}.`,
+          hints: [
+            ask === "velocity"
+              ? "Velocity is the derivative of position."
+              : "Acceleration is the derivative of velocity.",
+            `Then put t = ${t} in.`,
+          ],
+        },
+      );
+      const other_ = ask === "velocity" ? polyAt(acc, t) : polyAt(v, t);
       return {
         ...item,
-        wrong: mistakes(String(value), [slip, half, polyAt(f, a) * polyAt(g, a), value + 2].map(String)),
+        wrong: mistakes(String(value), [
+          String(other_),
+          String(polyAt(coeffs, t)),
+          String(value * t),
+          String(value + 1),
+        ]),
       };
     },
   }),
   short({
-    id: "calc.derivative-rules.product",
-    concept: "calc.derivative-rules",
-    slot: "dr-table",
+    id: "calc.higher-derivatives.match",
+    concept: "calc.higher-derivatives",
+    slot: "hd-higher",
     seconds: 90,
     make(rng) {
-      const n = rng.int(1, 4);
-      const k = rng.pick([1, 2, 3, 5, -1, -2]);
-      const g = rng.pick([
+      const cubic = rng.int(0, 1) === 0;
+      const f0 = rng.int(-5, 5);
+      const f1 = rng.int(-6, 6);
+      const f2 = 2 * rng.int(-4, 4);
+      const f3 = cubic ? 6 * other(rng, -2, 2, [0]) : 0;
+      const at = other(rng, -2, 3, [0]);
+      const coeffs = cubic ? [f3 / 6, f2 / 2, f1, f0] : [f2 / 2, f1, f0];
+      const value = polyAt(coeffs, at);
+      return number(
+        `$f$ is a ${cubic ? "cubic" : "quadratic"} with $f(0) = ${f0}$, $f'(0) = ${f1}$${cubic ? `, $f''(0) = ${f2}$ and $f'''(0) = ${f3}$` : ` and $f''(0) = ${f2}$`}. What is $f(${at})$?`,
+        value,
         {
-          tex: "e^{x}",
-          d: "e^{x}",
-          py: `${MATH}.exp(x)`,
-          dpy: `${MATH}.exp(x)`,
-          sign: 1,
-          words: "eˣ is its own derivative",
-        },
-        {
-          tex: "\\sin x",
-          d: "\\cos x",
-          py: `${MATH}.sin(x)`,
-          dpy: `${MATH}.cos(x)`,
-          sign: 1,
-          words: "sin x has derivative cos x",
-        },
-        {
-          tex: "\\cos x",
-          d: "\\sin x",
-          py: `${MATH}.cos(x)`,
-          dpy: `${MATH}.sin(x)`,
-          sign: -1,
-          words: "cos x has derivative −sin x",
-        },
-      ]);
-      /** c times x to the power p as TeX, a coefficient of 1 or −1 left as its sign, for a term multiplied by a function. */
-      const term = (c: number, p: number) => {
-        const x = p === 0 ? "" : p === 1 ? "x" : `x^{${p}}`;
-        const size = Math.abs(c) === 1 ? "" : String(Math.abs(c));
-        return { sign: c < 0 ? "-" : "+", body: `${size}${x}` };
-      };
-      const lead = (t: { sign: string; body: string }) => (t.sign === "-" ? "-" : "") + t.body;
-      const given = term(k, n);
-      const first = term(k * n, n - 1);
-      const second = term(k * g.sign, n);
-      const expected = `${lead(first)}${g.tex}${second.sign}${second.body}${g.d}`;
-      return expression(`Differentiate $${lead(given)}${g.tex}$.`, expected, {
-        check: `${k * n} * x ** ${n - 1} * ${g.py} + ${k * g.sign} * x ** ${n} * ${g.dpy}`,
-        explanation: `By the product rule with ${k === 1 ? "" : k === -1 ? "−" : signed(k)}x${n === 1 ? "" : "⁰¹²³⁴"[n]} and the other factor: the first's derivative times the second, plus the first times the second's derivative, where ${g.words}.`,
-        hints: ["Which two functions are multiplied?", "Use f′g + fg′."],
-      });
-    },
-  }),
-  short({
-    id: "calc.derivative-rules.quotient",
-    concept: "calc.derivative-rules",
-    slot: "dr-product",
-    seconds: 90,
-    make(rng) {
-      let a = 0;
-      let b = 0;
-      let c = 0;
-      let d = 0;
-      let t = 0;
-      do {
-        a = nonZero(rng, -5, 5);
-        b = rng.int(-6, 6);
-        c = nonZero(rng, -3, 3);
-        d = rng.int(-6, 6);
-        t = rng.int(-3, 3);
-      } while (a * d - b * c === 0 || c * t + d === 0);
-      const top = a * d - b * c;
-      const bottom = (c * t + d) ** 2;
-      const num = polyTex([a, b]);
-      const den = polyTex([c, d]);
-      return expression(
-        `For $f(x) = \\frac{${num}}{${den}}$, what is $f'(${t})$? Give an exact fraction.`,
-        fractionTex(top, bottom),
-        {
-          check: `__import__('fractions').Fraction(${top}, ${bottom})`,
-          explanation: `By the quotient rule, f′(x) = (${signed(a)} · (${polyText([c, d])}) − (${polyText([a, b])}) · ${signed(c)}) / (${polyText([c, d])})², which simplifies to ${signed(top)} / (${polyText([c, d])})². At ${signed(t)} the bottom is (${signed(c * t + d)})² = ${bottom}, so f′(${signed(t)}) = ${signed(top)}/${bottom}${
-            gcd(top, bottom) > 1
-              ? ", in lowest terms " +
-                fractionTex(top, bottom)
-                  .replace(/\\frac\{(\d+)\}\{(\d+)\}/, "$1/$2")
-                  .replace("-", "−")
-              : ""
-          }.`,
-          hints: ["Use (f′g − fg′) / g².", "The x terms on top cancel, leaving a number."],
+          check: `(lambda c: sum(c[k] * (${at}) ** k for k in range(len(c))))([${f0}, ${f1}, ${f2} / 2${cubic ? `, ${f3} / 6` : ""}])`,
+          explanation: `Write f(x) = ${cubic ? "ax³ + " : ""}bx² + cx + d. Then f(0) = d, f′(0) = c, f″(0) = 2b${cubic ? " and f‴(0) = 6a" : ""}, so f(x) = ${polyText(coeffs)}, and f(${signed(at)}) = ${signed(value)}.`,
+          hints: [
+            `Write f with unknown coefficients and differentiate${cubic ? " three times" : " twice"}.`,
+            `f″(0) is twice the coefficient of x²${cubic ? ", and f‴(0) six times that of x³" : ""}.`,
+          ],
         },
       );
     },

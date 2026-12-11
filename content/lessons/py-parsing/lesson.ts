@@ -3,8 +3,8 @@ import { defineLesson } from "@/content/types";
 export const lesson = defineLesson({
   id: "py-parsing",
   title: "Data from files",
-  dek: "Turn the lines of a file into data you can work with: split each line into its fields, convert each field to its type, keep the records as tuples in a list, and deal with the lines that are wrong without losing the rest.",
-  minutes: 50,
+  dek: "Turn the lines of a file into data you can work with: split each line into its fields, convert each field to its type, keep the records as tuples in a list, and deal with the lines that are wrong without losing the rest. Then let the csv module read and write the fields that hold commas of their own.",
+  minutes: 60,
   teaches: [
     {
       id: "py.parse-lines",
@@ -14,9 +14,13 @@ export const lesson = defineLesson({
       id: "py.bad-lines",
       title: "Bad lines: catching what a bad line raises, counting or numbering the bad lines, and carrying on",
     },
+    { id: "py.csv", title: "The csv module: reader, DictReader and writer, and fields with commas in quotes" },
   ],
   requires: ["py.files-read", "py.try-except", "py.tuples", "py.split-join"],
   revisits: [
+    "py.imports",
+    "py.files-write",
+    "py.dicts",
     "py.nested",
     "py.conversion",
     "py.raise",

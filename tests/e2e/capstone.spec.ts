@@ -192,6 +192,44 @@ test.describe("the Arithmetic and number sense mini-capstone", () => {
     await expect(page.getByTestId("capstone-verdict")).toContainText("Passed with 100 per cent");
     await expect(page.getByRole("textbox", { name: /Your answer/ })).toHaveCount(0);
   });
+
+  test("opens again for an idea it has gained since it was passed, its pass kept", async ({ page }) => {
+    // As if passed before its module was written again with one more idea: the pass marks every idea but the first.
+    const closedThen = maths1.closes.slice(1);
+    const passing = (sql: ReturnType<typeof testDatabase>) =>
+      sql`capstone_id = 'maths-1' and status = 'graded' and (feedback->>'passed')::boolean is true`;
+    await withDatabase(
+      (sql) => sql`update capstone_submissions set feedback = feedback || ${sql.json({ closes: closedThen })}
+        where ${passing(sql)}`,
+    );
+    try {
+      for (const size of [SIZES.laptop, SIZES.phone]) {
+        await page.setViewportSize(size);
+        await page.goto(PATH);
+        const again = page.getByTestId("capstone-again");
+        await expect(again).toContainText("You passed this mini-capstone on");
+        await expect(again).toContainText("and that pass stays in your portfolio");
+        await expect(again).toContainText("Pass it again to master that idea.");
+        await expect(page.getByTestId("capstone-verdict")).toHaveCount(0);
+        await fits(page);
+        expect(await doubledRules(page)).toEqual([]);
+        const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+        expect(scan.violations).toEqual([]);
+      }
+      await page.goto("/portfolio");
+      await expect(page.getByTestId("portfolio-entry").getByRole("heading", { level: 2 })).toHaveText(
+        "Whole numbers, proved",
+      );
+    } finally {
+      await withDatabase(
+        (sql) => sql`update capstone_submissions set feedback = feedback - 'closes' where ${passing(sql)}`,
+      );
+    }
+    // With what it closes passed again, it is done.
+    await page.goto(PATH);
+    await expect(page.getByTestId("capstone-again")).toHaveCount(0);
+    await expect(page.getByTestId("capstone-verdict")).toContainText("Passed with 100 per cent");
+  });
 });
 
 const program = (id: string) => {
