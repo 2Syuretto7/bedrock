@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { qText, vecText } from "@/lib/viz/linear";
 import { GS_NAMES, GS_PAIRS, type GsName, gramSchmidt2, qNum, qVecText, rootText } from "@/lib/viz/spaces";
-import { Arrow } from "./arrow";
+import { Arrow, tipNames } from "./arrow";
 import { Choice, Readout, Reading, Steps } from "./controls";
 import { Plane } from "./plane";
 
@@ -32,6 +32,16 @@ export function GramSchmidtSteps() {
   const q1: [number, number] = [a1[0] / l1, a1[1] / l1];
   const q2: [number, number] = [b2[0] / l2, b2[1] / l2];
 
+  // Arrows that end at one point, such as a unit a₁ and q₁, share one name.
+  const names = tipNames([
+    [a1, "a₁"],
+    [a2, "a₂"],
+    [proj, step >= 1 ? "projection" : undefined],
+    [b2, step >= 2 ? "b₂" : undefined],
+    [q1, step >= 3 ? "q₁" : undefined],
+    [q2, step >= 3 ? "q₂" : undefined],
+  ]);
+
   const choose = (next: GsName) => {
     setName(next);
     setStep(0);
@@ -52,7 +62,7 @@ export function GramSchmidtSteps() {
                 p={p}
                 from={[0, 0]}
                 to={a1}
-                name="a₁"
+                name={names[0]}
                 className="stroke-ink-secondary fill-ink-secondary"
                 width={step >= 3 ? 1 : 2}
               />
@@ -60,7 +70,7 @@ export function GramSchmidtSteps() {
                 p={p}
                 from={[0, 0]}
                 to={a2}
-                name="a₂"
+                name={names[1]}
                 className="stroke-ink-secondary fill-ink-secondary"
                 width={step >= 3 ? 1 : 2}
               />
@@ -69,19 +79,21 @@ export function GramSchmidtSteps() {
                   p={p}
                   from={[0, 0]}
                   to={proj}
-                  name="projection"
+                  name={names[2]}
                   className="stroke-ink-faint fill-ink-faint"
                   dashed
                 />
               ) : null}
-              {step >= 2 ? <Arrow p={p} from={[0, 0]} to={b2} name="b₂" className="stroke-link fill-link" /> : null}
+              {step >= 2 ? (
+                <Arrow p={p} from={[0, 0]} to={b2} name={names[3]} className="stroke-link fill-link" />
+              ) : null}
               {step >= 2 ? (
                 <Arrow p={p} from={proj} to={a2} className="stroke-link fill-link" dashed width={1} />
               ) : null}
               {step >= 3 ? (
                 <>
-                  <Arrow p={p} from={[0, 0]} to={q1} name="q₁" className="stroke-ink fill-ink" />
-                  <Arrow p={p} from={[0, 0]} to={q2} name="q₂" className="stroke-ink fill-ink" />
+                  <Arrow p={p} from={[0, 0]} to={q1} name={names[4]} className="stroke-ink fill-ink" />
+                  <Arrow p={p} from={[0, 0]} to={q2} name={names[5]} className="stroke-ink fill-ink" />
                 </>
               ) : null}
             </>

@@ -16,7 +16,7 @@ import {
 import { Arrow } from "./arrow";
 import { Choice, Readout, Reading } from "./controls";
 import { MatrixGrid } from "./matrix-grid";
-import { Plane } from "./plane";
+import { Plane, type Projector } from "./plane";
 
 /**
  * The row space and the null space of a 2 by 2 matrix of rank 1: two
@@ -63,14 +63,8 @@ export function RowNullSplit() {
                 strokeDasharray="4 3"
               />
               <Arrow p={p} from={[0, 0]} to={rowEnd} name="row part" className="stroke-link fill-link" />
-              <Arrow
-                p={p}
-                from={rowEnd}
-                to={x}
-                name="null part"
-                className="stroke-ink-secondary fill-ink-secondary"
-                dashed
-              />
+              <Arrow p={p} from={rowEnd} to={x} className="stroke-ink-secondary fill-ink-secondary" dashed />
+              {nullLabel(p, rowEnd, x, s.direction)}
               <Arrow p={p} from={[0, 0]} to={x} name="x" className="stroke-ink fill-ink" width={1.5} />
             </>
           )}
@@ -104,5 +98,28 @@ export function RowNullSplit() {
         {`Every row of A is a multiple of ${vecText(s.direction)}, so the row space is the solid line through it, and the null space, the vectors that every row is perpendicular to, is the dashed line at right angles. The two parts of x have dot product 0. A sends the null part to 0, so Ax = ${qVecText(s.ax)} comes from the row part alone: every x on the same dashed line lands in the same place.`}
       </p>
     </div>
+  );
+}
+
+/**
+ * The null space part's name, beside the middle of its dashed arrow on the
+ * side away from 0, so that it never sits on the tip of x, where x's own
+ * name is, nor runs off the edge of the plane.
+ */
+function nullLabel(p: Projector, from: readonly [number, number], to: readonly number[], direction: readonly number[]) {
+  if (from[0] === to[0] && from[1] === to[1]) return null;
+  const length = Math.hypot(direction[0], direction[1]);
+  // Away from 0 along the row space, the way the row part points (either way when it is 0).
+  const side = from[0] * direction[0] + from[1] * direction[1] < 0 ? -1 : 1;
+  const [ox, oy] = [(side * 14 * direction[0]) / length, (-side * 14 * direction[1]) / length];
+  return (
+    <text
+      x={(p.x(from[0]) + p.x(to[0])) / 2 + ox}
+      y={(p.y(from[1]) + p.y(to[1])) / 2 + oy + 4}
+      textAnchor="middle"
+      className="fill-ink-secondary font-mono text-mono-label"
+    >
+      null part
+    </text>
   );
 }

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { signed } from "@/lib/viz/linear";
 import { ANGLES, EIGEN_MATRICES, EIGEN_NAMES, type EigenName, eigenAt, eigenvalues2, fixed2 } from "@/lib/viz/spaces";
-import { Arrow } from "./arrow";
+import { Arrow, tipNames } from "./arrow";
 import { Choice, Readout, Reading, Slider } from "./controls";
 import { MatrixGrid } from "./matrix-grid";
 import { Plane } from "./plane";
@@ -28,6 +28,12 @@ export function EigenDirections() {
   const det = m[0][0] * m[1][1] - m[0][1] * m[1][0];
   const values = eigenvalues2(m);
 
+  // When x has eigenvalue 1, Ax is x: one name for both.
+  const names = tipNames([
+    [ax, "Ax"],
+    [x, "x"],
+  ]);
+
   return (
     <div className="flex flex-col gap-4">
       <Choice label="Matrix" options={EIGEN_NAMES} value={name} onChange={setName} />
@@ -49,8 +55,8 @@ export function EigenDirections() {
           {(p) => (
             <>
               <circle cx={p.x(0)} cy={p.y(0)} r={p.x(1) - p.x(0)} className="fill-none stroke-ink-faint" />
-              <Arrow p={p} from={[0, 0]} to={ax} name="Ax" className="stroke-link fill-link" />
-              <Arrow p={p} from={[0, 0]} to={x} name="x" className="stroke-ink fill-ink" width={1.5} />
+              <Arrow p={p} from={[0, 0]} to={ax} name={names[0]} className="stroke-link fill-link" />
+              <Arrow p={p} from={[0, 0]} to={x} name={names[1]} className="stroke-ink fill-ink" width={1.5} />
             </>
           )}
         </Plane>

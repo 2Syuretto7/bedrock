@@ -51,3 +51,25 @@ export function Arrow({
     </g>
   );
 }
+
+/**
+ * The names of arrows drawn together. Where tips meet, the first arrow there
+ * carries every name ("x = Ax") and the others none, so that no name is
+ * drawn over another. An arrow not drawn has no name.
+ */
+export function tipNames(
+  arrows: readonly (readonly [readonly [number, number], string | undefined])[],
+): (string | undefined)[] {
+  const names = arrows.map(([, name]) => name);
+  const meet = (a: readonly [number, number], b: readonly [number, number]) =>
+    Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9;
+  arrows.forEach(([tip, name], i) => {
+    if (!name) return;
+    const first = arrows.findIndex(([other, n]) => n !== undefined && meet(other, tip));
+    if (first < i) {
+      names[first] = `${names[first]} = ${name}`;
+      names[i] = undefined;
+    }
+  });
+  return names;
+}

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { vecText } from "@/lib/viz/linear";
 import { SUBSET_NAMES, SUBSET_SCALARS, type SubsetName, subspaceTest } from "@/lib/viz/spaces";
-import { Arrow } from "./arrow";
+import { Arrow, tipNames } from "./arrow";
 import { Choice, Readout, Reading } from "./controls";
 import { Plane } from "./plane";
 
@@ -19,6 +19,13 @@ export function SubspaceTest() {
   const [name, setName] = useState<SubsetName>("The line y = 2x");
   const [c, setC] = useState<(typeof SUBSET_SCALARS)[number]>(-1);
   const t = subspaceTest(name, c);
+  // Arrows whose tips meet share one name, so no two names are drawn over each other.
+  const names = tipNames([
+    [t.u, "u"],
+    [t.v, "v"],
+    [t.sum, "u + v"],
+    [t.scaled, "cu"],
+  ]);
   const passes = t.zero && t.sumIn && t.scaledIn;
 
   return (
@@ -81,7 +88,7 @@ export function SubspaceTest() {
                 p={p}
                 from={[0, 0]}
                 to={t.u}
-                name="u"
+                name={names[0]}
                 className="stroke-ink-secondary fill-ink-secondary"
                 width={1.5}
               />
@@ -89,12 +96,12 @@ export function SubspaceTest() {
                 p={p}
                 from={[0, 0]}
                 to={t.v}
-                name="v"
+                name={names[1]}
                 className="stroke-ink-secondary fill-ink-secondary"
                 width={1.5}
               />
-              <Arrow p={p} from={[0, 0]} to={t.sum} name="u + v" className="stroke-link fill-link" />
-              <Arrow p={p} from={[0, 0]} to={t.scaled} name="cu" className="stroke-link fill-link" dashed />
+              <Arrow p={p} from={[0, 0]} to={t.sum} name={names[2]} className="stroke-link fill-link" />
+              <Arrow p={p} from={[0, 0]} to={t.scaled} name={names[3]} className="stroke-link fill-link" dashed />
             </>
           )}
         </Plane>
