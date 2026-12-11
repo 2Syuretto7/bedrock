@@ -13,6 +13,7 @@ import FnComposition from "./fn-composition/body";
 import FnFunctions from "./fn-functions/body";
 import FnLinear from "./fn-linear/body";
 import FnQuadratics from "./fn-quadratics/body";
+import FnPolynomials from "./fn-polynomials/body";
 import FnTransformations from "./fn-transformations/body";
 import MeanOfAList from "./mean-of-a-list/body";
 import NumDecimals from "./num-decimals/body";
@@ -138,6 +139,7 @@ export const BODIES: Record<string, ComponentType> = {
   "fn-functions": FnFunctions,
   "fn-linear": FnLinear,
   "fn-quadratics": FnQuadratics,
+  "fn-polynomials": FnPolynomials,
   "fn-transformations": FnTransformations,
   "mean-of-a-list": MeanOfAList,
   "num-decimals": NumDecimals,

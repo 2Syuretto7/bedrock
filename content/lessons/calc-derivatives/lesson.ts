@@ -25,6 +25,7 @@ export const lesson = defineLesson({
     "py.float-representation",
     "py.first-class",
     "fn.graph",
+    "fn.polynomials",
   ],
   links: [
     {

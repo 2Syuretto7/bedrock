@@ -184,7 +184,6 @@ export const FOUNDATIONS_MATHS = [
         ["fn.reflection", "Reflections and stretches: −f(x), f(−x) and af(x)"],
       ),
     ],
-    "Straight lines gain perpendicular gradients; Quadratic graphs splits into Quadratic equations (factorising, the formula, the discriminant) and Quadratic graphs and polynomials (the vertex, polynomials, the factor theorem).",
   ),
   plan(
     "maths-5",
