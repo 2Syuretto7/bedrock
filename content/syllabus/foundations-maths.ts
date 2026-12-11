@@ -224,7 +224,7 @@ export const FOUNDATIONS_MATHS = [
   ),
   plan(
     "maths-6",
-    "Eight lessons: angles, similarity, area and volume, Pythagoras, the trigonometric ratios, the sine and cosine rules, radians with the unit circle and graphs, and the addition formulas. Calculus uses sin(a + b) and similarity justifies every ratio; neither was taught.",
+    "Eight lessons: angles, area with volume, congruence and similarity, Pythagoras, the trigonometric ratios, radians with the unit circle and its graphs, the sine and cosine rules, and the identities. Similarity is proved from areas, and the sine and cosine rules need the sine and cosine of obtuse angles, so each follows what it rests on. Calculus uses sin(a + b) and similarity justifies every ratio; neither was taught.",
     [
       lesson(
         "geo-angles",
@@ -233,17 +233,17 @@ export const FOUNDATIONS_MATHS = [
         ["geo.polygons", "The angles of a triangle add up to 180°, the exterior angle, and polygons"],
       ),
       lesson(
-        "geo-similarity",
-        "Congruence and similarity",
-        ["geo.congruence", "Congruent triangles: the conditions SSS, SAS, ASA and RHS, and proofs with them"],
-        ["geo.similarity", "Similar shapes: equal angles, sides in one ratio, areas in its square"],
-      ),
-      lesson(
         "geo-area",
         "Area, circles and volume",
         ["geo.area", "The areas of rectangles, triangles, parallelograms and trapezia"],
         ["geo.circles", "The circumference and area of a circle, and arcs and sectors"],
         ["geo.volume", "Volume and surface area of prisms, cylinders, cones and spheres"],
+      ),
+      lesson(
+        "geo-similarity",
+        "Congruence and similarity",
+        ["geo.congruence", "Congruent triangles: the conditions SSS, SAS, ASA and RHS, and proofs with them"],
+        ["geo.similarity", "Similar shapes: equal angles, sides in one ratio, areas in its square"],
       ),
       lesson(
         "geo-pythagoras",
@@ -258,18 +258,18 @@ export const FOUNDATIONS_MATHS = [
         ["geo.inverse-trig", "Finding an angle from two sides with the inverse functions"],
       ),
       lesson(
-        "geo-triangles",
-        "Any triangle: the sine and cosine rules",
-        ["geo.sine-rule", "The sine rule, and the ambiguous case"],
-        ["geo.cosine-rule", "The cosine rule: Pythagoras corrected for any angle"],
-        ["geo.triangle-area", "The area of a triangle as ½ab sin C"],
-      ),
-      lesson(
         "geo-unit-circle",
         "Radians and the unit circle",
         ["geo.radians", "Radians: an angle measured by the arc it cuts, and arcs and sectors in radians"],
         ["geo.unit-circle", "Sine and cosine of any angle from the unit circle, and sin²θ + cos²θ = 1"],
         ["geo.trig-graphs", "The graphs of sin, cos and tan: period, amplitude and phase"],
+      ),
+      lesson(
+        "geo-triangles",
+        "Any triangle: the sine and cosine rules",
+        ["geo.triangle-area", "The area of a triangle as ½ab sin C"],
+        ["geo.sine-rule", "The sine rule, and the ambiguous case"],
+        ["geo.cosine-rule", "The cosine rule: Pythagoras corrected for any angle"],
       ),
       lesson(
         "geo-identities",
@@ -279,7 +279,6 @@ export const FOUNDATIONS_MATHS = [
         ["geo.trig-equations", "Solving trigonometric equations: every solution in a range"],
       ),
     ],
-    "Add Congruence and similarity, Any triangle (the sine and cosine rules) and Trigonometric identities; Area gains volume; Radians and the unit circle gains the graphs of sin, cos and tan.",
   ),
   plan(
     "maths-7",
@@ -319,7 +318,7 @@ export const FOUNDATIONS_MATHS = [
   ),
   plan(
     "maths-8",
-    "Seven lessons: the counting rules, arrangements, choosing, chance, conditional chance, Bayes' theorem, and repeated trials with expected value. Bayes' theorem is how every model updates on evidence and was missing; so was the expected value.",
+    "Seven lessons: the counting rules, arrangements, choosing, chance, conditional chance, repeated trials with expected value, and Bayes' theorem. Bayes' theorem is how every model updates on evidence and was missing; so was the expected value. Repeated trials come first, so that Bayes can weigh evidence from several trials and the cost of a wrong guess.",
     [
       lesson(
         "cnt-product",
@@ -352,19 +351,18 @@ export const FOUNDATIONS_MATHS = [
         ["prob.independence", "Independent events, repeated trials, and waiting for a first success"],
       ),
       lesson(
-        "prob-bayes",
-        "Reversing a condition: Bayes' theorem",
-        ["prob.total-probability", "The law of total probability: adding over the cases that split the outcomes"],
-        ["prob.bayes", "Bayes' theorem: P(B given A) from P(A given B), and why base rates matter"],
-      ),
-      lesson(
         "prob-trials",
         "Repeated trials and expected value",
         ["prob.binomial-trials", "Exactly k successes in n independent trials: C(n, k) pᵏ (1 − p)ⁿ⁻ᵏ"],
         ["prob.expected-value", "Expected value: the long-run average of a game, Σ x P(x)"],
       ),
+      lesson(
+        "prob-bayes",
+        "Reversing a condition: Bayes' theorem",
+        ["prob.total-probability", "The law of total probability: adding over the cases that split the outcomes"],
+        ["prob.bayes", "Bayes' theorem: P(B given A) from P(A given B), and why base rates matter"],
+      ),
     ],
-    "Add Reversing a condition (total probability and Bayes' theorem) and Repeated trials and expected value.",
   ),
   plan(
     "maths-9",

@@ -1,7 +1,7 @@
 import type { CapstoneSpec } from "./types";
 
 /**
- * Mini-capstone for Counting and chance: four parts that gather
+ * Mini-capstone for Counting and chance: six parts that gather
  * the module's ideas, written unaided and graded against a rubric.
  */
 export const maths8: CapstoneSpec = {
@@ -20,19 +20,25 @@ export const maths8: CapstoneSpec = {
     "prob.union",
     "prob.conditional",
     "prob.independence",
+    "prob.binomial-trials",
+    "prob.expected-value",
+    "prob.total-probability",
+    "prob.bayes",
   ],
-  minutes: 100,
-  dek: "Books on a shelf kept together and kept apart, strings of two letters that prove Pascal's rule, the chance that two of four friends share a month, and a coin with two heads and a game of turns that someone is sure to win.",
+  minutes: 150,
+  dek: "Books on a shelf kept together and kept apart, strings of two letters that prove Pascal's rule, the chance that two of four friends share a month, a coin with two heads and a game of turns that someone is sure to win, a screening test turned round, and a stall's game of three dice that costs more than it pays.",
   brief: [
-    "This mini-capstone closes the Counting and chance module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: count by the product and sum rules and by what is left out, put things in order and choose them with order thrown away, prove facts about Pascal's triangle by counting, find chances by counting equally likely outcomes, add the chances of events that overlap, and reason about what is known, about independent trials and about waiting for a first success.",
-    "There are four parts:",
+    "This mini-capstone closes the Counting and chance module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: count by the product and sum rules and by what is left out, put things in order and choose them with order thrown away, prove facts about Pascal's triangle by counting, find chances by counting equally likely outcomes, add the chances of events that overlap, reason about what is known, about independent trials and about waiting for a first success, add over the cases that split the outcomes and turn a condition round with Bayes' theorem, and find the chance of so many successes in repeated trials and what a game is worth on average.",
+    "There are six parts:",
     [
       "1. **Books on a shelf.** Arrangements with some books kept together and some kept apart, and PINs counted by what they leave out.",
       "2. **Strings of two letters.** Strings of As and Bs counted by choosing, Pascal's rule proved from them, and a coefficient from the binomial theorem.",
       "3. **Shared months and overlaps.** The chance that two of four friends share a month, multiples that overlap, and a lower bound for the chance of both.",
       "4. **Coins and turns.** A coin judged by its tosses, a game of turns that one player is more likely to win, and a proof that the game ends.",
+      "5. **A screening test.** The chance of a positive test found by adding over who has the condition, the chance of the condition given a positive turned round, and what a second positive does.",
+      "6. **Three dice at a stall.** The chances of each number of sixes in three throws, the expected number found two ways, the expected gain, a fair prize, and the chance of coming out ahead.",
     ].join("\n"),
-    "Set aside about an hour and forty minutes. Your answers save as you write, so you can leave and come back. You may use a calculator for arithmetic, but every count and every chance must come with its reason.",
+    "Set aside about two and a half hours. Your answers save as you write, so you can leave and come back. You may use a calculator for arithmetic, but every count and every chance must come with its reason.",
     "**How it is graded.** Each part is graded against the rubric shown with it, each criterion 0, 1 or 2. To pass, every criterion needs at least 1, no step may fail, and the total must reach 75 per cent. Grading takes a few minutes, and you can leave the page meanwhile.",
     "**If it does not pass yet.** You see what fell short, and can submit twice more. After three tries it opens again three days later. The ideas behind a low mark come back in your reviews.",
     "**Help.** The tutor gives hints only, never answers.",
@@ -379,6 +385,191 @@ export const maths8: CapstoneSpec = {
           scores: { definitions: 2, strategy: 0, justified: 0, conclusion: 0 },
           failsAt: 2,
           failure: "missing-case",
+        },
+      ],
+    },
+    {
+      id: "screening",
+      title: "A screening test",
+      prompt:
+        "1 person in 200 has a condition. A test for it is positive for 95% of those who have it and for 4% of those who do not. Prove, by adding over those who have the condition and those who do not, that a person picked at random tests positive with probability $0.04455$. Then prove that a person who tests positive has the condition with probability less than $\\frac{1}{9}$, and say in a sentence why the chance is so low when the test is so often right. Finally, a second test of the same kind is taken, whose chances of a positive, for those with the condition and for those without, are the same whatever the first test said. Find the probability that a person who tests positive twice has the condition, and show that it is more than $0.7$.",
+      answer: {
+        kind: "written",
+        genre: "proof",
+        rubric: [
+          {
+            criterion: "strategy",
+            guide:
+              "Splits the people into those with the condition and those without, uses the law of total probability for P(positive), and Bayes' theorem for the chance of the condition given a positive; for two positives, uses the chances of two positives in each case as the evidence, or uses the first posterior as the new prior.",
+            concepts: ["prob.total-probability", "prob.bayes"],
+          },
+          {
+            criterion: "justified",
+            guide:
+              "Gets each number with its reason: P(positive) = 0.95 × 0.005 + 0.04 × 0.995 = 0.00475 + 0.0398 = 0.04455; P(condition | positive) = 0.00475/0.04455 = 95/891 ≈ 0.107, less than 1/9 = 99/891; two positives have chance 0.95² = 0.9025 with the condition and 0.04² = 0.0016 without, multiplying because the tests' results do not depend on each other within each group, so the posterior is 0.0045125/(0.0045125 + 0.001592) ≈ 0.739. Adding the test's two rates without weighting them, or dividing by the wrong total, scores 0.",
+            concepts: ["prob.conditional", "prob.independence"],
+          },
+          {
+            criterion: "clarity",
+            guide:
+              "Explains the low chance by the base rate: the healthy are so many that their few false positives, about 40 in 1000, far outnumber the true ones, about 5 in 1000.",
+          },
+          {
+            criterion: "conclusion",
+            guide:
+              "States P(positive) = 0.04455, the posterior below 1/9, and about 0.739 after two positives, more than 0.7.",
+          },
+        ],
+      },
+      solution: [
+        "Those with the condition and those without split the people, with chances $0.005$ and $0.995$. By the law of total probability, $P(\\text{positive}) = 0.95 \\times 0.005 + 0.04 \\times 0.995 = 0.00475 + 0.0398 = 0.04455$.",
+        "By Bayes' theorem, $P(\\text{condition} \\mid \\text{positive}) = \\dfrac{0.95 \\times 0.005}{0.04455} = \\dfrac{0.00475}{0.04455} = \\dfrac{95}{891}$, and $\\frac{1}{9} = \\frac{99}{891}$, so it is less than $\\frac{1}{9}$, about $0.107$.",
+        "The chance is low because the condition is rare: in every 1000 people about 5 have it and test positive, while about 40 of the 995 without it test positive too, so most positive tests are false alarms.",
+        "Within each group the two tests' results do not depend on each other, so two positives have chance $0.95^2 = 0.9025$ with the condition and $0.04^2 = 0.0016$ without.",
+        "Adding over the two groups, $P(\\text{two positives}) = 0.9025 \\times 0.005 + 0.0016 \\times 0.995 = 0.0045125 + 0.001592 = 0.0061045$.",
+        "So $P(\\text{condition} \\mid \\text{two positives}) = \\dfrac{0.0045125}{0.0061045} \\approx 0.739$, which is more than $0.7$.",
+      ].join("\n"),
+      alternatives: [
+        "For two positives: take the posterior after one, $\\frac{95}{891}$, as the new prior. Then $P = \\dfrac{0.95 \\times \\frac{95}{891}}{0.95 \\times \\frac{95}{891} + 0.04 \\times \\frac{796}{891}} = \\dfrac{90.25}{90.25 + 31.84} \\approx 0.739$.",
+      ],
+      anchors: [
+        {
+          label: "complete",
+          answer: [
+            "Having the condition or not splits everyone, with chances 0.005 and 0.995. By total probability, P(positive) = 0.95 × 0.005 + 0.04 × 0.995 = 0.00475 + 0.0398 = 0.04455.",
+            "By Bayes, P(condition | positive) = 0.00475/0.04455 = 95/891, and 1/9 = 99/891, so it is less than 1/9.",
+            "It is low because the condition is rare: of 1000 people about 5 test truly positive but about 40 healthy people test positive too.",
+            "Within each group the tests do not affect each other, so two positives have chance 0.95² = 0.9025 with the condition and 0.04² = 0.0016 without.",
+            "P(two positives) = 0.9025 × 0.005 + 0.0016 × 0.995 = 0.0045125 + 0.001592 = 0.0061045.",
+            "So P(condition | two positives) = 0.0045125/0.0061045 ≈ 0.739 > 0.7.",
+          ].join("\n"),
+          scores: { strategy: 2, justified: 2, clarity: 2, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "the second test by updating the prior",
+          answer: [
+            "P(positive) = 0.95(0.005) + 0.04(0.995) = 0.04455, adding over having it or not.",
+            "P(condition | positive) = 0.00475/0.04455 ≈ 0.1066, less than 1/9 ≈ 0.1111.",
+            "Most positives come from the many healthy people: 40 false ones for every 5 true ones in 1000.",
+            "After one positive the prior is 0.1066. Then P = 0.95 × 0.1066/(0.95 × 0.1066 + 0.04 × 0.8934) = 0.1013/0.1370 ≈ 0.739 > 0.7, as the second test does not depend on the first within each group.",
+          ].join("\n"),
+          scores: { strategy: 2, justified: 2, clarity: 2, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "reads the test's accuracy as the answer",
+          answer: [
+            "The test is right 95% of the time for those who have it, so a positive person has the condition with probability 0.95.",
+            "That is not less than 1/9, so the claim is wrong.",
+            "Two positives make it 0.95 × 0.95 = 0.9025, which is more than 0.7.",
+          ].join("\n"),
+          scores: { strategy: 0, justified: 0, clarity: 0, conclusion: 0 },
+          failsAt: 1,
+          failure: "equivocation",
+        },
+        {
+          label: "the two rates added without weights",
+          answer: [
+            "P(positive) = 0.95 + 0.04 = 0.99, as a person either has the condition or not.",
+            "So P(condition | positive) = 0.95 × 0.005/0.99 ≈ 0.0048, less than 1/9.",
+            "Rare conditions give few true positives.",
+          ].join("\n"),
+          scores: { strategy: 1, justified: 0, clarity: 1, conclusion: 0 },
+          failsAt: 1,
+          failure: "unjustified-step",
+        },
+      ],
+    },
+    {
+      id: "stall",
+      title: "Three dice at a stall",
+      prompt:
+        "A game at a stall costs ₹12. You throw a fair die 3 times and win ₹20 for each six. Find, with reasons, the probability of exactly $k$ sixes for $k = 0, 1, 2$ and $3$, and check that they add up to 1. Find the expected number of sixes in two ways: from these probabilities, and from the rule for the expected number of successes in independent trials. Hence find your expected gain per game, after paying, and the prize per six that would make the game fair. Finally, find the probability that you come out ahead in one game.",
+      answer: {
+        kind: "written",
+        genre: "proof",
+        rubric: [
+          {
+            criterion: "definitions",
+            guide:
+              "Gets each chance from the binomial probabilities with its reason: one order of k sixes has (1/6)ᵏ(5/6)³⁻ᵏ, as the throws are independent, and there are C(3, k) orders: 125/216, 75/216, 15/216 and 1/216, adding to 216/216 = 1.",
+            concepts: ["prob.binomial-trials", "count.combinations"],
+          },
+          {
+            criterion: "justified",
+            guide:
+              "Finds E(sixes) = (0 × 125 + 1 × 75 + 2 × 15 + 3 × 1)/216 = 108/216 = 1/2 and np = 3 × 1/6 = 1/2; the gain is 20X − 12, so its expected value is 20 × 1/2 − 12 = −2 by the rule for scaling and shifting; a prize x per six is fair when x/2 = 12, so x = 24.",
+            concepts: ["prob.expected-value"],
+          },
+          {
+            criterion: "cases",
+            guide:
+              "Sees that you come out ahead exactly when you throw at least one six, as one six already pays 20 > 12, and finds 1 − 125/216 = 91/216.",
+            concepts: ["prob.equally-likely"],
+          },
+          {
+            criterion: "conclusion",
+            guide:
+              "States the four chances, the expected number 1/2 both ways, the expected gain of −₹2, the fair prize of ₹24 and the chance 91/216 of coming out ahead.",
+          },
+        ],
+      },
+      solution: [
+        "The throws are independent, each a six with probability $\\frac{1}{6}$, so one order of $k$ sixes and $3 - k$ other faces has probability $\\left(\\frac{1}{6}\\right)^k \\left(\\frac{5}{6}\\right)^{3-k}$, and there are $\\binom{3}{k}$ orders.",
+        "So $P(0) = \\frac{125}{216}$, $P(1) = 3 \\times \\frac{25}{216} = \\frac{75}{216}$, $P(2) = 3 \\times \\frac{5}{216} = \\frac{15}{216}$ and $P(3) = \\frac{1}{216}$, which add up to $\\frac{216}{216} = 1$.",
+        "From these, $E(X) = \\dfrac{0 \\times 125 + 1 \\times 75 + 2 \\times 15 + 3 \\times 1}{216} = \\dfrac{108}{216} = \\dfrac{1}{2}$; by the rule for $n$ trials, $np = 3 \\times \\frac{1}{6} = \\frac{1}{2}$ too.",
+        "The gain is $20X - 12$ rupees, so its expected value is $20 \\times \\frac{1}{2} - 12 = -2$: you lose ₹2 a game on average.",
+        "A prize of $x$ per six has expected value $\\frac{x}{2}$, which equals the stake of 12 when $x = 24$, so ₹24 a six makes the game fair.",
+        "One six pays ₹20, more than the ₹12 stake, so you come out ahead exactly when you throw at least one six: $1 - \\frac{125}{216} = \\frac{91}{216}$.",
+      ].join("\n"),
+      anchors: [
+        {
+          label: "complete",
+          answer: [
+            "The throws are independent, so one order of k sixes has (1/6)^k (5/6)^(3 − k), and there are C(3, k) orders.",
+            "P(0) = 125/216, P(1) = 75/216, P(2) = 15/216, P(3) = 1/216, total 216/216 = 1.",
+            "E(X) = (75 + 30 + 3)/216 = 108/216 = 1/2, and np = 3 × 1/6 = 1/2.",
+            "Gain = 20X − 12, so E(gain) = 20 × 1/2 − 12 = −2 rupees.",
+            "Fair when x × 1/2 = 12, so ₹24 a six.",
+            "One six already pays 20 > 12, so ahead means at least one six: 1 − 125/216 = 91/216.",
+          ].join("\n"),
+          scores: { definitions: 2, justified: 2, cases: 2, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "right, with the orders not explained",
+          answer: [
+            "P(0) = (5/6)³ = 125/216, P(1) = 3(1/6)(5/6)² = 75/216, P(2) = 3(1/6)²(5/6) = 15/216, P(3) = 1/216, adding to 1.",
+            "E(X) = 108/216 = 1/2 = 3 × 1/6.",
+            "Expected gain 20 × 1/2 − 12 = −2, fair prize 24.",
+            "Ahead with at least one six: 91/216.",
+          ].join("\n"),
+          scores: { definitions: 1, justified: 2, cases: 1, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "forgets the number of orders",
+          answer: [
+            "Exactly k sixes has (1/6)^k (5/6)^(3 − k): P(0) = 125/216, P(1) = 25/216, P(2) = 5/216, P(3) = 1/216.",
+            "E(X) = (25 + 10 + 3)/216 = 38/216, and np = 1/2, so the two ways disagree.",
+            "Expected gain 20 × 38/216 − 12 ≈ −8.48.",
+          ].join("\n"),
+          scores: { definitions: 0, justified: 0, cases: 0, conclusion: 0 },
+          failsAt: 1,
+          failure: "missing-case",
+        },
+        {
+          label: "the stake left out of the gain",
+          answer: [
+            "P(k) = C(3, k)(1/6)^k(5/6)^(3 − k): 125/216, 75/216, 15/216, 1/216, adding to 1.",
+            "E(X) = 108/216 = 1/2, and np = 1/2.",
+            "Expected gain = 20 × 1/2 = 10 rupees, so the game is in your favour, and any prize is fair.",
+            "Ahead with any six: 91/216.",
+          ].join("\n"),
+          scores: { definitions: 2, justified: 0, cases: 2, conclusion: 1 },
+          failsAt: 3,
+          failure: "unjustified-step",
         },
       ],
     },

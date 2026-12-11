@@ -33,6 +33,7 @@ import shutil
 import signal
 import sys
 import tempfile
+import time
 import tokenize
 import warnings
 
@@ -57,8 +58,16 @@ signal.signal(signal.SIGALRM, on_alarm)
 
 
 def run(code):
-    """How the program ends, "ok", "forever" or an error's name, and what it prints."""
+    """
+    How the program ends, "ok", "forever" or an error's name, and what it
+    prints; or "unstoppable" when it went on past its time inside C, as
+    list(product("abc", repeat=60)) does, where no time limit can stop it
+    until memory runs out. The bank's checks run such a program too, with
+    no cap on memory, so a question must never ask them to.
+    """
     out = io.StringIO()
+    saved = sys.stdout
+    began = time.monotonic()
     # Only a program that touches files needs a folder of its own.
     folder = tempfile.mkdtemp(prefix="derive-") if "open(" in code or "os." in code else None
     home = os.getcwd()
@@ -75,6 +84,10 @@ def run(code):
         status = type(error).__name__
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
+        # The alarm can go off inside redirect_stdout's own exit, before it puts standard output back.
+        sys.stdout = saved
+        if status != "ok" and time.monotonic() - began > 2 * SECONDS:
+            status = "unstoppable"
         if folder:
             os.chdir(home)
             shutil.rmtree(folder, ignore_errors=True)
@@ -270,7 +283,8 @@ def gaps(code, expected, rng):
         runs, stops = [], []
         for alt in rng.sample(alternatives, len(alternatives)):
             result = run(replaced(code, row, start, end, alt))
-            if prints_it(result, expected):
+            # An option no time limit can stop would take the bank's checks down with it.
+            if prints_it(result, expected) or result[0] == "unstoppable":
                 continue
             (runs if result[0] == "ok" else stops).append(alt)
         wrong = (runs + stops)[:3]
@@ -290,7 +304,10 @@ def numbers(code, expected, rng):
         for other in sorted(range(NUMBER_FROM, NUMBER_TO + 1), key=lambda o: abs(o - value)):
             if other == value:
                 continue
-            if prints_it(run(replaced(code, row, start, end, str(other))), expected):
+            result = run(replaced(code, row, start, end, str(other)))
+            # A number no time limit can stop, as repeat=60 in product, would take the bank's
+            # checks down with it, since they try every number in the gap.
+            if prints_it(result, expected) or result[0] == "unstoppable":
                 unique = False
                 break
         if unique:
@@ -334,6 +351,22 @@ def derive(task):
     return lesson, concept, found
 
 
+# Memory each worker may take. A changed program can fill memory inside C,
+# as list(count()) does, where the time limit cannot stop it; capped, it stops
+# with MemoryError instead of being killed by the system, which would leave
+# the pool waiting for it for ever.
+MEMORY = 1 << 30
+
+
+def cap_memory():
+    try:
+        import resource
+
+        resource.setrlimit(resource.RLIMIT_AS, (MEMORY, MEMORY))
+    except (ImportError, ValueError, OSError):
+        pass
+
+
 def main():
     job = json.load(open(sys.argv[1]))
     by_idea = {}
@@ -341,7 +374,7 @@ def main():
         by_idea.setdefault((base["lesson"], base["concept"]), []).append(base)
     tasks = [(key, bases, job["limit"], job.get("seed", 1)) for key, bases in sorted(by_idea.items())]
     out = {}
-    with multiprocessing.Pool(max(1, (os.cpu_count() or 2) - 1)) as pool:
+    with multiprocessing.Pool(max(1, (os.cpu_count() or 2) - 1), initializer=cap_memory) as pool:
         for lesson, concept, found in pool.imap_unordered(derive, tasks):
             out.setdefault(lesson, {})[concept] = found
     json.dump(out, open(sys.argv[2], "w"))

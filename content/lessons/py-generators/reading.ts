@@ -119,4 +119,43 @@ export const reading: Generator[] = [
       );
     },
   }),
+  quick({
+    id: "py.itertools.gap-tool",
+    concept: "py.itertools",
+    slot: "itx-tools",
+    seconds: 75,
+    make(rng) {
+      return retry(() => {
+        const xs = Array.from({ length: 5 }, () => rng.int(1, 9));
+        const k = rng.int(2, 3);
+        const running = (f: (a: number, b: number) => number) =>
+          xs.slice(1).reduce((acc, x) => [...acc, f(acc.at(-1)!, x)], [xs[0]]);
+        const firstFalse = xs.findIndex((x) => !(x > 2));
+        const pairs = xs.slice(1).map((x, i) => `(${xs[i]}, ${x})`);
+        const fills: Fill[] = [
+          { fill: "accumulate(xs)", prints: list(running((a, b) => a + b)) },
+          { fill: "accumulate(xs, max)", prints: list(running(Math.max)) },
+          { fill: "pairwise(xs)", prints: `[${pairs.join(", ")}]` },
+          { fill: `islice(xs, ${k})`, prints: list(xs.slice(0, k)) },
+          { fill: "islice(xs, 1, None, 2)", prints: list(xs.filter((_, i) => i % 2 === 1)) },
+          { fill: "takewhile(lambda x: x > 2, xs)", prints: list(firstFalse < 0 ? xs : xs.slice(0, firstFalse)) },
+          { fill: "dropwhile(lambda x: x > 2, xs)", prints: list(firstFalse < 0 ? [] : xs.slice(firstFalse)) },
+        ];
+        const right = fills[rng.int(0, fills.length - 1)];
+        const program = [
+          "from itertools import accumulate, dropwhile, islice, pairwise, takewhile",
+          "",
+          `xs = ${list(xs)}`,
+          `print(list(${GAP}))`,
+        ].join("\n");
+        return gapOf(rng, program + "\n", right, fills, {
+          explanation: `accumulate gives running results, pairwise each item with the next, islice a slice of what an iterator gives, and takewhile and dropwhile the items before and from the first that fails the test. Only \`${right.fill}\` gives ${right.prints}.`,
+          hints: [
+            "How long is the output, and how does it compare with xs?",
+            "Is each item of the output one of xs, a pair, or a running total?",
+          ],
+        });
+      });
+    },
+  }),
 ];

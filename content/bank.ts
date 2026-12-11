@@ -79,8 +79,6 @@ import { questions as pyReturnQuestions } from "./lessons/py-return/questions";
 import { generators as pyReturnGenerators } from "./lessons/py-return/generators";
 import { questions as pyScopeQuestions } from "./lessons/py-scope/questions";
 import { generators as pyScopeGenerators } from "./lessons/py-scope/generators";
-import { questions as pyArgumentsQuestions } from "./lessons/py-arguments/questions";
-import { generators as pyArgumentsGenerators } from "./lessons/py-arguments/generators";
 import { questions as pyRecursionQuestions } from "./lessons/py-recursion/questions";
 import { generators as pyRecursionGenerators } from "./lessons/py-recursion/generators";
 import { questions as fnFunctionsQuestions } from "./lessons/fn-functions/questions";
@@ -137,6 +135,12 @@ import { questions as geoTrigQuestions } from "./lessons/geo-trig/questions";
 import { generators as geoTrigGenerators } from "./lessons/geo-trig/generators";
 import { questions as geoUnitCircleQuestions } from "./lessons/geo-unit-circle/questions";
 import { generators as geoUnitCircleGenerators } from "./lessons/geo-unit-circle/generators";
+import { questions as geoSimilarityQuestions } from "./lessons/geo-similarity/questions";
+import { generators as geoSimilarityGenerators } from "./lessons/geo-similarity/generators";
+import { questions as geoTrianglesQuestions } from "./lessons/geo-triangles/questions";
+import { generators as geoTrianglesGenerators } from "./lessons/geo-triangles/generators";
+import { questions as geoIdentitiesQuestions } from "./lessons/geo-identities/questions";
+import { generators as geoIdentitiesGenerators } from "./lessons/geo-identities/generators";
 import { questions as pyStateQuestions } from "./lessons/py-state/questions";
 import { generators as pyStateGenerators } from "./lessons/py-state/generators";
 import { questions as seqSequencesQuestions } from "./lessons/seq-sequences/questions";
@@ -149,8 +153,6 @@ import { questions as pyInspectQuestions } from "./lessons/py-inspect/questions"
 import { generators as pyInspectGenerators } from "./lessons/py-inspect/generators";
 import { questions as seqSigmaQuestions } from "./lessons/seq-sigma/questions";
 import { generators as seqSigmaGenerators } from "./lessons/seq-sigma/generators";
-import { questions as pyNarrowingQuestions } from "./lessons/py-narrowing/questions";
-import { generators as pyNarrowingGenerators } from "./lessons/py-narrowing/generators";
 import { questions as seqGeometricQuestions } from "./lessons/seq-geometric/questions";
 import { generators as seqGeometricGenerators } from "./lessons/seq-geometric/generators";
 import { questions as pySilentBugsQuestions } from "./lessons/py-silent-bugs/questions";
@@ -177,6 +179,10 @@ import { questions as probChanceQuestions } from "./lessons/prob-chance/question
 import { generators as probChanceGenerators } from "./lessons/prob-chance/generators";
 import { questions as probConditionalQuestions } from "./lessons/prob-conditional/questions";
 import { generators as probConditionalGenerators } from "./lessons/prob-conditional/generators";
+import { questions as probTrialsQuestions } from "./lessons/prob-trials/questions";
+import { generators as probTrialsGenerators } from "./lessons/prob-trials/generators";
+import { questions as probBayesQuestions } from "./lessons/prob-bayes/questions";
+import { generators as probBayesGenerators } from "./lessons/prob-bayes/generators";
 import { questions as pyShellQuestions } from "./lessons/py-shell/questions";
 import { generators as pyShellGenerators } from "./lessons/py-shell/generators";
 import { questions as pyPipesQuestions } from "./lessons/py-pipes/questions";
@@ -187,6 +193,8 @@ import { questions as pyGitQuestions } from "./lessons/py-git/questions";
 import { generators as pyGitGenerators } from "./lessons/py-git/generators";
 import { questions as pyBranchesQuestions } from "./lessons/py-branches/questions";
 import { generators as pyBranchesGenerators } from "./lessons/py-branches/generators";
+import { questions as pyRemotesQuestions } from "./lessons/py-remotes/questions";
+import { generators as pyRemotesGenerators } from "./lessons/py-remotes/generators";
 import { questions as logStatementsQuestions } from "./lessons/log-statements/questions";
 import { generators as logStatementsGenerators } from "./lessons/log-statements/generators";
 import { questions as logConditionalsQuestions } from "./lessons/log-conditionals/questions";
@@ -207,38 +215,78 @@ import { questions as pyFirstClassQuestions } from "./lessons/py-first-class/que
 import { generators as pyFirstClassGenerators } from "./lessons/py-first-class/generators";
 import { questions as dmFunctionsQuestions } from "./lessons/dm-functions/questions";
 import { generators as dmFunctionsGenerators } from "./lessons/dm-functions/generators";
+import { questions as dmRelationsQuestions } from "./lessons/dm-relations/questions";
+import { generators as dmRelationsGenerators } from "./lessons/dm-relations/generators";
+import { questions as dmCardinalityQuestions } from "./lessons/dm-cardinality/questions";
+import { generators as dmCardinalityGenerators } from "./lessons/dm-cardinality/generators";
 import { questions as pyClosuresQuestions } from "./lessons/py-closures/questions";
 import { generators as pyClosuresGenerators } from "./lessons/py-closures/generators";
+import { questions as pyDecoratorsQuestions } from "./lessons/py-decorators/questions";
+import { generators as pyDecoratorsGenerators } from "./lessons/py-decorators/generators";
 import { questions as dmInductionQuestions } from "./lessons/dm-induction/questions";
 import { generators as dmInductionGenerators } from "./lessons/dm-induction/generators";
+import { questions as dmRecurrencesQuestions } from "./lessons/dm-recurrences/questions";
+import { generators as dmRecurrencesGenerators } from "./lessons/dm-recurrences/generators";
+import { questions as dmBezoutQuestions } from "./lessons/dm-bezout/questions";
+import { generators as dmBezoutGenerators } from "./lessons/dm-bezout/generators";
 import { questions as pyClassesQuestions } from "./lessons/py-classes/questions";
 import { generators as pyClassesGenerators } from "./lessons/py-classes/generators";
+import { questions as pySpecialMethodsQuestions } from "./lessons/py-special-methods/questions";
+import { generators as pySpecialMethodsGenerators } from "./lessons/py-special-methods/generators";
+import { questions as pyInheritanceQuestions } from "./lessons/py-inheritance/questions";
+import { generators as pyInheritanceGenerators } from "./lessons/py-inheritance/generators";
 import { questions as dmCongruencesQuestions } from "./lessons/dm-congruences/questions";
 import { generators as dmCongruencesGenerators } from "./lessons/dm-congruences/generators";
 import { questions as pyGeneratorsQuestions } from "./lessons/py-generators/questions";
 import { generators as pyGeneratorsGenerators } from "./lessons/py-generators/generators";
+import { questions as pyContextManagersQuestions } from "./lessons/py-context-managers/questions";
+import { generators as pyContextManagersGenerators } from "./lessons/py-context-managers/generators";
+import { questions as pyTypingQuestions } from "./lessons/py-typing/questions";
+import { generators as pyTypingGenerators } from "./lessons/py-typing/generators";
+import { questions as pyPackagesQuestions } from "./lessons/py-packages/questions";
+import { generators as pyPackagesGenerators } from "./lessons/py-packages/generators";
 import { questions as dmGraphsQuestions } from "./lessons/dm-graphs/questions";
 import { generators as dmGraphsGenerators } from "./lessons/dm-graphs/generators";
+import { questions as dmTreesQuestions } from "./lessons/dm-trees/questions";
+import { generators as dmTreesGenerators } from "./lessons/dm-trees/generators";
 import { questions as dsComplexityQuestions } from "./lessons/ds-complexity/questions";
 import { generators as dsComplexityGenerators } from "./lessons/ds-complexity/generators";
 import { questions as calcLimitsQuestions } from "./lessons/calc-limits/questions";
 import { generators as calcLimitsGenerators } from "./lessons/calc-limits/generators";
+import { questions as calcContinuityQuestions } from "./lessons/calc-continuity/questions";
+import { generators as calcContinuityGenerators } from "./lessons/calc-continuity/generators";
 import { questions as dsBinarySearchQuestions } from "./lessons/ds-binary-search/questions";
 import { generators as dsBinarySearchGenerators } from "./lessons/ds-binary-search/generators";
 import { questions as calcDerivativesQuestions } from "./lessons/calc-derivatives/questions";
 import { generators as calcDerivativesGenerators } from "./lessons/calc-derivatives/generators";
+import { questions as calcRulesQuestions } from "./lessons/calc-rules/questions";
+import { generators as calcRulesGenerators } from "./lessons/calc-rules/generators";
 import { questions as dsSortingQuestions } from "./lessons/ds-sorting/questions";
 import { generators as dsSortingGenerators } from "./lessons/ds-sorting/generators";
 import { questions as calcChainRuleQuestions } from "./lessons/calc-chain-rule/questions";
 import { generators as calcChainRuleGenerators } from "./lessons/calc-chain-rule/generators";
+import { questions as calcMvtQuestions } from "./lessons/calc-mvt/questions";
+import { generators as calcMvtGenerators } from "./lessons/calc-mvt/generators";
 import { questions as dsHeapsQuestions } from "./lessons/ds-heaps/questions";
 import { generators as dsHeapsGenerators } from "./lessons/ds-heaps/generators";
 import { questions as calcExtremaQuestions } from "./lessons/calc-extrema/questions";
 import { generators as calcExtremaGenerators } from "./lessons/calc-extrema/generators";
+import { questions as calcApproximationQuestions } from "./lessons/calc-approximation/questions";
+import { generators as calcApproximationGenerators } from "./lessons/calc-approximation/generators";
+import { questions as calcTaylorQuestions } from "./lessons/calc-taylor/questions";
+import { generators as calcTaylorGenerators } from "./lessons/calc-taylor/generators";
+import { questions as calcGradientDescentQuestions } from "./lessons/calc-gradient-descent/questions";
+import { generators as calcGradientDescentGenerators } from "./lessons/calc-gradient-descent/generators";
 import { questions as dsGraphSearchQuestions } from "./lessons/ds-graph-search/questions";
 import { generators as dsGraphSearchGenerators } from "./lessons/ds-graph-search/generators";
 import { questions as calcIntegralsQuestions } from "./lessons/calc-integrals/questions";
 import { generators as calcIntegralsGenerators } from "./lessons/calc-integrals/generators";
+import { questions as calcFtcQuestions } from "./lessons/calc-ftc/questions";
+import { generators as calcFtcGenerators } from "./lessons/calc-ftc/generators";
+import { questions as calcTechniquesQuestions } from "./lessons/calc-techniques/questions";
+import { generators as calcTechniquesGenerators } from "./lessons/calc-techniques/generators";
+import { questions as calcSeriesQuestions } from "./lessons/calc-series/questions";
+import { generators as calcSeriesGenerators } from "./lessons/calc-series/generators";
 import { questions as sysBitsQuestions } from "./lessons/sys-bits/questions";
 import { generators as sysBitsGenerators } from "./lessons/sys-bits/generators";
 import { questions as sysBytesQuestions } from "./lessons/sys-bytes/questions";
@@ -302,7 +350,6 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "py-scope": [...pyScopeQuestions, ...pyScopeGenerators],
   "fn-quadratics": [...fnQuadraticsQuestions, ...fnQuadraticsGenerators],
   "fn-polynomials": [...fnPolynomialsQuestions, ...fnPolynomialsGenerators],
-  "py-arguments": [...pyArgumentsQuestions, ...pyArgumentsGenerators],
   "fn-composition": [...fnCompositionQuestions, ...fnCompositionGenerators],
   "py-recursion": [...pyRecursionQuestions, ...pyRecursionGenerators],
   "fn-transformations": [...fnTransformationsQuestions, ...fnTransformationsGenerators],
@@ -327,13 +374,15 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "geo-pythagoras": [...geoPythagorasQuestions, ...geoPythagorasGenerators],
   "geo-trig": [...geoTrigQuestions, ...geoTrigGenerators],
   "geo-unit-circle": [...geoUnitCircleQuestions, ...geoUnitCircleGenerators],
+  "geo-similarity": [...geoSimilarityQuestions, ...geoSimilarityGenerators],
+  "geo-triangles": [...geoTrianglesQuestions, ...geoTrianglesGenerators],
+  "geo-identities": [...geoIdentitiesQuestions, ...geoIdentitiesGenerators],
   "py-state": [...pyStateQuestions, ...pyStateGenerators],
   "seq-sequences": [...seqSequencesQuestions, ...seqSequencesGenerators],
   "py-boundaries": [...pyBoundariesQuestions, ...pyBoundariesGenerators],
   "seq-arithmetic": [...seqArithmeticQuestions, ...seqArithmeticGenerators],
   "py-inspect": [...pyInspectQuestions, ...pyInspectGenerators],
   "seq-sigma": [...seqSigmaQuestions, ...seqSigmaGenerators],
-  "py-narrowing": [...pyNarrowingQuestions, ...pyNarrowingGenerators],
   "seq-geometric": [...seqGeometricQuestions, ...seqGeometricGenerators],
   "py-silent-bugs": [...pySilentBugsQuestions, ...pySilentBugsGenerators],
   "seq-limits": [...seqLimitsQuestions, ...seqLimitsGenerators],
@@ -347,11 +396,14 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "cnt-choose": [...cntChooseQuestions, ...cntChooseGenerators],
   "prob-chance": [...probChanceQuestions, ...probChanceGenerators],
   "prob-conditional": [...probConditionalQuestions, ...probConditionalGenerators],
+  "prob-trials": [...probTrialsQuestions, ...probTrialsGenerators],
+  "prob-bayes": [...probBayesQuestions, ...probBayesGenerators],
   "py-shell": [...pyShellQuestions, ...pyShellGenerators],
   "py-pipes": [...pyPipesQuestions, ...pyPipesGenerators],
   "py-cli": [...pyCliQuestions, ...pyCliGenerators],
   "py-git": [...pyGitQuestions, ...pyGitGenerators],
   "py-branches": [...pyBranchesQuestions, ...pyBranchesGenerators],
+  "py-remotes": [...pyRemotesQuestions, ...pyRemotesGenerators],
   "log-statements": [...logStatementsQuestions, ...logStatementsGenerators],
   "log-conditionals": [...logConditionalsQuestions, ...logConditionalsGenerators],
   "log-validity": [...logValidityQuestions, ...logValidityGenerators],
@@ -362,22 +414,42 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "dm-sets": [...dmSetsQuestions, ...dmSetsGenerators],
   "py-first-class": [...pyFirstClassQuestions, ...pyFirstClassGenerators],
   "dm-functions": [...dmFunctionsQuestions, ...dmFunctionsGenerators],
+  "dm-relations": [...dmRelationsQuestions, ...dmRelationsGenerators],
+  "dm-cardinality": [...dmCardinalityQuestions, ...dmCardinalityGenerators],
   "py-closures": [...pyClosuresQuestions, ...pyClosuresGenerators],
+  "py-decorators": [...pyDecoratorsQuestions, ...pyDecoratorsGenerators],
   "dm-induction": [...dmInductionQuestions, ...dmInductionGenerators],
+  "dm-recurrences": [...dmRecurrencesQuestions, ...dmRecurrencesGenerators],
+  "dm-bezout": [...dmBezoutQuestions, ...dmBezoutGenerators],
   "py-classes": [...pyClassesQuestions, ...pyClassesGenerators],
+  "py-special-methods": [...pySpecialMethodsQuestions, ...pySpecialMethodsGenerators],
+  "py-inheritance": [...pyInheritanceQuestions, ...pyInheritanceGenerators],
   "dm-congruences": [...dmCongruencesQuestions, ...dmCongruencesGenerators],
   "py-generators": [...pyGeneratorsQuestions, ...pyGeneratorsGenerators],
+  "py-context-managers": [...pyContextManagersQuestions, ...pyContextManagersGenerators],
+  "py-typing": [...pyTypingQuestions, ...pyTypingGenerators],
+  "py-packages": [...pyPackagesQuestions, ...pyPackagesGenerators],
   "dm-graphs": [...dmGraphsQuestions, ...dmGraphsGenerators],
+  "dm-trees": [...dmTreesQuestions, ...dmTreesGenerators],
   "ds-complexity": [...dsComplexityQuestions, ...dsComplexityGenerators],
   "calc-limits": [...calcLimitsQuestions, ...calcLimitsGenerators],
+  "calc-continuity": [...calcContinuityQuestions, ...calcContinuityGenerators],
   "ds-binary-search": [...dsBinarySearchQuestions, ...dsBinarySearchGenerators],
   "calc-derivatives": [...calcDerivativesQuestions, ...calcDerivativesGenerators],
+  "calc-rules": [...calcRulesQuestions, ...calcRulesGenerators],
   "ds-sorting": [...dsSortingQuestions, ...dsSortingGenerators],
   "calc-chain-rule": [...calcChainRuleQuestions, ...calcChainRuleGenerators],
+  "calc-mvt": [...calcMvtQuestions, ...calcMvtGenerators],
   "ds-heaps": [...dsHeapsQuestions, ...dsHeapsGenerators],
   "calc-extrema": [...calcExtremaQuestions, ...calcExtremaGenerators],
+  "calc-approximation": [...calcApproximationQuestions, ...calcApproximationGenerators],
+  "calc-taylor": [...calcTaylorQuestions, ...calcTaylorGenerators],
+  "calc-gradient-descent": [...calcGradientDescentQuestions, ...calcGradientDescentGenerators],
   "ds-graph-search": [...dsGraphSearchQuestions, ...dsGraphSearchGenerators],
   "calc-integrals": [...calcIntegralsQuestions, ...calcIntegralsGenerators],
+  "calc-ftc": [...calcFtcQuestions, ...calcFtcGenerators],
+  "calc-techniques": [...calcTechniquesQuestions, ...calcTechniquesGenerators],
+  "calc-series": [...calcSeriesQuestions, ...calcSeriesGenerators],
   "sys-bits": [...sysBitsQuestions, ...sysBitsGenerators],
   "sys-bytes": [...sysBytesQuestions, ...sysBytesGenerators],
   "sys-c": [...sysCQuestions, ...sysCGenerators],

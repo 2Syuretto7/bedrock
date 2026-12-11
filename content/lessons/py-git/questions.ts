@@ -209,7 +209,7 @@ def test_unchanged_files_are_left_out():
       },
       `def status_lines(head, index, work):
     out = []
-    for name in sorted(set(head) | set(index)):
+    for name in sorted(list(head) + [n for n in index if n not in head]):
         if name not in head:
             first = "A"
         elif head[name] != index[name]:

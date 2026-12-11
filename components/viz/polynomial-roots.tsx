@@ -54,7 +54,7 @@ export function PolynomialRoots() {
         {degree === 3 ? (
           <Slider label="Third root" value={r3} min={-4} max={4} display={signed(r3)} onChange={setR3} />
         ) : null}
-        <Slider label="Try x" value={t} min={-4} max={4} display={signed(t)} onChange={setT} />
+        <Slider code label="Try x" value={t} min={-4} max={4} display={signed(t)} onChange={setT} />
       </div>
       <div className="flex flex-wrap items-start gap-6">
         <Plane
@@ -96,7 +96,7 @@ export function PolynomialRoots() {
           <Reading label="Degree">{`${degree}, leading term ${polynomialText([lead, ...rootList.map(() => 0)])}`}</Reading>
           <Reading label="Ends">{ends}</Reading>
           <Reading label="Roots">{distinct.map(signed).join(", ")}</Reading>
-          <Reading label={`p(${signed(t)})`}>
+          <Reading code label={`p(${signed(t)})`}>
             {value === 0 ? `0, so ${less(t)} is a factor` : `${signed(value)}, not 0, so ${less(t)} is not a factor`}
           </Reading>
         </Readout>

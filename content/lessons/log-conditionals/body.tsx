@@ -76,7 +76,8 @@ export default function Body() {
           Reading <Tex>{"P \\to Q"}</Tex> as if it also said <Tex>{"Q \\to P"}</Tex> is the commonest slip in reasoning,
           and chance has the same trap: <Tex>{"P(A \\mid B)"}</Tex> and <Tex>{"P(B \\mid A)"}</Tex> can be far apart.
           Nearly everyone with a disease may test positive while most positive tests come from healthy people, when the
-          disease is rare. Swapping the sides of an if, or of a given, changes what is said.
+          disease is rare, as Bayes&rsquo; theorem showed. Swapping the sides of an if, or of a given, changes what is
+          said.
         </p>
       </Gap>
       <Slot id="cv-converse" />

@@ -143,8 +143,13 @@ def bfs(graph, start):
           to reach new vertices form a spanning tree, with <Tex>{"V - 1"}</Tex> edges; any edge beyond those closes a
           cycle. In a graph whose edges have directions, such as tasks and what each must wait for, finishing a task
           only once everything it needs is finished lists the tasks in a <em>topological order</em>, with every task
-          after the tasks it needs. Builds, spreadsheets and the computation graphs of neural networks are all run in
-          such an order.
+          after the tasks it needs: a total order that respects the partial order of &ldquo;must come before&rdquo;.
+          Builds, spreadsheets and the computation graphs of neural networks are all run in such an order.
+        </p>
+        <p>
+          The proof of Euler&rsquo;s theorem is a search of this kind too: walk along unused edges until stuck, then
+          back up along the walk to a vertex with an edge still unused and walk again from there. Kept with a stack of
+          vertices, it finds an Euler circuit in time proportional to the number of edges.
         </p>
       </Principle>
       <Example name="A topological order">

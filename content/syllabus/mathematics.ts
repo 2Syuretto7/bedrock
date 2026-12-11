@@ -78,11 +78,10 @@ export const MATHEMATICS = [
         ["dm.rooted-trees", "Rooted and binary trees: height, leaves, and how many nodes fit"],
       ),
     ],
-    "Grows from five lessons to ten: Functions and relations splits in two; Sizes of infinite sets, Recurrences and Trees are new; Bézout and congruences splits in two, with Euclid's lemma, modular inverses and Fermat's little theorem.",
   ),
   plan(
     "mathematics-2",
-    "Fourteen lessons: limits, ε–δ and continuity, the derivative, its rules, the chain rule, the mean value theorem, extrema, approximation, Taylor polynomials, gradient descent, the integral, the fundamental theorem, techniques of integration, and series. A first university course has about forty concepts; five lessons taught ten bundles and left out the mean value theorem, L'Hôpital, Taylor, substitution, integration by parts and series.",
+    "Fourteen lessons: limits, ε–δ and continuity, the derivative, its rules, the chain rule, the mean value theorem, extrema, approximation, Taylor polynomials, gradient descent, the integral, the fundamental theorem, techniques of integration with improper integrals, and series. A first university course has about forty concepts; the module once taught them as ten bundles in five lessons, leaving out the extreme value theorem, the mean value theorem, L'Hôpital, Taylor, substitution, integration by parts and series. The extreme value theorem joins the intermediate value theorem, since Rolle's theorem and the closed interval method stand on it, and improper integrals join the techniques that work them out, so that the integral test can stand on them.",
     [
       lesson(
         "calc-limits",
@@ -97,6 +96,10 @@ export const MATHEMATICS = [
         ["calc.epsilon-delta", "The ε–δ definition of a limit, and proving limits with it"],
         ["calc.continuity", "Continuity: holes, jumps and blow-ups, and functions built from continuous ones"],
         ["calc.ivt", "The intermediate value theorem, and finding a root by bisection"],
+        [
+          "calc.evt",
+          "The extreme value theorem: a continuous function on a closed interval has a greatest and a least value",
+        ],
       ),
       lesson(
         "calc-derivatives",
@@ -168,19 +171,18 @@ export const MATHEMATICS = [
       ),
       lesson(
         "calc-techniques",
-        "Techniques of integration",
+        "Techniques of integration and improper integrals",
         ["calc.substitution", "Integration by substitution: the chain rule run backwards"],
         ["calc.by-parts", "Integration by parts: the product rule run backwards"],
+        ["calc.improper-integrals", "Improper integrals over infinite ranges, and comparison"],
       ),
       lesson(
         "calc-series",
-        "Improper integrals and series",
-        ["calc.improper-integrals", "Improper integrals over infinite ranges, and comparison"],
+        "Infinite series",
         ["calc.series-tests", "Infinite series: the harmonic series, and the comparison, ratio and integral tests"],
         ["calc.power-series", "Power series, the radius of convergence, and Taylor series of eˣ, sin and ln(1 + x)"],
       ),
     ],
-    "Grows from five lessons to fourteen: each of the five splits by its bundled concepts, and new lessons teach the mean value theorem with L'Hôpital, Taylor polynomials, techniques of integration, and improper integrals with series.",
   ),
   plan(
     "mathematics-3",

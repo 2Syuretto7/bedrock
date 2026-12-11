@@ -18,6 +18,7 @@ export const lesson = defineLesson({
     "logic.fitch-basics",
     "logic.nested-quantifiers",
     "prob.independence",
+    "prob.total-probability",
     "num.divisibility",
     "num.equivalent-fractions",
     "num.fractions",

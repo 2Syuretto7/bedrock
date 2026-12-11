@@ -63,8 +63,7 @@ async function StandLine() {
   const stats = await studyStats();
   return (
     <Eyebrow as="span">
-      {count(stats.concepts, "concept", "concepts")} · {stats.mastered} mastered ·{" "}
-      {count(stats.lessonsComplete, "lesson", "lessons")} complete
+      {count(stats.lessons, "lesson", "lessons")} · {stats.complete} complete · {stats.mastered} mastered
     </Eyebrow>
   );
 }

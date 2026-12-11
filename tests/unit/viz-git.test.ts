@@ -1,7 +1,18 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { BRANCH_SESSIONS, blobId, commitId, GIT_SESSIONS, runGitSession, sha1, treeId } from "@/lib/viz/git";
-import { hasGit, runShell } from "./support/shell";
+import {
+  BRANCH_SESSIONS,
+  blobId,
+  commitId,
+  GIT_SESSIONS,
+  REMOTE_SESSIONS,
+  type RepoView,
+  runGitSession,
+  runWorldSession,
+  sha1,
+  treeId,
+} from "@/lib/viz/git";
+import { hasCurrentGit, hasGit, runShell } from "./support/shell";
 
 /**
  * The Git visual against real Git: each session a line at a time, with
@@ -101,6 +112,73 @@ describe("the branch sessions", () => {
         expect(`${step.current}\n${step.branches.map(([b, id]) => `${b} ${id}\n`).join("")}`, where).toBe(refs);
         const lines = step.commits.map((c) => [c.id, ...c.parents].join(" ")).sort();
         expect(lines.map((l) => `${l}\n`).join(""), where).toBe(all);
+      }
+    });
+  }
+});
+
+const STATE = "@@state@@";
+
+/** What Git lists of one repository: HEAD's branch, every ref with its upstream, every commit, and the staging area. */
+function listed(repo: RepoView): string {
+  const refs = [
+    ...repo.branches.map(([b, id]) => [`refs/heads/${b}`, id, repo.upstream.find(([u]) => u === b)?.[1] ?? ""]),
+    ...repo.tracking.map(([t, id]) => [`refs/remotes/${t}`, id, ""]),
+    ...(repo.remoteHead
+      ? [["refs/remotes/origin/HEAD", repo.tracking.find(([t]) => t === `origin/${repo.remoteHead}`)![1], ""]]
+      : []),
+  ].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  const commits = repo.commits.map((c) => [c.id, ...c.parents].join(" ")).sort();
+  const lines = [
+    `@@repo ${repo.folder}@@`,
+    repo.current,
+    ...refs.map((r) => r.join(" ")),
+    ...commits,
+    ...(repo.bare ? [] : repo.index.map(([file, text]) => `100644 ${blobId(text)} 0\t${file}`)),
+  ];
+  return lines.map((l) => `${l}\n`).join("");
+}
+
+/** The commands that list a repository as listed() does, run from wherever the session has gone. */
+const listing = (repo: RepoView) =>
+  [
+    `printf '%s\\n' '@@repo ${repo.folder}@@'`,
+    `git -C "$W/${repo.folder}" symbolic-ref --short HEAD`,
+    `git -C "$W/${repo.folder}" for-each-ref --format='%(refname) %(objectname) %(upstream:short)'`,
+    `git -C "$W/${repo.folder}" rev-list --all --parents | sort`,
+    ...(repo.bare ? [] : [`git -C "$W/${repo.folder}" ls-files -s`]),
+  ].join("\n");
+
+// An older Git than CI's keeps no origin/HEAD after a first fetch; CI always runs these.
+describe.skipIf(!hasCurrentGit && !process.env.CI)("the remote sessions", () => {
+  for (const [name, commands] of Object.entries(REMOTE_SESSIONS)) {
+    it(`"${name}" prints, clones, fetches, pulls and pushes as Git does, a line at a time`, () => {
+      const steps = runWorldSession(commands);
+      const script = [
+        "W=$(pwd)",
+        ...steps.map((step) =>
+          [
+            `printf '%s\\n' '${STEP}'`,
+            `printf '%s\\n' '${STEP}' >&2`,
+            step.command,
+            `printf '%s\\n' '${STATE}'`,
+            ...step.repos.map(listing),
+          ].join("\n"),
+        ),
+      ].join("\n");
+      const { stdout, stderr } = runShell(script);
+      const real = stdout.split(`${STEP}\n`).slice(1);
+      const errors = stderr.split(`${STEP}\n`).slice(1);
+      expect(real.length).toBe(steps.length);
+      for (const [i, step] of steps.entries()) {
+        const [printed, state] = real[i].split(`${STATE}\n`);
+        const where = `${name}: ${step.command}`;
+        expect(step.printed, where).toBe(printed);
+        expect(step.repos.map(listed).join(""), where).toBe(state);
+        // Git says more than the visual shows when it turns a push away: each line the visual shows is one Git wrote.
+        const wrote = errors[i].split("\n").filter(Boolean);
+        if (step.errors.length === 0) expect(wrote, where).toEqual([]);
+        for (const line of step.errors) expect(wrote, where).toContain(line);
       }
     });
   }

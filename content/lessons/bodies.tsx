@@ -27,7 +27,6 @@ import NumPercentages from "./num-percentages/body";
 import NumPlaceValue from "./num-place-value/body";
 import NumPrimes from "./num-primes/body";
 import NumRatios from "./num-ratios/body";
-import PyArguments from "./py-arguments/body";
 import PyArithmetic from "./py-arithmetic/body";
 import PyBooleans from "./py-booleans/body";
 import PyDef from "./py-def/body";
@@ -68,13 +67,15 @@ import GeoArea from "./geo-area/body";
 import GeoPythagoras from "./geo-pythagoras/body";
 import GeoTrig from "./geo-trig/body";
 import GeoUnitCircle from "./geo-unit-circle/body";
+import GeoSimilarity from "./geo-similarity/body";
+import GeoTriangles from "./geo-triangles/body";
+import GeoIdentities from "./geo-identities/body";
 import PyState from "./py-state/body";
 import SeqSequences from "./seq-sequences/body";
 import PyBoundaries from "./py-boundaries/body";
 import SeqArithmetic from "./seq-arithmetic/body";
 import PyInspect from "./py-inspect/body";
 import SeqSigma from "./seq-sigma/body";
-import PyNarrowing from "./py-narrowing/body";
 import SeqGeometric from "./seq-geometric/body";
 import PySilentBugs from "./py-silent-bugs/body";
 import SeqLimits from "./seq-limits/body";
@@ -88,11 +89,14 @@ import CntArrange from "./cnt-arrange/body";
 import CntChoose from "./cnt-choose/body";
 import ProbChance from "./prob-chance/body";
 import ProbConditional from "./prob-conditional/body";
+import ProbTrials from "./prob-trials/body";
+import ProbBayes from "./prob-bayes/body";
 import PyShell from "./py-shell/body";
 import PyPipes from "./py-pipes/body";
 import PyCli from "./py-cli/body";
 import PyGit from "./py-git/body";
 import PyBranches from "./py-branches/body";
+import PyRemotes from "./py-remotes/body";
 import LogStatements from "./log-statements/body";
 import LogConditionals from "./log-conditionals/body";
 import LogValidity from "./log-validity/body";
@@ -103,22 +107,42 @@ import PySets from "./py-sets/body";
 import DmSets from "./dm-sets/body";
 import PyFirstClass from "./py-first-class/body";
 import DmFunctions from "./dm-functions/body";
+import DmRelations from "./dm-relations/body";
+import DmCardinality from "./dm-cardinality/body";
 import PyClosures from "./py-closures/body";
+import PyDecorators from "./py-decorators/body";
 import DmInduction from "./dm-induction/body";
+import DmRecurrences from "./dm-recurrences/body";
+import DmBezout from "./dm-bezout/body";
 import PyClasses from "./py-classes/body";
+import PySpecialMethods from "./py-special-methods/body";
+import PyInheritance from "./py-inheritance/body";
 import DmCongruences from "./dm-congruences/body";
 import PyGenerators from "./py-generators/body";
+import PyContextManagers from "./py-context-managers/body";
+import PyTyping from "./py-typing/body";
+import PyPackages from "./py-packages/body";
 import DmGraphs from "./dm-graphs/body";
+import DmTrees from "./dm-trees/body";
 import DsComplexity from "./ds-complexity/body";
 import CalcLimits from "./calc-limits/body";
+import CalcContinuity from "./calc-continuity/body";
 import DsBinarySearch from "./ds-binary-search/body";
 import CalcDerivatives from "./calc-derivatives/body";
+import CalcRules from "./calc-rules/body";
 import DsSorting from "./ds-sorting/body";
 import CalcChainRule from "./calc-chain-rule/body";
+import CalcMvt from "./calc-mvt/body";
 import DsHeaps from "./ds-heaps/body";
 import CalcExtrema from "./calc-extrema/body";
+import CalcApproximation from "./calc-approximation/body";
+import CalcTaylor from "./calc-taylor/body";
+import CalcGradientDescent from "./calc-gradient-descent/body";
 import DsGraphSearch from "./ds-graph-search/body";
 import CalcIntegrals from "./calc-integrals/body";
+import CalcFtc from "./calc-ftc/body";
+import CalcTechniques from "./calc-techniques/body";
+import CalcSeries from "./calc-series/body";
 import SysBits from "./sys-bits/body";
 import SysBytes from "./sys-bytes/body";
 import SysC from "./sys-c/body";
@@ -155,7 +179,6 @@ export const BODIES: Record<string, ComponentType> = {
   "num-place-value": NumPlaceValue,
   "num-primes": NumPrimes,
   "num-ratios": NumRatios,
-  "py-arguments": PyArguments,
   "py-arithmetic": PyArithmetic,
   "py-booleans": PyBooleans,
   "py-def": PyDef,
@@ -196,13 +219,15 @@ export const BODIES: Record<string, ComponentType> = {
   "geo-pythagoras": GeoPythagoras,
   "geo-trig": GeoTrig,
   "geo-unit-circle": GeoUnitCircle,
+  "geo-similarity": GeoSimilarity,
+  "geo-triangles": GeoTriangles,
+  "geo-identities": GeoIdentities,
   "py-state": PyState,
   "seq-sequences": SeqSequences,
   "py-boundaries": PyBoundaries,
   "seq-arithmetic": SeqArithmetic,
   "py-inspect": PyInspect,
   "seq-sigma": SeqSigma,
-  "py-narrowing": PyNarrowing,
   "seq-geometric": SeqGeometric,
   "py-silent-bugs": PySilentBugs,
   "seq-limits": SeqLimits,
@@ -216,11 +241,14 @@ export const BODIES: Record<string, ComponentType> = {
   "cnt-choose": CntChoose,
   "prob-chance": ProbChance,
   "prob-conditional": ProbConditional,
+  "prob-trials": ProbTrials,
+  "prob-bayes": ProbBayes,
   "py-shell": PyShell,
   "py-pipes": PyPipes,
   "py-cli": PyCli,
   "py-git": PyGit,
   "py-branches": PyBranches,
+  "py-remotes": PyRemotes,
   "log-statements": LogStatements,
   "log-conditionals": LogConditionals,
   "log-validity": LogValidity,
@@ -231,22 +259,42 @@ export const BODIES: Record<string, ComponentType> = {
   "dm-sets": DmSets,
   "py-first-class": PyFirstClass,
   "dm-functions": DmFunctions,
+  "dm-relations": DmRelations,
+  "dm-cardinality": DmCardinality,
   "py-closures": PyClosures,
+  "py-decorators": PyDecorators,
   "dm-induction": DmInduction,
+  "dm-recurrences": DmRecurrences,
+  "dm-bezout": DmBezout,
   "py-classes": PyClasses,
+  "py-special-methods": PySpecialMethods,
+  "py-inheritance": PyInheritance,
   "dm-congruences": DmCongruences,
   "py-generators": PyGenerators,
+  "py-context-managers": PyContextManagers,
+  "py-typing": PyTyping,
+  "py-packages": PyPackages,
   "dm-graphs": DmGraphs,
+  "dm-trees": DmTrees,
   "ds-complexity": DsComplexity,
   "calc-limits": CalcLimits,
+  "calc-continuity": CalcContinuity,
   "ds-binary-search": DsBinarySearch,
   "calc-derivatives": CalcDerivatives,
+  "calc-rules": CalcRules,
   "ds-sorting": DsSorting,
   "calc-chain-rule": CalcChainRule,
+  "calc-mvt": CalcMvt,
   "ds-heaps": DsHeaps,
   "calc-extrema": CalcExtrema,
+  "calc-approximation": CalcApproximation,
+  "calc-taylor": CalcTaylor,
+  "calc-gradient-descent": CalcGradientDescent,
   "ds-graph-search": DsGraphSearch,
   "calc-integrals": CalcIntegrals,
+  "calc-ftc": CalcFtc,
+  "calc-techniques": CalcTechniques,
+  "calc-series": CalcSeries,
   "sys-bits": SysBits,
   "sys-bytes": SysBytes,
   "sys-c": SysC,

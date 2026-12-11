@@ -79,41 +79,16 @@ export default function Body() {
         </p>
       </Gap>
       <Slot id="ds-subsets" />
-      <Definition term="Power set">
-        <p>
-          The power set <Tex>{"\\mathcal{P}(A)"}</Tex> is the set of all subsets of <Tex>{"A"}</Tex>. For example,{" "}
-          <Tex>{"\\mathcal{P}(\\{a, b\\}) = \\{\\varnothing, \\{a\\}, \\{b\\}, \\{a, b\\}\\}"}</Tex>, four subsets of a
-          set of two.
-        </p>
-      </Definition>
-      <Theorem name="Counting subsets">
-        <p>
-          A set of <Tex>{"n"}</Tex> elements has <Tex>{"2^n"}</Tex> subsets: <Tex>{"|\\mathcal{P}(A)| = 2^{|A|}"}</Tex>.
-        </p>
-      </Theorem>
-      <Proof>
-        <p>
-          A subset is fixed by deciding, for each element of <Tex>{"A"}</Tex> in turn, whether it is in or out: two
-          choices, whatever was decided before. Different decisions give different subsets, and every subset comes from
-          one list of decisions. By the product rule there are{" "}
-          <Tex>{"2 \\times 2 \\times \\cdots \\times 2 = 2^n"}</Tex> lists of decisions, so <Tex>{"2^n"}</Tex> subsets.
-        </p>
-      </Proof>
-      <p>
-        The decisions are bits: the subsets of an <Tex>{"n"}</Tex>-element set match the <Tex>{"n"}</Tex>-bit patterns
-        one for one. Counted by size instead, there are <Tex>{"\\binom{n}{k}"}</Tex> subsets with <Tex>{"k"}</Tex>{" "}
-        elements, so <Tex>{"\\binom{n}{0} + \\binom{n}{1} + \\cdots + \\binom{n}{n} = 2^n"}</Tex>.
-      </p>
-      <Slot id="ds-power" />
       <Check>
         <p>
-          How many subsets of <Tex>{"\\{1, 2, 3, 4, 5\\}"}</Tex> contain the element 1?
+          Is <Tex>{"\\{x \\in \\mathbb{Z} : x^2 = x\\}"}</Tex> equal to <Tex>{"\\{0, 1\\}"}</Tex>? Say what each of the
+          two inclusions needs.
         </p>
         <Answer>
           <p>
-            16, which is half of the 32. Decide about 1 first, then the other four elements freely:{" "}
-            <Tex>{"1 \\times 2^4 = 16"}</Tex>. Or pair each subset without 1 with the same subset and 1 added; the pairs
-            split the 32 subsets in half.
+            Yes. For <Tex>{"\\supseteq"}</Tex>: <Tex>{"0^2 = 0"}</Tex> and <Tex>{"1^2 = 1"}</Tex>. For{" "}
+            <Tex>{"\\subseteq"}</Tex>: if <Tex>{"x^2 = x"}</Tex> then <Tex>{"x(x - 1) = 0"}</Tex>, so{" "}
+            <Tex>{"x = 0"}</Tex> or <Tex>{"x = 1"}</Tex>. Each side is a subset of the other.
           </p>
         </Answer>
       </Check>
@@ -172,15 +147,6 @@ export default function Body() {
         </p>
       </Gap>
       <Slot id="so-ops" />
-      <Definition term="Cartesian product">
-        <p>
-          <Tex>{"A \\times B = \\{(a, b) : a \\in A,\\ b \\in B\\}"}</Tex>, the set of ordered pairs whose first entry
-          is from <Tex>{"A"}</Tex> and second from <Tex>{"B"}</Tex>. By the product rule,{" "}
-          <Tex>{"|A \\times B| = |A| \\cdot |B|"}</Tex>. Order matters in a pair, so <Tex>{"(1, 2) \\ne (2, 1)"}</Tex>{" "}
-          and <Tex>{"A \\times B"}</Tex> is usually not <Tex>{"B \\times A"}</Tex>. The plane is{" "}
-          <Tex>{"\\mathbb{R} \\times \\mathbb{R}"}</Tex>.
-        </p>
-      </Definition>
       <Theorem name="Inclusion–exclusion">
         <p>
           For finite sets, <Tex>{"|A \\cup B| = |A| + |B| - |A \\cap B|"}</Tex>, and for three,{" "}
@@ -217,6 +183,89 @@ export default function Body() {
           <p>
             7 and 12. The union is smallest when <Tex>{"A \\subseteq B"}</Tex>, so <Tex>{"|A \\cap B| = 5"}</Tex> and{" "}
             <Tex>{"5 + 7 - 5 = 7"}</Tex>; largest when they are disjoint, <Tex>{"5 + 7 - 0 = 12"}</Tex>.
+          </p>
+        </Answer>
+      </Check>
+
+      <h2 className="text-h4">Products and power sets</h2>
+      <Definition term="Cartesian product">
+        <p>
+          <Tex>{"A \\times B = \\{(a, b) : a \\in A,\\ b \\in B\\}"}</Tex>, the set of ordered pairs whose first entry
+          is from <Tex>{"A"}</Tex> and second from <Tex>{"B"}</Tex>. By the product rule,{" "}
+          <Tex>{"|A \\times B| = |A| \\cdot |B|"}</Tex>. Order matters in a pair, so <Tex>{"(1, 2) \\ne (2, 1)"}</Tex>{" "}
+          and <Tex>{"A \\times B"}</Tex> is usually not <Tex>{"B \\times A"}</Tex>. The plane is{" "}
+          <Tex>{"\\mathbb{R} \\times \\mathbb{R}"}</Tex>.
+        </p>
+      </Definition>
+      <Definition term="Tuples and powers of a set">
+        <p>
+          In the same way <Tex>{"A_1 \\times A_2 \\times \\cdots \\times A_k"}</Tex> is the set of ordered{" "}
+          <Tex>{"k"}</Tex>-tuples <Tex>{"(a_1, a_2, \\dots, a_k)"}</Tex> with each <Tex>{"a_i \\in A_i"}</Tex>, and it
+          has <Tex>{"|A_1| \\cdot |A_2| \\cdots |A_k|"}</Tex> elements. <Tex>{"A^k"}</Tex> is{" "}
+          <Tex>{"A \\times A \\times \\cdots \\times A"}</Tex> with <Tex>{"k"}</Tex> factors, so{" "}
+          <Tex>{"|A^k| = |A|^k"}</Tex>. Two tuples are equal only when they agree in every place.
+        </p>
+      </Definition>
+      <Example name="Strings are tuples">
+        <p>
+          A string of 8 bits is an element of <Tex>{"\\{0, 1\\}^8"}</Tex>, so there are <Tex>{"2^8 = 256"}</Tex> of
+          them, one for each value a byte can hold. A password of 4 lower-case letters is an element of{" "}
+          <Tex>{"L^4"}</Tex>, where <Tex>{"L"}</Tex> is the 26 letters: <Tex>{"26^4 = 456\\,976"}</Tex> passwords.
+        </p>
+      </Example>
+      <Gap>
+        <p>
+          A product with an empty factor is empty: <Tex>{"A \\times \\varnothing = \\varnothing"}</Tex>, as there is no
+          second entry to choose. And <Tex>{"A \\times B = B \\times A"}</Tex> only when <Tex>{"A = B"}</Tex> or one of
+          them is empty, since <Tex>{"(a, b)"}</Tex> and <Tex>{"(b, a)"}</Tex> are different pairs when{" "}
+          <Tex>{"a \\ne b"}</Tex>.
+        </p>
+      </Gap>
+      <Slot id="pp-product" />
+      <Definition term="Power set">
+        <p>
+          The power set <Tex>{"\\mathcal{P}(A)"}</Tex> is the set of all subsets of <Tex>{"A"}</Tex>. For example,{" "}
+          <Tex>{"\\mathcal{P}(\\{a, b\\}) = \\{\\varnothing, \\{a\\}, \\{b\\}, \\{a, b\\}\\}"}</Tex>, four subsets of a
+          set of two.
+        </p>
+      </Definition>
+      <Theorem name="Counting subsets">
+        <p>
+          A set of <Tex>{"n"}</Tex> elements has <Tex>{"2^n"}</Tex> subsets: <Tex>{"|\\mathcal{P}(A)| = 2^{|A|}"}</Tex>.
+        </p>
+      </Theorem>
+      <Proof>
+        <p>
+          A subset is fixed by deciding, for each element of <Tex>{"A"}</Tex> in turn, whether it is in or out: two
+          choices, whatever was decided before. Different decisions give different subsets, and every subset comes from
+          one list of decisions. By the product rule there are{" "}
+          <Tex>{"2 \\times 2 \\times \\cdots \\times 2 = 2^n"}</Tex> lists of decisions, so <Tex>{"2^n"}</Tex> subsets.
+        </p>
+      </Proof>
+      <p>
+        The decisions are bits: the subsets of an <Tex>{"n"}</Tex>-element set match the <Tex>{"n"}</Tex>-bit patterns
+        one for one. Counted by size instead, there are <Tex>{"\\binom{n}{k}"}</Tex> subsets with <Tex>{"k"}</Tex>{" "}
+        elements, so <Tex>{"\\binom{n}{0} + \\binom{n}{1} + \\cdots + \\binom{n}{n} = 2^n"}</Tex>.
+      </p>
+      <Example name="Sets of sets">
+        <p>
+          <Tex>{"\\mathcal{P}(\\varnothing) = \\{\\varnothing\\}"}</Tex>, which has one element, as{" "}
+          <Tex>{"2^0 = 1"}</Tex>: the empty set has exactly one subset, itself. Its power set in turn,{" "}
+          <Tex>{"\\mathcal{P}(\\{\\varnothing\\}) = \\{\\varnothing, \\{\\varnothing\\}\\}"}</Tex>, has two. Each power
+          set is a set whose elements are sets, so <Tex>{"\\in"}</Tex> and <Tex>{"\\subseteq"}</Tex> must be kept apart:{" "}
+          <Tex>{"X \\in \\mathcal{P}(A)"}</Tex> says exactly that <Tex>{"X \\subseteq A"}</Tex>.
+        </p>
+      </Example>
+      <Slot id="ds-power" />
+      <Check>
+        <p>
+          How many subsets of <Tex>{"\\{1, 2, 3, 4, 5\\}"}</Tex> contain the element 1?
+        </p>
+        <Answer>
+          <p>
+            16, which is half of the 32. Decide about 1 first, then the other four elements freely:{" "}
+            <Tex>{"1 \\times 2^4 = 16"}</Tex>. Or pair each subset without 1 with the same subset and 1 added; the pairs
+            split the 32 subsets in half.
           </p>
         </Answer>
       </Check>

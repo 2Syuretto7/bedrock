@@ -42,12 +42,13 @@ int main(void) {
         <p>
           A C program starts at its function <Code>main</Code>. Every variable is declared with its type before it is
           used, every statement ends with a semicolon, and braces mark out blocks where Python uses indenting.{" "}
-          <Code>#include &lt;stdio.h&gt;</Code> brings in <Code>printf</Code>, which prints a <em>format</em> with each
-          code in it replaced by the next value: <Code>%d</Code> an int, <Code>%ld</Code> a long, <Code>%u</Code> an
-          unsigned int, <Code>%c</Code> a char as its character, <Code>%s</Code> a string, <Code>%x</Code> hex and{" "}
-          <Code>%zu</Code> a size. Nothing ends the line unless the format has <Code>\n</Code>. The number{" "}
-          <Code>main</Code> returns becomes the program&rsquo;s exit status, 0 for success. This one prints{" "}
-          <Code>42 6000000000</Code>.
+          <Code>#include &lt;stdio.h&gt;</Code> brings in <Code>printf</Code>: unlike Python&rsquo;s <Code>import</Code>
+          , which runs a module once and names the module, it pastes the text of a header file into the program before
+          it is compiled. <Code>printf</Code> prints a <em>format</em> with each code in it replaced by the next value:{" "}
+          <Code>%d</Code> an int, <Code>%ld</Code> a long, <Code>%u</Code> an unsigned int, <Code>%c</Code> a char as
+          its character, <Code>%s</Code> a string, <Code>%x</Code> hex and <Code>%zu</Code> a size. Nothing ends the
+          line unless the format has <Code>\n</Code>. The number <Code>main</Code> returns becomes the program&rsquo;s
+          exit status, 0 for success. This one prints <Code>42 6000000000</Code>.
         </p>
       </Definition>
       <Definition term="Types of fixed width">

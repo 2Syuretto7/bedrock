@@ -28,7 +28,6 @@ import { lesson as numPercentages } from "./num-percentages/lesson";
 import { lesson as numPlaceValue } from "./num-place-value/lesson";
 import { lesson as numPrimes } from "./num-primes/lesson";
 import { lesson as numRatios } from "./num-ratios/lesson";
-import { lesson as pyArguments } from "./py-arguments/lesson";
 import { lesson as pyArithmetic } from "./py-arithmetic/lesson";
 import { lesson as pyBooleans } from "./py-booleans/lesson";
 import { lesson as pyDef } from "./py-def/lesson";
@@ -69,13 +68,15 @@ import { lesson as geoArea } from "./geo-area/lesson";
 import { lesson as geoPythagoras } from "./geo-pythagoras/lesson";
 import { lesson as geoTrig } from "./geo-trig/lesson";
 import { lesson as geoUnitCircle } from "./geo-unit-circle/lesson";
+import { lesson as geoSimilarity } from "./geo-similarity/lesson";
+import { lesson as geoTriangles } from "./geo-triangles/lesson";
+import { lesson as geoIdentities } from "./geo-identities/lesson";
 import { lesson as pyState } from "./py-state/lesson";
 import { lesson as seqSequences } from "./seq-sequences/lesson";
 import { lesson as pyBoundaries } from "./py-boundaries/lesson";
 import { lesson as seqArithmetic } from "./seq-arithmetic/lesson";
 import { lesson as pyInspect } from "./py-inspect/lesson";
 import { lesson as seqSigma } from "./seq-sigma/lesson";
-import { lesson as pyNarrowing } from "./py-narrowing/lesson";
 import { lesson as seqGeometric } from "./seq-geometric/lesson";
 import { lesson as pySilentBugs } from "./py-silent-bugs/lesson";
 import { lesson as seqLimits } from "./seq-limits/lesson";
@@ -89,11 +90,14 @@ import { lesson as cntArrange } from "./cnt-arrange/lesson";
 import { lesson as cntChoose } from "./cnt-choose/lesson";
 import { lesson as probChance } from "./prob-chance/lesson";
 import { lesson as probConditional } from "./prob-conditional/lesson";
+import { lesson as probTrials } from "./prob-trials/lesson";
+import { lesson as probBayes } from "./prob-bayes/lesson";
 import { lesson as pyShell } from "./py-shell/lesson";
 import { lesson as pyPipes } from "./py-pipes/lesson";
 import { lesson as pyCli } from "./py-cli/lesson";
 import { lesson as pyGit } from "./py-git/lesson";
 import { lesson as pyBranches } from "./py-branches/lesson";
+import { lesson as pyRemotes } from "./py-remotes/lesson";
 import { lesson as logStatements } from "./log-statements/lesson";
 import { lesson as logConditionals } from "./log-conditionals/lesson";
 import { lesson as logValidity } from "./log-validity/lesson";
@@ -104,22 +108,42 @@ import { lesson as pySets } from "./py-sets/lesson";
 import { lesson as dmSets } from "./dm-sets/lesson";
 import { lesson as pyFirstClass } from "./py-first-class/lesson";
 import { lesson as dmFunctions } from "./dm-functions/lesson";
+import { lesson as dmRelations } from "./dm-relations/lesson";
+import { lesson as dmCardinality } from "./dm-cardinality/lesson";
 import { lesson as pyClosures } from "./py-closures/lesson";
+import { lesson as pyDecorators } from "./py-decorators/lesson";
 import { lesson as dmInduction } from "./dm-induction/lesson";
+import { lesson as dmRecurrences } from "./dm-recurrences/lesson";
+import { lesson as dmBezout } from "./dm-bezout/lesson";
 import { lesson as pyClasses } from "./py-classes/lesson";
+import { lesson as pySpecialMethods } from "./py-special-methods/lesson";
+import { lesson as pyInheritance } from "./py-inheritance/lesson";
 import { lesson as dmCongruences } from "./dm-congruences/lesson";
 import { lesson as pyGenerators } from "./py-generators/lesson";
+import { lesson as pyContextManagers } from "./py-context-managers/lesson";
+import { lesson as pyTyping } from "./py-typing/lesson";
+import { lesson as pyPackages } from "./py-packages/lesson";
 import { lesson as dmGraphs } from "./dm-graphs/lesson";
+import { lesson as dmTrees } from "./dm-trees/lesson";
 import { lesson as dsComplexity } from "./ds-complexity/lesson";
 import { lesson as calcLimits } from "./calc-limits/lesson";
+import { lesson as calcContinuity } from "./calc-continuity/lesson";
 import { lesson as dsBinarySearch } from "./ds-binary-search/lesson";
 import { lesson as calcDerivatives } from "./calc-derivatives/lesson";
+import { lesson as calcRules } from "./calc-rules/lesson";
 import { lesson as dsSorting } from "./ds-sorting/lesson";
 import { lesson as calcChainRule } from "./calc-chain-rule/lesson";
+import { lesson as calcMvt } from "./calc-mvt/lesson";
 import { lesson as dsHeaps } from "./ds-heaps/lesson";
 import { lesson as calcExtrema } from "./calc-extrema/lesson";
+import { lesson as calcApproximation } from "./calc-approximation/lesson";
+import { lesson as calcTaylor } from "./calc-taylor/lesson";
+import { lesson as calcGradientDescent } from "./calc-gradient-descent/lesson";
 import { lesson as dsGraphSearch } from "./ds-graph-search/lesson";
 import { lesson as calcIntegrals } from "./calc-integrals/lesson";
+import { lesson as calcFtc } from "./calc-ftc/lesson";
+import { lesson as calcTechniques } from "./calc-techniques/lesson";
+import { lesson as calcSeries } from "./calc-series/lesson";
 import { lesson as sysBits } from "./sys-bits/lesson";
 import { lesson as sysBytes } from "./sys-bytes/lesson";
 import { lesson as sysC } from "./sys-c/lesson";
@@ -172,7 +196,6 @@ const ALL: LessonSpec[] = [
   pyScope,
   fnQuadratics,
   fnPolynomials,
-  pyArguments,
   fnComposition,
   pyRecursion,
   fnTransformations,
@@ -196,13 +219,15 @@ const ALL: LessonSpec[] = [
   geoTrig,
   pyJson,
   geoUnitCircle,
+  geoSimilarity,
+  geoTriangles,
+  geoIdentities,
   pyState,
   seqSequences,
   pyBoundaries,
   seqArithmetic,
   pyInspect,
   seqSigma,
-  pyNarrowing,
   seqGeometric,
   pySilentBugs,
   seqLimits,
@@ -216,11 +241,14 @@ const ALL: LessonSpec[] = [
   cntChoose,
   probChance,
   probConditional,
+  probTrials,
+  probBayes,
   pyShell,
   pyPipes,
   pyCli,
   pyGit,
   pyBranches,
+  pyRemotes,
   logStatements,
   logConditionals,
   logValidity,
@@ -231,22 +259,42 @@ const ALL: LessonSpec[] = [
   dmSets,
   pyFirstClass,
   dmFunctions,
+  dmRelations,
+  dmCardinality,
   pyClosures,
+  pyDecorators,
   dmInduction,
+  dmRecurrences,
+  dmBezout,
   pyClasses,
+  pySpecialMethods,
+  pyInheritance,
   dmCongruences,
   pyGenerators,
+  pyContextManagers,
+  pyTyping,
+  pyPackages,
   dmGraphs,
+  dmTrees,
   dsComplexity,
   calcLimits,
+  calcContinuity,
   dsBinarySearch,
   calcDerivatives,
+  calcRules,
   dsSorting,
   calcChainRule,
+  calcMvt,
   dsHeaps,
   calcExtrema,
+  calcApproximation,
+  calcTaylor,
+  calcGradientDescent,
   dsGraphSearch,
   calcIntegrals,
+  calcFtc,
+  calcTechniques,
+  calcSeries,
   sysBits,
   sysBytes,
   sysC,
