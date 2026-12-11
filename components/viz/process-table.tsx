@@ -36,7 +36,7 @@ export function ProcessTable() {
         <code>$ {scenario.command}</code>
       </pre>
       <Steps step={step} count={scenario.steps.length} onStep={setStep} />
-      <div className="overflow-x-auto">
+      <div role="region" aria-label="The process table" tabIndex={0} className="overflow-x-auto">
         <table className="w-full border-collapse font-mono text-small">
           <caption className="sr-only">The process table at this step</caption>
           <thead>

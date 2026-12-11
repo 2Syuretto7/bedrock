@@ -61,7 +61,7 @@ export function ByteView() {
             }),
           )}
         </ol>
-        <div className="overflow-x-auto">
+        <div role="region" aria-label="Characters and their bytes" tabIndex={0} className="overflow-x-auto">
           <table className="w-full border-collapse font-mono text-small">
             <caption className="sr-only">Each character, its code point and its UTF-8 bytes</caption>
             <thead>

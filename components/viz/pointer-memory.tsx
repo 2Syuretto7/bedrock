@@ -39,7 +39,7 @@ export function PointerMemory() {
         onStep={setStep}
         where={`Line ${step + 1} of ${program.lines.length}`}
       />
-      <div className="overflow-x-auto">
+      <div role="region" aria-label="Memory" tabIndex={0} className="overflow-x-auto">
         <table className="w-full border-collapse font-mono text-small">
           <caption className="sr-only">
             Memory after line {step + 1}: each place, its address, its size and its value

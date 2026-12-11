@@ -539,6 +539,11 @@
   .lesson-table:has(+ .lesson-frame) > table {
     border-bottom-width: 0;
   }
+
+  /* A table that ends a block closes on the block's own rule. */
+  .lesson-frame > :last-child > .lesson-table:last-child > table {
+    border-bottom-width: 0;
+  }
 }
 
 /*
