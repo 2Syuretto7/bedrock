@@ -27,7 +27,7 @@ describe("the reading questions", () => {
 
   it("come from Python and Software lessons, from programs that ask what they print", () => {
     for (const [lesson, ideas] of Object.entries(RECIPES)) {
-      expect(lesson).toMatch(/^(py|ds)-/);
+      expect(lesson).toMatch(/^(py|ds|sys)-/);
       const bank = new Map(BASE_BANKS[lesson].map((t) => [t.id, t]));
       for (const idea of Object.values(ideas))
         for (const r of [...idea.bug, ...idea.gap, ...idea.number]) {
@@ -40,7 +40,7 @@ describe("the reading questions", () => {
   it("leave every Python and Software lesson's sets asking what a program prints once on each idea at most", () => {
     const over: string[] = [];
     for (const [lesson, bank] of Object.entries(BANKS)) {
-      if (!/^(py|ds)-/.test(lesson)) continue;
+      if (!/^(py|ds|sys)-/.test(lesson)) continue;
       const ideas = lessonSpec(lesson)!.teaches.map((c) => c.id);
       const itemsByConcept = new Map(ideas.map((c) => [c, bank.filter((t) => t.concept === c)]));
       const served = new Map<string, number>();

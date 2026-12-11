@@ -117,6 +117,7 @@ import { lesson as dsHeaps } from "./ds-heaps/lesson";
 import { lesson as calcExtrema } from "./calc-extrema/lesson";
 import { lesson as dsGraphSearch } from "./ds-graph-search/lesson";
 import { lesson as calcIntegrals } from "./calc-integrals/lesson";
+import { lesson as sysBits } from "./sys-bits/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -231,6 +232,7 @@ const ALL: LessonSpec[] = [
   calcExtrema,
   dsGraphSearch,
   calcIntegrals,
+  sysBits,
   meanOfAList,
 ];
 

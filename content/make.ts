@@ -45,7 +45,8 @@ export function slow(b: Base & { make: (rng: Rng) => CodeItem | FitchItem }): Ge
 type Words = { explanation: string; hints: string[] };
 /**
  * How a question about code is checked, and what the code is: Python unless
- * `lang` is "shell", a terminal session run by bash; `command` is the
+ * `lang` is "shell", a terminal session run by bash, or "c", a C program
+ * compiled by gcc; `command` is the
  * command line a Python program is run with, which sets sys.argv.
  */
 type Checked = { code?: string; run?: ReviewRun; check?: string } & CodeContext;
@@ -72,6 +73,21 @@ export function output(
 /** Read a terminal session and type exactly what it prints: checked against real bash and Git. */
 export function shell(script: string, expected: string, w: Words, prompt = "What does this session print?"): QuickItem {
   return output(script, expected, { ...w, lang: "shell" }, prompt);
+}
+
+/**
+ * Read a C program and type exactly what it prints: checked by compiling it
+ * with gcc for 64-bit Linux, with the sanitisers that stop a program the
+ * moment it does something C leaves undefined, and running it. The editor
+ * runs Python only, so a C program is answered by reading it.
+ */
+export function cProgram(
+  code: string,
+  expected: string,
+  w: Words,
+  prompt = "What does this C program print?",
+): QuickItem {
+  return output(code, expected, { ...w, lang: "c" }, prompt);
 }
 
 /**

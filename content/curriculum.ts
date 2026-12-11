@@ -210,6 +210,9 @@ SOFTWARE[1].status = "published";
 SOFTWARE[1].lessons = ["ds-complexity", "ds-binary-search", "ds-sorting", "ds-heaps", "ds-graph-search"];
 SOFTWARE[1].summary =
   "Running time and big O, binary search with its loop invariant, sorting from insertion sort to merge sort and its recurrence, stacks, queues and heaps, and breadth-first and depth-first search of a graph.";
+SOFTWARE[2].lessons = ["sys-bits"];
+SOFTWARE[2].summary =
+  "Integers as rows of bits, with the bitwise operators, masks, two's complement and overflow; bytes, UTF-8 and byte order; C with its types, arrays and pointers; the stack and the heap; and processes, signals, file descriptors and permissions on Linux.";
 
 export const TRACKS: Track[] = [
   {
@@ -448,6 +451,8 @@ const PATH: Module[] = [
   MATHEMATICS[0],
   SOFTWARE[1],
   MATHEMATICS[1],
+  SOFTWARE[2],
+  MATHEMATICS[2],
 ];
 
 /** The written lessons on the path, in the order Learn opens them. */

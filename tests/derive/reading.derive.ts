@@ -50,7 +50,7 @@ test("derives the reading questions", () => {
   const bases = [];
   for (const [lesson, bank] of Object.entries(BASE_BANKS)) {
     // Python and Software lessons: the maths lessons' few programs check a sum, not a reading of code.
-    if (!/^(py|ds)-/.test(lesson) || (only && lesson !== only)) continue;
+    if (!/^(py|ds|sys)-/.test(lesson) || (only && lesson !== only)) continue;
     for (const template of bank) {
       for (const seed of template.fixed ? [null] : SEEDS) {
         const item = template.make(seeded(seed ?? 0));
