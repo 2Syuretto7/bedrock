@@ -90,6 +90,8 @@ import { lesson as cntArrange } from "./cnt-arrange/lesson";
 import { lesson as cntChoose } from "./cnt-choose/lesson";
 import { lesson as probChance } from "./prob-chance/lesson";
 import { lesson as probConditional } from "./prob-conditional/lesson";
+import { lesson as probTrials } from "./prob-trials/lesson";
+import { lesson as probBayes } from "./prob-bayes/lesson";
 import { lesson as pyShell } from "./py-shell/lesson";
 import { lesson as pyPipes } from "./py-pipes/lesson";
 import { lesson as pyCli } from "./py-cli/lesson";
@@ -227,6 +229,8 @@ const ALL: LessonSpec[] = [
   cntChoose,
   probChance,
   probConditional,
+  probTrials,
+  probBayes,
   pyShell,
   pyPipes,
   pyCli,

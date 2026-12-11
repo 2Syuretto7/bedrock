@@ -89,6 +89,8 @@ import CntArrange from "./cnt-arrange/body";
 import CntChoose from "./cnt-choose/body";
 import ProbChance from "./prob-chance/body";
 import ProbConditional from "./prob-conditional/body";
+import ProbTrials from "./prob-trials/body";
+import ProbBayes from "./prob-bayes/body";
 import PyShell from "./py-shell/body";
 import PyPipes from "./py-pipes/body";
 import PyCli from "./py-cli/body";
@@ -227,6 +229,8 @@ export const BODIES: Record<string, ComponentType> = {
   "cnt-choose": CntChoose,
   "prob-chance": ProbChance,
   "prob-conditional": ProbConditional,
+  "prob-trials": ProbTrials,
+  "prob-bayes": ProbBayes,
   "py-shell": PyShell,
   "py-pipes": PyPipes,
   "py-cli": PyCli,

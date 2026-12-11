@@ -318,7 +318,7 @@ export const FOUNDATIONS_MATHS = [
   ),
   plan(
     "maths-8",
-    "Seven lessons: the counting rules, arrangements, choosing, chance, conditional chance, Bayes' theorem, and repeated trials with expected value. Bayes' theorem is how every model updates on evidence and was missing; so was the expected value.",
+    "Seven lessons: the counting rules, arrangements, choosing, chance, conditional chance, repeated trials with expected value, and Bayes' theorem. Bayes' theorem is how every model updates on evidence and was missing; so was the expected value. Repeated trials come first, so that Bayes can weigh evidence from several trials and the cost of a wrong guess.",
     [
       lesson(
         "cnt-product",
@@ -351,19 +351,18 @@ export const FOUNDATIONS_MATHS = [
         ["prob.independence", "Independent events, repeated trials, and waiting for a first success"],
       ),
       lesson(
-        "prob-bayes",
-        "Reversing a condition: Bayes' theorem",
-        ["prob.total-probability", "The law of total probability: adding over the cases that split the outcomes"],
-        ["prob.bayes", "Bayes' theorem: P(B given A) from P(A given B), and why base rates matter"],
-      ),
-      lesson(
         "prob-trials",
         "Repeated trials and expected value",
         ["prob.binomial-trials", "Exactly k successes in n independent trials: C(n, k) pᵏ (1 − p)ⁿ⁻ᵏ"],
         ["prob.expected-value", "Expected value: the long-run average of a game, Σ x P(x)"],
       ),
+      lesson(
+        "prob-bayes",
+        "Reversing a condition: Bayes' theorem",
+        ["prob.total-probability", "The law of total probability: adding over the cases that split the outcomes"],
+        ["prob.bayes", "Bayes' theorem: P(B given A) from P(A given B), and why base rates matter"],
+      ),
     ],
-    "Add Reversing a condition (total probability and Bayes' theorem) and Repeated trials and expected value.",
   ),
   plan(
     "maths-9",

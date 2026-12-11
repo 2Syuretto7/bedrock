@@ -21,6 +21,7 @@ export const lesson = defineLesson({
   revisits: [
     "logic.fitch-basics",
     "prob.independence",
+    "prob.total-probability",
     "num.divisibility",
     "num.equivalent-fractions",
     "num.modular",

@@ -18,7 +18,7 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["logic.connectives", "logic.truth-tables"],
-  revisits: ["prob.conditional", "num.divisibility", "num.prime-factorisation"],
+  revisits: ["prob.conditional", "prob.bayes", "num.divisibility", "num.prime-factorisation"],
   links: [
     {
       type: "contrasts",
