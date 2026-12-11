@@ -33,6 +33,7 @@ function gpp(code: string, flags = FLAGS) {
       "BEDROCK_CPP_END",
       `g++ ${flags} -o prog prog.cpp >&2 && ASAN_OPTIONS=detect_leaks=0 ./prog`,
     ].join("\n"),
+    GPP_TIMEOUT,
   );
 }
 
@@ -140,6 +141,7 @@ describe.runIf(hasGpp)("the template instances visual", () => {
             "nm -C prog.o | grep -o '[a-z]* biggest<.*' | sort",
             "g++ -o prog prog.o && ./prog",
           ].join("\n"),
+          GPP_TIMEOUT,
         );
         if (want.error) {
           expect(status).not.toBe(0);
@@ -237,7 +239,7 @@ describe.runIf(hasGpp)("the assembly visual", () => {
           "echo BEDROCK_LEVEL_END",
         ].join("\n"),
       ).join("\n");
-      const { stdout, stderr, status } = runShell(script);
+      const { stdout, stderr, status } = runShell(script, GPP_TIMEOUT);
       expect(status, stderr).toBe(0);
       const listings = stdout.split("BEDROCK_LEVEL_END\n").slice(0, LEVELS.length);
       for (const [i, level] of LEVELS.entries())
@@ -269,6 +271,7 @@ describe.runIf(hasGpp)("the undefined behaviour visual", () => {
             "timeout 2 stdbuf -oL ./prog 2>&1",
             'echo "exit $?"',
           ].join("\n"),
+          GPP_TIMEOUT,
         );
         expect(status, stderr).toBe(0);
         const lines = stdout.trimEnd().split("\n");
