@@ -22,6 +22,8 @@ export const lesson = defineLesson({
   requires: ["seq.limits", "fn.function", "fn.graph", "alg.factorise", "alg.inequalities"],
   revisits: [
     "fn.roots",
+    "fn.polynomials",
+    "fn.factor-theorem",
     "geo.unit-circle",
     "geo.radians",
     "ex.exponential-functions",

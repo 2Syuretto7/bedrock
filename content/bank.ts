@@ -69,6 +69,8 @@ import { questions as algEquationsQuestions } from "./lessons/alg-equations/ques
 import { generators as algEquationsGenerators } from "./lessons/alg-equations/generators";
 import { questions as algFormulasQuestions } from "./lessons/alg-formulas/questions";
 import { generators as algFormulasGenerators } from "./lessons/alg-formulas/generators";
+import { questions as algInequalitiesQuestions } from "./lessons/alg-inequalities/questions";
+import { generators as algInequalitiesGenerators } from "./lessons/alg-inequalities/generators";
 import { questions as algSimultaneousQuestions } from "./lessons/alg-simultaneous/questions";
 import { generators as algSimultaneousGenerators } from "./lessons/alg-simultaneous/generators";
 import { questions as pyDefQuestions } from "./lessons/py-def/questions";
@@ -87,6 +89,8 @@ import { questions as fnLinearQuestions } from "./lessons/fn-linear/questions";
 import { generators as fnLinearGenerators } from "./lessons/fn-linear/generators";
 import { questions as fnQuadraticsQuestions } from "./lessons/fn-quadratics/questions";
 import { generators as fnQuadraticsGenerators } from "./lessons/fn-quadratics/generators";
+import { questions as fnPolynomialsQuestions } from "./lessons/fn-polynomials/questions";
+import { generators as fnPolynomialsGenerators } from "./lessons/fn-polynomials/generators";
 import { questions as fnCompositionQuestions } from "./lessons/fn-composition/questions";
 import { generators as fnCompositionGenerators } from "./lessons/fn-composition/generators";
 import { questions as fnTransformationsQuestions } from "./lessons/fn-transformations/questions";
@@ -305,6 +309,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "alg-brackets": [...algBracketsQuestions, ...algBracketsGenerators],
   "alg-equations": [...algEquationsQuestions, ...algEquationsGenerators],
   "alg-formulas": [...algFormulasQuestions, ...algFormulasGenerators],
+  "alg-inequalities": [...algInequalitiesQuestions, ...algInequalitiesGenerators],
   "alg-simultaneous": [...algSimultaneousQuestions, ...algSimultaneousGenerators],
   "py-def": [...pyDefQuestions, ...pyDefGenerators],
   "fn-functions": [...fnFunctionsQuestions, ...fnFunctionsGenerators],
@@ -312,6 +317,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "fn-linear": [...fnLinearQuestions, ...fnLinearGenerators],
   "py-scope": [...pyScopeQuestions, ...pyScopeGenerators],
   "fn-quadratics": [...fnQuadraticsQuestions, ...fnQuadraticsGenerators],
+  "fn-polynomials": [...fnPolynomialsQuestions, ...fnPolynomialsGenerators],
   "py-arguments": [...pyArgumentsQuestions, ...pyArgumentsGenerators],
   "fn-composition": [...fnCompositionQuestions, ...fnCompositionGenerators],
   "py-recursion": [...pyRecursionQuestions, ...pyRecursionGenerators],

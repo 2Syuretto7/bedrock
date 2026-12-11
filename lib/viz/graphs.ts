@@ -108,3 +108,58 @@ export function roots(a: number, b: number, c: number): number[] {
   const r = Math.sqrt(disc);
   return [(-b - r) / (2 * a), (-b + r) / (2 * a)].sort((p, q) => p - q);
 }
+
+/** The coefficients of lead·(x − r₁)(x − r₂)…, highest power first. */
+export function expandRoots(lead: number, rootList: readonly number[]): number[] {
+  let c = [lead];
+  for (const r of rootList) {
+    const next: number[] = new Array(c.length + 1).fill(0);
+    c.forEach((k, i) => {
+      next[i] += k;
+      next[i + 1] -= r * k;
+    });
+    c = next;
+  }
+  return c.map((v) => (Object.is(v, -0) ? 0 : v));
+}
+
+const POWERS = ["", "x", "x²", "x³", "x⁴", "x⁵", "x⁶"];
+
+/** A polynomial as text from its coefficients, highest power first: x³ − 4x + 1. */
+export function polynomialText(coefficients: readonly number[]): string {
+  const n = coefficients.length - 1;
+  const terms: string[] = [];
+  coefficients.forEach((k, i) => {
+    if (k === 0) return;
+    const letters = POWERS[n - i];
+    const size = Math.abs(k) === 1 && letters ? "" : num(Math.abs(k));
+    const body = `${size}${letters}`;
+    terms.push(terms.length === 0 ? (k < 0 ? `−${body}` : body) : `${k < 0 ? "−" : "+"} ${body}`);
+  });
+  return terms.length ? terms.join(" ") : "0";
+}
+
+/** A polynomial's value at x, from its coefficients, highest power first. */
+export function evaluate(coefficients: readonly number[], x: number): number {
+  const v = coefficients.reduce((total, k) => total * x + k, 0);
+  return Object.is(v, -0) ? 0 : v;
+}
+
+/** lead·(x − r₁)(x − r₂)… as text, a repeated factor written once with its power: −(x − 1)²(x + 2). */
+export function factorisedText(lead: number, rootList: readonly number[]): string {
+  const counts = new Map<number, number>();
+  for (const r of [...rootList].sort((p, q) => p - q)) counts.set(r, (counts.get(r) ?? 0) + 1);
+  const power = (k: number) => (k === 1 ? "" : (POWERS[k]?.slice(1) ?? `^${k}`));
+  const factors = [...counts].map(([r, k]) =>
+    r === 0 ? `x${power(k)}` : `(x ${r > 0 ? "−" : "+"} ${num(Math.abs(r))})${power(k)}`,
+  );
+  const front = lead === 1 ? "" : lead === -1 ? "−" : num(lead);
+  return `${front}${factors.join("")}`;
+}
+
+/** Which way a polynomial's graph heads at its two ends, from its degree and its leading coefficient. */
+export function endsText(degree: number, lead: number): string {
+  const right = lead > 0 ? "rises" : "falls";
+  const left = degree % 2 === 0 ? right : right === "rises" ? "falls" : "rises";
+  return left === right ? `${right} at both ends` : `${left} to the left and ${right} to the right`;
+}

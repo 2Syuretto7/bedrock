@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { curvePath, fraction, fractionText, lineText, num, quadraticText, roots, vertexText } from "@/lib/viz/graphs";
+import {
+  curvePath,
+  endsText,
+  evaluate,
+  expandRoots,
+  factorisedText,
+  fraction,
+  fractionText,
+  lineText,
+  num,
+  polynomialText,
+  quadraticText,
+  roots,
+  vertexText,
+} from "@/lib/viz/graphs";
 
 /** The sums the Functions and graphs visuals show beside their graphs. */
 describe("the graphs behind the Functions and graphs visuals", () => {
@@ -40,6 +54,28 @@ describe("the graphs behind the Functions and graphs visuals", () => {
     const [a, b] = roots(1, 1, -1);
     expect(a * a + a - 1).toBeCloseTo(0, 12);
     expect(b * b + b - 1).toBeCloseTo(0, 12);
+  });
+
+  it("expands a polynomial from its roots, writes it both ways, and works out its values", () => {
+    expect(expandRoots(1, [1, 2, 3])).toEqual([1, -6, 11, -6]);
+    expect(expandRoots(-1, [0, 2])).toEqual([-1, 2, 0]);
+    expect(expandRoots(1, [-2, -2, 1])).toEqual([1, 3, 0, -4]);
+    expect(polynomialText([1, -6, 11, -6])).toBe("x³ − 6x² + 11x − 6");
+    expect(polynomialText([-1, 2, 0])).toBe("−x² + 2x");
+    expect(polynomialText([1, 0, -4, 0])).toBe("x³ − 4x");
+    expect(factorisedText(1, [3, 1, 2])).toBe("(x − 1)(x − 2)(x − 3)");
+    expect(factorisedText(-1, [0, 2])).toBe("−x(x − 2)");
+    expect(factorisedText(1, [1, -2, -2])).toBe("(x + 2)²(x − 1)");
+    expect(evaluate([1, -6, 11, -6], 1)).toBe(0);
+    expect(evaluate([1, -6, 11, -6], 4)).toBe(6);
+    expect(evaluate([1, 0, -4, 0], -3)).toBe(-15);
+  });
+
+  it("says which way a polynomial heads at its ends", () => {
+    expect(endsText(3, 1)).toBe("falls to the left and rises to the right");
+    expect(endsText(3, -1)).toBe("rises to the left and falls to the right");
+    expect(endsText(2, 1)).toBe("rises at both ends");
+    expect(endsText(4, -2)).toBe("falls at both ends");
   });
 
   it("breaks a curve where the function has no value, and never joins across the gap", () => {

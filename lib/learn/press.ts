@@ -6,11 +6,12 @@ import "server-only";
  * app/(lesson)/lessons/actions.ts then goes where the decision says.
  */
 import { LESSONS } from "@/content/lessons";
-import { decide, type Decision } from "@/engine/learn/engine";
+import { decide, newIdeasIn, type Decision } from "@/engine/learn/engine";
 import { isOpenLesson, learning } from "./graph";
 import {
   createPracticeSet,
   lessonStatus,
+  loadLearnt,
   loadSnapshot,
   openSet,
   recordDecision,
@@ -19,26 +20,35 @@ import {
   type AppDb,
 } from "./store";
 
+/** The ideas a finished lesson has gained since it was finished, which it opens again to teach. */
+export async function gainedIdeas(db: AppDb, lessonId: string): Promise<string[]> {
+  if (!Object.hasOwn(LESSONS, lessonId)) return [];
+  const done = (await lessonStatus(db, lessonId)) === "completed";
+  if (!done) return [];
+  return newIdeasIn({ id: lessonId, teaches: LESSONS[lessonId].teaches.map((c) => c.id) }, true, await loadLearnt(db));
+}
+
 /**
  * A lesson's questions: its own set, while the lesson is being learnt, or a
- * fresh set to deepen it once it is done ("Practise again"). Either way it
- * belongs to the lesson, so its questions appear among the lesson's
- * sections, after five spaced review questions at the top of the page.
+ * fresh set to deepen it once it is done ("Practise again"). A finished
+ * lesson that has gained ideas since gets its own set on those alone.
+ * Either way it belongs to the lesson, so its questions appear among the
+ * lesson's sections, after five spaced review questions at the top of the page.
  */
 export async function startLessonSet(db: AppDb, lessonId: string, now = new Date()): Promise<string | null> {
-  const lesson = LESSONS[lessonId];
-  const teaches = lesson.teaches.map((c) => c.id);
+  const teaches = LESSONS[lessonId].teaches.map((c) => c.id);
   const done = (await lessonStatus(db, lessonId)) === "completed";
+  const fresh = done ? await gainedIdeas(db, lessonId) : [];
   if (!done) await startLesson(db, lessonId, now);
   const { graph, itemsByConcept } = learning();
   return createPracticeSet(
     db,
     {
-      ...(done
+      ...(done && fresh.length === 0
         ? { context: "review" as const, purpose: "deepen" as const }
         : { context: "lesson" as const, purpose: "lesson" as const }),
       lessonId,
-      conceptIds: teaches,
+      conceptIds: fresh.length > 0 ? fresh : teaches,
       reviewsBesides: teaches,
     },
     { itemsByConcept, typical: graph.typical },

@@ -7,11 +7,13 @@ import AlgBrackets from "./alg-brackets/body";
 import AlgEquations from "./alg-equations/body";
 import AlgExpressions from "./alg-expressions/body";
 import AlgFormulas from "./alg-formulas/body";
+import AlgInequalities from "./alg-inequalities/body";
 import AlgSimultaneous from "./alg-simultaneous/body";
 import FnComposition from "./fn-composition/body";
 import FnFunctions from "./fn-functions/body";
 import FnLinear from "./fn-linear/body";
 import FnQuadratics from "./fn-quadratics/body";
+import FnPolynomials from "./fn-polynomials/body";
 import FnTransformations from "./fn-transformations/body";
 import MeanOfAList from "./mean-of-a-list/body";
 import NumDecimals from "./num-decimals/body";
@@ -141,11 +143,13 @@ export const BODIES: Record<string, ComponentType> = {
   "alg-equations": AlgEquations,
   "alg-expressions": AlgExpressions,
   "alg-formulas": AlgFormulas,
+  "alg-inequalities": AlgInequalities,
   "alg-simultaneous": AlgSimultaneous,
   "fn-composition": FnComposition,
   "fn-functions": FnFunctions,
   "fn-linear": FnLinear,
   "fn-quadratics": FnQuadratics,
+  "fn-polynomials": FnPolynomials,
   "fn-transformations": FnTransformations,
   "mean-of-a-list": MeanOfAList,
   "num-decimals": NumDecimals,

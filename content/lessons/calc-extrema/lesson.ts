@@ -38,6 +38,8 @@ export const lesson = defineLesson({
     "alg.inequalities",
     "geo.distance",
     "geo.area",
+    "fn.quadratic-formula",
+    "fn.discriminant",
   ],
   links: [
     {

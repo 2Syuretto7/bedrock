@@ -8,10 +8,12 @@ import { lesson as algBrackets } from "./alg-brackets/lesson";
 import { lesson as algEquations } from "./alg-equations/lesson";
 import { lesson as algExpressions } from "./alg-expressions/lesson";
 import { lesson as algFormulas } from "./alg-formulas/lesson";
+import { lesson as algInequalities } from "./alg-inequalities/lesson";
 import { lesson as algSimultaneous } from "./alg-simultaneous/lesson";
 import { lesson as fnFunctions } from "./fn-functions/lesson";
 import { lesson as fnLinear } from "./fn-linear/lesson";
 import { lesson as fnQuadratics } from "./fn-quadratics/lesson";
+import { lesson as fnPolynomials } from "./fn-polynomials/lesson";
 import { lesson as fnTransformations } from "./fn-transformations/lesson";
 import { lesson as fnComposition } from "./fn-composition/lesson";
 import { lesson as meanOfAList } from "./mean-of-a-list/lesson";
@@ -169,6 +171,7 @@ const ALL: LessonSpec[] = [
   pyLoopControl,
   algFormulas,
   pyNestedLoops,
+  algInequalities,
   algSimultaneous,
   pyDef,
   fnFunctions,
@@ -176,6 +179,7 @@ const ALL: LessonSpec[] = [
   fnLinear,
   pyScope,
   fnQuadratics,
+  fnPolynomials,
   pyArguments,
   fnComposition,
   pyRecursion,

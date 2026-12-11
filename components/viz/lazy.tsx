@@ -45,6 +45,10 @@ export const DescentSteps = dynamic(() => import("./descent-steps").then((m) => 
 export const DeterminantArea = dynamic(() => import("./determinant-area").then((m) => m.DeterminantArea));
 export const DiceGiven = dynamic(() => import("./dice-grid").then((m) => m.DiceGiven));
 export const DiceUnion = dynamic(() => import("./dice-grid").then((m) => m.DiceUnion));
+export const DiscriminantExplorer = dynamic(() =>
+  import("./discriminant-explorer").then((m) => m.DiscriminantExplorer),
+);
+export const DistanceLine = dynamic(() => import("./distance-line").then((m) => m.DistanceLine));
 export const DivisionPosts = dynamic(() => import("./division-posts").then((m) => m.DivisionPosts));
 export const EliminationSteps = dynamic(() => import("./elimination-steps").then((m) => m.EliminationSteps));
 export const EpsilonDelta = dynamic(() => import("./epsilon-delta").then((m) => m.EpsilonDelta));
@@ -58,6 +62,7 @@ export const FileWriter = dynamic(() => import("./file-writer").then((m) => m.Fi
 export const FlipLine = dynamic(() => import("./flip-line").then((m) => m.FlipLine));
 export const FloatInspector = dynamic(() => import("./float-inspector").then((m) => m.FloatInspector));
 export const EquivalentFractions = dynamic(() => import("./fraction-bars").then((m) => m.EquivalentFractions));
+export const FractionCancel = dynamic(() => import("./fraction-cancel").then((m) => m.FractionCancel));
 export const FractionSum = dynamic(() => import("./fraction-sum").then((m) => m.FractionSum));
 export const FrameStepper = dynamic(() => import("./frame-stepper").then((m) => m.FrameStepper));
 export const FunctionMachines = dynamic(() => import("./function-machines").then((m) => m.FunctionMachines));
@@ -100,9 +105,11 @@ export const ParabolaExplorer = dynamic(() => import("./parabola-explorer").then
 export const PartialSums = dynamic(() => import("./partial-sums").then((m) => m.PartialSums));
 export const PascalTriangle = dynamic(() => import("./pascal-triangle").then((m) => m.PascalTriangle));
 export const PassGrid = dynamic(() => import("./pass-grid").then((m) => m.PassGrid));
+export const PerpendicularTurn = dynamic(() => import("./perpendicular-turn").then((m) => m.PerpendicularTurn));
 export const PipeStages = dynamic(() => import("./pipe-stages").then((m) => m.PipeStages));
 export const PointerMemory = dynamic(() => import("./pointer-memory").then((m) => m.PointerMemory));
 export const PolygonFan = dynamic(() => import("./polygon-fan").then((m) => m.PolygonFan));
+export const PolynomialRoots = dynamic(() => import("./polynomial-roots").then((m) => m.PolynomialRoots));
 export const PowerLadder = dynamic(() => import("./power-ladder").then((m) => m.PowerLadder));
 export const PrimeSieve = dynamic(() => import("./prime-sieve").then((m) => m.PrimeSieve));
 export const PrintProbe = dynamic(() => import("./print-probe").then((m) => m.PrintProbe));
