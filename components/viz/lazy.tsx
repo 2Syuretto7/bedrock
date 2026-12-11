@@ -92,6 +92,7 @@ export const JsonMirror = dynamic(() => import("./json-mirror").then((m) => m.Js
 export const LoopClosures = dynamic(() => import("./loop-closures").then((m) => m.LoopClosures));
 export const AttributeLookup = dynamic(() => import("./attribute-lookup").then((m) => m.AttributeLookup));
 export const MethodOrder = dynamic(() => import("./method-order").then((m) => m.MethodOrder));
+export const QueensSearch = dynamic(() => import("./queens-search").then((m) => m.QueensSearch));
 export const WithTrace = dynamic(() => import("./with-trace").then((m) => m.WithTrace));
 export const TypeCheck = dynamic(() => import("./type-check").then((m) => m.TypeCheck));
 export const ImportTrace = dynamic(() => import("./import-trace").then((m) => m.ImportTrace));

@@ -183,7 +183,6 @@ export const SOFTWARE = [
         ["ds.pruning", "Pruning: cutting off branches that cannot lead to an answer"],
       ),
     ],
-    "Grows from five lessons to fifteen: Sorting splits in two; Stacks, queues and heaps splits in two; Searching a graph gains topological order; Divide and conquer, Hash tables, Trees, Weighted graphs, Greedy algorithms, two lessons of dynamic programming and Backtracking are new.",
   ),
   plan(
     "software-3",

@@ -129,7 +129,6 @@ const templates: Generator[] = [
       }
       const perLevel = sizes.map((_, i) => a ** i);
       const calls = sum(perLevel);
-      const last = perLevel[perLevel.length - 1];
       const item = output(
         lines([
           "calls = 0",

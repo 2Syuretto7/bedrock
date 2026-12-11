@@ -2,7 +2,6 @@ import {
   Answer,
   Check,
   Definition,
-  Example,
   Gap,
   Interactive,
   Next,

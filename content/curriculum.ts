@@ -313,9 +313,10 @@ SOFTWARE[1].lessons = [
   "ds-greedy",
   "ds-dynamic-programming",
   "ds-dp-tables",
+  "ds-backtracking",
 ];
 SOFTWARE[1].summary =
-  "Running time and big O, binary search with its loop invariant, sorting from insertion sort to merge sort and its recurrence, stacks, queues and heaps, and breadth-first and depth-first search of a graph.";
+  "Running time, big O and amortised cost; binary search and bisect; sorting from insertion sort to merge sort and quicksort, selection and the lower bound; recurrences and divide and conquer; linked lists, stacks and queues; hash tables; heaps; trees, search trees and balancing; graph search and topological order; Dijkstra's algorithm, union-find and spanning trees; greedy algorithms and exchange arguments; dynamic programming in one and two dimensions; and backtracking with pruning.";
 SOFTWARE[2].status = "published";
 SOFTWARE[2].lessons = ["sys-bits", "sys-bytes", "sys-c", "sys-memory", "sys-processes"];
 SOFTWARE[2].summary =

@@ -5,6 +5,7 @@ import { bstHeight, bstNodes, bstProgram, INSERT_ORDER_NAMES, INSERT_ORDERS } fr
 import { BUCKET_COUNTS, GROWTHS, hashProgram, hashState, KEY_SET_NAMES, KEY_SETS } from "@/lib/viz/hashing";
 import { fromHead, LIST_OPERATIONS, listFrames, listProgram } from "@/lib/viz/linked";
 import { dominant, RECURRENCES, recurrenceProgram, treeLevels, treeTotal } from "@/lib/viz/recurrences";
+import { queensPrinted, queensProgram, searchFrames, SIZES } from "@/lib/viz/queens";
 import { editPrinted, editProgram, editTable, PAIRS, walkBack } from "@/lib/viz/edit-grid";
 import { COIN_SETS, coinsFor, fillFrames, greedyCount, tablePrinted, tableProgram } from "@/lib/viz/coin-table";
 import { pickFrames, pickProgram, RULES } from "@/lib/viz/intervals";
@@ -409,6 +410,25 @@ describe.runIf(hasPython)("the edit distance visual", () => {
     for (const p of PAIRS) {
       const { edits } = walkBack(p);
       expect(edits.filter((e) => e.kind !== "keep").length, p).toBe(editTable(p).at(-1)!.at(-1));
+    }
+  });
+});
+
+describe.runIf(hasPython)("the queens visual", () => {
+  it("finds the board and tries the squares Python does, for every size", () => {
+    const results = runPython(SIZES.map((s) => ({ code: queensProgram(s).join("\n") + "\n" })));
+    SIZES.forEach((s, i) => expect(results[i].printed, s).toBe(queensPrinted(s)));
+  });
+
+  it("ends on a board where no queen attacks another", () => {
+    for (const s of SIZES) {
+      const { queens, action } = searchFrames(s).at(-1)!;
+      expect(action, s).toBe("found");
+      queens.forEach((c, r) =>
+        queens.slice(r + 1).forEach((d, k) => {
+          expect(c === d || Math.abs(c - d) === k + 1, `${s}: rows ${r} and ${r + k + 1}`).toBe(false);
+        }),
+      );
     }
   });
 });

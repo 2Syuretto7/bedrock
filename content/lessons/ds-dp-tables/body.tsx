@@ -14,7 +14,7 @@ import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { Tex } from "@/components/maths/tex";
+import { Tex, TexBlock } from "@/components/maths/tex";
 import { EditGrid } from "@/components/viz/lazy";
 
 /** Data structures and algorithms, lesson 14: dynamic programming in two dimensions, and reading answers back from the table. */
@@ -42,7 +42,7 @@ export default function Body() {
         them: <Tex>{"d[i][j] = d[i-1][j-1]"}</Tex>. If not, the last edit either deletes <Tex>{"a"}</Tex>&rsquo;s last
         letter, inserts <Tex>{"b"}</Tex>&rsquo;s, or changes one into the other:
       </p>
-      <Tex display>{"d[i][j] = 1 + \\min\\big(d[i-1][j],\\ d[i][j-1],\\ d[i-1][j-1]\\big)"}</Tex>
+      <TexBlock>{"d[i][j] = 1 + \\min\\big(d[i-1][j],\\ d[i][j-1],\\ d[i-1][j-1]\\big)"}</TexBlock>
       <p>
         Turning <Tex>{"i"}</Tex> letters into none takes <Tex>{"i"}</Tex> deletions, and none into <Tex>{"j"}</Tex>{" "}
         letters takes <Tex>{"j"}</Tex> insertions, so the first column and the first row are given. Every other cell
@@ -88,11 +88,11 @@ export default function Body() {
         letters of <Tex>{"a"}</Tex> and the first <Tex>{"j"}</Tex> of <Tex>{"b"}</Tex>, with 0 in the first row and
         column.
       </p>
-      <Tex display>
+      <TexBlock>
         {
           "L[i][j] = \\begin{cases} L[i-1][j-1] + 1 & \\text{if } a_i = b_j \\\\ \\max\\big(L[i-1][j],\\ L[i][j-1]\\big) & \\text{otherwise} \\end{cases}"
         }
-      </Tex>
+      </TexBlock>
       <Theorem name="Matching last letters can always be kept">
         <p>
           If the last letters of <Tex>{"a_1 \\dots a_i"}</Tex> and <Tex>{"b_1 \\dots b_j"}</Tex> are the same letter{" "}
@@ -109,7 +109,7 @@ export default function Body() {
           <Tex>{"b_k"}</Tex>, then that letter is <Tex>{"x"}</Tex>, and matching it to <Tex>{"b_j"}</Tex> instead gives
           a common subsequence of the same length ending in <Tex>{"x"}</Tex> matched to both. Either way some longest
           one ends in that <Tex>{"x"}</Tex>; without it, the rest is a common subsequence of the shorter prefixes, of
-          length at most <Tex>{"L[i-1][j-1]"}</Tex>, and any of that length extends by <Tex>{"x"}</Tex>. ∎
+          length at most <Tex>{"L[i-1][j-1]"}</Tex>, and any of that length extends by <Tex>{"x"}</Tex>.
         </p>
       </Proof>
       <Check>
@@ -127,7 +127,7 @@ export default function Body() {
         argument can mend it. Let <Tex>{"K[i][w]"}</Tex> be the most value from the first <Tex>{"i"}</Tex> items in a
         bag of capacity <Tex>{"w"}</Tex>. Item <Tex>{"i"}</Tex> is either left out or, if it fits, taken:
       </p>
-      <Tex display>{"K[i][w] = \\max\\big(K[i-1][w],\\ v_i + K[i-1][w - w_i]\\big)"}</Tex>
+      <TexBlock>{"K[i][w] = \\max\\big(K[i-1][w],\\ v_i + K[i-1][w - w_i]\\big)"}</TexBlock>
       <p>
         with <Tex>{"K[0][w] = 0"}</Tex>. There are <Tex>{"(n + 1)(W + 1)"}</Tex> cells. That is fast for a bag of 50
         kilograms, but <Tex>{"W"}</Tex> is a number, not a length: written in 30 binary digits it can be a billion, and

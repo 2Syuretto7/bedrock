@@ -107,10 +107,12 @@ Chrome.
   determinants and cofactors); and in Software engineering, Python in
   depth (sets, counters and hashing, functions as values and key functions, closures, decorators, classes with
   properties, special methods and dataclasses, inheritance and protocols, iterators, generators and itertools, context
-  managers and exceptions, type hints and a type checker, and modules, packages and environments), data structures and algorithms (running time and big O, binary search, sorting, stacks, queues and
-  heaps, breadth-first and depth-first search) and computer systems (bits and integers, bytes, text and byte order,
-  C with its types, arrays and pointers, the stack and the heap, processes and Linux). That is 154 lessons with
-  about 5,170 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
+  managers and exceptions, type hints and a type checker, and modules, packages and environments), data structures and algorithms (running time, big O and amortised cost, binary search, sorting,
+  quicksort and selection, recurrences and divide and conquer, linked lists, stacks and queues, hash tables, heaps,
+  trees and balanced search trees, graph search and topological order, Dijkstra's algorithm, union-find and spanning
+  trees, greedy algorithms, dynamic programming, and backtracking) and computer systems (bits and integers, bytes, text and byte order,
+  C with its types, arrays and pointers, the stack and the heap, processes and Linux). That is 165 lessons with
+  about 5,580 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
   first sample, is a draft.
 
 ## Answers and checking

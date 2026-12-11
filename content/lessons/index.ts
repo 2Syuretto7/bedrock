@@ -149,6 +149,7 @@ import { lesson as dsWeightedGraphs } from "./ds-weighted-graphs/lesson";
 import { lesson as dsGreedy } from "./ds-greedy/lesson";
 import { lesson as dsDynamicProgramming } from "./ds-dynamic-programming/lesson";
 import { lesson as dsDpTables } from "./ds-dp-tables/lesson";
+import { lesson as dsBacktracking } from "./ds-backtracking/lesson";
 import { lesson as calcIntegrals } from "./calc-integrals/lesson";
 import { lesson as calcFtc } from "./calc-ftc/lesson";
 import { lesson as calcTechniques } from "./calc-techniques/lesson";
@@ -314,6 +315,7 @@ const ALL: LessonSpec[] = [
   dsGreedy,
   dsDynamicProgramming,
   dsDpTables,
+  dsBacktracking,
   calcIntegrals,
   calcFtc,
   calcTechniques,

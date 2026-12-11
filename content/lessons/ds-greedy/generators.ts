@@ -2,7 +2,6 @@ import "server-only";
 import { mistakes } from "@/content/algebra";
 import { number, output, program, quick, short, slow } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
-import type { Rng } from "@/engine/review/random";
 
 const lines = (xs: string[]) => xs.join("\n") + "\n";
 

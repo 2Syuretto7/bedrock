@@ -11,7 +11,7 @@ import {
   Theorem,
 } from "@/components/lesson/blocks";
 import { NextLesson } from "@/components/lesson/next-lesson";
-import { Code, CodeBlock } from "@/components/lesson/code-block";
+import { CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";

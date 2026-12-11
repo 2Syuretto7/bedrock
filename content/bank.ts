@@ -297,6 +297,8 @@ import { questions as dsDynamicProgrammingQuestions } from "./lessons/ds-dynamic
 import { generators as dsDynamicProgrammingGenerators } from "./lessons/ds-dynamic-programming/generators";
 import { questions as dsDpTablesQuestions } from "./lessons/ds-dp-tables/questions";
 import { generators as dsDpTablesGenerators } from "./lessons/ds-dp-tables/generators";
+import { questions as dsBacktrackingQuestions } from "./lessons/ds-backtracking/questions";
+import { generators as dsBacktrackingGenerators } from "./lessons/ds-backtracking/generators";
 import { questions as calcIntegralsQuestions } from "./lessons/calc-integrals/questions";
 import { generators as calcIntegralsGenerators } from "./lessons/calc-integrals/generators";
 import { questions as calcFtcQuestions } from "./lessons/calc-ftc/questions";
@@ -483,6 +485,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "ds-greedy": [...dsGreedyQuestions, ...dsGreedyGenerators],
   "ds-dynamic-programming": [...dsDynamicProgrammingQuestions, ...dsDynamicProgrammingGenerators],
   "ds-dp-tables": [...dsDpTablesQuestions, ...dsDpTablesGenerators],
+  "ds-backtracking": [...dsBacktrackingQuestions, ...dsBacktrackingGenerators],
   "calc-integrals": [...calcIntegralsQuestions, ...calcIntegralsGenerators],
   "calc-ftc": [...calcFtcQuestions, ...calcFtcGenerators],
   "calc-techniques": [...calcTechniquesQuestions, ...calcTechniquesGenerators],

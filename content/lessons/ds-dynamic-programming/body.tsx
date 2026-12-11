@@ -14,7 +14,7 @@ import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { Tex } from "@/components/maths/tex";
+import { Tex, TexBlock } from "@/components/maths/tex";
 import { CoinTable } from "@/components/viz/lazy";
 
 /** Data structures and algorithms, lesson 13: dynamic programming, and dynamic programming on sequences. */
@@ -75,7 +75,7 @@ export default function Body() {
           <Tex>{"F(a) \\ge 1 + F(a - c)"}</Tex>, which is at least the minimum. The other way round, for any coin{" "}
           <Tex>{"c \\le a"}</Tex>, adding <Tex>{"c"}</Tex> to a best way of making <Tex>{"a - c"}</Tex> makes{" "}
           <Tex>{"a"}</Tex> with <Tex>{"1 + F(a - c)"}</Tex> coins, so <Tex>{"F(a)"}</Tex> is at most each of these and
-          at most their minimum. The two bounds meet. ∎
+          at most their minimum. The two bounds meet.
         </p>
       </Proof>
       <p>
@@ -192,7 +192,7 @@ for c in [1, 2, 5]:
           others. Let <Code>L[i]</Code> be the length of the longest one that ends with item <Code>i</Code>. It is 1
           more than the longest that ends at an earlier, smaller item:
         </p>
-        <Tex display>{"L[i] = 1 + \\max \\{\\, L[j] : j < i,\\ x_j < x_i \\,\\}"}</Tex>
+        <TexBlock>{"L[i] = 1 + \\max \\{\\, L[j] : j < i,\\ x_j < x_i \\,\\}"}</TexBlock>
         <p>
           with the maximum of no items taken as 0. The answer is the largest <Code>L[i]</Code>, not{" "}
           <Code>L[n - 1]</Code>: the longest need not end at the last item. Filling <Code>L</Code> left to right takes

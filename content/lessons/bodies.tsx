@@ -148,6 +148,7 @@ import DsWeightedGraphs from "./ds-weighted-graphs/body";
 import DsGreedy from "./ds-greedy/body";
 import DsDynamicProgramming from "./ds-dynamic-programming/body";
 import DsDpTables from "./ds-dp-tables/body";
+import DsBacktracking from "./ds-backtracking/body";
 import CalcIntegrals from "./calc-integrals/body";
 import CalcFtc from "./calc-ftc/body";
 import CalcTechniques from "./calc-techniques/body";
@@ -314,6 +315,7 @@ export const BODIES: Record<string, ComponentType> = {
   "ds-greedy": DsGreedy,
   "ds-dynamic-programming": DsDynamicProgramming,
   "ds-dp-tables": DsDpTables,
+  "ds-backtracking": DsBacktracking,
   "calc-integrals": CalcIntegrals,
   "calc-ftc": CalcFtc,
   "calc-techniques": CalcTechniques,

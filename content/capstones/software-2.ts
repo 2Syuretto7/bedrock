@@ -2,16 +2,17 @@ import type { CapstoneSpec } from "./types";
 /**
  * Mini-capstone for Data structures and algorithms: six
  * programs, each marked by its tests, as the module's code questions are:
- * binary searches that look at a few dozen items of a million, a stable
- * merge sort that counts inversions, a scheduler on a heap with undo and
- * redo on two stacks, a maze searched breadth first and depth first, a
- * search tree with a hash set beside it, and a weighted network with its
- * cheapest paths, its cheapest spanning tree and an order for its tasks.
+ * binary searches that look at a few dozen items of a million and a search
+ * tree with a hash set beside it, a stable merge sort that counts
+ * inversions, a scheduler on a heap with undo and redo on two stacks, a
+ * maze searched breadth first and depth first, a weighted network with its
+ * cheapest paths, its cheapest spanning tree and an order for its tasks,
+ * and plans found by dynamic programming and by backtracking.
  */
 export const software2: CapstoneSpec = {
   id: "software-2",
   kind: "mini",
-  title: "A search, a sort, a scheduler, a maze, an index and a network",
+  title: "A search, a sort, a scheduler, a maze, a network and plans",
   module: "software-2",
   closes: [
     "ds.running-time",
@@ -44,21 +45,27 @@ export const software2: CapstoneSpec = {
     "ds.mst",
     "ds.greedy",
     "ds.exchange-argument",
+    "ds.dp",
+    "ds.dp-sequences",
+    "ds.dp-tables",
+    "ds.dp-reconstruction",
+    "ds.backtracking",
+    "ds.pruning",
   ],
-  minutes: 150,
-  dek: "Write binary searches that look at a few dozen items of a million, a stable merge sort that counts inversions as it merges, a scheduler on a heap with undo and redo, a maze solved by breadth-first search, a search tree built as short as it can be, and a network with its cheapest paths, its cheapest cables and an order for its tasks.",
+  minutes: 160,
+  dek: "Write binary searches that look at a few dozen items of a million and a search tree built as short as it can be, a stable merge sort that counts inversions as it merges, a scheduler on a heap with undo and redo, a maze solved by breadth-first search, a network with its cheapest paths, cheapest cables and an order for its tasks, and plans found by dynamic programming and backtracking.",
   brief: [
-    "This mini-capstone closes the Data structures and algorithms module. It asks you to write, unaided, six programs that use what the module taught: running time and big O, binary search and the bisect module, sorting, stacks, queues and heaps, hash tables, search trees and balance, breadth-first and depth-first search, topological order, Dijkstra's algorithm, union-find, spanning trees and greedy choices.",
+    "This mini-capstone closes the Data structures and algorithms module. It asks you to write, unaided, six programs that use what the module taught: running time and big O, binary search and the bisect module, sorting, stacks, queues and heaps, hash tables, search trees and balance, breadth-first and depth-first search, topological order, Dijkstra's algorithm, union-find, spanning trees, greedy choices, dynamic programming and backtracking.",
     "There are six parts:",
     [
-      "1. **Searching sorted data.** Binary searches for a position, a count and the least speed that is fast enough, each looking at a few dozen items of a million.",
+      "1. **Searching.** Binary searches for a position, a count and the least speed that is fast enough, each looking at a few dozen items of a million; a search tree with insertion, the floor of a key and its height, built from sorted keys as short as it can be; and the first repeat in a long list.",
       "2. **Sorting by merging.** A stable merge sort within its bound on comparisons, inversions counted as it merges, and a leaderboard.",
       "3. **A scheduler.** A priority queue on a heap, the smallest few of a stream too long to hold, and undo and redo with two stacks.",
       "4. **A maze.** The fewest moves and a shortest route by breadth-first search, and the rooms of a maze too large to search by recursion.",
-      "5. **An index.** A search tree with insertion, the floor of a key and its height, a tree built from sorted keys as short as it can be, and the first repeat in a long list.",
-      "6. **A network.** The cheapest paths from a vertex by Dijkstra's algorithm, the cheapest cables that join every town, and an order for tasks that depend on one another.",
+      "5. **A network.** The cheapest paths from a vertex by Dijkstra's algorithm, the cheapest cables that join every town, and an order for tasks that depend on one another.",
+      "6. **Plans.** The cheapest route through a grid, a diff that keeps as many lines as possible, and a seating plan that keeps enemies apart.",
     ].join("\n"),
-    "Set aside about two and a half hours. Your programs save as you write, so you can leave and come back. **Run tests** checks a part as often as you like. The tests call your functions and classes directly, so each must have exactly the name and parameters the part asks for.",
+    "Set aside about two hours and forty minutes. Your programs save as you write, so you can leave and come back. **Run tests** checks a part as often as you like. The tests call your functions and classes directly, so each must have exactly the name and parameters the part asks for.",
     "**How it is marked.** Submitting runs every part's tests again. It passes when every part passes.",
     "**If it does not pass yet.** You see which tests failed, and can submit twice more. After three tries it opens again three days later. The ideas behind a failed part come back in your reviews.",
     "**Help.** The tutor gives hints only, never code.",
@@ -66,12 +73,18 @@ export const software2: CapstoneSpec = {
   parts: [
     {
       id: "search",
-      title: "Searching sorted data",
+      title: "Searching",
       prompt: [
-        "Each function here searches by halving, so that its time grows with the logarithm of the length rather than the length itself. You may write the halving yourself or use the `bisect` module. The tests hand the first two functions a sorted sequence of a million items that counts every item looked at.",
+        "The first three functions search by halving, so that their time grows with the logarithm of the length rather than the length itself. You may write the halving yourself or use the `bisect` module. The tests hand the first two functions a sorted sequence of a million items that counts every item looked at.",
         "`first_at_least(xs, target)` takes a list `xs` sorted from smallest to largest and returns the first position `i` with `xs[i] >= target`, or `len(xs)` when there is none. It may look at no more than 25 items of a million.",
         "`count_between(xs, low, high)` returns how many items of the sorted list `xs` lie between `low` and `high`, both included, or 0 when `low` is greater than `high`. It may look at no more than 50 items of a million.",
         "`least_speed(boxes, hours)` is for a sorter who works through boxes of letters, one box at a time. At a speed of `k` letters an hour, a box of `p` letters takes `p / k` hours rounded up to a whole number, since the sorter starts the next box only on the next hour. `boxes` is a list of the boxes' sizes, each a positive whole number, and `hours` is at least the number of boxes. The function returns the least whole-number speed at which every box is sorted within `hours` hours. A box can hold a billion letters, so trying every speed in turn is far too slow; but a speed that is fast enough stays fast enough when it rises, so the least one can be found by halving.",
+        "A search tree here is made of the `Node` objects in the starter code, each with a `key` and a `left` and `right` child, `None` where there is none; an empty tree is `None`. Every key in a node's left subtree is smaller than its key, and every key in its right subtree larger. Define five more functions.",
+        "`insert(root, key)` adds `key` to the tree whose root is `root` as a new leaf, where a search for it ends, and returns the root of the tree, which is a new node when the tree was empty. A key already in the tree is left as it is, so the tree never holds a key twice.",
+        "`floor(root, key)` returns the largest key in the tree that is at most `key`, or `None` when there is none, looking at one node on each level at most.",
+        "`height(root)` returns the number of nodes on the longest path down from the root: 0 for an empty tree and 1 for a single node.",
+        "`from_sorted(keys)` takes a list of keys sorted from smallest to largest, none twice, and returns the root of a search tree that holds exactly those keys and is as short as any tree of that many nodes can be.",
+        "`first_repeat(xs)` returns the first item of the list `xs` that is the same as an item before it, reading from the left, or `None` when no item comes twice. The tests give it a list of 200,001 items, so comparing each item with every one before it is far too slow.",
       ].join("\n\n"),
       answer: {
         kind: "code",
@@ -86,8 +99,40 @@ def count_between(xs, low, high):
 
 def least_speed(boxes, hours):
     return max(boxes)
+
+
+class Node:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+
+
+def insert(root, key):
+    return Node(key)
+
+
+def floor(root, key):
+    return None
+
+
+def height(root):
+    return 0
+
+
+def from_sorted(keys):
+    return None
+
+
+def first_repeat(xs):
+    return None
 `,
-        tests: `class Shelf:
+        tests: `import bisect
+import random
+import time
+
+
+class Shelf:
     """A sorted sequence that counts every item looked at."""
 
     def __init__(self, items):
@@ -138,8 +183,93 @@ def test_least_speed():
 
 def test_least_speed_huge_piles():
     expect_equal(least_speed([10**9, 10**9, 10**9, 1], 10), 333_333_334)
+
+
+def keys_in_order(root):
+    out, stack, node = [], [], root
+    while stack or node is not None:
+        while node is not None:
+            stack.append(node)
+            node = node.left
+        node = stack.pop()
+        out.append(node.key)
+        node = node.right
+    return out
+
+
+def test_insert_keeps_search_order():
+    root = None
+    for k in [50, 30, 70, 20, 40, 60, 80, 30]:
+        root = insert(root, k)
+    expect_equal(keys_in_order(root), [20, 30, 40, 50, 60, 70, 80])
+    expect_equal(root.key, 50)
+    expect_equal(root.left.key, 30)
+    expect_equal(root.right.left.key, 60)
+
+
+def test_floor():
+    root = None
+    for k in [50, 30, 70, 20, 40, 60, 80]:
+        root = insert(root, k)
+    expect_equal(floor(root, 65), 60)
+    expect_equal(floor(root, 50), 50)
+    expect_equal(floor(root, 19), None)
+    expect_equal(floor(root, 1000), 80)
+    expect_equal(floor(None, 5), None)
+
+
+def test_many_random_keys():
+    rng = random.Random(7)
+    keys = rng.sample(range(10**6), 20_000)
+    root = None
+    for k in keys:
+        root = insert(root, k)
+    ordered = sorted(keys)
+    expect_equal(keys_in_order(root), ordered)
+    for q in rng.sample(range(10**6), 2_000):
+        i = bisect.bisect_right(ordered, q)
+        expect_equal(floor(root, q), ordered[i - 1] if i else None)
+
+
+def test_height():
+    expect_equal(height(None), 0)
+    root = None
+    for k in [2, 1, 3, 4]:
+        root = insert(root, k)
+    expect_equal(height(root), 3)
+
+
+def test_from_sorted_is_as_short_as_can_be():
+    for n in [0, 1, 2, 3, 7, 8, 1000]:
+        root = from_sorted(list(range(n)))
+        expect_equal(keys_in_order(root), list(range(n)))
+        expect_equal(height(root), n.bit_length())
+    expect_equal(height(from_sorted(list(range(100_000)))), 17)
+
+
+def test_first_repeat():
+    expect_equal(first_repeat([3, 1, 4, 1, 5, 9, 2, 6, 5]), 1)
+    expect_equal(first_repeat([1, 2, 3]), None)
+    expect_equal(first_repeat([]), None)
+    expect_equal(first_repeat(["a", "b", "b", "a"]), "b")
+
+
+def test_first_repeat_is_quick():
+    xs = list(range(200_000)) + [199_999]
+    start = time.perf_counter()
+    expect_equal(first_repeat(xs), 199_999)
+    expect_equal(time.perf_counter() - start < 1.0, True, "took too long: remember what has been seen in a set")
 `,
-        concepts: ["ds.binary-search", "ds.bisect", "ds.big-o"],
+        concepts: [
+          "ds.binary-search",
+          "ds.bisect",
+          "ds.big-o",
+          "ds.bst",
+          "ds.binary-trees",
+          "ds.balanced-trees",
+          "ds.hash-tables",
+          "ds.hashing-patterns",
+        ],
       },
       solution: `def first_at_least(xs, target):
     low, high = 0, len(xs)
@@ -178,6 +308,69 @@ def least_speed(boxes, hours):
         else:
             low = middle + 1
     return low
+
+
+class Node:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+
+
+def insert(root, key):
+    if root is None:
+        return Node(key)
+    node = root
+    while node.key != key:
+        if key < node.key:
+            if node.left is None:
+                node.left = Node(key)
+            node = node.left
+        else:
+            if node.right is None:
+                node.right = Node(key)
+            node = node.right
+    return root
+
+
+def floor(root, key):
+    best = None
+    node = root
+    while node is not None:
+        if node.key <= key:
+            best = node.key
+            node = node.right
+        else:
+            node = node.left
+    return best
+
+
+def height(root):
+    if root is None:
+        return 0
+    return 1 + max(height(root.left), height(root.right))
+
+
+def from_sorted(keys):
+    def build(lo, hi):
+        if lo >= hi:
+            return None
+        mid = (lo + hi) // 2
+        node = Node(keys[mid])
+        node.left = build(lo, mid)
+        node.right = build(mid + 1, hi)
+        return node
+
+    return build(0, len(keys))
+
+
+def first_repeat(xs):
+    seen = set()
+    for x in xs:
+        if x in seen:
+            return x
+        seen.add(x)
+    return None
 `,
     },
     {
@@ -670,191 +863,6 @@ def rooms(maze):
 `,
     },
     {
-      id: "index",
-      title: "An index",
-      prompt: [
-        "A search tree here is made of the `Node` objects in the starter code, each with a `key` and a `left` and `right` child, `None` where there is none; an empty tree is `None`. Every key in a node's left subtree is smaller than its key, and every key in its right subtree larger. Define five functions.",
-        "`insert(root, key)` adds `key` to the tree whose root is `root` as a new leaf, where a search for it ends, and returns the root of the tree, which is a new node when the tree was empty. A key already in the tree is left as it is, so the tree never holds a key twice.",
-        "`floor(root, key)` returns the largest key in the tree that is at most `key`, or `None` when there is none, looking at one node on each level at most.",
-        "`height(root)` returns the number of nodes on the longest path down from the root: 0 for an empty tree and 1 for a single node.",
-        "`from_sorted(keys)` takes a list of keys sorted from smallest to largest, none twice, and returns the root of a search tree that holds exactly those keys and is as short as any tree of that many nodes can be.",
-        "`first_repeat(xs)` returns the first item of the list `xs` that is the same as an item before it, reading from the left, or `None` when no item comes twice. The tests give it a list of 200,001 items, so comparing each item with every one before it is far too slow.",
-      ].join("\n\n"),
-      answer: {
-        kind: "code",
-        fileName: "index.py",
-        starterCode: `class Node:
-    def __init__(self, key):
-        self.key = key
-        self.left = None
-        self.right = None
-
-
-def insert(root, key):
-    return Node(key)
-
-
-def floor(root, key):
-    return None
-
-
-def height(root):
-    return 0
-
-
-def from_sorted(keys):
-    return None
-
-
-def first_repeat(xs):
-    return None
-`,
-        tests: `import bisect
-import random
-import time
-
-
-def keys_in_order(root):
-    out, stack, node = [], [], root
-    while stack or node is not None:
-        while node is not None:
-            stack.append(node)
-            node = node.left
-        node = stack.pop()
-        out.append(node.key)
-        node = node.right
-    return out
-
-
-def test_insert_keeps_search_order():
-    root = None
-    for k in [50, 30, 70, 20, 40, 60, 80, 30]:
-        root = insert(root, k)
-    expect_equal(keys_in_order(root), [20, 30, 40, 50, 60, 70, 80])
-    expect_equal(root.key, 50)
-    expect_equal(root.left.key, 30)
-    expect_equal(root.right.left.key, 60)
-
-
-def test_floor():
-    root = None
-    for k in [50, 30, 70, 20, 40, 60, 80]:
-        root = insert(root, k)
-    expect_equal(floor(root, 65), 60)
-    expect_equal(floor(root, 50), 50)
-    expect_equal(floor(root, 19), None)
-    expect_equal(floor(root, 1000), 80)
-    expect_equal(floor(None, 5), None)
-
-
-def test_many_random_keys():
-    rng = random.Random(7)
-    keys = rng.sample(range(10**6), 20_000)
-    root = None
-    for k in keys:
-        root = insert(root, k)
-    ordered = sorted(keys)
-    expect_equal(keys_in_order(root), ordered)
-    for q in rng.sample(range(10**6), 2_000):
-        i = bisect.bisect_right(ordered, q)
-        expect_equal(floor(root, q), ordered[i - 1] if i else None)
-
-
-def test_height():
-    expect_equal(height(None), 0)
-    root = None
-    for k in [2, 1, 3, 4]:
-        root = insert(root, k)
-    expect_equal(height(root), 3)
-
-
-def test_from_sorted_is_as_short_as_can_be():
-    for n in [0, 1, 2, 3, 7, 8, 1000]:
-        root = from_sorted(list(range(n)))
-        expect_equal(keys_in_order(root), list(range(n)))
-        expect_equal(height(root), n.bit_length())
-    expect_equal(height(from_sorted(list(range(100_000)))), 17)
-
-
-def test_first_repeat():
-    expect_equal(first_repeat([3, 1, 4, 1, 5, 9, 2, 6, 5]), 1)
-    expect_equal(first_repeat([1, 2, 3]), None)
-    expect_equal(first_repeat([]), None)
-    expect_equal(first_repeat(["a", "b", "b", "a"]), "b")
-
-
-def test_first_repeat_is_quick():
-    xs = list(range(200_000)) + [199_999]
-    start = time.perf_counter()
-    expect_equal(first_repeat(xs), 199_999)
-    expect_equal(time.perf_counter() - start < 1.0, True, "took too long: remember what has been seen in a set")
-`,
-        concepts: ["ds.bst", "ds.binary-trees", "ds.balanced-trees", "ds.hash-tables", "ds.hashing-patterns"],
-      },
-      solution: `class Node:
-    def __init__(self, key):
-        self.key = key
-        self.left = None
-        self.right = None
-
-
-def insert(root, key):
-    if root is None:
-        return Node(key)
-    node = root
-    while node.key != key:
-        if key < node.key:
-            if node.left is None:
-                node.left = Node(key)
-            node = node.left
-        else:
-            if node.right is None:
-                node.right = Node(key)
-            node = node.right
-    return root
-
-
-def floor(root, key):
-    best = None
-    node = root
-    while node is not None:
-        if node.key <= key:
-            best = node.key
-            node = node.right
-        else:
-            node = node.left
-    return best
-
-
-def height(root):
-    if root is None:
-        return 0
-    return 1 + max(height(root.left), height(root.right))
-
-
-def from_sorted(keys):
-    def build(lo, hi):
-        if lo >= hi:
-            return None
-        mid = (lo + hi) // 2
-        node = Node(keys[mid])
-        node.left = build(lo, mid)
-        node.right = build(mid + 1, hi)
-        return node
-
-    return build(0, len(keys))
-
-
-def first_repeat(xs):
-    seen = set()
-    for x in xs:
-        if x in seen:
-            return x
-        seen.add(x)
-    return None
-`,
-    },
-    {
       id: "network",
       title: "A network",
       prompt: [
@@ -1019,6 +1027,166 @@ def build_order(tasks, needs):
             if waiting[u] == 0:
                 ready.append(u)
     return order if len(order) == len(tasks) else None
+`,
+    },
+    {
+      id: "plans",
+      title: "Plans",
+      prompt: [
+        "Three plans, each found by trying choices: two by dynamic programming and one by backtracking. Define three functions.",
+        "`cheapest_route(grid)` takes a grid of whole numbers, a list of rows of the same length, at least one row and one column. A route starts at the top left, ends at the bottom right, and moves only right or down; its cost is the sum of every number it passes through, both ends included. The function returns the least cost of any route. The tests give it a grid of 300 by 300, so trying every route is far too slow.",
+        "`diff(old, new)` takes two lists of lines and returns a list of lines that turns `old` into `new`: a line kept from both starts with two spaces, a line only in `old` starts with `- `, and a line only in `new` starts with `+ `, each followed by the line itself. Reading the kept and removed lines gives `old`, in order, and reading the kept and added lines gives `new`. It keeps as many lines as possible, so the kept lines are a longest common subsequence of the two lists. The tests give it files of 300 lines.",
+        "`seating(n, enemies)` seats guests `0` to `n - 1` in a row so that no two guests who are enemies sit side by side, where `enemies` is a list of pairs `(a, b)` that are enemies of each other. It returns the seating that comes first in order when seatings are compared as lists, so `[0, 2, 1]` comes before `[1, 0, 2]`, or `None` when there is no such seating. Build the row a guest at a time and stop at once when two enemies would sit side by side: one test seats 11 guests where a search that checks only full rows would try millions.",
+      ].join("\n\n"),
+      answer: {
+        kind: "code",
+        fileName: "plans.py",
+        starterCode: `def cheapest_route(grid):
+    return sum(grid[0]) + sum(row[-1] for row in grid[1:])
+
+
+def diff(old, new):
+    return ["- " + line for line in old] + ["+ " + line for line in new]
+
+
+def seating(n, enemies):
+    return list(range(n))
+`,
+        tests: `import random
+import time
+
+
+def test_cheapest_route():
+    expect_equal(cheapest_route([[5]]), 5)
+    expect_equal(cheapest_route([[1, 3, 1], [1, 5, 1], [4, 2, 1]]), 7)
+    expect_equal(cheapest_route([[1, 2, 3]]), 6)
+    expect_equal(cheapest_route([[1], [2], [3]]), 6)
+    expect_equal(cheapest_route([[1, 9, 9], [1, 9, 9], [1, 1, 1]]), 5)
+
+
+def test_cheapest_route_large_is_quick():
+    grid = [[(r * 7 + c * 13) % 10 for c in range(300)] for r in range(300)]
+    start = time.perf_counter()
+    best = cheapest_route(grid)
+    expect_equal(time.perf_counter() - start < 3.0, True, "took too long: fill a table")
+    expect_equal(best, 897)
+
+
+def apply(old, lines):
+    kept_old = [line[2:] for line in lines if line[:2] in ("  ", "- ")]
+    made = [line[2:] for line in lines if line[:2] in ("  ", "+ ")]
+    return kept_old, made
+
+
+def check_diff(old, new, kept):
+    lines = diff(old, new)
+    expect_equal(all(line[:2] in ("  ", "- ", "+ ") for line in lines), True, "each line starts with two spaces, - or +")
+    expect_equal(apply(old, lines), (old, new))
+    expect_equal(sum(line[:2] == "  " for line in lines), kept, "keep as many lines as possible")
+
+
+def test_diff():
+    check_diff([], [], 0)
+    check_diff(["a"], ["a"], 1)
+    check_diff(["a", "b", "c"], ["a", "c"], 2)
+    check_diff(["a", "b"], ["c", "d"], 0)
+    check_diff(list("ABCBDAB"), list("BDCABA"), 4)
+    check_diff(["import math", "x = 1", "print(x)"], ["import math", "x = 2", "print(x)", "print(math.pi)"], 2)
+
+
+def test_diff_long_files():
+    rng = random.Random(5)
+    old = [f"line {rng.randrange(40)}" for _ in range(300)]
+    new = old[:100] + ["inserted"] * 5 + old[120:]
+    start = time.perf_counter()
+    check_diff(old, new, 280)
+    expect_equal(time.perf_counter() - start < 3.0, True, "took too long")
+
+
+def no_enemies_side_by_side(n, enemies, row):
+    hate = {(a, b) for a, b in enemies} | {(b, a) for a, b in enemies}
+    return sorted(row) == list(range(n)) and all((row[k], row[k + 1]) not in hate for k in range(n - 1))
+
+
+def test_seating():
+    expect_equal(seating(1, []), [0])
+    expect_equal(seating(3, []), [0, 1, 2])
+    expect_equal(seating(4, [(0, 1), (1, 2), (2, 3)]), [1, 3, 0, 2])
+    expect_equal(seating(3, [(0, 1), (1, 2)]), None)
+    expect_equal(seating(2, [(0, 1)]), None)
+
+
+def test_seating_prunes():
+    n = 11
+    enemies = [(0, g) for g in range(1, 10)] + [(1, 2), (3, 4)]
+    start = time.perf_counter()
+    row = seating(n, enemies)
+    expect_equal(time.perf_counter() - start < 3.0, True, "took too long: stop as soon as two enemies sit side by side")
+    expect_equal(no_enemies_side_by_side(n, enemies, row), True)
+    expect_equal(row[:2], [0, 10])
+`,
+        concepts: ["ds.dp", "ds.dp-sequences", "ds.dp-tables", "ds.dp-reconstruction", "ds.backtracking", "ds.pruning"],
+      },
+      solution: `def cheapest_route(grid):
+    rows, cols = len(grid), len(grid[0])
+    cost = [[0] * cols for _ in range(rows)]
+    for r in range(rows):
+        for c in range(cols):
+            if r == 0 and c == 0:
+                cost[r][c] = grid[0][0]
+            elif r == 0:
+                cost[r][c] = cost[r][c - 1] + grid[r][c]
+            elif c == 0:
+                cost[r][c] = cost[r - 1][c] + grid[r][c]
+            else:
+                cost[r][c] = min(cost[r - 1][c], cost[r][c - 1]) + grid[r][c]
+    return cost[rows - 1][cols - 1]
+
+
+def diff(old, new):
+    m, n = len(old), len(new)
+    common = [[0] * (n + 1) for _ in range(m + 1)]
+    for i in range(m - 1, -1, -1):
+        for j in range(n - 1, -1, -1):
+            if old[i] == new[j]:
+                common[i][j] = 1 + common[i + 1][j + 1]
+            else:
+                common[i][j] = max(common[i + 1][j], common[i][j + 1])
+    out = []
+    i = j = 0
+    while i < m or j < n:
+        if i < m and j < n and old[i] == new[j]:
+            out.append("  " + old[i])
+            i, j = i + 1, j + 1
+        elif j < n and (i == m or common[i][j + 1] >= common[i + 1][j]):
+            out.append("+ " + new[j])
+            j += 1
+        else:
+            out.append("- " + old[i])
+            i += 1
+    return out
+
+
+def seating(n, enemies):
+    hate = {(a, b) for a, b in enemies} | {(b, a) for a, b in enemies}
+    row = []
+    used = [False] * n
+
+    def fill():
+        if len(row) == n:
+            return True
+        for g in range(n):
+            if used[g] or (row and (row[-1], g) in hate):
+                continue
+            used[g] = True
+            row.append(g)
+            if fill():
+                return True
+            row.pop()
+            used[g] = False
+        return False
+
+    return list(row) if fill() else None
 `,
     },
   ],
