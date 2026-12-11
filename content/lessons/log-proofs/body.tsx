@@ -191,7 +191,8 @@ True`}</CodeBlock>
         <p>
           When the possibilities split into cases that cover all of them, such as <Tex>{"n"}</Tex> even or{" "}
           <Tex>{"n"}</Tex> odd, prove the conclusion in each case. It is ∨E. The cases must cover everything: a proof
-          for <Tex>{"n"}</Tex> even alone proves nothing about odd <Tex>{"n"}</Tex>.
+          for <Tex>{"n"}</Tex> even alone proves nothing about odd <Tex>{"n"}</Tex>. The law of total probability splits
+          outcomes in the same way, into cases with no overlap and nothing left out.
         </p>
       </Definition>
       <Example name="A square leaves 0 or 1 over on division by 4">

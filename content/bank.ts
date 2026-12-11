@@ -179,6 +179,10 @@ import { questions as probChanceQuestions } from "./lessons/prob-chance/question
 import { generators as probChanceGenerators } from "./lessons/prob-chance/generators";
 import { questions as probConditionalQuestions } from "./lessons/prob-conditional/questions";
 import { generators as probConditionalGenerators } from "./lessons/prob-conditional/generators";
+import { questions as probTrialsQuestions } from "./lessons/prob-trials/questions";
+import { generators as probTrialsGenerators } from "./lessons/prob-trials/generators";
+import { questions as probBayesQuestions } from "./lessons/prob-bayes/questions";
+import { generators as probBayesGenerators } from "./lessons/prob-bayes/generators";
 import { questions as pyShellQuestions } from "./lessons/py-shell/questions";
 import { generators as pyShellGenerators } from "./lessons/py-shell/generators";
 import { questions as pyPipesQuestions } from "./lessons/py-pipes/questions";
@@ -368,6 +372,8 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "cnt-choose": [...cntChooseQuestions, ...cntChooseGenerators],
   "prob-chance": [...probChanceQuestions, ...probChanceGenerators],
   "prob-conditional": [...probConditionalQuestions, ...probConditionalGenerators],
+  "prob-trials": [...probTrialsQuestions, ...probTrialsGenerators],
+  "prob-bayes": [...probBayesQuestions, ...probBayesGenerators],
   "py-shell": [...pyShellQuestions, ...pyShellGenerators],
   "py-pipes": [...pyPipesQuestions, ...pyPipesGenerators],
   "py-cli": [...pyCliQuestions, ...pyCliGenerators],
