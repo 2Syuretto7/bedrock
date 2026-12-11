@@ -34,7 +34,12 @@ export function TestsToPass({ tests }: { tests: string }) {
       <summary className="flex min-h-10 cursor-pointer items-center py-2 text-small text-ink-secondary hover:text-ink">
         The tests it must pass
       </summary>
-      <pre className="dark overflow-x-auto border-t border-hairline bg-code-bg px-4 py-3 font-mono text-log text-code-ink">
+      <pre
+        role="region"
+        aria-label="The tests"
+        tabIndex={0}
+        className="dark overflow-x-auto border-t border-hairline bg-code-bg px-4 py-3 font-mono text-log text-code-ink"
+      >
         {tests.replace(/\n+$/, "")}
       </pre>
     </details>
@@ -45,6 +50,9 @@ export function TestsToPass({ tests }: { tests: string }) {
 export function SubmittedCode({ code }: { code: string }) {
   return (
     <pre
+      role="region"
+      aria-label="The program as submitted"
+      tabIndex={0}
       className="dark overflow-x-auto border border-hairline bg-code-bg px-4 py-3 font-mono text-log text-code-ink"
       data-testid="submitted-code"
     >

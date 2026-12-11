@@ -9,7 +9,7 @@ import { micromark } from "micromark";
 import { math, mathHtml } from "micromark-extension-math";
 
 export function renderMarkdown(source: string): string {
-  return micromark(source, {
+  const html = micromark(source, {
     extensions: [math()],
     htmlExtensions: [
       mathHtml({
@@ -21,6 +21,8 @@ export function renderMarkdown(source: string): string {
       }),
     ],
   });
+  // A code block wider than its column scrolls on its own, so the keyboard must be able to reach it.
+  return html.replace(/<pre>/g, '<pre tabindex="0">');
 }
 
 /** One line of a proof, typeset: Markdown with $maths$, without the paragraph around it. */

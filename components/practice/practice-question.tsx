@@ -611,7 +611,7 @@ function QuickQuestion({
   const locked = state.over;
   const resultId = `${formId}-result`;
   const code = "code" in question ? question.code : undefined;
-  const shell = "lang" in question && question.lang === "shell";
+  const lang = "lang" in question ? question.lang : undefined;
   const command = "command" in question ? question.command : undefined;
   // A truth table's column and a verdict on an argument are drafted with gaps, and sent only once complete.
   const [table, setTable] = useState<Array<boolean | null>>(
@@ -713,7 +713,9 @@ function QuickQuestion({
     <Frame view={view} state={state} frame={frame} mode={clock}>
       <form ref={form} onSubmit={submit} aria-describedby={resultId} className="flex flex-col gap-5">
         <Html html={view.promptHtml} className="flex flex-col gap-3 text-body text-ink [&_p]:my-0 [&_pre]:my-3" />
-        {code ? <CodeBlock label={shell ? "At the terminal" : undefined}>{code}</CodeBlock> : null}
+        {code ? (
+          <CodeBlock label={lang === "shell" ? "At the terminal" : lang === "c" ? "In C" : undefined}>{code}</CodeBlock>
+        ) : null}
         {command ? <CodeBlock label="Run with">{command}</CodeBlock> : null}
 
         {question.kind === "truth-table" ? (

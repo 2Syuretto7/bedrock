@@ -117,6 +117,16 @@ import { lesson as dsHeaps } from "./ds-heaps/lesson";
 import { lesson as calcExtrema } from "./calc-extrema/lesson";
 import { lesson as dsGraphSearch } from "./ds-graph-search/lesson";
 import { lesson as calcIntegrals } from "./calc-integrals/lesson";
+import { lesson as sysBits } from "./sys-bits/lesson";
+import { lesson as sysBytes } from "./sys-bytes/lesson";
+import { lesson as sysC } from "./sys-c/lesson";
+import { lesson as sysMemory } from "./sys-memory/lesson";
+import { lesson as sysProcesses } from "./sys-processes/lesson";
+import { lesson as laVectors } from "./la-vectors/lesson";
+import { lesson as laMatrices } from "./la-matrices/lesson";
+import { lesson as laElimination } from "./la-elimination/lesson";
+import { lesson as laInverses } from "./la-inverses/lesson";
+import { lesson as laLu } from "./la-lu/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -231,6 +241,16 @@ const ALL: LessonSpec[] = [
   calcExtrema,
   dsGraphSearch,
   calcIntegrals,
+  sysBits,
+  sysBytes,
+  sysC,
+  sysMemory,
+  sysProcesses,
+  laVectors,
+  laMatrices,
+  laElimination,
+  laInverses,
+  laLu,
   meanOfAList,
 ];
 

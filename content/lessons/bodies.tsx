@@ -116,6 +116,16 @@ import DsHeaps from "./ds-heaps/body";
 import CalcExtrema from "./calc-extrema/body";
 import DsGraphSearch from "./ds-graph-search/body";
 import CalcIntegrals from "./calc-integrals/body";
+import SysBits from "./sys-bits/body";
+import SysBytes from "./sys-bytes/body";
+import SysC from "./sys-c/body";
+import SysMemory from "./sys-memory/body";
+import SysProcesses from "./sys-processes/body";
+import LaVectors from "./la-vectors/body";
+import LaMatrices from "./la-matrices/body";
+import LaElimination from "./la-elimination/body";
+import LaInverses from "./la-inverses/body";
+import LaLu from "./la-lu/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -231,4 +241,14 @@ export const BODIES: Record<string, ComponentType> = {
   "calc-extrema": CalcExtrema,
   "ds-graph-search": DsGraphSearch,
   "calc-integrals": CalcIntegrals,
+  "sys-bits": SysBits,
+  "sys-bytes": SysBytes,
+  "sys-c": SysC,
+  "sys-memory": SysMemory,
+  "sys-processes": SysProcesses,
+  "la-vectors": LaVectors,
+  "la-matrices": LaMatrices,
+  "la-elimination": LaElimination,
+  "la-inverses": LaInverses,
+  "la-lu": LaLu,
 };

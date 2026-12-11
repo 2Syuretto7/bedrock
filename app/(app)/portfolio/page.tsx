@@ -42,6 +42,9 @@ function Answer({ text }: { text: string }) {
 function Program({ code }: { code: string }) {
   return (
     <pre
+      role="region"
+      aria-label="The program"
+      tabIndex={0}
       className="overflow-x-auto border border-hairline bg-raised px-4 py-3 font-mono text-log text-ink print:whitespace-pre-wrap"
       data-testid="portfolio-program"
     >

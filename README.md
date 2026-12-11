@@ -95,10 +95,13 @@ Chrome.
   chance, logic and first proofs); in Mathematics, discrete maths and proof (sets, functions and relations,
   induction, Bézout and congruences, graphs and trees) and single-variable calculus (limits and continuity,
   derivatives, the chain rule and linear approximation, maxima, minima and gradient descent, integrals and the
-  fundamental theorem); and in Software engineering, Python in depth (sets and hashing, functions as values, closures
-  and decorators, classes and special methods, iterators and generators) and data structures and algorithms (running
-  time and big O, binary search, sorting, stacks, queues and heaps, breadth-first and depth-first search). That is 112 lessons with
-  about 3,480 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
+  fundamental theorem) and linear algebra I (vectors and the dot product, matrices and their products, systems of
+  equations and elimination, inverses and determinants, LU and the transpose); and in Software engineering, Python in
+  depth (sets and hashing, functions as values, closures and decorators, classes and special methods, iterators and
+  generators), data structures and algorithms (running time and big O, binary search, sorting, stacks, queues and
+  heaps, breadth-first and depth-first search) and computer systems (bits and integers, bytes, text and byte order,
+  C with its types, arrays and pointers, the stack and the heap, processes and Linux). That is 122 lessons with
+  about 3,810 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
   first sample, is a draft.
 
 ## Answers and checking
@@ -130,7 +133,8 @@ Chrome.
   `tests/e2e/logic.spec.ts` answers each kind in a lesson, wrong and then right.
 - A question on the command line may show a terminal session, checked by running it in real bash
   and Git (`shell()` in `content/make.ts`), or a program run with a command line, which sets
-  `sys.argv`.
+  `sys.argv`. A question on C shows a C program (`cProgram()`), checked by compiling it with gcc, every
+  warning an error and the sanitisers on, and running it.
 - A question on what code prints can be answered by running the code, so Python and Software ideas also ask
   questions that running it does not answer (`content/reading.ts`): a gap to fill, a wrong line to find, a whole
   number to find, and a program to fix. Each is made from a program of the idea's own lesson and a recipe worked out
@@ -273,8 +277,9 @@ more raises a cap there and says why.
   each visual on its own, so a lesson's page downloads its own visual and no other lesson's. Visuals share the controls in `components/viz/controls.tsx`, work from
   the keyboard, fit 375 px and say in words what they show. Whatever Python a visual shows is worked
   out in `lib/viz/` and checked against real Python (`tests/unit/viz.test.ts`, `viz-depth.test.ts`,
-  `viz-discrete.test.ts`, the set visual down to the slot of Python's table each member takes, `viz-algorithms.test.ts`
-  and `viz-calculus.test.ts`); what a terminal,
+  `viz-discrete.test.ts`, the set visual down to the slot of Python's table each member takes, `viz-algorithms.test.ts`,
+  `viz-calculus.test.ts`, `viz-bits.test.ts`, `viz-bytes.test.ts`, `viz-memory.test.ts`, `viz-pointers.test.ts`,
+  `viz-processes.test.ts` and `viz-linear.test.ts`, the C visuals against C compiled by gcc); what a terminal,
   Git or a logic visual shows is checked against real bash, real Git and Python's itertools
   (`tests/unit/viz-shell.test.ts`, `viz-cli.test.ts`, `viz-git.test.ts`, `viz-logic.test.ts`).
 - Everything is on the top bar, never a sidebar: the wordmark, then Map, Portfolio and Settings,
