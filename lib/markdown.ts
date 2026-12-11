@@ -94,7 +94,9 @@ const mathHtml: HtmlExtension = {
 export const MARKDOWN_SYNTAX = [math()];
 
 export function renderMarkdown(source: string): string {
-  return micromark(source, { extensions: MARKDOWN_SYNTAX, htmlExtensions: [mathHtml] });
+  const html = micromark(source, { extensions: MARKDOWN_SYNTAX, htmlExtensions: [mathHtml] });
+  // A code block wider than its column scrolls on its own, so the keyboard must be able to reach it.
+  return html.replace(/<pre>/g, '<pre tabindex="0">');
 }
 
 /** One line of a proof, typeset: Markdown with $maths$, without the paragraph around it. */

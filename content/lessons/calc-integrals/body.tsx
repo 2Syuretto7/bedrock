@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
@@ -202,6 +203,10 @@ export default function Body() {
       <Slot id="in-prove" />
 
       <Next>
+        <NextLesson id="sys-bits">
+          Computer systems begins: integers as the hardware holds them, in a fixed number of bits, worked on a bit at a
+          time.
+        </NextLesson>
         <p>
           <strong className="font-medium">Probability.</strong> A continuous random variable has a density, and the
           chance it lands in an interval is the area under the density there; means and variances are integrals too.

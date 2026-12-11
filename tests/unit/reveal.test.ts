@@ -262,7 +262,11 @@ describe("typesetting", () => {
       trust: false,
       output: "htmlAndMathml" as const,
     };
-    const plain = (s: string) => micromark(s, { extensions: [math()], htmlExtensions: [mathHtml(options)] });
+    const plain = (s: string) =>
+      micromark(s, { extensions: [math()], htmlExtensions: [mathHtml(options)] }).replace(
+        /<pre>/g,
+        '<pre tabindex="0">',
+      );
     for (const reply of [
       ...REPLIES,
       "Broken $\\frac{1}{$ maths",

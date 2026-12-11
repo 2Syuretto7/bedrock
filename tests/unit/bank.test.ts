@@ -22,6 +22,7 @@ import { seeded } from "@/engine/review/random";
 import { pytestValue } from "./support/pytest";
 import { hasPython, runPythonInParallel, type PythonJob, type PythonResult } from "./support/python";
 import { hasBash, hasGit, runShells, type ShellResult } from "./support/shell";
+import { cSession, hasGcc } from "./support/c";
 import { filled, runEach, withLine, type Program, type Ran } from "./support/gaps";
 import { GAP } from "@/content/make";
 import { recipesOf } from "@/content/reading";
@@ -134,6 +135,15 @@ function checkQuick(label: string, item: QuickItem, generated: boolean, template
         ? { kind: "truth-table", formula: item.key.formula }
         : { kind: "validity", premises: item.key.premises, conclusion: item.key.conclusion },
     );
+  }
+  if ("lang" in item.question && item.question.lang === "c") {
+    // A C program is checked by compiling and running it: what it prints is the answer.
+    expect(item.run, `${label}: a C program is run as it is`).toBeUndefined();
+    expect(["output", "choice"], `${label}: a C program asks what it prints`).toContain(item.question.kind);
+    expect(
+      "command" in item.question && item.question.command,
+      `${label}: a C program has no command line`,
+    ).toBeFalsy();
   }
   if ("lang" in item.question && item.question.lang === "shell") {
     // A shell session is checked by running it: what it prints is the answer.
@@ -354,7 +364,10 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
       }
       return;
     }
-    const sessionOf = "lang" in item.question && item.question.lang === "shell" ? item.question.code : undefined;
+    const lang = "lang" in item.question ? item.question.lang : undefined;
+    const shown = "code" in item.question ? item.question.code : undefined;
+    // A C program runs as a session that compiles it and runs it.
+    const sessionOf = !shown ? undefined : lang === "shell" ? shown : lang === "c" ? cSession(shown) : undefined;
     if (sessionOf) {
       shellChecks.push({ id, script: sessionOf, item });
       return;
@@ -565,7 +578,8 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
       const at = new Map(unique.map((key, index) => [key, index]));
       results = keys.map((key) => ran[at.get(key)!]);
     }
-    if (shellChecks.length > 0 && hasBash && hasGit) sessions = await runShells(shellChecks.map((c) => c.script));
+    if (shellChecks.length > 0 && hasBash && hasGit && hasGcc)
+      sessions = await runShells(shellChecks.map((c) => c.script));
   }, 300_000);
 
   it("has Python to run with, and checks nearly every generated answer", () => {
@@ -573,9 +587,9 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
     expect(unchecked).toBeLessThan(generated * 0.1);
   });
 
-  it("finds every shell session prints its answer, run in real bash with real Git", () => {
+  it("finds every shell session and C program prints its answer, run in real bash with real Git, and C by gcc", () => {
     if (shellChecks.length === 0) return;
-    expect(hasBash && hasGit, "bash and git are needed to check shell questions").toBe(true);
+    expect(hasBash && hasGit && hasGcc, "bash, git and gcc are needed to check shell and C questions").toBe(true);
     const wrong: string[] = [];
     for (const [index, { id, script, item }] of shellChecks.entries()) {
       const { stdout, stderr } = sessions[index];

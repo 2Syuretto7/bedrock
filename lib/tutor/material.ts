@@ -24,9 +24,9 @@ export function shownPrompt(item: BankItem): string {
   }
   const code = "code" in q ? q.code : undefined;
   if (!code) return item.prompt;
-  const shell = "lang" in q && q.lang === "shell";
+  const lang = "lang" in q ? q.lang : undefined;
   const command = "command" in q && q.command ? `\n\nRun as: \`${q.command}\`` : "";
-  return `${item.prompt}\n\n${fence(code, shell ? "bash" : "python")}${command}`;
+  return `${item.prompt}\n\n${fence(code, lang === "shell" ? "bash" : lang === "c" ? "c" : "python")}${command}`;
 }
 
 /** What the tutor is given about a question: everything it needs to hint, and to know what not to say. */

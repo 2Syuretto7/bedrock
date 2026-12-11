@@ -233,6 +233,26 @@ import { questions as dsGraphSearchQuestions } from "./lessons/ds-graph-search/q
 import { generators as dsGraphSearchGenerators } from "./lessons/ds-graph-search/generators";
 import { questions as calcIntegralsQuestions } from "./lessons/calc-integrals/questions";
 import { generators as calcIntegralsGenerators } from "./lessons/calc-integrals/generators";
+import { questions as sysBitsQuestions } from "./lessons/sys-bits/questions";
+import { generators as sysBitsGenerators } from "./lessons/sys-bits/generators";
+import { questions as sysBytesQuestions } from "./lessons/sys-bytes/questions";
+import { generators as sysBytesGenerators } from "./lessons/sys-bytes/generators";
+import { questions as sysCQuestions } from "./lessons/sys-c/questions";
+import { generators as sysCGenerators } from "./lessons/sys-c/generators";
+import { questions as sysMemoryQuestions } from "./lessons/sys-memory/questions";
+import { generators as sysMemoryGenerators } from "./lessons/sys-memory/generators";
+import { questions as sysProcessesQuestions } from "./lessons/sys-processes/questions";
+import { generators as sysProcessesGenerators } from "./lessons/sys-processes/generators";
+import { questions as laVectorsQuestions } from "./lessons/la-vectors/questions";
+import { generators as laVectorsGenerators } from "./lessons/la-vectors/generators";
+import { questions as laMatricesQuestions } from "./lessons/la-matrices/questions";
+import { generators as laMatricesGenerators } from "./lessons/la-matrices/generators";
+import { questions as laEliminationQuestions } from "./lessons/la-elimination/questions";
+import { generators as laEliminationGenerators } from "./lessons/la-elimination/generators";
+import { questions as laInversesQuestions } from "./lessons/la-inverses/questions";
+import { generators as laInversesGenerators } from "./lessons/la-inverses/generators";
+import { questions as laLuQuestions } from "./lessons/la-lu/questions";
+import { generators as laLuGenerators } from "./lessons/la-lu/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -349,6 +369,16 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "calc-extrema": [...calcExtremaQuestions, ...calcExtremaGenerators],
   "ds-graph-search": [...dsGraphSearchQuestions, ...dsGraphSearchGenerators],
   "calc-integrals": [...calcIntegralsQuestions, ...calcIntegralsGenerators],
+  "sys-bits": [...sysBitsQuestions, ...sysBitsGenerators],
+  "sys-bytes": [...sysBytesQuestions, ...sysBytesGenerators],
+  "sys-c": [...sysCQuestions, ...sysCGenerators],
+  "sys-memory": [...sysMemoryQuestions, ...sysMemoryGenerators],
+  "sys-processes": [...sysProcessesQuestions, ...sysProcessesGenerators],
+  "la-vectors": [...laVectorsQuestions, ...laVectorsGenerators],
+  "la-matrices": [...laMatricesQuestions, ...laMatricesGenerators],
+  "la-elimination": [...laEliminationQuestions, ...laEliminationGenerators],
+  "la-inverses": [...laInversesQuestions, ...laInversesGenerators],
+  "la-lu": [...laLuQuestions, ...laLuGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

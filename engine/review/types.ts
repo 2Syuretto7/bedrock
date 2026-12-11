@@ -19,11 +19,12 @@ export type ReviewQuestion =
 /**
  * What a question's code is: Python unless it says otherwise. A shell
  * session (lang "shell") is a list of commands typed at a terminal, run by
- * bash, with Git where it uses Git; the content tests run it for real. A
+ * bash, with Git where it uses Git; a C program (lang "c") is compiled by
+ * gcc on 64-bit Linux and run; the content tests run both for real. A
  * Python program may say the command that runs it, such as
  * "python3 add.py 2 3", from which it takes sys.argv.
  */
-export type CodeContext = { lang?: "shell"; command?: string };
+export type CodeContext = { lang?: "shell" | "c"; command?: string };
 
 /** How the content tests check a generated item against a real run of its code. */
 export type ReviewRun =
