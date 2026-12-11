@@ -29,7 +29,7 @@ export const PATTERNS = [
 ];
 
 /** Secrets that are not in REQUIRED_CONFIG but must never reach the browser either. */
-const OTHER_SECRETS = ["DATABASE_URL_UNPOOLED", "CLAIM_TOKEN_HASH", "VERCEL_AUTOMATION_BYPASS_SECRET"];
+const OTHER_SECRETS = ["DATABASE_URL_UNPOOLED", "CLAIM_TOKEN_HASH", "VERCEL_AUTOMATION_BYPASS_SECRET", "NEON_API_KEY"];
 
 /**
  * Every environment variable named in lib/health.ts REQUIRED_CONFIG, read

@@ -344,6 +344,15 @@ warning. `node scripts/merge-gate.mjs <pr>` shows the gates, and with
 `--merge --preview-healthy <sha>` squash-merges once they pass. After merging, production is checked
 Ready and healthy. A test is never skipped or weakened to get green.
 
+Each preview gets its own Neon database branch, `preview/<git branch>`, and Neon's plan allows ten.
+Vercel's integration keeps them for months, so `.github/workflows/previews.yml` deletes the branch of
+a pull request as soon as it closes or merges, and sweeps every six hours for any it missed: it sends
+the open and closed pull requests' branches to `/api/cron/previews`, which takes a GitHub Actions
+token from that workflow alone in place of a shared secret (`lib/previews/actions-token.ts`) and
+deletes with `NEON_API_KEY`, kept in Vercel's production environment (`lib/previews/sweep.ts`). A
+preview with no pull request is kept for six hours. Main, the backups and any default or protected
+branch are never touched.
+
 ## Secrets
 
 Secrets live only in Vercel environment variables. They never appear in the repository, a log, an

@@ -39,3 +39,24 @@ test.describe("the nightly variant job", () => {
     await api.dispose();
   });
 });
+
+test.describe("the preview database sweep", () => {
+  test.beforeEach(({}, info) => {
+    test.skip(info.project.name !== "desktop", "One server: checked once.");
+  });
+
+  test("is shut to anyone without a GitHub Actions token from Bedrock's own workflow", async ({
+    playwright,
+    baseURL,
+  }) => {
+    const api = await playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
+    const body = { open: [], closed: ["claude/anything"] };
+    expect((await api.post("/api/cron/previews?dry=1", { data: body })).status()).toBe(401);
+    const wrong = await api.post("/api/cron/previews?dry=1", {
+      data: body,
+      headers: { authorization: "Bearer not-a-token" },
+    });
+    expect(wrong.status()).toBe(401);
+    await api.dispose();
+  });
+});

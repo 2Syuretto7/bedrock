@@ -1,0 +1,44 @@
+name: Preview databases
+
+# Vercel's Neon integration gives each previewed branch a database branch and
+# keeps it for months after its pull request closes, while Neon's plan allows
+# ten. This deletes the database branches of closed pull requests as soon as
+# they close or merge, and sweeps again every six hours for any it missed
+# (lib/previews/sweep.ts). It never touches main or the backups.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [closed]
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: preview-databases
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pull-requests: read
+  # The production deployment takes a GitHub token for this workflow in place of a shared secret.
+  id-token: write
+
+jobs:
+  sweep:
+    name: Delete preview databases of closed pull requests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 1
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Sweep
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/sweep-previews.mjs
