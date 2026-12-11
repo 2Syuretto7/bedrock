@@ -1,13 +1,12 @@
 import "server-only";
-import { proof } from "@/content/make";
+import { program, proof } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 const MATH = "__import__('math')";
-const REDUCE = "__import__('functools').reduce";
 
-/** The questions written for Limits and continuity, each served as written. */
+/** The questions written for Limits, each served as written. */
 export const questions = [
-  // Limits.
+  // Limits of functions.
   written({
     id: "lm-hole",
     concept: "calc.limits",
@@ -25,29 +24,12 @@ export const questions = [
     check: "(lambda x: x + 3)(3)",
   }),
   written({
-    id: "lm-delta",
-    concept: "calc.limits",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 45,
-    slot: "lm-limits",
-    prompt:
-      "$\\lim_{x \\to 1} (5x - 2) = 3$. What is the largest $\\delta$ for which $0 < |x - 1| < \\delta$ guarantees $|(5x - 2) - 3| < 0.1$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 0.02 },
-    wrong: ["0.1", "0.5", "0.01"],
-    explanation:
-      "|(5x − 2) − 3| = 5|x − 1|, which is below 0.1 exactly when |x − 1| < 0.1 ÷ 5 = 0.02. Any larger δ lets in an x where the gap reaches 0.1.",
-    hints: ["Write (5x − 2) − 3 in terms of x − 1.", "Divide the tolerance by the slope."],
-    check: "0.1 / 5",
-  }),
-  written({
     id: "lm-poly",
     concept: "calc.limits",
     mode: "fluency",
     difficulty: -1,
     seconds: 30,
-    slot: "lm-laws",
+    slot: "lm-limits",
     prompt: "What is $\\lim_{x \\to -2} (x^3 + 4x)$?",
     question: { kind: "number" },
     key: { kind: "number", value: -16 },
@@ -57,20 +39,50 @@ export const questions = [
     check: "(-2) ** 3 + 4 * (-2)",
   }),
   written({
-    id: "lm-infinity",
+    id: "lm-laws",
     concept: "calc.limits",
     mode: "fluency",
     difficulty: -0.5,
-    seconds: 40,
-    slot: "lm-laws",
-    prompt: "What is $\\lim_{x \\to \\infty} \\dfrac{6x^2 - x}{3x^2 + 5}$?",
+    seconds: 45,
+    slot: "lm-limits",
+    prompt:
+      "As $x \\to a$, $f(x) \\to 3$ and $g(x) \\to -2$. What is $\\lim_{x \\to a} \\dfrac{f(x)^2 + 4g(x)}{f(x) - g(x)}$?",
     question: { kind: "number" },
-    key: { kind: "number", value: 2 },
-    wrong: ["0", "6", "3"],
+    key: { kind: "number", value: 0.2 },
+    wrong: ["1", "3.4", "-0.2"],
     explanation:
-      "Dividing top and bottom by x² gives (6 − 1/x) ÷ (3 + 5/x²), and as x grows the small fractions tend to 0, leaving 6 ÷ 3 = 2.",
-    hints: ["Divide top and bottom by the highest power of x.", "What do 1/x and 5/x² tend to?"],
-    check: "(lambda x: (6 * x * x - x) / (3 * x * x + 5))(1e12)",
+      "By the limit laws the top tends to 3² + 4 × (−2) = 1 and the bottom to 3 − (−2) = 5, which is not 0, so the fraction tends to 1 ÷ 5 = 0.2.",
+    hints: ["Work out the limit of the top and of the bottom separately.", "Mind the sign when taking away −2."],
+    check: "(3 ** 2 + 4 * -2) / (3 - -2)",
+  }),
+  written({
+    id: "lm-conjugate",
+    concept: "calc.limits",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 90,
+    slot: "lm-limits",
+    prompt: "What is $\\lim_{x \\to 4} \\dfrac{\\sqrt{x} - 2}{x - 4}$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 0.25 },
+    explanation: "x − 4 = (√x − 2)(√x + 2), so for x ≠ 4 the fraction is 1 ÷ (√x + 2), which tends to 1 ÷ 4 = 0.25.",
+    hints: ["Write x − 4 as a difference of two squares.", "Which factor cancels?"],
+    check: "1 / (4 ** 0.5 + 2)",
+  }),
+  written({
+    id: "lm-cube-hole",
+    concept: "calc.limits",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 90,
+    slot: "lm-limits",
+    prompt: "What is $\\lim_{x \\to 2} \\dfrac{x^3 - 8}{x^2 - 4}$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 3 },
+    explanation:
+      "Both top and bottom are 0 at 2, so both have x − 2 as a factor: x³ − 8 = (x − 2)(x² + 2x + 4) and x² − 4 = (x − 2)(x + 2). For x ≠ 2 the fraction is (x² + 2x + 4) ÷ (x + 2), which tends to 12 ÷ 4 = 3.",
+    hints: ["A difference of cubes factorises too.", "Cancel x − 2 from top and bottom, then put x = 2 in."],
+    check: "(2 ** 2 + 2 * 2 + 4) / (2 + 2)",
   }),
   written({
     id: "lm-one-sided",
@@ -78,7 +90,7 @@ export const questions = [
     mode: "fluency",
     difficulty: 0,
     seconds: 40,
-    slot: "lm-laws",
+    slot: "lm-sides",
     prompt: "What is $\\lim_{x \\to 0^-} \\dfrac{|2x|}{x}$?",
     question: { kind: "number" },
     key: { kind: "number", value: -2 },
@@ -89,26 +101,245 @@ export const questions = [
     check: "(lambda x: abs(2 * x) / x)(-1e-9)",
   }),
   written({
-    id: "lm-conjugate",
+    id: "lm-sided-abs",
     concept: "calc.limits",
     mode: "reasoning",
     difficulty: 0.5,
-    seconds: 90,
-    slot: "lm-laws",
-    prompt: "What is $\\lim_{x \\to 4} \\dfrac{\\sqrt{x} - 2}{x - 4}$?",
+    seconds: 75,
+    slot: "lm-sides",
+    prompt: "What is $\\lim_{x \\to 5^-} \\dfrac{x^2 - 25}{|x - 5|}$?",
     question: { kind: "number" },
-    key: { kind: "number", value: 0.25 },
-    explanation: "x − 4 = (√x − 2)(√x + 2), so for x ≠ 4 the fraction is 1 ÷ (√x + 2), which tends to 1 ÷ 4 = 0.25.",
-    hints: ["Write x − 4 as a difference of two squares.", "Which factor cancels?"],
-    check: "1 / (4 ** 0.5 + 2)",
+    key: { kind: "number", value: -10 },
+    explanation:
+      "For x < 5, |x − 5| = 5 − x = −(x − 5), so the fraction is (x − 5)(x + 5) ÷ (−(x − 5)) = −(x + 5), which tends to −10 from below. From above it would tend to 10.",
+    hints: ["What is |x − 5| when x is below 5?", "Factorise the top, then cancel."],
+    check: "-(5 + 5)",
+  }),
+
+  // Limits at infinity, and infinite limits.
+  written({
+    id: "lm-infinity",
+    concept: "calc.limits-at-infinity",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 40,
+    slot: "li-infinity",
+    prompt: "What is $\\lim_{x \\to \\infty} \\dfrac{6x^2 - x}{3x^2 + 5}$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 2 },
+    wrong: ["0", "6", "3"],
+    explanation:
+      "Dividing top and bottom by x² gives (6 − 1/x) ÷ (3 + 5/x²), and as x grows the small fractions tend to 0, leaving 6 ÷ 3 = 2.",
+    hints: ["Divide top and bottom by the highest power of x.", "What do 1/x and 5/x² tend to?"],
+    check: "(lambda x: (6 * x * x - x) / (3 * x * x + 5))(1e12)",
+  }),
+  written({
+    id: "li-minus-infinity",
+    concept: "calc.limits-at-infinity",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 40,
+    slot: "li-infinity",
+    prompt: "What is $\\lim_{x \\to -\\infty} \\dfrac{3x + 1}{1 - x}$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: -3 },
+    wrong: ["3", "1", "0"],
+    explanation:
+      "Divide top and bottom by x: (3 + 1/x) ÷ (1/x − 1). As x heads to −∞, 1/x tends to 0, leaving 3 ÷ (−1) = −3. Going left instead of right changes nothing here.",
+    hints: ["Divide top and bottom by x.", "The bottom's x has a minus sign in front."],
+    check: "(lambda x: (3 * x + 1) / (1 - x))(-1e12)",
+  }),
+  written({
+    id: "li-side-blowup",
+    concept: "calc.limits-at-infinity",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 40,
+    slot: "li-infinity",
+    prompt: "What is $\\lim_{x \\to 3^-} \\dfrac{2}{x - 3}$?",
+    question: { kind: "word" },
+    key: { kind: "word", expected: "minus infinity", accept: ["negative infinity", "-infinity", "−infinity", "-∞", "−∞"] },
+    wrong: ["plus infinity", "0", "does not exist"],
+    explanation:
+      "Just below 3, x − 3 is a small negative number, so 2 divided by it is a large negative number, and the closer x gets to 3, the larger. The fraction falls without bound: its limit from below is minus infinity.",
+    hints: ["What sign is x − 3 when x is just below 3?", "What happens to 2 divided by a tiny number?"],
+  }),
+  written({
+    id: "li-count-asymptotes",
+    concept: "calc.limits-at-infinity",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 90,
+    slot: "li-infinity",
+    prompt: "How many vertical asymptotes does the graph of $y = \\dfrac{x - 1}{x^2 - 3x + 2}$ have?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 1 },
+    explanation:
+      "x² − 3x + 2 = (x − 1)(x − 2), so the bottom is 0 at 1 and at 2. At 1 the top is 0 too: the x − 1 cancels, leaving 1 ÷ (x − 2), which tends to −1 there, so 1 is a hole, not an asymptote. At 2 the fraction blows up. One vertical asymptote, x = 2.",
+    hints: ["Factorise the bottom.", "Where top and bottom are both 0, cancel first."],
+    check: "len([r for r in (1, 2) if r - 1 != 0])",
+  }),
+  written({
+    id: "li-root-difference",
+    concept: "calc.limits-at-infinity",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 120,
+    slot: "li-infinity",
+    prompt: "What is $\\lim_{x \\to \\infty} \\left(\\sqrt{x^2 + 10x} - x\\right)$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 5 },
+    explanation:
+      "Multiply and divide by √(x² + 10x) + x: the top becomes (x² + 10x) − x² = 10x, so the expression is 10x ÷ (√(x² + 10x) + x). Dividing top and bottom by x gives 10 ÷ (√(1 + 10/x) + 1), which tends to 10 ÷ 2 = 5.",
+    hints: ["Each term grows without bound: multiply by the conjugate.", "Then divide top and bottom by x."],
+    check: "(lambda x: 10 * x / ((x * x + 10 * x) ** 0.5 + x))(1e12)",
+  }),
+  written({
+    id: "li-growth-compare",
+    concept: "calc.limits-at-infinity",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "li-growth",
+    prompt: "What is $\\lim_{x \\to \\infty} \\dfrac{x^5 + 3^x}{2 \\cdot 3^x + x^2}$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 0.5 },
+    wrong: ["0", "2", "1"],
+    explanation:
+      "3ˣ outgrows every power of x, so divide top and bottom by it: (x⁵/3ˣ + 1) ÷ (2 + x²/3ˣ). Both small fractions tend to 0, leaving 1 ÷ 2 = 0.5.",
+    hints: ["Which term grows fastest?", "Divide top and bottom by it."],
+    check: "(lambda x: (x ** 5 / 3 ** x + 1) / (2 + x ** 2 / 3 ** x))(400)",
+  }),
+  written({
+    id: "li-log-ratio",
+    concept: "calc.limits-at-infinity",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 90,
+    slot: "li-growth",
+    prompt: "What is $\\lim_{x \\to \\infty} \\dfrac{\\ln(x^3 + 1)}{\\ln x}$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 3 },
+    explanation:
+      "ln(x³ + 1) = ln(x³) + ln(1 + 1/x³) = 3 ln x + ln(1 + 1/x³). Dividing by ln x gives 3 + ln(1 + 1/x³) ÷ ln x, and the second part tends to 0 ÷ ∞, that is 0. So the limit is 3.",
+    hints: ["Take x³ out as a factor inside the logarithm.", "Use ln(ab) = ln a + ln b."],
+    check: `(lambda x: ${MATH}.log(x ** 3 + 1) / ${MATH}.log(x))(1e100)`,
+  }),
+  written({
+    id: "li-write-race",
+    concept: "calc.limits-at-infinity",
+    mode: "reasoning",
+    difficulty: 0.5,
+    slot: "li-growth",
+    ...program(
+      "Every exponential with a base above 1 outgrows every power. Define `first_beyond(p)`, for a whole number `p >= 1`, that returns the smallest whole number `n >= 2` with `2 ** n > n ** p`; from there on, `2 ** n` stays ahead. Then print `first_beyond(10)`.",
+      {
+        fileName: "race.py",
+        starterCode: "def first_beyond(p):\n    return 2\n",
+        tests: `def test_small_powers():
+    expect_equal(first_beyond(1), 2)
+    expect_equal(first_beyond(2), 5)
+    expect_equal(first_beyond(3), 10)
+
+
+def test_larger_powers():
+    expect_equal(first_beyond(4), 17)
+    expect_equal(first_beyond(5), 23)
+
+
+def test_program():
+    expect_equal(output(), "59\\n")
+`,
+      },
+      `def first_beyond(p):
+    n = 2
+    while 2 ** n <= n ** p:
+        n += 1
+    return n
+
+
+print(first_beyond(10))
+`,
+      [
+        "Start at n = 2 and count up while 2 ** n has not yet passed n ** p.",
+        "Python's whole numbers are exact however large, so compare them directly.",
+      ],
+    ),
+  }),
+
+  // The squeeze theorem.
+  written({
+    id: "sq-wiggle",
+    concept: "calc.squeeze",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 40,
+    slot: "sq-squeeze",
+    prompt: "What is $\\lim_{x \\to 0} x^4 \\cos\\dfrac{1}{x}$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 0 },
+    wrong: ["1", "-1", "0.5"],
+    explanation:
+      "cos(1/x) has no limit at 0, but it always lies between −1 and 1, so x⁴ cos(1/x) lies between −x⁴ and x⁴. Both tend to 0, so by the squeeze theorem the product does too.",
+    hints: ["How large can cos(1/x) ever be?", "Catch the function between two that tend to the same limit."],
+    check: `(lambda x: x ** 4 * ${MATH}.cos(1 / x))(1e-5)`,
+  }),
+  written({
+    id: "sq-far",
+    concept: "calc.squeeze",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 40,
+    slot: "sq-squeeze",
+    prompt: "What is $\\lim_{x \\to \\infty} \\dfrac{3 + \\sin x}{x}$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 0 },
+    wrong: ["3", "1", "4"],
+    explanation:
+      "The top lies between 2 and 4 whatever x is, so for x > 0 the fraction lies between 2/x and 4/x. Both tend to 0 as x grows, so the fraction is squeezed to 0.",
+    hints: ["Between which two numbers does 3 + sin x always lie?", "Divide those bounds by x."],
+    check: `(lambda x: (3 + ${MATH}.sin(x)) / x)(1e15)`,
+  }),
+  written({
+    id: "sq-bounds",
+    concept: "calc.squeeze",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "sq-squeeze",
+    prompt:
+      "For every $x$, $4x - 4 \\le f(x) \\le x^2$. What is $\\lim_{x \\to 2} f(x)$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 4 },
+    wrong: ["2", "0", "8"],
+    explanation:
+      "As x → 2 the lower bound 4x − 4 tends to 4 and the upper bound x² tends to 4 as well, so f, caught between them, tends to 4 by the squeeze theorem. (The bounds touch at 2 because x² − (4x − 4) = (x − 2)².)",
+    hints: ["Find the limit of each bound at 2.", "Do they agree?"],
+    check: "4 * 2 - 4",
+  }),
+  written({
+    id: "sq-one-minus-cos",
+    concept: "calc.squeeze",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "sq-squeeze",
+    prompt: "What is $\\lim_{x \\to 0} \\dfrac{1 - \\cos x}{x}$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 0 },
+    wrong: ["0.5", "1", "2"],
+    explanation:
+      "(1 − cos x) ÷ x = x × (1 − cos x) ÷ x². The second factor tends to 1/2, and x tends to 0, so the product tends to 0 × 1/2 = 0.",
+    hints: ["You know the limit of (1 − cos x) ÷ x².", "Write this fraction as x times that one."],
+    check: `(lambda x: 2 * ${MATH}.sin(x / 2) ** 2 / x)(1e-12)`,
   }),
   written({
     id: "lm-sines",
-    concept: "calc.limits",
+    concept: "calc.squeeze",
     mode: "reasoning",
     difficulty: 0.5,
     seconds: 90,
-    slot: "lm-laws",
+    slot: "sq-squeeze",
     prompt: "What is $\\lim_{x \\to 0} \\dfrac{\\sin 5x}{\\sin 2x}$?",
     question: { kind: "number" },
     key: { kind: "number", value: 2.5 },
@@ -119,11 +350,11 @@ export const questions = [
   }),
   written({
     id: "lm-cosine",
-    concept: "calc.limits",
+    concept: "calc.squeeze",
     mode: "reasoning",
     difficulty: 1,
     seconds: 120,
-    slot: "lm-laws",
+    slot: "sq-squeeze",
     prompt: "What is $\\lim_{x \\to 0} \\dfrac{1 - \\cos 2x}{x^2}$?",
     question: { kind: "number" },
     key: { kind: "number", value: 2 },
@@ -132,360 +363,210 @@ export const questions = [
     check: `(lambda x: 2 * ${MATH}.sin(x) ** 2 / x ** 2)(1e-7)`,
   }),
   written({
-    id: "lm-prove",
+    id: "sq-floor",
+    concept: "calc.squeeze",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 90,
+    slot: "sq-squeeze",
+    prompt: "$\\lfloor x \\rfloor$ is the floor of $x$, the largest whole number at most $x$. What is $\\lim_{x \\to \\infty} \\dfrac{\\lfloor x \\rfloor}{x}$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 1 },
+    explanation:
+      "x − 1 < ⌊x⌋ ≤ x, so for x > 0 the fraction lies between (x − 1)/x = 1 − 1/x and 1. Both bounds tend to 1, so the fraction is squeezed to 1.",
+    hints: ["How far below x can its floor be?", "Divide x − 1 < ⌊x⌋ ≤ x by x."],
+    check: "(lambda x: __import__('math').floor(x) / x)(1e12 + 0.5)",
+  }),
+  written({
+    id: "sq-sin-square",
+    concept: "calc.squeeze",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 90,
+    slot: "sq-squeeze",
+    prompt: "What is $\\lim_{x \\to 0} \\dfrac{\\sin^2 3x}{x^2}$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 9 },
+    explanation:
+      "sin²(3x) ÷ x² = (sin 3x ÷ x)², and sin 3x ÷ x = 3 × (sin 3x ÷ 3x), which tends to 3. So the limit is 3² = 9.",
+    hints: ["Write the fraction as a square.", "sin t ÷ t → 1 with t = 3x."],
+    check: `(lambda x: ${MATH}.sin(3 * x) ** 2 / x ** 2)(1e-7)`,
+  }),
+
+  // Prove it.
+  written({
+    id: "lm-no-limit",
     concept: "calc.limits",
+    mode: "reasoning",
+    difficulty: 0.5,
+    slot: "lm-prove",
+    ...proof(
+      "Let $f(x) = \\dfrac{x^2 - 4}{|x - 2|}$ for $x \\ne 2$. Find $\\lim_{x \\to 2^-} f(x)$ and $\\lim_{x \\to 2^+} f(x)$, and prove that $\\lim_{x \\to 2} f(x)$ does not exist.",
+      {
+        rubric: [
+          {
+            criterion: "strategy",
+            guide:
+              "Splits by the sign of x − 2, writes f without the absolute value on each side, and compares the two one-sided limits.",
+            concepts: ["calc.limits"],
+          },
+          {
+            criterion: "justified",
+            guide:
+              "Says |x − 2| = x − 2 for x > 2 and 2 − x for x < 2, factorises x² − 4 = (x − 2)(x + 2), and cancels using x ≠ 2, so that f(x) = x + 2 above 2 and −(x + 2) below; the limit laws then give 4 and −4.",
+            concepts: ["calc.limits", "alg.factorise"],
+          },
+          {
+            criterion: "cases",
+            guide:
+              "Treats both sides of 2. A proof that finds one side only, or drops the absolute value, scores 0.",
+            concepts: ["calc.limits"],
+          },
+          {
+            criterion: "conclusion",
+            guide:
+              "Concludes that the one-sided limits, −4 from below and 4 from above, differ, so the limit at 2 does not exist.",
+          },
+        ],
+        solution: [
+          "For $x \\ne 2$, $x^2 - 4 = (x - 2)(x + 2)$.",
+          "If $x > 2$, then $|x - 2| = x - 2$, so $f(x) = \\frac{(x - 2)(x + 2)}{x - 2} = x + 2$, which tends to 4 as $x \\to 2^+$.",
+          "If $x < 2$, then $|x - 2| = -(x - 2)$, so $f(x) = -(x + 2)$, which tends to $-4$ as $x \\to 2^-$.",
+          "A limit exists exactly when both one-sided limits exist and are equal. Here they are $-4$ and $4$, which differ, so $\\lim_{x \\to 2} f(x)$ does not exist.",
+        ].join("\n"),
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "x² − 4 = (x − 2)(x + 2).",
+              "For x > 2, |x − 2| = x − 2, so f(x) = x + 2 → 4 as x → 2 from above.",
+              "For x < 2, |x − 2| = 2 − x = −(x − 2), so f(x) = −(x + 2) → −4 from below.",
+              "The one-sided limits are 4 and −4, which are different, so f has no limit at 2.",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 2, cases: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "one side only",
+            answer: [
+              "For x > 2, |x − 2| = x − 2, so f(x) = (x − 2)(x + 2)/(x − 2) = x + 2.",
+              "So f(x) → 4 as x → 2, and the limit is 4.",
+            ].join("\n"),
+            scores: { strategy: 1, justified: 1, cases: 0, conclusion: 0 },
+            failsAt: 2,
+            failure: "missing-case",
+          },
+          {
+            label: "the absolute value dropped",
+            answer: [
+              "f(x) = (x² − 4)/(x − 2) = x + 2 for x ≠ 2.",
+              "So from both sides f(x) → 4, and the limit is 4.",
+            ].join("\n"),
+            scores: { strategy: 0, justified: 0, cases: 0, conclusion: 0 },
+            failsAt: 1,
+            failure: "unjustified-step",
+          },
+          {
+            label: "brief, the sign of |x − 2| unexplained",
+            answer: [
+              "Above 2, f(x) = x + 2, which tends to 4.",
+              "Below 2, f(x) = −(x + 2), which tends to −4.",
+              "The one-sided limits differ, so the limit does not exist.",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 1, cases: 2, conclusion: 2 },
+            failsAt: null,
+          },
+        ],
+        hints: [
+          "Write |x − 2| without the bars, once for x above 2 and once for x below.",
+          "A limit exists only when the limits from the two sides agree.",
+        ],
+      },
+    ),
+  }),
+  written({
+    id: "sq-prove",
+    concept: "calc.squeeze",
     mode: "reasoning",
     difficulty: 1,
     slot: "lm-prove",
-    ...proof("Prove from the ε–δ definition that $\\lim_{x \\to 2} x^2 = 4$.", {
+    ...proof("Prove that $\\lim_{x \\to 0} x \\sin\\dfrac{1}{x} = 0$.", {
       rubric: [
-        {
-          criterion: "definitions",
-          guide:
-            "Sets out the definition: for every ε > 0, finds a δ > 0 such that 0 < |x − 2| < δ implies |x² − 4| < ε, with δ depending only on ε.",
-          concepts: ["calc.limits", "logic.quantifiers"],
-        },
         {
           criterion: "strategy",
           guide:
-            "Factorises |x² − 4| = |x − 2| |x + 2|, and bounds |x + 2| near 2, for instance by first keeping δ ≤ 1, so that |x + 2| < 5. Any δ shown to work earns full marks, such as δ = √(4 + ε) − 2.",
-          concepts: ["calc.limits"],
+            "Uses the squeeze theorem, with bounds such as −|x| and |x|. The product law cannot be used, since sin(1/x) has no limit at 0.",
+          concepts: ["calc.squeeze"],
         },
         {
           criterion: "justified",
           guide:
-            "Shows the chosen δ, such as min(1, ε/5), works: |x − 2| < 1 gives 1 < x < 3, so |x + 2| < 5, and then |x² − 4| < 5δ ≤ ε.",
+            "Says why the bounds hold, |sin(1/x)| ≤ 1 for every x ≠ 0, so |x sin(1/x)| ≤ |x|, and that both bounds tend to 0.",
+          concepts: ["calc.squeeze", "alg.inequalities"],
+        },
+        {
+          criterion: "cases",
+          guide:
+            "The bounds hold for negative x as well as positive. −x ≤ x sin(1/x) ≤ x is false for x < 0, so a proof with those bounds and no separate case for x < 0 scores 0.",
           concepts: ["alg.inequalities"],
         },
         {
           criterion: "conclusion",
-          guide: "Concludes that, since such a δ exists for every ε > 0, the limit is 4.",
+          guide: "Concludes, by the squeeze theorem, that the limit is 0.",
         },
       ],
       solution: [
-        "Let $\\varepsilon > 0$, and take $\\delta = \\min(1, \\tfrac{\\varepsilon}{5})$.",
-        "Suppose $0 < |x - 2| < \\delta$. Then $|x - 2| < 1$, so $1 < x < 3$ and $|x + 2| < 5$.",
-        "So $|x^2 - 4| = |x - 2| \\, |x + 2| < 5 |x - 2| < 5\\delta \\le 5 \\cdot \\tfrac{\\varepsilon}{5} = \\varepsilon$.",
-        "Since every $\\varepsilon > 0$ has such a $\\delta$, $\\lim_{x \\to 2} x^2 = 4$.",
+        "For every $x \\ne 0$, $-1 \\le \\sin\\frac{1}{x} \\le 1$, so $\\left|x \\sin\\frac{1}{x}\\right| = |x| \\left|\\sin\\frac{1}{x}\\right| \\le |x|$.",
+        "That is, $-|x| \\le x \\sin\\frac{1}{x} \\le |x|$ for every $x \\ne 0$, positive or negative.",
+        "As $x \\to 0$, $|x| \\to 0$ and $-|x| \\to 0$.",
+        "So by the squeeze theorem $x \\sin\\frac{1}{x} \\to 0$. The product law is no help, as $\\sin\\frac{1}{x}$ has no limit at 0.",
       ].join("\n"),
       anchors: [
         {
           label: "complete",
           answer: [
-            "Given ε > 0, let δ = min(1, ε/5).",
-            "If 0 < |x − 2| < δ then |x − 2| < 1, so 1 < x < 3 and 3 < x + 2 < 5.",
-            "Then |x² − 4| = |x − 2||x + 2| < 5|x − 2| < 5 · ε/5 = ε.",
-            "So for every ε there is a δ, and x² → 4 as x → 2.",
-          ].join("\n"),
-          scores: { definitions: 2, strategy: 2, justified: 2, conclusion: 2 },
-          failsAt: null,
-        },
-        {
-          label: "δ depends on x",
-          answer: [
-            "Given ε > 0, |x² − 4| = |x − 2||x + 2|.",
-            "Take δ = ε / |x + 2|.",
-            "Then |x − 2| < δ gives |x² − 4| < |x + 2| · ε / |x + 2| = ε.",
-            "So the limit is 4.",
-          ].join("\n"),
-          scores: { definitions: 0, strategy: 1, justified: 1, conclusion: 0 },
-          failsAt: 2,
-          failure: "quantifier-slip",
-        },
-        {
-          label: "examples only",
-          answer: [
-            "At x = 1.9, x² = 3.61; at x = 1.99, 3.9601; at x = 2.01, 4.0401.",
-            "The values get closer and closer to 4.",
-            "So the limit is 4.",
-          ].join("\n"),
-          scores: { definitions: 0, strategy: 0, justified: 0, conclusion: 1 },
-          failsAt: 3,
-          failure: "non-sequitur",
-        },
-        {
-          label: "bound on x + 2 not secured",
-          answer: [
-            "Let ε > 0 and δ = ε/5.",
-            "If 0 < |x − 2| < δ then |x² − 4| = |x − 2||x + 2| < 5|x − 2|, since |x + 2| < 5.",
-            "So |x² − 4| < 5δ = ε, and the limit is 4.",
-          ].join("\n"),
-          scores: { definitions: 2, strategy: 1, justified: 0, conclusion: 1 },
-          failsAt: 2,
-          failure: "unjustified-step",
-        },
-      ],
-      hints: [
-        "Factorise x² − 4, and ask how large |x + 2| can be when x is near 2.",
-        "Keep δ at most 1 first, then make it small enough for ε as well.",
-      ],
-    }),
-  }),
-
-  // Continuity.
-  written({
-    id: "ct-fill",
-    concept: "calc.continuity",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 40,
-    slot: "ct-continuity",
-    prompt:
-      "$f(x) = \\dfrac{x^2 + 2x - 3}{x - 1}$ for $x \\ne 1$. What value must $f(1)$ be given for $f$ to be continuous at 1?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 4 },
-    wrong: ["0", "-3", "3"],
-    explanation:
-      "x² + 2x − 3 = (x − 1)(x + 3), so for x ≠ 1 the function is x + 3, which tends to 4 as x → 1. Continuity needs f(1) equal to that limit.",
-    hints: ["Factorise the top.", "Continuity means the value equals the limit."],
-    check: "(lambda x: x + 3)(1)",
-  }),
-  written({
-    id: "ct-floor",
-    concept: "calc.continuity",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 35,
-    slot: "ct-continuity",
-    prompt: "At how many points $x$ with $0 < x < 5$ is $\\lfloor x \\rfloor$, the floor of $x$, not continuous?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 4 },
-    wrong: ["5", "6", "0"],
-    explanation:
-      "The floor jumps by 1 at every whole number, and between them it is constant. Strictly between 0 and 5 the whole numbers are 1, 2, 3 and 4: four jumps.",
-    hints: ["Where does the floor change value?", "Are 0 and 5 inside the interval?"],
-    check: "sum(1 for k in range(1, 5))",
-  }),
-  written({
-    id: "ct-piecewise",
-    concept: "calc.continuity",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 45,
-    slot: "ct-continuity",
-    prompt: "$f(x) = kx + 1$ for $x < 2$, and $f(x) = x^2 + 1$ for $x \\ge 2$. For which $k$ is $f$ continuous at 2?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 2 },
-    wrong: ["5", "2.5", "3"],
-    explanation:
-      "From the right, f tends to f(2) = 2² + 1 = 5. From the left it tends to 2k + 1. They agree when 2k + 1 = 5, so k = 2.",
-    hints: ["Work out f(2) from the second piece.", "Set the first piece's limit at 2 equal to it."],
-    check: "(2 ** 2 + 1 - 1) / 2",
-  }),
-  written({
-    id: "ct-bisect-steps",
-    concept: "calc.continuity",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 45,
-    slot: "ct-ivt",
-    prompt:
-      "Bisection starts from an interval of length 1, and each step halves it. How many steps does it take to pin a root within an interval of length at most 0.001?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 10 },
-    wrong: ["9", "1000", "3"],
-    explanation:
-      "After k steps the length is 1 ÷ 2ᵏ. 2⁹ = 512 leaves 0.00195…, too long, and 2¹⁰ = 1024 leaves 0.000977…, short enough: 10 steps.",
-    hints: ["After k steps, how long is the interval?", "Which power of 2 first passes 1000?"],
-    check: "next(k for k in range(60) if 1 / 2 ** k <= 0.001)",
-  }),
-  written({
-    id: "ct-ivt-count",
-    concept: "calc.continuity",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 45,
-    slot: "ct-ivt",
-    prompt:
-      "$f$ is continuous on $[0, 3]$, with $f(0) = 2$, $f(1) = -1$, $f(2) = 3$ and $f(3) = -2$. How many roots in $[0, 3]$ does the intermediate value theorem guarantee, at least?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 3 },
-    wrong: ["1", "2", "4"],
-    explanation:
-      "f changes sign on each of [0, 1], [1, 2] and [2, 3], so each holds a root, and the three intervals overlap only at their ends, where f is not 0. So at least three.",
-    hints: ["Look at the signs at 0, 1, 2 and 3.", "Each change of sign gives a root between."],
-    check: "sum(1 for a, b in zip([2, -1, 3], [-1, 3, -2]) if a * b < 0)",
-  }),
-  written({
-    id: "ct-bisect-trace",
-    concept: "calc.continuity",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 120,
-    slot: "ct-ivt",
-    prompt:
-      "Bisection solves $x^2 - 5 = 0$ starting from $[2, 3]$. Each step looks at the midpoint $m$ and keeps $[a, m]$ or $[m, b]$, whichever has values of opposite signs at its ends. After 3 steps the interval is $[a, b]$. What is $a$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 2.125 },
-    explanation:
-      "2.5² − 5 = 1.25 > 0, keep [2, 2.5]. 2.25² − 5 = 0.0625 > 0, keep [2, 2.25]. 2.125² − 5 = −0.484… < 0, keep [2.125, 2.25]. So a = 2.125, and √5 = 2.236… lies inside.",
-    hints: [
-      "The value at 2 is negative and at 3 positive.",
-      "At each midpoint, a positive value replaces the right end.",
-    ],
-    check: `${REDUCE}(lambda ab, _: (ab[0], (ab[0] + ab[1]) / 2) if ((ab[0] + ab[1]) / 2) ** 2 - 5 > 0 else ((ab[0] + ab[1]) / 2, ab[1]), range(3), (2, 3))[0]`,
-  }),
-  written({
-    id: "ct-trace-code",
-    concept: "calc.continuity",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 100,
-    slot: "ct-ivt",
-    prompt: "What does this program print?",
-    question: {
-      kind: "output",
-      code: `def f(x):
-    return x ** 3 - 2
-
-lo, hi = 1, 2
-for _ in range(4):
-    mid = (lo + hi) / 2
-    if f(mid) < 0:
-        lo = mid
-    else:
-        hi = mid
-print(lo, hi)
-`,
-    },
-    key: { kind: "output", expected: "1.25 1.3125" },
-    explanation:
-      "The midpoints are 1.5 (f is 1.375, so hi = 1.5), 1.25 (f is −0.046875, so lo = 1.25), 1.375 (f is 0.5996…, so hi = 1.375) and 1.3125 (f is 0.2609…, so hi = 1.3125). The cube root of 2, 1.2599…, lies between.",
-    hints: ["Work out f at each midpoint in turn.", "A negative value moves lo up; otherwise hi comes down."],
-  }),
-  written({
-    id: "ct-write-bisect",
-    concept: "calc.continuity",
-    mode: "reasoning",
-    difficulty: 1,
-    slot: "ct-ivt",
-    prompt:
-      "Define `bisect_root(f, lo, hi, tol)`, where `f` is continuous and `f(lo)` and `f(hi)` have opposite signs, either way round. Halve the interval, keeping the half whose ends still have opposite signs, until `hi - lo <= tol`, and return the midpoint. Then print `round(bisect_root(lambda x: x * x - 2, 1, 2, 1e-9), 6)`.",
-    question: {
-      kind: "code",
-      fileName: "bisection.py",
-      starterCode: `def bisect_root(f, lo, hi, tol):
-    return lo
-`,
-      tests: `def test_a_line():
-    expect_equal(abs(bisect_root(lambda x: x - 0.3, 0, 1, 1e-6) - 0.3) <= 1e-6, True)
-
-
-def test_falling_function():
-    expect_equal(abs(bisect_root(lambda x: 1 - x * x, 0, 3, 1e-6) - 1) <= 1e-6, True)
-
-
-def test_cube_root():
-    expect_equal(abs(bisect_root(lambda x: x ** 3 - 10, 2, 3, 1e-9) - 10 ** (1 / 3)) <= 1e-9, True)
-
-
-def test_program():
-    expect_equal(output(), "1.414214\\n")
-`,
-    },
-    solution: `def bisect_root(f, lo, hi, tol):
-    low_is_negative = f(lo) < 0
-    while hi - lo > tol:
-        mid = (lo + hi) / 2
-        if (f(mid) < 0) == low_is_negative:
-            lo = mid
-        else:
-            hi = mid
-    return (lo + hi) / 2
-
-
-print(round(bisect_root(lambda x: x * x - 2, 1, 2, 1e-9), 6))
-`,
-    hints: [
-      "Remember the sign of f at lo: a midpoint with the same sign becomes the new lo.",
-      "Loop while the interval is longer than tol.",
-    ],
-  }),
-  written({
-    id: "ct-prove",
-    concept: "calc.continuity",
-    mode: "reasoning",
-    difficulty: 1,
-    slot: "lm-prove",
-    ...proof("Prove that $x^5 + x - 1 = 0$ has exactly one real solution, and that it lies between 0 and 1.", {
-      rubric: [
-        {
-          criterion: "strategy",
-          guide:
-            "Proves existence with the intermediate value theorem on [0, 1], and uniqueness by showing f(x) = x⁵ + x − 1 is strictly increasing.",
-          concepts: ["calc.continuity"],
-        },
-        {
-          criterion: "justified",
-          guide:
-            "Says f is continuous, being a polynomial, and works out f(0) = −1 < 0 and f(1) = 1 > 0; for uniqueness, x < y gives x⁵ < y⁵ (an odd power keeps order) and so f(x) < f(y).",
-          concepts: ["calc.continuity", "alg.inequalities"],
-        },
-        {
-          criterion: "cases",
-          guide: "Proves both parts, that a solution exists and that there is no second one anywhere on the real line.",
-          concepts: ["calc.continuity"],
-        },
-        {
-          criterion: "conclusion",
-          guide: "Concludes there is exactly one real solution, and that it lies strictly between 0 and 1.",
-        },
-      ],
-      solution: [
-        "Let $f(x) = x^5 + x - 1$. It is a polynomial, so it is continuous on $[0, 1]$, and $f(0) = -1 < 0 < 1 = f(1)$.",
-        "By the intermediate value theorem $f(c) = 0$ for some $c$ in $[0, 1]$, and $c$ is neither 0 nor 1, so $0 < c < 1$.",
-        "If $x < y$, then $x^5 < y^5$, since an odd power keeps order, so $f(x) = x^5 + x - 1 < y^5 + y - 1 = f(y)$.",
-        "So $f$ is strictly increasing on the whole real line, and takes the value 0 at most once.",
-        "Hence the equation has exactly one real solution, and it lies between 0 and 1.",
-      ].join("\n"),
-      anchors: [
-        {
-          label: "complete",
-          answer: [
-            "f(x) = x⁵ + x − 1 is a polynomial, so continuous, and f(0) = −1, f(1) = 1.",
-            "By the IVT there is a c in (0, 1) with f(c) = 0.",
-            "If x < y then x⁵ < y⁵ and x < y, so f(x) < f(y): f is strictly increasing.",
-            "So it can be 0 only once, and the one solution is c, between 0 and 1.",
+            "For x ≠ 0, |sin(1/x)| ≤ 1, so |x sin(1/x)| ≤ |x|.",
+            "So −|x| ≤ x sin(1/x) ≤ |x| for every x ≠ 0.",
+            "Both −|x| and |x| tend to 0 as x → 0.",
+            "By the squeeze theorem, x sin(1/x) → 0.",
           ].join("\n"),
           scores: { strategy: 2, justified: 2, cases: 2, conclusion: 2 },
           failsAt: null,
         },
         {
-          label: "continuity not mentioned",
+          label: "the product law",
           answer: [
-            "f(0) = −1 and f(1) = 1, so by the intermediate value theorem f(c) = 0 for some c in (0, 1).",
-            "If x < y then x⁵ < y⁵, so f(x) < f(y), and f is strictly increasing.",
-            "So there is exactly one solution, and it is between 0 and 1.",
+            "x → 0 as x → 0.",
+            "So by the product law, x sin(1/x) → 0 × lim sin(1/x) = 0.",
           ].join("\n"),
-          scores: { strategy: 2, justified: 1, cases: 2, conclusion: 2 },
-          failsAt: null,
-        },
-        {
-          label: "existence only",
-          answer: [
-            "f is a polynomial, so continuous, with f(0) = −1 and f(1) = 1.",
-            "By the intermediate value theorem there is a root between 0 and 1.",
-            "So the equation has exactly one real solution, between 0 and 1.",
-          ].join("\n"),
-          scores: { strategy: 1, justified: 2, cases: 0, conclusion: 0 },
-          failsAt: 3,
-          failure: "missing-case",
-        },
-        {
-          label: "increasing from two values",
-          answer: [
-            "f is continuous, f(0) = −1 and f(1) = 1, so there is a root in (0, 1) by the IVT.",
-            "f(1) > f(0), so f is increasing, and has only one root.",
-            "So there is exactly one solution, between 0 and 1.",
-          ].join("\n"),
-          scores: { strategy: 2, justified: 0, cases: 1, conclusion: 1 },
+          scores: { strategy: 0, justified: 0, cases: 1, conclusion: 1 },
           failsAt: 2,
           failure: "unjustified-step",
         },
+        {
+          label: "bounds that fail for negative x",
+          answer: [
+            "Since −1 ≤ sin(1/x) ≤ 1, multiplying by x gives −x ≤ x sin(1/x) ≤ x.",
+            "Both −x and x tend to 0.",
+            "So by the squeeze theorem the limit is 0.",
+          ].join("\n"),
+          scores: { strategy: 2, justified: 1, cases: 0, conclusion: 1 },
+          failsAt: 1,
+          failure: "missing-case",
+        },
+        {
+          label: "brief, the bounds' limits unsaid",
+          answer: [
+            "|x sin(1/x)| ≤ |x| because sine is between −1 and 1.",
+            "So −|x| ≤ x sin(1/x) ≤ |x|, and the function is squeezed to 0.",
+          ].join("\n"),
+          scores: { strategy: 2, justified: 1, cases: 2, conclusion: 1 },
+          failsAt: null,
+        },
       ],
       hints: [
-        "Existence and uniqueness are two separate things to prove.",
-        "For uniqueness, compare f(x) and f(y) when x < y.",
+        "sin(1/x) has no limit at 0, so the product law cannot help.",
+        "Catch x sin(1/x) between two functions that both tend to 0, for x of either sign.",
       ],
     }),
   }),

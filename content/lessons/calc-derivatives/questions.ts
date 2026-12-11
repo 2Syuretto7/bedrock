@@ -2,7 +2,7 @@ import "server-only";
 import { proof } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
-const MATH = "__import__('math')";
+const FRACTION = "__import__('fractions').Fraction";
 
 /** The questions written for The derivative, each served as written. */
 export const questions = [
@@ -40,6 +40,22 @@ export const questions = [
     check: "10 + h",
   }),
   written({
+    id: "dv-secant-sum",
+    concept: "calc.derivative",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 45,
+    slot: "dv-secant",
+    prompt: "What is the slope of the secant of $f(x) = x^2 + 3x$ through $x = 1$ and $x = 1.01$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 5.01 },
+    wrong: ["5", "2.01", "0.0501"],
+    explanation:
+      "f(1.01) = 1.0201 + 3.03 = 4.0501 and f(1) = 4, so the slope is 0.0501 ÷ 0.01 = 5.01. The derivative at 1 is 5, and the secant overshoots it by h.",
+    hints: ["Work out f at both points.", "Divide the rise by the run, 0.01."],
+    check: "((1.01 ** 2 + 3 * 1.01) - (1 ** 2 + 3 * 1)) / 0.01",
+  }),
+  written({
     id: "dv-tangent-line",
     concept: "calc.derivative",
     mode: "fluency",
@@ -57,23 +73,6 @@ export const questions = [
     check: "(lambda a: (a * a - 4 * a) - (2 * a - 4) * a)(1)",
   }),
   written({
-    id: "dv-corner",
-    concept: "calc.derivative",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 45,
-    slot: "dv-where",
-    prompt:
-      "For $f(x) = |x - 2|$, what does $\\frac{f(2 + h) - f(2)}{h}$ close in on as $h \\to 0$ from below, through negative $h$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: -1 },
-    wrong: ["1", "0", "-2"],
-    explanation:
-      "f(2 + h) − f(2) = |h|, and for h < 0, |h| = −h, so the quotient is −h / h = −1 for every negative h. From above it is 1, so f has no derivative at 2.",
-    hints: ["What is f(2)?", "For negative h, what is |h|?"],
-    check: "(abs(2 + (-0.25) - 2) - abs(2 - 2)) / (-0.25)",
-  }),
-  written({
     id: "dv-flat",
     concept: "calc.derivative",
     mode: "fluency",
@@ -88,22 +87,6 @@ export const questions = [
       "A horizontal tangent has slope 0, and dy/dx is the tangent's slope, so 4x − 1 = 0 and x = 1/4 = 0.25.",
     hints: ["What slope does a horizontal line have?", "Set dy/dx to that slope."],
     check: "1 / 4",
-  }),
-  written({
-    id: "dv-vertical",
-    concept: "calc.derivative",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 60,
-    slot: "dv-where",
-    prompt:
-      "For the cube root, $f(x) = x^{1/3}$, the difference quotient at 0 is $\\frac{h^{1/3}}{h}$. What is it at $h = 0.001$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 100 },
-    explanation:
-      "0.001 = 10⁻³, so its cube root is 10⁻¹ = 0.1, and 0.1 / 0.001 = 100. At h = 10⁻⁶ it is 10,000: the secants turn towards vertical and the quotient has no limit, so the cube root has no derivative at 0.",
-    hints: ["Write 0.001 as a power of 10.", "Its cube root is a power of 10 too."],
-    check: "(0.001 ** (1 / 3)) / 0.001",
   }),
   written({
     id: "dv-from-definition",
@@ -135,6 +118,36 @@ export const questions = [
       "f′(7) = 14, and the secant slope 14 + h is h away from it. It is within 0.001 when h ≤ 0.001, so the largest such h is 0.001. Here the gap shrinks just as fast as h does.",
     hints: ["What is f′(7)?", "How far is 14 + h from it?"],
     check: "0.001",
+  }),
+  written({
+    id: "dv-tangent-meets",
+    concept: "calc.derivative",
+    mode: "reasoning",
+    difficulty: 0,
+    seconds: 75,
+    slot: "dv-tangent",
+    prompt: "The tangent to $y = x^2$ at $x = 4$ crosses the $x$-axis. At which $x$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 2 },
+    explanation:
+      "The slope at 4 is 2 × 4 = 8, from the quotient 8 + h, and the tangent passes through (4, 16): y = 16 + 8(x − 4) = 8x − 16. It is 0 at x = 2.",
+    hints: ["Find the slope at 4 from the definition.", "Write the tangent through (4, 16) and set y = 0."],
+    check: "(lambda m, y0: 4 - y0 / m)(((4 + 1e-3) ** 2 - (4 - 1e-3) ** 2) / 2e-3, 16)",
+  }),
+  written({
+    id: "dv-reciprocal",
+    concept: "calc.derivative",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 90,
+    slot: "dv-tangent",
+    prompt: "Use the definition of the derivative to find $f'(2)$ for $f(x) = \\dfrac{1}{x}$.",
+    question: { kind: "number" },
+    key: { kind: "number", value: -0.25 },
+    explanation:
+      "1/(2 + h) − 1/2 = (2 − (2 + h)) / (2(2 + h)) = −h / (2(2 + h)), so the quotient is −1 / (2(2 + h)), which tends to −1/4 = −0.25.",
+    hints: ["Put the two fractions over one denominator.", "Cancel h, then let it tend to 0."],
+    check: `float((lambda h: (1 / (2 + h) - ${FRACTION}(1, 2)) / h)(${FRACTION}(1, 10 ** 15)))`,
   }),
   written({
     id: "dv-write-slope",
@@ -192,276 +205,431 @@ print(round(m, 4), round(c, 4))
     ],
   }),
 
-  // Rules for derivatives.
+  // Where a derivative fails.
   written({
-    id: "dr-polynomial",
-    concept: "calc.derivative-rules",
-    mode: "fluency",
-    difficulty: -1,
-    seconds: 45,
-    slot: "dr-power",
-    prompt: "Differentiate $4x^3 - 5x^2 + 7x - 2$.",
-    question: { kind: "expression" },
-    key: { kind: "expression", expected: "12x^2-10x+7" },
-    wrong: ["12x^3-10x^2+7x", "12x^2-10x", "4x^2-5x+7"],
-    explanation:
-      "Term by term with the power rule: 4 · 3x² = 12x², −5 · 2x = −10x, 7x gives 7, and the constant −2 gives 0.",
-    hints: ["Each xⁿ becomes n xⁿ⁻¹.", "What is the slope of a constant?"],
-    check: "12 * x ** 2 - 10 * x + 7",
-  }),
-  written({
-    id: "dr-negative-power",
-    concept: "calc.derivative-rules",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 45,
-    slot: "dr-power",
-    prompt: "Differentiate $x^{-3}$.",
-    question: { kind: "expression" },
-    key: { kind: "expression", expected: "-3x^{-4}" },
-    wrong: ["-3x^{-2}", "3x^{-4}", "-2x^{-4}"],
-    explanation: "The power rule holds for negative powers too: bring down −3 and lower the power by one, to −4.",
-    hints: ["Bring the power down in front.", "One less than −3 is −4, not −2."],
-    check: "-3 * x ** -4",
-  }),
-  written({
-    id: "dr-root",
-    concept: "calc.derivative-rules",
+    id: "dv-corner",
+    concept: "calc.differentiability",
     mode: "fluency",
     difficulty: 0,
-    seconds: 50,
-    slot: "dr-power",
-    prompt: "For $f(x) = \\sqrt{x}$, what is $f'(9)$?",
-    question: { kind: "expression" },
-    key: { kind: "expression", expected: "\\frac{1}{6}" },
-    wrong: ["\\frac{1}{3}", "\\frac{3}{2}", "\\frac{1}{18}"],
-    explanation: "√x = x^(1/2), so f′(x) = ½ x^(−1/2) = 1/(2√x). At 9 that is 1/(2 · 3) = 1/6.",
-    hints: ["Write √x as a power of x.", "x^(−1/2) is 1 over √x."],
-    check: "__import__('fractions').Fraction(1, 6)",
-  }),
-  written({
-    id: "dr-not-product",
-    concept: "calc.derivative-rules",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 50,
-    slot: "dr-product",
-    prompt: "$f(x) = (x^2 + 1)(x^3 - 2)$. What is $f'(1)$?",
+    seconds: 45,
+    slot: "dv-where",
+    prompt:
+      "For $f(x) = |x - 2|$, what does $\\frac{f(2 + h) - f(2)}{h}$ close in on as $h \\to 0$ from below, through negative $h$?",
     question: { kind: "number" },
-    key: { kind: "number", value: 4 },
-    wrong: ["6", "-2", "8"],
+    key: { kind: "number", value: -1 },
+    wrong: ["1", "0", "-2"],
     explanation:
-      "By the product rule, f′ = 2x(x³ − 2) + (x² + 1) · 3x². At 1 that is 2 · (−1) + 2 · 3 = 4. Multiplying the two derivatives, 2x · 3x² = 6 at 1, is the usual slip.",
-    hints: ["Use f′g + fg′.", "Work out each of f, g, f′ and g′ at 1 first."],
-    check: "(lambda x: 2 * x * (x ** 3 - 2) + (x ** 2 + 1) * 3 * x ** 2)(1)",
+      "f(2 + h) − f(2) = |h|, and for h < 0, |h| = −h, so the quotient is −h / h = −1 for every negative h. From above it is 1, so f has no derivative at 2.",
+    hints: ["What is f(2)?", "For negative h, what is |h|?"],
+    check: "(abs(2 + (-0.25) - 2) - abs(2 - 2)) / (-0.25)",
   }),
   written({
-    id: "dr-sine-cosine",
-    concept: "calc.derivative-rules",
+    id: "dv-vertical",
+    concept: "calc.differentiability",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 60,
+    slot: "dv-where",
+    prompt:
+      "For the cube root, $f(x) = x^{1/3}$, the difference quotient at 0 is $\\frac{h^{1/3}}{h}$. What is it at $h = 0.001$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 100 },
+    explanation:
+      "0.001 = 10⁻³, so its cube root is 10⁻¹ = 0.1, and 0.1 / 0.001 = 100. At h = 10⁻⁶ it is 10,000: the secants turn towards vertical and the quotient has no limit, so the cube root has no derivative at 0.",
+    hints: ["Write 0.001 as a power of 10.", "Its cube root is a power of 10 too."],
+    check: "(0.001 ** (1 / 3)) / 0.001",
+  }),
+  written({
+    id: "df-count-points",
+    concept: "calc.differentiability",
     mode: "fluency",
     difficulty: -0.5,
     seconds: 40,
-    slot: "dr-table",
-    prompt: "$f(x) = 3\\sin x + 2\\cos x$. What is $f'(0)$?",
+    slot: "dv-where",
+    prompt: "At how many points does $f(x) = |x^2 - 9| + |x|$ have no derivative?",
     question: { kind: "number" },
     key: { kind: "number", value: 3 },
-    wrong: ["2", "5", "-2"],
-    explanation: "f′(x) = 3cos x − 2sin x, and at 0, cos 0 = 1 and sin 0 = 0, so f′(0) = 3.",
-    hints: ["The derivative of sin is cos, and of cos is −sin.", "What are cos 0 and sin 0?"],
-    check: `3 * ${MATH}.cos(0) - 2 * ${MATH}.sin(0)`,
-  }),
-  written({
-    id: "dr-product-exp",
-    concept: "calc.derivative-rules",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 75,
-    slot: "dr-product",
-    prompt: "Differentiate $x^2 e^x$.",
-    question: { kind: "expression" },
-    key: { kind: "expression", expected: "2xe^{x}+x^2e^{x}" },
-    explanation: "By the product rule with f = x² and g = eˣ: f′g + fg′ = 2x eˣ + x² eˣ, which is also (x² + 2x)eˣ.",
-    hints: ["Which two functions are multiplied?", "eˣ is its own derivative."],
-    check: `2 * x * ${MATH}.exp(x) + x ** 2 * ${MATH}.exp(x)`,
-  }),
-  written({
-    id: "dr-quotient-sine",
-    concept: "calc.derivative-rules",
-    mode: "reasoning",
-    difficulty: 1,
-    seconds: 90,
-    slot: "dr-product",
-    prompt: "Differentiate $\\frac{\\sin x}{x}$, for $x \\ne 0$.",
-    question: { kind: "expression" },
-    key: { kind: "expression", expected: "\\frac{x\\cos x-\\sin x}{x^2}" },
+    wrong: ["2", "1", "4"],
     explanation:
-      "By the quotient rule with f = sin x and g = x: (f′g − fg′) / g² = (cos x · x − sin x · 1) / x² = (x cos x − sin x) / x².",
-    hints: ["Use (f′g − fg′) / g².", "The derivative of x is 1."],
-    check: `(x * ${MATH}.cos(x) - ${MATH}.sin(x)) / x ** 2`,
+      "x² − 9 crosses 0 at −3 and 3, and the absolute value folds it up there, making a corner at each; |x| adds a third corner at 0. Adding a function with a derivative never smooths a corner away, so there are three.",
+    hints: ["Where does x² − 9 change sign?", "Each absolute value folds a crossing into a corner."],
+    check:
+      "(lambda f: sum(1 for a in range(-5, 6) if abs((f(a + 1e-6) - f(a)) / 1e-6 - (f(a) - f(a - 1e-6)) / 1e-6) > 1e-3))(lambda x: abs(x * x - 9) + abs(x))",
   }),
   written({
-    id: "dr-highest",
-    concept: "calc.derivative-rules",
-    mode: "reasoning",
-    difficulty: 1,
-    seconds: 90,
-    slot: "dr-power",
-    prompt:
-      "A stone is thrown upwards, and its height after $t$ seconds is $h(t) = 2 + 15t - 5t^2$ metres. Its velocity is $h'(t)$. How high is it, in metres, at the moment its velocity is 0?",
+    id: "df-x-abs-x",
+    concept: "calc.differentiability",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "dv-where",
+    prompt: "$f(x) = x|x|$. What is $f'(0)$?",
     question: { kind: "number" },
-    key: { kind: "number", value: 13.25 },
+    key: { kind: "number", value: 0 },
+    wrong: ["1", "-1", "2"],
     explanation:
-      "h′(t) = 15 − 10t, which is 0 at t = 1.5 seconds, the top of its flight. Then h(1.5) = 2 + 22.5 − 11.25 = 13.25 metres.",
-    hints: ["Differentiate h and set it to 0.", "Put that t back into h, not into h′."],
-    check: "(lambda t: 2 + 15 * t - 5 * t * t)(15 / 10)",
+      "The quotient at 0 is h|h| ÷ h = |h|, which tends to 0 from both sides. So f′(0) = 0: multiplying the corner of |x| by x smooths it out.",
+    hints: ["Write the difference quotient at 0.", "Cancel h, which is not 0."],
+    check: "(lambda h: (h * abs(h) - 0) / h)(1e-12)",
   }),
   written({
-    id: "dr-write-polynomial",
-    concept: "calc.derivative-rules",
+    id: "df-jump-quotient",
+    concept: "calc.differentiability",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 40,
+    slot: "dv-where",
+    prompt:
+      "$f(x) = 0$ for $x < 0$ and $f(x) = 1$ for $x \\ge 0$. What is the difference quotient $\\dfrac{f(0 + h) - f(0)}{h}$ at $h = -0.01$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 100 },
+    wrong: ["-100", "0", "0.01"],
+    explanation:
+      "f(−0.01) = 0 and f(0) = 1, so the quotient is (0 − 1) ÷ (−0.01) = 100. From the left the quotient is −1/h, which grows without bound: f jumps at 0, so it cannot have a derivative there.",
+    hints: ["Which piece gives f(−0.01)?", "Mind the two minus signs."],
+    check: "(lambda f, h: (f(h) - f(0)) / h)(lambda x: 0 if x < 0 else 1, -0.01)",
+  }),
+  written({
+    id: "df-abs-power",
+    concept: "calc.differentiability",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 40,
+    slot: "dv-where",
+    prompt: "What is the smallest whole number $n \\ge 1$ for which $|x|^n$ has a derivative at 0?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 2 },
+    wrong: ["1", "3", "0"],
+    explanation:
+      "For n = 1 the quotient is |h| ÷ h, ±1, with no limit. For n = 2, |x|² = x², whose quotient at 0 is h, which tends to 0. So 2.",
+    hints: ["Try n = 1: is there a corner?", "|x|² is x²."],
+    check: "next(n for n in range(1, 5) if abs(abs(1e-9) ** n / 1e-9 - abs(-1e-9) ** n / -1e-9) < 1e-6)",
+  }),
+  written({
+    id: "df-piecewise-k",
+    concept: "calc.differentiability",
     mode: "reasoning",
     difficulty: 0.5,
-    slot: "dr-power",
+    seconds: 90,
+    slot: "dv-where",
     prompt:
-      "Write a polynomial as the list of its coefficients from the constant term up, so `[7, -5, 0, 4]` is $7 - 5x + 4x^3$. Define `derivative(coeffs)` that returns the list for the polynomial's derivative, and `[0]` for a constant. Then print `derivative([7, -5, 0, 4])`.",
-    question: {
-      kind: "code",
-      fileName: "derivative.py",
-      starterCode: `def derivative(coeffs):
-    return coeffs
-`,
-      tests: `def test_examples():
-    expect_equal(derivative([3]), [0])
-    expect_equal(derivative([0, 1]), [1])
-    expect_equal(derivative([1, 2, 3]), [2, 6])
-    expect_equal(derivative([0, 0, 0, 0, 1]), [0, 0, 0, 4])
-
-
-def test_twice():
-    expect_equal(derivative(derivative([5, 4, 3, 2, 1])), [6, 12, 12])
-
-
-def test_program():
-    expect_equal(output(), "[-5, 0, 12]\\n")
-`,
-    },
-    solution: `def derivative(coeffs):
-    if len(coeffs) <= 1:
-        return [0]
-    return [k * coeffs[k] for k in range(1, len(coeffs))]
-
-
-print(derivative([7, -5, 0, 4]))
-`,
-    hints: [
-      "The coefficient at position k goes with xᵏ. What does k xᵏ⁻¹ become, and at which position?",
-      "The constant term drops out.",
-    ],
+      "$f(x) = x^2$ for $x \\le 3$ and $f(x) = mx + c$ for $x > 3$. For one pair $m$, $c$ the function has a derivative at 3. What is $c$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: -9 },
+    explanation:
+      "A derivative needs continuity, so 3m + c = 9, and the right derivative m must equal the left one, 2 × 3 = 6. Then c = 9 − 18 = −9: the line is the tangent y = 6x − 9.",
+    hints: ["The pieces must meet at 3.", "Their slopes at 3 must agree too."],
+    check: "(lambda m: 9 - 3 * m)(((3 + 1e-4) ** 2 - (3 - 1e-4) ** 2) / 2e-4)",
   }),
   written({
-    id: "dr-prove",
-    concept: "calc.derivative-rules",
+    id: "df-one-sided",
+    concept: "calc.differentiability",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 90,
+    slot: "dv-where",
+    prompt:
+      "$f(x) = 3x + 1$ for $x < 2$ and $f(x) = x^2 + 3$ for $x \\ge 2$. What is the right derivative at 2 minus the left derivative at 2?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 1 },
+    explanation:
+      "The pieces meet: 3 × 2 + 1 = 7 and 4 + 3 = 7, so f is continuous. From the right the quotient is ((2 + h)² + 3 − 7) ÷ h = 4 + h, tending to 4; from the left it is 3. The difference is 1, so there is a corner and no derivative.",
+    hints: ["Check first that the pieces meet at 2.", "Work out the quotient from each side."],
+    check: `float((lambda f, h: (f(2 + h) - f(2)) / h - (f(2) - f(2 - h)) / h)(lambda x: 3 * x + 1 if x < 2 else x * x + 3, ${FRACTION}(1, 10 ** 15)))`,
+  }),
+  written({
+    id: "df-x-sin",
+    concept: "calc.differentiability",
     mode: "reasoning",
     difficulty: 1,
-    slot: "dr-prove",
+    seconds: 90,
+    slot: "dv-where",
+    prompt:
+      "$f(x) = x^2 \\sin(1/x)$ for $x \\ne 0$, and $f(0) = 0$. Does $f$ have a derivative at 0? Give $f'(0)$.",
+    question: { kind: "number" },
+    key: { kind: "number", value: 0 },
+    explanation:
+      "The quotient at 0 is h² sin(1/h) ÷ h = h sin(1/h), which lies between −|h| and |h|. By the squeeze theorem it tends to 0, so f′(0) = 0, although sin(1/h) itself swings for ever.",
+    hints: ["Write the difference quotient at 0 and cancel an h.", "Squeeze it between −|h| and |h|."],
+    check: "(lambda h: h * h * __import__('math').sin(1 / h) / h)(1e-12)",
+  }),
+  written({
+    id: "df-prove",
+    concept: "calc.differentiability",
+    mode: "reasoning",
+    difficulty: 1,
+    slot: "dv-prove",
     ...proof(
-      "Prove by induction that $\\frac{d}{dx} x^n = n x^{n-1}$ for every whole number $n \\ge 1$, using the product rule and the definition of the derivative for $n = 1$.",
+      "$f(x) = x^2$ for $x \\le 1$, and $f(x) = 2x - 1$ for $x > 1$. Prove from the definition that $f$ has a derivative at 1, and that $f'(1) = 2$.",
       {
         rubric: [
           {
-            criterion: "strategy",
+            criterion: "cases",
             guide:
-              "Sets the proof up as induction on n: a statement P(n), a base case n = 1, and a step from P(n) to P(n + 1) for every n ≥ 1, with a closing appeal to induction.",
-            concepts: ["dm.induction"],
-          },
-          {
-            criterion: "definitions",
-            guide:
-              "Works the base case out from the definition: the difference quotient of x is ((x + h) − x) / h = 1 for h ≠ 0, so the derivative of x is 1 = 1 · x⁰.",
-            concepts: ["calc.derivative"],
+              "Splits h < 0, where f(1 + h) comes from x², and h > 0, where it comes from 2x − 1. A proof that works one side only, or uses the slopes of the two pieces without the quotient, scores 0.",
+            concepts: ["calc.differentiability"],
           },
           {
             criterion: "justified",
             guide:
-              "In the step, writes x^(n+1) as x · xⁿ and applies the product rule correctly, (x)′ · xⁿ + x · (xⁿ)′, using the hypothesis only for (xⁿ)′, then simplifies xⁿ + n xⁿ to (n + 1) xⁿ.",
-            concepts: ["calc.derivative-rules"],
+              "Works each quotient out, using f(1) = 1: ((1 + h)² − 1) / h = 2 + h for h < 0, and (2(1 + h) − 1 − 1) / h = 2 for h > 0, cancelling h only because h ≠ 0.",
+            concepts: ["calc.derivative", "alg.expand"],
+          },
+          {
+            criterion: "definitions",
+            guide:
+              "Uses the definition of the derivative as the limit of the difference quotient, and that a limit exists when the two one-sided limits exist and agree.",
+            concepts: ["calc.derivative", "calc.limits"],
           },
           {
             criterion: "conclusion",
-            guide: "Concludes that the rule holds for every whole n ≥ 1.",
+            guide: "Concludes that both one-sided limits are 2, so f has a derivative at 1 and f′(1) = 2.",
           },
         ],
         solution: [
-          "Let $P(n)$ be the statement $\\frac{d}{dx} x^n = n x^{n-1}$.",
-          "Base case: for $h \\ne 0$, $\\frac{(x + h) - x}{h} = 1$, so $\\frac{d}{dx} x = 1 = 1 \\cdot x^0$, and $P(1)$ holds.",
-          "Step: suppose $P(n)$ holds for some $n \\ge 1$, and write $x^{n+1} = x \\cdot x^n$.",
-          "By the product rule, $\\frac{d}{dx}(x \\cdot x^n) = 1 \\cdot x^n + x \\cdot n x^{n-1}$, using $P(1)$ and $P(n)$.",
-          "That is $x^n + n x^n = (n + 1) x^n$, which is $P(n + 1)$.",
-          "By induction, $P(n)$ holds for every whole number $n \\ge 1$. $\\blacksquare$",
+          "$f(1) = 1^2 = 1$, from the first piece.",
+          "For $h < 0$, $f(1 + h) = (1 + h)^2$, so $\\frac{f(1 + h) - f(1)}{h} = \\frac{2h + h^2}{h} = 2 + h$, which tends to 2 as $h \\to 0$ from below.",
+          "For $h > 0$, $f(1 + h) = 2(1 + h) - 1 = 1 + 2h$, so the quotient is $\\frac{2h}{h} = 2$ for every such $h$, which tends to 2.",
+          "Both one-sided limits of the difference quotient are 2, so its limit as $h \\to 0$ exists and is 2: $f'(1) = 2$.",
         ].join("\n"),
         anchors: [
           {
             label: "complete",
             answer: [
-              "P(n): the derivative of xⁿ is n xⁿ⁻¹.",
-              "n = 1: ((x + h) − x)/h = h/h = 1 for h ≠ 0, so the derivative of x is 1 = 1·x⁰.",
-              "Assume P(n). Then x^(n+1) = x · xⁿ, and by the product rule its derivative is 1·xⁿ + x·(n xⁿ⁻¹).",
-              "This is xⁿ + n xⁿ = (n + 1)xⁿ, so P(n + 1) holds.",
-              "So by induction P(n) is true for all n ≥ 1.",
+              "f(1) = 1.",
+              "If h < 0 the quotient is ((1 + h)² − 1) / h = 2 + h, which tends to 2.",
+              "If h > 0 the quotient is (2 + 2h − 1 − 1) / h = 2.",
+              "The one-sided limits are both 2, so the limit exists and f′(1) = 2.",
             ].join("\n"),
-            scores: { strategy: 2, definitions: 2, justified: 2, conclusion: 2 },
+            scores: { cases: 2, justified: 2, definitions: 2, conclusion: 2 },
             failsAt: null,
           },
           {
-            label: "base case asserted",
+            label: "slopes of the pieces",
             answer: [
-              "Base case: the derivative of x is 1, which is 1·x⁰.",
-              "Inductive step: assume (xⁿ)′ = n xⁿ⁻¹. Then (x^(n+1))′ = (x · xⁿ)′ = 1 · xⁿ + x · n xⁿ⁻¹ by the product rule.",
-              "So (x^(n+1))′ = (n + 1)xⁿ.",
-              "Hence the rule holds for every n ≥ 1 by induction.",
+              "The derivative of x² is 2x, which is 2 at 1, and the derivative of 2x − 1 is 2.",
+              "They agree, so f′(1) = 2.",
             ].join("\n"),
-            scores: { strategy: 2, definitions: 1, justified: 2, conclusion: 2 },
-            failsAt: null,
-          },
-          {
-            label: "derivatives multiplied",
-            answer: [
-              "For n = 1, ((x + h) − x)/h = 1, so the derivative of x is 1.",
-              "Assume the derivative of xⁿ is n xⁿ⁻¹.",
-              "x^(n+1) = x · xⁿ, so its derivative is 1 · n xⁿ⁻¹ = n xⁿ⁻¹.",
-              "So the rule holds for n + 1, and by induction for all n.",
-            ].join("\n"),
-            scores: { strategy: 2, definitions: 2, justified: 0, conclusion: 1 },
-            failsAt: 3,
-            failure: "unjustified-step",
-          },
-          {
-            label: "assumes what it proves",
-            answer: [
-              "For n = 1 the derivative of x is 1 from the definition, since ((x + h) − x)/h = 1.",
-              "Assume the rule for n. For n + 1, the power rule gives (x^(n+1))′ = (n + 1)xⁿ directly.",
-              "So the rule holds for n + 1, and therefore for every n.",
-            ].join("\n"),
-            scores: { strategy: 1, definitions: 2, justified: 0, conclusion: 0 },
+            scores: { cases: 0, justified: 0, definitions: 0, conclusion: 1 },
             failsAt: 2,
-            failure: "circular-step",
+            failure: "unjustified-step",
           },
           {
-            label: "a few cases",
+            label: "one side only",
             answer: [
-              "(x²)′ = (x · x)′ = 1 · x + x · 1 = 2x.",
-              "(x³)′ = (x · x²)′ = x² + x · 2x = 3x².",
-              "The pattern continues, so (xⁿ)′ = n xⁿ⁻¹ for every n.",
+              "f(1) = 1.",
+              "For h < 0, ((1 + h)² − 1) / h = 2 + h, which tends to 2.",
+              "So f′(1) = 2.",
             ].join("\n"),
-            scores: { strategy: 0, definitions: 0, justified: 1, conclusion: 0 },
+            scores: { cases: 0, justified: 1, definitions: 1, conclusion: 1 },
             failsAt: 3,
-            failure: "unjustified-step",
+            failure: "missing-case",
+          },
+          {
+            label: "brief, the limit unsaid",
+            answer: [
+              "Left of 1 the quotient is ((1 + h)² − 1) / h = 2 + h; right of 1 it is (2(1 + h) − 1 − 1) / h = 2.",
+              "Both go to 2, so f′(1) = 2.",
+            ].join("\n"),
+            scores: { cases: 2, justified: 2, definitions: 1, conclusion: 1 },
+            failsAt: null,
           },
         ],
         hints: [
-          "Write x^(n+1) as a product of two functions whose derivatives you know.",
-          "For n = 1, work the difference quotient of x out from the definition.",
+          "Which piece gives f(1 + h) when h is negative, and which when it is positive?",
+          "Work the quotient out on each side, then compare the two limits.",
         ],
       },
     ),
+  }),
+
+  // The derivative as a function, and higher derivatives.
+  written({
+    id: "hd-cubic-second",
+    concept: "calc.higher-derivatives",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 45,
+    slot: "hd-higher",
+    prompt: "$f(x) = 2x^3 - 5x^2 + x$. What is $f''(1)$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 2 },
+    wrong: ["-3", "12", "-2"],
+    explanation: "f′(x) = 6x² − 10x + 1, and f″(x) = 12x − 10, which is 2 at 1.",
+    hints: ["Differentiate once, then again.", "A cubic's second derivative is a line."],
+    check: `float((lambda f, x, h: (f(x + h) - 2 * f(x) + f(x - h)) / h ** 2)(lambda x: 2 * x ** 3 - 5 * x ** 2 + x, 1, ${FRACTION}(1, 1000)))`,
+  }),
+  written({
+    id: "hd-acceleration",
+    concept: "calc.higher-derivatives",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "hd-higher",
+    prompt: "A particle is at $s(t) = t^3 - 6t^2 + 9t$ metres after $t$ seconds. At what time is its acceleration 0?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 2 },
+    wrong: ["1", "3", "0"],
+    explanation:
+      "v(t) = 3t² − 12t + 9 and a(t) = 6t − 12, which is 0 at t = 2. The velocity is 0 at t = 1 and t = 3, the usual slip.",
+    hints: ["Acceleration is the second derivative of position.", "Set 6t − 12 to 0."],
+    check: `next(k / 100 for k in range(1000) if (lambda s, t, h: (s(t + h) - 2 * s(t) + s(t - h)) / h ** 2)(lambda t: t ** 3 - 6 * t ** 2 + 9 * t, ${FRACTION}(k, 100), ${FRACTION}(1, 100)) == 0)`,
+  }),
+  written({
+    id: "hd-third",
+    concept: "calc.higher-derivatives",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 40,
+    slot: "hd-higher",
+    prompt: "$f(x) = 4x^3 + x^2 - 7$. What is $f'''(5)$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 24 },
+    wrong: ["12", "120", "0"],
+    explanation: "f′ = 12x² + 2x, f″ = 24x + 2 and f‴ = 24, the same at every x, so 24 at 5.",
+    hints: ["Differentiate three times.", "The third derivative of a cubic is a constant."],
+    check: `float((lambda f, x, h: (f(x + 2 * h) - 2 * f(x + h) + 2 * f(x - h) - f(x - 2 * h)) / (2 * h ** 3))(lambda x: 4 * x ** 3 + x ** 2 - 7, 5, ${FRACTION}(1, 10)))`,
+  }),
+  written({
+    id: "hd-at-rest",
+    concept: "calc.higher-derivatives",
+    mode: "fluency",
+    difficulty: -1,
+    seconds: 40,
+    slot: "hd-higher",
+    prompt: "A ball is $s(t) = 3t^2 - 12t + 1$ metres along a track after $t$ seconds. At what time is it at rest?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 2 },
+    wrong: ["4", "0", "1"],
+    explanation: "Its velocity is s′(t) = 6t − 12, which is 0 at t = 2: there the ball stops and turns back.",
+    hints: ["At rest means velocity 0.", "Velocity is the derivative of position."],
+    check: "next(k / 100 for k in range(1000) if abs((lambda s, t: (s(t + 1e-6) - s(t - 1e-6)) / 2e-6)(lambda t: 3 * t * t - 12 * t + 1, k / 100)) < 1e-6)",
+  }),
+  written({
+    id: "hd-fourth",
+    concept: "calc.higher-derivatives",
+    mode: "fluency",
+    difficulty: -1,
+    seconds: 30,
+    slot: "hd-higher",
+    prompt: "$f(x) = 5x^3 - 2x^2 + 9x$. What is the fourth derivative of $f$ at $x = 10$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 0 },
+    wrong: ["30", "120", "5"],
+    explanation: "f‴ = 30, a constant, and the derivative of a constant is 0, so every derivative after the third is 0.",
+    hints: ["Each derivative lowers the degree by one.", "What is the slope of a constant?"],
+    check: `float((lambda f, x, h: (f(x + 2 * h) - 4 * f(x + h) + 6 * f(x) - 4 * f(x - h) + f(x - 2 * h)) / h ** 4)(lambda x: 5 * x ** 3 - 2 * x ** 2 + 9 * x, 10, ${FRACTION}(1, 10)))`,
+  }),
+  written({
+    id: "hd-second-difference",
+    concept: "calc.higher-derivatives",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 90,
+    slot: "hd-higher",
+    prompt:
+      "For $f(x) = x^3$, what is $\\dfrac{f(1 + h) - 2f(1) + f(1 - h)}{h^2}$ at $h = 0.1$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 6 },
+    explanation:
+      "f(1.1) = 1.331 and f(0.9) = 0.729, so the top is 1.331 − 2 + 0.729 = 0.06, and 0.06 ÷ 0.01 = 6. For a cubic the h² terms cancel exactly, so this is f″(1) = 6 for every h.",
+    hints: ["Work out f(1.1) and f(0.9).", "Divide the top by 0.01."],
+    check: `float((lambda f, h: (f(1 + h) - 2 * f(1) + f(1 - h)) / h ** 2)(lambda x: x ** 3, ${FRACTION}(1, 10)))`,
+  }),
+  written({
+    id: "hd-change-in-acceleration",
+    concept: "calc.higher-derivatives",
+    mode: "reasoning",
+    difficulty: 0,
+    seconds: 75,
+    slot: "hd-higher",
+    prompt:
+      "A particle is at $s(t) = 2t^3 - 3t^2 + 4$ after $t$ seconds. By how much does its acceleration grow from $t = 0$ to $t = 2$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 24 },
+    explanation: "v(t) = 6t² − 6t and a(t) = 12t − 6, so a(2) − a(0) = 18 − (−6) = 24.",
+    hints: ["Find the acceleration as a function of t.", "Subtract its two values."],
+    check: `float((lambda a: a(2) - a(0))(lambda t: (lambda s, h: (s(t + h) - 2 * s(t) + s(t - h)) / h ** 2)(lambda t: 2 * t ** 3 - 3 * t ** 2 + 4, ${FRACTION}(1, 10))))`,
+  }),
+  written({
+    id: "hd-fastest",
+    concept: "calc.higher-derivatives",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 90,
+    slot: "hd-higher",
+    prompt:
+      "A car is $s(t) = 6t^2 - t^3$ kilometres from home after $t$ hours, for $0 \\le t \\le 4$. At what time is its velocity greatest?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 2 },
+    explanation:
+      "v(t) = 12t − 3t² = 12 − 3(t − 2)², a parabola opening down with its vertex at t = 2, where the velocity is 12 km/h. There the acceleration, 12 − 6t, is 0.",
+    hints: ["Find the velocity as a function of t.", "Complete the square to find its vertex."],
+    check: "max(range(0, 401), key=lambda k: 12 * (k / 100) - 3 * (k / 100) ** 2) / 100",
+  }),
+  written({
+    id: "hd-match",
+    concept: "calc.higher-derivatives",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 90,
+    slot: "hd-higher",
+    prompt: "$f$ is a quadratic with $f(0) = 1$, $f'(0) = 3$ and $f''(0) = 4$. What is $f(1)$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 6 },
+    explanation:
+      "Write f(x) = ax² + bx + c. Then f(0) = c = 1, f′(x) = 2ax + b gives b = 3, and f″ = 2a gives a = 2. So f(x) = 2x² + 3x + 1 and f(1) = 6.",
+    hints: ["Write f(x) = ax² + bx + c and differentiate twice.", "f″ is 2a, not a."],
+    check: "(lambda a, b, c: a + b + c)(4 / 2, 3, 1)",
+  }),
+  written({
+    id: "hd-write-second",
+    concept: "calc.higher-derivatives",
+    mode: "reasoning",
+    difficulty: 1,
+    slot: "hd-higher",
+    prompt:
+      "Define `second(f, x, h)` that returns the second difference `(f(x + h) - 2 * f(x) + f(x - h)) / h ** 2`, which estimates $f''(x)$. Then define `best_h(f, x, exact)` that tries `h = 10 ** -k` for `k` from 1 to 7 and returns the `h` whose estimate is nearest `exact`. Then print `best_h(lambda t: t ** 4, 1, 12)`.",
+    question: {
+      kind: "code",
+      fileName: "second.py",
+      starterCode: `def second(f, x, h):
+    return 0
+
+
+def best_h(f, x, exact):
+    return 1
+`,
+      tests: `def test_second_of_a_cubic():
+    expect_equal(abs(second(lambda t: t ** 3, 2, 0.5) - 12) < 1e-9, True)
+
+
+def test_second_of_a_square():
+    expect_equal(abs(second(lambda t: t * t, -3, 0.25) - 2) < 1e-9, True)
+
+
+def test_best_h():
+    expect_equal(best_h(lambda t: t ** 4, 1, 12), 0.0001)
+
+
+def test_program():
+    expect_equal(output(), "0.0001\\n")
+`,
+    },
+    solution: `def second(f, x, h):
+    return (f(x + h) - 2 * f(x) + f(x - h)) / h ** 2
+
+
+def best_h(f, x, exact):
+    hs = [10 ** -k for k in range(1, 8)]
+    return min(hs, key=lambda h: abs(second(f, x, h) - exact))
+
+
+print(best_h(lambda t: t ** 4, 1, 12))
+`,
+    hints: [
+      "For x⁴ the error of the second difference is 2h² at first, so it shrinks as h does.",
+      "Past a point, rounding in f's last digits, divided by h², takes over: try every h and keep the best.",
+    ],
   }),
 ];

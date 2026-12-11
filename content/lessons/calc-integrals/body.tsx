@@ -1,22 +1,11 @@
-import {
-  Answer,
-  Check,
-  Definition,
-  Example,
-  Gap,
-  Interactive,
-  Next,
-  Principle,
-  Proof,
-  Theorem,
-} from "@/components/lesson/blocks";
-import { NextLesson } from "@/components/lesson/next-lesson";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
 import { TryIt } from "@/components/lesson/code-question";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { RiemannSums } from "@/components/viz/lazy";
 
-/** Single-variable calculus, lesson 5: the definite integral and the fundamental theorem. */
+/** Single-variable calculus, lesson 11: the definite integral, its rules, and working it out numerically. */
 export default function Body() {
   return (
     <>
@@ -58,22 +47,18 @@ export default function Body() {
       <Interactive name="Rectangles under a curve">
         <p className="text-body text-ink-secondary">
           Choose a curve, where each rectangle takes its height, and how many rectangles there are. Double the
-          rectangles and watch the error: on a curve that ends higher or lower than it starts, the left and right sums
-          roughly halve it, and the midpoint sum roughly quarters it.
+          rectangles and watch the error shrink: the sums close in on the area under the curve, from above or below.
         </p>
         <RiemannSums />
       </Interactive>
-      <Principle name="How fast the sums close in">
+      <Example name="Signed area">
         <p>
-          On a smooth curve, the left and right sums are off by about <Tex>{"\\frac{(b - a)(f(b) - f(a))}{2n}"}</Tex>, a
-          constant times <Tex>{"\\frac{1}{n}"}</Tex>, and the midpoint sum by about a constant times{" "}
-          <Tex>{"\\frac{1}{n^2}"}</Tex>, because on each strip the midpoint&rsquo;s overshoot on one side nearly cancels
-          its shortfall on the other. A thousand midpoint strips already give about six correct digits; a thousand left
-          ones give about three. When <Tex>{"f(b) = f(a)"}</Tex>, as for <Tex>{"\\sin x"}</Tex> on{" "}
-          <Tex>{"[0, \\pi]"}</Tex>, the <Tex>{"\\frac{1}{n}"}</Tex> term vanishes, and the left and right sums close in
-          as fast as the midpoint one.
+          <Tex>{"\\int_0^{2} (x - 1) \\, dx"}</Tex> is 0: the line is below the axis from 0 to 1, a triangle of area{" "}
+          <Tex>{"\\frac{1}{2}"}</Tex> counted as negative, and above it from 1 to 2, a triangle of area{" "}
+          <Tex>{"\\frac{1}{2}"}</Tex>. The integral adds the two with their signs; the total area between the line and
+          the axis, both counted as positive, is 1.
         </p>
-      </Principle>
+      </Example>
       <Check>
         <p>Without adding anything up: is the left sum for a decreasing function above or below its integral?</p>
         <Answer>
@@ -85,6 +70,7 @@ export default function Body() {
       </Check>
       <Slot id="in-sums" />
 
+      <h2 className="text-h4">Rules for integrals</h2>
       <Principle name="Rules for integrals">
         <p>
           Integrals split over sums and let constants out:{" "}
@@ -103,62 +89,64 @@ export default function Body() {
           lies between <Tex>{"e^{-1} \\approx 0.37"}</Tex> and 1; it is about 0.747.
         </p>
       </Principle>
-      <Slot id="in-rules" />
-
-      <h2 className="text-h4">The fundamental theorem</h2>
-      <p>
-        A computer can add up a million rectangles in a moment, but there is a better way, and it ties the two halves of
-        calculus together.
-      </p>
-      <Theorem name="The fundamental theorem of calculus">
+      <Principle name="The average value">
         <p>
-          Let <Tex>{"f"}</Tex> be continuous on <Tex>{"[a, b]"}</Tex>. First, the area so far,{" "}
-          <Tex>{"A(x) = \\int_a^x f(t) \\, dt"}</Tex>, has derivative <Tex>{"A'(x) = f(x)"}</Tex>. Second, if{" "}
-          <Tex>{"F' = f"}</Tex> on <Tex>{"[a, b]"}</Tex>, then <Tex>{"\\int_a^b f(x) \\, dx = F(b) - F(a)"}</Tex>.
-        </p>
-      </Theorem>
-      <Proof>
-        <p>
-          For <Tex>{"h > 0"}</Tex>, <Tex>{"A(x + h) - A(x) = \\int_x^{x+h} f(t) \\, dt"}</Tex>, which by the bounds lies
-          between <Tex>{"h \\, m_h"}</Tex> and <Tex>{"h \\, M_h"}</Tex>, where <Tex>{"m_h"}</Tex> and <Tex>{"M_h"}</Tex>{" "}
-          are the least and greatest values of <Tex>{"f"}</Tex> on <Tex>{"[x, x + h]"}</Tex>. So{" "}
-          <Tex>{"\\frac{A(x + h) - A(x)}{h}"}</Tex> lies between <Tex>{"m_h"}</Tex> and <Tex>{"M_h"}</Tex>, and as{" "}
-          <Tex>{"f"}</Tex> is continuous both tend to <Tex>{"f(x)"}</Tex> as <Tex>{"h \\to 0"}</Tex>; negative{" "}
-          <Tex>{"h"}</Tex> works the same way. That proves the first part. For the second, <Tex>{"A - F"}</Tex> has
-          derivative <Tex>{"f - f = 0"}</Tex>, so it is a constant, by a fact analysis proves: a function whose
-          derivative is 0 all along an interval is constant on it. Then{" "}
-          <Tex>{"\\int_a^b f = A(b) - A(a) = F(b) - F(a)"}</Tex>, since <Tex>{"A(a) = 0"}</Tex> and the constant
-          cancels.
-        </p>
-      </Proof>
-      <Example name="A cubic's area">
-        <p>
-          <Tex>{"\\frac{x^4}{4}"}</Tex> has derivative <Tex>{"x^3"}</Tex>, so{" "}
-          <Tex>{"\\int_0^2 x^3 \\, dx = \\frac{2^4}{4} - \\frac{0^4}{4} = 4"}</Tex>, written{" "}
-          <Tex>{"\\left[\\frac{x^4}{4}\\right]_0^2"}</Tex>. No rectangles at all: the limit of every sum is found by one
-          subtraction.
-        </p>
-      </Example>
-      <Slot id="ftc-theorem" />
-
-      <Principle name="Antiderivatives">
-        <p>
-          A function <Tex>{"F"}</Tex> with <Tex>{"F' = f"}</Tex> is an <em>antiderivative</em> of <Tex>{"f"}</Tex>, and
-          any two differ by a constant, which cancels in <Tex>{"F(b) - F(a)"}</Tex>. Reading the table of derivatives
-          backwards: <Tex>{"x^n"}</Tex> has antiderivative <Tex>{"\\frac{x^{n+1}}{n+1}"}</Tex> for{" "}
-          <Tex>{"n \\ne -1"}</Tex>; <Tex>{"\\frac{1}{x}"}</Tex> has <Tex>{"\\ln x"}</Tex> for <Tex>{"x > 0"}</Tex>;{" "}
-          <Tex>{"e^x"}</Tex> has <Tex>{"e^x"}</Tex>; <Tex>{"\\sin x"}</Tex> has <Tex>{"-\\cos x"}</Tex>; and{" "}
-          <Tex>{"\\cos x"}</Tex> has <Tex>{"\\sin x"}</Tex>. Sums and constant multiples follow from the rules.
+          The average of <Tex>{"f"}</Tex> on <Tex>{"[a, b]"}</Tex> is{" "}
+          <Tex>{"\\frac{1}{b - a} \\int_a^b f(x) \\, dx"}</Tex>: the height of the rectangle on <Tex>{"[a, b]"}</Tex> with
+          the same area. It is the limit of the averages of <Tex>{"f"}</Tex> at <Tex>{"n"}</Tex> evenly spread points.
+          For a continuous <Tex>{"f"}</Tex>, the bounds above and the intermediate value theorem show that{" "}
+          <Tex>{"f"}</Tex> takes its average value somewhere in <Tex>{"[a, b]"}</Tex>: the mean value theorem for
+          integrals, which the proof at the end of this lesson asks for.
         </p>
       </Principle>
-      <Gap>
+      <Example name="Symmetry">
         <p>
-          Check an antiderivative by differentiating it; most slips are a sign or a missing division. The power rule
-          backwards fails at <Tex>{"n = -1"}</Tex>, where it would divide by 0, which is exactly where the logarithm
-          steps in. And there is no product rule backwards: the integral of a product is not the product of the
-          integrals.
+          On an interval centred on 0, an odd function, with <Tex>{"f(-x) = -f(x)"}</Tex>, has as much area below the
+          axis as above it, so <Tex>{"\\int_{-a}^{a} x^3 \\, dx = 0"}</Tex>. An even function, with{" "}
+          <Tex>{"f(-x) = f(x)"}</Tex>, has the same area on each side:{" "}
+          <Tex>{"\\int_{-a}^{a} f = 2 \\int_0^{a} f"}</Tex>.
         </p>
-      </Gap>
+      </Example>
+      <Slot id="in-rules" />
+
+      <h2 className="text-h4">Working integrals out numerically</h2>
+      <p>
+        Most integrals that turn up in practice have no formula, and a program works them out from values of the
+        function. Splitting <Tex>{"[a, b]"}</Tex> into <Tex>{"n"}</Tex> strips of width <Tex>{"h = (b - a)/n"}</Tex>,
+        with <Tex>{"x_k = a + kh"}</Tex> and <Tex>{"f_k = f(x_k)"}</Tex>, there are three classic rules.
+      </p>
+      <Definition term="Midpoint, trapezium and Simpson's rules">
+        <p>
+          The <em>midpoint rule</em> is the midpoint sum, <Tex>{"h \\sum f\\left(x_k + \\tfrac{h}{2}\\right)"}</Tex>. The{" "}
+          <em>trapezium rule</em> joins neighbouring points by straight lines:{" "}
+          <Tex>{"T = h\\left(\\tfrac{1}{2} f_0 + f_1 + \\cdots + f_{n-1} + \\tfrac{1}{2} f_n\\right)"}</Tex>, the average of
+          the left and right sums. <em>Simpson&rsquo;s rule</em>, for an even <Tex>{"n"}</Tex>, fits a parabola through
+          each three points in turn:{" "}
+          <Tex>{"S = \\frac{h}{3}\\left(f_0 + 4f_1 + 2f_2 + 4f_3 + \\cdots + 4f_{n-1} + f_n\\right)"}</Tex>.
+        </p>
+      </Definition>
+      <Principle name="How fast each closes in">
+        <p>
+          On a smooth curve the left and right sums are out by about a constant times <Tex>{"h"}</Tex>. The midpoint
+          and trapezium rules are out by about <Tex>{"\\frac{(b - a) h^2}{24} f''"}</Tex> and{" "}
+          <Tex>{"-\\frac{(b - a) h^2}{12} f''"}</Tex>, with <Tex>{"f''"}</Tex> taken somewhere in the interval: halve{" "}
+          <Tex>{"h"}</Tex> and the error falls to a quarter. They are exact for straight lines. Simpson&rsquo;s rule is
+          out by about a constant times <Tex>{"h^4 f^{(4)}"}</Tex>, so halving <Tex>{"h"}</Tex> divides its error by 16,
+          and, surprisingly, it is exact for cubics as well as for parabolas. The midpoint and trapezium errors have
+          opposite signs and the first is half the size, so <Tex>{"\\frac{2M + T}{3}"}</Tex> cancels them: it is
+          Simpson&rsquo;s rule.
+        </p>
+      </Principle>
+      <Example name="Three rules on one integral">
+        <p>
+          For <Tex>{"\\int_0^1 x^2 \\, dx = \\frac{1}{3}"}</Tex> with two strips, <Tex>{"h = \\frac{1}{2}"}</Tex>: the
+          midpoint rule gives <Tex>{"\\frac{1}{2}\\left(\\frac{1}{16} + \\frac{9}{16}\\right) = \\frac{5}{16}"}</Tex>,
+          short by <Tex>{"\\frac{1}{48}"}</Tex>; the trapezium rule{" "}
+          <Tex>{"\\frac{1}{2}\\left(0 + \\frac{1}{4} + \\frac{1}{2}\\right) = \\frac{3}{8}"}</Tex>, over by{" "}
+          <Tex>{"\\frac{1}{24}"}</Tex>, twice as much the other way; and Simpson&rsquo;s rule{" "}
+          <Tex>{"\\frac{1}{6}\\left(0 + 1 + 1\\right) = \\frac{1}{3}"}</Tex>, exactly.
+        </p>
+      </Example>
       <TryIt id="in-try-pi">
         <p>
           Run it. The integral of <Tex>{"\\frac{4}{1 + x^2}"}</Tex> from 0 to 1 is exactly <Tex>{"\\pi"}</Tex>. Each
@@ -166,59 +154,43 @@ export default function Body() {
           about a hundredfold.
         </p>
       </TryIt>
+      <Gap>
+        <p>
+          A convex function lies below its chords, so the trapezium rule overestimates its integral and the midpoint
+          rule, whose rectangles match tangent lines in area, underestimates it. Which way an estimate is out is worth
+          knowing before trusting its digits.
+        </p>
+      </Gap>
       <Check>
         <p>
-          No formula built from powers, exponentials and logarithms gives <Tex>{"\\int_0^x e^{-t^2} \\, dt"}</Tex>, the
-          integral behind the normal distribution. What is its derivative all the same?
+          Use Simpson&rsquo;s rule with two strips to find <Tex>{"\\int_{-1}^{1} (x^3 + 3x^2) \\, dx"}</Tex>. Is the
+          answer exact?
         </p>
         <Answer>
           <p>
-            <Tex>{"e^{-x^2}"}</Tex>, by the first part of the theorem: the area so far grows at the rate of the
-            curve&rsquo;s height, whether or not the area has a formula.
+            With <Tex>{"h = 1"}</Tex> and values 2, 0 and 4 at <Tex>{"-1"}</Tex>, 0 and 1, it gives{" "}
+            <Tex>{"\\frac{1}{3}(2 + 4 \\times 0 + 4) = 2"}</Tex>. It is exact, as Simpson&rsquo;s rule is for every
+            cubic: the <Tex>{"x^3"}</Tex> part is odd and adds 0, and <Tex>{"\\int_{-1}^{1} 3x^2 \\, dx = 2"}</Tex>.
           </p>
         </Answer>
       </Check>
-      <Slot id="ftc-table" />
-
-      <Principle name="The total of a rate is the change">
-        <p>
-          Read backwards, the theorem says <Tex>{"\\int_a^b F'(t) \\, dt = F(b) - F(a)"}</Tex>: adding up a rate of
-          change gives the total change. Integrate a velocity and you get the displacement; integrate a flow and you get
-          the amount that flowed. Area below the axis counts against the total, so the distance travelled, backwards and
-          forwards alike, is the integral of the speed, <Tex>{"|v|"}</Tex>, not of <Tex>{"v"}</Tex>.
-        </p>
-      </Principle>
-      <Example name="Gradient descent, added up">
-        <p>
-          A step of gradient descent changes <Tex>{"x"}</Tex> by <Tex>{"-\\eta f'(x_k)"}</Tex>, so by linear
-          approximation it changes the loss by about <Tex>{"f'(x_k) \\cdot (-\\eta f'(x_k)) = -\\eta f'(x_k)^2"}</Tex>.
-          Over many steps the loss falls by about <Tex>{"\\eta \\sum_k f'(x_k)^2"}</Tex>, a sum of small changes of just
-          the kind an integral is the limit of. With ever smaller steps the sum becomes an integral, and this is how the
-          theory of optimisation measures what training achieves.
-        </p>
-      </Example>
-      <Slot id="ftc-change" />
+      <Slot id="ni-rules" />
 
       <h2 className="text-h4">Prove it</h2>
       <Slot id="in-prove" />
 
       <Next>
-        <NextLesson id="sys-bits">
-          Computer systems begins: integers as the hardware holds them, in a fixed number of bits, worked on a bit at a
-          time.
+        <NextLesson id="calc-ftc">
+          The fundamental theorem of calculus: the area so far has the curve&rsquo;s height for its derivative, so
+          integrals are worked out by undoing derivatives, and the total of a rate of change is the change.
         </NextLesson>
         <p>
           <strong className="font-medium">Probability.</strong> A continuous random variable has a density, and the
-          chance it lands in an interval is the area under the density there; means and variances are integrals too.
+          chance it lands in an interval is the integral of the density over it.
         </p>
         <p>
-          <strong className="font-medium">Integrals in many dimensions.</strong> Multivariable calculus integrates over
-          areas and volumes, and the change of variables there underlies the flows and diffusion models that generate
-          images.
-        </p>
-        <p>
-          <strong className="font-medium">The mini-capstone.</strong> Single-variable calculus ends in four written
-          proofs that use the whole module: limits and continuity, derivatives, optimisation and integrals.
+          <strong className="font-medium">Numerical methods.</strong> The same idea, fitting a simple shape through a
+          few values and integrating it exactly, gives the methods that solve differential equations step by step.
         </p>
       </Next>
     </>

@@ -20,7 +20,7 @@ import { Plane } from "./plane";
  * each rectangle takes its height, and how many there are, and see the
  * sum close in on the integral. Rectangles below the axis count as
  * negative, and the readout gives the sum, the integral and the error in
- * numbers. Built for the lesson on integrals.
+ * numbers. Built for the lesson on the definite integral.
  */
 export function RiemannSums() {
   const [name, setName] = useState<AreaName>("x²");

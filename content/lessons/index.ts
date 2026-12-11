@@ -109,14 +109,23 @@ import { lesson as pyGenerators } from "./py-generators/lesson";
 import { lesson as dmGraphs } from "./dm-graphs/lesson";
 import { lesson as dsComplexity } from "./ds-complexity/lesson";
 import { lesson as calcLimits } from "./calc-limits/lesson";
+import { lesson as calcContinuity } from "./calc-continuity/lesson";
 import { lesson as dsBinarySearch } from "./ds-binary-search/lesson";
 import { lesson as calcDerivatives } from "./calc-derivatives/lesson";
+import { lesson as calcRules } from "./calc-rules/lesson";
 import { lesson as dsSorting } from "./ds-sorting/lesson";
 import { lesson as calcChainRule } from "./calc-chain-rule/lesson";
+import { lesson as calcMvt } from "./calc-mvt/lesson";
 import { lesson as dsHeaps } from "./ds-heaps/lesson";
 import { lesson as calcExtrema } from "./calc-extrema/lesson";
+import { lesson as calcApproximation } from "./calc-approximation/lesson";
+import { lesson as calcTaylor } from "./calc-taylor/lesson";
+import { lesson as calcGradientDescent } from "./calc-gradient-descent/lesson";
 import { lesson as dsGraphSearch } from "./ds-graph-search/lesson";
 import { lesson as calcIntegrals } from "./calc-integrals/lesson";
+import { lesson as calcFtc } from "./calc-ftc/lesson";
+import { lesson as calcTechniques } from "./calc-techniques/lesson";
+import { lesson as calcSeries } from "./calc-series/lesson";
 import { lesson as sysBits } from "./sys-bits/lesson";
 import { lesson as sysBytes } from "./sys-bytes/lesson";
 import { lesson as sysC } from "./sys-c/lesson";
@@ -233,14 +242,23 @@ const ALL: LessonSpec[] = [
   dmGraphs,
   dsComplexity,
   calcLimits,
+  calcContinuity,
   dsBinarySearch,
   calcDerivatives,
+  calcRules,
   dsSorting,
   calcChainRule,
+  calcMvt,
   dsHeaps,
   calcExtrema,
+  calcApproximation,
+  calcTaylor,
+  calcGradientDescent,
   dsGraphSearch,
   calcIntegrals,
+  calcFtc,
+  calcTechniques,
+  calcSeries,
   sysBits,
   sysBytes,
   sysC,

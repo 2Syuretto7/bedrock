@@ -1,23 +1,8 @@
 import "server-only";
 import { mistakes, nonZero } from "@/content/algebra";
-import { polyPython, polyTex, polyText, signed } from "@/content/calculus";
+import { fractionTex, fractionText, MATH, other, polyPython, polyTex, polyText, signed } from "@/content/calculus";
 import { expression, number, quick, short } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
-
-const MATH = "__import__('math')";
-
-/** A number as it is typed: at most six decimals, without float noise. */
-const n6 = (x: number) => Number(x.toFixed(6));
-
-const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b));
-
-/** A fraction in lowest terms as the checker writes it: a whole number, or \frac with any minus sign in front. */
-function fractionTex(p: number, q: number): string {
-  const g = gcd(p, q) * Math.sign(q);
-  const [n, d] = [p / g, q / g];
-  if (d === 1) return String(n);
-  return n < 0 ? `-\\frac{${-n}}{${d}}` : `\\frac{${n}}{${d}}`;
-}
 
 const templates: Generator[] = [
   // The chain rule.
@@ -103,110 +88,92 @@ const templates: Generator[] = [
     },
   }),
 
-  // Linear approximation and Newton's method.
+
+  // Implicit differentiation, and inverse functions.
   quick({
-    id: "calc.linear-approximation.estimate",
-    concept: "calc.linear-approximation",
-    slot: "la-estimate",
-    seconds: 55,
+    id: "calc.implicit.circle",
+    concept: "calc.implicit",
+    slot: "im-implicit",
+    seconds: 50,
     make(rng) {
-      if (rng.int(0, 1) === 0) {
-        const n = rng.pick([2, 4, 5, 10]);
-        // √4.1 is the lesson's own example.
-        const d = n === 2 ? rng.pick([2, 3, -1, -2, -3]) : rng.pick([1, 2, 3, -1, -2, -3]);
-        const at = n * n + d / 10;
-        const value = n6(n + d / 10 / (2 * n));
-        const item = number(`Use the tangent to $\\sqrt{x}$ at ${n * n} to estimate $\\sqrt{${n6(at)}}$.`, value, {
-          check: `${n} + (${n6(at)} - ${n * n}) / (2 * ${n})`,
-          explanation: `√${n * n} = ${n}, and the slope 1/(2√x) is 1/${2 * n} at ${n * n}. The step is ${signed(d / 10)}, so √${n6(at)} ≈ ${n} + ${signed(d / 10)}/${2 * n} = ${value}.`,
-          hints: [`What are √${n * n} and the slope of √x there?`, "Add the slope times the step."],
-        });
-        return {
-          ...item,
-          wrong: mistakes(String(value), [n6(n + d / 10 / n), n6(n + d / 10), n6(n - d / 10 / (2 * n))].map(String)),
-        };
-      }
-      const k = rng.int(2, 12);
-      const h = rng.pick([0.01, 0.02, 0.03, 0.05]);
-      const value = n6(1 + k * h);
-      const item = number(`Use the tangent to $(1 + h)^{${k}}$ at $h = 0$ to estimate $${n6(1 + h)}^{${k}}$.`, value, {
-        check: `1 + ${k} * ${h}`,
-        explanation: `At h = 0 the value is 1 and the slope ${k}(1 + h)^${k - 1} is ${k}, so the estimate is 1 + ${k} × ${h} = ${value}. The true value is ${n6((1 + h) ** k)}, a little more.`,
-        hints: ["What are the value and the slope at h = 0?", `Multiply the slope by ${h}.`],
-      });
-      return {
-        ...item,
-        wrong: mistakes(String(value), [n6(1 + h), n6(1 + (k * h) / 2), n6(1 + k * h + h)].map(String)),
-      };
-    },
-  }),
-  quick({
-    id: "calc.linear-approximation.newton-step",
-    concept: "calc.linear-approximation",
-    slot: "la-newton",
-    seconds: 55,
-    make(rng) {
-      const x0 = rng.pick([1, 2, 4, 5]);
-      let a = rng.int(2, 30);
-      if (a === x0 * x0) a += 1;
-      const value = n6((x0 + a / x0) / 2);
-      const item = number(`Newton's method for $f(x) = x^2 - ${a}$ starts at $x_0 = ${x0}$. What is $x_1$?`, value, {
-        check: `${x0} - (${x0} ** 2 - ${a}) / (2 * ${x0})`,
-        explanation: `f(${x0}) = ${signed(x0 * x0 - a)} and f′(${x0}) = ${2 * x0}, so x₁ = ${x0} − (${signed(x0 * x0 - a)})/${2 * x0} = ${value}. √${a} is ${n6(Math.sqrt(a))}.`,
-        hints: [`Work out f(${x0}) and f′(${x0}).`, "x₁ = x₀ − f(x₀)/f′(x₀): watch the signs."],
-      });
-      return {
-        ...item,
-        wrong: mistakes(
-          String(value),
-          [x0 - (x0 * x0 - a), n6((x0 - a / x0) / 2), n6(x0 + (x0 * x0 - a) / (2 * x0))].map(String),
-        ),
-      };
-    },
-  }),
-  short({
-    id: "calc.linear-approximation.newton-cube",
-    concept: "calc.linear-approximation",
-    slot: "la-newton",
-    seconds: 90,
-    make(rng) {
-      const x0 = rng.int(1, 4);
-      let a = rng.int(2, 60);
-      if (a === x0 ** 3) a += 1;
-      // x1 = x0 − (x0³ − a) / (3 x0²) = (2 x0³ + a) / (3 x0²)
-      const top = 2 * x0 ** 3 + a;
-      const bottom = 3 * x0 * x0;
-      return expression(
-        `Newton's method for $f(x) = x^3 - ${a}$ starts at $x_0 = ${x0}$. What is $x_1$, as an exact fraction?`,
-        fractionTex(top, bottom),
+      const [p, q, r] = rng.pick([
+        [3, 4, 5],
+        [5, 12, 13],
+        [6, 8, 10],
+        [8, 15, 17],
+        [4, 3, 5],
+        [12, 5, 13],
+        [8, 6, 10],
+        [15, 8, 17],
+      ]);
+      const x = p * (rng.int(0, 1) === 0 ? 1 : -1);
+      const y = q * (rng.int(0, 1) === 0 ? 1 : -1);
+      const item = expression(
+        `What is the slope of the circle $x^2 + y^2 = ${r * r}$ at the point $(${x}, ${y})$? Give an exact fraction.`,
+        fractionTex(-x, y),
         {
-          check: `__import__('fractions').Fraction(${top}, ${bottom})`,
-          explanation: `f(${x0}) = ${signed(x0 ** 3 - a)} and f′(${x0}) = 3 × ${x0}² = ${bottom}, so x₁ = ${x0} − (${signed(x0 ** 3 - a)})/${bottom} = ${top}/${bottom}${gcd(top, bottom) > 1 ? `, which is ${fractionTex(top, bottom).replace(/\\frac\{(\d+)\}\{(\d+)\}/, "$1/$2")} in lowest terms` : ""}.`,
-          hints: [`Work out f(${x0}) and f′(${x0}).`, "Put both over the same denominator."],
+          check: `(lambda f, x, h: (f(x - 2 * h) - 8 * f(x - h) + 8 * f(x + h) - f(x + 2 * h)) / (12 * h))(lambda x: ${y < 0 ? "-" : ""}${MATH}.sqrt(${r * r} - x * x), ${x}, 1e-4)`,
+          explanation: `2x + 2y y′ = 0, so y′ = −x/y, which is −(${signed(x)}) / ${y < 0 ? `(${signed(y)})` : y} = ${fractionText(-x, y)} at (${signed(x)}, ${signed(y)}).`,
+          hints: ["Differentiate both sides, with y a function of x.", "The derivative of y² is 2y y′."],
         },
       );
+      return {
+        ...item,
+        wrong: mistakes(fractionTex(-x, y), [fractionTex(x, y), fractionTex(-y, x), fractionTex(y, x), fractionTex(-x, r)]),
+      };
+    },
+  }),
+  quick({
+    id: "calc.implicit.inverse",
+    concept: "calc.implicit",
+    slot: "im-inverse",
+    seconds: 55,
+    make(rng) {
+      const a = rng.int(-2, 2);
+      const target = rng.pick([1, 2, 4, 5, 8, 10, 16, 20, 25].filter((t) => t > 3 * a * a));
+      const p = target - 3 * a * a;
+      const q = rng.int(-5, 5);
+      const fa = a ** 3 + p * a + q;
+      const value = 1 / target;
+      const item = number(
+        `$f(x) = ${polyTex([1, 0, p, q])}$ has an inverse $g$. What is $g'(${fa})$?`,
+        value,
+        {
+          check: `1 / (lambda f, x, h: (f(x - 2 * h) - 8 * f(x - h) + 8 * f(x + h) - f(x + 2 * h)) / (12 * h))(lambda x: ${polyPython([1, 0, p, q])}, ${a}, 1e-3)`,
+          explanation: `f(${signed(a)}) = ${signed(fa)}, so g(${signed(fa)}) = ${signed(a)}. f′(x) = 3x² + ${p} is ${target} at ${signed(a)}, so g′(${signed(fa)}) = 1/${target} = ${value}.`,
+          hints: [`Which x has f(x) = ${fa}? Try whole numbers near 0.`, "The inverse's slope is the reciprocal of f′ there."],
+        },
+      );
+      return {
+        ...item,
+        wrong: mistakes(String(value), [String(target), String(1 / (3 * fa * fa + p)), String(-value), String(1 / p)]),
+      };
     },
   }),
   short({
-    id: "calc.linear-approximation.error",
-    concept: "calc.linear-approximation",
-    slot: "la-estimate",
-    seconds: 80,
+    id: "calc.implicit.curve",
+    concept: "calc.implicit",
+    slot: "im-implicit",
+    seconds: 100,
     make(rng) {
-      const a = rng.int(1, 5);
-      const h = rng.pick([0.1, 0.2, 0.5]);
-      const cube = rng.int(0, 1) === 0;
-      const value = cube ? n6(3 * a * h * h + h ** 3) : n6(h * h);
-      const tangent = cube ? `${a ** 3} + ${3 * a * a}h` : `${a * a} + ${2 * a}h`;
-      return number(
-        `The tangent to $x^${cube ? 3 : 2}$ at ${a} estimates $(${a} + h)^${cube ? 3 : 2} \\approx ${tangent}$. By how much does the estimate fall short when $h = ${h}$?`,
-        value,
+      // The curve x y + k y² = c through (a, b): y′ = −y / (x + 2k y).
+      let [a, b, k] = [0, 0, 0];
+      do {
+        a = other(rng, -4, 4, [0]);
+        b = other(rng, -4, 4, [0]);
+        k = other(rng, -3, 3, [0]);
+      } while (a + 2 * k * b === 0);
+      const c = a * b + k * b * b;
+      const sign = a + 2 * k * b > 0 ? "" : "-";
+      const top = -b;
+      const bottom = a + 2 * k * b;
+      return expression(
+        `The curve $xy ${k < 0 ? "-" : "+"} ${Math.abs(k) === 1 ? "" : Math.abs(k)}y^2 = ${c}$ passes through $(${a}, ${b})$. What is $\\dfrac{dy}{dx}$ there? Give an exact fraction.`,
+        fractionTex(top, bottom),
         {
-          check: `round((${a} + ${h}) ** ${cube ? 3 : 2} - (${tangent.replace("h", ` * ${h}`)}), 9)`,
-          explanation: cube
-            ? `(${a} + h)³ = ${a ** 3} + ${3 * a * a}h + ${3 * a}h² + h³ exactly, so the tangent leaves out ${3 * a}h² + h³, which at h = ${h} is ${value}.`
-            : `(${a} + h)² = ${a * a} + ${2 * a}h + h² exactly, so the tangent leaves out h², which at h = ${h} is ${value}.`,
-          hints: [`Expand (${a} + h) to the power ${cube ? 3 : 2} exactly.`, "Which terms does the tangent leave out?"],
+          check: `(lambda f, x, h: (f(x - 2 * h) - 8 * f(x - h) + 8 * f(x + h) - f(x + 2 * h)) / (12 * h))(lambda x: (-x ${sign === "-" ? "-" : "+"} ${MATH}.sqrt(x * x + ${4 * k * c})) / ${2 * k}, ${a}, 1e-4)`,
+          explanation: `Differentiating, y + x y′ + ${2 * k}y y′ = 0, so y′ = −y / (x + ${2 * k}y), which is ${signed(top)} / (${signed(a)} + ${signed(2 * k * b)}) = ${fractionText(top, bottom)} at (${signed(a)}, ${signed(b)}).`,
+          hints: ["The product rule gives the derivative of xy, and the chain rule that of y².", "Gather the terms with y′ and solve."],
         },
       );
     },

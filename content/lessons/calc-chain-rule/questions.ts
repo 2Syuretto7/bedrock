@@ -4,7 +4,11 @@ import { written } from "@/engine/learn/items";
 
 const MATH = "__import__('math')";
 
-/** The questions written for The chain rule and approximation, each served as written. */
+/** Python for f'(x) by a five-point difference, accurate to about 1e-12 for the smooth functions here. */
+const slope = (f: string, x: string) =>
+  `(lambda f, x, h: (f(x - 2 * h) - 8 * f(x - h) + 8 * f(x + h) - f(x + 2 * h)) / (12 * h))(${f}, ${x}, 1e-3)`;
+
+/** The questions written for The chain rule, each served as written. */
 export const questions = [
   // The chain rule.
   written({
@@ -55,22 +59,6 @@ export const questions = [
     check: `3 * ${MATH}.exp(0)`,
   }),
   written({
-    id: "cr-log-value",
-    concept: "calc.chain-rule",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 50,
-    slot: "cr-inverse",
-    prompt: "$f(x) = \\ln(x^2 + 1)$. What is $f'(1)$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 1 },
-    wrong: ["0.5", "2", "0"],
-    explanation:
-      "f′(x) = 2x / (x² + 1): the derivative of ln u is 1/u, times the inner derivative 2x. At 1 that is 2/2 = 1.",
-    hints: ["The derivative of ln u is 1/u.", "Multiply by the derivative of x² + 1."],
-    check: "(lambda x: 2 * x / (x * x + 1))(1)",
-  }),
-  written({
     id: "cr-leibniz",
     concept: "calc.chain-rule",
     mode: "fluency",
@@ -84,37 +72,6 @@ export const questions = [
     explanation: "dy/du = 3u² and du/dx = 2. At x = 1, u = 1, so dy/dx = 3 · 1² · 2 = 6.",
     hints: ["Work out dy/du and du/dx.", "Find u at x = 1 first."],
     check: "(lambda u: 3 * u * u * 2)(2 * 1 - 1)",
-  }),
-  written({
-    id: "cr-softplus",
-    concept: "calc.chain-rule",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 75,
-    slot: "cr-inverse",
-    prompt:
-      "The softplus function, a smooth version of $\\max(0, x)$ used in neural networks, is $\\ln(1 + e^x)$. Differentiate it.",
-    question: { kind: "expression" },
-    key: { kind: "expression", expected: "\\frac{e^{x}}{1+e^{x}}" },
-    explanation:
-      "The outer function is ln u, with derivative 1/u at u = 1 + eˣ, and the inner one has derivative eˣ: eˣ / (1 + eˣ). It is the sigmoid function, so the sigmoid is softplus's slope.",
-    hints: ["What is the inner function?", "The derivative of ln u is 1/u."],
-    check: `${MATH}.exp(x) / (1 + ${MATH}.exp(x))`,
-  }),
-  written({
-    id: "cr-two-to-the-x",
-    concept: "calc.chain-rule",
-    mode: "reasoning",
-    difficulty: 1,
-    seconds: 90,
-    slot: "cr-inverse",
-    prompt: "Differentiate $2^x$. Write it as a power of $e$ first.",
-    question: { kind: "expression" },
-    key: { kind: "expression", expected: "2^{x}\\ln 2" },
-    explanation:
-      "2 = e^(ln 2), so 2ˣ = e^(x ln 2). By the chain rule its derivative is e^(x ln 2) · ln 2, which is 2ˣ ln 2, about 0.69 times 2ˣ. Not x · 2ˣ⁻¹: the power rule is for fixed powers.",
-    hints: ["2 is e to the power ln 2.", "The inner function x ln 2 has derivative ln 2."],
-    check: `2 ** x * ${MATH}.log(2)`,
   }),
   written({
     id: "cr-sigmoid",
@@ -215,6 +172,53 @@ print(round(slope, 6))
     ],
   }),
   written({
+    id: "cr-log-value",
+    concept: "calc.chain-rule",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 50,
+    slot: "cr-inverse",
+    prompt: "$f(x) = \\ln(x^2 + 1)$. What is $f'(1)$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 1 },
+    wrong: ["0.5", "2", "0"],
+    explanation:
+      "f′(x) = 2x / (x² + 1): the derivative of ln u is 1/u, times the inner derivative 2x. At 1 that is 2/2 = 1.",
+    hints: ["The derivative of ln u is 1/u.", "Multiply by the derivative of x² + 1."],
+    check: "(lambda x: 2 * x / (x * x + 1))(1)",
+  }),
+  written({
+    id: "cr-softplus",
+    concept: "calc.chain-rule",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 75,
+    slot: "cr-inverse",
+    prompt:
+      "The softplus function, a smooth version of $\\max(0, x)$ used in neural networks, is $\\ln(1 + e^x)$. Differentiate it.",
+    question: { kind: "expression" },
+    key: { kind: "expression", expected: "\\frac{e^{x}}{1+e^{x}}" },
+    explanation:
+      "The outer function is ln u, with derivative 1/u at u = 1 + eˣ, and the inner one has derivative eˣ: eˣ / (1 + eˣ). It is the sigmoid function, so the sigmoid is softplus's slope.",
+    hints: ["What is the inner function?", "The derivative of ln u is 1/u."],
+    check: `${MATH}.exp(x) / (1 + ${MATH}.exp(x))`,
+  }),
+  written({
+    id: "cr-two-to-the-x",
+    concept: "calc.chain-rule",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 90,
+    slot: "cr-inverse",
+    prompt: "Differentiate $2^x$. Write it as a power of $e$ first.",
+    question: { kind: "expression" },
+    key: { kind: "expression", expected: "2^{x}\\ln 2" },
+    explanation:
+      "2 = e^(ln 2), so 2ˣ = e^(x ln 2). By the chain rule its derivative is e^(x ln 2) · ln 2, which is 2ˣ ln 2, about 0.69 times 2ˣ. Not x · 2ˣ⁻¹: the power rule is for fixed powers.",
+    hints: ["2 is e to the power ln 2.", "The inner function x ln 2 has derivative ln 2."],
+    check: `2 ** x * ${MATH}.log(2)`,
+  }),
+  written({
     id: "cr-prove",
     concept: "calc.chain-rule",
     mode: "reasoning",
@@ -299,182 +303,222 @@ print(round(slope, 6))
     ),
   }),
 
-  // Linear approximation and Newton's method.
+  // Implicit differentiation, and inverse functions.
   written({
-    id: "la-root",
-    concept: "calc.linear-approximation",
+    id: "im-circle",
+    concept: "calc.implicit",
     mode: "fluency",
     difficulty: -0.5,
-    seconds: 50,
-    slot: "la-estimate",
-    prompt: "Use the tangent to $\\sqrt{x}$ at 9 to estimate $\\sqrt{9.3}$.",
-    question: { kind: "number" },
-    key: { kind: "number", value: 3.05 },
-    wrong: ["3.1", "3.3", "3.15"],
-    explanation:
-      "√9 = 3, and the derivative 1/(2√x) is 1/6 at 9, so √9.3 ≈ 3 + 0.3/6 = 3.05. The true value is 3.0496.",
-    hints: ["What are √9 and the slope of √x at 9?", "Add the slope times the step 0.3."],
-    check: "3 + 0.3 / 6",
-  }),
-  written({
-    id: "la-newton-step",
-    concept: "calc.linear-approximation",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 50,
-    slot: "la-newton",
-    prompt: "Newton's method for $f(x) = x^2 - 5$ starts at $x_0 = 2$. What is $x_1$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 2.25 },
-    wrong: ["1.75", "3", "2.5"],
-    explanation: "f(2) = −1 and f′(2) = 4, so x₁ = 2 − (−1)/4 = 2.25. √5 is 2.236.",
-    hints: ["Work out f(2) and f′(2).", "x₁ = x₀ − f(x₀)/f′(x₀): watch the signs."],
-    check: "2 - (2 * 2 - 5) / (2 * 2)",
-  }),
-  written({
-    id: "la-percent",
-    concept: "calc.linear-approximation",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 50,
-    slot: "la-estimate",
-    prompt: "Use the tangent to $(1 + h)^{10}$ at $h = 0$ to estimate $1.02^{10}$.",
-    question: { kind: "number" },
-    key: { kind: "number", value: 1.2 },
-    wrong: ["1.02", "1.22", "1.1"],
-    explanation:
-      "At h = 0 the value is 1 and the derivative 10(1 + h)⁹ is 10, so (1 + h)¹⁰ ≈ 1 + 10h = 1.2. The true value is 1.219: the estimate ignores compounding.",
-    hints: ["What are the value and the slope at h = 0?", "Multiply the slope by h = 0.02."],
-    check: "1 + 10 * 0.02",
-  }),
-  written({
-    id: "la-error",
-    concept: "calc.linear-approximation",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 50,
-    slot: "la-estimate",
-    prompt:
-      "The tangent to $x^2$ at 3 estimates $(3 + h)^2 \\approx 9 + 6h$. By how much does the estimate fall short when $h = 0.1$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 0.01 },
-    wrong: ["0.1", "0.6", "0.001"],
-    explanation:
-      "(3 + h)² = 9 + 6h + h² exactly, so the estimate falls short by h² = 0.01: halve h and the error is a quarter.",
-    hints: ["Expand (3 + h)² exactly.", "Which term does the tangent leave out?"],
-    check: "round((3.1) ** 2 - (9 + 6 * 0.1), 12)",
-  }),
-  written({
-    id: "la-digits",
-    concept: "calc.linear-approximation",
-    mode: "fluency",
-    difficulty: 0,
     seconds: 45,
-    slot: "la-newton",
-    prompt:
-      "Newton's method is closing in on a root, and each step squares the error. A guess has 3 correct digits. About how many does the guess two steps later have?",
+    slot: "im-implicit",
+    prompt: "What is the slope of the circle $x^2 + y^2 = 25$ at the point $(3, 4)$?",
     question: { kind: "number" },
-    key: { kind: "number", value: 12 },
-    wrong: ["5", "6", "9"],
-    explanation:
-      "Each step roughly squares the error, doubling the number of correct digits: 3, then about 6, then about 12.",
-    hints: ["What does a step do to the error?", "Squaring 10⁻³ gives 10⁻⁶."],
-    check: "3 * 2 ** 2",
+    key: { kind: "number", value: -0.75 },
+    wrong: ["0.75", "-1.333", "1.333"],
+    explanation: "2x + 2y y′ = 0, so y′ = −x/y, which is −3/4 = −0.75 at (3, 4).",
+    hints: ["Differentiate both sides, with y a function of x.", "The derivative of y² is 2y y′."],
+    check: slope(`lambda x: ${MATH}.sqrt(25 - x * x)`, "3"),
   }),
   written({
-    id: "la-two-steps",
-    concept: "calc.linear-approximation",
+    id: "im-ellipse",
+    concept: "calc.implicit",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 50,
+    slot: "im-implicit",
+    prompt: "What is the slope of the ellipse $x^2 + 4y^2 = 8$ at the point $(2, 1)$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: -0.5 },
+    wrong: ["-2", "0.5", "-0.25"],
+    explanation: "2x + 8y y′ = 0, so y′ = −x/(4y), which is −2/4 = −0.5 at (2, 1).",
+    hints: ["Differentiate both sides with respect to x.", "The derivative of 4y² is 8y y′."],
+    check: slope(`lambda x: ${MATH}.sqrt((8 - x * x) / 4)`, "2"),
+  }),
+  written({
+    id: "im-inverse-slope",
+    concept: "calc.implicit",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 50,
+    slot: "im-inverse",
+    prompt: "$f(x) = x^3 + x$ has an inverse $g$, and $f(1) = 2$. What is $g'(2)$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 0.25 },
+    wrong: ["4", "0.083", "13"],
+    explanation: "g′(2) = 1 / f′(1), and f′(x) = 3x² + 1 is 4 at 1, so g′(2) = 1/4 = 0.25.",
+    hints: ["Which x has f(x) = 2?", "The inverse's slope is the reciprocal of f′ there."],
+    check: `1 / ${slope("lambda x: x ** 3 + x", "1")}`,
+  }),
+  written({
+    id: "im-arcsin",
+    concept: "calc.implicit",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 45,
+    slot: "im-inverse",
+    prompt: "What is the derivative of $\\arcsin x$ at $x = 0.6$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 1.25 },
+    wrong: ["0.8", "1.5625", "0.6"],
+    explanation: "The derivative is 1/√(1 − x²), which is 1/√0.64 = 1/0.8 = 1.25 at 0.6.",
+    hints: ["The derivative of arcsin x is 1/√(1 − x²).", "1 − 0.36 = 0.64."],
+    check: slope(`${MATH}.asin`, "0.6"),
+  }),
+  written({
+    id: "im-arctan",
+    concept: "calc.implicit",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 40,
+    slot: "im-inverse",
+    prompt: "What is the derivative of $\\arctan x$ at $x = 1$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 0.5 },
+    wrong: ["1", "0.785", "2"],
+    explanation: "The derivative is 1/(1 + x²), which is 1/2 = 0.5 at 1.",
+    hints: ["The derivative of arctan x is 1/(1 + x²).", "Put x = 1 in."],
+    check: slope(`${MATH}.atan`, "1"),
+  }),
+  written({
+    id: "im-product-curve",
+    concept: "calc.implicit",
     mode: "reasoning",
     difficulty: 0.5,
     seconds: 90,
-    slot: "la-newton",
-    prompt: "Newton's method for $x^2 - 2$ starts at $x_0 = 1$. What is $x_2$, as an exact fraction?",
-    question: { kind: "expression" },
-    key: { kind: "expression", expected: "\\frac{17}{12}" },
-    explanation:
-      "x₁ = 1 − (1 − 2)/2 = 3/2. Then f(3/2) = 1/4 and f′(3/2) = 3, so x₂ = 3/2 − 1/12 = 17/12 = 1.41666…, already within 0.003 of √2.",
-    hints: ["Work out x₁ first.", "x₂ = x₁ − (x₁² − 2)/(2x₁)."],
-    check: "__import__('fractions').Fraction(17, 12)",
-  }),
-  written({
-    id: "la-best-step",
-    concept: "calc.linear-approximation",
-    mode: "reasoning",
-    difficulty: 1,
-    seconds: 100,
-    slot: "la-float",
-    prompt:
-      "A forward difference estimates $f'(a)$ with a tangent error of about $\\frac{h}{2} |f''(a)|$ and a rounding error of about $2.2 \\times 10^{-16} \\, |f(a)| / h$. For $f = \\sin$ at $a = 1$, where $|f''(1)|$ and $|f(1)|$ are both about 0.84, which $h = 10^{-k}$ with $k$ a whole number makes the total smallest? Give $k$.",
+    slot: "im-implicit",
+    prompt: "The curve $xy + y^2 = 6$ passes through $(1, 2)$. What is $\\dfrac{dy}{dx}$ there?",
     question: { kind: "number" },
-    key: { kind: "number", value: 8 },
+    key: { kind: "number", value: -0.4 },
     explanation:
-      "The total is about 0.84(h/2 + 2.2 × 10⁻¹⁶ / h), least where h/2 = 2.2 × 10⁻¹⁶/h, at h = √(4.4 × 10⁻¹⁶) ≈ 2 × 10⁻⁸. Of the powers of ten, 10⁻⁸ gives a total of about 2.3 × 10⁻⁸, against 4.4 × 10⁻⁸ for 10⁻⁷ and 1.9 × 10⁻⁷ for 10⁻⁹.",
-    hints: ["One error grows with h and the other shrinks.", "Try k = 7, 8 and 9."],
-    check: "min(range(1, 16), key=lambda k: 0.84 * (10 ** -k / 2 + 2.2e-16 / 10 ** -k))",
+      "Differentiating, y + x y′ + 2y y′ = 0, so y′ = −y / (x + 2y), which is −2 / 5 = −0.4 at (1, 2).",
+    hints: ["The product rule gives the derivative of xy.", "Gather the terms with y′ and solve."],
+    check: slope("lambda x: (-x + (x * x + 24) ** 0.5) / 2", "1"),
   }),
   written({
-    id: "la-cycle",
-    concept: "calc.linear-approximation",
+    id: "im-horizontal",
+    concept: "calc.implicit",
     mode: "reasoning",
     difficulty: 1,
+    seconds: 120,
+    slot: "im-implicit",
+    prompt:
+      "On the curve $x^2 - xy + y^2 = 3$, the tangent is horizontal at two points. What is the larger of their $x$-coordinates?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 1 },
+    explanation:
+      "2x − y − x y′ + 2y y′ = 0, so y′ = (y − 2x) / (2y − x). It is 0 where y = 2x; then x² − 2x² + 4x² = 3, so x² = 1 and x = ±1, at (1, 2) and (−1, −2). The larger x is 1.",
+    hints: ["Find y′, and set its top to 0.", "Put the line you get back into the curve's equation."],
+    check: "max(x for x in (-1, 1) if abs(x * x - x * (2 * x) + (2 * x) ** 2 - 3) < 1e-12)",
+  }),
+  written({
+    id: "im-inverse-exp",
+    concept: "calc.implicit",
+    mode: "reasoning",
+    difficulty: 0.5,
     seconds: 90,
-    slot: "la-newton",
-    prompt: "Newton's method for $f(x) = x^3 - 2x + 2$ starts at $x_0 = 0$. What is $x_{100}$?",
+    slot: "im-inverse",
+    prompt: "$g$ is the inverse of $f(x) = e^x + x$. What is $g'(1)$?",
     question: { kind: "number" },
-    key: { kind: "number", value: 0 },
+    key: { kind: "number", value: 0.5 },
     explanation:
-      "f(0) = 2 and f′(0) = −2, so x₁ = 0 − 2/(−2) = 1. Then f(1) = 1 and f′(1) = 1, so x₂ = 1 − 1 = 0, back at the start. The guesses cycle 0, 1, 0, 1, …, so every even step is 0.",
-    hints: ["Work out x₁ and x₂.", "What happens once a guess comes back?"],
-    check:
-      "(lambda xs: [xs.append(xs[-1] - (xs[-1] ** 3 - 2 * xs[-1] + 2) / (3 * xs[-1] ** 2 - 2)) for _ in range(100)] and xs[100])([0.0])",
+      "f(0) = 1 + 0 = 1, so g(1) = 0. f′(x) = eˣ + 1 is 2 at 0, so g′(1) = 1/2 = 0.5.",
+    hints: ["Which x has eˣ + x = 1? Try a simple one.", "Then take the reciprocal of f′ there."],
+    check: `1 / ${slope(`lambda x: ${MATH}.exp(x) + x`, "0")}`,
   }),
   written({
-    id: "la-write-newton",
-    concept: "calc.linear-approximation",
+    id: "im-log-diff",
+    concept: "calc.implicit",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 90,
+    slot: "im-inverse",
+    prompt: "$y = x^{2x}$ for $x > 0$. What is $\\dfrac{dy}{dx}$ at $x = 1$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 2 },
+    explanation:
+      "ln y = 2x ln x, so y′/y = 2 ln x + 2, and y′ = x^(2x)(2 ln x + 2). At 1, y = 1 and ln 1 = 0, so y′ = 2.",
+    hints: ["Take logarithms of both sides first.", "Differentiate ln y implicitly: its derivative is y′/y."],
+    check: slope("lambda x: x ** (2 * x)", "1"),
+  }),
+  written({
+    id: "im-prove",
+    concept: "calc.implicit",
     mode: "reasoning",
     difficulty: 1,
-    slot: "la-newton",
-    prompt:
-      "Define `newton(f, df, x0)` that takes Newton's steps from `x0`, using the function `f` and its derivative `df`, until two guesses in a row differ by less than `1e-12`, and returns the last guess. If that has not happened after 50 steps, it stops and returns the guess it has. Then print the root of $x^2 - 2$ found from 1, rounded to 10 decimal places.",
-    question: {
-      kind: "code",
-      fileName: "newton.py",
-      starterCode: `def newton(f, df, x0):
-    return x0
-`,
-      tests: `import math
-
-
-def test_roots():
-    expect_close(newton(lambda x: x ** 3 - 10, lambda x: 3 * x * x, 2), 10 ** (1 / 3), 1e-12)
-    expect_close(newton(lambda x: math.cos(x) - x, lambda x: -math.sin(x) - 1, 1), 0.7390851332151607, 1e-12)
-    expect_close(newton(lambda x: x - 5, lambda x: 1, 0), 5, 1e-12)
-
-
-def test_gives_up_on_a_cycle():
-    x = newton(lambda x: x ** 3 - 2 * x + 2, lambda x: 3 * x * x - 2, 0)
-    expect_equal(x in (0, 1), True, f"returned {x}")
-
-
-def test_program():
-    expect_equal(output(), "1.4142135624\\n")
-`,
-    },
-    solution: `def newton(f, df, x0):
-    guess = x0
-    for _ in range(50):
-        better = guess - f(guess) / df(guess)
-        if abs(better - guess) < 1e-12:
-            return better
-        guess = better
-    return guess
-
-
-print(round(newton(lambda x: x * x - 2, lambda x: 2 * x, 1), 10))
-`,
-    hints: [
-      "Each step replaces the guess by guess − f(guess) / df(guess).",
-      "Use a for loop of 50 steps, and return early when the change is tiny.",
-    ],
+    slot: "cr-prove",
+    ...proof(
+      "Prove that $\\dfrac{d}{dx}\\arctan x = \\dfrac{1}{1 + x^2}$, given that $\\arctan$ has a derivative, that $\\dfrac{d}{dy}\\tan y = \\dfrac{1}{\\cos^2 y}$, and that $\\cos^2 y + \\sin^2 y = 1$.",
+      {
+        rubric: [
+          {
+            criterion: "strategy",
+            guide:
+              "Writes y = arctan x as tan y = x, with −π/2 < y < π/2, and differentiates both sides with respect to x, by the chain rule on the left.",
+            concepts: ["calc.implicit", "calc.chain-rule"],
+          },
+          {
+            criterion: "justified",
+            guide:
+              "Gets y′ = cos² y, then turns cos² y into a function of x: dividing cos² y + sin² y = 1 by cos² y gives 1 + tan² y = 1/cos² y, so cos² y = 1/(1 + x²). Says cos y ≠ 0 on the range.",
+            concepts: ["calc.implicit", "geo.unit-circle"],
+          },
+          {
+            criterion: "conclusion",
+            guide: "Concludes d/dx arctan x = 1/(1 + x²) for every x.",
+          },
+        ],
+        solution: [
+          "Let $y = \\arctan x$, so $\\tan y = x$ with $-\\frac{\\pi}{2} < y < \\frac{\\pi}{2}$, where $\\cos y \\ne 0$.",
+          "Differentiating both sides with respect to $x$, by the chain rule, $\\frac{1}{\\cos^2 y} \\cdot y' = 1$, so $y' = \\cos^2 y$.",
+          "Dividing $\\cos^2 y + \\sin^2 y = 1$ by $\\cos^2 y$ gives $1 + \\tan^2 y = \\frac{1}{\\cos^2 y}$, so $\\cos^2 y = \\frac{1}{1 + \\tan^2 y} = \\frac{1}{1 + x^2}$.",
+          "So $\\frac{d}{dx} \\arctan x = \\frac{1}{1 + x^2}$.",
+        ].join("\n"),
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "Let y = arctan x, so tan y = x, with y between −π/2 and π/2, where cos y is not 0.",
+              "Differentiating, y′ / cos² y = 1, so y′ = cos² y.",
+              "1 + tan² y = 1 / cos² y, so cos² y = 1 / (1 + x²).",
+              "So the derivative of arctan x is 1 / (1 + x²).",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "the inner derivative dropped",
+            answer: [
+              "tan y = x, so differentiating, 1 / cos² y = 1.",
+              "So cos² y = 1, and the derivative is 1.",
+            ].join("\n"),
+            scores: { strategy: 1, justified: 0, conclusion: 0 },
+            failsAt: 1,
+            failure: "unjustified-step",
+          },
+          {
+            label: "left in terms of y",
+            answer: [
+              "Let y = arctan x, so tan y = x.",
+              "Then y′ / cos² y = 1, so the derivative is cos²(arctan x) = 1 / (1 + x²).",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 1, conclusion: 2 },
+            failsAt: 2,
+            failure: "unjustified-step",
+          },
+          {
+            label: "brief, the range unsaid",
+            answer: [
+              "tan y = x, so y′ sec² y = 1, and y′ = 1 / sec² y = 1 / (1 + tan² y) = 1 / (1 + x²).",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 1, conclusion: 2 },
+            failsAt: null,
+          },
+        ],
+        hints: [
+          "Write y = arctan x as tan y = x and differentiate both sides.",
+          "Turn cos² y into a function of tan y.",
+        ],
+      },
+    ),
   }),
 ];

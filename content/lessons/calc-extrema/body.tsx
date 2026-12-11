@@ -1,30 +1,18 @@
-import {
-  Answer,
-  Check,
-  Definition,
-  Example,
-  Gap,
-  Interactive,
-  Next,
-  Principle,
-  Proof,
-  Theorem,
-} from "@/components/lesson/blocks";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle, Proof, Theorem } from "@/components/lesson/blocks";
 import { NextLesson } from "@/components/lesson/next-lesson";
-import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
-import { DescentSteps } from "@/components/viz/lazy";
+import { CurveShape } from "@/components/viz/lazy";
 
-/** Single-variable calculus, lesson 4: maxima and minima, and gradient descent. */
+/** Single-variable calculus, lesson 7: maxima and minima, the way a graph bends, and optimisation. */
 export default function Body() {
   return (
     <>
       <p>
         Training a model means making one number small: its loss, which measures how wrong its predictions are. So the
-        central question of machine learning is a calculus question: where is a function smallest? This lesson answers
-        it twice: once exactly, among the points where the derivative is 0 and the ends of the interval, and once step
-        by step, by walking downhill.
+        central question of machine learning is a calculus question: where is a function smallest? This lesson answers it
+        exactly, among the points where the derivative is 0 and the ends of an interval; the lesson Gradient descent
+        answers it again, step by step, for functions too tangled to solve.
       </p>
 
       <h2 className="text-h4">Where the slope is zero</h2>
@@ -68,8 +56,8 @@ export default function Body() {
 
       <Principle name="Telling them apart">
         <p>
-          Where <Tex>{"f' > 0"}</Tex> on an interval, <Tex>{"f"}</Tex> is increasing on it; where <Tex>{"f' < 0"}</Tex>,
-          decreasing. So if <Tex>{"f'"}</Tex> changes from positive to negative at a critical point, it is a local
+          Where <Tex>{"f' > 0"}</Tex> on an interval, <Tex>{"f"}</Tex> is increasing on it, and where{" "}
+          <Tex>{"f' < 0"}</Tex>, decreasing, as the previous lesson proved. So if <Tex>{"f'"}</Tex> changes from positive to negative at a critical point, it is a local
           maximum; from negative to positive, a local minimum; if it keeps its sign, neither. That is the{" "}
           <em>first derivative test</em>. The <em>second derivative test</em> is quicker when it works: at a point with{" "}
           <Tex>{"f'(c) = 0"}</Tex>, if <Tex>{"f''(c) > 0"}</Tex> the curve bends upwards and <Tex>{"c"}</Tex> is a local
@@ -103,8 +91,8 @@ export default function Body() {
 
       <Principle name="The closed interval method">
         <p>
-          A function continuous on a closed interval <Tex>{"[a, b]"}</Tex> has a greatest and a least value there, the{" "}
-          <em>extreme value theorem</em>, which analysis proves. Each is either at a critical point inside the interval
+          A function continuous on a closed interval <Tex>{"[a, b]"}</Tex> has a greatest and a least value there, by
+          the extreme value theorem. Each is either at a critical point inside the interval
           or at an end. So list the critical points in <Tex>{"(a, b)"}</Tex>, work out <Tex>{"f"}</Tex> at each and at{" "}
           <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex>, and take the largest and the smallest.
         </p>
@@ -117,131 +105,155 @@ export default function Body() {
           critical point.
         </p>
       </Example>
+      <Gap>
+        <p>
+          On an open or unbounded interval there may be no greatest or least value at all, so look at what happens near
+          the ends as well. <Tex>{"f(x) = xe^{-x}"}</Tex> on <Tex>{"[0, \\infty)"}</Tex> has{" "}
+          <Tex>{"f'(x) = (1 - x)e^{-x}"}</Tex>, rising to 1 and falling after it, with <Tex>{"f(0) = 0"}</Tex> and{" "}
+          <Tex>{"f(x) \\to 0"}</Tex> as <Tex>{"x \\to \\infty"}</Tex> by L&rsquo;Hôpital&rsquo;s rule. So its greatest value
+          is <Tex>{"f(1) = \\frac{1}{e}"}</Tex>, and it has no least value on <Tex>{"(0, \\infty)"}</Tex>: it comes ever
+          closer to 0 and never reaches it.
+        </p>
+      </Gap>
       <Slot id="ex-interval" />
 
-      <Principle name="Convex functions">
+      <h2 className="text-h4">The way a graph bends</h2>
+      <Definition term="Convex and concave">
         <p>
-          If <Tex>{"f''(x) \\ge 0"}</Tex> for every <Tex>{"x"}</Tex>, <Tex>{"f"}</Tex> is <em>convex</em>: it bends
-          upwards everywhere, and any point where <Tex>{"f'(x) = 0"}</Tex> is a global minimum; if{" "}
-          <Tex>{"f''(x) > 0"}</Tex> everywhere, there is at most one such point. The squared error of a line through the
-          origin, <Tex>{"E(a) = \\sum (y_i - a x_i)^2"}</Tex> as a function of its slope <Tex>{"a"}</Tex>, has{" "}
-          <Tex>{"E''(a) = 2 \\sum x_i^2 > 0"}</Tex> unless every <Tex>{"x_i"}</Tex> is 0, which is why least squares has
-          one best answer. Not every sum of squares is convex: <Tex>{"(x^2 - 1)^2"}</Tex> has two valleys. The loss of a
-          neural network is not convex, and has many.
+          <Tex>{"f"}</Tex> is <em>convex</em> on an interval if every chord lies on or above the graph: for{" "}
+          <Tex>{"x"}</Tex> and <Tex>{"y"}</Tex> in the interval and <Tex>{"0 \\le t \\le 1"}</Tex>,{" "}
+          <Tex>{"f(tx + (1 - t)y) \\le t f(x) + (1 - t) f(y)"}</Tex>. Convex is also called <em>concave up</em>: the graph
+          bends upwards, like a bowl. <Tex>{"f"}</Tex> is <em>concave</em>, or concave down, if <Tex>{"-f"}</Tex> is
+          convex. A point where the graph changes from one to the other is a <em>point of inflection</em>.
+        </p>
+      </Definition>
+      <Theorem name="Convexity from the second derivative">
+        <p>
+          If <Tex>{"f''(x) \\ge 0"}</Tex> for every <Tex>{"x"}</Tex> in an open interval, then on it the graph lies on or
+          above each of its tangents, <Tex>{"f(x) \\ge f(a) + f'(a)(x - a)"}</Tex>, and <Tex>{"f"}</Tex> is convex.
+        </p>
+      </Theorem>
+      <Proof>
+        <p>
+          Fix <Tex>{"a"}</Tex> and let <Tex>{"g(x) = f(x) - f(a) - f'(a)(x - a)"}</Tex>, the height of the graph above
+          the tangent at <Tex>{"a"}</Tex>. Then <Tex>{"g'(x) = f'(x) - f'(a)"}</Tex>, and <Tex>{"f'"}</Tex> is increasing,
+          since its own derivative <Tex>{"f''"}</Tex> is never negative. So <Tex>{"g' \\le 0"}</Tex> left of{" "}
+          <Tex>{"a"}</Tex> and <Tex>{"g' \\ge 0"}</Tex> right of it: <Tex>{"g"}</Tex> falls to <Tex>{"a"}</Tex>, rises
+          after it, and is least there, where <Tex>{"g(a) = 0"}</Tex>. So <Tex>{"g \\ge 0"}</Tex>. For the chords, take{" "}
+          <Tex>{"a = tx + (1 - t)y"}</Tex>: the tangent there lies under both <Tex>{"f(x)"}</Tex> and{" "}
+          <Tex>{"f(y)"}</Tex>, and the weighted sum of the two inequalities, <Tex>{"t"}</Tex> times the first and{" "}
+          <Tex>{"1 - t"}</Tex> times the second, cancels the tangent&rsquo;s slope and leaves the definition.
+        </p>
+      </Proof>
+      <Example name="A cubic's bend">
+        <p>
+          <Tex>{"f(x) = x^3 - 3x"}</Tex> has <Tex>{"f''(x) = 6x"}</Tex>: negative left of 0, so the graph bends down
+          there and holds its maximum, and positive right of 0, where it bends up and holds its minimum. It changes sign
+          at 0, a point of inflection, where the tangent crosses the curve.
+        </p>
+      </Example>
+      <Interactive name="The shape of a graph">
+        <p className="text-body text-ink-secondary">
+          Choose a curve and slide the point along it. The readings give the sign of <Tex>{"f'"}</Tex>, rising or
+          falling, and of <Tex>{"f''"}</Tex>, which way the curve bends; dots mark the critical points and rings the
+          points of inflection. On <Tex>{"x^3"}</Tex>, watch the slope reach 0 and the curve keep climbing.
+        </p>
+        <CurveShape />
+      </Interactive>
+      <Gap>
+        <p>
+          <Tex>{"f''(c) = 0"}</Tex> does not make <Tex>{"c"}</Tex> a point of inflection: <Tex>{"x^4"}</Tex> has{" "}
+          <Tex>{"f''(0) = 0"}</Tex> but bends upwards on both sides. The sign of <Tex>{"f''"}</Tex> has to change.
+        </p>
+      </Gap>
+      <Principle name="One valley">
+        <p>
+          A convex function has no false bottoms. If <Tex>{"f''(x) > 0"}</Tex> everywhere, it has at most one critical
+          point, and that point is its global minimum; the proof at the end of this lesson asks you to show why. The
+          squared error of a line through the origin, <Tex>{"E(a) = \\sum (y_i - a x_i)^2"}</Tex> as a function of its
+          slope <Tex>{"a"}</Tex>, has <Tex>{"E''(a) = 2 \\sum x_i^2 > 0"}</Tex> unless every <Tex>{"x_i"}</Tex> is 0,
+          which is why least squares has one best answer. Not every sum of squares is convex:{" "}
+          <Tex>{"(x^2 - 1)^2"}</Tex> has two valleys, and the loss of a neural network has a great many.
+        </p>
+      </Principle>
+      <Check>
+        <p>
+          Where is <Tex>{"f(x) = xe^x"}</Tex> concave up, and where is its point of inflection?
+        </p>
+        <Answer>
+          <p>
+            <Tex>{"f'(x) = (x + 1)e^x"}</Tex> and <Tex>{"f''(x) = (x + 2)e^x"}</Tex>. As <Tex>{"e^x > 0"}</Tex>,{" "}
+            <Tex>{"f''"}</Tex> has the sign of <Tex>{"x + 2"}</Tex>: concave up for <Tex>{"x > -2"}</Tex>, concave down
+            for <Tex>{"x < -2"}</Tex>, and the point of inflection is at <Tex>{"x = -2"}</Tex>.
+          </p>
+        </Answer>
+      </Check>
+      <Slot id="cv-convex" />
+
+      <h2 className="text-h4">Optimisation</h2>
+      <Principle name="Model, then optimise">
+        <p>
+          A worded problem becomes a calculus problem in three steps. Name one quantity that you are free to choose.
+          Write the thing to make best as a function of it alone, using the problem&rsquo;s other conditions to remove
+          every other unknown, and say which values the quantity may take. Then find the critical points, compare them
+          with the ends, and answer the question that was asked, which may be the best value or where it happens.
         </p>
       </Principle>
       <Example name="The largest product">
         <p>
           Two numbers add up to 10. How large can their product be? Write it as one function:{" "}
           <Tex>{"P(x) = x(10 - x) = 10x - x^2"}</Tex>. Then <Tex>{"P'(x) = 10 - 2x"}</Tex> is 0 at <Tex>{"x = 5"}</Tex>,
-          and <Tex>{"P''(x) = -2 < 0"}</Tex> everywhere, so <Tex>{"-P"}</Tex> is convex and 5 gives the global maximum,
-          25. Every such problem goes this way: name one quantity, write the thing to make best as a function of it, and
-          find its critical points and ends.
+          and <Tex>{"P''(x) = -2 < 0"}</Tex> everywhere, so <Tex>{"P"}</Tex> is concave and 5 gives the global maximum,
+          25.
         </p>
       </Example>
-      <Slot id="ex-optimise" />
-
-      <h2 className="text-h4">Gradient descent</h2>
-      <p>
-        Solving <Tex>{"f'(x) = 0"}</Tex> works when the equation can be solved. A model with a billion parameters has a
-        billion such equations, tangled together, and nobody can solve them. Gradient descent does not try. It starts
-        somewhere and walks downhill.
-      </p>
-      <Definition term="Gradient descent">
+      <Example name="The nearest point">
         <p>
-          Choose a start <Tex>{"x_0"}</Tex> and a <em>learning rate</em> <Tex>{"\\eta > 0"}</Tex>, and repeat{" "}
-          <Tex>{"x_{n+1} = x_n - \\eta f'(x_n)"}</Tex>. Where the slope is positive the step goes left, where it is
-          negative it goes right, and the steeper the slope, the longer the step. Where <Tex>{"f'(x) = 0"}</Tex> it
-          stops.
-        </p>
-      </Definition>
-      <Principle name="Why each step goes downhill">
-        <p>
-          By linear approximation,{" "}
-          <Tex>{"f(x - \\eta f'(x)) \\approx f(x) - \\eta f'(x) \\cdot f'(x) = f(x) - \\eta f'(x)^2"}</Tex>, which is
-          less than <Tex>{"f(x)"}</Tex> whenever <Tex>{"f'(x) \\ne 0"}</Tex>. The approximation holds for short steps,
-          so from any point where the slope is not 0, a small enough step goes downhill. One learning rate that lowers{" "}
-          <Tex>{"f"}</Tex> at every step needs a bound on how fast the slope can change: if <Tex>{"|f''| \\le M"}</Tex>{" "}
-          along the way, any <Tex>{"\\eta < \\frac{2}{M}"}</Tex> will do.
-        </p>
-      </Principle>
-      <Example name="Down a parabola">
-        <p>
-          On <Tex>{"f(x) = (x - 3)^2"}</Tex>, with <Tex>{"f'(x) = 2(x - 3)"}</Tex> and <Tex>{"\\eta = 0.1"}</Tex>, from{" "}
-          <Tex>{"x_0 = 0"}</Tex>: <Tex>{"x_1 = 0 - 0.1 \\times (-6) = 0.6"}</Tex>, then{" "}
-          <Tex>{"x_2 = 0.6 - 0.1 \\times (-4.8) = 1.08"}</Tex>. The distance to the minimum goes 3, 2.4, 1.92: each step
-          multiplies it by 0.8.
+          Which point of the parabola <Tex>{"y = x^2"}</Tex> is nearest to <Tex>{"(0, 2)"}</Tex>? Minimise the squared
+          distance, which is least exactly where the distance is:{" "}
+          <Tex>{"D(x) = x^2 + (x^2 - 2)^2 = x^4 - 3x^2 + 4"}</Tex>. Then{" "}
+          <Tex>{"D'(x) = 4x^3 - 6x = 2x(2x^2 - 3)"}</Tex>, which is 0 at 0 and at <Tex>{"\\pm\\sqrt{3/2}"}</Tex>. As{" "}
+          <Tex>{"D(0) = 4"}</Tex> and <Tex>{"D(\\pm\\sqrt{3/2}) = \\frac{7}{4}"}</Tex>, the nearest points are{" "}
+          <Tex>{"\\left(\\pm\\sqrt{3/2}, \\frac{3}{2}\\right)"}</Tex>, at distance <Tex>{"\\frac{\\sqrt{7}}{2}"}</Tex>; the
+          vertex, which looks nearest, is not.
         </p>
       </Example>
-      <Slot id="gd-step" />
-
-      <Principle name="The learning rate">
-        <p>
-          On <Tex>{"f(x) = ax^2"}</Tex> with <Tex>{"a > 0"}</Tex>, <Tex>{"f'(x) = 2ax"}</Tex>, so a step gives{" "}
-          <Tex>{"x_{n+1} = (1 - 2a\\eta) x_n"}</Tex> and <Tex>{"x_n = (1 - 2a\\eta)^n x_0"}</Tex>, a geometric sequence.
-          It closes in on the minimum exactly when <Tex>{"|1 - 2a\\eta| < 1"}</Tex>, that is when{" "}
-          <Tex>{"0 < \\eta < 1/a"}</Tex>. Below <Tex>{"1/(2a)"}</Tex> the steps creep in from one side; at{" "}
-          <Tex>{"1/(2a)"}</Tex> one step lands on the minimum; above it they jump from side to side, closing in until{" "}
-          <Tex>{"1/a"}</Tex>, and beyond that they run away. A steeper bowl, a larger <Tex>{"a"}</Tex>, needs a smaller
-          rate. Near any minimum <Tex>{"c"}</Tex> with <Tex>{"f''(c) > 0"}</Tex>, <Tex>{"f"}</Tex> looks like such a
-          bowl with <Tex>{"a = f''(c)/2"}</Tex>, so the same rule holds there: <Tex>{"\\eta < 2/f''(c)"}</Tex>.
-        </p>
-      </Principle>
-      <Interactive name="Gradient descent on a curve">
-        <p className="text-body text-ink-secondary">
-          Pick a curve, a start and a learning rate, then step. The filled dot walks downhill and leaves a trail of
-          hollow ones. On the bowl, try each rate in turn; on the curve with two valleys, try each start.
-        </p>
-        <DescentSteps />
-      </Interactive>
-      <Slot id="gd-rate" />
-
       <Gap>
         <p>
-          Gradient descent finds a point where the slope is 0, not the lowest point. Started in the wrong valley it
-          settles in a local minimum, started exactly on a maximum it never moves, and on a flat-bottomed minimum such
-          as <Tex>{"x^4"}</Tex> its steps shrink with the slope and it crawls. Machine learning lives with all three,
-          and much of the Optimisation module is about the remedies: random starts, momentum, and rates that change as
-          training goes on.
+          A critical point is only a candidate. The best value may sit at an end of the allowed range, a length may not
+          be negative, and a number of items must be whole. Check the answer against the problem before giving it.
         </p>
       </Gap>
-      <TryIt id="gd-try-fit">
-        <p>
-          Run it. It fits a line through the origin, <Tex>{"y = wx"}</Tex>, to four points by gradient descent on the
-          mean squared error. Watch <Tex>{"w"}</Tex> close in on 1.99, where the loss&rsquo;s derivative is 0, and the
-          loss fall with it.
-        </p>
-      </TryIt>
       <Check>
         <p>
-          What happens to gradient descent on <Tex>{"y = x^2"}</Tex> with a learning rate of exactly 1, from any start
-          other than 0?
+          Of all rectangles whose diagonal is 10, which has the largest area, and what is it?
         </p>
         <Answer>
           <p>
-            Each step multiplies <Tex>{"x"}</Tex> by <Tex>{"1 - 2 \\times 1 = -1"}</Tex>, so it swaps sides for ever:{" "}
-            <Tex>{"x_0, -x_0, x_0, \\ldots"}</Tex>. It neither closes in nor runs away. This is the boundary case{" "}
-            <Tex>{"\\eta = 1/a"}</Tex>.
+            With sides <Tex>{"x"}</Tex> and <Tex>{"\\sqrt{100 - x^2}"}</Tex>, maximise the square of the area,{" "}
+            <Tex>{"x^2(100 - x^2)"}</Tex>, a quadratic in <Tex>{"x^2"}</Tex> largest at <Tex>{"x^2 = 50"}</Tex>. Both
+            sides are then <Tex>{"\\sqrt{50}"}</Tex>: the square, with area 50.
           </p>
         </Answer>
       </Check>
-      <Slot id="gd-local" />
+      <Slot id="op-optimise" />
 
       <h2 className="text-h4">Prove it</h2>
-      <Slot id="gd-prove" />
+      <Slot id="ex-prove" />
 
       <Next>
-        <NextLesson id="calc-integrals">
-          The area under a curve, as the limit of sums of thin rectangles, and the fundamental theorem of calculus,
-          which ties it back to derivatives.
+        <NextLesson id="calc-approximation">
+          The tangent line as the best straight-line estimate of a function near a point, how fast its error shrinks,
+          and Newton&rsquo;s method, which follows tangents to the roots of an equation.
         </NextLesson>
         <p>
-          <strong className="font-medium">Gradients.</strong> With many inputs the slope becomes a vector of partial
-          derivatives, the gradient, and gradient descent steps against it, moving every parameter of a network at once.
+          <strong className="font-medium">Gradient descent.</strong> When <Tex>{"f'(x) = 0"}</Tex> cannot be solved,
+          walk downhill instead, a step at a time; the lesson Gradient descent shows how, and convexity is what lets it
+          find the one valley.
         </p>
         <p>
-          <strong className="font-medium">Optimisation.</strong> A later module proves when gradient descent converges
-          and how fast, and adds momentum, Adam and constraints.
+          <strong className="font-medium">Optimisation.</strong> A later module carries all of this to functions of many
+          variables: gradients, constraints, and convex problems, whose every local minimum is global.
         </p>
       </Next>
     </>

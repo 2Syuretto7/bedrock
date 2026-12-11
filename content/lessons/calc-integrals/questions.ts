@@ -1,13 +1,11 @@
 import "server-only";
+import { FRACTION as F, MATH, simpsonPython as simpson } from "@/content/calculus";
 import { proof } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
-const F = "__import__('fractions').Fraction";
-const M = "__import__('math')";
-
-/** The questions written for Integrals, each served as written. */
+/** The questions written for The definite integral, each served as written. */
 export const questions = [
-  // The definite integral.
+  // Area as a limit of sums.
   written({
     id: "in-left",
     concept: "calc.integral",
@@ -34,7 +32,7 @@ export const questions = [
     mode: "fluency",
     difficulty: 0,
     seconds: 55,
-    slot: "in-rules",
+    slot: "in-sums",
     prompt: "What is $\\int_0^4 (3 - x) \\, dx$?",
     question: { kind: "number" },
     key: { kind: "number", value: 4 },
@@ -42,86 +40,54 @@ export const questions = [
     explanation:
       "The line is above the axis from 0 to 3, a triangle of area 3 × 3 / 2 = 4.5, and below it from 3 to 4, a triangle of area 1 × 1 / 2 = 0.5, which counts as negative: 4.5 − 0.5 = 4.",
     hints: ["Where does the line cross the axis?", "Area below the axis counts as negative."],
-    check: "4.5 - 0.5",
+    check: simpson("lambda x: 3 - x", "0", "4", 8),
   }),
   written({
-    id: "in-linearity",
+    id: "in-right",
     concept: "calc.integral",
     mode: "fluency",
     difficulty: -0.5,
     seconds: 45,
-    slot: "in-rules",
-    prompt: "$\\int_0^1 f(x) \\, dx = 3$ and $\\int_0^1 g(x) \\, dx = -2$. What is $\\int_0^1 (2f(x) - 5g(x)) \\, dx$?",
+    slot: "in-sums",
+    prompt:
+      "What is the right Riemann sum for $\\int_0^2 x^2 \\, dx$ with 2 rectangles of equal width, each as tall as the curve at its right edge?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 5 },
+    wrong: ["1", "2.5", "3"],
+    explanation:
+      "Each rectangle is 1 wide, with right edges at 1 and 2, where x² is 1 and 4. The sum is (1 + 4) × 1 = 5, well above the integral, 8/3, as the curve rises.",
+    hints: ["How wide is each rectangle, and where are the right edges?", "Add the heights and multiply by the width."],
+    check: "sum((k + 1) ** 2 * 1 for k in range(2))",
+  }),
+  written({
+    id: "in-triangle",
+    concept: "calc.integral",
+    mode: "fluency",
+    difficulty: -1,
+    seconds: 35,
+    slot: "in-sums",
+    prompt: "What is $\\int_0^4 2x \\, dx$? Use the area under the line.",
     question: { kind: "number" },
     key: { kind: "number", value: 16 },
-    wrong: ["-4", "4", "1"],
-    explanation:
-      "Integrals split over sums and let constants out: 2 × 3 − 5 × (−2) = 6 + 10 = 16. Mind the two minus signs.",
-    hints: ["The integral of a sum is the sum of the integrals.", "Constants come outside."],
-    check: "2 * 3 - 5 * (-2)",
+    wrong: ["8", "32", "4"],
+    explanation: "Under y = 2x from 0 to 4 is a triangle 4 wide and 8 tall: area 4 × 8 / 2 = 16.",
+    hints: ["Sketch the line from 0 to 4.", "The region is a triangle: half base times height."],
+    check: simpson("lambda x: 2 * x", "0", "4"),
   }),
   written({
-    id: "in-additivity",
-    concept: "calc.integral",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 45,
-    slot: "in-rules",
-    prompt: "$\\int_0^5 f(x) \\, dx = 7$ and $\\int_0^2 f(x) \\, dx = 3$. What is $\\int_2^5 f(x) \\, dx$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 4 },
-    wrong: ["10", "-4", "3"],
-    explanation: "The area from 0 to 5 is the area from 0 to 2 and then from 2 to 5, so the second part is 7 − 3 = 4.",
-    hints: ["Split [0, 5] at 2.", "The two parts add up to the whole."],
-    check: "7 - 3",
-  }),
-  written({
-    id: "in-bounds",
+    id: "in-semicircle",
     concept: "calc.integral",
     mode: "fluency",
     difficulty: 0,
     seconds: 45,
-    slot: "in-rules",
-    prompt:
-      "On $[1, 3]$, $2 \\le f(x) \\le 5$ for every $x$. What is the largest value $\\int_1^3 f(x) \\, dx$ could have?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 10 },
-    wrong: ["5", "15", "6"],
-    explanation:
-      "The region lies under the line y = 5 across an interval 2 wide, so its area is at most 5 × 2 = 10, reached when f is 5 everywhere. In the same way it is at least 2 × 2 = 4.",
-    hints: ["How wide is the interval?", "What if f were as large as it may be everywhere?"],
-    check: "5 * (3 - 1)",
-  }),
-  written({
-    id: "in-midpoint",
-    concept: "calc.integral",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 75,
     slot: "in-sums",
-    prompt: "What is the midpoint sum for $\\int_0^2 x^3 \\, dx$ with 2 rectangles of equal width?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 3.5 },
-    explanation:
-      "The rectangles are 1 wide, with middles at 0.5 and 1.5, where x³ is 0.125 and 3.375. Their areas add to 3.5, already close to the integral, which is 4.",
-    hints: ["Where are the middles of [0, 1] and [1, 2]?", "Each rectangle's area is its width times its height."],
-    check: "(0.5 ** 3 + 1.5 ** 3) * 1",
-  }),
-  written({
-    id: "in-error",
-    concept: "calc.integral",
-    mode: "reasoning",
-    difficulty: 1,
-    seconds: 90,
-    slot: "in-sums",
-    prompt:
-      "The left sum for $\\int_0^1 x \\, dx$ with $n$ rectangles is $\\frac{n - 1}{2n}$. What is the smallest $n$ that makes it differ from the integral by less than $0.001$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 501 },
-    explanation:
-      "The integral is 1/2, the area of a triangle, and 1/2 − (n − 1)/(2n) = 1/(2n). That is less than 0.001 once 2n > 1000, so n = 501; at 500 it is exactly 0.001. The error shrinks only in proportion to 1/n.",
-    hints: ["What is the integral itself?", "Simplify the difference between the two."],
-    check: `next(n for n in range(1, 10000) if ${F}(1, 2) - ${F}(n - 1, 2 * n) < ${F}(1, 1000))`,
+    prompt: "What is $\\int_{-2}^{2} \\sqrt{4 - x^2} \\, dx$? The curve is the upper half of a circle.",
+    question: { kind: "expression" },
+    key: { kind: "expression", expected: "2\\pi" },
+    wrong: ["4\\pi", "\\pi", "8"],
+    explanation: "y = √(4 − x²) is the top half of the circle of radius 2 about 0, so the area is half of π × 2² = 2π.",
+    hints: ["What is the radius of the circle?", "Take half the area of the whole circle."],
+    check: `(lambda G: G(2) - G(-2))(lambda x: x * ${MATH}.sqrt(4 - x * x) / 2 + 2 * ${MATH}.asin(x / 2))`,
   }),
   written({
     id: "in-sigma",
@@ -140,11 +106,252 @@ export const questions = [
     check: "sum((k / 10) ** 2 / 10 for k in range(1, 11))",
   }),
   written({
-    id: "in-write-sums",
+    id: "in-error",
+    concept: "calc.integral",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 90,
+    slot: "in-sums",
+    prompt:
+      "The left sum for $\\int_0^1 x \\, dx$ with $n$ rectangles is $\\frac{n - 1}{2n}$. What is the smallest $n$ that makes it differ from the integral by less than $0.001$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 501 },
+    explanation:
+      "The integral is 1/2, the area of a triangle, and 1/2 − (n − 1)/(2n) = 1/(2n). That is less than 0.001 once 2n > 1000, so n = 501; at 500 it is exactly 0.001. The error shrinks only in proportion to 1/n.",
+    hints: ["What is the integral itself?", "Simplify the difference between the two."],
+    check: `next(n for n in range(1, 10000) if ${F}(1, 2) - ${F}(n - 1, 2 * n) < ${F}(1, 1000))`,
+  }),
+  written({
+    id: "in-right-minus-left",
     concept: "calc.integral",
     mode: "reasoning",
     difficulty: 0.5,
+    seconds: 90,
     slot: "in-sums",
+    prompt:
+      "$f$ is increasing on $[0, 2]$, with $f(0) = 1$ and $f(2) = 9$. With 8 strips of equal width, how much larger is the right Riemann sum than the left one?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 2 },
+    explanation:
+      "The two sums share every height except the first and the last: the right sum has f(2) where the left has f(0). So the difference is (9 − 1) × 0.25 = 2, whatever f does in between, and the integral lies between the two sums.",
+    hints: ["Write both sums out: which heights do they share?", "Each strip is 0.25 wide."],
+    check: "(lambda f, h: sum(f((k + 1) * h) * h for k in range(8)) - sum(f(k * h) * h for k in range(8)))(lambda x: 2 * x * x + 1, 0.25)",
+  }),
+
+  // Rules for integrals.
+  written({
+    id: "in-linearity",
+    concept: "calc.integral-properties",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 45,
+    slot: "in-rules",
+    prompt: "$\\int_0^1 f(x) \\, dx = 3$ and $\\int_0^1 g(x) \\, dx = -2$. What is $\\int_0^1 (2f(x) - 5g(x)) \\, dx$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 16 },
+    wrong: ["-4", "4", "1"],
+    explanation:
+      "Integrals split over sums and let constants out: 2 × 3 − 5 × (−2) = 6 + 10 = 16. Mind the two minus signs.",
+    hints: ["The integral of a sum is the sum of the integrals.", "Constants come outside."],
+    check: "2 * 3 - 5 * (-2)",
+  }),
+  written({
+    id: "in-additivity",
+    concept: "calc.integral-properties",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 45,
+    slot: "in-rules",
+    prompt: "$\\int_0^5 f(x) \\, dx = 7$ and $\\int_0^2 f(x) \\, dx = 3$. What is $\\int_2^5 f(x) \\, dx$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 4 },
+    wrong: ["10", "-4", "3"],
+    explanation: "The area from 0 to 5 is the area from 0 to 2 and then from 2 to 5, so the second part is 7 − 3 = 4.",
+    hints: ["Split [0, 5] at 2.", "The two parts add up to the whole."],
+    check: "7 - 3",
+  }),
+  written({
+    id: "in-bounds",
+    concept: "calc.integral-properties",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "in-rules",
+    prompt:
+      "On $[1, 3]$, $2 \\le f(x) \\le 5$ for every $x$. What is the largest value $\\int_1^3 f(x) \\, dx$ could have?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 10 },
+    wrong: ["5", "15", "6"],
+    explanation:
+      "The region lies under the line y = 5 across an interval 2 wide, so its area is at most 5 × 2 = 10, reached when f is 5 everywhere. In the same way it is at least 2 × 2 = 4.",
+    hints: ["How wide is the interval?", "What if f were as large as it may be everywhere?"],
+    check: "5 * (3 - 1)",
+  }),
+  written({
+    id: "ip-odd",
+    concept: "calc.integral-properties",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 35,
+    slot: "in-rules",
+    prompt: "What is $\\int_{-3}^{3} (x^5 - 2x^3 + x) \\, dx$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 0 },
+    wrong: ["18", "-18", "6"],
+    explanation:
+      "Every term is an odd power, so f(−x) = −f(x): the area below the axis on one side matches the area above it on the other, and the integral is 0.",
+    hints: ["Compare f(−x) with f(x).", "What does that say about the areas on either side of 0?"],
+    check: simpson("lambda x: x ** 5 - 2 * x ** 3 + x", "-3", "3", 600),
+  }),
+  written({
+    id: "ip-average",
+    concept: "calc.integral-properties",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 35,
+    slot: "in-rules",
+    prompt: "$\\int_1^5 f(x) \\, dx = 12$. What is the average value of $f$ on $[1, 5]$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 3 },
+    wrong: ["12", "2.4", "4"],
+    explanation: "The average is the integral divided by the length of the interval, 5 − 1 = 4: 12/4 = 3.",
+    hints: ["The average is the height of a rectangle with the same area.", "Divide by the width of the interval."],
+    check: `${simpson("lambda x: 12 / 4", "1", "5")} / (5 - 1)`,
+  }),
+  written({
+    id: "ip-mean-value",
+    concept: "calc.integral-properties",
+    mode: "reasoning",
+    difficulty: 0,
+    seconds: 60,
+    slot: "in-rules",
+    prompt:
+      "$f$ is continuous on $[0, 4]$ and $\\int_0^4 f(x) \\, dx = 10$. The mean value theorem for integrals says $f(c)$ equals what number, for some $c$ in $[0, 4]$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 2.5 },
+    explanation:
+      "f takes its average value somewhere: f(c) = (1/4) × 10 = 2.5. The rectangle 4 wide and 2.5 tall has the same area as the region.",
+    hints: ["The theorem is about the average value.", "Divide the integral by the width."],
+    check: "10 / (4 - 0)",
+  }),
+  written({
+    id: "ip-exp-bound",
+    concept: "calc.integral-properties",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 75,
+    slot: "in-rules",
+    prompt:
+      "$\\int_0^1 e^{x^2} \\, dx$ has no formula in familiar functions. What upper bound for it does the greatest value of $e^{x^2}$ on $[0, 1]$ give?",
+    question: { kind: "expression" },
+    key: { kind: "expression", expected: "e" },
+    explanation:
+      "e^(x²) is increasing on [0, 1], so its greatest value there is e¹ = e, at x = 1, and the integral is at most e × (1 − 0) = e. Its least value, 1, gives the lower bound 1; the integral is about 1.4627.",
+    hints: ["Where on [0, 1] is e^(x²) largest?", "Multiply the greatest value by the length of the interval."],
+    check: `max(${MATH}.exp((k / 1000) ** 2) for k in range(0, 1001)) * (1 - 0)`,
+  }),
+  written({
+    id: "ip-absolute",
+    concept: "calc.integral-properties",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 75,
+    slot: "in-rules",
+    prompt: "What is $\\int_{-1}^{3} |x| \\, dx$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 5 },
+    explanation:
+      "Split at 0, where the corner is: from −1 to 0 the region is a triangle of area 1/2, and from 0 to 3 one of area 9/2. Joining the intervals, the integral is 1/2 + 9/2 = 5.",
+    hints: ["Split the interval where |x| changes its formula.", "Each piece is a triangle."],
+    check: simpson("lambda x: abs(x)", "-1", "3", 8),
+  }),
+
+  // Working integrals out numerically.
+  written({
+    id: "in-midpoint",
+    concept: "calc.numerical-integration",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 75,
+    slot: "ni-rules",
+    prompt: "What is the midpoint sum for $\\int_0^2 x^3 \\, dx$ with 2 rectangles of equal width?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 3.5 },
+    explanation:
+      "The rectangles are 1 wide, with middles at 0.5 and 1.5, where x³ is 0.125 and 3.375. Their areas add to 3.5, already close to the integral, which is 4.",
+    hints: ["Where are the middles of [0, 1] and [1, 2]?", "Each rectangle's area is its width times its height."],
+    check: "(0.5 ** 3 + 1.5 ** 3) * 1",
+  }),
+  written({
+    id: "ni-trapezium",
+    concept: "calc.numerical-integration",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 50,
+    slot: "ni-rules",
+    prompt: "What does the trapezium rule with 2 strips give for $\\int_0^2 x^2 \\, dx$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 3 },
+    wrong: ["5", "2.5", "4"],
+    explanation:
+      "With h = 1 and values 0, 1 and 4, T = 1 × (0/2 + 1 + 4/2) = 3. The integral is 8/3: the parabola is convex, so the chords lie above it and T is too large.",
+    hints: ["Halve the end values and add the inner ones.", "Multiply by the width of a strip."],
+    check: "(lambda f, h: h * (f(0) / 2 + f(1) + f(2) / 2))(lambda x: x * x, 1)",
+  }),
+  written({
+    id: "ni-simpson",
+    concept: "calc.numerical-integration",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 50,
+    slot: "ni-rules",
+    prompt: "What does Simpson's rule with 2 strips give for $\\int_0^2 x^3 \\, dx$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 4 },
+    wrong: ["5", "3", "4.5"],
+    explanation:
+      "With h = 1 and values 0, 1 and 8, S = (1/3)(0 + 4 × 1 + 8) = 4, which is exactly the integral: Simpson's rule is exact for cubics.",
+    hints: ["The weights are 1, 4, 1, times h/3.", "Put in the values at 0, 1 and 2."],
+    check: "(lambda f, h: h / 3 * (f(0) + 4 * f(1) + f(2)))(lambda x: x ** 3, 1)",
+  }),
+  written({
+    id: "ni-halve",
+    concept: "calc.numerical-integration",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 35,
+    slot: "ni-rules",
+    prompt:
+      "The midpoint rule's error on a smooth function is about a constant times $h^2$. If the number of strips is doubled, the error is divided by about what?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 4 },
+    wrong: ["2", "8", "16"],
+    explanation: "Doubling the strips halves h, and (h/2)² = h²/4: the error falls to about a quarter.",
+    hints: ["What happens to h when the strips double?", "Square the factor."],
+    check: `round((lambda e: e(10) / e(20))(lambda n: abs(sum(((k + 0.5) / n) ** 2 / n for k in range(n)) - 1 / 3)), 9)`,
+  }),
+  written({
+    id: "ni-simpson-halve",
+    concept: "calc.numerical-integration",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 35,
+    slot: "ni-rules",
+    prompt:
+      "Simpson's rule's error on a smooth function is about a constant times $h^4$. If $h$ is halved, the error is divided by about what?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 16 },
+    wrong: ["4", "8", "2"],
+    explanation: "(h/2)⁴ = h⁴/16: the error falls to about a sixteenth, two more correct bits with each halving than the trapezium rule gains.",
+    hints: ["Put h/2 in place of h in h⁴.", "2⁴ = ?"],
+    check: `round(float((lambda e: e(10) / e(20))(lambda n: abs((lambda f, h: h / 3 * (f(0) + f(1) + sum((4 if k % 2 else 2) * f(k * h) for k in range(1, n))))(lambda x: x ** 4, ${F}(1, n)) - ${F}(1, 5)))), 9)`,
+  }),
+  written({
+    id: "in-write-sums",
+    concept: "calc.numerical-integration",
+    mode: "reasoning",
+    difficulty: 0.5,
+    slot: "ni-rules",
     prompt:
       'Define `riemann(f, a, b, n, rule)` that returns the sum of `n` rectangles of equal width for $\\int_a^b f(x) \\, dx$, each as tall as `f` at its left edge, its right edge or its middle, as `rule` is `"left"`, `"right"` or `"midpoint"`, and raises `ValueError` for any other rule. Then print `round(riemann(lambda x: x ** 3, 0, 2, 4, "midpoint"), 6)`.',
     question: {
@@ -195,6 +402,55 @@ print(round(riemann(lambda x: x ** 3, 0, 2, 4, "midpoint"), 6))
       "The three rules differ only in how far along each rectangle the height is taken.",
     ],
   }),
+  written({
+    id: "ni-trapezium-exact",
+    concept: "calc.numerical-integration",
+    mode: "reasoning",
+    difficulty: 0,
+    seconds: 60,
+    slot: "ni-rules",
+    prompt: "The trapezium rule gives the exact integral of every polynomial up to which degree, whatever the number of strips?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 1 },
+    explanation:
+      "It replaces the curve by straight chords, so it is exact for straight lines, degree 1. For x² it is already out, by h²(b − a)/6, as the chords lie above the parabola.",
+    hints: ["What shape does the rule draw between neighbouring points?", "Try x² on [0, 2] with 2 strips."],
+    check: "max(d for d in range(0, 6) if all(abs((lambda f, h: h * (f(0) / 2 + f(1) + f(2) / 2))(lambda x: x ** e, 1) - 2 ** (e + 1) / (e + 1)) < 1e-12 for e in range(0, d + 1)))",
+  }),
+  written({
+    id: "ni-strips",
+    concept: "calc.numerical-integration",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 100,
+    slot: "ni-rules",
+    prompt:
+      "The trapezium rule on $[0, 1]$ with $n$ strips is out by at most $\\frac{M h^2}{12}$, where $h = \\frac{1}{n}$ and $|f''| \\le M$. For a function with $M = 2$, what is the smallest $n$ that makes that bound less than $10^{-6}$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 409 },
+    explanation:
+      "2/(12n²) < 10⁻⁶ needs n² > 1 000 000/6 = 166 666.7, so n > 408.2 and n = 409.",
+    hints: ["Write the bound as 1/(6n²).", "Solve for n², then take the square root and round up."],
+    check: `next(n for n in range(1, 10000) if ${F}(2, 12 * n * n) < ${F}(1, 10 ** 6))`,
+  }),
+  written({
+    id: "ni-combine",
+    concept: "calc.numerical-integration",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 90,
+    slot: "ni-rules",
+    prompt:
+      "With the same strips, the trapezium rule gives an integral as 1.02 and the midpoint rule as 0.99. The trapezium error is about $-2$ times the midpoint error. What is the better estimate $\\frac{2M + T}{3}$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 1 },
+    explanation:
+      "(2 × 0.99 + 1.02)/3 = 3.00/3 = 1.00. The midpoint rule is short by about e and the trapezium rule over by about 2e, so 3e = 0.03 and the integral is about 0.99 + 0.01 = 1.00: Simpson's rule.",
+    hints: ["Put M = 0.99 and T = 1.02 into the formula.", "Check it: the gap 0.03 splits one part to two."],
+    check: "(2 * 0.99 + 1.02) / 3",
+  }),
+
+  // Proofs.
   written({
     id: "in-prove",
     concept: "calc.integral",
@@ -274,221 +530,85 @@ print(round(riemann(lambda x: x ** 3, 0, 2, 4, "midpoint"), 6))
       },
     ),
   }),
-
-  // The fundamental theorem.
   written({
-    id: "ftc-power",
-    concept: "calc.ftc",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 50,
-    slot: "ftc-theorem",
-    prompt: "What is $\\int_1^3 x^2 \\, dx$?",
-    question: { kind: "expression" },
-    key: { kind: "expression", expected: "\\frac{26}{3}" },
-    wrong: ["26", "9", "\\frac{28}{3}"],
-    explanation:
-      "x³/3 has derivative x², so the integral is 3³/3 − 1³/3 = 27/3 − 1/3 = 26/3, about 8.67. Leaving out the division by 3 gives 26.",
-    hints: ["Find a function whose derivative is x².", "Take its value at 3 minus its value at 1."],
-    check: `${F}(26, 3)`,
-  }),
-  written({
-    id: "ftc-antiderivative",
-    concept: "calc.ftc",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 55,
-    slot: "ftc-table",
-    prompt: "Find the function $F$ with $F'(x) = 6x^2 + 4x$ and $F(0) = 0$.",
-    question: { kind: "expression" },
-    key: { kind: "expression", expected: "2x^3+2x^2" },
-    wrong: ["12x+4", "6x^3+4x^2", "3x^3+2x^2"],
-    explanation:
-      "Raise each power by one and divide by the new power: 6x² comes from 2x³, and 4x from 2x². Any constant could be added, but F(0) = 0 makes it 0.",
-    hints: ["Which function has derivative x²? And x?", "Check by differentiating your answer."],
-    check: "2 * x ** 3 + 2 * x ** 2",
-  }),
-  written({
-    id: "ftc-ln",
-    concept: "calc.ftc",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 50,
-    slot: "ftc-table",
-    prompt: "What is $\\int_1^{e^2} \\frac{1}{x} \\, dx$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 2 },
-    wrong: ["1", "6.389", "0.5"],
-    explanation: "ln x has derivative 1/x, so the integral is ln(e²) − ln 1 = 2 − 0 = 2.",
-    hints: ["Which function has derivative 1/x?", "What is ln of e²?"],
-    check: `${M}.log(${M}.e ** 2) - ${M}.log(1)`,
-  }),
-  written({
-    id: "ftc-cos",
-    concept: "calc.ftc",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 50,
-    slot: "ftc-table",
-    prompt: "What is $\\int_0^{\\pi/2} \\cos x \\, dx$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 1 },
-    wrong: ["0", "-1", "2"],
-    explanation: "sin x has derivative cos x, so the integral is sin(π/2) − sin 0 = 1 − 0 = 1.",
-    hints: ["Which function has derivative cos x?", "Is it sin x or −sin x?"],
-    check: `${M}.sin(${M}.pi / 2) - ${M}.sin(0)`,
-  }),
-  written({
-    id: "ftc-accumulate",
-    concept: "calc.ftc",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 50,
-    slot: "ftc-theorem",
-    prompt: "$F(x) = \\int_0^x (t^3 + 1) \\, dt$. What is $F'(2)$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 9 },
-    wrong: ["6", "12", "8"],
-    explanation:
-      "By the fundamental theorem, the area so far grows at the rate of the curve's height: F′(x) = x³ + 1, so F′(2) = 9. No integral needs working out; F(2) itself is 6.",
-    hints: ["What is the derivative of the area so far?", "Put 2 into the function inside the integral."],
-    check: "2 ** 3 + 1",
-  }),
-  written({
-    id: "ftc-rate",
-    concept: "calc.ftc",
-    mode: "reasoning",
-    difficulty: 0.5,
-    seconds: 75,
-    slot: "ftc-change",
-    prompt:
-      "Water flows into a tank at $3t^2$ litres a minute, $t$ minutes after a tap is opened. How many litres flow in between $t = 1$ and $t = 4$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 63 },
-    explanation:
-      "The total is the integral of the rate, and t³ has derivative 3t², so it is 4³ − 1³ = 64 − 1 = 63 litres.",
-    hints: ["The total change is the integral of the rate.", "Which function has derivative 3t²?"],
-    check: "4 ** 3 - 1 ** 3",
-  }),
-  written({
-    id: "ftc-chain",
-    concept: "calc.ftc",
+    id: "ip-prove",
+    concept: "calc.integral-properties",
     mode: "reasoning",
     difficulty: 1,
-    seconds: 90,
-    slot: "ftc-theorem",
-    prompt: "$G(x) = \\int_0^{x^2} \\sin t \\, dt$. What is $G'(x)$?",
-    question: { kind: "expression" },
-    key: { kind: "expression", expected: "2x\\sin(x^2)" },
-    explanation:
-      "G is A(x²), where A(u), the integral from 0 to u, has A′(u) = sin u. By the chain rule G′(x) = A′(x²) × 2x = 2x sin(x²).",
-    hints: ["Write G as the area function taken at x².", "Use the chain rule."],
-    check: `2 * x * ${M}.sin(x ** 2)`,
-  }),
-  written({
-    id: "ftc-distance",
-    concept: "calc.ftc",
-    mode: "reasoning",
-    difficulty: 1,
-    seconds: 90,
-    slot: "ftc-change",
-    prompt:
-      "A trolley's velocity is $v(t) = t - 2$ metres a second for $0 \\le t \\le 4$. How many metres does it travel in all, counting both directions?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 4 },
-    explanation:
-      "It moves backwards until t = 2, covering the area of a triangle 2 by 2, that is 2 metres, and then forwards 2 metres. Its displacement, the integral of v, is 0, but the distance is the integral of |v|: 4.",
-    hints: ["When is the velocity negative?", "Distance adds up |v|, not v."],
-    check: "2 + 2",
-  }),
-  written({
-    id: "ftc-loss",
-    concept: "calc.ftc",
-    mode: "reasoning",
-    difficulty: 1,
-    seconds: 90,
-    slot: "ftc-change",
-    prompt:
-      "During training, a model's loss falls at the rate of $4e^{-2t}$ per hour, $t$ hours in. By how much does the loss fall in the first hour, to 3 decimal places?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 1.729, tolerance: 0.0005 },
-    explanation:
-      "The fall is the integral of the rate from 0 to 1. −2e^(−2t) has derivative 4e^(−2t), so it is −2e^(−2) − (−2) = 2(1 − e^(−2)) ≈ 1.729.",
-    hints: ["The total fall is the integral of the rate.", "Differentiate e^(−2t) to guess its antiderivative."],
-    check: `round(2 * (1 - ${M}.exp(-2)), 3)`,
-  }),
-  written({
-    id: "ftc-write-poly",
-    concept: "calc.ftc",
-    mode: "reasoning",
-    difficulty: 1,
-    slot: "ftc-table",
-    prompt:
-      "A polynomial is a list of its coefficients, from the highest power down, so `[3, 0, 1]` is $3x^2 + 1$. Define `antiderivative(coeffs)` that returns the coefficients of its antiderivative with constant term 0, as `Fraction`s, and `definite(coeffs, a, b)` that returns $\\int_a^b$ of the polynomial exactly, as a `Fraction`, by the fundamental theorem. Then print `definite([1, 0, 0, 1], 0, 1)`.",
-    question: {
-      kind: "code",
-      fileName: "antiderivative.py",
-      starterCode: `from fractions import Fraction
-
-
-def antiderivative(coeffs):
-    return [Fraction(0)]
-
-
-def definite(coeffs, a, b):
-    return Fraction(0)
-`,
-      tests: `from fractions import Fraction
-
-
-def test_antiderivative():
-    expect_equal(antiderivative([3, 0, 1]), [1, 0, 1, 0])
-    expect_equal(antiderivative([1, 1]), [Fraction(1, 2), 1, 0])
-    expect_equal(antiderivative([5]), [5, 0])
-
-
-def test_definite():
-    expect_equal(definite([1, 0, 0], 1, 3), Fraction(26, 3))
-    expect_equal(definite([3, -2, 1], -1, 2), 9)
-    expect_equal(definite([1, 0], 2, 2), 0)
-    expect_equal(definite([1, 0], 3, 1), -4)
-
-
-def test_exact():
-    third = definite([1, 0, 0], 0, 1)
-    expect_equal(isinstance(third, Fraction), True, f"{third!r} is not a Fraction")
-    expect_equal(third, Fraction(1, 3))
-
-
-def test_program():
-    expect_equal(output(), "5/4\\n")
-`,
-    },
-    solution: `from fractions import Fraction
-
-
-def antiderivative(coeffs):
-    top = len(coeffs) - 1
-    return [Fraction(c, top - i + 1) for i, c in enumerate(coeffs)] + [Fraction(0)]
-
-
-def definite(coeffs, a, b):
-    big = antiderivative(coeffs)
-
-    def at(x):
-        total = Fraction(0)
-        for c in big:
-            total = total * x + c
-        return total
-
-    return at(b) - at(a)
-
-
-print(definite([1, 0, 0, 1], 0, 1))
-`,
-    hints: [
-      "The term c·xᵏ has antiderivative c·xᵏ⁺¹ / (k + 1).",
-      "Evaluate the antiderivative at b and at a, and subtract.",
-    ],
+    slot: "in-prove",
+    ...proof(
+      "Let $f$ be continuous on $[a, b]$, with $a < b$. Prove that $f(c) = \\frac{1}{b - a} \\int_a^b f(x) \\, dx$ for some $c$ in $[a, b]$.",
+      {
+        rubric: [
+          {
+            criterion: "strategy",
+            guide:
+              "Takes the least and greatest values m and M of f on [a, b], bounds the average between them, and finds c by the intermediate value theorem.",
+            concepts: ["calc.integral-properties", "calc.ivt"],
+          },
+          {
+            criterion: "justified",
+            guide:
+              "Says why m and M exist and are taken, by the extreme value theorem for a continuous f on a closed interval; why m(b − a) ≤ ∫ ≤ M(b − a), by the bounds from the extremes; and why every value between m and M is taken, by the intermediate value theorem on the interval between the points where they are.",
+            concepts: ["calc.evt", "calc.ivt", "calc.integral-properties"],
+          },
+          {
+            criterion: "conclusion",
+            guide: "Concludes that the average, which lies between m and M, is f(c) for some c in [a, b].",
+          },
+        ],
+        solution: [
+          "As $f$ is continuous on $[a, b]$, it takes a least value $m = f(p)$ and a greatest value $M = f(q)$ there, by the extreme value theorem.",
+          "Since $m \\le f(x) \\le M$ on $[a, b]$, $m(b - a) \\le \\int_a^b f(x) \\, dx \\le M(b - a)$, so the average $A = \\frac{1}{b - a} \\int_a^b f(x) \\, dx$ has $m \\le A \\le M$.",
+          "$f$ is continuous on the closed interval between $p$ and $q$, and takes the values $m$ and $M$ at its ends, so by the intermediate value theorem $f(c) = A$ for some $c$ between $p$ and $q$.",
+          "That $c$ lies in $[a, b]$, so $f(c) = \\frac{1}{b - a} \\int_a^b f(x) \\, dx$.",
+        ].join("\n"),
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "f is continuous on [a, b], so it has a least value m = f(p) and a greatest M = f(q) there.",
+              "Then m(b − a) ≤ ∫ f ≤ M(b − a), so the average A lies between m and M.",
+              "By the intermediate value theorem between p and q, f takes the value A at some c, which is in [a, b].",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "the bounds unexplained",
+            answer: [
+              "The average A lies between the least value m and the greatest value M of f.",
+              "By the intermediate value theorem, f takes every value between m and M, so f(c) = A for some c.",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 1, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "by the mean value theorem for derivatives",
+            answer: [
+              "Let F be the area from a to x. By the mean value theorem, F(b) − F(a) = F′(c)(b − a).",
+              "F′(c) = f(c), so f(c) is the average.",
+            ].join("\n"),
+            scores: { strategy: 1, justified: 0, conclusion: 1 },
+            failsAt: 2,
+            failure: "unjustified-step",
+          },
+          {
+            label: "a picture",
+            answer: [
+              "The region under f has the same area as a rectangle on [a, b] of some height.",
+              "The curve must cross the top of that rectangle somewhere, so f(c) is the average there.",
+            ].join("\n"),
+            scores: { strategy: 1, justified: 0, conclusion: 1 },
+            failsAt: 2,
+            failure: "unjustified-step",
+          },
+        ],
+        hints: [
+          "Start from the least and greatest values of f on [a, b]: why do they exist?",
+          "Bound the average between them, then use the intermediate value theorem.",
+        ],
+      },
+    ),
   }),
 ];

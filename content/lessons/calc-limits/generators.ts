@@ -1,57 +1,16 @@
 import "server-only";
 import { mistakes } from "@/content/algebra";
-import { polyPython, polyTex, polyText, polyTimes, signed } from "@/content/calculus";
-import { number, program, quick, short, slow } from "@/content/make";
+import { cancelling, MATH, other, polyPython, polyTex, polyText, rounded, signed } from "@/content/calculus";
+import { number, quick, short } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
-import type { Rng } from "@/engine/review/random";
-
-const MATH = "__import__('math')";
-const REDUCE = "__import__('functools').reduce";
-
-/** A whole number from lo to hi other than those listed. */
-function other(rng: Rng, lo: number, hi: number, not: number[]): number {
-  for (;;) {
-    const n = rng.int(lo, hi);
-    if (!not.includes(n)) return n;
-  }
-}
-
-/** A fraction that cancels at x = r: its top, its bottom, the factor left after cancelling, and its limit. */
-function cancelling(rng: Rng): {
-  top: number[];
-  r: number;
-  left: string;
-  leftPython: string;
-  limit: number;
-  slip: number;
-} {
-  const r = other(rng, -6, 6, [0]);
-  if (rng.int(0, 2) === 0) {
-    // (x³ − r³) / (x − r) = x² + rx + r².
-    return {
-      top: [1, 0, 0, -(r ** 3)],
-      r,
-      left: polyText([1, r, r * r]),
-      leftPython: polyPython([1, r, r * r]),
-      limit: 3 * r * r,
-      slip: r * r,
-    };
-  }
-  const s = other(rng, -7, 7, [r]);
-  return {
-    top: polyTimes([1, -r], [1, -s]),
-    r,
-    left: polyText([1, -s]),
-    leftPython: polyPython([1, -s]),
-    limit: r - s,
-    slip: r + s,
-  };
-}
 
 const bottomTex = (r: number) => polyTex([1, -r]);
 
+/** A linear piece px + q as TeX, with q left out when it is 0. */
+const lineTex = (p: number, q: number) => polyTex([p, q]);
+
 const templates: Generator[] = [
-  // Limits.
+  // Limits of functions.
   quick({
     id: "calc.limits.cancel",
     concept: "calc.limits",
@@ -71,9 +30,117 @@ const templates: Generator[] = [
     },
   }),
   quick({
-    id: "calc.limits.infinity",
+    id: "calc.limits.laws",
     concept: "calc.limits",
-    slot: "lm-laws",
+    slot: "lm-limits",
+    seconds: 50,
+    make(rng) {
+      const L = other(rng, -6, 6, [0]);
+      const M = other(rng, -6, 6, [0, L, -L]);
+      const k = other(rng, 2, 5, []);
+      const shapes = [
+        {
+          tex: `${k}f(x) - g(x)^2`,
+          value: k * L - M * M,
+          python: `${k} * (${L}) - (${M}) ** 2`,
+          words: `${k} × ${signed(L)} − (${signed(M)})² = ${signed(k * L - M * M)}`,
+          slips: [k * L + M * M, k * L - M, L - M * M],
+        },
+        {
+          tex: `f(x)\\,g(x) + ${k}`,
+          value: L * M + k,
+          python: `(${L}) * (${M}) + ${k}`,
+          words: `${signed(L)} × ${signed(M)} + ${k} = ${signed(L * M + k)}`,
+          slips: [L + M + k, L * M, L * M - k],
+        },
+        {
+          tex: `\\left(f(x) + g(x)\\right)^2`,
+          value: (L + M) ** 2,
+          python: `((${L}) + (${M})) ** 2`,
+          words: `(${signed(L)} + ${signed(M)})² = ${(L + M) ** 2}`,
+          slips: [L * L + M * M, L + M, (L - M) ** 2],
+        },
+      ];
+      const s = rng.pick(shapes);
+      const a = rng.int(-5, 5);
+      const item = number(
+        `As $x \\to ${a}$, $f(x) \\to ${L}$ and $g(x) \\to ${M}$. What is $\\lim_{x \\to ${a}} \\left(${s.tex}\\right)$?`,
+        s.value,
+        {
+          check: s.python,
+          explanation: `By the limit laws, a limit of sums, multiples, products and powers is the same combination of the limits: ${s.words}.`,
+          hints: ["Put each function's limit in its place.", "Mind the signs of negative limits."],
+        },
+      );
+      return { ...item, wrong: mistakes(String(s.value), s.slips.map(String)) };
+    },
+  }),
+  quick({
+    id: "calc.limits.one-sided",
+    concept: "calc.limits",
+    slot: "lm-sides",
+    seconds: 50,
+    make(rng) {
+      const c = other(rng, -3, 4, [0]);
+      const p = other(rng, -4, 4, [0]);
+      const q = rng.int(-6, 6);
+      const r = other(rng, -3, 3, [0]);
+      const s = rng.int(-6, 6);
+      const leftValue = p * c + q;
+      const rightValue = r * c * c + s;
+      const fromLeft = rng.int(0, 1) === 0;
+      const value = fromLeft ? leftValue : rightValue;
+      const side = fromLeft ? `${c}^-` : `${c}^+`;
+      const item = number(
+        `$f(x) = ${lineTex(p, q)}$ for $x < ${c}$, and $f(x) = ${polyTex([r, 0, s])}$ for $x \\ge ${c}$. What is $\\lim_{x \\to ${side}} f(x)$?`,
+        value,
+        {
+          check: fromLeft ? `(${p}) * (${c}) + (${q})` : `(${r}) * (${c}) ** 2 + (${s})`,
+          explanation: fromLeft
+            ? `From below, x < ${signed(c)}, so f follows the first piece, ${polyText([p, q])}, which tends to ${signed(leftValue)} as x → ${signed(c)}. The second piece plays no part from this side.`
+            : `From above, x > ${signed(c)}, so f follows the second piece, ${polyText([r, 0, s])}, which tends to ${signed(rightValue)} as x → ${signed(c)}.`,
+          hints: [
+            fromLeft ? `Which piece is f for x just below ${c}?` : `Which piece is f for x just above ${c}?`,
+            "Put x = c into that piece alone.",
+          ],
+        },
+      );
+      return { ...item, wrong: mistakes(String(value), [fromLeft ? rightValue : leftValue, -value, value + 1].map(String)) };
+    },
+  }),
+  short({
+    id: "calc.limits.conjugate",
+    concept: "calc.limits",
+    slot: "lm-limits",
+    seconds: 90,
+    make(rng) {
+      const root = rng.pick([2, 4, 5, 10, 20]);
+      const a = root * root;
+      if (rng.int(0, 3) === 0) {
+        // (√x − r) / (x − r²) = 1 / (√x + r).
+        const value = rounded(1 / (2 * root), 6);
+        return number(`What is $\\lim_{x \\to ${a}} \\dfrac{\\sqrt{x} - ${root}}{x - ${a}}$?`, value, {
+          check: `1 / (${MATH}.sqrt(${a}) + ${root})`,
+          explanation: `x − ${a} = (√x − ${root})(√x + ${root}), so for x ≠ ${a} the fraction is 1 ÷ (√x + ${root}), which tends to 1 ÷ ${2 * root} = ${value}.`,
+          hints: [`Write x − ${a} as a difference of two squares.`, "Cancel the factor the top and the bottom share."],
+        });
+      }
+      const k = rng.pick([1, 2, 3, 4, 5, 6, 8]);
+      const value = rounded(k / (2 * root), 6);
+      const top = k === 1 ? "x" : `${k}x`;
+      return number(`What is $\\lim_{x \\to 0} \\dfrac{\\sqrt{${a} + ${top}} - ${root}}{x}$?`, value, {
+        check: `(lambda x: ${k} / (${MATH}.sqrt(${a} + ${k} * x) + ${root}))(0)`,
+        explanation: `Multiply top and bottom by √(${a} + ${top}) + ${root}. The top becomes (${a} + ${top}) − ${a} = ${top}, and the x cancels, leaving ${k} ÷ (√(${a} + ${top}) + ${root}), which tends to ${k} ÷ ${2 * root} = ${value}.`,
+        hints: ["Multiply top and bottom by the conjugate, with a plus sign.", "Then cancel x and put x = 0 in."],
+      });
+    },
+  }),
+
+  // Limits at infinity.
+  quick({
+    id: "calc.limits.infinity",
+    concept: "calc.limits-at-infinity",
+    slot: "li-infinity",
     seconds: 45,
     make(rng) {
       const d = rng.int(1, 3);
@@ -100,35 +167,86 @@ const templates: Generator[] = [
       };
     },
   }),
-  short({
-    id: "calc.limits.delta",
-    concept: "calc.limits",
-    slot: "lm-limits",
-    seconds: 75,
+  quick({
+    id: "calc.limits-at-infinity.asymptote",
+    concept: "calc.limits-at-infinity",
+    slot: "li-infinity",
+    seconds: 45,
     make(rng) {
-      const m = rng.pick([2, 4, 5, 8, 10, 20, 25]) * (rng.int(0, 2) === 0 ? -1 : 1);
-      const b = rng.int(-9, 9);
-      const a = rng.int(-4, 6);
-      const eps = rng.pick([0.1, 0.2, 0.5, 0.01, 0.05]);
-      const limit = m * a + b;
-      const value = Number((eps / Math.abs(m)).toFixed(6));
-      const near = polyTex([1, -a]);
-      const gap = limit === 0 ? polyTex([m, b]) : `(${polyTex([m, b])}) ${limit < 0 ? `+ ${-limit}` : `- ${limit}`}`;
-      return number(
-        `$\\lim_{x \\to ${a}} (${polyTex([m, b])}) = ${limit}$. What is the largest $\\delta$ for which $0 < |${near}| < \\delta$ guarantees $|${gap}| < ${eps}$?`,
+      const p = other(rng, -6, 6, [0]);
+      const r = other(rng, -6, 6, [0]);
+      const q = other(rng, -9, 9, [0, -p * r]);
+      const vertical = rng.int(0, 1) === 0;
+      const f = `\\dfrac{${lineTex(p, q)}}{${bottomTex(r)}}`;
+      const value = vertical ? r : p;
+      const item = number(
+        vertical
+          ? `The graph of $y = ${f}$ has one vertical asymptote, the line $x = c$. What is $c$?`
+          : `The graph of $y = ${f}$ has one horizontal asymptote, the line $y = L$. What is $L$?`,
         value,
         {
-          check: `${eps} / abs(${m})`,
-          explanation: `The gap between ${polyText([m, b])} and ${signed(limit)} is ${Math.abs(m)}|${polyText([1, -a])}|, which is below ${eps} exactly when |${polyText([1, -a])}| < ${eps} ÷ ${Math.abs(m)} = ${value}.`,
-          hints: ["Write the gap in terms of x − a.", "Divide the tolerance by the size of the slope."],
+          check: vertical ? `${r}` : `round((lambda x: (${p} * x + (${q})) / (x - (${r})))(1e12), 6)`,
+          explanation: vertical
+            ? `The bottom is 0 at x = ${signed(r)}, where the top is ${signed(p * r + q)}, not 0, so the fraction blows up there: the asymptote is x = ${signed(r)}.`
+            : `Dividing top and bottom by x leaves ${signed(p)} on top and 1 below once the terms with 1/x have tended to 0, as x grows either way: the asymptote is y = ${signed(p)}.`,
+          hints: vertical
+            ? ["Where is the bottom 0?", "Check the top is not 0 there too."]
+            : ["Divide top and bottom by x.", "What do the terms with 1/x tend to?"],
         },
       );
+      return { ...item, wrong: mistakes(String(value), [vertical ? -r : -p, vertical ? p : r, q].map(String)) };
+    },
+  }),
+  quick({
+    id: "calc.limits-at-infinity.dominant",
+    concept: "calc.limits-at-infinity",
+    slot: "li-growth",
+    seconds: 50,
+    make(rng) {
+      const b = rng.pick([2, 3]);
+      const c = rng.pick([2, 4, 5]);
+      const a = other(rng, 1, 9, [c, 2 * c]);
+      const k = rng.int(3, 12);
+      const j = rng.int(2, 9);
+      const m = rng.int(2, 9);
+      const value = rounded(a / c, 6);
+      const item = number(
+        `What is $\\lim_{x \\to \\infty} \\dfrac{${a === 1 ? "" : a} \\cdot ${b}^x + x^{${k}}}{${c} \\cdot ${b}^x + ${m}x^{${j}}}$?`.replace(
+          "{ \\cdot",
+          "{",
+        ),
+        value,
+        {
+          check: `(lambda x: (${a} * ${b} ** x + x ** ${k}) / (${c} * ${b} ** x + ${m} * x ** ${j}))(2000)`,
+          explanation: `${b}ˣ outgrows every power of x, so divide top and bottom by ${b}ˣ: the powers over ${b}ˣ tend to 0, leaving ${a} ÷ ${c} = ${value}.`,
+          hints: ["Which term grows fastest, top and bottom?", `Divide everything by ${b}ˣ.`],
+        },
+      );
+      return { ...item, wrong: mistakes(String(value), ["0", String(a), "1"]) };
     },
   }),
   short({
+    id: "calc.limits-at-infinity.root-difference",
+    concept: "calc.limits-at-infinity",
+    slot: "li-infinity",
+    seconds: 100,
+    make(rng) {
+      const k = rng.int(1, 9);
+      const m = rng.int(-9, 9);
+      const inside = polyTex([1, 2 * k, m]);
+      return number(`What is $\\lim_{x \\to \\infty} \\left(\\sqrt{${inside}} - x\\right)$?`, k, {
+        check: `round((lambda x: (${2 * k} * x + (${m})) / (${MATH}.sqrt(x * x + ${2 * k} * x + (${m})) + x))(1e12), 6)`,
+        explanation: `Multiply and divide by √(${polyText([1, 2 * k, m])}) + x: the top becomes ${polyText([2 * k, m])}. Dividing top and bottom by x leaves (${2 * k} + ${m}/x) ÷ (√(1 + ${2 * k}/x + ${m}/x²) + 1), which tends to ${2 * k} ÷ 2 = ${k}.`,
+        hints: ["Multiply by the conjugate, √(…) + x, top and bottom.", "Then divide top and bottom by x."],
+      });
+    },
+  }),
+
+  // The squeeze theorem.
+  short({
     id: "calc.limits.trig",
-    concept: "calc.limits",
-    slot: "lm-laws",
+    concept: "calc.squeeze",
+    slot: "sq-squeeze",
     seconds: 90,
     make(rng) {
       const kind = rng.pick(["sin", "tan", "ratio", "cos"] as const);
@@ -164,177 +282,50 @@ const templates: Generator[] = [
       });
     },
   }),
-
-  // Continuity.
   quick({
-    id: "calc.continuity.fill",
-    concept: "calc.continuity",
-    slot: "ct-continuity",
-    seconds: 50,
+    id: "calc.squeeze.scaled",
+    concept: "calc.squeeze",
+    slot: "sq-squeeze",
+    seconds: 45,
     make(rng) {
-      if (rng.int(0, 1) === 0) {
-        const r = rng.pick([1, 4, 16, 25, 100]);
-        const root = Math.sqrt(r);
-        const value = 1 / (2 * root);
-        const item = number(
-          `$f(x) = \\dfrac{\\sqrt{x} - ${root}}{x - ${r}}$ for $x \\ne ${r}$. What value must $f(${r})$ be given for $f$ to be continuous at ${r}?`,
-          value,
-          {
-            check: `1 / (${MATH}.sqrt(${r}) + ${root})`,
-            explanation: `x − ${r} = (√x − ${root})(√x + ${root}), so for x ≠ ${r} the function is 1 ÷ (√x + ${root}), which tends to 1 ÷ ${2 * root} = ${value}. Continuity needs f(${r}) to be that limit.`,
-            hints: ["Write the bottom as a difference of two squares.", "Continuity means the value equals the limit."],
-          },
-        );
-        return { ...item, wrong: mistakes(String(value), ["0", String(2 * root), String(1 / root)]) };
-      }
-      const c = cancelling(rng);
-      const item = number(
-        `$f(x) = \\dfrac{${polyTex(c.top)}}{${bottomTex(c.r)}}$ for $x \\ne ${c.r}$. What value must $f(${c.r})$ be given for $f$ to be continuous at ${c.r}?`,
-        c.limit,
-        {
-          check: `(lambda x: ${c.leftPython})(${c.r})`,
-          explanation: `For x ≠ ${signed(c.r)} the fraction cancels to ${c.left}, which tends to ${signed(c.limit)} as x → ${signed(c.r)}. Giving f(${signed(c.r)}) that value fills the hole.`,
-          hints: ["Factorise the top and cancel.", "Continuity means the value equals the limit."],
-        },
-      );
-      return {
-        ...item,
-        wrong: mistakes(String(c.limit), ["0", String(-c.limit), String(c.slip), String(c.limit + 1)]),
-      };
+      const b = rng.pick([2, 4, 5, 10]);
+      const a = other(rng, 1, 9, [b]);
+      const value = rounded(a / b, 6);
+      const tan = rng.int(0, 1) === 0;
+      const top = tan ? `\\tan ${a === 1 ? "" : a}x` : `${a === 1 ? "" : a}x`;
+      const bottom = tan ? `${b}x` : `\\sin ${b}x`;
+      const item = number(`What is $\\lim_{x \\to 0} \\dfrac{${top}}{${bottom}}$?`, value, {
+        check: tan
+          ? `(lambda x: ${MATH}.tan(${a} * x) / (${b} * x))(1e-7)`
+          : `(lambda x: ${a} * x / ${MATH}.sin(${b} * x))(1e-7)`,
+        explanation: tan
+          ? `tan ${a}x ÷ ${b}x = (sin ${a}x ÷ ${a}x) × (1 ÷ cos ${a}x) × ${a}/${b}. The first two factors tend to 1, so the limit is ${a}/${b} = ${value}.`
+          : `${a}x ÷ sin ${b}x = (${b}x ÷ sin ${b}x) × ${a}/${b}, and ${b}x ÷ sin ${b}x tends to 1, so the limit is ${a}/${b} = ${value}.`,
+        hints: ["sin t ÷ t → 1 as t → 0, whatever t is made of.", "Make the angle and the x below match."],
+      });
+      return { ...item, wrong: mistakes(String(value), ["1", "0", String(a), String(b)]) };
     },
   }),
   quick({
-    id: "calc.continuity.piecewise",
-    concept: "calc.continuity",
-    slot: "ct-continuity",
-    seconds: 55,
+    id: "calc.squeeze.bounded",
+    concept: "calc.squeeze",
+    slot: "sq-squeeze",
+    seconds: 45,
     make(rng) {
-      const a = other(rng, -4, 5, [0]);
-      const b = other(rng, -3, 3, [0]);
-      const c = rng.int(-9, 9);
-      const p = other(rng, -3, 4, [0]);
-      const value = b * p * p + c - a * p;
-      const item = number(
-        `$f(x) = ${polyTex([a, 0])} + k$ for $x < ${p}$, and $f(x) = ${polyTex([b, 0, c])}$ for $x \\ge ${p}$. For which $k$ is $f$ continuous at ${p}?`,
-        value,
-        {
-          check: `(${b}) * (${p}) ** 2 + (${c}) - (${a}) * (${p})`,
-          explanation: `From the right f tends to f(${signed(p)}) = ${signed(b * p * p + c)}. From the left it tends to ${signed(a * p)} + k. They agree when k = ${signed(b * p * p + c)} − ${a * p < 0 ? `(${signed(a * p)})` : a * p} = ${signed(value)}.`,
-          hints: [`Work out f(${p}) from the second piece.`, `Make the first piece's value at ${p} match it.`],
-        },
-      );
-      return {
-        ...item,
-        wrong: mistakes(String(value), [String(b * p * p + c), String(b * p * p + c + a * p), String(-value)]),
-      };
-    },
-  }),
-  short({
-    id: "calc.continuity.bisect",
-    concept: "calc.continuity",
-    slot: "ct-ivt",
-    seconds: 120,
-    make(rng) {
-      const squares = [4, 9, 16, 25, 36, 49, 64];
-      const n = other(rng, 3, 60, squares);
-      const lo = Math.floor(Math.sqrt(n));
-      const steps = rng.int(2, 4);
-      const left = rng.int(0, 1) === 0;
-      let [a, b] = [lo, lo + 1];
-      const trail: string[] = [];
-      for (let k = 0; k < steps; k++) {
-        const m = (a + b) / 2;
-        if (m * m - n > 0) b = m;
-        else a = m;
-        trail.push(`[${a}, ${b}]`);
-      }
-      const value = left ? a : b;
-      return number(
-        `Bisection solves $x^2 - ${n} = 0$ starting from $[${lo}, ${lo + 1}]$. Each step looks at the midpoint $m$ and keeps $[a, m]$ or $[m, b]$, whichever has values of opposite signs at its ends. After ${steps} steps the interval is $[a, b]$. What is $${left ? "a" : "b"}$?`,
-        value,
-        {
-          check: `${REDUCE}(lambda ab, _: (ab[0], (ab[0] + ab[1]) / 2) if ((ab[0] + ab[1]) / 2) ** 2 - ${n} > 0 else ((ab[0] + ab[1]) / 2, ab[1]), range(${steps}), (${lo}, ${lo + 1}))[${left ? 0 : 1}]`,
-          explanation: `The value is negative at ${lo} and positive at ${lo + 1}. A positive value at the midpoint replaces the right end, a negative one the left: the intervals are ${trail.join(", ")}. So ${left ? "a" : "b"} = ${value}, and √${n} = ${Math.sqrt(n).toFixed(4)}… lies inside.`,
-          hints: ["Work out m² − n at each midpoint.", "A positive value means the root is to the left of m."],
-        },
-      );
-    },
-  }),
-  slow({
-    id: "calc.continuity.write",
-    concept: "calc.continuity",
-    slot: "ct-ivt",
-    make(rng) {
-      const spec = rng.pick([
-        {
-          name: "cube_root",
-          params: "y",
-          ask: "returns the cube root of the number `y >= 1`, by bisection on `[0, y]` until the interval is shorter than `1e-9`",
-          arg: other(rng, 2, 60, [8, 27]),
-          exact: (y: number) => {
-            let [lo, hi] = [0, y];
-            while (hi - lo > 1e-9) {
-              const m = (lo + hi) / 2;
-              if (m ** 3 < y) lo = m;
-              else hi = m;
-            }
-            return (lo + hi) / 2;
-          },
-          tests: "for y in [1, 8, 9.5, 1000]:\n        expect_equal(abs(cube_root(y) - y ** (1 / 3)) < 1e-6, True)",
-          body: "lo, hi = 0, y\n    while hi - lo > 1e-9:\n        mid = (lo + hi) / 2\n        if mid ** 3 < y:\n            lo = mid\n        else:\n            hi = mid\n    return (lo + hi) / 2",
-        },
-        {
-          name: "solve_x_exp",
-          params: "y",
-          ask: "returns the `x` in `[0, y]` with `x * math.exp(x) == y`, for a number `y > 0`, by bisection until the interval is shorter than `1e-9`. (`x * math.exp(x)` rises with `x`, from 0 at 0 to more than `y` at `y`.)",
-          arg: rng.int(1, 20),
-          exact: (y: number) => {
-            let [lo, hi] = [0, y];
-            while (hi - lo > 1e-9) {
-              const m = (lo + hi) / 2;
-              if (m * Math.exp(m) < y) lo = m;
-              else hi = m;
-            }
-            return (lo + hi) / 2;
-          },
-          tests:
-            "for y in [0.5, 1, 4, 20]:\n        x = solve_x_exp(y)\n        expect_equal(abs(x * math.exp(x) - y) < 1e-6, True)\n    expect_equal(abs(solve_x_exp(math.e) - 1) < 1e-6, True)",
-          body: "lo, hi = 0, y\n    while hi - lo > 1e-9:\n        mid = (lo + hi) / 2\n        if mid * math.exp(mid) < y:\n            lo = mid\n        else:\n            hi = mid\n    return (lo + hi) / 2",
-        },
-        {
-          name: "cos_fixed",
-          params: "c",
-          ask: "returns the `x` in `[0, 2]` with `math.cos(x) == c * x`, for a number `0 < c <= 5`, by bisection until the interval is shorter than `1e-9`. (`math.cos(x) - c * x` is positive at 0 and negative at 2, and falls between.)",
-          arg: rng.pick([0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]),
-          exact: (c: number) => {
-            let [lo, hi] = [0, 2];
-            while (hi - lo > 1e-9) {
-              const m = (lo + hi) / 2;
-              if (Math.cos(m) - c * m > 0) lo = m;
-              else hi = m;
-            }
-            return (lo + hi) / 2;
-          },
-          tests:
-            "for c in [0.5, 1, 2.5, 5]:\n        x = cos_fixed(c)\n        expect_equal(abs(math.cos(x) - c * x) < 1e-6, True)\n        expect_equal(0 <= x <= 2, True)",
-          body: "lo, hi = 0, 2\n    while hi - lo > 1e-9:\n        mid = (lo + hi) / 2\n        if math.cos(mid) - c * mid > 0:\n            lo = mid\n        else:\n            hi = mid\n    return (lo + hi) / 2",
-        },
-      ]);
-      const printed = String(Number(spec.exact(spec.arg).toFixed(6))).replace(/^(\d+)$/, "$1.0");
-      const header = spec.name === "cube_root" ? "" : "import math\n\n\n";
-      return program(
-        `Define \`${spec.name}(${spec.params})\` that ${spec.ask}. Then print \`round(${spec.name}(${spec.arg}), 6)\`.`,
-        {
-          fileName: `${spec.name}.py`,
-          starterCode: `${header}def ${spec.name}(${spec.params}):\n    return 0\n`,
-          tests: `import math\n\n\ndef test_values():\n    ${spec.tests}\n\n\ndef test_program():\n    expect_equal(output(), ${JSON.stringify(printed + "\n")})\n`,
-        },
-        `${header}def ${spec.name}(${spec.params}):\n    ${spec.body}\n\n\nprint(round(${spec.name}(${spec.arg}), 6))\n`,
-        [
-          "Keep an interval whose ends give values on opposite sides of the target.",
-          "Halve it, and keep the half that still straddles the target.",
-        ],
-      );
+      const b = rng.pick([1, 2, 4, 5]);
+      const a = rng.int(1, 9);
+      const q = other(rng, 1, 9, [a]);
+      const r = rng.int(1, 9);
+      const fn = rng.pick(["sin", "cos"] as const);
+      const value = rounded(a / b, 6);
+      const top = `${a === 1 ? "" : a}x + ${q}\\${fn} x`;
+      const bottom = `${b === 1 ? "" : b}x + ${r}`;
+      const item = number(`What is $\\lim_{x \\to \\infty} \\dfrac{${top}}{${bottom}}$?`, value, {
+        check: `(lambda x: (${a} * x + ${q} * ${MATH}.${fn}(x)) / (${b} * x + ${r}))(1e13)`,
+        explanation: `Divide top and bottom by x: (${a} + ${q} ${fn} x ÷ x) ÷ (${b} + ${r}/x). ${q} ${fn} x ÷ x lies between −${q}/x and ${q}/x, so it is squeezed to 0, and the limit is ${a} ÷ ${b} = ${value}.`,
+        hints: [`${fn} x never gets larger than 1 in size.`, "Divide top and bottom by x."],
+      });
+      return { ...item, wrong: mistakes(String(value), [String(rounded((a + q) / b, 3)), "0", String(a), "1"]) };
     },
   }),
 ];

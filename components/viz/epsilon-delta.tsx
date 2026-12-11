@@ -10,7 +10,7 @@ import { Plane } from "./plane";
  * limit L, and the widest window of half-width δ round a inside which the
  * graph, a itself left out, stays in the band. Shrink ε and δ shrinks with
  * it; for |x| / x no band narrow enough has a window at all. Built for the
- * lesson on limits and continuity.
+ * lesson on the ε–δ definition and continuity.
  */
 export function EpsilonDelta() {
   const [name, setName] = useState<LimitName>("x² as x → 2");
