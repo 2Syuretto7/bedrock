@@ -177,6 +177,15 @@ import LaInverses from "./la-inverses/body";
 import LaLu from "./la-lu/body";
 import LaTranspose from "./la-transpose/body";
 import LaDeterminants from "./la-determinants/body";
+import CppBasics from "./cpp-basics/body";
+import CppRaii from "./cpp-raii/body";
+import CppMove from "./cpp-move/body";
+import CppTemplates from "./cpp-templates/body";
+import CppLayout from "./cpp-layout/body";
+import CppOptimiser from "./cpp-optimiser/body";
+import CppUndefined from "./cpp-undefined/body";
+import CppBindings from "./cpp-bindings/body";
+import CppBuilds from "./cpp-builds/body";
 import La2Subspaces from "./la2-subspaces/body";
 import La2Bases from "./la2-bases/body";
 import La2FourSubspaces from "./la2-four-subspaces/body";
@@ -367,6 +376,15 @@ export const BODIES: Record<string, ComponentType> = {
   "la-lu": LaLu,
   "la-transpose": LaTranspose,
   "la-determinants": LaDeterminants,
+  "cpp-basics": CppBasics,
+  "cpp-raii": CppRaii,
+  "cpp-move": CppMove,
+  "cpp-templates": CppTemplates,
+  "cpp-layout": CppLayout,
+  "cpp-optimiser": CppOptimiser,
+  "cpp-undefined": CppUndefined,
+  "cpp-bindings": CppBindings,
+  "cpp-builds": CppBuilds,
   "la2-subspaces": La2Subspaces,
   "la2-bases": La2Bases,
   "la2-four-subspaces": La2FourSubspaces,

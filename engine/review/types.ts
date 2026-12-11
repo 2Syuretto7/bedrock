@@ -20,19 +20,28 @@ export type ReviewQuestion =
  * What a question's code is: Python unless it says otherwise. A shell
  * session (lang "shell") is a list of commands typed at a terminal, run by
  * bash, with Git where it uses Git; a C program (lang "c") is compiled by
- * gcc on 64-bit Linux and run; the content tests run both for real. A
+ * gcc on 64-bit Linux and run, and a C++ program (lang "cpp") by g++; the
+ * content tests run all three for real. A
  * Python program may say the command that runs it, such as
  * "python3 add.py 2 3", from which it takes sys.argv.
  */
-export type CodeContext = { lang?: "shell" | "c"; command?: string };
+export type CodeContext = { lang?: "shell" | "c" | "cpp"; command?: string };
 
 /** How the content tests check a generated item against a real run of its code. */
 export type ReviewRun =
   /** The correct option, between its backticks, or the typed word, is what the code prints; or, for a shell session, the key's number. */
   | "stdout"
-  /** The correct option, between its backticks, or the typed word, is the error the code stops with. */
+  /**
+   * The correct option, between its backticks, or the typed word, is the
+   * error the code stops with; for a C++ program, the error the sanitiser
+   * reports, as its report names it, such as "signed integer overflow".
+   */
   | "error"
-  /** The key's number is the line the error points to. */
+  /**
+   * The key's number is the line the error points to; for a C++ program,
+   * the line of the compiler's first error or, if it compiles, the line the
+   * sanitiser's report names.
+   */
   | "line"
   /** The key's number is how many lines the code prints. */
   | "lines"

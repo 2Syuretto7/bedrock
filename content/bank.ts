@@ -355,6 +355,24 @@ import { questions as laTransposeQuestions } from "./lessons/la-transpose/questi
 import { generators as laTransposeGenerators } from "./lessons/la-transpose/generators";
 import { questions as laDeterminantsQuestions } from "./lessons/la-determinants/questions";
 import { generators as laDeterminantsGenerators } from "./lessons/la-determinants/generators";
+import { questions as cppBasicsQuestions } from "./lessons/cpp-basics/questions";
+import { generators as cppBasicsGenerators } from "./lessons/cpp-basics/generators";
+import { questions as cppRaiiQuestions } from "./lessons/cpp-raii/questions";
+import { generators as cppRaiiGenerators } from "./lessons/cpp-raii/generators";
+import { questions as cppMoveQuestions } from "./lessons/cpp-move/questions";
+import { generators as cppMoveGenerators } from "./lessons/cpp-move/generators";
+import { questions as cppTemplatesQuestions } from "./lessons/cpp-templates/questions";
+import { generators as cppTemplatesGenerators } from "./lessons/cpp-templates/generators";
+import { questions as cppLayoutQuestions } from "./lessons/cpp-layout/questions";
+import { generators as cppLayoutGenerators } from "./lessons/cpp-layout/generators";
+import { questions as cppOptimiserQuestions } from "./lessons/cpp-optimiser/questions";
+import { generators as cppOptimiserGenerators } from "./lessons/cpp-optimiser/generators";
+import { questions as cppUndefinedQuestions } from "./lessons/cpp-undefined/questions";
+import { generators as cppUndefinedGenerators } from "./lessons/cpp-undefined/generators";
+import { questions as cppBindingsQuestions } from "./lessons/cpp-bindings/questions";
+import { generators as cppBindingsGenerators } from "./lessons/cpp-bindings/generators";
+import { questions as cppBuildsQuestions } from "./lessons/cpp-builds/questions";
+import { generators as cppBuildsGenerators } from "./lessons/cpp-builds/generators";
 import { questions as la2SubspacesQuestions } from "./lessons/la2-subspaces/questions";
 import { generators as la2SubspacesGenerators } from "./lessons/la2-subspaces/generators";
 import { questions as la2BasesQuestions } from "./lessons/la2-bases/questions";
@@ -560,6 +578,15 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "la-lu": [...laLuQuestions, ...laLuGenerators],
   "la-transpose": [...laTransposeQuestions, ...laTransposeGenerators],
   "la-determinants": [...laDeterminantsQuestions, ...laDeterminantsGenerators],
+  "cpp-basics": [...cppBasicsQuestions, ...cppBasicsGenerators],
+  "cpp-raii": [...cppRaiiQuestions, ...cppRaiiGenerators],
+  "cpp-move": [...cppMoveQuestions, ...cppMoveGenerators],
+  "cpp-templates": [...cppTemplatesQuestions, ...cppTemplatesGenerators],
+  "cpp-layout": [...cppLayoutQuestions, ...cppLayoutGenerators],
+  "cpp-optimiser": [...cppOptimiserQuestions, ...cppOptimiserGenerators],
+  "cpp-undefined": [...cppUndefinedQuestions, ...cppUndefinedGenerators],
+  "cpp-bindings": [...cppBindingsQuestions, ...cppBindingsGenerators],
+  "cpp-builds": [...cppBuildsQuestions, ...cppBuildsGenerators],
   "la2-subspaces": [...la2SubspacesQuestions, ...la2SubspacesGenerators],
   "la2-bases": [...la2BasesQuestions, ...la2BasesGenerators],
   "la2-four-subspaces": [...la2FourSubspacesQuestions, ...la2FourSubspacesGenerators],

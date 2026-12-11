@@ -260,9 +260,9 @@ export default function Body() {
       <Slot id="det-prove" />
 
       <Next>
-        <NextLesson id="la2-subspaces">
-          Linear algebra II begins: spaces of vectors in general, and the subspaces inside them, the setting for rank,
-          least squares, eigenvalues and the singular value decomposition.
+        <NextLesson id="cpp-basics">
+          C++ from C begins C and C++ for performance: the language the fast parts of machine learning are written in,
+          where a matrix is a block of numbers in memory and how you walk it decides how fast the program runs.
         </NextLesson>
         <p>
           <strong className="font-medium">Eigenvalues.</strong> Linear algebra II asks for which numbers{" "}

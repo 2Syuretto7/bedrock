@@ -57,8 +57,11 @@ export function shellEnv(home: string): NodeJS.ProcessEnv {
   return env as NodeJS.ProcessEnv;
 }
 
-/** Runs the session in a fresh, empty folder, which it then removes. */
-export function runShell(script: string): ShellResult {
+/**
+ * Runs the session in a fresh, empty folder, which it then removes. A question's session has ten
+ * seconds; a visual's test that compiles C++ may allow g++ longer on a busy machine.
+ */
+export function runShell(script: string, timeout = 10_000): ShellResult {
   const home = mkdtempSync(join(tmpdir(), "bedrock-shell-"));
   const work = join(home, "work");
   try {
@@ -67,7 +70,7 @@ export function runShell(script: string): ShellResult {
       cwd: work,
       env: shellEnv(home),
       encoding: "utf8",
-      timeout: 10_000,
+      timeout,
     });
     return { stdout: r.stdout ?? "", stderr: r.stderr ?? "", status: r.status };
   } finally {

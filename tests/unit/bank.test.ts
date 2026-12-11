@@ -23,6 +23,7 @@ import { pytestValue } from "./support/pytest";
 import { hasPython, runPythonInParallel, type PythonJob, type PythonResult } from "./support/python";
 import { hasBash, hasGit, runShells, type ShellResult } from "./support/shell";
 import { cSession, hasGcc } from "./support/c";
+import { cppSession, hasGpp } from "./support/cpp";
 import { hasMypy, revealed, runMypy, type MypyLine } from "./support/mypy";
 import { filled, runEach, withLine, type Program, type Ran } from "./support/gaps";
 import { GAP } from "@/content/make";
@@ -145,6 +146,16 @@ function checkQuick(label: string, item: QuickItem, generated: boolean, template
       "command" in item.question && item.question.command,
       `${label}: a C program has no command line`,
     ).toBeFalsy();
+  }
+  if ("lang" in item.question && item.question.lang === "cpp") {
+    // A C++ program is compiled and run: what it prints, the line g++ or the sanitiser names, or the sanitiser's error is the answer.
+    const q = item.question;
+    expect("command" in q && q.command, `${label}: a C++ program has no command line`).toBeFalsy();
+    if (q.kind === "output" || q.kind === "choice")
+      expect(item.run, `${label}: a C++ program asked what it prints is run as it is`).toBeUndefined();
+    else if (q.kind === "number") expect(item.run, `${label}: a number is the line an error names`).toBe("line");
+    else if (q.kind === "word") expect(item.run, `${label}: a word is the error the sanitiser names`).toBe("error");
+    else throw new Error(`${label}: a C++ program is asked about what it prints, a line or an error`);
   }
   if ("lang" in item.question && item.question.lang === "shell") {
     // A shell session is checked by running it: what it prints is the answer.
@@ -369,8 +380,16 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
     }
     const lang = "lang" in item.question ? item.question.lang : undefined;
     const shown = "code" in item.question ? item.question.code : undefined;
-    // A C program runs as a session that compiles it and runs it.
-    const sessionOf = !shown ? undefined : lang === "shell" ? shown : lang === "c" ? cSession(shown) : undefined;
+    // A C or C++ program runs as a session that compiles it and runs it.
+    const sessionOf = !shown
+      ? undefined
+      : lang === "shell"
+        ? shown
+        : lang === "c"
+          ? cSession(shown)
+          : lang === "cpp"
+            ? cppSession(shown, item.run)
+            : undefined;
     if (sessionOf) {
       shellChecks.push({ id, script: sessionOf, item });
       return;
@@ -577,35 +596,51 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
   let results: PythonResult[] = [];
   let sessions: ShellResult[] = [];
   let reports: MypyLine[][] = [];
-  // Run every check before the tests read them, in a few processes at once.
+  // Run every check before the tests read them, in a few processes at once. The Python checks,
+  // the terminal sessions and the type checks run side by side: one after another, the bank of
+  // December 2026 outran five minutes on CI's four cores (about 190 s of Python, then the
+  // sessions, which C and C++ made heavier). The limit is nine minutes, so that the bank can
+  // grow and the job still finishes within its fifteen (.github/workflows/ci.yml).
   beforeAll(async () => {
-    if (checks.length > 0 && hasPython) {
+    const python = async () => {
+      if (checks.length === 0 || !hasPython) return;
       // A question made twice, as a reading question made from the same recipe is, is run once.
       const keys = checks.map((check) => JSON.stringify(check.job));
       const unique = [...new Set(keys)];
       const ran = await runPythonInParallel(unique.map((key) => JSON.parse(key) as PythonJob));
       const at = new Map(unique.map((key, index) => [key, index]));
       results = keys.map((key) => ran[at.get(key)!]);
-    }
-    if (shellChecks.length > 0 && hasBash && hasGit && hasGcc)
-      sessions = await runShells(shellChecks.map((c) => c.script));
-    if (typeChecks.length > 0 && hasMypy) {
+    };
+    const shells = async () => {
+      if (shellChecks.length === 0 || !hasBash || !hasGit || !hasGcc || !hasGpp) return;
+      // A session made twice is run once: generated C++ programs often repeat.
+      const unique = [...new Set(shellChecks.map((c) => c.script))];
+      const ran = await runShells(unique);
+      const at = new Map(unique.map((script, index) => [script, ran[index]]));
+      sessions = shellChecks.map((c) => at.get(c.script)!);
+    };
+    const types = async () => {
+      if (typeChecks.length === 0 || !hasMypy) return;
       // A question made twice is checked once.
       const unique = [...new Set(typeChecks.map((c) => c.code))];
       const ran = await runMypy(unique);
       const at = new Map(unique.map((code, index) => [code, ran[index]]));
       reports = typeChecks.map((c) => at.get(c.code)!);
-    }
-  }, 300_000);
+    };
+    await Promise.all([python(), shells(), types()]);
+  }, 540_000);
 
   it("has Python to run with, and checks nearly every generated answer", () => {
     expect(hasPython).toBe(true);
     expect(unchecked).toBeLessThan(generated * 0.1);
   });
 
-  it("finds every shell session and C program prints its answer, run in real bash with real Git, and C by gcc", () => {
+  it("finds every shell session and C and C++ program gives its answer, run in real bash with real Git, C by gcc and C++ by g++", () => {
     if (shellChecks.length === 0) return;
-    expect(hasBash && hasGit && hasGcc, "bash, git and gcc are needed to check shell and C questions").toBe(true);
+    expect(
+      hasBash && hasGit && hasGcc && hasGpp,
+      "bash, git, gcc and g++ are needed to check shell, C and C++ questions",
+    ).toBe(true);
     const wrong: string[] = [];
     for (const [index, { id, script, item }] of shellChecks.entries()) {
       const { stdout, stderr } = sessions[index];
@@ -616,17 +651,20 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
           const count = printed === "" ? 0 : printed.split("\n").length;
           expect(item.key.kind === "number" && item.key.value, `${id}\n${script}`).toBe(count);
         } else if (item.key.kind === "output")
-          expect(printed, `${id}\n${script}\n${stderr}`).toBe(normaliseOutput(item.key.expected));
+          expect(printed, `${id}\n${stderr.slice(-800)}\n${script}`).toBe(normaliseOutput(item.key.expected));
         else if (item.key.kind === "number")
-          expect(Number(printed), `${id}\n${script}\n${stderr}`).toBe(item.key.value);
-        else if (item.key.kind === "word") expect(printed, `${id}\n${script}\n${stderr}`).toBe(item.key.expected);
+          expect(Number(printed), `${id}\n${stderr.slice(-800)}\n${script}`).toBe(item.key.value);
+        else if (item.key.kind === "word")
+          expect(printed, `${id}\n${stderr.slice(-800)}\n${script}`).toBe(item.key.expected);
         else if (item.key.kind === "choice" && q.kind === "choice") {
           const option = between(q.options[item.key.correct]);
           expect(option, `${id}: the right option names its answer between backticks`).not.toBeNull();
-          expect(printed, `${id}\n${script}\n${stderr}`).toBe(normaliseOutput(option ?? ""));
+          expect(printed, `${id}\n${stderr.slice(-800)}\n${script}`).toBe(normaliseOutput(option ?? ""));
         } else throw new Error(`${id}: a shell session answers with what it prints`);
       } catch (e) {
-        wrong.push(e instanceof Error ? e.message.split("\n").slice(0, 12).join("\n") : String(e));
+        // The program's start, and what it gave against what it should give, at the message's end.
+        const lines = e instanceof Error ? e.message.split("\n") : [String(e)];
+        wrong.push([...lines.slice(0, 12), ...lines.slice(12).slice(-1)].join("\n"));
       }
     }
     expect(wrong.slice(0, 10).join("\n\n"), `${wrong.length} wrong`).toBe("");

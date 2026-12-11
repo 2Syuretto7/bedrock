@@ -178,6 +178,15 @@ import { lesson as laInverses } from "./la-inverses/lesson";
 import { lesson as laLu } from "./la-lu/lesson";
 import { lesson as laTranspose } from "./la-transpose/lesson";
 import { lesson as laDeterminants } from "./la-determinants/lesson";
+import { lesson as cppBasics } from "./cpp-basics/lesson";
+import { lesson as cppRaii } from "./cpp-raii/lesson";
+import { lesson as cppMove } from "./cpp-move/lesson";
+import { lesson as cppTemplates } from "./cpp-templates/lesson";
+import { lesson as cppLayout } from "./cpp-layout/lesson";
+import { lesson as cppOptimiser } from "./cpp-optimiser/lesson";
+import { lesson as cppUndefined } from "./cpp-undefined/lesson";
+import { lesson as cppBindings } from "./cpp-bindings/lesson";
+import { lesson as cppBuilds } from "./cpp-builds/lesson";
 import { lesson as la2Subspaces } from "./la2-subspaces/lesson";
 import { lesson as la2Bases } from "./la2-bases/lesson";
 import { lesson as la2FourSubspaces } from "./la2-four-subspaces/lesson";
@@ -367,6 +376,15 @@ const ALL: LessonSpec[] = [
   laLu,
   laTranspose,
   laDeterminants,
+  cppBasics,
+  cppRaii,
+  cppMove,
+  cppTemplates,
+  cppLayout,
+  cppOptimiser,
+  cppUndefined,
+  cppBindings,
+  cppBuilds,
   la2Subspaces,
   la2Bases,
   la2FourSubspaces,

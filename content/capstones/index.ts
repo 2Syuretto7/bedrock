@@ -28,6 +28,7 @@ import { python9 } from "./python-9";
 import { software1 } from "./software-1";
 import { software2 } from "./software-2";
 import { software3 } from "./software-3";
+import { software4 } from "./software-4";
 import type { CapstoneSpec } from "./types";
 
 export const CAPSTONES: CapstoneSpec[] = [
@@ -55,6 +56,7 @@ export const CAPSTONES: CapstoneSpec[] = [
   mathematics2,
   software3,
   mathematics3,
+  software4,
   mathematics4,
 ];
 

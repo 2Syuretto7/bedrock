@@ -212,3 +212,12 @@ export const VennCompare = dynamic(() => import("./venn-compare").then((m) => m.
 export const WeightedSteps = dynamic(() => import("./weighted-steps").then((m) => m.WeightedSteps));
 export const WordCounter = dynamic(() => import("./word-counter").then((m) => m.WordCounter));
 export const WrapCircle = dynamic(() => import("./wrap-circle").then((m) => m.WrapCircle));
+export const VectorGrowth = dynamic(() => import("./vector-growth").then((m) => m.VectorGrowth));
+export const LifetimeStepper = dynamic(() => import("./lifetime-stepper").then((m) => m.LifetimeStepper));
+export const CopyOrMove = dynamic(() => import("./copy-or-move").then((m) => m.CopyOrMove));
+export const TemplateInstances = dynamic(() => import("./template-instances").then((m) => m.TemplateInstances));
+export const CacheLines = dynamic(() => import("./cache-lines").then((m) => m.CacheLines));
+export const AsmLevels = dynamic(() => import("./asm-levels").then((m) => m.AsmLevels));
+export const UbBuilds = dynamic(() => import("./ub-builds").then((m) => m.UbBuilds));
+export const Strides = dynamic(() => import("./strides").then((m) => m.Strides));
+export const CmakeTargets = dynamic(() => import("./cmake-targets").then((m) => m.CmakeTargets));

@@ -45,8 +45,8 @@ export function slow(b: Base & { make: (rng: Rng) => CodeItem | FitchItem }): Ge
 type Words = { explanation: string; hints: string[] };
 /**
  * How a question about code is checked, and what the code is: Python unless
- * `lang` is "shell", a terminal session run by bash, or "c", a C program
- * compiled by gcc; `command` is the
+ * `lang` is "shell", a terminal session run by bash, "c", a C program
+ * compiled by gcc, or "cpp", a C++ program compiled by g++; `command` is the
  * command line a Python program is run with, which sets sys.argv.
  */
 type Checked = { code?: string; run?: ReviewRun; check?: string } & CodeContext;
@@ -88,6 +88,41 @@ export function cProgram(
   prompt = "What does this C program print?",
 ): QuickItem {
   return output(code, expected, { ...w, lang: "c" }, prompt);
+}
+
+/**
+ * Read a C++ program and type exactly what it prints: checked by compiling
+ * it with g++ for 64-bit Linux as C++20, every warning an error, with the
+ * sanitisers that stop a program the moment it does something C++ leaves
+ * undefined, and running it. The editor runs Python only, so a C++ program
+ * is answered by reading it.
+ */
+export function cppProgram(
+  code: string,
+  expected: string,
+  w: Words,
+  prompt = "What does this C++ program print?",
+): QuickItem {
+  return output(code, expected, { ...w, lang: "cpp" }, prompt);
+}
+
+/**
+ * The line of a C++ program that g++ refuses, or, when it compiles, the
+ * line the sanitiser's report names as it runs: a number, checked by
+ * compiling and running it for real. Lines count from 1, as the program is
+ * shown.
+ */
+export function cppLine(prompt: string, code: string, line: number, w: Words): QuickItem {
+  return number(prompt, line, { ...w, code, lang: "cpp", run: "line" });
+}
+
+/**
+ * The error a C++ program stops with, as the sanitiser's report names it,
+ * such as "signed integer overflow" or "heap-use-after-free": checked by
+ * running it with AddressSanitizer and UndefinedBehaviorSanitizer on.
+ */
+export function cppError(prompt: string, code: string, error: string, w: Words & { accept?: string[] }): QuickItem {
+  return word(prompt, error, { ...w, code, lang: "cpp", run: "error" });
 }
 
 /**

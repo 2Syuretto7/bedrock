@@ -114,10 +114,14 @@ Chrome.
   managers and exceptions, type hints and a type checker, and modules, packages and environments), data structures and algorithms (running time, big O and amortised cost, binary search, sorting,
   quicksort and selection, recurrences and divide and conquer, linked lists, stacks and queues, hash tables, heaps,
   trees and balanced search trees, graph search and topological order, Dijkstra's algorithm, union-find and spanning
-  trees, greedy algorithms, dynamic programming, and backtracking) and computer systems (bitwise operations and masks, fixed-width integers and overflow, bytes, UTF-8 and byte order,
+  trees, greedy algorithms, dynamic programming, and backtracking), computer systems (bitwise operations and masks, fixed-width integers and overflow, bytes, UTF-8 and byte order,
   binary formats, C with its types and arrays, pointers, structs and alignment, the stack and the heap, memory bugs
   and sanitisers, compiling and linking, virtual memory, processes and signals, file descriptors, system calls and
-  permissions, and the environment and process tools). That is 188 lessons with about 6,190 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
+  permissions, and the environment and process tools) and C and C++ for performance (C++ from C with references, const,
+  namespaces, std::string and std::vector, RAII and smart pointers, copies, moves and the rule of five, templates and
+  the standard library, cache lines and arrays of structs against structs of arrays, optimisation levels, assembly and
+  vectorisation, undefined behaviour and UBSan, ctypes, pybind11 and NumPy's buffers, and CMake, build types and
+  link-time optimisation). That is 197 lessons with about 6,430 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
   first sample, is a draft.
 
 ## Answers and checking
@@ -152,7 +156,9 @@ Chrome.
 - A question on the command line may show a terminal session, checked by running it in real bash
   and Git (`shell()` in `content/make.ts`), or a program run with a command line, which sets
   `sys.argv`. A question on C shows a C program (`cProgram()`), checked by compiling it with gcc, every
-  warning an error and the sanitisers on, and running it.
+  warning an error and the sanitisers on, and running it. A question on C++ shows a C++ program, compiled by g++ as
+  C++20 in the same way, and asks what it prints (`cppProgram()`), the line g++ or a sanitiser names (`cppLine()`) or
+  the error the sanitiser reports (`cppError()`).
 - A question on what a type checker reports (`run: { typecheck }`) shows a file and asks for the type mypy reveals,
   the line of its first error, that error's code, or how many errors it finds; the bank's tests run real mypy on the
   file (`tests/unit/support/mypy.ts`), never Python.
@@ -319,7 +325,8 @@ more raises a cap there and says why.
   out in `lib/viz/` and checked against real Python (`tests/unit/viz.test.ts`, `viz-depth.test.ts`,
   `viz-discrete.test.ts`, the set visual down to the slot of Python's table each member takes, `viz-algorithms.test.ts`,
   `viz-calculus.test.ts`, `viz-bits.test.ts`, `viz-bytes.test.ts`, `viz-memory.test.ts`, `viz-pointers.test.ts`,
-  `viz-processes.test.ts`, `viz-linear.test.ts` and `viz-spaces.test.ts`, the C visuals against C compiled by gcc); what a terminal,
+  `viz-processes.test.ts`, `viz-linear.test.ts` and `viz-spaces.test.ts`, the C visuals against C compiled by gcc, and `viz-cpp.test.ts`,
+  the C++ visuals against programs built by g++, a project built by CMake and NumPy's strides); what a terminal,
   Git or a logic visual shows is checked against real bash, real Git and Python's itertools
   (`tests/unit/viz-shell.test.ts`, `viz-cli.test.ts`, `viz-git.test.ts`, `viz-logic.test.ts`).
 - Everything is on the top bar, never a sidebar: the wordmark, then Map, Portfolio and Settings,

@@ -81,6 +81,24 @@ const squash = (text: string) => text.replace(/\n{3,}/g, "\n\n").trim();
 
 const fence = (code: string, language = "python") => `\n\n\`\`\`${language}\n${code.replace(/\n+$/, "")}\n\`\`\`\n\n`;
 
+/**
+ * A code block's language, from the label above it: C++, C or a terminal by
+ * name, Python when unlabelled or a Python file, and otherwise plain text,
+ * such as what a program printed.
+ */
+const LANGUAGES: Record<string, string> = {
+  "In C++": "cpp",
+  "In C": "c",
+  "At the terminal": "bash",
+  "A terminal": "bash",
+  "In a terminal": "bash",
+};
+function languageOf(label: unknown): string {
+  if (label === undefined || label === null) return "python";
+  if (typeof label !== "string") return "";
+  return LANGUAGES[label] ?? (/\.py$|Python/.test(label) ? "python" : /\.h$/.test(label) ? "c" : "");
+}
+
 export function lessonText(lesson: LessonSpec, Body: () => ReactNode): LessonText {
   const slots: string[] = [];
   const tries = new Map((lesson.tries ?? []).map((item) => [item.id, item]));
@@ -149,7 +167,7 @@ export function lessonText(lesson: LessonSpec, Body: () => ReactNode): LessonTex
     if (type === Tex) return `$${String(children ?? "")}$`;
     if (type === TexBlock) return `\n\n$$${String(children ?? "")}$$\n\n`;
     if (type === Code) return `\`${walk(children, true)}\``;
-    if (type === CodeBlock) return fence(walk(children, true));
+    if (type === CodeBlock) return fence(walk(children, true), languageOf(props.label));
     if (type === RunningYourCode) return "";
     if (type === WideTable) return walk(children, inPre);
     if (type === Table) {

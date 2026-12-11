@@ -36,21 +36,29 @@ const VALUES = [0, 1, 2, 5, 37, 64, 100, 127, 128, 129, 200, 254, 255];
 describe.runIf(hasPython)("the bit lab", () => {
   const cases = OPS.flatMap((op) => VALUES.flatMap((a) => VALUES.map((b) => ({ op, a, b }))));
 
-  it("gives each operation's eight bits, its true answers and whether they fit, as Python works them out", () => {
-    const results = runPython(
-      cases.map(({ op, a, b }) => ({
-        code: `ua, ub = ${a}, ${b}\ns = lambda u: u - 256 if u >= 128 else u\nsa, sb = s(ua), s(ub)\n`,
-        value: `[(${PYTHON[op]}) & 0xFF, ${PYTHON[op]}, ${SIGNED[op]}, 0 <= ${PYTHON[op]} <= 255, -128 <= ${SIGNED[op]} <= 127]`,
-      })),
-    );
-    cases.forEach(({ op, a, b }, i) => {
-      const out = apply(op, a, b, 8);
-      expect(results[i].value, `${op} with ${a} and ${b}`).toEqual({
-        ok: true,
-        json: [out.bits, out.unsignedTrue, out.signedTrue, out.unsignedFits, out.signedFits],
+  // Every case runs in one Python process, which takes a second or two alone and longer while the
+  // bank's checks keep every core busy beside it, so the test has longer than the default five seconds.
+  it(
+    "gives each operation's eight bits, its true answers and whether they fit, as Python works them out",
+    {
+      timeout: 30_000,
+    },
+    () => {
+      const results = runPython(
+        cases.map(({ op, a, b }) => ({
+          code: `ua, ub = ${a}, ${b}\ns = lambda u: u - 256 if u >= 128 else u\nsa, sb = s(ua), s(ub)\n`,
+          value: `[(${PYTHON[op]}) & 0xFF, ${PYTHON[op]}, ${SIGNED[op]}, 0 <= ${PYTHON[op]} <= 255, -128 <= ${SIGNED[op]} <= 127]`,
+        })),
+      );
+      cases.forEach(({ op, a, b }, i) => {
+        const out = apply(op, a, b, 8);
+        expect(results[i].value, `${op} with ${a} and ${b}`).toEqual({
+          ok: true,
+          json: [out.bits, out.unsignedTrue, out.signedTrue, out.unsignedFits, out.signedFits],
+        });
       });
-    });
-  });
+    },
+  );
 
   it("reads and writes patterns as Python's masks and formats do", () => {
     const xs = [-300, -129, -128, -5, -1, 0, 1, 77, 127, 128, 255, 256, 1000];

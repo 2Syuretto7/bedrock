@@ -277,7 +277,7 @@ export const SOFTWARE = [
   ),
   plan(
     "software-4",
-    "Nine lessons: C++ from C, RAII and smart pointers, move semantics, templates and the standard library, data layout, the optimiser, undefined behaviour, binding C++ to Python, and builds. Each is two or three concepts that decide whether native code is fast and correct.",
+    "Nine lessons: C++ from C, RAII and smart pointers, move semantics, templates and the standard library, data layout, the optimiser, undefined behaviour, binding C++ to Python, and builds. Each lesson pairs two heavy concepts that decide together whether native code is fast and correct, such as copies with the moves that avoid them, or undefined behaviour with the sanitiser that catches it, so none needs a third.",
     [
       lesson(
         "cpp-basics",
