@@ -29,7 +29,8 @@ const templates: Generator[] = [
   // Functions as values.
   quick({
     id: "py.first-class.sort-key",
-    concept: "py.first-class",
+    concept: "py.key-functions",
+    version: "2",
     slot: "fc-key",
     seconds: 50,
     make(rng) {
@@ -74,7 +75,8 @@ const templates: Generator[] = [
   }),
   quick({
     id: "py.first-class.best",
-    concept: "py.first-class",
+    concept: "py.key-functions",
+    version: "2",
     slot: "fc-key",
     seconds: 45,
     make(rng) {
@@ -215,6 +217,136 @@ const templates: Generator[] = [
         [
           "The function you are given is a value: call it with brackets.",
           "Try your function on the examples by hand first.",
+        ],
+      );
+    },
+  }),
+
+  quick({
+    id: "py.first-class.apply",
+    concept: "py.first-class",
+    slot: "fc-values",
+    seconds: 50,
+    make(rng) {
+      const x = rng.pick([-7, -4, -2, 3, 5, 8, 0]);
+      const k = rng.int(2, 4);
+      const pool = [
+        { code: "abs", of: (v: number) => String(Math.abs(v)), name: "abs" },
+        { code: "str", of: (v: number) => strRepr(String(v)), name: "str" },
+        { code: "bool", of: (v: number) => (v !== 0 ? "True" : "False"), name: "bool" },
+        { code: `lambda v: v * ${k}`, of: (v: number) => String(v * k), name: "the lambda" },
+        { code: "lambda v: -v", of: (v: number) => String(-v), name: "the lambda" },
+      ];
+      const fs = rng.shuffle(pool.slice(0, 3)).concat(rng.pick(pool.slice(3)));
+      const chosen = rng.shuffle(fs).slice(0, 3);
+      const right = `[${chosen.map((f) => f.of(x)).join(", ")}]`;
+      const item = output(
+        lines([`fs = [${chosen.map((f) => f.code).join(", ")}]`, `print([f(${x}) for f in fs])`]),
+        right,
+        {
+          explanation: `The list holds three functions, and the comprehension calls each on ${x} in turn: ${chosen.map((f) => `${f.name} gives ${f.of(x)}`).join(", ")}.`,
+          hints: ["What does each function give for the value?", "str gives a string, which a list shows in quotes."],
+        },
+      );
+      return {
+        ...item,
+        wrong: mistakes(right, [
+          `[${chosen.map((f) => f.of(x).replace(/'/g, "")).join(", ")}]`,
+          `[${chosen.map(() => chosen[0].of(x)).join(", ")}]`,
+          `[${chosen.map(() => String(x)).join(", ")}]`,
+          `[${[...chosen]
+            .reverse()
+            .map((f) => f.of(x))
+            .join(", ")}]`,
+        ]),
+      };
+    },
+  }),
+  short({
+    id: "py.key-functions.rank",
+    concept: "py.key-functions",
+    slot: "kf-several",
+    seconds: 90,
+    make(rng) {
+      const names = rng.shuffle(["asha", "ravi", "meena", "kabir", "zoya", "dev"]).slice(0, 5);
+      const scores = names.map(() => rng.int(6, 9) * 10);
+      const rows = names.map((n, i) => [n, scores[i]] as [string, number]);
+      const descending = rng.int(0, 1) === 1;
+      // Ties broken by name, upwards, as the tuple key does.
+      const ordered = [...rows].sort((p, q) => {
+        const a = descending ? -p[1] : p[1];
+        const b = descending ? -q[1] : q[1];
+        return a - b || (p[0] < q[0] ? -1 : p[0] > q[0] ? 1 : 0);
+      });
+      const asked = rng.pick(names);
+      const value = ordered.findIndex((r) => r[0] === asked);
+      return number("What number does `n` hold after this runs?", value, {
+        code: lines([
+          `rows = [${rows.map(([n, sc]) => `("${n}", ${sc})`).join(", ")}]`,
+          `ranked = sorted(rows, key=lambda r: (${descending ? "-r[1]" : "r[1]"}, r[0]))`,
+          `n = [name for name, _ in ranked].index("${asked}")`,
+        ]),
+        run: { value: "n" },
+        explanation: `The key sorts by score, ${descending ? "highest first, as the scores are negated" : "lowest first"}, and breaks ties by name: ${ordered.map((r) => r[0]).join(", ")}. ${asked} is at index ${value}, counting from 0.`,
+        hints: ["Write out each row's key.", "index counts from 0."],
+      });
+    },
+  }),
+  slow({
+    id: "py.key-functions.write",
+    concept: "py.key-functions",
+    slot: "fc-write",
+    make(rng) {
+      const names = rng.shuffle(["asha", "ravi", "meena", "kabir", "zoya", "dev"]).slice(0, 4);
+      const ages = names.map(() => rng.int(20, 23));
+      const people = names.map((n, i) => [n, ages[i]] as [string, number]);
+      const words = rng.shuffle(["Fig", "apple", "Date", "kiwi", "banana", "Plum"]).slice(0, 5);
+      const spec = rng.pick([
+        {
+          name: "by_age",
+          params: "people",
+          ask: "takes a list of (name, age) tuples and returns a new list of them sorted oldest first, people of the same age in order of name",
+          call: `by_age(${`[${people.map(([n, a]) => `("${n}", ${a})`).join(", ")}]`})`,
+          printed: `[${[...people]
+            .sort((p, q) => q[1] - p[1] || (p[0] < q[0] ? -1 : 1))
+            .map(([n, a]) => `('${n}', ${a})`)
+            .join(", ")}]`,
+          tests: `expect_equal(by_age([("b", 1), ("a", 1), ("c", 2)]), [("c", 2), ("a", 1), ("b", 1)])\n    expect_equal(by_age([]), [])\n    rows = [("x", 5)]\n    by_age(rows)\n    expect_equal(rows, [("x", 5)])`,
+          body: "return sorted(people, key=lambda p: (-p[1], p[0]))",
+          start: "return people",
+        },
+        {
+          name: "youngest",
+          params: "people",
+          ask: "takes a non-empty list of (name, age) tuples and returns the name of the youngest, the first of them in the list if several share the lowest age",
+          call: `youngest(${`[${people.map(([n, a]) => `("${n}", ${a})`).join(", ")}]`})`,
+          printed: people.find(([, a]) => a === Math.min(...ages))![0],
+          tests: `expect_equal(youngest([("b", 3), ("a", 1), ("c", 1)]), "a")\n    expect_equal(youngest([("z", 9)]), "z")`,
+          body: "return min(people, key=lambda p: p[1])[0]",
+          start: "return people[0][0]",
+        },
+        {
+          name: "ignoring_case",
+          params: "words",
+          ask: "returns a new list of the words sorted as if every letter were lower case, words that are equal ignoring case keeping the order they came in",
+          call: `ignoring_case(${listRepr(words)})`,
+          printed: listRepr(sortBy(words, (w) => w.toLowerCase())),
+          tests: `expect_equal(ignoring_case(["b", "A", "a"]), ["A", "a", "b"])\n    expect_equal(ignoring_case(["Zed", "apple"]), ["apple", "Zed"])\n    expect_equal(ignoring_case([]), [])`,
+          body: "return sorted(words, key=str.lower)",
+          start: "return sorted(words)",
+        },
+      ]);
+      return program(
+        `Define \`${spec.name}(${spec.params})\` that ${spec.ask}. Use a key function. Then print \`${spec.call}\`.`,
+        {
+          fileName: `${spec.name}.py`,
+          starterCode: `def ${spec.name}(${spec.params}):\n    ${spec.start}\n`,
+          tests: `def test_examples():\n    ${spec.tests}\n\n\ndef test_program():\n    expect_equal(output(), ${strRepr(spec.printed + "\n")})\n`,
+        },
+        `def ${spec.name}(${spec.params}):\n    ${spec.body}\n\n\nprint(${spec.call})\n`,
+        [
+          "A key can return a tuple: the first item sorts, the next breaks ties.",
+          "Negate a number to sort it downwards while the rest sort upwards.",
         ],
       );
     },

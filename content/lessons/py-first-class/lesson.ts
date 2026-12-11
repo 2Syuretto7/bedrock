@@ -3,13 +3,16 @@ import { defineLesson } from "@/content/types";
 export const lesson = defineLesson({
   id: "py-first-class",
   title: "Functions as values",
-  dek: "A function is a value like any other: it can be named, kept in a list, passed to another function and returned from one. Sort and pick by a key with sorted, min and max, write small functions with lambda, and take any number of arguments with *args and **kwargs.",
-  minutes: 50,
+  dek: "A function is a value like any other: it can be named, kept in a list or a dictionary, passed to another function and returned from one. Sort and pick by a key with sorted, min and max, by several keys at once, write small functions with lambda, and take any number of arguments with *args and **kwargs.",
+  minutes: 55,
   teaches: [
     {
       id: "py.first-class",
-      title:
-        "Functions as values: passed, stored and returned, lambda, and key= for sorted, min and max, with sorting kept stable",
+      title: "Functions as values: passed, stored and returned, and lambda",
+    },
+    {
+      id: "py.key-functions",
+      title: "key= for sorted, min and max, and stable sorting: several keys, descending keys and sorting twice",
     },
     {
       id: "py.star-args",
@@ -18,13 +21,19 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["py.def", "py.return", "py.list-loops", "py.keyword-args", "py.default-args", "py.tuples"],
-  revisits: ["py.sets", "py.dicts", "py.builtins", "py.comprehensions", "py.scope"],
+  revisits: ["py.sets", "py.counters", "py.dicts", "py.builtins", "py.comprehensions", "py.scope"],
   links: [
     {
       type: "applies",
       from: "fn.function",
       to: "py.first-class",
       note: "A function in mathematics is a thing in its own right, which can be composed or inverted; in Python it is a value, which can be passed, stored and returned.",
+    },
+    {
+      type: "applies",
+      from: "py.first-class",
+      to: "py.key-functions",
+      note: "A key is a function handed to sorted, min or max as a value, which they call once on each item to learn what to compare.",
     },
     {
       type: "contrasts",

@@ -108,10 +108,16 @@ import { lesson as dmSets } from "./dm-sets/lesson";
 import { lesson as pyFirstClass } from "./py-first-class/lesson";
 import { lesson as dmFunctions } from "./dm-functions/lesson";
 import { lesson as pyClosures } from "./py-closures/lesson";
+import { lesson as pyDecorators } from "./py-decorators/lesson";
 import { lesson as dmInduction } from "./dm-induction/lesson";
 import { lesson as pyClasses } from "./py-classes/lesson";
+import { lesson as pySpecialMethods } from "./py-special-methods/lesson";
+import { lesson as pyInheritance } from "./py-inheritance/lesson";
 import { lesson as dmCongruences } from "./dm-congruences/lesson";
 import { lesson as pyGenerators } from "./py-generators/lesson";
+import { lesson as pyContextManagers } from "./py-context-managers/lesson";
+import { lesson as pyTyping } from "./py-typing/lesson";
+import { lesson as pyPackages } from "./py-packages/lesson";
 import { lesson as dmGraphs } from "./dm-graphs/lesson";
 import { lesson as dsComplexity } from "./ds-complexity/lesson";
 import { lesson as calcLimits } from "./calc-limits/lesson";
@@ -247,10 +253,16 @@ const ALL: LessonSpec[] = [
   pyFirstClass,
   dmFunctions,
   pyClosures,
+  pyDecorators,
   dmInduction,
   pyClasses,
+  pySpecialMethods,
+  pyInheritance,
   dmCongruences,
   pyGenerators,
+  pyContextManagers,
+  pyTyping,
+  pyPackages,
   dmGraphs,
   dsComplexity,
   calcLimits,

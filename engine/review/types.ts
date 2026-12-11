@@ -54,7 +54,19 @@ export type ReviewRun =
    * prints `does`, and with that line made `fix` it prints `should`
    * instead. The correct option, between its backticks, is that line.
    */
-  | { bug: { line: number; fix: string; should: string; does: string } };
+  | { bug: { line: number; fix: string; should: string; does: string } }
+  /**
+   * The code is checked by mypy, as `mypy file.py` checks it, and not run:
+   * the key's number is the line of its first error ("line") or how many
+   * errors it reports ("count"); the typed word, or the correct option
+   * between its backticks, is the code of its first error, such as arg-type
+   * ("code"), or the type its first reveal_type shows, such as list[int]
+   * ("reveal").
+   */
+  | { typecheck: TypeFact };
+
+/** What mypy's report on a program says, as a question about it asks. */
+export type TypeFact = "line" | "count" | "code" | "reveal";
 
 /**
  * What pytest -q makes of a test file, as a question about it asks: how

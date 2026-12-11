@@ -1,40 +1,61 @@
 import type { CapstoneSpec } from "./types";
 /**
- * Mini-capstone for Python in depth: four programs, each marked
- * by its tests, as the module's code questions are: a word index built and
+ * Mini-capstone for Python in depth: six programs, each marked by its
+ * tests, as the module's code questions are: a word index built and
  * searched with sets, a decorator that remembers answers, a class whose
- * special methods make it behave like a built-in value, and generators that
- * read a log a line at a time.
+ * special methods make it behave like a built-in value, generators that
+ * read a log a line at a time, an account book of classes, properties,
+ * a dataclass, inheritance, exceptions of its own and a context manager,
+ * and a type-hinted checker of a project's requirements and modules.
  */
 export const software1: CapstoneSpec = {
   id: "software-1",
   kind: "mini",
-  title: "An index, a cache, a booking and a log",
+  title: "An index, a cache, a booking, a log, an account book and a checker",
   module: "software-1",
   closes: [
     "py.sets",
     "py.hashing",
+    "py.counters",
     "py.first-class",
     "py.star-args",
+    "py.key-functions",
     "py.closures",
+    "py.late-binding",
     "py.decorators",
+    "py.decorator-tools",
     "py.classes",
+    "py.class-attributes",
+    "py.properties",
     "py.special-methods",
+    "py.container-protocol",
+    "py.dataclasses",
+    "py.inheritance",
+    "py.protocols",
     "py.iterators",
     "py.generators",
+    "py.itertools",
+    "py.context-managers",
+    "py.custom-exceptions",
+    "py.type-hints",
+    "py.static-checking",
+    "py.modules-packages",
+    "py.environments",
   ],
-  minutes: 100,
-  dek: "Write a word index that searches with sets, a decorator that remembers answers and counts its hits, a class for bookings that print, sort, hash and overlap like built-in values, and generators that read a log a line at a time and never further than they need.",
+  minutes: 160,
+  dek: "Write a word index that searches with sets, a decorator that remembers answers and counts its hits, a class for bookings that print, sort, hash and overlap like built-in values, generators that read a log a line at a time, an account book that takes a failed batch back, and a type-hinted checker of a project's requirements and modules.",
   brief: [
-    "This mini-capstone closes the Python in depth module. It asks you to write, unaided, four programs that use what the module taught: sets and what makes a value hashable, functions as values and functions that take any number of arguments, closures and decorators, classes and their special methods, and iterators and generators.",
-    "There are four parts:",
+    "This mini-capstone closes the Python in depth module. It asks you to write, unaided, six programs that use what the module taught: sets, counters and what makes a value hashable, functions as values, key functions and functions that take any number of arguments, closures and decorators, classes with class attributes, properties, special methods and dataclasses, inheritance and protocols, iterators, generators and itertools, context managers and exceptions of your own, type hints and what a type checker reports, and modules, packages and the versions a project needs.",
+    "There are six parts:",
     [
       "1. **A word index.** Documents indexed by their words with sets, searched by intersection, ranked with a sort key, and grouped by the frozenset of their words.",
       "2. **Functions that make functions.** `compose`, which takes any number of functions, and `memo`, a decorator that remembers answers and counts how often it could.",
       "3. **A booking.** A class for a booking in one day, with the special methods that let it print, compare, sort, hash and overlap like a built-in value.",
       "4. **A lazy log reader.** Generators that parse, filter and group a log a line at a time, and an iterator that can look one item ahead.",
+      "5. **An account book.** Accounts and savings accounts with a balance worked out from frozen entries, errors of their own, and a context manager that takes back a batch of entries when it fails.",
+      "6. **A requirements checker.** Type-hinted functions that read version specifiers and a pyproject.toml, find the newest version allowed, fix what a type checker reports, and list the modules a project's files make.",
     ].join("\n"),
-    "Set aside about an hour and forty minutes. Your programs save as you write, so you can leave and come back. **Run tests** checks a part as often as you like. The tests call your functions and classes directly, so each must have exactly the name and parameters the part asks for.",
+    "Set aside about two hours and forty minutes. Your programs save as you write, so you can leave and come back. **Run tests** checks a part as often as you like. The tests call your functions and classes directly, so each must have exactly the name and parameters the part asks for.",
     "**How it is marked.** Submitting runs every part's tests again. It passes when every part passes.",
     "**If it does not pass yet.** You see which tests failed, and can submit twice more. After three tries it opens again three days later. The ideas behind a failed part come back in your reviews.",
     "**Help.** The tutor gives hints only, never code.",
@@ -116,7 +137,7 @@ def test_twins():
     expect_equal(twins(more), [["a.txt", "c.txt"], ["b.txt", "e.txt"]])
     expect_equal(twins({"x.txt": "hi"}), [])
 `,
-        concepts: ["py.sets", "py.hashing", "py.first-class"],
+        concepts: ["py.sets", "py.hashing", "py.counters", "py.first-class", "py.key-functions"],
       },
       solution: `def build_index(docs):
     index = {}
@@ -250,7 +271,14 @@ def test_memo_keeps_the_name_and_clears():
     expect_equal(fib(2), 1)
     expect_equal((fib.hits, fib.misses), (0, 3))
 `,
-        concepts: ["py.first-class", "py.star-args", "py.closures", "py.decorators", "py.hashing"],
+        concepts: [
+          "py.first-class",
+          "py.star-args",
+          "py.closures",
+          "py.decorators",
+          "py.decorator-tools",
+          "py.hashing",
+        ],
       },
       solution: `import functools
 
@@ -363,7 +391,7 @@ def test_clashes():
     expect_equal(clashes([Booking(0, 60), Booking(60, 120)]), [])
     expect_equal(clashes([]), [])
 `,
-        concepts: ["py.classes", "py.special-methods", "py.hashing"],
+        concepts: ["py.classes", "py.special-methods", "py.hashing", "py.protocols"],
       },
       solution: `class Booking:
     def __init__(self, start, end):
@@ -522,7 +550,7 @@ def test_peekable_reads_only_what_it_needs():
     expect_equal([next(p), next(p)], [1, 2])
     expect_equal(Peekable([]).peek(), None)
 `,
-        concepts: ["py.iterators", "py.generators"],
+        concepts: ["py.iterators", "py.generators", "py.itertools"],
       },
       solution: `def parse(lines):
     for line in lines:
@@ -572,6 +600,413 @@ class Peekable:
             except StopIteration:
                 return None
         return self.waiting[0]
+`,
+    },
+    {
+      id: "ledger",
+      title: "An account book",
+      prompt: [
+        "Money is kept as a whole number of paise. Define the following, in one file.",
+        "`LedgerError`, an exception class for everything that goes wrong in the book, and `Overdrawn`, a kind of LedgerError, raised when a withdrawal would take an account below what it allows. An Overdrawn error is made as `Overdrawn(wanted, balance)` and keeps both as attributes of those names, and its message, what `str` gives, reads `wanted 500, have 300` for those numbers.",
+        "`Entry`, a dataclass that cannot be changed once made, with the fields `what: str` and `paise: int`: a deposit's paise are positive, a withdrawal's negative. Entries with the same fields are equal and can be put in a set.",
+        '`Account`, made as `Account(owner)`. `deposit(paise)` and `withdraw(paise)` each add an Entry, `"deposit"` or `"withdraw"`, and raise ValueError for an amount of 0 or less. `withdraw` raises Overdrawn, adding nothing, when the balance would fall below 0. `balance` is a property, the sum of the entries, which cannot be assigned to. `len(account)` is the number of entries, and a for loop over an account gives its entries in order. The class attribute `Account.opened` counts every account made, of any kind.',
+        "`Savings`, a kind of Account that keeps a minimum, made as `Savings(owner, minimum)`. Its `withdraw` raises Overdrawn when the balance would fall below the minimum, and otherwise withdraws as an Account does, through `super()`.",
+        "`batch(account)`, a context manager. The deposits and withdrawals made in a with block on it all stand if the block ends normally; if the block raises, every entry made inside it is taken back, and the error goes on.",
+      ].join("\n\n"),
+      answer: {
+        kind: "code",
+        fileName: "ledger.py",
+        starterCode: `from contextlib import contextmanager
+from dataclasses import dataclass
+
+
+class LedgerError(Exception):
+    pass
+
+
+class Overdrawn(LedgerError):
+    pass
+
+
+@dataclass
+class Entry:
+    what: str
+    paise: int
+
+
+class Account:
+    def __init__(self, owner):
+        self.owner = owner
+
+
+class Savings(Account):
+    pass
+
+
+@contextmanager
+def batch(account):
+    yield account
+`,
+        tests: `def test_entries_and_balance():
+    a = Account("Asha")
+    a.deposit(500)
+    a.withdraw(200)
+    expect_equal(a.balance, 300)
+    expect_equal(len(a), 2)
+    expect_equal([e.paise for e in a], [500, -200])
+    expect_equal(list(a)[0], Entry("deposit", 500))
+    with expect_raises(AttributeError):
+        a.balance = 10
+    with expect_raises(ValueError):
+        a.deposit(0)
+    with expect_raises(ValueError):
+        a.withdraw(-5)
+
+
+def test_entry_is_a_value():
+    e = Entry("deposit", 100)
+    expect_equal(e, Entry("deposit", 100))
+    expect_equal(len({e, Entry("deposit", 100), Entry("withdraw", -100)}), 2)
+    with expect_raises(AttributeError):
+        e.paise = 5
+    expect_equal(Entry.__annotations__, {"what": str, "paise": int})
+
+
+def test_overdrawn():
+    a = Account("Ravi")
+    a.deposit(300)
+    try:
+        a.withdraw(500)
+    except Overdrawn as error:
+        expect_equal((error.wanted, error.balance), (500, 300))
+        expect_equal(str(error), "wanted 500, have 300")
+        expect_equal(isinstance(error, LedgerError), True)
+    else:
+        raise AssertionError("withdraw(500) from 300 should raise Overdrawn")
+    expect_equal((a.balance, len(a)), (300, 1))
+
+
+def test_savings():
+    s = Savings("Mira", 1000)
+    s.deposit(1500)
+    s.withdraw(500)
+    with expect_raises(Overdrawn):
+        s.withdraw(1)
+    expect_equal((s.balance, len(s)), (1000, 2))
+    expect_equal(isinstance(s, Account), True)
+    with expect_raises(ValueError):
+        s.withdraw(-5)
+
+
+def test_opened_counts_every_account():
+    before = Account.opened
+    Account("Kiran")
+    Savings("Zoya", 0)
+    expect_equal(Account.opened, before + 2)
+
+
+def test_batch():
+    a = Account("Dev")
+    a.deposit(100)
+    with batch(a):
+        a.deposit(50)
+        a.withdraw(30)
+    expect_equal((a.balance, len(a)), (120, 3))
+    try:
+        with batch(a):
+            a.deposit(1000)
+            a.withdraw(2000)
+    except Overdrawn:
+        pass
+    expect_equal((a.balance, len(a)), (120, 3))
+    with expect_raises(KeyError):
+        with batch(a):
+            a.deposit(5)
+            raise KeyError("stop")
+    expect_equal((a.balance, len(a)), (120, 3))
+`,
+        concepts: [
+          "py.classes",
+          "py.class-attributes",
+          "py.properties",
+          "py.container-protocol",
+          "py.dataclasses",
+          "py.inheritance",
+          "py.custom-exceptions",
+          "py.context-managers",
+        ],
+      },
+      solution: `from contextlib import contextmanager
+from dataclasses import dataclass
+
+
+class LedgerError(Exception):
+    pass
+
+
+class Overdrawn(LedgerError):
+    def __init__(self, wanted, balance):
+        super().__init__(f"wanted {wanted}, have {balance}")
+        self.wanted = wanted
+        self.balance = balance
+
+
+@dataclass(frozen=True)
+class Entry:
+    what: str
+    paise: int
+
+
+class Account:
+    opened = 0
+
+    def __init__(self, owner):
+        self.owner = owner
+        self.entries = []
+        Account.opened += 1
+
+    @property
+    def balance(self):
+        return sum(e.paise for e in self.entries)
+
+    def deposit(self, paise):
+        if paise <= 0:
+            raise ValueError("a deposit must be more than 0")
+        self.entries.append(Entry("deposit", paise))
+
+    def withdraw(self, paise):
+        if paise <= 0:
+            raise ValueError("a withdrawal must be more than 0")
+        if self.balance - paise < 0:
+            raise Overdrawn(paise, self.balance)
+        self.entries.append(Entry("withdraw", -paise))
+
+    def __len__(self):
+        return len(self.entries)
+
+    def __iter__(self):
+        return iter(self.entries)
+
+
+class Savings(Account):
+    def __init__(self, owner, minimum):
+        super().__init__(owner)
+        self.minimum = minimum
+
+    def withdraw(self, paise):
+        if paise > 0 and self.balance - paise < self.minimum:
+            raise Overdrawn(paise, self.balance)
+        super().withdraw(paise)
+
+
+@contextmanager
+def batch(account):
+    kept = len(account)
+    try:
+        yield account
+    except BaseException:
+        del account.entries[kept:]
+        raise
+`,
+    },
+    {
+      id: "checker",
+      title: "A requirements checker",
+      prompt: [
+        "A tool checks a project's requirements against the versions published, and lists its modules. Every function has the type hints the starter code gives it, and the tests read them.",
+        '`version(text)` turns `"1.10.2"` into `(1, 10, 2)`.',
+        "`clause(text)` turns one clause of a specifier, such as `>=1.26` or `~=2.31`, with or without spaces round it, into a function that takes a version and says whether it meets the clause. It handles `==`, `!=`, `>=`, `<=`, `>`, `<` and `~=`, where `~=1.4.2` means at least 1.4.2 and still 1.4.anything, and `~=1.4` at least 1.4 and still 1.anything. Versions compare as tuples of numbers, the shorter padded with zeros, so `2.0` and `2.0.0` are equal. Any other operator raises ValueError.",
+        "`allows(spec, version)` is True when the version meets every clause of a specifier, the clauses separated by commas. Make the function for each clause first, then use them; an empty specifier allows any version.",
+        '`newest(spec, versions)` returns the newest of the versions that the specifier allows, comparing them as numbers, or None when it allows none. mypy reports one error on the starter code: `Incompatible return value type (got "str | None", expected "str")  [return-value]`. Fix it.',
+        '`requirements(pyproject)` reads the text of a pyproject.toml with `tomllib` and returns a dictionary from each package in its `dependencies`, its name in small letters, to its specifier, with every space taken out. A name is everything before the first character that is not a letter, a digit, `.`, `_` or `-`, so `"NumPy >= 1.26, <2"` gives `"numpy": ">=1.26,<2"`, and a requirement with no specifier gives `""`.',
+        "`module_names(paths)` takes the paths of a project's files, with `/` between folders, and returns the sorted dotted names of the modules Python can import from the project's top folder: every `.py` file at the top, and every `.py` file in a package. A folder is a package when it holds an `__init__.py` and so does every folder above it, and a package's own name comes from its `__init__.py`.",
+      ].join("\n\n"),
+      answer: {
+        kind: "code",
+        fileName: "checker.py",
+        starterCode: `import tomllib
+from collections.abc import Callable
+
+
+def version(text: str) -> tuple[int, ...]:
+    return ()
+
+
+def clause(text: str) -> Callable[[str], bool]:
+    return lambda v: True
+
+
+def allows(spec: str, version: str) -> bool:
+    return True
+
+
+def newest(spec: str, versions: list[str]) -> str:
+    return max((v for v in versions if allows(spec, v)), key=version, default=None)
+
+
+def requirements(pyproject: str) -> dict[str, str]:
+    return {}
+
+
+def module_names(paths: list[str]) -> list[str]:
+    return []
+`,
+        tests: `import collections.abc
+from typing import get_args, get_origin
+
+
+def test_version():
+    expect_equal(version("1.10.2"), (1, 10, 2))
+    expect_equal(version("3"), (3,))
+
+
+def test_clause():
+    expect_equal(clause(">=1.26")("1.26.0"), True)
+    expect_equal(clause(">=1.26")("1.9.9"), False)
+    expect_equal(clause("<2")("1.99"), True)
+    expect_equal(clause("==2.0")("2.0.0"), True)
+    expect_equal(clause(" != 1.4.1 ")("1.4.1"), False)
+    expect_equal(clause(">1.4")("1.4.0"), False)
+    expect_equal(clause("<=1.4")("1.4.0"), True)
+    expect_equal(clause("~=1.4.2")("1.4.9"), True)
+    expect_equal(clause("~=1.4.2")("1.5.0"), False)
+    expect_equal(clause("~=1.4")("1.9"), True)
+    expect_equal(clause("~=1.4")("1.3.9"), False)
+    expect_equal(clause("~=1.4")("2.0"), False)
+    with expect_raises(ValueError):
+        clause("=>1.0")
+
+
+def test_allows():
+    expect_equal(allows(">=1.26,<2", "1.26.4"), True)
+    expect_equal(allows(">=1.26,<2", "2.0.0"), False)
+    expect_equal(allows(">=1.26,<2", "1.25"), False)
+    expect_equal(allows("!=1.5, >=1.4", "1.5"), False)
+    expect_equal(allows("", "0.1"), True)
+
+
+def test_newest():
+    expect_equal(newest("~=2.31", ["2.30.0", "2.31.0", "2.40.1", "3.0.0", "2.9.9"]), "2.40.1")
+    expect_equal(newest("", ["1.9", "1.10"]), "1.10")
+    expect_equal(newest(">=5", ["1.0", "4.9"]), None)
+
+
+def test_requirements():
+    text = '[project]\\nname = "shop"\\ndependencies = ["NumPy >= 1.26, <2", "rich~=13.7", "tqdm"]\\n'
+    expect_equal(requirements(text), {"numpy": ">=1.26,<2", "rich": "~=13.7", "tqdm": ""})
+    expect_equal(requirements('[project]\\nname = "x"\\n'), {})
+
+
+def test_module_names():
+    paths = [
+        "main.py",
+        "README.md",
+        "shop/__init__.py",
+        "shop/prices.py",
+        "shop/data/__init__.py",
+        "shop/data/load.py",
+        "shop/data/raw.csv",
+        "shop/notes/todo.py",
+        "scripts/run.py",
+    ]
+    expect_equal(module_names(paths), ["main", "shop", "shop.data", "shop.data.load", "shop.prices"])
+    expect_equal(module_names([]), [])
+
+
+def test_hints():
+    expect_equal(version.__annotations__, {"text": str, "return": tuple[int, ...]})
+    expect_equal(allows.__annotations__, {"spec": str, "version": str, "return": bool})
+    expect_equal(newest.__annotations__, {"spec": str, "versions": list[str], "return": str | None})
+    expect_equal(requirements.__annotations__, {"pyproject": str, "return": dict[str, str]})
+    expect_equal(module_names.__annotations__, {"paths": list[str], "return": list[str]})
+    made = clause.__annotations__["return"]
+    expect_equal((get_origin(made), get_args(made)), (collections.abc.Callable, ([str], bool)))
+`,
+        concepts: [
+          "py.type-hints",
+          "py.static-checking",
+          "py.environments",
+          "py.modules-packages",
+          "py.first-class",
+          "py.late-binding",
+          "py.key-functions",
+        ],
+      },
+      solution: `import tomllib
+from collections.abc import Callable
+
+OPERATORS = ["~=", "==", "!=", ">=", "<=", ">", "<"]
+
+
+def version(text: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in text.strip().split("."))
+
+
+def padded(numbers: tuple[int, ...], size: int) -> tuple[int, ...]:
+    return numbers + (0,) * (size - len(numbers))
+
+
+def clause(text: str) -> Callable[[str], bool]:
+    text = text.strip()
+    for op in OPERATORS:
+        if text.startswith(op):
+            break
+    else:
+        raise ValueError(f"no operator I know in {text!r}")
+    target = version(text[len(op) :])
+
+    def meets(candidate: str) -> bool:
+        size = max(len(target), len(version(candidate)))
+        have, want = padded(version(candidate), size), padded(target, size)
+        if op == "~=":
+            kept = len(target) - 1
+            return have >= want and have[:kept] == want[:kept]
+        return {
+            "==": have == want,
+            "!=": have != want,
+            ">=": have >= want,
+            "<=": have <= want,
+            ">": have > want,
+            "<": have < want,
+        }[op]
+
+    return meets
+
+
+def allows(spec: str, version: str) -> bool:
+    checks = [clause(part) for part in spec.split(",") if part.strip()]
+    return all(check(version) for check in checks)
+
+
+def newest(spec: str, versions: list[str]) -> str | None:
+    return max((v for v in versions if allows(spec, v)), key=version, default=None)
+
+
+def requirements(pyproject: str) -> dict[str, str]:
+    project = tomllib.loads(pyproject)["project"]
+    found: dict[str, str] = {}
+    for need in project.get("dependencies", []):
+        text = need.replace(" ", "")
+        cut = 0
+        while cut < len(text) and (text[cut].isalnum() or text[cut] in "._-"):
+            cut += 1
+        found[text[:cut].lower()] = text[cut:]
+    return found
+
+
+def module_names(paths: list[str]) -> list[str]:
+    files = set(paths)
+    names = []
+    for path in paths:
+        if not path.endswith(".py"):
+            continue
+        folders = path.split("/")[:-1]
+        if all("/".join(folders[: i + 1]) + "/__init__.py" in files for i in range(len(folders))):
+            parts = path.removesuffix(".py").split("/")
+            if parts[-1] == "__init__":
+                parts.pop()
+            names.append(".".join(parts))
+    return sorted(names)
 `,
     },
   ],

@@ -253,9 +253,21 @@ const SOFTWARE: Module[] = modules(
   { 1: "parallel" },
 );
 SOFTWARE[0].status = "published";
-SOFTWARE[0].lessons = ["py-sets", "py-first-class", "py-closures", "py-classes", "py-generators"];
+SOFTWARE[0].lessons = [
+  "py-sets",
+  "py-first-class",
+  "py-closures",
+  "py-decorators",
+  "py-classes",
+  "py-special-methods",
+  "py-inheritance",
+  "py-generators",
+  "py-context-managers",
+  "py-typing",
+  "py-packages",
+];
 SOFTWARE[0].summary =
-  "Sets and the hashing behind them, functions as values with key=, *args and **kwargs, closures and decorators, classes with their special methods and dataclasses, and iterators and generators.";
+  "Sets, counters and the hashing behind them, functions as values with key functions, *args and **kwargs, closures and decorators, classes with class attributes, properties, special methods and dataclasses, inheritance and protocols, iterators, generators and itertools, context managers and exceptions of your own, type hints and a type checker, and modules, packages and environments.";
 SOFTWARE[1].status = "published";
 SOFTWARE[1].lessons = ["ds-complexity", "ds-binary-search", "ds-sorting", "ds-heaps", "ds-graph-search"];
 SOFTWARE[1].summary =
