@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addressOf, changedBy, layout, PROGRAMS, SIZES } from "@/lib/viz/pointers";
-import { cSession, hasGcc } from "./support/c";
+import { cSession, GCC_TIMEOUT, hasGcc } from "./support/c";
 import { runShell } from "./support/shell";
 
 /**
@@ -13,7 +13,7 @@ import { runShell } from "./support/shell";
 
 describe.runIf(hasGcc)("the pointer visual", () => {
   for (const program of PROGRAMS) {
-    it(`"${program.title}" holds, after each line, what gcc's run of it holds`, () => {
+    it(`"${program.title}" holds, after each line, what gcc's run of it holds`, { timeout: GCC_TIMEOUT }, () => {
       const pointers = program.variables.filter((v) => v.type.endsWith("*"));
       const body = program.lines.flatMap((line, step) => {
         const state = program.states[step];

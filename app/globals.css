@@ -775,6 +775,59 @@
 }
 
 /*
+ * A reply as it streams in (components/tutor/reply-view.ts): a formula is
+ * written out left to right behind a soft edge, at --wipe-solid from its
+ * left and fading out by --wipe-edge. A message just sent fades in, and a
+ * hint's level opens out below a reply once it is complete; the tutor's word
+ * for what it is doing breathes while it waits.
+ */
+.tutor-wipe {
+  -webkit-mask-image: linear-gradient(90deg, #000 var(--wipe-solid), transparent var(--wipe-edge));
+  mask-image: linear-gradient(90deg, #000 var(--wipe-solid), transparent var(--wipe-edge));
+}
+
+@keyframes tutor-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tutor-wait {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes tutor-open {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tutor-enter {
+    animation: tutor-enter 240ms var(--ease-standard) both;
+  }
+
+  .tutor-waiting {
+    animation: tutor-wait 1.6s var(--ease-standard) infinite;
+  }
+
+  .tutor-open {
+    display: grid;
+    animation: tutor-open 300ms var(--ease-out-expo) both;
+  }
+}
+
+/*
  * The phone menu drops down from the top bar, as in Axiom; it never slides
  * in from the side.
  */

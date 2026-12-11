@@ -8,19 +8,58 @@ import { Button } from "@/components/ui/button";
 import { CloseIcon } from "@/components/ui/icons";
 import { CODE_LIMIT, MESSAGE_LIMIT, type TutorEvent, type TutorScope } from "@/lib/tutor/events";
 import { WORKED_EXAMPLE_AFTER } from "@/lib/tutor/ladder";
+import { useFollow } from "./follow";
+import { ReplyStream, StreamingReply, TYPESET } from "./streaming-reply";
 import { closeTutor, takeFocusOnOpen, TUTOR_PANEL_ID, useRegisterDock, useTutorOpen } from "./tutor-state";
+import { loadTypesetter, typesetter } from "./typesetter";
 
 type Line = {
   id: string;
+  /** Kept when a streamed reply is replaced by the saved one, so the message stays put. */
+  key?: string;
   role: "learner" | "tutor";
   kind?: "message" | "worked_example";
-  /** Typeset HTML once the message is saved; plain text while it streams. */
+  /** Typeset HTML; plain text only until the typesetter has loaded. */
   html?: string;
   text?: string;
+  /** A reply still streaming in. */
+  stream?: ReplyStream;
+  /** Sent or received just now, so it fades in. */
+  fresh?: boolean;
   hintLevel?: number | null;
 };
 
 class Refused extends Error {}
+
+/** The longest a finished reply waits for its reveal before it is shown whole. */
+const SETTLE_LIMIT_MS = 8000;
+
+/** What a message being answered changes in the panel showing its place. */
+type Hands = {
+  lines: (change: (l: Line[] | null) => Line[]) => void;
+  pending: (pending: boolean) => void;
+  status: (status: string) => void;
+  notice: (notice: string | null) => void;
+  draft: (draft: string) => void;
+};
+
+/**
+ * A message still being answered, by the place it was asked in. The panel
+ * goes with the question the learner turns to, so it can leave a place
+ * mid-reply; a panel that comes back to that place takes the reply up where
+ * it is, rather than losing it until the page is loaded again.
+ */
+type Asking = {
+  /** The message and its reply, as they stand. */
+  lines: Line[];
+  status: string;
+  /** The saved reply's id, once the server has kept the turn. */
+  saved: string | null;
+  /** The panel showing this place now. */
+  hands: Hands;
+};
+
+const asking = new Map<string, Asking>();
 
 /** Reads the reply stream line by line. */
 async function* events(body: ReadableStream<Uint8Array>): AsyncGenerator<TutorEvent> {
@@ -40,38 +79,40 @@ async function* events(body: ReadableStream<Uint8Array>): AsyncGenerator<TutorEv
   }
 }
 
-/** Rendered on the server by renderMarkdown, which escapes raw HTML. */
+/** Typeset by renderMarkdown, on the server or in the panel, which escapes raw HTML. */
 function Html({ html }: { html: string }) {
-  return (
-    <div
-      className={
-        "[&_.katex-display]:overflow-x-auto [&_p]:my-2 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 " +
-        "[&_code]:font-mono [&_pre]:my-2 [&_pre]:overflow-x-auto [&_pre]:border [&_pre]:border-hairline [&_pre]:px-3 [&_pre]:py-2 [&_pre]:text-log " +
-        "[&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
-      }
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  );
+  return <div className={TYPESET} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-function Message({ line }: { line: Line }) {
+function Message({ line, status }: { line: Line; status: string }) {
   const example = line.kind === "worked_example";
   const label = line.role === "learner" ? "You" : example ? "Worked example · a question like yours" : "Tutor";
   return (
     <li
-      className={`space-y-1.5 text-small ${example ? "border-l border-accent-500 pl-3" : ""}`}
+      className={`text-small ${example ? "border-l border-accent-500 pl-3" : ""} ${line.fresh ? "tutor-enter" : ""}`}
       data-role={line.role}
       data-kind={line.kind ?? "message"}
       data-testid="tutor-message"
     >
-      <p className="font-mono text-mono-label text-ink-faint uppercase">{label}</p>
+      <p className="mb-1.5 font-mono text-mono-label text-ink-faint uppercase">{label}</p>
       <div className={line.role === "learner" ? "text-ink-secondary" : "text-ink"}>
-        {line.html !== undefined ? <Html html={line.html} /> : <p className="whitespace-pre-wrap">{line.text}</p>}
+        {line.stream ? (
+          <StreamingReply stream={line.stream} status={status} />
+        ) : line.html !== undefined ? (
+          <Html html={line.html} />
+        ) : (
+          <p className="whitespace-pre-wrap">{line.text}</p>
+        )}
       </div>
       {line.hintLevel ? (
-        <p className="font-mono text-mono-label text-ink-faint uppercase" data-testid="tutor-hint-level">
-          Hint · level {line.hintLevel} of 3
-        </p>
+        // Arriving with a reply just finished, it opens out below it rather than pushing in.
+        <div className={line.fresh ? "tutor-open" : undefined}>
+          <div className="overflow-hidden">
+            <p className="pt-1.5 font-mono text-mono-label text-ink-faint uppercase" data-testid="tutor-hint-level">
+              Hint · level {line.hintLevel} of 3
+            </p>
+          </div>
+        </div>
       ) : null}
     </li>
   );
@@ -117,7 +158,6 @@ export function TutorPanel({
   const [status, setStatus] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
-  const list = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLElement>(null);
   const ids = useId();
   const scopeKey =
@@ -127,8 +167,16 @@ export function TutorPanel({
         ? `capstone/${scope.capstoneId}/${scope.partId}`
         : scope.lessonId;
 
+  const follow = useFollow(pending, open);
+  const { list } = follow;
+
   // While it is on the page, the top bar's Tutor tab is available.
   useRegisterDock();
+
+  // Replies are typeset in the panel as they stream in: fetched once it opens, while the learner types.
+  useEffect(() => {
+    if (open) void loadTypesetter();
+  }, [open]);
 
   // The page makes room for the panel on a laptop.
   useEffect(() => {
@@ -147,7 +195,15 @@ export function TutorPanel({
       .then((r) => {
         if (!live) return;
         if (r.ok) {
-          setLines(r.messages);
+          const ask = asking.get(scopeKey);
+          if (ask) {
+            // Back mid-reply: the reply carries on here, unless the loaded conversation has it already.
+            ask.hands = { lines: setLines, pending: setPending, status: setStatus, notice: setNotice, draft: setDraft };
+            const kept = ask.saved !== null && r.messages.some((m) => m.id === ask.saved);
+            setLines(kept ? r.messages : [...r.messages, ...ask.lines]);
+            setPending(true);
+            setStatus(ask.status);
+          } else setLines(r.messages);
           setNotice(r.notice);
         } else {
           setLines([]);
@@ -174,10 +230,12 @@ export function TutorPanel({
     input.current?.focus();
   }, [open]);
 
-  useEffect(() => {
-    const el = list.current;
-    if (el && open) el.scrollTop = el.scrollHeight;
-  }, [lines, status, open]);
+  // A conversation opens at its end. While a reply streams in, the panel glides down with it (./follow.ts).
+  const loaded = lines !== null;
+  const { jump } = follow;
+  useLayoutEffect(() => {
+    if (open && loaded) jump();
+  }, [open, loaded, jump]);
 
   const send = useCallback(async () => {
     const message = draft.trim();
@@ -186,10 +244,37 @@ export function TutorPanel({
     setPending(true);
     setStatus("Thinking");
     setDraft("");
-    const mine: Line = { id: `mine-${Date.now()}`, role: "learner", text: message };
-    const replyId = `reply-${Date.now()}`;
-    setLines((l) => [...(l ?? []), mine]);
-    let reply = "";
+    const sent = Date.now();
+    // Typeset at once when it can be, so it looks as it will once saved.
+    const mine: Line = {
+      id: `mine-${sent}`,
+      role: "learner",
+      text: message,
+      html: typesetter()?.renderMarkdown(message),
+      fresh: true,
+    };
+    // The reply's place, where the tutor says what it is doing until its first words arrive.
+    const replyId = `reply-${sent}`;
+    const stream = new ReplyStream();
+    const ask: Asking = {
+      lines: [],
+      status: "Thinking",
+      saved: null,
+      hands: { lines: setLines, pending: setPending, status: setStatus, notice: setNotice, draft: setDraft },
+    };
+    asking.set(scopeKey, ask);
+    // Each change goes to the panel showing this place now, which may not be this one.
+    const change = (to: (l: Line[]) => Line[]) => {
+      ask.lines = to(ask.lines);
+      ask.hands.lines((l) => to(l ?? []));
+    };
+    const say = (status: string) => {
+      ask.status = status;
+      ask.hands.status(status);
+    };
+    change((l) => [...l, mine, { id: replyId, role: "tutor", stream, fresh: true }]);
+    follow.pin();
+    let mode: string | null = null;
     let answered = false;
     try {
       const code = codeOf?.() ?? null;
@@ -204,21 +289,31 @@ export function TutorPanel({
       }
       for await (const e of events(res.body)) {
         if (e.type === "mode") {
-          setStatus(e.mode === "hint" ? "Writing a hint, then checking it gives nothing away" : "Thinking");
+          mode = e.mode;
+          say(e.mode === "hint" ? "Writing a hint, then checking it gives nothing away" : "Thinking");
         } else if (e.type === "text") {
-          reply += e.text;
-          const streamed: Line = { id: replyId, role: "tutor", text: reply };
-          setLines((l) => [...(l ?? []).filter((x) => x.id !== replyId), streamed]);
+          stream.append(e.text);
+          // A hint is sent whole, once it has been checked; open discussion streams as it is written.
+          if (mode !== "open") stream.complete();
         } else if (e.type === "done") {
           answered = true;
-          const saved: Line = { id: e.id, role: "tutor", html: e.html, hintLevel: e.hintLevel };
-          setLines((l) => [
-            ...(l ?? [])
-              .filter((x) => x.id !== replyId)
-              .map((x) => (x.id === mine.id ? { ...x, html: e.learnerHtml } : x)),
-            saved,
-          ]);
-          setStatus("The tutor replied.");
+          ask.saved = e.id;
+          stream.complete();
+          change((l) => l.map((x) => (x.id === mine.id ? { ...x, html: e.learnerHtml } : x)));
+          // Let the reveal finish, unless nobody can see it.
+          if (!stream.drawing || document.visibilityState === "hidden") stream.settle();
+          await Promise.race([stream.settled, new Promise((done) => setTimeout(done, SETTLE_LIMIT_MS))]);
+          // The saved reply is the same HTML in the same place: nothing moves.
+          const saved: Line = {
+            id: e.id,
+            key: replyId,
+            role: "tutor",
+            html: e.html,
+            hintLevel: e.hintLevel,
+            fresh: true,
+          };
+          change((l) => l.map((x) => (x.id === replyId ? saved : x)));
+          say("The tutor replied.");
         } else {
           throw new Refused(e.message);
         }
@@ -226,14 +321,15 @@ export function TutorPanel({
       if (!answered) throw new Refused("The reply was cut off. Ask again.");
     } catch (e) {
       // Nothing was saved: take the message back so it can be sent again.
-      setLines((l) => (l ?? []).filter((x) => x.id !== mine.id && x.id !== replyId));
-      setDraft(message);
-      setStatus("");
-      setNotice(e instanceof Refused ? e.message : "The tutor could not be reached. Try again.");
+      change((l) => l.filter((x) => x.id !== mine.id && x.id !== replyId));
+      ask.hands.draft(message);
+      say("");
+      ask.hands.notice(e instanceof Refused ? e.message : "The tutor could not be reached. Try again.");
     } finally {
-      setPending(false);
+      if (asking.get(scopeKey) === ask) asking.delete(scopeKey);
+      ask.hands.pending(false);
     }
-  }, [draft, pending, scope, codeOf]);
+  }, [draft, pending, scope, scopeKey, codeOf, follow]);
 
   const example = async () => {
     if (scope.kind !== "question" || pending) return;
@@ -241,8 +337,10 @@ export function TutorPanel({
     setNotice(null);
     try {
       const r = await showWorkedExample(scope.questionId);
-      if (r.ok) setLines((l) => [...(l ?? []).filter((x) => x.id !== r.message.id), r.message]);
-      else setNotice(r.message);
+      if (r.ok) {
+        setLines((l) => [...(l ?? []).filter((x) => x.id !== r.message.id), { ...r.message, fresh: true }]);
+        follow.pin();
+      } else setNotice(r.message);
     } catch (error) {
       if (!reloadIfStale(error)) setNotice("The worked example could not be loaded. Try again.");
     } finally {
@@ -306,13 +404,10 @@ export function TutorPanel({
         ) : (
           <ol className="space-y-5" aria-label="Conversation">
             {lines.map((l) => (
-              <Message key={l.id} line={l} />
+              <Message key={l.key ?? l.id} line={l} status={status} />
             ))}
           </ol>
         )}
-        {pending && status ? (
-          <p className="mt-5 font-mono text-mono-label text-ink-faint uppercase">{status}…</p>
-        ) : null}
       </div>
       <p role="status" className="sr-only">
         {pending ? status : status === "The tutor replied." ? status : ""}

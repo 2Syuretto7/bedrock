@@ -12,6 +12,7 @@ import {
   uncover,
   type Served,
 } from "./support/practice";
+import { smoothness, watchReply } from "./support/stream";
 
 /**
  * The tutor, which behaves as Axiom's does and sits where Axiom's does: a
@@ -38,6 +39,7 @@ const MOCK_OPEN = "Let us talk it through.";
 const REDIRECT = "Ask me from the question itself, with the tutor link there.";
 const DECLINE = "I won't hand you the answer, because finding it is the whole point";
 const SAFE = "That one is yours to find, and you can.";
+const LONG_HINT = "Here is a nudge, at length.";
 
 test.describe.configure({ mode: "serial" });
 
@@ -273,6 +275,101 @@ test("reads the code in the editor with a message about a code question", async 
   expect(body.code?.length ?? 0).toBeGreaterThan(5);
   await expect(panel(page).getByRole("status")).toHaveText("The tutor replied.");
   await expect(replies(page).last()).toContainText(MOCK_HINT);
+});
+
+test("streams a long reply smoothly, maths and code included, with nothing jumping", async ({ page }) => {
+  await openLesson(page);
+  await showTutorTab(page);
+  // Once the panel has come to rest after sliding in.
+  await panel(page).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  const frames = await watchReply(page);
+  // The stand-in sends a long reply in uneven bursts over a few seconds, as a real network does.
+  await box(page).fill("Explain names and values at length.");
+  await box(page).press("Enter");
+  await expect(panel(page).getByRole("status")).toHaveText("The tutor replied.", { timeout: 20_000 });
+  const reply = replies(page).last();
+  await expect(reply).toContainText("predict the last line before you run it.");
+  await expect(reply.locator(".math-display .katex")).toHaveCount(1);
+  await expect(reply.locator("pre")).toContainText("print(n, total)");
+  const s = smoothness(await frames());
+
+  // Nothing shown is ever taken back: no stray $, ** or list number that later vanishes.
+  expect(s.taken).toEqual([]);
+  // It flows: a few letters a frame over many frames, never a burst at once...
+  expect(s.growing).toBeGreaterThan(80);
+  expect(s.biggestStep).toBeLessThan(30);
+  expect(s.seconds).toBeGreaterThan(2);
+  // ...the display formula written out, the code typed into its box...
+  expect(s.wrote).toBe(true);
+  expect(s.typed).toBe(true);
+  // ...the reply opening out smoothly, the conversation above it never moving...
+  expect(s.biggestRise).toBeLessThan(36);
+  expect(s.shrank).toBe(false);
+  expect(s.moved).toBeLessThan(1);
+  // ...and the saved reply taking its place without a change.
+  expect(s.swap).toBeLessThan(1);
+  expect(s.swapChanged).toBe(false);
+
+  // The newest words are in view, with the panel scrolled down to them.
+  await expect(reply.getByText("predict the last line before you run it.")).toBeInViewport();
+});
+
+test("reveals a hint, which arrives whole, at a steady pace, and then its level", async ({ page }) => {
+  await openPractice(page, place.lesson);
+  const s = ownQuick()[0];
+  await uncover(page, s);
+  await question(page, s).getByRole("button", { name: "Ask the tutor about this question" }).click();
+  await expect(panel(page).getByText("Loading the conversation…")).toHaveCount(0);
+  await panel(page).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  const frames = await watchReply(page);
+  await ask(page, "I am stuck, help me at length.");
+  await expect(replies(page).last()).toContainText(LONG_HINT);
+  await expect(replies(page).last().getByTestId("tutor-hint-level")).toHaveText(/^Hint · level [1-3] of 3$/);
+  const r = smoothness(await frames());
+  expect(r.taken).toEqual([]);
+  expect(r.growing).toBeGreaterThan(30);
+  expect(r.biggestStep).toBeLessThan(30);
+  // Shown over about a second or two, not all at once and not dragging.
+  expect(r.seconds).toBeGreaterThan(0.8);
+  expect(r.seconds).toBeLessThan(4);
+  expect(r.moved).toBeLessThan(1);
+  expect(r.swap).toBeLessThan(1);
+});
+
+test("carries a reply on when the learner turns to a question and back before it has finished", async ({ page }) => {
+  await openPractice(page, place.lesson);
+  const s = ownQuick()[0];
+  await uncover(page, s);
+  await showTutorTab(page);
+  const toLesson = panel(page).getByRole("button", { name: "Talk about the lesson instead" });
+  if (await toLesson.count()) await toLesson.click();
+  await expect(page.getByTestId("tutor-mode")).toHaveText("Ask about anything in this lesson.");
+  const message = "Tell me about names and values at length.";
+  await box(page).fill(message);
+  await box(page).press("Enter");
+  const streaming = panel(page).getByTestId("tutor-streaming");
+  await expect(streaming).toContainText("name");
+
+  // Mid-reply, the learner turns to a question, so the tutor goes with them...
+  await backToLesson(page);
+  await question(page, s).getByRole("button", { name: "Ask the tutor about this question" }).click();
+  await expect(page.getByTestId("tutor-mode")).toHaveText(/^Question \d+ of \d+\. /);
+  await expect(streaming).toHaveCount(0);
+  // ...and back: the reply is still coming, where it was, and finishes there.
+  await panel(page).getByRole("button", { name: "Talk about the lesson instead" }).click();
+  await expect(streaming).toHaveCount(1);
+  await expect(panel(page).getByRole("button", { name: "Ask" })).toBeDisabled();
+  await expect(panel(page).getByRole("status")).toHaveText("The tutor replied.", { timeout: 20_000 });
+  await expect(replies(page).last()).toContainText("predict the last line before you run it.");
+  const asked = panel(page).locator('[data-role="learner"]').filter({ hasText: message });
+  await expect(asked).toHaveCount(1);
+
+  // Kept once, as it was asked.
+  await page.reload();
+  await expect(panel(page)).toBeVisible();
+  await expect(panel(page).getByText("Loading the conversation…")).toHaveCount(0);
+  await expect(asked).toHaveCount(1);
+  await expect(replies(page).last()).toContainText("predict the last line before you run it.");
 });
 
 test("passes axe with the tutor open", async ({ page }) => {

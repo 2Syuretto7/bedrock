@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { blockAddress, MEMORY_PROGRAMS, snapshot } from "@/lib/viz/memory";
-import { cSession, hasGcc } from "./support/c";
+import { cSession, GCC_TIMEOUT, hasGcc } from "./support/c";
 import { runShell } from "./support/shell";
 
 /**
@@ -104,7 +104,7 @@ int main(void) {
 
 describe.runIf(hasGcc)("the stack and heap visual", () => {
   for (const program of MEMORY_PROGRAMS) {
-    it(`"${program.title}" holds at each step what gcc's run of it holds`, () => {
+    it(`"${program.title}" holds at each step what gcc's run of it holds`, { timeout: GCC_TIMEOUT }, () => {
       const code = INSTRUMENTED[program.title];
       expect(code, `${program.title} has an instrumented copy`).toBeDefined();
       const { stdout, stderr, status } = runShell(cSession(code));
