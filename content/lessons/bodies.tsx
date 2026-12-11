@@ -121,6 +121,7 @@ import SysIntegers from "./sys-integers/body";
 import SysBytes from "./sys-bytes/body";
 import SysBinaryFormats from "./sys-binary-formats/body";
 import SysC from "./sys-c/body";
+import SysPointers from "./sys-pointers/body";
 import SysMemory from "./sys-memory/body";
 import SysProcesses from "./sys-processes/body";
 import LaVectors from "./la-vectors/body";
@@ -248,6 +249,7 @@ export const BODIES: Record<string, ComponentType> = {
   "sys-bytes": SysBytes,
   "sys-binary-formats": SysBinaryFormats,
   "sys-c": SysC,
+  "sys-pointers": SysPointers,
   "sys-memory": SysMemory,
   "sys-processes": SysProcesses,
   "la-vectors": LaVectors,

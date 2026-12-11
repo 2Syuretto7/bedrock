@@ -80,4 +80,22 @@ describe("the pointer visual's memory", () => {
       });
     }
   });
+
+  it("gives C's first lesson programs with no pointers, and the lesson on pointers programs with them", () => {
+    const values = PROGRAMS.filter((p) => p.kind === "values");
+    const pointers = PROGRAMS.filter((p) => p.kind === "pointers");
+    expect(values.length).toBeGreaterThanOrEqual(2);
+    expect(pointers.length).toBeGreaterThanOrEqual(2);
+    for (const program of values)
+      expect(
+        program.variables.some((v) => v.type.endsWith("*")),
+        program.title,
+      ).toBe(false);
+    for (const program of pointers)
+      expect(
+        program.variables.some((v) => v.type.endsWith("*")),
+        program.title,
+      ).toBe(true);
+    expect(new Set(PROGRAMS.map((p) => p.title)).size).toBe(PROGRAMS.length);
+  });
 });

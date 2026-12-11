@@ -1,7 +1,7 @@
 /**
- * Small C programs, stepped a line at a time, for the visual of the lesson
- * on C: what each variable holds after each line, a pointer by the place it
- * points to. Every state is held against gcc's own run of the program in
+ * Small C programs, stepped a line at a time, for the visuals of the lessons
+ * on C and on pointers: what each variable holds after each line, a pointer
+ * by the place it points to. Every state is held against gcc's own run of the program in
  * tests/unit/viz-pointers.test.ts, so the visual never shows what C would
  * not do.
  */
@@ -16,6 +16,8 @@ export type Value = number | string;
 
 export type PointerProgram = {
   title: string;
+  /** Which lesson's visual shows it: values and arrays for C's first lesson, pointers for the next. */
+  kind: "values" | "pointers";
   lines: string[];
   variables: Variable[];
   /** After each line, every place declared so far and its value: "a", or "xs[0]" for an element. */
@@ -32,7 +34,85 @@ const chars = (name: string, text: string, length: number) =>
 
 export const PROGRAMS: PointerProgram[] = [
   {
+    title: "Ints and chars",
+    kind: "values",
+    lines: ["int n = 17;", "char c = 'A';", "c = c + 2;", "n = n / 5;", "int q = -17 / 5;", "int r = -17 % 5;"],
+    variables: [
+      { name: "n", type: "int" },
+      { name: "c", type: "char" },
+      { name: "q", type: "int" },
+      { name: "r", type: "int" },
+    ],
+    states: [
+      { n: 17 },
+      { n: 17, c: 65 },
+      { n: 17, c: 67 },
+      { n: 3, c: 67 },
+      { n: 3, c: 67, q: -3 },
+      { n: 3, c: 67, q: -3, r: -2 },
+    ],
+    notes: [
+      "n is given four bytes, holding 17.",
+      "c is given one byte. A char is a small integer, and 'A' is its code, 65.",
+      "Adding 2 to a char adds 2 to its code: 67, which is C.",
+      "Both sides are ints, so 17 / 5 drops the fraction: n becomes 3.",
+      "C drops the fraction towards zero, so −17 / 5 is −3, where Python's // would give −4.",
+      "% has the sign of the left side: −17 is −3 × 5 − 2, so r is −2.",
+    ],
+  },
+  {
+    title: "An array",
+    kind: "values",
+    lines: [
+      "int xs[4] = {4, 9, 2, 7};",
+      "xs[0] = xs[3] * 2;",
+      "int i = 2;",
+      "xs[i] = xs[i - 1] + xs[i + 1];",
+      "i = i + 1;",
+      "xs[i] = 0;",
+    ],
+    variables: [
+      { name: "xs", type: "int", length: 4 },
+      { name: "i", type: "int" },
+    ],
+    states: [
+      ints("xs", [4, 9, 2, 7]),
+      ints("xs", [14, 9, 2, 7]),
+      { ...ints("xs", [14, 9, 2, 7]), i: 2 },
+      { ...ints("xs", [14, 9, 16, 7]), i: 2 },
+      { ...ints("xs", [14, 9, 16, 7]), i: 3 },
+      { ...ints("xs", [14, 9, 16, 0]), i: 3 },
+    ],
+    notes: [
+      "The four ints sit side by side, four bytes each, sixteen bytes in all. Nothing stores the length.",
+      "xs[3] is the int twelve bytes after the start, 7, so xs[0] becomes 14.",
+      "i is given the four bytes after the array.",
+      "xs[1] and xs[3] are 9 and 7, so xs[2] becomes 16.",
+      "i is now 3, the last index of the array.",
+      "xs[3] becomes 0. Nothing checks an index: in this memory, xs[4] would be the bytes of i.",
+    ],
+  },
+  {
+    title: "A string",
+    kind: "values",
+    lines: ['char s[6] = "hello";', "s[0] = 'j';", "s[4] = 'y';", "s[3] = '\\0';"],
+    variables: [{ name: "s", type: "char", length: 6 }],
+    states: [
+      chars("s", "hello", 6),
+      chars("s", "jello", 6),
+      chars("s", "jelly", 6),
+      { ...chars("s", "jelly", 6), "s[3]": 0 },
+    ],
+    notes: [
+      "A string is an array of chars, one byte each, ending in a zero byte. The sixth byte holds that zero.",
+      "s[0] becomes j: the string now reads jello.",
+      "s[4] becomes y: jelly.",
+      "A zero byte in s[3] ends the string early: printed with %s, s now reads jel. The y and the last zero are still there, but nothing reads that far.",
+    ],
+  },
+  {
     title: "A pointer to a variable",
+    kind: "pointers",
     lines: ["int a = 3;", "int b = 7;", "int *p = &a;", "*p = 10;", "p = &b;", "*p = *p + a;"],
     variables: [
       { name: "a", type: "int" },
@@ -58,6 +138,7 @@ export const PROGRAMS: PointerProgram[] = [
   },
   {
     title: "Walking an array",
+    kind: "pointers",
     lines: ["int xs[4] = {5, 8, 13, 21};", "int *p = xs;", "p = p + 2;", "*p = 0;", "p[1] = p[-1] + 1;"],
     variables: [
       { name: "xs", type: "int", length: 4 },
@@ -79,7 +160,8 @@ export const PROGRAMS: PointerProgram[] = [
     ],
   },
   {
-    title: "A string",
+    title: "A pointer into a string",
+    kind: "pointers",
     lines: ['char s[6] = "hello";', "char *p = s + 1;", "*p = 'a';", "p = p + 3;", "*p = '\\0';"],
     variables: [
       { name: "s", type: "char", length: 6 },

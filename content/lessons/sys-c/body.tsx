@@ -16,7 +16,7 @@ import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { PointerMemory } from "@/components/viz/lazy";
 
-/** Computer systems, lesson 3: reading C, with its types, arrays, strings and pointers. */
+/** Computer systems, lesson 5: reading C, with its types, arrays and strings. */
 export default function Body() {
   return (
     <>
@@ -24,9 +24,10 @@ export default function Body() {
         Python runs a program by reading it a line at a time. C works the other way: a <em>compiler</em>, such as gcc,
         turns the whole program into the processor&rsquo;s own instructions before it runs, and checks every type on the
         way. Python itself is a C program, and so are Linux and the numerical code under NumPy and PyTorch. C lets you
-        see memory as the last two lessons described it, bytes at addresses, and work on it directly. This lesson
-        teaches you to read C and say what it does; writing and compiling it comes in the module on C and C++ for
-        performance, and the programs you write here model C&rsquo;s memory in Python.
+        see memory as the last few lessons described it, bytes at addresses holding integers of fixed width, and work on
+        it directly. This lesson and the next few teach you to read C and say what it does; writing and compiling it for
+        speed comes in the module on C and C++ for performance, and the programs you write here model C&rsquo;s memory
+        in Python.
       </p>
 
       <h2 className="text-h4">A first C program</h2>
@@ -65,7 +66,7 @@ int main(void) {
         />
         <p>
           <Code>unsigned</Code> before a type gives the same size with no negative values, and its arithmetic wraps
-          round modulo <Tex>{"2^n"}</Tex>, as in Bits and integers. A signed type that overflows is worse: C calls it{" "}
+          round modulo <Tex>{"2^n"}</Tex>, as in Fixed-width integers. A signed type that overflows is worse: C calls it{" "}
           <em>undefined behaviour</em>, which means the compiler may assume it never happens and the program may then do
           anything at all, so a correct program never lets it happen.
         </p>
@@ -126,6 +127,16 @@ printf("%d of %d\\n", total, n);   // 22 of 4`}</CodeBlock>
           <Code>i</Code>.
         </p>
       </Example>
+      <Interactive name="Memory, a line at a time">
+        <p className="text-body text-ink-secondary">
+          Step through each program and watch its memory: each variable at its address, with its size and what it holds
+          after the line. Watch where a char&rsquo;s code goes, which bytes an array&rsquo;s elements take, and where a
+          string&rsquo;s zero byte sits.
+        </p>
+        <PointerMemory kind="values" />
+      </Interactive>
+      <Slot id="c-arrays" />
+
       <Definition term="Strings">
         <p>
           C has no string type. A string is an array of <Code>char</Code> holding a text&rsquo;s bytes, with a zero
@@ -138,119 +149,50 @@ printf("%d of %d\\n", total, n);   // 22 of 4`}</CodeBlock>
       </Definition>
       <Gap>
         <p>
+          A <Code>char</Code> is a byte, not a character. Text in C is the bytes of its UTF-8, so <Code>strlen</Code> of{" "}
+          <Code>&quot;café&quot;</Code> is 5, one for each of c, a and f and two for é, and indexing a string reaches a
+          single byte, perhaps half of a character.
+        </p>
+      </Gap>
+      <Gap>
+        <p>
           Writing past the end of an array is C&rsquo;s most famous bug. With no check on the index, a loop that runs
           once too often, or a string copied into an array too short for it, overwrites whatever comes next in memory,
           which may be another variable or the place a function returns to. Such buffer overflows have been behind a
           great many security holes. The questions here are compiled with checks that stop a program at the first step
-          out of bounds, so none of them leans on one.
+          out of bounds, so none of them leans on one; a lesson soon turns those checks on bugs of this kind.
         </p>
       </Gap>
-      <Slot id="c-arrays" />
-
-      <h2 className="text-h4">Pointers</h2>
-      <Definition term="Pointers">
+      <TryIt id="c-try-overflow">
         <p>
-          A <em>pointer</em> is a variable that holds an address. <Code>int *p = &amp;x;</Code> declares <Code>p</Code>{" "}
-          as a pointer to an int and gives it <Code>&amp;x</Code>, the address of <Code>x</Code>. Then <Code>*p</Code>{" "}
-          is the int at that address, so <Code>*p = 10;</Code> sets <Code>x</Code> to 10 without naming it, and{" "}
-          <Code>*p</Code> in an expression reads <Code>x</Code>. On a 64-bit machine every address, and so every
-          pointer, takes 8 bytes.
+          Run it. Memory is a <Code>bytearray</Code>, with a two-element array and then an int <Code>n</Code>, and{" "}
+          <Code>store</Code> writes an int the way C does, with no check on where. The loop runs once too often, and its
+          third store lands on <Code>n</Code>, which no line of the program names.
         </p>
-      </Definition>
-      <Interactive name="Memory, a line at a time">
-        <p className="text-body text-ink-secondary">
-          Step through each program and watch its memory: each variable at its address, with its size and what it holds
-          after the line. A pointer holds an address; the table says whose. Try the string, and see where its zero byte
-          goes.
-        </p>
-        <PointerMemory />
-      </Interactive>
-      <Principle name="Pointer arithmetic">
-        <p>
-          Adding a whole number to a pointer moves it by that many <em>elements</em>, not bytes: if <Code>p</Code>{" "}
-          points to an int, <Code>p + 1</Code> is 4 bytes further on, the next int. An array&rsquo;s name, used as a
-          value, is the address of its first element, and <Code>a[i]</Code> is defined to mean <Code>*(a + i)</Code>.
-          That is why indexes start at 0: the first element is zero elements from the start. Subtracting two pointers
-          into the same array gives how many elements apart they are.
-        </p>
-      </Principle>
+      </TryIt>
       <Check>
         <p>
-          An array of <Code>double</Code> starts at address 5000. At what address does <Code>xs[3]</Code> start?
+          A function given only a C string can find where it ends, but a function given only an array of ints cannot
+          tell how long it is. Why the difference?
         </p>
         <Answer>
           <p>
-            A double takes 8 bytes, and <Code>xs[3]</Code> is three elements on:{" "}
-            <Tex>{"5000 + 3 \\times 8 = 5024"}</Tex>.
+            A string carries its own end: the zero byte after its last character, which a function can walk to. An array
+            of ints has no such mark, since 0 is an ordinary int, and its length is stored nowhere, so a function on an
+            int array must be given the length as well.
           </p>
         </Answer>
       </Check>
-      <Slot id="c-pointers" />
-
-      <Principle name="Passing addresses">
-        <p>
-          C passes every argument by value: a function gets copies, and changing a parameter changes only the copy. To
-          let a function change its caller&rsquo;s variables, pass their addresses. Python is the same underneath:
-          assigning to a parameter never changes the caller&rsquo;s name, and only a change to a shared object, such as
-          a list, is seen by both.
-        </p>
-      </Principle>
-      <Example name="Two answers from one function">
-        <CodeBlock label="In C">{`void divide(int a, int b, int *q, int *r) {
-    *q = a / b;
-    *r = a % b;
-}
-
-int main(void) {
-    int q, r;
-    divide(17, 5, &q, &r);
-    printf("%d %d\\n", q, r);   // 3 2
-    return 0;
-}`}</CodeBlock>
-        <p>
-          <Code>void</Code> means the function returns nothing. <Code>divide</Code> is given where <Code>q</Code> and{" "}
-          <Code>r</Code> live, and writes its two answers there.
-        </p>
-      </Example>
-      <Principle name="An array passed to a function">
-        <p>
-          An array passed to a function arrives as a pointer to its first element, so the function can change the
-          caller&rsquo;s elements, but it cannot tell how many there are: <Code>sizeof</Code> of the parameter is 8, a
-          pointer&rsquo;s size. That is why C functions on arrays take the length as well, as in{" "}
-          <Code>int sum(int *xs, int n)</Code>. Strings need no length, since their zero byte marks the end.
-        </p>
-      </Principle>
-      <TryIt id="c-try-strlen">
-        <p>
-          Run it. Memory is a <Code>bytearray</Code>, an address is an index into it, and <Code>strlen</Code> walks from
-          an address to the next zero byte. Starting two bytes later gives a shorter string, and one new zero byte cuts
-          the string short, as <Code>&apos;\0&apos;</Code> did in the visual.
-        </p>
-      </TryIt>
-      <Gap>
-        <p>
-          A pointer must point at something before <Code>*</Code> follows it. <Code>NULL</Code> is the pointer that
-          points nowhere, used to mean &ldquo;no value&rdquo;, and following it, or a pointer never given a value, makes
-          Linux stop the program with a <em>segmentation fault</em>. The next lesson meets a subtler case: a pointer to
-          a variable that no longer exists.
-        </p>
-      </Gap>
-      <Slot id="c-calls" />
+      <Slot id="c-strings" />
 
       <Next>
-        <NextLesson id="sys-memory">
-          The stack and the heap: where a C program&rsquo;s variables live and for how long, and memory a program asks
-          for, and must give back, itself.
+        <NextLesson id="sys-pointers">
+          Pointers: variables that hold addresses. With them a function can change its caller&rsquo;s variables, and a
+          program can walk along an array an element at a time, which is what <Code>xs[i]</Code> has meant all along.
         </NextLesson>
         <p>
           <strong className="font-medium">C and C++ for performance.</strong> A later module writes C and C++ and
-          compiles them, and measures why code that walks memory in order runs many times faster than code that jumps
-          about.
-        </p>
-        <p>
-          <strong className="font-medium">Tensors.</strong> A NumPy array or a PyTorch tensor is a pointer to one block
-          of memory, with a shape and a stride for each dimension. Indexing it works out an address exactly as{" "}
-          <Code>a[i]</Code> does here: the start, plus each index times its stride.
+          compiles them for speed, where knowing exactly how many bytes each value takes, and where, is the whole game.
         </p>
       </Next>
     </>

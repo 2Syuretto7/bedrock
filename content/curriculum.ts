@@ -221,6 +221,7 @@ SOFTWARE[2].lessons = [
   "sys-bytes",
   "sys-binary-formats",
   "sys-c",
+  "sys-pointers",
   "sys-memory",
   "sys-processes",
 ];

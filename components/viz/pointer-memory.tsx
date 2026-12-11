@@ -4,17 +4,17 @@ import { useState } from "react";
 import { addressOf, changedBy, charText, layout, PROGRAMS } from "@/lib/viz/pointers";
 import { Choice, CodeLines, Steps } from "./controls";
 
-const TITLES = PROGRAMS.map((p) => p.title);
 const hex = (address: number) => `0x${address.toString(16)}`;
 
 /**
  * A short C program run a line at a time beside the memory it uses: each
  * variable at its address with its size, the value it holds after the line,
  * and a pointer as the address it holds and the place that address is.
- * Built for the lesson on C, its arrays and its pointers.
+ * Built for the lessons on C, with its types and arrays, and on pointers.
  */
-export function PointerMemory() {
-  const [title, setTitle] = useState(TITLES[0]);
+export function PointerMemory({ kind = "pointers" }: { kind?: "values" | "pointers" }) {
+  const titles = PROGRAMS.filter((p) => p.kind === kind).map((p) => p.title);
+  const [title, setTitle] = useState(titles[0]);
   const [step, setStep] = useState(0);
   const program = PROGRAMS.find((p) => p.title === title)!;
   const state = program.states[step];
@@ -25,7 +25,7 @@ export function PointerMemory() {
     <div className="flex flex-col gap-4">
       <Choice
         label="Program"
-        options={TITLES}
+        options={titles}
         value={title}
         onChange={(t) => {
           setTitle(t);

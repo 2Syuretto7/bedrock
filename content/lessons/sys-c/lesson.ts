@@ -2,41 +2,23 @@ import { defineLesson } from "@/content/types";
 
 export const lesson = defineLesson({
   id: "sys-c",
-  title: "C: types, arrays and pointers",
-  dek: "Python itself, Linux and the libraries under NumPy and PyTorch are written in C, a language that shows memory as it is. Read C programs: their types of fixed width, integer division, arrays and strings laid out byte by byte, and pointers, the addresses that let a program reach any of them.",
-  minutes: 60,
+  title: "C: types and arrays",
+  dek: "Python itself, Linux and the libraries under NumPy and PyTorch are written in C, a language that shows memory as it is. Read C programs: compiled before they run, every variable a type of fixed width, integer division that drops the fraction, and arrays and strings laid out byte by byte with nothing to check an index.",
+  minutes: 50,
   teaches: [
     {
       id: "sys.c-basics",
       title:
-        "C programs: compiled to machine code before they run, starting at main; every variable declared with a type of fixed width, such as char, int and long; printf and its format codes; integer division that truncates towards zero; arrays as elements side by side in memory with no check on the index; and strings as arrays of char ending in a zero byte",
+        "C programs: compiled to machine code before they run, starting at main; every variable declared with a type of fixed width, such as char, int and long; printf and its format codes; integer division that truncates towards zero; and signed overflow as undefined behaviour",
     },
     {
-      id: "sys.pointers",
+      id: "sys.c-arrays",
       title:
-        "Pointers: &x is the address of x and *p the value at the address p holds; pointer arithmetic counts in whole elements, so a[i] is *(a + i); a function given a pointer can change its caller's variable; an array passed to a function arrives as a pointer to its first element",
+        "C arrays and strings: elements side by side in memory, with a length fixed when declared, stored nowhere and never checked; sizeof in bytes, and sizeof xs / sizeof xs[0] for the length; loops over an array; and strings as arrays of char ending in a zero byte",
     },
   ],
-  requires: [
-    "sys.bytes",
-    "sys.byte-order",
-    "sys.fixed-width",
-    "py.types",
-    "py.def",
-    "py.for",
-    "py.while",
-    "py.lists",
-    "py.aliasing",
-  ],
-  revisits: [
-    "py.int-float",
-    "py.indexing",
-    "py.parameters",
-    "py.off-by-one",
-    "py.immutability",
-    "py.shell-streams",
-    "sys.bitwise",
-  ],
+  requires: ["sys.bytes", "sys.fixed-width", "sys.overflow", "py.types", "py.def", "py.for", "py.while", "py.lists"],
+  revisits: ["py.int-float", "py.indexing", "py.off-by-one", "py.strings", "sys.utf8", "sys.byte-order"],
   links: [
     {
       type: "contrasts",
@@ -48,20 +30,26 @@ export const lesson = defineLesson({
       type: "applies",
       from: "sys.fixed-width",
       to: "sys.c-basics",
-      note: "C's char, int and long, and their unsigned forms, are the fixed-width integers of Bits and integers, with the same ranges and the same wrapping.",
+      note: "C's char, short, int and long, and their unsigned forms, are the fixed-width integers of Fixed-width integers, with the same ranges and, unsigned, the same wrapping.",
     },
     {
       type: "contrasts",
-      from: "py.aliasing",
-      to: "sys.pointers",
-      note: "A Python name refers to an object, and two names can share one, but the reference is hidden; a C pointer is the address itself, a number the program can store, print and add to.",
+      from: "py.lists",
+      to: "sys.c-arrays",
+      note: "A Python list knows its length, grows, and checks every index; a C array is its elements alone, side by side, with a length fixed when it is declared and no check on the index.",
+    },
+    {
+      type: "applies",
+      from: "sys.bytes",
+      to: "sys.c-arrays",
+      note: "A C string is the bytes of Bytes and text in an array of char, with a zero byte after them to mark the end.",
     },
   ],
   tries: [
     {
-      id: "c-try-strlen",
-      fileName: "strlen.py",
-      code: 'memory = bytearray(16)\nmemory[4:10] = b"hello\\x00"\n\n\ndef strlen(mem, p):\n    """Count the bytes from address p up to the zero byte, as C\'s strlen does."""\n    n = 0\n    while mem[p + n] != 0:\n        n += 1\n    return n\n\n\nprint(strlen(memory, 4), strlen(memory, 6))\nmemory[7] = 0\nprint(strlen(memory, 4), memory[4:10])\n',
+      id: "c-try-overflow",
+      fileName: "past_the_end.py",
+      code: 'memory = bytearray(12)  # int xs[2] at address 0, then int n at address 8\n\n\ndef store(address, value):\n    """Write a 4-byte little-endian int, as C does, with no check on the address."""\n    memory[address:address + 4] = value.to_bytes(4, "little", signed=True)\n\n\ndef load(address):\n    return int.from_bytes(memory[address:address + 4], "little", signed=True)\n\n\nstore(8, 5)       # n = 5\nfor i in range(3):\n    store(4 * i, 10 * (i + 1))   # xs[i] = ..., once too often\nprint(load(0), load(4), load(8))\n',
     },
   ],
 });
