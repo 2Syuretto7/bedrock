@@ -299,77 +299,6 @@ const templates: Generator[] = [
   }),
 
   // Strong induction.
-  quick({
-    id: "dm.strong-induction.recurrence",
-    concept: "dm.strong-induction",
-    slot: "si-strong",
-    seconds: 55,
-    make(rng) {
-      const p = rng.int(1, 2);
-      const q = rng.pick([1, 2, 3, -1]);
-      const a0 = rng.int(0, 3);
-      const a1 = rng.int(1, 4);
-      const k = rng.int(5, 7);
-      const run = (x: number, y: number) => {
-        const seq = [a0, a1];
-        while (seq.length <= k + 1) seq.push(x * seq[seq.length - 1] + y * seq[seq.length - 2]);
-        return seq;
-      };
-      const seq = run(p, q);
-      const swapped = run(q, p);
-      const value = seq[k];
-      const term = (c: number, sub: string) => (c === 1 ? `a_{${sub}}` : c === -1 ? `-a_{${sub}}` : `${c}a_{${sub}}`);
-      const tail = q < 0 ? ` - ${term(-q, "n-2")}` : ` + ${term(q, "n-2")}`;
-      const item = number(
-        `A sequence has $a_0 = ${a0}$, $a_1 = ${a1}$ and $a_n = ${term(p, "n-1")}${tail}$ for $n \\ge 2$. What is $a_${k}$?`,
-        value,
-        {
-          check: `(lambda f: f(f, ${k}))(lambda f, n: [${a0}, ${a1}][n] if n < 2 else ${p} * f(f, n - 1) + (${q}) * f(f, n - 2))`,
-          explanation: `The terms from a₀ run ${seq.slice(0, k + 1).join(", ")}, so a${String(k).replace(/\d/g, (d) => "₀₁₂₃₄₅₆₇₈₉"[Number(d)])} = ${value}.`,
-          hints: [
-            "Work out a₂, a₃, … in turn.",
-            "Each term needs the two before it, which is why there are two base cases.",
-          ],
-        },
-      );
-      return {
-        ...item,
-        wrong: mistakes(String(value), [String(seq[k - 1]), String(seq[k + 1]), String(swapped[k])]),
-      };
-    },
-  }),
-  quick({
-    id: "dm.strong-induction.stairs",
-    concept: "dm.strong-induction",
-    slot: "si-strong",
-    seconds: 55,
-    make(rng) {
-      const steps = rng.pick(STEPS);
-      const n = rng.int(5, 10);
-      const ways = climbs(steps, n + 1);
-      const value = ways[n];
-      const named =
-        steps.length === 2
-          ? `${steps[0]} or ${steps[1]}`
-          : `${steps.slice(0, -1).join(", ")} or ${steps[steps.length - 1]}`;
-      const item = number(
-        `Each move up a flight of stairs goes up ${named} stairs. How many different sequences of moves climb a flight of ${n} stairs?`,
-        value,
-        {
-          check: `(lambda f: f(f, ${n}))(lambda f, n: 1 if n == 0 else sum(f(f, n - s) for s in ${JSON.stringify(steps)} if s <= n))`,
-          explanation: `Count by the last step: the ways to climb n stairs are the ways to climb ${steps.map((s) => `n − ${s}`).join(", ")}, added. From 0 stairs (one way, doing nothing) the counts run ${ways.slice(0, n + 1).join(", ")}.`,
-          hints: [
-            "Sort the climbs by their last step.",
-            "Build the counts up from 0 stairs, which can be climbed in one way.",
-          ],
-        },
-      );
-      return {
-        ...item,
-        wrong: mistakes(String(value), [String(ways[n - 1]), String(ways[n + 1]), String(2 ** (n - 1))]),
-      };
-    },
-  }),
   short({
     id: "dm.strong-induction.stamps",
     concept: "dm.strong-induction",
@@ -452,6 +381,221 @@ const templates: Generator[] = [
           hints: [
             "Work out a₂, a₃, a₄ and guess a formula.",
             "Prove the guess by strong induction, as ⌊n/2⌋ + ⌈n/2⌉ = n.",
+          ],
+        },
+      );
+    },
+  }),
+  quick({
+    id: "dm.strong-induction.factors",
+    concept: "dm.strong-induction",
+    slot: "si-strong",
+    seconds: 45,
+    make(rng) {
+      let n = 1;
+      const primes: number[] = [];
+      const count = rng.int(3, 7);
+      for (let i = 0; i < count; i++) {
+        const p = rng.pick([2, 2, 2, 3, 3, 5, 7, 11, 13]);
+        if (n * p > 6000) break;
+        n *= p;
+        primes.push(p);
+      }
+      primes.sort((a, b) => a - b);
+      const value = primes.length;
+      const distinct = new Set(primes).size;
+      const item = number(
+        `Strong induction proves every integer from 2 up is a product of primes. How many primes, counted with repeats, multiply to ${n}?`,
+        value,
+        {
+          check: `(lambda f: f(f, ${n}))(lambda f, n: 0 if n == 1 else 1 + f(f, n // next(d for d in range(2, n + 1) if n % d == 0)))`,
+          explanation: `${n} = ${primes.join(" × ")}: ${value} primes counted with repeats${distinct === value ? "" : `, ${distinct} different ones`}.`,
+          hints: ["Split off one prime factor at a time, as the proof does.", "Count a prime as often as it divides."],
+        },
+      );
+      return {
+        ...item,
+        wrong: mistakes(String(value), [String(distinct), String(value + 1), String(value - 1), String(value + 2)]),
+      };
+    },
+  }),
+  quick({
+    id: "dm.strong-induction.breaks",
+    concept: "dm.strong-induction",
+    slot: "si-strong",
+    seconds: 40,
+    make(rng) {
+      const kind = rng.pick(["bar", "tournament", "piles", "jigsaw"] as const);
+      if (kind === "bar") {
+        const a = rng.int(3, 12);
+        const b = rng.int(3, 12);
+        const value = a * b - 1;
+        const item = number(
+          `A bar of chocolate ${a} squares by ${b} is broken into single squares, each break splitting one piece in two along a line. How many breaks does it take?`,
+          value,
+          {
+            check: `${a} * ${b} - 1`,
+            explanation: `Each break makes one more piece, from 1 piece to ${a * b}, so it takes ${a * b} − 1 = ${value} breaks whatever the order.`,
+            hints: ["How many pieces are there at the end?", "Each break adds exactly one piece."],
+          },
+        );
+        return {
+          ...item,
+          wrong: mistakes(String(value), [String(a * b), String(a + b - 2), String(a + b), String(a * b - 2)]),
+        };
+      }
+      const n = rng.int(12, 200);
+      const words = {
+        tournament: {
+          prompt: `A knockout tournament starts with ${n} players. Each match is between two players still in, and the loser goes out, until one is left. How many matches are played?`,
+          why: `Each match puts out exactly one player, and ${n} − 1 must go out, so ${n - 1} matches, however the rounds are arranged.`,
+          hints: ["How many players must go out?", "Each match puts out one."],
+        },
+        piles: {
+          prompt: `A pile of ${n} counters is split into single counters, each move splitting one pile into two smaller piles. How many moves does it take?`,
+          why: `Each move makes one more pile, from 1 pile to ${n}, so it takes ${n - 1} moves, however the piles are split.`,
+          hints: ["How many piles are there at the end?", "Each move adds exactly one pile."],
+        },
+        jigsaw: {
+          prompt: `A jigsaw has ${n} pieces. Each move joins two clumps (a single piece counts as a clump) into one. How many moves does it take to finish it?`,
+          why: `Each move makes one fewer clump, from ${n} clumps to 1, so it takes ${n - 1} moves, in any order.`,
+          hints: ["How many clumps are there at the start, and at the end?", "Each move removes exactly one clump."],
+        },
+      }[kind];
+      const value = n - 1;
+      const item = number(words.prompt, value, { check: `${n} - 1`, explanation: words.why, hints: words.hints });
+      return {
+        ...item,
+        wrong: mistakes(String(value), [
+          String(n),
+          String(Math.ceil(n / 2)),
+          String(Math.ceil(Math.log2(n))),
+          String(n - 2),
+        ]),
+      };
+    },
+  }),
+
+  // Recursive definitions.
+  quick({
+    id: "dm.strong-induction.recurrence",
+    concept: "dm.recursive-definitions",
+    slot: "rd-define",
+    seconds: 55,
+    make(rng) {
+      const p = rng.int(1, 2);
+      const q = rng.pick([1, 2, 3, -1]);
+      const a0 = rng.int(0, 3);
+      const a1 = rng.int(1, 4);
+      const k = rng.int(5, 7);
+      const run = (x: number, y: number) => {
+        const seq = [a0, a1];
+        while (seq.length <= k + 1) seq.push(x * seq[seq.length - 1] + y * seq[seq.length - 2]);
+        return seq;
+      };
+      const seq = run(p, q);
+      const swapped = run(q, p);
+      const value = seq[k];
+      const term = (c: number, sub: string) => (c === 1 ? `a_{${sub}}` : c === -1 ? `-a_{${sub}}` : `${c}a_{${sub}}`);
+      const tail = q < 0 ? ` - ${term(-q, "n-2")}` : ` + ${term(q, "n-2")}`;
+      const item = number(
+        `A sequence has $a_0 = ${a0}$, $a_1 = ${a1}$ and $a_n = ${term(p, "n-1")}${tail}$ for $n \\ge 2$. What is $a_${k}$?`,
+        value,
+        {
+          check: `(lambda f: f(f, ${k}))(lambda f, n: [${a0}, ${a1}][n] if n < 2 else ${p} * f(f, n - 1) + (${q}) * f(f, n - 2))`,
+          explanation: `The terms from a₀ run ${seq.slice(0, k + 1).join(", ")}, so a${String(k).replace(/\d/g, (d) => "₀₁₂₃₄₅₆₇₈₉"[Number(d)])} = ${value}.`,
+          hints: [
+            "Work out a₂, a₃, … in turn.",
+            "Each term needs the two before it, which is why there are two base cases.",
+          ],
+        },
+      );
+      return {
+        ...item,
+        wrong: mistakes(String(value), [String(seq[k - 1]), String(seq[k + 1]), String(swapped[k])]),
+      };
+    },
+  }),
+  quick({
+    id: "dm.strong-induction.stairs",
+    concept: "dm.recursive-definitions",
+    slot: "rd-define",
+    seconds: 55,
+    make(rng) {
+      const steps = rng.pick(STEPS);
+      const n = rng.int(5, 10);
+      const ways = climbs(steps, n + 1);
+      const value = ways[n];
+      const named =
+        steps.length === 2
+          ? `${steps[0]} or ${steps[1]}`
+          : `${steps.slice(0, -1).join(", ")} or ${steps[steps.length - 1]}`;
+      const item = number(
+        `Each move up a flight of stairs goes up ${named} stairs. How many different sequences of moves climb a flight of ${n} stairs?`,
+        value,
+        {
+          check: `(lambda f: f(f, ${n}))(lambda f, n: 1 if n == 0 else sum(f(f, n - s) for s in ${JSON.stringify(steps)} if s <= n))`,
+          explanation: `Count by the last step: the ways to climb n stairs are the ways to climb ${steps.map((s) => `n − ${s}`).join(", ")}, added. From 0 stairs (one way, doing nothing) the counts run ${ways.slice(0, n + 1).join(", ")}.`,
+          hints: [
+            "Sort the climbs by their last step.",
+            "Build the counts up from 0 stairs, which can be climbed in one way.",
+          ],
+        },
+      );
+      return {
+        ...item,
+        wrong: mistakes(String(value), [String(ways[n - 1]), String(ways[n + 1]), String(2 ** (n - 1))]),
+      };
+    },
+  }),
+  short({
+    id: "dm.recursive-definitions.calls",
+    concept: "dm.recursive-definitions",
+    slot: "rd-programs",
+    seconds: 100,
+    make(rng) {
+      const kind = rng.pick(["steps", "halving", "pair", "skip"] as const);
+      const fenced = (code: string) => "```python\n" + code + "\n```";
+      const ask = (code: string, call: string) =>
+        `${fenced(code)}\n\nHow many calls of \`f\` does \`${call}\` make, counting the first?`;
+      if (kind === "steps") {
+        const k = rng.int(2, 5);
+        const n = rng.int(10, 60);
+        const value = Math.ceil(n / k) + 1;
+        return number(
+          ask(`def f(n):\n    if n <= 0:\n        return 0\n    return f(n - ${k}) + 1`, `f(${n})`),
+          value,
+          {
+            check: `(lambda C: C(C, ${n}))(lambda C, n: 1 if n <= 0 else 1 + C(C, n - ${k}))`,
+            explanation: `The calls are on ${n}, ${n - k}, ${n - 2 * k}, … down to the first value at most 0, which is ${n - (value - 1) * k}. That is ${value - 1} calls above 0 and one more that stops: ${value}.`,
+            hints: ["List the arguments of the calls in turn.", "Do not forget the call that reaches the base case."],
+          },
+        );
+      }
+      if (kind === "halving") {
+        const n = rng.int(20, 3000);
+        const bits = n.toString(2).length;
+        const value = bits + 1;
+        return number(ask(`def f(n):\n    if n == 0:\n        return 0\n    return f(n // 2) + 1`, `f(${n})`), value, {
+          check: `(lambda C: C(C, ${n}))(lambda C, n: 1 if n == 0 else 1 + C(C, n // 2))`,
+          explanation: `Halving and rounding down drops one binary digit each time. ${n} is ${n.toString(2)} in binary, ${bits} digits, so ${bits} calls on positive numbers and one on 0: ${value}.`,
+          hints: ["Follow n, n // 2, n // 4, … down to 0.", "Think of n in binary."],
+        });
+      }
+      const n = rng.int(5, 11);
+      const back = kind === "pair" ? 2 : 3;
+      const counts: number[] = [];
+      for (let m = 0; m <= n; m++) counts.push(m < back ? 1 : 1 + counts[m - 1] + counts[m - back]);
+      const value = counts[n];
+      return number(
+        ask(`def f(n):\n    if n < ${back}:\n        return 1\n    return f(n - 1) + f(n - ${back})`, `f(${n})`),
+        value,
+        {
+          check: `(lambda C: C(C, ${n}))(lambda C, n: 1 if n < ${back} else 1 + C(C, n - 1) + C(C, n - ${back}))`,
+          explanation: `Let C(n) be the calls f(n) makes: C(n) = 1 for n below ${back}, and C(n) = 1 + C(n − 1) + C(n − ${back}) after. From C(0) the counts run ${counts.join(", ")}, so ${value}.`,
+          hints: [
+            `Count calls with a recursion of their own: C(n) from C(n − 1) and C(n − ${back}).`,
+            `C(n) = 1 for n below ${back}.`,
           ],
         },
       );

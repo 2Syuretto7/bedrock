@@ -201,6 +201,10 @@ import { questions as pyFirstClassQuestions } from "./lessons/py-first-class/que
 import { generators as pyFirstClassGenerators } from "./lessons/py-first-class/generators";
 import { questions as dmFunctionsQuestions } from "./lessons/dm-functions/questions";
 import { generators as dmFunctionsGenerators } from "./lessons/dm-functions/generators";
+import { questions as dmRelationsQuestions } from "./lessons/dm-relations/questions";
+import { generators as dmRelationsGenerators } from "./lessons/dm-relations/generators";
+import { questions as dmCardinalityQuestions } from "./lessons/dm-cardinality/questions";
+import { generators as dmCardinalityGenerators } from "./lessons/dm-cardinality/generators";
 import { questions as pyClosuresQuestions } from "./lessons/py-closures/questions";
 import { generators as pyClosuresGenerators } from "./lessons/py-closures/generators";
 import { questions as dmInductionQuestions } from "./lessons/dm-induction/questions";
@@ -353,6 +357,8 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "dm-sets": [...dmSetsQuestions, ...dmSetsGenerators],
   "py-first-class": [...pyFirstClassQuestions, ...pyFirstClassGenerators],
   "dm-functions": [...dmFunctionsQuestions, ...dmFunctionsGenerators],
+  "dm-relations": [...dmRelationsQuestions, ...dmRelationsGenerators],
+  "dm-cardinality": [...dmCardinalityQuestions, ...dmCardinalityGenerators],
   "py-closures": [...pyClosuresQuestions, ...pyClosuresGenerators],
   "dm-induction": [...dmInductionQuestions, ...dmInductionGenerators],
   "py-classes": [...pyClassesQuestions, ...pyClassesGenerators],

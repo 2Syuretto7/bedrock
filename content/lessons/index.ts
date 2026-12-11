@@ -101,6 +101,8 @@ import { lesson as pySets } from "./py-sets/lesson";
 import { lesson as dmSets } from "./dm-sets/lesson";
 import { lesson as pyFirstClass } from "./py-first-class/lesson";
 import { lesson as dmFunctions } from "./dm-functions/lesson";
+import { lesson as dmRelations } from "./dm-relations/lesson";
+import { lesson as dmCardinality } from "./dm-cardinality/lesson";
 import { lesson as pyClosures } from "./py-closures/lesson";
 import { lesson as dmInduction } from "./dm-induction/lesson";
 import { lesson as pyClasses } from "./py-classes/lesson";
@@ -225,6 +227,8 @@ const ALL: LessonSpec[] = [
   dmSets,
   pyFirstClass,
   dmFunctions,
+  dmRelations,
+  dmCardinality,
   pyClosures,
   dmInduction,
   pyClasses,

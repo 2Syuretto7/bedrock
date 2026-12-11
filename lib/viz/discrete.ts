@@ -268,3 +268,109 @@ export function graphReport(edges: readonly Edge[], n = GRAPH_SIZE): GraphReport
   const cycle = edges.length > n - components.length;
   return { degrees, edges: edges.length, components, cycle, tree: components.length === 1 && !cycle };
 }
+
+// ---------------------------------------------------------------------------
+// Relations on a small set
+
+/** The relations visual works on {1, 2, 3, 4}. */
+export const RELATION_SIZE = 4;
+
+/** An ordered pair (a, b): a is related to b. */
+export type Pair = readonly [number, number];
+
+export const pairName = ([a, b]: Pair) => `(${a}, ${b})`;
+
+export type RelationReport = {
+  /** An element a with (a, a) missing, or null when the relation is reflexive. */
+  notReflexive: number | null;
+  /** A pair (a, b) in the relation whose reverse is not, or null when it is symmetric. */
+  notSymmetric: Pair | null;
+  /** A pair (a, b), a ≠ b, in the relation with its reverse also in it, or null when it is antisymmetric. */
+  notAntisymmetric: Pair | null;
+  /** Pairs (a, b) and (b, c) in the relation with (a, c) not in it, or null when it is transitive. */
+  notTransitive: readonly [Pair, Pair] | null;
+  /** The classes, each sorted, in order of their least element, when it is an equivalence relation. */
+  classes: number[][] | null;
+  /** The covering pairs, a below b with nothing between, when it is a partial order: the Hasse diagram's edges. */
+  covers: Pair[] | null;
+};
+
+/** Which of the properties a relation on {1, …, n} has, with the evidence when it lacks one. */
+export function relationReport(pairs: readonly Pair[], n = RELATION_SIZE): RelationReport {
+  const elements = Array.from({ length: n }, (_, i) => i + 1);
+  const has = (a: number, b: number) => pairs.some(([x, y]) => x === a && y === b);
+  const sorted = [...pairs].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+  const notReflexive = elements.find((a) => !has(a, a)) ?? null;
+  const notSymmetric = sorted.find(([a, b]) => !has(b, a)) ?? null;
+  const notAntisymmetric = sorted.find(([a, b]) => a !== b && has(b, a)) ?? null;
+  let notTransitive: readonly [Pair, Pair] | null = null;
+  for (const [a, b] of sorted) {
+    for (const c of elements) {
+      if (has(b, c) && !has(a, c)) {
+        notTransitive = [
+          [a, b],
+          [b, c],
+        ];
+        break;
+      }
+    }
+    if (notTransitive) break;
+  }
+  const equivalence = notReflexive === null && notSymmetric === null && notTransitive === null;
+  const order = notReflexive === null && notAntisymmetric === null && notTransitive === null;
+  const classes = equivalence
+    ? elements.filter((a) => elements.find((b) => has(a, b)) === a).map((a) => elements.filter((b) => has(a, b)))
+    : null;
+  const covers = order
+    ? sorted.filter(([a, b]) => a !== b && !elements.some((c) => c !== a && c !== b && has(a, c) && has(c, b)))
+    : null;
+  return {
+    notReflexive,
+    notSymmetric,
+    notAntisymmetric,
+    notTransitive,
+    classes,
+    covers: covers ? covers.map(([a, b]) => [a, b] as const) : null,
+  };
+}
+
+/** Relations to start from, each a rule on {1, …, 4}. */
+export const RELATION_PRESETS = {
+  Equality: (a: number, b: number) => a === b,
+  "Same parity": (a: number, b: number) => (a - b) % 2 === 0,
+  "Less or equal": (a: number, b: number) => a <= b,
+  Divides: (a: number, b: number) => b % a === 0,
+  "Differ by at most 1": (a: number, b: number) => Math.abs(a - b) <= 1,
+} as const;
+
+export type RelationPreset = keyof typeof RELATION_PRESETS;
+
+/** The pairs of {1, …, n} that a preset's rule relates. */
+export function presetPairs(name: RelationPreset, n = RELATION_SIZE): Pair[] {
+  const elements = Array.from({ length: n }, (_, i) => i + 1);
+  return elements.flatMap((a) => elements.filter((b) => RELATION_PRESETS[name](a, b)).map((b) => [a, b] as const));
+}
+
+// ---------------------------------------------------------------------------
+// Sizes of infinite sets
+
+/** The diagonal visual shows this many sequences, each to this many places. */
+export const DIAGONAL_ROWS = 6;
+
+/** Cantor's sequence: the i-th digit of the i-th row, flipped, so it differs from every row. */
+export function flipDiagonal(rows: readonly (readonly number[])[]): number[] {
+  return rows.map((row, i) => 1 - row[i]);
+}
+
+/** The listing of ℕ × ℕ by diagonals: (i, j) is at place (i + j)(i + j + 1)/2 + j, counting from 0. */
+export function cantorPair(i: number, j: number): number {
+  return ((i + j) * (i + j + 1)) / 2 + j;
+}
+
+/** The pair at a place in the listing by diagonals. */
+export function cantorUnpair(k: number): [number, number] {
+  let s = 0;
+  while (((s + 1) * (s + 2)) / 2 <= k) s += 1;
+  const j = k - (s * (s + 1)) / 2;
+  return [s - j, j];
+}

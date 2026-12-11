@@ -18,7 +18,16 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["dm.graphs", "ds.stacks-queues", "py.recursion", "py.sets", "py.dicts", "ds.big-o"],
-  revisits: ["dm.trees", "ds.heaps", "dm.relations", "py.call-stack", "py.tuples", "py.nested-loops", "dm.induction"],
+  revisits: [
+    "dm.trees",
+    "ds.heaps",
+    "dm.relations",
+    "dm.partial-orders",
+    "py.call-stack",
+    "py.tuples",
+    "py.nested-loops",
+    "dm.induction",
+  ],
   links: [
     {
       type: "applies",

@@ -100,6 +100,8 @@ import PySets from "./py-sets/body";
 import DmSets from "./dm-sets/body";
 import PyFirstClass from "./py-first-class/body";
 import DmFunctions from "./dm-functions/body";
+import DmRelations from "./dm-relations/body";
+import DmCardinality from "./dm-cardinality/body";
 import PyClosures from "./py-closures/body";
 import DmInduction from "./dm-induction/body";
 import PyClasses from "./py-classes/body";
@@ -225,6 +227,8 @@ export const BODIES: Record<string, ComponentType> = {
   "dm-sets": DmSets,
   "py-first-class": PyFirstClass,
   "dm-functions": DmFunctions,
+  "dm-relations": DmRelations,
+  "dm-cardinality": DmCardinality,
   "py-closures": PyClosures,
   "dm-induction": DmInduction,
   "py-classes": PyClasses,

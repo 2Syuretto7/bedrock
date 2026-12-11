@@ -42,6 +42,7 @@ export const DescentSteps = dynamic(() => import("./descent-steps").then((m) => 
 export const DeterminantArea = dynamic(() => import("./determinant-area").then((m) => m.DeterminantArea));
 export const DiceGiven = dynamic(() => import("./dice-grid").then((m) => m.DiceGiven));
 export const DiceUnion = dynamic(() => import("./dice-grid").then((m) => m.DiceUnion));
+export const DiagonalArgument = dynamic(() => import("./diagonal-argument").then((m) => m.DiagonalArgument));
 export const DivisionPosts = dynamic(() => import("./division-posts").then((m) => m.DivisionPosts));
 export const EliminationSteps = dynamic(() => import("./elimination-steps").then((m) => m.EliminationSteps));
 export const EpsilonDelta = dynamic(() => import("./epsilon-delta").then((m) => m.EpsilonDelta));
@@ -108,6 +109,7 @@ export const PytestReport = dynamic(() => import("./pytest-report").then((m) => 
 export const QuantifierGrid = dynamic(() => import("./quantifier-grid").then((m) => m.QuantifierGrid));
 export const RangeExplorer = dynamic(() => import("./range-explorer").then((m) => m.RangeExplorer));
 export const RatioSplitter = dynamic(() => import("./ratio-splitter").then((m) => m.RatioSplitter));
+export const RelationGrid = dynamic(() => import("./relation-grid").then((m) => m.RelationGrid));
 export const ReturnTracer = dynamic(() => import("./return-tracer").then((m) => m.ReturnTracer));
 export const RiemannSums = dynamic(() => import("./riemann-sums").then((m) => m.RiemannSums));
 export const RightTriangle = dynamic(() => import("./right-triangle").then((m) => m.RightTriangle));
