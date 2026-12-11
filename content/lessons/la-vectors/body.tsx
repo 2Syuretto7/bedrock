@@ -158,6 +158,11 @@ export default function Body() {
           <Tex>{"\\theta = \\cos^{-1}\\left(\\frac{u \\cdot v}{|u||v|}\\right)"}</Tex>, and in more than three
           dimensions this formula is how the angle is defined.
         </p>
+        <p>
+          In the plane this is the rule for perpendicular lines met in Straight-line graphs. Lines with gradients{" "}
+          <Tex>{"m"}</Tex> and <Tex>{"n"}</Tex> run along <Tex>{"(1, m)"}</Tex> and <Tex>{"(1, n)"}</Tex>, whose dot
+          product is <Tex>{"1 + mn"}</Tex>, and that is 0 exactly when <Tex>{"mn = -1"}</Tex>.
+        </p>
       </Principle>
       <Example name="An angle in space">
         <p>

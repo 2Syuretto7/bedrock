@@ -18,7 +18,15 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["seq.limits", "fn.function", "fn.graph", "alg.inequalities", "logic.quantifiers", "dm.functions"],
-  revisits: ["fn.roots", "geo.unit-circle", "ex.exponential-functions", "py.float-comparison", "py.bisect-debugging"],
+  revisits: [
+    "fn.roots",
+    "fn.polynomials",
+    "fn.factor-theorem",
+    "geo.unit-circle",
+    "ex.exponential-functions",
+    "py.float-comparison",
+    "py.bisect-debugging",
+  ],
   links: [
     {
       type: "formalises",

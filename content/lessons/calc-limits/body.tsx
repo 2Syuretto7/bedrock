@@ -75,7 +75,8 @@ export default function Body() {
           <Tex>{"f(x) + g(x) \\to L + M"}</Tex>, <Tex>{"f(x) \\, g(x) \\to LM"}</Tex>, and{" "}
           <Tex>{"\\tfrac{f(x)}{g(x)} \\to \\tfrac{L}{M}"}</Tex> provided <Tex>{"M \\ne 0"}</Tex>. So a
           polynomial&rsquo;s limit at <Tex>{"a"}</Tex> is its value there. When the laws give{" "}
-          <Tex>{"\\tfrac{0}{0}"}</Tex>, the question is still open: factorise, cancel the factor that vanishes at{" "}
+          <Tex>{"\\tfrac{0}{0}"}</Tex>, the question is still open: a polynomial that is 0 at <Tex>{"a"}</Tex> has the
+          factor <Tex>{"x - a"}</Tex>, by the factor theorem, so factorise, cancel the factor that vanishes at{" "}
           <Tex>{"a"}</Tex>, and try again.
         </p>
       </Principle>

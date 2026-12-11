@@ -25,6 +25,8 @@ export const lesson = defineLesson({
     "seq.limits",
     "alg.factorise",
     "alg.inequalities",
+    "fn.quadratic-formula",
+    "fn.discriminant",
   ],
   links: [
     {
