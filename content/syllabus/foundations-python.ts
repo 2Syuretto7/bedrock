@@ -133,15 +133,13 @@ export const FOUNDATIONS_PYTHON = [
   ),
   plan(
     "python-4",
-    "Four lessons: defining and calling with every way to pass an argument is one lesson of four linked concepts, then return values, scope, and recursion with the call stack. Defaults and keywords were too thin for a lesson of their own.",
+    "Four lessons: defining and calling, then return values, then where names live with every way a call fills its parameters, and recursion with the call stack. Defaults and keywords were too thin for a lesson of their own, and they lean on return and local names, so they join the lesson on scope as its third and fourth ideas.",
     [
       lesson(
         "py-def",
         "Your own functions",
         ["py.def", "Defining a function with def, and calling it"],
         ["py.parameters", "Parameters and arguments: each call gives the parameters their values"],
-        ["py.default-args", "Default values for parameters"],
-        ["py.keyword-args", "Keyword arguments: naming the parameter in the call"],
       ),
       lesson(
         "py-return",
@@ -151,9 +149,11 @@ export const FOUNDATIONS_PYTHON = [
       ),
       lesson(
         "py-scope",
-        "Where names live",
+        "Where names live and how calls fill them",
         ["py.scope", "Local names belong to one call, and global names can be read inside a function"],
         ["py.composition", "Functions that call functions: a program built from small pieces"],
+        ["py.default-args", "Default values for parameters"],
+        ["py.keyword-args", "Keyword arguments: naming the parameter in the call"],
       ),
       lesson(
         "py-recursion",
@@ -162,7 +162,6 @@ export const FOUNDATIONS_PYTHON = [
         ["py.call-stack", "The call stack: each call waits for the one it made, and RecursionError"],
       ),
     ],
-    "Merge Defaults and keywords (py-arguments) into Your own functions, which then teaches all four ways in: def, parameters, defaults and keywords.",
   ),
   plan(
     "python-5",

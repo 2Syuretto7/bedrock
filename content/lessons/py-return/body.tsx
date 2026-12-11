@@ -126,8 +126,8 @@ print(volume)`}</CodeBlock>
 
       <Next>
         <NextLesson id="py-scope">
-          The names a function makes belong to its call alone, and functions that call other functions build a program
-          out of small pieces.
+          The names a function makes belong to its call alone, functions that call other functions build a program out
+          of small pieces, and a call can leave a parameter at a value of its own or name the parameter it fills.
         </NextLesson>
         <p>
           <strong className="font-medium">Testing.</strong> A function that returns its answer can be checked by calling
