@@ -20,7 +20,7 @@ import { Plane } from "./plane";
  * each rectangle takes its height, and how many there are, and see the
  * sum close in on the integral. Rectangles below the axis count as
  * negative, and the readout gives the sum, the integral and the error in
- * numbers. Built for the lesson on integrals.
+ * numbers. Built for the lesson on the definite integral.
  */
 export function RiemannSums() {
   const [name, setName] = useState<AreaName>("x²");
@@ -36,7 +36,7 @@ export function RiemannSums() {
     <div className="flex flex-col gap-4">
       <Choice label="Function" options={AREA_NAMES} value={name} onChange={setName} />
       <Choice label="Height from" options={AREA_RULES} value={rule} onChange={setRule} />
-      <Choice code label="Rectangles" options={AREA_COUNTS} value={n} onChange={setN} />
+      <Choice label="Rectangles" options={AREA_COUNTS} value={n} onChange={setN} />
       <div className="flex flex-wrap items-start gap-6">
         <Plane
           view={c.view}

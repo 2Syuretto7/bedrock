@@ -120,6 +120,10 @@ export default function Body() {
           <Tex>{"(\\sqrt{y})^2 = y"}</Tex>. So the outputs are exactly the numbers from 0 up.
         </p>
       </Proof>
+      <p>
+        In interval notation the range of <Tex>{"x^2"}</Tex> is <Tex>{"[0, \\infty)"}</Tex>, and the domain of{" "}
+        <Tex>{"6 \\div x"}</Tex> is <Tex>{"(-\\infty, 0) \\cup (0, \\infty)"}</Tex>: every number but 0.
+      </p>
       <Slot id="gr-domain" />
       <Check>
         <p>

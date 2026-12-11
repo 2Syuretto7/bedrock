@@ -53,7 +53,16 @@ export function UnitCircle() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Slider label="Angle θ" value={angle} min={0} max={360} step={15} onChange={setAngle} display={`${angle}°`} />
+      <Slider
+        code
+        label="Angle θ"
+        value={angle}
+        min={0}
+        max={360}
+        step={15}
+        onChange={setAngle}
+        display={`${angle}°`}
+      />
       <div className="flex flex-wrap items-start gap-6">
         <svg
           viewBox={`0 0 ${SIZE} ${SIZE}`}
@@ -102,11 +111,19 @@ export function UnitCircle() {
           </text>
         </svg>
         <Readout className="flex min-w-0 flex-col gap-2">
-          <Reading label="θ in radians">{`${radians(angle)} ≈ ${four(t)}`}</Reading>
-          <Reading label="cos θ, the x-coordinate">{four(x)}</Reading>
-          <Reading label="sin θ, the y-coordinate">{four(y)}</Reading>
-          <Reading label="tan θ = sin θ ÷ cos θ">{tan}</Reading>
-          <Reading label="sin²θ + cos²θ">{four(x * x + y * y)}</Reading>
+          <Reading code label="θ in radians">{`${radians(angle)} ≈ ${four(t)}`}</Reading>
+          <Reading code label="cos θ, the x-coordinate">
+            {four(x)}
+          </Reading>
+          <Reading code label="sin θ, the y-coordinate">
+            {four(y)}
+          </Reading>
+          <Reading code label="tan θ = sin θ ÷ cos θ">
+            {tan}
+          </Reading>
+          <Reading code label="sin²θ + cos²θ">
+            {four(x * x + y * y)}
+          </Reading>
         </Readout>
       </div>
       <p aria-live="polite" className="text-small text-ink-secondary">

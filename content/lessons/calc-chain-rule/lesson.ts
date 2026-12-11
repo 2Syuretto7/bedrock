@@ -2,30 +2,36 @@ import { defineLesson } from "@/content/types";
 
 export const lesson = defineLesson({
   id: "calc-chain-rule",
-  title: "The chain rule and approximation",
-  dek: "Differentiate a function of a function, the rule behind every derivative a neural network computes. Then put the tangent line to work: estimate values near a point, see what limits a derivative worked out in floating point, and find roots with Newton's method, which doubles its correct digits at every step.",
-  minutes: 55,
+  title: "The chain rule",
+  dek: "Differentiate a function of a function, the rule behind every derivative a neural network computes, with exponentials, logarithms and sines inside one another, and the derivatives of aˣ and xʳ it gives. Then implicit differentiation, for slopes on curves that are not graphs, and the derivatives of inverse functions, such as arcsin and arctan.",
+  minutes: 50,
   teaches: [
     {
       id: "calc.chain-rule",
-      title:
-        "The chain rule: the derivative of a function of a function, f′(g(x)) g′(x), with powers, exponentials, logarithms and sines inside one another, and the derivatives of ln x, aˣ and xʳ that it gives",
+      title: "The chain rule: the derivative of a function of a function",
     },
     {
-      id: "calc.linear-approximation",
-      title:
-        "Linear approximation and Newton's method: the tangent line as the best straight-line estimate near a point, how its error shrinks, finite differences in floating point, and Newton's method for roots",
+      id: "calc.implicit",
+      title: "Implicit differentiation, and the derivatives of inverse functions",
     },
   ],
-  requires: ["calc.derivative", "calc.derivative-rules", "fn.composition", "fn.inverse", "ex.natural-log"],
+  requires: [
+    "calc.derivative-rules",
+    "calc.product-quotient",
+    "calc.elementary-derivatives",
+    "fn.composition",
+    "fn.inverse",
+  ],
   revisits: [
     "calc.continuity",
-    "ds.bisect",
-    "seq.recurrence",
-    "py.float-representation",
-    "py.first-class",
-    "ex.exponential-functions",
+    "calc.differentiability",
+    "calc.higher-derivatives",
+    "ex.log-laws",
     "geo.radians",
+    "geo.inverse-trig",
+    "geo.double-angle",
+    "geo.circles",
+    "py.first-class",
   ],
   links: [
     {
@@ -36,22 +42,15 @@ export const lesson = defineLesson({
     },
     {
       type: "applies",
-      from: "seq.recurrence",
-      to: "calc.linear-approximation",
-      note: "Newton's method is a recurrence: each guess is worked out from the one before by the same rule, x − f(x)/f′(x).",
+      from: "fn.inverse",
+      to: "calc.implicit",
+      note: "An inverse function undoes f, so its graph is f's reflected in y = x, and every slope on it is the reciprocal of the matching slope of f.",
     },
     {
-      type: "contrasts",
-      from: "ds.bisect",
-      to: "calc.linear-approximation",
-      note: "Halving gains one binary digit of a root at every step and never fails on a sign change; Newton's method doubles the correct digits at every step near a root, but can wander off from a poor start.",
-    },
-  ],
-  tries: [
-    {
-      id: "cr-try-newton",
-      fileName: "newton.py",
-      code: 'from decimal import Decimal, getcontext\n\ngetcontext().prec = 60\nx = Decimal(1)\nfor step in range(1, 7):\n    x = x - (x * x - 2) / (2 * x)\n    print(step, x)\nprint("root", Decimal(2).sqrt())\n',
+      type: "applies",
+      from: "calc.chain-rule",
+      to: "calc.implicit",
+      note: "Implicit differentiation is the chain rule applied to y as an unknown function of x: the derivative of y² is 2y times dy/dx.",
     },
   ],
 });

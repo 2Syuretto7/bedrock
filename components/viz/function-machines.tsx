@@ -55,14 +55,14 @@ export function FunctionMachines() {
         </Toggle>
       </div>
       <Readout className="flex min-w-0 flex-col gap-2">
-        <Reading label="g first, then f">
+        <Reading code label="g first, then f">
           {`g(${num(x)}) = ${g.at(put(x))} = ${num(middle)}, then f(${num(middle)}) = ${f.at(put(middle))} = ${num(out)}`}
         </Reading>
-        <Reading label="f first, then g">
+        <Reading code label="f first, then g">
           {`f(${num(x)}) = ${num(f.run(x))}, then g(${num(f.run(x))}) = ${num(other)}`}
         </Reading>
         {backwards ? (
-          <Reading label="Undo f, then undo g">
+          <Reading code label="Undo f, then undo g">
             {`f⁻¹(x) = ${f.inverse}: f⁻¹(${num(out)}) = ${num(undone)}; g⁻¹(x) = ${g.inverse}: g⁻¹(${num(undone)}) = ${num(g.undo(undone))}`}
           </Reading>
         ) : null}

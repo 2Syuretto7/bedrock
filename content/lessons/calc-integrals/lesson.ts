@@ -2,29 +2,33 @@ import { defineLesson } from "@/content/types";
 
 export const lesson = defineLesson({
   id: "calc-integrals",
-  title: "Integrals",
-  dek: "Add up infinitely many thin rectangles and you get the area under a curve: the definite integral. Work out such sums by hand and by program, see how fast each kind closes in, and then meet the fundamental theorem of calculus, which turns every integral of a function you can antidifferentiate into a subtraction, and says that the total of a rate of change is the change.",
+  title: "The definite integral",
+  dek: "Add up infinitely many thin rectangles and you get the area under a curve: the definite integral. Work out Riemann sums by hand and see them close in, with area below the axis counted as negative. Then the rules every integral obeys, and the bounds and averages they give, and finally how a computer works an integral out: the midpoint, trapezium and Simpson's rules, and how fast each closes in.",
   minutes: 55,
   teaches: [
     {
       id: "calc.integral",
-      title:
-        "The definite integral: area as the limit of sums of rectangles, left, right and midpoint sums, signed area, linearity and joining intervals, bounds from a function's least and greatest values, and how fast each sum closes in",
+      title: "The definite integral as the limit of Riemann sums, and signed area",
     },
     {
-      id: "calc.ftc",
-      title:
-        "The fundamental theorem of calculus: the area so far has the curve's height for its derivative, an integral is F(b) − F(a) for any antiderivative F, antiderivatives of powers, 1/x, eˣ, sin and cos, and the integral of a rate as a total change",
+      id: "calc.integral-properties",
+      title: "Linearity, joining intervals, and bounds from least and greatest values",
+    },
+    {
+      id: "calc.numerical-integration",
+      title: "Midpoint, trapezium and Simpson's rules, and how fast each closes in",
     },
   ],
-  requires: ["calc.derivative", "calc.derivative-rules", "calc.chain-rule", "calc.limits", "seq.sigma", "geo.area"],
+  requires: ["calc.limits", "calc.continuity", "calc.evt", "seq.sigma", "geo.area"],
   revisits: [
+    "calc.ivt",
     "calc.extrema",
-    "calc.gradient-descent",
-    "calc.linear-approximation",
-    "calc.continuity",
-    "ex.natural-log",
+    "calc.convexity",
+    "calc.taylor-polynomials",
+    "calc.epsilon-delta",
     "seq.sum-rules",
+    "geo.circles",
+    "py.float-representation",
   ],
   links: [
     {
@@ -41,9 +45,9 @@ export const lesson = defineLesson({
     },
     {
       type: "applies",
-      from: "calc.derivative",
-      to: "calc.ftc",
-      note: "The fundamental theorem says that differentiating the area under a curve up to x gives back the curve's height at x, so integrals are worked out by undoing derivatives.",
+      from: "calc.taylor-polynomials",
+      to: "calc.numerical-integration",
+      note: "Each rule integrates a Taylor polynomial exactly, a constant, a line or a parabola, so its error comes from the first term it misses: that is why the midpoint rule's error falls like h² and Simpson's like h⁴.",
     },
   ],
   tries: [

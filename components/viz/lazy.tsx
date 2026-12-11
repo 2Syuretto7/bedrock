@@ -16,10 +16,13 @@ import dynamic from "next/dynamic";
 export const AmortisedAppends = dynamic(() => import("./amortised-appends").then((m) => m.AmortisedAppends));
 export const ApproxBand = dynamic(() => import("./approx-band").then((m) => m.ApproxBand));
 export const AreaModel = dynamic(() => import("./area-model").then((m) => m.AreaModel));
+export const AreaSoFar = dynamic(() => import("./area-so-far").then((m) => m.AreaSoFar));
 export const ArgumentMatcher = dynamic(() => import("./argument-matcher").then((m) => m.ArgumentMatcher));
 export const ArgvSplit = dynamic(() => import("./argv-split").then((m) => m.ArgvSplit));
 export const ArrowDiagram = dynamic(() => import("./arrow-diagram").then((m) => m.ArrowDiagram));
 export const BalanceSolver = dynamic(() => import("./balance-solver").then((m) => m.BalanceSolver));
+export const BayesSquare = dynamic(() => import("./bayes-square").then((m) => m.BayesSquare));
+export const BinomialBars = dynamic(() => import("./binomial-bars").then((m) => m.BinomialBars));
 export const BitLab = dynamic(() => import("./bit-lab").then((m) => m.BitLab));
 export const BitToggles = dynamic(() => import("./bit-toggles").then((m) => m.BitToggles));
 export const BranchGraph = dynamic(() => import("./branch-graph").then((m) => m.BranchGraph));
@@ -30,6 +33,7 @@ export const CallMaker = dynamic(() => import("./call-maker").then((m) => m.Call
 export const CallStack = dynamic(() => import("./call-stack").then((m) => m.CallStack));
 export const CartTests = dynamic(() => import("./cart-tests").then((m) => m.CartTests));
 export const CaseTable = dynamic(() => import("./case-table").then((m) => m.CaseTable));
+export const ChainGraph = dynamic(() => import("./chain-graph").then((m) => m.ChainGraph));
 export const ChoiceGrid = dynamic(() => import("./choice-grid").then((m) => m.ChoiceGrid));
 export const ClosingIn = dynamic(() => import("./closing-in").then((m) => m.ClosingIn));
 export const CompoundGrowth = dynamic(() => import("./compound-growth").then((m) => m.CompoundGrowth));
@@ -37,12 +41,17 @@ export const CompoundToE = dynamic(() => import("./compound-to-e").then((m) => m
 export const ComprehensionBuilder = dynamic(() =>
   import("./comprehension-builder").then((m) => m.ComprehensionBuilder),
 );
+export const CurveShape = dynamic(() => import("./curve-shape").then((m) => m.CurveShape));
 export const DecoratorTrace = dynamic(() => import("./decorator-trace").then((m) => m.DecoratorTrace));
 export const DefaultList = dynamic(() => import("./default-list").then((m) => m.DefaultList));
 export const DescentSteps = dynamic(() => import("./descent-steps").then((m) => m.DescentSteps));
 export const DeterminantArea = dynamic(() => import("./determinant-area").then((m) => m.DeterminantArea));
 export const DiceGiven = dynamic(() => import("./dice-grid").then((m) => m.DiceGiven));
 export const DiceUnion = dynamic(() => import("./dice-grid").then((m) => m.DiceUnion));
+export const DiscriminantExplorer = dynamic(() =>
+  import("./discriminant-explorer").then((m) => m.DiscriminantExplorer),
+);
+export const DistanceLine = dynamic(() => import("./distance-line").then((m) => m.DistanceLine));
 export const DivisionPosts = dynamic(() => import("./division-posts").then((m) => m.DivisionPosts));
 export const EliminationSteps = dynamic(() => import("./elimination-steps").then((m) => m.EliminationSteps));
 export const EpsilonDelta = dynamic(() => import("./epsilon-delta").then((m) => m.EpsilonDelta));
@@ -56,6 +65,7 @@ export const FileWriter = dynamic(() => import("./file-writer").then((m) => m.Fi
 export const FlipLine = dynamic(() => import("./flip-line").then((m) => m.FlipLine));
 export const FloatInspector = dynamic(() => import("./float-inspector").then((m) => m.FloatInspector));
 export const EquivalentFractions = dynamic(() => import("./fraction-bars").then((m) => m.EquivalentFractions));
+export const FractionCancel = dynamic(() => import("./fraction-cancel").then((m) => m.FractionCancel));
 export const FractionSum = dynamic(() => import("./fraction-sum").then((m) => m.FractionSum));
 export const FrameStepper = dynamic(() => import("./frame-stepper").then((m) => m.FrameStepper));
 export const FunctionMachines = dynamic(() => import("./function-machines").then((m) => m.FunctionMachines));
@@ -76,6 +86,7 @@ export const LineExplorer = dynamic(() => import("./line-explorer").then((m) => 
 export const LineParser = dynamic(() => import("./line-parser").then((m) => m.LineParser));
 export const LineStop = dynamic(() => import("./line-stop").then((m) => m.LineStop));
 export const ListSlicer = dynamic(() => import("./list-slicer").then((m) => m.ListSlicer));
+export const LogAxes = dynamic(() => import("./log-axes").then((m) => m.LogAxes));
 export const LogMirror = dynamic(() => import("./log-mirror").then((m) => m.LogMirror));
 export const LogicTable = dynamic(() => import("./logic-table").then((m) => m.LogicTable));
 export const LongDivision = dynamic(() => import("./long-division").then((m) => m.LongDivision));
@@ -83,6 +94,7 @@ export const LoopBounds = dynamic(() => import("./loop-bounds").then((m) => m.Lo
 export const LoopTrace = dynamic(() => import("./loop-trace").then((m) => m.LoopTrace));
 export const LuSteps = dynamic(() => import("./lu-steps").then((m) => m.LuSteps));
 export const MatrixMap = dynamic(() => import("./matrix-map").then((m) => m.MatrixMap));
+export const MeanValue = dynamic(() => import("./mean-value").then((m) => m.MeanValue));
 export const MethodChain = dynamic(() => import("./method-chain").then((m) => m.MethodChain));
 export const MutantTable = dynamic(() => import("./mutant-table").then((m) => m.MutantTable));
 export const NameSharing = dynamic(() => import("./name-sharing").then((m) => m.NameSharing));
@@ -94,16 +106,20 @@ export const OrderMaker = dynamic(() => import("./order-maker").then((m) => m.Or
 export const PairFinder = dynamic(() => import("./pair-finder").then((m) => m.PairFinder));
 export const PairSum = dynamic(() => import("./pair-sum").then((m) => m.PairSum));
 export const ParabolaExplorer = dynamic(() => import("./parabola-explorer").then((m) => m.ParabolaExplorer));
+export const PartialSums = dynamic(() => import("./partial-sums").then((m) => m.PartialSums));
 export const PartitionSteps = dynamic(() => import("./partition-steps").then((m) => m.PartitionSteps));
 export const PascalTriangle = dynamic(() => import("./pascal-triangle").then((m) => m.PascalTriangle));
 export const PassGrid = dynamic(() => import("./pass-grid").then((m) => m.PassGrid));
+export const PerpendicularTurn = dynamic(() => import("./perpendicular-turn").then((m) => m.PerpendicularTurn));
 export const PipeStages = dynamic(() => import("./pipe-stages").then((m) => m.PipeStages));
 export const PointerMemory = dynamic(() => import("./pointer-memory").then((m) => m.PointerMemory));
 export const PolygonFan = dynamic(() => import("./polygon-fan").then((m) => m.PolygonFan));
+export const PolynomialRoots = dynamic(() => import("./polynomial-roots").then((m) => m.PolynomialRoots));
 export const PowerLadder = dynamic(() => import("./power-ladder").then((m) => m.PowerLadder));
 export const PrimeSieve = dynamic(() => import("./prime-sieve").then((m) => m.PrimeSieve));
 export const PrintProbe = dynamic(() => import("./print-probe").then((m) => m.PrintProbe));
 export const ProcessTable = dynamic(() => import("./process-table").then((m) => m.ProcessTable));
+export const ProductRuleArea = dynamic(() => import("./product-rule-area").then((m) => m.ProductRuleArea));
 export const ProgramStepper = dynamic(() => import("./program-stepper").then((m) => m.ProgramStepper));
 export const ProofStepper = dynamic(() => import("./proof-stepper").then((m) => m.ProofStepper));
 export const PytestReport = dynamic(() => import("./pytest-report").then((m) => m.PytestReport));
@@ -111,11 +127,13 @@ export const QuantifierGrid = dynamic(() => import("./quantifier-grid").then((m)
 export const RangeExplorer = dynamic(() => import("./range-explorer").then((m) => m.RangeExplorer));
 export const RatioSplitter = dynamic(() => import("./ratio-splitter").then((m) => m.RatioSplitter));
 export const RecursionTree = dynamic(() => import("./recursion-tree").then((m) => m.RecursionTree));
+export const RemoteSync = dynamic(() => import("./remote-sync").then((m) => m.RemoteSync));
 export const ReturnTracer = dynamic(() => import("./return-tracer").then((m) => m.ReturnTracer));
 export const RiemannSums = dynamic(() => import("./riemann-sums").then((m) => m.RiemannSums));
 export const RightTriangle = dynamic(() => import("./right-triangle").then((m) => m.RightTriangle));
 export const RootSteps = dynamic(() => import("./root-steps").then((m) => m.RootSteps));
 export const RoundingTools = dynamic(() => import("./rounding-tools").then((m) => m.RoundingTools));
+export const ScaleCopy = dynamic(() => import("./scale-copy").then((m) => m.ScaleCopy));
 export const SearchSteps = dynamic(() => import("./search-steps").then((m) => m.SearchSteps));
 export const SecantTangent = dynamic(() => import("./secant-tangent").then((m) => m.SecantTangent));
 export const SectorExplorer = dynamic(() => import("./sector-explorer").then((m) => m.SectorExplorer));
@@ -127,12 +145,18 @@ export const SortByKey = dynamic(() => import("./sort-by-key").then((m) => m.Sor
 export const SortSteps = dynamic(() => import("./sort-steps").then((m) => m.SortSteps));
 export const SpecialMethods = dynamic(() => import("./special-methods").then((m) => m.SpecialMethods));
 export const SquaresOnSides = dynamic(() => import("./squares-on-sides").then((m) => m.SquaresOnSides));
+export const SqueezePlot = dynamic(() => import("./squeeze-plot").then((m) => m.SqueezePlot));
 export const StackHeap = dynamic(() => import("./stack-heap").then((m) => m.StackHeap));
 export const StepGrowth = dynamic(() => import("./step-growth").then((m) => m.StepGrowth));
 export const StringSlicer = dynamic(() => import("./string-slicer").then((m) => m.StringSlicer));
+export const SubstitutionAreas = dynamic(() => import("./substitution-areas").then((m) => m.SubstitutionAreas));
+export const TaylorPlot = dynamic(() => import("./taylor-plot").then((m) => m.TaylorPlot));
 export const TermPlot = dynamic(() => import("./term-plot").then((m) => m.TermPlot));
 export const TextOrNumber = dynamic(() => import("./text-or-number").then((m) => m.TextOrNumber));
 export const TracebackReader = dynamic(() => import("./traceback-reader").then((m) => m.TracebackReader));
+export const TriangleRules = dynamic(() => import("./triangle-rules").then((m) => m.TriangleRules));
+export const TrigGraphs = dynamic(() => import("./trig-graphs").then((m) => m.TrigGraphs));
+export const TrigSolutions = dynamic(() => import("./trig-solutions").then((m) => m.TrigSolutions));
 export const TruthTableBuilder = dynamic(() => import("./truth-table-builder").then((m) => m.TruthTableBuilder));
 export const Truthiness = dynamic(() => import("./truthiness").then((m) => m.Truthiness));
 export const TryFlow = dynamic(() => import("./try-flow").then((m) => m.TryFlow));

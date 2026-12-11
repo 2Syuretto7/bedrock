@@ -1,9 +1,9 @@
 import type { CapstoneSpec } from "./types";
 
 /**
- * Mini-capstone for Files and errors: four small programs that
- * read and write files, catch and raise errors, set bad lines aside and keep
- * data as JSON. Each test writes the files it needs first, in the run's own
+ * Mini-capstone for Files and errors: five small programs that
+ * read and write files, catch and raise errors, set bad lines aside, read
+ * and write CSV, and keep data as JSON. Each test writes the files it needs first, in the run's own
  * empty folder, then calls the functions directly.
  */
 export const python6: CapstoneSpec = {
@@ -20,21 +20,23 @@ export const python6: CapstoneSpec = {
     "py.propagation",
     "py.parse-lines",
     "py.bad-lines",
+    "py.csv",
     "py.json",
     "py.json-lines",
   ],
-  minutes: 100,
-  dek: "Read a file of readings that has gaps and mistakes in it, check orders line by line and say exactly what is wrong with each bad one, keep a log of events as JSON lines, and save a training report that comes back from JSON just as it went in.",
+  minutes: 115,
+  dek: "Read a file of readings that has gaps and mistakes in it, check orders line by line and say exactly what is wrong with each bad one, keep a price list whose items hold commas of their own, keep a log of events as JSON lines, and save a training report that comes back from JSON just as it went in.",
   brief: [
-    "This mini-capstone closes the Files and errors module. It asks you to write, unaided, four small programs that use what the module taught: writing and reading files, catching an error by its name, else and finally, raising an error with a message of your own, how an error travels up through the calls, reading records a line at a time while setting the bad ones aside, and saving data as JSON and JSON lines.",
-    "There are four parts:",
+    "This mini-capstone closes the Files and errors module. It asks you to write, unaided, five small programs that use what the module taught: writing and reading files, catching an error by its name, else and finally, raising an error with a message of your own, how an error travels up through the calls, reading records a line at a time while setting the bad ones aside, reading and writing CSV with the csv module, and saving data as JSON and JSON lines.",
+    "There are five parts:",
     [
       "1. **Readings with gaps.** Numbers read from a file, blank lines passed over, bad lines counted, and numbers written back.",
       "2. **Checking orders.** One function that raises an error naming what is wrong with a line, and one that catches it and carries on.",
-      "3. **A log of events.** Events appended to a file as JSON lines, read back past a damaged line, and counted by kind.",
-      "4. **A training report.** A report saved as JSON and loaded back, with the whole-number keys and the pair that JSON changes put right.",
+      "3. **A price list.** Prices written to a CSV file and read back exactly, items with commas and quotes included.",
+      "4. **A log of events.** Events appended to a file as JSON lines, read back past a damaged line, and counted by kind.",
+      "5. **A training report.** A report saved as JSON and loaded back, with the whole-number keys and the pair that JSON changes put right.",
     ].join("\n"),
-    "Set aside about an hour and forty minutes. Your programs save as you write, so you can leave and come back. **Run tests** checks a part as often as you like. Every run starts in an empty folder of its own, and each test writes the files it needs before it calls your functions, so your functions must use the file names they are given. The tests call your functions directly, so each must have exactly the name and parameters the part asks for, and must return its answer rather than print it.",
+    "Set aside about two hours. Your programs save as you write, so you can leave and come back. **Run tests** checks a part as often as you like. Every run starts in an empty folder of its own, and each test writes the files it needs before it calls your functions, so your functions must use the file names they are given. The tests call your functions directly, so each must have exactly the name and parameters the part asks for, and must return its answer rather than print it.",
     "**How it is marked.** Submitting runs every part's tests again. It passes when every part passes.",
     "**If it does not pass yet.** You see which tests failed, and can submit twice more. After three tries it opens again three days later. The ideas behind a failed part come back in your reviews.",
     "**Help.** The tutor gives hints only, never code.",
@@ -215,6 +217,90 @@ def load_orders(lines):
 
 
 print(load_orders(["tea,3,2.50", "cake,two,4", "jam,1"]))
+`,
+    },
+    {
+      id: "prices",
+      title: "A price list",
+      prompt: [
+        'A shop keeps its prices in a CSV file whose header is `item,price`. Some items hold commas of their own, such as `rice, basmati`, and are written in double quotes, and some hold quotes. Write two functions, both with the `csv` module, opening the file with `newline=""`:',
+        [
+          "- `read_prices(name)` reads the file called `name` and returns a dictionary from each item to its price, as a float, in the file's order.",
+          "- `write_prices(name, prices)` writes the dictionary `prices`, from items to prices, to the file called `name`: the header, then one line for each item, in the dictionary's order, each price written as `str` writes it, so that `read_prices` gives back exactly the dictionary written.",
+        ].join("\n"),
+        'Then write `{"tea, masala": 20.0, "jam": 45.5}` to `prices.csv` with `write_prices`, read it back with `read_prices`, and print what comes back:',
+        "```\n{'tea, masala': 20.0, 'jam': 45.5}\n```",
+      ].join("\n\n"),
+      answer: {
+        kind: "code",
+        fileName: "prices.py",
+        starterCode: `import csv
+
+
+def read_prices(name):
+    return {}
+
+
+def write_prices(name, prices):
+    pass
+`,
+        tests: `def make(name, text):
+    with open(name, "w", newline="") as f:
+        f.write(text)
+
+
+def text(name):
+    with open(name, newline="") as f:
+        return f.read()
+
+
+def test_reads_plain_and_quoted_items():
+    make("a.csv", 'item,price\\r\\njam,45.5\\r\\n"rice, basmati",120\\r\\n"say ""cheese""",10\\r\\n')
+    expect_equal(read_prices("a.csv"), {"jam": 45.5, "rice, basmati": 120.0, 'say "cheese"': 10.0})
+
+
+def test_header_only():
+    make("h.csv", "item,price\\r\\n")
+    expect_equal(read_prices("h.csv"), {})
+
+
+def test_writes_the_format():
+    write_prices("w.csv", {"dal": 95.5, "rice, basmati": 120.0, 'say "cheese"': 10.0})
+    expect_equal(text("w.csv"), 'item,price\\r\\ndal,95.5\\r\\n"rice, basmati",120.0\\r\\n"say ""cheese""",10.0\\r\\n')
+
+
+def test_comes_back_as_it_went_in():
+    prices = {"tea, masala": 20.0, "a, b, c": 1.25, "plain": 3.0}
+    write_prices("r.csv", prices)
+    expect_equal(read_prices("r.csv"), prices)
+
+
+def test_line():
+    expect_equal(output(), "{'tea, masala': 20.0, 'jam': 45.5}\\n")
+`,
+        concepts: ["py.csv", "py.files-write", "py.files-read", "py.parse-lines"],
+      },
+      solution: `import csv
+
+
+def read_prices(name):
+    prices = {}
+    with open(name, newline="") as f:
+        for row in csv.DictReader(f):
+            prices[row["item"]] = float(row["price"])
+    return prices
+
+
+def write_prices(name, prices):
+    with open(name, "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["item", "price"])
+        for item in prices:
+            writer.writerow([item, prices[item]])
+
+
+write_prices("prices.csv", {"tea, masala": 20.0, "jam": 45.5})
+print(read_prices("prices.csv"))
 `,
     },
     {

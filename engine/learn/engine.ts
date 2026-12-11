@@ -6,12 +6,15 @@
  * Learn follows one path, as Arnav set: the open lessons in the order the
  * Map lists them (graph.lessons, from PATH in content/curriculum.ts), one
  * after another. A lesson is learnt once. Learn never sends the learner
- * back to a lesson they have finished: ideas that need more work come back
+ * back to a lesson they have finished, unless it has gained ideas since
+ * because its module was written again, and then for those alone: ideas that need more work come back
  * in the five spaced review questions that open every later lesson
  * (./review), and "Practise again" on a finished lesson's page is the
  * learner's own choice.
  *
- *  1. Finish what is open: an unfinished lesson, with its questions.
+ *  1. Finish what is open: an unfinished lesson, with its questions, or a
+ *     finished lesson that has gained ideas since, for those ideas alone
+ *     (`newIdeasIn`).
  *  2. Mark milestones: a mini-capstone or capstone under way, or one whose
  *     concepts have all passed Practice, once the last lesson it closes is
  *     three days old.
@@ -50,9 +53,15 @@ export type EngineGraph = {
 
 export type CapstoneStanding = {
   started: boolean;
+  /** Passed, for every idea it closes now. */
   passed: boolean;
-  /** When it passed, if it has. */
+  /** When it passed for every idea it closes now, if it has. */
   passedAt?: Date | null;
+  /**
+   * The ideas a pass of it has passed, with when: those it closed when it
+   * was graded. An idea it has closed only since needs a pass of its own.
+   */
+  credited?: Map<string, Date>;
   /** Submitted and being graded. */
   waiting: boolean;
   /** After a round falls short, a fresh round opens at this time. */
@@ -82,7 +91,47 @@ export type LearnerSnapshot = {
   } | null;
   /** Capstones the learner has begun. */
   capstones?: Map<string, CapstoneStanding>;
+  /**
+   * What has been learnt in lessons (`Learnt`): a finished lesson teaching an
+   * idea outside it has gained that idea since, and opens again for it
+   * (`newIdeasIn`). Left out, every finished lesson's ideas count as learnt.
+   */
+  learnt?: Learnt;
 };
+
+/**
+ * What has been learnt in lessons: the ideas a lesson's own questions asked
+ * about, in a set that was finished, or past Practice; and the lessons with
+ * a finished set of their own questions.
+ */
+export type Learnt = { ideas: ReadonlySet<string>; lessons: ReadonlySet<string> };
+
+/**
+ * The ideas a finished lesson has gained since it was finished, when its
+ * module is written again with more in it: the ones no lesson's questions
+ * have asked about. The lesson opens again for these alone, its other ideas
+ * keeping every stage they have passed. A lesson finished in a way that
+ * left no record of its questions, or of any of its ideas, is left as it is.
+ */
+export function newIdeasIn(
+  lesson: { id: string; teaches: readonly string[] },
+  completed: boolean,
+  learnt?: Learnt,
+): string[] {
+  if (!completed || !learnt?.lessons.has(lesson.id)) return [];
+  const fresh = lesson.teaches.filter((c) => !learnt.ideas.has(c));
+  return fresh.length === lesson.teaches.length ? [] : fresh;
+}
+
+/** A lesson's new ideas, as the snapshot reads them. */
+export function newIdeasOf(s: LearnerSnapshot, lesson: EngineLesson): string[] {
+  return newIdeasIn(lesson, s.lessons.get(lesson.id)?.status === "completed", s.learnt);
+}
+
+/** Finished, with no idea gained since. */
+function finished(s: LearnerSnapshot, lesson: EngineLesson): boolean {
+  return s.lessons.get(lesson.id)?.status === "completed" && newIdeasOf(s, lesson).length === 0;
+}
 
 export type Decision =
   | { action: "resume"; kind: "practice"; setId: string; lessonId: string; reason: string; line: string }
@@ -126,18 +175,25 @@ export function prerequisitesOf(graph: EngineGraph, lesson: EngineLesson): strin
 
 const title = (graph: EngineGraph, id: string) => graph.concepts.get(id)?.title ?? id;
 
+/** Whether a pass of the capstone has passed the idea. */
+function credited(s: LearnerSnapshot, c: EngineCapstone, idea: string): boolean {
+  const st = s.capstones?.get(c.id);
+  return !!st?.passed || !!st?.credited?.has(idea);
+}
+
 /**
  * The capstone a lesson waits for, if any: one that closes a prerequisite of
- * the lesson, is not passed, and does not close the lesson's own concepts
- * (lessons inside a cluster lead up to its capstone, so they never wait).
+ * the lesson that no pass of it has passed yet, and does not close the
+ * lesson's own concepts (lessons inside a cluster lead up to its capstone,
+ * so they never wait). A capstone passed before it gained an idea holds back
+ * only the lessons that build on that idea.
  */
 export function waitingFor(graph: EngineGraph, s: LearnerSnapshot, lesson: EngineLesson): EngineCapstone | null {
   const pre = prerequisitesOf(graph, lesson);
   return (
     (graph.capstones ?? []).find(
       (c) =>
-        !s.capstones?.get(c.id)?.passed &&
-        pre.some((p) => c.closes.includes(p)) &&
+        pre.some((p) => c.closes.includes(p) && !credited(s, c, p)) &&
         !lesson.teaches.every((t) => c.closes.includes(t)),
     ) ?? null
   );
@@ -150,11 +206,13 @@ function open(graph: EngineGraph, s: LearnerSnapshot, lesson: EngineLesson): boo
   );
 }
 
-/** Ideas taught in a finished lesson, or mastered. */
+/** Ideas taught in a finished lesson, or mastered: not those a finished lesson has gained since. */
 export function taughtConcepts(graph: EngineGraph, s: LearnerSnapshot): Set<string> {
   const taught = new Set<string>();
   for (const lesson of graph.lessons) {
-    if (s.lessons.get(lesson.id)?.status === "completed") for (const c of lesson.teaches) taught.add(c);
+    if (s.lessons.get(lesson.id)?.status !== "completed") continue;
+    const fresh = new Set(newIdeasOf(s, lesson));
+    for (const c of lesson.teaches) if (!fresh.has(c)) taught.add(c);
   }
   for (const [id, p] of s.progress) if (p.masteredAt) taught.add(id);
   return taught;
@@ -201,8 +259,21 @@ function settledFor(graph: EngineGraph, s: LearnerSnapshot, capstone: EngineCaps
 }
 
 function milestone(s: LearnerSnapshot, capstone: EngineCapstone, mastered: boolean): Decision {
-  const resume = !!s.capstones?.get(capstone.id)?.started;
+  const standing = s.capstones?.get(capstone.id);
   const kind = capstone.kind === "mini" ? "mini-capstone" : "capstone";
+  const resume = !!standing?.started;
+  // Passed before it gained ideas: open again, for those ideas.
+  if (!standing?.passed && (standing?.credited?.size ?? 0) > 0) {
+    return {
+      action: "milestone",
+      capstoneId: capstone.id,
+      resume,
+      reason: `${capstone.title} has gained ideas since it was passed, so the ${kind} is open again for them.`,
+      line: resume
+        ? `${capstone.title}: pick up your ${kind}`
+        : `${capstone.title}: the ${kind} is open again for its new ideas`,
+    };
+  }
   const hours =
     capstone.minutes >= 90 ? `${Math.round(capstone.minutes / 30) / 2} hours` : `${capstone.minutes} minutes`;
   return {
@@ -283,10 +354,10 @@ function restingRest(capstone: EngineCapstone): Decision {
 }
 
 export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
-  // 1. Finish what is open: an unfinished lesson, never a finished one.
+  // 1. Finish what is open: an unfinished lesson, or the ideas a finished one has gained, never a finished one.
   const openLesson =
     s.openSet?.context === "lesson" ? graph.lessons.find((l) => l.id === s.openSet!.lessonId) : undefined;
-  if (s.openSet && openLesson && s.lessons.get(openLesson.id)?.status !== "completed") {
+  if (s.openSet && openLesson && !finished(s, openLesson)) {
     return {
       action: "resume",
       kind: "practice",
@@ -297,6 +368,16 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
     };
   }
   for (const lesson of graph.lessons) {
+    const fresh = newIdeasOf(s, lesson);
+    if (fresh.length > 0) {
+      return {
+        action: "resume",
+        kind: "lesson",
+        lessonId: lesson.id,
+        reason: `${lesson.title} has gained ${fresh.length === 1 ? "an idea" : "ideas"} since you finished it, and opens again for ${fresh.length === 1 ? "it" : "them"} alone.`,
+        line: `${lesson.title}: learn what it has gained`,
+      };
+    }
     if (s.lessons.get(lesson.id)?.status === "started") {
       return {
         action: "resume",

@@ -62,11 +62,12 @@ export default function Body() {
         <p>
           Machine X makes 60 per cent of a factory&rsquo;s bolts, and 2 per cent of them are faulty; machine Y makes the
           other 40 per cent, and 5 per cent of those are faulty. Draw a branch for each machine and, from each, a branch
-          for faulty or not. Multiply along a branch to reach its end, and add the ends that make the event:{" "}
-          <Tex>{"P(\\text{faulty}) = 0.6 \\times 0.02 + 0.4 \\times 0.05 = 0.012 + 0.02 = 0.032"}</Tex>. Turned round, a
-          faulty bolt came from Y with probability{" "}
-          <Tex>{"P(\\text{Y} \\mid \\text{faulty}) = \\frac{0.02}{0.032} = \\frac{5}{8}"}</Tex>: Y makes fewer bolts,
-          but most of the faulty ones.
+          for faulty or not, each marked with its chance given the branch before it. Multiply along a branch to reach
+          its end: a bolt is from Y and faulty with probability <Tex>{"0.4 \\times 0.05 = 0.02"}</Tex>, and from X and
+          faulty with probability <Tex>{"0.6 \\times 0.02 = 0.012"}</Tex>. A tree can have more stages, each chance
+          given everything before it, and the chance of an end is still the product along its branch: three hearts dealt
+          in a row have chance <Tex>{"\\frac{13}{52} \\times \\frac{12}{51} \\times \\frac{11}{50}"}</Tex>. Adding the
+          ends of a tree, and turning its chances round, come in Reversing a condition: Bayes&rsquo; theorem.
         </p>
       </Example>
       <Slot id="cd-multiply" />
@@ -96,7 +97,7 @@ export default function Body() {
           and a six is all but certain. A fair coin tossed <Tex>{"n"}</Tex> times gives each of its <Tex>{"2^n"}</Tex>{" "}
           runs of heads and tails with the same chance, so exactly <Tex>{"k"}</Tex> heads has probability{" "}
           <Tex>{"\\binom{n}{k} \\big/ 2^n"}</Tex>: row <Tex>{"n"}</Tex> of Pascal&rsquo;s triangle, shared out over{" "}
-          <Tex>{"2^n"}</Tex>.
+          <Tex>{"2^n"}</Tex>. A trial with any chance of success, not only a half, is the next lesson&rsquo;s subject.
         </p>
       </Principle>
       <Example name="Waiting for a six">
@@ -133,15 +134,10 @@ export default function Body() {
       <Slot id="cd-prove" />
 
       <Next>
-        <NextLesson id="py-shell">
-          Back to Python, at a real terminal: the shell, where you move between folders and make, read, copy and delete
-          files by typing commands.
+        <NextLesson id="prob-trials">
+          Repeated trials and expected value: the chance of exactly k successes in n independent trials, whatever the
+          chance of each, and the long-run average of a game or a count.
         </NextLesson>
-        <p>
-          <strong className="font-medium">Logic and first proofs.</strong> The proofs so far have been written in words.
-          The maths module after that looks at how arguments are built: statements, &ldquo;and&rdquo;, &ldquo;or&rdquo;,
-          &ldquo;not&rdquo; and &ldquo;if&rdquo;, and when a conclusion really follows from what came before.
-        </p>
         <p>
           <strong className="font-medium">Conditional chance in a model.</strong> A language model writes a sentence one
           token at a time, each chosen given all the tokens before it. The chance of the whole sentence is the

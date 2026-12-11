@@ -176,8 +176,9 @@ while n < 5:
 
       <Next>
         <NextLesson id="py-inspect">
-          Ways to see what a running program holds without a debugger: prints that show a value&rsquo;s type and quotes,
-          and checks that stop the program the moment something it relies on is false.
+          Four ways to find a bug without a debugger: prints that show a value&rsquo;s type and quotes, checks that stop
+          the program the moment something it relies on is false, halving a long run to the step where it goes wrong,
+          and shrinking a failing input to the few items the bug needs.
         </NextLesson>
         <p>
           <strong className="font-medium">Off by one in a language model.</strong> A model learns to predict the next

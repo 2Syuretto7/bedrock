@@ -206,71 +206,36 @@ const templates: Generator[] = [
     },
   }),
   short({
-    id: "prob.conditional.tree",
+    id: "prob.conditional.chain",
     concept: "prob.conditional",
     slot: "cd-multiply",
-    seconds: 120,
+    seconds: 90,
     make(rng) {
-      const x = rng.int(2, 8) * 10;
-      const p = rng.int(1, 9);
-      let q = rng.int(1, 9);
-      while (q === p) q = rng.int(1, 9);
-      const y = 100 - x;
-      const [one, two, made, bad] = rng.pick([
-        ["Machine X makes", "machine Y", "a factory's bolts", "faulty"],
-        ["Farm X grows", "farm Y", "the mangoes a shop sells", "bruised"],
-        ["Supplier X supplies", "supplier Y", "a shop's chips", "faulty"],
-      ] as const);
-      const faultyX = x * p;
-      const faultyY = y * q;
-      const total = faultyX + faultyY;
-      const turned = rng.next() < 0.5;
-      const prompt = `${one} ${x}% of ${made} and ${two} the rest. ${p}% of those from X are ${bad}, and ${q}% of those from Y.`;
-      if (!turned)
-        return number(`${prompt} One is picked at random. What is the probability that it is ${bad}?`, total / 10000, {
-          explanation: `Multiply along each branch and add the ${bad} ends: ${dec(x)} × ${dec(p)} + ${dec(y)} × ${dec(q)} = ${faultyX / 10000} + ${faultyY / 10000} = ${total / 10000}.`,
-          hints: [
-            "Draw a branch for X and one for Y, then a branch for each outcome from each.",
-            `The other ${y}% come from Y.`,
-          ],
-          check: `${x} / 100 * ${p} / 100 + ${y} / 100 * ${q} / 100`,
-        });
+      const r = rng.int(3, 7);
+      const b = rng.int(2, 7);
+      const n = r + b;
+      const kind = rng.pick(["all red", "red, red, blue", "red, blue, red", "blue, red, red"] as const);
+      const colours = kind === "all red" ? ["red", "red", "red"] : kind.split(", ");
+      const factors: [number, number][] = [];
+      let reds = r;
+      let blues = b;
+      colours.forEach((c, i) => {
+        if (c === "red") factors.push([reds--, n - i]);
+        else factors.push([blues--, n - i]);
+      });
+      const top = factors.reduce((t, [x]) => t * x, 1);
+      const bottom = n * (n - 1) * (n - 2);
+      const cond = colours.map((c, i) => `p[${i}] ${c === "red" ? "<" : ">="} ${r}`).join(" and ");
       return expression(
-        `${prompt} One is picked at random and is ${bad}. What is the probability that it came from X? ${AS_FRACTION}`,
-        texFraction(faultyX, total),
-        {
-          explanation: `P(from X and ${bad}) = ${dec(x)} × ${dec(p)} = ${faultyX / 10000}, and P(${bad}) = ${faultyX / 10000} + ${dec(y)} × ${dec(q)} = ${total / 10000}. Given ${bad}, ${faultyX / 10000} ÷ ${total / 10000} = ${frac(faultyX, total)}.`,
-          hints: [
-            `First find the chance that one is ${bad} at all, along both branches.`,
-            "Then divide the X branch by that total.",
-          ],
-          check: `${F}(${x} * ${p}, 10000) / (${F}(${x} * ${p}, 10000) + ${F}(${y} * ${q}, 10000))`,
-          form: "number",
-        },
-      );
-    },
-  }),
-  short({
-    id: "prob.conditional.test",
-    concept: "prob.conditional",
-    slot: "cd-multiply",
-    seconds: 150,
-    make(rng) {
-      const n = rng.pick([20, 25, 50, 100, 200]);
-      const s = rng.pick([80, 85, 90, 95, 98]);
-      const f = rng.int(2, 10);
-      const top = s;
-      const bottom = s + (n - 1) * f;
-      return expression(
-        `1 person in ${n} has a condition. A test for it is positive for ${s}% of those who have it, and for ${f}% of those who do not. A person picked at random tests positive. What is the probability that they have the condition? ${AS_FRACTION}`,
+        `A bag holds ${r} red balls and ${b} blue balls. Three are taken out, one after another, none put back. What is the probability that ${kind === "all red" ? "all three are red" : `they come out ${colours.join(", then ")}, in that order`}? ${AS_FRACTION}`,
         texFraction(top, bottom),
         {
-          explanation: `Out of ${100 * n} people, 100 have it and ${s} of them test positive; ${100 * (n - 1)} do not and ${(n - 1) * f} of them test positive. So given a positive test, ${s}/(${s} + ${(n - 1) * f}) = ${frac(top, bottom)}.`,
+          explanation: `Multiply along the branch, each chance given the balls taken before: ${factors.map(([x, y]) => `${x}/${y}`).join(" × ")} = ${top}/${bottom}${unlessSame(top, bottom)}.`,
           hints: [
-            "Work out the chance of a positive test along each branch: has it, and does not.",
-            "Then divide the branch you want by the total chance of a positive test.",
+            "What is the chance of the first colour?",
+            "Given the balls already taken, how many of each colour are left?",
           ],
-          check: `${F}(1, ${n}) * ${F}(${s}, 100) / (${F}(1, ${n}) * ${F}(${s}, 100) + ${F}(${n - 1}, ${n}) * ${F}(${f}, 100))`,
+          check: `${F}(len([p for p in ${PERMS}(range(${n}), 3) if ${cond}]), ${bottom})`,
           form: "number",
         },
       );

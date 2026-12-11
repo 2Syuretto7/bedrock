@@ -11,7 +11,7 @@ import { CAPSTONES } from "@/content/capstones";
 import { allModules, moduleOf, SEQUENCE } from "@/content/curriculum";
 import { decide, type Decision } from "@/engine/learn/engine";
 import { db } from "@/lib/db";
-import { mapModules } from "@/lib/map";
+import { lessonTally, mapModules, type LessonTally } from "@/lib/map";
 import { learning } from "./graph";
 import { standing } from "./standing";
 import { loadSnapshot, settleLessons, type AppDb } from "./store";
@@ -47,17 +47,13 @@ export function moduleLabel(step: Decision | null): string {
 }
 
 /**
- * The home page's footer line, as in Axiom ("26 concepts · 0 mastered ·
- * 0 lessons complete"): the ideas on the Map, those mastered by Axiom's rule
- * (past Theory, Practice, Recall and their module's mini-capstone), and the
- * lessons whose every question is right, mastered ones included.
+ * The home page's footer line, in lessons alone, as Arnav set ("61 lessons ·
+ * 5 complete · 1 mastered"): the lessons on the Map, those complete (every
+ * question right, mastered ones included), and those mastered (complete, and
+ * every idea they teach mastered by Axiom's rule: past Theory, Practice,
+ * Recall and their module's mini-capstone). Counted as the Map's module
+ * eyebrows count them (`lessonTally`).
  */
-export async function studyStats(): Promise<{ concepts: number; mastered: number; lessonsComplete: number }> {
-  const modules = mapModules(await standing());
-  const ideas = modules.flatMap((m) => m.concepts);
-  return {
-    concepts: ideas.length,
-    mastered: ideas.filter((idea) => idea.mastered).length,
-    lessonsComplete: modules.flatMap((m) => m.lessons).filter((l) => l.state !== "incomplete").length,
-  };
+export async function studyStats(): Promise<LessonTally> {
+  return lessonTally(mapModules(await standing()).flatMap((m) => m.lessons));
 }

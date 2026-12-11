@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { LESSONS } from "@/content/lessons";
+import { RETIRED_LESSONS } from "@/content/retired";
 import { testDatabase } from "./support/owner";
 import {
   answer,
@@ -94,6 +95,16 @@ test("a practice set's address opens its lesson's page, as Axiom's does, and an 
     await page.goto(`/practice/${unknown}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing here.");
     await expect(page.getByTestId("top-bar")).toHaveCount(1);
+  }
+});
+
+test("a retired lesson's address opens the lesson that teaches its ideas now", async ({ page }) => {
+  const retired = Object.entries(RETIRED_LESSONS).filter(([id]) => !Object.hasOwn(LESSONS, id));
+  expect(retired.length).toBeGreaterThan(0);
+  for (const [id, { into }] of retired) {
+    await page.goto(`/lessons/${id}`);
+    await expect(page).toHaveURL(new RegExp(`/lessons/${into}$`));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(LESSONS[into].title);
   }
 });
 
@@ -335,13 +346,17 @@ test("Go to question jumps to the next one left to do", async ({ page }) => {
   await expect(page.locator(href).getByRole("heading", { level: 3 })).toBeInViewport();
 });
 
-test("a right answer shows on the Map as an idea being learnt", async ({ page }) => {
+test("a right answer shows in the lesson's ideas as one being learnt, and on the Map as the lesson started", async ({
+  page,
+}) => {
   const s = ofKind("number");
   expect(LESSONS[lesson].teaches.map((c) => c.id)).toContain(s.concept);
-  await page.goto("/map");
-  await expect(page.getByTestId("map").locator(`[data-concept="${s.concept}"]`)).toContainText(
+  await page.goto(`/lessons/${lesson}`);
+  await expect(page.getByTestId("lesson-ideas").locator(`[data-concept="${s.concept}"]`)).toContainText(
     /Started|Learnt|Practised/,
   );
+  await page.goto("/map");
+  await expect(page.getByTestId("map").locator(`[data-lesson="${lesson}"]`)).toContainText(/Started|Complete/);
 });
 
 test("the solutions never reach the browser before the question is done", async ({ page }) => {

@@ -2,7 +2,7 @@ import "server-only";
 import { proof } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
-/** The questions written for Formulas and inequalities, each served as written. */
+/** The questions written for Formulas and algebraic fractions, each served as written. */
 export const questions = [
   // Changing the subject.
   written({
@@ -20,6 +20,7 @@ export const questions = [
     hints: ["Undo the + u first.", "Then undo the multiplication by a."],
     check: "(v - u)/a",
   }),
+
   written({
     id: "rf-c",
     concept: "alg.rearrange",
@@ -36,6 +37,7 @@ export const questions = [
     hints: ["Undo the + 32 first.", "Then undo the division by 5 and the multiplication by 9."],
     check: "5*(f - 32)/9",
   }),
+
   written({
     id: "rf-h",
     concept: "alg.rearrange",
@@ -51,6 +53,7 @@ export const questions = [
     hints: ["Undo the one third by multiplying both sides by 3.", "Then divide by b."],
     check: "3*v/b",
   }),
+
   written({
     id: "rf-r",
     concept: "alg.rearrange",
@@ -66,6 +69,7 @@ export const questions = [
     hints: ["Undo the − 3 first.", "Then multiply both sides by 4, the whole of each side."],
     check: "4*s + 12",
   }),
+
   written({
     id: "rf-twice",
     concept: "alg.rearrange",
@@ -84,6 +88,7 @@ export const questions = [
     ],
     check: "(2*y + 4)/(y - 1)",
   }),
+
   written({
     id: "rf-mean",
     concept: "alg.rearrange",
@@ -98,6 +103,7 @@ export const questions = [
     hints: ["Undo the halving first.", "Then take c away from both sides."],
     check: "2*a - c",
   }),
+
   written({
     id: "rf-use",
     concept: "alg.rearrange",
@@ -113,6 +119,7 @@ export const questions = [
     hints: ["Make t the subject first.", "Then put the numbers in."],
     check: "(50 - 20)/5",
   }),
+
   written({
     id: "rf-equal",
     concept: "alg.rearrange",
@@ -128,6 +135,7 @@ export const questions = [
     hints: ["If the two readings are the same, F and C are the same number.", "Solve C = 1.8C + 32."],
     check: "-32/0.8",
   }),
+
   written({
     id: "rf-python",
     concept: "alg.rearrange",
@@ -149,159 +157,6 @@ export const questions = [
     hints: ["Which values does range(0, 101, 25) give?", "What type does / give?"],
   }),
 
-  // Inequalities.
-  written({
-    id: "in-largest",
-    concept: "alg.inequalities",
-    mode: "fluency",
-    difficulty: -0.5,
-    seconds: 45,
-    slot: "in-solve",
-    prompt: "What is the largest integer $x$ for which $4x + 3 < 27$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 5 },
-    wrong: ["6", "7", "24"],
-    explanation:
-      "Take 3 from both sides: 4x < 24. Divide by 4: x < 6. The inequality is strict, so 6 itself does not work, and the largest integer is 5.",
-    hints: ["Solve it as if it were an equation, keeping the sign.", "Is 6 allowed when x must be less than 6?"],
-    check: "max(x for x in range(-100, 100) if 4*x + 3 < 27)",
-  }),
-  written({
-    id: "in-smallest",
-    concept: "alg.inequalities",
-    mode: "fluency",
-    difficulty: 0.5,
-    seconds: 50,
-    slot: "in-flip",
-    prompt: "What is the smallest integer $x$ for which $7 - 2x < 1$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 4 },
-    wrong: ["3", "-3", "2"],
-    explanation:
-      "Take 7 from both sides: −2x < −6. Divide by −2 and turn the sign round: x > 3. The smallest integer greater than 3 is 4.",
-    hints: ["Dividing by a negative number turns the sign round.", "Is 3 itself allowed?"],
-    check: "min(x for x in range(-100, 100) if 7 - 2*x < 1)",
-  }),
-  written({
-    id: "in-flip",
-    concept: "alg.inequalities",
-    mode: "fluency",
-    difficulty: 0,
-    seconds: 40,
-    slot: "in-flip",
-    prompt: "Solving $-4x \\geq 12$ gives $x \\leq k$. What is $k$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: -3 },
-    wrong: ["3", "-48", "-8"],
-    explanation: "Divide both sides by −4 and turn the sign round: x ≤ 12 ÷ (−4) = −3.",
-    hints: ["Divide both sides by −4.", "12 divided by −4 is negative."],
-    check: "12 / -4",
-  }),
-  written({
-    id: "in-count",
-    concept: "alg.inequalities",
-    mode: "fluency",
-    difficulty: 0.5,
-    seconds: 55,
-    slot: "in-double",
-    prompt: "How many integers $x$ satisfy $-5 \\leq 3x + 1 < 13$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 6 },
-    wrong: ["5", "7", "4"],
-    explanation:
-      "Take 1 from all three parts: −6 ≤ 3x < 12. Divide by 3: −2 ≤ x < 4. The integers are −2, −1, 0, 1, 2 and 3: six of them, since −2 is let in and 4 is left out.",
-    hints: ["Do the same to all three parts.", "Which end is included, and which is not?"],
-    check: "len([x for x in range(-100, 100) if -5 <= 3*x + 1 < 13])",
-  }),
-  written({
-    id: "in-python",
-    concept: "alg.inequalities",
-    mode: "reasoning",
-    seconds: 105,
-    difficulty: 0,
-    slot: "in-python",
-    prompt: "What does this program print?",
-    question: {
-      kind: "output",
-      code: `count = 0
-for x in range(-10, 11):
-    if 3 * x - 4 > 5:
-        count = count + 1
-print(count)
-`,
-    },
-    key: { kind: "output", expected: "7" },
-    explanation:
-      "3x − 4 > 5 means 3x > 9, so x > 3. In range(-10, 11), which stops at 10, the values that pass are 4 to 10: seven of them.",
-    hints: ["Solve the inequality first.", "What is the last value range(-10, 11) gives?"],
-  }),
-  written({
-    id: "in-break",
-    concept: "alg.inequalities",
-    mode: "reasoning",
-    seconds: 90,
-    difficulty: 0,
-    slot: "in-python",
-    prompt: "What does this program print?",
-    question: {
-      kind: "output",
-      code: `for x in range(20):
-    if 5 * x - 7 > 30:
-        print(x)
-        break
-`,
-    },
-    key: { kind: "output", expected: "8" },
-    explanation:
-      "5x − 7 > 30 means 5x > 37, so x > 7.4. Counting up from 0, the first whole number above 7.4 is 8, and break stops the loop after printing it.",
-    hints: ["Solve 5x − 7 > 30.", "The loop prints the first x that passes, then stops."],
-  }),
-  written({
-    id: "in-budget",
-    concept: "alg.inequalities",
-    mode: "reasoning",
-    seconds: 75,
-    difficulty: 0,
-    slot: "in-solve",
-    prompt:
-      "A phone plan costs ₹199 a month plus ₹2 for each GB of data used. With ₹300 to spend in a month, what is the largest whole number of GB you can use?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 50 },
-    explanation:
-      "With g GB the cost is 199 + 2g, and it must be at most 300: 199 + 2g ≤ 300. So 2g ≤ 101 and g ≤ 50.5. The largest whole number is 50.",
-    hints: ["Write the cost of g GB, and say it is at most 300.", "Solve, then round the right way."],
-    check: "(300 - 199)//2",
-  }),
-  written({
-    id: "in-half",
-    concept: "alg.inequalities",
-    mode: "reasoning",
-    seconds: 75,
-    difficulty: 0.5,
-    slot: "in-flip",
-    prompt: "Solve $4 - \\frac{x}{2} \\geq 1$. What is the largest value $x$ can take?",
-    question: { kind: "number" },
-    key: { kind: "number", value: 6 },
-    explanation:
-      "Take 4 from both sides: −x ÷ 2 ≥ −3. Multiply by −2 and turn the sign round: x ≤ 6. The sign is ≤, so 6 itself is allowed.",
-    hints: ["Multiplying by a negative number turns the sign round.", "Is the largest value included?"],
-    check: "(4 - 1)*2",
-  }),
-  written({
-    id: "in-double-flip",
-    concept: "alg.inequalities",
-    mode: "reasoning",
-    seconds: 75,
-    difficulty: 1,
-    slot: "in-double",
-    prompt: "What is the smallest integer $x$ for which $5 \\leq 3 - 2x < 11$?",
-    question: { kind: "number" },
-    key: { kind: "number", value: -3 },
-    explanation:
-      "Take 3 from all three parts: 2 ≤ −2x < 8. Divide by −2, turning both signs round: −1 ≥ x > −4, that is −4 < x ≤ −1. The integers are −3, −2 and −1, and the smallest is −3.",
-    hints: ["Do the same to all three parts.", "Dividing by −2 turns both signs round."],
-    check: "min(x for x in range(-100, 100) if 5 <= 3 - 2*x < 11)",
-  }),
   written({
     id: "rf-proof",
     concept: "alg.rearrange",
@@ -384,70 +239,255 @@ print(count)
       },
     ),
   }),
+
+  // Algebraic fractions.
   written({
-    id: "in-proof",
-    concept: "alg.inequalities",
+    id: "af-no-value",
+    concept: "alg.algebraic-fractions",
+    mode: "fluency",
+    difficulty: -1,
+    seconds: 30,
+    slot: "af-simplify",
+    prompt: "For which $x$ does $\\frac{2x + 1}{x - 4}$ have no value?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 4 },
+    wrong: ["-4", "-0.5", "0"],
+    explanation:
+      "A fraction has no value where its bottom is 0, and x − 4 = 0 at x = 4. The top being 0, at x = −0.5, makes the fraction 0, which is a value.",
+    hints: ["A division has no value when it divides by 0.", "Where is the bottom 0?"],
+    check: "[x for x in range(-50, 50) if x - 4 == 0][0]",
+  }),
+  written({
+    id: "af-squares",
+    concept: "alg.algebraic-fractions",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "af-simplify",
+    prompt: "Simplify $\\frac{x^2 - 25}{x + 5}$.",
+    question: { kind: "expression" },
+    key: { kind: "expression", expected: "x-5" },
+    wrong: ["x+5", "x^2-5", "x-25"],
+    explanation:
+      "By the difference of two squares, x² − 25 = (x − 5)(x + 5). The factor x + 5 is on the top and the bottom, so it cancels, leaving x − 5 for every x except −5.",
+    hints: ["Factorise the top first.", "x² − 25 is a difference of two squares."],
+    check: "(x**2 - 25)/(x + 5)",
+  }),
+  written({
+    id: "af-common",
+    concept: "alg.algebraic-fractions",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "af-simplify",
+    prompt: "Simplify $\\frac{6x + 9}{4x + 6}$.",
+    question: { kind: "expression" },
+    key: { kind: "expression", expected: "\\frac{3}{2}" },
+    wrong: ["\\frac{2}{3}", "\\frac{3x}{2}", "\\frac{x+9}{x+6}"],
+    explanation:
+      "Take out the highest common factor of each: 6x + 9 = 3(2x + 3) and 4x + 6 = 2(2x + 3). The factor 2x + 3 cancels, leaving 3 over 2, for every x except −1.5.",
+    hints: ["Factorise the top and the bottom.", "Both have the same bracket left after taking out a number."],
+    check: "(6*x + 9)/(4*x + 6)",
+  }),
+  written({
+    id: "af-times",
+    concept: "alg.algebraic-fractions",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "af-combine",
+    prompt: "Simplify $\\frac{3x}{5} \\times \\frac{10}{x^2}$.",
+    question: { kind: "expression" },
+    key: { kind: "expression", expected: "\\frac{6}{x}" },
+    wrong: ["\\frac{6}{x^2}", "6x", "\\frac{30}{x}"],
+    explanation:
+      "Multiply the tops and the bottoms: 30x over 5x². Divide the top and the bottom by 5x: 6 over x, for every x except 0.",
+    hints: ["Multiply tops together and bottoms together.", "Then cancel what the top and the bottom share."],
+    check: "3*x/5 * 10/x**2",
+  }),
+  written({
+    id: "af-divide",
+    concept: "alg.algebraic-fractions",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 50,
+    slot: "af-combine",
+    prompt: "Simplify $\\frac{2}{x} \\div \\frac{8}{x^3}$.",
+    question: { kind: "expression" },
+    key: { kind: "expression", expected: "\\frac{x^2}{4}" },
+    wrong: ["\\frac{16}{x^4}", "\\frac{4}{x^2}", "\\frac{x^3}{4}"],
+    explanation:
+      "Dividing by a fraction is multiplying by its reciprocal: 2 over x times x³ over 8 is 2x³ over 8x, which is x² over 4.",
+    hints: ["Turn the second fraction upside down and multiply.", "Then cancel x and 2."],
+    check: "(2/x)/(8/x**3)",
+  }),
+  written({
+    id: "af-cross",
+    concept: "alg.algebraic-fractions",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 55,
+    slot: "af-solve",
+    prompt: "Solve $\\frac{4}{x - 1} = \\frac{3}{x + 2}$.",
+    question: { kind: "number" },
+    key: { kind: "number", value: -11 },
+    wrong: ["11", "-3", "-5"],
+    explanation:
+      "Multiply both sides by (x − 1)(x + 2): 4(x + 2) = 3(x − 1), so 4x + 8 = 3x − 3 and x = −11. It is allowed, as neither bottom is 0 there: 4 ÷ (−12) and 3 ÷ (−9) are both −1/3.",
+    hints: ["Multiply both sides by both bottoms.", "Expand each bracket fully before gathering terms."],
+    check:
+      "next(x for x in range(-60, 61) if x not in (1, -2) and __import__('fractions').Fraction(4, x - 1) == __import__('fractions').Fraction(3, x + 2))",
+  }),
+  written({
+    id: "af-none",
+    concept: "alg.algebraic-fractions",
     mode: "reasoning",
     difficulty: 1,
-    slot: "in-flip",
-    ...proof("Prove that if $0 < a < b$, then $\\frac{1}{b} < \\frac{1}{a}$.", {
-      rubric: [
-        {
-          criterion: "strategy",
-          guide:
-            "Multiplies or divides both sides of $a < b$ by a suitable number, such as $\\frac{1}{ab}$, or another route that works, such as showing $\\frac{1}{a} - \\frac{1}{b} > 0$.",
-        },
-        {
-          criterion: "justified",
-          guide:
-            "Says why the inequality keeps its direction: $ab > 0$ because $a$ and $b$ are both positive, so $\\frac{1}{ab} > 0$. Leaving the sign unexamined loses this mark.",
-          concepts: ["alg.inequalities", "num.negative-multiplication"],
-        },
-        {
-          criterion: "conclusion",
-          guide: "Simplifies $\\frac{a}{ab} < \\frac{b}{ab}$ to $\\frac{1}{b} < \\frac{1}{a}$, which is the claim.",
-          concepts: ["num.fractions"],
-        },
-      ],
-      solution: [
-        "Since $a > 0$ and $b > 0$, their product $ab$ is positive, and so is $\\frac{1}{ab}$.",
-        "Multiplying both sides of $a < b$ by the positive number $\\frac{1}{ab}$ keeps the inequality the same way round: $\\frac{a}{ab} < \\frac{b}{ab}$.",
-        "Simplifying each side, $\\frac{1}{b} < \\frac{1}{a}$.",
-      ].join("\n"),
-      alternatives: [
-        "Show $\\frac{1}{a} - \\frac{1}{b} = \\frac{b - a}{ab}$, which is positive as $b - a > 0$ and $ab > 0$.",
-      ],
-      anchors: [
-        {
-          label: "complete",
-          answer: [
-            "$a$ and $b$ are positive, so $ab > 0$.",
-            "Divide both sides of $a < b$ by $ab$, which keeps the sign: $\\frac{1}{b} < \\frac{1}{a}$.",
-          ].join("\n"),
-          scores: { strategy: 2, justified: 2, conclusion: 2 },
-          failsAt: null,
-        },
-        {
-          label: "the sign never examined",
-          answer: ["Divide both sides of $a < b$ by $ab$.", "That gives $\\frac{1}{b} < \\frac{1}{a}$."].join("\n"),
-          scores: { strategy: 2, justified: 0, conclusion: 1 },
-          failsAt: 1,
-          failure: "unjustified-step",
-        },
-        {
-          label: "one example",
-          answer:
-            "Take $a = 2$ and $b = 4$. Then $\\frac{1}{4} < \\frac{1}{2}$.\nSo the reciprocal of the bigger number is smaller.",
-          scores: { strategy: 0, justified: 0, conclusion: 0 },
-          failsAt: 2,
-          failure: "quantifier-slip",
-        },
-      ],
-      hints: [
-        "What could you multiply both sides of a < b by, to turn a into 1/b?",
-        "Is that number positive or negative, and why does it matter?",
-        "Simplify both sides.",
-      ],
-    }),
+    seconds: 75,
+    slot: "af-solve",
+    prompt: "How many solutions has $\\frac{x}{x - 5} = \\frac{5}{x - 5} + 3$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 0 },
+    explanation:
+      "Multiply both sides by x − 5: x = 5 + 3(x − 5) = 3x − 10, so x = 5. But at x = 5 both fractions have no value, so 5 is not a solution, and there is no other. The equation has none.",
+    hints: ["Clear the fractions, then solve.", "Is the answer you found allowed?"],
+    check:
+      "len([x for x in [__import__('fractions').Fraction(k, 4) for k in range(-400, 401)] if x != 5 and x / (x - 5) == 5 / (x - 5) + 3])",
+  }),
+  written({
+    id: "af-subtract",
+    concept: "alg.algebraic-fractions",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 90,
+    slot: "af-combine",
+    prompt: "Write $\\frac{3}{x} - \\frac{2}{x + 3}$ as a single fraction.",
+    question: { kind: "expression" },
+    key: { kind: "expression", expected: "\\frac{x+9}{x(x+3)}" },
+    explanation:
+      "Over the common denominator x(x + 3) the tops are 3(x + 3) and 2x, and 3x + 9 − 2x = x + 9. So the difference is (x + 9) over x(x + 3).",
+    hints: [
+      "What is the simplest bottom both fractions can be written over?",
+      "Take the whole of the second top away.",
+    ],
+    check: "3/x - 2/(x + 3)",
+  }),
+  written({
+    id: "af-resistors",
+    concept: "alg.algebraic-fractions",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 105,
+    slot: "af-formula",
+    prompt:
+      "Two resistors of $a$ and $b$ ohms side by side act as one of $R$ ohms, where $\\frac{1}{R} = \\frac{1}{a} + \\frac{1}{b}$. Make $R$ the subject.",
+    question: { kind: "expression" },
+    key: { kind: "expression", expected: "\\frac{ab}{a+b}" },
+    explanation:
+      "Add the right-hand side over the common denominator ab: 1/R = (b + a)/ab. Two equal numbers that are not 0 have equal reciprocals, so R = ab/(a + b).",
+    hints: ["Write the right-hand side as one fraction.", "Then turn both sides upside down."],
+    check: "a*b/(a + b)",
+  }),
+  written({
+    id: "af-round-trip",
+    concept: "alg.algebraic-fractions",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 90,
+    slot: "af-formula",
+    prompt:
+      "A cyclist rides $d$ km to town at 12 km/h and back at 18 km/h. Average speed is total distance over total time. What is the average speed for the round trip, in km/h?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 14.4 },
+    explanation:
+      "The time is d/12 + d/18 = 5d/36 hours for 2d km, so the average speed is 2d ÷ 5d/36 = 72/5 = 14.4. The d cancels, so the answer is the same however far town is. It is not 15, the mean of the two speeds, as more time is spent at the slower one.",
+    hints: ["Write the total time as one fraction in d.", "Divide the total distance, 2d, by it."],
+    check: "2/(1/12 + 1/18)",
+  }),
+  written({
+    id: "af-proof",
+    concept: "alg.algebraic-fractions",
+    mode: "reasoning",
+    difficulty: 1,
+    slot: "af-combine",
+    ...proof(
+      "Let $x \\neq 0$ and $x \\neq -1$. Prove that $\\frac{1}{x} - \\frac{1}{x + 1} = \\frac{1}{x(x + 1)}$. Then use it to find $\\frac{1}{1 \\times 2} + \\frac{1}{2 \\times 3} + \\frac{1}{3 \\times 4} + \\dots + \\frac{1}{9 \\times 10}$, showing why your answer is right.",
+      {
+        rubric: [
+          {
+            criterion: "strategy",
+            guide:
+              "Writes the left-hand side over the common denominator $x(x + 1)$; for the sum, writes each term $\\frac{1}{k(k + 1)}$ as $\\frac{1}{k} - \\frac{1}{k + 1}$ and lets the terms cancel in pairs.",
+            concepts: ["alg.algebraic-fractions"],
+          },
+          {
+            criterion: "justified",
+            guide:
+              "The subtraction is right: the tops are $x + 1$ and $x$, and $(x + 1) - x = 1$. The common denominator is not 0 because $x \\neq 0$ and $x \\neq -1$. In the sum, it says why the middle terms go: each $-\\frac{1}{k + 1}$ meets the $+\\frac{1}{k + 1}$ that starts the next term.",
+            concepts: ["alg.algebraic-fractions", "num.fraction-add"],
+          },
+          {
+            criterion: "conclusion",
+            guide:
+              "States the identity for every allowed $x$, and the sum $1 - \\frac{1}{10} = \\frac{9}{10}$. A sum stated with no reason scores 0 here.",
+          },
+        ],
+        solution: [
+          "Over the common denominator $x(x + 1)$, which is not 0 since $x \\neq 0$ and $x \\neq -1$: $\\frac{1}{x} - \\frac{1}{x + 1} = \\frac{x + 1}{x(x + 1)} - \\frac{x}{x(x + 1)}$.",
+          "The tops subtract to $(x + 1) - x = 1$, so the difference is $\\frac{1}{x(x + 1)}$.",
+          "Putting $x = 1, 2, \\dots, 9$ in turn, the sum is $\\left(1 - \\frac{1}{2}\\right) + \\left(\\frac{1}{2} - \\frac{1}{3}\\right) + \\dots + \\left(\\frac{1}{9} - \\frac{1}{10}\\right)$.",
+          "Each $-\\frac{1}{k + 1}$ is followed by $+\\frac{1}{k + 1}$, so every term but the first and the last cancels.",
+          "The sum is $1 - \\frac{1}{10} = \\frac{9}{10}$.",
+        ].join("\n"),
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "$\\frac{1}{x} - \\frac{1}{x + 1} = \\frac{(x + 1) - x}{x(x + 1)} = \\frac{1}{x(x + 1)}$, and $x(x + 1) \\neq 0$ as $x \\neq 0, -1$.",
+              "So each term $\\frac{1}{k(k + 1)} = \\frac{1}{k} - \\frac{1}{k + 1}$.",
+              "Adding for $k = 1$ to $9$, each $-\\frac{1}{k + 1}$ cancels the next term's $\\frac{1}{k + 1}$.",
+              "Only $1 - \\frac{1}{10}$ is left: the sum is $\\frac{9}{10}$.",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "one value of x",
+            answer: [
+              "At $x = 2$: $\\frac{1}{2} - \\frac{1}{3} = \\frac{1}{6}$, and $\\frac{1}{2 \\times 3} = \\frac{1}{6}$.",
+              "So the identity holds.",
+              "Adding the nine fractions on a calculator gives $0.9$, so the sum is $\\frac{9}{10}$.",
+            ].join("\n"),
+            scores: { strategy: 0, justified: 0, conclusion: 1 },
+            failsAt: 2,
+            failure: "quantifier-slip",
+          },
+          {
+            label: "subtracts the wrong way",
+            answer: [
+              "$\\frac{1}{x} - \\frac{1}{x + 1} = \\frac{x - (x + 1)}{x(x + 1)} = \\frac{-1}{x(x + 1)}$.",
+              "So the identity is out by a sign, and the sum is $-\\frac{9}{10}$.",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 0, conclusion: 0 },
+            failsAt: 1,
+            failure: "unjustified-step",
+          },
+          {
+            label: "the sum stated, not shown",
+            answer: [
+              "$\\frac{1}{x} - \\frac{1}{x + 1} = \\frac{x + 1 - x}{x(x + 1)} = \\frac{1}{x(x + 1)}$.",
+              "The sum is $\\frac{9}{10}$.",
+            ].join("\n"),
+            scores: { strategy: 1, justified: 1, conclusion: 0 },
+            failsAt: null,
+          },
+        ],
+        hints: [
+          "Write both fractions over x(x + 1).",
+          "Which value of x turns 1 over x(x + 1) into 1 over 2 times 3?",
+          "Write out the first three terms of the sum as differences and look for what cancels.",
+        ],
+      },
+    ),
   }),
 ];

@@ -17,7 +17,7 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["geo.area", "ex.roots"],
-  revisits: ["alg.expand", "fn.graph", "fn.gradient", "geo.polygons", "geo.circles"],
+  revisits: ["alg.expand", "fn.graph", "fn.gradient", "geo.polygons", "geo.circles", "geo.congruence"],
   links: [
     {
       type: "applies",

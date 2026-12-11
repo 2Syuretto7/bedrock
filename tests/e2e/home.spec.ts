@@ -23,7 +23,7 @@ test.describe("home page", () => {
 
   test("ends with a footer line of where you stand, as Axiom does", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("contentinfo")).toHaveText(/^\d+ concepts · \d+ mastered · \d+ lessons? complete$/i);
+    await expect(page.getByRole("contentinfo")).toHaveText(/^\d+ lessons? · \d+ complete · \d+ mastered$/i);
   });
 
   test("burns the headline in, and shows it fully formed with reduced motion", async ({ page }) => {

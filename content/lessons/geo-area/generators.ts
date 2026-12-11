@@ -406,7 +406,229 @@ const templates: Generator[] = [
       );
     },
   }),
+  // Volume.
+  quick({
+    id: "geo.volume.solid",
+    concept: "geo.volume",
+    slot: "vo-prism",
+    difficulty: -0.5,
+    seconds: 40,
+    make(rng) {
+      const kind = rng.pick(["cuboid", "prism", "cylinder"] as const);
+      if (kind === "cuboid") {
+        const [l, w, h] = [rng.int(3, 15), rng.int(2, 10), rng.int(2, 9)];
+        const v = l * w * h;
+        const item = number(
+          `A cuboid is ${l} cm long, ${w} cm wide and ${h} cm tall. What is its volume, in cubic centimetres?`,
+          v,
+          {
+            explanation: `A cuboid holds its length times its width times its height in unit cubes: ${l} × ${w} × ${h} = ${v} cm³.`,
+            hints: ["How many unit cubes make one layer, and how many layers are there?"],
+            check: `${l} * ${w} * ${h}`,
+          },
+        );
+        return {
+          ...item,
+          wrong: mistakes(String(v), [
+            String(2 * (l * w + l * h + w * h)),
+            String(l + w + h),
+            String(l * w),
+            String(v / 2),
+          ]),
+        };
+      }
+      if (kind === "prism") {
+        const [b, t] = evenProduct(rng, 3, 12);
+        const L = rng.int(4, 15);
+        const v = ((b * t) / 2) * L;
+        const item = number(
+          `A prism ${L} cm long has a cross-section that is a triangle with a base of ${b} cm and a perpendicular height of ${t} cm. What is its volume, in cubic centimetres?`,
+          v,
+          {
+            explanation: `The cross-section's area is ½ × ${b} × ${t} = ${(b * t) / 2} cm², and the prism is that area times its length: ${(b * t) / 2} × ${L} = ${v} cm³.`,
+            hints: ["What is the area of the cross-section?", "A prism's volume is that area times its length."],
+            check: `${b} * ${t} / 2 * ${L}`,
+          },
+        );
+        return { ...item, wrong: mistakes(String(v), [String(2 * v), String((b * t) / 2), String(b * t * L * 3)]) };
+      }
+      const r = rng.int(2, 10);
+      const h = rng.int(2, 15);
+      const k = r * r * h;
+      const item = number(
+        `A cylinder has a radius of ${r} cm and a height of ${h} cm. Its volume is $k\\pi$ cubic centimetres. What is $k$?`,
+        k,
+        {
+          explanation: `A cylinder is a prism with a circle for its cross-section: πr²h = π × ${r}² × ${h} = ${k}π cm³, so k = ${k}.`,
+          hints: ["The cross-section is a circle: what is its area?", "Multiply by the height."],
+          check: `${r} ** 2 * ${h}`,
+        },
+      );
+      return { ...item, wrong: mistakes(String(k), [String(2 * r * h), String(r * h), String(4 * r * r * h)]) };
+    },
+  }),
+  quick({
+    id: "geo.volume.round",
+    concept: "geo.volume",
+    slot: "vo-round",
+    difficulty: 0,
+    seconds: 40,
+    make(rng) {
+      const kind = rng.pick(["cone", "sphere", "pyramid", "cone-surface", "sphere-surface"] as const);
+      if (kind === "cone") {
+        let r: number, h: number;
+        do {
+          r = rng.int(2, 12);
+          h = rng.int(2, 15);
+        } while ((r * r * h) % 3 !== 0);
+        const k = (r * r * h) / 3;
+        const item = number(
+          `A cone has a base radius of ${r} cm and a height of ${h} cm. Its volume is $k\\pi$ cubic centimetres. What is $k$?`,
+          k,
+          {
+            explanation: `A cone holds a third of the cylinder with the same base and height: ⅓ × π × ${r}² × ${h} = ${k}π cm³, so k = ${k}.`,
+            hints: ["What would the cylinder with the same base and height hold?", "A cone holds a third of it."],
+            check: `${r} ** 2 * ${h} / 3`,
+          },
+        );
+        return { ...item, wrong: mistakes(String(k), [String(3 * k), String((r * r * h) / 2), String((r * h) / 3)]) };
+      }
+      if (kind === "pyramid") {
+        let a: number, h: number;
+        do {
+          a = rng.int(2, 12);
+          h = rng.int(2, 15);
+        } while ((a * a * h) % 3 !== 0);
+        const v = (a * a * h) / 3;
+        const item = number(
+          `A pyramid has a square base with sides of ${a} cm and a height of ${h} cm. What is its volume, in cubic centimetres?`,
+          v,
+          {
+            explanation: `A pyramid holds a third of the prism with the same base and height: ⅓ × ${a}² × ${h} = ${v} cm³.`,
+            hints: ["What would the cuboid with the same base and height hold?", "A pyramid holds a third of it."],
+            check: `${a} ** 2 * ${h} / 3`,
+          },
+        );
+        return { ...item, wrong: mistakes(String(v), [String(3 * v), String((a * a * h) / 2), String((a * h) / 3)]) };
+      }
+      if (kind === "sphere") {
+        const r = 3 * rng.int(1, 4);
+        const k = (4 * r ** 3) / 3;
+        const item = number(
+          `A sphere has a radius of ${r} cm. Its volume is $k\\pi$ cubic centimetres. What is $k$?`,
+          k,
+          {
+            explanation: `A sphere's volume is 4/3 πr³ = 4/3 × π × ${r ** 3} = ${k}π cm³, so k = ${k}.`,
+            hints: ["The volume of a sphere uses r cubed.", "Then take 4/3 of it."],
+            check: `4 * ${r} ** 3 / 3`,
+          },
+        );
+        return {
+          ...item,
+          wrong: mistakes(String(k), [String(4 * r ** 3), String(r ** 3), String((4 * r * r) / 3), String(4 * r * r)]),
+        };
+      }
+      if (kind === "cone-surface") {
+        const r = rng.int(2, 10);
+        const l = r + rng.int(1, 8);
+        const k = r * l;
+        const item = number(
+          `A cone has a base radius of ${r} cm and a slanted edge of ${l} cm, from the rim of its base to its tip. The area of its curved surface is $k\\pi$ square centimetres. What is $k$?`,
+          k,
+          {
+            explanation: `Laid flat, the curved surface is a sector of radius ${l} whose arc is 2π × ${r}, so it is ${r}/${l} of a circle of area π × ${l}²: πrl = π × ${r} × ${l} = ${k}π cm², and k = ${k}.`,
+            hints: ["Cut the cone down its slanted edge and lay it flat: what shape is it?", "Its area is πrl."],
+            check: `${r} * ${l}`,
+          },
+        );
+        return {
+          ...item,
+          wrong: mistakes(String(k), [String(r * r), String(l * l), String(2 * r * l), String(r * l + r * r)]),
+        };
+      }
+      const r = rng.int(2, 12);
+      const k = 4 * r * r;
+      const item = number(
+        `A sphere has a radius of ${r} cm. Its surface area is $k\\pi$ square centimetres. What is $k$?`,
+        k,
+        {
+          explanation: `A sphere's surface area is 4πr² = 4 × π × ${r * r} = ${k}π cm², so k = ${k}.`,
+          hints: ["The surface area of a sphere is 4πr²."],
+          check: `4 * ${r} ** 2`,
+        },
+      );
+      return { ...item, wrong: mistakes(String(k), [String(2 * r * r), String(r * r), String((4 * r ** 3) / 3)]) };
+    },
+  }),
+  short({
+    id: "geo.volume.reverse",
+    concept: "geo.volume",
+    slot: "vo-prism",
+    seconds: 75,
+    make(rng) {
+      const kind = rng.pick(["cylinder-height", "cuboid-depth", "cone-height", "litres"] as const);
+      if (kind === "cylinder-height") {
+        const r = rng.int(2, 10);
+        const h = rng.int(2, 15);
+        const k = r * r * h;
+        return number(
+          `A cylinder has a volume of $${k}\\pi$ cubic centimetres and a radius of ${r} cm. How tall is it, in centimetres?`,
+          h,
+          {
+            explanation: `πr²h = ${k}π with r = ${r} gives ${r * r}h = ${k}, so h = ${k} ÷ ${r * r} = ${h} cm.`,
+            hints: ["Write the volume formula with what you know in it.", "Divide by the area of the circle."],
+            check: `${k} / ${r} ** 2`,
+          },
+        );
+      }
+      if (kind === "cone-height") {
+        let r: number, h: number;
+        do {
+          r = rng.int(2, 9);
+          h = rng.int(2, 15);
+        } while ((r * r * h) % 3 !== 0);
+        const k = (r * r * h) / 3;
+        return number(
+          `A cone has a volume of $${k}\\pi$ cubic centimetres and a base radius of ${r} cm. How tall is it, in centimetres?`,
+          h,
+          {
+            explanation: `⅓πr²h = ${k}π with r = ${r} gives ${r * r}h = ${3 * k}, so h = ${3 * k} ÷ ${r * r} = ${h} cm.`,
+            hints: ["Write the cone's volume formula with what you know in it.", "Clear the third first."],
+            check: `3 * ${k} / ${r} ** 2`,
+          },
+        );
+      }
+      if (kind === "cuboid-depth") {
+        const l = rng.int(4, 15);
+        const w = rng.int(3, 10);
+        const d = rng.int(2, 12);
+        const v = l * w * d;
+        return number(
+          `A box with a rectangular base ${l} cm by ${w} cm holds ${v} cubic centimetres. How deep is it, in centimetres?`,
+          d,
+          {
+            explanation: `${l} × ${w} × d = ${v}, so ${l * w}d = ${v} and d = ${v} ÷ ${l * w} = ${d} cm.`,
+            hints: ["How much does one layer 1 cm deep hold?", "How many such layers make the volume?"],
+            check: `${v} / (${l} * ${w})`,
+          },
+        );
+      }
+      const l = 10 * rng.int(3, 12);
+      const w = 10 * rng.int(2, 6);
+      const d = 5 * rng.int(4, 12);
+      const litres = (l * w * d) / 1000;
+      return number(
+        `A tank is ${l} cm long, ${w} cm wide and ${d} cm deep. How many litres does it hold when full?`,
+        litres,
+        {
+          explanation: `It holds ${l} × ${w} × ${d} = ${l * w * d} cm³, and a litre is 1000 cm³, so ${litres} litres.`,
+          hints: ["Find the volume in cubic centimetres.", "How many cubic centimetres make a litre?"],
+          check: `${l} * ${w} * ${d} / 1000`,
+        },
+      );
+    },
+  }),
 ];
 
-/** The questions made fresh for Area and circles, each with its own numbers. */
+/** The questions made fresh for Area, circles and volume, each with its own numbers. */
 export const generators = generated(templates);

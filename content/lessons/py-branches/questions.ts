@@ -190,11 +190,11 @@ export const questions = [
     difficulty: 0.5,
     slot: "br-branches",
     ...program(
-      "Define `ancestors(parents, commit)` that returns the set of every commit that `commit` can reach by following parents, itself included: its history. `parents` is a dictionary from each commit's id to the list of its parents' ids, empty for the first commit and two long for a merge commit.",
+      "Define `ancestors(parents, commit)` that returns a list of every commit that `commit` can reach by following parents, itself included, each once and in order of name: its history. `parents` is a dictionary from each commit's id to the list of its parents' ids, empty for the first commit and two long for a merge commit.",
       {
         fileName: "history.py",
         starterCode: `def ancestors(parents, commit):
-    return {commit} | set(parents[commit])
+    return [commit] + parents[commit]
 `,
         tests: `PARENTS = {
     "a": [],
@@ -207,31 +207,31 @@ export const questions = [
 
 
 def test_a_line():
-    expect_equal(ancestors(PARENTS, "c"), {"a", "b", "c"})
+    expect_equal(ancestors(PARENTS, "c"), ["a", "b", "c"])
 
 
 def test_through_a_merge():
-    expect_equal(ancestors(PARENTS, "e"), {"a", "b", "c", "d", "e"})
+    expect_equal(ancestors(PARENTS, "e"), ["a", "b", "c", "d", "e"])
 
 
 def test_another_branch():
-    expect_equal(ancestors(PARENTS, "f"), {"a", "b", "d", "f"})
-    expect_equal(ancestors(PARENTS, "a"), {"a"})
+    expect_equal(ancestors(PARENTS, "f"), ["a", "b", "d", "f"])
+    expect_equal(ancestors(PARENTS, "a"), ["a"])
 `,
       },
       `def ancestors(parents, commit):
-    seen = set()
+    seen = []
     waiting = [commit]
     while waiting:
         at = waiting.pop()
         if at not in seen:
-            seen.add(at)
+            seen.append(at)
             waiting.extend(parents[at])
-    return seen
+    return sorted(seen)
 `,
       [
-        "Keep a set of commits seen and a list of commits still to visit.",
-        "Visiting a commit adds it to the set and its parents to the list; skip any already seen.",
+        "Keep a list of commits seen and a list of commits still to visit.",
+        "Visiting a commit adds it to those seen and its parents to those to visit; skip any already seen.",
       ],
     ),
   }),
@@ -273,22 +273,23 @@ def test_after_a_merge():
 `,
       },
       `def reach(parents, commit):
-    seen = set()
+    seen = []
     waiting = [commit]
     while waiting:
         at = waiting.pop()
         if at not in seen:
-            seen.add(at)
+            seen.append(at)
             waiting.extend(parents[at])
     return seen
 
 
 def only_on(parents, a, b):
-    return sorted(reach(parents, a) - reach(parents, b))
+    theirs = reach(parents, b)
+    return sorted([c for c in reach(parents, a) if c not in theirs])
 `,
       [
         "Work out everything a can reach, and everything b can reach.",
-        "The set difference of the two is what you want, sorted.",
+        "Keep the commits a can reach that are not among those b can reach, sorted.",
       ],
     ),
   }),
@@ -523,20 +524,22 @@ def test_fast_forward():
 `,
       },
       `def reach(parents, commit):
-    seen = set()
+    seen = []
     waiting = [commit]
     while waiting:
         at = waiting.pop()
         if at not in seen:
-            seen.add(at)
+            seen.append(at)
             waiting.extend(parents[at])
     return seen
 
 
 def merge_base(parents, a, b):
-    shared = reach(parents, a) & reach(parents, b)
+    theirs = reach(parents, b)
+    shared = [c for c in reach(parents, a) if c in theirs]
     for c in shared:
-        if not any(c != other and c in reach(parents, other) for other in shared):
+        newer = [d for d in shared if d != c and c in reach(parents, d)]
+        if not newer:
             return c
 
 

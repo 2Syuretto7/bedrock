@@ -716,7 +716,8 @@ describe("opening a capstone", () => {
           capstoneId: c.id,
           draft: 1,
           status: "graded" as const,
-          feedback: { passed: true },
+          // Passed as each stands now: a pass marks what its capstone closed when it was graded.
+          feedback: { passed: true, closes: c.closes },
           gradedAt: t0,
         })),
       );
@@ -730,9 +731,13 @@ describe("opening a capstone", () => {
       expect(await mayBegin(db, capstoneSpec("maths-3")!, progress, now)).toBe(true);
       expect(await mayBegin(db, python3, progress, now)).toBe(false);
       // Once Algebra is passed, nothing else can come next: Learn brings the learner to Conditions and loops, and it opens.
-      await db
-        .insert(capstoneSubmissions)
-        .values({ capstoneId: "maths-3", draft: 1, status: "graded", feedback: { passed: true }, gradedAt: now });
+      await db.insert(capstoneSubmissions).values({
+        capstoneId: "maths-3",
+        draft: 1,
+        status: "graded",
+        feedback: { passed: true, closes: capstoneSpec("maths-3")!.closes },
+        gradedAt: now,
+      });
       expect(decide(buildGraph(), await loadSnapshot(db, now))).toMatchObject({
         action: "milestone",
         capstoneId: "python-3",

@@ -108,3 +108,129 @@ export function roots(a: number, b: number, c: number): number[] {
   const r = Math.sqrt(disc);
   return [(-b - r) / (2 * a), (-b + r) / (2 * a)].sort((p, q) => p - q);
 }
+
+/** The coefficients of lead·(x − r₁)(x − r₂)…, highest power first. */
+export function expandRoots(lead: number, rootList: readonly number[]): number[] {
+  let c = [lead];
+  for (const r of rootList) {
+    const next: number[] = new Array(c.length + 1).fill(0);
+    c.forEach((k, i) => {
+      next[i] += k;
+      next[i + 1] -= r * k;
+    });
+    c = next;
+  }
+  return c.map((v) => (Object.is(v, -0) ? 0 : v));
+}
+
+const POWERS = ["", "x", "x²", "x³", "x⁴", "x⁵", "x⁶"];
+
+/** A polynomial as text from its coefficients, highest power first: x³ − 4x + 1. */
+export function polynomialText(coefficients: readonly number[]): string {
+  const n = coefficients.length - 1;
+  const terms: string[] = [];
+  coefficients.forEach((k, i) => {
+    if (k === 0) return;
+    const letters = POWERS[n - i];
+    const size = Math.abs(k) === 1 && letters ? "" : num(Math.abs(k));
+    const body = `${size}${letters}`;
+    terms.push(terms.length === 0 ? (k < 0 ? `−${body}` : body) : `${k < 0 ? "−" : "+"} ${body}`);
+  });
+  return terms.length ? terms.join(" ") : "0";
+}
+
+/** A polynomial's value at x, from its coefficients, highest power first. */
+export function evaluate(coefficients: readonly number[], x: number): number {
+  const v = coefficients.reduce((total, k) => total * x + k, 0);
+  return Object.is(v, -0) ? 0 : v;
+}
+
+/** lead·(x − r₁)(x − r₂)… as text, a repeated factor written once with its power: −(x − 1)²(x + 2). */
+export function factorisedText(lead: number, rootList: readonly number[]): string {
+  const counts = new Map<number, number>();
+  for (const r of [...rootList].sort((p, q) => p - q)) counts.set(r, (counts.get(r) ?? 0) + 1);
+  const power = (k: number) => (k === 1 ? "" : (POWERS[k]?.slice(1) ?? `^${k}`));
+  const factors = [...counts].map(([r, k]) =>
+    r === 0 ? `x${power(k)}` : `(x ${r > 0 ? "−" : "+"} ${num(Math.abs(r))})${power(k)}`,
+  );
+  const front = lead === 1 ? "" : lead === -1 ? "−" : num(lead);
+  return `${front}${factors.join("")}`;
+}
+
+/** Which way a polynomial's graph heads at its two ends, from its degree and its leading coefficient. */
+export function endsText(degree: number, lead: number): string {
+  const right = lead > 0 ? "rises" : "falls";
+  const left = degree % 2 === 0 ? right : right === "rises" ? "falls" : "rises";
+  return left === right ? `${right} at both ends` : `${left} to the left and ${right} to the right`;
+}
+
+/** An axis drawn to an ordinary scale, or to a logarithmic one in base 10. */
+export type Scale = "linear" | "log";
+
+/** Where a value sits along an axis of a scale: itself, or its logarithm to base 10. */
+export const place = (scale: Scale, v: number) => (scale === "log" ? Math.log10(v) : v);
+
+/** The value at a place along an axis of a scale: the place itself, or 10 to its power. */
+export const unplace = (scale: Scale, p: number) => (scale === "log" ? 10 ** p : p);
+
+/**
+ * Whether a curve, drawn over x from `from` to `to` on axes of the given
+ * scales, is a straight line there, and its gradient from end to end as the
+ * axes measure it. Straight means the gradient between each pair of
+ * neighbouring points is the same along the whole curve.
+ */
+export function straightness(
+  f: (x: number) => number,
+  across: Scale,
+  up: Scale,
+  from: number,
+  to: number,
+  samples = 48,
+): { straight: boolean; gradient: number } {
+  const a = place(across, from);
+  const b = place(across, to);
+  const points = Array.from({ length: samples + 1 }, (_, i) => {
+    const p = a + ((b - a) * i) / samples;
+    return [p, place(up, f(unplace(across, p)))] as const;
+  });
+  const slopes = points.slice(1).map(([p, q], i) => (q - points[i][1]) / (p - points[i][0]));
+  const gradient = (points[samples][1] - points[0][1]) / (b - a);
+  const straight = slopes.every((s) => Math.abs(s - gradient) <= 1e-6 * (1 + Math.abs(gradient)));
+  return { straight, gradient };
+}
+
+const SUPERSCRIPT: Record<string, string> = {
+  "0": "⁰",
+  "1": "¹",
+  "2": "²",
+  "3": "³",
+  "4": "⁴",
+  "5": "⁵",
+  "6": "⁶",
+  "7": "⁷",
+  "8": "⁸",
+  "9": "⁹",
+  "-": "⁻",
+};
+
+/** The mark for a power of ten on a log axis: 0.01, 1, 1000, and 10⁴ or 10⁻⁴ beyond them. */
+export function decadeText(n: number): string {
+  if (n >= 0 && n <= 3) return String(10 ** n);
+  if (n < 0 && n >= -3) return `0.${"0".repeat(-n - 1)}1`;
+  return `10${[...String(n)].map((c) => SUPERSCRIPT[c]).join("")}`;
+}
+
+/** The smallest of 1, 2, 5 or 10 times a power of ten that is not less than x, for the top of an ordinary axis. */
+export function niceCeiling(x: number): number {
+  if (x <= 0) return 1;
+  const power = 10 ** Math.floor(Math.log10(x));
+  const step = [1, 2, 5, 10].find((m) => m * power >= x * (1 - 1e-12)) ?? 10;
+  return Number((step * power).toPrecision(12));
+}
+
+/** A power law y = xᵏ as text, with a negative or fractional power in brackets: y = x^(−0.5). */
+export function powerLawText(k: number): string {
+  if (k === 0) return "y = 1";
+  if (k === 1) return "y = x";
+  return `y = x^${Number.isInteger(k) && k > 0 ? num(k) : `(${num(k)})`}`;
+}

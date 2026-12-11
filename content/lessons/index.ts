@@ -8,10 +8,12 @@ import { lesson as algBrackets } from "./alg-brackets/lesson";
 import { lesson as algEquations } from "./alg-equations/lesson";
 import { lesson as algExpressions } from "./alg-expressions/lesson";
 import { lesson as algFormulas } from "./alg-formulas/lesson";
+import { lesson as algInequalities } from "./alg-inequalities/lesson";
 import { lesson as algSimultaneous } from "./alg-simultaneous/lesson";
 import { lesson as fnFunctions } from "./fn-functions/lesson";
 import { lesson as fnLinear } from "./fn-linear/lesson";
 import { lesson as fnQuadratics } from "./fn-quadratics/lesson";
+import { lesson as fnPolynomials } from "./fn-polynomials/lesson";
 import { lesson as fnTransformations } from "./fn-transformations/lesson";
 import { lesson as fnComposition } from "./fn-composition/lesson";
 import { lesson as meanOfAList } from "./mean-of-a-list/lesson";
@@ -26,7 +28,6 @@ import { lesson as numPercentages } from "./num-percentages/lesson";
 import { lesson as numPlaceValue } from "./num-place-value/lesson";
 import { lesson as numPrimes } from "./num-primes/lesson";
 import { lesson as numRatios } from "./num-ratios/lesson";
-import { lesson as pyArguments } from "./py-arguments/lesson";
 import { lesson as pyArithmetic } from "./py-arithmetic/lesson";
 import { lesson as pyBooleans } from "./py-booleans/lesson";
 import { lesson as pyDef } from "./py-def/lesson";
@@ -67,13 +68,15 @@ import { lesson as geoArea } from "./geo-area/lesson";
 import { lesson as geoPythagoras } from "./geo-pythagoras/lesson";
 import { lesson as geoTrig } from "./geo-trig/lesson";
 import { lesson as geoUnitCircle } from "./geo-unit-circle/lesson";
+import { lesson as geoSimilarity } from "./geo-similarity/lesson";
+import { lesson as geoTriangles } from "./geo-triangles/lesson";
+import { lesson as geoIdentities } from "./geo-identities/lesson";
 import { lesson as pyState } from "./py-state/lesson";
 import { lesson as seqSequences } from "./seq-sequences/lesson";
 import { lesson as pyBoundaries } from "./py-boundaries/lesson";
 import { lesson as seqArithmetic } from "./seq-arithmetic/lesson";
 import { lesson as pyInspect } from "./py-inspect/lesson";
 import { lesson as seqSigma } from "./seq-sigma/lesson";
-import { lesson as pyNarrowing } from "./py-narrowing/lesson";
 import { lesson as seqGeometric } from "./seq-geometric/lesson";
 import { lesson as pySilentBugs } from "./py-silent-bugs/lesson";
 import { lesson as seqLimits } from "./seq-limits/lesson";
@@ -87,11 +90,14 @@ import { lesson as cntArrange } from "./cnt-arrange/lesson";
 import { lesson as cntChoose } from "./cnt-choose/lesson";
 import { lesson as probChance } from "./prob-chance/lesson";
 import { lesson as probConditional } from "./prob-conditional/lesson";
+import { lesson as probTrials } from "./prob-trials/lesson";
+import { lesson as probBayes } from "./prob-bayes/lesson";
 import { lesson as pyShell } from "./py-shell/lesson";
 import { lesson as pyPipes } from "./py-pipes/lesson";
 import { lesson as pyCli } from "./py-cli/lesson";
 import { lesson as pyGit } from "./py-git/lesson";
 import { lesson as pyBranches } from "./py-branches/lesson";
+import { lesson as pyRemotes } from "./py-remotes/lesson";
 import { lesson as logStatements } from "./log-statements/lesson";
 import { lesson as logConditionals } from "./log-conditionals/lesson";
 import { lesson as logValidity } from "./log-validity/lesson";
@@ -109,16 +115,25 @@ import { lesson as pyGenerators } from "./py-generators/lesson";
 import { lesson as dmGraphs } from "./dm-graphs/lesson";
 import { lesson as dsComplexity } from "./ds-complexity/lesson";
 import { lesson as calcLimits } from "./calc-limits/lesson";
+import { lesson as calcContinuity } from "./calc-continuity/lesson";
 import { lesson as dsBinarySearch } from "./ds-binary-search/lesson";
 import { lesson as calcDerivatives } from "./calc-derivatives/lesson";
+import { lesson as calcRules } from "./calc-rules/lesson";
 import { lesson as dsSorting } from "./ds-sorting/lesson";
 import { lesson as dsQuicksort } from "./ds-quicksort/lesson";
 import { lesson as dsRecurrences } from "./ds-recurrences/lesson";
 import { lesson as calcChainRule } from "./calc-chain-rule/lesson";
+import { lesson as calcMvt } from "./calc-mvt/lesson";
 import { lesson as dsHeaps } from "./ds-heaps/lesson";
 import { lesson as calcExtrema } from "./calc-extrema/lesson";
+import { lesson as calcApproximation } from "./calc-approximation/lesson";
+import { lesson as calcTaylor } from "./calc-taylor/lesson";
+import { lesson as calcGradientDescent } from "./calc-gradient-descent/lesson";
 import { lesson as dsGraphSearch } from "./ds-graph-search/lesson";
 import { lesson as calcIntegrals } from "./calc-integrals/lesson";
+import { lesson as calcFtc } from "./calc-ftc/lesson";
+import { lesson as calcTechniques } from "./calc-techniques/lesson";
+import { lesson as calcSeries } from "./calc-series/lesson";
 import { lesson as sysBits } from "./sys-bits/lesson";
 import { lesson as sysBytes } from "./sys-bytes/lesson";
 import { lesson as sysC } from "./sys-c/lesson";
@@ -162,6 +177,7 @@ const ALL: LessonSpec[] = [
   pyLoopControl,
   algFormulas,
   pyNestedLoops,
+  algInequalities,
   algSimultaneous,
   pyDef,
   fnFunctions,
@@ -169,7 +185,7 @@ const ALL: LessonSpec[] = [
   fnLinear,
   pyScope,
   fnQuadratics,
-  pyArguments,
+  fnPolynomials,
   fnComposition,
   pyRecursion,
   fnTransformations,
@@ -193,13 +209,15 @@ const ALL: LessonSpec[] = [
   geoTrig,
   pyJson,
   geoUnitCircle,
+  geoSimilarity,
+  geoTriangles,
+  geoIdentities,
   pyState,
   seqSequences,
   pyBoundaries,
   seqArithmetic,
   pyInspect,
   seqSigma,
-  pyNarrowing,
   seqGeometric,
   pySilentBugs,
   seqLimits,
@@ -213,11 +231,14 @@ const ALL: LessonSpec[] = [
   cntChoose,
   probChance,
   probConditional,
+  probTrials,
+  probBayes,
   pyShell,
   pyPipes,
   pyCli,
   pyGit,
   pyBranches,
+  pyRemotes,
   logStatements,
   logConditionals,
   logValidity,
@@ -235,16 +256,25 @@ const ALL: LessonSpec[] = [
   dmGraphs,
   dsComplexity,
   calcLimits,
+  calcContinuity,
   dsBinarySearch,
   calcDerivatives,
+  calcRules,
   dsSorting,
   dsQuicksort,
   dsRecurrences,
   calcChainRule,
+  calcMvt,
   dsHeaps,
   calcExtrema,
+  calcApproximation,
+  calcTaylor,
+  calcGradientDescent,
   dsGraphSearch,
   calcIntegrals,
+  calcFtc,
+  calcTechniques,
+  calcSeries,
   sysBits,
   sysBytes,
   sysC,

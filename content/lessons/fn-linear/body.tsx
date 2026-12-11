@@ -14,9 +14,9 @@ import {
 import { NextLesson } from "@/components/lesson/next-lesson";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { LineExplorer } from "@/components/viz/lazy";
+import { LineExplorer, PerpendicularTurn } from "@/components/viz/lazy";
 
-/** Functions and graphs, lesson 2: the gradient, and the equation of a straight line. */
+/** Functions and graphs, lesson 2: the gradient, the equation of a straight line, and parallel and perpendicular lines. */
 export default function Body() {
   return (
     <>
@@ -121,14 +121,6 @@ export default function Body() {
         </p>
       </Example>
       <Slot id="ln-find" />
-      <Principle name="Parallel lines">
-        <p>
-          Lines are parallel when they are equally steep, so two lines <Tex>{"y = mx + c"}</Tex> and{" "}
-          <Tex>{"y = nx + d"}</Tex> are parallel exactly when <Tex>{"m = n"}</Tex>. Two lines with different gradients
-          cross at exactly one point, found by setting the two rules equal.
-        </p>
-      </Principle>
-      <Slot id="ln-parallel" />
       <Check>
         <p>
           A plumber charges a fixed call-out fee and then the same amount for every hour. A two-hour job costs ₹900 and
@@ -142,15 +134,109 @@ export default function Body() {
         </Answer>
       </Check>
 
+      <h2 className="text-h4">Parallel and perpendicular lines</h2>
+      <Principle name="Parallel lines">
+        <p>
+          Lines are parallel when they are equally steep, so two lines <Tex>{"y = mx + c"}</Tex> and{" "}
+          <Tex>{"y = nx + d"}</Tex> are parallel exactly when <Tex>{"m = n"}</Tex>. Two different parallel lines never
+          meet: where they met, <Tex>{"mx + c = mx + d"}</Tex> would make <Tex>{"c = d"}</Tex>. Two lines with different
+          gradients cross at exactly one point, found by setting the two rules equal.
+        </p>
+      </Principle>
+      <Slot id="ln-parallel" />
+      <p>
+        Lines that cross at a right angle are <em>perpendicular</em>. Their gradients are tied together too, though not
+        by being equal. To see how, turn a line a quarter turn and watch what happens to its step.
+      </p>
+      <Interactive name="Turn a line a quarter turn">
+        <p className="text-body text-ink-secondary">
+          Set the step of a line through the origin, its run across and its rise up. The second line is the first turned
+          a quarter turn about the origin: watch its step, its gradient, and what the two gradients multiply to.
+        </p>
+        <PerpendicularTurn />
+      </Interactive>
+      <Theorem name="Perpendicular gradients">
+        <p>
+          Two lines with gradients <Tex>{"m"}</Tex> and <Tex>{"n"}</Tex>, neither of them 0, are perpendicular exactly
+          when <Tex>{"mn = -1"}</Tex>, that is, when <Tex>{"n = -\\tfrac{1}{m}"}</Tex>.
+        </p>
+      </Theorem>
+      <Proof>
+        <p>
+          A line with gradient <Tex>{"m"}</Tex> runs along the step 1 across and <Tex>{"m"}</Tex> up. A quarter turn
+          anticlockwise turns any step across into the same step up, and any step up into the same step to the left. So
+          it turns the step 1 across and <Tex>{"m"}</Tex> up into <Tex>{"m"}</Tex> to the left and 1 up, that is,{" "}
+          <Tex>{"-m"}</Tex> across and 1 up, whose gradient is <Tex>{"1 \\div (-m) = -\\tfrac{1}{m}"}</Tex>.
+        </p>
+        <p>
+          A line is perpendicular to the first exactly when it runs the way the turned line runs, that is, when it is
+          parallel to the turned line, and parallel lines share a gradient. So the lines perpendicular to the first are
+          exactly those with gradient <Tex>{"-\\tfrac{1}{m}"}</Tex>, and <Tex>{"n = -\\tfrac{1}{m}"}</Tex> says the same
+          as <Tex>{"mn = -1"}</Tex>, multiplying both sides by <Tex>{"m"}</Tex>, which is not 0.
+        </p>
+      </Proof>
+      <p>
+        A flat line, gradient 0, is the one exception: the lines perpendicular to it are vertical, and a vertical line
+        has no gradient at all.
+      </p>
+      <Slot id="pp-gradient" />
+      <Example name="A perpendicular through a point">
+        <p>
+          The line through <Tex>{"(2, 1)"}</Tex> perpendicular to <Tex>{"y = 3x - 4"}</Tex> has gradient{" "}
+          <Tex>{"-\\tfrac{1}{3}"}</Tex>. Then <Tex>{"1 = -\\tfrac{1}{3} \\times 2 + c"}</Tex> gives{" "}
+          <Tex>{"c = \\tfrac{5}{3}"}</Tex>, so the line is <Tex>{"y = -\\tfrac{1}{3}x + \\tfrac{5}{3}"}</Tex>, or{" "}
+          <Tex>{"x + 3y = 5"}</Tex> with the fractions cleared.
+        </p>
+      </Example>
+      <Gap>
+        <p>
+          Turn the gradient upside down and change its sign: both, not one. The perpendicular to a line of gradient{" "}
+          <Tex>{"\\tfrac{2}{3}"}</Tex> has gradient <Tex>{"-\\tfrac{3}{2}"}</Tex>, not <Tex>{"\\tfrac{3}{2}"}</Tex>,
+          which is only upside down, and not <Tex>{"-\\tfrac{2}{3}"}</Tex>, which only changes sign. The check is quick:
+          the two gradients must multiply to <Tex>{"-1"}</Tex>.
+        </p>
+      </Gap>
+      <Slot id="pp-through" />
+      <Picture>
+        <p>
+          Gradients find right angles without a drawing. Three points <Tex>{"A"}</Tex>, <Tex>{"B"}</Tex> and{" "}
+          <Tex>{"C"}</Tex> make a right angle at <Tex>{"B"}</Tex> exactly when the gradients of <Tex>{"AB"}</Tex> and{" "}
+          <Tex>{"BC"}</Tex> multiply to <Tex>{"-1"}</Tex> (or one side is flat and the other vertical), so the corners
+          of any shape on a grid can be checked by arithmetic.
+        </p>
+      </Picture>
+      <Slot id="pp-shape" />
+      <Check>
+        <p>
+          Is the triangle with corners <Tex>{"(0, 0)"}</Tex>, <Tex>{"(2, 1)"}</Tex> and <Tex>{"(1, 3)"}</Tex>{" "}
+          right-angled? If it is, at which corner?
+        </p>
+        <Answer>
+          <p>
+            The sides have gradients <Tex>{"\\tfrac{1}{2}"}</Tex> from <Tex>{"(0, 0)"}</Tex> to <Tex>{"(2, 1)"}</Tex>,{" "}
+            <Tex>{"\\tfrac{3 - 1}{1 - 2} = -2"}</Tex> from <Tex>{"(2, 1)"}</Tex> to <Tex>{"(1, 3)"}</Tex>, and 3 from{" "}
+            <Tex>{"(0, 0)"}</Tex> to <Tex>{"(1, 3)"}</Tex>. The first two multiply to <Tex>{"-1"}</Tex>, so there is a
+            right angle at <Tex>{"(2, 1)"}</Tex>, where those two sides meet; no other pair multiplies to{" "}
+            <Tex>{"-1"}</Tex>.
+          </p>
+        </Answer>
+      </Check>
+
       <Next>
         <NextLesson id="fn-quadratics">
-          The curves of <Tex>{"y = x^2 + bx + c"}</Tex>, whose steepness changes as you go, with the points where they
-          cross the x-axis and their lowest point.
+          Equations with a square in them, solved by factorising, by completing the square, and by the formula that
+          completing the square gives, with the discriminant to say how many solutions there are.
         </NextLesson>
         <p>
           <strong className="font-medium">Gradient descent.</strong> A model learns by measuring how steeply its error
           changes as each setting changes, and stepping downhill. That steepness is the gradient, made precise for
           curves in calculus.
+        </p>
+        <p>
+          <strong className="font-medium">Orthogonal vectors.</strong> In linear algebra, two directions are at right
+          angles when their dot product is 0. For the directions of two lines, 1 across and <Tex>{"m"}</Tex> up and 1
+          across and <Tex>{"n"}</Tex> up, that dot product is <Tex>{"1 + mn"}</Tex>, which is 0 exactly when{" "}
+          <Tex>{"mn = -1"}</Tex>: the rule of this lesson, in a form that works in any number of dimensions.
         </p>
       </Next>
     </>
