@@ -242,9 +242,20 @@ MATHEMATICS[1].lessons = [
 MATHEMATICS[1].summary =
   "Limits, the squeeze theorem and the ε–δ definition; continuity with the intermediate and extreme value theorems; the derivative, its rules and the chain rule with implicit differentiation; the mean value theorem and L'Hôpital's rule; extrema, convexity and optimisation; linear approximation and Newton's method; Taylor polynomials and their remainder; gradient descent and when it converges; the definite integral and numerical integration; the fundamental theorem and antiderivatives; substitution, integration by parts and improper integrals; and infinite series with power series.";
 MATHEMATICS[2].status = "published";
-MATHEMATICS[2].lessons = ["la-vectors", "la-matrices", "la-elimination", "la-inverses", "la-lu"];
+MATHEMATICS[2].lessons = [
+  "la-vectors",
+  "la-dot-product",
+  "la-matrices",
+  "la-matrix-multiply",
+  "la-elimination",
+  "la-elimination-matrices",
+  "la-inverses",
+  "la-lu",
+  "la-transpose",
+  "la-determinants",
+];
 MATHEMATICS[2].summary =
-  "Vectors, their combinations and lengths, and the dot product with angles, projection and the Cauchy–Schwarz inequality; matrices as maps and their products; systems of equations solved by elimination; inverses and determinants; and the factors L and U, with the transpose.";
+  "Vectors, their combinations and lengths; the dot product with angles, projection and the Cauchy–Schwarz and triangle inequalities; matrices as linear maps, their products, the laws of matrix algebra and what a product costs; systems of equations solved by elimination, and elimination as elementary and permutation matrices; inverses, Gauss–Jordan and singular matrices; the factors L and U and solving with them; the transpose and symmetric matrices; and determinants, their rules and cofactors.";
 // Written early, as the workbench's first sample, and still a draft: open in
 // previews, development and tests, never in production. It waited for
 // Testing with pytest, and moved here when that module was written as one

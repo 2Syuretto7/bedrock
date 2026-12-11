@@ -1,23 +1,11 @@
-import {
-  Answer,
-  Check,
-  Definition,
-  Example,
-  Gap,
-  Interactive,
-  Next,
-  Principle,
-  Proof,
-  Theorem,
-} from "@/components/lesson/blocks";
+import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
 import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code } from "@/components/lesson/code-block";
-import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
-import { Tex, TexBlock } from "@/components/maths/tex";
+import { Tex } from "@/components/maths/tex";
 import { VectorSum } from "@/components/viz/lazy";
 
-/** Linear algebra I, lesson 1: vectors and the dot product. */
+/** Linear algebra I, lesson 1: vectors, linear combinations and length. */
 export default function Body() {
   return (
     <>
@@ -42,26 +30,89 @@ export default function Body() {
         <p>
           Vectors of the same size are added entry by entry, and multiplied by a number, a <em>scalar</em>, entry by
           entry: <Tex>{"(1, 4) + (3, -2) = (4, 2)"}</Tex> and <Tex>{"3(1, 4) = (3, 12)"}</Tex>. As arrows, adding puts
-          the second arrow&rsquo;s tail at the first one&rsquo;s tip, and scaling stretches an arrow, turning it round
-          when the scalar is negative. Vectors of different sizes cannot be added at all.
+          the second arrow&rsquo;s tail at the first one&rsquo;s tip, and the sum runs from the first tail to the second
+          tip, the diagonal of the parallelogram the two arrows make. Scaling stretches an arrow without turning it, and
+          a negative scalar turns it round. The <em>zero vector</em>, every entry 0, changes nothing when added.
         </p>
       </Principle>
+      <Definition term="The vector from one point to another">
+        <p>
+          The arrow from the point <Tex>{"P"}</Tex> to the point <Tex>{"Q"}</Tex> is the vector <Tex>{"Q - P"}</Tex>,
+          since <Tex>{"P + (Q - P) = Q"}</Tex>. An arrow is the same vector wherever it starts: what matters is how far
+          it goes in each direction, not where it begins.
+        </p>
+      </Definition>
+      <Example name="Walking between points">
+        <p>
+          From <Tex>{"P = (1, 5)"}</Tex> to <Tex>{"Q = (4, 1)"}</Tex> is <Tex>{"Q - P = (3, -4)"}</Tex>: three across
+          and four down. Half of that walk ends at the midpoint,{" "}
+          <Tex>{"P + \\tfrac{1}{2}(Q - P) = \\tfrac{1}{2}(P + Q) = (2.5, 3)"}</Tex>, and in the same way{" "}
+          <Tex>{"P + t(Q - P)"}</Tex> runs along the line through <Tex>{"P"}</Tex> and <Tex>{"Q"}</Tex> as{" "}
+          <Tex>{"t"}</Tex> goes from 0 to 1.
+        </p>
+      </Example>
+      <Principle name="Parallel vectors">
+        <p>
+          Two non-zero vectors are <em>parallel</em> when one is a multiple of the other, <Tex>{"u = cv"}</Tex>: they
+          lie along the same line, pointing the same way when <Tex>{"c > 0"}</Tex> and opposite ways when{" "}
+          <Tex>{"c < 0"}</Tex>. To test it, divide matching entries: every quotient must be the same number.
+        </p>
+      </Principle>
+      <Check>
+        <p>
+          Is <Tex>{"(3, 6, -9)"}</Tex> a multiple of <Tex>{"(-1, -2, 3)"}</Tex>? Is it a multiple of{" "}
+          <Tex>{"(1, 2, 4)"}</Tex>?
+        </p>
+        <Answer>
+          <p>
+            Yes: it is <Tex>{"-3"}</Tex> times <Tex>{"(-1, -2, 3)"}</Tex>, so the two are parallel and point opposite
+            ways. No for the second: matching the first entry needs 3 times, which would make the last entry 12, not −9.
+          </p>
+        </Answer>
+      </Check>
+      <Gap>
+        <p>
+          Vectors of different sizes cannot be added at all, and a vector is not multiplied by a vector entry by entry
+          here: <Tex>{"(1, 2)"}</Tex> times <Tex>{"(3, 4)"}</Tex> has no meaning yet. The next lesson gives two vectors
+          a product of a quite different kind.
+        </p>
+      </Gap>
+      <Slot id="vec-add" />
+
+      <h2 className="text-h4">Linear combinations</h2>
       <Definition term="Linear combination">
         <p>
           A <em>linear combination</em> of vectors <Tex>{"u"}</Tex> and <Tex>{"v"}</Tex> is <Tex>{"au + bv"}</Tex> for
-          numbers <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex>, and likewise for more vectors. Every vector in the plane is a
-          combination of <Tex>{"(1, 0)"}</Tex> and <Tex>{"(0, 1)"}</Tex>, and asking which combinations of given vectors
-          reach a given target is the question the rest of this module answers.
+          numbers <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex>, and likewise for more vectors:{" "}
+          <Tex>{"c_1v_1 + c_2v_2 + \\cdots + c_kv_k"}</Tex>. Every vector in the plane is a combination of the{" "}
+          <em>unit vectors</em> <Tex>{"e_1 = (1, 0)"}</Tex> and <Tex>{"e_2 = (0, 1)"}</Tex>, since{" "}
+          <Tex>{"(x, y) = xe_1 + ye_2"}</Tex>, and in <Tex>{"\\mathbb{R}^n"}</Tex> there are <Tex>{"n"}</Tex> of them.
         </p>
       </Definition>
+      <Principle name="Finding the numbers">
+        <p>
+          Asking for <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex> with <Tex>{"au + bv = w"}</Tex> is asking for the solution of
+          simultaneous equations, one for each entry. For <Tex>{"a(2, 1) + b(1, 3) = (7, 11)"}</Tex> the entries say{" "}
+          <Tex>{"2a + b = 7"}</Tex> and <Tex>{"a + 3b = 11"}</Tex>; elimination gives <Tex>{"a = 2"}</Tex> and{" "}
+          <Tex>{"b = 3"}</Tex>, and <Tex>{"2(2, 1) + 3(1, 3) = (7, 11)"}</Tex> checks it.
+        </p>
+      </Principle>
       <Interactive name="Combinations of two vectors">
         <p className="text-body text-ink-secondary">
           Choose two vectors and two numbers, and follow the combination tip to tail. Try a = 1 and b = 1, then make one
-          of them negative, and see that combinations of two vectors that point different ways can reach anywhere in the
-          plane.
+          of them negative; then choose two vectors that are parallel and see every combination stay on one line.
         </p>
         <VectorSum />
       </Interactive>
+      <Principle name="What two vectors can reach">
+        <p>
+          The combinations of one non-zero vector fill a line through the origin. The combinations of two fill a line
+          when they are parallel, since then each is a multiple of the other, and otherwise a whole plane through the
+          origin: all of <Tex>{"\\mathbb{R}^2"}</Tex>, or a flat sheet inside <Tex>{"\\mathbb{R}^3"}</Tex>. A third
+          vector that lies off that sheet takes the combinations to all of <Tex>{"\\mathbb{R}^3"}</Tex>. Which targets
+          can be reached, and in how many ways, is the question the rest of linear algebra keeps asking.
+        </p>
+      </Principle>
       <Check>
         <p>
           Which numbers <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex> make <Tex>{"a(1, 2) + b(0, 1)"}</Tex> equal to{" "}
@@ -77,6 +128,7 @@ export default function Body() {
       </Check>
       <Slot id="vec-combine" />
 
+      <h2 className="text-h4">Length</h2>
       <Definition term="Length">
         <p>
           The <em>length</em> or <em>norm</em> of <Tex>{"v = (v_1, \\dots, v_n)"}</Tex> is{" "}
@@ -86,11 +138,12 @@ export default function Body() {
           vector pointing the way <Tex>{"v"}</Tex> does.
         </p>
       </Definition>
-      <Principle name="Distance">
+      <Principle name="Distance, and scaling a length">
         <p>
           The distance between the points <Tex>{"p"}</Tex> and <Tex>{"q"}</Tex> is the length of the vector from one to
           the other, <Tex>{"|q - p|"}</Tex>: the distance formula, in any number of dimensions. Scaling scales length,{" "}
-          <Tex>{"|av| = |a||v|"}</Tex>, so <Tex>{"-v"}</Tex> is as long as <Tex>{"v"}</Tex>.
+          <Tex>{"|av| = |a||v|"}</Tex>, since every entry is multiplied by <Tex>{"a"}</Tex> and every square by{" "}
+          <Tex>{"a^2"}</Tex>; so <Tex>{"-v"}</Tex> is as long as <Tex>{"v"}</Tex>.
         </p>
       </Principle>
       <Example name="A whole-number length">
@@ -103,140 +156,43 @@ export default function Body() {
       </Example>
       <Gap>
         <p>
-          Lengths do not add. <Tex>{"|u + v|"}</Tex> is at most <Tex>{"|u| + |v|"}</Tex>, the{" "}
-          <em>triangle inequality</em>, as a straight path is never longer than a path with a corner, and it is equal
-          only when the two point the same way. Nor is the length the sum of the entries: square, add, then take the
-          root.
+          Lengths do not add. <Tex>{"|u + v|"}</Tex> is at most <Tex>{"|u| + |v|"}</Tex>, as a straight path is never
+          longer than a path with a corner, and the next lesson proves it. Nor is the length the sum of the entries:
+          square, add, then take the root.
         </p>
       </Gap>
-      <Slot id="vec-length" />
-
-      <h2 className="text-h4">The dot product</h2>
-      <Definition term="Dot product">
-        <p>
-          The <em>dot product</em> of two vectors of the same size multiplies matching entries and adds the products:{" "}
-          <Tex>{"u \\cdot v = u_1 v_1 + u_2 v_2 + \\cdots + u_n v_n = \\sum_{i=1}^{n} u_i v_i"}</Tex>. It is a number,
-          not a vector. In Python it is <Code>sum(a * b for a, b in zip(u, v))</Code>.
-        </p>
-      </Definition>
-      <Principle name="Rules of the dot product">
-        <p>
-          The order does not matter, <Tex>{"u \\cdot v = v \\cdot u"}</Tex>; it spreads over sums,{" "}
-          <Tex>{"u \\cdot (v + w) = u \\cdot v + u \\cdot w"}</Tex>; scalars come out,{" "}
-          <Tex>{"(au) \\cdot v = a(u \\cdot v)"}</Tex>; and a vector dotted with itself is its length squared,{" "}
-          <Tex>{"v \\cdot v = |v|^2"}</Tex>. Each follows from the same rule for numbers, entry by entry. With them,
-          expanding works as it does in algebra:{" "}
-          <Tex>{"|u - v|^2 = (u - v) \\cdot (u - v) = |u|^2 - 2u \\cdot v + |v|^2"}</Tex>.
-        </p>
-      </Principle>
-      <Theorem name="The dot product and the angle">
-        <p>
-          If <Tex>{"\\theta"}</Tex> is the angle between non-zero vectors <Tex>{"u"}</Tex> and <Tex>{"v"}</Tex>, then{" "}
-          <Tex>{"u \\cdot v = |u||v|\\cos\\theta"}</Tex>.
-        </p>
-      </Theorem>
-      <Proof>
-        <p>
-          Drop a perpendicular from the tip of <Tex>{"v"}</Tex> to the line through <Tex>{"u"}</Tex>, meeting it at{" "}
-          <Tex>{"p = tu"}</Tex>. In the right-angled triangle with corners at the origin, <Tex>{"p"}</Tex> and the tip
-          of <Tex>{"v"}</Tex>, the side along <Tex>{"u"}</Tex> has length <Tex>{"|v|\\cos\\theta"}</Tex>, counted
-          negative when <Tex>{"\\theta"}</Tex> is obtuse and <Tex>{"p"}</Tex> lies behind the origin, so{" "}
-          <Tex>{"t|u| = |v|\\cos\\theta"}</Tex>. By Pythagoras, <Tex>{"|v|^2 = |p|^2 + |v - p|^2"}</Tex>, and expanding{" "}
-          <Tex>{"|v - p|^2 = |v|^2 - 2v \\cdot p + |p|^2"}</Tex> gives <Tex>{"v \\cdot p = |p|^2"}</Tex>, that is{" "}
-          <Tex>{"t(u \\cdot v) = t^2|u|^2"}</Tex>. If <Tex>{"t \\ne 0"}</Tex>, divide by <Tex>{"t"}</Tex>:{" "}
-          <Tex>{"u \\cdot v = t|u|^2 = |u| \\cdot t|u| = |u||v|\\cos\\theta"}</Tex>. If <Tex>{"t = 0"}</Tex>, the angle
-          is a right angle at the origin, so <Tex>{"\\cos\\theta = 0"}</Tex>, and Pythagoras in the triangle with sides{" "}
-          <Tex>{"u"}</Tex>, <Tex>{"v"}</Tex> and <Tex>{"u - v"}</Tex> gives <Tex>{"|u - v|^2 = |u|^2 + |v|^2"}</Tex>;
-          set beside the expansion above, that says <Tex>{"u \\cdot v = 0"}</Tex>, as claimed.
-        </p>
-      </Proof>
-      <Principle name="Perpendicular vectors">
-        <p>
-          So the sign of <Tex>{"u \\cdot v"}</Tex> is the sign of <Tex>{"\\cos\\theta"}</Tex>: positive when the angle
-          is acute, negative when it is obtuse, and 0 exactly when the vectors are perpendicular, also called{" "}
-          <em>orthogonal</em>. The angle itself is{" "}
-          <Tex>{"\\theta = \\cos^{-1}\\left(\\frac{u \\cdot v}{|u||v|}\\right)"}</Tex>, and in more than three
-          dimensions this formula is how the angle is defined.
-        </p>
-        <p>
-          In the plane this is the rule for perpendicular lines met in Straight-line graphs. Lines with gradients{" "}
-          <Tex>{"m"}</Tex> and <Tex>{"n"}</Tex> run along <Tex>{"(1, m)"}</Tex> and <Tex>{"(1, n)"}</Tex>, whose dot
-          product is <Tex>{"1 + mn"}</Tex>, and that is 0 exactly when <Tex>{"mn = -1"}</Tex>.
-        </p>
-      </Principle>
-      <Example name="An angle in space">
-        <p>
-          For <Tex>{"u = (1, 2, 2)"}</Tex> and <Tex>{"v = (2, -2, 1)"}</Tex>, <Tex>{"u \\cdot v = 2 - 4 + 2 = 0"}</Tex>:
-          they are perpendicular, though nothing in their entries says so at a glance. For <Tex>{"(1, 2, 2)"}</Tex> and{" "}
-          <Tex>{"(2, 1, 2)"}</Tex>, the dot product is 8 and both lengths are 3, so{" "}
-          <Tex>{"\\cos\\theta = \\frac{8}{9}"}</Tex> and <Tex>{"\\theta \\approx 27.3^\\circ"}</Tex>.
-        </p>
-      </Example>
-      <Slot id="dot-angle" />
-
-      <Definition term="Projection">
-        <p>
-          The <em>projection</em> of <Tex>{"v"}</Tex> onto a non-zero <Tex>{"u"}</Tex> is the multiple of{" "}
-          <Tex>{"u"}</Tex> nearest to <Tex>{"v"}</Tex>, the foot of the perpendicular in the proof above:
-        </p>
-        <TexBlock>{"\\operatorname{proj}_u v = \\frac{u \\cdot v}{u \\cdot u} \\, u."}</TexBlock>
-        <p>
-          What is left over, <Tex>{"v - \\operatorname{proj}_u v"}</Tex>, is perpendicular to <Tex>{"u"}</Tex>, so every
-          vector splits into a part along <Tex>{"u"}</Tex> and a part across it.
-        </p>
-      </Definition>
-      <Principle name="The Cauchy–Schwarz inequality">
-        <p>
-          For any vectors of the same size, <Tex>{"|u \\cdot v| \\le |u||v|"}</Tex>, with equality only when one is a
-          multiple of the other. In two and three dimensions it is <Tex>{"|\\cos\\theta| \\le 1"}</Tex>; in{" "}
-          <Tex>{"\\mathbb{R}^n"}</Tex> it is what makes <Tex>{"\\frac{u \\cdot v}{|u||v|}"}</Tex> lie between −1 and 1,
-          so that the angle formula makes sense. Proving it needs nothing about angles at all.
-        </p>
-      </Principle>
-      <Example name="Similar meanings">
-        <p>
-          A language model places each word at a vector, and words used alike point alike. The cosine of the angle,{" "}
-          <Tex>{"\\frac{u \\cdot v}{|u||v|}"}</Tex>, the <em>cosine similarity</em>, measures how alike two are whatever
-          their lengths: 1 for the same direction, 0 for unrelated, and −1 for opposite. Search engines and retrieval
-          for chatbots rank documents by it.
-        </p>
-      </Example>
-      <TryIt id="vec-try-similar">
-        <p>
-          Run it. Each word is a list of how often four other words turn up near it, and the angles say which two are
-          most alike.
-        </p>
-      </TryIt>
       <Check>
         <p>
-          <Tex>{"u"}</Tex> and <Tex>{"v"}</Tex> are unit vectors. What are the largest and smallest values{" "}
-          <Tex>{"u \\cdot v"}</Tex> can take?
+          A vector in <Tex>{"\\mathbb{R}^4"}</Tex> has entries <Tex>{"1, 1, 1"}</Tex> and <Tex>{"1"}</Tex>. How long is
+          it, and what is the unit vector pointing its way?
         </p>
         <Answer>
           <p>
-            1 and −1. Here <Tex>{"u \\cdot v = \\cos\\theta"}</Tex>, which is 1 when they point the same way and −1 when
-            they point opposite ways; Cauchy–Schwarz says the same in any dimension.
+            <Tex>{"\\sqrt{1 + 1 + 1 + 1} = 2"}</Tex>, so the unit vector is{" "}
+            <Tex>{"\\left(\\frac{1}{2}, \\frac{1}{2}, \\frac{1}{2}, \\frac{1}{2}\\right)"}</Tex>. The diagonal of a unit
+            cube in four dimensions is twice as long as its edge.
           </p>
         </Answer>
       </Check>
-      <Slot id="dot-project" />
+      <Slot id="vec-length" />
 
       <h2 className="text-h4">Prove it</h2>
-      <Slot id="dot-prove" />
+      <Slot id="vec-prove" />
 
       <Next>
-        <NextLesson id="la-matrices">
-          A matrix is a grid of numbers that acts on vectors: each entry of the result is the dot product of a row with
-          the vector, and the whole result is a combination of the columns.
+        <NextLesson id="la-dot-product">
+          The dot product turns two vectors into one number that says how far they point the same way, and with it come
+          angles in any dimension, projection, and a proof that lengths never add to more than the sum of their parts.
         </NextLesson>
         <p>
-          <strong className="font-medium">Embeddings and attention.</strong> A transformer scores how much one word
-          should attend to another by the dot product of two vectors made from them, so this lesson&rsquo;s one
-          operation runs billions of times in every answer a language model gives.
+          <strong className="font-medium">Embeddings.</strong> A language model places each word at a vector, and the
+          arrow from &ldquo;man&rdquo; to &ldquo;king&rdquo; is close to the arrow from &ldquo;woman&rdquo; to
+          &ldquo;queen&rdquo;: differences of vectors carry meaning, just as <Tex>{"Q - P"}</Tex> carries the walk from
+          one point to another.
         </p>
         <p>
-          <strong className="font-medium">Least squares.</strong> Projection is the heart of fitting a line to data: the
-          best fit is the projection of the data onto the combinations a model can make, which Linear algebra II builds.
+          <strong className="font-medium">Spans and bases.</strong> Linear algebra II names everything a set of vectors
+          can reach their <em>span</em>, and asks how few vectors are needed to reach a whole space.
         </p>
       </Next>
     </>

@@ -184,9 +184,10 @@ export default function Body() {
       <Slot id="el-prove" />
 
       <Next>
-        <NextLesson id="la-inverses">
-          When <Tex>{"Ax = b"}</Tex> has exactly one solution for every <Tex>{"b"}</Tex>, there is a matrix that undoes{" "}
-          <Tex>{"A"}</Tex>, its inverse, and a single number, the determinant, says whether it exists.
+        <NextLesson id="la-elimination-matrices">
+          Each step of elimination is itself a multiplication: by the identity with one entry changed, or with two rows
+          exchanged. Written that way, the whole of elimination becomes one matrix that turns <Tex>{"A"}</Tex> into{" "}
+          <Tex>{"U"}</Tex>.
         </NextLesson>
         <p>
           <strong className="font-medium">Least squares.</strong> When there are more equations than unknowns, as when

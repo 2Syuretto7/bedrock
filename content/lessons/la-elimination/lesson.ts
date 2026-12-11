@@ -17,10 +17,12 @@ export const lesson = defineLesson({
         "Gaussian elimination: row operations, which keep the solutions; the augmented matrix [A | b]; pivots and forward elimination to an upper triangular form; back substitution; a row swap for a zero pivot; reading off a contradiction or a free unknown; and the cost, about n³/3 multiplications",
     },
   ],
-  requires: ["la.matrix-vector", "la.vectors", "alg.elimination", "alg.substitution"],
+  requires: ["la.matrix-vector", "la.linear-combinations", "alg.elimination", "alg.substitution"],
   revisits: [
     "alg.linear-equations",
+    "la.vectors",
     "la.matrix-multiply",
+    "la.matmul-cost",
     "la.dot-product",
     "ds.big-o",
     "py.exact-fractions",
