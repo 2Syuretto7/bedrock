@@ -22,7 +22,7 @@ const Heads = z.object({
 export async function POST(request: Request) {
   await connection();
   const token = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
-  if (!token) return new Response("Not allowed.", { status: 401 });
+  if (token.split(".").length !== 3) return new Response("Not allowed.", { status: 401 });
 
   let keys;
   try {
