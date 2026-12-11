@@ -74,6 +74,10 @@ Chrome.
   (`NextLesson`, `components/lesson/next-lesson.tsx`); `tests/unit/path.test.ts` fails if the three
   ever disagree, or a lesson builds on one that comes later. A lesson that builds on a module's
   ideas waits for its mini-capstone: Arithmetic and number sense waits for First programs'.
+- `content/syllabus/` plans every module of every track from the concepts it must teach: two to four closely
+  linked concepts to a lesson of about 50 minutes, so a module has as many lessons as its concepts need, from two
+  to fifteen, with a sentence on why. A written module matches its plan; one the audit found sized wrongly or thin
+  carries a `rewrite` note until it does (`tests/unit/syllabus.test.ts`).
 - `content/lessons/<id>/` holds a lesson: `lesson.ts` (its ideas, what it `requires`, what it
   `revisits`, optional `links` and the code to try), `body.tsx` (the page, in Axiom's
   blocks: Definition, Principle, Theorem, Proof, Example, Picture it, Watch for, Try it and Where

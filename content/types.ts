@@ -121,3 +121,40 @@ export type LessonSpec = {
 export function defineLesson(spec: LessonSpec): LessonSpec {
   return spec;
 }
+
+/**
+ * The syllabus (content/syllabus/): every module planned from the concepts
+ * it must teach deeply, densely and rigorously, as Arnav set. Concepts are
+ * grouped into lessons of two to four closely linked ones, each about 50
+ * minutes, and the module's lesson count falls out of that grouping: never
+ * a number every module shares.
+ */
+export type PlannedConcept = {
+  /** The id a written lesson teaches it by, and mastery is kept under. */
+  id: string;
+  /** One concept, said in a short line: never a bundle of several. */
+  title: string;
+};
+
+export type PlannedLesson = {
+  id: string;
+  title: string;
+  /** Two to four closely linked concepts, in the order the lesson teaches them. */
+  concepts: PlannedConcept[];
+};
+
+export type ModulePlan = {
+  /** The module's id in content/curriculum.ts. */
+  module: string;
+  /**
+   * Why the module has as many lessons as it has, starting with the count in
+   * words ("Fourteen lessons: …"), so the count is defended, not defaulted.
+   */
+  why: string;
+  lessons: PlannedLesson[];
+  /**
+   * For a written module the audit found sized wrongly or thin: what its
+   * rewrite changes. Removed once its written lessons match the plan.
+   */
+  rewrite?: string;
+};

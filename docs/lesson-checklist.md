@@ -3,6 +3,20 @@
 Every new or changed lesson passes this before its module is `published`. Arnav should never be the
 one who finds these.
 
+## First: size the module by its concepts
+
+Before writing a lesson, audit the module's plan in `content/syllabus/`.
+
+1. List every concept the module must teach deeply, densely and rigorously, from the sources it draws on
+   (a standard text, a university course, what a frontier lab expects). Each concept is one idea a learner can be
+   examined on alone, said in a short line; a line with a semicolon or a list of six things is a bundle to split.
+2. Group closely linked concepts two to four to a lesson of about 50 minutes. Two heavy concepts fill a lesson; four
+   light ones can share one.
+3. The lesson count is whatever the grouping gives. Write why in the plan, starting with the count ("Nine lessons:
+   …"): what the concepts are and why they group as they do.
+4. Keep the ids of concepts already taught. A lesson whose concepts all go elsewhere is named in `RETIRED_LESSONS`.
+5. Write the lessons to match the plan, and remove the module's `rewrite` note once they do.
+
 ## Automatic: green before merging
 
 - `npm run check`. Among the unit tests:
