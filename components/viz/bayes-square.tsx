@@ -73,7 +73,7 @@ export function BayesSquare() {
             y={bottom - tall(ifNot)}
             width={left + width - split}
             height={tall(ifNot)}
-            className="fill-active-fill stroke-ink"
+            className="fill-ink-faint stroke-ink-secondary"
             strokeWidth={1}
           />
           <line x1={split} y1={PAD} x2={split} y2={bottom} className="stroke-ink" strokeWidth={1.5} />
