@@ -1,103 +1,8 @@
 import "server-only";
+import { mistakes } from "@/content/algebra";
 import { pyOf, pyProduct } from "@/content/logic";
-import { number, output, quick, short, word } from "@/content/make";
+import { number, quick, short, word } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
-
-/**
- * A quantified sentence, as the questions print it, in Python over a
- * domain of two values, 0 and 1: P[x] and Q[x] for one-place predicates,
- * L[x][y] for a two-place one.
- */
-function quantPy(sentence: string): string {
-  let rest = sentence.trim();
-  let negated = false;
-  if (/^¬[∀∃]/.test(rest)) {
-    negated = true;
-    rest = rest.slice(1);
-  }
-  const quantifiers: [string, string][] = [];
-  for (let m = /^([∀∃])([a-z])\s*/.exec(rest); m; m = /^([∀∃])([a-z])\s*/.exec(rest)) {
-    quantifiers.push([m[1], m[2]]);
-    rest = rest.slice(m[0].length);
-  }
-  const atom = (text: string) => {
-    const m = /^(¬?)([A-Z])\(([^)]*)\)$/.exec(text.trim());
-    if (!m) throw new Error(`Not an atom: ${text}`);
-    const args = m[3].split(",").map((a) => `[${a.trim()}]`);
-    return `${m[1] ? "not " : ""}${m[2]}${args.join("")}`;
-  };
-  const binary = rest.startsWith("(") ? /^\((.*?\))\s*([∧∨→])\s*(.*)\)$/.exec(rest) : null;
-  let body: string;
-  if (binary) {
-    const [, a, op, b] = binary;
-    body =
-      op === "∧"
-        ? `(${atom(a)}) and (${atom(b)})`
-        : op === "∨"
-          ? `(${atom(a)}) or (${atom(b)})`
-          : `(not (${atom(a)})) or (${atom(b)})`;
-  } else body = atom(rest);
-  let out = body;
-  for (const [q, v] of [...quantifiers].reverse()) out = `${q === "∀" ? "all" : "any"}((${out}) for ${v} in (0, 1))`;
-  return negated ? `(not ${out})` : out;
-}
-
-/**
- * A Python check for "which option is the negation": the one option that
- * is the opposite of the sentence in every interpretation of P, Q and L
- * over a domain of two, 256 in all.
- */
-function negationCheck(sentence: string, options: { label: string; sentence: string }[]): string {
-  const list = options.map((o) => `(${JSON.stringify(o.label)}, lambda P, Q, L: ${quantPy(o.sentence)})`).join(", ");
-  const every = `(lambda R2: [(P, Q, (L0, L1)) for P in R2 for Q in R2 for L0 in R2 for L1 in R2])(list(__import__("itertools").product([True, False], repeat=2)))`;
-  return `(lambda I, s: (lambda hits: hits[0] if len(hits) == 1 else "several")([t for t, f in [${list}] if all(f(P, Q, L) == (not s(P, Q, L)) for P, Q, L in I)]))(${every}, lambda P, Q, L: ${quantPy(sentence)})`;
-}
-
-/** Sentences to negate, with their negation and three tempting wrong answers. */
-const NEGATIONS: { sentence: string; right: string; wrong: string[] }[] = [
-  { sentence: "∀x P(x)", right: "∃x ¬P(x)", wrong: ["∀x ¬P(x)", "∃x P(x)", "¬∃x ¬P(x)"] },
-  { sentence: "∃x P(x)", right: "∀x ¬P(x)", wrong: ["∃x ¬P(x)", "∀x P(x)", "¬∀x ¬P(x)"] },
-  {
-    sentence: "∀x (P(x) → Q(x))",
-    right: "∃x (P(x) ∧ ¬Q(x))",
-    wrong: ["∀x (P(x) → ¬Q(x))", "∃x (P(x) → ¬Q(x))", "∃x (¬P(x) ∧ Q(x))"],
-  },
-  {
-    sentence: "∃x (P(x) ∧ Q(x))",
-    right: "∀x (¬P(x) ∨ ¬Q(x))",
-    wrong: ["∃x (P(x) ∧ ¬Q(x))", "∀x (¬P(x) ∧ ¬Q(x))", "∃x (¬P(x) ∨ ¬Q(x))"],
-  },
-  {
-    sentence: "∃x (P(x) ∨ Q(x))",
-    right: "∀x (¬P(x) ∧ ¬Q(x))",
-    wrong: ["∃x (¬P(x) ∧ ¬Q(x))", "∀x (¬P(x) ∨ ¬Q(x))", "∀x (P(x) ∧ Q(x))"],
-  },
-  { sentence: "∀x ∃y L(x, y)", right: "∃x ∀y ¬L(x, y)", wrong: ["∃x ∃y ¬L(x, y)", "∀x ∃y ¬L(x, y)", "∃x ∀y L(x, y)"] },
-  { sentence: "∃x ∀y L(x, y)", right: "∀x ∃y ¬L(x, y)", wrong: ["∀x ∀y ¬L(x, y)", "∃x ∃y ¬L(x, y)", "∀x ∃y L(x, y)"] },
-  { sentence: "∀x ∀y L(x, y)", right: "∃x ∃y ¬L(x, y)", wrong: ["∀x ∀y ¬L(x, y)", "∃x ∀y ¬L(x, y)", "∀x ∃y ¬L(x, y)"] },
-  { sentence: "∃x ∃y L(x, y)", right: "∀x ∀y ¬L(x, y)", wrong: ["∃x ∃y ¬L(x, y)", "∀x ∃y ¬L(x, y)", "∃x ∀y ¬L(x, y)"] },
-  { sentence: "∀x ∃y ¬L(x, y)", right: "∃x ∀y L(x, y)", wrong: ["∃x ∀y ¬L(x, y)", "∀x ∀y L(x, y)", "∃x ∃y L(x, y)"] },
-];
-
-/** The letters a question prints for P, Q and L, as one, two and two-place predicates. */
-const RENAMES: { P: string; Q: string; L: string }[] = [
-  { P: "P", Q: "Q", L: "L" },
-  { P: "A", Q: "B", L: "R" },
-  { P: "E", Q: "O", L: "S" },
-  { P: "F", Q: "G", L: "T" },
-];
-const rename = (s: string, to: { P: string; Q: string; L: string }) =>
-  s.replace(/\b([PQL])\(/g, (_, k: "P" | "Q" | "L") => `${to[k]}(`);
-
-/** Statements about x and y, for counting and for counterexamples, in words, in JavaScript and in Python. */
-type Pred = { text: string; holds: (x: number, y: number) => boolean; py: string };
-
-/** Over {1, …, n}: how many x make the sentence true, and the smallest that makes it false. */
-const countWhere = (n: number, f: (x: number) => boolean) =>
-  Array.from({ length: n }, (_, i) => i + 1).filter(f).length;
-const range1 = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
-const some = (n: number, f: (y: number) => boolean) => range1(n).some(f);
-const every = (n: number, f: (y: number) => boolean) => range1(n).every(f);
 
 /** Claims of the form “if P, then Q” about a whole number n, with each part's negation. */
 const CLAIMS: { p: string; q: string; notP: string; notQ: string }[] = [
@@ -235,176 +140,11 @@ const smallestFactor = (n: number) => {
 const PY_PRIME = "(lambda m: m > 1 and all(m % d for d in range(2, int(m ** 0.5) + 1)))";
 
 const templates: Generator[] = [
-  quick({
-    id: "logic.quantifiers.negate",
-    concept: "logic.quantifiers",
-    slot: "pf-negate",
-    seconds: 40,
-    make(rng) {
-      const shape = rng.pick(NEGATIONS);
-      const names = rng.pick(RENAMES);
-      const sentence = rename(shape.sentence, names);
-      const right = rename(shape.right, names);
-      const wrong = shape.wrong.map((w) => rename(w, names));
-      const item = word(
-        `Which sentence is the negation of ${sentence}, with the not moved in as far as it goes?`,
-        right,
-        {
-          explanation: `A not swaps each quantifier it passes, ∀ for ∃ and ∃ for ∀, and lands on what they quantify: ¬${sentence} is ${right}.${
-            shape.sentence.includes("→") || shape.sentence.includes("∧") || shape.sentence.includes("∨")
-              ? " Inside, ¬(A → B) is A ∧ ¬B, ¬(A ∧ B) is ¬A ∨ ¬B, and ¬(A ∨ B) is ¬A ∧ ¬B, the last two De Morgan's laws."
-              : ""
-          }`,
-          hints: ["Move the not past one quantifier at a time, swapping each."],
-          check: negationCheck(
-            shape.sentence,
-            [shape.right, ...shape.wrong].map((o) => ({ label: rename(o, names), sentence: o })),
-          ),
-        },
-      );
-      return { ...item, wrong };
-    },
-  }),
-  quick({
-    id: "logic.quantifiers.count",
-    concept: "logic.quantifiers",
-    slot: "pf-order",
-    seconds: 45,
-    make(rng) {
-      const n = rng.int(8, 16);
-      const k = rng.int(4, n - 2);
-      const preds: { q: "∃" | "∀"; p: Pred }[] = [
-        { q: "∃", p: { text: `x + y = ${k + 2}`, holds: (x, y) => x + y === k + 2, py: `x + y == ${k + 2}` } },
-        { q: "∃", p: { text: `x · y = ${2 * k}`, holds: (x, y) => x * y === 2 * k, py: `x * y == ${2 * k}` } },
-        { q: "∃", p: { text: "y = 2x", holds: (x, y) => y === 2 * x, py: "y == 2 * x" } },
-        { q: "∃", p: { text: "x = y²", holds: (x, y) => x === y * y, py: "x == y * y" } },
-        {
-          q: "∃",
-          p: {
-            text: "1 < y < x and y divides x",
-            holds: (x, y) => 1 < y && y < x && x % y === 0,
-            py: "1 < y < x and x % y == 0",
-          },
-        },
-        { q: "∀", p: { text: `x + y > ${k}`, holds: (x, y) => x + y > k, py: `x + y > ${k}` } },
-        { q: "∀", p: { text: `x · y ≥ ${k}`, holds: (x, y) => x * y >= k, py: `x * y >= ${k}` } },
-        { q: "∀", p: { text: `y ≠ x + ${k}`, holds: (x, y) => y !== x + k, py: `y != x + ${k}` } },
-      ];
-      const { q, p } = rng.pick(preds);
-      const ok = (x: number) => (q === "∃" ? some(n, (y) => p.holds(x, y)) : every(n, (y) => p.holds(x, y)));
-      const value = countWhere(n, ok);
-      const which = range1(n).filter(ok);
-      const listed =
-        which.length === 0
-          ? "no value of x"
-          : which.length === 1
-            ? `x = ${which[0]} alone`
-            : `the ${which.length} values ${which.slice(0, -1).join(", ")} and ${which[which.length - 1]}`;
-      return number(`Over the domain {1, 2, …, ${n}}, for how many x is ${q}y (${p.text}) true?`, value, {
-        explanation: `${q === "∃" ? `∃y (${p.text}) is true for x when at least one y from 1 to ${n} makes it true` : `∀y (${p.text}) is true for x when every y from 1 to ${n} makes it true, the hardest y included`}, and that holds for ${listed}.`,
-        hints: [
-          q === "∃"
-            ? "For each x, is there a y in the domain that works?"
-            : "For each x, which y is the hardest to satisfy?",
-        ],
-        check: `sum(1 for x in range(1, ${n + 1}) if ${q === "∃" ? "any" : "all"}((${p.py}) for y in range(1, ${n + 1})))`,
-      });
-    },
-  }),
-  short({
-    id: "logic.quantifiers.counterexample",
-    concept: "logic.quantifiers",
-    slot: "pf-order",
-    seconds: 75,
-    make(rng) {
-      const n = rng.int(8, 14);
-      const options: (() => { p: Pred; why: (x: number) => string })[] = [
-        () => {
-          const k = rng.pick([6, 8, 10, 12, 18, 20, 24, 30]);
-          return {
-            p: { text: `x · y = ${k}`, holds: (x, y) => x * y === k, py: `x * y == ${k}` },
-            why: (x) =>
-              k % x === 0
-                ? `y would have to be ${k} ÷ ${x} = ${k / x}, which is past ${n}, the end of the domain`
-                : `${x} does not divide ${k}, so no whole number y gives x · y = ${k}`,
-          };
-        },
-        () => ({
-          p: { text: "y = 2x", holds: (x, y) => y === 2 * x, py: "y == 2 * x" },
-          why: (x) => `2 × ${x} = ${2 * x} is past ${n}, the end of the domain`,
-        }),
-        () => {
-          const k = rng.int(2, 4);
-          return {
-            p: { text: `y > x + ${k}`, holds: (x, y) => y > x + k, py: `y > x + ${k}` },
-            why: (x) => `y would have to be more than ${x + k}, and the domain stops at ${n}`,
-          };
-        },
-        () => {
-          const m = rng.pick([4, 6, 8, 9, 10, 12].filter((v) => v <= n + 1));
-          return {
-            p: {
-              text: `x · y leaves 1 over on division by ${m}`,
-              holds: (x, y) => (x * y) % m === 1,
-              py: `x * y % ${m} == 1`,
-            },
-            why: (x) =>
-              `${x} and ${m} share the factor ${gcd(x, m)}, so x · y and ${m} do too, and x · y can never be 1 more than a multiple of ${m}`,
-          };
-        },
-      ];
-      const { p, why } = rng.pick(options)();
-      const x = range1(n).find((v) => !some(n, (y) => p.holds(v, y)));
-      if (x === undefined) throw new Error(`No counterexample to ∀x ∃y (${p.text}) up to ${n}`);
-      return number(
-        `Over the domain {1, 2, …, ${n}}, the sentence ∀x ∃y (${p.text}) is false. What is the smallest x for which no y in the domain works?`,
-        x,
-        {
-          explanation: `Every x below ${x} has a y that works, but for x = ${x}, ${why(x)}.`,
-          hints: ["Try x = 1, 2, 3, … in turn, and look for a y that works for each."],
-          check: `min(x for x in range(1, ${n + 1}) if not any((${p.py}) for y in range(1, ${n + 1})))`,
-        },
-      );
-    },
-  }),
-  quick({
-    id: "logic.quantifiers.python",
-    concept: "logic.quantifiers",
-    slot: "pf-all-some",
-    seconds: 45,
-    make(rng) {
-      const name = rng.pick(["marks", "ages", "scores", "sizes", "times"]);
-      const values = Array.from({ length: 4 }, () => rng.int(1, 40));
-      const tests = [
-        (k: number) => ({ text: `v > ${k}`, f: (v: number) => v > k }),
-        (k: number) => ({ text: `v < ${k}`, f: (v: number) => v < k }),
-        () => ({ text: "v % 2 == 0", f: (v: number) => v % 2 === 0 }),
-        () => ({ text: "v % 3 != 0", f: (v: number) => v % 3 !== 0 }),
-      ];
-      const bound = () => rng.pick([...values, Math.min(...values) - 1, Math.max(...values) + 1]);
-      const a = rng.pick(tests)(bound());
-      const b = rng.pick(tests)(bound());
-      const first = values.every(a.f);
-      const second = values.some(b.f);
-      const show = (t: boolean) => (t ? "True" : "False");
-      const expected = `${show(first)}\n${show(second)}`;
-      const code = `${name} = [${values.join(", ")}]
-print(all(${a.text} for v in ${name}))
-print(any(${b.text} for v in ${name}))
-`;
-      const item = output(code, expected, {
-        explanation: `all is ∀: it prints ${show(first)}, as ${first ? `every value passes ${a.text}` : `${values.find((v) => !a.f(v))} fails ${a.text}`}. any is ∃: it prints ${show(second)}, as ${second ? `${values.find((v) => b.f(v))} passes ${b.text}` : `no value passes ${b.text}`}.`,
-        hints: ["all needs every value to pass; any needs just one."],
-      });
-      const combos = ["True\nTrue", "True\nFalse", "False\nTrue", "False\nFalse"].filter((c) => c !== expected);
-      return { ...item, wrong: combos };
-    },
-  }),
   // Methods of proof.
   quick({
     id: "logic.proof-methods.name",
     concept: "logic.proof-methods",
-    slot: "pf-indirect",
+    slot: "pf-cases",
     seconds: 40,
     make(rng) {
       const c = rng.pick(CLAIMS);
@@ -454,8 +194,8 @@ print(any(${b.text} for v in ${name}))
   }),
   short({
     id: "logic.proof-methods.disprove",
-    concept: "logic.proof-methods",
-    slot: "pf-indirect",
+    concept: "logic.cases",
+    slot: "pf-cases",
     seconds: 120,
     make(rng) {
       const kind = rng.pick(["linear", "linear", "euler"] as const);
@@ -499,11 +239,145 @@ print(any(${b.text} for v in ${name}))
       );
     },
   }),
+  quick({
+    id: "logic.contradiction.larger",
+    concept: "logic.contradiction",
+    slot: "pf-contradiction",
+    seconds: 35,
+    make(rng) {
+      const kind = rng.pick(["multiple", "square", "power"] as const);
+      if (kind === "multiple") {
+        const m = rng.int(3, 9);
+        const n = m * rng.int(6, 40);
+        return number(
+          `To prove there is no largest multiple of ${m}, suppose, for a contradiction, that ${n} is the largest. What is the next multiple of ${m} after it, which contradicts this?`,
+          n + m,
+          {
+            explanation: `${n} + ${m} = ${n + m} is a multiple of ${m}, as ${n} is, and it is larger than ${n}. So ${n} is not the largest: the assumption fails, and the same works for any multiple N of ${m}, with N + ${m}.`,
+            hints: [`Add ${m} to ${n}.`],
+            check: `min(x for x in range(${n + 1}, ${n + 100}) if x % ${m} == 0)`,
+          },
+        );
+      }
+      if (kind === "square") {
+        const t = rng.int(6, 30);
+        return number(
+          `To prove there is no largest perfect square, suppose, for a contradiction, that ${t * t} = ${t}² is the largest. What is the next perfect square after it, which contradicts this?`,
+          (t + 1) ** 2,
+          {
+            explanation: `${t + 1}² = ${(t + 1) ** 2} is a perfect square larger than ${t}² = ${t * t}. So ${t * t} is not the largest: the assumption fails, and the same works for any square N², with (N + 1)².`,
+            hints: [`Square ${t + 1}.`],
+            check: `min(x * x for x in range(1, 1000) if x * x > ${t * t})`,
+          },
+        );
+      }
+      const t = rng.int(5, 20);
+      return number(
+        `To prove there is no largest power of 2, suppose, for a contradiction, that ${2 ** t} = 2^${t} is the largest. What is the next power of 2 after it, which contradicts this?`,
+        2 ** (t + 1),
+        {
+          explanation: `2^${t + 1} = 2 × ${2 ** t} = ${2 ** (t + 1)} is a power of 2 larger than ${2 ** t}. So ${2 ** t} is not the largest: the assumption fails, and the same works for any power of 2, doubled.`,
+          hints: [`Double ${2 ** t}.`],
+          check: `min(2 ** x for x in range(60) if 2 ** x > ${2 ** t})`,
+        },
+      );
+    },
+  }),
+  quick({
+    id: "logic.contradiction.euclid",
+    concept: "logic.contradiction",
+    slot: "pf-contradiction",
+    seconds: 40,
+    make(rng) {
+      const primes = rng
+        .shuffle([2, 3, 5, 7, 11, 13])
+        .slice(0, rng.int(2, 4))
+        .sort((a, b) => a - b);
+      const product = primes.reduce((a, p) => a * p, 1);
+      const list = `${primes.slice(0, -1).join(", ")} and ${primes[primes.length - 1]}`;
+      if (rng.int(0, 1) === 0) {
+        return number(
+          `Euclid's proof, given the list of primes ${list}, multiplies them and adds 1. What number does it build?`,
+          product + 1,
+          {
+            explanation: `${primes.join(" × ")} = ${product}, and adding 1 gives ${product + 1}. Each prime on the list leaves 1 over when it divides ${product + 1}, so none of them is a factor of it.`,
+            hints: ["Multiply first, then add 1."],
+            check: `__import__('math').prod([${primes.join(", ")}]) + 1`,
+          },
+        );
+      }
+      const p = rng.pick(primes);
+      const item = number(
+        `In Euclid's proof, N = ${primes.join(" × ")} + 1. What does N leave over on division by ${p}?`,
+        1,
+        {
+          explanation: `${primes.join(" × ")} is a multiple of ${p}, so N is 1 more than a multiple of ${p} and leaves 1 over. The same holds for every prime on the list, which is why none of them divides N.`,
+          hints: [`Is ${primes.join(" × ")} a multiple of ${p}?`],
+          check: `(__import__('math').prod([${primes.join(", ")}]) + 1) % ${p}`,
+        },
+      );
+      return { ...item, wrong: mistakes("1", ["0", String(p - 1), "2", String(p), String(p + 1)]).slice(0, 3) };
+    },
+  }),
+  quick({
+    id: "logic.cases.count",
+    concept: "logic.cases",
+    slot: "pf-cases",
+    seconds: 35,
+    make(rng) {
+      const m = rng.int(2, 9);
+      if (rng.int(0, 2) === 0) {
+        const item = number(
+          `A proof about every whole number n splits into cases by what n leaves over on division by ${m}. How many cases does it need to cover every n?`,
+          m,
+          {
+            explanation: `n leaves 0, 1, …, ${m - 1} over on division by ${m}, so n = ${m}k, ${m}k + 1, …, ${m}k + ${m - 1}: ${m} cases, which between them cover every whole number.`,
+            hints: [`What remainders can a whole number leave on division by ${m}?`],
+            check: `len({n % ${m} for n in range(1000)})`,
+          },
+        );
+        return { ...item, wrong: mistakes(String(m), [String(m - 1), String(m + 1), String(2 * m)]) };
+      }
+      const j = rng.int(2, 6);
+      const item = number(
+        `A proof about every pair of whole numbers a and b splits into cases by what a leaves over on division by ${m} and what b leaves over on division by ${j}. How many cases does it need?`,
+        m * j,
+        {
+          explanation: `a has ${m} cases and b has ${j}, and each case of a goes with each case of b, so there are ${m} × ${j} = ${m * j}.`,
+          hints: ["How many cases for a, and for each of them, how many for b?"],
+          check: `len({(a % ${m}, b % ${j}) for a in range(100) for b in range(100)})`,
+        },
+      );
+      return { ...item, wrong: mistakes(String(m * j), [String(m + j), String(m * j - 1), String(m * j + 1)]) };
+    },
+  }),
+  quick({
+    id: "logic.cases.square",
+    concept: "logic.cases",
+    slot: "pf-cases",
+    seconds: 45,
+    make(rng) {
+      const m = rng.int(3, 10);
+      const r = rng.int(1, m - 1);
+      const s = (r * r) % m;
+      const item = number(
+        `A proof by cases on what n leaves over on division by ${m} takes the case n = ${m}k + ${r}. Then n² = ${m}(…) + s, with s from 0 to ${m - 1}. What is s?`,
+        s,
+        {
+          explanation: `(${m}k + ${r})² = ${m * m}k² + ${2 * m * r}k + ${r * r}. The first two terms are multiples of ${m}, and ${r * r} = ${m} × ${Math.floor((r * r) / m)} + ${s}, so n² leaves ${s} over.`,
+          hints: [`Expand (${m}k + ${r})².`, `What does ${r}² leave over on division by ${m}?`],
+          check: `(${m} * 7 + ${r}) ** 2 % ${m}`,
+        },
+      );
+      const near = [r * r, r, (s + 1) % m, (s + 2) % m, m - s, m].map(String);
+      return { ...item, wrong: mistakes(String(s), near).slice(0, 3) };
+    },
+  }),
 ];
 
 function gcd(a: number, b: number): number {
   return b === 0 ? a : gcd(b, a % b);
 }
 
-/** Fresh questions for For all, there exists, and proof, made from a seed. */
+/** Fresh questions for Proofs in words, made from a seed. */
 export const generators = generated(templates);

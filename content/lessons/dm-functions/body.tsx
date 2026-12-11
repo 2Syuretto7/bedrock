@@ -113,6 +113,12 @@ export default function Body() {
           is both. Which one a function is depends on its domain and codomain as well as its rule:{" "}
           <Tex>{"f(n) = 2n"}</Tex> as a function onto the even integers is a bijection.
         </p>
+        <p>
+          Each &ldquo;not&rdquo; here is a negated for all, so one witness proves it. <Tex>{"f"}</Tex> is not injective
+          when some <Tex>{"x \\ne y"}</Tex> have <Tex>{"f(x) = f(y)"}</Tex>, as 0 and 1 do for <Tex>{"g"}</Tex>, and not
+          surjective when some <Tex>{"b \\in B"}</Tex> is <Tex>{"f(a)"}</Tex> for no <Tex>{"a"}</Tex>, as 3 is for{" "}
+          <Tex>{"f"}</Tex>.
+        </p>
       </Example>
       <Interactive name="Arrows from A to B">
         <p className="text-body text-ink-secondary">

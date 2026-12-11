@@ -54,7 +54,7 @@ export default function Body() {
           <Tex>{"u_i = a_i - \\sum_{j < i} l_{ij} u_j"}</Tex>, writing <Tex>{"a_i"}</Tex> and <Tex>{"u_i"}</Tex> for
           rows. Rearranged, <Tex>{"a_i = \\sum_{j < i} l_{ij} u_j + 1 \\cdot u_i = \\sum_{j} l_{ij} u_j"}</Tex>, as{" "}
           <Tex>{"l_{ii} = 1"}</Tex> and <Tex>{"l_{ij} = 0"}</Tex> for <Tex>{"j > i"}</Tex>. That is row <Tex>{"i"}</Tex>{" "}
-          of <Tex>{"LU"}</Tex>, so every row of <Tex>{"A"}</Tex> is the same row of <Tex>{"LU"}</Tex>. ∎
+          of <Tex>{"LU"}</Tex>, so every row of <Tex>{"A"}</Tex> is the same row of <Tex>{"LU"}</Tex>.
         </p>
       </Proof>
       <Example name="A three by three factorisation">

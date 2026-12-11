@@ -48,7 +48,7 @@ export default function Body() {
           row <Tex>{"k"}</Tex> of the identity, a single 1 in place <Tex>{"k"}</Tex>, so it picks out row{" "}
           <Tex>{"k"}</Tex> of <Tex>{"A"}</Tex> unchanged. Row <Tex>{"i"}</Tex> of <Tex>{"E"}</Tex> has 1 in place{" "}
           <Tex>{"i"}</Tex> and <Tex>{"-\\ell"}</Tex> in place <Tex>{"j"}</Tex>, so it gives row <Tex>{"i"}</Tex> of{" "}
-          <Tex>{"A"}</Tex> minus <Tex>{"\\ell"}</Tex> times row <Tex>{"j"}</Tex> of <Tex>{"A"}</Tex>. ∎
+          <Tex>{"A"}</Tex> minus <Tex>{"\\ell"}</Tex> times row <Tex>{"j"}</Tex> of <Tex>{"A"}</Tex>.
         </p>
       </Proof>
       <Example name="The first step">
@@ -140,7 +140,7 @@ export default function Body() {
         <p>
           Row <Tex>{"i"}</Tex> of <Tex>{"PA"}</Tex> is row <Tex>{"i"}</Tex> of <Tex>{"P"}</Tex> times <Tex>{"A"}</Tex>.
           That row has a single 1, in place <Tex>{"\\sigma(i)"}</Tex>, so the combination of the rows of{" "}
-          <Tex>{"A"}</Tex> it gives is row <Tex>{"\\sigma(i)"}</Tex> alone. ∎
+          <Tex>{"A"}</Tex> it gives is row <Tex>{"\\sigma(i)"}</Tex> alone.
         </p>
       </Proof>
       <Example name="A cycle of three rows">

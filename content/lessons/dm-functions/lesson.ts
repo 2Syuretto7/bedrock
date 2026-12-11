@@ -11,7 +11,14 @@ export const lesson = defineLesson({
     { id: "dm.pigeonhole", title: "The pigeonhole principle, and proofs with it" },
   ],
   requires: ["dm.sets", "dm.set-operations", "dm.products-power-sets", "fn.function", "fn.composition", "fn.inverse"],
-  revisits: ["py.first-class", "py.dicts", "count.permutations", "num.modular", "logic.quantifiers"],
+  revisits: [
+    "py.first-class",
+    "py.dicts",
+    "count.permutations",
+    "num.modular",
+    "logic.quantifiers",
+    "logic.quantifier-negation",
+  ],
   links: [
     {
       type: "formalises",

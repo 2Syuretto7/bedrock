@@ -55,7 +55,7 @@ export default function Body() {
           <Tex>{"B^\\mathsf{T} A^\\mathsf{T}"}</Tex> is{" "}
           <Tex>{"\\sum_k (B^\\mathsf{T})_{ik} (A^\\mathsf{T})_{kj} = \\sum_k b_{ki} a_{jk}"}</Tex>, the same sum. The
           sizes agree too: if <Tex>{"A"}</Tex> is <Tex>{"m \\times n"}</Tex> and <Tex>{"B"}</Tex> is{" "}
-          <Tex>{"n \\times p"}</Tex>, both are <Tex>{"p \\times m"}</Tex>. ∎
+          <Tex>{"n \\times p"}</Tex>, both are <Tex>{"p \\times m"}</Tex>.
         </p>
       </Proof>
       <Principle name="Across a dot product">
@@ -80,7 +80,7 @@ export default function Body() {
           dotted with column <Tex>{"j"}</Tex>. Each column holds a single 1, and since each row holds only one 1, two
           different columns have their 1s in different rows. So the dot product is 1 when <Tex>{"i = j"}</Tex> and 0
           otherwise, and <Tex>{"P^\\mathsf{T}P = I"}</Tex>. The same argument on rows gives{" "}
-          <Tex>{"PP^\\mathsf{T} = I"}</Tex>. ∎
+          <Tex>{"PP^\\mathsf{T} = I"}</Tex>.
         </p>
       </Proof>
       <Principle name="Solving with the transpose">

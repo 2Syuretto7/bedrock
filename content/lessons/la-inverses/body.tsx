@@ -43,7 +43,7 @@ export default function Body() {
       </Theorem>
       <Proof>
         <p>
-          By the associative law, <Tex>{"B = BI = B(AC) = (BA)C = IC = C"}</Tex>. ∎
+          By the associative law, <Tex>{"B = BI = B(AC) = (BA)C = IC = C"}</Tex>.
         </p>
       </Proof>
       <Principle name="The inverse of a 2 by 2 matrix">
@@ -80,7 +80,7 @@ export default function Body() {
           By the associative law, <Tex>{"(AB)(B^{-1}A^{-1}) = A(BB^{-1})A^{-1} = AIA^{-1} = AA^{-1} = I"}</Tex>, and in
           the same way <Tex>{"(B^{-1}A^{-1})(AB) = B^{-1}(A^{-1}A)B = B^{-1}B = I"}</Tex>. So{" "}
           <Tex>{"B^{-1}A^{-1}"}</Tex> is the inverse of <Tex>{"AB"}</Tex>. The order reverses as it does for socks and
-          shoes: what goes on last comes off first. ∎
+          shoes: what goes on last comes off first.
         </p>
       </Proof>
       <p>
@@ -122,7 +122,7 @@ export default function Body() {
           matrix that divides one row by a non-zero number, and each of those is invertible. Let <Tex>{"E"}</Tex> be
           their product. It acts on both halves, so <Tex>{"EA = I"}</Tex> and <Tex>{"EI = B"}</Tex>, which says{" "}
           <Tex>{"B = E"}</Tex> and <Tex>{"BA = I"}</Tex>. As a product of invertible matrices, <Tex>{"B"}</Tex> is
-          invertible, so <Tex>{"A = B^{-1}(BA) = B^{-1}"}</Tex>, and then <Tex>{"AB = B^{-1}B = I"}</Tex> too. ∎
+          invertible, so <Tex>{"A = B^{-1}(BA) = B^{-1}"}</Tex>, and then <Tex>{"AB = B^{-1}B = I"}</Tex> too.
         </p>
       </Proof>
       <Example name="Gauss–Jordan on a 2 by 2 matrix">
@@ -197,7 +197,7 @@ export default function Body() {
         <p>
           Suppose <Tex>{"A"}</Tex> had an inverse. Then <Tex>{"x = Ix = (A^{-1}A)x = A^{-1}(Ax) = A^{-1}0 = 0"}</Tex>,
           which contradicts <Tex>{"x \\ne 0"}</Tex>. So <Tex>{"A"}</Tex> has no inverse: it sends <Tex>{"x"}</Tex> and{" "}
-          <Tex>{"0"}</Tex> to the same place, and no matrix can send that place back to both. ∎
+          <Tex>{"0"}</Tex> to the same place, and no matrix can send that place back to both.
         </p>
       </Proof>
       <Theorem name="Invertible exactly when every column has a pivot">
@@ -211,7 +211,7 @@ export default function Body() {
           If every column has a pivot, Gauss–Jordan turns the left half into <Tex>{"I"}</Tex>, and by the theorem above
           the right half is the inverse. If some column has no pivot, its unknown is free in <Tex>{"Ax = 0"}</Tex>: set
           it to 1, the other free unknowns to 0, and back substitution gives a solution with that entry 1, so{" "}
-          <Tex>{"x \\ne 0"}</Tex>. By the last theorem, <Tex>{"A"}</Tex> has no inverse. ∎
+          <Tex>{"x \\ne 0"}</Tex>. By the last theorem, <Tex>{"A"}</Tex> has no inverse.
         </p>
       </Proof>
       <Principle name="Singular matrices">
