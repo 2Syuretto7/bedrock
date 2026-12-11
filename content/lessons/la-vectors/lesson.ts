@@ -2,48 +2,46 @@ import { defineLesson } from "@/content/types";
 
 export const lesson = defineLesson({
   id: "la-vectors",
-  title: "Vectors and the dot product",
-  dek: "A vector is a list of numbers: a point in space, an arrow, or a word as a model sees it. Add vectors and scale them, measure their lengths, and then meet the dot product, which turns two vectors into one number that says how far they point the same way.",
+  title: "Vectors",
+  dek: "A vector is a list of numbers: a point in space, an arrow, or a word as a model sees it. Add vectors and scale them entry by entry, combine them and ask which vectors two of them can reach, and measure lengths and distances in any number of dimensions.",
   minutes: 50,
   teaches: [
     {
       id: "la.vectors",
       title:
-        "Vectors: lists of n numbers, drawn as arrows; adding them and multiplying by a number entry by entry, linear combinations, length from Pythagoras in every dimension, unit vectors, and the distance between two points as the length of their difference",
+        "Vectors: ordered lists of n numbers, drawn as arrows from the origin or from one point to another, added and scaled entry by entry, with the parallelogram rule and parallel vectors as multiples of each other",
     },
     {
-      id: "la.dot-product",
+      id: "la.linear-combinations",
       title:
-        "The dot product: the sum of the products of matching entries, its rules, v · v as the length squared, u · v = |u||v| cos θ and the angle between two vectors, perpendicular vectors, projection onto a vector, and the Cauchy–Schwarz inequality",
+        "Linear combinations au + bv: finding the numbers that reach a target, which is a pair of simultaneous equations, and what the combinations of two vectors fill, a point, a line or a plane",
+    },
+    {
+      id: "la.length",
+      title:
+        "Length from Pythagoras in every dimension, |av| = |a||v|, unit vectors, and the distance between two points as the length of their difference",
     },
   ],
-  requires: ["geo.pythagoras", "geo.distance", "geo.trig-ratios", "geo.inverse-trig", "seq.sigma", "py.lists"],
-  revisits: ["geo.unit-circle", "fn.vertex", "fn.perpendicular", "py.generators", "py.raise", "alg.elimination"],
+  requires: ["geo.pythagoras", "geo.distance", "alg.elimination", "seq.sigma", "py.lists"],
+  revisits: ["geo.similarity", "geo.polygons", "alg.substitution", "py.raise", "py.generators"],
   links: [
     {
       type: "applies",
       from: "geo.pythagoras",
-      to: "la.vectors",
+      to: "la.length",
       note: "A vector's length is Pythagoras' theorem used once for each further dimension, and the distance between two points is the length of their difference.",
     },
     {
       type: "applies",
-      from: "geo.trig-ratios",
-      to: "la.dot-product",
-      note: "The dot product of two vectors is the product of their lengths and the cosine of the angle between them, so the angle comes from the inverse cosine.",
+      from: "alg.elimination",
+      to: "la.linear-combinations",
+      note: "Finding the numbers a and b with au + bv equal to a target is a pair of simultaneous equations, one for each entry, solved by elimination.",
     },
     {
       type: "formalises",
-      from: "fn.perpendicular",
-      to: "la.dot-product",
-      note: "Lines with gradients m and n run along (1, m) and (1, n), whose dot product 1 + mn is 0 exactly when mn = −1: the rule for perpendicular lines is the dot product at work in two dimensions.",
-    },
-  ],
-  tries: [
-    {
-      id: "vec-try-similar",
-      fileName: "similar.py",
-      code: 'import math\n\n\ndef angle(u, v):\n    # math.sumprod(u, v) is the dot product of u and v.\n    cos = math.sumprod(u, v) / math.sqrt(math.sumprod(u, u) * math.sumprod(v, v))\n    return math.degrees(math.acos(cos))\n\n\n# How often four words turn up near "cat", "dog" and "car": purr, bark, wheel, pet.\ncat = [6, 0, 0, 5]\ndog = [0, 5, 1, 6]\ncar = [0, 0, 7, 1]\nprint("cat and dog", round(angle(cat, dog), 1))\nprint("cat and car", round(angle(cat, car), 1))\nprint("dog and car", round(angle(dog, car), 1))\n',
+      from: "geo.similarity",
+      to: "la.vectors",
+      note: "Scaling a vector by a number stretches it without turning it, as an enlargement does: parallel vectors are multiples of each other, as corresponding sides of similar triangles are.",
     },
   ],
 });

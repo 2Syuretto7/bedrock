@@ -149,10 +149,15 @@ import { lesson as sysC } from "./sys-c/lesson";
 import { lesson as sysMemory } from "./sys-memory/lesson";
 import { lesson as sysProcesses } from "./sys-processes/lesson";
 import { lesson as laVectors } from "./la-vectors/lesson";
+import { lesson as laDotProduct } from "./la-dot-product/lesson";
 import { lesson as laMatrices } from "./la-matrices/lesson";
+import { lesson as laMatrixMultiply } from "./la-matrix-multiply/lesson";
 import { lesson as laElimination } from "./la-elimination/lesson";
+import { lesson as laEliminationMatrices } from "./la-elimination-matrices/lesson";
 import { lesson as laInverses } from "./la-inverses/lesson";
 import { lesson as laLu } from "./la-lu/lesson";
+import { lesson as laTranspose } from "./la-transpose/lesson";
+import { lesson as laDeterminants } from "./la-determinants/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -299,10 +304,15 @@ const ALL: LessonSpec[] = [
   sysMemory,
   sysProcesses,
   laVectors,
+  laDotProduct,
   laMatrices,
+  laMatrixMultiply,
   laElimination,
+  laEliminationMatrices,
   laInverses,
   laLu,
+  laTranspose,
+  laDeterminants,
   meanOfAList,
 ];
 

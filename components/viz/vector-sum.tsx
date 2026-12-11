@@ -2,9 +2,7 @@
 
 import { useState } from "react";
 import {
-  angleDegrees,
   combine,
-  dot,
   lengthText,
   SCALARS,
   signed,
@@ -20,8 +18,8 @@ import { Plane } from "./plane";
 /**
  * Two vectors and a linear combination of them, au + bv, drawn tip to
  * tail: pick u, v and the two numbers, and read the combination's entries
- * and length, the dot product of u and v, and the angle between them.
- * Built for the lesson on vectors and the dot product.
+ * and length, and whether u and v are parallel, so that their combinations
+ * fill only a line. Built for the lesson on vectors.
  */
 export function VectorSum() {
   const [un, setU] = useState<VectorName>("(2, 1)");
@@ -32,8 +30,8 @@ export function VectorSum() {
   const v = VECTORS[vn];
   const au: [number, number] = [a * u[0] + 0, a * u[1] + 0];
   const w = combine(a, u, b, v);
-  const d = dot(u, v);
-  const angle = angleDegrees(u, v);
+  // u and v are parallel, or one is 0, exactly when u₁v₂ − u₂v₁ is 0.
+  const parallel = u[0] * v[1] - u[1] * v[0] === 0;
 
   return (
     <div className="flex flex-col gap-4">
@@ -66,23 +64,16 @@ export function VectorSum() {
           <Reading code label="length">
             {lengthText(w)}
           </Reading>
-          <Reading code label="u · v">
-            {signed(d)}
-          </Reading>
-          <Reading code label="angle">
-            {angle === null ? "none: a zero vector has no direction" : `${angle}°`}
+          <Reading code label="u and v">
+            {parallel ? "parallel" : "not parallel"}
           </Reading>
         </Readout>
       </div>
       <p aria-live="polite" className="text-small text-ink-secondary">
         {`${signed(a)} × ${vecText(u)} + ${signed(b)} × ${vecText(v)} = ${vecText(w)}: the dashed arrows go ${signed(a)}u and then ${signed(b)}v, tip to tail, and the solid arrow goes straight to where they end. `}
-        {d === 0
-          ? "The dot product of u and v is 0, so they are perpendicular."
-          : angle === 0
-            ? "u and v point the same way, so their dot product is the product of their lengths."
-            : d > 0
-              ? `The dot product of u and v is ${d}, positive, so the angle between them is less than a right angle.`
-              : `The dot product of u and v is ${signed(d)}, negative, so the angle between them is more than a right angle.`}
+        {parallel
+          ? "u and v are parallel, so every combination of them lies on one line through the origin."
+          : "u and v point different ways, so their combinations fill the whole plane: every point is au + bv for one pair of numbers a and b."}
       </p>
     </div>
   );

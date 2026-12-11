@@ -1,7 +1,7 @@
 import "server-only";
 import { mistakes } from "@/content/algebra";
-import { matMul, matVec, mPy, mTex, nz, randomMat, randomVec, s, transpose, vPy, vTex, vText } from "@/content/linear";
-import { linear, nth, number, program, quick, short, slow } from "@/content/make";
+import { matMul, matVec, mPy, mTex, nz, randomVec, s, vPy, vTex, vText } from "@/content/linear";
+import { nth, number, program, quick, short, slow } from "@/content/make";
 import type { Rng } from "@/engine/review/random";
 import { generated, type Generator } from "@/engine/learn/items";
 
@@ -9,8 +9,6 @@ const MUL = (a: string, b: string) =>
   `(lambda a, b: [[sum(a[i][k] * b[k][j] for k in range(len(b))) for j in range(len(b[0]))] for i in range(len(a))])(${a}, ${b})`;
 const DET3 = (m: string) =>
   `(lambda m: m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]))(${m})`;
-/** The transpose of a Python matrix, by zip. */
-const T = (m: string) => `[list(c) for c in zip(*${m})]`;
 
 /** Elimination with no row swaps in exact fractions, run by Python: [L, U] for the matrix A. */
 const ELIMINATION = [
@@ -51,7 +49,7 @@ function forwardOf(l: number[][], b: number[]): number[] {
 }
 
 const templates: Generator[] = [
-  // LU.
+  // A = LU.
   quick({
     id: "la.lu.multiplier",
     concept: "la.lu",
@@ -77,92 +75,6 @@ const templates: Generator[] = [
         },
       );
       return { ...item, wrong: mistakes(String(value), [a[i][0], -value, a[0][0], value + 1, value - 1].map(String)) };
-    },
-  }),
-  quick({
-    id: "la.lu.forward",
-    concept: "la.lu",
-    slot: "lu-solve",
-    seconds: 60,
-    make(rng) {
-      const l = unitLower(rng);
-      const b = randomVec(rng, 3, -5, 6);
-      const k = rng.int(1, 2);
-      const y = forwardOf(l, b);
-      const value = y[k];
-      const item = number(
-        `$L = ${mTex(l)}$ and $b = ${vTex(b)}$. Solving $Ly = b$ from the top down, what is $y_${k + 1}$?`,
-        value,
-        {
-          check: `(lambda L, b: __import__('functools').reduce(lambda y, i: y + [b[i] - sum(L[i][j] * y[j] for j in range(i))], range(len(b)), []))(${mPy(l)}, ${vPy(b)})[${k}]`,
-          explanation:
-            k === 1
-              ? `Row 1 says y₁ = ${s(b[0])}. Row 2 says ${s(l[1][0])} × y₁ + y₂ = ${s(b[1])}, so y₂ = ${s(b[1])} − ${par(l[1][0])} × ${par(y[0])} = ${s(value)}.`
-              : `From the top down, y₁ = ${s(y[0])} and y₂ = ${s(y[1])}. Row 3 says ${s(l[2][0])} × y₁ + ${s(l[2][1])} × y₂ + y₃ = ${s(b[2])}, so y₃ = ${s(value)}.`,
-          hints: [
-            "L has 1s on its diagonal: each row gives the next entry of y with no division.",
-            "Work out y₁ first, then each next entry from the ones before it.",
-          ],
-        },
-      );
-      const wrong =
-        k === 1
-          ? [b[1] + l[1][0] * b[0], b[1], -value, value + 1]
-          : [b[2] - l[2][0] * b[0] - l[2][1] * b[1], b[2] + l[2][0] * y[0] + l[2][1] * y[1], b[2], value + 1];
-      return { ...item, wrong: mistakes(String(value), wrong.map(String)) };
-    },
-  }),
-  quick({
-    id: "la.lu.det",
-    concept: "la.lu",
-    slot: "lu-solve",
-    seconds: 45,
-    make(rng) {
-      const l = unitLower(rng);
-      const u = upper(rng);
-      const pivots = [u[0][0], u[1][1], u[2][2]];
-      const value = pivots[0] * pivots[1] * pivots[2];
-      const item = number(`$A = LU$ with $L = ${mTex(l)}$ and $U = ${mTex(u)}$. What is $\\det A$?`, value, {
-        check: DET3(MUL(mPy(l), mPy(u))),
-        explanation: `det A = det L × det U. L is triangular with 1s on its diagonal, so det L = 1, and det U is the product of its pivots: ${pivots.map(par).join(" × ")} = ${s(value)}.`,
-        hints: [
-          "The determinant of a product is the product of the determinants.",
-          "A triangular matrix's determinant is the product of its diagonal.",
-        ],
-      });
-      return {
-        ...item,
-        wrong: mistakes(
-          String(value),
-          [pivots[0] + pivots[1] + pivots[2], -value, pivots[0] * pivots[1], value * l[1][0], value + 2].map(String),
-        ),
-      };
-    },
-  }),
-  short({
-    id: "la.lu.solve",
-    concept: "la.lu",
-    slot: "lu-solve",
-    seconds: 120,
-    make(rng) {
-      const l = unitLower(rng, 3, -2, 2);
-      const u = upper(rng, 3, -2, 3);
-      const x = randomVec(rng, 3, -3, 3);
-      const b = matVec(matMul(l, u), x);
-      const y = matVec(u, x);
-      const k = rng.int(0, 2);
-      return number(
-        `$A = LU$ with $L = ${mTex(l)}$ and $U = ${mTex(u)}$. Solve $Ax = ${vTex(b)}$: what is the ${nth(k + 1)} entry of $x$?`,
-        x[k],
-        {
-          check: `(lambda A, b: float(${DET3(`[[b[i] if j == ${k} else A[i][j] for j in range(3)] for i in range(3)]`)} / ${DET3("A")}))(${MUL(mPy(l), mPy(u))}, ${vPy(b)})`,
-          explanation: `Solve Ly = ${vText(b)} from the top down: y = ${vText(y)}. Then Ux = y from the bottom up gives x = ${vText(x)}, whose ${nth(k + 1)} entry is ${s(x[k])}.`,
-          hints: [
-            "Write y = Ux and solve Ly = b first.",
-            "Then solve Ux = y by back substitution, starting with the last entry.",
-          ],
-        },
-      );
     },
   }),
   short({
@@ -225,9 +137,69 @@ const templates: Generator[] = [
       );
     },
   }),
+  // Solving with L and U.
+  quick({
+    id: "la.lu.forward",
+    concept: "la.lu-solve",
+    slot: "lu-solve",
+    seconds: 60,
+    make(rng) {
+      const l = unitLower(rng);
+      const b = randomVec(rng, 3, -5, 6);
+      const k = rng.int(1, 2);
+      const y = forwardOf(l, b);
+      const value = y[k];
+      const item = number(
+        `$L = ${mTex(l)}$ and $b = ${vTex(b)}$. Solving $Ly = b$ from the top down, what is $y_${k + 1}$?`,
+        value,
+        {
+          check: `(lambda L, b: __import__('functools').reduce(lambda y, i: y + [b[i] - sum(L[i][j] * y[j] for j in range(i))], range(len(b)), []))(${mPy(l)}, ${vPy(b)})[${k}]`,
+          explanation:
+            k === 1
+              ? `Row 1 says y₁ = ${s(b[0])}. Row 2 says ${s(l[1][0])} × y₁ + y₂ = ${s(b[1])}, so y₂ = ${s(b[1])} − ${par(l[1][0])} × ${par(y[0])} = ${s(value)}.`
+              : `From the top down, y₁ = ${s(y[0])} and y₂ = ${s(y[1])}. Row 3 says ${s(l[2][0])} × y₁ + ${s(l[2][1])} × y₂ + y₃ = ${s(b[2])}, so y₃ = ${s(value)}.`,
+          hints: [
+            "L has 1s on its diagonal: each row gives the next entry of y with no division.",
+            "Work out y₁ first, then each next entry from the ones before it.",
+          ],
+        },
+      );
+      const wrong =
+        k === 1
+          ? [b[1] + l[1][0] * b[0], b[1], -value, value + 1]
+          : [b[2] - l[2][0] * b[0] - l[2][1] * b[1], b[2] + l[2][0] * y[0] + l[2][1] * y[1], b[2], value + 1];
+      return { ...item, wrong: mistakes(String(value), wrong.map(String)) };
+    },
+  }),
+  short({
+    id: "la.lu.solve",
+    concept: "la.lu-solve",
+    slot: "lu-solve",
+    seconds: 120,
+    make(rng) {
+      const l = unitLower(rng, 3, -2, 2);
+      const u = upper(rng, 3, -2, 3);
+      const x = randomVec(rng, 3, -3, 3);
+      const b = matVec(matMul(l, u), x);
+      const y = matVec(u, x);
+      const k = rng.int(0, 2);
+      return number(
+        `$A = LU$ with $L = ${mTex(l)}$ and $U = ${mTex(u)}$. Solve $Ax = ${vTex(b)}$: what is the ${nth(k + 1)} entry of $x$?`,
+        x[k],
+        {
+          check: `(lambda A, b: float(${DET3(`[[b[i] if j == ${k} else A[i][j] for j in range(3)] for i in range(3)]`)} / ${DET3("A")}))(${MUL(mPy(l), mPy(u))}, ${vPy(b)})`,
+          explanation: `Solve Ly = ${vText(b)} from the top down: y = ${vText(y)}. Then Ux = y from the bottom up gives x = ${vText(x)}, whose ${nth(k + 1)} entry is ${s(x[k])}.`,
+          hints: [
+            "Write y = Ux and solve Ly = b first.",
+            "Then solve Ux = y by back substitution, starting with the last entry.",
+          ],
+        },
+      );
+    },
+  }),
   slow({
     id: "la.lu.write",
-    concept: "la.lu",
+    concept: "la.lu-solve",
     slot: "lu-solve",
     make(rng) {
       const l = unitLower(rng, 3, -2, 2);
@@ -251,177 +223,67 @@ const templates: Generator[] = [
       );
     },
   }),
-
-  // The transpose.
+  // More on A = LU.
   quick({
-    id: "la.transpose.entry",
-    concept: "la.transpose",
-    slot: "tr-rules",
-    seconds: 40,
-    make(rng) {
-      const [rows, columns] = rng.pick([
-        [2, 3],
-        [3, 2],
-        [2, 4],
-        [3, 4],
-        [4, 3],
-      ]);
-      const pool = rng.shuffle(Array.from({ length: 21 }, (_, k) => k - 8));
-      const a = Array.from({ length: rows }, (_, r) => pool.slice(r * columns, (r + 1) * columns));
-      const i = rng.int(0, columns - 1);
-      const j = rng.int(0, rows - 1);
-      const value = a[j][i];
-      const item = number(
-        `$A = ${mTex(a)}$. What is the entry in row ${i + 1}, column ${j + 1} of $A^\\mathsf{T}$?`,
-        value,
-        {
-          check: `${T(mPy(a))}[${i}][${j}]`,
-          explanation: `The rows of Aᵀ are the columns of A, so its entry in row ${i + 1}, column ${j + 1} is A's entry in row ${j + 1}, column ${i + 1}: ${s(value)}.`,
-          hints: ["Row i of the transpose is column i of A."],
-        },
-      );
-      const unswapped = i < rows && j < columns ? [a[i][j]] : [];
-      const near = [a[j][(i + 1) % columns], a[(j + 1) % rows][i], value + 1];
-      return { ...item, wrong: mistakes(String(value), [...unswapped, ...near].map(String)) };
-    },
-  }),
-  quick({
-    id: "la.transpose.symmetric",
-    concept: "la.transpose",
-    slot: "tr-symmetric",
+    id: "la.lu.undo",
+    concept: "la.lu",
+    slot: "lu-factor",
     seconds: 50,
     make(rng) {
-      const m = randomMat(rng, 3, 3, -4, 6);
-      for (let r = 0; r < 3; r++) for (let c = 0; c < r; c++) m[r][c] = m[c][r];
-      const [p, q] = rng.pick([
-        [0, 1],
-        [0, 2],
-        [1, 2],
+      const [a, b, c] = [nz(rng, -4, 4), nz(rng, -4, 4), nz(rng, -4, 4)];
+      const l = [
+        [1, 0, 0],
+        [a, 1, 0],
+        [b, c, 1],
+      ];
+      const [i, j] = rng.pick([
         [1, 0],
         [2, 0],
         [2, 1],
-      ]);
-      const coefficient = rng.pick([1, 2, 3, -1, -2]);
-      const constant = nz(rng, -5, 5);
-      const k = nz(rng, -4, 5);
-      const mirror = coefficient * k + constant;
-      m[q][p] = mirror;
-      m[p][q] = mirror;
-      const expr = linear(coefficient, "k", constant);
-      const shown = m.map((row, r) => row.map((v, c) => (r === p && c === q ? expr : String(v))));
-      const python = `[${m.map((row, r) => `[${row.map((v, c) => (r === p && c === q ? `(${coefficient} * k + ${constant})` : String(v))).join(", ")}]`).join(", ")}]`;
-      const item = number(`For which number $k$ is $${mTex(shown)}$ symmetric?`, k, {
-        check: `next(k for k in range(-60, 61) if (lambda m: m == [list(c) for c in zip(*m)])(${python}))`,
-        explanation: `Symmetric means the entry in row ${p + 1}, column ${q + 1} equals the one in row ${q + 1}, column ${p + 1}, so ${s(expr)} = ${s(mirror)}, and k = ${s(k)}.`,
-        hints: [
-          "A symmetric matrix equals its transpose: each entry matches its mirror across the diagonal.",
-          "Find the mirror of the entry with k in it, and set the two equal.",
-        ],
-      });
-      return {
-        ...item,
-        wrong: mistakes(String(k), [mirror, mirror - constant, -k, k + 1, k - 1].map(String)),
-      };
-    },
-  }),
-  short({
-    id: "la.transpose.gram",
-    concept: "la.transpose",
-    slot: "tr-symmetric",
-    seconds: 70,
-    make(rng) {
-      const [rows, columns] = rng.pick([
-        [3, 2],
-        [2, 3],
-        [3, 3],
-        [4, 2],
-      ]);
-      const a = randomMat(rng, rows, columns, -3, 4);
-      const transposeFirst = rng.int(0, 1) === 0;
-      const size = transposeFirst ? columns : rows;
-      const i = rng.int(0, size - 1);
-      const j = rng.int(0, size - 1);
-      const product = transposeFirst ? matMul(transpose(a), a) : matMul(a, transpose(a));
-      const value = product[i][j];
-      const pieces = transposeFirst ? transpose(a) : a;
-      const what = transposeFirst ? "column" : "row";
-      return number(
-        `$A = ${mTex(a)}$. What is the entry in row ${i + 1}, column ${j + 1} of $${transposeFirst ? "A^\\mathsf{T} A" : "AA^\\mathsf{T}"}$?`,
+      ] as const);
+      const value = l[i][j];
+      const e = (row: number, col: number, m: number) =>
+        [0, 1, 2].map((r) => [0, 1, 2].map((q) => (r === row && q === col ? -m : +(r === q))));
+      const product = matMul(e(2, 1, c), matMul(e(2, 0, b), e(1, 0, a)));
+      const item = number(
+        `Elimination on a $3 \\times 3$ matrix takes ${s(a)} times row 1 from row 2, then ${s(b)} times row 1 from row 3, then ${s(c)} times the new row 2 from row 3, with no exchanges. What is the entry in row ${i + 1}, column ${j + 1} of $L = E_{21}^{-1}E_{31}^{-1}E_{32}^{-1}$?`,
         value,
         {
-          check: `${transposeFirst ? MUL(T(mPy(a)), mPy(a)) : MUL(mPy(a), T(mPy(a)))}[${i}][${j}]`,
-          explanation:
-            i === j
-              ? `Entry (${i + 1}, ${i + 1}) is ${what} ${i + 1} of A, ${vText(pieces[i])}, dotted with itself: its squared length, ${s(value)}.`
-              : `Entry (${i + 1}, ${j + 1}) is ${what} ${i + 1} of A, ${vText(pieces[i])}, dotted with ${what} ${j + 1}, ${vText(pieces[j])}: ${s(value)}.`,
-          hints: [
-            transposeFirst ? "The rows of Aᵀ are the columns of A." : "The columns of Aᵀ are the rows of A.",
-            `So each entry is one ${what} of A dotted with another.`,
-          ],
+          check: `${MUL(MUL(`[[1, 0, 0], [${a}, 1, 0], [0, 0, 1]]`, `[[1, 0, 0], [0, 1, 0], [${b}, 0, 1]]`), `[[1, 0, 0], [0, 1, 0], [0, ${c}, 1]]`)}[${i}][${j}]`,
+          explanation: `Undone in this order, the steps do not mix: each multiplier drops into its own place in L, so L has rows (1, 0, 0), ${vText(l[1])} and ${vText(l[2])}, and the entry is ${s(value)}.`,
+          hints: ["Each inverse step adds a multiple back.", "In L the multipliers sit where they were used."],
         },
       );
+      return { ...item, wrong: mistakes(String(value), [-value, product[i][j], 0, value + 1].map(String)) };
     },
   }),
-  short({
-    id: "la.transpose.product",
-    concept: "la.transpose",
-    slot: "tr-rules",
-    seconds: 75,
+  // More on solving with L and U.
+  quick({
+    id: "la.lu-solve.back",
+    concept: "la.lu-solve",
+    slot: "lu-solve",
+    seconds: 55,
     make(rng) {
-      const [m, n, p] = rng.pick([
-        [2, 2, 2],
-        [2, 3, 2],
-        [3, 2, 3],
-        [2, 3, 3],
-      ]);
-      const a = randomMat(rng, m, n, -3, 4);
-      const b = randomMat(rng, n, p, -3, 4);
-      // (AB)ᵀ is p by m: row i, column j of it is row j of A dotted with column i of B.
-      const i = rng.int(0, p - 1);
-      const j = rng.int(0, m - 1);
-      const value = matMul(a, b)[j][i];
-      const written = rng.pick(["(AB)^\\mathsf{T}", "B^\\mathsf{T} A^\\mathsf{T}"]);
-      return number(
-        `$A = ${mTex(a)}$ and $B = ${mTex(b)}$. What is the entry in row ${i + 1}, column ${j + 1} of $${written}$?`,
-        value,
-        {
-          check: `${MUL(T(mPy(b)), T(mPy(a)))}[${i}][${j}]`,
-          explanation: `(AB)ᵀ = BᵀAᵀ, and its entry in row ${i + 1}, column ${j + 1} is the entry in row ${j + 1}, column ${i + 1} of AB: row ${j + 1} of A, ${vText(a[j])}, dotted with column ${i + 1} of B, ${vText(b.map((r) => r[i]))}, which is ${s(value)}.`,
-          hints: ["(AB)ᵀ and BᵀAᵀ are the same matrix.", "Entry (i, j) of a transpose is entry (j, i) of the matrix."],
-        },
-      );
-    },
-  }),
-  slow({
-    id: "la.transpose.write",
-    concept: "la.transpose",
-    slot: "tr-rules",
-    make(rng) {
-      const [rows, columns] = rng.pick([
-        [2, 3],
-        [3, 2],
-        [3, 3],
-      ]);
-      const a = randomMat(rng, rows, columns, -3, 4);
-      const x = randomVec(rng, columns, -3, 4);
-      const g = randomVec(rng, rows, -3, 4);
-      const list = (v: number[]) => `[${v.join(", ")}]`;
-      const printed = `${list(matVec(a, x))} ${list(matVec(transpose(a), g))} True\n`;
-      const [A, X, G] = [mPy(a), vPy(x), vPy(g)];
-      return program(
-        `A layer of a network sends a vector x to Ax. Define \`dot(u, v)\`, raising \`ValueError\` when the lengths differ; \`forward(a, x)\`, the list Ax; and \`backward(a, g)\`, the list Aᵀg, which sends a gradient at the output back to the input. Matrices are lists of rows. Then print \`forward(${A}, ${X})\`, \`backward(${A}, ${G})\` and \`dot(forward(${A}, ${X}), ${G}) == dot(${X}, backward(${A}, ${G}))\` on one line.`,
-        {
-          fileName: "layer.py",
-          starterCode:
-            "def dot(u, v):\n    return 0\n\n\ndef forward(a, x):\n    return x\n\n\ndef backward(a, g):\n    return g\n",
-          tests: `def test_dot():\n    expect_equal(dot([1, 2, 3], [4, 5, 6]), 32)\n    with expect_raises(ValueError):\n        dot([1, 2], [1, 2, 3])\n\n\ndef test_forward():\n    expect_equal(forward([[1, 2], [3, 4], [5, 6]], [1, -1]), [-1, -1, -1])\n    expect_equal(forward([[2, 0, 1]], [1, 2, 3]), [5])\n\n\ndef test_backward():\n    expect_equal(backward([[1, 2], [3, 4], [5, 6]], [1, 0, -1]), [-4, -4])\n    expect_equal(backward([[2, 0, 1]], [3]), [6, 0, 3])\n\n\ndef test_program():\n    expect_equal(output(), ${JSON.stringify(printed)})\n`,
-        },
-        `def dot(u, v):\n    if len(u) != len(v):\n        raise ValueError("the vectors have different lengths")\n    return sum(p * q for p, q in zip(u, v))\n\n\ndef forward(a, x):\n    return [dot(row, x) for row in a]\n\n\ndef backward(a, g):\n    totals = [0] * len(a[0])\n    for row, weight in zip(a, g):\n        for j, entry in enumerate(row):\n            totals[j] += weight * entry\n    return totals\n\n\nprint(forward(${A}, ${X}), backward(${A}, ${G}), dot(forward(${A}, ${X}), ${G}) == dot(${X}, backward(${A}, ${G})))\n`,
-        [
-          "Each entry of Ax is a row of A dotted with x.",
-          "Aᵀg adds up the rows of A, each weighted by its entry of g.",
-        ],
-      );
+      for (;;) {
+        const u = upper(rng, 3, -3, 3);
+        const x = randomVec(rng, 3, -4, 4);
+        const y = matVec(u, x);
+        const k = rng.int(1, 2);
+        const value = x[k];
+        const item = number(
+          `$U = ${mTex(u)}$ and $y = ${vTex(y)}$. Solving $Ux = y$ from the bottom up, what is the ${nth(k + 1)} entry of $x$?`,
+          value,
+          {
+            check: `(lambda U, y: (lambda x3: [(y[0] - U[0][1] * ((y[1] - U[1][2] * x3) / U[1][1]) - U[0][2] * x3) / U[0][0], (y[1] - U[1][2] * x3) / U[1][1], x3][${k}])(y[2] / U[2][2]))(${mPy(u)}, ${vPy(y)})`,
+            explanation: `The last row gives x₃ = ${s(y[2])} ÷ ${s(u[2][2])} = ${s(x[2])}.${k === 1 ? ` Then the middle row, ${s(u[1][1])}x₂ ${u[1][2] < 0 ? "−" : "+"} ${Math.abs(u[1][2])} × ${par(x[2])} = ${s(y[1])}, gives x₂ = ${s(x[1])}.` : ""}`,
+            hints: ["Start with the last row: one unknown.", "Put each value found into the row above."],
+          },
+        );
+        const wrong =
+          k === 2 ? [y[2], -value, y[2] * u[2][2], value + 1] : [y[1], (y[1] - x[2]) / 1, -value, value + 1];
+        if (wrong.includes(value) && wrong.filter((w) => w !== value).length < 2) continue;
+        return { ...item, wrong: mistakes(String(value), wrong.map(String)) };
+      }
     },
   }),
 ];

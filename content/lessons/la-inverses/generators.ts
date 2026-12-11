@@ -2,7 +2,6 @@ import "server-only";
 import { mistakes } from "@/content/algebra";
 import {
   det2,
-  det3,
   F,
   fracTex,
   fracText,
@@ -11,9 +10,11 @@ import {
   mPy,
   mTex,
   nz,
+  plus,
   randomMat,
   randomVec,
   s,
+  times,
   vPy,
   vTex,
   vText,
@@ -116,7 +117,7 @@ const templates: Generator[] = [
   short({
     id: "la.inverse.fraction",
     concept: "la.inverse",
-    slot: "inv-solve",
+    slot: "inv-two",
     seconds: 80,
     make(rng) {
       for (;;) {
@@ -145,7 +146,7 @@ const templates: Generator[] = [
   slow({
     id: "la.inverse.write",
     concept: "la.inverse",
-    slot: "inv-solve",
+    slot: "inv-two",
     make(rng) {
       for (;;) {
         const m = randomMat(rng, 2, 2, -4, 5);
@@ -163,7 +164,7 @@ const templates: Generator[] = [
               "from fractions import Fraction\n\n\ndef inverse2(m):\n    return m\n\n\ndef solve2(m, b):\n    return b\n",
             tests: `from fractions import Fraction\n\n\ndef test_inverse():\n    expect_equal(inverse2([[2, 1], [5, 3]]), [[3, -1], [-5, 2]])\n    expect_equal(inverse2([[4, 2], [3, 2]]), [[1, -1], [Fraction(-3, 2), 2]])\n    expect_equal(inverse2([[0, 1], [1, 0]]), [[0, 1], [1, 0]])\n\n\ndef test_singular():\n    with expect_raises(ValueError):\n        inverse2([[1, 2], [2, 4]])\n\n\ndef test_solve():\n    expect_equal(solve2([[2, 1], [5, 3]], [4, 9]), [3, -2])\n    expect_equal(solve2([[2, 0], [0, 4]], [1, 1]), [Fraction(1, 2), Fraction(1, 4)])\n\n\ndef test_program():\n    expect_equal(output(), ${JSON.stringify(`[${x.map((v) => `'${v}'`).join(", ")}]\n`)})\n`,
           },
-          `from fractions import Fraction\n\n\ndef inverse2(m):\n    (a, b), (c, d) = m\n    det = a * d - b * c\n    if det == 0:\n        raise ValueError("a singular matrix has no inverse")\n    return [[Fraction(d, det), Fraction(-b, det)], [Fraction(-c, det), Fraction(a, det)]]\n\n\ndef solve2(m, b):\n    return [sum(r * v for r, v in zip(row, b)) for row in inverse2(m)]\n\n\nprint([str(v) for v in solve2(${mPy(m)}, ${vPy(b)})])\n`,
+          `from fractions import Fraction\n\n\ndef inverse2(m):\n    (a, b), (c, d) = m\n    cross = a * d - b * c\n    if cross == 0:\n        raise ValueError("a singular matrix has no inverse")\n    return [[Fraction(d, cross), Fraction(-b, cross)], [Fraction(-c, cross), Fraction(a, cross)]]\n\n\ndef solve2(m, b):\n    return [sum(r * v for r, v in zip(row, b)) for row in inverse2(m)]\n\n\nprint([str(v) for v in solve2(${mPy(m)}, ${vPy(b)})])\n`,
           [
             "Unpack the matrix as (a, b), (c, d) and work out ad − bc.",
             "The solution is the inverse times b: each entry is a row of the inverse dotted with b.",
@@ -172,40 +173,11 @@ const templates: Generator[] = [
       }
     },
   }),
-
-  // Determinants and singular matrices.
-  quick({
-    id: "la.singular.det2",
-    concept: "la.singular",
-    slot: "det-area",
-    seconds: 40,
-    make(rng) {
-      const m = randomMat(rng, 2, 2, -5, 6);
-      const value = det2(m);
-      const item = number(`What is $\\det ${mTex(m)}$?`, value, {
-        check: `${m[0][0]} * ${m[1][1]} - (${m[0][1]}) * (${m[1][0]})`,
-        explanation: `ad − bc = ${s(m[0][0])} × ${m[1][1] < 0 ? `(${s(m[1][1])})` : m[1][1]} − ${m[0][1] < 0 ? `(${s(m[0][1])})` : m[0][1]} × ${m[1][0] < 0 ? `(${s(m[1][0])})` : m[1][0]} = ${s(value)}.`,
-        hints: ["Multiply down each diagonal.", "Subtract the second product from the first."],
-      });
-      return {
-        ...item,
-        wrong: mistakes(
-          String(value),
-          [
-            m[0][0] * m[1][1] + m[0][1] * m[1][0],
-            m[0][0] * m[1][0] - m[0][1] * m[1][1],
-            -value,
-            value + 1,
-            value - 2,
-          ].map(String),
-        ),
-      };
-    },
-  }),
+  // Singular matrices.
   quick({
     id: "la.singular.k",
     concept: "la.singular",
-    slot: "det-singular",
+    slot: "inv-singular",
     seconds: 50,
     make(rng) {
       for (;;) {
@@ -220,125 +192,162 @@ const templates: Generator[] = [
         if (partner === 0) continue;
         const item = number(`For which number $k$ is $${mTex(shown)}$ singular?`, k, {
           check: `next(k for k in range(-60, 61) if (lambda m: m[0][0] * m[1][1] - m[0][1] * m[1][0])(${JSON.stringify(shown).replace(/"/g, "")}) == 0)`,
-          explanation: `Singular means determinant 0. Setting ad − bc to 0 and solving gives k = ${s(k)}; then the second row is ${s(multiple)} times the first, so the columns lie on one line.`,
+          explanation: `A 2 by 2 matrix is singular when ad − bc = 0, the number its inverse would divide by. Setting ad − bc to 0 and solving gives k = ${s(k)}; then the second row is ${s(multiple)} times the first, so elimination leaves a row of 0s and the columns lie on one line.`,
           hints: ["When does a matrix have no inverse?", "Set ad − bc to 0 and solve for k."],
         });
         return { ...item, wrong: mistakes(String(k), [-k, k + multiple, multiple, k * 2, k - 1].map(String)) };
       }
     },
   }),
-  short({
-    id: "la.singular.det3",
-    concept: "la.singular",
-    slot: "det-singular",
-    seconds: 110,
+  // Gauss–Jordan, more.
+  quick({
+    id: "la.gauss-jordan.step",
+    concept: "la.gauss-jordan",
+    slot: "inv-gj",
+    seconds: 55,
     make(rng) {
-      const m = randomMat(rng, 3, 3, -3, 4);
-      // Leave a 0 or two, as a determinant to work by hand.
-      m[rng.int(0, 2)][rng.int(0, 2)] = 0;
-      const value = det3(m);
-      const minors = [0, 1, 2].map((j) => {
-        const rest = [m[1], m[2]].map((r) => r.filter((_, c) => c !== j));
-        return det2(rest);
-      });
-      return number(`What is $\\det ${mTex(m)}$?`, value, {
-        check: DET3(mPy(m)),
-        explanation: `Expand along the first row: ${s(m[0][0])} × (${s(minors[0])}) − ${m[0][1] < 0 ? `(${s(m[0][1])})` : m[0][1]} × (${s(minors[1])}) + ${m[0][2] < 0 ? `(${s(m[0][2])})` : m[0][2]} × (${s(minors[2])}) = ${s(value)}.`,
-        hints: [
-          "Expand along the first row, with signs +, −, +.",
-          "Each entry multiplies the 2 by 2 determinant left when its row and column are crossed out.",
-        ],
-      });
-    },
-  }),
-  short({
-    id: "la.singular.rules",
-    concept: "la.singular",
-    slot: "det-singular",
-    seconds: 60,
-    make(rng) {
-      const d = nz(rng, -6, 6);
-      const kind = rng.pick(["scale", "product", "swap", "add"] as const);
-      const n = rng.pick([2, 3, 4]);
-      if (kind === "scale") {
-        const c = rng.pick([2, 3, -1, -2]);
-        const value = c ** n * d;
-        return number(`$A$ is a $${n} \\times ${n}$ matrix with $\\det A = ${d}$. What is $\\det(${c}A)$?`, value, {
-          check: `(${c}) ** ${n} * (${d})`,
-          explanation:
-            `${s(c)}A multiplies each of the ${n} columns by ${s(c)}, and each such column multiplies the determinant by ${s(c)}, so det(${s(c)}A) = (${s(c)})^${n} × ${s(d)} = ${s(value)}.`.replace(
-              /\^(\d)/,
-              (_, p: string) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(p)],
-            ),
-          hints: ["What does scaling one column do to the determinant?", `There are ${n} columns.`],
-        });
-      }
-      if (kind === "product") {
-        const e = nz(rng, -5, 5);
-        const k = rng.int(2, 3);
-        const value = d ** k * e;
-        return number(
-          `$\\det A = ${d}$ and $\\det B = ${e}$, for square matrices of the same size. What is $\\det(A^{${k}}B)$?`,
-          value,
-          {
-            check: `(${d}) ** ${k} * (${e})`,
-            explanation: `Determinants of products multiply, so det(A${k === 2 ? "²" : "³"}B) = (det A)${k === 2 ? "²" : "³"} × det B = ${s(value)}.`,
-            hints: ["det(AB) = det A × det B.", `A${k === 2 ? "²" : "³"} is ${k} copies of A multiplied.`],
-          },
-        );
-      }
-      if (kind === "swap") {
-        const swaps = rng.int(1, 3);
-        const value = (-1) ** swaps * d;
-        return number(
-          `$\\det A = ${d}$. Rows of $A$ are swapped ${swaps === 1 ? "once" : swaps === 2 ? "twice" : "three times"}, one pair at a time. What is the determinant now?`,
-          value,
-          {
-            check: `(-1) ** ${swaps} * (${d})`,
-            explanation: `Each swap changes the sign of the determinant, so after ${swaps === 1 ? "one swap" : `${swaps} swaps`} it is ${s(value)}.`,
-            hints: ["What does one swap do to the determinant?"],
-          },
-        );
-      }
-      const c = nz(rng, -4, 4);
-      return number(
-        `$\\det A = ${d}$, and $A$ has at least 2 rows. Row 2 of $A$ is replaced by row 2 plus ${c < 0 ? `(${c})` : c} times row 1. What is the determinant now?`,
-        d,
+      const pivot = rng.pick([1, 2, 3, -1, -2]);
+      const multiplier = nz(rng, -4, 4);
+      const b = nz(rng, -4, 4);
+      const d = rng.int(-5, 6);
+      const a = [
+        [pivot, b],
+        [multiplier * pivot, d],
+      ];
+      const value = -multiplier;
+      const item = number(
+        `Gauss–Jordan on $[A \\mid I]$ with $A = ${mTex(a)}$ first clears the entry below the pivot ${s(pivot)}, taking a multiple of row 1 from row 2 of the whole of $[A \\mid I]$. What is then the entry in row 2, column 1 of the right half?`,
+        value,
         {
-          check: `${d}`,
-          explanation: `Adding a multiple of one row to another leaves the determinant unchanged: it is still ${s(d)}. That is why elimination keeps track only of its swaps.`,
-          hints: ["Which row operations change the determinant, and how?"],
+          check: `0 - (${a[1][0]}) / (${pivot}) * 1`,
+          explanation: `The multiple is ${s(a[1][0])} ÷ ${s(pivot)} = ${s(multiplier)}. Row 1 of the right half is (1, 0), so row 2 of it becomes (0, 1) − ${s(multiplier)} × (1, 0) = (${s(value)}, 1): the right half records the step.`,
+          hints: [
+            "Which multiple of row 1 clears the entry?",
+            "Do the same step to the right half, which starts as I.",
+          ],
         },
       );
+      return { ...item, wrong: mistakes(String(value), [multiplier, 1, -a[1][0], 0].map(String)) };
     },
   }),
-  slow({
-    id: "la.singular.write",
-    concept: "la.singular",
-    slot: "det-area",
+  quick({
+    id: "la.gauss-jordan.column",
+    concept: "la.gauss-jordan",
+    slot: "inv-gj",
+    seconds: 55,
     make(rng) {
       for (;;) {
-        const points = Array.from({ length: rng.int(3, 5) }, () => randomVec(rng, 2, -4, 5));
-        // The shoelace sum over the polygon's edges, each a 2 by 2 determinant of neighbouring corners.
-        const twice = points.reduce((t, p, i) => {
-          const q = points[(i + 1) % points.length];
-          return t + p[0] * q[1] - q[0] * p[1];
-        }, 0);
-        if (twice === 0) continue;
-        const shown = `[${points.map((p) => `(${p.join(", ")})`).join(", ")}]`;
-        return program(
-          `A polygon is a list of its corners \`(x, y)\` in order. Its signed area is half the sum, over each corner and the next, wrapping round from the last to the first, of the determinant whose columns are the two corners: positive when the corners go anticlockwise. Define \`signed_area(corners)\`, raising \`ValueError\` for fewer than 3 corners, and \`orientation(corners)\`, which returns \`"anticlockwise"\`, \`"clockwise"\` or \`"flat"\`. Then print \`signed_area(${shown})\` and \`orientation(${shown})\` on one line.`,
+        const m = unimodular(rng);
+        const inv = inverseOf(m);
+        const j = rng.int(0, 1);
+        const k = rng.int(0, 1);
+        const e = j === 0 ? [1, 0] : [0, 1];
+        const value = inv[k][j];
+        if (inv[k][1 - j] === value) continue;
+        const item = number(
+          `$A = ${mTex(m)}$. What is the ${nth(k + 1)} entry of the solution of $Ax = ${vTex(e)}$?`,
+          value,
           {
-            fileName: "polygon.py",
-            starterCode: 'def signed_area(corners):\n    return 0\n\n\ndef orientation(corners):\n    return "flat"\n',
-            tests: `def test_square():\n    expect_equal(signed_area([(0, 0), (2, 0), (2, 2), (0, 2)]), 4)\n    expect_equal(signed_area([(0, 0), (0, 2), (2, 2), (2, 0)]), -4)\n\n\ndef test_triangle():\n    expect_equal(signed_area([(1, 1), (5, 1), (1, 4)]), 6)\n\n\ndef test_orientation():\n    expect_equal(orientation([(0, 0), (1, 0), (0, 1)]), "anticlockwise")\n    expect_equal(orientation([(0, 0), (0, 1), (1, 0)]), "clockwise")\n    expect_equal(orientation([(0, 0), (1, 1), (2, 2)]), "flat")\n\n\ndef test_too_few():\n    with expect_raises(ValueError):\n        signed_area([(0, 0), (1, 1)])\n\n\ndef test_program():\n    expect_equal(output(), ${JSON.stringify(`${twice / 2}${Number.isInteger(twice / 2) ? ".0" : ""} ${twice > 0 ? "anticlockwise" : "clockwise"}\n`)})\n`,
+            check: `(lambda a, b, c, d: [[d, -b], [-c, a]][${k}][${j}] / (a * d - b * c))(${m.flat().join(", ")})`,
+            explanation: `The solution of Ax = e${j === 0 ? "₁" : "₂"} is column ${j + 1} of A⁻¹. Here ad − bc = ${s(det2(m))} and A⁻¹ has rows ${vText(inv[0])} and ${vText(inv[1])}, so the solution is ${vText([inv[0][j], inv[1][j]])}.`,
+            hints: ["Column j of A⁻¹ solves Ax = eⱼ.", "Find A⁻¹, or solve the system directly."],
           },
-          `def signed_area(corners):\n    if len(corners) < 3:\n        raise ValueError("a polygon needs 3 corners or more")\n    total = 0\n    for i, (x1, y1) in enumerate(corners):\n        x2, y2 = corners[(i + 1) % len(corners)]\n        total += x1 * y2 - x2 * y1\n    return total / 2\n\n\ndef orientation(corners):\n    area = signed_area(corners)\n    if area > 0:\n        return "anticlockwise"\n    if area < 0:\n        return "clockwise"\n    return "flat"\n\n\nprint(signed_area(${shown}), orientation(${shown}))\n`,
-          [
-            "Pair each corner with the next one, and the last with the first.",
-            "For corners (x1, y1) and (x2, y2) the determinant is x1 × y2 − x2 × y1.",
-          ],
         );
+        return { ...item, wrong: mistakes(String(value), [inv[k][1 - j], m[k][j], -value, value + 1].map(String)) };
+      }
+    },
+  }),
+  short({
+    id: "la.gauss-jordan.three",
+    concept: "la.gauss-jordan",
+    slot: "inv-gj",
+    seconds: 110,
+    make(rng) {
+      for (;;) {
+        // A = LU with 1s on both diagonals, so A⁻¹ = U⁻¹L⁻¹ has whole entries.
+        const l = [
+          [1, 0, 0],
+          [rng.int(-2, 2), 1, 0],
+          [rng.int(-2, 2), rng.int(-2, 2), 1],
+        ];
+        const u = [
+          [1, rng.int(-2, 2), rng.int(-2, 2)],
+          [0, 1, rng.int(-2, 2)],
+          [0, 0, 1],
+        ];
+        const a = matMul(l, u);
+        if (a.flat().filter((x) => x === 0).length > 4) continue;
+        // Invert by Gauss–Jordan in whole numbers: every pivot is 1.
+        const m = a.map((row, i) => [...row, ...[0, 1, 2].map((j) => +(i === j))]);
+        for (let c = 0; c < 3; c++)
+          for (let r = 0; r < 3; r++)
+            if (r !== c && m[r][c] !== 0) {
+              const f = m[r][c];
+              m[r] = m[r].map((x, q) => x - f * m[c][q] + 0);
+            }
+        const inv = m.map((row) => row.slice(3));
+        const [i, j] = [rng.int(0, 2), rng.int(0, 2)];
+        return number(`What is the entry in row ${i + 1}, column ${j + 1} of the inverse of $${mTex(a)}$?`, inv[i][j], {
+          check: `(lambda m: (-1) ** (${i} + ${j}) * (lambda M: M[0][0] * M[1][1] - M[0][1] * M[1][0])([[m[r][c] for c in range(3) if c != ${i}] for r in range(3) if r != ${j}]) / ${DET3("m")})(${mPy(a)})`,
+          explanation: `Gauss–Jordan on [A | I]: every pivot here is 1, so clearing each column above and below it in turn leaves [I | A⁻¹], and A⁻¹ has rows ${inv.map(vText).join(", ")}. The entry is ${s(inv[i][j])}. Column ${j + 1} of A⁻¹ solves Ax = e${["₁", "₂", "₃"][j]}, which checks it.`,
+          hints: ["Write [A | I] and clear column by column.", "Or solve Ax = eⱼ for the column you need."],
+        });
+      }
+    },
+  }),
+  // Singular matrices, more.
+  quick({
+    id: "la.singular.null",
+    concept: "la.singular",
+    slot: "inv-singular",
+    seconds: 50,
+    make(rng) {
+      for (;;) {
+        const c1 = [nz(rng, -4, 4), rng.int(-4, 4)];
+        const multiple = rng.pick([-3, -2, 2, 3, 4]);
+        const m = [
+          [c1[0], multiple * c1[0]],
+          [c1[1], multiple * c1[1]],
+        ];
+        const value = multiple;
+        const item = number(
+          `$A = ${mTex(m)}$ is singular. For which number $k$ does $A$ send $(k, -1)$ to $(0, 0)$?`,
+          value,
+          {
+            check: `next(k for k in range(-9, 10) if ${MUL(mPy(m), "[[k], [-1]]")} == [[0], [0]])`,
+            explanation: `The second column is ${s(multiple)} times the first, so ${s(multiple)} × column 1 − column 2 = 0: A(${s(multiple)}, −1) = (0, 0), and k = ${s(value)}.`,
+            hints: ["How is the second column made from the first?", "A(k, −1) is k × column 1 − column 2."],
+          },
+        );
+        return { ...item, wrong: mistakes(String(value), [-value, 1, value + 1, c1[0]].map(String)) };
+      }
+    },
+  }),
+  short({
+    id: "la.singular.pivot",
+    concept: "la.singular",
+    slot: "inv-singular",
+    seconds: 100,
+    make(rng) {
+      for (;;) {
+        const r1 = [1, rng.int(-3, 3), rng.int(-3, 3)];
+        const r2 = [rng.int(-3, 3), rng.int(-3, 3), rng.int(-3, 3)];
+        const hide = rng.int(0, 2);
+        const keep = [0, 1, 2].filter((j) => j !== hide);
+        if (det2([keep.map((j) => r1[j]), keep.map((j) => r2[j])]) === 0) continue;
+        const [a, b] = [nz(rng, -2, 2), nz(rng, -2, 2)];
+        const r3 = plus(times(a, r1), times(b, r2));
+        const value = r3[hide];
+        const shown = [r1, r2, r3].map((row, i) => row.map((x, j) => (i === 2 && j === hide ? "k" : String(x))));
+        const py = `[[${r1.join(", ")}], [${r2.join(", ")}], [${r3.map((x, j) => (j === hide ? "k" : x)).join(", ")}]]`;
+        return number(`For which number $k$ is $${mTex(shown)}$ singular?`, value, {
+          check: `next(k for k in range(-40, 41) if ${DET3(py)} == 0)`,
+          explanation: `Row 3 must be a combination of rows 1 and 2, which are not parallel. Its known entries fix it as ${s(a)} × row 1 + ${s(b)} × row 2 = ${vText(r3)}, so k = ${s(value)}; then elimination leaves row 3 all 0s and a pivot is missing.`,
+          hints: [
+            "Singular means a pivot is missing: one row is a combination of the others.",
+            "Use the two known entries of row 3 to find the combination.",
+          ],
+        });
       }
     },
   }),

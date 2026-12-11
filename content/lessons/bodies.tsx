@@ -148,10 +148,15 @@ import SysC from "./sys-c/body";
 import SysMemory from "./sys-memory/body";
 import SysProcesses from "./sys-processes/body";
 import LaVectors from "./la-vectors/body";
+import LaDotProduct from "./la-dot-product/body";
 import LaMatrices from "./la-matrices/body";
+import LaMatrixMultiply from "./la-matrix-multiply/body";
 import LaElimination from "./la-elimination/body";
+import LaEliminationMatrices from "./la-elimination-matrices/body";
 import LaInverses from "./la-inverses/body";
 import LaLu from "./la-lu/body";
+import LaTranspose from "./la-transpose/body";
+import LaDeterminants from "./la-determinants/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -299,8 +304,13 @@ export const BODIES: Record<string, ComponentType> = {
   "sys-memory": SysMemory,
   "sys-processes": SysProcesses,
   "la-vectors": LaVectors,
+  "la-dot-product": LaDotProduct,
   "la-matrices": LaMatrices,
+  "la-matrix-multiply": LaMatrixMultiply,
   "la-elimination": LaElimination,
+  "la-elimination-matrices": LaEliminationMatrices,
   "la-inverses": LaInverses,
   "la-lu": LaLu,
+  "la-transpose": LaTranspose,
+  "la-determinants": LaDeterminants,
 };
