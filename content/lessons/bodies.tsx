@@ -145,6 +145,7 @@ import SysC from "./sys-c/body";
 import SysPointers from "./sys-pointers/body";
 import SysStructs from "./sys-structs/body";
 import SysMemory from "./sys-memory/body";
+import SysMemoryBugs from "./sys-memory-bugs/body";
 import SysProcesses from "./sys-processes/body";
 import LaVectors from "./la-vectors/body";
 import LaMatrices from "./la-matrices/body";
@@ -295,6 +296,7 @@ export const BODIES: Record<string, ComponentType> = {
   "sys-pointers": SysPointers,
   "sys-structs": SysStructs,
   "sys-memory": SysMemory,
+  "sys-memory-bugs": SysMemoryBugs,
   "sys-processes": SysProcesses,
   "la-vectors": LaVectors,
   "la-matrices": LaMatrices,

@@ -3,7 +3,7 @@ import { defineLesson } from "@/content/types";
 export const lesson = defineLesson({
   id: "sys-memory",
   title: "The stack and the heap",
-  dek: "A running program keeps its variables in two places. The stack holds a frame for each call still running and gives it back the moment the call returns; the heap holds memory the program asks for itself, which lasts until it is freed. See where each variable lives and for how long, and the bugs that come from getting it wrong.",
+  dek: "A running program keeps its variables in two places. The stack holds a frame for each call still running and gives it back the moment the call returns; the heap holds memory the program asks for itself, which lasts until it is freed. See where each variable lives, and for how long.",
   minutes: 55,
   teaches: [
     {
@@ -14,11 +14,19 @@ export const lesson = defineLesson({
     {
       id: "sys.heap",
       title:
-        "The heap: memory asked for with malloc, which lasts, whatever function is running, until it is given back with free; every block freed exactly once and never used after; memory leaks, double frees and use after free; and Python's objects, which live on the heap and are freed when nothing refers to them",
+        "The heap: memory asked for with malloc, by elements with sizeof, and resized with realloc, which lasts, whatever function is running, until it is given back with free; blocks reached only through pointers, which may share one; and Python's objects, which live on the heap and are freed when nothing refers to them",
     },
   ],
-  requires: ["sys.pointers", "sys.c-basics", "py.call-stack", "py.recursion", "ds.stacks-queues"],
-  revisits: ["py.scope", "py.closures", "py.aliasing", "sys.bytes", "ds.big-o", "py.parameters"],
+  requires: [
+    "sys.pointers",
+    "sys.pointer-arithmetic",
+    "sys.structs",
+    "sys.c-basics",
+    "py.call-stack",
+    "py.recursion",
+    "ds.stacks-queues",
+  ],
+  revisits: ["py.scope", "py.closures", "py.aliasing", "sys.bytes", "ds.big-o", "py.parameters", "sys.alignment"],
   links: [
     {
       type: "formalises",

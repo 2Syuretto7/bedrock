@@ -136,6 +136,7 @@ export const RiemannSums = dynamic(() => import("./riemann-sums").then((m) => m.
 export const RightTriangle = dynamic(() => import("./right-triangle").then((m) => m.RightTriangle));
 export const RootSteps = dynamic(() => import("./root-steps").then((m) => m.RootSteps));
 export const RoundingTools = dynamic(() => import("./rounding-tools").then((m) => m.RoundingTools));
+export const SanitiserReport = dynamic(() => import("./sanitiser-report").then((m) => m.SanitiserReport));
 export const ScaleCopy = dynamic(() => import("./scale-copy").then((m) => m.ScaleCopy));
 export const SearchSteps = dynamic(() => import("./search-steps").then((m) => m.SearchSteps));
 export const SecantTangent = dynamic(() => import("./secant-tangent").then((m) => m.SecantTangent));

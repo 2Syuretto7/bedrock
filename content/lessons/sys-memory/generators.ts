@@ -495,7 +495,7 @@ const templates: Generator[] = [
     concept: "sys.heap",
     slot: "mem-heap",
     make(rng) {
-      const kind = rng.pick(["arena", "tracker"] as const);
+      const kind = rng.pick(["arena", "first fit"] as const);
       if (kind === "arena") {
         const size = rng.int(10, 30);
         const asks = [rng.int(3, 9), rng.int(3, 9), rng.int(3, 12)];
@@ -521,32 +521,37 @@ const templates: Generator[] = [
           ],
         );
       }
-      const names = ["a", "b", "c"];
-      const events: string[] = [];
-      const live = new Map<string, number>();
-      for (const name of names) {
-        const n = rng.pick([8, 16, 24, 32, 64]);
-        events.push(`malloc ${name} ${n}`);
-        live.set(name, n);
+      const total = rng.pick([32, 48, 64]);
+      const used: [number, number][] = [];
+      let at = rng.pick([0, 4, 8]);
+      while (used.length < 3 && at < total - 8) {
+        const size = rng.pick([4, 8, 12]);
+        if (at + size > total) break;
+        used.push([at, size]);
+        at += size + rng.pick([0, 4, 8, 12]);
       }
-      const gone = rng.shuffle([...names]).slice(0, rng.int(1, 2));
-      for (const name of gone) {
-        events.push(`free ${name}`);
-        live.delete(name);
+      const n = rng.pick([4, 8, 12, 16]);
+      let answer: number | null = null;
+      let start = 0;
+      for (const [s, size] of [...used, [total, 0] as [number, number]]) {
+        if (s - start >= n) {
+          answer = start;
+          break;
+        }
+        start = Math.max(start, s + size);
       }
-      const total = [...live.values()].reduce((s, n) => s + n, 0);
-      const shown = JSON.stringify(events).replace(/","/g, '", "');
+      const shown = `[${used.map(([s, size]) => `(${s}, ${size})`).join(", ")}]`;
       return program(
-        `A leak checker reads a log of a program's heap, each event \`"malloc <name> <bytes>"\` or \`"free <name>"\`. Define \`in_use(events)\` that returns how many bytes are still allocated at the end, and raises \`ValueError\` on a free of a name that is not allocated, a double free or a free of nothing. Then print \`in_use(${shown})\`.`,
+        `A simple malloc keeps a list of the blocks in use, each a tuple \`(start, size)\`, sorted by start, in a heap of \`total\` bytes. Define \`first_fit(used, total, n)\`, which returns the lowest address where \`n\` bytes in a row are free, or \`None\` if there is no such gap. Then print \`first_fit(${shown}, ${total}, ${n})\`.`,
         {
-          fileName: "leaks.py",
-          starterCode: "def in_use(events):\n    return 0\n",
-          tests: `def test_nothing():\n    expect_equal(in_use([]), 0)\n\n\ndef test_leak():\n    expect_equal(in_use(["malloc x 16", "malloc y 8", "free x"]), 8)\n\n\ndef test_all_freed():\n    expect_equal(in_use(["malloc x 4", "free x", "malloc x 12", "free x"]), 0)\n\n\ndef test_double_free():\n    with expect_raises(ValueError):\n        in_use(["malloc x 4", "free x", "free x"])\n\n\ndef test_free_of_nothing():\n    with expect_raises(ValueError):\n        in_use(["free y"])\n\n\ndef test_program():\n    expect_equal(output(), ${JSON.stringify(`${total}\n`)})\n`,
+          fileName: "first_fit.py",
+          starterCode: "def first_fit(used, total, n):\n    return None\n",
+          tests: `def test_empty_heap():\n    expect_equal(first_fit([], 16, 16), 0)\n    expect_equal(first_fit([], 16, 17), None)\n\n\ndef test_gap_between():\n    expect_equal(first_fit([(0, 4), (12, 4)], 16, 8), 4)\n    expect_equal(first_fit([(0, 4), (12, 4)], 16, 9), None)\n\n\ndef test_gap_at_the_start_and_end():\n    expect_equal(first_fit([(8, 4)], 32, 8), 0)\n    expect_equal(first_fit([(0, 8)], 32, 20), 8)\n\n\ndef test_program():\n    expect_equal(output(), ${JSON.stringify(`${answer === null ? "None" : answer}\n`)})\n`,
         },
-        `def in_use(events):\n    blocks = {}\n    for event in events:\n        parts = event.split()\n        if parts[0] == "malloc":\n            blocks[parts[1]] = int(parts[2])\n        elif parts[1] in blocks:\n            del blocks[parts[1]]\n        else:\n            raise ValueError(f"free of {parts[1]}, which is not allocated")\n    return sum(blocks.values())\n\n\nprint(in_use(${shown}))\n`,
+        `def first_fit(used, total, n):\n    start = 0\n    for block_start, size in used + [(total, 0)]:\n        if block_start - start >= n:\n            return start\n        start = max(start, block_start + size)\n    return None\n\n\nprint(first_fit(${shown}, ${total}, ${n}))\n`,
         [
-          "Keep a dictionary from each allocated name to its size.",
-          "A free removes a name; a free of a name not there is the error.",
+          "Walk the blocks in order, keeping the first address after the last block you have passed.",
+          "Treat the end of the heap as one more block, at total, so the last gap is checked too.",
         ],
       );
     },
