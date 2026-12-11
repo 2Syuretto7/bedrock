@@ -126,6 +126,7 @@ import { lesson as laVectors } from "./la-vectors/lesson";
 import { lesson as laMatrices } from "./la-matrices/lesson";
 import { lesson as laElimination } from "./la-elimination/lesson";
 import { lesson as laInverses } from "./la-inverses/lesson";
+import { lesson as laLu } from "./la-lu/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -249,6 +250,7 @@ const ALL: LessonSpec[] = [
   laMatrices,
   laElimination,
   laInverses,
+  laLu,
   meanOfAList,
 ];
 

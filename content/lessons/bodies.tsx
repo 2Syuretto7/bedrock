@@ -125,6 +125,7 @@ import LaVectors from "./la-vectors/body";
 import LaMatrices from "./la-matrices/body";
 import LaElimination from "./la-elimination/body";
 import LaInverses from "./la-inverses/body";
+import LaLu from "./la-lu/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -249,4 +250,5 @@ export const BODIES: Record<string, ComponentType> = {
   "la-matrices": LaMatrices,
   "la-elimination": LaElimination,
   "la-inverses": LaInverses,
+  "la-lu": LaLu,
 };
