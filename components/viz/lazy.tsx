@@ -202,3 +202,4 @@ export const VectorGrowth = dynamic(() => import("./vector-growth").then((m) => 
 export const LifetimeStepper = dynamic(() => import("./lifetime-stepper").then((m) => m.LifetimeStepper));
 export const CopyOrMove = dynamic(() => import("./copy-or-move").then((m) => m.CopyOrMove));
 export const TemplateInstances = dynamic(() => import("./template-instances").then((m) => m.TemplateInstances));
+export const CacheLines = dynamic(() => import("./cache-lines").then((m) => m.CacheLines));

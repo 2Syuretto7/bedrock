@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { seeded } from "@/engine/review/random";
 import { LIFETIME_PROGRAMS, printedAfter } from "@/lib/viz/lifetimes";
+import { COUNT, draw, LAYOUTS, LINE, STRUCTS } from "@/lib/viz/layout";
 import { MOVE_CASES, moveProgram } from "@/lib/viz/moves";
 import { build, TEMPLATE_CALLS, TEMPLATE_LINES } from "@/lib/viz/templates";
 import { allowed, EMPTY, run, VECTOR_OPS, type VectorOp } from "@/lib/viz/vector";
@@ -143,5 +144,73 @@ describe.runIf(hasGpp)("the template instances visual", () => {
         expect(lines.slice(want.instances.length)).toEqual(want.printed);
       },
     );
+  }
+});
+
+describe.runIf(hasGpp)("the cache lines visual", () => {
+  for (const s of STRUCTS) {
+    it(`lays ${s.name} out as g++ does`, { timeout: GPP_TIMEOUT }, () => {
+      const code = [
+        "#include <cstddef>",
+        "#include <cstdio>",
+        `struct ${s.name} {`,
+        ...s.fields.map((f) => `    ${f.type} ${f.name};`),
+        "};",
+        "int main() {",
+        `    std::printf("%zu\\n", sizeof(${s.name}));`,
+        ...s.fields.map((f) => `    std::printf("%zu %zu\\n", sizeof(${f.type}), offsetof(${s.name}, ${f.name}));`),
+        "}",
+      ].join("\n");
+      const { stdout, stderr, status } = gpp(code);
+      expect(status, stderr).toBe(0);
+      expect(stdout.trim().split("\n")).toEqual([String(s.size), ...s.fields.map((f) => `${f.size} ${f.offset}`)]);
+    });
+
+    // Every choice of fields, in both layouts: the lines a real loop's addresses fall in.
+    const subsets = Array.from({ length: 2 ** s.fields.length - 1 }, (_, m) =>
+      s.fields.filter((_, i) => ((m + 1) >> i) & 1).map((f) => f.name),
+    );
+    for (const layout of LAYOUTS) {
+      it(
+        `fetches the lines real addresses fall in, for ${s.name} as ${layout.toLowerCase()}`,
+        { timeout: GPP_TIMEOUT },
+        () => {
+          const aos = layout === "Array of structs";
+          const lines = (fields: string[]) =>
+            [
+              "{",
+              "    std::set<std::uintptr_t> lines;",
+              `    for (int i = 0; i < ${COUNT}; ++i) {`,
+              ...fields.map((f) => {
+                const at = aos ? `items[i].${f}` : `${f}[i]`;
+                return `        lines.insert(reinterpret_cast<std::uintptr_t>(&${at}) / ${LINE}); lines.insert((reinterpret_cast<std::uintptr_t>(&${at}) + sizeof(${at}) - 1) / ${LINE});`;
+              }),
+              "    }",
+              '    std::printf("%zu\\n", lines.size());',
+              "}",
+            ].join("\n");
+          const code = [
+            "#include <cstdint>",
+            "#include <cstdio>",
+            "#include <set>",
+            `struct ${s.name} {`,
+            ...s.fields.map((f) => `    ${f.type} ${f.name};`),
+            "};",
+            // Each block starts on a line, as the visual draws it.
+            ...(aos
+              ? [`alignas(${LINE}) ${s.name} items[${COUNT}];`]
+              : s.fields.map((f) => `alignas(${LINE}) ${f.type} ${f.name}[${COUNT}];`)),
+            "int main() {",
+            ...subsets.map(lines),
+            "}",
+          ].join("\n");
+          const { stdout, stderr, status } = gpp(code);
+          expect(status, stderr).toBe(0);
+          expect(stdout.trim().split("\n")).toEqual(
+            subsets.map((read) => String(draw(s, layout, read).fetched / LINE)),
+          );
+        },
+      );
+    }
   }
 });
