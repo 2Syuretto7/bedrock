@@ -235,6 +235,8 @@ import { questions as calcIntegralsQuestions } from "./lessons/calc-integrals/qu
 import { generators as calcIntegralsGenerators } from "./lessons/calc-integrals/generators";
 import { questions as sysBitsQuestions } from "./lessons/sys-bits/questions";
 import { generators as sysBitsGenerators } from "./lessons/sys-bits/generators";
+import { questions as sysBytesQuestions } from "./lessons/sys-bytes/questions";
+import { generators as sysBytesGenerators } from "./lessons/sys-bytes/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -352,6 +354,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "ds-graph-search": [...dsGraphSearchQuestions, ...dsGraphSearchGenerators],
   "calc-integrals": [...calcIntegralsQuestions, ...calcIntegralsGenerators],
   "sys-bits": [...sysBitsQuestions, ...sysBitsGenerators],
+  "sys-bytes": [...sysBytesQuestions, ...sysBytesGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

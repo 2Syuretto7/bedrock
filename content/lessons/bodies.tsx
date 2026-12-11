@@ -117,6 +117,7 @@ import CalcExtrema from "./calc-extrema/body";
 import DsGraphSearch from "./ds-graph-search/body";
 import CalcIntegrals from "./calc-integrals/body";
 import SysBits from "./sys-bits/body";
+import SysBytes from "./sys-bytes/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -233,4 +234,5 @@ export const BODIES: Record<string, ComponentType> = {
   "ds-graph-search": DsGraphSearch,
   "calc-integrals": CalcIntegrals,
   "sys-bits": SysBits,
+  "sys-bytes": SysBytes,
 };
