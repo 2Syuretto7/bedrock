@@ -184,6 +184,7 @@ import CppTemplates from "./cpp-templates/body";
 import CppLayout from "./cpp-layout/body";
 import CppOptimiser from "./cpp-optimiser/body";
 import CppUndefined from "./cpp-undefined/body";
+import CppBindings from "./cpp-bindings/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -367,4 +368,5 @@ export const BODIES: Record<string, ComponentType> = {
   "cpp-layout": CppLayout,
   "cpp-optimiser": CppOptimiser,
   "cpp-undefined": CppUndefined,
+  "cpp-bindings": CppBindings,
 };

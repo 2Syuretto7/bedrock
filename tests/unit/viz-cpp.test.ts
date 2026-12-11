@@ -4,10 +4,12 @@ import { LIFETIME_PROGRAMS, printedAfter } from "@/lib/viz/lifetimes";
 import { ASM, ASM_FLAGS, FUNCTIONS, LEVELS, packed, SOURCE } from "@/lib/viz/asm";
 import { COUNT, draw, LAYOUTS, LINE, STRUCTS } from "@/lib/viz/layout";
 import { MOVE_CASES, moveProgram } from "@/lib/viz/moves";
+import { DTYPES, offset, ORDERS, SHAPES, valueAt, view, VIEWS } from "@/lib/viz/strides";
 import { BUILDS, SANITISE_FLAGS, UB_FLAGS, UB_PROGRAMS } from "@/lib/viz/ub";
 import { build, TEMPLATE_CALLS, TEMPLATE_LINES } from "@/lib/viz/templates";
 import { allowed, EMPTY, run, VECTOR_OPS, type VectorOp } from "@/lib/viz/vector";
 import { GPP_TIMEOUT, hasGpp } from "./support/cpp";
+import { hasPython, runPython } from "./support/python";
 import { runShell } from "./support/shell";
 
 /**
@@ -276,4 +278,53 @@ describe.runIf(hasGpp)("the undefined behaviour visual", () => {
       });
     }
   }
+});
+
+describe.runIf(hasPython)("the strides visual", () => {
+  it("gives each view the shape, strides, contiguity and bytes NumPy gives it", () => {
+    const cases = SHAPES.flatMap((shape) =>
+      DTYPES.flatMap((d) => ORDERS.flatMap((order) => VIEWS.map((name) => ({ shape, dtype: d.name, order, name })))),
+    );
+    const code = `import json
+import numpy as np
+
+def describe(shape, dtype, order, name):
+    a = np.arange(shape[0] * shape[1], dtype=dtype).reshape(shape, order=order)
+    v = {"a": a, "a.T": a.T, "a[:, ::2]": a[:, ::2], "a[1:, :]": a[1:, :]}[name]
+    start = a.__array_interface__["data"][0]
+    at = lambda i, j: v[i:, j:].__array_interface__["data"][0] - start
+    return {
+        "shape": list(v.shape),
+        "strides": list(v.strides),
+        "c": bool(v.flags.c_contiguous),
+        "f": bool(v.flags.f_contiguous),
+        "values": [[int(v[i, j]) for j in range(v.shape[1])] for i in range(v.shape[0])],
+        "bytes": [[at(i, j) for j in range(v.shape[1])] for i in range(v.shape[0])],
+    }
+`;
+    const jobs = cases.map((c) => ({
+      code,
+      value: `describe((${c.shape.replace(" × ", ", ")}), "${c.dtype}", "${c.order}", "${c.name}")`,
+    }));
+    const results = runPython(jobs);
+    for (const [k, c] of cases.entries()) {
+      const r = results[k].value;
+      expect(r, `${JSON.stringify(c)}: NumPy is needed to check the strides visual`).toMatchObject({ ok: true });
+      if (!r?.ok) continue;
+      const v = view(c.shape, c.dtype, c.order, c.name);
+      const rows = Array.from({ length: v.shape[0] }, (_, i) => i);
+      const cols = Array.from({ length: v.shape[1] }, (_, j) => j);
+      expect(
+        {
+          shape: v.shape,
+          strides: v.strides,
+          c: v.cContiguous,
+          f: v.fContiguous,
+          values: rows.map((i) => cols.map((j) => valueAt(v, i, j))),
+          bytes: rows.map((i) => cols.map((j) => offset(v, i, j))),
+        },
+        JSON.stringify(c),
+      ).toEqual(r.json);
+    }
+  });
 });

@@ -49,11 +49,12 @@ jobs:
           cache: npm
       # The unit tests check every answer against real Python: the version
       # Pyodide ships, with the pytest it ships for the pytest questions, and
-      # mypy for the questions on what a type checker reports.
+      # mypy for the questions on what a type checker reports, and NumPy for
+      # the strides visual of C and C++ for performance.
       - uses: actions/setup-python@v6
         with:
           python-version: "3.14"
-      - run: python -m pip install pytest==9.0.2 mypy==2.4.1
+      - run: python -m pip install pytest==9.0.2 mypy==2.4.1 numpy==2.5.5
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check

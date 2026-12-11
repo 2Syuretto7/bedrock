@@ -205,3 +205,4 @@ export const TemplateInstances = dynamic(() => import("./template-instances").th
 export const CacheLines = dynamic(() => import("./cache-lines").then((m) => m.CacheLines));
 export const AsmLevels = dynamic(() => import("./asm-levels").then((m) => m.AsmLevels));
 export const UbBuilds = dynamic(() => import("./ub-builds").then((m) => m.UbBuilds));
+export const Strides = dynamic(() => import("./strides").then((m) => m.Strides));
