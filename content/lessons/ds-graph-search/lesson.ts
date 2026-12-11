@@ -3,8 +3,8 @@ import { defineLesson } from "@/content/types";
 export const lesson = defineLesson({
   id: "ds-graph-search",
   title: "Searching a graph",
-  dek: "Visit every vertex a graph can reach from a start, each once. Breadth-first search goes out a layer at a time with a queue and finds the fewest steps to everything, which solves mazes and puzzles; depth-first search goes as deep as it can before turning back, with recursion or a stack, and finds a graph's pieces and an order for its tasks. Both take time in proportion to the vertices and edges.",
-  minutes: 55,
+  dek: "Visit every vertex a graph can reach from a start, each once. Breadth-first search goes out a layer at a time with a queue and finds the fewest steps to everything, which solves mazes and puzzles; depth-first search goes as deep as it can before turning back, with recursion or a stack, and finds a graph's pieces. When edges have directions and no cycle, either way puts the vertices in an order that every edge follows. All take time in proportion to the vertices and edges.",
+  minutes: 60,
   teaches: [
     {
       id: "ds.bfs",
@@ -14,11 +14,26 @@ export const lesson = defineLesson({
     {
       id: "ds.dfs",
       title:
-        "Depth-first search: going as deep as possible before turning back, by recursion or with a stack, connected components, cycles, and a topological order for a graph whose edges have directions and no cycle",
+        "Depth-first search: going as deep as possible before turning back, by recursion or with a stack, connected components, and the cycles every edge beyond a spanning tree closes",
+    },
+    {
+      id: "ds.topological-sort",
+      title:
+        "Topological order of a directed graph with no cycle: finishing order in depth-first search, Kahn's algorithm with counts of edges coming in, and why an order exists exactly when there is no cycle",
     },
   ],
   requires: ["dm.graphs", "ds.stacks-queues", "py.recursion", "py.sets", "py.dicts", "ds.big-o"],
-  revisits: ["dm.trees", "ds.heaps", "dm.relations", "py.call-stack", "py.tuples", "py.nested-loops", "dm.induction"],
+  revisits: [
+    "dm.trees",
+    "ds.heaps",
+    "dm.relations",
+    "py.call-stack",
+    "py.tuples",
+    "py.nested-loops",
+    "dm.induction",
+    "ds.binary-trees",
+    "ds.hashing-patterns",
+  ],
   links: [
     {
       type: "applies",
@@ -37,6 +52,18 @@ export const lesson = defineLesson({
       from: "dm.relations",
       to: "ds.dfs",
       note: "Being joined by a path is an equivalence relation, and the vertices each new depth-first search reaches are one of its classes, a connected component.",
+    },
+    {
+      type: "applies",
+      from: "ds.dfs",
+      to: "ds.topological-sort",
+      note: "Finishing each vertex only after everything it leads to is finished, as depth-first search does, lists a graph with no cycle in topological order, backwards.",
+    },
+    {
+      type: "applies",
+      from: "dm.relations",
+      to: "ds.topological-sort",
+      note: "Must come before is a partial order on the tasks of a graph with no cycle, and a topological order is a total order that agrees with it wherever it says anything.",
     },
     {
       type: "contrasts",
