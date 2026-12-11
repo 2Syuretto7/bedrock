@@ -235,7 +235,6 @@ export const FOUNDATIONS_PYTHON = [
         ["py.json-lines", "JSON lines: one record a line, appended as it goes and read back a line at a time"],
       ),
     ],
-    "Data from files gains the csv module as a third concept, with its own questions and generators.",
   ),
   plan(
     "python-7",

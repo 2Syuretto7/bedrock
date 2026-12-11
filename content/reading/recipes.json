@@ -23349,6 +23349,233 @@
     }
   },
   "py-parsing": {
+    "py.parse-lines": {
+      "slot": "pa-records",
+      "bug": [
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 8,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "to": "2",
+          "does": "[('Arjun', 61), ('Asha', 29)]",
+          "others": [6, 4, 2],
+          "shown": 1
+        },
+        {
+          "t": "pa-dict",
+          "v": "1",
+          "s": null,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "to": "11",
+          "does": "{}",
+          "others": [2, 1, 6],
+          "shown": 1
+        },
+        {
+          "t": "pa-records",
+          "v": "1",
+          "s": null,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "to": "2",
+          "does": "[('jam', 45)]",
+          "others": [4, 6, 2],
+          "shown": 1
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 5,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "to": "11",
+          "does": "[]",
+          "others": [5, 6, 2],
+          "shown": 1
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 3,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "to": "3",
+          "does": "[]",
+          "others": [1, 2, 6],
+          "shown": 1
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 4,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "to": "2",
+          "does": "[('Rohan', 75)]",
+          "others": [2, 5, 1],
+          "shown": 1
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 2,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "to": "2",
+          "does": "[('Diya', 48)]",
+          "others": [5, 2, 6],
+          "shown": 1
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 1,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "to": "3",
+          "does": "[]",
+          "others": [4, 1, 2],
+          "shown": 1
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 6,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "to": "2",
+          "does": "[('Zoya', 12)]",
+          "others": [2, 6, 4],
+          "shown": 1
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 7,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "to": "11",
+          "does": "[]",
+          "others": [2, 4, 6],
+          "shown": 1
+        }
+      ],
+      "gap": [
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 8,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "wrong": ["3", "11", "2"]
+        },
+        {
+          "t": "pa-dict",
+          "v": "1",
+          "s": null,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "wrong": ["11", "3", "2"]
+        },
+        {
+          "t": "pa-convert",
+          "v": "1",
+          "s": null,
+          "line": 3,
+          "at": [22, 23],
+          "from": "+",
+          "wrong": ["*", "-", "%"]
+        },
+        {
+          "t": "pa-records",
+          "v": "1",
+          "s": null,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "wrong": ["11", "2", "3"]
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 5,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "wrong": ["11", "3", "2"]
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 3,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "wrong": ["2", "3", "11"]
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 4,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "wrong": ["3", "11", "2"]
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 2,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "wrong": ["11", "3", "2"]
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 1,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "wrong": ["2", "3", "11"]
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 6,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "wrong": ["3", "11", "2"]
+        },
+        {
+          "t": "py.parse-lines.records",
+          "v": "1",
+          "s": 7,
+          "line": 3,
+          "at": [16, 17],
+          "from": "1",
+          "wrong": ["11", "2", "3"]
+        }
+      ],
+      "number": []
+    },
     "py.bad-lines": {
       "slot": "pa-report",
       "bug": [
@@ -23871,233 +24098,6 @@
           "from": "0"
         }
       ]
-    },
-    "py.parse-lines": {
-      "slot": "pa-records",
-      "bug": [
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 8,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "to": "2",
-          "does": "[('Arjun', 61), ('Asha', 29)]",
-          "others": [6, 4, 2],
-          "shown": 1
-        },
-        {
-          "t": "pa-dict",
-          "v": "1",
-          "s": null,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "to": "11",
-          "does": "{}",
-          "others": [2, 1, 6],
-          "shown": 1
-        },
-        {
-          "t": "pa-records",
-          "v": "1",
-          "s": null,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "to": "2",
-          "does": "[('jam', 45)]",
-          "others": [4, 6, 2],
-          "shown": 1
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 5,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "to": "11",
-          "does": "[]",
-          "others": [5, 6, 2],
-          "shown": 1
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 3,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "to": "3",
-          "does": "[]",
-          "others": [1, 2, 6],
-          "shown": 1
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 4,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "to": "2",
-          "does": "[('Rohan', 75)]",
-          "others": [2, 5, 1],
-          "shown": 1
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 2,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "to": "2",
-          "does": "[('Diya', 48)]",
-          "others": [5, 2, 6],
-          "shown": 1
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 1,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "to": "3",
-          "does": "[]",
-          "others": [4, 1, 2],
-          "shown": 1
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 6,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "to": "2",
-          "does": "[('Zoya', 12)]",
-          "others": [2, 6, 4],
-          "shown": 1
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 7,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "to": "11",
-          "does": "[]",
-          "others": [2, 4, 6],
-          "shown": 1
-        }
-      ],
-      "gap": [
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 8,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["3", "11", "2"]
-        },
-        {
-          "t": "pa-dict",
-          "v": "1",
-          "s": null,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["11", "3", "2"]
-        },
-        {
-          "t": "pa-convert",
-          "v": "1",
-          "s": null,
-          "line": 3,
-          "at": [22, 23],
-          "from": "+",
-          "wrong": ["*", "-", "%"]
-        },
-        {
-          "t": "pa-records",
-          "v": "1",
-          "s": null,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["11", "2", "3"]
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 5,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["11", "3", "2"]
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 3,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["2", "3", "11"]
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 4,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["3", "11", "2"]
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 2,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["11", "3", "2"]
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 1,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["2", "3", "11"]
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 6,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["3", "11", "2"]
-        },
-        {
-          "t": "py.parse-lines.records",
-          "v": "1",
-          "s": 7,
-          "line": 3,
-          "at": [16, 17],
-          "from": "1",
-          "wrong": ["11", "2", "3"]
-        }
-      ],
-      "number": []
     }
   },
   "py-programs": {

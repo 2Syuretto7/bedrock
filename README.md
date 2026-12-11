@@ -105,7 +105,7 @@ Chrome.
   generators), data structures and algorithms (running time and big O, binary search, sorting, stacks, queues and
   heaps, breadth-first and depth-first search) and computer systems (bits and integers, bytes, text and byte order,
   C with its types, arrays and pointers, the stack and the heap, processes and Linux). That is 123 lessons with
-  about 3,950 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
+  about 3,970 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
   first sample, is a draft.
 
 ## Answers and checking
