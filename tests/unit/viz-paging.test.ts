@@ -72,8 +72,9 @@ describe("the page-table visual", () => {
         value: "[[a >> 12, a & 0xfff, (f << 12) | (a & 0xfff)] for a, f in cases]",
       },
     ]);
-    expect(result.value?.ok).toBe(true);
-    const wanted = result.value!.json as number[][];
+    const value = result.value;
+    if (!value?.ok) throw new Error(`Python could not work out the translations: ${JSON.stringify(value)}`);
+    const wanted = value.json as number[][];
     cases.forEach((c, i) => {
       const outcome = c.r.outcome as { physical: number };
       expect([c.r.page, c.r.offset, outcome.physical]).toEqual(wanted[i]);

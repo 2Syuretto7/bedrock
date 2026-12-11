@@ -36,7 +36,7 @@ describe.runIf(hasBash && process.platform === "linux")("the PATH visual", () =>
         const r = spawnSync("/bin/bash", ["--noprofile", "--norc", "-c", `PATH='${PATH}'; ${name}`], {
           cwd: real(WORK),
           encoding: "utf8",
-          env: { LC_ALL: "C" },
+          env: { LC_ALL: "C" } as unknown as NodeJS.ProcessEnv,
         });
         expect(r.status).toBe(wanted.status);
         expect(r.stdout).toBe(wanted.printed);
