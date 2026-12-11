@@ -234,7 +234,7 @@ print(max_depth(["call f", "call g", "return", "call h", "call k", "return", "re
     difficulty: 1,
     slot: "mem-depth",
     prompt:
-      "A recursive `flatten` of a list nested 5000 deep would run out of Python's stack. Define `flatten(nested)` that returns all the numbers in a list of numbers and lists, nested to any depth, in order, without recursion: keep your own stack of the lists you are part way through. Then print `flatten([1, [2, [3, [4]], 5], [], 6])`.",
+      "A recursive `flatten` of a list nested 1500 deep would pass Python's limit of about a thousand calls. Define `flatten(nested)` that returns all the numbers in a list of numbers and lists, nested to any depth, in order, without recursion: keep your own stack of the lists you are part way through. Then print `flatten([1, [2, [3, [4]], 5], [], 6])`.",
     question: {
       kind: "code",
       fileName: "flatten.py",
@@ -251,9 +251,9 @@ def test_nested():
 
 def test_very_deep():
     deep = [0]
-    for i in range(1, 5000):
+    for i in range(1, 1500):
         deep = [deep, i]
-    expect_equal(flatten(deep), list(range(5000)))
+    expect_equal(flatten(deep), list(range(1500)))
 
 
 def test_program():

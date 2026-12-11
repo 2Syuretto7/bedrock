@@ -237,11 +237,11 @@ const templates: Generator[] = [
         const total = flat.reduce((s, x) => s + x, 0);
         const shown = JSON.stringify(xs).replace(/,/g, ", ");
         return program(
-          `Define \`deep_sum(nested)\` that returns the sum of all the numbers in a list of numbers and lists, nested to any depth, without recursion, so that a list nested thousands deep cannot overflow the stack: keep your own stack of lists still to add up. Then print \`deep_sum(${shown})\`.`,
+          `Define \`deep_sum(nested)\` that returns the sum of all the numbers in a list of numbers and lists, nested to any depth, without recursion, so that a list nested deeper than Python's limit of about a thousand calls cannot overflow the stack: keep your own stack of lists still to add up. Then print \`deep_sum(${shown})\`.`,
           {
             fileName: "deep_sum.py",
             starterCode: "def deep_sum(nested):\n    return 0\n",
-            tests: `def test_flat():\n    expect_equal(deep_sum([]), 0)\n    expect_equal(deep_sum([1, 2, 3]), 6)\n\n\ndef test_nested():\n    expect_equal(deep_sum([[1, [2]], [[[3]]]]), 6)\n\n\ndef test_very_deep():\n    deep = [1]\n    for _ in range(5000):\n        deep = [deep, 1]\n    expect_equal(deep_sum(deep), 5001)\n\n\ndef test_program():\n    expect_equal(output(), ${JSON.stringify(`${total}\n`)})\n`,
+            tests: `def test_flat():\n    expect_equal(deep_sum([]), 0)\n    expect_equal(deep_sum([1, 2, 3]), 6)\n\n\ndef test_nested():\n    expect_equal(deep_sum([[1, [2]], [[[3]]]]), 6)\n\n\ndef test_very_deep():\n    deep = [1]\n    for _ in range(1500):\n        deep = [deep, 1]\n    expect_equal(deep_sum(deep), 1501)\n\n\ndef test_program():\n    expect_equal(output(), ${JSON.stringify(`${total}\n`)})\n`,
           },
           `def deep_sum(nested):\n    total = 0\n    stack = [nested]\n    while stack:\n        for x in stack.pop():\n            if isinstance(x, list):\n                stack.append(x)\n            else:\n                total += x\n    return total\n\n\nprint(deep_sum(${shown}))\n`,
           [
