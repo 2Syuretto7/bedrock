@@ -284,6 +284,7 @@ SOFTWARE[2].lessons = [
   "sys-memory",
   "sys-memory-bugs",
   "sys-compilation",
+  "sys-virtual-memory",
   "sys-processes",
 ];
 SOFTWARE[2].summary =

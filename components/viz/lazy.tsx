@@ -109,6 +109,7 @@ export const NewtonSteps = dynamic(() => import("./newton-steps").then((m) => m.
 export const NumberLine = dynamic(() => import("./number-line").then((m) => m.NumberLine));
 export const OperatorExplorer = dynamic(() => import("./operator-explorer").then((m) => m.OperatorExplorer));
 export const OrderMaker = dynamic(() => import("./order-maker").then((m) => m.OrderMaker));
+export const PageTable = dynamic(() => import("./page-table").then((m) => m.PageTable));
 export const PairFinder = dynamic(() => import("./pair-finder").then((m) => m.PairFinder));
 export const PairSum = dynamic(() => import("./pair-sum").then((m) => m.PairSum));
 export const ParabolaExplorer = dynamic(() => import("./parabola-explorer").then((m) => m.ParabolaExplorer));
