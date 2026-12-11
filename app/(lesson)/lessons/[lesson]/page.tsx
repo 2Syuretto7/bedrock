@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { LessonHeader } from "@/components/lesson/blocks";
@@ -11,6 +11,7 @@ import { Workbench, type WorkbenchItem } from "@/components/workbench/workbench"
 import { lessonOpen, moduleOf } from "@/content/curriculum";
 import { LESSONS, lessonSpec } from "@/content/lessons";
 import { BODIES } from "@/content/lessons/bodies";
+import { RETIRED_LESSONS } from "@/content/retired";
 import type { LessonSpec } from "@/content/types";
 import { db } from "@/lib/db";
 import { settleLessons, type AppDb } from "@/lib/learn/store";
@@ -65,6 +66,8 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[lesson
   const { lesson: id } = await params;
   const lesson = lessonSpec(id);
   const Body = BODIES[id];
+  // A lesson merged into another opens the lesson that teaches its ideas now.
+  if (!lesson && Object.hasOwn(RETIRED_LESSONS, id)) permanentRedirect(`/lessons/${RETIRED_LESSONS[id].into}`);
   // A draft module's lessons are open in previews, development and tests, never in production.
   if (!lesson || !Body || !lessonOpen(id)) notFound();
   const place = moduleOf(id);
