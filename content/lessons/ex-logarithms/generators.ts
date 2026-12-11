@@ -270,6 +270,158 @@ const templates: Generator[] = [
       };
     },
   }),
+
+  // Logarithmic scales.
+  quick({
+    id: "ex.log-scales.read",
+    concept: "ex.log-scales",
+    slot: "ls-read",
+    seconds: 40,
+    make(rng) {
+      if (rng.int(0, 1) === 0) {
+        const m = rng.int(-2, 2);
+        const j = rng.int(1, 2);
+        const low = tidy(10 ** m);
+        const high = tidy(10 ** (m + 2 * j));
+        const value = tidy(10 ** (m + j));
+        const item = number(
+          `On a logarithmic scale, a point lies exactly halfway between the marks ${texNumber(low)} and ${texNumber(high)}. What number does it stand for?`,
+          value,
+          {
+            explanation: `A logarithmic scale places each number at its logarithm: ${commas(low)} at ${sn(m)} and ${commas(high)} at ${m + 2 * j}. Halfway is at ${m + j}, the place of ${commas(value)}. Each half of the way multiplies by the same factor, ${commas(10 ** j)}.`,
+            hints: [
+              `Where do ${commas(low)} and ${commas(high)} sit, as logarithms to base 10?`,
+              "Halfway along the scale is halfway between the logarithms.",
+            ],
+            check: `round(10 ** ((__import__('math').log10(${low}) + __import__('math').log10(${high})) / 2), 9)`,
+          },
+        );
+        const wrong = [tidy((low + high) / 2), tidy(high / 2), tidy(value * 10), tidy(value / 10)].map(String);
+        return { ...item, wrong: mistakes(String(value), wrong) };
+      }
+      const m = rng.int(-1, 2);
+      const n = rng.int(2, 4);
+      const i = rng.int(1, n - 1);
+      const step = rng.int(1, 3);
+      const from = tidy(10 ** m);
+      const to = tidy(10 ** (m + n));
+      const at = tidy(10 ** (m + i));
+      const room = n * step;
+      const value = i * step;
+      const item = number(
+        `On a logarithmic scale, the marks ${texNumber(from)} and ${texNumber(to)} are ${room} cm apart. How far is the mark ${texNumber(at)} from the mark ${texNumber(from)}, in centimetres?`,
+        value,
+        {
+          explanation: `From ${commas(from)} to ${commas(to)} is ${n} tenfold steps, so each step takes ${room} ÷ ${n} = ${step} cm. From ${commas(from)} to ${commas(at)} is ${i} of them, so ${value} cm.`,
+          hints: [
+            `How many tenfold steps are there from ${commas(from)} to ${commas(to)}?`,
+            "Each tenfold step takes the same room.",
+          ],
+          check: `round(${room} * (__import__('math').log10(${at}) - __import__('math').log10(${from})) / (__import__('math').log10(${to}) - __import__('math').log10(${from})), 9)`,
+        },
+      );
+      const ordinary = Number((((at - from) / (to - from)) * room).toFixed(2));
+      const wrong = [ordinary, room - value, value + step, room / 2].map(String);
+      return { ...item, wrong: mistakes(String(value), wrong) };
+    },
+  }),
+  quick({
+    id: "ex.log-scales.gradient",
+    concept: "ex.log-scales",
+    slot: "ls-power",
+    seconds: 35,
+    make(rng) {
+      const kind = rng.pick(["power", "exponential", "crossing"] as const);
+      if (kind === "power") {
+        const a = rng.pick([2, 3, 5, 7, 20, 100]);
+        const k = rng.pick([-3, -2, -1, -0.5, 0.5, 1.5, 2, 3, 4]);
+        const item = number(
+          `On log axes both ways, the graph of $y = ${a}x^{${k}}$ is a straight line. What is its gradient?`,
+          k,
+          {
+            explanation: `Taking logarithms, log y = log ${a} + ${sn(k)} log x, a straight line in log x of gradient ${sn(k)}. The power is the gradient; the ${a} only moves the line up or down.`,
+            hints: ["Take logarithms of both sides.", "Which number multiplies log x?"],
+            check: `round(__import__('math').log10(${a} * 100 ** ${k}) - __import__('math').log10(${a} * 10 ** ${k}), 9)`,
+          },
+        );
+        return {
+          ...item,
+          wrong: mistakes(String(k), [String(a), String(tidy(a * k)), String(k < 0 ? -k : k * 2), String(k + 1)]),
+        };
+      }
+      if (kind === "exponential") {
+        const a = rng.pick([2, 3, 4, 5, 7]);
+        const k = rng.pick([-2, -1, 0.5, 2, 3]);
+        const item = number(
+          `With $x$ across on an ordinary scale and $\\log_{10} y$ up, the graph of $y = ${a} \\times 10^{${k}x}$ is a straight line. What is its gradient?`,
+          k,
+          {
+            explanation: `Taking logarithms, log y = log ${a} + ${sn(k)}x, a straight line in x of gradient ${sn(k)}. Each step of 1 in x multiplies y by 10 to the power ${sn(k)}.`,
+            hints: ["Take logarithms of both sides.", `What is log of 10 to the power ${sn(k)}x?`],
+            check: `round(__import__('math').log10(${a} * 10 ** (${k} * 2)) - __import__('math').log10(${a} * 10 ** (${k} * 1)), 9)`,
+          },
+        );
+        return {
+          ...item,
+          wrong: mistakes(String(k), [
+            String(a),
+            String(tidy(a * k)),
+            String(tidy(10 * k)),
+            String(k < 0 ? -k : k + 1),
+          ]),
+        };
+      }
+      const c = rng.int(1, 4);
+      const a = 10 ** c;
+      const k = rng.pick([-3, -2, -1, 2, 3]);
+      const item = number(
+        `With $\\log_{10} x$ across and $\\log_{10} y$ up, the graph of $y = ${texNumber(a)}x^{${k}}$ is a straight line. Where does it cross the vertical axis, $\\log_{10} x = 0$?`,
+        c,
+        {
+          explanation: `Taking logarithms, log y = log ${commas(a)} + ${sn(k)} log x = ${c} + ${sn(k)} log x. Where log x = 0, log y = ${c}: the axes count logarithms, so the line crosses at ${c}, the place of ${commas(a)}.`,
+          hints: ["Take logarithms of both sides.", "What is log y when log x = 0, that is when x = 1?"],
+          check: `round(__import__('math').log10(${a} * 1 ** ${k}), 9)`,
+        },
+      );
+      return { ...item, wrong: mistakes(String(c), [String(a), String(k), String(c + k), "0"]) };
+    },
+  }),
+  short({
+    id: "ex.log-scales.power",
+    concept: "ex.log-scales",
+    slot: "ls-power",
+    seconds: 90,
+    make(rng) {
+      const k = rng.pick([-1, 1, 2, 3]);
+      const a = rng.pick([2, 3, 4, 5, 6, 8]);
+      const p = k === 3 ? 0 : rng.int(0, 1);
+      const [x1, x2, x3] = [p, p + 1, p + 2].map((e) => 10 ** e);
+      const [y1, y2, y3] = [x1, x2, x3].map((x) => tidy(a * x ** k));
+      if (rng.int(0, 1) === 0) {
+        return number(
+          `The points $(${texNumber(x1)}, ${texNumber(y1)})$ and $(${texNumber(x2)}, ${texNumber(y2)})$ lie on the graph of a power law $y = ax^k$. What is $y$ when $x = ${texNumber(x3)}$?`,
+          y3,
+          {
+            explanation: `On log axes the points rise by log ${commas(y2)} − log ${commas(y1)} = ${sn(k)} over one tenfold step in x, so k = ${sn(k)}: each tenfold step in x multiplies y by 10 to the power ${sn(k)}. One more step from x = ${commas(x2)} to ${commas(x3)} gives y = ${commas(y3)}.`,
+            hints: ["The power is the gradient on log axes both ways.", "What does one tenfold step in x do to y?"],
+            check: `round(${y2} * (${x3} / ${x2}) ** ((__import__('math').log10(${y2}) - __import__('math').log10(${y1})) / (__import__('math').log10(${x2}) - __import__('math').log10(${x1}))), 9)`,
+          },
+        );
+      }
+      return number(
+        `The points $(${texNumber(x1)}, ${texNumber(y1)})$ and $(${texNumber(x3)}, ${texNumber(y3)})$ lie on the graph of a power law $y = ax^k$. What is $k$?`,
+        k,
+        {
+          explanation: `On log axes the gradient between the points is k: log ${commas(y3)} − log ${commas(y1)} = ${2 * k}, over log ${commas(x3)} − log ${commas(x1)} = 2, so k = ${sn(k)}.`,
+          hints: [
+            "The power is the gradient on log axes both ways.",
+            "Work out the change in log y over the change in log x.",
+          ],
+          check: `round((__import__('math').log10(${y3}) - __import__('math').log10(${y1})) / (__import__('math').log10(${x3}) - __import__('math').log10(${x1})), 9)`,
+        },
+      );
+    },
+  }),
 ];
 
 export const generators = generated(templates);

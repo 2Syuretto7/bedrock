@@ -221,7 +221,6 @@ export const FOUNDATIONS_MATHS = [
         ["ex.natural-log", "The number e and the natural logarithm: continuous growth, eˣ and ln x"],
       ),
     ],
-    "Logarithms gains logarithmic scales, since loss curves and scaling laws are read on log axes.",
   ),
   plan(
     "maths-6",
