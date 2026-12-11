@@ -259,7 +259,7 @@ const templates: Generator[] = [
           }.`,
           hints: [
             "Does the line define the name, or only say it exists?",
-            "T is code, D and B are globals defined here, U is undefined.",
+            "T is code, D and B are globals defined here, and U is used here but defined elsewhere.",
           ],
         },
       );
@@ -302,7 +302,10 @@ const templates: Generator[] = [
               ask === "undefined"
                 ? `Each name listed U is used in geo.o and defined elsewhere, and there are ${value}. The others are defined in geo.o.`
                 : `Capital T, D and B mark names defined here that other files can use: ${value} of them. U is defined elsewhere, and a small letter is static, kept to geo.o.`,
-            hints: ["U means undefined here.", "A small letter marks a static name, which no other file can see."],
+            hints: [
+              "U marks a name used here but defined elsewhere.",
+              "A small letter marks a static name, which no other file can see.",
+            ],
           },
         );
         return { ...item, wrong };
@@ -370,7 +373,7 @@ const templates: Generator[] = [
           .join("\\n");
         const expected = names.filter((_, i) => letters[i] === "U").sort();
         return program(
-          `\`nm\` prints a line for each symbol in an object file: an address, or spaces for an undefined one, then its letter, then its name. Define \`undefined(listing)\`, which takes what nm prints and returns the sorted list of names marked \`U\`. Then print \`undefined(listing)\` with \`listing = "${text}"\`.`,
+          `\`nm\` prints a line for each symbol in an object file: an address, or spaces for one defined elsewhere, then its letter, then its name. Define \`undefined(listing)\`, which takes what nm prints and returns the sorted list of names marked \`U\`. Then print \`undefined(listing)\` with \`listing = "${text}"\`.`,
           {
             fileName: "undefined.py",
             starterCode: `def undefined(listing):\n    return []\n\n\nlisting = "${text}"\n`,
@@ -378,7 +381,7 @@ const templates: Generator[] = [
           },
           `def undefined(listing):\n    names = []\n    for line in listing.splitlines():\n        parts = line.split()\n        if len(parts) >= 2 and parts[-2] == "U":\n            names.append(parts[-1])\n    return sorted(names)\n\n\nlisting = "${text}"\nprint(undefined(listing))\n`,
           [
-            "split() with no argument drops the leading spaces of an undefined symbol's line.",
+            "split() with no argument drops the leading spaces of a line marked U.",
             "The letter is always the word before the name, the last word.",
           ],
         );

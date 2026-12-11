@@ -466,7 +466,7 @@ print(set_bit(0b1000, 1), clear_bit(0b1111, 0), has_bit(0b0100, 2))
     key: { kind: "choice", correct: 0, options: 4 },
     explanation:
       "A power of two has a single 1 bit, and x & (x - 1) clears the lowest 1 bit, so it is 0 exactly when there was only one. x & 1 == 0 says only that x is even, which 6 is too. x | (x - 1) is never 0 for x of 1 or more, and x ^ (x - 1) is 1 only when x is odd.",
-    hints: ["How many 1 bits does a power of two have?", "x & (x - 1) clears the lowest 1 bit."],
+    hints: ["How many bits set to 1 does a power of two have?", "x & (x - 1) clears the lowest 1 bit."],
   }),
   written({
     id: "bt-isolate",

@@ -164,7 +164,7 @@ printf("%d\\n", total);   // 60`}</CodeBlock>
           larger power of two or <Tex>{"a"}</Tex> itself, so it is a multiple of <Tex>{"a"}</Tex>, and that
           field&rsquo;s size, a multiple of its alignment, is a multiple of <Tex>{"a"}</Tex> too. With no padding so
           far, the field starts at the sum of those sizes, which is then a multiple of <Tex>{"a"}</Tex>: aligned, with
-          nothing to skip. By induction along the fields, none is padded. ∎
+          nothing to skip. By induction along the fields, none is padded.
         </p>
       </Proof>
       <Check>

@@ -103,7 +103,7 @@ export function StructLayout() {
           ? `${firstGap.field.name} needs an offset that is a multiple of ${firstGap.size / (firstGap.field.count ?? 1)}, so ${firstGap.padBefore} ${firstGap.padBefore === 1 ? "byte is" : "bytes are"} skipped before it.`
           : "No field needs padding before it."}{" "}
         {layout.padEnd > 0
-          ? `The size is rounded up to a multiple of ${layout.align}, the largest alignment, so that the next struct in an array starts aligned.`
+          ? `The size is raised to the next multiple of ${layout.align}, the largest alignment, so that the next struct in an array starts aligned.`
           : `The size is already a multiple of ${layout.align}, the largest alignment.`}
       </p>
     </div>

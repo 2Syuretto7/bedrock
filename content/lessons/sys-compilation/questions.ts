@@ -214,8 +214,8 @@ print(expand('printf("N=%d", N * NN + N);', {"N": "4", "NN": "16"}))
     key: { kind: "word", expected: "U" },
     wrong: ["T", "D", "B"],
     explanation:
-      "U is for undefined: the name is used here and must be defined in another object file or a library. T is a function defined here, D a global defined with a value, and B a global that starts at zero.",
-    hints: ["The letter stands for undefined.", "T marks a function defined in the file."],
+      "U marks a name used here but not defined here, so it must be defined in another object file or a library. T is a function defined here, D a global defined with a value, and B a global that starts at zero.",
+    hints: ["Think of the word for a name with no definition in this file.", "T marks a function defined in the file."],
   }),
   written({
     id: "ln-nm-t",

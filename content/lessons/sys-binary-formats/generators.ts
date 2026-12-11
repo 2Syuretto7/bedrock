@@ -255,13 +255,17 @@ const templates: Generator[] = [
           value,
           {
             check: `__import__("struct").calcsize("<${codes.slice(0, index).join("")}")`,
-            explanation: `With < the fields follow one another with no gaps, so a field starts where the ones before it end. The fields before it are ${codes
-              .slice(0, index)
-              .map((c) => `${c}, ${CODE_WORDS[c]}`)
-              .join("; ")}, which take ${codes
-              .slice(0, index)
-              .map((c) => SIZE[c])
-              .join(" + ")} = ${value} bytes, so it starts at offset ${value}.`,
+            explanation: `With < the fields follow one another with no gaps, so a field starts where the ones before it end. ${
+              index === 1
+                ? `The field before it is ${codes[0]}, ${CODE_WORDS[codes[0]]}, which takes ${value} byte${value === 1 ? "" : "s"}`
+                : `The fields before it are ${codes
+                    .slice(0, index)
+                    .map((c) => `${c}, ${CODE_WORDS[c]}`)
+                    .join("; ")}, which take ${codes
+                    .slice(0, index)
+                    .map((c) => SIZE[c])
+                    .join(" + ")} = ${value} bytes`
+            }, so it starts at offset ${value}.`,
             hints: [
               "Offsets count from 0, so a field starts at the total size of the fields before it.",
               "b, h, i and q are 1, 2, 4 and 8 bytes; capitals are the same sizes, f is 4 and d is 8.",

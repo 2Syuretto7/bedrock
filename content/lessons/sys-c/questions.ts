@@ -59,8 +59,8 @@ export const questions = [
     key: { kind: "word", expected: "undefined behaviour", accept: ["undefined behavior", "ub"] },
     wrong: ["wrapping", "overflow error", "saturation"],
     explanation:
-      "Unsigned types wrap round, but a signed type that overflows is undefined behaviour: the standard says nothing about what happens, the compiler may assume it never does, and the program may then do anything at all.",
-    hints: ["The int is signed, not unsigned.", "The standard leaves what happens undefined."],
+      "Unsigned types wrap round, but a signed type that overflows has no defined behaviour: the standard says nothing about what happens, the compiler may assume it never does, and the program may then do anything at all.",
+    hints: ["The int is signed, not unsigned.", "The standard does not say what happens."],
   }),
   written({
     id: "c-compiler",

@@ -315,7 +315,7 @@ print(which("/home/arnav/bin:/usr/bin:/bin", {"/home/arnav/bin/ls": False, "/bin
     difficulty: 0.5,
     seconds: 60,
     slot: "pt-proc",
-    prompt: `Part of \`/proc/4120/status\` reads:\n\n${fenced("Name:\tpython3\nState:\tS (sleeping)\nPPid:\t4087\nVmSize:\t 2147483 kB\nVmRSS:\t  786432 kB")}\n\nVmRSS is how much of the process is in real memory. How many MiB is that?`,
+    prompt: `Part of \`/proc/4120/status\` reads:\n\n${fenced("Name:\u0009python3\nState:\u0009S (sleeping)\nPPid:\u00094087\nVmSize:\u0009 2147483 kB\nVmRSS:\u0009  786432 kB")}\n\nVmRSS is how much of the process is in real memory. How many MiB is that?`,
     question: { kind: "number" },
     key: { kind: "number", value: 768 },
     explanation:
