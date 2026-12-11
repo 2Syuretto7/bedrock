@@ -2,7 +2,6 @@ import "server-only";
 import { mistakes } from "@/content/algebra";
 import { GAP, gapOf, number, program, quick, retry, short, slow, word, type Fill } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
-import type { Rng } from "@/engine/review/random";
 import { bitsOf, pattern, popcount, signed, spaced } from "@/lib/viz/bits";
 
 const lines = (xs: string[]) => xs.join("\n") + "\n";

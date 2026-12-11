@@ -177,6 +177,7 @@ MATHEMATICS[1].status = "published";
 MATHEMATICS[1].lessons = ["calc-limits", "calc-derivatives", "calc-chain-rule", "calc-extrema", "calc-integrals"];
 MATHEMATICS[1].summary =
   "Limits of functions and the ε–δ definition, continuity and the intermediate value theorem, the derivative from first principles and its rules, the chain rule with linear approximation and Newton's method, maxima, minima and gradient descent, and integrals with the fundamental theorem of calculus.";
+MATHEMATICS[2].status = "published";
 MATHEMATICS[2].lessons = ["la-vectors", "la-matrices", "la-elimination", "la-inverses", "la-lu"];
 MATHEMATICS[2].summary =
   "Vectors, their combinations and lengths, and the dot product with angles, projection and the Cauchy–Schwarz inequality; matrices as maps and their products; systems of equations solved by elimination; inverses and determinants; and the factors L and U, with the transpose.";
@@ -213,6 +214,7 @@ SOFTWARE[1].status = "published";
 SOFTWARE[1].lessons = ["ds-complexity", "ds-binary-search", "ds-sorting", "ds-heaps", "ds-graph-search"];
 SOFTWARE[1].summary =
   "Running time and big O, binary search with its loop invariant, sorting from insertion sort to merge sort and its recurrence, stacks, queues and heaps, and breadth-first and depth-first search of a graph.";
+SOFTWARE[2].status = "published";
 SOFTWARE[2].lessons = ["sys-bits", "sys-bytes", "sys-c", "sys-memory", "sys-processes"];
 SOFTWARE[2].summary =
   "Integers as rows of bits, with the bitwise operators, masks, two's complement and overflow; bytes, UTF-8 and byte order; C with its types, arrays and pointers; the stack and the heap; and processes, signals, file descriptors and permissions on Linux.";
