@@ -74,7 +74,6 @@ import { lesson as pyBoundaries } from "./py-boundaries/lesson";
 import { lesson as seqArithmetic } from "./seq-arithmetic/lesson";
 import { lesson as pyInspect } from "./py-inspect/lesson";
 import { lesson as seqSigma } from "./seq-sigma/lesson";
-import { lesson as pyNarrowing } from "./py-narrowing/lesson";
 import { lesson as seqGeometric } from "./seq-geometric/lesson";
 import { lesson as pySilentBugs } from "./py-silent-bugs/lesson";
 import { lesson as seqLimits } from "./seq-limits/lesson";
@@ -93,6 +92,7 @@ import { lesson as pyPipes } from "./py-pipes/lesson";
 import { lesson as pyCli } from "./py-cli/lesson";
 import { lesson as pyGit } from "./py-git/lesson";
 import { lesson as pyBranches } from "./py-branches/lesson";
+import { lesson as pyRemotes } from "./py-remotes/lesson";
 import { lesson as logStatements } from "./log-statements/lesson";
 import { lesson as logConditionals } from "./log-conditionals/lesson";
 import { lesson as logValidity } from "./log-validity/lesson";
@@ -199,7 +199,6 @@ const ALL: LessonSpec[] = [
   seqArithmetic,
   pyInspect,
   seqSigma,
-  pyNarrowing,
   seqGeometric,
   pySilentBugs,
   seqLimits,
@@ -218,6 +217,7 @@ const ALL: LessonSpec[] = [
   pyCli,
   pyGit,
   pyBranches,
+  pyRemotes,
   logStatements,
   logConditionals,
   logValidity,

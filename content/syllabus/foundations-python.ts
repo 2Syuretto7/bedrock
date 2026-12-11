@@ -235,7 +235,6 @@ export const FOUNDATIONS_PYTHON = [
         ["py.json-lines", "JSON lines: one record a line, appended as it goes and read back a line at a time"],
       ),
     ],
-    "Data from files gains the csv module as a third concept, with its own questions and generators.",
   ),
   plan(
     "python-7",
@@ -268,7 +267,6 @@ export const FOUNDATIONS_PYTHON = [
         ["py.shared-state", "Shared state: a default list kept between calls, aliases, a list changed mid-loop"],
       ),
     ],
-    "Merge Narrowing a bug down (py-narrowing) into Looking inside a program, renamed Finding a bug: one lesson on the four ways to locate a bug.",
   ),
   plan(
     "python-8",
@@ -347,6 +345,5 @@ export const FOUNDATIONS_PYTHON = [
         ["py.git-pull-requests", "Pull requests: a branch pushed, reviewed and merged, and keeping it up to date"],
       ),
     ],
-    "Add Remotes and pull requests after Branches and merging, with its own visual, questions and generators.",
   ),
 ];

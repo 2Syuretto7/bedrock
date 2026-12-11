@@ -73,7 +73,6 @@ import PyBoundaries from "./py-boundaries/body";
 import SeqArithmetic from "./seq-arithmetic/body";
 import PyInspect from "./py-inspect/body";
 import SeqSigma from "./seq-sigma/body";
-import PyNarrowing from "./py-narrowing/body";
 import SeqGeometric from "./seq-geometric/body";
 import PySilentBugs from "./py-silent-bugs/body";
 import SeqLimits from "./seq-limits/body";
@@ -92,6 +91,7 @@ import PyPipes from "./py-pipes/body";
 import PyCli from "./py-cli/body";
 import PyGit from "./py-git/body";
 import PyBranches from "./py-branches/body";
+import PyRemotes from "./py-remotes/body";
 import LogStatements from "./log-statements/body";
 import LogConditionals from "./log-conditionals/body";
 import LogValidity from "./log-validity/body";
@@ -199,7 +199,6 @@ export const BODIES: Record<string, ComponentType> = {
   "seq-arithmetic": SeqArithmetic,
   "py-inspect": PyInspect,
   "seq-sigma": SeqSigma,
-  "py-narrowing": PyNarrowing,
   "seq-geometric": SeqGeometric,
   "py-silent-bugs": PySilentBugs,
   "seq-limits": SeqLimits,
@@ -218,6 +217,7 @@ export const BODIES: Record<string, ComponentType> = {
   "py-cli": PyCli,
   "py-git": PyGit,
   "py-branches": PyBranches,
+  "py-remotes": PyRemotes,
   "log-statements": LogStatements,
   "log-conditionals": LogConditionals,
   "log-validity": LogValidity,

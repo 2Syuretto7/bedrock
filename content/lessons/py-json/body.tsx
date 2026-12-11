@@ -10,10 +10,11 @@ export default function Body() {
   return (
     <>
       <p>
-        A CSV line holds only text, and each field has to be converted by hand. The settings of a training run, a list
-        of lists of results, a dictionary of counts: these are easier to save whole and get back as they were. JSON,
-        JavaScript Object Notation, is a text format for exactly such data, read by nearly every language, and
-        Python&rsquo;s <Code>json</Code> module writes and reads it.
+        A CSV line holds only text: even <Code>csv.DictReader</Code> gives every field as a string, to be converted by
+        hand, and a table has no room for a list inside a field. The settings of a training run, a list of lists of
+        results, a dictionary of counts: these are easier to save whole and get back as they were. JSON, JavaScript
+        Object Notation, is a text format for exactly such data, read by nearly every language, and Python&rsquo;s{" "}
+        <Code>json</Code> module writes and reads it.
       </p>
 
       <h2 className="text-h4">Writing and reading JSON</h2>

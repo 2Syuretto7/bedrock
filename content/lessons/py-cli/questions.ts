@@ -142,31 +142,32 @@ export const questions = [
     difficulty: 0.5,
     slot: "cl-argv",
     ...program(
-      "Define `split_args(words)` for a list of command line words, such as `sys.argv[1:]`. It returns a pair `(positional, flags)`: `positional` is a list of the words that do not start with `--`, in order, and `flags` a set of the words that do, without their two dashes. A word that is exactly `--` is in neither: every word after it is positional, even one that starts with `--`, as most programs read it.",
+      "Define `split_args(words)` for a list of command line words, such as `sys.argv[1:]`. It returns a pair `(positional, flags)`: `positional` is a list of the words that do not start with `--`, in order, and `flags` a list of the words that do, without their two dashes, in order and each once. A word that is exactly `--` is in neither: every word after it is positional, even one that starts with `--`, as most programs read it.",
       {
         fileName: "args.py",
         starterCode: `def split_args(words):
-    return words, set()
+    return words, []
 `,
         tests: `def test_plain_words():
-    expect_equal(split_args(["a.txt", "b.txt"]), (["a.txt", "b.txt"], set()))
+    expect_equal(split_args(["a.txt", "b.txt"]), (["a.txt", "b.txt"], []))
 
 
 def test_flags_anywhere():
-    expect_equal(split_args(["--quiet", "a.txt", "--count"]), (["a.txt"], {"quiet", "count"}))
+    expect_equal(split_args(["--quiet", "a.txt", "--count"]), (["a.txt"], ["quiet", "count"]))
+    expect_equal(split_args(["--all", "x", "--all"]), (["x"], ["all"]))
 
 
 def test_double_dash_ends_the_flags():
-    expect_equal(split_args(["--all", "--", "--odd-name.txt", "x"]), (["--odd-name.txt", "x"], {"all"}))
+    expect_equal(split_args(["--all", "--", "--odd-name.txt", "x"]), (["--odd-name.txt", "x"], ["all"]))
 
 
 def test_nothing():
-    expect_equal(split_args([]), ([], set()))
+    expect_equal(split_args([]), ([], []))
 `,
       },
       `def split_args(words):
     positional = []
-    flags = set()
+    flags = []
     ended = False
     for word in words:
         if ended:
@@ -174,7 +175,8 @@ def test_nothing():
         elif word == "--":
             ended = True
         elif word.startswith("--"):
-            flags.add(word[2:])
+            if word[2:] not in flags:
+                flags.append(word[2:])
         else:
             positional.append(word)
     return positional, flags
