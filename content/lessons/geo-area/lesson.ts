@@ -2,9 +2,9 @@ import { defineLesson } from "@/content/types";
 
 export const lesson = defineLesson({
   id: "geo-area",
-  title: "Area and circles",
-  dek: "Work out the areas of triangles, parallelograms and trapezia from the area of a rectangle, and of shapes built from them, then the circumference and area of a circle, and the arc and area of a slice of one.",
-  minutes: 50,
+  title: "Area, circles and volume",
+  dek: "Work out the areas of triangles, parallelograms and trapezia from the area of a rectangle, then the circumference and area of a circle and of a slice of one, and last the space inside a solid and the area of its surface: prisms and cylinders, cones and spheres.",
+  minutes: 60,
   teaches: [
     {
       id: "geo.area",
@@ -14,9 +14,13 @@ export const lesson = defineLesson({
       id: "geo.circles",
       title: "The circumference and area of a circle, and the arc length and area of a sector",
     },
+    {
+      id: "geo.volume",
+      title: "The volume and surface area of prisms, cylinders, pyramids, cones and spheres",
+    },
   ],
   requires: ["geo.angles", "alg.rearrange"],
-  revisits: ["geo.polygons", "num.fraction-multiply", "alg.factorise"],
+  revisits: ["geo.polygons", "num.fraction-multiply", "alg.factorise", "ex.laws", "ex.roots"],
   links: [
     {
       type: "applies",
@@ -35,6 +39,18 @@ export const lesson = defineLesson({
       from: "geo.area",
       to: "geo.circles",
       note: "The area of a circle is found by cutting it into thin slices that fit together into a shape close to a rectangle.",
+    },
+    {
+      type: "applies",
+      from: "geo.area",
+      to: "geo.volume",
+      note: "A prism's volume is the area of its cross-section times its length, so every formula for an area gives one for a volume.",
+    },
+    {
+      type: "applies",
+      from: "geo.circles",
+      to: "geo.volume",
+      note: "A cone's curved surface unrolls into a sector whose arc is the circle round the cone's base, and the sector's area gives πrl.",
     },
   ],
 });

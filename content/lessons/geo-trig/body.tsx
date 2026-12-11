@@ -15,7 +15,7 @@ import { Tex } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { RightTriangle } from "@/components/viz/lazy";
 
-/** Geometry and trigonometry, lesson 4: the trigonometric ratios, their exact values, and finding an angle. */
+/** Geometry and trigonometry, lesson 5: the trigonometric ratios, their exact values, and finding an angle. */
 export default function Body() {
   return (
     <>
@@ -45,10 +45,10 @@ export default function Body() {
       <Principle name="Why the angle alone decides them">
         <p>
           Two right-angled triangles that share an angle <Tex>{"\\theta"}</Tex> share all three angles, as the third is{" "}
-          <Tex>{"180^\\circ - 90^\\circ - \\theta"}</Tex> in both. Triangles with the same three angles are scaled
-          copies of one another, a fact of geometry taken here without its proof: every side is multiplied by the same
-          number, which cancels when one side is divided by another. Each angle has one sine, one cosine and one
-          tangent, whatever the size of the triangle.
+          <Tex>{"180^\\circ - 90^\\circ - \\theta"}</Tex> in both. Triangles with two angles equal are similar, as
+          Congruence and similarity proved: one is a scaled copy of the other, every side multiplied by the same number,
+          which cancels when one side is divided by another. Each angle has one sine, one cosine and one tangent,
+          whatever the size of the triangle.
         </p>
       </Principle>
       <Interactive name="A right-angled triangle">
@@ -154,8 +154,8 @@ export default function Body() {
 
       <Next>
         <NextLesson id="geo-unit-circle">
-          Sine and cosine for any angle at all, from a point going round a circle, and radians, the measure of angle
-          that mathematics uses.
+          Sine and cosine for any angle at all, from a point going round a circle, radians, the measure of angle that
+          mathematics uses, and the waves that sine and cosine draw.
         </NextLesson>
         <p>
           <strong className="font-medium">Waves and rotations.</strong> Sine and cosine describe every wave and every

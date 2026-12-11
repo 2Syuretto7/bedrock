@@ -16,14 +16,14 @@ export const lesson = defineLesson({
       title: "Finding an angle of a right-angled triangle from two of its sides, with the inverse functions",
     },
   ],
-  requires: ["geo.pythagoras", "num.ratios"],
+  requires: ["geo.pythagoras", "geo.similarity", "num.ratios"],
   revisits: ["geo.angles", "alg.rearrange", "fn.inverse", "fn.gradient", "ex.roots"],
   links: [
     {
       type: "applies",
-      from: "num.ratios",
+      from: "geo.similarity",
       to: "geo.trig-ratios",
-      note: "Every right-angled triangle with the same angle is a scaled copy of every other, so the ratio of two of its sides depends on the angle alone.",
+      note: "Every right-angled triangle with the same angle is similar to every other, so the ratio of two of its sides depends on the angle alone.",
     },
     {
       type: "applies",

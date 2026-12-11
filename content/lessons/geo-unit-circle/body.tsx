@@ -13,9 +13,9 @@ import {
 import { NextLesson } from "@/components/lesson/next-lesson";
 import { Tex } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { UnitCircle } from "@/components/viz/lazy";
+import { TrigGraphs, UnitCircle } from "@/components/viz/lazy";
 
-/** Geometry and trigonometry, lesson 5: radians, and sine and cosine of any angle from the unit circle. */
+/** Geometry and trigonometry, lesson 6: radians, sine and cosine of any angle from the unit circle, and their graphs. */
 export default function Body() {
   return (
     <>
@@ -23,7 +23,8 @@ export default function Body() {
         Degrees split a full turn into 360 parts, a number chosen for convenience. Mathematics measures angles another
         way, by the length of arc they cut from a circle, and with that measure the formulas of geometry and, later, of
         calculus come out simplest. The same circle, with a radius of 1, then gives sine and cosine a meaning for every
-        angle, not only those inside a right-angled triangle.
+        angle, not only those inside a right-angled triangle, and plotted against the angle they make the waves that
+        describe everything that repeats.
       </p>
 
       <h2 className="text-h4">Radians</h2>
@@ -152,23 +153,93 @@ export default function Body() {
         </Answer>
       </Check>
 
+      <h2 className="text-h4">The graphs</h2>
+      <Definition term="Periodic">
+        <p>
+          A function <Tex>{"f"}</Tex> is periodic when some <Tex>{"p > 0"}</Tex> has <Tex>{"f(x + p) = f(x)"}</Tex> for
+          every <Tex>{"x"}</Tex>; the smallest such <Tex>{"p"}</Tex> is its period. A whole turn brings the point back
+          to where it was, so sine and cosine are periodic with period <Tex>{"2\\pi"}</Tex>, or{" "}
+          <Tex>{"360^\\circ"}</Tex>. Tangent repeats every half turn, <Tex>{"\\pi"}</Tex>, as the point opposite{" "}
+          <Tex>{"P"}</Tex> has both coordinates of the opposite sign and so the same ratio.
+        </p>
+      </Definition>
+      <Principle name="Three waves">
+        <p>
+          As <Tex>{"P"}</Tex> goes round, its height <Tex>{"\\sin x"}</Tex> rises from 0 to 1 at{" "}
+          <Tex>{"\\tfrac{\\pi}{2}"}</Tex>, falls through 0 at <Tex>{"\\pi"}</Tex> to <Tex>{"-1"}</Tex> at{" "}
+          <Tex>{"\\tfrac{3\\pi}{2}"}</Tex>, and is back at 0 at <Tex>{"2\\pi"}</Tex>: one wave, repeated for ever in
+          both directions. Cosine draws the same wave started at its top, the sine graph moved{" "}
+          <Tex>{"\\tfrac{\\pi}{2}"}</Tex> to the left. Tangent is 0 wherever sine is, and has no value wherever{" "}
+          <Tex>{"\\cos x = 0"}</Tex>, at <Tex>{"\\tfrac{\\pi}{2}"}</Tex>, <Tex>{"\\tfrac{3\\pi}{2}"}</Tex> and every
+          half turn on; near each, its graph runs off upwards on one side and downwards on the other.
+        </p>
+      </Principle>
+      <Principle name="Amplitude, period and phase">
+        <p>
+          <Tex>{"y = a\\sin\\big(b(x - c)\\big) + d"}</Tex>, with <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex> positive, is the
+          sine wave moved and stretched as any graph is. It swings <Tex>{"a"}</Tex> above and below its middle line{" "}
+          <Tex>{"y = d"}</Tex>, so <Tex>{"a"}</Tex> is its amplitude, its highest value is <Tex>{"d + a"}</Tex> and its
+          lowest <Tex>{"d - a"}</Tex>. It repeats when <Tex>{"b(x - c)"}</Tex> has gone round once, so its period is{" "}
+          <Tex>{"\\tfrac{2\\pi}{b}"}</Tex>. And it is moved <Tex>{"c"}</Tex> to the right, its phase shift. A minus sign
+          in front of <Tex>{"a"}</Tex> turns the wave upside down.
+        </p>
+      </Principle>
+      <Interactive name="Waves">
+        <p className="text-body text-ink-secondary">
+          Pick a function, then change its amplitude, how fast it repeats, how far it is moved across and how far up:
+          the readout follows the period and the highest and lowest values.
+        </p>
+        <TrigGraphs />
+      </Interactive>
+      <Example name="Reading a wave">
+        <p>
+          <Tex>{"y = 3\\sin 2x + 1"}</Tex> swings 3 either side of the line <Tex>{"y = 1"}</Tex>, so it runs from{" "}
+          <Tex>{"-2"}</Tex> up to 4, and it repeats every <Tex>{"\\tfrac{2\\pi}{2} = \\pi"}</Tex>, twice as often as{" "}
+          <Tex>{"\\sin x"}</Tex>. Its first highest point is where <Tex>{"2x = \\tfrac{\\pi}{2}"}</Tex>, at{" "}
+          <Tex>{"x = \\tfrac{\\pi}{4}"}</Tex>.
+        </p>
+      </Example>
+      <Gap>
+        <p>
+          The 2 in <Tex>{"\\sin 2x"}</Tex> squashes the wave across, so it halves the period rather than doubling it.
+          And <Tex>{"\\sin\\left(x - \\tfrac{\\pi}{3}\\right)"}</Tex> is the wave moved <Tex>{"\\tfrac{\\pi}{3}"}</Tex>{" "}
+          to the right, not the left: it reaches each value <Tex>{"\\tfrac{\\pi}{3}"}</Tex> later.
+        </p>
+      </Gap>
+      <Slot id="gr-waves" />
+      <Check>
+        <p>
+          The depth of water in a harbour is <Tex>{"h = 3 + 2\\sin\\left(\\tfrac{\\pi t}{6}\\right)"}</Tex> metres,{" "}
+          <Tex>{"t"}</Tex> hours after midnight. How deep is it at high tide and at low tide, and how long is it from
+          one high tide to the next?
+        </p>
+        <Answer>
+          <p>
+            Sine runs from <Tex>{"-1"}</Tex> to 1, so the depth runs from <Tex>{"3 - 2 = 1"}</Tex> m to{" "}
+            <Tex>{"3 + 2 = 5"}</Tex> m. The wave repeats when <Tex>{"\\tfrac{\\pi t}{6}"}</Tex> grows by{" "}
+            <Tex>{"2\\pi"}</Tex>, that is, when <Tex>{"t"}</Tex> grows by 12: high tides are 12 hours apart.
+          </p>
+        </Answer>
+      </Check>
+
       <h2 className="text-h4">Prove it</h2>
       <Slot id="rn-prove" />
 
       <Next>
-        <NextLesson id="py-state">
-          Back to Python: stopping a program at a line, in your head or in a debugger, and saying exactly what every
-          name holds there.
+        <NextLesson id="geo-triangles">
+          Any triangle at all, not only a right-angled one: the sine rule and the cosine rule, which use the sine and
+          cosine of angles beyond <Tex>{"90^\\circ"}</Tex> met here, and the area of a triangle from two sides and an
+          angle.
         </NextLesson>
         <p>
-          <strong className="font-medium">Sequences and series.</strong> The maths module after that: lists of numbers
-          made by a rule, and what they add up to.
+          <strong className="font-medium">Calculus in radians.</strong> The slope of <Tex>{"\\sin x"}</Tex> at each
+          point is <Tex>{"\\cos x"}</Tex>, but only when <Tex>{"x"}</Tex> is in radians, which is why calculus and every
+          program&rsquo;s maths library measure angles that way.
         </p>
         <p>
-          <strong className="font-medium">The graphs of sine and cosine.</strong> As <Tex>{"P"}</Tex> goes round and
-          round, its height traces a wave, the graph of <Tex>{"\\sin\\theta"}</Tex>, repeating every{" "}
-          <Tex>{"2\\pi"}</Tex>. Calculus differentiates it most simply in radians, which is why they are used there, and
-          in every program&rsquo;s maths library.
+          <strong className="font-medium">Waves everywhere.</strong> Sound, light, alternating current and the seasons
+          are sine waves or sums of them, and a transformer, the kind of model behind today&rsquo;s language models,
+          marks the position of each word with sines and cosines of many different periods.
         </p>
       </Next>
     </>

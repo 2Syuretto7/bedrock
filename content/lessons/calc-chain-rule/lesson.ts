@@ -29,6 +29,7 @@ export const lesson = defineLesson({
     "ex.log-laws",
     "geo.radians",
     "geo.inverse-trig",
+    "geo.double-angle",
     "geo.circles",
     "py.first-class",
   ],

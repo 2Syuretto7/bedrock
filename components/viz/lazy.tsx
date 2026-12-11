@@ -128,6 +128,7 @@ export const RiemannSums = dynamic(() => import("./riemann-sums").then((m) => m.
 export const RightTriangle = dynamic(() => import("./right-triangle").then((m) => m.RightTriangle));
 export const RootSteps = dynamic(() => import("./root-steps").then((m) => m.RootSteps));
 export const RoundingTools = dynamic(() => import("./rounding-tools").then((m) => m.RoundingTools));
+export const ScaleCopy = dynamic(() => import("./scale-copy").then((m) => m.ScaleCopy));
 export const SearchSteps = dynamic(() => import("./search-steps").then((m) => m.SearchSteps));
 export const SecantTangent = dynamic(() => import("./secant-tangent").then((m) => m.SecantTangent));
 export const SectorExplorer = dynamic(() => import("./sector-explorer").then((m) => m.SectorExplorer));
@@ -148,6 +149,9 @@ export const TaylorPlot = dynamic(() => import("./taylor-plot").then((m) => m.Ta
 export const TermPlot = dynamic(() => import("./term-plot").then((m) => m.TermPlot));
 export const TextOrNumber = dynamic(() => import("./text-or-number").then((m) => m.TextOrNumber));
 export const TracebackReader = dynamic(() => import("./traceback-reader").then((m) => m.TracebackReader));
+export const TriangleRules = dynamic(() => import("./triangle-rules").then((m) => m.TriangleRules));
+export const TrigGraphs = dynamic(() => import("./trig-graphs").then((m) => m.TrigGraphs));
+export const TrigSolutions = dynamic(() => import("./trig-solutions").then((m) => m.TrigSolutions));
 export const TruthTableBuilder = dynamic(() => import("./truth-table-builder").then((m) => m.TruthTableBuilder));
 export const Truthiness = dynamic(() => import("./truthiness").then((m) => m.Truthiness));
 export const TryFlow = dynamic(() => import("./try-flow").then((m) => m.TryFlow));

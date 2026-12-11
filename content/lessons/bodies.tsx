@@ -67,6 +67,9 @@ import GeoArea from "./geo-area/body";
 import GeoPythagoras from "./geo-pythagoras/body";
 import GeoTrig from "./geo-trig/body";
 import GeoUnitCircle from "./geo-unit-circle/body";
+import GeoSimilarity from "./geo-similarity/body";
+import GeoTriangles from "./geo-triangles/body";
+import GeoIdentities from "./geo-identities/body";
 import PyState from "./py-state/body";
 import SeqSequences from "./seq-sequences/body";
 import PyBoundaries from "./py-boundaries/body";
@@ -202,6 +205,9 @@ export const BODIES: Record<string, ComponentType> = {
   "geo-pythagoras": GeoPythagoras,
   "geo-trig": GeoTrig,
   "geo-unit-circle": GeoUnitCircle,
+  "geo-similarity": GeoSimilarity,
+  "geo-triangles": GeoTriangles,
+  "geo-identities": GeoIdentities,
   "py-state": PyState,
   "seq-sequences": SeqSequences,
   "py-boundaries": PyBoundaries,

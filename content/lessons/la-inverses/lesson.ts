@@ -25,6 +25,7 @@ export const lesson = defineLesson({
     "py.exact-fractions",
     "ds.big-o",
     "geo.unit-circle",
+    "geo.volume",
     "calc.series-tests",
     "calc.power-series",
   ],
