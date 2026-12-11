@@ -109,8 +109,10 @@ function expectFaithful(reply: string, received: string, at: number, whole: bool
 }
 
 describe("cutting a reply as it streams in", () => {
-  it("shows only what the finished reply shows, at every letter, while the reply streams in", () => {
-    for (const reply of REPLIES) {
+  // One test for each reply, so that each stays well within its time on a slow machine.
+  it.for(REPLIES.map((reply, i) => [i + 1, reply] as const))(
+    "shows only what finished reply %i shows, at every letter, while it streams in",
+    ([, reply]) => {
       for (let j = 0; j <= reply.length; j += 1) {
         const received = reply.slice(0, j);
         // The reveal caught up with the text, and a little behind it.
@@ -118,14 +120,15 @@ describe("cutting a reply as it streams in", () => {
           if (at >= 0) expectFaithful(reply, received, at, false);
         }
       }
-    }
-  });
+    },
+  );
 
-  it("shows only what the finished reply shows, at every letter, once the reply is in", () => {
-    for (const reply of REPLIES) {
+  it.for(REPLIES.map((reply, i) => [i + 1, reply] as const))(
+    "shows only what finished reply %i shows, at every letter, once it is in",
+    ([, reply]) => {
       for (let at = 0; at <= reply.length; at += 1) expectFaithful(reply, reply, at, true);
-    }
-  });
+    },
+  );
 
   it("reaches the whole reply, typeset exactly as the server types it", () => {
     for (const reply of REPLIES) {
