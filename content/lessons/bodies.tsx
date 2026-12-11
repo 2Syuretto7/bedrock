@@ -91,6 +91,7 @@ import PyPipes from "./py-pipes/body";
 import PyCli from "./py-cli/body";
 import PyGit from "./py-git/body";
 import PyBranches from "./py-branches/body";
+import PyRemotes from "./py-remotes/body";
 import LogStatements from "./log-statements/body";
 import LogConditionals from "./log-conditionals/body";
 import LogValidity from "./log-validity/body";
@@ -216,6 +217,7 @@ export const BODIES: Record<string, ComponentType> = {
   "py-cli": PyCli,
   "py-git": PyGit,
   "py-branches": PyBranches,
+  "py-remotes": PyRemotes,
   "log-statements": LogStatements,
   "log-conditionals": LogConditionals,
   "log-validity": LogValidity,

@@ -1,11 +1,11 @@
 import type { CapstoneSpec } from "./types";
 
 /**
- * Mini-capstone for The command line and Git: four programs, each
+ * Mini-capstone for The command line and Git: five programs, each
  * marked by its tests, as the module's code questions are: a word counter
  * with a proper command line, a small shell over folders kept in Python, a
- * store that names files and commits by their hashes, and the merge Git
- * runs when two branches meet.
+ * store that names files and commits by their hashes, the merge Git runs
+ * when two branches meet, and the checks a push and a pull request make.
  */
 export const python9: CapstoneSpec = {
   id: "python-9",
@@ -23,19 +23,22 @@ export const python9: CapstoneSpec = {
     "py.git-objects",
     "py.git-branches",
     "py.git-merge",
+    "py.git-remotes",
+    "py.git-pull-requests",
   ],
-  minutes: 110,
-  dek: "Write a word counter that reads its command line with argparse and reports a missing file the way the shell expects, a small shell that keeps track of folders and paths, a store that names files and commits by their hashes, and the three-way merge Git runs when two branches meet.",
+  minutes: 130,
+  dek: "Write a word counter that reads its command line with argparse and reports a missing file the way the shell expects, a small shell that keeps track of folders and paths, a store that names files and commits by their hashes, the three-way merge Git runs when two branches meet, and the checks a push and a pull request make before a branch moves.",
   brief: [
-    "This mini-capstone closes the command line and Git module. It asks you to write, unaided, four programs that use what the module taught: paths and the working directory, files and folders from the shell, standard output, standard error and the exit status, pipelines of filters, sys.argv and argparse, Git's commits and the objects it names by their hashes, branches, and merging.",
-    "There are four parts:",
+    "This mini-capstone closes the command line and Git module. It asks you to write, unaided, five programs that use what the module taught: paths and the working directory, files and folders from the shell, standard output, standard error and the exit status, pipelines of filters, sys.argv and argparse, Git's commits and the objects it names by their hashes, branches and merging, and remotes and pull requests.",
+    "There are five parts:",
     [
       "1. **A word counter.** What `sort | uniq -c | sort -rn | head` answers, as one program with an argparse command line, errors on standard error and an exit status.",
       "2. **A small shell.** pwd, cd, mkdir, touch and ls over folders kept in Python, with absolute and relative paths.",
       "3. **A store of snapshots.** Files and commits named by the SHA-1 of what they hold, and a log that follows the parents back.",
       "4. **A three-way merge.** The merge base of two commits, a fast-forward when there is one, and otherwise a merge of every file, with the conflicts named.",
+      "5. **A push and a pull request.** Whether a push may move a remote's branch, and the commits and files a pull request shows.",
     ].join("\n"),
-    "Set aside about an hour and fifty minutes. Your programs save as you write, so you can leave and come back. **Run tests** checks a part as often as you like. Every run starts in an empty folder of its own, and each test writes the files it needs before it calls your functions. The tests call your functions directly, so each must have exactly the name and parameters the part asks for.",
+    "Set aside about two hours and ten minutes. Your programs save as you write, so you can leave and come back. **Run tests** checks a part as often as you like. Every run starts in an empty folder of its own, and each test writes the files it needs before it calls your functions. The tests call your functions directly, so each must have exactly the name and parameters the part asks for.",
     "**How it is marked.** Submitting runs every part's tests again. It passes when every part passes.",
     "**If it does not pass yet.** You see which tests failed, and can submit twice more. After three tries it opens again three days later. The ideas behind a failed part come back in your reviews.",
     "**Help.** The tutor gives hints only, never code.",
@@ -126,7 +129,7 @@ def main(argv):
     counts = {}
     for word in text.split():
         counts[word] = counts.get(word, 0) + 1
-    ranked = sorted((-n, word) for word, n in counts.items())
+    ranked = sorted([(-n, word) for word, n in counts.items()])
     for negative, word in ranked[: args.top]:
         print(-negative, word)
     return 0
@@ -138,7 +141,7 @@ def main(argv):
       prompt: [
         'Define `run(commands)` that runs a list of command lines, as a shell would, and returns everything they print as a list of strings, a line each. It starts in `"/home/arnav"`, and the only folders at the start are `/`, `/home` and `/home/arnav`; there are no files.',
         "It understands five commands. `pwd` prints the working directory. `cd path` moves to the folder the path names: a path that starts with `/` from the root, one that starts with `~` from `/home/arnav`, and any other from the working directory, where `.` stays put and `..` goes up a folder, but never above `/`. If there is no such folder, it prints `cd: no such folder: ` and the path as typed, and stays where it is. `mkdir path` makes a folder; `touch path` makes an empty file; you may assume the folder each goes in is there. `ls` prints the names in the working directory, folders and files, in order of name, one a line; `ls path` prints those in the folder the path names.",
-        "Keep the folders and the files as sets of absolute paths, and write a helper that turns a path into an absolute one.",
+        "Keep the folders and the files as lists of absolute paths, and write a helper that turns a path into an absolute one.",
       ].join("\n\n"),
       answer: {
         kind: "code",
@@ -199,8 +202,8 @@ def inside(folder, path):
 
 
 def run(commands):
-    folders = {"/", "/home", HOME}
-    files = set()
+    folders = ["/", "/home", HOME]
+    files = []
     cwd = HOME
     printed = []
     for line in commands:
@@ -215,11 +218,13 @@ def run(commands):
             else:
                 printed.append(f"cd: no such folder: {words[1]}")
         elif name == "mkdir":
-            folders.add(target)
+            if target not in folders:
+                folders.append(target)
         elif name == "touch":
-            files.add(target)
+            if target not in files:
+                files.append(target)
         elif name == "ls":
-            names = [p.rsplit("/", 1)[1] for p in folders | files if inside(target, p)]
+            names = [p.rsplit("/", 1)[1] for p in folders + files if inside(target, p)]
             printed.extend(sorted(names))
     return printed
 `,
@@ -408,12 +413,12 @@ def test_the_commits_are_left_as_they_were():
         concepts: ["py.git-merge", "py.git-branches"],
       },
       solution: `def reach(commits, commit):
-    seen = set()
+    seen = []
     waiting = [commit]
     while waiting:
         at = waiting.pop()
         if at not in seen:
-            seen.add(at)
+            seen.append(at)
             waiting.extend(commits[at][0])
     return seen
 
@@ -423,12 +428,20 @@ def merge(commits, ours, theirs):
         return dict(commits[ours][1]), []
     if ours in reach(commits, theirs):
         return dict(commits[theirs][1]), []
-    shared = reach(commits, ours) & reach(commits, theirs)
-    base = next(c for c in shared if not any(c != d and c in reach(commits, d) for d in shared))
+    other = reach(commits, theirs)
+    shared = [c for c in reach(commits, ours) if c in other]
+    for c in shared:
+        if not [d for d in shared if d != c and c in reach(commits, d)]:
+            base = c
     was, mine, yours = commits[base][1], commits[ours][1], commits[theirs][1]
+    names = []
+    for side in (was, mine, yours):
+        for name in side:
+            if name not in names:
+                names.append(name)
     files = {}
     conflicts = []
-    for name in sorted(set(was) | set(mine) | set(yours)):
+    for name in sorted(names):
         b, o, t = was.get(name), mine.get(name), yours.get(name)
         if o == t or t == b:
             kept = o
@@ -440,6 +453,116 @@ def merge(commits, ours, theirs):
         if kept is not None:
             files[name] = kept
     return files, conflicts
+`,
+    },
+    {
+      id: "remote",
+      title: "A push and a pull request",
+      prompt: [
+        "Define two functions over a history kept as part 4 keeps it: `commits` is a dictionary from each commit's id to a pair `(parents, files)`, a list of its parents' ids and a dictionary from file name to text, and a commit's first parent is the branch it was made on.",
+        '`push(commits, remote, branch, commit)` pushes `commit` to the branch `branch` of a remote whose branches are the dictionary `remote`, from name to commit id. If the remote has no such branch, add it and return `"new branch"`; if it already names `commit`, return `"up to date"`; if `commit` can reach the commit it names, move it to `commit` and return `"fast-forward"`; otherwise leave `remote` as it was and return `"rejected"`.',
+        "`review(commits, base, head)` returns a pair: the commits a pull request to merge `head` into `base` shows, and the files it changes. The commits are found by starting at `head` and following first parents until a commit `base` can reach, and are listed oldest first. The files are those that differ between the merge base of the two, the commit both can reach that no other such commit can reach, and `head`, in order of name: a file differs if one side has it and the other does not, or both have it with different text.",
+      ].join("\n\n"),
+      answer: {
+        kind: "code",
+        fileName: "hosting.py",
+        starterCode: `def push(commits, remote, branch, commit):
+    remote[branch] = commit
+    return "fast-forward"
+
+
+def review(commits, base, head):
+    return [head], sorted(commits[head][1])
+`,
+        tests: `COMMITS = {
+    "o": ([], {"a.txt": "1"}),
+    "f1": (["o"], {"a.txt": "1", "test.py": "t"}),
+    "f2": (["f1"], {"a.txt": "2", "test.py": "t"}),
+    "m1": (["o"], {"a.txt": "1", "b.txt": "b"}),
+    "m2": (["m1"], {"b.txt": "b"}),
+    "u": (["f2", "m2"], {"b.txt": "b", "test.py": "t", "a.txt": "2"}),
+    "f3": (["u"], {"b.txt": "b", "test.py": "tt", "a.txt": "2"}),
+    "j": (["m2", "f2"], {"b.txt": "b", "test.py": "t", "a.txt": "2"}),
+}
+
+
+def test_a_new_branch():
+    remote = {"main": "m1"}
+    expect_equal(push(COMMITS, remote, "feature", "f2"), "new branch")
+    expect_equal(remote, {"main": "m1", "feature": "f2"})
+
+
+def test_up_to_date_and_fast_forward():
+    remote = {"main": "m2"}
+    expect_equal(push(COMMITS, remote, "main", "m2"), "up to date")
+    expect_equal(push(COMMITS, remote, "main", "j"), "fast-forward")
+    expect_equal(remote, {"main": "j"})
+
+
+def test_turned_away():
+    remote = {"main": "m2", "feature": "f3"}
+    expect_equal(push(COMMITS, remote, "main", "f2"), "rejected")
+    expect_equal(push(COMMITS, remote, "feature", "f2"), "rejected")
+    expect_equal(remote, {"main": "m2", "feature": "f3"})
+
+
+def test_a_request():
+    expect_equal(review(COMMITS, "o", "f2"), (["f1", "f2"], ["a.txt", "test.py"]))
+
+
+def test_after_main_moved_on():
+    expect_equal(review(COMMITS, "m2", "f2"), (["f1", "f2"], ["a.txt", "test.py"]))
+
+
+def test_after_bringing_main_in():
+    expect_equal(review(COMMITS, "m2", "u"), (["f1", "f2", "u"], ["a.txt", "test.py"]))
+    expect_equal(review(COMMITS, "m2", "f3"), (["f1", "f2", "u", "f3"], ["a.txt", "test.py"]))
+
+
+def test_nothing_to_merge():
+    expect_equal(review(COMMITS, "j", "f2"), ([], []))
+`,
+        concepts: ["py.git-remotes", "py.git-pull-requests"],
+      },
+      solution: `def reach(commits, commit):
+    seen = []
+    waiting = [commit]
+    while waiting:
+        at = waiting.pop()
+        if at not in seen:
+            seen.append(at)
+            waiting.extend(commits[at][0])
+    return seen
+
+
+def push(commits, remote, branch, commit):
+    if branch not in remote:
+        remote[branch] = commit
+        return "new branch"
+    if remote[branch] == commit:
+        return "up to date"
+    if remote[branch] in reach(commits, commit):
+        remote[branch] = commit
+        return "fast-forward"
+    return "rejected"
+
+
+def review(commits, base, head):
+    known = reach(commits, base)
+    shown = []
+    at = head
+    while at not in known:
+        shown.append(at)
+        at = commits[at][0][0]
+    ahead = reach(commits, head)
+    shared = [c for c in known if c in ahead]
+    for c in shared:
+        if not [d for d in shared if d != c and c in reach(commits, d)]:
+            split = c
+    was, now = commits[split][1], commits[head][1]
+    names = list(was) + [name for name in now if name not in was]
+    changed = sorted([name for name in names if was.get(name) != now.get(name)])
+    return shown[::-1], changed
 `,
     },
   ],

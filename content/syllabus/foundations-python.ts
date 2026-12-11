@@ -345,6 +345,5 @@ export const FOUNDATIONS_PYTHON = [
         ["py.git-pull-requests", "Pull requests: a branch pushed, reviewed and merged, and keeping it up to date"],
       ),
     ],
-    "Add Remotes and pull requests after Branches and merging, with its own visual, questions and generators.",
   ),
 ];

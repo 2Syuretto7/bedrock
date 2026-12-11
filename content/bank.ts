@@ -183,6 +183,8 @@ import { questions as pyGitQuestions } from "./lessons/py-git/questions";
 import { generators as pyGitGenerators } from "./lessons/py-git/generators";
 import { questions as pyBranchesQuestions } from "./lessons/py-branches/questions";
 import { generators as pyBranchesGenerators } from "./lessons/py-branches/generators";
+import { questions as pyRemotesQuestions } from "./lessons/py-remotes/questions";
+import { generators as pyRemotesGenerators } from "./lessons/py-remotes/generators";
 import { questions as logStatementsQuestions } from "./lessons/log-statements/questions";
 import { generators as logStatementsGenerators } from "./lessons/log-statements/generators";
 import { questions as logConditionalsQuestions } from "./lessons/log-conditionals/questions";
@@ -344,6 +346,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "py-cli": [...pyCliQuestions, ...pyCliGenerators],
   "py-git": [...pyGitQuestions, ...pyGitGenerators],
   "py-branches": [...pyBranchesQuestions, ...pyBranchesGenerators],
+  "py-remotes": [...pyRemotesQuestions, ...pyRemotesGenerators],
   "log-statements": [...logStatementsQuestions, ...logStatementsGenerators],
   "log-conditionals": [...logConditionalsQuestions, ...logConditionalsGenerators],
   "log-validity": [...logValidityQuestions, ...logValidityGenerators],
