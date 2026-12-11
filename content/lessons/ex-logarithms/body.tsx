@@ -14,9 +14,9 @@ import { NextLesson } from "@/components/lesson/next-lesson";
 import { Code } from "@/components/lesson/code-block";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
-import { LogMirror } from "@/components/viz/lazy";
+import { LogAxes, LogMirror } from "@/components/viz/lazy";
 
-/** Exponents and logarithms, lesson 4: logarithms and their laws. */
+/** Exponents and logarithms, lesson 4: logarithms, their laws, and logarithmic scales. */
 export default function Body() {
   return (
     <>
@@ -146,6 +146,96 @@ export default function Body() {
         </Answer>
       </Check>
 
+      <h2 className="text-h4">Logarithmic scales</h2>
+      <p>
+        A model&rsquo;s loss falls from 10 to 0.1 over its training, and on an ordinary graph the part that matters, the
+        slow fall from 0.5 to 0.1, is squashed flat along the bottom. So training curves and scaling laws are drawn on a
+        logarithmic scale, where every tenfold step gets the same room.
+      </p>
+      <Definition term="Logarithmic scale">
+        <p>
+          On a logarithmic scale, a number <Tex>{"x > 0"}</Tex> is placed at the distance <Tex>{"\\log_{10} x"}</Tex>{" "}
+          along the axis. So 0.1, 1, 10, 100 and 1000 are evenly spaced, equal distances stand for equal factors, and a
+          step along the axis multiplies rather than adds. Zero and the negative numbers have no place on it.
+        </p>
+      </Definition>
+      <Example name="Reading between the marks">
+        <p>
+          Halfway between the marks 1 and 100 is the place 1, which stands for <Tex>{"10^1 = 10"}</Tex>, not 50.5. The
+          mark for 20 sits at <Tex>{"\\log_{10} 20 \\approx 1.30"}</Tex>, almost a third of the way from 10 to 100, and
+          the marks for 30, 40 and on to 90 bunch up towards 100, each closer to the next than the last.
+        </p>
+      </Example>
+      <Slot id="ls-read" />
+      <Theorem name="Power laws are straight on log axes">
+        <p>
+          Let <Tex>{"a > 0"}</Tex>. If <Tex>{"y = ax^k"}</Tex> for <Tex>{"x > 0"}</Tex>, then the points{" "}
+          <Tex>{"(\\log_{10} x, \\log_{10} y)"}</Tex> lie on a straight line of gradient <Tex>{"k"}</Tex>, crossing the
+          vertical axis at <Tex>{"\\log_{10} a"}</Tex>. Conversely, positive data whose points{" "}
+          <Tex>{"(\\log_{10} x, \\log_{10} y)"}</Tex> lie on the line <Tex>{"Y = mX + c"}</Tex> follow the power law{" "}
+          <Tex>{"y = 10^c x^m"}</Tex>.
+        </p>
+      </Theorem>
+      <Proof>
+        <p>
+          Write <Tex>{"X = \\log_{10} x"}</Tex> and <Tex>{"Y = \\log_{10} y"}</Tex>. By the product law and then the
+          power law, <Tex>{"\\log (ax^k) = \\log a + \\log (x^k) = \\log a + k \\log x"}</Tex>, so every point satisfies{" "}
+          <Tex>{"Y = kX + \\log a"}</Tex>, a straight line of gradient <Tex>{"k"}</Tex> through{" "}
+          <Tex>{"(0, \\log a)"}</Tex>. Conversely, if <Tex>{"Y = mX + c"}</Tex>, then{" "}
+          <Tex>{"y = 10^Y = 10^{mX + c} = 10^c \\left(10^X\\right)^m = 10^c x^m"}</Tex>. ∎
+        </p>
+      </Proof>
+      <Example name="A power law from two points">
+        <p>
+          A model&rsquo;s error is 10 per cent after training on 100 examples and 1 per cent after 10,000, and its error
+          against the number of examples is straight on log axes. In logarithms the points are <Tex>{"(2, 1)"}</Tex> and{" "}
+          <Tex>{"(4, 0)"}</Tex>, so the gradient is <Tex>{"\\frac{0 - 1}{4 - 2} = -\\frac{1}{2}"}</Tex>, and the line is{" "}
+          <Tex>{"\\log E = 2 - \\frac{1}{2} \\log n"}</Tex>. So{" "}
+          <Tex>{"E = 10^2 n^{-1/2} = \\frac{100}{\\sqrt{n}}"}</Tex>, and a million examples would bring the error down
+          to <Tex>{"\\frac{100}{1000} = 0.1"}</Tex> per cent.
+        </p>
+      </Example>
+      <Slot id="ls-power" />
+      <Gap>
+        <p>
+          A gradient on log axes is the change in <Tex>{"\\log y"}</Tex> over the change in <Tex>{"\\log x"}</Tex>,
+          never in the numbers printed beside the marks. Read as numbers, <Tex>{"(100, 10)"}</Tex> and{" "}
+          <Tex>{"(10{,}000, 1)"}</Tex> give <Tex>{"\\frac{1 - 10}{10{,}000 - 100}"}</Tex>, a tiny gradient that means
+          nothing; their logarithms give <Tex>{"-\\frac{1}{2}"}</Tex>. And a straight line on a log scale never reaches
+          0, however far it runs.
+        </p>
+      </Gap>
+      <Principle name="Exponentials need a log scale up the side alone">
+        <p>
+          An exponential <Tex>{"y = ab^x"}</Tex> is straight when <Tex>{"\\log_{10} y"}</Tex> is plotted against{" "}
+          <Tex>{"x"}</Tex> itself, since <Tex>{"\\log y = \\log a + x \\log b"}</Tex>: a line of gradient{" "}
+          <Tex>{"\\log b"}</Tex>. So data that come out straight on log axes both ways follow a power law, and data that
+          come out straight with a log scale up the side alone grow or decay exponentially.
+        </p>
+      </Principle>
+      <Interactive name="Straighten a curve">
+        <p className="text-body text-ink-secondary">
+          Choose a power law or an exponential, set its power or its base, and change the axes. Each comes out straight
+          on one kind of axes alone, and its gradient there is its power, or the logarithm of its base.
+        </p>
+        <LogAxes />
+      </Interactive>
+      <Slot id="ls-straight" />
+      <Check>
+        <p>
+          On log axes both ways, a straight line of gradient 2 passes through the point <Tex>{"(1, 3)"}</Tex> as the
+          marks read. What is <Tex>{"y"}</Tex> when <Tex>{"x = 10"}</Tex>?
+        </p>
+        <Answer>
+          <p>
+            300. A gradient of 2 on log axes makes <Tex>{"y = ax^2"}</Tex>, and the point gives{" "}
+            <Tex>{"3 = a \\times 1^2"}</Tex>, so <Tex>{"a = 3"}</Tex> and <Tex>{"y = 3 \\times 10^2 = 300"}</Tex>. In
+            logarithms, one tenfold step across lifts <Tex>{"\\log y"}</Tex> by 2, so <Tex>{"y"}</Tex> is multiplied by
+            100.
+          </p>
+        </Answer>
+      </Check>
+
       <Next>
         <NextLesson id="ex-log-equations">
           Equations with the unknown in the index, such as how long an investment takes to double, and the natural base{" "}
@@ -156,6 +246,12 @@ export default function Body() {
           probability, and the chance of a whole sentence is the product of many small numbers. Training works with
           their logarithms instead, which add, and its loss, the cross-entropy, is the negative logarithm of the
           probability it gave the right token.
+        </p>
+        <p>
+          <strong className="font-medium">Scaling laws.</strong> A language model&rsquo;s loss falls as a power law in
+          its parameters, its data and its compute, so each comes out as a straight line on log axes both ways, and the
+          gradient of the line says how much every tenfold increase buys. Labs fit those lines to small training runs to
+          predict what a large one will reach before paying for it.
         </p>
       </Next>
     </>

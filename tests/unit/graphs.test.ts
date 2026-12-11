@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   curvePath,
+  decadeText,
   endsText,
   evaluate,
   expandRoots,
@@ -8,10 +9,14 @@ import {
   fraction,
   fractionText,
   lineText,
+  niceCeiling,
   num,
+  place,
   polynomialText,
+  powerLawText,
   quadraticText,
   roots,
+  straightness,
   vertexText,
 } from "@/lib/viz/graphs";
 
@@ -98,5 +103,49 @@ describe("the graphs behind the Functions and graphs visuals", () => {
         4,
       ).match(/M/g),
     ).toHaveLength(1);
+  });
+
+  it("places values on log axes, and finds which curves they straighten", () => {
+    expect(place("log", 1000)).toBeCloseTo(3, 12);
+    expect(place("linear", 7)).toBe(7);
+    const square = (x: number) => x ** 2;
+    const doubling = (x: number) => 2 ** x;
+    expect(straightness(square, "linear", "linear", 0.1, 10).straight).toBe(false);
+    expect(straightness(square, "linear", "log", 0.1, 10).straight).toBe(false);
+    const both = straightness(square, "log", "log", 0.1, 10);
+    expect(both.straight).toBe(true);
+    expect(both.gradient).toBeCloseTo(2, 9);
+    const root = straightness((x) => 100 * x ** -0.5, "log", "log", 0.1, 10);
+    expect(root.straight).toBe(true);
+    expect(root.gradient).toBeCloseTo(-0.5, 9);
+    const semi = straightness(doubling, "linear", "log", 0.1, 10);
+    expect(semi.straight).toBe(true);
+    expect(semi.gradient).toBeCloseTo(Math.log10(2), 9);
+    expect(straightness(doubling, "log", "log", 0.1, 10).straight).toBe(false);
+    expect(straightness(doubling, "linear", "linear", 0.1, 10).straight).toBe(false);
+    expect(straightness((x) => x, "linear", "linear", 0.1, 10)).toEqual({ straight: true, gradient: 1 });
+  });
+
+  it("labels powers of ten, tops ordinary axes, and writes power laws", () => {
+    expect([-4, -3, -1, 0, 1, 3, 4, 6].map(decadeText)).toEqual([
+      "10⁻⁴",
+      "0.001",
+      "0.1",
+      "1",
+      "10",
+      "1000",
+      "10⁴",
+      "10⁶",
+    ]);
+    expect([1, 1.05, 57.7, 100, 1000, 59049, 0.3].map(niceCeiling)).toEqual([1, 2, 100, 100, 1000, 100000, 0.5]);
+    expect([2, 1, 0, -2, 0.5, -0.5, 2.5].map(powerLawText)).toEqual([
+      "y = x^2",
+      "y = x",
+      "y = 1",
+      "y = x^(−2)",
+      "y = x^(0.5)",
+      "y = x^(−0.5)",
+      "y = x^(2.5)",
+    ]);
   });
 });
