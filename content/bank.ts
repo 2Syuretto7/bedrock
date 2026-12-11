@@ -135,6 +135,12 @@ import { questions as geoTrigQuestions } from "./lessons/geo-trig/questions";
 import { generators as geoTrigGenerators } from "./lessons/geo-trig/generators";
 import { questions as geoUnitCircleQuestions } from "./lessons/geo-unit-circle/questions";
 import { generators as geoUnitCircleGenerators } from "./lessons/geo-unit-circle/generators";
+import { questions as geoSimilarityQuestions } from "./lessons/geo-similarity/questions";
+import { generators as geoSimilarityGenerators } from "./lessons/geo-similarity/generators";
+import { questions as geoTrianglesQuestions } from "./lessons/geo-triangles/questions";
+import { generators as geoTrianglesGenerators } from "./lessons/geo-triangles/generators";
+import { questions as geoIdentitiesQuestions } from "./lessons/geo-identities/questions";
+import { generators as geoIdentitiesGenerators } from "./lessons/geo-identities/generators";
 import { questions as pyStateQuestions } from "./lessons/py-state/questions";
 import { generators as pyStateGenerators } from "./lessons/py-state/generators";
 import { questions as seqSequencesQuestions } from "./lessons/seq-sequences/questions";
@@ -350,6 +356,9 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "geo-pythagoras": [...geoPythagorasQuestions, ...geoPythagorasGenerators],
   "geo-trig": [...geoTrigQuestions, ...geoTrigGenerators],
   "geo-unit-circle": [...geoUnitCircleQuestions, ...geoUnitCircleGenerators],
+  "geo-similarity": [...geoSimilarityQuestions, ...geoSimilarityGenerators],
+  "geo-triangles": [...geoTrianglesQuestions, ...geoTrianglesGenerators],
+  "geo-identities": [...geoIdentitiesQuestions, ...geoIdentitiesGenerators],
   "py-state": [...pyStateQuestions, ...pyStateGenerators],
   "seq-sequences": [...seqSequencesQuestions, ...seqSequencesGenerators],
   "py-boundaries": [...pyBoundariesQuestions, ...pyBoundariesGenerators],

@@ -63,7 +63,9 @@ export default function Body() {
       <Gap>
         <p>
           The usual slip is to stop at the outer derivative: <Tex>{"\\frac{d}{dx} \\sin(2x)"}</Tex> is{" "}
-          <Tex>{"2\\cos(2x)"}</Tex>, not <Tex>{"\\cos(2x)"}</Tex>. The other is to take the outer derivative at{" "}
+          <Tex>{"2\\cos(2x)"}</Tex>, not <Tex>{"\\cos(2x)"}</Tex>. The double-angle formula confirms it:{" "}
+          <Tex>{"\\sin 2x = 2\\sin x\\cos x"}</Tex>, whose derivative by the product rule is{" "}
+          <Tex>{"2\\cos^2 x - 2\\sin^2 x = 2\\cos 2x"}</Tex>. The other is to take the outer derivative at{" "}
           <Tex>{"x"}</Tex> instead of at the inner value: the derivative of <Tex>{"(x^2 + 1)^3"}</Tex> is{" "}
           <Tex>{"3(x^2 + 1)^2 \\cdot 2x"}</Tex>, never <Tex>{"3x^2 \\cdot 2x"}</Tex>.
         </p>

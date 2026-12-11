@@ -149,9 +149,18 @@ MATHS[4].summary =
   "The laws of indices with zero and negative powers, roots, surds and fractional powers, exponential growth and decay, logarithms and their laws, and solving exponential equations with the natural logarithm.";
 
 MATHS[5].status = "published";
-MATHS[5].lessons = ["geo-angles", "geo-area", "geo-pythagoras", "geo-trig", "geo-unit-circle"];
+MATHS[5].lessons = [
+  "geo-angles",
+  "geo-area",
+  "geo-similarity",
+  "geo-pythagoras",
+  "geo-trig",
+  "geo-unit-circle",
+  "geo-triangles",
+  "geo-identities",
+];
 MATHS[5].summary =
-  "Angles where lines meet and the angles of polygons, the areas of shapes with straight sides and of circles and sectors, Pythagoras' theorem and the distance between points, sine, cosine and tangent with their inverses, and radians and the unit circle.";
+  "Angles where lines meet and the angles of polygons, the areas of flat shapes and circles and the volumes of solids, congruent and similar triangles, Pythagoras' theorem and the distance between points, sine, cosine and tangent with their inverses, radians, the unit circle and the graphs of sine and cosine, the sine and cosine rules for any triangle, and the addition formulas with the equations they solve.";
 
 MATHS[6].status = "published";
 MATHS[6].lessons = ["seq-sequences", "seq-arithmetic", "seq-sigma", "seq-geometric", "seq-limits"];

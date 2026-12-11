@@ -2,7 +2,7 @@ import "server-only";
 import { proof } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
-/** The questions written for Area and circles, each served as written. */
+/** The questions written for Area, circles and volume, each served as written. */
 export const questions = [
   // Shapes with straight sides.
   written({
@@ -395,6 +395,248 @@ export const questions = [
         hints: [
           "How long is the side of the square, in terms of the circle's radius, and why?",
           "Write both areas with r in them, and divide.",
+        ],
+      },
+    ),
+  }),
+  // Volume.
+  written({
+    id: "vo-cuboid",
+    concept: "geo.volume",
+    mode: "fluency",
+    difficulty: -1,
+    seconds: 25,
+    slot: "vo-prism",
+    prompt: "A cuboid is 8 cm long, 5 cm wide and 3 cm tall. What is its volume, in cubic centimetres?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 120 },
+    wrong: ["158", "16", "40"],
+    explanation: "A cuboid holds its length times its width times its height in unit cubes: 8 × 5 × 3 = 120 cm³.",
+    hints: ["How many unit cubes make one layer, and how many layers are there?"],
+    check: "8 * 5 * 3",
+  }),
+  written({
+    id: "vo-prism",
+    concept: "geo.volume",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 35,
+    slot: "vo-prism",
+    prompt:
+      "A prism 9 cm long has a cross-section that is a triangle with a base of 6 cm and a perpendicular height of 4 cm. What is its volume, in cubic centimetres?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 108 },
+    wrong: ["216", "12", "19"],
+    explanation:
+      "The cross-section's area is ½ × 6 × 4 = 12 cm², and the prism is that area times its length: 12 × 9 = 108 cm³.",
+    hints: ["What is the area of the cross-section?", "A prism's volume is that area times its length."],
+    check: "6 * 4 / 2 * 9",
+  }),
+  written({
+    id: "vo-cylinder",
+    concept: "geo.volume",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 30,
+    slot: "vo-prism",
+    prompt:
+      "A cylinder has a radius of 3 cm and a height of 10 cm. Its volume is $k\\pi$ cubic centimetres. What is $k$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 90 },
+    wrong: ["60", "30", "360"],
+    explanation: "A cylinder is a prism with a circle for its cross-section: πr²h = π × 3² × 10 = 90π cm³, so k = 90.",
+    hints: ["The cross-section is a circle: what is its area?", "Multiply by the height."],
+    check: "3 ** 2 * 10",
+  }),
+  written({
+    id: "vo-cylinder-surface",
+    concept: "geo.volume",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 40,
+    slot: "vo-prism",
+    prompt:
+      "A closed cylinder has a radius of 2 cm and a height of 5 cm. Its surface area is $k\\pi$ square centimetres. What is $k$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 28 },
+    wrong: ["20", "24", "40"],
+    explanation:
+      "Two circles, each π × 2² = 4π, and the curved side, a rectangle 2π × 2 = 4π long and 5 tall, so 20π: 8π + 20π = 28π cm², and k = 28.",
+    hints: ["Open it out: two circles and a rectangle.", "How long is the rectangle that wrapped the curved side?"],
+    check: "2 * 2 ** 2 + 2 * 2 * 5",
+  }),
+  written({
+    id: "vo-cone",
+    concept: "geo.volume",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 35,
+    slot: "vo-round",
+    prompt:
+      "A cone has a base radius of 6 cm and a height of 5 cm. Its volume is $k\\pi$ cubic centimetres. What is $k$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 60 },
+    wrong: ["180", "90", "10"],
+    explanation:
+      "A cone holds a third of the cylinder with the same base and height: ⅓ × π × 6² × 5 = 60π cm³, so k = 60.",
+    hints: ["What would the cylinder with the same base and height hold?", "A cone holds a third of it."],
+    check: "6 ** 2 * 5 / 3",
+  }),
+  written({
+    id: "vo-sphere",
+    concept: "geo.volume",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 30,
+    slot: "vo-round",
+    prompt: "A sphere has a radius of 3 cm. Its volume is $k\\pi$ cubic centimetres. What is $k$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 36 },
+    wrong: ["108", "12", "27"],
+    explanation: "A sphere's volume is 4/3 πr³ = 4/3 × π × 27 = 36π cm³, so k = 36.",
+    hints: ["The volume of a sphere uses r cubed.", "Then take 4/3 of it."],
+    check: "4 * 3 ** 3 / 3",
+  }),
+  written({
+    id: "vo-height",
+    concept: "geo.volume",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 60,
+    slot: "vo-prism",
+    prompt:
+      "A cylinder has a volume of $245\\pi$ cubic centimetres and a radius of 7 cm. How tall is it, in centimetres?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 5 },
+    explanation: "πr²h = 245π with r = 7 gives 49h = 245, so h = 245 ÷ 49 = 5 cm.",
+    hints: ["Write the volume formula with what you know in it.", "Divide by the area of the circle."],
+    check: "245 / 7 ** 2",
+  }),
+  written({
+    id: "vo-tank",
+    concept: "geo.volume",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 75,
+    slot: "vo-prism",
+    prompt:
+      "A fish tank is 60 cm long, 30 cm wide and 40 cm tall. How many litres of water are in it when it is filled to 5 cm below the top?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 63 },
+    explanation:
+      "The water is 40 − 5 = 35 cm deep, so it fills 60 × 30 × 35 = 63 000 cm³. A litre is 1000 cm³, so that is 63 litres.",
+    hints: ["How deep is the water?", "How many cubic centimetres make a litre?"],
+    check: "60 * 30 * (40 - 5) / 1000",
+  }),
+  written({
+    id: "vo-sphere-radius",
+    concept: "geo.volume",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 60,
+    slot: "vo-round",
+    prompt: "A sphere has a volume of $288\\pi$ cubic centimetres. What is its radius, in centimetres?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 6 },
+    explanation: "4/3 πr³ = 288π, so r³ = 288 × 3/4 = 216, and r is the cube root of 216, which is 6 cm.",
+    hints: ["Set 4/3 πr³ equal to 288π, and solve for r³.", "Then take the cube root."],
+    check: "round((288 * 3 / 4) ** (1 / 3), 9)",
+  }),
+  written({
+    id: "vo-recast",
+    concept: "geo.volume",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 90,
+    slot: "vo-prism",
+    prompt:
+      "A metal cube with edges of 6 cm is melted down and cast into a cylinder with a radius of 3 cm. How tall is the cylinder, in centimetres to 1 decimal place?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 7.6, tolerance: 0.05 },
+    explanation:
+      "The metal keeps its volume, 6³ = 216 cm³. The cylinder holds π × 3² × h = 9πh, so h = 216 ÷ 9π = 7.639..., which is 7.6 cm.",
+    hints: ["What stays the same when the metal is melted and recast?", "Set the cylinder's volume equal to it."],
+    check: "round(216 / (9 * __import__('math').pi), 1)",
+  }),
+  written({
+    id: "vo-archimedes-proof",
+    concept: "geo.volume",
+    mode: "reasoning",
+    difficulty: 1,
+    slot: "sa-prove",
+    ...proof(
+      "A sphere fits exactly inside a cylinder, touching its top, its bottom and its curved side all the way round. Prove that the sphere's volume is $\\frac{2}{3}$ of the cylinder's, and that the sphere's surface area equals the area of the cylinder's curved side.",
+      {
+        rubric: [
+          {
+            criterion: "strategy",
+            guide:
+              "Names the sphere's radius r and finds the cylinder's measurements from the fit: its radius is r, as the sphere touches the curved side all the way round, and its height is 2r, the sphere's diameter, as it touches the top and the bottom.",
+            concepts: ["geo.volume", "geo.circles"],
+          },
+          {
+            criterion: "justified",
+            guide:
+              "Works out each quantity from its formula with these measurements: the cylinder's volume πr² × 2r = 2πr³, the sphere's 4/3 πr³, the curved side 2πr × 2r = 4πr², and the sphere's surface 4πr², and divides the volumes: (4/3 πr³) ÷ (2πr³) = 2/3.",
+            concepts: ["geo.volume"],
+          },
+          {
+            criterion: "conclusion",
+            guide:
+              "Concludes both claims for every such sphere and cylinder, whatever r is, not only for one size tried.",
+          },
+        ],
+        solution: [
+          "Let the sphere have radius $r$. It touches the curved side all the way round, so the cylinder's radius is $r$; it touches the top and the bottom, so the cylinder's height is the sphere's diameter, $2r$.",
+          "The cylinder's volume is $\\pi r^2 \\times 2r = 2\\pi r^3$, and the sphere's is $\\frac{4}{3}\\pi r^3$.",
+          "So the sphere holds $\\frac{4}{3}\\pi r^3 \\div 2\\pi r^3 = \\frac{2}{3}$ of the cylinder.",
+          "The curved side unrolls into a rectangle $2\\pi r$ long and $2r$ tall, of area $4\\pi r^2$, which is the sphere's surface area, $4\\pi r^2$.",
+          "Nothing depended on the size of $r$, so both hold for every such sphere and cylinder.",
+        ].join("\n"),
+        anchors: [
+          {
+            label: "complete",
+            answer: [
+              "Call the sphere's radius r. The cylinder must have radius r and height 2r for the sphere to touch its side, top and bottom.",
+              "Cylinder: V = πr² × 2r = 2πr³. Sphere: V = 4/3 πr³. Ratio (4/3)/2 = 2/3.",
+              "Curved side: 2πr × 2r = 4πr², the same as the sphere's surface area 4πr².",
+            ].join("\n"),
+            scores: { strategy: 2, justified: 2, conclusion: 2 },
+            failsAt: null,
+          },
+          {
+            label: "one size checked",
+            answer: [
+              "Take r = 1: the cylinder is 2 tall, so its volume is 2π and the sphere's is 4π/3, which is 2/3 of it.",
+              "The curved side is 2π × 2 = 4π, and the sphere's surface is 4π.",
+            ].join("\n"),
+            scores: { strategy: 1, justified: 1, conclusion: 0 },
+            failsAt: 1,
+            failure: "quantifier-slip",
+          },
+          {
+            label: "the height taken as r",
+            answer: [
+              "The cylinder has radius r and height r, so its volume is πr³.",
+              "The sphere's is 4/3 πr³, which is 4/3 of the cylinder, so the claim is wrong.",
+            ].join("\n"),
+            scores: { strategy: 0, justified: 1, conclusion: 0 },
+            failsAt: 1,
+            failure: "unjustified-step",
+          },
+          {
+            label: "the measurements not explained",
+            answer: [
+              "The cylinder is 2πr³ and the sphere 4/3 πr³, so the sphere is 2/3 of it.",
+              "The curved side is 4πr², the same as the sphere.",
+            ].join("\n"),
+            scores: { strategy: 1, justified: 2, conclusion: 2 },
+            failsAt: null,
+          },
+        ],
+        hints: [
+          "If the sphere's radius is r, how wide and how tall must the cylinder be?",
+          "Write each volume and each area with r in it.",
         ],
       },
     ),

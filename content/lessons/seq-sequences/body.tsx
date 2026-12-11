@@ -98,9 +98,10 @@ export default function Body() {
           With <Tex>{"u_1 = 2"}</Tex> and <Tex>{"u_{n+1} = \\dfrac{1}{1 - u_n}"}</Tex>, the terms go 2,{" "}
           <Tex>{"-1"}</Tex>, <Tex>{"\\tfrac{1}{2}"}</Tex>, then 2 again, and from there the same three for ever. A
           formula can repeat as well: <Tex>{"u_n = \\sin\\left(\\tfrac{n\\pi}{2}\\right)"}</Tex> walks a quarter of the
-          unit circle each step and gives 1, 0, <Tex>{"-1"}</Tex>, 0, then 1 again. To find a far term of a sequence
-          that repeats every <Tex>{"p"}</Tex> terms, divide its position by <Tex>{"p"}</Tex> and use the remainder; a
-          remainder of 0 means the <Tex>{"p"}</Tex>th term.
+          unit circle each step and gives 1, 0, <Tex>{"-1"}</Tex>, 0, then 1 again, as the sine wave repeats every{" "}
+          <Tex>{"2\\pi"}</Tex>, four of these steps. To find a far term of a sequence that repeats every{" "}
+          <Tex>{"p"}</Tex> terms, divide its position by <Tex>{"p"}</Tex> and use the remainder; a remainder of 0 means
+          the <Tex>{"p"}</Tex>th term.
         </p>
       </Example>
       <Gap>

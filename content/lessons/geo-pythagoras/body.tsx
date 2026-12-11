@@ -15,7 +15,7 @@ import { Tex } from "@/components/maths/tex";
 import { Slot } from "@/components/lesson/slot";
 import { SquaresOnSides } from "@/components/viz/lazy";
 
-/** Geometry and trigonometry, lesson 3: Pythagoras' theorem, its converse, and the distance between two points. */
+/** Geometry and trigonometry, lesson 4: Pythagoras' theorem, its converse, and the distance between two points. */
 export default function Body() {
   return (
     <>
@@ -40,14 +40,14 @@ export default function Body() {
       </Theorem>
       <Proof>
         <p>
-          Fit four copies of the triangle into a square of side <Tex>{"a + b"}</Tex>, one in each corner, so that each
-          side of the big square is a leg <Tex>{"a"}</Tex> of one triangle followed by a leg <Tex>{"b"}</Tex> of the
-          next. Their hypotenuses enclose a shape in the middle with four sides of length <Tex>{"c"}</Tex>. Each of its
-          corners is a right angle: there, the two acute angles of a triangle sit side by side on a straight line, and
-          they add up to <Tex>{"90^\\circ"}</Tex>, as the triangle&rsquo;s three angles make <Tex>{"180^\\circ"}</Tex>{" "}
-          and one is <Tex>{"90^\\circ"}</Tex>, so the angle left between them is <Tex>{"90^\\circ"}</Tex>. So the middle
-          is a square, of area <Tex>{"c^2"}</Tex>. The big square&rsquo;s area is the four triangles and the middle:{" "}
-          <Tex>{"(a + b)^2 = 4 \\times \\tfrac{1}{2}ab + c^2"}</Tex>. Expanding,{" "}
+          Fit four congruent copies of the triangle into a square of side <Tex>{"a + b"}</Tex>, one in each corner, so
+          that each side of the big square is a leg <Tex>{"a"}</Tex> of one triangle followed by a leg <Tex>{"b"}</Tex>{" "}
+          of the next. Their hypotenuses enclose a shape in the middle with four sides of length <Tex>{"c"}</Tex>. Each
+          of its corners is a right angle: there, the two acute angles of a triangle sit side by side on a straight
+          line, and they add up to <Tex>{"90^\\circ"}</Tex>, as the triangle&rsquo;s three angles make{" "}
+          <Tex>{"180^\\circ"}</Tex> and one is <Tex>{"90^\\circ"}</Tex>, so the angle left between them is{" "}
+          <Tex>{"90^\\circ"}</Tex>. So the middle is a square, of area <Tex>{"c^2"}</Tex>. The big square&rsquo;s area
+          is the four triangles and the middle: <Tex>{"(a + b)^2 = 4 \\times \\tfrac{1}{2}ab + c^2"}</Tex>. Expanding,{" "}
           <Tex>{"a^2 + 2ab + b^2 = 2ab + c^2"}</Tex>, and taking <Tex>{"2ab"}</Tex> from both sides leaves{" "}
           <Tex>{"a^2 + b^2 = c^2"}</Tex>.
         </p>
@@ -81,6 +81,14 @@ export default function Body() {
           the side <Tex>{"c"}</Tex>. So squaring the sides tests for a right angle without measuring one.
         </p>
       </Theorem>
+      <Proof>
+        <p>
+          Draw a second triangle with a right angle between two legs <Tex>{"a"}</Tex> and <Tex>{"b"}</Tex>. By
+          Pythagoras&rsquo; theorem its hypotenuse is <Tex>{"\\sqrt{a^2 + b^2}"}</Tex>, which is <Tex>{"c"}</Tex>. So
+          the two triangles have the same three sides and are congruent by SSS, and their matching angles are equal: the
+          angle opposite <Tex>{"c"}</Tex> in the first is the right angle of the second.
+        </p>
+      </Proof>
       <Slot id="ph-converse" />
       <Check>
         <p>A square has a diagonal of 10 cm. How long is each side, and what is its area?</p>
