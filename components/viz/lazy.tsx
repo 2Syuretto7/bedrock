@@ -83,6 +83,7 @@ export const LineExplorer = dynamic(() => import("./line-explorer").then((m) => 
 export const LineParser = dynamic(() => import("./line-parser").then((m) => m.LineParser));
 export const LineStop = dynamic(() => import("./line-stop").then((m) => m.LineStop));
 export const ListSlicer = dynamic(() => import("./list-slicer").then((m) => m.ListSlicer));
+export const LogAxes = dynamic(() => import("./log-axes").then((m) => m.LogAxes));
 export const LogMirror = dynamic(() => import("./log-mirror").then((m) => m.LogMirror));
 export const LogicTable = dynamic(() => import("./logic-table").then((m) => m.LogicTable));
 export const LongDivision = dynamic(() => import("./long-division").then((m) => m.LongDivision));
