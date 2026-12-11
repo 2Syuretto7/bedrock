@@ -167,8 +167,8 @@ const templates: Generator[] = [
       const primes = [2, 3, 5, 7];
       const e = primes.map(() => rng.int(0, 3));
       const f = primes.map(() => rng.int(0, 3));
-      if (e.every((x) => x === 0)) e[0] = 1;
-      if (f.every((x) => x === 0)) f[1] = 1;
+      if (Math.max(...e) === 0) e[0] = 1;
+      if (Math.max(...f) === 0) f[1] = 1;
       const tex = (powers: number[]) =>
         primes
           .map((p, i) => (powers[i] === 0 ? "" : powers[i] === 1 ? `${p}` : `${p}^{${powers[i]}}`))

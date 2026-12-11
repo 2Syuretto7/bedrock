@@ -78,7 +78,6 @@ export const MATHEMATICS = [
         ["dm.rooted-trees", "Rooted and binary trees: height, leaves, and how many nodes fit"],
       ),
     ],
-    "Grows from five lessons to ten: Functions and relations splits in two; Sizes of infinite sets, Recurrences and Trees are new; Bézout and congruences splits in two, with Euclid's lemma, modular inverses and Fermat's little theorem.",
   ),
   plan(
     "mathematics-2",

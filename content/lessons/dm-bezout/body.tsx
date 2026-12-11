@@ -177,7 +177,7 @@ export default function Body() {
       <Slot id="el-factor" />
       <Check>
         <p>
-          How many positive divisors has <Tex>{"2^5 \\cdot 7^2"}</Tex>, and how many of them are perfect squares?
+          Count the positive divisors of <Tex>{"2^5 \\cdot 7^2"}</Tex>, and say how many of them are perfect squares.
         </p>
         <Answer>
           <p>

@@ -20,7 +20,7 @@ export const lesson = defineLesson({
     "fn.quadratic-formula",
     "fn.discriminant",
     "ex.logarithms",
-    "alg.simultaneous",
+    "alg.elimination",
   ],
   links: [
     {

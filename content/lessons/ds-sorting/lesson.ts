@@ -32,6 +32,7 @@ export const lesson = defineLesson({
     "dm.induction",
     "dm.strong-induction",
     "dm.unrolling",
+    "dm.rooted-trees",
     "py.first-class",
     "seq.arithmetic-sum",
   ],

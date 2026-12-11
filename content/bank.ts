@@ -223,6 +223,8 @@ import { questions as pyGeneratorsQuestions } from "./lessons/py-generators/ques
 import { generators as pyGeneratorsGenerators } from "./lessons/py-generators/generators";
 import { questions as dmGraphsQuestions } from "./lessons/dm-graphs/questions";
 import { generators as dmGraphsGenerators } from "./lessons/dm-graphs/generators";
+import { questions as dmTreesQuestions } from "./lessons/dm-trees/questions";
+import { generators as dmTreesGenerators } from "./lessons/dm-trees/generators";
 import { questions as dsComplexityQuestions } from "./lessons/ds-complexity/questions";
 import { generators as dsComplexityGenerators } from "./lessons/ds-complexity/generators";
 import { questions as calcLimitsQuestions } from "./lessons/calc-limits/questions";
@@ -392,6 +394,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "dm-congruences": [...dmCongruencesQuestions, ...dmCongruencesGenerators],
   "py-generators": [...pyGeneratorsQuestions, ...pyGeneratorsGenerators],
   "dm-graphs": [...dmGraphsQuestions, ...dmGraphsGenerators],
+  "dm-trees": [...dmTreesQuestions, ...dmTreesGenerators],
   "ds-complexity": [...dsComplexityQuestions, ...dsComplexityGenerators],
   "calc-limits": [...calcLimitsQuestions, ...calcLimitsGenerators],
   "calc-continuity": [...calcContinuityQuestions, ...calcContinuityGenerators],

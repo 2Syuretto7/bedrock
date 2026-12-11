@@ -17,9 +17,11 @@ export const lesson = defineLesson({
         "Depth-first search: going as deep as possible before turning back, by recursion or with a stack, connected components, cycles, and a topological order for a graph whose edges have directions and no cycle",
     },
   ],
-  requires: ["dm.graphs", "ds.stacks-queues", "py.recursion", "py.sets", "py.dicts", "ds.big-o"],
+  requires: ["dm.graphs", "dm.connectivity", "ds.stacks-queues", "py.recursion", "py.sets", "py.dicts", "ds.big-o"],
   revisits: [
     "dm.trees",
+    "dm.spanning-trees",
+    "dm.euler-paths",
     "ds.heaps",
     "dm.relations",
     "dm.partial-orders",
@@ -31,13 +33,13 @@ export const lesson = defineLesson({
   links: [
     {
       type: "applies",
-      from: "dm.graphs",
+      from: "dm.connectivity",
       to: "ds.bfs",
       note: "Breadth-first search finds the component of its start and the length of a shortest path to every vertex in it, so it measures distances in a graph.",
     },
     {
       type: "applies",
-      from: "dm.trees",
+      from: "dm.spanning-trees",
       to: "ds.bfs",
       note: "The parent breadth-first search records for each vertex it reaches joins it by one edge to a vertex one step nearer the start, and those edges make a spanning tree of the component: the tree of shortest paths.",
     },

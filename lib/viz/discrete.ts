@@ -301,7 +301,7 @@ export function rootedReport(edges: readonly Edge[], root: number, n = GRAPH_SIZ
   depth[root] = 0;
   const queue = [root];
   while (queue.length > 0) {
-    const v = queue.shift()!;
+    const v = queue.shift() as number;
     for (const w of neighbours[v].sort((a, b) => a - b))
       if (depth[w] === -1) {
         depth[w] = depth[v] + 1;
@@ -314,6 +314,64 @@ export function rootedReport(edges: readonly Edge[], root: number, n = GRAPH_SIZ
   const leaves = depth.flatMap((_, v) => (parent.some((p) => p === v) ? [] : [v]));
   return { parent, levels, height, leaves };
 }
+
+/** Trees on the visual's six vertices, to hang from any root. */
+export const TREES: readonly { name: string; edges: readonly Edge[] }[] = [
+  {
+    name: "Path",
+    edges: [
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 4],
+      [4, 5],
+    ],
+  },
+  {
+    name: "Star",
+    edges: [
+      [0, 1],
+      [0, 2],
+      [0, 3],
+      [0, 4],
+      [0, 5],
+    ],
+  },
+  {
+    name: "Branching",
+    edges: [
+      [0, 1],
+      [0, 2],
+      [1, 3],
+      [1, 4],
+      [2, 5],
+    ],
+  },
+  {
+    name: "Spider",
+    edges: [
+      [0, 1],
+      [1, 2],
+      [0, 3],
+      [3, 4],
+      [0, 5],
+    ],
+  },
+  {
+    name: "Caterpillar",
+    edges: [
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [1, 4],
+      [2, 5],
+    ],
+  },
+];
+
+/** The most nodes a rooted tree of this height holds when no node has more than k children: 1 + k + … + kʰ. */
+export const capacity = (k: number, height: number) =>
+  Array.from({ length: height + 1 }, (_, d) => k ** d).reduce((t, x) => t + x, 0);
 
 // ---------------------------------------------------------------------------
 // Relations on a small set

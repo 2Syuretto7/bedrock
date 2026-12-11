@@ -31,7 +31,8 @@ function roots(rng: { pick: <T>(xs: readonly T[]) => T }, pool: readonly number[
   for (;;) {
     const a = rng.pick(pool);
     const b = rng.pick(pool);
-    if (a !== b && a + b !== 0) return a > b ? [a, b] : [b, a];
+    // Roots 4 and −1, the recurrence aₙ = 3aₙ₋₁ + 4aₙ₋₂, are the lesson's Try it.
+    if (a !== b && a + b !== 0 && !(a + b === 3 && a * b === -4)) return a > b ? [a, b] : [b, a];
   }
 }
 

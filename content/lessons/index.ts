@@ -112,6 +112,7 @@ import { lesson as pyClasses } from "./py-classes/lesson";
 import { lesson as dmCongruences } from "./dm-congruences/lesson";
 import { lesson as pyGenerators } from "./py-generators/lesson";
 import { lesson as dmGraphs } from "./dm-graphs/lesson";
+import { lesson as dmTrees } from "./dm-trees/lesson";
 import { lesson as dsComplexity } from "./ds-complexity/lesson";
 import { lesson as calcLimits } from "./calc-limits/lesson";
 import { lesson as calcContinuity } from "./calc-continuity/lesson";
@@ -250,6 +251,7 @@ const ALL: LessonSpec[] = [
   dmCongruences,
   pyGenerators,
   dmGraphs,
+  dmTrees,
   dsComplexity,
   calcLimits,
   calcContinuity,

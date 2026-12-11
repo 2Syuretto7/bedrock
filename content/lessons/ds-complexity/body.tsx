@@ -55,7 +55,10 @@ export default function Body() {
           A loop that halves <Code>n</Code> each time round, <Code>while n &gt; 1: n = n // 2</Code>, stops after about{" "}
           <Tex>{"\\log_2 n"}</Tex> passes: after <Tex>{"k"}</Tex> halvings, <Code>n</Code> has shrunk by a factor of{" "}
           <Tex>{"2^k"}</Tex>, and it is down to 1 once <Tex>{"2^k"}</Tex> reaches <Code>n</Code>. A million needs only
-          19 halvings, and a billion 29. Halving is the shape of every fast search.
+          19 halvings, and a billion 29. Halving is the shape of every fast search. Repeated squaring, which works out{" "}
+          <Tex>{"a^e \bmod n"}</Tex> for Fermat&rsquo;s little theorem and for cryptography, halves its exponent each
+          step in the same way, so it needs about <Tex>{"2 \log_2 e"}</Tex> multiplications rather than{" "}
+          <Tex>{"e - 1"}</Tex>.
         </p>
       </Example>
       <Interactive name="Steps as n grows">

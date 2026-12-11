@@ -114,6 +114,7 @@ export const PolygonFan = dynamic(() => import("./polygon-fan").then((m) => m.Po
 export const PolynomialRoots = dynamic(() => import("./polynomial-roots").then((m) => m.PolynomialRoots));
 export const PowerLadder = dynamic(() => import("./power-ladder").then((m) => m.PowerLadder));
 export const PowersMod = dynamic(() => import("./powers-mod").then((m) => m.PowersMod));
+export const RootedTree = dynamic(() => import("./rooted-tree").then((m) => m.RootedTree));
 export const PrimeSieve = dynamic(() => import("./prime-sieve").then((m) => m.PrimeSieve));
 export const PrintProbe = dynamic(() => import("./print-probe").then((m) => m.PrintProbe));
 export const ProcessTable = dynamic(() => import("./process-table").then((m) => m.ProcessTable));

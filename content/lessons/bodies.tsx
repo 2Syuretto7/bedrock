@@ -111,6 +111,7 @@ import PyClasses from "./py-classes/body";
 import DmCongruences from "./dm-congruences/body";
 import PyGenerators from "./py-generators/body";
 import DmGraphs from "./dm-graphs/body";
+import DmTrees from "./dm-trees/body";
 import DsComplexity from "./ds-complexity/body";
 import CalcLimits from "./calc-limits/body";
 import CalcContinuity from "./calc-continuity/body";
@@ -250,6 +251,7 @@ export const BODIES: Record<string, ComponentType> = {
   "dm-congruences": DmCongruences,
   "py-generators": PyGenerators,
   "dm-graphs": DmGraphs,
+  "dm-trees": DmTrees,
   "ds-complexity": DsComplexity,
   "calc-limits": CalcLimits,
   "calc-continuity": CalcContinuity,

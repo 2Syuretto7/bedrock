@@ -35,6 +35,7 @@ export const lesson = defineLesson({
     "ex.exponential-functions",
     "dm.unrolling",
     "dm.linear-recurrences",
+    "dm.fermat",
   ],
   links: [
     {
