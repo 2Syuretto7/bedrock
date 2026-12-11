@@ -10,13 +10,13 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
-import { Code } from "@/components/lesson/code-block";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { LuSteps } from "@/components/viz/lazy";
 
-/** Linear algebra I, lesson 5: LU and the transpose. */
+/** Linear algebra I, lesson 8: A = LU, PA = LU, and solving with L and U. */
 export default function Body() {
   return (
     <>
@@ -39,8 +39,8 @@ export default function Body() {
       </Definition>
       <Theorem name="Elimination factors A">
         <p>
-          Suppose elimination on a square matrix <Tex>{"A"}</Tex> needs no row swaps. Let <Tex>{"U"}</Tex> be the upper
-          triangular matrix it ends with, and <Tex>{"L"}</Tex> the unit lower triangular matrix whose entry{" "}
+          Suppose elimination on a square matrix <Tex>{"A"}</Tex> needs no row exchanges. Let <Tex>{"U"}</Tex> be the
+          upper triangular matrix it ends with, and <Tex>{"L"}</Tex> the unit lower triangular matrix whose entry{" "}
           <Tex>{"l_{ij}"}</Tex>, for <Tex>{"i > j"}</Tex>, is the multiplier used to clear row <Tex>{"i"}</Tex> in
           column <Tex>{"j"}</Tex>. Then <Tex>{"A = LU"}</Tex>.
         </p>
@@ -54,7 +54,7 @@ export default function Body() {
           <Tex>{"u_i = a_i - \\sum_{j < i} l_{ij} u_j"}</Tex>, writing <Tex>{"a_i"}</Tex> and <Tex>{"u_i"}</Tex> for
           rows. Rearranged, <Tex>{"a_i = \\sum_{j < i} l_{ij} u_j + 1 \\cdot u_i = \\sum_{j} l_{ij} u_j"}</Tex>, as{" "}
           <Tex>{"l_{ii} = 1"}</Tex> and <Tex>{"l_{ij} = 0"}</Tex> for <Tex>{"j > i"}</Tex>. That is row <Tex>{"i"}</Tex>{" "}
-          of <Tex>{"LU"}</Tex>, so every row of <Tex>{"A"}</Tex> is the same row of <Tex>{"LU"}</Tex>.
+          of <Tex>{"LU"}</Tex>, so every row of <Tex>{"A"}</Tex> is the same row of <Tex>{"LU"}</Tex>. ∎
         </p>
       </Proof>
       <Example name="A three by three factorisation">
@@ -68,6 +68,20 @@ export default function Body() {
           }
         </TexBlock>
       </Example>
+      <Principle name="L undoes the steps">
+        <p>
+          In matrices, elimination was <Tex>{"E_{32}E_{31}E_{21}A = U"}</Tex>, and that product of steps mixed the
+          multipliers, with a 2 in its corner. Undo the steps instead, the last first:{" "}
+          <Tex>{"A = E_{21}^{-1}E_{31}^{-1}E_{32}^{-1}U"}</Tex>. In this order nothing mixes. Each <Tex>{"E^{-1}"}</Tex>{" "}
+          adds a multiple of one row back to another. Apply them to <Tex>{"I"}</Tex> from the right-hand end, and each
+          adds a multiple of a row that is still a row of the identity, so every multiplier drops into its own place:
+        </p>
+        <TexBlock>
+          {
+            "E_{21}^{-1}E_{31}^{-1}E_{32}^{-1} = \\begin{pmatrix} 1 & 0 & 0 \\\\ 2 & 1 & 0 \\\\ 0 & 0 & 1 \\end{pmatrix}\\begin{pmatrix} 1 & 0 & 0 \\\\ 0 & 1 & 0 \\\\ 4 & 0 & 1 \\end{pmatrix}\\begin{pmatrix} 1 & 0 & 0 \\\\ 0 & 1 & 0 \\\\ 0 & 3 & 1 \\end{pmatrix} = \\begin{pmatrix} 1 & 0 & 0 \\\\ 2 & 1 & 0 \\\\ 4 & 3 & 1 \\end{pmatrix} = L"
+          }
+        </TexBlock>
+      </Principle>
       <Interactive name="L and U, a step at a time">
         <p className="text-body text-ink-secondary">
           Step through elimination on three matrices, and watch each multiplier land in L as U is worked down. The last
@@ -75,9 +89,33 @@ export default function Body() {
         </p>
         <LuSteps />
       </Interactive>
+      <Gap>
+        <p>
+          When a pivot place holds 0, <Tex>{"A"}</Tex> may have no <Tex>{"LU"}</Tex> at all, as{" "}
+          <Tex>{"\\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}"}</Tex> has none: its top left entry would have to be{" "}
+          <Tex>{"l_{11}u_{11} = u_{11}"}</Tex>, so <Tex>{"u_{11} = 0"}</Tex>, and then the entry below it,{" "}
+          <Tex>{"l_{21}u_{11}"}</Tex>, would be 0 rather than 1. Exchange the rows first and it works:{" "}
+          <Tex>{"PA = LU"}</Tex>, with <Tex>{"P"}</Tex> the permutation matrix of the exchanges. Numerical libraries
+          always factor this way, swapping the largest entry into each pivot place.
+        </p>
+      </Gap>
+      <Check>
+        <p>
+          <Tex>{"A = LU"}</Tex>, where <Tex>{"L"}</Tex> is unit lower triangular and the diagonal of <Tex>{"U"}</Tex> is
+          2, −1 and 3. Is <Tex>{"A"}</Tex> invertible?
+        </p>
+        <Answer>
+          <p>
+            Yes. <Tex>{"U"}</Tex> has a pivot in every column, so it is invertible, and so is <Tex>{"L"}</Tex>, whose
+            pivots are its 1s. A product of invertible matrices is invertible, with <Tex>{"A^{-1} = U^{-1}L^{-1}"}</Tex>
+            .
+          </p>
+        </Answer>
+      </Check>
       <Slot id="lu-factor" />
 
-      <Principle name="Solving with L and U">
+      <h2 className="text-h4">Solving with L and U</h2>
+      <Principle name="Down, then up">
         <p>
           <Tex>{"Ax = b"}</Tex> is <Tex>{"L(Ux) = b"}</Tex>. Write <Tex>{"y = Ux"}</Tex>, solve <Tex>{"Ly = b"}</Tex>{" "}
           from the top down, which needs no division as <Tex>{"L"}</Tex> has 1s on its diagonal, then solve{" "}
@@ -86,22 +124,23 @@ export default function Body() {
           costs about <Tex>{"n^2"}</Tex>: for a thousand equations, a million instead of a third of a billion.
         </p>
       </Principle>
-      <Principle name="The determinant from LU">
+      <Example name="One right-hand side">
         <p>
-          <Tex>{"\\det A = \\det L \\det U"}</Tex>, and a triangular matrix&rsquo;s determinant is the product of its
-          diagonal, so <Tex>{"\\det L = 1"}</Tex> and <Tex>{"\\det A"}</Tex> is the product of the pivots on{" "}
-          <Tex>{"U"}</Tex>&rsquo;s diagonal. Above, <Tex>{"\\det A = 2 \\cdot 1 \\cdot 2 = 4"}</Tex>.
+          With <Tex>{"L"}</Tex> and <Tex>{"U"}</Tex> above and <Tex>{"b = (4, 10, 24)"}</Tex>: from the top,{" "}
+          <Tex>{"y_1 = 4"}</Tex>, <Tex>{"y_2 = 10 - 2 \\cdot 4 = 2"}</Tex>,{" "}
+          <Tex>{"y_3 = 24 - 4 \\cdot 4 - 3 \\cdot 2 = 2"}</Tex>. From the bottom, <Tex>{"2x_3 = 2"}</Tex> gives{" "}
+          <Tex>{"x_3 = 1"}</Tex>, <Tex>{"x_2 + 1 = 2"}</Tex> gives <Tex>{"x_2 = 1"}</Tex>, and{" "}
+          <Tex>{"2x_1 + 1 + 1 = 4"}</Tex> gives <Tex>{"x_1 = 1"}</Tex>. So <Tex>{"x = (1, 1, 1)"}</Tex>, and indeed the
+          rows of <Tex>{"A"}</Tex> add up to 4, 10 and 24.
+        </p>
+      </Example>
+      <Principle name="With exchanges">
+        <p>
+          When <Tex>{"PA = LU"}</Tex>, multiply <Tex>{"Ax = b"}</Tex> by <Tex>{"P"}</Tex> first: <Tex>{"LUx = Pb"}</Tex>
+          . Reorder the entries of <Tex>{"b"}</Tex> as the rows were reordered, then go down and up as before.
+          Reordering costs no multiplications at all.
         </p>
       </Principle>
-      <Gap>
-        <p>
-          When a pivot place holds 0, <Tex>{"A"}</Tex> may have no <Tex>{"LU"}</Tex> at all, as{" "}
-          <Tex>{"\\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}"}</Tex> has none. Swap the rows first and it works:{" "}
-          <Tex>{"PA = LU"}</Tex>, where <Tex>{"P"}</Tex> is the identity with its rows in the order of the swaps, a{" "}
-          <em>permutation matrix</em>. Numerical libraries always factor this way, swapping the largest entry into each
-          pivot place.
-        </p>
-      </Gap>
       <TryIt id="lu-try-reuse">
         <p>
           Run it. L and U are found once; each right-hand side then takes two short loops, one down and one up, with no
@@ -110,113 +149,38 @@ export default function Body() {
       </TryIt>
       <Check>
         <p>
-          <Tex>{"A = LU"}</Tex>, where <Tex>{"L"}</Tex> is unit lower triangular and the diagonal of <Tex>{"U"}</Tex> is
-          2, −1 and 3. Is <Tex>{"A"}</Tex> invertible?
+          A program factors a 2,000 by 2,000 matrix once and then solves with it for 500 right-hand sides. Roughly how
+          many multiplications is that, and how many would 500 separate eliminations take?
         </p>
         <Answer>
           <p>
-            Yes. Its determinant is the product of the pivots, <Tex>{"2 \\cdot (-1) \\cdot 3 = -6"}</Tex>, which is not
-            0. Equally, every column has a pivot.
+            Factoring takes about <Tex>{"\\frac{2000^3}{3} \\approx 2.7 \\times 10^9"}</Tex>, and 500 solves about{" "}
+            <Tex>{"500 \\times 2000^2 = 2 \\times 10^9"}</Tex>, so under <Tex>{"5 \\times 10^9"}</Tex> in all. Separate
+            eliminations would take about <Tex>{"500 \\times 2.7 \\times 10^9 \\approx 1.3 \\times 10^{12}"}</Tex>, some
+            280 times as many.
           </p>
         </Answer>
       </Check>
       <Slot id="lu-solve" />
 
-      <h2 className="text-h4">The transpose</h2>
-      <Definition term="Transpose">
-        <p>
-          The <em>transpose</em> <Tex>{"A^\\mathsf{T}"}</Tex> of an <Tex>{"m \\times n"}</Tex> matrix is the{" "}
-          <Tex>{"n \\times m"}</Tex> matrix whose rows are the columns of <Tex>{"A"}</Tex>:{" "}
-          <Tex>{"(A^\\mathsf{T})_{ij} = a_{ji}"}</Tex>. A vector is a column, so its transpose is a row, and the dot
-          product is a row times a column: <Tex>{"x \\cdot y = x^\\mathsf{T} y"}</Tex>. In Python, <Code>zip(*a)</Code>{" "}
-          gives the columns of a list of rows.
-        </p>
-      </Definition>
-      <Theorem name="The transpose of a product">
-        <p>
-          Whenever <Tex>{"AB"}</Tex> is defined, <Tex>{"(AB)^\\mathsf{T} = B^\\mathsf{T} A^\\mathsf{T}"}</Tex>.
-        </p>
-      </Theorem>
-      <Proof>
-        <p>
-          The entry in row <Tex>{"i"}</Tex> and column <Tex>{"j"}</Tex> of <Tex>{"(AB)^\\mathsf{T}"}</Tex> is entry{" "}
-          <Tex>{"(j, i)"}</Tex> of <Tex>{"AB"}</Tex>, which is <Tex>{"\\sum_k a_{jk} b_{ki}"}</Tex>. The same entry of{" "}
-          <Tex>{"B^\\mathsf{T} A^\\mathsf{T}"}</Tex> is{" "}
-          <Tex>{"\\sum_k (B^\\mathsf{T})_{ik} (A^\\mathsf{T})_{kj} = \\sum_k b_{ki} a_{jk}"}</Tex>, the same sum. The
-          sizes agree too: if <Tex>{"A"}</Tex> is <Tex>{"m \\times n"}</Tex> and <Tex>{"B"}</Tex> is{" "}
-          <Tex>{"n \\times p"}</Tex>, both are <Tex>{"p \\times m"}</Tex>.
-        </p>
-      </Proof>
-      <Principle name="Across a dot product">
-        <p>
-          A matrix moves across a dot product as its transpose:{" "}
-          <Tex>{"(Ax) \\cdot y = (Ax)^\\mathsf{T} y = x^\\mathsf{T} A^\\mathsf{T} y = x \\cdot (A^\\mathsf{T} y)"}</Tex>
-          . This is the step that runs a neural network backwards: if a layer sends <Tex>{"x"}</Tex> to{" "}
-          <Tex>{"Ax"}</Tex>, the transpose sends how the loss depends on the output back to how it depends on the input.
-        </p>
-      </Principle>
-      <Slot id="tr-rules" />
-
-      <Definition term="Symmetric matrix">
-        <p>
-          A square matrix is <em>symmetric</em> when <Tex>{"A^\\mathsf{T} = A"}</Tex>: its entries mirror across the
-          diagonal, <Tex>{"a_{ij} = a_{ji}"}</Tex>. Distances between cities, correlations between variables and the
-          second derivatives of a function of many variables all make symmetric matrices.
-        </p>
-      </Definition>
-      <Principle name="The matrix AᵀA">
-        <p>
-          For any matrix <Tex>{"A"}</Tex>, <Tex>{"A^\\mathsf{T} A"}</Tex> is square and symmetric, since{" "}
-          <Tex>{"(A^\\mathsf{T} A)^\\mathsf{T} = A^\\mathsf{T} (A^\\mathsf{T})^\\mathsf{T} = A^\\mathsf{T} A"}</Tex>.
-          Its entry <Tex>{"(i, j)"}</Tex> is column <Tex>{"i"}</Tex> of <Tex>{"A"}</Tex> dotted with column{" "}
-          <Tex>{"j"}</Tex>, so its diagonal holds the squared lengths of the columns, none of them negative. And the
-          determinant ignores the transpose: <Tex>{"\\det A^\\mathsf{T} = \\det A"}</Tex>, as <Tex>{"ad - bc"}</Tex>{" "}
-          already shows for 2 by 2.
-        </p>
-      </Principle>
-      <Example name="A small AᵀA">
-        <p>
-          For <Tex>{"A = \\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\\\ 1 & 0 \\end{pmatrix}"}</Tex>, the columns are{" "}
-          <Tex>{"(1, 0, 1)"}</Tex> and <Tex>{"(2, 1, 0)"}</Tex>, so{" "}
-          <Tex>{"A^\\mathsf{T} A = \\begin{pmatrix} 2 & 2 \\\\ 2 & 5 \\end{pmatrix}"}</Tex>: squared lengths 2 and 5 on
-          the diagonal, and their dot product, 2, either side of it.
-        </p>
-      </Example>
-      <Check>
-        <p>
-          <Tex>{"x = (1, 2)"}</Tex> and <Tex>{"y = (3, -1)"}</Tex>, as columns. What is <Tex>{"x^\\mathsf{T} y"}</Tex>,
-          and what shape is <Tex>{"x y^\\mathsf{T}"}</Tex>?
-        </p>
-        <Answer>
-          <p>
-            <Tex>{"x^\\mathsf{T} y"}</Tex> is a row times a column, a single number: <Tex>{"3 - 2 = 1"}</Tex>, the dot
-            product. <Tex>{"x y^\\mathsf{T}"}</Tex> is a column times a row, a 2 by 2 matrix,{" "}
-            <Tex>{"\\begin{pmatrix} 3 & -1 \\\\ 6 & -2 \\end{pmatrix}"}</Tex>, every one of whose rows is a multiple of{" "}
-            <Tex>{"y^\\mathsf{T}"}</Tex>.
-          </p>
-        </Answer>
-      </Check>
-      <Slot id="tr-symmetric" />
-
       <h2 className="text-h4">Prove it</h2>
-      <Slot id="tr-prove" />
+      <Slot id="lu-prove" />
 
       <Next>
+        <NextLesson id="la-transpose">
+          Turn the rows of a matrix into its columns and you get its transpose, which moves a matrix across a dot
+          product, undoes a permutation matrix, and makes the symmetric matrices that statistics and optimisation run
+          on.
+        </NextLesson>
         <p>
-          <strong className="font-medium">Least squares.</strong> When <Tex>{"Ax = b"}</Tex> has no solution, as when a
-          line must pass near a hundred points, the best <Tex>{"x"}</Tex> solves{" "}
-          <Tex>{"A^\\mathsf{T} A x = A^\\mathsf{T} b"}</Tex>, a square symmetric system, found by projection, which
-          Linear algebra II builds.
+          <strong className="font-medium">Determinants.</strong> The product of the pivots on the diagonal of{" "}
+          <Tex>{"U"}</Tex> is the determinant of <Tex>{"A"}</Tex>, up to a sign for each exchange: the fast way to
+          compute it, and the reason it is 0 exactly when a pivot is missing.
         </p>
         <p>
-          <strong className="font-medium">Spaces, rank and eigenvalues.</strong> Linear algebra II asks which vectors a
-          matrix can reach and which it sends to 0, and for which directions it only stretches; symmetric matrices turn
-          out to have the best behaved answers, which is why principal component analysis works.
-        </p>
-        <p>
-          <strong className="font-medium">The mini-capstone.</strong> Linear algebra I ends in written proofs that use
-          the whole module: vectors and the dot product, products of matrices, elimination, and inverses with
-          determinants.
+          <strong className="font-medium">Cholesky factorisation.</strong> When <Tex>{"A"}</Tex> is symmetric with
+          positive pivots, <Tex>{"L"}</Tex> and <Tex>{"U"}</Tex> mirror each other and half the work can be saved. It is
+          how Gaussian processes and many optimisers solve their systems.
         </p>
       </Next>
     </>

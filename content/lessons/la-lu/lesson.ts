@@ -2,23 +2,31 @@ import { defineLesson } from "@/content/types";
 
 export const lesson = defineLesson({
   id: "la-lu",
-  title: "LU and the transpose",
-  dek: "Elimination does its hard work once: keep its multipliers and the matrix becomes a product, A = LU, after which every new right-hand side is solved in a moment. Then the transpose, which turns rows into columns, moves a matrix across a dot product, and makes the symmetric matrices that statistics and machine learning are full of.",
-  minutes: 55,
+  title: "LU factorisation",
+  dek: "Elimination does its hard work once: keep its multipliers and the matrix becomes a product, A = LU, after which every new right-hand side is solved in a moment. When a row exchange is needed, the same holds for PA.",
+  minutes: 45,
   teaches: [
     {
       id: "la.lu",
       title:
-        "LU factorisation: elimination recorded as A = LU, the multipliers below the 1s on the diagonal of L and the pivots on the diagonal of U; solving Ax = b as Ly = b, top down, then Ux = y, bottom up; factoring once at about n³/3 and solving each new b in about n²; det A as the product of U's diagonal; and PA = LU when rows must be swapped",
+        "A = LU: the multipliers below the 1s of L, the pivots on the diagonal of U, L as the inverse of the elimination steps, and PA = LU when rows must be swapped",
     },
     {
-      id: "la.transpose",
+      id: "la.lu-solve",
       title:
-        "The transpose: rows turned into columns, (Aᵀ)ᵢⱼ = aⱼᵢ; the dot product as xᵀy; (AB)ᵀ = BᵀAᵀ and (Ax) · y = x · (Aᵀy); symmetric matrices; AᵀA, symmetric, with the dot products of A's columns as its entries; and det Aᵀ = det A",
+        "Solving with L and U: Ly = b from the top down, then Ux = y from the bottom up, factoring once in about n³/3 and each new b in about n²",
     },
   ],
-  requires: ["la.elimination", "la.inverse", "la.singular", "la.matrix-multiply", "la.dot-product"],
-  revisits: ["la.linear-systems", "la.matrix-vector", "la.vectors", "ds.big-o", "py.nested", "py.exact-fractions"],
+  requires: ["la.elimination", "la.elementary-matrices", "la.permutation-matrices", "la.inverse", "la.matrix-multiply"],
+  revisits: [
+    "la.linear-systems",
+    "la.gauss-jordan",
+    "la.singular",
+    "la.matmul-cost",
+    "ds.big-o",
+    "py.nested",
+    "py.exact-fractions",
+  ],
   links: [
     {
       type: "formalises",
@@ -28,9 +36,9 @@ export const lesson = defineLesson({
     },
     {
       type: "applies",
-      from: "la.dot-product",
-      to: "la.transpose",
-      note: "The dot product of two vectors is xᵀy, a row times a column, and the transpose is what moves a matrix from one side of a dot product to the other: (Ax) · y = x · (Aᵀy).",
+      from: "la.elementary-matrices",
+      to: "la.lu",
+      note: "L is the product of the inverses of the elimination steps, and in that order the multipliers drop into place with no arithmetic at all.",
     },
   ],
   tries: [

@@ -2,12 +2,10 @@ import "server-only";
 import { mistakes } from "@/content/algebra";
 import { number, quick, short } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
-import { extendedEuclid, inverseMod } from "@/lib/viz/discrete";
+import { inverseMod } from "@/lib/viz/discrete";
 
 const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b));
 const mod = (a: number, n: number) => ((a % n) + n) % n;
-/** A number as it is written in an explanation, with a true minus sign. */
-const signed = (n: number) => (n < 0 ? `−${-n}` : String(n));
 
 /** a to the power e modulo n, by repeated multiplication with reduction, as pow(a, e, n) works. */
 const powMod = (a: number, e: number, n: number) => {
@@ -53,120 +51,6 @@ function powerCycle(a: number, e: number, n: number): string {
 }
 
 const templates: Generator[] = [
-  // Bézout's identity.
-  quick({
-    id: "dm.bezout.smallest",
-    concept: "dm.bezout",
-    slot: "bz-combos",
-    seconds: 45,
-    make(rng) {
-      let g = 0;
-      let p = 0;
-      let q = 0;
-      do {
-        g = rng.int(1, 12);
-        p = rng.int(2, 9);
-        q = rng.int(2, 9);
-      } while (gcd(p, q) !== 1 || (g * p === 84 && g * q === 30) || (g === 6 && p * q === 6));
-      const [a, b] = [g * p, g * q];
-      const { s, t } = extendedEuclid(a, b);
-      const item = number(
-        `What is the smallest positive number of the form $${a}x + ${b}y$, with $x$ and $y$ integers?`,
-        g,
-        {
-          check: `min(${a} * x + ${b} * y for x in range(-20, 21) for y in range(-20, 21) if ${a} * x + ${b} * y > 0)`,
-          explanation: `The smallest positive combination of ${a} and ${b} is their greatest common divisor, ${g}: ${g} = ${a} × (${signed(s)}) + ${b} × (${signed(t)}).`,
-          hints: [
-            `Every combination of ${a} and ${b} is a multiple of a certain number.`,
-            "Bézout says that number is itself a combination.",
-          ],
-        },
-      );
-      return {
-        ...item,
-        wrong: mistakes(String(g), [g === 1 ? String(Math.abs(a - b)) : "1", String(Math.min(a, b)), String(2 * g)]),
-      };
-    },
-  }),
-  quick({
-    id: "dm.bezout.partner",
-    concept: "dm.bezout",
-    slot: "bz-combos",
-    seconds: 50,
-    make(rng) {
-      let a = 0;
-      let b = 0;
-      do {
-        a = rng.int(5, 30);
-        b = rng.int(3, 19);
-      } while (gcd(a, b) !== 1 || a === b || (a === 17 && b === 5));
-      const { s, t } = extendedEuclid(a, b);
-      const k = rng.int(-1, 1);
-      const x = s + k * b;
-      const y = t - k * a;
-      const item = number(`$1 = ${a}x + ${b}y$ with $x = ${x}$. What is $y$?`, y, {
-        check: `(1 - ${a} * (${x})) // ${b}`,
-        explanation: `${a} × (${signed(x)}) = ${signed(a * x)}, so ${b}y = 1 − (${signed(a * x)}) = ${signed(1 - a * x)}, and y = ${signed(y)}.`,
-        hints: [`Work out ${a}x first.`, `Then ${b}y is what is left to make 1.`],
-      });
-      return { ...item, wrong: mistakes(String(y), [String(-y), String(y + 1), String(y - 1)]) };
-    },
-  }),
-  short({
-    id: "dm.bezout.coefficients",
-    concept: "dm.bezout",
-    slot: "bz-combos",
-    seconds: 120,
-    make(rng) {
-      let a = 0;
-      let b = 0;
-      do {
-        a = rng.int(20, 70);
-        b = rng.int(11, 45);
-      } while (a <= b || b / gcd(a, b) < 3 || (a === 31 && b === 22));
-      const g = gcd(a, b);
-      const step = b / g;
-      const { s, t } = extendedEuclid(a, b);
-      const x = mod(s, step);
-      const y = (g - a * x) / b;
-      const k = (x - s) / step;
-      const moved =
-        k === 0
-          ? `x = ${x} is already in the range asked for`
-          : `adding ${k === 1 ? step : `${k} × ${step}`} to x and taking ${k === 1 ? a / g : `${k} × ${a / g}`} from y keeps the combination equal to ${g}, and brings x into the range asked for: x = ${x}`;
-      return number(`Find integers with $${g} = ${a}x + ${b}y$ and $0 < x < ${step}$. What is $y$?`, y, {
-        check: `next((${g} - ${a} * x) // ${b} for x in range(1, ${step}) if (${g} - ${a} * x) % ${b} == 0)`,
-        explanation: `gcd(${a}, ${b}) = ${g}, and the extended algorithm gives ${g} = ${a} × (${signed(s)}) + ${b} × (${signed(t)}). Then ${moved}, so y = ${signed(y)}. Any other solution moves x by a multiple of ${step}.`,
-        hints: [
-          `Run Euclid's algorithm on ${a} and ${b}, keeping each remainder as a combination.`,
-          `Or look for the x from 1 to ${step - 1} that makes ${g} − ${a}x a multiple of ${b}.`,
-        ],
-      });
-    },
-  }),
-  short({
-    id: "dm.bezout.lemma",
-    concept: "dm.bezout",
-    slot: "bz-lemma",
-    seconds: 75,
-    make(rng) {
-      let n = 0;
-      let k = 0;
-      do {
-        n = rng.int(6, 30);
-        k = rng.int(2, 30);
-      } while (gcd(n, k) === 1 || gcd(n, k) === n || (n === 10 && k === 6));
-      const top = rng.int(3, 10) * 10;
-      const d = gcd(n, k);
-      const value = Math.floor(top / (n / d));
-      return number(`For how many whole numbers $m$ from 1 to ${top} does ${n} divide $${k}m$?`, value, {
-        check: `sum(1 for m in range(1, ${top + 1}) if ${k} * m % ${n} == 0)`,
-        explanation: `${n} divides ${k}m exactly when ${n / d} divides ${k / d}m, dividing both by gcd(${n}, ${k}) = ${d}. As ${n / d} and ${k / d} are coprime, Euclid's lemma says that is exactly when ${n / d} divides m, which ${value} of the numbers from 1 to ${top} do.`,
-        hints: [`Take out the common factor of ${n} and ${k} first.`, "Then use Euclid's lemma."],
-      });
-    },
-  }),
-
   // Congruences.
   quick({
     id: "dm.congruences.power",
@@ -202,8 +86,82 @@ const templates: Generator[] = [
     },
   }),
   quick({
-    id: "dm.congruences.inverse",
+    id: "dm.congruences.arith",
     concept: "dm.congruences",
+    slot: "cg-arith",
+    seconds: 50,
+    make(rng) {
+      const n = rng.int(6, 13);
+      const a = rng.int(23, 199);
+      const b = rng.int(23, 199);
+      const c = rng.int(11, 99);
+      const kind = rng.pick(["sum", "product", "square"] as const);
+      const [ra, rb, rc] = [a % n, b % n, c % n];
+      const forms = {
+        sum: {
+          tex: `${a} \\times ${b} + ${c}`,
+          py: `${a} * ${b} + ${c}`,
+          small: `${ra} × ${rb} + ${rc}`,
+          v: ra * rb + rc,
+        },
+        product: {
+          tex: `${a} \\times ${b} \\times ${c}`,
+          py: `${a} * ${b} * ${c}`,
+          small: `${ra} × ${rb} × ${rc}`,
+          v: ra * rb * rc,
+        },
+        square: { tex: `${a}^2 - ${c}`, py: `${a} ** 2 - ${c}`, small: `${ra}² − ${rc}`, v: ra * ra - rc },
+      }[kind];
+      const value = mod(forms.v, n);
+      const item = number(`What is the remainder when $${forms.tex}$ is divided by ${n}?`, value, {
+        check: `(${forms.py}) % ${n}`,
+        explanation: `Reduce each number first: ${a} ≡ ${ra}, ${kind === "square" ? "" : `${b} ≡ ${rb}, `}${c} ≡ ${rc} (mod ${n}). Then ${forms.small} = ${forms.v} ≡ ${value}.`,
+        hints: [`Replace each number by its remainder on division by ${n}.`, "Congruences add and multiply."],
+      });
+      return {
+        ...item,
+        wrong: mistakes(String(value), [
+          String(mod(value + 1, n)),
+          String(mod(value - 1, n)),
+          String(mod(-value, n)),
+          String(forms.v % 10),
+        ]),
+      };
+    },
+  }),
+  short({
+    id: "dm.congruences.residues",
+    concept: "dm.congruences",
+    slot: "cg-arith",
+    seconds: 120,
+    make(rng) {
+      const m = rng.pick([5, 7, 11, 13]);
+      const b = rng.int(0, 6);
+      const c = rng.int(1, 9);
+      const N = rng.int(60, 150);
+      const f = (x: number) => x * x + b * x + c;
+      const roots = Array.from({ length: m }, (_, r) => r).filter((r) => f(r) % m === 0);
+      const counts = roots.map((r) => Array.from({ length: N }, (_, i) => i + 1).filter((x) => x % m === r).length);
+      const value = counts.reduce((s, k) => s + k, 0);
+      const poly = `n^2${b === 0 ? "" : b === 1 ? " + n" : ` + ${b}n`} + ${c}`;
+      return number(`For how many whole numbers $n$ from 1 to ${N} is $${poly}$ divisible by ${m}?`, value, {
+        check: `sum(1 for n in range(1, ${N + 1}) if (n * n + ${b} * n + ${c}) % ${m} == 0)`,
+        explanation:
+          roots.length === 0
+            ? `n² + ${b}n + ${c} mod ${m} depends only on n mod ${m}, and trying 0 to ${m - 1} gives no 0, so none.`
+            : `n² + ${b}n + ${c} mod ${m} depends only on n mod ${m}; trying 0 to ${m - 1}, it is 0 for n ≡ ${roots.join(" or ")}. From 1 to ${N} those remainders occur ${counts.join(" + ")} = ${value} times.`,
+        hints: [
+          `The remainder depends only on n mod ${m}.`,
+          `Find which remainders work, then count each in 1 to ${N}.`,
+        ],
+      });
+    },
+  }),
+
+  // Inverses and solving ax ≡ b.
+  quick({
+    id: "dm.congruences.inverse",
+    concept: "dm.modular-inverses",
     slot: "cg-inverse",
     seconds: 55,
     make(rng) {
@@ -227,7 +185,7 @@ const templates: Generator[] = [
   }),
   short({
     id: "dm.congruences.solutions",
-    concept: "dm.congruences",
+    concept: "dm.modular-inverses",
     slot: "cg-inverse",
     seconds: 90,
     make(rng) {
@@ -268,7 +226,7 @@ const templates: Generator[] = [
   }),
   short({
     id: "dm.congruences.system",
-    concept: "dm.congruences",
+    concept: "dm.modular-inverses",
     slot: "cg-inverse",
     seconds: 120,
     make(rng) {
@@ -292,6 +250,131 @@ const templates: Generator[] = [
       );
     },
   }),
+  quick({
+    id: "dm.modular-inverses.solve",
+    concept: "dm.modular-inverses",
+    slot: "cg-inverse",
+    seconds: 50,
+    make(rng) {
+      let n = 0;
+      let a = 0;
+      do {
+        n = rng.int(7, 23);
+        a = rng.int(2, n - 1);
+      } while (gcd(a, n) !== 1);
+      const b = rng.int(1, n - 1);
+      const inverse = inverseMod(a, n)!;
+      const value = mod(inverse * b, n);
+      const item = number(`Solve $${a}x \\equiv ${b} \\pmod{${n}}$, giving $x$ from 0 to ${n - 1}.`, value, {
+        check: `[x for x in range(${n}) if (${a} * x - ${b}) % ${n} == 0][0]`,
+        explanation: `gcd(${a}, ${n}) = 1, so ${a} has an inverse modulo ${n}: ${inverse}, as ${a} × ${inverse} = ${a * inverse} ≡ 1. Multiply both sides by it: x ≡ ${inverse} × ${b} = ${inverse * b} ≡ ${value}. Check: ${a} × ${value} = ${a * value} ≡ ${b}.`,
+        hints: [`Find the inverse of ${a} modulo ${n}.`, "Multiply both sides by it."],
+      });
+      return {
+        ...item,
+        wrong: mistakes(String(value), [
+          String(mod(a * b, n)),
+          String(inverse),
+          String(mod(b - a, n)),
+          String(mod(value + 1, n)),
+        ]),
+      };
+    },
+  }),
+
+  // Fermat's little theorem.
+  quick({
+    id: "dm.fermat.reduce",
+    concept: "dm.fermat",
+    slot: "fe-powers",
+    seconds: 50,
+    make(rng) {
+      const p = rng.pick([5, 7, 11, 13, 17, 19, 23]);
+      const a = rng.int(2, p - 1);
+      const e = rng.int(100, 5000);
+      const r = e % (p - 1);
+      const value = powMod(a, r, p);
+      const item = number(`What is $${a}^{${e}} \\bmod ${p}$?`, value, {
+        check: `pow(${a}, ${e}, ${p})`,
+        explanation: `${p} is prime and does not divide ${a}, so ${a}^${p - 1} ≡ 1 (mod ${p}) by Fermat's little theorem. ${e} = ${p - 1} × ${Math.floor(e / (p - 1))} + ${r}, so ${a}^${e} ≡ ${a}^${r} ≡ ${value}.`,
+        hints: [
+          `Reduce the exponent modulo ${p - 1}.`,
+          "Then work out the small power that is left, reducing as you go.",
+        ],
+      });
+      return {
+        ...item,
+        wrong: mistakes(String(value), [
+          String(powMod(a, e % p, p)),
+          String(mod(value + 1, p)),
+          String(mod(-value, p)),
+          "1",
+          "0",
+        ]),
+      };
+    },
+  }),
+  quick({
+    id: "dm.fermat.squarings",
+    concept: "dm.fermat",
+    slot: "fe-powers",
+    seconds: 50,
+    make(rng) {
+      const e = rng.int(50, 5000);
+      const bits = e.toString(2);
+      const squarings = bits.length - 1;
+      const ones = bits.replace(/0/g, "").length;
+      const total = rng.int(0, 1) === 1;
+      const value = total ? squarings + ones - 1 : squarings;
+      const item = number(
+        total
+          ? `Repeated squaring finds $a^{${e}}$ by squaring $a$ again and again, then multiplying together the powers the binary digits of ${e} pick out. How many multiplications, squarings included, does it take?`
+          : `Repeated squaring finds $a^{${e}}$ from $a, a^2, a^4, \\dots$. How many squarings does it need to reach the largest power of $a$ it uses?`,
+        value,
+        {
+          check: total ? `(${e}).bit_length() - 1 + bin(${e}).count('1') - 1` : `(${e}).bit_length() - 1`,
+          explanation: `${e} is ${bits} in binary, ${bits.length} digits with ${ones} ones. Reaching a^(2^${squarings}) takes ${squarings} squarings${total ? `, and combining the ${ones} powers the 1s pick out takes ${ones - 1} more multiplications: ${value} in all` : ""}.`,
+          hints: [
+            `Write ${e} in binary.`,
+            "a^(2ᵏ) takes k squarings; each 1 after the first costs one more multiplication.",
+          ],
+        },
+      );
+      return {
+        ...item,
+        wrong: mistakes(String(value), [
+          String(bits.length),
+          String(ones),
+          String(squarings * 2),
+          String(value + 1),
+          String(value - 1),
+        ]),
+      };
+    },
+  }),
+  short({
+    id: "dm.fermat.order",
+    concept: "dm.fermat",
+    slot: "fe-powers",
+    seconds: 100,
+    make(rng) {
+      const p = rng.pick([7, 11, 13, 17, 19, 23, 29, 31]);
+      const a = rng.int(2, p - 2);
+      const powers: number[] = [];
+      let v = 1;
+      do {
+        v = (v * a) % p;
+        powers.push(v);
+      } while (v !== 1);
+      const value = powers.length;
+      return number(`What is the smallest $k \\ge 1$ with $${a}^k \\equiv 1 \\pmod{${p}}$?`, value, {
+        check: `next(k for k in range(1, ${p}) if pow(${a}, k, ${p}) == 1)`,
+        explanation: `The powers of ${a} modulo ${p} run ${powers.join(", ")}, first reaching 1 at k = ${value}. As Fermat's little theorem says ${a}^${p - 1} ≡ 1, the answer divides ${p - 1}, so only the divisors of ${p - 1} need testing.`,
+        hints: [`Fermat says k = ${p - 1} works; the smallest k divides it.`, "Test the divisors of p − 1 in turn."],
+      });
+    },
+  }),
 ];
 
+/** Fresh questions for Congruences, made on demand from templates. */
 export const generators = generated(templates);

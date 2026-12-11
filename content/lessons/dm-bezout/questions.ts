@@ -1,0 +1,438 @@
+import "server-only";
+import { proof } from "@/content/make";
+import { written } from "@/engine/learn/items";
+
+const MATH = "__import__('math')";
+
+/** The questions written for Bézout's identity, each served as written. */
+export const questions = [
+  // Bézout's identity.
+  written({
+    id: "bz-smallest",
+    concept: "dm.bezout",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 40,
+    slot: "bz-combos",
+    prompt: "What is the smallest positive number of the form $84x + 30y$, with $x$ and $y$ integers?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 6 },
+    wrong: ["1", "30", "2"],
+    explanation:
+      "The smallest positive linear combination of 84 and 30 is their greatest common divisor, gcd(84, 30) = 6: for example 6 = 84 × (−1) + 30 × 3.",
+    hints: [
+      "Which number does every combination of 84 and 30 have to be a multiple of?",
+      "Bézout says that number is itself a combination.",
+    ],
+    check: "min(84 * x + 30 * y for x in range(-60, 61) for y in range(-60, 61) if 84 * x + 30 * y > 0)",
+  }),
+  written({
+    id: "bz-partner",
+    concept: "dm.bezout",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "bz-combos",
+    prompt: "$1 = 17x + 5y$ with $x = -2$. What is $y$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 7 },
+    wrong: ["-7", "3", "6"],
+    explanation: "17 × (−2) = −34, so 5y = 1 + 34 = 35 and y = 7.",
+    hints: ["Work out 17x first.", "Then 5y is what is left to make 1."],
+    check: "(1 - 17 * -2) // 5",
+  }),
+  written({
+    id: "bz-reachable",
+    concept: "dm.bezout",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "bz-combos",
+    prompt: "How many of the numbers $1, 2, \\dots, 50$ can be written as $12x + 20y$ with $x$ and $y$ integers?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 12 },
+    wrong: ["4", "2", "25"],
+    explanation:
+      "The combinations of 12 and 20 are exactly the multiples of gcd(12, 20) = 4. From 1 to 50 there are 12 of them: 4, 8, …, 48.",
+    hints: [
+      "Every combination is a multiple of the greatest common divisor.",
+      "And every multiple of it is a combination.",
+    ],
+    check: "len({12 * x + 20 * y for x in range(-30, 31) for y in range(-30, 31)} & set(range(1, 51)))",
+  }),
+  written({
+    id: "bz-sum-xy",
+    concept: "dm.bezout",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 55,
+    slot: "bz-combos",
+    prompt: "$1 = 13x + 8y$ has exactly one solution in integers with $0 < x < 8$. What is $x + y$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: -3 },
+    wrong: ["3", "-2", "13"],
+    explanation:
+      "x must make 13x leave 1 on division by 8, and x = 5 does: 65 = 8 × 8 + 1. Then 8y = 1 − 65 = −64, so y = −8, and x + y = −3.",
+    hints: ["13x − 1 must be a multiple of 8.", "Try x = 1 to 7."],
+    check: "next(x + (1 - 13 * x) // 8 for x in range(1, 8) if (1 - 13 * x) % 8 == 0)",
+  }),
+  written({
+    id: "bz-find-y",
+    concept: "dm.bezout",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 120,
+    slot: "bz-combos",
+    prompt: "Find integers with $1 = 31x + 22y$ and $0 < x < 22$. What is $y$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: -7 },
+    explanation:
+      "Euclid: 31 = 22 + 9, 22 = 2 × 9 + 4, 9 = 2 × 4 + 1. Back up: 1 = 9 − 2 × 4 = 9 − 2(22 − 2 × 9) = 5 × 9 − 2 × 22 = 5(31 − 22) − 2 × 22 = 5 × 31 − 7 × 22. So x = 5 and y = −7.",
+    hints: ["Run Euclid's algorithm on 31 and 22.", "Then work back up, writing each remainder in terms of 31 and 22."],
+    check: "next((1 - 31 * x) // 22 for x in range(1, 22) if (1 - 31 * x) % 22 == 0)",
+  }),
+  written({
+    id: "bz-scale",
+    concept: "dm.bezout",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 90,
+    slot: "bz-combos",
+    prompt:
+      "$x = 4$, $y = -3$ solves $7x + 9y = 1$. What is the smallest positive $x$ in a solution of $7x + 9y = 5$ in integers?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 2 },
+    explanation:
+      "Multiplying by 5, x = 20 and y = −15 solve 7x + 9y = 5. Adding 9 to x and taking 7 from y keeps the sum, so the solutions have x = 20 + 9k, and the smallest positive is 20 − 18 = 2, with y = −1.",
+    hints: ["Scale the solution you have.", "How can x change while 7x + 9y stays the same?"],
+    check: "next(x for x in range(1, 20) if (5 - 7 * x) % 9 == 0)",
+  }),
+  written({
+    id: "bz-steps",
+    concept: "dm.bezout",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 100,
+    slot: "bz-combos",
+    prompt:
+      "Euclid's algorithm on $(233, 144)$ replaces $(a, b)$ by $(b, a \\bmod b)$ until $b = 0$. How many divisions does it make?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 11 },
+    explanation:
+      "233 and 144 are neighbouring Fibonacci numbers, so every quotient is 1 and each division steps down the sequence: (233, 144), (144, 89), (89, 55), (55, 34), (34, 21), (21, 13), (13, 8), (8, 5), (5, 3), (3, 2), (2, 1), then (1, 0). That is 11 divisions, the most for numbers this size.",
+    hints: ["Do the first few divisions: what are the quotients?", "Which sequence are you stepping down?"],
+    check: "(lambda f: f(f, 233, 144))(lambda f, a, b: 0 if b == 0 else 1 + f(f, b, a % b))",
+  }),
+  written({
+    id: "bz-diophantine",
+    concept: "dm.bezout",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 150,
+    slot: "bz-combos",
+    prompt: "How many pairs of positive integers $(x, y)$ have $7x + 11y = 200$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 3 },
+    explanation:
+      "1 = 7 × 8 − 11 × 5, so 200 = 7 × 1600 − 11 × 1000, and every solution is x = 1600 − 11k, y = −1000 + 7k. Both are positive when 1000/7 < k < 1600/11, that is 143 ≤ k ≤ 145: the pairs (27, 1), (16, 8) and (5, 15).",
+    hints: [
+      "Find one solution from Bézout's identity for 7 and 11, scaled by 200.",
+      "From one solution, x changes by 11 and y by 7 in opposite directions.",
+    ],
+    check: "sum(1 for x in range(1, 30) for y in range(1, 20) if 7 * x + 11 * y == 200)",
+  }),
+
+  // Euclid's lemma and unique factorisation.
+  written({
+    id: "bz-lemma-count",
+    concept: "dm.euclid-lemma",
+    mode: "fluency",
+    difficulty: 0.5,
+    seconds: 50,
+    slot: "el-factor",
+    prompt: "For how many whole numbers $m$ from 1 to 50 does 10 divide $6m$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 10 },
+    wrong: ["5", "25", "8"],
+    explanation:
+      "10 divides 6m exactly when 5 divides 3m, dividing both by gcd(10, 6) = 2. As gcd(5, 3) = 1, Euclid's lemma says that is exactly when 5 divides m: m = 5, 10, …, 50, ten of them.",
+    hints: ["Take out the common factor of 10 and 6 first.", "Then 5 divides 3m: what does Euclid's lemma say?"],
+    check: "sum(1 for m in range(1, 51) if 6 * m % 10 == 0)",
+  }),
+  written({
+    id: "el-cancel",
+    concept: "dm.euclid-lemma",
+    mode: "fluency",
+    difficulty: -0.5,
+    seconds: 35,
+    slot: "el-factor",
+    prompt: "7 divides $12m$. What is the smallest positive whole number $m$ can be?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 7 },
+    wrong: ["12", "84", "1"],
+    explanation: "gcd(7, 12) = 1, so by Euclid's lemma 7 divides m, and the smallest positive m is 7.",
+    hints: ["Do 7 and 12 share a factor?", "Then Euclid's lemma says what 7 must divide."],
+    check: "min(m for m in range(1, 100) if 12 * m % 7 == 0)",
+  }),
+  written({
+    id: "el-gcd-factor",
+    concept: "dm.euclid-lemma",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "el-factor",
+    prompt: "What is $\\gcd(2^{10} \\cdot 3^4,\\ 6^5)$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 2592 },
+    wrong: ["7776", "6", "1296"],
+    explanation: "6⁵ = 2⁵ · 3⁵. The gcd takes the smaller power of each prime: 2⁵ and 3⁴, so 32 × 81 = 2592.",
+    hints: ["Write 6⁵ as a power of 2 times a power of 3.", "Take the smaller power of each prime."],
+    check: `${MATH}.gcd(2 ** 10 * 3 ** 4, 6 ** 5)`,
+  }),
+  written({
+    id: "el-lcm",
+    concept: "dm.euclid-lemma",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 45,
+    slot: "el-factor",
+    prompt: "What is the least common multiple of $2^3 \\cdot 3^2 \\cdot 5$ and $2 \\cdot 3^4 \\cdot 7$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 22680 },
+    wrong: ["18", "204120", "2520"],
+    explanation: "The lcm takes the larger power of each prime: 2³ · 3⁴ · 5 · 7 = 8 × 81 × 35 = 22680.",
+    hints: ["List the primes that appear in either number.", "Take the larger power of each."],
+    check: `${MATH}.lcm(2 ** 3 * 3 ** 2 * 5, 2 * 3 ** 4 * 7)`,
+  }),
+  written({
+    id: "el-sqrt",
+    concept: "dm.euclid-lemma",
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 40,
+    slot: "el-factor",
+    prompt: "For how many whole numbers $n$ from 1 to 100 is $\\sqrt{n}$ rational?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 10 },
+    wrong: ["100", "0", "50"],
+    explanation:
+      "√n is rational exactly when n is a perfect square: otherwise some prime appears an odd number of times in n, but an even number of times in (p/q)² · q² = p². The squares from 1 to 100 are 1, 4, …, 100: ten of them.",
+    hints: [
+      "When is √n a whole number?",
+      "If n is not a square, compare the powers of a prime on both sides of p² = nq².",
+    ],
+    check: `sum(1 for n in range(1, 101) if ${MATH}.isqrt(n) ** 2 == n)`,
+  }),
+  written({
+    id: "el-divisor-count",
+    concept: "dm.euclid-lemma",
+    mode: "reasoning",
+    difficulty: 0.5,
+    seconds: 75,
+    slot: "el-factor",
+    prompt: "How many positive divisors has 720?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 30 },
+    explanation:
+      "720 = 2⁴ · 3² · 5. A divisor is 2ⁱ3ʲ5ᵏ with i from 0 to 4, j from 0 to 2 and k from 0 to 1, and by unique factorisation each choice is a different divisor: 5 × 3 × 2 = 30.",
+    hints: ["Factorise 720 into primes.", "Each divisor picks a power of each prime, up to the power in 720."],
+    check: "sum(1 for d in range(1, 721) if 720 % d == 0)",
+  }),
+  written({
+    id: "el-exponent",
+    concept: "dm.euclid-lemma",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 120,
+    slot: "el-factor",
+    prompt: "What is the largest $k$ for which $2^k$ divides $100!$?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 97 },
+    explanation:
+      "Count the 2s in the factorisations of 1 to 100: 50 numbers are even, 25 are multiples of 4 and give a second 2, 12 of 8 a third, then 6 of 16, 3 of 32 and 1 of 64. In all 50 + 25 + 12 + 6 + 3 + 1 = 97, and by unique factorisation 2⁹⁷ is exactly the power of 2 in 100!.",
+    hints: ["Count the multiples of 2, then of 4, of 8, and so on.", "A multiple of 4 gives a second 2, of 8 a third."],
+    check: "(lambda f: f(f, __import__('math').factorial(100)))(lambda f, n: 0 if n % 2 else 1 + f(f, n // 2))",
+  }),
+  written({
+    id: "el-zeros",
+    concept: "dm.euclid-lemma",
+    mode: "reasoning",
+    difficulty: 1,
+    seconds: 120,
+    slot: "el-factor",
+    prompt: "How many zeros does $200!$ end in?",
+    question: { kind: "number" },
+    key: { kind: "number", value: 49 },
+    explanation:
+      "Each final zero is a factor 10 = 2 × 5, and there are far more 2s than 5s, so count the 5s: 40 multiples of 5, 8 of 25 and 1 of 125 give 40 + 8 + 1 = 49.",
+    hints: ["A final zero is a factor of 10. Which prime is scarcer, 2 or 5?", "Multiples of 25 give two 5s each."],
+    check: "len(str(__import__('math').factorial(200))) - len(str(__import__('math').factorial(200)).rstrip('0'))",
+  }),
+
+  // Prove it.
+  written({
+    id: "bz-prove-product",
+    concept: "dm.bezout",
+    mode: "reasoning",
+    difficulty: 1,
+    slot: "bz-prove",
+    ...proof("Prove that if $\\gcd(a, n) = 1$ and $\\gcd(b, n) = 1$, then $\\gcd(ab, n) = 1$.", {
+      rubric: [
+        {
+          criterion: "strategy",
+          guide:
+            "Uses Bézout's identity: writes 1 = ax + ny and 1 = bu + nv for some integers x, y, u and v, or argues through a prime dividing both ab and n with Euclid's lemma.",
+          concepts: ["dm.bezout"],
+        },
+        {
+          criterion: "justified",
+          guide:
+            "Multiplies the two combinations correctly, 1 = ab(xu) + n(axv + ybu + ynv), or applies Euclid's lemma correctly, so that 1 is a combination of ab and n.",
+          concepts: ["dm.bezout", "alg.expand"],
+        },
+        {
+          criterion: "conclusion",
+          guide:
+            "Concludes that any common divisor of ab and n divides 1, so gcd(ab, n) = 1, saying why a combination equal to 1 gives this.",
+          concepts: ["dm.bezout"],
+        },
+      ],
+      solution: [
+        "As $\\gcd(a, n) = 1$, Bézout's identity gives integers $x, y$ with $ax + ny = 1$. As $\\gcd(b, n) = 1$, it gives $u, v$ with $bu + nv = 1$.",
+        "Multiplying, $1 = (ax + ny)(bu + nv) = ab(xu) + n(axv + ybu + ynv)$.",
+        "So 1 is a linear combination of $ab$ and $n$. A common divisor of $ab$ and $n$ divides every such combination, so it divides 1. Hence $\\gcd(ab, n) = 1$.",
+      ].join("\n"),
+      anchors: [
+        {
+          label: "complete",
+          answer: [
+            "gcd(a, n) = 1, so by Bézout ax + ny = 1 for some integers x and y. Likewise bu + nv = 1.",
+            "Multiply: 1 = (ax + ny)(bu + nv) = ab·xu + n(axv + ybu + ynv).",
+            "So 1 is a combination of ab and n. Any common divisor of ab and n divides this combination, so divides 1, and gcd(ab, n) = 1.",
+          ].join("\n"),
+          scores: { strategy: 2, justified: 2, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "brief but right",
+          answer: [
+            "1 = ax + ny and 1 = bu + nv by Bézout.",
+            "Their product is 1 = ab(xu) + n(axv + buy + nyv), a combination of ab and n.",
+            "So gcd(ab, n) = 1.",
+          ].join("\n"),
+          scores: { strategy: 2, justified: 2, conclusion: 1 },
+          failsAt: null,
+        },
+        {
+          label: "assumes gcd multiplies",
+          answer: ["gcd(ab, n) = gcd(a, n) × gcd(b, n).", "Both are 1, so gcd(ab, n) = 1 × 1 = 1."].join("\n"),
+          scores: { strategy: 0, justified: 0, conclusion: 1 },
+          failsAt: 1,
+          failure: "unjustified-step",
+        },
+        {
+          label: "one example",
+          answer: [
+            "Take a = 2, b = 3 and n = 5. Then gcd(2, 5) = 1 and gcd(3, 5) = 1.",
+            "And gcd(6, 5) = 1.",
+            "So it is true.",
+          ].join("\n"),
+          scores: { strategy: 0, justified: 0, conclusion: 0 },
+          failsAt: 3,
+          failure: "quantifier-slip",
+        },
+      ],
+      hints: ["Write each gcd of 1 as a combination.", "What do you get when you multiply the two combinations?"],
+    }),
+  }),
+  written({
+    id: "el-prove-sqrt",
+    concept: "dm.euclid-lemma",
+    mode: "reasoning",
+    difficulty: 1,
+    slot: "bz-prove",
+    ...proof("Prove that $\\sqrt6$ is irrational, using Euclid's lemma.", {
+      rubric: [
+        {
+          criterion: "strategy",
+          guide:
+            "Argues by contradiction from √6 = p/q in lowest terms, so that p² = 6q², and aims to show p and q are both even.",
+          concepts: ["logic.proof-methods", "dm.euclid-lemma"],
+        },
+        {
+          criterion: "justified",
+          guide:
+            "Uses Euclid's lemma for each step: 2 divides p·p so 2 divides p; then with p = 2k, 3q² = 2k², 2 divides 3q², gcd(2, 3) = 1 so 2 divides q², so 2 divides q.",
+          concepts: ["dm.euclid-lemma"],
+        },
+        {
+          criterion: "definitions",
+          guide: "Uses rational as a fraction p/q of integers with q ≠ 0, taken in lowest terms.",
+          concepts: ["num.fractions"],
+        },
+        {
+          criterion: "conclusion",
+          guide: "Reaches the contradiction with lowest terms and concludes √6 is irrational.",
+        },
+      ],
+      solution: [
+        "Suppose $\\sqrt6 = p/q$ with integers $p, q$, $q > 0$, and the fraction in lowest terms, so $\\gcd(p, q) = 1$.",
+        "Then $p^2 = 6q^2$, so 2 divides $p \\cdot p$, and by Euclid's lemma 2 divides $p$. Write $p = 2k$.",
+        "Then $4k^2 = 6q^2$, so $2k^2 = 3q^2$, and 2 divides $3q^2$. As $\\gcd(2, 3) = 1$, Euclid's lemma gives 2 divides $q^2 = q \\cdot q$, so 2 divides $q$.",
+        "So 2 divides both $p$ and $q$, against $\\gcd(p, q) = 1$. Hence $\\sqrt6$ is irrational.",
+      ].join("\n"),
+      anchors: [
+        {
+          label: "complete",
+          answer: [
+            "Suppose √6 = p/q in lowest terms. Then p² = 6q².",
+            "2 | p², so 2 | p by Euclid's lemma; write p = 2k.",
+            "Then 4k² = 6q², so 3q² = 2k² and 2 | 3q². Since gcd(2, 3) = 1, 2 | q², so 2 | q.",
+            "So 2 divides p and q, contradicting lowest terms. So √6 is irrational.",
+          ].join("\n"),
+          scores: { strategy: 2, justified: 2, definitions: 2, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "drops the 3 without a reason",
+          answer: [
+            "Suppose √6 = p/q in lowest terms, so p² = 6q².",
+            "So 2 | p, and p = 2k.",
+            "Then 3q² = 2k², so 2 | q.",
+            "So p and q are both even, a contradiction. √6 is irrational.",
+          ].join("\n"),
+          scores: { strategy: 2, justified: 0, definitions: 2, conclusion: 1 },
+          failsAt: 2,
+          failure: "unjustified-step",
+        },
+        {
+          label: "no lowest terms",
+          answer: [
+            "Suppose √6 = p/q. Then p² = 6q², so 2 | p by Euclid's lemma, and p = 2k.",
+            "Then 3q² = 2k², and as gcd(2, 3) = 1, 2 | q² and so 2 | q.",
+            "So p and q are both even, which is impossible.",
+            "So √6 is irrational.",
+          ].join("\n"),
+          scores: { strategy: 1, justified: 2, definitions: 0, conclusion: 0 },
+          failsAt: 3,
+          failure: "non-sequitur",
+        },
+        {
+          label: "decimals",
+          answer: [
+            "√6 = 2.449489742783178…",
+            "The digits go on without repeating.",
+            "So √6 is not a fraction, and is irrational.",
+          ].join("\n"),
+          scores: { strategy: 0, justified: 0, definitions: 0, conclusion: 0 },
+          failsAt: 2,
+          failure: "unjustified-step",
+        },
+      ],
+      hints: [
+        "Suppose √6 = p/q in lowest terms, and square both sides.",
+        "Show 2 divides p, then that 2 divides q, using Euclid's lemma each time.",
+      ],
+    }),
+  }),
+];

@@ -107,9 +107,13 @@ import { lesson as pySets } from "./py-sets/lesson";
 import { lesson as dmSets } from "./dm-sets/lesson";
 import { lesson as pyFirstClass } from "./py-first-class/lesson";
 import { lesson as dmFunctions } from "./dm-functions/lesson";
+import { lesson as dmRelations } from "./dm-relations/lesson";
+import { lesson as dmCardinality } from "./dm-cardinality/lesson";
 import { lesson as pyClosures } from "./py-closures/lesson";
 import { lesson as pyDecorators } from "./py-decorators/lesson";
 import { lesson as dmInduction } from "./dm-induction/lesson";
+import { lesson as dmRecurrences } from "./dm-recurrences/lesson";
+import { lesson as dmBezout } from "./dm-bezout/lesson";
 import { lesson as pyClasses } from "./py-classes/lesson";
 import { lesson as pySpecialMethods } from "./py-special-methods/lesson";
 import { lesson as pyInheritance } from "./py-inheritance/lesson";
@@ -119,6 +123,7 @@ import { lesson as pyContextManagers } from "./py-context-managers/lesson";
 import { lesson as pyTyping } from "./py-typing/lesson";
 import { lesson as pyPackages } from "./py-packages/lesson";
 import { lesson as dmGraphs } from "./dm-graphs/lesson";
+import { lesson as dmTrees } from "./dm-trees/lesson";
 import { lesson as dsComplexity } from "./ds-complexity/lesson";
 import { lesson as calcLimits } from "./calc-limits/lesson";
 import { lesson as calcContinuity } from "./calc-continuity/lesson";
@@ -153,10 +158,15 @@ import { lesson as sysFiles } from "./sys-files/lesson";
 import { lesson as sysEnvironment } from "./sys-environment/lesson";
 import { lesson as sysProcesses } from "./sys-processes/lesson";
 import { lesson as laVectors } from "./la-vectors/lesson";
+import { lesson as laDotProduct } from "./la-dot-product/lesson";
 import { lesson as laMatrices } from "./la-matrices/lesson";
+import { lesson as laMatrixMultiply } from "./la-matrix-multiply/lesson";
 import { lesson as laElimination } from "./la-elimination/lesson";
+import { lesson as laEliminationMatrices } from "./la-elimination-matrices/lesson";
 import { lesson as laInverses } from "./la-inverses/lesson";
 import { lesson as laLu } from "./la-lu/lesson";
+import { lesson as laTranspose } from "./la-transpose/lesson";
+import { lesson as laDeterminants } from "./la-determinants/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -261,9 +271,13 @@ const ALL: LessonSpec[] = [
   dmSets,
   pyFirstClass,
   dmFunctions,
+  dmRelations,
+  dmCardinality,
   pyClosures,
   pyDecorators,
   dmInduction,
+  dmRecurrences,
+  dmBezout,
   pyClasses,
   pySpecialMethods,
   pyInheritance,
@@ -273,6 +287,7 @@ const ALL: LessonSpec[] = [
   pyTyping,
   pyPackages,
   dmGraphs,
+  dmTrees,
   dsComplexity,
   calcLimits,
   calcContinuity,
@@ -307,10 +322,15 @@ const ALL: LessonSpec[] = [
   sysFiles,
   sysEnvironment,
   laVectors,
+  laDotProduct,
   laMatrices,
+  laMatrixMultiply,
   laElimination,
+  laEliminationMatrices,
   laInverses,
   laLu,
+  laTranspose,
+  laDeterminants,
   meanOfAList,
 ];
 

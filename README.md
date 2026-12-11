@@ -97,17 +97,20 @@ Chrome.
   command line and Git) and the maths strand (arithmetic and number sense, fractions, ratios and percentages, algebra,
   functions and graphs, exponents and logarithms, geometry and trigonometry, sequences and series, counting and
   chance, logic and first proofs); in Mathematics, discrete maths and proof (sets, functions and relations,
-  induction, Bézout and congruences, graphs and trees) and single-variable calculus (limits, the ε–δ
+  countable and uncountable sets, induction and recurrences, Bézout's identity and unique factorisation,
+  congruences and Fermat's little theorem, graphs and Euler paths, trees and binary trees) and single-variable calculus (limits, the ε–δ
   definition and continuity, the derivative and its rules, the chain rule, the mean value theorem, maxima and
   minima, linear approximation and Newton's method, Taylor polynomials, gradient descent, the definite integral and
-  the fundamental theorem, techniques of integration and improper integrals, and infinite series) and linear algebra I (vectors and the dot product, matrices and their products, systems of
-  equations and elimination, inverses and determinants, LU and the transpose); and in Software engineering, Python in
+  the fundamental theorem, techniques of integration and improper integrals, and infinite series) and linear algebra I (vectors, linear combinations and length, the dot product, projection and
+  the Cauchy–Schwarz inequality, matrices as linear maps, matrix multiplication and its cost, systems of equations
+  and elimination, elimination as matrices, inverses and Gauss–Jordan, LU, the transpose and symmetric matrices, and
+  determinants and cofactors); and in Software engineering, Python in
   depth (sets, counters and hashing, functions as values and key functions, closures, decorators, classes with
   properties, special methods and dataclasses, inheritance and protocols, iterators, generators and itertools, context
   managers and exceptions, type hints and a type checker, and modules, packages and environments), data structures and algorithms (running time and big O, binary search, sorting, stacks, queues and
   heaps, breadth-first and depth-first search) and computer systems (bits and integers, bytes, text and byte order,
-  C with its types, arrays and pointers, the stack and the heap, processes and Linux). That is 143 lessons with
-  about 4,770 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
+  C with its types, arrays and pointers, the stack and the heap, processes and Linux). That is 153 lessons with
+  about 5,120 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
   first sample, is a draft.
 
 ## Answers and checking

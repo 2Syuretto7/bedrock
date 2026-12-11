@@ -27,7 +27,16 @@ export const lesson = defineLesson({
     "seq.arithmetic-sum",
     "logic.quantifiers",
   ],
-  revisits: ["py.dicts", "py.sets", "py.recursion", "seq.geometric-sum", "ex.exponential-functions"],
+  revisits: [
+    "py.dicts",
+    "py.sets",
+    "py.recursion",
+    "seq.geometric-sum",
+    "ex.exponential-functions",
+    "dm.unrolling",
+    "dm.linear-recurrences",
+    "dm.fermat",
+  ],
   links: [
     {
       type: "formalises",

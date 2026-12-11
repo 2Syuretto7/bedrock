@@ -213,12 +213,20 @@ import { questions as pyFirstClassQuestions } from "./lessons/py-first-class/que
 import { generators as pyFirstClassGenerators } from "./lessons/py-first-class/generators";
 import { questions as dmFunctionsQuestions } from "./lessons/dm-functions/questions";
 import { generators as dmFunctionsGenerators } from "./lessons/dm-functions/generators";
+import { questions as dmRelationsQuestions } from "./lessons/dm-relations/questions";
+import { generators as dmRelationsGenerators } from "./lessons/dm-relations/generators";
+import { questions as dmCardinalityQuestions } from "./lessons/dm-cardinality/questions";
+import { generators as dmCardinalityGenerators } from "./lessons/dm-cardinality/generators";
 import { questions as pyClosuresQuestions } from "./lessons/py-closures/questions";
 import { generators as pyClosuresGenerators } from "./lessons/py-closures/generators";
 import { questions as pyDecoratorsQuestions } from "./lessons/py-decorators/questions";
 import { generators as pyDecoratorsGenerators } from "./lessons/py-decorators/generators";
 import { questions as dmInductionQuestions } from "./lessons/dm-induction/questions";
 import { generators as dmInductionGenerators } from "./lessons/dm-induction/generators";
+import { questions as dmRecurrencesQuestions } from "./lessons/dm-recurrences/questions";
+import { generators as dmRecurrencesGenerators } from "./lessons/dm-recurrences/generators";
+import { questions as dmBezoutQuestions } from "./lessons/dm-bezout/questions";
+import { generators as dmBezoutGenerators } from "./lessons/dm-bezout/generators";
 import { questions as pyClassesQuestions } from "./lessons/py-classes/questions";
 import { generators as pyClassesGenerators } from "./lessons/py-classes/generators";
 import { questions as pySpecialMethodsQuestions } from "./lessons/py-special-methods/questions";
@@ -237,6 +245,8 @@ import { questions as pyPackagesQuestions } from "./lessons/py-packages/question
 import { generators as pyPackagesGenerators } from "./lessons/py-packages/generators";
 import { questions as dmGraphsQuestions } from "./lessons/dm-graphs/questions";
 import { generators as dmGraphsGenerators } from "./lessons/dm-graphs/generators";
+import { questions as dmTreesQuestions } from "./lessons/dm-trees/questions";
+import { generators as dmTreesGenerators } from "./lessons/dm-trees/generators";
 import { questions as dsComplexityQuestions } from "./lessons/ds-complexity/questions";
 import { generators as dsComplexityGenerators } from "./lessons/ds-complexity/generators";
 import { questions as calcLimitsQuestions } from "./lessons/calc-limits/questions";
@@ -305,14 +315,24 @@ import { questions as sysProcessesQuestions } from "./lessons/sys-processes/ques
 import { generators as sysProcessesGenerators } from "./lessons/sys-processes/generators";
 import { questions as laVectorsQuestions } from "./lessons/la-vectors/questions";
 import { generators as laVectorsGenerators } from "./lessons/la-vectors/generators";
+import { questions as laDotProductQuestions } from "./lessons/la-dot-product/questions";
+import { generators as laDotProductGenerators } from "./lessons/la-dot-product/generators";
 import { questions as laMatricesQuestions } from "./lessons/la-matrices/questions";
 import { generators as laMatricesGenerators } from "./lessons/la-matrices/generators";
+import { questions as laMatrixMultiplyQuestions } from "./lessons/la-matrix-multiply/questions";
+import { generators as laMatrixMultiplyGenerators } from "./lessons/la-matrix-multiply/generators";
 import { questions as laEliminationQuestions } from "./lessons/la-elimination/questions";
 import { generators as laEliminationGenerators } from "./lessons/la-elimination/generators";
+import { questions as laEliminationMatricesQuestions } from "./lessons/la-elimination-matrices/questions";
+import { generators as laEliminationMatricesGenerators } from "./lessons/la-elimination-matrices/generators";
 import { questions as laInversesQuestions } from "./lessons/la-inverses/questions";
 import { generators as laInversesGenerators } from "./lessons/la-inverses/generators";
 import { questions as laLuQuestions } from "./lessons/la-lu/questions";
 import { generators as laLuGenerators } from "./lessons/la-lu/generators";
+import { questions as laTransposeQuestions } from "./lessons/la-transpose/questions";
+import { generators as laTransposeGenerators } from "./lessons/la-transpose/generators";
+import { questions as laDeterminantsQuestions } from "./lessons/la-determinants/questions";
+import { generators as laDeterminantsGenerators } from "./lessons/la-determinants/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -419,9 +439,13 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "dm-sets": [...dmSetsQuestions, ...dmSetsGenerators],
   "py-first-class": [...pyFirstClassQuestions, ...pyFirstClassGenerators],
   "dm-functions": [...dmFunctionsQuestions, ...dmFunctionsGenerators],
+  "dm-relations": [...dmRelationsQuestions, ...dmRelationsGenerators],
+  "dm-cardinality": [...dmCardinalityQuestions, ...dmCardinalityGenerators],
   "py-closures": [...pyClosuresQuestions, ...pyClosuresGenerators],
   "py-decorators": [...pyDecoratorsQuestions, ...pyDecoratorsGenerators],
   "dm-induction": [...dmInductionQuestions, ...dmInductionGenerators],
+  "dm-recurrences": [...dmRecurrencesQuestions, ...dmRecurrencesGenerators],
+  "dm-bezout": [...dmBezoutQuestions, ...dmBezoutGenerators],
   "py-classes": [...pyClassesQuestions, ...pyClassesGenerators],
   "py-special-methods": [...pySpecialMethodsQuestions, ...pySpecialMethodsGenerators],
   "py-inheritance": [...pyInheritanceQuestions, ...pyInheritanceGenerators],
@@ -431,6 +455,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "py-typing": [...pyTypingQuestions, ...pyTypingGenerators],
   "py-packages": [...pyPackagesQuestions, ...pyPackagesGenerators],
   "dm-graphs": [...dmGraphsQuestions, ...dmGraphsGenerators],
+  "dm-trees": [...dmTreesQuestions, ...dmTreesGenerators],
   "ds-complexity": [...dsComplexityQuestions, ...dsComplexityGenerators],
   "calc-limits": [...calcLimitsQuestions, ...calcLimitsGenerators],
   "calc-continuity": [...calcContinuityQuestions, ...calcContinuityGenerators],
@@ -465,10 +490,15 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "sys-files": [...sysFilesQuestions, ...sysFilesGenerators],
   "sys-environment": [...sysEnvironmentQuestions, ...sysEnvironmentGenerators],
   "la-vectors": [...laVectorsQuestions, ...laVectorsGenerators],
+  "la-dot-product": [...laDotProductQuestions, ...laDotProductGenerators],
   "la-matrices": [...laMatricesQuestions, ...laMatricesGenerators],
+  "la-matrix-multiply": [...laMatrixMultiplyQuestions, ...laMatrixMultiplyGenerators],
   "la-elimination": [...laEliminationQuestions, ...laEliminationGenerators],
+  "la-elimination-matrices": [...laEliminationMatricesQuestions, ...laEliminationMatricesGenerators],
   "la-inverses": [...laInversesQuestions, ...laInversesGenerators],
   "la-lu": [...laLuQuestions, ...laLuGenerators],
+  "la-transpose": [...laTransposeQuestions, ...laTransposeGenerators],
+  "la-determinants": [...laDeterminantsQuestions, ...laDeterminantsGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

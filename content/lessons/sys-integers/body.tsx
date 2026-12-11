@@ -26,16 +26,16 @@ export default function Body() {
       <p>
         Bitwise operations treated an integer as a row of bits and let you work on any of them. This lesson fixes the
         length of the row. A register or a slot in memory holds exactly 8, 16, 32 or 64 bits, never one more, and that
-        fixed width decides which numbers can be held at all, how negative numbers are written, and what happens when
-        an answer is too big for the row: it wraps round, and the program usually carries on with the wrong number.
+        fixed width decides which numbers can be held at all, how negative numbers are written, and what happens when an
+        answer is too big for the row: it wraps round, and the program usually carries on with the wrong number.
       </p>
 
       <h2 className="text-h4">Unsigned integers</h2>
       <Definition term="Unsigned integers">
         <p>
           With <Tex>{"n"}</Tex> bits there are <Tex>{"2^n"}</Tex> patterns, and an <Tex>{"n"}</Tex>-bit{" "}
-          <em>unsigned</em> integer reads them as the numbers 0 to <Tex>{"2^n - 1"}</Tex>, each bit worth its usual power
-          of two.
+          <em>unsigned</em> integer reads them as the numbers 0 to <Tex>{"2^n - 1"}</Tex>, each bit worth its usual
+          power of two.
         </p>
         <Table
           label="What each common width holds unsigned"
@@ -111,9 +111,9 @@ export default function Body() {
       <Principle name="Widening and narrowing">
         <p>
           Copying a value into more bits must keep its value. An unsigned one gains zeros on the left. A signed one
-          gains copies of its sign bit, called <em>sign extension</em>: <Tex>{"-3"}</Tex> is <Code>1101</Code> in 4
-          bits and <Code>1111 1101</Code> in 8, since the new top bit is worth <Tex>{"-128"}</Tex> and the old one, now
-          worth <Tex>{"+8"}</Tex>, makes up the difference with the ones between. Copying into fewer bits keeps only the
+          gains copies of its sign bit, called <em>sign extension</em>: <Tex>{"-3"}</Tex> is <Code>1101</Code> in 4 bits
+          and <Code>1111 1101</Code> in 8, since the new top bit is worth <Tex>{"-128"}</Tex> and the old one, now worth{" "}
+          <Tex>{"+8"}</Tex>, makes up the difference with the ones between. Copying into fewer bits keeps only the
           lowest ones, so the value survives only if it fits.
         </p>
       </Principle>
@@ -130,9 +130,9 @@ export default function Body() {
       <h2 className="text-h4">Wrapping round</h2>
       <Principle name="Arithmetic modulo 2ⁿ">
         <p>
-          When a sum or a product needs more bits than there are, the bits beyond the <Tex>{"n"}</Tex>th are lost,
-          which leaves the true answer modulo <Tex>{"2^n"}</Tex>. In a byte, <Tex>{"250 + 10 = 260"}</Tex> keeps only
-          its bottom eight bits, <Tex>{"260 - 256 = 4"}</Tex>, and <Tex>{"3 - 5"}</Tex> unsigned gives 254. The number{" "}
+          When a sum or a product needs more bits than there are, the bits beyond the <Tex>{"n"}</Tex>th are lost, which
+          leaves the true answer modulo <Tex>{"2^n"}</Tex>. In a byte, <Tex>{"250 + 10 = 260"}</Tex> keeps only its
+          bottom eight bits, <Tex>{"260 - 256 = 4"}</Tex>, and <Tex>{"3 - 5"}</Tex> unsigned gives 254. The number{" "}
           <em>wraps round</em>, as an odometer rolls from 999999 to 000000.
         </p>
       </Principle>
@@ -144,6 +144,16 @@ export default function Body() {
           the answer is right whenever the true answer is in range.
         </p>
       </Principle>
+      <Example name="Dividing by multiplying">
+        <p>
+          Modulo <Tex>{"2^n"}</Tex>, the numbers coprime to <Tex>{"2^n"}</Tex> are exactly the odd ones, so every odd
+          number has an inverse and every even one has none. In a byte,{" "}
+          <Tex>{"3 \\times 171 = 513 = 2 \\times 256 + 1"}</Tex>, so 171 is the inverse of 3: multiplying by 171 undoes
+          multiplying by 3, and divides an exact multiple of 3 by 3. Indeed{" "}
+          <Tex>{"21 \\times 171 = 3591 = 14 \\times 256 + 7"}</Tex>, which wraps round to 7. Compilers divide by a
+          constant this way, as multiplying is much faster than dividing.
+        </p>
+      </Example>
       <Picture>
         <p>
           Bend the number line of a byte into a circle of 256 places. Going up from 255 steps on to 0. Read as signed,
@@ -167,8 +177,8 @@ export default function Body() {
           An <em>overflow</em> is a true answer outside the range the bits can hold, so the wrapped answer is wrong.
           Read as unsigned, an addition overflows exactly when a carry leaves the top bit, and then the sum is smaller
           than either number added. Read as signed, it overflows exactly when two numbers of the same sign give an
-          answer of the other sign: <Tex>{"127 + 1"}</Tex> in a signed byte gives <Code>1000 0000</Code>, which reads
-          as <Tex>{"-128"}</Tex>. Numbers of opposite signs never overflow when added.
+          answer of the other sign: <Tex>{"127 + 1"}</Tex> in a signed byte gives <Code>1000 0000</Code>, which reads as{" "}
+          <Tex>{"-128"}</Tex>. Numbers of opposite signs never overflow when added.
         </p>
       </Definition>
       <Example name="An overflow in the air">
@@ -184,9 +194,9 @@ export default function Body() {
           Once a sum has wrapped, the information about the true sum is gone, so careful code checks first, using only
           numbers that cannot themselves overflow. For unsigned numbers up to <Code>MAX</Code>, <Code>a + b</Code>{" "}
           overflows exactly when <Code>a &gt; MAX - b</Code>. For signed ones, a positive <Code>b</Code> overflows when{" "}
-          <Code>a &gt; MAX - b</Code> and a negative one when <Code>a &lt; MIN - b</Code>. C makes this matter:
-          unsigned arithmetic wraps by the rules, but a signed overflow is <em>undefined behaviour</em>, which lets the
-          compiler assume it never happens.
+          <Code>a &gt; MAX - b</Code> and a negative one when <Code>a &lt; MIN - b</Code>. C makes this matter: unsigned
+          arithmetic wraps by the rules, but a signed overflow is <em>undefined behaviour</em>, which lets the compiler
+          assume it never happens.
         </p>
       </Principle>
       <Check>
@@ -196,9 +206,9 @@ export default function Body() {
         </p>
         <Answer>
           <p>
-            <Code>b</Code> is between 0 and <Code>MAX</Code>, so <Code>MAX - b</Code> is between 0 and{" "}
-            <Code>MAX</Code> too: always in range. Writing the check as <Code>a + b &gt; MAX</Code> instead would be
-            useless, since the sum it tests has already wrapped.
+            <Code>b</Code> is between 0 and <Code>MAX</Code>, so <Code>MAX - b</Code> is between 0 and <Code>MAX</Code>{" "}
+            too: always in range. Writing the check as <Code>a + b &gt; MAX</Code> instead would be useless, since the
+            sum it tests has already wrapped.
           </p>
         </Answer>
       </Check>
@@ -211,9 +221,9 @@ export default function Body() {
       <Gap>
         <p>
           Python never overflows, but NumPy does. Its arrays hold fixed-width numbers, so{" "}
-          <Code>np.array([200], dtype=np.uint8) + 100</Code> is <Code>[44]</Code>, with no error at all. Summing a
-          large array of 8-bit pixels or 16-bit counts in its own type is a classic silent bug; ask for a wider type,
-          such as <Code>{'a.sum(dtype=np.int64)'}</Code>.
+          <Code>np.array([200], dtype=np.uint8) + 100</Code> is <Code>[44]</Code>, with no error at all. Summing a large
+          array of 8-bit pixels or 16-bit counts in its own type is a classic silent bug; ask for a wider type, such as{" "}
+          <Code>{"a.sum(dtype=np.int64)"}</Code>.
         </p>
       </Gap>
       <Slot id="ov-detect" />
@@ -228,7 +238,10 @@ export default function Body() {
         </NextLesson>
         <p>
           <strong className="font-medium">Floating point.</strong> The module on numerical methods opens up a float the
-          same way: a sign bit, an exponent and a fraction, packed into 64 bits, with its own kinds of overflow.
+          same way: a sign bit, an exponent and a fraction, packed into 64 bits, with its own kinds of overflow. Those
+          are at most <Tex>{"2^{64}"}</Tex> patterns, and by Cantor&rsquo;s diagonal argument the real numbers cannot
+          even be listed, so almost every real number has no float of its own: a float stands for the real numbers near
+          it.
         </p>
         <p>
           <strong className="font-medium">Low precision in training.</strong> Models are trained and served with 16-bit

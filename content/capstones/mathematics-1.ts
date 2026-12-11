@@ -25,7 +25,7 @@ const SETS: WrittenPart = {
         criterion: "definitions",
         guide:
           "Uses the definitions exactly: ∩ as and, ∪ as or, and injective as f(x) = f(y) implying x = y. In (ii), applies g to both sides of f(x) = f(y) and then uses that g ∘ f is injective.",
-        concepts: ["dm.sets", "dm.functions"],
+        concepts: ["dm.sets", "dm.functions", "dm.injective-surjective"],
       },
       {
         criterion: "conclusion",
@@ -222,7 +222,7 @@ const CONGRUENCES: WrittenPart = {
         criterion: "justified",
         guide:
           "Runs Euclid's algorithm and works back correctly, showing each step as asked: 41 = 3·12 + 5, 12 = 2·5 + 2, 5 = 2·2 + 1, so 1 = 5 − 2·2 = 5·5 − 2·12 = 5·41 − 17·12, giving s = 5, t = −17 and the inverse 24; and finds x ≡ 24·5 = 120 ≡ 38. Score 1 when the answers are right but the working back is not shown. A slip in the arithmetic that changes an answer scores 0.",
-        concepts: ["dm.bezout"],
+        concepts: ["dm.bezout", "dm.modular-inverses"],
       },
       {
         criterion: "strategy",
@@ -234,13 +234,13 @@ const CONGRUENCES: WrittenPart = {
         criterion: "definitions",
         guide:
           "In (iii), proves the three properties, reflexive, symmetric and transitive, from the definition, a ∼ b when 5 divides a² − b², each for arbitrary integers. Score 1 when one property is missing or only asserted.",
-        concepts: ["dm.relations"],
+        concepts: ["dm.relations", "dm.equivalence-classes"],
       },
       {
         criterion: "cases",
         guide:
           "Finds the classes by showing that a² modulo 5 depends only on a modulo 5, because congruences multiply, and then checks all five remainders 0 to 4, rather than a few examples.",
-        concepts: ["dm.congruences"],
+        concepts: ["dm.congruences", "dm.equivalence-classes"],
       },
       {
         criterion: "conclusion",
@@ -330,19 +330,19 @@ const GRAPHS: WrittenPart = {
         criterion: "strategy",
         guide:
           "In (i), argues through a spanning tree, by contradiction, or by induction on the edges, that a connected graph on n vertices needs at least n − 1 edges. In (ii), sets out the n possible degrees 0 to n − 1 for n vertices and rules one of them out, so that two vertices must share a degree. Score 1 when only one of the two is set up rightly.",
-        concepts: ["dm.trees", "dm.graphs"],
+        concepts: ["dm.trees", "dm.graphs", "dm.connectivity"],
       },
       {
         criterion: "justified",
         guide:
           "Gives the reasons: a connected graph has a spanning tree, and a tree on n vertices has n − 1 edges, all of them edges of the graph; a vertex of degree n − 1 is joined to every other vertex, so that then no vertex has degree 0; and in (iii), the tree's n − 1 edges and the handshake lemma, the degrees adding to twice the number of edges.",
-        concepts: ["dm.trees", "dm.graphs"],
+        concepts: ["dm.spanning-trees", "dm.trees", "dm.graphs"],
       },
       {
         criterion: "cases",
         guide:
           "In (ii), treats both cases, that some vertex has degree 0 and that none does (or, the same, degree n − 1), and applies the pigeonhole principle to at most n − 1 values for n vertices.",
-        concepts: ["dm.graphs", "dm.functions"],
+        concepts: ["dm.graphs", "dm.pigeonhole"],
       },
       {
         criterion: "conclusion",
@@ -413,12 +413,222 @@ const GRAPHS: WrittenPart = {
   ],
 };
 
+const INFINITE: WrittenPart = {
+  id: "infinite-recurrences",
+  title: "Infinite sets and recurrences",
+  prompt:
+    "(i) Prove that the set of all finite strings of 0s and 1s is countable, and that the set of all infinite sequences of 0s and 1s is not. (ii) Let $b_0 = 0$ and $b_n = 2b_{n-1} + 1$ for $n \\ge 1$. Unroll the recurrence to guess a closed form for $b_n$, and prove it by induction. (iii) Let $a_0 = 0$, $a_1 = 1$ and $a_n = 5a_{n-1} - 6a_{n-2}$ for $n \\ge 2$. Find a closed form for $a_n$ from the characteristic equation, and prove it by strong induction.",
+  answer: {
+    kind: "written",
+    genre: "proof",
+    rubric: [
+      {
+        criterion: "strategy",
+        guide:
+          "In (i), lists the finite strings by length, the 2ⁿ strings of each length in turn, and for the infinite sequences supposes a list of them and builds one it misses by changing the diagonal. In (ii), unrolls bₙ = 2bₙ₋₁ + 1 back to b₀ to see 1 + 2 + ⋯ + 2ⁿ⁻¹. In (iii), solves the characteristic equation x² = 5x − 6. Score 1 when one of the three is not set up rightly.",
+        concepts: ["dm.countable", "dm.diagonal", "dm.unrolling", "dm.linear-recurrences"],
+      },
+      {
+        criterion: "definitions",
+        guide:
+          "Uses countable as listable as a₀, a₁, a₂, … with every member at some finite place in the list, and counts the 2ⁿ strings of length n, each of the n places being 0 or 1, so that each length holds finitely many and the list reaches every string. Score 1 when the list is given but not why it reaches every string.",
+        concepts: ["dm.countable", "dm.products-power-sets"],
+      },
+      {
+        criterion: "justified",
+        guide:
+          "In (i), shows that the new sequence d, whose k-th term is the opposite of the k-th term of the k-th sequence, differs from the k-th sequence at place k for every k, so is nowhere in the list. In (iii), finds the roots 2 and 3, fits A + B = 0 and 2A + 3B = 1 to aₙ = A·2ⁿ + B·3ⁿ, and in each induction step shows the formula for n from the formula for the terms the recurrence uses.",
+        concepts: ["dm.diagonal", "dm.linear-recurrences", "dm.induction"],
+      },
+      {
+        criterion: "cases",
+        guide:
+          "Proves the base cases the recurrences need: b₀ in (ii), and both a₀ and a₁ in (iii), since each step of (iii) goes back two terms. Score 1 when (iii) checks only one.",
+        concepts: ["dm.strong-induction", "dm.recursive-definitions"],
+      },
+      {
+        criterion: "conclusion",
+        guide:
+          "States that the finite strings are countable and the infinite sequences are not, that bₙ = 2ⁿ − 1, and that aₙ = 3ⁿ − 2ⁿ.",
+      },
+    ],
+  },
+  solution: [
+    "(i) There are $2^n$ strings of length $n$, as each of the $n$ places is 0 or 1. List the strings by length, and those of one length in increasing order as binary numerals: the empty string, then 0 and 1, then 00, 01, 10 and 11, and so on.",
+    "Every string has some length $n$, and only $1 + 2 + \\cdots + 2^{n-1}$ strings come before those of length $n$, so each string is at a finite place in the list. So the finite strings are countable.",
+    "Suppose the infinite sequences could be listed as $s_0, s_1, s_2, \\ldots$. Define a sequence $d$ by $d_k = 1 - s_k(k)$, the opposite of the $k$-th term of $s_k$.",
+    "For each $k$, $d$ differs from $s_k$ at place $k$, so $d$ is none of the $s_k$. So no list holds every infinite sequence, and they are not countable.",
+    "(ii) Unrolling, $b_n = 2b_{n-1} + 1 = 4b_{n-2} + 2 + 1 = \\cdots = 2^n b_0 + 2^{n-1} + \\cdots + 2 + 1 = 2^n - 1$. Guess $b_n = 2^n - 1$.",
+    "Induction: $b_0 = 0 = 2^0 - 1$. If $b_{n-1} = 2^{n-1} - 1$, then $b_n = 2(2^{n-1} - 1) + 1 = 2^n - 1$. So $b_n = 2^n - 1$ for every $n \\ge 0$.",
+    "(iii) Putting $a_n = x^n$ and dividing by $x^{n-2}$ gives $x^2 = 5x - 6$, that is $(x - 2)(x - 3) = 0$, with roots 2 and 3. Try $a_n = A \\cdot 2^n + B \\cdot 3^n$: $a_0 = 0$ gives $A + B = 0$ and $a_1 = 1$ gives $2A + 3B = 1$, so $B = 1$ and $A = -1$, and the guess is $a_n = 3^n - 2^n$.",
+    "Strong induction: $a_0 = 0 = 3^0 - 2^0$ and $a_1 = 1 = 3^1 - 2^1$. For $n \\ge 2$, if the formula holds for $n - 1$ and $n - 2$, then $a_n = 5(3^{n-1} - 2^{n-1}) - 6(3^{n-2} - 2^{n-2}) = 3^{n-2}(15 - 6) - 2^{n-2}(10 - 6) = 3^n - 2^n$.",
+    "So $a_n = 3^n - 2^n$ for every $n \\ge 0$.",
+  ].join("\n"),
+  alternatives: [
+    "(i) For the infinite sequences: a sequence of 0s and 1s is the same as a subset of $\\mathbb{N}$, the places where it has a 1, and by Cantor's theorem no list of subsets of $\\mathbb{N}$ holds them all, since the set of $k$ not in the $k$-th listed subset is in no place of the list.",
+  ],
+  anchors: [
+    {
+      label: "complete",
+      answer: [
+        "(i) There are $2^n$ strings of each length $n$. List them by length, and within a length as binary numerals: empty, 0, 1, 00, 01, 10, 11, …",
+        "A string of length $n$ comes after only the finitely many shorter strings and some of its own length, so it has a finite place: the finite strings are countable.",
+        "If the infinite sequences were listed as $s_0, s_1, \\ldots$, let $d_k = 1 - s_k(k)$. Then $d$ differs from each $s_k$ at place $k$, so it is not in the list: they are uncountable.",
+        "(ii) $b_n = 2b_{n-1} + 1 = 4b_{n-2} + 3 = 8b_{n-3} + 7 = \\cdots = 2^n b_0 + 2^n - 1$, so guess $b_n = 2^n - 1$. True for $n = 0$, and if $b_{n-1} = 2^{n-1} - 1$ then $b_n = 2^n - 2 + 1 = 2^n - 1$.",
+        "(iii) $x^2 = 5x - 6$ has roots 2 and 3, so $a_n = A 2^n + B 3^n$ with $A + B = 0$ and $2A + 3B = 1$: $B = 1$, $A = -1$, $a_n = 3^n - 2^n$.",
+        "Check $a_0 = 0$ and $a_1 = 1$. If it holds for $n - 1$ and $n - 2$: $5(3^{n-1} - 2^{n-1}) - 6(3^{n-2} - 2^{n-2}) = 9 \\cdot 3^{n-2} - 4 \\cdot 2^{n-2} = 3^n - 2^n$. So $a_n = 3^n - 2^n$ for all $n$.",
+      ].join("\n"),
+      scores: { strategy: 2, definitions: 2, justified: 2, cases: 2, conclusion: 2 },
+      failsAt: null,
+    },
+    {
+      label: "one base case",
+      answer: [
+        "(i) List the finite strings shortest first, the $2^n$ of each length in binary order; each has a finite place, so they are countable.",
+        "Given any list $s_0, s_1, \\ldots$ of infinite sequences, flip the diagonal: $d_k = 1 - s_k(k)$ differs from $s_k$ at place $k$, so $d$ is missing and the infinite sequences are uncountable.",
+        "(ii) Unrolling gives $b_n = 1 + 2 + \\cdots + 2^{n-1} = 2^n - 1$; $b_0 = 0$ fits, and $2(2^{n-1} - 1) + 1 = 2^n - 1$ is the step.",
+        "(iii) Roots of $x^2 - 5x + 6$ are 2 and 3; fitting $a_0 = 0$ and $a_1 = 1$ gives $a_n = 3^n - 2^n$.",
+        "Base case: $a_0 = 3^0 - 2^0 = 0$. Step: $5(3^{n-1} - 2^{n-1}) - 6(3^{n-2} - 2^{n-2}) = 3^n - 2^n$. So the formula holds for all $n$.",
+      ].join("\n"),
+      scores: { strategy: 2, definitions: 2, justified: 2, cases: 1, conclusion: 2 },
+      failsAt: null,
+    },
+    {
+      label: "no diagonal",
+      answer: [
+        "(i) The finite strings can be listed by length, $2^n$ of each length, so they are countable.",
+        "The infinite sequences are infinitely long, and there are infinitely many of them, so no list can hold them all: they are uncountable.",
+        "(ii) $b_n = 2^n - 1$: unroll to $2^n b_0 + 2^{n-1} + \\cdots + 1$, and the induction step is $2(2^{n-1} - 1) + 1 = 2^n - 1$, with $b_0 = 0$.",
+        "(iii) The characteristic roots are 2 and 3, and $a_0$, $a_1$ give $a_n = 3^n - 2^n$, which holds for $a_0$ and $a_1$ and passes from $n - 1$ and $n - 2$ to $n$ because $9 \\cdot 3^{n-2} - 4 \\cdot 2^{n-2} = 3^n - 2^n$.",
+      ].join("\n"),
+      scores: { strategy: 1, definitions: 1, justified: 1, cases: 2, conclusion: 2 },
+      failsAt: 2,
+      failure: "non-sequitur",
+    },
+    {
+      label: "checks a few terms",
+      answer: [
+        "(i) Finite strings: list them by length, as there are only $2^n$ of length $n$. Infinite sequences: if $s_0, s_1, \\ldots$ listed them, $d_k = 1 - s_k(k)$ would differ from every $s_k$, so they cannot be listed.",
+        "(ii) $b_1 = 1$, $b_2 = 3$, $b_3 = 7$, $b_4 = 15$, so $b_n = 2^n - 1$.",
+        "(iii) $a_2 = 5$, $a_3 = 19$, $a_4 = 65$, and $3^n - 2^n$ gives 5, 19 and 65 too, so $a_n = 3^n - 2^n$.",
+      ].join("\n"),
+      scores: { strategy: 1, definitions: 2, justified: 1, cases: 0, conclusion: 1 },
+      failsAt: 2,
+      failure: "quantifier-slip",
+    },
+  ],
+};
+
+const PRIMES: WrittenPart = {
+  id: "primes-circuits-trees",
+  title: "Primes, circuits and trees",
+  prompt:
+    "(i) Prove that $n^7 - n$ is divisible by 42 for every integer $n$. (ii) For which $n \\ge 3$ has the complete graph $K_n$ an Euler circuit? Prove your answer, and find, with a reason, the fewest strokes that draw $K_n$, each edge once, when it has none. (iii) In a rooted tree, write $u \\preceq v$ when $u$ lies on the path from $v$ to the root, $v$ itself included. Prove that $\\preceq$ is a partial order on the nodes, and that it is a total order exactly when no node has more than one child.",
+  answer: {
+    kind: "written",
+    genre: "proof",
+    rubric: [
+      {
+        criterion: "strategy",
+        guide:
+          "In (i), shows that 2, 3 and 7 each divide n⁷ − n, by Fermat's little theorem, then combines them. In (ii), reads Euler's theorem off the degrees, n − 1 at every vertex. In (iii), checks reflexive, antisymmetric and transitive from the definition, and for 'exactly when' finds two nodes that are not comparable when some node has two children. Score 1 when one of the three is not set up rightly.",
+        concepts: ["dm.fermat", "dm.euler-paths", "dm.partial-orders"],
+      },
+      {
+        criterion: "justified",
+        guide:
+          "In (i), gets n⁷ ≡ n modulo 3 from n³ ≡ n, as n⁷ = n·(n³)², and modulo 2 from n² ≡ n, and then, as 2, 3 and 7 are different primes each dividing n⁷ − n, that their product does, by unique factorisation or Euclid's lemma, not merely because 2 · 3 · 7 = 42. In (iii), proves antisymmetry through depths, and transitivity through the one path from a node to the root.",
+        concepts: ["dm.fermat", "dm.euclid-lemma", "dm.rooted-trees"],
+      },
+      {
+        criterion: "cases",
+        guide:
+          "In (i), covers n divisible by the prime as well as n coprime to it when using aᵖ⁻¹ ≡ 1, or uses nᵖ ≡ n, which holds for every n. In (ii), covers n odd and n even. In (iii), proves both directions of 'exactly when'.",
+        concepts: ["dm.fermat", "dm.euler-paths", "dm.partial-orders"],
+      },
+      {
+        criterion: "definitions",
+        guide:
+          "Uses Euler's theorem as stated, a connected graph with every degree even, and the fewest strokes as half the number of odd vertices, with the reason that every odd vertex ends a stroke; and a partial order as reflexive, antisymmetric and transitive, total when every two nodes are comparable.",
+        concepts: ["dm.euler-paths", "dm.partial-orders", "dm.rooted-trees"],
+      },
+      {
+        criterion: "conclusion",
+        guide:
+          "Concludes that 42 divides n⁷ − n; that Kₙ has an Euler circuit exactly when n is odd, and otherwise needs n/2 strokes; and that ⪯ is a partial order, total exactly when the tree is a single path down from the root.",
+      },
+    ],
+  },
+  solution: [
+    "(i) For a prime $p$ and every integer $n$, $n^p \\equiv n \\pmod p$: if $p \\nmid n$, multiply $n^{p-1} \\equiv 1$, Fermat's little theorem, by $n$; if $p \\mid n$, both sides are $\\equiv 0$.",
+    "So $n^7 \\equiv n \\pmod 7$. Modulo 3, $n^3 \\equiv n$, so $n^7 = n \\cdot (n^3)^2 \\equiv n \\cdot n^2 = n^3 \\equiv n$. Modulo 2, $n^2 \\equiv n$, so every power $n^k \\equiv n$, and $n^7 \\equiv n$.",
+    "So 2, 3 and 7 each divide $n^7 - n$. If $n^7 - n = 0$, 42 divides it. Otherwise 2, 3 and 7 are different primes in its factorisation, which is unique, so $2 \\cdot 3 \\cdot 7 = 42$ divides it.",
+    "(ii) $K_n$ is connected and every vertex has degree $n - 1$. By Euler's theorem it has an Euler circuit exactly when $n - 1$ is even, that is when $n$ is odd.",
+    "When $n$ is even, all $n$ vertices have odd degree. A stroke uses two edges at every vertex it passes through, so each odd vertex must end some stroke, and each stroke has two ends: at least $n/2$ strokes. And $n/2$ are enough, by the fewest-strokes principle.",
+    "(iii) Reflexive: $v$ is on the path from $v$ to the root. Transitive: if $u \\preceq v$ and $v \\preceq w$, the path from $w$ to the root passes through $v$ and then follows the one path from $v$ to the root, which passes through $u$, so $u \\preceq w$.",
+    "Antisymmetric: if $u \\preceq v$, then $u$ is on $v$'s path to the root, so $u$ is no deeper than $v$. If also $v \\preceq u$, they have the same depth, and the only node on $v$'s path at $v$'s depth is $v$, so $u = v$. So $\\preceq$ is a partial order.",
+    "If some node has two children $c_1 \\ne c_2$, they have the same depth, so neither lies on the other's path to the root: they are not comparable, and the order is not total.",
+    "If no node has more than one child, the nodes form a single path down from the root, one at each depth, and the deeper of two nodes has the other on its path to the root. So every two are comparable, and the order is total.",
+  ].join("\n"),
+  anchors: [
+    {
+      label: "complete",
+      answer: [
+        "(i) For prime $p$, $n^p \\equiv n \\pmod p$ for all $n$: Fermat when $p \\nmid n$, and $0 \\equiv 0$ when $p \\mid n$. So $7 \\mid n^7 - n$.",
+        "Mod 3: $n^7 = n (n^3)^2 \\equiv n \\cdot n^2 \\equiv n$. Mod 2: $n^2 \\equiv n$, so $n^7 \\equiv n$. So 2, 3 and 7 all divide $n^7 - n$, and being different primes, by unique factorisation their product 42 does.",
+        "(ii) Each vertex of $K_n$ has degree $n - 1$ and $K_n$ is connected, so there is an Euler circuit exactly when $n - 1$ is even, i.e. $n$ odd.",
+        "For even $n$ all $n$ vertices are odd; each must end a stroke and a stroke has two ends, so it takes $n/2$ strokes, and $n/2$ suffice.",
+        "(iii) $v \\preceq v$. If $u \\preceq v \\preceq w$, $w$'s path to the root runs through $v$ and on along $v$'s path, through $u$. If $u \\preceq v$ and $v \\preceq u$, each is no deeper than the other, so they are at the same depth on one path, so equal.",
+        "Two children of one node are at the same depth and different, so neither is on the other's path: not total. With at most one child each, the tree is a path from the root and of two nodes the shallower is on the deeper one's path: total.",
+      ].join("\n"),
+      scores: { strategy: 2, justified: 2, cases: 2, definitions: 2, conclusion: 2 },
+      failsAt: null,
+    },
+    {
+      label: "Fermat without its case",
+      answer: [
+        "(i) By Fermat, $n^6 \\equiv 1 \\pmod 7$, so $n^7 \\equiv n$. Similarly $n^2 \\equiv 1 \\pmod 3$ and $n \\equiv 1 \\pmod 2$, so $n^7 \\equiv n$ modulo 3 and 2.",
+        "Since $42 = 2 \\cdot 3 \\cdot 7$, 42 divides $n^7 - n$.",
+        "(ii) Degrees are $n - 1$, so there is an Euler circuit when $n$ is odd, and for even $n$ there are $n$ odd vertices, so $n/2$ strokes.",
+        "(iii) $\\preceq$ is reflexive and transitive since paths to the root continue along each other, and antisymmetric since $u \\preceq v \\preceq u$ forces equal depths on one path. Two children are incomparable, and a single path is totally ordered.",
+      ].join("\n"),
+      scores: { strategy: 2, justified: 1, cases: 0, definitions: 1, conclusion: 1 },
+      failsAt: 1,
+      failure: "missing-case",
+    },
+    {
+      label: "the parity read backwards",
+      answer: [
+        "(i) $n^p \\equiv n \\pmod p$ for every $n$ and prime $p$, so 2, 3 and 7 divide $n^7 - n$, and as they are different primes, unique factorisation makes 42 divide it.",
+        "(ii) $K_n$ has $n$ vertices, so when $n$ is even the degrees are even, and it has an Euler circuit for even $n$.",
+        "For odd $n$ there is none, and it needs $(n - 1)/2$ strokes.",
+        "(iii) Reflexive, as $v$ is on its own path; antisymmetric, as $u \\preceq v$ and $v \\preceq u$ mean equal depths on one path, so $u = v$; transitive, as paths to the root join up. Total exactly when there is no branching, since two children of one node are incomparable, and on a single path every two nodes are comparable.",
+      ].join("\n"),
+      scores: { strategy: 1, justified: 2, cases: 1, definitions: 0, conclusion: 1 },
+      failsAt: 2,
+      failure: "equivocation",
+    },
+    {
+      label: "brief, antisymmetry thin",
+      answer: [
+        "(i) For a prime $p$, $n^p \\equiv n$ for all $n$ (Fermat, and trivially when $p \\mid n$). So $n^7 \\equiv n \\pmod 7$; $n^7 = n(n^3)^2 \\equiv n^3 \\equiv n \\pmod 3$; $n^7 \\equiv n \\pmod 2$ as $n^2 \\equiv n$.",
+        "Three different primes dividing $n^7 - n$ all lie in its unique factorisation, so 42 divides it.",
+        "(ii) All degrees are $n - 1$: even exactly when $n$ is odd, so then there is an Euler circuit, and for even $n$ the $n$ odd vertices each end one of the strokes, two ends a stroke: $n/2$.",
+        "(iii) Reflexive and transitive as paths to the root run into each other. Antisymmetric, since two different nodes cannot each be on the other's path. Two children of one node are incomparable; a single path is totally ordered.",
+      ].join("\n"),
+      scores: { strategy: 2, justified: 1, cases: 2, definitions: 2, conclusion: 2 },
+      failsAt: null,
+    },
+  ],
+};
+
 /**
- * Mini-capstone for Discrete maths and proof: four proofs
- * that gather the module's ideas, each graded against its own rubric: sets
- * and functions, two inductions, an inverse found by Euclid's algorithm
- * with a relation sorted into classes, and facts about every graph and
- * every tree.
+ * Mini-capstone for Discrete maths and proof: six proofs that gather the
+ * module's ideas, each graded against its own rubric: sets and functions,
+ * two inductions, an inverse found by Euclid's algorithm with a relation
+ * sorted into classes, facts about every graph and every tree, countable
+ * and uncountable sets with two recurrences solved, and Fermat's little
+ * theorem, Euler circuits and the order a rooted tree puts on its nodes.
  */
 export const mathematics1: CapstoneSpec = {
   id: "mathematics-1",
@@ -428,30 +638,49 @@ export const mathematics1: CapstoneSpec = {
   closes: [
     "dm.sets",
     "dm.set-operations",
+    "dm.products-power-sets",
     "dm.functions",
+    "dm.injective-surjective",
+    "dm.pigeonhole",
     "dm.relations",
+    "dm.equivalence-classes",
+    "dm.partial-orders",
+    "dm.countable",
+    "dm.diagonal",
     "dm.induction",
     "dm.strong-induction",
+    "dm.recursive-definitions",
+    "dm.unrolling",
+    "dm.linear-recurrences",
     "dm.bezout",
+    "dm.euclid-lemma",
     "dm.congruences",
+    "dm.modular-inverses",
+    "dm.fermat",
     "dm.graphs",
+    "dm.connectivity",
+    "dm.euler-paths",
     "dm.trees",
+    "dm.spanning-trees",
+    "dm.rooted-trees",
   ],
-  minutes: 100,
-  dek: "Sets that distribute and functions that compose, a sum of products and every number written in binary proved by induction, an inverse found by Euclid's algorithm and squares sorted into classes, and graphs with too few edges to be connected and too few possible degrees for every vertex to have its own.",
+  minutes: 150,
+  dek: "Sets that distribute and functions that compose, a sum of products and every number written in binary proved by induction, an inverse found by Euclid's algorithm and squares sorted into classes, graphs with too few edges to be connected, a diagonal no list can hold and two recurrences solved, and 42 dividing n⁷ − n, Euler circuits in complete graphs and the order a rooted tree puts on its nodes.",
   brief: [
-    "This mini-capstone closes the Discrete maths and proof module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: prove two sets equal by double inclusion and a fact about composed functions, prove a formula by induction and a statement about every number by strong induction, run the extended Euclidean algorithm and solve a congruence with an inverse, prove a relation is an equivalence relation and find its classes, and prove facts that hold in every graph and every tree.",
-    "There are four parts:",
+    "This mini-capstone closes the Discrete maths and proof module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: prove two sets equal by double inclusion and a fact about composed functions, prove a formula by induction and a statement about every number by strong induction, run the extended Euclidean algorithm and solve a congruence with an inverse, prove a relation is an equivalence relation and find its classes, prove facts that hold in every graph and every tree, tell countable sets from uncountable ones and solve recurrences, and put Fermat's little theorem, Euler's theorem and partial orders to work.",
+    "There are six parts:",
     [
       "1. **Sets and functions.** A distributive law proved from the definitions, and what an injective composition says about the functions composed.",
       "2. **Two inductions.** A sum of products proved by induction, and every whole number written as a sum of different powers of 2, by strong induction.",
       "3. **An inverse and a relation.** Bézout's identity found by Euclid's algorithm, every solution of a congruence, and an equivalence relation on squares with its classes.",
       "4. **Graphs and trees.** Too few edges to be connected, two vertices that must share a degree, and the leaves of a tree counted by the handshake lemma.",
+      "5. **Infinite sets and recurrences.** The finite strings of 0s and 1s listed and the infinite ones shown impossible to list, a recurrence unrolled, and another solved from its characteristic equation, each proved by induction.",
+      "6. **Primes, circuits and trees.** Why 42 divides n⁷ − n, which complete graphs have Euler circuits, and the partial order of a rooted tree.",
     ].join("\n"),
-    "Set aside about an hour and forty minutes. Your answers save as you write, so you can leave and come back. Write each proof in full sentences, with a reason for every step that is not routine.",
+    "Set aside about two and a half hours. Your answers save as you write, so you can leave and come back. Write each proof in full sentences, with a reason for every step that is not routine.",
     "**How it is graded.** Each part is graded against the rubric shown with it, each criterion 0, 1 or 2. To pass, every criterion needs at least 1, no step may fail, and the total must reach 75 per cent. Grading takes a few minutes, and you can leave the page meanwhile.",
     "**If it does not pass yet.** You see what fell short, and can submit twice more. After three tries it opens again three days later. The ideas behind a low mark come back in your reviews.",
     "**Help.** The tutor gives hints only, never answers.",
   ].join("\n\n"),
-  parts: [SETS, INDUCTION, CONGRUENCES, GRAPHS],
+  parts: [SETS, INDUCTION, CONGRUENCES, GRAPHS, INFINITE, PRIMES],
 };

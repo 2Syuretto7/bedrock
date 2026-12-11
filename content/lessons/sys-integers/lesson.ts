@@ -18,7 +18,16 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["sys.bitwise", "sys.masks", "num.binary", "num.modular", "num.integers", "py.def"],
-  revisits: ["dm.congruences", "num.number-line", "py.f-strings", "py.if", "py.raise", "logic.proof-methods"],
+  revisits: [
+    "dm.congruences",
+    "dm.modular-inverses",
+    "dm.diagonal",
+    "num.number-line",
+    "py.f-strings",
+    "py.if",
+    "py.raise",
+    "logic.proof-methods",
+  ],
   links: [
     {
       type: "applies",
