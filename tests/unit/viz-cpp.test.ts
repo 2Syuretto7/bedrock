@@ -1,5 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
 import { seeded } from "@/engine/review/random";
+import { cmakeLists, EDITS, PRINTS, rebuild, SOURCES, type Edit } from "@/lib/viz/cmake";
 import { LIFETIME_PROGRAMS, printedAfter } from "@/lib/viz/lifetimes";
 import { ASM, ASM_FLAGS, FUNCTIONS, LEVELS, packed, SOURCE } from "@/lib/viz/asm";
 import { COUNT, draw, LAYOUTS, LINE, STRUCTS } from "@/lib/viz/layout";
@@ -325,6 +330,101 @@ def describe(shape, dtype, order, name):
         },
         JSON.stringify(c),
       ).toEqual(r.json);
+    }
+  });
+});
+
+const hasCmake = spawnSync("cmake", ["--version"]).status === 0;
+
+describe.runIf(hasGpp && hasCmake)("the CMake visual", () => {
+  const dir = mkdtempSync(join(tmpdir(), "bedrock-cmake-"));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  const env = { ...process.env, LC_ALL: "C", CXX: "g++", MAKEFLAGS: "" };
+  const run = (cmd: string, args: string[]) => {
+    const r = spawnSync(cmd, args, { cwd: dir, encoding: "utf8", env });
+    return { out: `${r.stdout}${r.stderr}`, status: r.status };
+  };
+  const write = (path: string, lines: string[]) => {
+    mkdirSync(dirname(join(dir, path)), { recursive: true });
+    writeFileSync(join(dir, path), `${lines.join("\n")}\n`);
+  };
+  const configure = (type: string) =>
+    run("cmake", [
+      "-S",
+      ".",
+      "-B",
+      "build",
+      "-G",
+      "Unix Makefiles",
+      `-DCMAKE_BUILD_TYPE=${type}`,
+      "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+    ]);
+  // What make says it builds, without its percentages, and the include directories and flags of each object it compiles.
+  const build = () => {
+    const r = run("cmake", ["--build", "build", "--", "-k"]);
+    const compiled = [...r.out.matchAll(/Building CXX object (\S+)/g)].map((m) => m[1]);
+    const linked = [...r.out.matchAll(/Linking CXX (?:static library|executable) (\S+)/g)].map((m) => m[1]);
+    const errors = r.out.split("\n").filter((l) => l.includes("fatal error"));
+    return { ...r, compiled, linked, errors: errors.map((e) => e.replace(`${dir}/`, "")) };
+  };
+  const commands = () =>
+    new Map(
+      (
+        JSON.parse(readFileSync(join(dir, "build", "compile_commands.json"), "utf8")) as {
+          file: string;
+          command: string;
+        }[]
+      ).map((c) => {
+        const words = c.command.split(/\s+/);
+        const includes = words.filter((w) => w.startsWith("-I")).map((w) => w.slice(2).replace(`${dir}/`, ""));
+        // The build type's flags sit between the include directories and the language standard.
+        const flags = words
+          .slice(
+            words.findLastIndex((w) => w.startsWith("-I")) + 1,
+            words.findIndex((w) => w.startsWith("-std=")),
+          )
+          .join(" ");
+        return [c.file.replace(`${dir}/`, ""), { includes, flags }] as const;
+      }),
+    );
+  const sorted = (xs: string[]) => [...xs].sort();
+
+  it("builds the project as CMake and make do, after each change", { timeout: 180_000 }, () => {
+    for (const [path, lines] of Object.entries(SOURCES)) write(path, lines);
+    write("CMakeLists.txt", cmakeLists("PUBLIC"));
+    expect(configure("Debug").status).toBe(0);
+    const first = build();
+    expect(first.status, first.out).toBe(0);
+    for (const [program, printed] of Object.entries(PRINTS))
+      expect(run(`./build/${program}`, []).out.trim(), program).toBe(printed);
+
+    const check = (edit: Edit, made: ReturnType<typeof build>) => {
+      const want = rebuild(edit);
+      expect(sorted(made.compiled), `${edit}: compiled\n${made.out}`).toEqual(sorted(want.compiled));
+      expect(sorted(made.linked), `${edit}: linked\n${made.out}`).toEqual(sorted(want.linked));
+      expect(sorted(made.errors), edit).toEqual(sorted(want.failed.map((f) => f.error)));
+      expect(made.status === 0, edit).toBe(want.failed.length === 0);
+      const seen = commands();
+      for (const o of want.objects) {
+        expect(seen.get(o.source), `${edit}: ${o.source}`).toEqual({ includes: o.includes, flags: o.flags });
+      }
+    };
+
+    for (const edit of EDITS) {
+      if (edit === "PRIVATE") {
+        write("CMakeLists.txt", cmakeLists("PRIVATE"));
+        check(edit, build());
+        write("CMakeLists.txt", cmakeLists("PUBLIC"));
+        expect(build().status).toBe(0);
+      } else if (edit === "Release") {
+        expect(configure("Release").status).toBe(0);
+        check(edit, build());
+        for (const [program, printed] of Object.entries(PRINTS))
+          expect(run(`./build/${program}`, []).out.trim(), program).toBe(printed);
+      } else {
+        expect(run("touch", [edit]).status).toBe(0);
+        check(edit, build());
+      }
     }
   });
 });

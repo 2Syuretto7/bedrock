@@ -371,6 +371,8 @@ import { questions as cppUndefinedQuestions } from "./lessons/cpp-undefined/ques
 import { generators as cppUndefinedGenerators } from "./lessons/cpp-undefined/generators";
 import { questions as cppBindingsQuestions } from "./lessons/cpp-bindings/questions";
 import { generators as cppBindingsGenerators } from "./lessons/cpp-bindings/generators";
+import { questions as cppBuildsQuestions } from "./lessons/cpp-builds/questions";
+import { generators as cppBuildsGenerators } from "./lessons/cpp-builds/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -556,6 +558,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "cpp-optimiser": [...cppOptimiserQuestions, ...cppOptimiserGenerators],
   "cpp-undefined": [...cppUndefinedQuestions, ...cppUndefinedGenerators],
   "cpp-bindings": [...cppBindingsQuestions, ...cppBindingsGenerators],
+  "cpp-builds": [...cppBuildsQuestions, ...cppBuildsGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

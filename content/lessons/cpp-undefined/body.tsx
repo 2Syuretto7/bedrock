@@ -28,12 +28,12 @@ export default function Body() {
       <h2 className="text-h4">What the standard leaves undefined</h2>
       <Definition term="Undefined behaviour">
         <p>
-          <em>Undefined behaviour</em> is what the standard says of an operation it gives no meaning: the program may do
-          anything at all, from the result you expected to a crash to something else entirely, and may do something
-          different with other flags or another compiler. The commonest kinds are signed integer overflow, reading or
-          writing outside an array, dereferencing a null or freed pointer, reading a variable that was never given a
-          value, shifting by the width of the type or more, dividing by zero, falling off the end of a function that
-          returns a value, and reading an object through a pointer to an unrelated type.
+          <em>Undefined behaviour</em>, or UB for short, is what the standard says of an operation it gives no meaning:
+          the program may do anything at all, from the result you expected to a crash to something else entirely, and
+          may do something different with other flags or another compiler. The commonest kinds are signed integer
+          overflow, reading or writing outside an array, dereferencing a null or freed pointer, reading a variable that
+          was never given a value, shifting by the width of the type or more, dividing by zero, falling off the end of a
+          function that returns a value, and reading an object through a pointer to an unrelated type.
         </p>
       </Definition>
       <Principle name="Three kinds of freedom">

@@ -75,7 +75,7 @@ const templates: Generator[] = [
         if (wrong.length < 3) return null;
         return {
           ...word(
-            `In C++20, with 32-bit \`int\` and \`unsigned\`, what is the value of the commented expression? Answer \`undefined\` if it is undefined behaviour.\n\n\`\`\`cpp\n${text}\n\`\`\``,
+            `In C++20, with 32-bit \`int\` and \`unsigned\`, what is the value of the commented expression? Answer \`undefined\` if it is UB.\n\n\`\`\`cpp\n${text}\n\`\`\``,
             answer,
             {
               explanation:
@@ -83,10 +83,10 @@ const templates: Generator[] = [
                   ? `Unsigned arithmetic wraps modulo 2^32 by definition: the true result ${truth} becomes ${answer}.`
                   : kind === "shift"
                     ? answer === "undefined"
-                      ? "Shifting a 32-bit int by 32 or more is undefined."
+                      ? "Shifting a 32-bit int by 32 or more is UB."
                       : `A shift by less than 32 is defined in C++20, even into the sign bit: 2^${Math.log2(truth)} wrapped to 32 bits is ${answer}.`
                     : answer === "undefined"
-                      ? `The true result, ${truth}, is more than an int's largest value, 2,147,483,647: signed overflow is undefined.`
+                      ? `The true result, ${truth}, is more than an int's largest value, 2,147,483,647: signed overflow is UB.`
                       : `${truth} fits in an int, so that is the value.`,
               hints: ["Is the type signed or unsigned?", "Does the true result fit in 32 bits?"],
               check:
@@ -132,11 +132,8 @@ const templates: Generator[] = [
             ),
             answer,
             {
-              explanation: `Unsigned types wrap by definition. ${start} + ${add} = ${start + add}, modulo 256 for 8 bits, is ${c}. ${u} − ${v} modulo 2^32 is ${d}. Nothing here is undefined.`,
-              hints: [
-                "Work c modulo 256 and u modulo 2^32.",
-                "Unsigned arithmetic never overflows in the undefined sense.",
-              ],
+              explanation: `Unsigned types wrap by definition. ${start} + ${add} = ${start + add}, modulo 256 for 8 bits, is ${c}. ${u} − ${v} modulo 2^32 is ${d}. Nothing here is UB.`,
+              hints: ["Work c modulo 256 and u modulo 2^32.", "Unsigned arithmetic is never UB."],
             },
           ),
           wrong,
@@ -177,7 +174,7 @@ const templates: Generator[] = [
             cppMain(["cstdio"], [`int n = ${n};`, "int x = 1 << n;", 'std::printf("%d\\n", x);']),
             "shift exponent too large",
             {
-              explanation: `Shifting a 32-bit int by ${n}, 32 or more, is undefined; UBSan reports shift exponent ${n} is too large for 32-bit type 'int', a shift exponent too large.`,
+              explanation: `Shifting a 32-bit int by ${n}, 32 or more, is UB; UBSan reports shift exponent ${n} is too large for 32-bit type 'int', a shift exponent too large.`,
               hints: ["How wide is an int?", "UBSan checks each shift's count."],
               accept: [`shift exponent ${n} is too large`, "shift exponent is too large", "shift too large"],
             },
@@ -216,7 +213,7 @@ const templates: Generator[] = [
           cppMain(["cstdio"], [`int total = ${a};`, "int count = 0;", 'std::printf("%d\\n", total / count);']),
           "division by zero",
           {
-            explanation: "count is 0, and dividing an int by zero is undefined: UBSan reports division by zero.",
+            explanation: "count is 0, and dividing an int by zero is UB: UBSan reports division by zero.",
             hints: ["What is count?", "Integer division has one value it may never divide by."],
           },
         ),

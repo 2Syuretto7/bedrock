@@ -206,3 +206,4 @@ export const CacheLines = dynamic(() => import("./cache-lines").then((m) => m.Ca
 export const AsmLevels = dynamic(() => import("./asm-levels").then((m) => m.AsmLevels));
 export const UbBuilds = dynamic(() => import("./ub-builds").then((m) => m.UbBuilds));
 export const Strides = dynamic(() => import("./strides").then((m) => m.Strides));
+export const CmakeTargets = dynamic(() => import("./cmake-targets").then((m) => m.CmakeTargets));

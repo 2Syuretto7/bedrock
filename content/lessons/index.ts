@@ -186,6 +186,7 @@ import { lesson as cppLayout } from "./cpp-layout/lesson";
 import { lesson as cppOptimiser } from "./cpp-optimiser/lesson";
 import { lesson as cppUndefined } from "./cpp-undefined/lesson";
 import { lesson as cppBindings } from "./cpp-bindings/lesson";
+import { lesson as cppBuilds } from "./cpp-builds/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -369,6 +370,7 @@ const ALL: LessonSpec[] = [
   cppOptimiser,
   cppUndefined,
   cppBindings,
+  cppBuilds,
   meanOfAList,
 ];
 

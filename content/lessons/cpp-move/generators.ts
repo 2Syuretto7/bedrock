@@ -239,7 +239,7 @@ const templates: Generator[] = [
             {
               explanation:
                 how === "construct"
-                  ? `b is made by moving from a, so it takes a's block of ${n} and a is left empty. A moved-from vector may be given a new value, and a.assign(${m}, 2) gives it ${m} elements.`
+                  ? `b is made by moving from a, so it takes a's block of ${n} and a is left empty. A moved-from vector may be given a new value, and a.assign(${m}, 2) gives it ${m} element${m === 1 ? "" : "s"}.`
                   : `b = std::move(a) frees b's block of ${m} and takes a's block of ${n}, leaving a empty: a moved-from vector is empty.`,
               hints: ["A move hands the whole block over.", "What is left in a vector after it is moved from?"],
             },

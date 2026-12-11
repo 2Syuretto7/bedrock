@@ -398,7 +398,7 @@ const templates: Generator[] = [
           ),
           `${lo} ${hi}`,
           {
-            explanation: `lower_bound gives the first position whose element is not less than ${x}: ${lo}, since ${lo} elements are smaller. upper_bound gives the first greater than ${x}: ${hi}. ${
+            explanation: `lower_bound gives the first position whose element is not less than ${x}: ${lo}, since ${lo} element${lo === 1 ? " is" : "s are"} smaller. upper_bound gives the first greater than ${x}: ${hi}. ${
               hi > lo
                 ? `The ${hi - lo} copies of ${x} lie between.`
                 : `${x} is not there, so both give the place it would go.`

@@ -327,7 +327,7 @@ def use_all(log, names, fail):
 `,
     hints: [
       "__exit__ runs on every way out of a with block; returning nothing, or False, lets an exception carry on.",
-      "Open the first name with with, and inside it deal with the rest the same way.",
+      "Open the first name in a with statement, and inside it deal with the rest the same way.",
     ],
   }),
 

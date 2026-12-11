@@ -37,7 +37,7 @@ export const questions = [
     seconds: 30,
     slot: "ub-what",
     prompt:
-      "In C++, `int x = INT_MAX; x + 1` does what: wraps round to INT_MIN, saturates at INT_MAX, throws an exception, or is undefined?",
+      "In C++, `int x = INT_MAX; x + 1` does what: wraps round to INT_MIN, saturates at INT_MAX, throws an exception, or is UB?",
     question: { kind: "word" },
     key: {
       kind: "word",
@@ -46,7 +46,7 @@ export const questions = [
     },
     wrong: ["wraps round", "saturates", "throws"],
     explanation:
-      "Signed overflow is undefined behaviour. Most hardware would wrap, but the language promises nothing, so the optimiser may assume it never happens.",
+      "Signed overflow is UB. Most hardware would wrap, but the language promises nothing, so the optimiser may assume it never happens.",
     hints: ["Is x signed or unsigned?", "Only unsigned arithmetic is promised to wrap."],
   }),
   written({
@@ -72,12 +72,12 @@ export const questions = [
     seconds: 35,
     slot: "ub-what",
     prompt:
-      "The size of `int` is a choice each compiler must make and document. Is it undefined, unspecified or implementation-defined behaviour?",
+      "The size of `int` is a choice each compiler must make and document. Is it UB, or unspecified, or implementation-defined?",
     question: { kind: "word" },
     key: { kind: "word", expected: "implementation-defined", accept: ["implementation defined"] },
     wrong: ["undefined", "unspecified", "fully defined"],
     explanation:
-      "Implementation-defined: each compiler picks, 32 bits on every common platform, and must say so. Unspecified behaviour need not be documented, and undefined behaviour has no meaning at all.",
+      "Implementation-defined: each compiler picks, 32 bits on every common platform, and must say so. Unspecified behaviour need not be documented, and UB has no meaning at all.",
     hints: ["The compiler must write its choice down.", "It is not a free-for-all."],
   }),
   written({
@@ -88,7 +88,7 @@ export const questions = [
     seconds: 35,
     slot: "ub-what",
     prompt:
-      "In `int r = f() + g();`, which call runs first is one of two allowed outcomes, and the compiler need not say which. Is that undefined, unspecified or implementation-defined?",
+      "In `int r = f() + g();`, which call runs first is one of two allowed outcomes, and the compiler need not say which. Is that UB, or unspecified, or implementation-defined?",
     question: { kind: "word" },
     key: { kind: "word", expected: "unspecified" },
     wrong: ["undefined", "implementation-defined", "left to right"],
@@ -109,7 +109,7 @@ export const questions = [
     key: { kind: "word", expected: "true", accept: ["1"] },
     wrong: ["false", "x + 1", "0"],
     explanation:
-      "x + 1 > x fails only if x + 1 overflows, which is undefined, so the compiler may assume it does not: the comparison is always true.",
+      "x + 1 > x fails only if x + 1 overflows, which is UB, so the compiler may assume it does not: the comparison is always true.",
     hints: ["When could x + 1 > x be false?", "The compiler assumes that case never happens."],
   }),
   written({
@@ -125,7 +125,7 @@ export const questions = [
     key: { kind: "word", expected: "not null", accept: ["it is not null", "non-null", "nonnull", "not nullptr"] },
     wrong: ["null", "aligned", "freed"],
     explanation:
-      "Dereferencing a null pointer is undefined, so a correct program only reaches the check with p not null. The check can never be true, and it is removed.",
+      "Dereferencing a null pointer is UB, so a correct program only reaches the check with p not null. The check can never be true, and it is removed.",
     hints: ["What would *p have done if p were null?", "Undefined behaviour is assumed never to happen."],
   }),
   written({
@@ -136,7 +136,7 @@ export const questions = [
     seconds: 35,
     slot: "ub-assume",
     prompt:
-      "To read the 32 bits of a `float f` as a `std::uint32_t`, `*reinterpret_cast<std::uint32_t*>(&f)` is undefined. Which C++20 function does it with defined behaviour?",
+      "To read the 32 bits of a `float f` as a `std::uint32_t`, `*reinterpret_cast<std::uint32_t*>(&f)` is UB. Which C++20 function does it with defined behaviour?",
     question: { kind: "word" },
     key: { kind: "word", expected: "std::bit_cast", accept: ["bit_cast", "std::bit_cast<std::uint32_t>"] },
     wrong: ["static_cast", "reinterpret_cast", "std::move"],
@@ -168,8 +168,8 @@ export const questions = [
     },
     key: { kind: "output", expected: "4 4294967294" },
     explanation:
-      "Unsigned arithmetic wraps by definition. c is 8 bits, so 250 + 10 = 260 wraps modulo 256 to 4. u is 32 bits, so 3 − 5 wraps modulo 2^32 to 4,294,967,294. Nothing here is undefined.",
-    hints: ["Work c modulo 256 and u modulo 2^32.", "Unsigned types never overflow in the undefined sense."],
+      "Unsigned arithmetic wraps by definition. c is 8 bits, so 250 + 10 = 260 wraps modulo 256 to 4. u is 32 bits, so 3 − 5 wraps modulo 2^32 to 4,294,967,294. Nothing here is UB.",
+    hints: ["Work c modulo 256 and u modulo 2^32.", "Unsigned arithmetic is never UB."],
   }),
   written({
     id: "ub-which-line",
@@ -178,11 +178,11 @@ export const questions = [
     difficulty: 1,
     seconds: 75,
     slot: "ub-what",
-    prompt: "Exactly one line of this C++20 program is undefined behaviour. Which? Count the `#include` as line 1.",
+    prompt: "Exactly one line of this C++20 program is UB. Which? Count the `#include` as line 1.",
     question: { kind: "number", lang: "cpp", code: mixed },
     key: { kind: "number", value: lineOf(mixed, "int m = k - 1;") },
     run: "line",
-    explanation: `u -= 1 wraps an unsigned, which is defined. Since C++20, s >> 1 of a negative int and 1 << 31, which lands on the sign bit and gives INT_MIN, are defined too. But k is INT_MIN, so k - 1 on line ${lineOf(mixed, "int m = k - 1;")} is signed overflow: undefined, as UBSan reports when it runs.`,
+    explanation: `u -= 1 wraps an unsigned, which is defined. Since C++20, s >> 1 of a negative int and 1 << 31, which lands on the sign bit and gives INT_MIN, are defined too. But k is INT_MIN, so k - 1 on line ${lineOf(mixed, "int m = k - 1;")} is signed overflow, UB, as UBSan reports when it runs.`,
     hints: ["Unsigned arithmetic is always defined.", "What value does k hold, and what is one less?"],
   }),
   written({
@@ -192,11 +192,11 @@ export const questions = [
     difficulty: 1,
     slot: "ub-assume",
     prompt: [
-      "Find the first undefined step in a run of 32-bit `int` arithmetic, as C++20 defines it. Each step is a tuple `(op, a, b)` of an operation and two ints:",
-      '- `"+"`, `"-"` and `"*"` are undefined when the true result does not fit in a 32-bit int, from −2147483648 to 2147483647;',
-      '- `"/"` is undefined when `b` is 0, or when `a` is −2147483648 and `b` is −1;',
-      '- `"<<"`, shifting `a` left by `b`, is undefined when `b` is negative or 32 or more. (Since C++20 shifting a negative `a`, or into the sign bit, is defined.)',
-      "Define `first_ub(steps)`, which returns the index of the first undefined step, or −1 if there is none.",
+      "Find the first step that is UB in a run of 32-bit `int` arithmetic, as C++20 defines it. Each step is a tuple `(op, a, b)` of an operation and two ints:",
+      '- `"+"`, `"-"` and `"*"` are UB when the true result does not fit in a 32-bit int, from −2147483648 to 2147483647;',
+      '- `"/"` is UB when `b` is 0, or when `a` is −2147483648 and `b` is −1;',
+      '- `"<<"`, shifting `a` left by `b`, is UB when `b` is negative or 32 or more. (Since C++20 shifting a negative `a`, or into the sign bit, is defined.)',
+      "Define `first_ub(steps)`, which returns the index of the first step that is UB, or −1 if there is none.",
     ].join("\n"),
     question: {
       kind: "code",
@@ -252,7 +252,7 @@ def first_ub(steps):
 `,
     hints: [
       "Python's ints never overflow, so work out the true result and compare it with the range.",
-      "Division has two undefined cases.",
+      "Division has two cases of UB.",
       "A shift is judged by its count alone.",
     ],
   }),
@@ -312,7 +312,7 @@ def test_edges_that_fit():
     key: { kind: "word", expected: "-fsanitize=undefined" },
     wrong: ["-fsanitize=address", "-Wundefined", "-Werror"],
     explanation:
-      "-fsanitize=undefined adds UBSan's checks; -fsanitize=address adds AddressSanitizer's, and the two combine as -fsanitize=address,undefined.",
+      "`-fsanitize=undefined` adds UBSan's checks; `-fsanitize=address` adds AddressSanitizer's, and the two combine as `-fsanitize=address,undefined`.",
     hints: ["It is a -fsanitize= flag.", "AddressSanitizer's is -fsanitize=address."],
   }),
   written({
@@ -336,7 +336,7 @@ def test_edges_that_fit():
     run: "error",
     wrong: ["signed integer overflow", "shift exponent negative", "index out of bounds"],
     explanation:
-      "Shifting a 32-bit int by 32 or more is undefined, and UBSan checks every shift's count and reports shift exponent 36 is too large for 32-bit type 'int': a shift exponent too large.",
+      "Shifting a 32-bit int by 32 or more is UB, and UBSan checks every shift's count and reports shift exponent 36 is too large for 32-bit type 'int': a shift exponent too large.",
     hints: ["How wide is an int?", "UBSan names the shift and its count."],
   }),
   written({
@@ -417,7 +417,7 @@ def test_edges_that_fit():
     key: { kind: "word", expected: "-Wreturn-type", accept: ["Wreturn-type", "return-type"] },
     wrong: ["-Wuninitialized", "-Wunused", "-Wshadow"],
     explanation:
-      "-Wreturn-type, in -Wall: control reaches end of non-void function. Falling off the end of a function that returns a value is undefined in C++.",
+      "-Wreturn-type, in -Wall: control reaches end of non-void function. Falling off the end of a function that returns a value is UB in C++.",
     hints: ["What does sign(0) return?", "The warning is about the function's return."],
   }),
   written({
