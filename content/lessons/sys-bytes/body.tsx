@@ -44,9 +44,9 @@ print(data[0], data[1:], list(data))   # 72 b'i!' [72, 105, 33]
 print(data.hex(" "))                    # 48 69 21
 print(bytes.fromhex("4f 4b"))           # b'OK'`}</CodeBlock>
         <p>
-          Python shows a byte as its character when it is a printable ASCII one, as <Code>\n</Code> or{" "}
-          <Code>\t</Code> for a newline or a tab, and as <Code>\x</Code> and two hex digits otherwise. Every byte is only
-          a number; the characters are a convenience for reading.
+          Python shows a byte as its character when it is a printable ASCII one, as <Code>\n</Code> or <Code>\t</Code>{" "}
+          for a newline or a tab, and as <Code>\x</Code> and two hex digits otherwise. Every byte is only a number; the
+          characters are a convenience for reading.
         </p>
       </Example>
       <Definition term="bytearray">
@@ -64,8 +64,8 @@ print(bytes.fromhex("4f 4b"))           # b'OK'`}</CodeBlock>
         <Answer>
           <p>
             <Code>b&quot;7&quot;</Code> is the byte that holds the character 7, and indexing gives that byte&rsquo;s
-            value: the character&rsquo;s code, 55, which is <Code>0x37</Code>. The digits 0 to 9 are the bytes 48 to
-            57, so the number a digit stands for is its byte less 48.
+            value: the character&rsquo;s code, 55, which is <Code>0x37</Code>. The digits 0 to 9 are the bytes 48 to 57,
+            so the number a digit stands for is its byte less 48.
           </p>
         </Answer>
       </Check>
@@ -73,9 +73,9 @@ print(bytes.fromhex("4f 4b"))           # b'OK'`}</CodeBlock>
 
       <Principle name="Hex dumps">
         <p>
-          To look at raw bytes, programmers use a <em>hex dump</em>: each line starts with the offset of its first
-          byte, in hex, then a fixed number of bytes in hex, and often the printable ones as characters.{" "}
-          <Code>od</Code>, <Code>xxd</Code> and <Code>hexdump -C</Code> each print one in a terminal.
+          To look at raw bytes, programmers use a <em>hex dump</em>: each line starts with the offset of its first byte,
+          in hex, then a fixed number of bytes in hex, and often the printable ones as characters. <Code>od</Code>,{" "}
+          <Code>xxd</Code> and <Code>hexdump -C</Code> each print one in a terminal.
         </p>
         <CodeBlock label="In a terminal">{`$ printf 'Hello, world!\\n' | od -A x -t x1z
 000000 48 65 6c 6c 6f 2c 20 77 6f 72 6c 64 21 0a        >Hello, world!.<
@@ -89,8 +89,8 @@ print(bytes.fromhex("4f 4b"))           # b'OK'`}</CodeBlock>
       </Principle>
       <Picture>
         <p>
-          Picture memory as a street of houses, each numbered and each holding one byte. The numbers on the doors are the
-          addresses, and a hex dump is a walk down the street writing down what is in each house.
+          Picture memory as a street of houses, each numbered and each holding one byte. The numbers on the doors are
+          the addresses, and a hex dump is a walk down the street writing down what is in each house.
         </p>
       </Picture>
       <Slot id="by-dump" />
@@ -127,8 +127,8 @@ print(bytes.fromhex("4f 4b"))           # b'OK'`}</CodeBlock>
           é is code point 233, which is <Code>000 1110 1001</Code> in the 11 bits a two-byte character has. The top five
           bits, <Code>00011</Code>, fill <Code>110xxxxx</Code> to give <Code>1100 0011</Code>, which is <Code>c3</Code>,
           and the low six, <Code>101001</Code>, fill <Code>10xxxxxx</Code> to give <Code>1010 1001</Code>, which is{" "}
-          <Code>a9</Code>. So <Code>&quot;é&quot;.encode()</Code> is <Code>b&apos;\xc3\xa9&apos;</Code>. In code that
-          is two packed fields: <Code>{"0xC0 | (cp >> 6)"}</Code> and <Code>{"0x80 | (cp & 0x3F)"}</Code>.
+          <Code>a9</Code>. So <Code>&quot;é&quot;.encode()</Code> is <Code>b&apos;\xc3\xa9&apos;</Code>. In code that is
+          two packed fields: <Code>{"0xC0 | (cp >> 6)"}</Code> and <Code>{"0x80 | (cp & 0x3F)"}</Code>.
         </p>
       </Example>
       <Check>
@@ -146,8 +146,8 @@ print(bytes.fromhex("4f 4b"))           # b'OK'`}</CodeBlock>
       <Interactive name="Text in memory">
         <p className="text-body text-ink-secondary">
           Choose a text and see its bytes at their addresses, each character with its code point and the bits of its
-          bytes. Compare the count of characters with the count of bytes, and find the leading 1s that say how long
-          each character is.
+          bytes. Compare the count of characters with the count of bytes, and find the leading 1s that say how long each
+          character is.
         </p>
         <ByteView />
       </Interactive>
@@ -184,16 +184,16 @@ print(bytes.fromhex("4f 4b"))           # b'OK'`}</CodeBlock>
           UTF-8 is not the only encoding. Windows and JavaScript keep text in UTF-16, two or four bytes a character, and
           older files may be Latin-1, one byte a character for the first 256 code points only. Decoding with the wrong
           one raises an error or, worse, gives the wrong characters without any error, as when{" "}
-          <Code>&quot;café&quot;.encode().decode(&quot;latin-1&quot;)</Code> gives café with é as two strange
-          letters. Say which encoding you mean whenever you open a file or decode bytes.
+          <Code>&quot;café&quot;.encode().decode(&quot;latin-1&quot;)</Code> gives café with é as two strange letters.
+          Say which encoding you mean whenever you open a file or decode bytes.
         </p>
       </Gap>
       <Slot id="u8-decode" />
 
       <Next>
         <NextLesson id="sys-binary-formats">
-          Byte order and binary formats: numbers wider than a byte laid out in either order, and files and messages
-          read and written field by field with <Code>struct</Code>.
+          Byte order and binary formats: numbers wider than a byte laid out in either order, and files and messages read
+          and written field by field with <Code>struct</Code>.
         </NextLesson>
         <p>
           <strong className="font-medium">Tokenisers.</strong> The tokenisers of large language models start from the

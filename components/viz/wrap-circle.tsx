@@ -36,10 +36,7 @@ export function WrapCircle() {
   // The arc of b steps, clockwise for + and anticlockwise for −.
   const [x0, y0] = at(a, R);
   const [x1, y1] = at(out.bits, R);
-  const arc =
-    b === 0
-      ? ""
-      : `M ${x0} ${y0} A ${R} ${R} 0 ${b > COUNT / 2 ? 1 : 0} ${sign === "+" ? 1 : 0} ${x1} ${y1}`;
+  const arc = b === 0 ? "" : `M ${x0} ${y0} A ${R} ${R} 0 ${b > COUNT / 2 ? 1 : 0} ${sign === "+" ? 1 : 0} ${x1} ${y1}`;
   const cut = (p: number) => {
     const [ax, ay] = between(p, R - 12);
     const [bx, by] = between(p, R + 12);
@@ -164,8 +161,8 @@ export function WrapCircle() {
       </div>
       <p className="text-small text-ink-secondary">
         Outside the circle each pattern is read as unsigned, inside as signed. The outlined square is a, the arc is the
-        step, and the filled square is where it lands. The solid cut lies between 15 and 0, the dashed cut between 7
-        and −8.
+        step, and the filled square is where it lands. The solid cut lies between 15 and 0, the dashed cut between 7 and
+        −8.
       </p>
       <p aria-live="polite" className="text-small text-ink-secondary">
         {said("unsigned")} {said("signed")}

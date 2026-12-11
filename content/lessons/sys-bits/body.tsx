@@ -65,9 +65,9 @@ export default function Body() {
         <p>
           <Code>~a</Code> flips every bit of <Code>a</Code>. In a fixed width that is plain: in 8 bits,{" "}
           <Code>~0000 0101</Code> is <Code>1111 1010</Code>. Python&rsquo;s integers have no fixed width, and Python
-          behaves as if a number&rsquo;s sign bit were copied endlessly to the left, so flipping gives a negative number:{" "}
-          <Code>~x</Code> is always <Code>-x - 1</Code>, and <Code>~5</Code> is <Tex>{"-6"}</Tex>. The next lesson shows
-          why; for now, use <Code>~</Code> inside an <Code>&</Code>, where it does exactly what you expect.
+          behaves as if a number&rsquo;s sign bit were copied endlessly to the left, so flipping gives a negative
+          number: <Code>~x</Code> is always <Code>-x - 1</Code>, and <Code>~5</Code> is <Tex>{"-6"}</Tex>. The next
+          lesson shows why; for now, use <Code>~</Code> inside an <Code>&</Code>, where it does exactly what you expect.
         </p>
       </Principle>
       <Check>
@@ -86,8 +86,8 @@ export default function Body() {
         <p>
           <Code>and</Code> and <Code>or</Code> are not <Code>&</Code> and <Code>|</Code>. The words work on whole values
           and hand back one of them: <Code>6 and 3</Code> is 3, the last value looked at. The symbols work on bits:{" "}
-          <Code>6 & 3</Code> is 2. So <Code>if x & 4:</Code> asks whether bit 2 of <Code>x</Code> is 1, while <Code>if x and 4:</Code> is
-          true whenever <Code>x</Code> is not 0, whatever its bits.
+          <Code>6 & 3</Code> is 2. So <Code>if x & 4:</Code> asks whether bit 2 of <Code>x</Code> is 1, while{" "}
+          <Code>if x and 4:</Code> is true whenever <Code>x</Code> is not 0, whatever its bits.
         </p>
       </Gap>
       <Slot id="bt-ops" />
@@ -98,8 +98,8 @@ export default function Body() {
           <Code>{"a << k"}</Code> moves every bit <Tex>{"k"}</Tex> places to the left, with zeros coming in on the
           right. Each place is worth twice the one to its right, so this multiplies by <Tex>{"2^k"}</Tex>, as moving
           digits one place left multiplies by ten in decimal. <Code>{"a >> k"}</Code> moves them right, and the bits
-          that fall off the end are lost, so it is <Code>{"a // 2 ** k"}</Code>: division by <Tex>{"2^k"}</Tex>,
-          rounded down. That holds for negative numbers too: <Code>{"-7 >> 1"}</Code> is <Tex>{"-4"}</Tex>.
+          that fall off the end are lost, so it is <Code>{"a // 2 ** k"}</Code>: division by <Tex>{"2^k"}</Tex>, rounded
+          down. That holds for negative numbers too: <Code>{"-7 >> 1"}</Code> is <Tex>{"-4"}</Tex>.
         </p>
       </Definition>
       <Example name="Counting the bits a number needs">
@@ -110,9 +110,10 @@ while x:
     steps += 1
 print(steps, (1000).bit_length())   # 10 10`}</CodeBlock>
         <p>
-          Each shift drops one bit, so the loop runs once for each bit of 1000, which is <Code>11 1110 1000</Code>:
-          ten bits. <Code>int.bit_length</Code> gives the same count. It is also <Tex>{"\\lfloor \\log_2 x \\rfloor + 1"}</Tex>
-          , which is why halving a number until it reaches 0 takes logarithmic time.
+          Each shift drops one bit, so the loop runs once for each bit of 1000, which is <Code>11 1110 1000</Code>: ten
+          bits. <Code>int.bit_length</Code> gives the same count. It is also{" "}
+          <Tex>{"\\lfloor \\log_2 x \\rfloor + 1"}</Tex>, which is why halving a number until it reaches 0 takes
+          logarithmic time.
         </p>
       </Example>
       <Gap>
@@ -200,19 +201,19 @@ print(red, green, blue)`}</CodeBlock>
       </Theorem>
       <Proof>
         <p>
-          Let the lowest 1 bit of <Tex>{"x"}</Tex> be bit <Tex>{"k"}</Tex>, so in binary <Tex>{"x"}</Tex> is some
-          higher bits <Tex>{"P"}</Tex>, then a 1, then <Tex>{"k"}</Tex> zeros. Subtracting 1 borrows from bit{" "}
-          <Tex>{"k"}</Tex>: <Tex>{"x - 1"}</Tex> is the same <Tex>{"P"}</Tex>, then a 0, then <Tex>{"k"}</Tex> ones.
-          Above bit <Tex>{"k"}</Tex> the two agree, so <Code>&</Code> keeps <Tex>{"P"}</Tex>. At bit <Tex>{"k"}</Tex>{" "}
-          and below, every column holds one 0, so <Code>&</Code> gives 0 there. The result is <Tex>{"P"}</Tex> followed
-          by <Tex>{"k + 1"}</Tex> zeros: <Tex>{"x"}</Tex> with bit <Tex>{"k"}</Tex> cleared.
+          Let the lowest 1 bit of <Tex>{"x"}</Tex> be bit <Tex>{"k"}</Tex>, so in binary <Tex>{"x"}</Tex> is some higher
+          bits <Tex>{"P"}</Tex>, then a 1, then <Tex>{"k"}</Tex> zeros. Subtracting 1 borrows from bit <Tex>{"k"}</Tex>:{" "}
+          <Tex>{"x - 1"}</Tex> is the same <Tex>{"P"}</Tex>, then a 0, then <Tex>{"k"}</Tex> ones. Above bit{" "}
+          <Tex>{"k"}</Tex> the two agree, so <Code>&</Code> keeps <Tex>{"P"}</Tex>. At bit <Tex>{"k"}</Tex> and below,
+          every column holds one 0, so <Code>&</Code> gives 0 there. The result is <Tex>{"P"}</Tex> followed by{" "}
+          <Tex>{"k + 1"}</Tex> zeros: <Tex>{"x"}</Tex> with bit <Tex>{"k"}</Tex> cleared.
         </p>
       </Proof>
       <p>
         Two tricks follow. A whole number <Tex>{"x \\ge 1"}</Tex> is a power of two exactly when it has a single 1 bit,
         that is, when <Code>x & (x - 1) == 0</Code>. And clearing the lowest bit over and over until nothing is left
-        runs once for each 1 bit, which counts them in as many steps as there are ones. Its cousin{" "}
-        <Code>x & -x</Code> keeps only the lowest 1 bit: <Code>200 & -200</Code> is 8.
+        runs once for each 1 bit, which counts them in as many steps as there are ones. Its cousin <Code>x & -x</Code>{" "}
+        keeps only the lowest 1 bit: <Code>200 & -200</Code> is 8.
       </p>
       <Check>
         <p>
@@ -243,8 +244,8 @@ print(red, green, blue)`}</CodeBlock>
 
       <Next>
         <NextLesson id="sys-integers">
-          Fixed-width integers: what a fixed number of bits does to arithmetic, with two&rsquo;s complement for
-          negative numbers, sums that wrap round, and overflow.
+          Fixed-width integers: what a fixed number of bits does to arithmetic, with two&rsquo;s complement for negative
+          numbers, sums that wrap round, and overflow.
         </NextLesson>
         <p>
           <strong className="font-medium">Packed numbers in machine learning.</strong> Models are shrunk for serving by
@@ -252,9 +253,9 @@ print(red, green, blue)`}</CodeBlock>
           those bits with exactly these shifts and masks.
         </p>
         <p>
-          <strong className="font-medium">Bitsets.</strong> A set of small numbers kept as the bits of one integer
-          makes union and intersection a single instruction. Search programs and databases use bitsets to answer
-          questions about millions of rows at once.
+          <strong className="font-medium">Bitsets.</strong> A set of small numbers kept as the bits of one integer makes
+          union and intersection a single instruction. Search programs and databases use bitsets to answer questions
+          about millions of rows at once.
         </p>
       </Next>
     </>
