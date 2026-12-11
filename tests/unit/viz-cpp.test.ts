@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { seeded } from "@/engine/review/random";
 import { LIFETIME_PROGRAMS, printedAfter } from "@/lib/viz/lifetimes";
 import { MOVE_CASES, moveProgram } from "@/lib/viz/moves";
+import { build, TEMPLATE_CALLS, TEMPLATE_LINES } from "@/lib/viz/templates";
 import { allowed, EMPTY, run, VECTOR_OPS, type VectorOp } from "@/lib/viz/vector";
 import { GPP_TIMEOUT, hasGpp } from "./support/cpp";
 import { runShell } from "./support/shell";
@@ -105,5 +106,42 @@ describe.runIf(hasGpp)("the copy-or-move visual", () => {
       expect(status, stderr).toBe(0);
       expect(stdout.trim().split("\n")).toEqual(c.prints);
     });
+  }
+});
+
+describe.runIf(hasGpp)("the template instances visual", () => {
+  // Each call alone, every call that builds, and some mixes, as a learner might switch them on.
+  const ok = TEMPLATE_CALLS.flatMap((c, i) => (c.instance ? [i] : []));
+  const mixes = [...TEMPLATE_CALLS.map((_, i) => [i]), ok, [0, 1], [1, 4, 5], [0, 2, 6], [3, 5]];
+  for (const calls of mixes) {
+    it(
+      `writes the copies g++ writes for ${calls.map((i) => TEMPLATE_CALLS[i].call).join(", ")}`,
+      { timeout: GPP_TIMEOUT },
+      () => {
+        const want = build(calls);
+        const code = [...TEMPLATE_LINES, ...want.lines].join("\n");
+        // At -O0 nothing is inlined, so each copy is a function of its own in the object file.
+        const { stdout, stderr, status } = runShell(
+          [
+            "cat > prog.cpp <<'BEDROCK_CPP_END'",
+            code,
+            "BEDROCK_CPP_END",
+            "g++ -std=c++20 -O0 -Wall -Wextra -Werror -c prog.cpp -o prog.o 2> errors.txt || { cat errors.txt >&2; exit 1; }",
+            "nm -C prog.o | grep -o '[a-z]* biggest<.*' | sort",
+            "g++ -o prog prog.o && ./prog",
+          ].join("\n"),
+        );
+        if (want.error) {
+          expect(status).not.toBe(0);
+          for (const line of want.error) expect(stderr.replace(/note: +/g, "note: ")).toContain(line);
+          return;
+        }
+        expect(status, stderr).toBe(0);
+        const lines = stdout.trim().split("\n");
+        const names = lines.slice(0, want.instances.length);
+        expect(names).toEqual([...want.instances].sort());
+        expect(lines.slice(want.instances.length)).toEqual(want.printed);
+      },
+    );
   }
 });
