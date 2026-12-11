@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import { ArrowRightIcon, BookIcon, CheckIcon, ClockIcon, LockIcon } from "@/components/ui/icons";
-import { STATUS_LABEL, STATUS_SHORT, type MapStatus } from "@/lib/map";
+import { STATUS_LABEL, STATUS_SHORT, type MapStatus } from "@/lib/map-status";
 
 /** Each status has an icon and a word as well as a colour, never colour alone. As in Axiom. */
 const STATUS_LOOK: Record<MapStatus, { icon: ComponentType<{ size?: number; className?: string }>; text: string }> = {

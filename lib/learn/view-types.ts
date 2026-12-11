@@ -8,7 +8,7 @@ import type { ProofLine } from "@/engine/assess/logic/fitch";
 import type { RubricFeedback } from "@/engine/assess/rubric";
 import type { BankQuestion, Mode } from "@/engine/learn/items";
 import type { LessonMastery } from "@/engine/learn/ladder";
-import type { ConceptStatus } from "@/lib/map";
+import type { ConceptStatus } from "@/lib/map-status";
 
 /** A worked solution, once it is the learner's. */
 export type SolutionView =

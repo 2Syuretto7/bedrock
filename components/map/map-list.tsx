@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { MapStatus } from "@/lib/map";
+import type { MapStatus } from "@/lib/map-status";
 import { StatusLabel } from "./status";
 
 export type MapRow = {
