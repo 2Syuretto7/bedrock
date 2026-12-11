@@ -127,6 +127,7 @@ export const SquaresOnSides = dynamic(() => import("./squares-on-sides").then((m
 export const StackHeap = dynamic(() => import("./stack-heap").then((m) => m.StackHeap));
 export const StepGrowth = dynamic(() => import("./step-growth").then((m) => m.StepGrowth));
 export const StringSlicer = dynamic(() => import("./string-slicer").then((m) => m.StringSlicer));
+export const StructPacker = dynamic(() => import("./struct-packer").then((m) => m.StructPacker));
 export const TermPlot = dynamic(() => import("./term-plot").then((m) => m.TermPlot));
 export const TextOrNumber = dynamic(() => import("./text-or-number").then((m) => m.TextOrNumber));
 export const TracebackReader = dynamic(() => import("./traceback-reader").then((m) => m.TracebackReader));

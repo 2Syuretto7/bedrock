@@ -75,8 +75,81 @@ export const STRUCT_SIZES: Record<string, number> = {
 /** The texts the byte visual offers. */
 export const TEXTS = ["Hi!", "café", "₹100", "Ελλάδα", "नमस्ते", "日本語"] as const;
 
-/** The numbers the byte visual offers, each with the widths it fits. */
+/** Numbers whose bytes the tests lay out in every order and width. */
 export const NUMBERS = [1, 258, 1000, 100000, 0x12345678, -1, -2] as const;
 
 /** Whether a number fits in a width, as a signed or an unsigned integer. */
 export const fits = (x: number, width: number) => x >= -(2 ** (8 * width - 1)) && x < 2 ** (8 * width);
+
+/** A field of a binary record, by its struct format code. */
+export type RecordField = { name: string; code: "4s" | "B" | "b" | "H" | "h" | "I" | "i" };
+
+/** A record the struct visual offers: its fields, their values, and one field to vary through a few values. */
+export type RecordSpec = {
+  title: string;
+  fields: RecordField[];
+  values: (number | string)[];
+  /** Which field the slider changes, and the values it moves through. */
+  vary: number;
+  choices: number[];
+};
+
+const WIDTH: Record<RecordField["code"], number> = { "4s": 4, B: 1, b: 1, H: 2, h: 2, I: 4, i: 4 };
+
+export const RECORDS: RecordSpec[] = [
+  {
+    title: "A model file's header",
+    fields: [
+      { name: "magic", code: "4s" },
+      { name: "version", code: "H" },
+      { name: "count", code: "I" },
+    ],
+    values: ["BRCK", 2, 1000],
+    vary: 2,
+    choices: [1, 255, 256, 1000, 65536, 100000, 16777216],
+  },
+  {
+    title: "A point",
+    fields: [
+      { name: "x", code: "h" },
+      { name: "y", code: "h" },
+    ],
+    values: [-3, 300],
+    vary: 1,
+    choices: [-300, -2, -1, 0, 1, 255, 256, 300],
+  },
+  {
+    title: "A sensor reading",
+    fields: [
+      { name: "sensor", code: "B" },
+      { name: "celsius", code: "h" },
+      { name: "seconds", code: "I" },
+    ],
+    values: [7, -15, 1700000000],
+    vary: 1,
+    choices: [-300, -15, -1, 0, 25, 255, 1000],
+  },
+];
+
+/** A record's format for struct, its byte order first: "<4sHI". */
+export const formatOf = (spec: RecordSpec, order: Order) =>
+  (order === "little" ? "<" : ">") + spec.fields.map((f) => f.code).join("");
+
+/** Each field's bytes and where they start, as struct.pack lays them out with an order given, so with no padding. */
+export function packRecord(
+  spec: RecordSpec,
+  values: readonly (number | string)[],
+  order: Order,
+): { field: RecordField; offset: number; bytes: number[] }[] {
+  let offset = 0;
+  return spec.fields.map((field, i) => {
+    const value = values[i];
+    const bytes =
+      field.code === "4s"
+        ? [...String(value)].map((c) => c.charCodeAt(0))
+        : toBytes(Number(value), WIDTH[field.code], order);
+    const at = offset;
+    offset += WIDTH[field.code];
+    return { field, offset: at, bytes };
+  });
+}

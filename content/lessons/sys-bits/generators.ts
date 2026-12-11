@@ -265,9 +265,12 @@ const templates: Generator[] = [
         const value = Math.floor(x / 2 ** k) & mask;
         const wrong = mistakes(
           String(value),
-          [x & mask, Math.floor(x / 2 ** k) & (2 * mask + 1), Math.floor(x / 2 ** k), Math.floor(x / 2 ** (k + 1)) & mask].map(
-            String,
-          ),
+          [
+            x & mask,
+            Math.floor(x / 2 ** k) & (2 * mask + 1),
+            Math.floor(x / 2 ** k),
+            Math.floor(x / 2 ** (k + 1)) & mask,
+          ].map(String),
         );
         if (wrong.length < 3 || value === 0) return null;
         const hex = `0x${x.toString(16).toUpperCase()}`;
