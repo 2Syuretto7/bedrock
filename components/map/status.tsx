@@ -14,7 +14,7 @@ const STATUS_LOOK: Record<MapStatus, { icon: ComponentType<{ size?: number; clas
   locked: { icon: LockIcon, text: "text-ink-faint" },
 };
 
-/** Where the learner stands with a lesson or an idea, in mono capitals: the Map's rows, a lesson's ideas and an idea's own page. */
+/** Where the learner stands with a lesson or an idea, in mono capitals: the Map's rows and an idea's own page. */
 export function StatusLabel({
   status,
   short,

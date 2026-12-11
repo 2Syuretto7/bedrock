@@ -4,13 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { LessonHeader } from "@/components/lesson/blocks";
 import { LessonProvider } from "@/components/lesson/lesson-context";
-import {
-  LessonEnd,
-  LessonIdeas,
-  LessonStateTag,
-  OpeningReview,
-  PracticeNote,
-} from "@/components/practice/lesson-practice";
+import { LessonEnd, LessonStateTag, OpeningReview, PracticeNote } from "@/components/practice/lesson-practice";
 import { PracticeData } from "@/components/practice/practice-data";
 import { PageTutor } from "@/components/tutor/page-tutor";
 import { Workbench, type WorkbenchItem } from "@/components/workbench/workbench";
@@ -95,7 +89,6 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[lesson
           // from 640 px up, so the eyebrow sits as far under the top bar as there.
           <article className="py-4 sm:py-12 md:py-10">
             <LessonHeader eyebrow={eyebrow} title={lesson.title} dek={lesson.dek}>
-              <LessonIdeas lessonId={lesson.id} ideas={lesson.teaches.map(({ id, title }) => ({ id, title }))} />
               <LessonStateTag lessonId={lesson.id} />
               <PracticeNote lessonId={lesson.id} />
             </LessonHeader>

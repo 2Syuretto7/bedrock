@@ -257,12 +257,11 @@ test("revisiting the finished lesson: Practise again is the learner's own, and L
 test("the first lesson's ideas show practised where every answer was right first time, and the Map has the lesson complete, none mastered yet", async ({
   page,
 }) => {
-  // Inside the lesson: each of its ideas and how it stands.
-  await page.goto(`/lessons/${first.id}`);
-  const ideas = page.getByTestId("lesson-ideas");
+  // Each idea's own page: how it stands.
   const wrong = new Set([corrected.concept, shown.concept, leftWrong.concept]);
   for (const idea of first.teaches) {
-    await expect(ideas.locator(`[data-concept="${idea.id}"]`)).toContainText(
+    await page.goto(`/map/${idea.id}`);
+    await expect(page.locator("main article [data-part=status-label]").first()).toHaveText(
       wrong.has(idea.id) ? "Learnt" : "Practised",
     );
   }

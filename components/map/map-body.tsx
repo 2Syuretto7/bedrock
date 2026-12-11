@@ -3,7 +3,7 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { CheckIcon } from "@/components/ui/icons";
 import { LESSON_STATUS_MEANING, lessonTally, mapModules, type MapModule } from "@/lib/map";
 import { standing } from "@/lib/learn/standing";
-import { MapList } from "./map-list";
+import { LessonList } from "./lesson-list";
 import { StatusLabel } from "./status";
 
 /**
@@ -47,8 +47,8 @@ function StatusKey() {
 
 /**
  * Every module on the path, in the order Learn takes them, with its lessons,
- * as Arnav set: the Map shows lessons, never ideas, and a lesson opened shows
- * its own ideas. Laid out as Axiom lists its batches, with how each module's
+ * as Arnav set: the Map shows lessons, never ideas, each opening the lesson.
+ * Laid out as Axiom lists its batches, with how each module's
  * lessons stand in its eyebrow, and a mark once the module is mastered.
  */
 export async function MapBody() {
@@ -93,17 +93,7 @@ export async function MapBody() {
               <p className="mt-2 max-w-measure text-small text-ink-secondary">{module.summary}</p>
             ) : null}
             <div className="mt-6 max-w-reading">
-              <MapList
-                kind="lesson"
-                testId="lesson-list"
-                rows={lessons.map((lesson) => ({
-                  id: lesson.id,
-                  href: `/lessons/${lesson.id}`,
-                  title: lesson.title,
-                  subject: lesson.subject,
-                  status: lesson.status,
-                }))}
-              />
+              <LessonList rows={lessons} />
             </div>
           </section>
         );
