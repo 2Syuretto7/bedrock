@@ -55,7 +55,7 @@ function Line({ a, b, label }: { a: number; b: number; label: string }) {
  * line, then the same move made to each. Adding, taking away or
  * multiplying by a positive number keeps their order; multiplying or
  * dividing by a negative one reflects the line through 0, and the order
- * turns round. Built for the lesson on formulas and inequalities.
+ * turns round. Built for the lesson on inequalities.
  */
 export function FlipLine() {
   const [a, setA] = useState(-2);

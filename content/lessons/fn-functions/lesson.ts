@@ -16,6 +16,8 @@ export const lesson = defineLesson({
     "num.negative-multiplication",
     "alg.substitution",
     "alg.inequalities",
+    "alg.interval-notation",
+    "alg.algebraic-fractions",
     "py.def",
     "py.parameters",
   ],

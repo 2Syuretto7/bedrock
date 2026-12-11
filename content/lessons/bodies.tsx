@@ -7,6 +7,7 @@ import AlgBrackets from "./alg-brackets/body";
 import AlgEquations from "./alg-equations/body";
 import AlgExpressions from "./alg-expressions/body";
 import AlgFormulas from "./alg-formulas/body";
+import AlgInequalities from "./alg-inequalities/body";
 import AlgSimultaneous from "./alg-simultaneous/body";
 import FnComposition from "./fn-composition/body";
 import FnFunctions from "./fn-functions/body";
@@ -132,6 +133,7 @@ export const BODIES: Record<string, ComponentType> = {
   "alg-equations": AlgEquations,
   "alg-expressions": AlgExpressions,
   "alg-formulas": AlgFormulas,
+  "alg-inequalities": AlgInequalities,
   "alg-simultaneous": AlgSimultaneous,
   "fn-composition": FnComposition,
   "fn-functions": FnFunctions,

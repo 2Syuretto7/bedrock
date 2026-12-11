@@ -69,6 +69,8 @@ import { questions as algEquationsQuestions } from "./lessons/alg-equations/ques
 import { generators as algEquationsGenerators } from "./lessons/alg-equations/generators";
 import { questions as algFormulasQuestions } from "./lessons/alg-formulas/questions";
 import { generators as algFormulasGenerators } from "./lessons/alg-formulas/generators";
+import { questions as algInequalitiesQuestions } from "./lessons/alg-inequalities/questions";
+import { generators as algInequalitiesGenerators } from "./lessons/alg-inequalities/generators";
 import { questions as algSimultaneousQuestions } from "./lessons/alg-simultaneous/questions";
 import { generators as algSimultaneousGenerators } from "./lessons/alg-simultaneous/generators";
 import { questions as pyDefQuestions } from "./lessons/py-def/questions";
@@ -287,6 +289,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "alg-brackets": [...algBracketsQuestions, ...algBracketsGenerators],
   "alg-equations": [...algEquationsQuestions, ...algEquationsGenerators],
   "alg-formulas": [...algFormulasQuestions, ...algFormulasGenerators],
+  "alg-inequalities": [...algInequalitiesQuestions, ...algInequalitiesGenerators],
   "alg-simultaneous": [...algSimultaneousQuestions, ...algSimultaneousGenerators],
   "py-def": [...pyDefQuestions, ...pyDefGenerators],
   "fn-functions": [...fnFunctionsQuestions, ...fnFunctionsGenerators],
