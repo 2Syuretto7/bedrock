@@ -75,7 +75,7 @@ PYTHON[5].lessons = ["py-files", "py-try", "py-raise", "py-parsing", "py-json"];
 PYTHON[5].summary =
   "Writing and reading text files, catching errors with try and except, else and finally, raising errors of your own and how they travel up the calls, reading records a line at a time while setting bad lines aside, and saving data as JSON and JSON lines.";
 PYTHON[6].status = "published";
-PYTHON[6].lessons = ["py-state", "py-boundaries", "py-inspect", "py-narrowing", "py-silent-bugs"];
+PYTHON[6].lessons = ["py-state", "py-boundaries", "py-inspect", "py-silent-bugs"];
 PYTHON[6].summary =
   "Stopping a program at a line and saying what it holds, loop invariants, off-by-one errors and edge cases, looking inside a running program with print and assert, narrowing a bug down by halving, and the bugs that raise no error.";
 PYTHON[7].status = "published";

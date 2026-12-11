@@ -147,8 +147,6 @@ import { questions as pyInspectQuestions } from "./lessons/py-inspect/questions"
 import { generators as pyInspectGenerators } from "./lessons/py-inspect/generators";
 import { questions as seqSigmaQuestions } from "./lessons/seq-sigma/questions";
 import { generators as seqSigmaGenerators } from "./lessons/seq-sigma/generators";
-import { questions as pyNarrowingQuestions } from "./lessons/py-narrowing/questions";
-import { generators as pyNarrowingGenerators } from "./lessons/py-narrowing/generators";
 import { questions as seqGeometricQuestions } from "./lessons/seq-geometric/questions";
 import { generators as seqGeometricGenerators } from "./lessons/seq-geometric/generators";
 import { questions as pySilentBugsQuestions } from "./lessons/py-silent-bugs/questions";
@@ -328,7 +326,6 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "seq-arithmetic": [...seqArithmeticQuestions, ...seqArithmeticGenerators],
   "py-inspect": [...pyInspectQuestions, ...pyInspectGenerators],
   "seq-sigma": [...seqSigmaQuestions, ...seqSigmaGenerators],
-  "py-narrowing": [...pyNarrowingQuestions, ...pyNarrowingGenerators],
   "seq-geometric": [...seqGeometricQuestions, ...seqGeometricGenerators],
   "py-silent-bugs": [...pySilentBugsQuestions, ...pySilentBugsGenerators],
   "seq-limits": [...seqLimitsQuestions, ...seqLimitsGenerators],

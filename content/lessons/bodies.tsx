@@ -73,7 +73,6 @@ import PyBoundaries from "./py-boundaries/body";
 import SeqArithmetic from "./seq-arithmetic/body";
 import PyInspect from "./py-inspect/body";
 import SeqSigma from "./seq-sigma/body";
-import PyNarrowing from "./py-narrowing/body";
 import SeqGeometric from "./seq-geometric/body";
 import PySilentBugs from "./py-silent-bugs/body";
 import SeqLimits from "./seq-limits/body";
@@ -199,7 +198,6 @@ export const BODIES: Record<string, ComponentType> = {
   "seq-arithmetic": SeqArithmetic,
   "py-inspect": PyInspect,
   "seq-sigma": SeqSigma,
-  "py-narrowing": PyNarrowing,
   "seq-geometric": SeqGeometric,
   "py-silent-bugs": PySilentBugs,
   "seq-limits": SeqLimits,

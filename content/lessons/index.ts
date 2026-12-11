@@ -74,7 +74,6 @@ import { lesson as pyBoundaries } from "./py-boundaries/lesson";
 import { lesson as seqArithmetic } from "./seq-arithmetic/lesson";
 import { lesson as pyInspect } from "./py-inspect/lesson";
 import { lesson as seqSigma } from "./seq-sigma/lesson";
-import { lesson as pyNarrowing } from "./py-narrowing/lesson";
 import { lesson as seqGeometric } from "./seq-geometric/lesson";
 import { lesson as pySilentBugs } from "./py-silent-bugs/lesson";
 import { lesson as seqLimits } from "./seq-limits/lesson";
@@ -199,7 +198,6 @@ const ALL: LessonSpec[] = [
   seqArithmetic,
   pyInspect,
   seqSigma,
-  pyNarrowing,
   seqGeometric,
   pySilentBugs,
   seqLimits,

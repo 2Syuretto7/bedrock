@@ -267,7 +267,6 @@ export const FOUNDATIONS_PYTHON = [
         ["py.shared-state", "Shared state: a default list kept between calls, aliases, a list changed mid-loop"],
       ),
     ],
-    "Merge Narrowing a bug down (py-narrowing) into Looking inside a program, renamed Finding a bug: one lesson on the four ways to locate a bug.",
   ),
   plan(
     "python-8",
