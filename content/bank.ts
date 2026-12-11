@@ -219,22 +219,40 @@ import { questions as dsComplexityQuestions } from "./lessons/ds-complexity/ques
 import { generators as dsComplexityGenerators } from "./lessons/ds-complexity/generators";
 import { questions as calcLimitsQuestions } from "./lessons/calc-limits/questions";
 import { generators as calcLimitsGenerators } from "./lessons/calc-limits/generators";
+import { questions as calcContinuityQuestions } from "./lessons/calc-continuity/questions";
+import { generators as calcContinuityGenerators } from "./lessons/calc-continuity/generators";
 import { questions as dsBinarySearchQuestions } from "./lessons/ds-binary-search/questions";
 import { generators as dsBinarySearchGenerators } from "./lessons/ds-binary-search/generators";
 import { questions as calcDerivativesQuestions } from "./lessons/calc-derivatives/questions";
 import { generators as calcDerivativesGenerators } from "./lessons/calc-derivatives/generators";
+import { questions as calcRulesQuestions } from "./lessons/calc-rules/questions";
+import { generators as calcRulesGenerators } from "./lessons/calc-rules/generators";
 import { questions as dsSortingQuestions } from "./lessons/ds-sorting/questions";
 import { generators as dsSortingGenerators } from "./lessons/ds-sorting/generators";
 import { questions as calcChainRuleQuestions } from "./lessons/calc-chain-rule/questions";
 import { generators as calcChainRuleGenerators } from "./lessons/calc-chain-rule/generators";
+import { questions as calcMvtQuestions } from "./lessons/calc-mvt/questions";
+import { generators as calcMvtGenerators } from "./lessons/calc-mvt/generators";
 import { questions as dsHeapsQuestions } from "./lessons/ds-heaps/questions";
 import { generators as dsHeapsGenerators } from "./lessons/ds-heaps/generators";
 import { questions as calcExtremaQuestions } from "./lessons/calc-extrema/questions";
 import { generators as calcExtremaGenerators } from "./lessons/calc-extrema/generators";
+import { questions as calcApproximationQuestions } from "./lessons/calc-approximation/questions";
+import { generators as calcApproximationGenerators } from "./lessons/calc-approximation/generators";
+import { questions as calcTaylorQuestions } from "./lessons/calc-taylor/questions";
+import { generators as calcTaylorGenerators } from "./lessons/calc-taylor/generators";
+import { questions as calcGradientDescentQuestions } from "./lessons/calc-gradient-descent/questions";
+import { generators as calcGradientDescentGenerators } from "./lessons/calc-gradient-descent/generators";
 import { questions as dsGraphSearchQuestions } from "./lessons/ds-graph-search/questions";
 import { generators as dsGraphSearchGenerators } from "./lessons/ds-graph-search/generators";
 import { questions as calcIntegralsQuestions } from "./lessons/calc-integrals/questions";
 import { generators as calcIntegralsGenerators } from "./lessons/calc-integrals/generators";
+import { questions as calcFtcQuestions } from "./lessons/calc-ftc/questions";
+import { generators as calcFtcGenerators } from "./lessons/calc-ftc/generators";
+import { questions as calcTechniquesQuestions } from "./lessons/calc-techniques/questions";
+import { generators as calcTechniquesGenerators } from "./lessons/calc-techniques/generators";
+import { questions as calcSeriesQuestions } from "./lessons/calc-series/questions";
+import { generators as calcSeriesGenerators } from "./lessons/calc-series/generators";
 import { questions as sysBitsQuestions } from "./lessons/sys-bits/questions";
 import { generators as sysBitsGenerators } from "./lessons/sys-bits/generators";
 import { questions as sysBytesQuestions } from "./lessons/sys-bytes/questions";
@@ -364,14 +382,23 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "dm-graphs": [...dmGraphsQuestions, ...dmGraphsGenerators],
   "ds-complexity": [...dsComplexityQuestions, ...dsComplexityGenerators],
   "calc-limits": [...calcLimitsQuestions, ...calcLimitsGenerators],
+  "calc-continuity": [...calcContinuityQuestions, ...calcContinuityGenerators],
   "ds-binary-search": [...dsBinarySearchQuestions, ...dsBinarySearchGenerators],
   "calc-derivatives": [...calcDerivativesQuestions, ...calcDerivativesGenerators],
+  "calc-rules": [...calcRulesQuestions, ...calcRulesGenerators],
   "ds-sorting": [...dsSortingQuestions, ...dsSortingGenerators],
   "calc-chain-rule": [...calcChainRuleQuestions, ...calcChainRuleGenerators],
+  "calc-mvt": [...calcMvtQuestions, ...calcMvtGenerators],
   "ds-heaps": [...dsHeapsQuestions, ...dsHeapsGenerators],
   "calc-extrema": [...calcExtremaQuestions, ...calcExtremaGenerators],
+  "calc-approximation": [...calcApproximationQuestions, ...calcApproximationGenerators],
+  "calc-taylor": [...calcTaylorQuestions, ...calcTaylorGenerators],
+  "calc-gradient-descent": [...calcGradientDescentQuestions, ...calcGradientDescentGenerators],
   "ds-graph-search": [...dsGraphSearchQuestions, ...dsGraphSearchGenerators],
   "calc-integrals": [...calcIntegralsQuestions, ...calcIntegralsGenerators],
+  "calc-ftc": [...calcFtcQuestions, ...calcFtcGenerators],
+  "calc-techniques": [...calcTechniquesQuestions, ...calcTechniquesGenerators],
+  "calc-series": [...calcSeriesQuestions, ...calcSeriesGenerators],
   "sys-bits": [...sysBitsQuestions, ...sysBitsGenerators],
   "sys-bytes": [...sysBytesQuestions, ...sysBytesGenerators],
   "sys-c": [...sysCQuestions, ...sysCGenerators],

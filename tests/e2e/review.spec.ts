@@ -25,7 +25,9 @@ test("the questions open with exactly five review questions, all before the less
   // Before they start, the way to start them says so.
   const start = page.getByTestId("start-questions");
   if ((await start.count()) > 0)
-    await expect(start).toContainText(/^\d+ questions, plus 5 reviews at the top\. Get the \d+ right to finish\.$/);
+    await expect(start.locator("p").nth(1)).toHaveText(
+      /^\d+ questions, plus 5 reviews at the top\. Get the \d+ right to finish\.$/,
+    );
 
   const served = await startQuestions(page, lesson);
   const reviews = served.filter((s) => s.slot === null);

@@ -109,14 +109,23 @@ import PyGenerators from "./py-generators/body";
 import DmGraphs from "./dm-graphs/body";
 import DsComplexity from "./ds-complexity/body";
 import CalcLimits from "./calc-limits/body";
+import CalcContinuity from "./calc-continuity/body";
 import DsBinarySearch from "./ds-binary-search/body";
 import CalcDerivatives from "./calc-derivatives/body";
+import CalcRules from "./calc-rules/body";
 import DsSorting from "./ds-sorting/body";
 import CalcChainRule from "./calc-chain-rule/body";
+import CalcMvt from "./calc-mvt/body";
 import DsHeaps from "./ds-heaps/body";
 import CalcExtrema from "./calc-extrema/body";
+import CalcApproximation from "./calc-approximation/body";
+import CalcTaylor from "./calc-taylor/body";
+import CalcGradientDescent from "./calc-gradient-descent/body";
 import DsGraphSearch from "./ds-graph-search/body";
 import CalcIntegrals from "./calc-integrals/body";
+import CalcFtc from "./calc-ftc/body";
+import CalcTechniques from "./calc-techniques/body";
+import CalcSeries from "./calc-series/body";
 import SysBits from "./sys-bits/body";
 import SysBytes from "./sys-bytes/body";
 import SysC from "./sys-c/body";
@@ -235,14 +244,23 @@ export const BODIES: Record<string, ComponentType> = {
   "dm-graphs": DmGraphs,
   "ds-complexity": DsComplexity,
   "calc-limits": CalcLimits,
+  "calc-continuity": CalcContinuity,
   "ds-binary-search": DsBinarySearch,
   "calc-derivatives": CalcDerivatives,
+  "calc-rules": CalcRules,
   "ds-sorting": DsSorting,
   "calc-chain-rule": CalcChainRule,
+  "calc-mvt": CalcMvt,
   "ds-heaps": DsHeaps,
   "calc-extrema": CalcExtrema,
+  "calc-approximation": CalcApproximation,
+  "calc-taylor": CalcTaylor,
+  "calc-gradient-descent": CalcGradientDescent,
   "ds-graph-search": DsGraphSearch,
   "calc-integrals": CalcIntegrals,
+  "calc-ftc": CalcFtc,
+  "calc-techniques": CalcTechniques,
+  "calc-series": CalcSeries,
   "sys-bits": SysBits,
   "sys-bytes": SysBytes,
   "sys-c": SysC,

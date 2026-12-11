@@ -95,7 +95,7 @@ export function FractionCancel() {
       <Readout className="flex flex-col gap-1">
         <Reading label="Fraction">{`${name} = ${shown(here)}${here === null ? ", since the bottom is 0" : ""}`}</Reading>
         <Reading label="Simplified">{`${c.claim} = ${shown(simple)}`}</Reading>
-        <Reading label="At this x">
+        <Reading code label="At this x">
           {here === null
             ? "the fraction has no value to agree with"
             : same(here, simple)

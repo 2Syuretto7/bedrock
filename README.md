@@ -97,15 +97,16 @@ Chrome.
   command line and Git) and the maths strand (arithmetic and number sense, fractions, ratios and percentages, algebra,
   functions and graphs, exponents and logarithms, geometry and trigonometry, sequences and series, counting and
   chance, logic and first proofs); in Mathematics, discrete maths and proof (sets, functions and relations,
-  induction, Bézout and congruences, graphs and trees) and single-variable calculus (limits and continuity,
-  derivatives, the chain rule and linear approximation, maxima, minima and gradient descent, integrals and the
-  fundamental theorem) and linear algebra I (vectors and the dot product, matrices and their products, systems of
+  induction, Bézout and congruences, graphs and trees) and single-variable calculus (limits, the ε–δ
+  definition and continuity, the derivative and its rules, the chain rule, the mean value theorem, maxima and
+  minima, linear approximation and Newton's method, Taylor polynomials, gradient descent, the definite integral and
+  the fundamental theorem, techniques of integration and improper integrals, and infinite series) and linear algebra I (vectors and the dot product, matrices and their products, systems of
   equations and elimination, inverses and determinants, LU and the transpose); and in Software engineering, Python in
   depth (sets and hashing, functions as values, closures and decorators, classes and special methods, iterators and
   generators), data structures and algorithms (running time and big O, binary search, sorting, stacks, queues and
   heaps, breadth-first and depth-first search) and computer systems (bits and integers, bytes, text and byte order,
-  C with its types, arrays and pointers, the stack and the heap, processes and Linux). That is 123 lessons with
-  about 4,000 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
+  C with its types, arrays and pointers, the stack and the heap, processes and Linux). That is 132 lessons with
+  about 4,310 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
   first sample, is a draft.
 
 ## Answers and checking

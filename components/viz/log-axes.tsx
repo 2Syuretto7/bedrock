@@ -103,9 +103,9 @@ export function LogAxes() {
       <div className="grid gap-4 sm:grid-cols-3">
         <Choice label="Curve" options={CURVES} value={curve} onChange={setCurve} />
         {curve === "Power law" ? (
-          <Slider label="Power k" value={k} min={-2} max={3} step={0.5} display={num(k)} onChange={setK} />
+          <Slider code label="Power k" value={k} min={-2} max={3} step={0.5} display={num(k)} onChange={setK} />
         ) : (
-          <Slider label="Base b" value={b} min={1.5} max={3} step={0.5} display={num(b)} onChange={setB} />
+          <Slider code label="Base b" value={b} min={1.5} max={3} step={0.5} display={num(b)} onChange={setB} />
         )}
         <Choice label="Axes" options={AXES} value={axes} onChange={setAxes} />
       </div>

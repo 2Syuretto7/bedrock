@@ -1,14 +1,8 @@
 import "server-only";
 import { mistakes, nonZero } from "@/content/algebra";
-import { polyAt, polyPython, polyTex, polyText, signed } from "@/content/calculus";
+import { bendPython, FRACTION, other, polyAt, polyPython, polyTex, polyText, signed } from "@/content/calculus";
 import { number, quick, short } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
-
-/** A number as it is typed: at most six decimals, without float noise. */
-const n6 = (x: number) => Number(x.toFixed(6));
-
-/** A coefficient in front of a letter in plain text: none for 1. */
-const times = (c: number) => (c === 1 ? "" : String(c));
 
 const templates: Generator[] = [
   // Maxima and minima.
@@ -27,12 +21,12 @@ const templates: Generator[] = [
       const word = a > 0 ? "least" : "greatest";
       const item = where
         ? number(`At what $x$ is the derivative of $f(x) = ${polyTex(coeffs)}$ equal to 0?`, h, {
-            check: `${2 * a * h} / ${2 * a}`,
+            check: `${a > 0 ? "min" : "max"}(range(-50, 51), key=lambda x: ${polyPython(coeffs)})`,
             explanation: `f′(x) = ${polyText([2 * a, -2 * a * h])}, which is 0 when x = ${signed(h)}.`,
             hints: ["Differentiate term by term.", "Set the derivative equal to 0 and solve."],
           })
         : number(`What is the ${word} value of $f(x) = ${polyTex(coeffs)}$?`, best, {
-            check: `(lambda x: ${polyPython(coeffs)})(${h})`,
+            check: `${a > 0 ? "min" : "max"}((lambda x: ${polyPython(coeffs)})(k / 100) for k in range(-1000, 1001))`,
             explanation: `f′(x) = ${polyText([2 * a, -2 * a * h])} is 0 at x = ${signed(h)}, and as the parabola opens ${a > 0 ? "upwards" : "downwards"} that is its ${a > 0 ? "lowest" : "highest"} point. The ${word} value is f(${signed(h)}) = ${signed(best)}.`,
             hints: ["Find where f′(x) = 0 first.", "Then put that x back into f."],
           });
@@ -57,7 +51,7 @@ const templates: Generator[] = [
         `At which $x$ does $f(x) = ${polyTex(coeffs)}$ have its local ${max ? "maximum" : "minimum"}?`,
         value,
         {
-          check: `(lambda k, p: ${max ? "-p if k > 0 else p" : "p if k > 0 else -p"})(${k}, ${p})`,
+          check: `(lambda f: next(c for c in (${-p}, ${p}) if f(c) ${max ? ">" : "<"} f(c - 0.01) and f(c) ${max ? ">" : "<"} f(c + 0.01)))(lambda x: ${polyPython(coeffs)})`,
           explanation: `f′(x) = ${polyText([3 * k, 0, -3 * k * p * p])} = ${3 * k === 1 ? "" : 3 * k === -1 ? "−" : signed(3 * k)}(x − ${p})(x + ${p}), which is 0 at x = ±${p}. f′′(x) = ${signed(6 * k)}x, so f′′(${signed(value)}) = ${signed(6 * k * value)}, ${max ? "negative: a maximum" : "positive: a minimum"}.`,
           hints: ["Find the two points where f′(x) = 0.", "Use the sign of f′′ at each to tell them apart."],
         },
@@ -94,111 +88,175 @@ const templates: Generator[] = [
     },
   }),
 
-  // Gradient descent.
+  // The way a graph bends.
   quick({
-    id: "calc.gradient-descent.step",
-    concept: "calc.gradient-descent",
-    slot: "gd-step",
-    seconds: 55,
+    id: "calc.convexity.inflection",
+    concept: "calc.convexity",
+    slot: "cv-convex",
+    seconds: 45,
     make(rng) {
-      const a = rng.pick([1, 2, 3]);
-      const m = rng.int(-4, 4);
-      const x0 = m + nonZero(rng, -5, 5);
-      const rate = rng.pick([0.1, 0.05, 0.2, 0.25]);
-      const coeffs = [a, -2 * a * m, a * m * m];
-      const slope = 2 * a * (x0 - m);
-      const value = n6(x0 - rate * slope);
-      const item = number(
-        `Gradient descent on $f(x) = ${polyTex(coeffs)}$ starts at $x_0 = ${x0}$ with learning rate $\\eta = ${rate}$. What is $x_1$?`,
-        value,
-        {
-          check: `${x0} - ${rate} * (${2 * a} * ${x0} - ${2 * a * m})`,
-          explanation: `f′(x) = ${polyText([2 * a, -2 * a * m])}, so f′(${signed(x0)}) = ${signed(slope)} and x₁ = ${signed(x0)} − ${rate} × ${slope < 0 ? `(${signed(slope)})` : slope} = ${signed(value)}.`,
-          hints: ["Work out the slope at x₀.", "x₁ = x₀ − η f′(x₀)."],
-        },
-      );
-      return {
-        ...item,
-        wrong: mistakes(String(value), [n6(x0 + rate * slope), n6(x0 - rate), n6(x0 - slope), m].map(String)),
-      };
+      const a = rng.pick([1, -1, 2, -2]);
+      const t = nonZero(rng, -4, 4);
+      const coeffs = [a, -3 * a * t, rng.int(-9, 9), rng.int(-9, 9)];
+      const second = [6 * a, -6 * a * t];
+      const item = number(`At what $x$ does $f(x) = ${polyTex(coeffs)}$ have a point of inflection?`, t, {
+        check: `(lambda f: (lambda b0, b1: float(-b0 / (b1 - b0)))(${bendPython("f", `${FRACTION}(0)`)}, ${bendPython("f", `${FRACTION}(1)`)}))(lambda x: ${polyPython(coeffs)})`,
+        explanation: `f′′(x) = ${polyText(second)}, which is 0 at x = ${signed(t)} and changes sign there, as a straight line that is not flat does.`,
+        hints: ["Differentiate twice.", "Where does f′′ change sign?"],
+      });
+      return { ...item, wrong: mistakes(String(t), [String(-t), String(2 * t), String(3 * t), String(-3 * a * t)]) };
     },
   }),
   quick({
-    id: "calc.gradient-descent.rate",
-    concept: "calc.gradient-descent",
-    slot: "gd-rate",
-    seconds: 55,
+    id: "calc.convexity.interval",
+    concept: "calc.convexity",
+    slot: "cv-convex",
+    seconds: 50,
     make(rng) {
-      const a = rng.pick([2, 4, 5, 10, 0.5, 0.25]);
-      const kind = rng.pick(["factor", "largest", "one"] as const);
-      const f = `f(x) = ${a === 0.5 ? "\\frac{1}{2}" : a === 0.25 ? "\\frac{1}{4}" : a}x^2`;
-      if (kind === "factor") {
-        const rate = rng.pick([0.01, 0.05, 0.1, 0.2]);
-        const value = n6(1 - 2 * a * rate);
-        const item = number(
-          `On $${f}$, each step of gradient descent with $\\eta = ${rate}$ multiplies $x$ by the same number. What is it?`,
-          value,
-          {
-            check: `1 - 2 * ${a} * ${rate}`,
-            explanation: `f′(x) = ${times(2 * a)}x, so a step gives x − ${rate} × ${times(2 * a)}x = (1 − ${n6(2 * a * rate)})x = ${value < 0 ? `(${signed(value)})` : value}x.`,
-            hints: ["Write f′(x) first.", "x − η f′(x) = (1 − η × something)x."],
-          },
-        );
-        return {
-          ...item,
-          wrong: mistakes(String(value), [n6(1 - a * rate), n6(2 * a * rate), n6(1 + 2 * a * rate)].map(String)),
-        };
-      }
-      const value = n6(kind === "largest" ? 1 / a : 1 / (2 * a));
+      const s = rng.int(1, 5);
+      const q = rng.int(-9, 9);
+      const lean = rng.pick([1, -1]);
+      // f′′(x) = ±12(x² − s²): negative or positive between −s and s.
+      const coeffs = [lean, 0, -6 * lean * s * s, 0, q];
+      const bend = lean > 0 ? "down" : "up";
       const item = number(
-        kind === "largest"
-          ? `Gradient descent on $${f}$ closes in on the minimum from every start exactly when $0 < \\eta < c$. What is $c$?`
-          : `Which learning rate $\\eta$ takes gradient descent on $${f}$ to the minimum in one step, from any start?`,
-        value,
+        `$f(x) = ${polyTex(coeffs)}$ is concave ${bend} exactly on an interval $[-a, a]$. What is $a$?`,
+        s,
         {
-          check: kind === "largest" ? `1 / ${a}` : `1 / (2 * ${a})`,
-          explanation:
-            kind === "largest"
-              ? `Each step multiplies x by 1 − ${times(2 * a)}η, which must lie strictly between −1 and 1. That needs 0 < ${times(2 * a)}η < 2, so η < ${value}, which is 1/a for a = ${a}.`
-              : `A step multiplies x by 1 − ${times(2 * a)}η, and landing on 0 at once needs that to be 0: η = 1/${2 * a} = ${value}.`,
-          hints: [
-            "What does one step multiply x by?",
-            kind === "largest" ? "That number must be between −1 and 1." : "Make that number 0.",
-          ],
+          check: `(lambda f: (lambda b0, b1: float(-b0 / (b1 - b0)) ** 0.5)(${bendPython("f", `${FRACTION}(0)`)}, ${bendPython("f", `${FRACTION}(1)`)}))(lambda x: ${polyPython(coeffs)})`,
+          explanation: `f′′(x) = ${polyText([12 * lean, 0, -12 * lean * s * s])} = ${lean > 0 ? "" : "−"}12(x² − ${s * s}), which is ${lean > 0 ? "negative" : "positive"} exactly when x² < ${s * s}, between ${signed(-s)} and ${s}. So a = ${s}.`,
+          hints: ["Differentiate twice.", `Concave ${bend} means f′′ ${lean > 0 ? "<" : ">"} 0.`],
         },
       );
-      const other = n6(kind === "largest" ? 1 / (2 * a) : 1 / a);
-      return { ...item, wrong: mistakes(String(value), [other, n6(2 / a), a, 2 * a].map(String)) };
+      return { ...item, wrong: mistakes(String(s), [String(s * s), String(2 * s), String(3 * s), String(s * s * 6)]) };
     },
   }),
   short({
-    id: "calc.gradient-descent.steps",
-    concept: "calc.gradient-descent",
-    slot: "gd-rate",
-    seconds: 100,
+    id: "calc.convexity.chord",
+    concept: "calc.convexity",
+    slot: "cv-convex",
+    seconds: 75,
     make(rng) {
-      const a = rng.pick([1, 2, 5]);
-      const factor = rng.pick([0.5, 0.8, 0.9, -0.5, -0.8, 0.2]);
-      const rate = n6((1 - factor) / (2 * a));
-      const x0 = rng.pick([1, 2, 4, 10]);
-      const tol = rng.pick([0.01, 0.001]);
-      const r = 1 - 2 * a * rate;
-      let n = 0;
-      while (Math.abs(x0 * r ** n) >= tol) n++;
+      const a = rng.int(-3, 3);
+      const width = rng.pick([2, 4, 5]);
+      const b = a + width;
+      const A = rng.int(-6, 9);
+      const B = other(rng, -6, 9, [A]);
+      const inside = rng.int(0, 2) > 0;
+      const t = inside ? a + rng.int(1, width - 1) : rng.pick([a - rng.int(1, 3), b + rng.int(1, 3)]);
+      const value = A + ((B - A) * (t - a)) / width;
+      const slope = (B - A) / width;
       return number(
-        `Gradient descent on $f(x) = ${a === 1 ? "" : a}x^2$ with $\\eta = ${rate}$ starts at $x_0 = ${x0}$. After how many steps is $|x|$ first below $${tol}$?`,
-        n,
+        `$f$ is convex on the whole real line, with $f(${a}) = ${A}$ and $f(${b}) = ${B}$. What is the ${inside ? "largest" : "smallest"} value $f(${t})$ can have?`,
+        value,
         {
-          check: `next(n for n in range(1000) if abs(${x0} * (1 - 2 * ${a} * ${rate}) ** n) < ${tol})`,
-          explanation: `Each step multiplies x by 1 − 2 × ${a} × ${rate} = ${signed(factor)}, so after n steps |x| = ${x0} × ${Math.abs(factor)}ⁿ. That is ${n6(Math.abs(x0 * factor ** (n - 1)))} after ${n - 1} steps, not yet below ${tol}, and ${n6(Math.abs(x0 * factor ** n))} after ${n}.`,
+          check: `float((lambda line: line(${t}))(lambda x: ${A} + ${FRACTION}(${B - A}, ${width}) * (x - (${a}))))`,
+          explanation: `The line through (${signed(a)}, ${signed(A)}) and (${signed(b)}, ${signed(B)}) has slope ${signed(slope)}. ${inside ? `Between ${signed(a)} and ${signed(b)} a convex graph lies on or below that chord` : `Outside [${signed(a)}, ${signed(b)}] a convex graph lies on or above that line: were f(${t}) below it, the chord from (${t}, f(${t})) to the farther of the two points would pass under the nearer one`}, and the line itself is convex, so the ${inside ? "largest" : "smallest"} f(${t}) is the line's height there: ${signed(A)} + ${signed(slope)} × ${t - a < 0 ? `(${signed(t - a)})` : t - a} = ${signed(value)}.`,
           hints: [
-            "Find the factor each step multiplies x by.",
-            "Find the first power of it that brings |x| below the target.",
+            "Where does a convex graph lie compared with the line through two of its points?",
+            `Is ${t} between ${a} and ${b}, or outside?`,
           ],
         },
       );
+    },
+  }),
+
+  // Optimisation.
+  quick({
+    id: "calc.optimisation.fence",
+    concept: "calc.optimisation",
+    slot: "op-optimise",
+    seconds: 60,
+    make(rng) {
+      const wall = rng.int(0, 1) === 1;
+      const k = wall ? other(rng, 5, 30, [15]) : rng.int(5, 30);
+      const L = 4 * k;
+      const value = wall ? 2 * k * k : k * k;
+      const prompt = wall
+        ? `A rectangular pen is built against a long wall, which makes one side, with ${L} m of fence for the other three. What is the largest area it can have, in m²?`
+        : `A rectangular pen is fenced on all four sides with ${L} m of fence. What is the largest area it can have, in m²?`;
+      const item = number(prompt, value, {
+        check: wall
+          ? `max(x * (${L} - 2 * x) for x in [j / 4 for j in range(0, ${2 * L + 1})])`
+          : `max(x * (${L / 2} - x) for x in [j / 4 for j in range(0, ${2 * L + 1})])`,
+        explanation: wall
+          ? `With the two sides off the wall x m long, the third is ${L} − 2x and the area A(x) = x(${L} − 2x). A′(x) = ${L} − 4x is 0 at x = ${k}, a maximum as A′′ = −4: ${k} × ${L - 2 * k} = ${value}. The best pen is twice as long as it is deep.`
+          : `With one side x m, the next is ${L / 2} − x and the area A(x) = x(${L / 2} − x). A′(x) = ${L / 2} − 2x is 0 at x = ${k}, a maximum as A′′ = −2: the ${k} by ${k} square, ${value} m².`,
+        hints: ["Name one side x and write the others in terms of it.", "Maximise the area as a function of x."],
+      });
+      const other4 = wall ? [k * k, (L * L) / 8, 2 * k * k * 2, L * k] : [2 * k * k, (L * L) / 4, k * 4, L];
+      return { ...item, wrong: mistakes(String(value), other4.map(String)) };
+    },
+  }),
+  quick({
+    id: "calc.optimisation.product",
+    concept: "calc.optimisation",
+    slot: "op-optimise",
+    seconds: 60,
+    make(rng) {
+      const S = 6 * rng.int(1, 15);
+      const kind = rng.pick(["xy", "xy2", "x2y", "x2y-sum"] as const);
+      // Each kind's best x and y, and the product there.
+      const best = {
+        xy: { x: S / 2, y: S / 2 },
+        xy2: { x: S / 3, y: (2 * S) / 3 },
+        x2y: { x: (2 * S) / 3, y: S / 3 },
+        "x2y-sum": { x: S / 2, y: S / 4 },
+      }[kind];
+      const product = { xy: "xy", xy2: "xy^2", x2y: "x^2y", "x2y-sum": "xy" }[kind];
+      const productPython = { xy: "x * y", xy2: "x * y ** 2", x2y: "x ** 2 * y", "x2y-sum": "x * y" }[kind];
+      const sum = kind === "x2y-sum" ? `x + 2y = ${S}` : `x + y = ${S}`;
+      const yOf = kind === "x2y-sum" ? `(${S} - x) / 2` : `${S} - x`;
+      const value = {
+        xy: best.x * best.y,
+        xy2: best.x * best.y ** 2,
+        x2y: best.x ** 2 * best.y,
+        "x2y-sum": best.x * best.y,
+      }[kind];
+      const item = number(
+        `$x$ and $y$ are at least 0, and $${sum}$. What is the largest value $${product}$ can have?`,
+        value,
+        {
+          check: `max((lambda x, y: ${productPython})(x, ${yOf}) for x in [j / 2 for j in range(0, ${2 * S + 1})])`,
+          explanation: `Put y = ${kind === "x2y-sum" ? `(${S} − x)/2` : `${S} − x`} into ${product.replace("^2", "²")}, a function of x alone on [0, ${S}]. Its derivative is 0 at x = ${best.x}, where y = ${best.y}; the ends give 0. So the largest value is ${value}.`,
+          hints: [
+            "Use the condition to write y in terms of x.",
+            "Then maximise a function of x alone, checking the ends too.",
+          ],
+        },
+      );
+      const named = {
+        xy: [(S * S) / 2, S * S, 2 * S],
+        xy2: [(S / 2) ** 3, value / 2, (S * S) / 4],
+        x2y: [(S / 2) ** 3, value / 2, (S * S) / 4],
+        "x2y-sum": [(S * S) / 9, (S * S) / 4, (S * S) / 16],
+      }[kind];
+      return { ...item, wrong: mistakes(String(value), named.map(String)) };
+    },
+  }),
+  short({
+    id: "calc.optimisation.mean",
+    concept: "calc.optimisation",
+    slot: "op-optimise",
+    seconds: 75,
+    make(rng) {
+      const n = rng.int(3, 5);
+      const xs = Array.from({ length: n - 1 }, () => rng.int(-9, 12));
+      const partial = xs.reduce((s, x) => s + x, 0);
+      // The last number makes the sum a multiple of n, so the mean is whole.
+      let last = rng.int(-9, 12);
+      while ((partial + last) % n !== 0) last += 1;
+      xs.push(last);
+      const mean = (partial + last) / n;
+      const terms = xs.map((x) => (x === 0 ? "c^2" : `(c ${x < 0 ? "+" : "-"} ${Math.abs(x)})^2`)).join(" + ");
+      return number(`Which number $c$ makes $${terms}$ as small as possible?`, mean, {
+        check: `min(range(-20, 21), key=lambda c: sum((c - x) ** 2 for x in [${xs.join(", ")}]))`,
+        explanation: `The derivative is 2(c − ${xs.map((x) => (x < 0 ? `(${signed(x)})` : String(x))).join(") + 2(c − ")}) = ${2 * n}c − ${2 * (partial + last) < 0 ? `(${signed(2 * (partial + last))})` : 2 * (partial + last)}, which is 0 at c = ${signed(mean)}, and the second derivative, ${2 * n}, is positive. The best c is the mean of the numbers.`,
+        hints: ["Differentiate each square by the chain rule.", "Set the sum of the derivatives to 0."],
+      });
     },
   }),
 ];
 
+/** The generators for Maxima and minima, ready to serve. */
 export const generators = generated(templates);

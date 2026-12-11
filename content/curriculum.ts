@@ -188,9 +188,24 @@ MATHEMATICS[0].lessons = ["dm-sets", "dm-functions", "dm-induction", "dm-congrue
 MATHEMATICS[0].summary =
   "Sets and their operations, functions between sets and relations on one, proof by induction and strong induction, Bézout's identity and congruences, and graphs and trees.";
 MATHEMATICS[1].status = "published";
-MATHEMATICS[1].lessons = ["calc-limits", "calc-derivatives", "calc-chain-rule", "calc-extrema", "calc-integrals"];
+MATHEMATICS[1].lessons = [
+  "calc-limits",
+  "calc-continuity",
+  "calc-derivatives",
+  "calc-rules",
+  "calc-chain-rule",
+  "calc-mvt",
+  "calc-extrema",
+  "calc-approximation",
+  "calc-taylor",
+  "calc-gradient-descent",
+  "calc-integrals",
+  "calc-ftc",
+  "calc-techniques",
+  "calc-series",
+];
 MATHEMATICS[1].summary =
-  "Limits of functions and the ε–δ definition, continuity and the intermediate value theorem, the derivative from first principles and its rules, the chain rule with linear approximation and Newton's method, maxima, minima and gradient descent, and integrals with the fundamental theorem of calculus.";
+  "Limits, the squeeze theorem and the ε–δ definition; continuity with the intermediate and extreme value theorems; the derivative, its rules and the chain rule with implicit differentiation; the mean value theorem and L'Hôpital's rule; extrema, convexity and optimisation; linear approximation and Newton's method; Taylor polynomials and their remainder; gradient descent and when it converges; the definite integral and numerical integration; the fundamental theorem and antiderivatives; substitution, integration by parts and improper integrals; and infinite series with power series.";
 MATHEMATICS[2].status = "published";
 MATHEMATICS[2].lessons = ["la-vectors", "la-matrices", "la-elimination", "la-inverses", "la-lu"];
 MATHEMATICS[2].summary =
