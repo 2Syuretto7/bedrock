@@ -25,7 +25,7 @@ import { REVIEWS_PER_LESSON, hasEarlierIdeas } from "@/engine/learn/review";
 import { setShape } from "@/engine/learn/select";
 import { renderInline, renderMarkdown } from "@/lib/markdown";
 import { lessonTextOf } from "@/lib/tutor/lesson-text";
-import { isMastered, lessonState } from "@/lib/map";
+import { gainedIdeas, isMastered, lessonState } from "@/lib/map";
 import { conceptTitles, isOpenLesson, learning } from "./graph";
 import { loadStanding } from "./standing-of";
 import {
@@ -268,16 +268,21 @@ export async function lessonPractice(db: AppDb, lessonId: string, now = new Date
     loadStanding(db, now),
   ]);
   const set = setId ? await readSet(db, setId) : null;
-  const lessonDone = status === "completed";
+  // Ideas the lesson has gained since it was finished, when its module was written again: it opens again for them.
+  const gained = gainedIdeas(lessonId, standing);
+  const lessonDone = status === "completed" && gained.length === 0;
   const state = lessonState(lessonId, standing);
-  if (!set || set.items.length === 0) {
-    const shape = setShape(lessonDone ? "deepen" : "lesson", teaches.length);
+  const onGained = !!set && !set.completedAt && set.context === "lesson";
+  if (!set || set.items.length === 0 || (gained.length > 0 && !onGained)) {
+    const asked = gained.length > 0 ? gained : teaches;
+    const shape = setShape(lessonDone ? "deepen" : "lesson", asked.length);
     return {
       kind: "start",
       done: lessonDone,
+      gained: gained.length,
       state,
       reviews: hasEarlierIdeas(standing.progress, teaches) ? REVIEWS_PER_LESSON : 0,
-      count: (shape.fluency + shape.reasoning) * teaches.length,
+      count: (shape.fluency + shape.reasoning) * asked.length,
     };
   }
 

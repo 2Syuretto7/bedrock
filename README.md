@@ -229,7 +229,9 @@ Chrome.
 - Learn (`engine/learn/engine.ts`) finishes an open lesson first, brings a capstone once it is due,
   and otherwise opens the next lesson on the path, never one further on. It never sends the learner
   back to a finished lesson and has no daily limit; ideas a lesson builds on that are not yet
-  remembered come back in its review questions.
+  remembered come back in its review questions. A finished lesson that gains ideas when its module
+  is written again opens again for those alone (`newIdeasIn`), and Learn brings the learner there
+  first; its other ideas keep every stage they have passed.
 
 ## Capstones
 
@@ -243,6 +245,9 @@ Chrome.
 - Drafts save as they are written, grading runs in the background, and a stalled grading can be
   started again (`lib/capstone/`). A round allows three submissions; after a round falls short the
   capstone rests for three days.
+- A pass marks the ideas the capstone closed when it was graded, recorded with the verdict
+  (`content/capstones/earlier-closes.ts` for passes before that). A capstone that gains ideas when
+  its module is written again opens again for them, and only lessons that build on them wait.
 - `/portfolio` keeps every passed capstone, typeset and ready to print.
 
 ## On a device

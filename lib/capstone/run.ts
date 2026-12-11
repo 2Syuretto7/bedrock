@@ -48,7 +48,13 @@ export async function runGrading(
   }
 
   const verdict = capstoneVerdict(capstone, parts);
-  const recorded = await recordVerdict(deps.db, submissionId, { ...verdict, graderVersion: GRADER_VERSION }, now());
+  // A pass marks the ideas the capstone closes now, and only those (./state.ts `creditOf`).
+  const recorded = await recordVerdict(
+    deps.db,
+    submissionId,
+    { ...verdict, graderVersion: GRADER_VERSION, closes: [...capstone.closes] },
+    now(),
+  );
   if (recorded) await reviewConcepts(deps.db, weakConcepts(capstone, parts), now());
   return { done: true, ...verdict };
 }

@@ -19,6 +19,7 @@ import {
   type RecallState,
   type Stage,
 } from "@/engine/learn/ladder";
+import { newIdeasIn, type Learnt } from "@/engine/learn/engine";
 import { dueAt, memoryNow, type ConceptProgress } from "@/engine/learn/mastery";
 import { recallWanted } from "@/engine/learn/review";
 
@@ -94,6 +95,12 @@ export type Standing = {
    * them, and a capstone under the track it closes.
    */
   closing: { ideas: Map<string, Date | null>; tracks: Map<string, Date | null> };
+  /**
+   * The ideas learnt in a lesson (lib/learn/store.ts `loadLearnt`): a complete
+   * lesson's idea outside these is one it has gained since, still to learn.
+   * Left out, every complete lesson's ideas count as learnt.
+   */
+  learnt?: Learnt;
   now: Date;
 };
 
@@ -124,10 +131,28 @@ function taught(): Map<string, Taught> {
   return index;
 }
 
-/** When its lesson was completed: Theory passed, and when. */
+/** The ideas a complete lesson has gained since it was completed, which it opens again to teach. */
+export function gainedIdeas(lessonId: string, s: Standing): string[] {
+  const lesson = Object.hasOwn(LESSONS, lessonId) ? LESSONS[lessonId] : null;
+  if (!lesson) return [];
+  return newIdeasIn(
+    { id: lessonId, teaches: lesson.teaches.map((c) => c.id) },
+    s.lessons.get(lessonId) === "completed",
+    s.learnt,
+  );
+}
+
+/** Whether the idea is one its complete lesson has gained since, still to learn. */
+function gained(id: string, s: Standing): boolean {
+  const lesson = taught().get(id)?.lesson.id;
+  return lesson !== undefined && gainedIdeas(lesson, s).includes(id);
+}
+
+/** When its lesson was completed: Theory passed, and when. An idea the lesson has gained since waits for its own questions. */
 function theoryAt(id: string, s: Standing): Date | null {
   const lesson = taught().get(id)?.lesson.id;
-  return lesson !== undefined && s.lessons.get(lesson) === "completed" ? (s.completedAt.get(lesson) ?? null) : null;
+  if (lesson === undefined || s.lessons.get(lesson) !== "completed" || gained(id, s)) return null;
+  return s.completedAt.get(lesson) ?? null;
 }
 
 /** The track an idea is taught in. */
@@ -169,20 +194,23 @@ export function conceptStatus(id: string, s: Standing): ConceptStatus {
   const entry = taught().get(id);
   if (!entry) return "locked";
   const lesson = s.lessons.get(entry.lesson.id);
-  if (lesson === "completed") return "learnt";
+  // An idea a complete lesson has gained since: the lesson is open again for it.
+  if (lesson === "completed") return gained(id, s) ? "started" : "learnt";
   if (lesson === "started" || (p && p.fluencyAttempts + p.reasoningAttempts > 0)) return "started";
   return entry.lesson.id === nextLessonOf(s) ? "next" : "locked";
 }
 
 /**
  * A lesson's state: incomplete, complete once every question in it is right,
- * and mastered while every idea it teaches is. Once complete, never below it.
+ * and mastered while every idea it teaches is. Once complete, never below it,
+ * unless the lesson gains ideas when its module is written again: it is
+ * incomplete again until the questions on those are right.
  */
 export function lessonState(lessonId: string, s: Standing): LessonMastery {
   const lesson = Object.hasOwn(LESSONS, lessonId) ? LESSONS[lessonId] : null;
-  return lessonMastery(s.lessons.get(lessonId) === "completed", lesson?.teaches.map((c) => c.id) ?? [], (id) =>
-    isMastered(id, s),
-  );
+  // A lesson that has gained ideas since it was complete is incomplete until their questions are right.
+  const complete = s.lessons.get(lessonId) === "completed" && gainedIdeas(lessonId, s).length === 0;
+  return lessonMastery(complete, lesson?.teaches.map((c) => c.id) ?? [], (id) => isMastered(id, s));
 }
 
 /** The ideas of a module's written lessons. */
