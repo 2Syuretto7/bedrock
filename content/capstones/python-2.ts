@@ -25,17 +25,18 @@ export const python2: CapstoneSpec = {
     "py.types",
     "py.none",
     "py.truthiness",
+    "py.short-circuit",
   ],
   minutes: 60,
   dek: "Tidy a name someone typed, test a phrase for a palindrome, add money without losing a paisa, and count what a form left empty.",
   brief: [
-    "This mini-capstone closes the Values and types module. It asks you to write, unaided, four small programs that use what the module taught about values: comparisons and logic, floats and exact numbers, taking text apart, the methods text carries, and types, None and truth.",
+    "This mini-capstone closes the Values and types module. It asks you to write, unaided, four small programs that use what the module taught about values: comparisons and logic, floats and exact numbers, taking text apart, the methods text carries, and types, None, truth and short-circuiting.",
     "There are four parts:",
     [
       "1. **Tidy a name.** String methods, indexing, and why the original text never changes.",
       "2. **Read it backwards.** Slicing, comparisons and `in`.",
       "3. **Money that stays exact.** A float sum, a fair comparison, and the exact answer.",
-      "4. **What counts as nothing.** Truthiness, None and types, without a single `if`.",
+      "4. **What counts as nothing.** Truthiness, None, types, and what `and` and `or` give back, without a single `if`.",
     ].join("\n"),
     "Set aside about an hour. Your programs save as you write, so you can leave and come back. **Run tests** checks a part as often as you like.",
     "**How it is marked.** Submitting runs every part's tests again. It passes when every part passes.",
@@ -186,8 +187,8 @@ print(f"Exactly: {exact}")
       id: "empty",
       title: "What counts as nothing",
       prompt: [
-        "A sign-up form came back with some fields empty: an empty name, an age of 0, no email at all, and a city. Without writing a single `if`, set `filled` to how many of the four fields hold something that counts as true, `email_missing` to whether `email` is `None`, `all_filled` to whether every field counts as true, and `age_is_int` to whether `age` is an `int`. Then print:",
-        "```\nFields filled in: 1 of 4.\nEmail missing: True. Every field filled: False.\nAge is an int: True\n```",
+        'A sign-up form came back with some fields empty: an empty name, an age of 0, no email at all, and a city. Without writing a single `if`, set `filled` to how many of the four fields hold something that counts as true, `email_missing` to whether `email` is `None`, `all_filled` to whether every field counts as true, and `age_is_int` to whether `age` is an `int`. Set `greeting_name` to the name, or `"Guest"` when it is empty, and `initial` to the city\'s first letter, or `None` when there is no city, each in one line with `and` or `or`. Then print:',
+        "```\nFields filled in: 1 of 4.\nEmail missing: True. Every field filled: False.\nAge is an int: True\nHello, Guest, from P.\n```",
         "Work everything out from the four fields: a different form should give its own lines.",
       ].join("\n\n"),
       answer: {
@@ -212,15 +213,20 @@ def test_answers():
     expect_equal(type(all_filled), bool)
 
 
+def test_and_or():
+    expect_equal((greeting_name, initial), ("Guest", "P"))
+
+
 def test_lines():
     expect_equal(
         output(),
         "Fields filled in: 1 of 4.\\n"
         "Email missing: True. Every field filled: False.\\n"
-        "Age is an int: True\\n",
+        "Age is an int: True\\n"
+        "Hello, Guest, from P.\\n",
     )
 `,
-        concepts: ["py.truthiness", "py.none", "py.types", "py.boolean-logic"],
+        concepts: ["py.truthiness", "py.none", "py.types", "py.boolean-logic", "py.short-circuit"],
       },
       solution: `# What the form sent back.
 name = ""
@@ -232,9 +238,12 @@ filled = int(bool(name)) + int(bool(age)) + int(bool(email)) + int(bool(city))
 email_missing = email is None
 all_filled = bool(name) and bool(age) and bool(email) and bool(city)
 age_is_int = isinstance(age, int)
+greeting_name = name or "Guest"
+initial = city and city[0] or None
 print(f"Fields filled in: {filled} of 4.")
 print(f"Email missing: {email_missing}. Every field filled: {all_filled}.")
 print(f"Age is an int: {age_is_int}")
+print(f"Hello, {greeting_name}, from {initial}.")
 `,
     },
   ],

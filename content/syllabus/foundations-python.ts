@@ -56,14 +56,13 @@ export const FOUNDATIONS_PYTHON = [
   ),
   plan(
     "python-2",
-    "Five lessons: truth and comparison, floats, indexing, methods, and types with None are five distinct ideas about values, each three concepts deep, and no two of them share a lesson without crowding it.",
+    "Five lessons: truth and comparison, floats, indexing, methods, and types with None and truth are five distinct ideas about values, and no two of them share a lesson without crowding it. Short-circuiting joins the last, since what and and or give back rests on truthiness, making it the one lesson of four light ideas.",
     [
       lesson(
         "py-booleans",
         "True or false: comparisons and logic",
         ["py.comparisons", "Comparisons, and the bool type: True and False"],
         ["py.boolean-logic", "Combining conditions with and, or and not"],
-        ["py.short-circuit", "Short-circuiting: and and or stop early and give back one of their operands"],
       ),
       lesson(
         "py-floats",
@@ -92,9 +91,9 @@ export const FOUNDATIONS_PYTHON = [
         ["py.types", "Every value has a type: type and isinstance"],
         ["py.none", "None, the value that means nothing"],
         ["py.truthiness", "Truthiness: which values count as false"],
+        ["py.short-circuit", "Short-circuiting: and and or stop early and give back one of their operands"],
       ),
     ],
-    "True or false gains short-circuiting, the reason x or default and a and a.b work, with its own questions and generators.",
   ),
   plan(
     "python-3",
