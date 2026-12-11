@@ -15,6 +15,7 @@ import { maths9 } from "./maths-9";
 import { mathematics1 } from "./mathematics-1";
 import { mathematics2 } from "./mathematics-2";
 import { mathematics3 } from "./mathematics-3";
+import { mathematics4 } from "./mathematics-4";
 import { python1 } from "./python-1";
 import { python2 } from "./python-2";
 import { python3 } from "./python-3";
@@ -54,6 +55,7 @@ export const CAPSTONES: CapstoneSpec[] = [
   mathematics2,
   software3,
   mathematics3,
+  mathematics4,
 ];
 
 export function capstoneSpec(id: string): CapstoneSpec | undefined {

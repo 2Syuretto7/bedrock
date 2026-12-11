@@ -104,7 +104,11 @@ Chrome.
   the fundamental theorem, techniques of integration and improper integrals, and infinite series) and linear algebra I (vectors, linear combinations and length, the dot product, projection and
   the Cauchy–Schwarz inequality, matrices as linear maps, matrix multiplication and its cost, systems of equations
   and elimination, elimination as matrices, inverses and Gauss–Jordan, LU, the transpose and symmetric matrices, and
-  determinants and cofactors); and in Software engineering, Python in
+  determinants and cofactors) and linear algebra II (vector spaces and subspaces, independence, bases and dimension, the
+  four fundamental subspaces and rank, the complete solution, linear transformations and change of basis, orthogonal
+  complements, projection matrices and least squares, Gram–Schmidt and QR, eigenvalues and diagonalisation, matrix
+  powers, the spectral theorem, positive definite matrices and quadratic forms, the singular value decomposition,
+  low-rank approximation and the pseudoinverse, and principal component analysis); and in Software engineering, Python in
   depth (sets, counters and hashing, functions as values and key functions, closures, decorators, classes with
   properties, special methods and dataclasses, inheritance and protocols, iterators, generators and itertools, context
   managers and exceptions, type hints and a type checker, and modules, packages and environments), data structures and algorithms (running time, big O and amortised cost, binary search, sorting,
@@ -113,7 +117,7 @@ Chrome.
   trees, greedy algorithms, dynamic programming, and backtracking) and computer systems (bitwise operations and masks, fixed-width integers and overflow, bytes, UTF-8 and byte order,
   binary formats, C with its types and arrays, pointers, structs and alignment, the stack and the heap, memory bugs
   and sanitisers, compiling and linking, virtual memory, processes and signals, file descriptors, system calls and
-  permissions, and the environment and process tools). That is 174 lessons with about 5,820 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
+  permissions, and the environment and process tools). That is 188 lessons with about 6,190 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
   first sample, is a draft.
 
 ## Answers and checking
@@ -315,7 +319,7 @@ more raises a cap there and says why.
   out in `lib/viz/` and checked against real Python (`tests/unit/viz.test.ts`, `viz-depth.test.ts`,
   `viz-discrete.test.ts`, the set visual down to the slot of Python's table each member takes, `viz-algorithms.test.ts`,
   `viz-calculus.test.ts`, `viz-bits.test.ts`, `viz-bytes.test.ts`, `viz-memory.test.ts`, `viz-pointers.test.ts`,
-  `viz-processes.test.ts` and `viz-linear.test.ts`, the C visuals against C compiled by gcc); what a terminal,
+  `viz-processes.test.ts`, `viz-linear.test.ts` and `viz-spaces.test.ts`, the C visuals against C compiled by gcc); what a terminal,
   Git or a logic visual shows is checked against real bash, real Git and Python's itertools
   (`tests/unit/viz-shell.test.ts`, `viz-cli.test.ts`, `viz-git.test.ts`, `viz-logic.test.ts`).
 - Everything is on the top bar, never a sidebar: the wordmark, then Map, Portfolio and Settings,
