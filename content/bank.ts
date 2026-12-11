@@ -89,6 +89,8 @@ import { questions as fnLinearQuestions } from "./lessons/fn-linear/questions";
 import { generators as fnLinearGenerators } from "./lessons/fn-linear/generators";
 import { questions as fnQuadraticsQuestions } from "./lessons/fn-quadratics/questions";
 import { generators as fnQuadraticsGenerators } from "./lessons/fn-quadratics/generators";
+import { questions as fnPolynomialsQuestions } from "./lessons/fn-polynomials/questions";
+import { generators as fnPolynomialsGenerators } from "./lessons/fn-polynomials/generators";
 import { questions as fnCompositionQuestions } from "./lessons/fn-composition/questions";
 import { generators as fnCompositionGenerators } from "./lessons/fn-composition/generators";
 import { questions as fnTransformationsQuestions } from "./lessons/fn-transformations/questions";
@@ -297,6 +299,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "fn-linear": [...fnLinearQuestions, ...fnLinearGenerators],
   "py-scope": [...pyScopeQuestions, ...pyScopeGenerators],
   "fn-quadratics": [...fnQuadraticsQuestions, ...fnQuadraticsGenerators],
+  "fn-polynomials": [...fnPolynomialsQuestions, ...fnPolynomialsGenerators],
   "py-arguments": [...pyArgumentsQuestions, ...pyArgumentsGenerators],
   "fn-composition": [...fnCompositionQuestions, ...fnCompositionGenerators],
   "py-recursion": [...pyRecursionQuestions, ...pyRecursionGenerators],

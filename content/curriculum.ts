@@ -132,9 +132,16 @@ MATHS[2].lessons = [
 MATHS[2].summary =
   "Letters for numbers and like terms, expanding and factorising brackets, solving and forming linear equations, rearranging formulas and algebraic fractions, inequalities with interval notation and absolute values, and simultaneous equations.";
 MATHS[3].status = "published";
-MATHS[3].lessons = ["fn-functions", "fn-linear", "fn-quadratics", "fn-composition", "fn-transformations"];
+MATHS[3].lessons = [
+  "fn-functions",
+  "fn-linear",
+  "fn-quadratics",
+  "fn-polynomials",
+  "fn-composition",
+  "fn-transformations",
+];
 MATHS[3].summary =
-  "Functions as rules with one output for each input, their graphs, straight lines and their gradients, quadratics with their roots and vertex, composite and inverse functions, and moving graphs by translations, reflections and stretches.";
+  "Functions as rules with one output for each input, their graphs, straight lines with their gradients, parallel and perpendicular, quadratic equations by factorising, completing the square and the formula, with the discriminant, the vertex of a parabola, polynomials and the factor theorem, composite and inverse functions, and moving graphs by translations, reflections and stretches.";
 
 MATHS[4].status = "published";
 MATHS[4].lessons = ["ex-powers", "ex-roots", "ex-growth", "ex-logarithms", "ex-log-equations"];

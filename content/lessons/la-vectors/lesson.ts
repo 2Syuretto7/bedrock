@@ -18,7 +18,7 @@ export const lesson = defineLesson({
     },
   ],
   requires: ["geo.pythagoras", "geo.distance", "geo.trig-ratios", "geo.inverse-trig", "seq.sigma", "py.lists"],
-  revisits: ["geo.unit-circle", "fn.vertex", "py.generators", "py.raise", "alg.elimination"],
+  revisits: ["geo.unit-circle", "fn.vertex", "fn.perpendicular", "py.generators", "py.raise", "alg.elimination"],
   links: [
     {
       type: "applies",
@@ -31,6 +31,12 @@ export const lesson = defineLesson({
       from: "geo.trig-ratios",
       to: "la.dot-product",
       note: "The dot product of two vectors is the product of their lengths and the cosine of the angle between them, so the angle comes from the inverse cosine.",
+    },
+    {
+      type: "formalises",
+      from: "fn.perpendicular",
+      to: "la.dot-product",
+      note: "Lines with gradients m and n run along (1, m) and (1, n), whose dot product 1 + mn is 0 exactly when mn = −1: the rule for perpendicular lines is the dot product at work in two dimensions.",
     },
   ],
   tries: [
