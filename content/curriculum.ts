@@ -256,6 +256,25 @@ MATHEMATICS[2].lessons = [
 ];
 MATHEMATICS[2].summary =
   "Vectors, their combinations and lengths; the dot product with angles, projection and the Cauchy–Schwarz and triangle inequalities; matrices as linear maps, their products, the laws of matrix algebra and what a product costs; systems of equations solved by elimination, and elimination as elementary and permutation matrices; inverses, Gauss–Jordan and singular matrices; the factors L and U and solving with them; the transpose and symmetric matrices; and determinants, their rules and cofactors.";
+MATHEMATICS[3].status = "published";
+MATHEMATICS[3].lessons = [
+  "la2-subspaces",
+  "la2-bases",
+  "la2-four-subspaces",
+  "la2-complete-solution",
+  "la2-change-of-basis",
+  "la2-orthogonality",
+  "la2-least-squares",
+  "la2-gram-schmidt",
+  "la2-eigenvalues",
+  "la2-diagonalisation",
+  "la2-symmetric",
+  "la2-svd",
+  "la2-low-rank",
+  "la2-pca",
+];
+MATHEMATICS[3].summary =
+  "Vector spaces and subspaces; independence, bases and dimension; the four fundamental subspaces with rank and rank–nullity; reduced row echelon form and the complete solution to Ax = b; linear maps and change of basis; orthogonal complements; projections and least squares; orthonormal bases, Gram–Schmidt and QR; eigenvalues and eigenvectors; diagonalisation, powers and Markov matrices; the spectral theorem, positive definite matrices and quadratic forms; the singular value decomposition and the matrix norm; low-rank approximation and the pseudoinverse; and the covariance matrix with principal component analysis.";
 // Written early, as the workbench's first sample, and still a draft: open in
 // previews, development and tests, never in production. It waited for
 // Testing with pytest, and moved here when that module was written as one
@@ -576,6 +595,8 @@ const PATH: Module[] = [
   MATHEMATICS[1],
   SOFTWARE[2],
   MATHEMATICS[2],
+  SOFTWARE[3],
+  MATHEMATICS[3],
 ];
 
 /** The written lessons on the path, in the order Learn opens them. */

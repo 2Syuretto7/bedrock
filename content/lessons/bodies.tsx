@@ -177,6 +177,18 @@ import LaInverses from "./la-inverses/body";
 import LaLu from "./la-lu/body";
 import LaTranspose from "./la-transpose/body";
 import LaDeterminants from "./la-determinants/body";
+import La2Subspaces from "./la2-subspaces/body";
+import La2Bases from "./la2-bases/body";
+import La2FourSubspaces from "./la2-four-subspaces/body";
+import La2CompleteSolution from "./la2-complete-solution/body";
+import La2ChangeOfBasis from "./la2-change-of-basis/body";
+import La2Orthogonality from "./la2-orthogonality/body";
+import La2LeastSquares from "./la2-least-squares/body";
+import La2GramSchmidt from "./la2-gram-schmidt/body";
+import La2Eigenvalues from "./la2-eigenvalues/body";
+import La2Diagonalisation from "./la2-diagonalisation/body";
+import La2Symmetric from "./la2-symmetric/body";
+import La2Svd from "./la2-svd/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -353,4 +365,16 @@ export const BODIES: Record<string, ComponentType> = {
   "la-lu": LaLu,
   "la-transpose": LaTranspose,
   "la-determinants": LaDeterminants,
+  "la2-subspaces": La2Subspaces,
+  "la2-bases": La2Bases,
+  "la2-four-subspaces": La2FourSubspaces,
+  "la2-complete-solution": La2CompleteSolution,
+  "la2-change-of-basis": La2ChangeOfBasis,
+  "la2-orthogonality": La2Orthogonality,
+  "la2-least-squares": La2LeastSquares,
+  "la2-gram-schmidt": La2GramSchmidt,
+  "la2-eigenvalues": La2Eigenvalues,
+  "la2-diagonalisation": La2Diagonalisation,
+  "la2-symmetric": La2Symmetric,
+  "la2-svd": La2Svd,
 };
