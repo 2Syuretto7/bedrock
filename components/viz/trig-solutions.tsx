@@ -133,7 +133,7 @@ export function TrigSolutions() {
         </svg>
         <Readout className="flex min-w-0 flex-col gap-2">
           <Reading label="Calculator">{`${fn}⁻¹(${one(k)}) = ${one(principal)}°`}</Reading>
-          <Reading label="The next">{other}</Reading>
+          <Reading label="The other">{other}</Reading>
           <Reading label="From 0° to 360°">{listed}</Reading>
         </Readout>
       </div>

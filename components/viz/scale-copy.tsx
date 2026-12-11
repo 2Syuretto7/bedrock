@@ -31,7 +31,7 @@ export function ScaleCopy() {
   // The original stands at the left and the copy to its right, both on one base line.
   const base = HEIGHT - 20;
   const left = 16;
-  const gap = 24;
+  const gap = 44;
   const at = (p: readonly number[], x0: number, s: number) => [x0 + p[0] * UNIT * s, base - p[1] * UNIT * s] as const;
   const points = (x0: number, s: number) =>
     [A, B, C]

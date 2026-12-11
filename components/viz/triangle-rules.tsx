@@ -77,6 +77,11 @@ export function TriangleRules() {
           aria-label={`A triangle with sides a = ${a} and b = ${b} and the angle C = ${angleC}° between them. Its third side c is ${two(c)}, its area ${two(area)}, and its other angles are A = ${one(angleA)}° and B = ${one(angleB)}°.`}
           className="w-full max-w-[300px]"
         >
+          <polygon
+            points={`${corner([0, 0])} ${corner(pb)} ${corner(pa)}`}
+            className="fill-active-fill stroke-ink"
+            strokeWidth={2}
+          />
           {pa[0] < 0 ? (
             <line
               x1={x(pa[0])}
@@ -96,11 +101,6 @@ export function TriangleRules() {
             className="stroke-link"
             strokeWidth={1.5}
             strokeDasharray="4 3"
-          />
-          <polygon
-            points={`${corner([0, 0])} ${corner(pb)} ${corner(pa)}`}
-            className="fill-active-fill stroke-ink"
-            strokeWidth={2}
           />
           <text x={x(0) - 8} y={y(0) + 14} textAnchor="middle" className="fill-ink font-mono text-mono-label">
             C
