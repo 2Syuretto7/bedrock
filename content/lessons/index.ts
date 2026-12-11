@@ -178,6 +178,7 @@ import { lesson as laInverses } from "./la-inverses/lesson";
 import { lesson as laLu } from "./la-lu/lesson";
 import { lesson as laTranspose } from "./la-transpose/lesson";
 import { lesson as laDeterminants } from "./la-determinants/lesson";
+import { lesson as cppBasics } from "./cpp-basics/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -353,6 +354,7 @@ const ALL: LessonSpec[] = [
   laLu,
   laTranspose,
   laDeterminants,
+  cppBasics,
   meanOfAList,
 ];
 

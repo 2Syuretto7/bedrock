@@ -198,3 +198,4 @@ export const VennCompare = dynamic(() => import("./venn-compare").then((m) => m.
 export const WeightedSteps = dynamic(() => import("./weighted-steps").then((m) => m.WeightedSteps));
 export const WordCounter = dynamic(() => import("./word-counter").then((m) => m.WordCounter));
 export const WrapCircle = dynamic(() => import("./wrap-circle").then((m) => m.WrapCircle));
+export const VectorGrowth = dynamic(() => import("./vector-growth").then((m) => m.VectorGrowth));

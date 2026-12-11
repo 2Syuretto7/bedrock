@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { Tex, TexBlock } from "@/components/maths/tex";
@@ -259,6 +260,10 @@ export default function Body() {
       <Slot id="det-prove" />
 
       <Next>
+        <NextLesson id="cpp-basics">
+          C++ from C begins C and C++ for performance: the language the fast parts of machine learning are written in,
+          where a matrix is a block of numbers in memory and how you walk it decides how fast the program runs.
+        </NextLesson>
         <p>
           <strong className="font-medium">Eigenvalues.</strong> Linear algebra II asks for which numbers{" "}
           <Tex>{"\\lambda"}</Tex> the matrix <Tex>{"A - \\lambda I"}</Tex> is singular, by setting its determinant to 0.

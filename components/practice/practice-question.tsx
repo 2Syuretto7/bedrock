@@ -43,7 +43,7 @@ import type { LineIssue, ProofLine } from "@/engine/assess/logic/fitch";
 import { parseFormula } from "@/engine/assess/logic/formula";
 import { letters } from "@/engine/assess/logic/truth-table";
 import type { CodeTask, FitchTask, WrittenTask } from "@/engine/learn/items";
-import type { ReviewQuestion } from "@/engine/review/types";
+import type { CodeContext, ReviewQuestion } from "@/engine/review/types";
 import type { GradedView, QuestionView, SolutionView, Timing } from "@/lib/learn/view-types";
 import { clockLine, timeWords, timingNote, type FirstAnswer } from "./timing-words";
 
@@ -102,6 +102,14 @@ export function InlineCode({ text }: { text: string }) {
 function Html({ html, className }: { html: string; className?: string }) {
   return <div className={className} dangerouslySetInnerHTML={{ __html: html }} />;
 }
+
+/** What a question's code is, above it: Python needs no word, as every editor runs it. */
+const CODE_LABEL: Record<NonNullable<CodeContext["lang"]> | "python", string | undefined> = {
+  python: undefined,
+  shell: "At the terminal",
+  c: "In C",
+  cpp: "In C++",
+};
 
 const QUIET = "text-small text-ink-faint underline-offset-4 hover:text-ink-secondary hover:underline";
 
@@ -713,9 +721,7 @@ function QuickQuestion({
     <Frame view={view} state={state} frame={frame} mode={clock}>
       <form ref={form} onSubmit={submit} aria-describedby={resultId} className="flex flex-col gap-5">
         <Html html={view.promptHtml} className="flex flex-col gap-3 text-body text-ink [&_p]:my-0 [&_pre]:my-3" />
-        {code ? (
-          <CodeBlock label={lang === "shell" ? "At the terminal" : lang === "c" ? "In C" : undefined}>{code}</CodeBlock>
-        ) : null}
+        {code ? <CodeBlock label={CODE_LABEL[lang ?? "python"]}>{code}</CodeBlock> : null}
         {command ? <CodeBlock label="Run with">{command}</CodeBlock> : null}
 
         {question.kind === "truth-table" ? (

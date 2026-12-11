@@ -177,6 +177,7 @@ import LaInverses from "./la-inverses/body";
 import LaLu from "./la-lu/body";
 import LaTranspose from "./la-transpose/body";
 import LaDeterminants from "./la-determinants/body";
+import CppBasics from "./cpp-basics/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -353,4 +354,5 @@ export const BODIES: Record<string, ComponentType> = {
   "la-lu": LaLu,
   "la-transpose": LaTranspose,
   "la-determinants": LaDeterminants,
+  "cpp-basics": CppBasics,
 };
