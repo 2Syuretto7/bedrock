@@ -219,6 +219,7 @@ import { lesson as mvDescent } from "./mv-descent/lesson";
 import { lesson as mvLagrange } from "./mv-lagrange/lesson";
 import { lesson as mvIntegrals } from "./mv-integrals/lesson";
 import { lesson as probSpaces } from "./prob-spaces/lesson";
+import { lesson as probDiscrete } from "./prob-discrete/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -435,6 +436,7 @@ const ALL: LessonSpec[] = [
   mvLagrange,
   mvIntegrals,
   probSpaces,
+  probDiscrete,
   meanOfAList,
 ];
 

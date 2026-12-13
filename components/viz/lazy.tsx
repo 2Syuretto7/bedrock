@@ -239,3 +239,4 @@ export const DescentValley = dynamic(() => import("./descent-valley").then((m) =
 export const LagrangeCircle = dynamic(() => import("./lagrange-circle").then((m) => m.LagrangeCircle));
 export const PolarCells = dynamic(() => import("./polar-cells").then((m) => m.PolarCells));
 export const InclusionGrid = dynamic(() => import("./inclusion-grid").then((m) => m.InclusionGrid));
+export const DistributionBars = dynamic(() => import("./distribution-bars").then((m) => m.DistributionBars));

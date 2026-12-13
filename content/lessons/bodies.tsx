@@ -218,6 +218,7 @@ import MvDescent from "./mv-descent/body";
 import MvLagrange from "./mv-lagrange/body";
 import MvIntegrals from "./mv-integrals/body";
 import ProbSpaces from "./prob-spaces/body";
+import ProbDiscrete from "./prob-discrete/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -435,4 +436,5 @@ export const BODIES: Record<string, ComponentType> = {
   "mv-lagrange": MvLagrange,
   "mv-integrals": MvIntegrals,
   "prob-spaces": ProbSpaces,
+  "prob-discrete": ProbDiscrete,
 };

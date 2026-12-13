@@ -76,3 +76,50 @@ export function inclusionExclusion(names: readonly [string, string, string]) {
     sumPairs,
   };
 }
+
+/* The discrete families. */
+
+export const FAMILIES = ["Binomial", "Geometric", "Poisson"] as const;
+export type Family = (typeof FAMILIES)[number];
+
+/** n choose k, exactly for the small n used here. */
+export function choose(n: number, k: number): number {
+  if (k < 0 || k > n) return 0;
+  let c = 1;
+  for (let i = 1; i <= k; i++) c = (c * (n - k + i)) / i;
+  return Math.round(c);
+}
+
+/** The Poisson probability e^(−λ) λ^k / k!, built up a factor at a time. */
+export function poisson(lambda: number, k: number): number {
+  let p = Math.exp(-lambda);
+  for (let i = 1; i <= k; i++) p *= lambda / i;
+  return p;
+}
+
+/**
+ * A family's mass function over the values shown, its CDF at each, and its
+ * mean and variance: Binomial(n, p) on 0 to n, Geometric(p) on 1 to 15, the
+ * trials up to the first success, and Poisson(λ) on 0 to 15. For the
+ * binomial, the Poisson with the same mean beside it.
+ */
+export function familyBars(family: Family, n: number, p: number, lambda: number) {
+  const values =
+    family === "Binomial"
+      ? Array.from({ length: n + 1 }, (_, k) => k)
+      : family === "Geometric"
+        ? Array.from({ length: 15 }, (_, k) => k + 1)
+        : Array.from({ length: 16 }, (_, k) => k);
+  const pmf = values.map((k) =>
+    family === "Binomial"
+      ? choose(n, k) * p ** k * (1 - p) ** (n - k)
+      : family === "Geometric"
+        ? (1 - p) ** (k - 1) * p
+        : poisson(lambda, k),
+  );
+  const cdf = pmf.map((_, i) => pmf.slice(0, i + 1).reduce((t, x) => t + x, 0));
+  const mean = family === "Binomial" ? n * p : family === "Geometric" ? 1 / p : lambda;
+  const variance = family === "Binomial" ? n * p * (1 - p) : family === "Geometric" ? (1 - p) / (p * p) : lambda;
+  const poissonBeside = family === "Binomial" ? values.map((k) => poisson(n * p, k)) : null;
+  return { values, pmf, cdf, mean, variance, poissonBeside };
+}

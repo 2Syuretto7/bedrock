@@ -39,7 +39,7 @@ def conv(a, b):
     return d
 def binom(n, p): return {k: math.comb(n, k) * F(p) ** k * (1 - F(p)) ** (n - k) for k in range(n + 1)}
 def geom_upto(p, top): return {k: (1 - F(p)) ** (k - 1) * F(p) for k in range(1, top + 1)}
-def pois(lam, k): return math.exp(-lam) * lam ** k / math.factorial(k)
+def pois(lam, k): return math.exp(k * math.log(lam) - lam - math.lgamma(k + 1))
 def Phi(z): return (1 + math.erf(z / math.sqrt(2))) / 2
 def mean_of(f, a, b, m=10): return romberg(lambda x: x * f(x), a, b, m)
 def mass(f, a, b, m=10): return romberg(f, a, b, m)
