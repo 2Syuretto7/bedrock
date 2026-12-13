@@ -579,3 +579,61 @@ export function lawOfLargeNumbers(law: MeanLaw, n: number, eps: number, runs = 2
     sd: Math.sqrt(variance / n),
   };
 }
+
+/* Sums tending to the normal: the central limit theorem. */
+
+export const CLT_LAWS: Record<string, WholeLaw> = {
+  "Fair die": { from: 1, weights: [1, 1, 1, 1, 1, 1] },
+  "Fair coin": { from: 0, weights: [1, 1] },
+  "A rare win": { from: 0, weights: [9, 1] },
+  "Skewed die": { from: 1, weights: [6, 3, 2, 1, 1, 1] },
+};
+export const CLT_LAW_NAMES = Object.keys(CLT_LAWS);
+
+/** The smallest and largest values of the sum of n draws from a law. */
+export function cltRange(name: string, n: number): [number, number] {
+  const { from, weights } = CLT_LAWS[name];
+  return [n * from, n * (from + weights.length - 1)];
+}
+
+/**
+ * The exact law of the sum S of n independent draws, by repeated
+ * convolution, beside the normal with the same mean and variance: its
+ * density at each value, P(S ≤ c) exactly, by the normal with a continuity
+ * correction and without one, and the largest gap between the exact CDF and
+ * the corrected normal one over all the values.
+ */
+export function cltSum(name: string, n: number, c: number) {
+  const { from, weights } = CLT_LAWS[name];
+  const total = weights.reduce((a, b) => a + b, 0);
+  const one = weights.map((w) => w / total);
+  let pmf = [1];
+  for (let k = 0; k < n; k++) {
+    const next = new Array(pmf.length + one.length - 1).fill(0);
+    pmf.forEach((p, i) => one.forEach((q, j) => (next[i + j] += p * q)));
+    pmf = next;
+  }
+  const [lo, hi] = cltRange(name, n);
+  const values = pmf.map((_, i) => lo + i);
+  const m1 = one.reduce((a, q, j) => a + (from + j) * q, 0);
+  const m2 = one.reduce((a, q, j) => a + (from + j) ** 2 * q, 0);
+  const mean = n * m1;
+  const sd = Math.sqrt(n * (m2 - m1 * m1));
+  const density = values.map((v) => Math.exp(-(((v - mean) / sd) ** 2) / 2) / (sd * Math.sqrt(2 * Math.PI)));
+  let running = 0;
+  const cdf = pmf.map((p) => (running += p));
+  const gap = values.reduce((g, v, i) => Math.max(g, Math.abs(cdf[i] - normalCdf((v + 0.5 - mean) / sd))), 0);
+  const at = Math.min(Math.max(c, lo), hi);
+  return {
+    values,
+    pmf,
+    density,
+    mean,
+    sd,
+    c: at,
+    exact: cdf[at - lo],
+    corrected: normalCdf((at + 0.5 - mean) / sd),
+    plain: normalCdf((at - mean) / sd),
+    gap,
+  };
+}

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { PROB_PY } from "@/content/probability";
 import {
+  CLT_LAWS,
+  CLT_LAW_NAMES,
   DENSITY_LAWS,
   DENSITY_NAMES,
   DICE_EVENT_NAMES,
@@ -18,6 +20,8 @@ import {
   SUM_LAW_NAMES,
   familyBars,
   inclusionExclusion,
+  cltRange,
+  cltSum,
   convolution,
   densityArea,
   jointView,
@@ -292,6 +296,43 @@ describe.runIf(hasPython)("the running mean", () => {
       expect(lawOfLargeNumbers(name, n, eps).far, name).toBe(far);
       close(MEAN_LAWS[name].mean, frac(mean));
       close(MEAN_LAWS[name].variance, frac(variance));
+    });
+  });
+});
+
+describe.runIf(hasPython)("the sums tending to the normal", () => {
+  it("convolve each law as Python's Fractions do, and set the same normal beside it", () => {
+    const ns = [1, 2, 5, 12, 30];
+    const lawPy = (name: string) => {
+      const { from, weights } = CLT_LAWS[name];
+      const total = weights.reduce((s, w) => s + w, 0);
+      return `{${weights.map((w, i) => `${from + i}: F(${w}, ${total})`).join(", ")}}`;
+    };
+    const cases = CLT_LAW_NAMES.flatMap((name) => ns.map((n) => [name, n] as const));
+    const json = python<[number[], number, number, number[], number[], number][]>(
+      `[${cases
+        .map(
+          ([name, n]) =>
+            `(lambda A: (lambda S: (lambda m, s: [[float(S[v]) for v in sorted(S)], float(m), s, [float(sum(q for v, q in S.items() if v <= c)) for c in sorted(S)], [Phi((c + 0.5 - float(m)) / s) for c in sorted(S)], max(abs(float(sum(q for v, q in S.items() if v <= c)) - Phi((c + 0.5 - float(m)) / s)) for c in sorted(S))])(E(S), math.sqrt(Var(S))))(__import__("functools").reduce(lambda a, _: conv(a, A), range(${n} - 1), A)))(${lawPy(name)})`,
+        )
+        .join(", ")}]`,
+    );
+    cases.forEach(([name, n], i) => {
+      const [pmf, mean, sd, cdf, normal, gap] = json[i];
+      const [lo, hi] = cltRange(name, n);
+      expect(hi - lo + 1).toBe(pmf.length);
+      for (const c of [lo, Math.round((lo + hi) / 2), hi]) {
+        const at = cltSum(name, n, c);
+        at.pmf.forEach((p, k) => close(p, pmf[k], 12));
+        close(at.mean, mean, 9);
+        close(at.sd, sd, 9);
+        close(at.exact, cdf[c - lo], 9);
+        close(at.corrected, normal[c - lo], 9);
+        close(at.gap, gap, 9);
+        at.density.forEach((d, k) =>
+          close(d, Math.exp(-(((lo + k - mean) / sd) ** 2) / 2) / (sd * Math.sqrt(2 * Math.PI)), 12),
+        );
+      }
     });
   });
 });

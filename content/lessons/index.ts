@@ -226,6 +226,7 @@ import { lesson as probJoint } from "./prob-joint/lesson";
 import { lesson as probConditionalExpectation } from "./prob-conditional-expectation/lesson";
 import { lesson as probTransformations } from "./prob-transformations/lesson";
 import { lesson as probLln } from "./prob-lln/lesson";
+import { lesson as probClt } from "./prob-clt/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -449,6 +450,7 @@ const ALL: LessonSpec[] = [
   probConditionalExpectation,
   probTransformations,
   probLln,
+  probClt,
   meanOfAList,
 ];
 
