@@ -458,3 +458,69 @@ export function mixtureSplit(pair: DicePair, p: number) {
     direct,
   };
 }
+
+/* Sums of independent variables: convolution. */
+
+/** A law on whole numbers: the value `from + i` has chance weights[i] over the sum of the weights. */
+export type WholeLaw = { from: number; weights: number[] };
+
+export const SUM_LAWS: Record<string, WholeLaw> = {
+  "Fair die": { from: 1, weights: [1, 1, 1, 1, 1, 1] },
+  "Four-sided die": { from: 1, weights: [1, 1, 1, 1] },
+  "Coin, 0 or 1": { from: 0, weights: [1, 1] },
+  "Heads in 3 tosses": { from: 0, weights: [1, 3, 3, 1] },
+  "Loaded die": { from: 1, weights: [1, 1, 1, 1, 1, 5] },
+};
+export const SUM_LAW_NAMES = Object.keys(SUM_LAWS);
+
+/** The smallest and largest totals of two laws, for the slider. */
+export function sumRange(xName: string, yName: string): [number, number] {
+  const [X, Y] = [SUM_LAWS[xName], SUM_LAWS[yName]];
+  return [X.from + Y.from, X.from + X.weights.length - 1 + Y.from + Y.weights.length - 1];
+}
+
+/**
+ * The law of S = X + Y for independent X and Y, by convolution: each total's
+ * chance as a fraction, the terms P(X = k) P(Y = s − k) that make up the
+ * chosen total s, and the means and variances of X, Y and S, which add.
+ */
+export function convolution(xName: string, yName: string, s: number) {
+  const [X, Y] = [SUM_LAWS[xName], SUM_LAWS[yName]];
+  const add = (w: number[]) => w.reduce((a, b) => a + b, 0);
+  const [tx, ty] = [add(X.weights), add(Y.weights)];
+  const [lo, hi] = sumRange(xName, yName);
+  const pairs = (t: number) =>
+    X.weights.flatMap((wx, i) => {
+      const j = t - (X.from + i) - Y.from;
+      return j >= 0 && j < Y.weights.length && wx > 0 && Y.weights[j] > 0
+        ? [{ k: X.from + i, wx, wy: Y.weights[j] }]
+        : [];
+    });
+  const values = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+  const counts = values.map((t) => pairs(t).reduce((c, p) => c + p.wx * p.wy, 0));
+  const moments = (law: WholeLaw) => {
+    const total = add(law.weights);
+    const m = law.weights.reduce((a, w, i) => a + (law.from + i) * w, 0) / total;
+    const m2 = law.weights.reduce((a, w, i) => a + (law.from + i) ** 2 * w, 0) / total;
+    return [m, m2 - m * m] as const;
+  };
+  const [mx, vx] = moments(X);
+  const [my, vy] = moments(Y);
+  const [ms, vs] = moments({ from: lo, weights: counts });
+  const at = Math.min(Math.max(s, lo), hi);
+  return {
+    values,
+    pmf: counts.map((c) => c / (tx * ty)),
+    pmfText: counts.map((c) => ratio(c, tx * ty)),
+    s: at,
+    terms: pairs(at).map((p) => ({
+      k: p.k,
+      px: ratio(p.wx, tx),
+      py: ratio(p.wy, ty),
+      product: ratio(p.wx * p.wy, tx * ty),
+    })),
+    chance: ratio(counts[at - lo], tx * ty),
+    means: [mx, my, ms] as const,
+    variances: [vx, vy, vs] as const,
+  };
+}

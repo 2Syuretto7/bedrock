@@ -11,14 +11,18 @@ import {
   SCALES,
   SPREAD_LAWS,
   SPREAD_NAMES,
+  SUM_LAWS,
+  SUM_LAW_NAMES,
   familyBars,
   inclusionExclusion,
+  convolution,
   densityArea,
   jointView,
   meanSpread,
   mixtureSplit,
   normalCdf,
   normalQuantile,
+  sumRange,
 } from "@/lib/viz/probability";
 import { hasPython, runPython } from "./support/python";
 
@@ -222,6 +226,38 @@ describe.runIf(hasPython)("the mixture's variance split", () => {
         close(at.total, frac(total));
         close(at.direct, frac(total));
       });
+    });
+  });
+});
+
+describe.runIf(hasPython)("the convolution bars", () => {
+  it("give the law of every sum, its terms, means and variances as Python's convolution of Fractions does", () => {
+    const pairs = SUM_LAW_NAMES.flatMap((a) => SUM_LAW_NAMES.map((b) => [a, b] as const));
+    const lawPy = (name: string) => {
+      const { from, weights } = SUM_LAWS[name];
+      const total = weights.reduce((s, w) => s + w, 0);
+      return `{${weights.map((w, i) => `${from + i}: F(${w}, ${total})`).join(", ")}}`;
+    };
+    const json = python<[[number, string][], string[], string[]][]>(
+      `[${pairs.map(([a, b]) => `(lambda A, B: (lambda S: [[[v, str(S[v])] for v in sorted(S)], [str(E(A)), str(E(B)), str(E(S))], [str(Var(A)), str(Var(B)), str(Var(S))]])(conv(A, B)))(${lawPy(a)}, ${lawPy(b)})`).join(", ")}]`,
+    );
+    const frac = (s: string) => (s.includes("/") ? Number(s.split("/")[0]) / Number(s.split("/")[1]) : Number(s));
+    pairs.forEach(([a, b], n) => {
+      const [law, means, variances] = json[n];
+      const [lo, hi] = sumRange(a, b);
+      expect([lo, hi]).toEqual([law[0][0], law[law.length - 1][0]]);
+      for (let s = lo; s <= hi; s++) {
+        const at = convolution(a, b, s);
+        expect(at.values).toEqual(law.map(([v]) => v));
+        expect(at.pmfText).toEqual(law.map(([, q]) => q));
+        expect(at.chance).toBe(law[s - lo][1]);
+        // The terms add up to the chance, and each is the product of its two factors.
+        const sum = at.terms.reduce((t, term) => t + frac(term.product), 0);
+        close(sum, frac(at.chance));
+        at.terms.forEach((term) => close(frac(term.px) * frac(term.py), frac(term.product)));
+        at.means.forEach((m, i) => close(m, frac(means[i])));
+        at.variances.forEach((v, i) => close(v, frac(variances[i])));
+      }
     });
   });
 });

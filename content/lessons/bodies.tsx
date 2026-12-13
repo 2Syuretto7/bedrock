@@ -223,6 +223,7 @@ import ProbExpectation from "./prob-expectation/body";
 import ProbContinuous from "./prob-continuous/body";
 import ProbJoint from "./prob-joint/body";
 import ProbConditionalExpectation from "./prob-conditional-expectation/body";
+import ProbTransformations from "./prob-transformations/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -445,4 +446,5 @@ export const BODIES: Record<string, ComponentType> = {
   "prob-continuous": ProbContinuous,
   "prob-joint": ProbJoint,
   "prob-conditional-expectation": ProbConditionalExpectation,
+  "prob-transformations": ProbTransformations,
 };
