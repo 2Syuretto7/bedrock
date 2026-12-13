@@ -15,6 +15,7 @@ import {
 } from "@/lib/viz/readability";
 import { CHECKING, scheduleLines, scheduleRun, SETTINGS } from "@/lib/viz/contracts";
 import { FORMS, ruleLine, SCHEDULES, strategyLines, strategyPrinted } from "@/lib/viz/patterns";
+import { CHECK_PRINTER, checkResults, matching, STEP_TITLES, stepLines, TAKEN } from "@/lib/viz/refactoring";
 import { hasPython } from "./support/python";
 
 /**
@@ -112,6 +113,18 @@ describe.runIf(hasPython)("the strategy visual", () => {
         const marked = lines[ruleLine(schedule, form)];
         expect(marked, `${schedule} / ${form}`).toMatch(/^\s+(lr = |return )/);
       }
+    }
+  });
+});
+
+describe.runIf(hasPython)("the refactoring visual", () => {
+  it("prints what real Python prints after every step, keeping all five checks with care and losing one to the slip", () => {
+    for (const taken of TAKEN) {
+      STEP_TITLES.forEach((_, step) => {
+        const run = runFiles({ "main.py": text([...stepLines(step, taken), ...CHECK_PRINTER]) }, "main.py");
+        expect(shown(run), `${taken} / step ${step}\n${run.stderr}`).toEqual(checkResults(step, taken));
+        expect(matching(step, taken), `${taken} / step ${step}`).toBe(taken === TAKEN[1] && step >= 2 ? 4 : 5);
+      });
     }
   });
 });

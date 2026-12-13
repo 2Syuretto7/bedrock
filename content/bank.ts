@@ -395,6 +395,8 @@ import { questions as designContractsQuestions } from "./lessons/design-contract
 import { generators as designContractsGenerators } from "./lessons/design-contracts/generators";
 import { questions as designPatternsQuestions } from "./lessons/design-patterns/questions";
 import { generators as designPatternsGenerators } from "./lessons/design-patterns/generators";
+import { questions as designRefactoringQuestions } from "./lessons/design-refactoring/questions";
+import { generators as designRefactoringGenerators } from "./lessons/design-refactoring/generators";
 import { questions as la2SubspacesQuestions } from "./lessons/la2-subspaces/questions";
 import { generators as la2SubspacesGenerators } from "./lessons/la2-subspaces/generators";
 import { questions as la2BasesQuestions } from "./lessons/la2-bases/questions";
@@ -640,6 +642,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "design-readability": [...designReadabilityQuestions, ...designReadabilityGenerators],
   "design-contracts": [...designContractsQuestions, ...designContractsGenerators],
   "design-patterns": [...designPatternsQuestions, ...designPatternsGenerators],
+  "design-refactoring": [...designRefactoringQuestions, ...designRefactoringGenerators],
   "la2-subspaces": [...la2SubspacesQuestions, ...la2SubspacesGenerators],
   "la2-bases": [...la2BasesQuestions, ...la2BasesGenerators],
   "la2-four-subspaces": [...la2FourSubspacesQuestions, ...la2FourSubspacesGenerators],

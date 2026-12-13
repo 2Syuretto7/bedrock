@@ -123,3 +123,36 @@ export const pep8Breaks = (code: string) =>
 /** In Python: what PEP 8's conventions say a name marks, worked out from the name alone. */
 export const pep8Kind = (name: string) =>
   `(lambda n: "special to Python" if n.startswith("__") and n.endswith("__") else "mangled in a class" if n.startswith("__") else "an internal name" if n.startswith("_") else "avoids a keyword" if n.endswith("_") and __import__("keyword").iskeyword(n[:-1]) else "a constant" if n.isupper() else "a class" if n[0].isupper() else "a function or variable")(${JSON.stringify(name)})`;
+
+const SMELLS = `import ast as _ast
+
+
+def _function(source, name):
+    return next(n for n in _ast.walk(_ast.parse(source)) if isinstance(n, _ast.FunctionDef) and n.name == name)
+
+
+def _magic(source, name):
+    found = set()
+    for node in _ast.walk(_function(source, name)):
+        if isinstance(node, _ast.Constant) and type(node.value) in (int, float) and node.value not in (0, 1):
+            found.add(node.value)
+    return len(found)
+
+
+def _most_read(source, name):
+    fn = _function(source, name)
+    params = {a.arg for a in fn.args.args}
+    counts = {}
+    for node in _ast.walk(fn):
+        if isinstance(node, _ast.Attribute) and isinstance(node.value, _ast.Name) and node.value.id in params:
+            counts[node.value.id] = counts.get(node.value.id, 0) + 1
+    return max(counts, key=counts.get)
+`;
+
+/** In Python: how many different numbers, other than 0 and 1, appear as literals in the function `name` in `code`. */
+export const magicCount = (code: string, name: string) =>
+  `[exec(${JSON.stringify(SMELLS)}, globals()), _magic(${JSON.stringify(code)}, ${JSON.stringify(name)})][1]`;
+
+/** In Python: the parameter whose attributes the function `name` in `code` reads most often. */
+export const mostRead = (code: string, name: string) =>
+  `[exec(${JSON.stringify(SMELLS)}, globals()), _most_read(${JSON.stringify(code)}, ${JSON.stringify(name)})][1]`;
