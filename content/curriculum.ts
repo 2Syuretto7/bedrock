@@ -285,6 +285,7 @@ MATHEMATICS[4].lessons = [
   "mv-autodiff",
   "mv-descent",
   "mv-lagrange",
+  "mv-integrals",
 ];
 MATHEMATICS[4].summary =
   "Functions of several variables and their level sets; partial derivatives, the gradient and directional derivatives.";

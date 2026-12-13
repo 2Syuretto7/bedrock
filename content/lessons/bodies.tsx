@@ -209,6 +209,7 @@ import MvBackpropagation from "./mv-backpropagation/body";
 import MvAutodiff from "./mv-autodiff/body";
 import MvDescent from "./mv-descent/body";
 import MvLagrange from "./mv-lagrange/body";
+import MvIntegrals from "./mv-integrals/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -417,4 +418,5 @@ export const BODIES: Record<string, ComponentType> = {
   "mv-autodiff": MvAutodiff,
   "mv-descent": MvDescent,
   "mv-lagrange": MvLagrange,
+  "mv-integrals": MvIntegrals,
 };

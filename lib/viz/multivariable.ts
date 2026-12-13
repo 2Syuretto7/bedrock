@@ -932,3 +932,54 @@ export function constrainedAt(name: ConstrainedName, degrees: number) {
   const critical = problem.critical.find((c) => Math.abs(c.degrees - degrees) < 1e-6);
   return { point, value: problem.f(...point), gradF, gradG, tangent, rate, lambda, kind: critical?.kind ?? null };
 }
+
+/* Polar coordinates: a disc cut into cells of area r Δr Δθ, and e^(−r²) added up over them. */
+
+export const POLAR_RINGS = [2, 4, 8, 16];
+export const POLAR_SECTORS = [4, 8, 16, 32];
+export const POLAR_RADII = [1, 2, 3];
+
+export type PolarCell = { inner: number; outer: number; start: number; end: number; middle: number; weight: number };
+
+/**
+ * A disc of the given radius cut into rings × sectors polar cells, each
+ * with its radii, angles, middle radius and the height e^(−r²) there; the
+ * area of the outermost cell of the first sector, exactly and as
+ * r Δr Δθ; the sum of e^(−r²) r Δr Δθ over the cells, at each cell's
+ * middle radius; and the exact integral of e^(−(x² + y²)) over the disc,
+ * π(1 − e^(−R²)), which tends to π.
+ */
+export function polarCells(radius: number, rings: number, sectors: number) {
+  const dr = radius / rings;
+  const dt = (2 * Math.PI) / sectors;
+  const cells: PolarCell[] = [];
+  for (let i = 0; i < rings; i++) {
+    for (let j = 0; j < sectors; j++) {
+      const middle = (i + 0.5) * dr;
+      cells.push({
+        inner: i * dr,
+        outer: (i + 1) * dr,
+        start: j * dt,
+        end: (j + 1) * dt,
+        middle,
+        weight: Math.exp(-middle * middle),
+      });
+    }
+  }
+  let sum = 0;
+  for (let i = 0; i < rings; i++) {
+    const middle = (i + 0.5) * dr;
+    sum += sectors * Math.exp(-middle * middle) * middle * dr * dt;
+  }
+  const outer = cells[(rings - 1) * sectors];
+  return {
+    cells,
+    dr,
+    dt,
+    cellArea: ((outer.outer ** 2 - outer.inner ** 2) / 2) * dt,
+    rule: outer.middle * dr * dt,
+    flat: dr * dt,
+    sum,
+    exact: Math.PI * (1 - Math.exp(-radius * radius)),
+  };
+}

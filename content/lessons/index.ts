@@ -210,6 +210,7 @@ import { lesson as mvBackpropagation } from "./mv-backpropagation/lesson";
 import { lesson as mvAutodiff } from "./mv-autodiff/lesson";
 import { lesson as mvDescent } from "./mv-descent/lesson";
 import { lesson as mvLagrange } from "./mv-lagrange/lesson";
+import { lesson as mvIntegrals } from "./mv-integrals/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -417,6 +418,7 @@ const ALL: LessonSpec[] = [
   mvAutodiff,
   mvDescent,
   mvLagrange,
+  mvIntegrals,
   meanOfAList,
 ];
 

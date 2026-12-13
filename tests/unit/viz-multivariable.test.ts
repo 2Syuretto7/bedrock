@@ -32,6 +32,10 @@ import {
   PATHS,
   PLANE_MAP_NAMES,
   PLANE_MAPS,
+  POLAR_RADII,
+  POLAR_RINGS,
+  POLAR_SECTORS,
+  polarCells,
   PROBLEM_NAMES,
   quadraticAt,
   SQUARE_SIZES,
@@ -307,6 +311,28 @@ describe.runIf(hasPython)("the constrained optimisation visual", () => {
         close(at.gradF[0], at.lambda * at.gradG[0]);
         close(at.gradF[1], at.lambda * at.gradG[1]);
         close(at.value, c.kind === "maximum" ? top : bottom, 6);
+      }
+    }
+  });
+});
+
+describe.runIf(hasPython)("the polar coordinates visual", () => {
+  it("adds up the cells and the Gaussian as Python does, and its exact value is Python's integral", () => {
+    for (const radius of POLAR_RADII) {
+      for (const rings of POLAR_RINGS) {
+        for (const sectors of POLAR_SECTORS) {
+          const at = polarCells(radius, rings, sectors);
+          const [sum, area, exact] = python<[number, number, number]>(
+            `(lambda R, n, m: [sum(m * math.exp(-((i + 0.5) * R / n) ** 2) * ((i + 0.5) * R / n) * (R / n) * (2 * math.pi / m) for i in range(n)), sum((((i + 1) * R / n) ** 2 - (i * R / n) ** 2) / 2 * (2 * math.pi / m) * m for i in range(n)), 2 * math.pi * romberg(lambda r: math.exp(-r * r) * r, 0, R, 10)])(${radius}, ${rings}, ${sectors})`,
+          );
+          close(at.sum, sum);
+          close(at.exact, exact);
+          // The cells fill the disc, and each has area r Δr Δθ at its middle radius.
+          const cells = at.cells.reduce((t, c) => t + ((c.outer ** 2 - c.inner ** 2) / 2) * at.dt, 0);
+          close(cells, area);
+          close(area, Math.PI * radius * radius);
+          close(at.cellArea, at.rule);
+        }
       }
     }
   });
