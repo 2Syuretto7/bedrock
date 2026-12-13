@@ -130,7 +130,11 @@ Chrome.
   link-time optimisation) and testing, profiling and debugging (unit, integration and end-to-end tests, fakes, stubs and
   mocks, properties and Hypothesis, coverage, mutation testing and fuzzing, pdb and post-mortem debugging, hung processes,
   cProfile, sampling profilers and flame graphs, tracemalloc and leaks, benchmarks and their pitfalls, logging, and flaky
-  tests). That is 214 lessons with about 7,070 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
+  tests) and software design and code review (abstraction, coupling and deep modules, names, small functions and
+  comments that say why, contracts and error design, patterns, dependency injection and pure functions, refactoring
+  under tests and code smells, interfaces that are hard to misuse and semantic versioning, reviewing a change and
+  writing one to be reviewed, and docstrings, READMEs, design documents and decision records). That is 222 lessons with
+  about 7,300 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
   first sample, is a draft.
 
 ## Answers and checking
@@ -342,7 +346,8 @@ more raises a cap there and says why.
   `viz-calculus.test.ts`, `viz-bits.test.ts`, `viz-bytes.test.ts`, `viz-memory.test.ts`, `viz-pointers.test.ts`,
   `viz-processes.test.ts`, `viz-linear.test.ts`, `viz-spaces.test.ts` and `viz-multivariable.test.ts`, the C visuals against C compiled by gcc, and `viz-cpp.test.ts`,
   the C++ visuals against programs built by g++, a project built by CMake and NumPy's strides, and `viz-testing.test.ts`,
-  the testing, debugging and profiling visuals against real mock.patch, coverage.py, pdb, cProfile and logging); what a terminal,
+  the testing, debugging and profiling visuals against real mock.patch, coverage.py, pdb, cProfile and logging, and
+  `viz-design.test.ts`, the design and review visuals against real Python and doctest); what a terminal,
   Git or a logic visual shows is checked against real bash, real Git and Python's itertools
   (`tests/unit/viz-shell.test.ts`, `viz-cli.test.ts`, `viz-git.test.ts`, `viz-logic.test.ts`).
 - Everything is on the top bar, never a sidebar: the wordmark, then Map, Portfolio and Settings,

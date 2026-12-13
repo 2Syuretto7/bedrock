@@ -31,6 +31,7 @@ import { software2 } from "./software-2";
 import { software3 } from "./software-3";
 import { software4 } from "./software-4";
 import { software5 } from "./software-5";
+import { software6 } from "./software-6";
 import type { CapstoneSpec } from "./types";
 
 export const CAPSTONES: CapstoneSpec[] = [
@@ -62,6 +63,7 @@ export const CAPSTONES: CapstoneSpec[] = [
   mathematics4,
   software5,
   mathematics5,
+  software6,
 ];
 
 export function capstoneSpec(id: string): CapstoneSpec | undefined {

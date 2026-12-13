@@ -28,10 +28,10 @@ const RULES: Record<Schedule, { name: string; expr: string; at: (step: number) =
   },
 };
 
-/** A float as Python's repr writes it once rounded to four places. */
+/** A float as Python's repr writes round(x, 4). */
 function pyRound4(x: number) {
-  const rounded = Math.round(x * 1e4) / 1e4;
-  return Number.isInteger(rounded) ? rounded.toFixed(1) : String(rounded);
+  const kept = Math.round(x * 1e4) / 1e4;
+  return Number.isInteger(kept) ? kept.toFixed(1) : String(kept);
 }
 
 /** The program in either form, asking for the chosen schedule. */
@@ -79,7 +79,7 @@ export function ruleLine(schedule: Schedule, form: Form): number {
   return lines.findIndex((line) => line.endsWith(form === FORMS[0] ? `lr = ${expr}` : `return ${expr}`));
 }
 
-/** What the program prints: the rates at each step, rounded to four places. */
+/** What the program prints: the rates at each step, each to four places. */
 export function strategyPrinted(schedule: Schedule): string {
   return `[${STEPS.map((s) => pyRound4(RULES[schedule].at(s))).join(", ")}]`;
 }

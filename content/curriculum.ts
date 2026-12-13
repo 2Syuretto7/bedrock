@@ -398,6 +398,7 @@ SOFTWARE[4].lessons = [
 SOFTWARE[4].summary =
   "Unit, integration and end-to-end tests, fakes and stubs passed in as arguments, and mocks patched where the name is looked up; properties and Hypothesis's generated, shrunk inputs; line and branch coverage, mutation testing and fuzzing; pdb, post-mortem debugging and hung processes; cProfile, sampling profilers and flame graphs, tracemalloc and reference cycles; benchmarks with warm-up, repeats and noise, and fair comparisons; and structured logging with flaky tests.";
 
+SOFTWARE[5].status = "published";
 SOFTWARE[5].lessons = [
   "design-abstraction",
   "design-readability",
