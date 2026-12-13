@@ -186,6 +186,13 @@ import CppOptimiser from "./cpp-optimiser/body";
 import CppUndefined from "./cpp-undefined/body";
 import CppBindings from "./cpp-bindings/body";
 import CppBuilds from "./cpp-builds/body";
+import TestDoubles from "./test-doubles/body";
+import TestProperties from "./test-properties/body";
+import TestCoverage from "./test-coverage/body";
+import TestDebuggers from "./test-debuggers/body";
+import TestProfiling from "./test-profiling/body";
+import TestBenchmarking from "./test-benchmarking/body";
+import TestLogging from "./test-logging/body";
 import La2Subspaces from "./la2-subspaces/body";
 import La2Bases from "./la2-bases/body";
 import La2FourSubspaces from "./la2-four-subspaces/body";
@@ -395,6 +402,13 @@ export const BODIES: Record<string, ComponentType> = {
   "cpp-undefined": CppUndefined,
   "cpp-bindings": CppBindings,
   "cpp-builds": CppBuilds,
+  "test-doubles": TestDoubles,
+  "test-properties": TestProperties,
+  "test-coverage": TestCoverage,
+  "test-debuggers": TestDebuggers,
+  "test-profiling": TestProfiling,
+  "test-benchmarking": TestBenchmarking,
+  "test-logging": TestLogging,
   "la2-subspaces": La2Subspaces,
   "la2-bases": La2Bases,
   "la2-four-subspaces": La2FourSubspaces,

@@ -224,9 +224,9 @@ export default function Body() {
       <Slot id="pc-prove" />
 
       <Next>
-        <NextLesson id="mv-partials">
-          Multivariable and matrix calculus begins: functions of many variables, their partial derivatives, and the
-          gradient, which points the steepest way up and drives every optimiser in machine learning.
+        <NextLesson id="test-doubles">
+          Testing, profiling and debugging begins: tests at the level of one function, of parts together and of the
+          whole program, with stand-ins for the network, the clock and anything else a test should not touch.
         </NextLesson>
         <p>
           <strong className="font-medium">Machine learning.</strong> PCA compresses features before a model sees them,

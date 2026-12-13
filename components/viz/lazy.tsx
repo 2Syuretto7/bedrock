@@ -221,6 +221,13 @@ export const AsmLevels = dynamic(() => import("./asm-levels").then((m) => m.AsmL
 export const UbBuilds = dynamic(() => import("./ub-builds").then((m) => m.UbBuilds));
 export const Strides = dynamic(() => import("./strides").then((m) => m.Strides));
 export const CmakeTargets = dynamic(() => import("./cmake-targets").then((m) => m.CmakeTargets));
+export const PatchTarget = dynamic(() => import("./patch-target").then((m) => m.PatchTarget));
+export const ShrinkSteps = dynamic(() => import("./shrink-steps").then((m) => m.ShrinkSteps));
+export const CoverageTable = dynamic(() => import("./coverage-table").then((m) => m.CoverageTable));
+export const PdbSession = dynamic(() => import("./pdb-session").then((m) => m.PdbSession));
+export const FlameGraph = dynamic(() => import("./flame-graph").then((m) => m.FlameGraph));
+export const TimingSpread = dynamic(() => import("./timing-spread").then((m) => m.TimingSpread));
+export const LogLevels = dynamic(() => import("./log-levels").then((m) => m.LogLevels));
 export const GradientCompass = dynamic(() => import("./gradient-compass").then((m) => m.GradientCompass));
 export const JacobianZoom = dynamic(() => import("./jacobian-zoom").then((m) => m.JacobianZoom));
 export const ChainPath = dynamic(() => import("./chain-path").then((m) => m.ChainPath));

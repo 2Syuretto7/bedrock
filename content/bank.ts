@@ -373,6 +373,20 @@ import { questions as cppBindingsQuestions } from "./lessons/cpp-bindings/questi
 import { generators as cppBindingsGenerators } from "./lessons/cpp-bindings/generators";
 import { questions as cppBuildsQuestions } from "./lessons/cpp-builds/questions";
 import { generators as cppBuildsGenerators } from "./lessons/cpp-builds/generators";
+import { questions as testDoublesQuestions } from "./lessons/test-doubles/questions";
+import { generators as testDoublesGenerators } from "./lessons/test-doubles/generators";
+import { questions as testPropertiesQuestions } from "./lessons/test-properties/questions";
+import { generators as testPropertiesGenerators } from "./lessons/test-properties/generators";
+import { questions as testCoverageQuestions } from "./lessons/test-coverage/questions";
+import { generators as testCoverageGenerators } from "./lessons/test-coverage/generators";
+import { questions as testDebuggersQuestions } from "./lessons/test-debuggers/questions";
+import { generators as testDebuggersGenerators } from "./lessons/test-debuggers/generators";
+import { questions as testProfilingQuestions } from "./lessons/test-profiling/questions";
+import { generators as testProfilingGenerators } from "./lessons/test-profiling/generators";
+import { questions as testBenchmarkingQuestions } from "./lessons/test-benchmarking/questions";
+import { generators as testBenchmarkingGenerators } from "./lessons/test-benchmarking/generators";
+import { questions as testLoggingQuestions } from "./lessons/test-logging/questions";
+import { generators as testLoggingGenerators } from "./lessons/test-logging/generators";
 import { questions as la2SubspacesQuestions } from "./lessons/la2-subspaces/questions";
 import { generators as la2SubspacesGenerators } from "./lessons/la2-subspaces/generators";
 import { questions as la2BasesQuestions } from "./lessons/la2-bases/questions";
@@ -607,6 +621,13 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "cpp-undefined": [...cppUndefinedQuestions, ...cppUndefinedGenerators],
   "cpp-bindings": [...cppBindingsQuestions, ...cppBindingsGenerators],
   "cpp-builds": [...cppBuildsQuestions, ...cppBuildsGenerators],
+  "test-doubles": [...testDoublesQuestions, ...testDoublesGenerators],
+  "test-properties": [...testPropertiesQuestions, ...testPropertiesGenerators],
+  "test-coverage": [...testCoverageQuestions, ...testCoverageGenerators],
+  "test-debuggers": [...testDebuggersQuestions, ...testDebuggersGenerators],
+  "test-profiling": [...testProfilingQuestions, ...testProfilingGenerators],
+  "test-benchmarking": [...testBenchmarkingQuestions, ...testBenchmarkingGenerators],
+  "test-logging": [...testLoggingQuestions, ...testLoggingGenerators],
   "la2-subspaces": [...la2SubspacesQuestions, ...la2SubspacesGenerators],
   "la2-bases": [...la2BasesQuestions, ...la2BasesGenerators],
   "la2-four-subspaces": [...la2FourSubspacesQuestions, ...la2FourSubspacesGenerators],
