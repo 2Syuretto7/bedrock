@@ -157,7 +157,10 @@ export function matching(step: number, taken: Taken): number {
 /** What the checks say about the step just taken. */
 export function verdict(step: number, taken: Taken): string {
   const kept = matching(step, taken);
-  if (step === 0) return "These results are what the function does now. Every step must keep all five.";
+  if (step === 0)
+    return taken === TAKEN[0]
+      ? "These results are what the function does now. Every step must keep all five."
+      : "These results are what the function does now. Every step must keep all five, and this time one step has a slip in it: step on, and watch the checks.";
   if (kept === CHECKS.length)
     return "All five checks still print what they did: the step changed shape, not behaviour.";
   if (step === 2)
