@@ -131,3 +131,83 @@ export function gradientAt(name: SurfaceName, x: number, y: number, degrees: num
   const angle = length === 0 ? null : (Math.acos(Math.max(-1, Math.min(1, rate / length))) * 180) / Math.PI;
   return { value: s.f(x, y), grad: g, length, u, rate, angle };
 }
+
+/* The derivative as a linear map. */
+
+export type PlaneMap = {
+  text: string;
+  python: string;
+  f: (x: number, y: number) => [number, number];
+  jacobian: (x: number, y: number) => [[number, number], [number, number]];
+};
+
+export const PLANE_MAPS = {
+  Squaring: {
+    text: "(x² − y², 2xy)",
+    python: "lambda x, y: [x ** 2 - y ** 2, 2 * x * y]",
+    f: (x, y) => [x * x - y * y, 2 * x * y],
+    jacobian: (x, y) => [
+      [2 * x, -2 * y],
+      [2 * y, 2 * x],
+    ],
+  },
+  Bending: {
+    text: "(x + y²/2, y + x²/2)",
+    python: "lambda x, y: [x + y ** 2 / 2, y + x ** 2 / 2]",
+    f: (x, y) => [x + (y * y) / 2, y + (x * x) / 2],
+    jacobian: (x, y) => [
+      [1, y],
+      [x, 1],
+    ],
+  },
+  Exponential: {
+    text: "(eˣ cos y, eˣ sin y)",
+    python: "lambda x, y: [math.exp(x) * math.cos(y), math.exp(x) * math.sin(y)]",
+    f: (x, y) => [Math.exp(x) * Math.cos(y), Math.exp(x) * Math.sin(y)],
+    jacobian: (x, y) => [
+      [Math.exp(x) * Math.cos(y), -Math.exp(x) * Math.sin(y)],
+      [Math.exp(x) * Math.sin(y), Math.exp(x) * Math.cos(y)],
+    ],
+  },
+} satisfies Record<string, PlaneMap>;
+export type PlaneMapName = keyof typeof PLANE_MAPS;
+export const PLANE_MAP_NAMES = Object.keys(PLANE_MAPS) as PlaneMapName[];
+
+/** The sizes of square the Jacobian visual offers, largest first. */
+export const SQUARE_SIZES = [1, 0.5, 0.25, 0.1];
+
+/** Steps along each side of the square, for drawing its image and measuring the gap. */
+const SIDE = 12;
+
+/** Offsets h around the edge of the square [0, size]², anticlockwise from its corner at the point. */
+export function squareEdge(size: number): [number, number][] {
+  const out: [number, number][] = [];
+  const t = (k: number) => (size * k) / SIDE;
+  for (let k = 0; k < SIDE; k++) out.push([t(k), 0]);
+  for (let k = 0; k < SIDE; k++) out.push([size, t(k)]);
+  for (let k = SIDE; k > 0; k--) out.push([t(k), size]);
+  for (let k = SIDE; k > 0; k--) out.push([0, t(k)]);
+  return out;
+}
+
+/**
+ * What the Jacobian visual shows for a map at a point and a square of a
+ * size: the image of the square's edge under the map and under its
+ * linearisation f(a) + Jh, the Jacobian and its determinant, and the
+ * largest gap between the two images, absolute and as a share of the
+ * square's side.
+ */
+export function jacobianZoom(name: PlaneMapName, x: number, y: number, size: number) {
+  const m = PLANE_MAPS[name];
+  const fa = m.f(x, y);
+  const j = m.jacobian(x, y);
+  const edge = squareEdge(size);
+  const curved = edge.map(([h1, h2]) => m.f(x + h1, y + h2));
+  const straight = edge.map(([h1, h2]): [number, number] => [
+    fa[0] + j[0][0] * h1 + j[0][1] * h2,
+    fa[1] + j[1][0] * h1 + j[1][1] * h2,
+  ]);
+  const gap = Math.max(...curved.map((p, k) => Math.hypot(p[0] - straight[k][0], p[1] - straight[k][1])));
+  const det = j[0][0] * j[1][1] - j[0][1] * j[1][0];
+  return { fa, j, det, curved, straight, gap, ratio: gap / size };
+}

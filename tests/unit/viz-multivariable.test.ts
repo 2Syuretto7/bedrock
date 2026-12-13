@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { MV_PY } from "@/content/multivariable";
-import { ANGLES, gradientAt, levelCurve, SURFACE_NAMES, SURFACES } from "@/lib/viz/multivariable";
+import {
+  ANGLES,
+  gradientAt,
+  jacobianZoom,
+  levelCurve,
+  PLANE_MAP_NAMES,
+  PLANE_MAPS,
+  SQUARE_SIZES,
+  squareEdge,
+  SURFACE_NAMES,
+  SURFACES,
+} from "@/lib/viz/multivariable";
 import { hasPython, runPython } from "./support/python";
 
 /**
@@ -52,6 +63,32 @@ describe.runIf(hasPython)("the gradient visual", () => {
         close(at.grad[1], g[1]);
         close(at.rate, rate);
         close(at.length, Math.hypot(g[0], g[1]));
+      });
+    }
+  });
+});
+
+describe.runIf(hasPython)("the Jacobian visual", () => {
+  it("shows the Jacobian, its determinant and the gap from the linear map that Python finds", () => {
+    const points = [
+      [1, 0.5],
+      [0.5, 1],
+      [-0.5, 0.5],
+      [1, -1],
+    ];
+    for (const name of PLANE_MAP_NAMES) {
+      const m = PLANE_MAPS[name];
+      const cases = points.flatMap(([x, y]) => SQUARE_SIZES.map((size) => ({ x, y, size })));
+      const json = python<[number[][], number, number][]>(
+        `[(lambda j: [j, det(j), max(math.hypot(*[float(u - v - r[0] * h1 - r[1] * h2) for u, v, r in zip(g(x + h1, y + h2), g(x, y), j)]) for h1, h2 in e)])(jac(g, [x, y])) for g in [${m.python}] for (x, y, e) in ${JSON.stringify(cases.map((c) => [c.x, c.y, squareEdge(c.size)]))}]`,
+      );
+      cases.forEach(({ x, y, size }, i) => {
+        const at = jacobianZoom(name, x, y, size);
+        const [j, det, gap] = json[i];
+        for (const r of [0, 1]) for (const c of [0, 1]) close(at.j[r][c], j[r][c]);
+        close(at.det, det);
+        close(at.gap, gap);
+        close(at.ratio, gap / size);
       });
     }
   });

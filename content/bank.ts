@@ -403,6 +403,8 @@ import { questions as la2PcaQuestions } from "./lessons/la2-pca/questions";
 import { generators as la2PcaGenerators } from "./lessons/la2-pca/generators";
 import { questions as mvPartialsQuestions } from "./lessons/mv-partials/questions";
 import { generators as mvPartialsGenerators } from "./lessons/mv-partials/generators";
+import { questions as mvDifferentiabilityQuestions } from "./lessons/mv-differentiability/questions";
+import { generators as mvDifferentiabilityGenerators } from "./lessons/mv-differentiability/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -604,6 +606,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "la2-low-rank": [...la2LowRankQuestions, ...la2LowRankGenerators],
   "la2-pca": [...la2PcaQuestions, ...la2PcaGenerators],
   "mv-partials": [...mvPartialsQuestions, ...mvPartialsGenerators],
+  "mv-differentiability": [...mvDifferentiabilityQuestions, ...mvDifferentiabilityGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

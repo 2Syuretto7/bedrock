@@ -202,6 +202,7 @@ import { lesson as la2Svd } from "./la2-svd/lesson";
 import { lesson as la2LowRank } from "./la2-low-rank/lesson";
 import { lesson as la2Pca } from "./la2-pca/lesson";
 import { lesson as mvPartials } from "./mv-partials/lesson";
+import { lesson as mvDifferentiability } from "./mv-differentiability/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -401,6 +402,7 @@ const ALL: LessonSpec[] = [
   la2LowRank,
   la2Pca,
   mvPartials,
+  mvDifferentiability,
   meanOfAList,
 ];
 

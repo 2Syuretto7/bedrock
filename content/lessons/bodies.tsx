@@ -201,6 +201,7 @@ import La2Svd from "./la2-svd/body";
 import La2LowRank from "./la2-low-rank/body";
 import La2Pca from "./la2-pca/body";
 import MvPartials from "./mv-partials/body";
+import MvDifferentiability from "./mv-differentiability/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -401,4 +402,5 @@ export const BODIES: Record<string, ComponentType> = {
   "la2-low-rank": La2LowRank,
   "la2-pca": La2Pca,
   "mv-partials": MvPartials,
+  "mv-differentiability": MvDifferentiability,
 };
