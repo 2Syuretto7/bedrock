@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { AlertIcon } from "@/components/ui/icons";
 import { StatusTag } from "@/components/ui/status-tag";
 import type { RubricFeedback } from "@/engine/assess/rubric";
-import { renderInline } from "@/lib/markdown";
+import { renderStep } from "@/lib/proof-html";
 
 /**
  * A graded proof, as in Axiom: the answer line by line with the first
@@ -66,9 +66,9 @@ export function WrittenFeedback({
               >
                 <span className="pt-0.5 font-mono text-small text-ink-faint">{n}</span>
                 <span
-                  className="min-w-0 break-words text-ink"
-                  // renderMarkdown escapes raw HTML and runs KaTeX without trust.
-                  dangerouslySetInnerHTML={{ __html: renderInline(line) }}
+                  className="min-w-0 break-words text-ink [&_strong]:font-medium"
+                  // renderStep escapes raw HTML and runs KaTeX without trust.
+                  dangerouslySetInnerHTML={{ __html: renderStep(line, feedback.macros) }}
                 />
                 {fails ? (
                   <div id={`${id}-why`} className="col-start-2 mt-2 flex flex-col items-start gap-1.5">

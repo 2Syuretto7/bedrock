@@ -26,7 +26,6 @@ import {
   CRITERIA,
   FAILURE_KINDS,
   FAILURE_LABELS,
-  numberLines,
   PASS_MARK,
   rubricScore,
   rubricVerdict,
@@ -35,6 +34,7 @@ import {
   type RubricFeedback,
 } from "@/engine/assess/rubric";
 import type { WrittenItem } from "@/engine/learn/items";
+import { readProof, type ProofText } from "@/engine/assess/proof-text";
 
 /** Bump when the instructions change, so stored gradings say which version marked them. */
 export const GRADER_VERSION = "2";
@@ -135,10 +135,18 @@ export function itemContext(item: GradedQuestion): string {
   ].join("\n\n");
 }
 
-/** The learner's answer as the grader sees it: numbered lines, and an appeal note if any. */
-export function answerMessage(lines: string[], note?: string): string {
+/**
+ * The learner's answer as the grader sees it: numbered lines, the macros it
+ * defines if it defines any, and an appeal note if any.
+ */
+export function answerMessage(lines: string[], note?: string, definitions: string[] = []): string {
   const numbered = lines.map((l, i) => `${i + 1}: ${l}`).join("\n");
   let out = `<answer>\n${numbered}\n</answer>`;
+  if (definitions.length > 0) {
+    out =
+      `The answer is written in LaTeX and defines these macros:` +
+      `\n<answer_macros>\n${definitions.join("\n")}\n</answer_macros>\n\n${out}`;
+  }
   if (note !== undefined) {
     out +=
       `\n\nThe learner thinks this answer deserves more and asked for a fresh grading.` +
@@ -175,7 +183,7 @@ export function toGrade(raw: RawGrade, item: GradedQuestion, lines: number, mode
   };
 }
 
-async function gradeOnce(deps: CallDeps, req: GradeRequest, lines: string[], appealNote?: string): Promise<Grade> {
+async function gradeOnce(deps: CallDeps, req: GradeRequest, answer: ProofText, appealNote?: string): Promise<Grade> {
   const appeal = appealNote !== undefined;
   const r = await callClaude(deps, {
     purpose: req.purpose ?? "grading",
@@ -183,11 +191,11 @@ async function gradeOnce(deps: CallDeps, req: GradeRequest, lines: string[], app
     maxTokens: appeal ? 64_000 : undefined,
     instructions: GRADER_INSTRUCTIONS,
     context: itemContext(req.item),
-    messages: [{ role: "user", content: answerMessage(lines, appealNote) }],
+    messages: [{ role: "user", content: answerMessage(answer.steps, appealNote, answer.definitions) }],
     format: gradeFormat(req.item),
   });
   if (!r.parsed) throw new AiUnavailable("The grader's answer could not be read");
-  return toGrade(r.parsed, req.item, lines.length, r.message.model ?? "", r.costUsd);
+  return toGrade(r.parsed, req.item, answer.steps.length, r.message.model ?? "", r.costUsd);
 }
 
 export const needsSecondOpinion = (g: Grade) => g.confidence !== "high" || Math.abs(g.score - PASS_MARK) <= BORDER;
@@ -204,13 +212,13 @@ export const lower = (a: Grade, b: Grade) =>
  * made is simply left out.
  */
 export async function gradeWritten(deps: CallDeps, req: GradeRequest): Promise<Grading> {
-  const lines = numberLines(req.text);
-  const first = await gradeOnce(deps, req, lines);
+  const answer = readProof(req.text);
+  const first = await gradeOnce(deps, req, answer);
   if (!needsSecondOpinion(first)) return { shown: first, gradings: [first], flagged: false };
 
   let second: Grade | null = null;
   try {
-    second = await gradeOnce(deps, req, lines);
+    second = await gradeOnce(deps, req, answer);
   } catch (e) {
     if (!(e instanceof AiRefusal || e instanceof AiTruncated || e instanceof AiUnavailable)) throw e;
   }
@@ -221,7 +229,7 @@ export async function gradeWritten(deps: CallDeps, req: GradeRequest): Promise<G
 
 /** A fresh grading at higher effort, with the learner's note: one per question. */
 export async function gradeAppeal(deps: CallDeps, req: GradeRequest, note: string): Promise<Grade> {
-  return gradeOnce(deps, req, numberLines(req.text), note.slice(0, NOTE_LIMIT));
+  return gradeOnce(deps, req, readProof(req.text), note.slice(0, NOTE_LIMIT));
 }
 
 /** Ideas whose criterion scored zero: they go back into review. */
@@ -233,13 +241,15 @@ export function weakConcepts(item: Pick<GradedQuestion, "rubric">, grade: Grade)
 export type FeedbackExtra = { flagged: boolean; appeal: "raised" | "upheld" | null; appealable: boolean };
 
 export function toFeedback(grade: Grade, text: string, extra: FeedbackExtra): RubricFeedback {
+  const { steps, macros } = readProof(text);
   return {
     criteria: grade.criteria,
     failure: grade.failure ? { ...grade.failure, label: FAILURE_LABELS[grade.failure.kind] } : null,
     flagged: extra.flagged,
     appeal: extra.appeal,
     appealable: extra.appealable && !grade.correct,
-    lines: numberLines(text),
+    lines: steps,
+    ...(Object.keys(macros).length > 0 ? { macros } : {}),
   };
 }
 

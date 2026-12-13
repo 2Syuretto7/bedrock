@@ -187,6 +187,12 @@ Chrome.
 - A proof is graded against its rubric, as in Axiom (`engine/assess/rubric.ts`,
   `lib/assess/grade.ts`): two to six criteria from `CRITERIA`, each scored 0 to 2 with a guide for
   this question, a reference proof, and three to five anchored answers the grader never sees.
+- A written answer is words with maths between dollar signs, one step to a line, or LaTeX as a
+  document has it (`readProof` in `engine/assess/proof-text.ts`): a display over several lines,
+  `\[ … \]`, `$$ … $$` or an environment such as `align`, is one step, a preamble and the lines
+  that only open or close a proof are none, and macros it defines are kept. The grader numbers the
+  same steps the preview under the proof box typesets (`lib/proof-html.ts`), so a failing line's
+  number is the one the learner saw.
 - An argument to set out and an objection to raise are written answers too, as in Axiom, each
   graded against its own criteria: premises explicit, hidden premises, a valid form and a charitable
   reading for an argument, and a specific target and a reply that meets it for an objection.
