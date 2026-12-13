@@ -17,6 +17,25 @@ import { isProof, laneFor, numberOf, question, startQuestions, type Served } fro
 
 test.describe.configure({ mode: "serial" });
 
+/** A proof written as a LaTeX document, as a learner might paste it from their own editor. */
+const LATEX_DOCUMENT = String.raw`\documentclass{article}
+\usepackage{amsmath, amsthm}
+
+\begin{document}
+
+\begin{proof}
+Assume
+\[
+N = d_{n-1} \cdot 10^{n-1} + \cdots + d_1 \cdot 10^{1} + d_0 \cdot 10^{0}.
+\]
+Multiplying both sides by $10$, we obtain
+\[
+10N = d_{n-1} \cdot 10^{n} + \cdots + d_1 \cdot 10^{2} + d_0 \cdot 10^{1} + 0 \cdot 10^{0}.
+\]
+\end{proof}
+
+\end{document}`;
+
 let lesson: string;
 /** The proof the current test works on. */
 let proof: Served;
@@ -72,6 +91,26 @@ test("a proof sits in the lesson with its rubric, a box to write in and a number
   await expect(preview.nth(0)).toContainText("1");
   await expect(preview.nth(1).locator(".katex")).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  // A whole LaTeX document: its preamble is no step, each display is one, and every formula is typeset.
+  await box(page).fill(LATEX_DOCUMENT);
+  await expect(preview).toHaveCount(4);
+  await expect(preview.nth(0)).toHaveText(/^1\s*Assume$/);
+  await expect(preview.nth(1).locator(".katex-display")).toHaveCount(1);
+  await expect(preview.nth(2)).toContainText("Multiplying both sides by");
+  await expect(preview.nth(3).locator(".katex-display")).toHaveCount(1);
+  const region = q.getByRole("region", { name: "Preview" });
+  await expect(region.locator(".katex-error")).toHaveCount(0);
+  for (const source of ["documentclass", "usepackage", "begin{", "\\cdot", "\\["]) {
+    expect(await region.evaluate((el) => (el as HTMLElement).innerText)).not.toContain(source);
+  }
+  // A display wider than a phone scrolls on its own; the page never does.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  const axe = await new AxeBuilder({ page })
+    .include('[aria-label="Preview"]')
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 });
 
 test("a proof with a gap is not yet right: the failing line is marked, with the rubric's marks", async ({ page }) => {

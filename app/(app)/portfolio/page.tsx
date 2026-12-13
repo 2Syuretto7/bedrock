@@ -8,13 +8,14 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { PageHeader } from "@/components/ui/page";
 import { CAPSTONES } from "@/content/capstones";
 import { isCodePart } from "@/content/capstones/types";
-import { numberLines } from "@/engine/assess/rubric";
+import { readProof } from "@/engine/assess/proof-text";
 import { DEFAULT_TIME_ZONE } from "@/engine/learn/time";
 import { capstoneEyebrow } from "@/lib/capstone/label";
 import { portfolio } from "@/lib/capstone/store";
 import { db } from "@/lib/db";
 import { learnerSettings, type AppDb } from "@/lib/learn/store";
-import { renderInline, renderMarkdown } from "@/lib/markdown";
+import { renderMarkdown } from "@/lib/markdown";
+import { renderStep } from "@/lib/proof-html";
 
 export const metadata: Metadata = { title: "Portfolio" };
 
@@ -24,14 +25,15 @@ const PROSE =
 
 /** A written answer, typeset line by line as it was written. */
 function Answer({ text }: { text: string }) {
+  const { steps, macros } = readProof(text);
   return (
     <div className="flex flex-col gap-1.5 border-l-2 border-hairline pl-4" data-testid="portfolio-answer">
-      {numberLines(text).map((line, i) => (
+      {steps.map((line, i) => (
         <p
           key={i}
-          className="min-w-0 break-words text-body text-ink"
-          // renderInline escapes raw HTML and runs KaTeX without trust.
-          dangerouslySetInnerHTML={{ __html: renderInline(line) }}
+          className="min-w-0 break-words text-body text-ink [&_strong]:font-medium"
+          // renderStep escapes raw HTML and runs KaTeX without trust.
+          dangerouslySetInnerHTML={{ __html: renderStep(line, macros) }}
         />
       ))}
     </div>

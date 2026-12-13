@@ -6,6 +6,7 @@
  * the grader can point at one. Pure, and shared by the browser, the server
  * and the content tests.
  */
+import { readProof } from "./proof-text";
 
 export const GENRES = ["proof", "argument", "objection"] as const;
 export type Genre = (typeof GENRES)[number];
@@ -122,13 +123,12 @@ export function rubricVerdict(scores: readonly number[], failingLine: number | n
 /**
  * The lines of a written answer as the grader sees them, numbered from 1:
  * blank lines are left out, so the numbers match what the learner sees
- * beside their answer after grading.
+ * beside their answer in the preview and after grading. A display written
+ * in LaTeX over several lines is one line, and a document's preamble is
+ * none (`readProof` in `engine/assess/proof-text.ts`).
  */
 export function numberLines(text: string): string[] {
-  return text
-    .split(/\r?\n/)
-    .map((l) => l.trimEnd())
-    .filter((l) => l.trim() !== "");
+  return readProof(text).steps;
 }
 
 /** What the learner is shown about a graded written answer. */
@@ -144,4 +144,6 @@ export type RubricFeedback = {
   appealable: boolean;
   /** The answer's lines, numbered as the grader saw them. */
   lines: string[];
+  /** Macros the answer defines, to typeset its lines with. */
+  macros?: Record<string, string>;
 };

@@ -99,7 +99,7 @@ export function renderMarkdown(source: string): string {
   return html.replace(/<pre>/g, '<pre tabindex="0">');
 }
 
-/** One line of a proof, typeset: Markdown with $maths$, without the paragraph around it. */
+/** One line of Markdown with $maths$, typeset without the paragraph around it, such as a choice's option. */
 export function renderInline(line: string): string {
   return renderMarkdown(line)
     .trim()

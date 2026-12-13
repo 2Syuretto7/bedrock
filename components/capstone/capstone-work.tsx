@@ -11,10 +11,11 @@ import { ProgramEditor, SubmittedCode, TestResults, TestsToPass, toCodeRun, type
 import { ArrowLink } from "@/components/ui/arrow-link";
 import { Button } from "@/components/ui/button";
 import { StatusTag } from "@/components/ui/status-tag";
-import { numberLines, type RubricFeedback } from "@/engine/assess/rubric";
+import { readProof } from "@/engine/assess/proof-text";
+import type { RubricFeedback } from "@/engine/assess/rubric";
 import type { CodeRun, CodeTestResult } from "@/lib/capstone/grade";
 import type { CapstoneStatus } from "@/lib/capstone/state";
-import { renderInline } from "@/lib/markdown";
+import { renderStep } from "@/lib/proof-html";
 import { reloadIfStale, useKeptDraft } from "@/components/shell/stale";
 import { FormError } from "@/components/ui/form-error";
 import { PROSE } from "./prose";
@@ -54,7 +55,7 @@ const time = (iso: string) => new Date(iso).toLocaleTimeString("en-IN", { hour: 
 
 /** A submitted answer, numbered as the grader sees it. */
 function Lines({ text }: { text: string }) {
-  const lines = numberLines(text);
+  const { steps: lines, macros } = readProof(text);
   if (lines.length === 0) return <p className="text-small text-ink-faint">Nothing written.</p>;
   return (
     <ol className="flex flex-col gap-1">
@@ -62,9 +63,9 @@ function Lines({ text }: { text: string }) {
         <li key={i} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-2 py-1 pl-2.5">
           <span className="pt-0.5 font-mono text-small text-ink-faint">{i + 1}</span>
           <span
-            className="min-w-0 break-words text-body text-ink"
-            // renderInline escapes raw HTML and runs KaTeX without trust.
-            dangerouslySetInnerHTML={{ __html: renderInline(line) }}
+            className="min-w-0 break-words text-body text-ink [&_strong]:font-medium"
+            // renderStep escapes raw HTML and runs KaTeX without trust.
+            dangerouslySetInnerHTML={{ __html: renderStep(line, macros) }}
           />
         </li>
       ))}
