@@ -19,20 +19,26 @@ import { hasPython } from "./support/python";
  */
 
 /**
- * Writes the files into a fresh folder, runs the first with python3 and any
- * options before it, and gives what it printed, with the folder taken out
- * of every path.
+ * Writes the files into a fresh folder, runs `main` with python3, any
+ * options before it and any arguments after it, and gives what it printed,
+ * with the folder taken out of every path.
  */
 function runFiles(
   files: Record<string, string>,
   main: string,
   input = "",
   options: string[] = [],
+  args: string[] = [],
 ): { stdout: string; stderr: string } {
   const folder = mkdtempSync(join(tmpdir(), "tpd-"));
   try {
     for (const [name, text] of Object.entries(files)) writeFileSync(join(folder, name), text);
-    const result = spawnSync("python3", [...options, main], { cwd: folder, input, encoding: "utf8", timeout: 30_000 });
+    const result = spawnSync("python3", [...options, main, ...args], {
+      cwd: folder,
+      input,
+      encoding: "utf8",
+      timeout: 60_000,
+    });
     const local = (t: string) => t.replaceAll(`${folder}/`, "");
     return { stdout: local(result.stdout), stderr: local(result.stderr) };
   } finally {
@@ -153,15 +159,51 @@ describe.runIf(hasPython)("the coverage visual", () => {
   });
 });
 
+/**
+ * Runs a program as a person at a terminal does, typing each line only once
+ * Python's prompt or pdb's asks for one. Typed all at once into a pipe, the
+ * lines meant for pdb can go to Python's own prompt instead: under python -i
+ * on CPython 3.14.10, pdb.pm() found nothing to read and the commands went
+ * to Python's prompt. Run as `python3 typist.py <options> <program>`, with
+ * the lines on its standard input.
+ */
+const TYPIST = `import os, subprocess, sys, threading, time
+lines = sys.stdin.read().splitlines()
+child = subprocess.Popen([sys.executable, "-u", *sys.argv[1:]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+out, err = bytearray(), bytearray()
+def pump(stream, into):
+    while chunk := os.read(stream.fileno(), 65536):
+        into.extend(chunk)
+readers = [threading.Thread(target=pump, args=(child.stdout, out)), threading.Thread(target=pump, args=(child.stderr, err))]
+for reader in readers:
+    reader.start()
+prompts = lambda: out.count(b"(Pdb) ") + err.count(b">>> ")
+seen = 0
+for line in lines:
+    deadline = time.monotonic() + 20
+    while prompts() <= seen and child.poll() is None and time.monotonic() < deadline:
+        time.sleep(0.01)
+    seen = prompts()
+    child.stdin.write(line.encode() + b"\\n")
+    child.stdin.flush()
+child.stdin.close()
+child.wait(timeout=20)
+for reader in readers:
+    reader.join()
+sys.stdout.write(out.decode())
+sys.stderr.write(err.decode())
+`;
+
 describe.runIf(hasPython)("the pdb visual", () => {
   it("prints what real pdb prints for every command of both sessions", () => {
     for (const session of Object.values(SESSIONS)) {
       const options = session.typed ? ["-i"] : [];
       const { stdout, stderr } = runFiles(
-        { [session.file]: text(session.source) },
-        session.file,
+        { [session.file]: text(session.source), "typist.py": TYPIST },
+        "typist.py",
         typedCommands(session).join("\n") + "\n",
-        options,
+        [],
+        [...options, session.file],
       );
       expect(stdout.startsWith(pdbStdout(session)), `${session.file}\n${stdout}\n${stderr}`).toBe(true);
       if (session.traceback.length > 0)
