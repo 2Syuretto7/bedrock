@@ -11,6 +11,7 @@ import {
 } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { DoctestRun } from "@/components/viz/lazy";
 
@@ -203,6 +204,10 @@ export default function Body() {
       <Slot id="dr-records" />
 
       <Next>
+        <NextLesson id="prob-spaces">
+          Probability is built on three axioms, from which every rule for chances follows: complements, unions,
+          inclusion–exclusion and the union bound.
+        </NextLesson>
         <p>
           <strong className="font-medium">The module&rsquo;s capstone.</strong> Every idea of this module meets in one
           piece of work: a small library designed, made hard to misuse, refactored under tests, documented, and given a

@@ -225,6 +225,18 @@ import MvAutodiff from "./mv-autodiff/body";
 import MvDescent from "./mv-descent/body";
 import MvLagrange from "./mv-lagrange/body";
 import MvIntegrals from "./mv-integrals/body";
+import ProbSpaces from "./prob-spaces/body";
+import ProbDiscrete from "./prob-discrete/body";
+import ProbExpectation from "./prob-expectation/body";
+import ProbContinuous from "./prob-continuous/body";
+import ProbJoint from "./prob-joint/body";
+import ProbConditionalExpectation from "./prob-conditional-expectation/body";
+import ProbTransformations from "./prob-transformations/body";
+import ProbLln from "./prob-lln/body";
+import ProbClt from "./prob-clt/body";
+import ProbMultivariateNormal from "./prob-multivariate-normal/body";
+import ProbMarkovChains from "./prob-markov-chains/body";
+import ProbMonteCarlo from "./prob-monte-carlo/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -449,4 +461,16 @@ export const BODIES: Record<string, ComponentType> = {
   "mv-descent": MvDescent,
   "mv-lagrange": MvLagrange,
   "mv-integrals": MvIntegrals,
+  "prob-spaces": ProbSpaces,
+  "prob-discrete": ProbDiscrete,
+  "prob-expectation": ProbExpectation,
+  "prob-continuous": ProbContinuous,
+  "prob-joint": ProbJoint,
+  "prob-conditional-expectation": ProbConditionalExpectation,
+  "prob-transformations": ProbTransformations,
+  "prob-lln": ProbLln,
+  "prob-clt": ProbClt,
+  "prob-multivariate-normal": ProbMultivariateNormal,
+  "prob-markov-chains": ProbMarkovChains,
+  "prob-monte-carlo": ProbMonteCarlo,
 };

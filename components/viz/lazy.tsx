@@ -246,3 +246,15 @@ export const AutodiffPasses = dynamic(() => import("./autodiff-passes").then((m)
 export const DescentValley = dynamic(() => import("./descent-valley").then((m) => m.DescentValley));
 export const LagrangeCircle = dynamic(() => import("./lagrange-circle").then((m) => m.LagrangeCircle));
 export const PolarCells = dynamic(() => import("./polar-cells").then((m) => m.PolarCells));
+export const InclusionGrid = dynamic(() => import("./inclusion-grid").then((m) => m.InclusionGrid));
+export const DistributionBars = dynamic(() => import("./distribution-bars").then((m) => m.DistributionBars));
+export const MeanSpread = dynamic(() => import("./mean-spread").then((m) => m.MeanSpread));
+export const DensityArea = dynamic(() => import("./density-area").then((m) => m.DensityArea));
+export const JointTable = dynamic(() => import("./joint-table").then((m) => m.JointTable));
+export const MixtureSplit = dynamic(() => import("./mixture-split").then((m) => m.MixtureSplit));
+export const ConvolutionBars = dynamic(() => import("./convolution-bars").then((m) => m.ConvolutionBars));
+export const RunningMean = dynamic(() => import("./running-mean").then((m) => m.RunningMean));
+export const CltSums = dynamic(() => import("./clt-sums").then((m) => m.CltSums));
+export const GaussianEllipse = dynamic(() => import("./gaussian-ellipse").then((m) => m.GaussianEllipse));
+export const ChainSteps = dynamic(() => import("./chain-steps").then((m) => m.ChainSteps));
+export const MonteCarloDarts = dynamic(() => import("./monte-carlo-darts").then((m) => m.MonteCarloDarts));

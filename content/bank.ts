@@ -451,6 +451,30 @@ import { questions as mvLagrangeQuestions } from "./lessons/mv-lagrange/question
 import { generators as mvLagrangeGenerators } from "./lessons/mv-lagrange/generators";
 import { questions as mvIntegralsQuestions } from "./lessons/mv-integrals/questions";
 import { generators as mvIntegralsGenerators } from "./lessons/mv-integrals/generators";
+import { questions as probSpacesQuestions } from "./lessons/prob-spaces/questions";
+import { generators as probSpacesGenerators } from "./lessons/prob-spaces/generators";
+import { questions as probDiscreteQuestions } from "./lessons/prob-discrete/questions";
+import { generators as probDiscreteGenerators } from "./lessons/prob-discrete/generators";
+import { questions as probExpectationQuestions } from "./lessons/prob-expectation/questions";
+import { generators as probExpectationGenerators } from "./lessons/prob-expectation/generators";
+import { questions as probContinuousQuestions } from "./lessons/prob-continuous/questions";
+import { generators as probContinuousGenerators } from "./lessons/prob-continuous/generators";
+import { questions as probJointQuestions } from "./lessons/prob-joint/questions";
+import { generators as probJointGenerators } from "./lessons/prob-joint/generators";
+import { questions as probConditionalExpectationQuestions } from "./lessons/prob-conditional-expectation/questions";
+import { generators as probConditionalExpectationGenerators } from "./lessons/prob-conditional-expectation/generators";
+import { questions as probTransformationsQuestions } from "./lessons/prob-transformations/questions";
+import { generators as probTransformationsGenerators } from "./lessons/prob-transformations/generators";
+import { questions as probLlnQuestions } from "./lessons/prob-lln/questions";
+import { generators as probLlnGenerators } from "./lessons/prob-lln/generators";
+import { questions as probCltQuestions } from "./lessons/prob-clt/questions";
+import { generators as probCltGenerators } from "./lessons/prob-clt/generators";
+import { questions as probMultivariateNormalQuestions } from "./lessons/prob-multivariate-normal/questions";
+import { generators as probMultivariateNormalGenerators } from "./lessons/prob-multivariate-normal/generators";
+import { questions as probMarkovChainsQuestions } from "./lessons/prob-markov-chains/questions";
+import { generators as probMarkovChainsGenerators } from "./lessons/prob-markov-chains/generators";
+import { questions as probMonteCarloQuestions } from "./lessons/prob-monte-carlo/questions";
+import { generators as probMonteCarloGenerators } from "./lessons/prob-monte-carlo/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -676,6 +700,18 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "mv-descent": [...mvDescentQuestions, ...mvDescentGenerators],
   "mv-lagrange": [...mvLagrangeQuestions, ...mvLagrangeGenerators],
   "mv-integrals": [...mvIntegralsQuestions, ...mvIntegralsGenerators],
+  "prob-spaces": [...probSpacesQuestions, ...probSpacesGenerators],
+  "prob-discrete": [...probDiscreteQuestions, ...probDiscreteGenerators],
+  "prob-expectation": [...probExpectationQuestions, ...probExpectationGenerators],
+  "prob-continuous": [...probContinuousQuestions, ...probContinuousGenerators],
+  "prob-joint": [...probJointQuestions, ...probJointGenerators],
+  "prob-conditional-expectation": [...probConditionalExpectationQuestions, ...probConditionalExpectationGenerators],
+  "prob-transformations": [...probTransformationsQuestions, ...probTransformationsGenerators],
+  "prob-lln": [...probLlnQuestions, ...probLlnGenerators],
+  "prob-clt": [...probCltQuestions, ...probCltGenerators],
+  "prob-multivariate-normal": [...probMultivariateNormalQuestions, ...probMultivariateNormalGenerators],
+  "prob-markov-chains": [...probMarkovChainsQuestions, ...probMarkovChainsGenerators],
+  "prob-monte-carlo": [...probMonteCarloQuestions, ...probMonteCarloGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */
