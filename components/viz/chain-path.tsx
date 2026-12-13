@@ -89,29 +89,31 @@ export function ChainPath() {
             </>
           )}
         </Plane>
-        <Plane
-          view={GRAPH}
-          every={1}
-          yUnit={2}
-          size={160}
-          label={`The graph of f(γ(t)) against t, with its tangent at t = ${show(t)}, of slope ${show(at.rate)}.`}
-        >
-          {(p) => (
-            <>
-              <path d={p.path(value)} className="fill-none stroke-link" strokeWidth={2} />
-              <line
-                x1={p.x(t - 0.75)}
-                y1={p.y(at.value - 0.75 * at.rate)}
-                x2={p.x(t + 0.75)}
-                y2={p.y(at.value + 0.75 * at.rate)}
-                className="stroke-ink"
-                strokeWidth={1.5}
-                strokeDasharray="5 4"
-              />
-              <circle cx={p.x(t)} cy={p.y(at.value)} r={4} className="fill-ink" />
-            </>
-          )}
-        </Plane>
+        <div className="w-full max-w-[180px]">
+          <Plane
+            view={GRAPH}
+            every={1}
+            yUnit={2}
+            size={160}
+            label={`The graph of f(γ(t)) against t, with its tangent at t = ${show(t)}, of slope ${show(at.rate)}.`}
+          >
+            {(p) => (
+              <>
+                <path d={p.path(value)} className="fill-none stroke-link" strokeWidth={2} />
+                <line
+                  x1={p.x(t - 0.75)}
+                  y1={p.y(at.value - 0.75 * at.rate)}
+                  x2={p.x(t + 0.75)}
+                  y2={p.y(at.value + 0.75 * at.rate)}
+                  className="stroke-ink"
+                  strokeWidth={1.5}
+                  strokeDasharray="5 4"
+                />
+                <circle cx={p.x(t)} cy={p.y(at.value)} r={4} className="fill-ink" />
+              </>
+            )}
+          </Plane>
+        </div>
         <Readout className="flex min-w-0 flex-col gap-2">
           <Reading code label="γ(t)">
             {showVec(at.point)}
@@ -126,14 +128,14 @@ export function ChainPath() {
             {show(at.value)}
           </Reading>
           <Reading code label="f_x x′ + f_y y′">
-            {`${show(at.terms[0])} + ${show(at.terms[1])} = ${show(at.rate)}`.replace("+ −", "− ")}
+            {`${show(at.terms[0], 3)} + ${show(at.terms[1], 3)} = ${show(at.rate, 3)}`.replace("+ −", "− ")}
           </Reading>
         </Readout>
       </div>
       <p aria-live="polite" className="text-small text-ink-secondary">
         {flat
           ? `At t = ${show(t)} the velocity is at right angles to the gradient, along the level curve: f is not changing, and the graph is flat.`
-          : `At t = ${show(t)}, f along the path is ${at.rate > 0 ? "rising" : "falling"} at rate ∇f · γ′ = ${show(at.rate)}, the slope of the dashed tangent on the graph.`}
+          : `At t = ${show(t)}, f along the path is ${at.rate > 0 ? "rising" : "falling"} at rate ∇f · γ′ = ${show(at.rate, 3)}, the slope of the dashed tangent on the graph.`}
       </p>
     </div>
   );

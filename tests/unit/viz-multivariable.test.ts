@@ -4,6 +4,9 @@ import {
   alongPath,
   ANGLES,
   chainAt,
+  CRITICAL_FUNCTIONS,
+  CRITICAL_NAMES,
+  criticalAt,
   gradientAt,
   jacobianZoom,
   levelCurve,
@@ -11,6 +14,7 @@ import {
   PATHS,
   PLANE_MAP_NAMES,
   PLANE_MAPS,
+  quadraticAt,
   SQUARE_SIZES,
   squareEdge,
   SURFACE_NAMES,
@@ -120,6 +124,36 @@ describe.runIf(hasPython)("the chain rule visual", () => {
           close(at.terms[0] + at.terms[1], rate);
         });
       }
+    }
+  });
+});
+
+describe.runIf(hasPython)("the Hessian visual", () => {
+  it("shows the gradient, Hessian, eigenvalues and verdict at each critical point that Python finds", () => {
+    for (const name of CRITICAL_NAMES) {
+      const c = CRITICAL_FUNCTIONS[name];
+      const json = python<[number[], number[][], number[], number, number[]][]>(
+        `[(lambda h: [grad(f, p), h, eig2(h), det(h), [f(p[0] + u, p[1] + v) - f(*p) - (h[0][0] * u * u + 2 * h[0][1] * u * v + h[1][1] * v * v) / 2 for u, v in [[F(1, 10), F(-1, 5)], [F(-3, 10), F(1, 10)]]]])(hess(f, p)) for f in [${c.python}] for p in ${JSON.stringify(c.critical)}]`,
+      );
+      c.critical.forEach((point, k) => {
+        const at = criticalAt(name, k);
+        const [grad, h, eigen, det, rest] = json[k];
+        close(at.grad[0], grad[0]);
+        close(at.grad[1], grad[1]);
+        expect(grad).toEqual([0, 0]);
+        for (const r of [0, 1]) for (const s of [0, 1]) close(at.hessian[r][s], h[r][s]);
+        close(at.eigen[0], eigen[0]);
+        close(at.eigen[1], eigen[1]);
+        close(at.det, det);
+        const kind = det < 0 ? "saddle" : det === 0 ? "inconclusive" : h[0][0] > 0 ? "minimum" : "maximum";
+        expect(at.kind, `${name} at ${point}`).toBe(kind);
+        // The quadratic misses f by the third-order terms alone, as Python's differences say.
+        const q = quadraticAt(name, k);
+        [
+          [0.1, -0.2],
+          [-0.3, 0.1],
+        ].forEach(([u, v], j) => close(c.f(point[0] + u, point[1] + v) - q(point[0] + u, point[1] + v), rest[j]));
+      });
     }
   });
 });

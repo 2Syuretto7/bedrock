@@ -267,3 +267,107 @@ export const alongPath = (surface: SurfaceName, path: PathName) => (t: number) =
   const [x, y] = PATHS[path].at(t);
   return SURFACES[surface].f(x, y);
 };
+
+/* The Hessian and critical points. */
+
+export type Critical = {
+  text: string;
+  python: string;
+  f: (x: number, y: number) => number;
+  grad: (x: number, y: number) => [number, number];
+  hessian: (x: number, y: number) => [[number, number], [number, number]];
+  critical: [number, number][];
+  levels: number[];
+};
+
+export const CRITICAL_FUNCTIONS = {
+  Cubic: {
+    text: "x³ − 3x + y³ − 3y",
+    python: "lambda x, y: x ** 3 - 3 * x + y ** 3 - 3 * y",
+    f: (x, y) => x ** 3 - 3 * x + y ** 3 - 3 * y,
+    grad: (x, y) => [3 * x * x - 3, 3 * y * y - 3],
+    hessian: (x, y) => [
+      [6 * x, 0],
+      [0, 6 * y],
+    ],
+    critical: [
+      [1, 1],
+      [1, -1],
+      [-1, 1],
+      [-1, -1],
+    ],
+    levels: [-3.5, -3, -2, -1, 0, 1, 2, 3, 3.5],
+  },
+  Quartic: {
+    text: "x⁴ + y⁴ − 4xy",
+    python: "lambda x, y: x ** 4 + y ** 4 - 4 * x * y",
+    f: (x, y) => x ** 4 + y ** 4 - 4 * x * y,
+    grad: (x, y) => [4 * x ** 3 - 4 * y, 4 * y ** 3 - 4 * x],
+    hessian: (x, y) => [
+      [12 * x * x, -4],
+      [-4, 12 * y * y],
+    ],
+    critical: [
+      [-1, -1],
+      [0, 0],
+      [1, 1],
+    ],
+    levels: [-1.8, -1.4, -1, -0.5, 0, 0.5, 1, 2, 4],
+  },
+  Inconclusive: {
+    text: "x² + y³",
+    python: "lambda x, y: x ** 2 + y ** 3",
+    f: (x, y) => x * x + y ** 3,
+    grad: (x, y) => [2 * x, 3 * y * y],
+    hessian: (_, y) => [
+      [2, 0],
+      [0, 6 * y],
+    ],
+    critical: [[0, 0]],
+    levels: [-2, -1, -0.5, 0, 0.5, 1, 2],
+  },
+} satisfies Record<string, Critical>;
+export type CriticalName = keyof typeof CRITICAL_FUNCTIONS;
+export const CRITICAL_NAMES = Object.keys(CRITICAL_FUNCTIONS) as CriticalName[];
+
+export type Kind = "minimum" | "maximum" | "saddle" | "inconclusive";
+
+/** The eigenvalues of a symmetric 2 by 2 matrix, smaller first. */
+export function eigenvalues2([[a, b], [, d]]: readonly (readonly number[])[]): [number, number] {
+  const mean = (a + d) / 2;
+  const r = Math.sqrt(((a - d) / 2) ** 2 + b * b);
+  return [mean - r, mean + r];
+}
+
+/**
+ * What the Hessian visual shows at one of a function's critical points:
+ * the value, the gradient (0 there), the Hessian, its determinant, trace
+ * and eigenvalues, and what the second derivative test says.
+ */
+export function criticalAt(name: CriticalName, k: number) {
+  const c = CRITICAL_FUNCTIONS[name];
+  const [x, y] = c.critical[k];
+  const h = c.hessian(x, y);
+  const det = h[0][0] * h[1][1] - h[0][1] * h[1][0];
+  const eigen = eigenvalues2(h);
+  const kind: Kind = det < 0 ? "saddle" : det === 0 ? "inconclusive" : h[0][0] > 0 ? "minimum" : "maximum";
+  return {
+    point: [x, y] as const,
+    value: c.f(x, y),
+    grad: c.grad(x, y),
+    hessian: h,
+    det,
+    trace: h[0][0] + h[1][1],
+    eigen,
+    kind,
+  };
+}
+
+/** The second-order Taylor polynomial at a critical point: f(a) + ½ hᵀHh, the gradient being 0. */
+export function quadraticAt(name: CriticalName, k: number) {
+  const { point, value, hessian: h } = criticalAt(name, k);
+  return (x: number, y: number) => {
+    const [p, q] = [x - point[0], y - point[1]];
+    return value + 0.5 * (h[0][0] * p * p + 2 * h[0][1] * p * q + h[1][1] * q * q);
+  };
+}

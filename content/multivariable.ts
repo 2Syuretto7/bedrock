@@ -131,6 +131,7 @@ def grad(f, x): return [d(f, x, i) for i in range(len(x))]
 def jac(g, x): return [[d(lambda *y, k=k: g(*y)[k], x, j) for j in range(len(x))] for k in range(len(g(*[num(v) for v in x])))]
 def hess(f, x): return [[d(lambda *y, i=i: d(f, y, i), x, j) for j in range(len(x))] for i in range(len(x))]
 def along(f, x, u): return diff1(lambda t: f(*[num(a) + t * b for a, b in zip(x, u)]))
+def taylor2(f, a, h): return f(*[num(v) for v in a]) + sum(g * s for g, s in zip(grad(f, a), h)) + sum(e * h[i] * h[j] for i, row in enumerate(hess(f, a)) for j, e in enumerate(row)) / 2
 def romberg(g, a, b, m=6):
     a, b = num(a), num(b)
     r = [[(b - a) * (g(a) + g(b)) / 2]]

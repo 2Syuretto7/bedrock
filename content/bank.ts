@@ -407,6 +407,8 @@ import { questions as mvDifferentiabilityQuestions } from "./lessons/mv-differen
 import { generators as mvDifferentiabilityGenerators } from "./lessons/mv-differentiability/generators";
 import { questions as mvChainRuleQuestions } from "./lessons/mv-chain-rule/questions";
 import { generators as mvChainRuleGenerators } from "./lessons/mv-chain-rule/generators";
+import { questions as mvHessianQuestions } from "./lessons/mv-hessian/questions";
+import { generators as mvHessianGenerators } from "./lessons/mv-hessian/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -610,6 +612,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "mv-partials": [...mvPartialsQuestions, ...mvPartialsGenerators],
   "mv-differentiability": [...mvDifferentiabilityQuestions, ...mvDifferentiabilityGenerators],
   "mv-chain-rule": [...mvChainRuleQuestions, ...mvChainRuleGenerators],
+  "mv-hessian": [...mvHessianQuestions, ...mvHessianGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

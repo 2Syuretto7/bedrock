@@ -203,6 +203,7 @@ import La2Pca from "./la2-pca/body";
 import MvPartials from "./mv-partials/body";
 import MvDifferentiability from "./mv-differentiability/body";
 import MvChainRule from "./mv-chain-rule/body";
+import MvHessian from "./mv-hessian/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -405,4 +406,5 @@ export const BODIES: Record<string, ComponentType> = {
   "mv-partials": MvPartials,
   "mv-differentiability": MvDifferentiability,
   "mv-chain-rule": MvChainRule,
+  "mv-hessian": MvHessian,
 };
