@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { PcaDirections } from "@/components/viz/lazy";
@@ -223,6 +224,10 @@ export default function Body() {
       <Slot id="pc-prove" />
 
       <Next>
+        <NextLesson id="mv-partials">
+          Multivariable and matrix calculus begins: functions of many variables, their partial derivatives, and the
+          gradient, which points the steepest way up and drives every optimiser in machine learning.
+        </NextLesson>
         <p>
           <strong className="font-medium">Machine learning.</strong> PCA compresses features before a model sees them,
           draws high-dimensional data in two dimensions, and is the linear case of an autoencoder, a network trained to

@@ -85,6 +85,7 @@ export const FunctionPlot = dynamic(() => import("./function-plot").then((m) => 
 export const GaussJordanSteps = dynamic(() => import("./gauss-jordan-steps").then((m) => m.GaussJordanSteps));
 export const GeometricTerms = dynamic(() => import("./geometric-terms").then((m) => m.GeometricTerms));
 export const GitStages = dynamic(() => import("./git-stages").then((m) => m.GitStages));
+export const GradientCompass = dynamic(() => import("./gradient-compass").then((m) => m.GradientCompass));
 export const GramSchmidtSteps = dynamic(() => import("./gram-schmidt-steps").then((m) => m.GramSchmidtSteps));
 export const GraphBuilder = dynamic(() => import("./graph-builder").then((m) => m.GraphBuilder));
 export const GraphSearchSteps = dynamic(() => import("./graph-search").then((m) => m.GraphSearchSteps));

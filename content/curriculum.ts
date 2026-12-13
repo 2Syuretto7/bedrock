@@ -275,6 +275,9 @@ MATHEMATICS[3].lessons = [
 ];
 MATHEMATICS[3].summary =
   "Vector spaces and subspaces; independence, bases and dimension; the four fundamental subspaces with rank and rank–nullity; reduced row echelon form and the complete solution to Ax = b; linear maps and change of basis; orthogonal complements; projections and least squares; orthonormal bases, Gram–Schmidt and QR; eigenvalues and eigenvectors; diagonalisation, powers and Markov matrices; the spectral theorem, positive definite matrices and quadratic forms; the singular value decomposition and the matrix norm; low-rank approximation and the pseudoinverse; and the covariance matrix with principal component analysis.";
+MATHEMATICS[4].lessons = ["mv-partials"];
+MATHEMATICS[4].summary =
+  "Functions of several variables and their level sets; partial derivatives, the gradient and directional derivatives.";
 // Written early, as the workbench's first sample, and still a draft: open in
 // previews, development and tests, never in production. It waited for
 // Testing with pytest, and moved here when that module was written as one
@@ -611,6 +614,8 @@ const PATH: Module[] = [
   MATHEMATICS[2],
   SOFTWARE[3],
   MATHEMATICS[3],
+  SOFTWARE[4],
+  MATHEMATICS[4],
 ];
 
 /** The written lessons on the path, in the order Learn opens them. */

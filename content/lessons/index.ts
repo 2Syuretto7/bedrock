@@ -201,6 +201,7 @@ import { lesson as la2Symmetric } from "./la2-symmetric/lesson";
 import { lesson as la2Svd } from "./la2-svd/lesson";
 import { lesson as la2LowRank } from "./la2-low-rank/lesson";
 import { lesson as la2Pca } from "./la2-pca/lesson";
+import { lesson as mvPartials } from "./mv-partials/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -399,6 +400,7 @@ const ALL: LessonSpec[] = [
   la2Svd,
   la2LowRank,
   la2Pca,
+  mvPartials,
   meanOfAList,
 ];
 
