@@ -391,6 +391,8 @@ import { questions as designAbstractionQuestions } from "./lessons/design-abstra
 import { generators as designAbstractionGenerators } from "./lessons/design-abstraction/generators";
 import { questions as designReadabilityQuestions } from "./lessons/design-readability/questions";
 import { generators as designReadabilityGenerators } from "./lessons/design-readability/generators";
+import { questions as designContractsQuestions } from "./lessons/design-contracts/questions";
+import { generators as designContractsGenerators } from "./lessons/design-contracts/generators";
 import { questions as la2SubspacesQuestions } from "./lessons/la2-subspaces/questions";
 import { generators as la2SubspacesGenerators } from "./lessons/la2-subspaces/generators";
 import { questions as la2BasesQuestions } from "./lessons/la2-bases/questions";
@@ -634,6 +636,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "test-logging": [...testLoggingQuestions, ...testLoggingGenerators],
   "design-abstraction": [...designAbstractionQuestions, ...designAbstractionGenerators],
   "design-readability": [...designReadabilityQuestions, ...designReadabilityGenerators],
+  "design-contracts": [...designContractsQuestions, ...designContractsGenerators],
   "la2-subspaces": [...la2SubspacesQuestions, ...la2SubspacesGenerators],
   "la2-bases": [...la2BasesQuestions, ...la2BasesGenerators],
   "la2-four-subspaces": [...la2FourSubspacesQuestions, ...la2FourSubspacesGenerators],

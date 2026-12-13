@@ -13,6 +13,7 @@ import {
   SHAPES,
   shapeLines,
 } from "@/lib/viz/readability";
+import { CHECKING, scheduleLines, scheduleRun, SETTINGS } from "@/lib/viz/contracts";
 import { hasPython } from "./support/python";
 
 /**
@@ -82,6 +83,20 @@ describe.runIf(hasPython)("the function shapes visual", () => {
         String(DEPTH[shape]),
         ...BATCH_RESULTS,
       ]);
+    }
+  });
+});
+
+describe.runIf(hasPython)("the fail-fast visual", () => {
+  it("prints, and stops where, real Python does, for every settings file with and without checks", () => {
+    for (const settings of SETTINGS) {
+      for (const checking of CHECKING) {
+        const run = runFiles({ "main.py": text(scheduleLines(settings, checking)) }, "main.py");
+        const expected = scheduleRun(settings, checking);
+        expect(shown(run), `${settings} / ${checking}\n${run.stderr}`).toEqual(expected.printed);
+        const frames = [...run.stderr.matchAll(/File "main\.py", (line \d+, in \S+)/g)].map((m) => m[1]);
+        expect(frames, `${settings} / ${checking}\n${run.stderr}`).toEqual(expected.frames);
+      }
     }
   });
 });
