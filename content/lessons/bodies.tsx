@@ -193,6 +193,7 @@ import TestDebuggers from "./test-debuggers/body";
 import TestProfiling from "./test-profiling/body";
 import TestBenchmarking from "./test-benchmarking/body";
 import TestLogging from "./test-logging/body";
+import DesignAbstraction from "./design-abstraction/body";
 import La2Subspaces from "./la2-subspaces/body";
 import La2Bases from "./la2-bases/body";
 import La2FourSubspaces from "./la2-four-subspaces/body";
@@ -409,6 +410,7 @@ export const BODIES: Record<string, ComponentType> = {
   "test-profiling": TestProfiling,
   "test-benchmarking": TestBenchmarking,
   "test-logging": TestLogging,
+  "design-abstraction": DesignAbstraction,
   "la2-subspaces": La2Subspaces,
   "la2-bases": La2Bases,
   "la2-four-subspaces": La2FourSubspaces,
