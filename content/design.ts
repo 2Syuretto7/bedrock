@@ -156,3 +156,19 @@ export const magicCount = (code: string, name: string) =>
 /** In Python: the parameter whose attributes the function `name` in `code` reads most often. */
 export const mostRead = (code: string, name: string) =>
   `[exec(${JSON.stringify(SMELLS)}, globals()), _most_read(${JSON.stringify(code)}, ${JSON.stringify(name)})][1]`;
+
+const SEMVER = `def _semver_after(version, changes):
+    major, minor, patch = (int(p) for p in version.split("."))
+    for change in changes:
+        if change == "fix":
+            patch += 1
+        elif change == "add":
+            minor, patch = minor + 1, 0
+        else:
+            major, minor, patch = major + 1, 0, 0
+    return f"{major}.{minor}.{patch}"
+`;
+
+/** In Python: the version after releases of each kind of change ("fix", "add" or "break") in turn, from `version`, which is 1.0.0 or later. */
+export const semverAfter = (version: string, changes: string[]) =>
+  `[exec(${JSON.stringify(SEMVER)}, globals()), _semver_after(${JSON.stringify(version)}, ${JSON.stringify(changes)})][1]`;

@@ -198,6 +198,7 @@ import DesignReadability from "./design-readability/body";
 import DesignContracts from "./design-contracts/body";
 import DesignPatterns from "./design-patterns/body";
 import DesignRefactoring from "./design-refactoring/body";
+import DesignApis from "./design-apis/body";
 import La2Subspaces from "./la2-subspaces/body";
 import La2Bases from "./la2-bases/body";
 import La2FourSubspaces from "./la2-four-subspaces/body";
@@ -419,6 +420,7 @@ export const BODIES: Record<string, ComponentType> = {
   "design-contracts": DesignContracts,
   "design-patterns": DesignPatterns,
   "design-refactoring": DesignRefactoring,
+  "design-apis": DesignApis,
   "la2-subspaces": La2Subspaces,
   "la2-bases": La2Bases,
   "la2-four-subspaces": La2FourSubspaces,

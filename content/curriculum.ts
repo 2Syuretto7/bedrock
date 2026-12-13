@@ -404,6 +404,7 @@ SOFTWARE[5].lessons = [
   "design-contracts",
   "design-patterns",
   "design-refactoring",
+  "design-apis",
 ];
 SOFTWARE[5].summary =
   "Interfaces that hide a decision, coupling, cohesion and deep modules; names, small functions and comments that say why; preconditions, postconditions and invariants, and errors raised at the boundary; strategy, factory and observer, dependency injection and pure functions; refactoring in small steps under tests, and the smells that call for it; library interfaces that are hard to misuse, and versioning without breaking callers; reviewing a change and writing one to be reviewed; and docstrings, READMEs, design documents and decision records.";

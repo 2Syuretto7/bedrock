@@ -15,6 +15,7 @@ import {
 } from "@/lib/viz/readability";
 import { CHECKING, scheduleLines, scheduleRun, SETTINGS } from "@/lib/viz/contracts";
 import { FORMS, ruleLine, SCHEDULES, strategyLines, strategyPrinted } from "@/lib/viz/patterns";
+import { CALLERS, CHANGES, callerResults, changedLibrary, ORIGINAL } from "@/lib/viz/apis";
 import { CHECK_PRINTER, checkResults, matching, STEP_TITLES, stepLines, TAKEN } from "@/lib/viz/refactoring";
 import { hasPython } from "./support/python";
 
@@ -125,6 +126,21 @@ describe.runIf(hasPython)("the refactoring visual", () => {
         expect(shown(run), `${taken} / step ${step}\n${run.stderr}`).toEqual(checkResults(step, taken));
         expect(matching(step, taken), `${taken} / step ${step}`).toBe(taken === TAKEN[1] && step >= 2 ? 4 : 5);
       });
+    }
+  });
+});
+
+describe.runIf(hasPython)("the versioning visual", () => {
+  it("shows what each caller prints, or the error it stops with, before and after every change, as real Python does", () => {
+    const run = (library: string[], caller: string) => {
+      const result = shown(runFiles({ "main.py": text([...library, "", "", caller]) }, "main.py"));
+      expect(result.length, caller).toBe(1);
+      return result[0];
+    };
+    expect(CALLERS.map((caller) => run(ORIGINAL, caller))).toEqual(callerResults(null));
+    for (const change of CHANGES) {
+      const results = CALLERS.map((caller) => run(changedLibrary(change).lines, caller));
+      expect(results, change).toEqual(callerResults(change));
     }
   });
 });
