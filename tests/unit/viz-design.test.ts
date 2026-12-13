@@ -14,6 +14,7 @@ import {
   shapeLines,
 } from "@/lib/viz/readability";
 import { CHECKING, scheduleLines, scheduleRun, SETTINGS } from "@/lib/viz/contracts";
+import { FORMS, ruleLine, SCHEDULES, strategyLines, strategyPrinted } from "@/lib/viz/patterns";
 import { hasPython } from "./support/python";
 
 /**
@@ -96,6 +97,20 @@ describe.runIf(hasPython)("the fail-fast visual", () => {
         expect(shown(run), `${settings} / ${checking}\n${run.stderr}`).toEqual(expected.printed);
         const frames = [...run.stderr.matchAll(/File "main\.py", (line \d+, in \S+)/g)].map((m) => m[1]);
         expect(frames, `${settings} / ${checking}\n${run.stderr}`).toEqual(expected.frames);
+      }
+    }
+  });
+});
+
+describe.runIf(hasPython)("the strategy visual", () => {
+  it("prints what real Python prints for every schedule, the same in both forms, and marks the line that works out the rate", () => {
+    for (const schedule of SCHEDULES) {
+      for (const form of FORMS) {
+        const lines = strategyLines(schedule, form);
+        const run = runFiles({ "main.py": text(lines) }, "main.py");
+        expect(shown(run), `${schedule} / ${form}\n${run.stderr}`).toEqual([strategyPrinted(schedule)]);
+        const marked = lines[ruleLine(schedule, form)];
+        expect(marked, `${schedule} / ${form}`).toMatch(/^\s+(lr = |return )/);
       }
     }
   });

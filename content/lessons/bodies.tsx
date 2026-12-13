@@ -196,6 +196,7 @@ import TestLogging from "./test-logging/body";
 import DesignAbstraction from "./design-abstraction/body";
 import DesignReadability from "./design-readability/body";
 import DesignContracts from "./design-contracts/body";
+import DesignPatterns from "./design-patterns/body";
 import La2Subspaces from "./la2-subspaces/body";
 import La2Bases from "./la2-bases/body";
 import La2FourSubspaces from "./la2-four-subspaces/body";
@@ -415,6 +416,7 @@ export const BODIES: Record<string, ComponentType> = {
   "design-abstraction": DesignAbstraction,
   "design-readability": DesignReadability,
   "design-contracts": DesignContracts,
+  "design-patterns": DesignPatterns,
   "la2-subspaces": La2Subspaces,
   "la2-bases": La2Bases,
   "la2-four-subspaces": La2FourSubspaces,
