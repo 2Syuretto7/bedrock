@@ -330,3 +330,96 @@ export function densityArea(name: string, a: number, b: number, steps = 160) {
     sd: Math.sqrt(law.variance),
   };
 }
+
+/**
+ * A joint table for the joint-distribution visual: the values of X along
+ * the top, of Y down the side, and whole-number weights for each cell
+ * (counts[row for y][column for x]) out of their total, with the same law
+ * in words.
+ */
+export type JointTable = { xs: number[]; ys: number[]; counts: number[][]; words: string };
+
+const DIE = [1, 2, 3, 4, 5, 6];
+
+export const JOINT_TABLES: Record<string, JointTable> = {
+  "Smaller and larger of two dice": {
+    xs: DIE,
+    ys: DIE,
+    counts: DIE.map((y) => DIE.map((x) => (x < y ? 2 : x === y ? 1 : 0))),
+    words: "Two fair dice are thrown; X is the smaller number and Y the larger.",
+  },
+  "First toss and total heads": {
+    xs: [0, 1],
+    ys: [0, 1, 2],
+    counts: [
+      [1, 0],
+      [1, 1],
+      [0, 1],
+    ],
+    words: "A fair coin is tossed twice; X counts heads on the first toss and Y heads in both.",
+  },
+  "X and its square": {
+    xs: [-1, 0, 1],
+    ys: [0, 1],
+    counts: [
+      [0, 1, 0],
+      [1, 0, 1],
+    ],
+    words: "X is −1, 0 or 1, each with chance 1/3, and Y = X².",
+  },
+  Independent: {
+    xs: [0, 1, 2],
+    ys: [0, 1, 2],
+    counts: [1, 2, 2].map((wy) => [1, 2, 1].map((wx) => wx * wy)),
+    words: "X is 0, 1 or 2 with chances 1/4, 1/2, 1/4, and Y, independently, 0, 1 or 2 with chances 1/5, 2/5, 2/5.",
+  },
+};
+export const JOINT_NAMES = Object.keys(JOINT_TABLES);
+
+/**
+ * The joint table as chances, its marginals, its covariance, whether X and
+ * Y are independent (and the first cell that shows they are not), and,
+ * given a value of Y, the conditional law of X with its mean.
+ */
+export function jointView(name: string, given: number | null) {
+  const t = JOINT_TABLES[name];
+  const total = t.counts.flat().reduce((s, c) => s + c, 0);
+  const colSums = t.xs.map((_, i) => t.counts.reduce((s, row) => s + row[i], 0));
+  const rowSums = t.counts.map((row) => row.reduce((s, c) => s + c, 0));
+  const px = colSums.map((c) => c / total);
+  const py = rowSums.map((c) => c / total);
+  const cells = t.counts.map((row, j) => row.map((c, i) => ({ x: t.xs[i], y: t.ys[j], count: c, p: c / total })));
+  const ex = t.xs.reduce((s, x, i) => s + x * px[i], 0);
+  const ey = t.ys.reduce((s, y, j) => s + y * py[j], 0);
+  const exy = cells.flat().reduce((s, c) => s + c.x * c.y * c.p, 0);
+  // Independent when every count times the total equals the product of its row and column sums.
+  let witness: { x: number; y: number; p: number; product: number } | null = null;
+  t.counts.forEach((row, j) =>
+    row.forEach((c, i) => {
+      if (witness === null && c * total !== rowSums[j] * colSums[i]) {
+        witness = { x: t.xs[i], y: t.ys[j], p: c / total, product: px[i] * py[j] };
+      }
+    }),
+  );
+  const row = given === null ? -1 : t.ys.indexOf(given);
+  const conditional = row < 0 ? null : t.counts[row].map((c) => c / rowSums[row]);
+  const conditionalText = row < 0 ? null : t.counts[row].map((c) => ratio(c, rowSums[row]));
+  return {
+    table: t,
+    total,
+    cells,
+    px,
+    py,
+    pxText: colSums.map((c) => ratio(c, total)),
+    pyText: rowSums.map((c) => ratio(c, total)),
+    cellText: t.counts.map((r) => r.map((c) => ratio(c, total))),
+    ex,
+    ey,
+    cov: exy - ex * ey,
+    independent: witness === null,
+    witness: witness as { x: number; y: number; p: number; product: number } | null,
+    conditional,
+    conditionalText,
+    conditionalMean: conditional ? t.xs.reduce((s, x, i) => s + x * conditional[i], 0) : null,
+  };
+}

@@ -5,12 +5,15 @@ import {
   DENSITY_NAMES,
   DICE_EVENT_NAMES,
   DICE_EVENTS,
+  JOINT_NAMES,
+  JOINT_TABLES,
   SCALES,
   SPREAD_LAWS,
   SPREAD_NAMES,
   familyBars,
   inclusionExclusion,
   densityArea,
+  jointView,
   meanSpread,
   normalCdf,
   normalQuantile,
@@ -165,5 +168,34 @@ describe.runIf(hasPython)("the density and its area", () => {
     const phis = python<number[]>(`[Phi(z) for z in [${zs.join(", ")}]]`);
     zs.forEach((z, i) => close(normalCdf(z), phis[i], 12));
     for (const q of [0.025, 0.1, 0.5, 0.9, 0.975, 0.999]) close(normalCdf(normalQuantile(q)), q, 12);
+  });
+});
+
+describe.runIf(hasPython)("the joint table", () => {
+  it("finds the marginals, covariance, independence and every conditional law as Python's Fractions do", () => {
+    const json = python<[string[], string[], string, boolean, (string[] | null)[]][]>(
+      `[${JOINT_NAMES.map((name) => {
+        const { xs, ys, counts } = JOINT_TABLES[name];
+        const cells = ys.flatMap((y, j) => xs.map((x, i) => `(${x}, ${y}): ${counts[j][i]}`)).join(", ");
+        return `(lambda w: (lambda t: (lambda p: (lambda px, py: [[str(px[x]) for x in [${xs}]], [str(py[y]) for y in [${ys}]], str(sum(x * y * q for (x, y), q in p.items()) - sum(x * q for x, q in px.items()) * sum(y * q for y, q in py.items())), all(p[(x, y)] == px[x] * py[y] for x in px for y in py), [[str(F(w[(x, y)], sum(w[(u, y)] for u in [${xs}]))) for x in [${xs}]] for y in [${ys}]]])({x: sum(q for (u, v), q in p.items() if u == x) for x in [${xs}]}, {y: sum(q for (u, v), q in p.items() if v == y) for y in [${ys}]}))({k: F(c, t) for k, c in w.items()}))(sum(w.values())))({${cells}})`;
+      }).join(", ")}]`,
+    );
+    JOINT_NAMES.forEach((name, n) => {
+      const [px, py, cov, independent, conditionals] = json[n];
+      const frac = (s: string) => (s.includes("/") ? Number(s.split("/")[0]) / Number(s.split("/")[1]) : Number(s));
+      const at = jointView(name, null);
+      expect(at.pxText).toEqual(px);
+      expect(at.pyText).toEqual(py);
+      close(at.cov, frac(cov));
+      expect(at.independent).toBe(independent);
+      JOINT_TABLES[name].ys.forEach((y, j) => {
+        const given = jointView(name, y);
+        expect(given.conditionalText).toEqual(conditionals[j]);
+        close(
+          given.conditionalMean!,
+          JOINT_TABLES[name].xs.reduce((s, x, i) => s + x * frac(conditionals[j]![i]), 0),
+        );
+      });
+    });
   });
 });
