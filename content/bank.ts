@@ -415,6 +415,26 @@ import { questions as la2LowRankQuestions } from "./lessons/la2-low-rank/questio
 import { generators as la2LowRankGenerators } from "./lessons/la2-low-rank/generators";
 import { questions as la2PcaQuestions } from "./lessons/la2-pca/questions";
 import { generators as la2PcaGenerators } from "./lessons/la2-pca/generators";
+import { questions as mvPartialsQuestions } from "./lessons/mv-partials/questions";
+import { generators as mvPartialsGenerators } from "./lessons/mv-partials/generators";
+import { questions as mvDifferentiabilityQuestions } from "./lessons/mv-differentiability/questions";
+import { generators as mvDifferentiabilityGenerators } from "./lessons/mv-differentiability/generators";
+import { questions as mvChainRuleQuestions } from "./lessons/mv-chain-rule/questions";
+import { generators as mvChainRuleGenerators } from "./lessons/mv-chain-rule/generators";
+import { questions as mvHessianQuestions } from "./lessons/mv-hessian/questions";
+import { generators as mvHessianGenerators } from "./lessons/mv-hessian/generators";
+import { questions as mvMatrixCalculusQuestions } from "./lessons/mv-matrix-calculus/questions";
+import { generators as mvMatrixCalculusGenerators } from "./lessons/mv-matrix-calculus/generators";
+import { questions as mvBackpropagationQuestions } from "./lessons/mv-backpropagation/questions";
+import { generators as mvBackpropagationGenerators } from "./lessons/mv-backpropagation/generators";
+import { questions as mvAutodiffQuestions } from "./lessons/mv-autodiff/questions";
+import { generators as mvAutodiffGenerators } from "./lessons/mv-autodiff/generators";
+import { questions as mvDescentQuestions } from "./lessons/mv-descent/questions";
+import { generators as mvDescentGenerators } from "./lessons/mv-descent/generators";
+import { questions as mvLagrangeQuestions } from "./lessons/mv-lagrange/questions";
+import { generators as mvLagrangeGenerators } from "./lessons/mv-lagrange/generators";
+import { questions as mvIntegralsQuestions } from "./lessons/mv-integrals/questions";
+import { generators as mvIntegralsGenerators } from "./lessons/mv-integrals/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -622,6 +642,16 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "la2-svd": [...la2SvdQuestions, ...la2SvdGenerators],
   "la2-low-rank": [...la2LowRankQuestions, ...la2LowRankGenerators],
   "la2-pca": [...la2PcaQuestions, ...la2PcaGenerators],
+  "mv-partials": [...mvPartialsQuestions, ...mvPartialsGenerators],
+  "mv-differentiability": [...mvDifferentiabilityQuestions, ...mvDifferentiabilityGenerators],
+  "mv-chain-rule": [...mvChainRuleQuestions, ...mvChainRuleGenerators],
+  "mv-hessian": [...mvHessianQuestions, ...mvHessianGenerators],
+  "mv-matrix-calculus": [...mvMatrixCalculusQuestions, ...mvMatrixCalculusGenerators],
+  "mv-backpropagation": [...mvBackpropagationQuestions, ...mvBackpropagationGenerators],
+  "mv-autodiff": [...mvAutodiffQuestions, ...mvAutodiffGenerators],
+  "mv-descent": [...mvDescentQuestions, ...mvDescentGenerators],
+  "mv-lagrange": [...mvLagrangeQuestions, ...mvLagrangeGenerators],
+  "mv-integrals": [...mvIntegralsQuestions, ...mvIntegralsGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

@@ -11,6 +11,7 @@ import {
 } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { LogLevels } from "@/components/viz/lazy";
 
@@ -171,6 +172,10 @@ def test_warns_once(monkeypatch):
       <Slot id="lg-flaky" />
 
       <Next>
+        <NextLesson id="mv-partials">
+          Multivariable and matrix calculus begins: functions of many variables, their partial derivatives, and the
+          gradient, which points the steepest way up and drives every optimiser in machine learning.
+        </NextLesson>
         <p>
           <strong className="font-medium">The module&rsquo;s capstone.</strong> The tools of this module come together
           on one piece of code: tests with doubles and properties, a profile, a benchmark and its logs, each checked by

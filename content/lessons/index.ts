@@ -208,6 +208,16 @@ import { lesson as la2Symmetric } from "./la2-symmetric/lesson";
 import { lesson as la2Svd } from "./la2-svd/lesson";
 import { lesson as la2LowRank } from "./la2-low-rank/lesson";
 import { lesson as la2Pca } from "./la2-pca/lesson";
+import { lesson as mvPartials } from "./mv-partials/lesson";
+import { lesson as mvDifferentiability } from "./mv-differentiability/lesson";
+import { lesson as mvChainRule } from "./mv-chain-rule/lesson";
+import { lesson as mvHessian } from "./mv-hessian/lesson";
+import { lesson as mvMatrixCalculus } from "./mv-matrix-calculus/lesson";
+import { lesson as mvBackpropagation } from "./mv-backpropagation/lesson";
+import { lesson as mvAutodiff } from "./mv-autodiff/lesson";
+import { lesson as mvDescent } from "./mv-descent/lesson";
+import { lesson as mvLagrange } from "./mv-lagrange/lesson";
+import { lesson as mvIntegrals } from "./mv-integrals/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -413,6 +423,16 @@ const ALL: LessonSpec[] = [
   la2Svd,
   la2LowRank,
   la2Pca,
+  mvPartials,
+  mvDifferentiability,
+  mvChainRule,
+  mvHessian,
+  mvMatrixCalculus,
+  mvBackpropagation,
+  mvAutodiff,
+  mvDescent,
+  mvLagrange,
+  mvIntegrals,
   meanOfAList,
 ];
 

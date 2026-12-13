@@ -228,3 +228,13 @@ export const PdbSession = dynamic(() => import("./pdb-session").then((m) => m.Pd
 export const FlameGraph = dynamic(() => import("./flame-graph").then((m) => m.FlameGraph));
 export const TimingSpread = dynamic(() => import("./timing-spread").then((m) => m.TimingSpread));
 export const LogLevels = dynamic(() => import("./log-levels").then((m) => m.LogLevels));
+export const GradientCompass = dynamic(() => import("./gradient-compass").then((m) => m.GradientCompass));
+export const JacobianZoom = dynamic(() => import("./jacobian-zoom").then((m) => m.JacobianZoom));
+export const ChainPath = dynamic(() => import("./chain-path").then((m) => m.ChainPath));
+export const CriticalPoints = dynamic(() => import("./critical-points").then((m) => m.CriticalPoints));
+export const LeastSquaresBowl = dynamic(() => import("./least-squares-bowl").then((m) => m.LeastSquaresBowl));
+export const BackpropSteps = dynamic(() => import("./backprop-steps").then((m) => m.BackpropSteps));
+export const AutodiffPasses = dynamic(() => import("./autodiff-passes").then((m) => m.AutodiffPasses));
+export const DescentValley = dynamic(() => import("./descent-valley").then((m) => m.DescentValley));
+export const LagrangeCircle = dynamic(() => import("./lagrange-circle").then((m) => m.LagrangeCircle));
+export const PolarCells = dynamic(() => import("./polar-cells").then((m) => m.PolarCells));

@@ -275,6 +275,21 @@ MATHEMATICS[3].lessons = [
 ];
 MATHEMATICS[3].summary =
   "Vector spaces and subspaces; independence, bases and dimension; the four fundamental subspaces with rank and rank–nullity; reduced row echelon form and the complete solution to Ax = b; linear maps and change of basis; orthogonal complements; projections and least squares; orthonormal bases, Gram–Schmidt and QR; eigenvalues and eigenvectors; diagonalisation, powers and Markov matrices; the spectral theorem, positive definite matrices and quadratic forms; the singular value decomposition and the matrix norm; low-rank approximation and the pseudoinverse; and the covariance matrix with principal component analysis.";
+MATHEMATICS[4].status = "published";
+MATHEMATICS[4].lessons = [
+  "mv-partials",
+  "mv-differentiability",
+  "mv-chain-rule",
+  "mv-hessian",
+  "mv-matrix-calculus",
+  "mv-backpropagation",
+  "mv-autodiff",
+  "mv-descent",
+  "mv-lagrange",
+  "mv-integrals",
+];
+MATHEMATICS[4].summary =
+  "Functions of several variables, partial derivatives, the gradient and directional derivatives; the total derivative, linearisation and the Jacobian; the multivariable chain rule and implicit differentiation; the Hessian, second-order Taylor polynomials and classifying critical points; derivatives with respect to vectors and matrices, their identities and differentials; computational graphs, backpropagation and the gradients of a layer; forward and reverse mode automatic differentiation with gradient checking; gradient descent and conditioning; Lagrange multipliers and what the multiplier means; and double integrals, change of variables and the Gaussian integral.";
 // Written early, as the workbench's first sample, and still a draft: open in
 // previews, development and tests, never in production. It waited for
 // Testing with pytest, and moved here when that module was written as one

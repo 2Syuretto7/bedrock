@@ -207,6 +207,16 @@ import La2Symmetric from "./la2-symmetric/body";
 import La2Svd from "./la2-svd/body";
 import La2LowRank from "./la2-low-rank/body";
 import La2Pca from "./la2-pca/body";
+import MvPartials from "./mv-partials/body";
+import MvDifferentiability from "./mv-differentiability/body";
+import MvChainRule from "./mv-chain-rule/body";
+import MvHessian from "./mv-hessian/body";
+import MvMatrixCalculus from "./mv-matrix-calculus/body";
+import MvBackpropagation from "./mv-backpropagation/body";
+import MvAutodiff from "./mv-autodiff/body";
+import MvDescent from "./mv-descent/body";
+import MvLagrange from "./mv-lagrange/body";
+import MvIntegrals from "./mv-integrals/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -413,4 +423,14 @@ export const BODIES: Record<string, ComponentType> = {
   "la2-svd": La2Svd,
   "la2-low-rank": La2LowRank,
   "la2-pca": La2Pca,
+  "mv-partials": MvPartials,
+  "mv-differentiability": MvDifferentiability,
+  "mv-chain-rule": MvChainRule,
+  "mv-hessian": MvHessian,
+  "mv-matrix-calculus": MvMatrixCalculus,
+  "mv-backpropagation": MvBackpropagation,
+  "mv-autodiff": MvAutodiff,
+  "mv-descent": MvDescent,
+  "mv-lagrange": MvLagrange,
+  "mv-integrals": MvIntegrals,
 };
