@@ -302,6 +302,7 @@ MATHEMATICS[5].lessons = [
   "prob-clt",
   "prob-multivariate-normal",
   "prob-markov-chains",
+  "prob-monte-carlo",
 ];
 MATHEMATICS[5].summary = "PROBABILITY_SUMMARY";
 // Written early, as the workbench's first sample, and still a draft: open in

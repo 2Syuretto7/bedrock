@@ -5,6 +5,8 @@ import {
   CHAIN_NAMES,
   CLT_LAWS,
   CLT_LAW_NAMES,
+  DART_TARGETS,
+  DART_TARGET_NAMES,
   DENSITY_LAWS,
   DENSITY_NAMES,
   DICE_EVENT_NAMES,
@@ -27,6 +29,7 @@ import {
   cltRange,
   cltSum,
   convolution,
+  darts,
   densityArea,
   jointView,
   lawOfLargeNumbers,
@@ -414,6 +417,34 @@ describe.runIf(hasPython)("the chain steps", () => {
           12,
         ),
       );
+    });
+  });
+});
+
+describe.runIf(hasPython)("the Monte Carlo darts", () => {
+  it("throw the same darts as the Park–Miller generator in Python, and count the hits and covering intervals as Python does", () => {
+    const cases = DART_TARGET_NAMES.flatMap((target) => [10, 250, 1000].map((n) => [target, n] as const));
+    const json = python<[number, number[][], number][]>(
+      `(lambda throw: [${cases
+        .map(
+          ([target, n]) =>
+            `(lambda inside, scale, truth: (lambda pts: [sum(1 for x, y in pts if inside(x, y)), pts[:5], sum(1 for r in range(1, 101) if (lambda h: abs(scale * h / ${n} - truth) <= 1.96 * scale * math.sqrt(h / ${n} * (1 - h / ${n}) / ${n}))(sum(1 for x, y in throw(r, ${n}) if inside(x, y))))])(throw(3, ${n})))(lambda x, y: ${DART_TARGETS[target].python}, ${DART_TARGETS[target].scale}, ${target === "Quarter circle" ? "math.pi" : "pint([0, 0, 1], 0, 1)"})`,
+        )
+        .join(
+          ", ",
+        )}])(lambda r, n: (lambda s: [(s[2 * k] / 2147483647, s[2 * k + 1] / 2147483647) for k in range(n)])((lambda acc: [acc.append(acc[-1] * 48271 % 2147483647) for _ in range(2 * n)] and acc[1:])([(r * 7919 + 12345) % 2147483646 + 1])))`,
+    );
+    cases.forEach(([target, n], i) => {
+      const [hits, first, covered] = json[i];
+      const at = darts(target, 3, n);
+      expect(at.hits, `${target} ${n}`).toBe(hits);
+      first.forEach(([x, y], k) => {
+        close(at.points[k].x, x, 15);
+        close(at.points[k].y, y, 15);
+      });
+      expect(at.covered, `${target} ${n}`).toBe(covered);
+      close(at.estimate, (DART_TARGETS[target].scale * hits) / n, 12);
+      close(at.truth, DART_TARGETS[target].scale * DART_TARGETS[target].area, 12);
     });
   });
 });

@@ -796,3 +796,70 @@ export function chainSteps(name: string, start: number, n: number) {
     distances,
   };
 }
+
+/* Monte Carlo darts. */
+
+/** The regions the darts visual estimates: whether a point of the unit square lands in one, its area, and what the share of hits estimates. */
+export const DART_TARGETS = {
+  "Quarter circle": {
+    inside: (x: number, y: number) => x * x + y * y <= 1,
+    python: "x * x + y * y <= 1",
+    area: Math.PI / 4,
+    scale: 4,
+    estimates: "π",
+  },
+  "Under y = x²": {
+    inside: (x: number, y: number) => y <= x * x,
+    python: "y <= x * x",
+    area: 1 / 3,
+    scale: 1,
+    estimates: "the area",
+  },
+} as const;
+export type DartTarget = keyof typeof DART_TARGETS;
+export const DART_TARGET_NAMES = Object.keys(DART_TARGETS) as DartTarget[];
+
+/** The darts of run `run`: each two successive numbers of the generator, as (x, y) in the unit square. */
+function throwDarts(run: number, n: number): [number, number][] {
+  let state = firstState(run);
+  const points: [number, number][] = [];
+  for (let k = 0; k < n; k++) {
+    state = step(state);
+    const x = state / MODULUS;
+    state = step(state);
+    points.push([x, state / MODULUS]);
+  }
+  return points;
+}
+
+/**
+ * n darts thrown at the unit square on run `run`, and the Monte Carlo
+ * estimate from the share that land in the target: the estimate, its
+ * standard error from the share, the 95 per cent interval of 1.96
+ * standard errors either side, whether that interval covers the true
+ * value, and how many of `runs` runs' intervals do.
+ */
+export function darts(target: DartTarget, run: number, n: number, runs = 100) {
+  const { inside, area, scale } = DART_TARGETS[target];
+  const estimateOf = (points: [number, number][]) => {
+    const hits = points.filter(([x, y]) => inside(x, y)).length;
+    const share = hits / points.length;
+    const estimate = scale * share;
+    const se = scale * Math.sqrt((share * (1 - share)) / points.length);
+    return { hits, share, estimate, se, covers: Math.abs(estimate - scale * area) <= 1.96 * se };
+  };
+  const points = throwDarts(run, n);
+  const at = estimateOf(points);
+  let covered = 0;
+  for (let r = 1; r <= runs; r++) if (estimateOf(throwDarts(r, n)).covers) covered += 1;
+  return {
+    points: points.map(([x, y]) => ({ x, y, hit: inside(x, y) })),
+    n,
+    ...at,
+    low: at.estimate - 1.96 * at.se,
+    high: at.estimate + 1.96 * at.se,
+    truth: scale * area,
+    covered,
+    runs,
+  };
+}

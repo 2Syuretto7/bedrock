@@ -257,3 +257,4 @@ export const RunningMean = dynamic(() => import("./running-mean").then((m) => m.
 export const CltSums = dynamic(() => import("./clt-sums").then((m) => m.CltSums));
 export const GaussianEllipse = dynamic(() => import("./gaussian-ellipse").then((m) => m.GaussianEllipse));
 export const ChainSteps = dynamic(() => import("./chain-steps").then((m) => m.ChainSteps));
+export const MonteCarloDarts = dynamic(() => import("./monte-carlo-darts").then((m) => m.MonteCarloDarts));

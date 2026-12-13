@@ -237,6 +237,7 @@ import { lesson as probLln } from "./prob-lln/lesson";
 import { lesson as probClt } from "./prob-clt/lesson";
 import { lesson as probMultivariateNormal } from "./prob-multivariate-normal/lesson";
 import { lesson as probMarkovChains } from "./prob-markov-chains/lesson";
+import { lesson as probMonteCarlo } from "./prob-monte-carlo/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -471,6 +472,7 @@ const ALL: LessonSpec[] = [
   probClt,
   probMultivariateNormal,
   probMarkovChains,
+  probMonteCarlo,
   meanOfAList,
 ];
 
