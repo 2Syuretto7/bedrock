@@ -655,3 +655,106 @@ export function graphGradient(name: CompGraphName): number[] {
   const last = steps[steps.length - 1];
   return COMP_GRAPHS[name].nodes.flatMap((node, k) => (node.op === "input" ? [last.adjoints[k] as number] : []));
 }
+
+/* Automatic differentiation: a Jacobian built a pass at a time, a column per forward pass or a row per reverse pass. */
+
+export type AdMode = "Forward" | "Reverse";
+export const AD_MODES: AdMode[] = ["Forward", "Reverse"];
+
+export type AdFunction = {
+  text: string;
+  inputs: string[];
+  outputs: string[];
+  point: number[];
+  /** The function in Python, returning its outputs as a list, for the tests. */
+  python: string;
+  jacobian: (p: number[]) => number[][];
+};
+
+export const AD_FUNCTIONS = {
+  "Many inputs": {
+    text: "f(x, y, z) = xy + yz + z² at (1, 2, 3)",
+    inputs: ["x", "y", "z"],
+    outputs: ["f"],
+    point: [1, 2, 3],
+    python: "lambda x, y, z: [x * y + y * z + z ** 2]",
+    jacobian: ([x, y, z]) => [[y, x + z, y + 2 * z]],
+  },
+  "Many outputs": {
+    text: "γ(t) = (t, t², t³) at t = 2",
+    inputs: ["t"],
+    outputs: ["γ₁", "γ₂", "γ₃"],
+    point: [2],
+    python: "lambda t: [t, t ** 2, t ** 3]",
+    jacobian: ([t]) => [[1], [2 * t], [3 * t * t]],
+  },
+  Square: {
+    text: "F(x, y) = (xy, x + y²) at (3, 1)",
+    inputs: ["x", "y"],
+    outputs: ["F₁", "F₂"],
+    point: [3, 1],
+    python: "lambda x, y: [x * y, x + y ** 2]",
+    jacobian: ([x, y]) => [
+      [y, x],
+      [1, 2 * y],
+    ],
+  },
+} satisfies Record<string, AdFunction>;
+export type AdName = keyof typeof AD_FUNCTIONS;
+export const AD_NAMES = Object.keys(AD_FUNCTIONS) as AdName[];
+
+export type AdPass = {
+  /** Which entries of the Jacobian are known after this pass. */
+  known: boolean[][];
+  /** The seed of this pass, over the inputs (forward) or the outputs (reverse), and what it gave. */
+  seed: number[] | null;
+  result: number[] | null;
+  text: string;
+};
+
+const unit = (n: number, k: number) => Array.from({ length: n }, (_, j) => (j === k ? 1 : 0));
+
+/**
+ * The passes that build the Jacobian of one of AD_FUNCTIONS: forward mode
+ * seeds the input tangents with each unit vector in turn, and each pass
+ * gives Ju, a column; reverse mode seeds the output adjoints, and each
+ * pass gives wᵀJ, a row. The first step is before any pass.
+ */
+export function adPasses(name: AdName, mode: AdMode): AdPass[] {
+  const f: AdFunction = AD_FUNCTIONS[name];
+  const j = f.jacobian(f.point);
+  const [m, n] = [f.outputs.length, f.inputs.length];
+  const count = mode === "Forward" ? n : m;
+  const passes: AdPass[] = [
+    {
+      known: j.map((r) => r.map(() => false)),
+      seed: null,
+      result: null,
+      text: `Nothing worked out yet. The Jacobian is ${m} by ${n}: forward mode needs a pass for each of the ${n} input${n === 1 ? "" : "s"}, reverse mode a pass for each of the ${m} output${m === 1 ? "" : "s"}.`,
+    },
+  ];
+  for (let k = 0; k < count; k++) {
+    const known = j.map((r, row) => r.map((_, column) => (mode === "Forward" ? column <= k : row <= k)));
+    const finished = k === count - 1 ? ` The Jacobian is complete after ${count} pass${count === 1 ? "" : "es"}.` : "";
+    if (mode === "Forward") {
+      const seed = unit(n, k);
+      const result = j.map((r) => r[k]);
+      passes.push({
+        known,
+        seed,
+        result,
+        text: `Forward pass ${k + 1} seeds the tangent of ${f.inputs[k]} with 1 and the others with 0, u = ${showVec(seed, 3)}, and carries a tangent beside every value. The outputs' tangents are Ju = ${showVec(result, 3)}, column ${k + 1}.${finished}`,
+      });
+    } else {
+      const seed = unit(m, k);
+      const result = j[k];
+      passes.push({
+        known,
+        seed,
+        result,
+        text: `Reverse pass ${k + 1} runs forward to store the values, seeds the adjoint of ${f.outputs[k]} with 1 and the others with 0, w = ${showVec(seed, 3)}, and runs backward. The inputs' adjoints are wᵀJ = ${showVec(result, 3)}, row ${k + 1}.${finished}`,
+      });
+    }
+  }
+  return passes;
+}

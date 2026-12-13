@@ -207,6 +207,7 @@ import { lesson as mvChainRule } from "./mv-chain-rule/lesson";
 import { lesson as mvHessian } from "./mv-hessian/lesson";
 import { lesson as mvMatrixCalculus } from "./mv-matrix-calculus/lesson";
 import { lesson as mvBackpropagation } from "./mv-backpropagation/lesson";
+import { lesson as mvAutodiff } from "./mv-autodiff/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -411,6 +412,7 @@ const ALL: LessonSpec[] = [
   mvHessian,
   mvMatrixCalculus,
   mvBackpropagation,
+  mvAutodiff,
   meanOfAList,
 ];
 

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { MV_PY } from "@/content/multivariable";
 import {
+  AD_FUNCTIONS,
+  AD_MODES,
+  AD_NAMES,
+  adPasses,
   alongPath,
   ANGLES,
   chainAt,
@@ -208,6 +212,27 @@ describe.runIf(hasPython)("the backpropagation visual", () => {
       const edges = g.nodes.reduce((t, n) => t + n.args.length, 0);
       const inner = g.nodes.filter((n) => n.op !== "input").length;
       expect(steps.length).toBe(1 + inner + 1 + edges);
+    }
+  });
+});
+
+describe.runIf(hasPython)("the automatic differentiation visual", () => {
+  it("fills the Jacobian Python's differences find, a column a forward pass and a row a reverse pass", () => {
+    for (const name of AD_NAMES) {
+      const f = AD_FUNCTIONS[name];
+      const jacobian = python<number[][]>(`jac(${f.python}, ${JSON.stringify(f.point)})`);
+      const shown = f.jacobian(f.point);
+      jacobian.forEach((row, i) => row.forEach((v, k) => close(shown[i][k], v)));
+      for (const mode of AD_MODES) {
+        const passes = adPasses(name, mode);
+        expect(passes.length).toBe(1 + (mode === "Forward" ? f.inputs.length : f.outputs.length));
+        expect(passes[0].known.flat().some(Boolean)).toBe(false);
+        expect(passes[passes.length - 1].known.flat().every(Boolean)).toBe(true);
+        passes.slice(1).forEach((pass, k) => {
+          const expected = mode === "Forward" ? jacobian.map((r) => r[k]) : jacobian[k];
+          pass.result?.forEach((v, i) => close(v, expected[i]));
+        });
+      }
     }
   });
 });
