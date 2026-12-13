@@ -46518,7 +46518,364 @@
       ]
     }
   },
+  "sys-binary-formats": {},
   "sys-bits": {},
-  "sys-bytes": {},
-  "sys-memory": {}
+  "sys-bytes": {
+    "sys.bytes": {
+      "slot": "by-bytes",
+      "bug": [],
+      "gap": [
+        {
+          "t": "sys.bytes.slice",
+          "v": "1",
+          "s": 1,
+          "line": 2,
+          "at": [11, 12],
+          "from": "1",
+          "wrong": ["2", "3", "11"]
+        },
+        {
+          "t": "by-repr",
+          "v": "1",
+          "s": null,
+          "line": 1,
+          "at": [27, 29],
+          "from": "32",
+          "wrong": ["33", "30", "31"]
+        },
+        {
+          "t": "by-bytearray",
+          "v": "1",
+          "s": null,
+          "line": 2,
+          "at": [4, 5],
+          "from": "0",
+          "wrong": ["2", "1", "10"]
+        },
+        {
+          "t": "by-index",
+          "v": "1",
+          "s": null,
+          "line": 2,
+          "at": [20, 21],
+          "from": "1",
+          "wrong": ["0", "3", "2"]
+        },
+        {
+          "t": "sys.bytes.slice",
+          "v": "1",
+          "s": 4,
+          "line": 2,
+          "at": [11, 12],
+          "from": "2",
+          "wrong": ["3", "4", "0"]
+        },
+        {
+          "t": "sys.bytes.slice",
+          "v": "1",
+          "s": 7,
+          "line": 2,
+          "at": [13, 14],
+          "from": "3",
+          "wrong": ["1", "13", "0"]
+        },
+        {
+          "t": "sys.bytes.slice",
+          "v": "1",
+          "s": 3,
+          "line": 2,
+          "at": [32, 33],
+          "from": "3",
+          "wrong": ["0", "2", "5"]
+        },
+        {
+          "t": "sys.bytes.slice",
+          "v": "1",
+          "s": 5,
+          "line": 2,
+          "at": [32, 33],
+          "from": "3",
+          "wrong": ["5", "1", "6"]
+        },
+        {
+          "t": "sys.bytes.slice",
+          "v": "1",
+          "s": 2,
+          "line": 2,
+          "at": [11, 12],
+          "from": "0",
+          "wrong": ["1", "2", "10"]
+        },
+        {
+          "t": "sys.bytes.slice",
+          "v": "1",
+          "s": 8,
+          "line": 2,
+          "at": [32, 33],
+          "from": "2",
+          "wrong": ["0", "4", "1"]
+        },
+        {
+          "t": "sys.bytes.slice",
+          "v": "1",
+          "s": 6,
+          "line": 2,
+          "at": [13, 14],
+          "from": "5",
+          "wrong": ["3", "6", "10"]
+        }
+      ],
+      "number": []
+    }
+  },
+  "sys-environment": {},
+  "sys-integers": {},
+  "sys-memory": {},
+  "sys-virtual-memory": {
+    "sys.address-space": {
+      "slot": "as-maps",
+      "bug": [
+        {
+          "t": "sys.address-space.span",
+          "v": "1",
+          "s": 4,
+          "line": 4,
+          "at": [20, 22],
+          "from": "//",
+          "to": "*",
+          "does": "503316480 False",
+          "others": [1, 2, 3]
+        },
+        {
+          "t": "as-output",
+          "v": "1",
+          "s": null,
+          "line": 4,
+          "at": [20, 22],
+          "from": "//",
+          "to": "-",
+          "does": "134144 True",
+          "others": [1, 2, 3]
+        },
+        {
+          "t": "sys.address-space.span",
+          "v": "1",
+          "s": 3,
+          "line": 4,
+          "at": [11, 12],
+          "from": "-",
+          "to": "+",
+          "does": "45813832205 False",
+          "others": [2, 1, 3]
+        },
+        {
+          "t": "sys.address-space.span",
+          "v": "1",
+          "s": 1,
+          "line": 4,
+          "at": [20, 22],
+          "from": "//",
+          "to": "%",
+          "does": "0 False",
+          "others": [3, 1, 2]
+        },
+        {
+          "t": "sys.address-space.span",
+          "v": "1",
+          "s": 6,
+          "line": 4,
+          "at": [11, 12],
+          "from": "-",
+          "to": "+",
+          "does": "68711616552 False",
+          "others": [2, 1, 3]
+        },
+        {
+          "t": "sys.address-space.span",
+          "v": "1",
+          "s": 5,
+          "line": 4,
+          "at": [11, 12],
+          "from": "-",
+          "to": "*",
+          "does": "4834713622970122946740224 False",
+          "others": [3, 1, 2]
+        },
+        {
+          "t": "sys.address-space.span",
+          "v": "1",
+          "s": 7,
+          "line": 4,
+          "at": [11, 12],
+          "from": "-",
+          "to": "+",
+          "does": "45812479004 False",
+          "others": [2, 1, 3]
+        },
+        {
+          "t": "sys.address-space.span",
+          "v": "1",
+          "s": 2,
+          "line": 4,
+          "at": [11, 12],
+          "from": "-",
+          "to": "*",
+          "does": "4834689990245346752593920 False",
+          "others": [3, 2, 1]
+        },
+        {
+          "t": "sys.address-space.span",
+          "v": "1",
+          "s": 8,
+          "line": 4,
+          "at": [11, 12],
+          "from": "-",
+          "to": "//",
+          "does": "0 False",
+          "others": [3, 1, 2]
+        }
+      ],
+      "gap": [
+        {
+          "t": "sys.address-space.span",
+          "v": "1",
+          "s": 4,
+          "line": 4,
+          "at": [11, 12],
+          "from": "-",
+          "wrong": ["*", "+", "//"]
+        },
+        {
+          "t": "as-output",
+          "v": "1",
+          "s": null,
+          "line": 4,
+          "at": [20, 22],
+          "from": "//",
+          "wrong": ["-", "+", "%"]
+        },
+        {
+          "t": "sys.address-space.span",
+          "v": "1",
+          "s": 3,
+          "line": 3,
+          "at": [21, 23],
+          "from": "16",
+          "wrong": ["32", "15", "26"]
+        },
+        {
+          "t": "sys.address-space.span",
+          "v": "1",
+          "s": 1,
+          "line": 4,
+          "at": [11, 12],
+          "from": "-",
+          "wrong": ["*", "//", "+"]
+        },
+        {
+          "t": "sys.address-space.span",
+          "v": "1",
+          "s": 6,
+          "line": 4,
+          "at": [11, 12],
+          "from": "-",
+          "wrong": ["+", "//", "*"]
+        },
+        {
+          "t": "sys.address-space.span",
+          "v": "1",
+          "s": 5,
+          "line": 4,
+          "at": [11, 12],
+          "from": "-",
+          "wrong": ["+", "*", "//"]
+        },
+        {
+          "t": "sys.address-space.span",
+          "v": "1",
+          "s": 7,
+          "line": 4,
+          "at": [20, 22],
+          "from": "//",
+          "wrong": ["-", "*", "%"]
+        },
+        {
+          "t": "sys.address-space.span",
+          "v": "1",
+          "s": 2,
+          "line": 3,
+          "at": [21, 23],
+          "from": "16",
+          "wrong": ["18", "32", "26"]
+        },
+        {
+          "t": "sys.address-space.span",
+          "v": "1",
+          "s": 8,
+          "line": 4,
+          "at": [11, 12],
+          "from": "-",
+          "wrong": ["//", "+", "*"]
+        }
+      ],
+      "number": [
+        {
+          "t": "sys.address-space.span",
+          "v": "1",
+          "s": 4,
+          "line": 3,
+          "at": [21, 23],
+          "from": "16"
+        },
+        {
+          "t": "as-output",
+          "v": "1",
+          "s": null,
+          "line": 3,
+          "at": [21, 23],
+          "from": "16"
+        },
+        {
+          "t": "sys.address-space.span",
+          "v": "1",
+          "s": 6,
+          "line": 3,
+          "at": [21, 23],
+          "from": "16"
+        },
+        {
+          "t": "sys.address-space.span",
+          "v": "1",
+          "s": 5,
+          "line": 3,
+          "at": [21, 23],
+          "from": "16"
+        },
+        {
+          "t": "sys.address-space.span",
+          "v": "1",
+          "s": 7,
+          "line": 3,
+          "at": [21, 23],
+          "from": "16"
+        },
+        {
+          "t": "sys.address-space.span",
+          "v": "1",
+          "s": 2,
+          "line": 3,
+          "at": [21, 23],
+          "from": "16"
+        },
+        {
+          "t": "sys.address-space.span",
+          "v": "1",
+          "s": 8,
+          "line": 3,
+          "at": [21, 23],
+          "from": "16"
+        }
+      ]
+    }
+  }
 }

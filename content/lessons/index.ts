@@ -187,6 +187,13 @@ import { lesson as cppOptimiser } from "./cpp-optimiser/lesson";
 import { lesson as cppUndefined } from "./cpp-undefined/lesson";
 import { lesson as cppBindings } from "./cpp-bindings/lesson";
 import { lesson as cppBuilds } from "./cpp-builds/lesson";
+import { lesson as testDoubles } from "./test-doubles/lesson";
+import { lesson as testProperties } from "./test-properties/lesson";
+import { lesson as testCoverage } from "./test-coverage/lesson";
+import { lesson as testDebuggers } from "./test-debuggers/lesson";
+import { lesson as testProfiling } from "./test-profiling/lesson";
+import { lesson as testBenchmarking } from "./test-benchmarking/lesson";
+import { lesson as testLogging } from "./test-logging/lesson";
 import { lesson as la2Subspaces } from "./la2-subspaces/lesson";
 import { lesson as la2Bases } from "./la2-bases/lesson";
 import { lesson as la2FourSubspaces } from "./la2-four-subspaces/lesson";
@@ -385,6 +392,13 @@ const ALL: LessonSpec[] = [
   cppUndefined,
   cppBindings,
   cppBuilds,
+  testDoubles,
+  testProperties,
+  testCoverage,
+  testDebuggers,
+  testProfiling,
+  testBenchmarking,
+  testLogging,
   la2Subspaces,
   la2Bases,
   la2FourSubspaces,

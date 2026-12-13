@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { PcaDirections } from "@/components/viz/lazy";
@@ -223,6 +224,10 @@ export default function Body() {
       <Slot id="pc-prove" />
 
       <Next>
+        <NextLesson id="test-doubles">
+          Testing, profiling and debugging begins: tests at the level of one function, of parts together and of the
+          whole program, with stand-ins for the network, the clock and anything else a test should not touch.
+        </NextLesson>
         <p>
           <strong className="font-medium">Machine learning.</strong> PCA compresses features before a model sees them,
           draws high-dimensional data in two dimensions, and is the linear case of an autoencoder, a network trained to
