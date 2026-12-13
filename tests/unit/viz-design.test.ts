@@ -16,6 +16,7 @@ import {
 import { CHECKING, scheduleLines, scheduleRun, SETTINGS } from "@/lib/viz/contracts";
 import { FORMS, ruleLine, SCHEDULES, strategyLines, strategyPrinted } from "@/lib/viz/patterns";
 import { CALLERS, CHANGES, callerResults, changedLibrary, ORIGINAL } from "@/lib/viz/apis";
+import { CHANGE, COMMENTS, MISSED, PASSES } from "@/lib/viz/review";
 import { CHECK_PRINTER, checkResults, matching, STEP_TITLES, stepLines, TAKEN } from "@/lib/viz/refactoring";
 import { hasPython } from "./support/python";
 
@@ -142,5 +143,22 @@ describe.runIf(hasPython)("the versioning visual", () => {
       const results = CALLERS.map((caller) => run(changedLibrary(change).lines, caller));
       expect(results, change).toEqual(callerResults(change));
     }
+  });
+});
+
+describe.runIf(hasPython)("the code review visual", () => {
+  it("runs the change on the cases its test missed as real Python does, and comments only on lines of the change", () => {
+    const fn = CHANGE.slice(0, CHANGE.indexOf(""));
+    for (const { call, prints } of MISSED) {
+      const run = runFiles({ "main.py": text([...fn, "", "", `print(${call})`]) }, "main.py");
+      expect(shown(run), `${call}\n${run.stderr}`).toEqual([prints]);
+    }
+    const tests = runFiles(
+      { "main.py": text([...CHANGE, "", "", "test_top_k_accuracy()", 'print("passed")']) },
+      "main.py",
+    );
+    expect(shown(tests)).toEqual(["passed"]);
+    for (const pass of PASSES)
+      for (const c of COMMENTS[pass]) expect(CHANGE[c.line - 1], `${pass} line ${c.line}`).not.toBe("");
   });
 });

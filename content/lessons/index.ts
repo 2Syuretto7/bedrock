@@ -200,6 +200,7 @@ import { lesson as designContracts } from "./design-contracts/lesson";
 import { lesson as designPatterns } from "./design-patterns/lesson";
 import { lesson as designRefactoring } from "./design-refactoring/lesson";
 import { lesson as designApis } from "./design-apis/lesson";
+import { lesson as designReview } from "./design-review/lesson";
 import { lesson as la2Subspaces } from "./la2-subspaces/lesson";
 import { lesson as la2Bases } from "./la2-bases/lesson";
 import { lesson as la2FourSubspaces } from "./la2-four-subspaces/lesson";
@@ -421,6 +422,7 @@ const ALL: LessonSpec[] = [
   designPatterns,
   designRefactoring,
   designApis,
+  designReview,
   la2Subspaces,
   la2Bases,
   la2FourSubspaces,

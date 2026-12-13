@@ -234,6 +234,7 @@ export const FailFast = dynamic(() => import("./fail-fast").then((m) => m.FailFa
 export const ScheduleStrategy = dynamic(() => import("./schedule-strategy").then((m) => m.ScheduleStrategy));
 export const RefactorSteps = dynamic(() => import("./refactor-steps").then((m) => m.RefactorSteps));
 export const VersionBump = dynamic(() => import("./version-bump").then((m) => m.VersionBump));
+export const ReviewPasses = dynamic(() => import("./review-passes").then((m) => m.ReviewPasses));
 export const GradientCompass = dynamic(() => import("./gradient-compass").then((m) => m.GradientCompass));
 export const JacobianZoom = dynamic(() => import("./jacobian-zoom").then((m) => m.JacobianZoom));
 export const ChainPath = dynamic(() => import("./chain-path").then((m) => m.ChainPath));
