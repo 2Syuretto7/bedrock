@@ -220,7 +220,7 @@ const MATRIX: WrittenPart = {
   id: "matrix-calculus-backpropagation",
   title: "Matrix calculus and backpropagation",
   prompt:
-    "(i) $A$ is an $n \\times n$ matrix, not necessarily symmetric, and $f(x) = x^\\top A x$. Prove with differentials that $\\nabla f(x) = (A + A^\\top)x$, and say what it becomes when $A$ is symmetric. (ii) $X$ is an $m \\times n$ matrix, $y \\in \\mathbb{R}^m$ and $L(w) = \\frac{1}{2}\\lVert Xw - y \\rVert^2$. Prove that $\\nabla L(w) = X^\\top (Xw - y)$. Then, for a layer with weight matrix $W$, input $x$ and target $y$, prove that $\\ell(W) = \\frac{1}{2}\\lVert Wx - y \\rVert^2$ has gradient $\\frac{\\partial \\ell}{\\partial W} = (Wx - y)x^\\top$. (iii) A small network takes $x = (1, 2)$ through $a = Wx$, $h = \\operatorname{relu}(a)$, $\\hat{y} = v^\\top h$ and $L = \\frac{1}{2}(\\hat{y} - y)^2$, with $W = \\begin{pmatrix} 1 & -1 \\\\ 2 & 1 \\end{pmatrix}$, $v = (3, -1)$ and $y = 1$. Name the nodes and edges of its computational graph, run the forward pass, then find $\\frac{\\partial L}{\\partial v}$, $\\frac{\\partial L}{\\partial W}$ and $\\frac{\\partial L}{\\partial x}$ by one backward pass, and explain why the backward pass costs about as much as the forward pass.",
+    "(i) $A$ is a symmetric $n \\times n$ matrix, and $f(x) = \\frac{x^\\top A x}{x^\\top x}$ for $x \\neq 0$. Prove with differentials that $\\nabla f(x) = \\frac{2}{x^\\top x}\\big(Ax - f(x)\\,x\\big)$, and deduce that the points where $\\nabla f = 0$ are exactly the eigenvectors of $A$, with $f$ equal to the eigenvalue there. (ii) $X$ is an $m \\times n$ matrix, $y \\in \\mathbb{R}^m$ and $L(w) = \\frac{1}{2}\\lVert Xw - y \\rVert^2$. Prove that $\\nabla L(w) = X^\\top (Xw - y)$. Then, for a layer with weight matrix $W$, input $x$ and target $y$, prove that $\\ell(W) = \\frac{1}{2}\\lVert Wx - y \\rVert^2$ has gradient $\\frac{\\partial \\ell}{\\partial W} = (Wx - y)x^\\top$. (iii) A small network takes $x = (1, 2)$ through $a = Wx$, $h = \\operatorname{relu}(a)$, $\\hat{y} = v^\\top h$ and $L = \\frac{1}{2}(\\hat{y} - y)^2$, with $W = \\begin{pmatrix} 1 & -1 \\\\ 2 & 1 \\end{pmatrix}$, $v = (3, -1)$ and $y = 1$. Name the nodes and edges of its computational graph, run the forward pass, then find $\\frac{\\partial L}{\\partial v}$, $\\frac{\\partial L}{\\partial W}$ and $\\frac{\\partial L}{\\partial x}$ by one backward pass, and explain why the backward pass costs about as much as the forward pass.",
   answer: {
     kind: "written",
     genre: "proof",
@@ -228,13 +228,13 @@ const MATRIX: WrittenPart = {
       {
         criterion: "definitions",
         guide:
-          "Uses the differential as stated: df is the part of f(x + dx) − f(x) linear in dx, and df = ∇f · dx, or tr(Gᵀ dW) for a matrix variable, reads off the gradient G; uses the product rule for differentials and that a number is its own transpose; and takes the relu's derivative as 1 where its input is positive and 0 where it is negative.",
+          "Uses the differential as stated: df is the part of f(x + dx) − f(x) linear in dx, and df = ∇f · dx, or tr(Gᵀ dW) for a matrix variable, reads off the gradient G; uses the product and quotient rules for differentials and that a number is its own transpose; and takes the relu's derivative as 1 where its input is positive and 0 where it is negative.",
         concepts: ["mv.vector-derivatives", "mv.matrix-differentials", "mv.matrix-identities"],
       },
       {
         criterion: "justified",
         guide:
-          "(i) df = dxᵀAx + xᵀA dx, and dxᵀAx is a number, so it equals its transpose xᵀAᵀ dx; hence df = xᵀ(A + Aᵀ) dx and ∇f = (A + Aᵀ)x, which is 2Ax when A is symmetric. (ii) dL = (Xw − y)ᵀX dw, so ∇L = Xᵀ(Xw − y); dℓ = (Wx − y)ᵀ dW x = tr(x(Wx − y)ᵀ dW), so the gradient is (Wx − y)xᵀ. (iii) a = (−1, 4), h = (0, 4), ŷ = −4 and L = 12.5; then ∂L/∂ŷ = −5, ∂L/∂v = (0, −20), ∂L/∂h = (−15, 5), ∂L/∂a = (0, 5), ∂L/∂W = (0, 0; 5, 10) and ∂L/∂x = Wᵀ(0, 5) = (10, 5). A gradient found entry by entry is as good, if every entry is covered. Score 1 for one step asserted without its working, or one slip in the arithmetic.",
+          "(i) With N = xᵀAx and D = xᵀx, dN = dxᵀAx + xᵀA dx = 2xᵀA dx, since dxᵀAx is a number, equal to its transpose xᵀAᵀ dx, and Aᵀ = A; dD = 2xᵀ dx; so df = (D dN − N dD)/D² = (2/D)(Ax − f(x)x) · dx. The gradient is 0 exactly when Ax = f(x)x, so a critical point is an eigenvector with eigenvalue f(x); and conversely, at an eigenvector with Ax = λx, f(x) = λ and the gradient is 0. (ii) dL = (Xw − y)ᵀX dw, so ∇L = Xᵀ(Xw − y); dℓ = (Wx − y)ᵀ dW x = tr(x(Wx − y)ᵀ dW), so the gradient is (Wx − y)xᵀ. (iii) a = (−1, 4), h = (0, 4), ŷ = −4 and L = 12.5; then ∂L/∂ŷ = −5, ∂L/∂v = (0, −20), ∂L/∂h = (−15, 5), ∂L/∂a = (0, 5), ∂L/∂W = (0, 0; 5, 10) and ∂L/∂x = Wᵀ(0, 5) = (10, 5). A gradient found entry by entry is as good, if every entry is covered. Score 1 for one step asserted without its working, or one slip in the arithmetic.",
         concepts: ["mv.matrix-identities", "mv.layer-gradients", "mv.backpropagation"],
       },
       {
@@ -246,15 +246,15 @@ const MATRIX: WrittenPart = {
       {
         criterion: "conclusion",
         guide:
-          "States the three gradient formulas, with 2Ax for a symmetric A; the forward values and the three gradients of (iii); and why a backward pass costs a small constant times the forward pass: each edge's local derivative is used once, in reverse order, with the forward values already kept.",
+          "States the three gradient formulas, and that the critical points of f are the eigenvectors of A, where f is the eigenvalue; the forward values and the three gradients of (iii); and why a backward pass costs a small constant times the forward pass: each edge's local derivative is used once, in reverse order, with the forward values already kept.",
         concepts: ["mv.backpropagation", "mv.layer-gradients", "mv.computational-graphs"],
       },
     ],
   },
   solution: [
-    "(i) By the product rule, $df = (dx)^\\top A x + x^\\top A \\, dx$.",
-    "The first term is a number, so it equals its transpose: $(dx)^\\top A x = x^\\top A^\\top dx$. Hence $df = x^\\top (A + A^\\top) \\, dx = \\big((A + A^\\top)x\\big) \\cdot dx$.",
-    "So $\\nabla f(x) = (A + A^\\top)x$. When $A$ is symmetric, $A^\\top = A$ and $\\nabla f(x) = 2Ax$.",
+    "(i) Write $N = x^\\top A x$ and $D = x^\\top x$, so $f = N/D$. By the product rule, $dN = (dx)^\\top A x + x^\\top A \\, dx$; the first term is a number, so it equals its transpose $x^\\top A^\\top dx = x^\\top A \\, dx$, as $A$ is symmetric. So $dN = 2x^\\top A \\, dx$, and in the same way $dD = 2x^\\top dx$.",
+    "By the quotient rule, $df = \\frac{D \\, dN - N \\, dD}{D^2} = \\frac{2}{D}\\left(x^\\top A - \\frac{N}{D} x^\\top\\right) dx = \\frac{2}{x^\\top x}\\big(Ax - f(x)\\,x\\big) \\cdot dx$, so $\\nabla f(x) = \\frac{2}{x^\\top x}\\big(Ax - f(x)\\,x\\big)$.",
+    "So $\\nabla f(x) = 0$ exactly when $Ax = f(x)\\,x$, that is when $x \\neq 0$ is an eigenvector of $A$ with eigenvalue $f(x)$. Conversely, if $Ax = \\lambda x$ with $x \\neq 0$, then $f(x) = \\lambda x^\\top x / x^\\top x = \\lambda$, and $Ax - f(x)\\,x = 0$.",
     "(ii) Let $r = Xw - y$, so $L = \\frac{1}{2} r^\\top r$ and $dr = X \\, dw$. Then $dL = r^\\top dr = (Xw - y)^\\top X \\, dw = \\big(X^\\top (Xw - y)\\big) \\cdot dw$, so $\\nabla L(w) = X^\\top (Xw - y)$.",
     "For the layer, let $e = Wx - y$, so $de = dW \\, x$ and $d\\ell = e^\\top dW \\, x$. This is a number, so it equals its trace, and $\\operatorname{tr}(e^\\top dW \\, x) = \\operatorname{tr}(x e^\\top dW) = \\operatorname{tr}\\big((e x^\\top)^\\top dW\\big)$.",
     "So $\\frac{\\partial \\ell}{\\partial W} = e x^\\top = (Wx - y)x^\\top$.",
@@ -269,7 +269,9 @@ const MATRIX: WrittenPart = {
     {
       label: "complete",
       answer: [
-        "(i) df = dxᵀAx + xᵀA dx. dxᵀAx is a number, so it equals its transpose xᵀAᵀdx. So df = xᵀ(A + Aᵀ)dx and ∇f = (A + Aᵀ)x, which is 2Ax for symmetric A.",
+        "(i) Let N = xᵀAx and D = xᵀx. dN = dxᵀAx + xᵀA dx = 2xᵀA dx, since dxᵀAx is a number equal to its transpose xᵀAᵀdx and Aᵀ = A; and dD = 2xᵀdx.",
+        "df = (D dN − N dD)/D² = (2/D)(xᵀA − f(x)xᵀ)dx, so ∇f = (2/D)(Ax − f(x)x).",
+        "So ∇f = 0 exactly when Ax = f(x)x: x is an eigenvector with eigenvalue f(x). Conversely, if Ax = λx then f(x) = λ and ∇f = 0.",
         "(ii) With r = Xw − y, dL = rᵀX dw, so ∇L = Xᵀ(Xw − y).",
         "For the layer, dℓ = (Wx − y)ᵀ dW x = tr(x(Wx − y)ᵀ dW), so ∂ℓ/∂W = (Wx − y)xᵀ.",
         "(iii) Graph: x and W feed a, a feeds h, h and v feed ŷ, ŷ feeds L. Forward: a = (−1, 4), h = (0, 4), ŷ = −4, L = 12.5.",
@@ -281,9 +283,9 @@ const MATRIX: WrittenPart = {
       failsAt: null,
     },
     {
-      label: "by entries, layer rule asserted",
+      label: "converse left out, layer rule asserted",
       answer: [
-        "(i) f = Σᵢⱼ aᵢⱼ xᵢ xⱼ, so ∂f/∂xₖ = Σⱼ aₖⱼ xⱼ + Σᵢ aᵢₖ xᵢ = (Ax)ₖ + (Aᵀx)ₖ. So ∇f = (A + Aᵀ)x, and 2Ax when A is symmetric.",
+        "(i) d(xᵀAx) = 2xᵀA dx and d(xᵀx) = 2xᵀdx, so by the quotient rule ∇f = (2/xᵀx)(Ax − f(x)x). Where ∇f = 0, Ax = f(x)x, so x is an eigenvector with eigenvalue f(x).",
         "(ii) dL = (Xw − y)ᵀX dw, so ∇L = Xᵀ(Xw − y). In the same way ∂ℓ/∂W = (Wx − y)xᵀ.",
         "(iii) a = (−1, 4), h = (0, 4), ŷ = −4, L = 12.5.",
         "∂L/∂ŷ = −5, ∂L/∂v = (0, −20), ∂L/∂h = (−15, 5), ∂L/∂a = (0, 5) through the relu, ∂L/∂W = (0, 0; 5, 10), ∂L/∂x = (10, 5).",
@@ -292,21 +294,22 @@ const MATRIX: WrittenPart = {
       failsAt: null,
     },
     {
-      label: "symmetry assumed",
+      label: "quotient rule with the wrong sign",
       answer: [
-        "(i) df = dxᵀAx + xᵀA dx = 2xᵀA dx, so ∇f = 2Ax.",
+        "(i) With N = xᵀAx and D = xᵀx, dN = 2xᵀA dx and dD = 2xᵀdx, so df = (D dN + N dD)/D² and ∇f = (2/D)(Ax + f(x)x).",
+        "So ∇f = 0 where Ax = −f(x)x: the critical points are eigenvectors whose eigenvalue is −f(x).",
         "(ii) dL = (Xw − y)ᵀX dw, so ∇L = Xᵀ(Xw − y), and dℓ = (Wx − y)ᵀ dW x gives ∂ℓ/∂W = (Wx − y)xᵀ.",
         "(iii) a = (−1, 4), h = (0, 4), ŷ = −4, L = 12.5; backward, ∂L/∂v = (0, −20), ∂L/∂a = (0, 5), ∂L/∂W = (0, 0; 5, 10), ∂L/∂x = (10, 5).",
         "The backward pass uses each edge once, so it costs about what the forward pass does.",
       ].join("\n"),
-      scores: { definitions: 1, justified: 0, strategy: 2, conclusion: 1 },
+      scores: { definitions: 1, justified: 0, strategy: 2, conclusion: 0 },
       failsAt: 1,
       failure: "unjustified-step",
     },
     {
       label: "relu skipped on the way back",
       answer: [
-        "(i) df = dxᵀAx + xᵀA dx = xᵀ(Aᵀ + A)dx, since dxᵀAx is a number and equals its transpose. So ∇f = (A + Aᵀ)x, or 2Ax when A = Aᵀ.",
+        "(i) d(xᵀAx) = 2xᵀA dx, as dxᵀAx equals its transpose and A = Aᵀ, and d(xᵀx) = 2xᵀdx; the quotient rule gives ∇f = (2/xᵀx)(Ax − f(x)x), which is 0 exactly when Ax = f(x)x, and at an eigenvector f is its eigenvalue.",
         "(ii) ∇L = Xᵀ(Xw − y) from dL = (Xw − y)ᵀX dw, and ∂ℓ/∂W = (Wx − y)xᵀ from dℓ = tr(x(Wx − y)ᵀ dW).",
         "(iii) Forward: a = (−1, 4), h = (0, 4), ŷ = −4, L = 12.5.",
         "Backward: ∂L/∂ŷ = −5, ∂L/∂v = (0, −20), ∂L/∂h = (−15, 5), so ∂L/∂a = (−15, 5).",
@@ -675,14 +678,14 @@ export const mathematics5: CapstoneSpec = {
     "mv.gaussian-integral",
   ],
   minutes: 150,
-  dek: "A gradient with the direction it climbs fastest and a function with partial derivatives that is still not differentiable, the chain rule through a change of variables and a critical point classified by its Hessian, the gradients of a quadratic form, a loss and a layer with a network differentiated by hand, two modes of automatic differentiation with a check by differences and descent slowed by conditioning, Lagrange multipliers proved and put to work, and the Gaussian integral from a change to polar coordinates.",
+  dek: "A gradient with the direction it climbs fastest and a function with partial derivatives that is still not differentiable, the chain rule through a change of variables and a critical point classified by its Hessian, the gradients of the Rayleigh quotient, a loss and a layer with a network differentiated by hand, two modes of automatic differentiation with a check by differences and descent slowed by conditioning, Lagrange multipliers proved and put to work, and the Gaussian integral from a change to polar coordinates.",
   brief: [
     "This mini-capstone closes the Multivariable and matrix calculus module. It asks you to do at length, and unaided, what the module's lessons taught one piece at a time: find and use gradients and Jacobians, prove when a function is differentiable, carry the chain rule through several variables and classify critical points, differentiate with respect to vectors and matrices, run backpropagation and both modes of automatic differentiation by hand, analyse gradient descent, optimise under a constraint, and integrate over regions of the plane.",
     "There are six parts:",
     [
       "1. **Gradients, differentiability and the Jacobian.** A gradient, a directional derivative and a tangent line; a function with both partial derivatives that is not differentiable; and a map's Jacobian with its linearisation.",
       "2. **The chain rule, the Hessian and critical points.** An identity through a change of variables, a slope on a curve found implicitly, and critical points classified by the Hessian and the second-order Taylor polynomial.",
-      "3. **Matrix calculus and backpropagation.** The gradients of a quadratic form, of a least-squares loss and of a layer, proved with differentials, and a small network differentiated by one backward pass.",
+      "3. **Matrix calculus and backpropagation.** The gradient of the Rayleigh quotient, whose critical points are the eigenvectors, of a least-squares loss and of a layer, proved with differentials, and a small network differentiated by one backward pass.",
       "4. **Automatic differentiation and gradient descent.** Forward and reverse mode on one function, why central differences check gradients better, and the steps for which descent converges, with the part the condition number plays.",
       "5. **Lagrange multipliers.** Why the gradients are parallel at a constrained maximum, the extremes of a function on a circle with what the multiplier means, and the nearest point of a plane.",
       "6. **Multiple integrals and the Gaussian integral.** An integral done by changing the order, the area of an ellipse by a change of variables, and the Gaussian integral by polar coordinates.",
