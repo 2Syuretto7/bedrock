@@ -172,11 +172,11 @@ export default function Body() {
       </Principle>
       <Example name="Regression to the mean">
         <p>
-          Fathers' and sons' heights are bivariate normal, each with mean 175 cm and standard deviation 7 cm, and{" "}
-          <Tex>{"\\rho = 0.5"}</Tex>. A father of 189 cm is two standard deviations tall; his son's expected height is{" "}
-          <Tex>{"175 + 0.5 \\cdot 14 = 182"}</Tex> cm, only one standard deviation up, with standard deviation{" "}
-          <Tex>{"7\\sqrt{0.75} \\approx 6.1"}</Tex> cm. Nothing pulls the sons back; the father's height simply carries
-          only part of the information.
+          Fathers&apos; and sons&apos; heights are bivariate normal, each with mean 175 cm and standard deviation 7 cm,
+          and <Tex>{"\\rho = 0.5"}</Tex>. A father of 189 cm is two standard deviations tall; his son&apos;s expected
+          height is <Tex>{"175 + 0.5 \\cdot 14 = 182"}</Tex> cm, only one standard deviation up, with standard deviation{" "}
+          <Tex>{"7\\sqrt{0.75} \\approx 6.1"}</Tex> cm. Nothing pulls the sons back; the father&apos;s height simply
+          carries only part of the information.
         </p>
       </Example>
       <Principle name="The best predictor is a straight line">

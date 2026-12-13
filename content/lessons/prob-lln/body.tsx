@@ -26,7 +26,7 @@ export default function Body() {
         experiment and averaging works at all.
       </p>
 
-      <h2 className="text-h4">Markov's and Chebyshev's inequalities</h2>
+      <h2 className="text-h4">Markov&apos;s and Chebyshev&apos;s inequalities</h2>
       <Theorem name="Markov's inequality">
         <p>
           If <Tex>{"X \\ge 0"}</Tex> and <Tex>{"a > 0"}</Tex>, then <Tex>{"P(X \\ge a) \\le E[X]/a"}</Tex>.
@@ -57,7 +57,7 @@ export default function Body() {
       <Proof>
         <p>
           <Tex>{"|X - \\mu| \\ge k"}</Tex> exactly when <Tex>{"(X - \\mu)^2 \\ge k^2"}</Tex>, and{" "}
-          <Tex>{"(X - \\mu)^2"}</Tex> is not negative, with mean <Tex>{"\\sigma^2"}</Tex>. Markov's inequality with{" "}
+          <Tex>{"(X - \\mu)^2"}</Tex> is not negative, with mean <Tex>{"\\sigma^2"}</Tex>. Markov&apos;s inequality with{" "}
           <Tex>{"a = k^2"}</Tex> gives the bound.
         </p>
       </Proof>
@@ -71,18 +71,18 @@ export default function Body() {
       </Principle>
       <Principle name="The Chernoff bound">
         <p>
-          Markov's inequality works on any increasing function of <Tex>{"X"}</Tex>. With <Tex>{"e^{tX}"}</Tex> for{" "}
+          Markov&apos;s inequality works on any increasing function of <Tex>{"X"}</Tex>. With <Tex>{"e^{tX}"}</Tex> for{" "}
           <Tex>{"t > 0"}</Tex>, <Tex>{"P(X \\ge a) = P(e^{tX} \\ge e^{ta}) \\le e^{-ta} M_X(t)"}</Tex>, and the bound
           can be made as small as the best <Tex>{"t"}</Tex> allows. For a standard normal,{" "}
           <Tex>{"e^{-ta + t^2/2}"}</Tex> is least at <Tex>{"t = a"}</Tex>, giving <Tex>{"e^{-a^2/2}"}</Tex>: a tail that
-          falls exponentially, where Chebyshev's falls only like <Tex>{"1/a^2"}</Tex>.
+          falls exponentially, where Chebyshev&apos;s falls only like <Tex>{"1/a^2"}</Tex>.
         </p>
       </Principle>
       <Gap>
         <p>
-          Markov's inequality needs <Tex>{"X \\ge 0"}</Tex>; a variable with mean 0 can still be large with high chance
-          if it can be negative too. And both are bounds, not estimates: a bound above 1, as Chebyshev's gives for{" "}
-          <Tex>{"k < \\sigma"}</Tex>, says nothing at all.
+          Markov&apos;s inequality needs <Tex>{"X \\ge 0"}</Tex>; a variable with mean 0 can still be large with high
+          chance if it can be negative too. And both are bounds, not estimates: a bound above 1, as Chebyshev&apos;s
+          gives for <Tex>{"k < \\sigma"}</Tex>, says nothing at all.
         </p>
       </Gap>
       <Check>
@@ -129,7 +129,7 @@ export default function Body() {
         <TexBlock>{"P(|\\bar X_n - \\mu| \\ge \\varepsilon) \\to 0 \\quad \\text{as } n \\to \\infty."}</TexBlock>
         <p>
           However narrow the band around the mean, the sample mean is almost sure to land in it once there are enough
-          draws. The proof, from Chebyshev's inequality, is the question at the end of the lesson.
+          draws. The proof, from Chebyshev&apos;s inequality, is the question at the end of the lesson.
         </p>
       </Principle>
       <Example name="How many tosses">
@@ -144,7 +144,8 @@ export default function Body() {
       <Interactive name="Running mean">
         <p className="text-body text-ink-secondary">
           Pick a law and watch the mean of its first <Tex>{"n"}</Tex> draws wander, then settle into the band around the
-          law's mean. The readout sets Chebyshev's bound beside how often 200 runs actually ended outside the band.
+          law&apos;s mean. The readout sets Chebyshev&apos;s bound beside how often 200 runs actually ended outside the
+          band.
         </p>
         <RunningMean />
       </Interactive>
@@ -189,9 +190,9 @@ export default function Body() {
           <Tex>{"\\sigma/\\sqrt n"}</Tex> says how long.
         </p>
         <p>
-          <strong className="font-medium">Learning from data.</strong> A model's average loss on a large sample of
-          training data is close to its expected loss, by the same law, and inequalities like Chernoff's say how close
-          with what chance: the start of every guarantee that learning generalises.
+          <strong className="font-medium">Learning from data.</strong> A model&apos;s average loss on a large sample of
+          training data is close to its expected loss, by the same law, and inequalities like Chernoff&apos;s say how
+          close with what chance: the start of every guarantee that learning generalises.
         </p>
       </Next>
     </>

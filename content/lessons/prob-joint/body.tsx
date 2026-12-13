@@ -21,8 +21,8 @@ export default function Body() {
     <>
       <p>
         A person has a height and a weight; a model has an input and a label. To ask how two random quantities relate,
-        you need their law together, not each one's alone. This lesson describes a pair by its joint law, recovers each
-        variable from it, conditions one on the other, and pins down what it means for two random variables to be
+        you need their law together, not each one&apos;s alone. This lesson describes a pair by its joint law, recovers
+        each variable from it, conditions one on the other, and pins down what it means for two random variables to be
         independent.
       </p>
 
@@ -129,10 +129,10 @@ export default function Body() {
       </Proof>
       <Example name="A coin of unknown bias">
         <p>
-          A coin's chance of heads, <Tex>{"P"}</Tex>, is unknown, and we take it to be uniform on <Tex>{"[0, 1]"}</Tex>.
-          One toss lands heads, which has chance <Tex>{"p"}</Tex> given <Tex>{"P = p"}</Tex>. Bayes gives the posterior
-          density <Tex>{"p \\cdot 1 / \\int_0^1 t\\, dt = 2p"}</Tex>: the head makes large values of <Tex>{"P"}</Tex>{" "}
-          more believable, and a value near 0 almost ruled out.
+          A coin&apos;s chance of heads, <Tex>{"P"}</Tex>, is unknown, and we take it to be uniform on{" "}
+          <Tex>{"[0, 1]"}</Tex>. One toss lands heads, which has chance <Tex>{"p"}</Tex> given <Tex>{"P = p"}</Tex>.
+          Bayes gives the posterior density <Tex>{"p \\cdot 1 / \\int_0^1 t\\, dt = 2p"}</Tex>: the head makes large
+          values of <Tex>{"P"}</Tex> more believable, and a value near 0 almost ruled out.
         </p>
       </Example>
       <Interactive name="Joint table">

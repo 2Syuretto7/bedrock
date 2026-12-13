@@ -12,7 +12,7 @@ export default function Body() {
         The law of large numbers says that an average of many draws settles at the mean. It does not say how the average
         is spread around the mean on the way there. The central limit theorem does, and its answer is the same for
         almost every law: a normal curve. That is why the normal is everywhere, from measurement errors to test scores
-        to the error bars on a model's accuracy.
+        to the error bars on a model&apos;s accuracy.
       </p>
 
       <h2 className="text-h4">The central limit theorem</h2>
@@ -112,11 +112,12 @@ export default function Body() {
       </Principle>
       <Principle name="The continuity correction">
         <p>
-          A count takes whole values, and the normal spreads each one's chance over the interval from half below it to
-          half above. So approximate <Tex>{"P(S \\le k)"}</Tex> by <Tex>{"\\Phi\\big((k + \\tfrac12 - m)/s\\big)"}</Tex>{" "}
-          and <Tex>{"P(S \\ge k)"}</Tex> by <Tex>{"1 - \\Phi\\big((k - \\tfrac12 - m)/s\\big)"}</Tex>, where{" "}
-          <Tex>{"m"}</Tex> and <Tex>{"s"}</Tex> are the count's mean and standard deviation. Write a strict inequality
-          as a weak one first: <Tex>{"S < k"}</Tex> is <Tex>{"S \\le k - 1"}</Tex>.
+          A count takes whole values, and the normal spreads each one&apos;s chance over the interval from half below it
+          to half above. So approximate <Tex>{"P(S \\le k)"}</Tex> by{" "}
+          <Tex>{"\\Phi\\big((k + \\tfrac12 - m)/s\\big)"}</Tex> and <Tex>{"P(S \\ge k)"}</Tex> by{" "}
+          <Tex>{"1 - \\Phi\\big((k - \\tfrac12 - m)/s\\big)"}</Tex>, where <Tex>{"m"}</Tex> and <Tex>{"s"}</Tex> are the
+          count&apos;s mean and standard deviation. Write a strict inequality as a weak one first: <Tex>{"S < k"}</Tex>{" "}
+          is <Tex>{"S \\le k - 1"}</Tex>.
         </p>
       </Principle>
       <Example name="Heads in a hundred tosses">
@@ -178,7 +179,7 @@ export default function Body() {
           catches <Tex>{"\\mu"}</Tex> about 95 times in 100, which is where statistics begins.
         </p>
         <p>
-          <strong className="font-medium">Evaluating models.</strong> A model's accuracy on a test set of{" "}
+          <strong className="font-medium">Evaluating models.</strong> A model&apos;s accuracy on a test set of{" "}
           <Tex>{"n"}</Tex> examples is a proportion, so its error bar is about <Tex>{"\\sqrt{p(1 - p)/n}"}</Tex>: the
           reason a 0.3 point difference on a thousand examples means little.
         </p>

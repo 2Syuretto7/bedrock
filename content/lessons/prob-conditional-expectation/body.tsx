@@ -168,7 +168,7 @@ export default function Body() {
           Bolts come from machine A with chance <Tex>{"\\tfrac12"}</Tex>, with mean length 10 mm and standard deviation
           0.1 mm, and otherwise from B, with mean 10.4 mm and the same spread. Within a machine the variance is 0.01;
           the machine means 10 and 10.4 sit 0.2 either side of 10.2, so between them the variance is 0.04. The total,
-          0.05, is mostly the machines' disagreement, which no tuning of the spread will fix.
+          0.05, is mostly the machines&apos; disagreement, which no tuning of the spread will fix.
         </p>
       </Example>
       <Principle name="The variance of a random sum">

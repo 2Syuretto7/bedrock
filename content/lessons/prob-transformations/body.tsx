@@ -294,7 +294,7 @@ export default function Body() {
         <p>
           <Tex>{"M_{aX + b}(t) = E[e^{t(aX + b)}] = e^{bt} M_X(at)"}</Tex>. And, stated here without proof: if two MGFs
           are finite and equal on an interval around 0, the two laws are the same. So a sum whose MGF has a known
-          family's form belongs to that family.
+          family&apos;s form belongs to that family.
         </p>
       </Principle>
       <Example name="Some MGFs">
@@ -358,13 +358,14 @@ export default function Body() {
 
       <Next>
         <NextLesson id="prob-lln">
-          Markov's and Chebyshev's inequalities, which bound a chance by a mean or a variance alone, and the weak law of
-          large numbers, which uses them to show that the average of many independent draws settles at the mean.
+          Markov&apos;s and Chebyshev&apos;s inequalities, which bound a chance by a mean or a variance alone, and the
+          weak law of large numbers, which uses them to show that the average of many independent draws settles at the
+          mean.
         </NextLesson>
         <p>
           <strong className="font-medium">The central limit theorem.</strong> The MGF of a standardised sum of{" "}
-          <Tex>{"n"}</Tex> independent draws tends to <Tex>{"e^{t^2/2}"}</Tex>, the standard normal's, which is why sums
-          of many small parts look normal.
+          <Tex>{"n"}</Tex> independent draws tends to <Tex>{"e^{t^2/2}"}</Tex>, the standard normal&apos;s, which is why
+          sums of many small parts look normal.
         </p>
         <p>
           <strong className="font-medium">Generative models.</strong> A normalising flow pushes a simple density through
