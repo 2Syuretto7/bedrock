@@ -426,13 +426,16 @@ export const MATHEMATICS = [
   ),
   plan(
     "mathematics-6",
-    "Twelve lessons: probability spaces, discrete random variables, expectation with variance, continuous variables, joint distributions, conditional expectation, transformations, the law of large numbers, the central limit theorem, the multivariate normal, Markov chains and Monte Carlo. Variance is an expectation, so the two share a lesson.",
+    "Twelve lessons: probability spaces, discrete random variables, expectation with variance, continuous variables, joint distributions, conditional expectation, transformations, the law of large numbers, the central limit theorem, the multivariate normal, Markov chains and Monte Carlo. Twenty-eight concepts, two to four to a lesson. Variance and covariance are expectations, so they share expectation's lesson; moment generating functions turn a sum of independent variables into a product, so they join sums and transformations, and carry the central limit theorem. Markov chain Monte Carlo is a chain built to have a chosen stationary distribution, so it closes the module beside Monte Carlo, after Markov chains. Conditional probability, independent events and Bayes' theorem were taught in Foundations, and are used here, not taught again.",
     [
       lesson(
         "prob-spaces",
         "Probability spaces",
         ["prob.axioms", "Sample spaces, events and the axioms of probability"],
-        ["prob.consequences", "What follows from the axioms: complements, unions and inclusion–exclusion"],
+        [
+          "prob.consequences",
+          "What follows from the axioms: complements, unions, inclusion–exclusion and the union bound",
+        ],
       ),
       lesson(
         "prob-discrete",
@@ -471,6 +474,7 @@ export const MATHEMATICS = [
         "Transforming random variables",
         ["prob.transformations", "The distribution of a function of a random variable"],
         ["prob.sums", "Sums of independent random variables, and convolution"],
+        ["prob.mgf", "Moment generating functions: moments, and the MGF of a sum as a product"],
       ),
       lesson(
         "prob-lln",
@@ -500,7 +504,8 @@ export const MATHEMATICS = [
         "prob-monte-carlo",
         "Monte Carlo",
         ["prob.monte-carlo", "Monte Carlo estimates and their standard error"],
-        ["prob.importance-sampling", "Importance sampling, and sampling from a distribution"],
+        ["prob.importance-sampling", "Importance sampling, and rejection sampling from a density"],
+        ["prob.mcmc", "Markov chain Monte Carlo: detailed balance and the Metropolis algorithm"],
       ),
     ],
   ),

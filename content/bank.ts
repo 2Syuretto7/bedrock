@@ -435,6 +435,8 @@ import { questions as mvLagrangeQuestions } from "./lessons/mv-lagrange/question
 import { generators as mvLagrangeGenerators } from "./lessons/mv-lagrange/generators";
 import { questions as mvIntegralsQuestions } from "./lessons/mv-integrals/questions";
 import { generators as mvIntegralsGenerators } from "./lessons/mv-integrals/generators";
+import { questions as probSpacesQuestions } from "./lessons/prob-spaces/questions";
+import { generators as probSpacesGenerators } from "./lessons/prob-spaces/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -652,6 +654,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "mv-descent": [...mvDescentQuestions, ...mvDescentGenerators],
   "mv-lagrange": [...mvLagrangeQuestions, ...mvLagrangeGenerators],
   "mv-integrals": [...mvIntegralsQuestions, ...mvIntegralsGenerators],
+  "prob-spaces": [...probSpacesQuestions, ...probSpacesGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

@@ -238,3 +238,4 @@ export const AutodiffPasses = dynamic(() => import("./autodiff-passes").then((m)
 export const DescentValley = dynamic(() => import("./descent-valley").then((m) => m.DescentValley));
 export const LagrangeCircle = dynamic(() => import("./lagrange-circle").then((m) => m.LagrangeCircle));
 export const PolarCells = dynamic(() => import("./polar-cells").then((m) => m.PolarCells));
+export const InclusionGrid = dynamic(() => import("./inclusion-grid").then((m) => m.InclusionGrid));
