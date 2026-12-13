@@ -417,6 +417,8 @@ import { questions as mvAutodiffQuestions } from "./lessons/mv-autodiff/question
 import { generators as mvAutodiffGenerators } from "./lessons/mv-autodiff/generators";
 import { questions as mvDescentQuestions } from "./lessons/mv-descent/questions";
 import { generators as mvDescentGenerators } from "./lessons/mv-descent/generators";
+import { questions as mvLagrangeQuestions } from "./lessons/mv-lagrange/questions";
+import { generators as mvLagrangeGenerators } from "./lessons/mv-lagrange/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -625,6 +627,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "mv-backpropagation": [...mvBackpropagationQuestions, ...mvBackpropagationGenerators],
   "mv-autodiff": [...mvAutodiffQuestions, ...mvAutodiffGenerators],
   "mv-descent": [...mvDescentQuestions, ...mvDescentGenerators],
+  "mv-lagrange": [...mvLagrangeQuestions, ...mvLagrangeGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

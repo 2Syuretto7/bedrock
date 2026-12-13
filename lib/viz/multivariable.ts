@@ -849,3 +849,86 @@ export function descentAt(name: ValleyName, eta: number, steps: number) {
           : "creeps") as "diverges" | "bounces" | "zigzags" | "creeps",
   };
 }
+
+/* Lagrange multipliers: a function's gradient against the constraint's, round the unit circle. */
+
+type ConstrainedProblem = {
+  text: string;
+  f: (x: number, y: number) => number;
+  grad: (x: number, y: number) => [number, number];
+  python: string;
+  /** The angles, in degrees, of the constrained critical points, with what each is. */
+  critical: { degrees: number; kind: "maximum" | "minimum" }[];
+  levels: number[];
+};
+
+const R3 = Math.sqrt(3);
+const deg = (radians: number) => (radians * 180) / Math.PI;
+
+export const CONSTRAINED = {
+  Line: {
+    text: "f(x, y) = 3x + 4y",
+    f: (x, y) => 3 * x + 4 * y,
+    grad: () => [3, 4],
+    python: "lambda x, y: 3 * x + 4 * y",
+    critical: [
+      { degrees: deg(Math.atan2(4, 3)), kind: "maximum" },
+      { degrees: deg(Math.atan2(4, 3)) + 180, kind: "minimum" },
+    ],
+    levels: [-8, -5, -2.5, 0, 2.5, 5, 8],
+  },
+  Product: {
+    text: "f(x, y) = xy",
+    f: (x, y) => x * y,
+    grad: (x, y) => [y, x],
+    python: "lambda x, y: x * y",
+    critical: [
+      { degrees: 45, kind: "maximum" },
+      { degrees: 135, kind: "minimum" },
+      { degrees: 225, kind: "maximum" },
+      { degrees: 315, kind: "minimum" },
+    ],
+    levels: [-2, -1, -0.5, 0.5, 1, 2],
+  },
+  Variance: {
+    text: "f(u) = uᵀΣu = 5x² + 2√3xy + 3y², the variance along u for Σ with rows (5, √3) and (√3, 3)",
+    f: (x, y) => 5 * x * x + 2 * R3 * x * y + 3 * y * y,
+    grad: (x, y) => [10 * x + 2 * R3 * y, 2 * R3 * x + 6 * y],
+    python: "lambda x, y: 5 * x * x + 2 * math.sqrt(3) * x * y + 3 * y * y",
+    critical: [
+      { degrees: 30, kind: "maximum" },
+      { degrees: 120, kind: "minimum" },
+      { degrees: 210, kind: "maximum" },
+      { degrees: 300, kind: "minimum" },
+    ],
+    levels: [1, 2, 4, 6, 9, 13],
+  },
+} satisfies Record<string, ConstrainedProblem>;
+export type ConstrainedName = keyof typeof CONSTRAINED;
+export const CONSTRAINED_NAMES = Object.keys(CONSTRAINED) as ConstrainedName[];
+
+/** The angles the constrained visual's slider stops at: every 15°, and each critical point. */
+export function constrainedAngles(name: ConstrainedName): number[] {
+  const all = [...ANGLES, ...CONSTRAINED[name].critical.map((c) => c.degrees)];
+  return [...new Set(all.map((a) => Number(a.toFixed(9))))].sort((a, b) => a - b);
+}
+
+/**
+ * What the constrained visual shows at the point of the unit circle at an
+ * angle in degrees: f, its gradient, the constraint's gradient (2x, 2y),
+ * the rate of change of f along the circle, ∇f · (−sin θ, cos θ), the
+ * multiplier ∇f · ∇g / ‖∇g‖², which is λ when the two are parallel, and
+ * whether the point is a constrained maximum or minimum.
+ */
+export function constrainedAt(name: ConstrainedName, degrees: number) {
+  const problem: ConstrainedProblem = CONSTRAINED[name];
+  const t = (degrees * Math.PI) / 180;
+  const point: [number, number] = [Math.cos(t), Math.sin(t)];
+  const gradF = problem.grad(...point);
+  const gradG: [number, number] = [2 * point[0], 2 * point[1]];
+  const tangent: [number, number] = [-point[1], point[0]];
+  const rate = gradF[0] * tangent[0] + gradF[1] * tangent[1];
+  const lambda = (gradF[0] * gradG[0] + gradF[1] * gradG[1]) / (gradG[0] ** 2 + gradG[1] ** 2);
+  const critical = problem.critical.find((c) => Math.abs(c.degrees - degrees) < 1e-6);
+  return { point, value: problem.f(...point), gradF, gradG, tangent, rate, lambda, kind: critical?.kind ?? null };
+}

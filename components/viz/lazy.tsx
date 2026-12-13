@@ -229,3 +229,4 @@ export const LeastSquaresBowl = dynamic(() => import("./least-squares-bowl").the
 export const BackpropSteps = dynamic(() => import("./backprop-steps").then((m) => m.BackpropSteps));
 export const AutodiffPasses = dynamic(() => import("./autodiff-passes").then((m) => m.AutodiffPasses));
 export const DescentValley = dynamic(() => import("./descent-valley").then((m) => m.DescentValley));
+export const LagrangeCircle = dynamic(() => import("./lagrange-circle").then((m) => m.LagrangeCircle));

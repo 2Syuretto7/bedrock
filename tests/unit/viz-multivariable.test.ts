@@ -10,6 +10,10 @@ import {
   chainAt,
   COMP_GRAPH_NAMES,
   COMP_GRAPHS,
+  CONSTRAINED,
+  CONSTRAINED_NAMES,
+  constrainedAngles,
+  constrainedAt,
   CRITICAL_FUNCTIONS,
   CRITICAL_NAMES,
   criticalAt,
@@ -271,6 +275,39 @@ describe.runIf(hasPython)("the descent visual", () => {
       const step = descentPath(name, 0.01, 1)[1];
       close((DESCENT_START[0] - step[0]) / 0.01, gradient[0]);
       close((DESCENT_START[1] - step[1]) / 0.01, gradient[1]);
+    }
+  });
+});
+
+describe.runIf(hasPython)("the constrained optimisation visual", () => {
+  it("shows the gradients and the rate round the circle that Python finds, and parallel gradients at the extremes", () => {
+    for (const name of CONSTRAINED_NAMES) {
+      const problem = CONSTRAINED[name];
+      const angles = constrainedAngles(name);
+      const json = python<[number, number[], number][]>(
+        `[[f(math.cos(t), math.sin(t)), grad(f, [math.cos(t), math.sin(t)]), along(f, [math.cos(t), math.sin(t)], [-math.sin(t), math.cos(t)])] for f in [${problem.python}] for t in [math.radians(a) for a in ${JSON.stringify(angles)}]]`,
+      );
+      angles.forEach((degrees, i) => {
+        const at = constrainedAt(name, degrees);
+        const [value, g, rate] = json[i];
+        close(at.value, value);
+        close(at.gradF[0], g[0]);
+        close(at.gradF[1], g[1]);
+        close(at.rate, rate);
+      });
+      // Python's own search round the circle finds the largest and smallest values at the points marked.
+      const [top, bottom] = python<[number, number]>(
+        `(lambda f: (lambda v: [max(v), min(v)])([f(math.cos(2 * math.pi * k / 72000), math.sin(2 * math.pi * k / 72000)) for k in range(72000)]))(${problem.python})`,
+      );
+      for (const c of problem.critical) {
+        const at = constrainedAt(name, c.degrees);
+        expect(at.kind).toBe(c.kind);
+        close(at.rate, 0);
+        // Parallel: ∇f is λ∇g.
+        close(at.gradF[0], at.lambda * at.gradG[0]);
+        close(at.gradF[1], at.lambda * at.gradG[1]);
+        close(at.value, c.kind === "maximum" ? top : bottom, 6);
+      }
     }
   });
 });
