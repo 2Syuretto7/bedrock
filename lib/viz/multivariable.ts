@@ -758,3 +758,94 @@ export function adPasses(name: AdName, mode: AdMode): AdPass[] {
   }
   return passes;
 }
+
+/* Gradient descent on a quadratic valley f(x) = ½ xᵀHx, whose Hessian's eigenvalues set the pace. */
+
+type Valley = { text: string; h: [[number, number], [number, number]] };
+
+export const VALLEYS = {
+  Round: {
+    text: "f(x, y) = 5x² + 5y², whose Hessian is 10I",
+    h: [
+      [10, 0],
+      [0, 10],
+    ],
+  },
+  Narrow: {
+    text: "f(x, y) = ½x² + 5y²",
+    h: [
+      [1, 0],
+      [0, 10],
+    ],
+  },
+  Tilted: {
+    text: "f(x, y) = 2.75x² + 4.5xy + 2.75y², the narrow valley turned through 45°",
+    h: [
+      [5.5, 4.5],
+      [4.5, 5.5],
+    ],
+  },
+  "Very narrow": {
+    text: "f(x, y) = 0.2x² + 5y²",
+    h: [
+      [0.4, 0],
+      [0, 10],
+    ],
+  },
+} satisfies Record<string, Valley>;
+export type ValleyName = keyof typeof VALLEYS;
+export const VALLEY_NAMES = Object.keys(VALLEYS) as ValleyName[];
+/** Where every run starts, off both eigenvectors of every valley. */
+export const DESCENT_START: [number, number] = [-2.5, 1.5];
+export const DESCENT_STEPS = 40;
+export const VALLEY_LEVELS = [0.25, 1, 2.5, 5, 10, 20, 40];
+
+/** ½ xᵀHx for a valley. */
+export const valley = (name: ValleyName) => (x: number, y: number) => {
+  const [[a, b], [, d]] = VALLEYS[name].h;
+  return (a * x * x + 2 * b * x * y + d * y * y) / 2;
+};
+
+/** The first `steps` steps of gradient descent x ← x − ηHx from DESCENT_START, every point kept. */
+export function descentPath(name: ValleyName, eta: number, steps: number): [number, number][] {
+  const [[a, b], [c, d]] = VALLEYS[name].h;
+  const path: [number, number][] = [DESCENT_START];
+  for (let k = 0; k < steps; k++) {
+    const [x, y] = path[path.length - 1];
+    path.push([x - eta * (a * x + b * y), y - eta * (c * x + d * y)]);
+  }
+  return path;
+}
+
+/**
+ * What the descent visual shows after `steps` steps at rate η: the path,
+ * the point and its value, the Hessian's eigenvalues and condition number,
+ * the factor 1 − ηλ each eigen-direction's error is multiplied by at every
+ * step, the largest rate that converges, 2/λmax, and the best fixed rate,
+ * 2/(λmin + λmax).
+ */
+export function descentAt(name: ValleyName, eta: number, steps: number) {
+  const path = descentPath(name, eta, steps);
+  const point = path[path.length - 1];
+  const [low, high] = eigenvalues2(VALLEYS[name].h);
+  const factors: [number, number] = [1 - eta * low, 1 - eta * high];
+  const rate = Math.max(Math.abs(factors[0]), Math.abs(factors[1]));
+  return {
+    path,
+    point,
+    value: valley(name)(point[0], point[1]),
+    eigen: [low, high] as [number, number],
+    kappa: high / low,
+    factors,
+    rate,
+    limit: 2 / high,
+    best: 2 / (low + high),
+    verdict: (rate > 1 + 1e-12
+      ? "diverges"
+      : rate > 1 - 1e-12
+        ? "bounces"
+        : factors[1] < -1e-12
+          ? "zigzags"
+          : "creeps") as "diverges" | "bounces" | "zigzags" | "creeps",
+  };
+}

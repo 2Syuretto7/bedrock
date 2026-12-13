@@ -283,6 +283,7 @@ MATHEMATICS[4].lessons = [
   "mv-matrix-calculus",
   "mv-backpropagation",
   "mv-autodiff",
+  "mv-descent",
 ];
 MATHEMATICS[4].summary =
   "Functions of several variables and their level sets; partial derivatives, the gradient and directional derivatives.";

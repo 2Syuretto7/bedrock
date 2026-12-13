@@ -207,6 +207,7 @@ import MvHessian from "./mv-hessian/body";
 import MvMatrixCalculus from "./mv-matrix-calculus/body";
 import MvBackpropagation from "./mv-backpropagation/body";
 import MvAutodiff from "./mv-autodiff/body";
+import MvDescent from "./mv-descent/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -413,4 +414,5 @@ export const BODIES: Record<string, ComponentType> = {
   "mv-matrix-calculus": MvMatrixCalculus,
   "mv-backpropagation": MvBackpropagation,
   "mv-autodiff": MvAutodiff,
+  "mv-descent": MvDescent,
 };

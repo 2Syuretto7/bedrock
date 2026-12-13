@@ -13,6 +13,10 @@ import {
   CRITICAL_FUNCTIONS,
   CRITICAL_NAMES,
   criticalAt,
+  DESCENT_START,
+  DESCENT_STEPS,
+  descentAt,
+  descentPath,
   gradientAt,
   graphGradient,
   graphSteps,
@@ -31,6 +35,8 @@ import {
   SURFACE_NAMES,
   SURFACES,
   TIMES,
+  VALLEY_NAMES,
+  VALLEYS,
 } from "@/lib/viz/multivariable";
 import { hasPython, runPython } from "./support/python";
 
@@ -233,6 +239,38 @@ describe.runIf(hasPython)("the automatic differentiation visual", () => {
           pass.result?.forEach((v, i) => close(v, expected[i]));
         });
       }
+    }
+  });
+});
+
+describe.runIf(hasPython)("the descent visual", () => {
+  it("takes the steps Python takes, with the eigenvalues and factors that decide where they go", () => {
+    const rates = [0.01, 0.05, 0.1, 0.15, 0.18, 0.2, 0.21, 0.22];
+    for (const name of VALLEY_NAMES) {
+      const h = VALLEYS[name].h;
+      const json = python<[number[][][], number[], number[]]>(
+        `(lambda h: [[__import__('functools').reduce(lambda path, _: path + [[path[-1][0] - eta * (h[0][0] * path[-1][0] + h[0][1] * path[-1][1]), path[-1][1] - eta * (h[1][0] * path[-1][0] + h[1][1] * path[-1][1])]], range(${DESCENT_STEPS}), [${JSON.stringify(DESCENT_START)}]) for eta in ${JSON.stringify(rates)}], eig2(h), [d(lambda x, y: (h[0][0] * x * x + 2 * h[0][1] * x * y + h[1][1] * y * y) / 2, ${JSON.stringify(DESCENT_START)}, i) for i in range(2)]])(${JSON.stringify(h)})`,
+      );
+      const [paths, eigen, gradient] = json;
+      rates.forEach((eta, k) => {
+        const at = descentAt(name, eta, DESCENT_STEPS);
+        at.path.forEach(([x, y], i) => {
+          expect(x, `${name} at ${eta}, step ${i}`).toBe(paths[k][i][0]);
+          expect(y, `${name} at ${eta}, step ${i}`).toBe(paths[k][i][1]);
+        });
+        close(at.eigen[0], eigen[0]);
+        close(at.eigen[1], eigen[1]);
+        close(at.factors[0], 1 - eta * eigen[0]);
+        close(at.factors[1], 1 - eta * eigen[1]);
+        // The verdict agrees with where the steps went: a rate above 2/λmax runs away, one below closes in.
+        const end = Math.hypot(...at.point);
+        if (at.verdict === "diverges") expect(end).toBeGreaterThan(Math.hypot(...DESCENT_START));
+        if (at.verdict === "creeps" || at.verdict === "zigzags") expect(end).toBeLessThan(Math.hypot(...DESCENT_START));
+      });
+      // The first step goes against the gradient Python's differences find.
+      const step = descentPath(name, 0.01, 1)[1];
+      close((DESCENT_START[0] - step[0]) / 0.01, gradient[0]);
+      close((DESCENT_START[1] - step[1]) / 0.01, gradient[1]);
     }
   });
 });

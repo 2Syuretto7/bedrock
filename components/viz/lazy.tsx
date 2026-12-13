@@ -228,3 +228,4 @@ export const CriticalPoints = dynamic(() => import("./critical-points").then((m)
 export const LeastSquaresBowl = dynamic(() => import("./least-squares-bowl").then((m) => m.LeastSquaresBowl));
 export const BackpropSteps = dynamic(() => import("./backprop-steps").then((m) => m.BackpropSteps));
 export const AutodiffPasses = dynamic(() => import("./autodiff-passes").then((m) => m.AutodiffPasses));
+export const DescentValley = dynamic(() => import("./descent-valley").then((m) => m.DescentValley));
