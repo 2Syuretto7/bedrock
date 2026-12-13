@@ -205,6 +205,7 @@ import { lesson as mvPartials } from "./mv-partials/lesson";
 import { lesson as mvDifferentiability } from "./mv-differentiability/lesson";
 import { lesson as mvChainRule } from "./mv-chain-rule/lesson";
 import { lesson as mvHessian } from "./mv-hessian/lesson";
+import { lesson as mvMatrixCalculus } from "./mv-matrix-calculus/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -407,6 +408,7 @@ const ALL: LessonSpec[] = [
   mvDifferentiability,
   mvChainRule,
   mvHessian,
+  mvMatrixCalculus,
   meanOfAList,
 ];
 

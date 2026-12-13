@@ -371,3 +371,76 @@ export function quadraticAt(name: CriticalName, k: number) {
     return value + 0.5 * (h[0][0] * p * p + 2 * h[0][1] * p * q + h[1][1] * q * q);
   };
 }
+
+/* The least squares bowl. */
+
+export type Problem = { text: string; a: number[][]; b: number[]; levels: number[] };
+
+export const LSQ_PROBLEMS = {
+  "Fit a line": {
+    text: "the line c + mt through (1, 1), (2, 2), (3, 2)",
+    a: [
+      [1, 1],
+      [1, 2],
+      [1, 3],
+    ],
+    b: [1, 2, 2],
+    levels: [0.5, 1, 2, 4, 8, 16, 32],
+  },
+  Square: {
+    text: "two equations in two unknowns",
+    a: [
+      [2, 1],
+      [1, 3],
+    ],
+    b: [1, 2],
+    levels: [0.5, 2, 5, 10, 20, 35, 55],
+  },
+  Tall: {
+    text: "three equations in two unknowns",
+    a: [
+      [1, 0],
+      [0, 1],
+      [1, 1],
+    ],
+    b: [1, 2, 0],
+    levels: [3.5, 4, 5, 7, 10, 15, 22],
+  },
+} satisfies Record<string, Problem>;
+export type ProblemName = keyof typeof LSQ_PROBLEMS;
+export const PROBLEM_NAMES = Object.keys(LSQ_PROBLEMS) as ProblemName[];
+
+/** ‖Ax − b‖² for a problem, as a function of the two unknowns. */
+export const squaredError = (name: ProblemName) => (x: number, y: number) => {
+  const { a, b } = LSQ_PROBLEMS[name];
+  return a.reduce((t, [p, q], i) => t + (p * x + q * y - b[i]) ** 2, 0);
+};
+
+/**
+ * What the least squares visual shows at a point x: the residual Ax − b,
+ * the squared error, the gradient 2Aᵀ(Ax − b), and the minimiser, the
+ * solution of the normal equations AᵀAx = Aᵀb, with its error.
+ */
+export function leastSquaresAt(name: ProblemName, x: number, y: number) {
+  const { a, b } = LSQ_PROBLEMS[name];
+  const residual = a.map(([p, q], i) => p * x + q * y - b[i]);
+  const grad: [number, number] = [0, 1].map((j) => 2 * a.reduce((t, row, i) => t + row[j] * residual[i], 0)) as [
+    number,
+    number,
+  ];
+  const ata = [0, 1].map((i) => [0, 1].map((j) => a.reduce((t, row) => t + row[i] * row[j], 0)));
+  const atb = [0, 1].map((j) => a.reduce((t, row, i) => t + row[j] * b[i], 0));
+  const det = ata[0][0] * ata[1][1] - ata[0][1] * ata[1][0];
+  const best: [number, number] = [
+    (ata[1][1] * atb[0] - ata[0][1] * atb[1]) / det,
+    (ata[0][0] * atb[1] - ata[1][0] * atb[0]) / det,
+  ];
+  return {
+    residual,
+    error: squaredError(name)(x, y),
+    grad,
+    length: Math.hypot(grad[0], grad[1]),
+    best,
+    least: squaredError(name)(best[0], best[1]),
+  };
+}

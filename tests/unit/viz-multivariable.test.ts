@@ -9,11 +9,14 @@ import {
   criticalAt,
   gradientAt,
   jacobianZoom,
+  leastSquaresAt,
   levelCurve,
+  LSQ_PROBLEMS,
   PATH_NAMES,
   PATHS,
   PLANE_MAP_NAMES,
   PLANE_MAPS,
+  PROBLEM_NAMES,
   quadraticAt,
   SQUARE_SIZES,
   squareEdge,
@@ -153,6 +156,30 @@ describe.runIf(hasPython)("the Hessian visual", () => {
           [0.1, -0.2],
           [-0.3, 0.1],
         ].forEach(([u, v], j) => close(c.f(point[0] + u, point[1] + v) - q(point[0] + u, point[1] + v), rest[j]));
+      });
+    }
+  });
+});
+
+describe.runIf(hasPython)("the least squares visual", () => {
+  it("shows the residual, error, gradient and minimiser that Python finds", () => {
+    const steps = [-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2];
+    const points = steps.flatMap((x) => steps.map((y) => [x, y]));
+    for (const name of PROBLEM_NAMES) {
+      const { a, b } = LSQ_PROBLEMS[name];
+      const json = python<[[number[], number, number[]][], number[]]>(
+        `(lambda A, b: [[(lambda f, p: [[sum(r * v for r, v in zip(row, p)) - c for row, c in zip(A, b)], f(*p), grad(f, p)])(lambda x, y: sum((r[0] * x + r[1] * y - c) ** 2 for r, c in zip(A, b)), p) for p in ${JSON.stringify(points)}], solve(mul(T(A), A), mv(T(A), b))])(${JSON.stringify(a)}, ${JSON.stringify(b)})`,
+      );
+      const [rows, best] = json;
+      points.forEach(([x, y], i) => {
+        const at = leastSquaresAt(name, x, y);
+        const [residual, error, grad] = rows[i];
+        residual.forEach((r, k) => close(at.residual[k], r));
+        close(at.error, error);
+        close(at.grad[0], grad[0]);
+        close(at.grad[1], grad[1]);
+        close(at.best[0], best[0]);
+        close(at.best[1], best[1]);
       });
     }
   });
