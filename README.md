@@ -33,8 +33,8 @@ need, and Settings already holds their monthly cap.
 | `npm run db:check`                                      | Fail if the schema and the migrations disagree                          |
 | `npm run derive:reading`                                | Derive the reading questions from the bank's programs, in real Python   |
 
-Run the unit tests with a `python3` of the version Pyodide ships (3.14), with the pytest it ships (9.0.2) and mypy
-2.4.1, as CI does: every question, generator and visual is checked against real Python, and error messages change between
+Run the unit tests with a `python3` of the version Pyodide ships (3.14), with the pytest (9.0.2) and coverage.py
+(7.13.5) it ships and mypy 2.4.1, as CI does: every question, generator and visual is checked against real Python, and error messages change between
 versions. Git is checked the same way, and needs 2.48 or later, as CI has.
 The end-to-end tests claim Bedrock afresh in a local database and talk to a stand-in for the
 Anthropic API (`tests/support/mock-anthropic.mjs`); set `PW_CHANNEL=chrome` to use an installed
@@ -117,11 +117,14 @@ Chrome.
   trees, greedy algorithms, dynamic programming, and backtracking), computer systems (bitwise operations and masks, fixed-width integers and overflow, bytes, UTF-8 and byte order,
   binary formats, C with its types and arrays, pointers, structs and alignment, the stack and the heap, memory bugs
   and sanitisers, compiling and linking, virtual memory, processes and signals, file descriptors, system calls and
-  permissions, and the environment and process tools) and C and C++ for performance (C++ from C with references, const,
+  permissions, and the environment and process tools), C and C++ for performance (C++ from C with references, const,
   namespaces, std::string and std::vector, RAII and smart pointers, copies, moves and the rule of five, templates and
   the standard library, cache lines and arrays of structs against structs of arrays, optimisation levels, assembly and
   vectorisation, undefined behaviour and UBSan, ctypes, pybind11 and NumPy's buffers, and CMake, build types and
-  link-time optimisation). That is 197 lessons with about 6,430 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
+  link-time optimisation) and testing, profiling and debugging (unit, integration and end-to-end tests, fakes, stubs and
+  mocks, properties and Hypothesis, coverage, mutation testing and fuzzing, pdb and post-mortem debugging, hung processes,
+  cProfile, sampling profilers and flame graphs, tracemalloc and leaks, benchmarks and their pitfalls, logging, and flaky
+  tests). That is 204 lessons with about 6,680 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
   first sample, is a draft.
 
 ## Answers and checking
@@ -326,7 +329,8 @@ more raises a cap there and says why.
   `viz-discrete.test.ts`, the set visual down to the slot of Python's table each member takes, `viz-algorithms.test.ts`,
   `viz-calculus.test.ts`, `viz-bits.test.ts`, `viz-bytes.test.ts`, `viz-memory.test.ts`, `viz-pointers.test.ts`,
   `viz-processes.test.ts`, `viz-linear.test.ts` and `viz-spaces.test.ts`, the C visuals against C compiled by gcc, and `viz-cpp.test.ts`,
-  the C++ visuals against programs built by g++, a project built by CMake and NumPy's strides); what a terminal,
+  the C++ visuals against programs built by g++, a project built by CMake and NumPy's strides, and `viz-testing.test.ts`,
+  the testing, debugging and profiling visuals against real mock.patch, coverage.py, pdb, cProfile and logging); what a terminal,
   Git or a logic visual shows is checked against real bash, real Git and Python's itertools
   (`tests/unit/viz-shell.test.ts`, `viz-cli.test.ts`, `viz-git.test.ts`, `viz-logic.test.ts`).
 - Everything is on the top bar, never a sidebar: the wordmark, then Map, Portfolio and Settings,

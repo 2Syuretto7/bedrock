@@ -370,6 +370,19 @@ SOFTWARE[3].lessons = [
 SOFTWARE[3].summary =
   "C++ from C, with references, const, namespaces, std::string and std::vector; constructors, destructors, RAII and smart pointers; copies, moves and the rule of five; templates, containers, iterators and algorithms; contiguous memory, cache lines, and arrays of structs against structs of arrays; optimisation levels, inlining, reading the assembly and vectorisation; undefined behaviour and the sanitiser and warnings that catch it; calling C and C++ from Python with ctypes, pybind11 and NumPy's buffers; and builds with CMake, debug and release, and link-time optimisation.";
 
+SOFTWARE[4].status = "published";
+SOFTWARE[4].lessons = [
+  "test-doubles",
+  "test-properties",
+  "test-coverage",
+  "test-debuggers",
+  "test-profiling",
+  "test-benchmarking",
+  "test-logging",
+];
+SOFTWARE[4].summary =
+  "Unit, integration and end-to-end tests, fakes and stubs passed in as arguments, and mocks patched where the name is looked up; properties and Hypothesis's generated, shrunk inputs; line and branch coverage, mutation testing and fuzzing; pdb, post-mortem debugging and hung processes; cProfile, sampling profilers and flame graphs, tracemalloc and reference cycles; benchmarks with warm-up, repeats and noise, and fair comparisons; and structured logging with flaky tests.";
+
 export const TRACKS: Track[] = [
   {
     id: "foundations",
@@ -611,6 +624,8 @@ const PATH: Module[] = [
   MATHEMATICS[2],
   SOFTWARE[3],
   MATHEMATICS[3],
+  SOFTWARE[4],
+  MATHEMATICS[4],
 ];
 
 /** The written lessons on the path, in the order Learn opens them. */
