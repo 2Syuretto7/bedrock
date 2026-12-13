@@ -17,6 +17,7 @@ import { CHECKING, scheduleLines, scheduleRun, SETTINGS } from "@/lib/viz/contra
 import { FORMS, ruleLine, SCHEDULES, strategyLines, strategyPrinted } from "@/lib/viz/patterns";
 import { CALLERS, CHANGES, callerResults, changedLibrary, ORIGINAL } from "@/lib/viz/apis";
 import { CHANGE, COMMENTS, MISSED, PASSES } from "@/lib/viz/review";
+import { BODIES, doctestReport, EXAMPLES, GOT, slugLines } from "@/lib/viz/docs";
 import { CHECK_PRINTER, checkResults, matching, STEP_TITLES, stepLines, TAKEN } from "@/lib/viz/refactoring";
 import { hasPython } from "./support/python";
 
@@ -160,5 +161,23 @@ describe.runIf(hasPython)("the code review visual", () => {
     expect(shown(tests)).toEqual(["passed"]);
     for (const pass of PASSES)
       for (const c of COMMENTS[pass]) expect(CHANGE[c.line - 1], `${pass} line ${c.line}`).not.toBe("");
+  });
+});
+
+describe.runIf(hasPython)("the doctest visual", () => {
+  it("prints for every body exactly what python -m doctest prints, and gives each call's result as Python does", () => {
+    for (const body of BODIES) {
+      const run = runFiles({ "slug.py": text(slugLines(body)) }, "slug.py", ["-m", "doctest"]);
+      expect(run.stdout, `${body}\n${run.stderr}`).toBe(doctestReport(body));
+      expect(run.status, body).toBe(doctestReport(body) === "" ? 0 : 1);
+      const calls = runFiles(
+        { "main.py": text([...slugLines(body), "", "", ...EXAMPLES.map((e) => `print(repr(${e.call}))`)]) },
+        "main.py",
+      );
+      expect(shown(calls), body).toEqual(GOT[body]);
+    }
+    // Each example's line is where the docstring has it.
+    const lines = slugLines(BODIES[0]);
+    for (const example of EXAMPLES) expect(lines[example.line - 1].trim()).toBe(`>>> ${example.call}`);
   });
 });
