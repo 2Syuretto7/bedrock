@@ -4,6 +4,7 @@ import {
   DENSITY_LAWS,
   DENSITY_NAMES,
   DICE_EVENT_NAMES,
+  DICE_PAIRS,
   DICE_EVENTS,
   JOINT_NAMES,
   JOINT_TABLES,
@@ -15,6 +16,7 @@ import {
   densityArea,
   jointView,
   meanSpread,
+  mixtureSplit,
   normalCdf,
   normalQuantile,
 } from "@/lib/viz/probability";
@@ -195,6 +197,30 @@ describe.runIf(hasPython)("the joint table", () => {
           given.conditionalMean!,
           JOINT_TABLES[name].xs.reduce((s, x, i) => s + x * frac(conditionals[j]![i]), 0),
         );
+      });
+    });
+  });
+});
+
+describe.runIf(hasPython)("the mixture's variance split", () => {
+  it("splits the mixture's variance into within and between as Python's Fractions do, and both add to its variance", () => {
+    const ps = Array.from({ length: 21 }, (_, t) => t);
+    const json = python<[string, string[], string, string, string, string][][]>(
+      `[[(lambda A, B, p: (lambda M: [str(E(M)), [str(M.get(x, 0)) for x in range(1, max(len(A), len(B)) + 1)], str(p * Var(A) + (1 - p) * Var(B)), str(p * (E(A) - E(M)) ** 2 + (1 - p) * (E(B) - E(M)) ** 2), str(Var(M)), str(E(law(lambda c: E(A) if c else E(B), [1] * t + [0] * (20 - t))))])({x: p * A.get(x, 0) + (1 - p) * B.get(x, 0) for x in set(A) | set(B)}))(law(lambda v: v, list(range(1, a + 1))), law(lambda v: v, list(range(1, b + 1))), F(t, 20)) for t in range(21)] for a, b in [${DICE_PAIRS.map((pair) => `(${pair.split(" and ").join(", ")})`).join(", ")}]]`,
+    );
+    const frac = (s: string) => (s.includes("/") ? Number(s.split("/")[0]) / Number(s.split("/")[1]) : Number(s));
+    DICE_PAIRS.forEach((pair, n) => {
+      ps.forEach((t) => {
+        const [mean, pmf, within, between, total, tower] = json[n][t];
+        const at = mixtureSplit(pair, t / 20);
+        close(at.mean, frac(mean));
+        close(at.mean, frac(tower));
+        expect(at.pmf).toHaveLength(pmf.length);
+        at.pmf.forEach((q, i) => close(q, frac(pmf[i])));
+        close(at.within, frac(within));
+        close(at.between, frac(between));
+        close(at.total, frac(total));
+        close(at.direct, frac(total));
       });
     });
   });

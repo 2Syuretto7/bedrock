@@ -243,3 +243,4 @@ export const DistributionBars = dynamic(() => import("./distribution-bars").then
 export const MeanSpread = dynamic(() => import("./mean-spread").then((m) => m.MeanSpread));
 export const DensityArea = dynamic(() => import("./density-area").then((m) => m.DensityArea));
 export const JointTable = dynamic(() => import("./joint-table").then((m) => m.JointTable));
+export const MixtureSplit = dynamic(() => import("./mixture-split").then((m) => m.MixtureSplit));

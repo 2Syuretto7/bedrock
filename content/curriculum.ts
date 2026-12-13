@@ -290,7 +290,14 @@ MATHEMATICS[4].lessons = [
 ];
 MATHEMATICS[4].summary =
   "Functions of several variables, partial derivatives, the gradient and directional derivatives; the total derivative, linearisation and the Jacobian; the multivariable chain rule and implicit differentiation; the Hessian, second-order Taylor polynomials and classifying critical points; derivatives with respect to vectors and matrices, their identities and differentials; computational graphs, backpropagation and the gradients of a layer; forward and reverse mode automatic differentiation with gradient checking; gradient descent and conditioning; Lagrange multipliers and what the multiplier means; and double integrals, change of variables and the Gaussian integral.";
-MATHEMATICS[5].lessons = ["prob-spaces", "prob-discrete", "prob-expectation", "prob-continuous", "prob-joint"];
+MATHEMATICS[5].lessons = [
+  "prob-spaces",
+  "prob-discrete",
+  "prob-expectation",
+  "prob-continuous",
+  "prob-joint",
+  "prob-conditional-expectation",
+];
 MATHEMATICS[5].summary = "PROBABILITY_SUMMARY";
 // Written early, as the workbench's first sample, and still a draft: open in
 // previews, development and tests, never in production. It waited for

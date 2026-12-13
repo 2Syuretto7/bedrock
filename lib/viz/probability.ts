@@ -423,3 +423,38 @@ export function jointView(name: string, given: number | null) {
     conditionalMean: conditional ? t.xs.reduce((s, x, i) => s + x * conditional[i], 0) : null,
   };
 }
+
+/**
+ * Two dice in a bag for the law of total variance: die A, with `a` sides,
+ * is picked with chance p, and die B, with `b` sides, otherwise; X is the
+ * number thrown. The mixture's mass function, each die's mean and
+ * variance, and the variance split into the part within a die and the part
+ * between them.
+ */
+export const DICE_PAIRS = ["4 and 6", "4 and 12", "6 and 20", "2 and 10"] as const;
+export type DicePair = (typeof DICE_PAIRS)[number];
+
+export function mixtureSplit(pair: DicePair, p: number) {
+  const [a, b] = pair.split(" and ").map(Number);
+  const top = Math.max(a, b);
+  const pmf = Array.from({ length: top }, (_, i) => (i < a ? p / a : 0) + (i < b ? (1 - p) / b : 0));
+  const mean = (s: number) => (s + 1) / 2;
+  const variance = (s: number) => (s * s - 1) / 12;
+  const within = p * variance(a) + (1 - p) * variance(b);
+  const overall = p * mean(a) + (1 - p) * mean(b);
+  const between = p * (mean(a) - overall) ** 2 + (1 - p) * (mean(b) - overall) ** 2;
+  // The variance worked out directly from the mixture's mass function, to set beside the split.
+  const direct = pmf.reduce((s, q, i) => s + (i + 1) ** 2 * q, 0) - overall ** 2;
+  return {
+    a,
+    b,
+    pmf,
+    means: [mean(a), mean(b)] as const,
+    variances: [variance(a), variance(b)] as const,
+    mean: overall,
+    within,
+    between,
+    total: within + between,
+    direct,
+  };
+}
