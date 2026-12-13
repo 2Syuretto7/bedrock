@@ -130,9 +130,11 @@ export function DensityArea() {
         <Readout className="flex min-w-0 flex-col gap-2">
           <Reading label="Interval">{`${show(at.from, 2)} ≤ X ≤ ${show(at.to, 2)}`}</Reading>
           <Reading label="Shaded area">{show(at.area)}</Reading>
-          <Reading label="F(b) − F(a)">{`${show(at.Fb)} − ${show(at.Fa)} = ${show(at.area)}`}</Reading>
+          <Reading code label="F(b) − F(a)">{`${show(at.Fb)} − ${show(at.Fa)} = ${show(at.area)}`}</Reading>
           <Reading label="f at the ends">{`${show(at.fa)}, ${show(at.fb)}`}</Reading>
-          <Reading label="P(X = a)">0</Reading>
+          <Reading code label="P(X = a)">
+            0
+          </Reading>
           <Reading label="Mean, SD">{`${show(law.mean)}, ${show(at.sd)}`}</Reading>
         </Readout>
       </div>

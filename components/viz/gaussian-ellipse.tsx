@@ -38,7 +38,7 @@ export function GaussianEllipse() {
       <Slider code label="σ of X" value={sxQ} min={2} max={8} onChange={setSx} display={show(sx, 2)} />
       <Slider code label="σ of Y" value={syQ} min={2} max={8} onChange={setSy} display={show(sy, 2)} />
       <Slider code label="Correlation ρ" value={rhoT} min={-19} max={19} onChange={setRho} display={show(rho, 2)} />
-      <Slider label="Given Y = y" value={yT} min={-25} max={25} onChange={setY} display={show(y, 1)} />
+      <Slider code label="Given Y = y" value={yT} min={-25} max={25} onChange={setY} display={show(y, 1)} />
       <div className="flex flex-wrap items-start gap-6">
         <svg
           viewBox={`0 0 ${SIZE} ${SIZE}`}

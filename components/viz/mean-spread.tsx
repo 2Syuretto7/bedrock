@@ -81,7 +81,7 @@ export function MeanSpread() {
         </svg>
         <Readout className="flex min-w-0 flex-col gap-2">
           <Reading label="E[X], Var X">{`${show(at.base.mean)}, ${show(at.base.variance)}`}</Reading>
-          <Reading label="Y = aX + b">{`${show(a, 1)}X ${b < 0 ? "−" : "+"} ${Math.abs(b)}`}</Reading>
+          <Reading code label="Y = aX + b">{`${show(a, 1)}X ${b < 0 ? "−" : "+"} ${Math.abs(b)}`}</Reading>
           <Reading label="E[Y]">{`${show(a, 1)} × ${show(at.base.mean)} ${b < 0 ? "−" : "+"} ${Math.abs(b)} = ${show(at.mean)}`}</Reading>
           <Reading label="E[Y²]">{show(at.second)}</Reading>
           <Reading label="Var Y">{`E[Y²] − E[Y]² = ${show(at.variance)}`}</Reading>
