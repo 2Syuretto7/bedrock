@@ -19,6 +19,7 @@ import {
   SUM_LAWS,
   SUM_LAW_NAMES,
   familyBars,
+  gaussianView,
   inclusionExclusion,
   cltRange,
   cltSum,
@@ -332,6 +333,50 @@ describe.runIf(hasPython)("the sums tending to the normal", () => {
         at.density.forEach((d, k) =>
           close(d, Math.exp(-(((lo + k - mean) / sd) ** 2) / 2) / (sd * Math.sqrt(2 * Math.PI)), 12),
         );
+      }
+    });
+  });
+});
+
+describe.runIf(hasPython)("the Gaussian ellipse", () => {
+  it("has the axes, ellipses and conditional laws that Python integrates from the joint density", () => {
+    const cases = [
+      [1, 1, 0.6, 1.5],
+      [2, 1, -0.5, 0.8],
+      [1, 2, 0, -1],
+      [1.5, 0.5, 0.9, 0.4],
+      [1, 1, -0.95, -1.2],
+    ] as const;
+    const json = python<[number, number, number, number, number][]>(
+      `[${cases
+        .map(
+          ([sx, sy, rho, y]) =>
+            `(lambda f: (lambda Z: [mean_of(lambda x: f(x, ${y}), -12 * ${sx}, 12 * ${sx}) / Z, math.sqrt(mean_of(lambda x: x * f(x, ${y}), -12 * ${sx}, 12 * ${sx}) / Z - (mean_of(lambda x: f(x, ${y}), -12 * ${sx}, 12 * ${sx}) / Z) ** 2), float(det([[F("${sx}") ** 2, F("${rho}") * F("${sx}") * F("${sy}")], [F("${rho}") * F("${sx}") * F("${sy}"), F("${sy}") ** 2]])), 0, mass(lambda th: math.exp(-math.sin(th) ** 2 / 2) / math.sqrt(2 * math.pi) * (2 * Phi(math.cos(th)) - 1) * math.cos(th), -math.pi / 2, math.pi / 2)])(mass(lambda x: f(x, ${y}), -12 * ${sx}, 12 * ${sx})))(lambda x, y: math.exp(-(x * x / ${sx} ** 2 - 2 * ${rho} * x * y / (${sx} * ${sy}) + y * y / ${sy} ** 2) / (2 * (1 - (${rho}) ** 2))))`,
+        )
+        .join(", ")}]`,
+    );
+    cases.forEach(([sx, sy, rho, y], i) => {
+      const [mean, sd, determinant, , inside1] = json[i];
+      const at = gaussianView(sx, sy, rho, y);
+      close(at.conditionalMean, mean, 8);
+      close(at.conditionalSd, sd, 8);
+      close(at.det, determinant, 9);
+      close(at.inside[0], inside1, 9);
+      // Each eigenvector is one: Σv = λv, and the two are perpendicular unit vectors.
+      const [[a, b], [, c]] = at.sigma;
+      for (const [v, l] of [
+        [at.major, at.eigen[0]],
+        [at.minor, at.eigen[1]],
+      ] as const) {
+        close(a * v[0] + b * v[1], l * v[0], 9);
+        close(b * v[0] + c * v[1], l * v[1], 9);
+        close(Math.hypot(v[0], v[1]), 1, 12);
+      }
+      close(at.eigen[0] * at.eigen[1], determinant, 9);
+      // Every point of the k-ellipse has (x, y) Σ⁻¹ (x, y)ᵀ = k².
+      for (const k of [1, 2]) {
+        for (const [px, py] of at.ellipse(k, 12))
+          close((c * px * px - 2 * b * px * py + a * py * py) / at.det, k * k, 9);
       }
     });
   });

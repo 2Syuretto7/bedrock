@@ -637,3 +637,47 @@ export function cltSum(name: string, n: number, c: number) {
     gap,
   };
 }
+
+/* The bivariate normal: its ellipses, and conditioning on one coordinate. */
+
+/**
+ * A bivariate normal with means 0, standard deviations sx and sy and
+ * correlation rho: its covariance matrix, the eigenvalues and unit
+ * eigenvectors that set the axes of its ellipses, the k-standard-deviation
+ * ellipse as points, and, given Y = y, the conditional mean and standard
+ * deviation of X, read off the regression line x = rho (sx/sy) y.
+ */
+export function gaussianView(sx: number, sy: number, rho: number, y: number) {
+  const [a, b, c] = [sx * sx, rho * sx * sy, sy * sy];
+  const mid = (a + c) / 2;
+  const half = Math.sqrt(((a - c) / 2) ** 2 + b * b);
+  const eigen = [mid + half, mid - half] as const;
+  // The eigenvector for the larger eigenvalue: (b, λ − a), or an axis when b is 0.
+  const raw: [number, number] = b === 0 ? (a >= c ? [1, 0] : [0, 1]) : [b, eigen[0] - a];
+  const len = Math.hypot(raw[0], raw[1]);
+  const major: [number, number] = [raw[0] / len, raw[1] / len];
+  const minor: [number, number] = [-major[1], major[0]];
+  const ellipse = (k: number, points = 72) =>
+    Array.from({ length: points }, (_, i) => {
+      const t = (2 * Math.PI * i) / points;
+      const [u, v] = [k * Math.sqrt(eigen[0]) * Math.cos(t), k * Math.sqrt(eigen[1]) * Math.sin(t)];
+      return [u * major[0] + v * minor[0], u * major[1] + v * minor[1]] as const;
+    });
+  const slope = (rho * sx) / sy;
+  return {
+    sigma: [
+      [a, b],
+      [b, c],
+    ] as const,
+    det: a * c - b * b,
+    eigen,
+    major,
+    minor,
+    ellipse,
+    slope,
+    conditionalMean: slope * y,
+    conditionalSd: sx * Math.sqrt(1 - rho * rho),
+    // The chance of the k-standard-deviation ellipse, 1 − e^(−k²/2), for k = 1 and 2.
+    inside: [1 - Math.exp(-0.5), 1 - Math.exp(-2)] as const,
+  };
+}

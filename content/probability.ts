@@ -68,6 +68,22 @@ export const probpyq = (expr: string) =>
 export const probpyr = (expr: string, places = 3) =>
   `(lambda env: (exec(${JSON.stringify(PROB_PY)}, env), round(float(eval(${JSON.stringify(expr)}, env)), ${places}))[1])({})`;
 
+/**
+ * Python for the density of N(m, S) in two dimensions, a function of x and
+ * y, built from det and inv alone; `S` and `m` are Python lists.
+ */
+export const gaussPy = (S: string, m: string) =>
+  `(lambda S, m: (lambda Si, D: lambda x, y: math.exp(-dot([x - m[0], y - m[1]], mv(Si, [x - m[0], y - m[1]])) / 2) / (2 * math.pi * math.sqrt(D)))(inv(S), det(S)))(M(${S}), [F(v) for v in ${m}])`;
+
+/**
+ * Python for [E[X | Y = y], Var(X | Y = y)] under N(m, S) in two
+ * dimensions, found by integrating the joint density across x over
+ * [lo, hi]: the mean first, then the variance about it, with no formula
+ * for either.
+ */
+export const givenPy = (S: string, m: string, y: number | string, lo: number, hi: number) =>
+  `(lambda f, y: (lambda p: (lambda mu: [mu, mass(lambda x: (x - mu) ** 2 * f(x, y), ${lo}, ${hi}, 11) / p])(mean_of(lambda x: f(x, y), ${lo}, ${hi}, 11) / p))(mass(lambda x: f(x, y), ${lo}, ${hi}, 11)))(${gaussPy(S, m)}, F("${y}"))`;
+
 /** One of the options, chosen by the seed. */
 export const pick = <T>(rng: Rng, options: readonly T[]) => options[rng.int(0, options.length - 1)];
 

@@ -255,3 +255,4 @@ export const MixtureSplit = dynamic(() => import("./mixture-split").then((m) => 
 export const ConvolutionBars = dynamic(() => import("./convolution-bars").then((m) => m.ConvolutionBars));
 export const RunningMean = dynamic(() => import("./running-mean").then((m) => m.RunningMean));
 export const CltSums = dynamic(() => import("./clt-sums").then((m) => m.CltSums));
+export const GaussianEllipse = dynamic(() => import("./gaussian-ellipse").then((m) => m.GaussianEllipse));
