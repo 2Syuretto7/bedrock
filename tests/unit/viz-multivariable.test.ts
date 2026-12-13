@@ -1,16 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { MV_PY } from "@/content/multivariable";
 import {
+  alongPath,
   ANGLES,
+  chainAt,
   gradientAt,
   jacobianZoom,
   levelCurve,
+  PATH_NAMES,
+  PATHS,
   PLANE_MAP_NAMES,
   PLANE_MAPS,
   SQUARE_SIZES,
   squareEdge,
   SURFACE_NAMES,
   SURFACES,
+  TIMES,
 } from "@/lib/viz/multivariable";
 import { hasPython, runPython } from "./support/python";
 
@@ -90,6 +95,31 @@ describe.runIf(hasPython)("the Jacobian visual", () => {
         close(at.gap, gap);
         close(at.ratio, gap / size);
       });
+    }
+  });
+});
+
+describe.runIf(hasPython)("the chain rule visual", () => {
+  it("shows the point, velocity, gradient and rate along each path that Python's differences find", () => {
+    for (const surface of SURFACE_NAMES) {
+      for (const path of PATH_NAMES) {
+        const json = python<[number[], number[], number[], number, number][]>(
+          `[(lambda p: [p(t), [d(lambda s: p(s)[0], [t], 0), d(lambda s: p(s)[1], [t], 0)], grad(f, p(t)), f(*p(t)), d(lambda s: f(*p(s)), [t], 0)])(${PATHS[path].python}) for f in [${SURFACES[surface].python}] for t in ${JSON.stringify(TIMES)}]`,
+        );
+        TIMES.forEach((t, i) => {
+          const at = chainAt(surface, path, t);
+          const [point, velocity, grad, value, rate] = json[i];
+          for (const k of [0, 1]) {
+            close(at.point[k], point[k]);
+            close(at.velocity[k], velocity[k]);
+            close(at.grad[k], grad[k]);
+          }
+          close(at.value, value);
+          close(alongPath(surface, path)(t), value);
+          close(at.rate, rate);
+          close(at.terms[0] + at.terms[1], rate);
+        });
+      }
     }
   });
 });

@@ -223,3 +223,4 @@ export const Strides = dynamic(() => import("./strides").then((m) => m.Strides))
 export const CmakeTargets = dynamic(() => import("./cmake-targets").then((m) => m.CmakeTargets));
 export const GradientCompass = dynamic(() => import("./gradient-compass").then((m) => m.GradientCompass));
 export const JacobianZoom = dynamic(() => import("./jacobian-zoom").then((m) => m.JacobianZoom));
+export const ChainPath = dynamic(() => import("./chain-path").then((m) => m.ChainPath));

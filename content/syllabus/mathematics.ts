@@ -369,7 +369,7 @@ export const MATHEMATICS = [
       ),
       lesson(
         "mv-chain-rule",
-        "The chain rule",
+        "The chain rule in many variables",
         ["mv.multivariable-chain-rule", "The chain rule as a product of Jacobians"],
         ["mv.chain-rule-practice", "The chain rule through sums, products and compositions of vector functions"],
         ["mv.implicit-differentiation", "Implicit differentiation: the slope of a level curve, −f_x / f_y"],

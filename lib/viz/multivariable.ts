@@ -211,3 +211,59 @@ export function jacobianZoom(name: PlaneMapName, x: number, y: number, size: num
   const det = j[0][0] * j[1][1] - j[0][1] * j[1][0];
   return { fa, j, det, curved, straight, gap, ratio: gap / size };
 }
+
+/* The chain rule along a path. */
+
+export type Path = {
+  text: string;
+  python: string;
+  at: (t: number) => [number, number];
+  velocity: (t: number) => [number, number];
+};
+
+export const PATHS = {
+  Circle: {
+    text: "(1.5 cos(πt/2), 1.5 sin(πt/2))",
+    python: "lambda t: [1.5 * math.cos(math.pi * t / 2), 1.5 * math.sin(math.pi * t / 2)]",
+    at: (t) => [1.5 * Math.cos((Math.PI * t) / 2), 1.5 * Math.sin((Math.PI * t) / 2)],
+    velocity: (t) => [-0.75 * Math.PI * Math.sin((Math.PI * t) / 2), 0.75 * Math.PI * Math.cos((Math.PI * t) / 2)],
+  },
+  Line: {
+    text: "(t, t/2 + 1/2)",
+    python: "lambda t: [t, t / 2 + F(1, 2)]",
+    at: (t) => [t, t / 2 + 0.5],
+    velocity: () => [1, 0.5],
+  },
+  Parabola: {
+    text: "(t, 1 − t²/2)",
+    python: "lambda t: [t, 1 - t ** 2 / 2]",
+    at: (t) => [t, 1 - (t * t) / 2],
+    velocity: (t) => [1, -t],
+  },
+} satisfies Record<string, Path>;
+export type PathName = keyof typeof PATHS;
+export const PATH_NAMES = Object.keys(PATHS) as PathName[];
+
+/** The times the chain rule visual offers, from −2 to 2 in quarters. */
+export const TIMES = Array.from({ length: 17 }, (_, k) => -2 + k / 4);
+
+/**
+ * What the chain rule visual shows for a function along a path at time t:
+ * the point γ(t), its velocity γ′(t), the gradient there, f(γ(t)), and the
+ * rate d/dt f(γ(t)) = ∇f · γ′ with the two terms f_x x′ and f_y y′ that
+ * make it up.
+ */
+export function chainAt(surface: SurfaceName, path: PathName, t: number) {
+  const s = SURFACES[surface];
+  const point = PATHS[path].at(t);
+  const velocity = PATHS[path].velocity(t);
+  const grad = s.grad(point[0], point[1]);
+  const terms: [number, number] = [grad[0] * velocity[0], grad[1] * velocity[1]];
+  return { point, velocity, grad, value: s.f(point[0], point[1]), terms, rate: terms[0] + terms[1] };
+}
+
+/** t ↦ f(γ(t)), the function along the path, for drawing its graph. */
+export const alongPath = (surface: SurfaceName, path: PathName) => (t: number) => {
+  const [x, y] = PATHS[path].at(t);
+  return SURFACES[surface].f(x, y);
+};

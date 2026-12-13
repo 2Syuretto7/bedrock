@@ -203,6 +203,7 @@ import { lesson as la2LowRank } from "./la2-low-rank/lesson";
 import { lesson as la2Pca } from "./la2-pca/lesson";
 import { lesson as mvPartials } from "./mv-partials/lesson";
 import { lesson as mvDifferentiability } from "./mv-differentiability/lesson";
+import { lesson as mvChainRule } from "./mv-chain-rule/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -403,6 +404,7 @@ const ALL: LessonSpec[] = [
   la2Pca,
   mvPartials,
   mvDifferentiability,
+  mvChainRule,
   meanOfAList,
 ];
 
