@@ -240,3 +240,4 @@ export const LagrangeCircle = dynamic(() => import("./lagrange-circle").then((m)
 export const PolarCells = dynamic(() => import("./polar-cells").then((m) => m.PolarCells));
 export const InclusionGrid = dynamic(() => import("./inclusion-grid").then((m) => m.InclusionGrid));
 export const DistributionBars = dynamic(() => import("./distribution-bars").then((m) => m.DistributionBars));
+export const MeanSpread = dynamic(() => import("./mean-spread").then((m) => m.MeanSpread));

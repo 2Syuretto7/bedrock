@@ -439,6 +439,8 @@ import { questions as probSpacesQuestions } from "./lessons/prob-spaces/question
 import { generators as probSpacesGenerators } from "./lessons/prob-spaces/generators";
 import { questions as probDiscreteQuestions } from "./lessons/prob-discrete/questions";
 import { generators as probDiscreteGenerators } from "./lessons/prob-discrete/generators";
+import { questions as probExpectationQuestions } from "./lessons/prob-expectation/questions";
+import { generators as probExpectationGenerators } from "./lessons/prob-expectation/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -658,6 +660,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "mv-integrals": [...mvIntegralsQuestions, ...mvIntegralsGenerators],
   "prob-spaces": [...probSpacesQuestions, ...probSpacesGenerators],
   "prob-discrete": [...probDiscreteQuestions, ...probDiscreteGenerators],
+  "prob-expectation": [...probExpectationQuestions, ...probExpectationGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

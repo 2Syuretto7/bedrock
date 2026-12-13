@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { PROB_PY } from "@/content/probability";
-import { DICE_EVENT_NAMES, DICE_EVENTS, familyBars, inclusionExclusion } from "@/lib/viz/probability";
+import {
+  DICE_EVENT_NAMES,
+  DICE_EVENTS,
+  SCALES,
+  SPREAD_LAWS,
+  SPREAD_NAMES,
+  familyBars,
+  inclusionExclusion,
+  meanSpread,
+} from "@/lib/viz/probability";
 import { hasPython, runPython } from "./support/python";
 
 /**
@@ -78,6 +87,32 @@ describe.runIf(hasPython)("the distribution bars", () => {
       if (beside) at.poissonBeside!.forEach((v, k) => close(v, beside[k]));
       // The mean is Python's sum of value times chance, over every value, the tails past 15 included.
       close(at.mean, mean, 8);
+    });
+  });
+});
+
+describe.runIf(hasPython)("the mean and the spread", () => {
+  it("moves each law by aX + b as Python's exact fractions do, mean, E[Y²], variance and all", () => {
+    const cases = SPREAD_NAMES.flatMap((name) => SCALES.flatMap((a) => [-5, 0, 3].map((b) => [name, a, b] as const)));
+    const json = python<[number[], number, number, number, number, number][]>(
+      `[${cases
+        .map(([name, a, b]) => {
+          const law = `{${SPREAD_LAWS[name].map(([x, p, q]) => `${x}: F(${p}, ${q})`).join(", ")}}`;
+          const scale = a === 0.5 ? "F(1, 2)" : String(a);
+          return `(lambda d: (lambda y: [[float(v) for v in sorted(y)], float(E(y)), float(E(y, lambda v: v * v)), float(Var(y)), float(Var(d)), float(E(d))])({${scale} * x + ${b}: q for x, q in d.items()}))(${law})`;
+        })
+        .join(", ")}]`,
+    );
+    cases.forEach(([name, a, b], i) => {
+      const at = meanSpread(name, a, b);
+      const [values, mean, second, variance, baseVariance, baseMean] = json[i];
+      expect([...at.points.map((p) => p.x)].sort((x, y) => x - y)).toEqual(values);
+      close(at.mean, mean);
+      close(at.second, second);
+      close(at.variance, variance);
+      close(at.sd, Math.sqrt(variance));
+      close(at.base.variance, baseVariance);
+      close(at.base.mean, baseMean);
     });
   });
 });

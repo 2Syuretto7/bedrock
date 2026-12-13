@@ -123,3 +123,42 @@ export function familyBars(family: Family, n: number, p: number, lambda: number)
   const poissonBeside = family === "Binomial" ? values.map((k) => poisson(n * p, k)) : null;
   return { values, pmf, cdf, mean, variance, poissonBeside };
 }
+
+/* Means and spreads. */
+
+/** Mass functions to scale and shift: each value with its chance, as [value, numerator, denominator]. */
+export const SPREAD_LAWS: Record<string, [number, number, number][]> = {
+  "Fair die": [1, 2, 3, 4, 5, 6].map((k) => [k, 1, 6]),
+  "Loaded die": [1, 2, 3, 4, 5, 6].map((k) => [k, k, 21]),
+  "Binomial(10, 0.3)": Array.from({ length: 11 }, (_, k) => [k, choose(10, k) * 3 ** k * 7 ** (10 - k), 10 ** 10]),
+  "Rare prize": [
+    [0, 9, 10],
+    [10, 1, 10],
+  ],
+  Symmetric: [
+    [-2, 1, 10],
+    [-1, 2, 10],
+    [0, 4, 10],
+    [1, 2, 10],
+    [2, 1, 10],
+  ],
+};
+export const SPREAD_NAMES = Object.keys(SPREAD_LAWS);
+export const SCALES = [-2, -1, 0.5, 1, 2, 3] as const;
+
+/**
+ * A mass function, and aX + b for a scale a and a shift b: where each value
+ * lands, with its chance, and the mean, E[Y²], variance and standard
+ * deviation of Y = aX + b beside those of X.
+ */
+export function meanSpread(name: string, a: number, b: number) {
+  const law = SPREAD_LAWS[name].map(([x, p, q]) => ({ x, p: p / q }));
+  const moments = (pts: { x: number; p: number }[]) => {
+    const mean = pts.reduce((t, { x, p }) => t + x * p, 0);
+    const second = pts.reduce((t, { x, p }) => t + x * x * p, 0);
+    const variance = pts.reduce((t, { x, p }) => t + (x - mean) ** 2 * p, 0);
+    return { mean, second, variance, sd: Math.sqrt(variance) };
+  };
+  const points = law.map(({ x, p }) => ({ x: a * x + b, p }));
+  return { points, ...moments(points), base: moments(law) };
+}
