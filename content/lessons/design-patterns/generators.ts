@@ -63,7 +63,7 @@ const templates: Generator[] = [
         const period = rng.pick([50, 100]);
         const cap = rng.pick([128, 256]);
         const schedules = {
-          constant: (_: number) => base,
+          constant: () => base,
           doubling: (s: number) => base * 2 ** Math.floor(s / period),
           ramp: (s: number) => Math.min(cap, base + s),
         };
