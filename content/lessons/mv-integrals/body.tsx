@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { PolarCells } from "@/components/viz/lazy";
@@ -246,6 +247,10 @@ export default function Body() {
       <Slot id="mi-prove" />
 
       <Next>
+        <NextLesson id="prob-spaces">
+          Probability is put on three axioms, from which every rule for chances follows: complements, unions,
+          inclusion–exclusion and the union bound.
+        </NextLesson>
         <p>
           <strong className="font-medium">Probability.</strong> Probabilities of continuous quantities are integrals of
           densities, expectations are integrals of the quantity times its density, and the normal distribution, with its
