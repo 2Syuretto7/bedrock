@@ -471,6 +471,8 @@ import { questions as probCltQuestions } from "./lessons/prob-clt/questions";
 import { generators as probCltGenerators } from "./lessons/prob-clt/generators";
 import { questions as probMultivariateNormalQuestions } from "./lessons/prob-multivariate-normal/questions";
 import { generators as probMultivariateNormalGenerators } from "./lessons/prob-multivariate-normal/generators";
+import { questions as probMarkovChainsQuestions } from "./lessons/prob-markov-chains/questions";
+import { generators as probMarkovChainsGenerators } from "./lessons/prob-markov-chains/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -706,6 +708,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "prob-lln": [...probLlnQuestions, ...probLlnGenerators],
   "prob-clt": [...probCltQuestions, ...probCltGenerators],
   "prob-multivariate-normal": [...probMultivariateNormalQuestions, ...probMultivariateNormalGenerators],
+  "prob-markov-chains": [...probMarkovChainsQuestions, ...probMarkovChainsGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

@@ -235,6 +235,7 @@ import ProbTransformations from "./prob-transformations/body";
 import ProbLln from "./prob-lln/body";
 import ProbClt from "./prob-clt/body";
 import ProbMultivariateNormal from "./prob-multivariate-normal/body";
+import ProbMarkovChains from "./prob-markov-chains/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -469,4 +470,5 @@ export const BODIES: Record<string, ComponentType> = {
   "prob-lln": ProbLln,
   "prob-clt": ProbClt,
   "prob-multivariate-normal": ProbMultivariateNormal,
+  "prob-markov-chains": ProbMarkovChains,
 };

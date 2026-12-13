@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { PROB_PY } from "@/content/probability";
 import {
+  CHAINS,
+  CHAIN_NAMES,
   CLT_LAWS,
   CLT_LAW_NAMES,
   DENSITY_LAWS,
@@ -18,6 +20,7 @@ import {
   SPREAD_NAMES,
   SUM_LAWS,
   SUM_LAW_NAMES,
+  chainSteps,
   familyBars,
   gaussianView,
   inclusionExclusion,
@@ -378,6 +381,39 @@ describe.runIf(hasPython)("the Gaussian ellipse", () => {
         for (const [px, py] of at.ellipse(k, 12))
           close((c * px * px - 2 * b * px * py + a * py * py) / at.det, k * k, 9);
       }
+    });
+  });
+});
+
+describe.runIf(hasPython)("the chain steps", () => {
+  it("move each chain's law by its transition matrix, and find its stationary distribution, as Python's Fractions do", () => {
+    const cases = CHAIN_NAMES.flatMap((name) =>
+      CHAINS[name].states.map((_, start) => [name, start, [0, 1, 2, 7, 30][start % 5]] as const),
+    );
+    const json = python<[number[], number[]][]>(
+      `[${cases
+        .map(([name, start, n]) => {
+          const P = `[${CHAINS[name].P.map((row) => `[${row.map((q) => `F("${q}")`).join(", ")}]`).join(", ")}]`;
+          // The law after n steps, one step at a time, and π from the null space of Pᵀ − I, scaled to add to 1.
+          return `(lambda P: [(lambda d: [d := [sum(d[i] * P[i][j] for i in range(len(P))) for j in range(len(P))] for _ in range(${n})] and d or d)([F(int(i == ${start})) for i in range(len(P))]), (lambda v: [x / sum(v) for x in v])(null([[P[j][i] - (i == j) for j in range(len(P))] for i in range(len(P))])[0])])(${P})`;
+        })
+        .join(", ")}]`,
+    );
+    cases.forEach(([name, start, n], i) => {
+      const [law, pi] = json[i];
+      const at = chainSteps(name, start, n);
+      at.dist.forEach((q, j) => close(q, law[j], 12));
+      at.pi.forEach((q, j) => close(q, pi[j], 12));
+      close(at.distance, at.dist.reduce((sum, q, j) => sum + Math.abs(q - pi[j]), 0) / 2, 12);
+      expect(at.distances).toHaveLength(n + 1);
+      // Each row of every chain adds to 1.
+      at.P.forEach((row) =>
+        close(
+          row.reduce((a, b) => a + b, 0),
+          1,
+          12,
+        ),
+      );
     });
   });
 });

@@ -84,6 +84,28 @@ export const gaussPy = (S: string, m: string) =>
 export const givenPy = (S: string, m: string, y: number | string, lo: number, hi: number) =>
   `(lambda f, y: (lambda p: (lambda mu: [mu, mass(lambda x: (x - mu) ** 2 * f(x, y), ${lo}, ${hi}, 11) / p])(mean_of(lambda x: f(x, y), ${lo}, ${hi}, 11) / p))(mass(lambda x: f(x, y), ${lo}, ${hi}, 11)))(${gaussPy(S, m)}, F("${y}"))`;
 
+/**
+ * Python for the stationary distribution of the transition matrix `P`, a
+ * Python list of rows: the null space of Pᵀ − I, scaled to add to 1.
+ */
+export const stationaryPy = (P: string) =>
+  `(lambda P: (lambda v: [x / sum(v) for x in v])(null([[P[j][i] - (i == j) for j in range(len(P))] for i in range(len(P))])[0]))(M(${P}))`;
+
+/**
+ * Python for the chances of reaching N before 0 from 1, …, N − 1, stepping
+ * up with chance `p` and down otherwise: first-step analysis solved as a
+ * linear system.
+ */
+export const ruinPy = (p: string, N: number) =>
+  `(lambda p, N: solve([[1 if r == c else (-p if c == r + 1 else (-(1 - p) if c == r - 1 else 0)) for c in range(1, N)] for r in range(1, N)], [p if r == N - 1 else 0 for r in range(1, N)]))(F("${p}"), ${N})`;
+
+/**
+ * Python for the expected number of rounds until a fair walk from 1, …,
+ * N − 1 reaches 0 or N: first-step analysis solved as a linear system.
+ */
+export const durationPy = (N: number) =>
+  `(lambda N: solve([[1 if r == c else (-F(1, 2) if abs(c - r) == 1 else 0) for c in range(1, N)] for r in range(1, N)], [F(1)] * (N - 1)))(${N})`;
+
 /** One of the options, chosen by the seed. */
 export const pick = <T>(rng: Rng, options: readonly T[]) => options[rng.int(0, options.length - 1)];
 

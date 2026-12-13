@@ -256,3 +256,4 @@ export const ConvolutionBars = dynamic(() => import("./convolution-bars").then((
 export const RunningMean = dynamic(() => import("./running-mean").then((m) => m.RunningMean));
 export const CltSums = dynamic(() => import("./clt-sums").then((m) => m.CltSums));
 export const GaussianEllipse = dynamic(() => import("./gaussian-ellipse").then((m) => m.GaussianEllipse));
+export const ChainSteps = dynamic(() => import("./chain-steps").then((m) => m.ChainSteps));

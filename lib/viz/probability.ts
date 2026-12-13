@@ -681,3 +681,118 @@ export function gaussianView(sx: number, sy: number, rho: number, y: number) {
     inside: [1 - Math.exp(-0.5), 1 - Math.exp(-2)] as const,
   };
 }
+
+/**
+ * A Markov chain for the chain-steps visual: its states, its transition
+ * matrix as fractions with each row adding to 1, and a sentence on what it
+ * shows.
+ */
+export type ChainSpec = { states: readonly string[]; P: readonly (readonly string[])[]; words: string };
+
+export const CHAINS: Record<string, ChainSpec> = {
+  Weather: {
+    states: ["Sunny", "Rainy"],
+    P: [
+      ["4/5", "1/5"],
+      ["2/5", "3/5"],
+    ],
+    words: "a sunny day is followed by rain with chance 0.2, and a rainy day by sun with chance 0.4",
+  },
+  "Three moods": {
+    states: ["Calm", "Busy", "Tense"],
+    P: [
+      ["3/5", "3/10", "1/10"],
+      ["1/5", "3/5", "1/5"],
+      ["1/10", "2/5", "1/2"],
+    ],
+    words: "each mood mostly stays, and drifts to a neighbouring one",
+  },
+  "Walk on a line": {
+    states: ["1", "2", "3", "4", "5"],
+    P: [
+      ["3/4", "1/4", "0", "0", "0"],
+      ["1/4", "1/2", "1/4", "0", "0"],
+      ["0", "1/4", "1/2", "1/4", "0"],
+      ["0", "0", "1/4", "1/2", "1/4"],
+      ["0", "0", "0", "1/4", "3/4"],
+    ],
+    words: "a lazy walk that stays put half the time and otherwise steps left or right, held in at the ends",
+  },
+  Flip: {
+    states: ["Left", "Right"],
+    P: [
+      ["0", "1"],
+      ["1", "0"],
+    ],
+    words: "a chain that always switches, so it has period 2",
+  },
+};
+
+export const CHAIN_NAMES = Object.keys(CHAINS);
+
+/** A fraction such as "3/10" as a number. */
+const fraction = (s: string) => {
+  const [top, bottom = "1"] = s.split("/");
+  return Number(top) / Number(bottom);
+};
+
+/**
+ * The stationary distribution of an irreducible chain: the solution of
+ * π(P − I) = 0 with the entries of π adding to 1, by elimination with
+ * partial pivoting on the transposed system, its last equation replaced by
+ * the sum.
+ */
+export function stationaryOf(P: readonly (readonly number[])[]): number[] {
+  const k = P.length;
+  const A = Array.from({ length: k }, (_, i) =>
+    Array.from({ length: k }, (_, j) => (i === k - 1 ? 1 : P[j][i] - (i === j ? 1 : 0))),
+  );
+  const b: number[] = Array.from({ length: k }, (_, i) => (i === k - 1 ? 1 : 0));
+  for (let c = 0; c < k; c++) {
+    let p = c;
+    for (let r = c + 1; r < k; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]];
+    [b[c], b[p]] = [b[p], b[c]];
+    for (let r = 0; r < k; r++) {
+      if (r === c) continue;
+      const f = A[r][c] / A[c][c];
+      for (let j = c; j < k; j++) A[r][j] -= f * A[c][j];
+      b[r] -= f * b[c];
+    }
+  }
+  return b.map((v, i) => v / A[i][i]);
+}
+
+/**
+ * A chain started in state `start` and run for n steps: its transition
+ * matrix, the law of X_n as the row vector e_start Pⁿ, found one step at a
+ * time, the stationary distribution, and the total variation distance
+ * ½ Σ |P(X_t = i) − π_i| at every step from 0 to n.
+ */
+export function chainSteps(name: string, start: number, n: number) {
+  const chain = CHAINS[name] ?? CHAINS[CHAIN_NAMES[0]];
+  const P = chain.P.map((row) => row.map(fraction));
+  const k = P.length;
+  const s = Math.min(Math.max(0, Math.round(start)), k - 1);
+  const steps = Math.min(Math.max(0, Math.round(n)), 60);
+  const pi = stationaryOf(P);
+  const distanceOf = (d: number[]) => d.reduce((sum, q, i) => sum + Math.abs(q - pi[i]), 0) / 2;
+  let dist: number[] = P.map((_, i) => (i === s ? 1 : 0));
+  const distances = [distanceOf(dist)];
+  for (let t = 0; t < steps; t++) {
+    const before = dist;
+    dist = before.map((_, j) => before.reduce((sum, q, i) => sum + q * P[i][j], 0));
+    distances.push(distanceOf(dist));
+  }
+  return {
+    states: chain.states,
+    words: chain.words,
+    P,
+    start: s,
+    n: steps,
+    dist,
+    pi,
+    distance: distanceOf(dist),
+    distances,
+  };
+}
