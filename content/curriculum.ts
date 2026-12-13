@@ -398,6 +398,20 @@ SOFTWARE[4].lessons = [
 SOFTWARE[4].summary =
   "Unit, integration and end-to-end tests, fakes and stubs passed in as arguments, and mocks patched where the name is looked up; properties and Hypothesis's generated, shrunk inputs; line and branch coverage, mutation testing and fuzzing; pdb, post-mortem debugging and hung processes; cProfile, sampling profilers and flame graphs, tracemalloc and reference cycles; benchmarks with warm-up, repeats and noise, and fair comparisons; and structured logging with flaky tests.";
 
+SOFTWARE[5].status = "published";
+SOFTWARE[5].lessons = [
+  "design-abstraction",
+  "design-readability",
+  "design-contracts",
+  "design-patterns",
+  "design-refactoring",
+  "design-apis",
+  "design-review",
+  "design-docs",
+];
+SOFTWARE[5].summary =
+  "Interfaces that hide a decision, coupling, cohesion and deep modules; names, small functions and comments that say why; preconditions, postconditions and invariants, and errors raised at the boundary; strategy, factory and observer, dependency injection and pure functions; refactoring in small steps under tests, and the smells that call for it; library interfaces that are hard to misuse, and versioning without breaking callers; reviewing a change and writing one to be reviewed; and docstrings, READMEs, design documents and decision records.";
+
 export const TRACKS: Track[] = [
   {
     id: "foundations",
@@ -641,6 +655,7 @@ const PATH: Module[] = [
   MATHEMATICS[3],
   SOFTWARE[4],
   MATHEMATICS[4],
+  SOFTWARE[5],
 ];
 
 /** The written lessons on the path, in the order Learn opens them. */
