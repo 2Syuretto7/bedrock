@@ -298,6 +298,7 @@ MATHEMATICS[5].lessons = [
   "prob-joint",
   "prob-conditional-expectation",
   "prob-transformations",
+  "prob-lln",
 ];
 MATHEMATICS[5].summary = "PROBABILITY_SUMMARY";
 // Written early, as the workbench's first sample, and still a draft: open in

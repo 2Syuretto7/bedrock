@@ -245,3 +245,4 @@ export const DensityArea = dynamic(() => import("./density-area").then((m) => m.
 export const JointTable = dynamic(() => import("./joint-table").then((m) => m.JointTable));
 export const MixtureSplit = dynamic(() => import("./mixture-split").then((m) => m.MixtureSplit));
 export const ConvolutionBars = dynamic(() => import("./convolution-bars").then((m) => m.ConvolutionBars));
+export const RunningMean = dynamic(() => import("./running-mean").then((m) => m.RunningMean));

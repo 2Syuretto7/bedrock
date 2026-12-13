@@ -524,3 +524,58 @@ export function convolution(xName: string, yName: string, s: number) {
     variances: [vx, vy, vs] as const,
   };
 }
+
+/* Running means from a seeded generator, and the weak law of large numbers. */
+
+/** The Park–Miller generator: whole numbers below 2³¹ − 1, exact in doubles, and so the same in Python. */
+const MODULUS = 2147483647;
+const step = (state: number) => (state * 48271) % MODULUS;
+
+/** The laws whose running means are drawn: a draw from a uniform u in (0, 1), the mean and the variance. */
+export const MEAN_LAWS = {
+  "Fair die": {
+    draw: (u: number) => 1 + Math.floor(6 * u),
+    python: "1 + math.floor(6 * u)",
+    mean: 3.5,
+    variance: 35 / 12,
+  },
+  "Fair coin": { draw: (u: number) => (u < 0.5 ? 1 : 0), python: "1 if u < 0.5 else 0", mean: 0.5, variance: 0.25 },
+  "Uniform on [0, 1]": { draw: (u: number) => u, python: "u", mean: 0.5, variance: 1 / 12 },
+  "A rare win": { draw: (u: number) => (u < 0.1 ? 1 : 0), python: "1 if u < 0.1 else 0", mean: 0.1, variance: 0.09 },
+} as const;
+export type MeanLaw = keyof typeof MEAN_LAWS;
+export const MEAN_LAW_NAMES = Object.keys(MEAN_LAWS) as MeanLaw[];
+
+/** The first state of run `run`, spread out over the generator's range. */
+export const firstState = (run: number) => ((run * 7919 + 12345) % (MODULUS - 1)) + 1;
+
+/** The running means of `n` draws from a law, on run `run`: the mean of the first k draws, for k = 1 to n. */
+export function runningMeans(law: MeanLaw, run: number, n: number): number[] {
+  const { draw } = MEAN_LAWS[law];
+  let state = firstState(run);
+  let total = 0;
+  const means: number[] = [];
+  for (let k = 1; k <= n; k++) {
+    state = step(state);
+    total += draw(state / MODULUS);
+    means.push(total / k);
+  }
+  return means;
+}
+
+/** How many of `runs` runs (1 to runs) have a mean of n draws at least eps from the law's mean, beside Chebyshev's bound. */
+export function lawOfLargeNumbers(law: MeanLaw, n: number, eps: number, runs = 200) {
+  const { mean, variance } = MEAN_LAWS[law];
+  let far = 0;
+  for (let run = 1; run <= runs; run++) {
+    const means = runningMeans(law, run, n);
+    if (Math.abs(means[n - 1] - mean) >= eps) far += 1;
+  }
+  return {
+    far,
+    runs,
+    frequency: far / runs,
+    bound: Math.min(1, variance / (n * eps * eps)),
+    sd: Math.sqrt(variance / n),
+  };
+}

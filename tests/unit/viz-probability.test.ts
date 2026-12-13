@@ -8,6 +8,9 @@ import {
   DICE_EVENTS,
   JOINT_NAMES,
   JOINT_TABLES,
+  MEAN_LAWS,
+  MEAN_LAW_NAMES,
+  type MeanLaw,
   SCALES,
   SPREAD_LAWS,
   SPREAD_NAMES,
@@ -18,10 +21,12 @@ import {
   convolution,
   densityArea,
   jointView,
+  lawOfLargeNumbers,
   meanSpread,
   mixtureSplit,
   normalCdf,
   normalQuantile,
+  runningMeans,
   sumRange,
 } from "@/lib/viz/probability";
 import { hasPython, runPython } from "./support/python";
@@ -258,6 +263,35 @@ describe.runIf(hasPython)("the convolution bars", () => {
         at.means.forEach((m, i) => close(m, frac(means[i])));
         at.variances.forEach((v, i) => close(v, frac(variances[i])));
       }
+    });
+  });
+});
+
+describe.runIf(hasPython)("the running mean", () => {
+  it("draws the same numbers as the Park–Miller generator in Python, and counts the far runs as Python does", () => {
+    const n = 300;
+    const eps = 0.1;
+    // Each law's mean and variance, worked out exactly: by counting, or by integrating for the uniform.
+    const exact: Record<MeanLaw, string> = {
+      "Fair die": "(lambda d: [E(d), Var(d)])(law(lambda x: x, list(range(1, 7))))",
+      "Fair coin": "(lambda d: [E(d), Var(d)])({0: F(1, 2), 1: F(1, 2)})",
+      "Uniform on [0, 1]": "[pint([0, 1], 0, 1), pint([0, 0, 1], 0, 1) - pint([0, 1], 0, 1) ** 2]",
+      "A rare win": "(lambda d: [E(d), Var(d)])({0: F(9, 10), 1: F(1, 10)})",
+    };
+    const code = MEAN_LAW_NAMES.map(
+      (name) =>
+        `(lambda draw: (lambda run: [[sum(run(1)[:k]) / k for k in range(1, ${n} + 1)], sum(1 for r in range(1, 201) if abs(sum(run(r)) / ${n} - ${MEAN_LAWS[name].mean}) >= ${eps}), [str(F(v)) for v in ${exact[name]}]])(lambda r: [draw(s / 2147483647) for s in states(r)]))(lambda u: ${MEAN_LAWS[name].python})`,
+    );
+    const json = python<[number[], number, string[]][]>(
+      `(lambda states: [${code.join(", ")}])(lambda r: (lambda acc: [acc.append(acc[-1] * 48271 % 2147483647) for _ in range(${n})] and acc[1:])([(r * 7919 + 12345) % 2147483646 + 1]))`,
+    );
+    const frac = (s: string) => (s.includes("/") ? Number(s.split("/")[0]) / Number(s.split("/")[1]) : Number(s));
+    MEAN_LAW_NAMES.forEach((name, i) => {
+      const [means, far, [mean, variance]] = json[i];
+      runningMeans(name, 1, n).forEach((m, k) => close(m, means[k], 12));
+      expect(lawOfLargeNumbers(name, n, eps).far, name).toBe(far);
+      close(MEAN_LAWS[name].mean, frac(mean));
+      close(MEAN_LAWS[name].variance, frac(variance));
     });
   });
 });
