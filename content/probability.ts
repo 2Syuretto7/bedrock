@@ -11,6 +11,7 @@ import { mistakes } from "@/content/algebra";
 import { fracTex } from "@/content/linear";
 import { MV_PY } from "@/content/multivariable";
 import type { Rng } from "@/engine/review/random";
+export { normalCdf } from "@/lib/viz/probability";
 
 /**
  * Probability in Python for the checks. A distribution is a dict from each
@@ -43,6 +44,16 @@ def pois(lam, k): return math.exp(k * math.log(lam) - lam - math.lgamma(k + 1))
 def Phi(z): return (1 + math.erf(z / math.sqrt(2))) / 2
 def mean_of(f, a, b, m=10): return romberg(lambda x: x * f(x), a, b, m)
 def mass(f, a, b, m=10): return romberg(f, a, b, m)
+def pint(c, a, b): return sum(F(ck) * (F(b) ** (k + 1) - F(a) ** (k + 1)) / (k + 1) for k, ck in enumerate(c))
+def quantile(G, q, lo, hi):
+    lo, hi = float(lo), float(hi)
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if G(mid) < q:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
 `;
 
 /** A Python check, worked out with PROB_PY: the value of `expr`, with Fractions as numbers. */
@@ -82,29 +93,6 @@ export function choose(n: number, k: number): number {
 
 /** n factorial, for small n. */
 export const factorial = (n: number): number => (n <= 1 ? 1 : n * factorial(n - 1));
-
-/** The standard normal CDF, by the series for erf, good to about 1e-12 for |z| up to 8. */
-export function normalCdf(z: number): number {
-  const x = Math.abs(z) / Math.SQRT2;
-  // erf by its Taylor series near 0, and by the continued fraction for erfc further out.
-  let erf: number;
-  if (x < 3) {
-    let term = x;
-    let sum = x;
-    for (let n = 1; n < 200; n++) {
-      term *= (-x * x) / n;
-      const add = term / (2 * n + 1);
-      sum += add;
-      if (Math.abs(add) < 1e-17) break;
-    }
-    erf = (2 / Math.sqrt(Math.PI)) * sum;
-  } else {
-    let f = 0;
-    for (let n = 60; n >= 1; n--) f = n / 2 / (x + f);
-    erf = 1 - Math.exp(-x * x) / Math.sqrt(Math.PI) / (x + f);
-  }
-  return z >= 0 ? (1 + erf) / 2 : (1 - erf) / 2;
-}
 
 /** p/q in TeX, or a whole number: the form the expression checker writes. */
 export const frac = fracTex;

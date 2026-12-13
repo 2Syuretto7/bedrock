@@ -162,3 +162,171 @@ export function meanSpread(name: string, a: number, b: number) {
   const points = law.map(({ x, p }) => ({ x: a * x + b, p }));
   return { points, ...moments(points), base: moments(law) };
 }
+/** The standard normal CDF, by the series for erf, good to about 1e-12 for |z| up to 8. */
+export function normalCdf(z: number): number {
+  const x = Math.abs(z) / Math.SQRT2;
+  // erf by its Taylor series near 0, and by the continued fraction for erfc further out.
+  let erf: number;
+  if (x < 3) {
+    let term = x;
+    let sum = x;
+    for (let n = 1; n < 200; n++) {
+      term *= (-x * x) / n;
+      const add = term / (2 * n + 1);
+      sum += add;
+      if (Math.abs(add) < 1e-17) break;
+    }
+    erf = (2 / Math.sqrt(Math.PI)) * sum;
+  } else {
+    let f = 0;
+    for (let n = 60; n >= 1; n--) f = n / 2 / (x + f);
+    erf = 1 - Math.exp(-x * x) / Math.sqrt(Math.PI) / (x + f);
+  }
+  return z >= 0 ? (1 + erf) / 2 : (1 - erf) / 2;
+}
+
+/** The z with Φ(z) = q, for 0 < q < 1, by bisection on normalCdf. */
+export function normalQuantile(q: number): number {
+  let lo = -12;
+  let hi = 12;
+  for (let i = 0; i < 200; i++) {
+    const mid = (lo + hi) / 2;
+    if (normalCdf(mid) < q) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+/**
+ * A continuous law for the density visual: where to draw it, its density
+ * and CDF, its mean and variance, where the density jumps, and the same
+ * density in Python with the interval the tests integrate it over.
+ */
+export type DensityLaw = {
+  lo: number;
+  hi: number;
+  f: (x: number) => number;
+  F: (x: number) => number;
+  mean: number;
+  variance: number;
+  jumps: number[];
+  /** The step of the sliders for a and b. */
+  step: number;
+  python: { f: string; from: number; to: number };
+};
+
+const gauss = (mu: number, sigma: number) => (x: number) =>
+  Math.exp(-((x - mu) ** 2) / (2 * sigma * sigma)) / (sigma * Math.sqrt(2 * Math.PI));
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+
+export const DENSITY_LAWS: Record<string, DensityLaw> = {
+  "Uniform(1, 5)": {
+    lo: 0,
+    hi: 6,
+    f: (x) => (x >= 1 && x <= 5 ? 0.25 : 0),
+    F: (x) => clamp01((x - 1) / 4),
+    mean: 3,
+    variance: 16 / 12,
+    jumps: [1, 5],
+    step: 0.25,
+    python: { f: "lambda x: 0.25", from: 1, to: 5 },
+  },
+  "3x² on [0, 1]": {
+    lo: -0.25,
+    hi: 1.25,
+    f: (x) => (x >= 0 && x <= 1 ? 3 * x * x : 0),
+    F: (x) => clamp01(x) ** 3,
+    mean: 0.75,
+    variance: 3 / 80,
+    jumps: [1],
+    step: 0.05,
+    python: { f: "lambda x: 3 * x * x", from: 0, to: 1 },
+  },
+  "Exponential(0.5)": {
+    lo: -1,
+    hi: 10,
+    f: (x) => (x >= 0 ? 0.5 * Math.exp(-0.5 * x) : 0),
+    F: (x) => (x >= 0 ? 1 - Math.exp(-0.5 * x) : 0),
+    mean: 2,
+    variance: 4,
+    jumps: [0],
+    step: 0.25,
+    python: { f: "lambda x: 0.5 * math.exp(-0.5 * x)", from: 0, to: 120 },
+  },
+  "Exponential(2)": {
+    lo: -0.25,
+    hi: 3,
+    f: (x) => (x >= 0 ? 2 * Math.exp(-2 * x) : 0),
+    F: (x) => (x >= 0 ? 1 - Math.exp(-2 * x) : 0),
+    mean: 0.5,
+    variance: 0.25,
+    jumps: [0],
+    step: 0.05,
+    python: { f: "lambda x: 2 * math.exp(-2 * x)", from: 0, to: 30 },
+  },
+  "Normal(0, 1)": {
+    lo: -4,
+    hi: 4,
+    f: gauss(0, 1),
+    F: normalCdf,
+    mean: 0,
+    variance: 1,
+    jumps: [],
+    step: 0.1,
+    python: { f: "lambda x: math.exp(-x * x / 2) / math.sqrt(2 * math.pi)", from: -14, to: 14 },
+  },
+  "Normal(2, 1.5²)": {
+    lo: -4,
+    hi: 8,
+    f: gauss(2, 1.5),
+    F: (x) => normalCdf((x - 2) / 1.5),
+    mean: 2,
+    variance: 2.25,
+    jumps: [],
+    step: 0.25,
+    python: { f: "lambda x: math.exp(-(x - 2) ** 2 / 4.5) / (1.5 * math.sqrt(2 * math.pi))", from: -19, to: 23 },
+  },
+};
+export const DENSITY_NAMES = Object.keys(DENSITY_LAWS);
+
+/**
+ * A density and its CDF drawn over the law's range, with the area between
+ * a and b (either way round): the curve's points, the jumps drawn as
+ * upright edges, F at both ends and the probability F(b) − F(a).
+ */
+export function densityArea(name: string, a: number, b: number, steps = 160) {
+  const law = DENSITY_LAWS[name];
+  const [from, to] = a <= b ? [a, b] : [b, a];
+  const xs = Array.from({ length: steps + 1 }, (_, k) => law.lo + ((law.hi - law.lo) * k) / steps);
+  // Each jump drawn as an upright edge: the height just before it, then just after.
+  const points: { x: number; y: number }[] = [];
+  for (const x of xs) {
+    for (const j of law.jumps) {
+      if (j > (points.at(-1)?.x ?? -Infinity) && j <= x) {
+        points.push({ x: j, y: law.f(j - 1e-9) }, { x: j, y: law.f(j + 1e-9) });
+      }
+    }
+    if (!law.jumps.includes(x)) points.push({ x, y: law.f(x) });
+  }
+  const inside = points.filter((p) => p.x >= from && p.x <= to);
+  const shaded = [{ x: from, y: law.f(from + 1e-9) }, ...inside, { x: to, y: law.f(to - 1e-9) }];
+  const cdf = xs.map((x) => ({ x, y: law.F(x) }));
+  const Fa = law.F(from);
+  const Fb = law.F(to);
+  return {
+    law,
+    from,
+    to,
+    swapped: a > b,
+    points,
+    shaded,
+    cdf,
+    Fa,
+    Fb,
+    area: Fb - Fa,
+    fa: law.f(from),
+    fb: law.f(to),
+    top: Math.max(...points.map((p) => p.y)),
+    sd: Math.sqrt(law.variance),
+  };
+}

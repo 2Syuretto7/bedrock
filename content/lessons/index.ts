@@ -221,6 +221,7 @@ import { lesson as mvIntegrals } from "./mv-integrals/lesson";
 import { lesson as probSpaces } from "./prob-spaces/lesson";
 import { lesson as probDiscrete } from "./prob-discrete/lesson";
 import { lesson as probExpectation } from "./prob-expectation/lesson";
+import { lesson as probContinuous } from "./prob-continuous/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -439,6 +440,7 @@ const ALL: LessonSpec[] = [
   probSpaces,
   probDiscrete,
   probExpectation,
+  probContinuous,
   meanOfAList,
 ];
 

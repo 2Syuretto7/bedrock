@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { PROB_PY } from "@/content/probability";
 import {
+  DENSITY_LAWS,
+  DENSITY_NAMES,
   DICE_EVENT_NAMES,
   DICE_EVENTS,
   SCALES,
@@ -8,7 +10,10 @@ import {
   SPREAD_NAMES,
   familyBars,
   inclusionExclusion,
+  densityArea,
   meanSpread,
+  normalCdf,
+  normalQuantile,
 } from "@/lib/viz/probability";
 import { hasPython, runPython } from "./support/python";
 
@@ -114,5 +119,51 @@ describe.runIf(hasPython)("the mean and the spread", () => {
       close(at.base.variance, baseVariance);
       close(at.base.mean, baseMean);
     });
+  });
+});
+
+describe.runIf(hasPython)("the density and its area", () => {
+  it("gives every area and CDF as Python's Romberg integral of the density does", () => {
+    const cases = DENSITY_NAMES.flatMap((name) => {
+      const { lo, hi } = DENSITY_LAWS[name];
+      return [0.1, 0.3, 0.55, 0.8].flatMap((u) =>
+        [0.2, 0.6, 0.95].map((v) => [name, lo + u * (hi - lo), lo + v * (hi - lo)] as const),
+      );
+    });
+    // The CDF at x integrates the density over its support up to x; the area between a and b over the part of [a, b] inside the support.
+    const json = python<[number, number, number][]>(
+      `[${cases
+        .map(([name, a, b]) => {
+          const { f, from, to } = DENSITY_LAWS[name].python;
+          const upto = (x: number) => (x <= from ? "0" : `mass(${f}, ${from}, ${Math.min(x, to)})`);
+          const [l, r] = [Math.max(Math.min(a, b), from), Math.min(Math.max(a, b), to)];
+          return `[${upto(a)}, ${upto(b)}, ${l < r ? `mass(${f}, ${l}, ${r})` : "0"}]`;
+        })
+        .join(", ")}]`,
+    );
+    cases.forEach(([name, a, b], i) => {
+      const at = densityArea(name, a, b);
+      const [Fa, Fb, area] = json[i];
+      close(DENSITY_LAWS[name].F(a), Fa);
+      close(DENSITY_LAWS[name].F(b), Fb);
+      close(at.area, area);
+    });
+  });
+
+  it("has the mean and variance Python integrates, and Φ and its inverse agree with math.erf", () => {
+    const moments = python<[number, number][]>(
+      `[${DENSITY_NAMES.map((name) => {
+        const { f, from, to } = DENSITY_LAWS[name].python;
+        return `(lambda m: [m, mass(lambda x: x * x * (${f})(x), ${from}, ${to}) - m * m])(mass(lambda x: x * (${f})(x), ${from}, ${to}))`;
+      }).join(", ")}]`,
+    );
+    DENSITY_NAMES.forEach((name, i) => {
+      close(DENSITY_LAWS[name].mean, moments[i][0]);
+      close(DENSITY_LAWS[name].variance, moments[i][1]);
+    });
+    const zs = [-6, -3.5, -2, -1, -0.3, 0, 0.7, 1.96, 2.9, 3.1, 5];
+    const phis = python<number[]>(`[Phi(z) for z in [${zs.join(", ")}]]`);
+    zs.forEach((z, i) => close(normalCdf(z), phis[i], 12));
+    for (const q of [0.025, 0.1, 0.5, 0.9, 0.975, 0.999]) close(normalCdf(normalQuantile(q)), q, 12);
   });
 });

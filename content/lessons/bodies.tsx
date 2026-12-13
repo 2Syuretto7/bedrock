@@ -220,6 +220,7 @@ import MvIntegrals from "./mv-integrals/body";
 import ProbSpaces from "./prob-spaces/body";
 import ProbDiscrete from "./prob-discrete/body";
 import ProbExpectation from "./prob-expectation/body";
+import ProbContinuous from "./prob-continuous/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -439,4 +440,5 @@ export const BODIES: Record<string, ComponentType> = {
   "prob-spaces": ProbSpaces,
   "prob-discrete": ProbDiscrete,
   "prob-expectation": ProbExpectation,
+  "prob-continuous": ProbContinuous,
 };
