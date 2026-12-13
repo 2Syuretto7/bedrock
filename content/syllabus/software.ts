@@ -390,7 +390,7 @@ export const SOFTWARE = [
   ),
   plan(
     "software-6",
-    "Eight lessons: abstraction, readable code, errors and contracts, patterns, refactoring, API design, code review, and documentation. Each is two concepts of writing code other people can change safely.",
+    "Eight lessons: abstraction and modules, readable code, errors and contracts, patterns with dependency injection and pure functions, refactoring, API design, code review, and documentation. Eighteen concepts of writing code other people can change safely. Comments that say why are split from small functions, since what a comment should hold is a skill of its own; and pure functions join patterns and dependency injection, since keeping side effects at the edges is the other half of code a test can drive.",
     [
       lesson(
         "design-abstraction",
@@ -402,7 +402,8 @@ export const SOFTWARE = [
         "design-readability",
         "Readable code",
         ["design.naming", "Names that say what a thing is"],
-        ["design.functions", "Small functions with one job, and comments that say why"],
+        ["design.functions", "Small functions with one job"],
+        ["design.comments", "Comments that say why, not what"],
       ),
       lesson(
         "design-contracts",
@@ -415,6 +416,7 @@ export const SOFTWARE = [
         "Patterns that earn their place",
         ["design.patterns", "Strategy, factory and observer, in Python"],
         ["design.dependency-injection", "Dependency injection for testable code"],
+        ["design.pure-functions", "Pure functions, with side effects kept at the edges"],
       ),
       lesson(
         "design-refactoring",

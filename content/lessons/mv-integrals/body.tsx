@@ -247,9 +247,9 @@ export default function Body() {
       <Slot id="mi-prove" />
 
       <Next>
-        <NextLesson id="prob-spaces">
-          Probability is put on three axioms, from which every rule for chances follows: complements, unions,
-          inclusion–exclusion and the union bound.
+        <NextLesson id="design-abstraction">
+          Software design and code review begins: hiding each decision that may change behind an interface, and counting
+          how tightly modules are tied to one another.
         </NextLesson>
         <p>
           <strong className="font-medium">Probability.</strong> Probabilities of continuous quantities are integrals of

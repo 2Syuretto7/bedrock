@@ -387,6 +387,22 @@ import { questions as testBenchmarkingQuestions } from "./lessons/test-benchmark
 import { generators as testBenchmarkingGenerators } from "./lessons/test-benchmarking/generators";
 import { questions as testLoggingQuestions } from "./lessons/test-logging/questions";
 import { generators as testLoggingGenerators } from "./lessons/test-logging/generators";
+import { questions as designAbstractionQuestions } from "./lessons/design-abstraction/questions";
+import { generators as designAbstractionGenerators } from "./lessons/design-abstraction/generators";
+import { questions as designReadabilityQuestions } from "./lessons/design-readability/questions";
+import { generators as designReadabilityGenerators } from "./lessons/design-readability/generators";
+import { questions as designContractsQuestions } from "./lessons/design-contracts/questions";
+import { generators as designContractsGenerators } from "./lessons/design-contracts/generators";
+import { questions as designPatternsQuestions } from "./lessons/design-patterns/questions";
+import { generators as designPatternsGenerators } from "./lessons/design-patterns/generators";
+import { questions as designRefactoringQuestions } from "./lessons/design-refactoring/questions";
+import { generators as designRefactoringGenerators } from "./lessons/design-refactoring/generators";
+import { questions as designApisQuestions } from "./lessons/design-apis/questions";
+import { generators as designApisGenerators } from "./lessons/design-apis/generators";
+import { questions as designReviewQuestions } from "./lessons/design-review/questions";
+import { generators as designReviewGenerators } from "./lessons/design-review/generators";
+import { questions as designDocsQuestions } from "./lessons/design-docs/questions";
+import { generators as designDocsGenerators } from "./lessons/design-docs/generators";
 import { questions as la2SubspacesQuestions } from "./lessons/la2-subspaces/questions";
 import { generators as la2SubspacesGenerators } from "./lessons/la2-subspaces/generators";
 import { questions as la2BasesQuestions } from "./lessons/la2-bases/questions";
@@ -646,6 +662,14 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "test-profiling": [...testProfilingQuestions, ...testProfilingGenerators],
   "test-benchmarking": [...testBenchmarkingQuestions, ...testBenchmarkingGenerators],
   "test-logging": [...testLoggingQuestions, ...testLoggingGenerators],
+  "design-abstraction": [...designAbstractionQuestions, ...designAbstractionGenerators],
+  "design-readability": [...designReadabilityQuestions, ...designReadabilityGenerators],
+  "design-contracts": [...designContractsQuestions, ...designContractsGenerators],
+  "design-patterns": [...designPatternsQuestions, ...designPatternsGenerators],
+  "design-refactoring": [...designRefactoringQuestions, ...designRefactoringGenerators],
+  "design-apis": [...designApisQuestions, ...designApisGenerators],
+  "design-review": [...designReviewQuestions, ...designReviewGenerators],
+  "design-docs": [...designDocsQuestions, ...designDocsGenerators],
   "la2-subspaces": [...la2SubspacesQuestions, ...la2SubspacesGenerators],
   "la2-bases": [...la2BasesQuestions, ...la2BasesGenerators],
   "la2-four-subspaces": [...la2FourSubspacesQuestions, ...la2FourSubspacesGenerators],

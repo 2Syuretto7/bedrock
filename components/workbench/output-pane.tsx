@@ -412,7 +412,7 @@ function TestsView({
         {tests.map((test) => {
           const status = TEST_STATUS[test.status];
           return (
-            <li key={test.name} className="flex flex-col gap-2 border-b border-hairline px-4 py-3">
+            <li key={test.name} className="flex flex-col gap-2 border-b border-hairline px-4 py-3 last:border-b-0">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <StatusTag status={status.status}>{status.word}</StatusTag>
                 <code className="font-mono text-small text-ink">{test.name}</code>
@@ -499,7 +499,10 @@ function ErrorsView({
     <Scroll label="Errors">
       <ol className="flex flex-col">
         {errors.map(({ title, error }, index) => (
-          <li key={`${title}-${index}`} className="flex flex-col gap-2 border-b border-hairline px-4 py-3">
+          <li
+            key={`${title}-${index}`}
+            className="flex flex-col gap-2 border-b border-hairline px-4 py-3 last:border-b-0"
+          >
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <StatusTag status="failed">{error.type}</StatusTag>
               <span className="font-mono text-mono-label text-ink-faint uppercase">{title}</span>

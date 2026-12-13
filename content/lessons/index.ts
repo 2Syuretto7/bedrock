@@ -194,6 +194,14 @@ import { lesson as testDebuggers } from "./test-debuggers/lesson";
 import { lesson as testProfiling } from "./test-profiling/lesson";
 import { lesson as testBenchmarking } from "./test-benchmarking/lesson";
 import { lesson as testLogging } from "./test-logging/lesson";
+import { lesson as designAbstraction } from "./design-abstraction/lesson";
+import { lesson as designReadability } from "./design-readability/lesson";
+import { lesson as designContracts } from "./design-contracts/lesson";
+import { lesson as designPatterns } from "./design-patterns/lesson";
+import { lesson as designRefactoring } from "./design-refactoring/lesson";
+import { lesson as designApis } from "./design-apis/lesson";
+import { lesson as designReview } from "./design-review/lesson";
+import { lesson as designDocs } from "./design-docs/lesson";
 import { lesson as la2Subspaces } from "./la2-subspaces/lesson";
 import { lesson as la2Bases } from "./la2-bases/lesson";
 import { lesson as la2FourSubspaces } from "./la2-four-subspaces/lesson";
@@ -418,6 +426,14 @@ const ALL: LessonSpec[] = [
   testProfiling,
   testBenchmarking,
   testLogging,
+  designAbstraction,
+  designReadability,
+  designContracts,
+  designPatterns,
+  designRefactoring,
+  designApis,
+  designReview,
+  designDocs,
   la2Subspaces,
   la2Bases,
   la2FourSubspaces,
