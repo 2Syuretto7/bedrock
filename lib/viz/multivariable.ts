@@ -444,3 +444,214 @@ export function leastSquaresAt(name: ProblemName, x: number, y: number) {
     least: squaredError(name)(best[0], best[1]),
   };
 }
+
+/* A computational graph's forward and backward passes. */
+
+export type Op = "input" | "add" | "mul" | "sin" | "exp" | "sigmoid" | "square" | "less1";
+
+export type GraphNode = {
+  /** How the node is written: x, v₃ = v₁ + v₂ and the like. */
+  label: string;
+  op: Op;
+  args: number[];
+  /** Column and row in the drawing. */
+  at: [number, number];
+  /** The node's value as Python, in the inputs' names, for the tests. */
+  python: string;
+};
+
+export type CompGraph = { text: string; inputs: number[]; names: string[]; nodes: GraphNode[] };
+
+const sigmoid = (u: number) => 1 / (1 + Math.exp(-u));
+
+export const COMP_GRAPHS = {
+  "Fan-out": {
+    text: "f(x, y) = (x + y) · y at x = 2, y = 3",
+    inputs: [2, 3],
+    names: ["x", "y"],
+    nodes: [
+      { label: "v₁ = x", op: "input", args: [], at: [0, 0], python: "x" },
+      { label: "v₂ = y", op: "input", args: [], at: [0, 2], python: "y" },
+      { label: "v₃ = v₁ + v₂", op: "add", args: [0, 1], at: [1, 1], python: "x + y" },
+      { label: "v₄ = v₃ · v₂", op: "mul", args: [2, 1], at: [2, 1], python: "(x + y) * y" },
+    ],
+  },
+  Sine: {
+    text: "f(x, y) = sin(xy) + x at x = 1, y = 2",
+    inputs: [1, 2],
+    names: ["x", "y"],
+    nodes: [
+      { label: "v₁ = x", op: "input", args: [], at: [0, 0], python: "x" },
+      { label: "v₂ = y", op: "input", args: [], at: [0, 2], python: "y" },
+      { label: "v₃ = v₁ · v₂", op: "mul", args: [0, 1], at: [1, 1], python: "x * y" },
+      { label: "v₄ = sin v₃", op: "sin", args: [2], at: [2, 1], python: "math.sin(x * y)" },
+      { label: "v₅ = v₄ + v₁", op: "add", args: [3, 0], at: [3, 0], python: "math.sin(x * y) + x" },
+    ],
+  },
+  Neuron: {
+    text: "L = (σ(wx + b) − 1)² at w = 0.5, x = 2, b = −1",
+    inputs: [0.5, 2, -1],
+    names: ["w", "x", "b"],
+    nodes: [
+      { label: "v₁ = w", op: "input", args: [], at: [0, 0], python: "w" },
+      { label: "v₂ = x", op: "input", args: [], at: [0, 1], python: "x" },
+      { label: "v₃ = b", op: "input", args: [], at: [0, 2], python: "b" },
+      { label: "v₄ = v₁ · v₂", op: "mul", args: [0, 1], at: [1, 0], python: "w * x" },
+      { label: "v₅ = v₄ + v₃", op: "add", args: [3, 2], at: [2, 1], python: "w * x + b" },
+      { label: "v₆ = σ(v₅)", op: "sigmoid", args: [4], at: [3, 1], python: "1 / (1 + math.exp(-(w * x + b)))" },
+      { label: "v₇ = v₆ − 1", op: "less1", args: [5], at: [4, 1], python: "1 / (1 + math.exp(-(w * x + b))) - 1" },
+      {
+        label: "v₈ = v₇²",
+        op: "square",
+        args: [6],
+        at: [5, 1],
+        python: "(1 / (1 + math.exp(-(w * x + b))) - 1) ** 2",
+      },
+    ],
+  },
+} satisfies Record<string, CompGraph>;
+export type CompGraphName = keyof typeof COMP_GRAPHS;
+export const COMP_GRAPH_NAMES = Object.keys(COMP_GRAPHS) as CompGraphName[];
+
+function evaluate(op: Op, a: number[]): number {
+  switch (op) {
+    case "add":
+      return a[0] + a[1];
+    case "mul":
+      return a[0] * a[1];
+    case "sin":
+      return Math.sin(a[0]);
+    case "exp":
+      return Math.exp(a[0]);
+    case "sigmoid":
+      return sigmoid(a[0]);
+    case "square":
+      return a[0] * a[0];
+    case "less1":
+      return a[0] - 1;
+    default:
+      return Number.NaN;
+  }
+}
+
+/** ∂v/∂(argument k) for a node with the given argument values. */
+function local(op: Op, a: number[], k: number): number {
+  switch (op) {
+    case "add":
+    case "less1":
+      return 1;
+    case "mul":
+      return a[1 - k];
+    case "sin":
+      return Math.cos(a[0]);
+    case "exp":
+      return Math.exp(a[0]);
+    case "sigmoid":
+      return sigmoid(a[0]) * (1 - sigmoid(a[0]));
+    case "square":
+      return 2 * a[0];
+    default:
+      return Number.NaN;
+  }
+}
+
+const LOCAL_TEXT: Record<Op, (args: string[], k: number) => string> = {
+  input: () => "",
+  add: () => "1",
+  less1: () => "1",
+  mul: (args, k) => args[1 - k],
+  sin: (args) => `cos ${args[0]}`,
+  exp: (args) => `e^${args[0]}`,
+  sigmoid: (args) => `σ(${args[0]})(1 − σ(${args[0]}))`,
+  square: (args) => `2${args[0]}`,
+};
+
+export type GraphStep = {
+  /** Each node's value once the forward pass has reached it. */
+  values: (number | null)[];
+  /** Each node's adjoint ∂L/∂v so far, once the backward pass has begun on it. */
+  adjoints: (number | null)[];
+  /** The nodes the step works on, and the edge it runs along, if any. */
+  active: number[];
+  edge: [number, number] | null;
+  text: string;
+};
+
+/**
+ * Every step of the forward pass, a node at a time, and then of the
+ * backward pass, an edge at a time from the output back: each adds
+ * v̄ₖ · ∂vₖ/∂vⱼ to the adjoint of argument j of node k.
+ */
+export function graphSteps(name: CompGraphName): GraphStep[] {
+  const g: CompGraph = COMP_GRAPHS[name];
+  const n = g.nodes.length;
+  const all: number[] = [];
+  let input = 0;
+  for (const node of g.nodes) {
+    all.push(
+      node.op === "input"
+        ? g.inputs[input++]
+        : evaluate(
+            node.op,
+            node.args.map((j) => all[j]),
+          ),
+    );
+  }
+  const steps: GraphStep[] = [];
+  const values: (number | null)[] = g.nodes.map((node, k) => (node.op === "input" ? all[k] : null));
+  const adjoints: (number | null)[] = Array(n).fill(null);
+  const v = (k: number) => `v${"₀₁₂₃₄₅₆₇₈₉"[k + 1]}`;
+  const bar = (k: number) => `v̄${"₀₁₂₃₄₅₆₇₈₉"[k + 1]}`;
+  const shown = (x: number) => show(x, 3);
+  steps.push({
+    values: [...values],
+    adjoints: [...adjoints],
+    active: g.nodes.flatMap((node, k) => (node.op === "input" ? [k] : [])),
+    edge: null,
+    text: `The inputs are set: ${g.names.map((name, k) => `${name} = ${shown(g.inputs[k])}`).join(", ")}.`,
+  });
+  g.nodes.forEach((node, k) => {
+    if (node.op === "input") return;
+    values[k] = all[k];
+    steps.push({
+      values: [...values],
+      adjoints: [...adjoints],
+      active: [k],
+      edge: null,
+      text: `Forward: ${node.label} = ${shown(all[k])}.`,
+    });
+  });
+  adjoints[n - 1] = 1;
+  steps.push({
+    values: [...values],
+    adjoints: [...adjoints],
+    active: [n - 1],
+    edge: null,
+    text: `Backward: the output's adjoint is ${bar(n - 1)} = ∂L/∂${v(n - 1)} = 1.`,
+  });
+  for (let k = n - 1; k >= 0; k--) {
+    const node = g.nodes[k];
+    if (node.op === "input") continue;
+    const a = node.args.map((j) => all[j]);
+    node.args.forEach((j, slot) => {
+      const d = local(node.op, a, slot);
+      const before = adjoints[j];
+      adjoints[j] = (before ?? 0) + (adjoints[k] as number) * d;
+      steps.push({
+        values: [...values],
+        adjoints: [...adjoints],
+        active: [k, j],
+        edge: [j, k],
+        text: `Backward along ${v(j)} → ${v(k)}: ∂${v(k)}/∂${v(j)} = ${LOCAL_TEXT[node.op](node.args.map(v), slot)} = ${shown(d)}, so ${bar(j)} ${before === null ? "=" : "+="} ${shown(adjoints[k] as number)} × ${shown(d)}, making it ${shown(adjoints[j] as number)}.`,
+      });
+    });
+  }
+  return steps;
+}
+
+/** The gradient the backward pass ends with: the adjoints of the inputs, in order. */
+export function graphGradient(name: CompGraphName): number[] {
+  const steps = graphSteps(name);
+  const last = steps[steps.length - 1];
+  return COMP_GRAPHS[name].nodes.flatMap((node, k) => (node.op === "input" ? [last.adjoints[k] as number] : []));
+}

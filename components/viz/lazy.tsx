@@ -226,3 +226,4 @@ export const JacobianZoom = dynamic(() => import("./jacobian-zoom").then((m) => 
 export const ChainPath = dynamic(() => import("./chain-path").then((m) => m.ChainPath));
 export const CriticalPoints = dynamic(() => import("./critical-points").then((m) => m.CriticalPoints));
 export const LeastSquaresBowl = dynamic(() => import("./least-squares-bowl").then((m) => m.LeastSquaresBowl));
+export const BackpropSteps = dynamic(() => import("./backprop-steps").then((m) => m.BackpropSteps));

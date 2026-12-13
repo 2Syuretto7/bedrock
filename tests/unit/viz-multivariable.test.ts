@@ -4,10 +4,14 @@ import {
   alongPath,
   ANGLES,
   chainAt,
+  COMP_GRAPH_NAMES,
+  COMP_GRAPHS,
   CRITICAL_FUNCTIONS,
   CRITICAL_NAMES,
   criticalAt,
   gradientAt,
+  graphGradient,
+  graphSteps,
   jacobianZoom,
   leastSquaresAt,
   levelCurve,
@@ -181,6 +185,29 @@ describe.runIf(hasPython)("the least squares visual", () => {
         close(at.best[0], best[0]);
         close(at.best[1], best[1]);
       });
+    }
+  });
+});
+
+describe.runIf(hasPython)("the backpropagation visual", () => {
+  it("fills in the values and ends with the gradient that Python's differences find", () => {
+    for (const name of COMP_GRAPH_NAMES) {
+      const g = COMP_GRAPHS[name];
+      const args = g.names.join(", ");
+      const output = g.nodes[g.nodes.length - 1].python;
+      const json = python<[number[], number[]]>(
+        `(lambda p: [[float(e) for e in [${g.nodes.map((n) => `(lambda ${args}: ${n.python})(*p)`).join(", ")}]], [float(v) for v in grad(lambda ${args}: ${output}, p)]])(${JSON.stringify(g.inputs)})`,
+      );
+      const [values, gradient] = json;
+      const steps = graphSteps(name);
+      const last = steps[steps.length - 1];
+      last.values.forEach((v, k) => close(v as number, values[k]));
+      graphGradient(name).forEach((v, k) => close(v, gradient[k]));
+      expect(last.adjoints[g.nodes.length - 1]).toBe(1);
+      // One step for the inputs, one for each other node forward, one for the seed, one for each edge backward.
+      const edges = g.nodes.reduce((t, n) => t + n.args.length, 0);
+      const inner = g.nodes.filter((n) => n.op !== "input").length;
+      expect(steps.length).toBe(1 + inner + 1 + edges);
     }
   });
 });

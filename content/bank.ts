@@ -411,6 +411,8 @@ import { questions as mvHessianQuestions } from "./lessons/mv-hessian/questions"
 import { generators as mvHessianGenerators } from "./lessons/mv-hessian/generators";
 import { questions as mvMatrixCalculusQuestions } from "./lessons/mv-matrix-calculus/questions";
 import { generators as mvMatrixCalculusGenerators } from "./lessons/mv-matrix-calculus/generators";
+import { questions as mvBackpropagationQuestions } from "./lessons/mv-backpropagation/questions";
+import { generators as mvBackpropagationGenerators } from "./lessons/mv-backpropagation/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -616,6 +618,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "mv-chain-rule": [...mvChainRuleQuestions, ...mvChainRuleGenerators],
   "mv-hessian": [...mvHessianQuestions, ...mvHessianGenerators],
   "mv-matrix-calculus": [...mvMatrixCalculusQuestions, ...mvMatrixCalculusGenerators],
+  "mv-backpropagation": [...mvBackpropagationQuestions, ...mvBackpropagationGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */
