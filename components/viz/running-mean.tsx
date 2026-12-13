@@ -49,7 +49,7 @@ export function RunningMean() {
     <div className="flex flex-col gap-4">
       <Choice label="Law of each draw" options={MEAN_LAW_NAMES} value={law} onChange={setLaw} />
       <Choice label="Run" options={RUNS} value={run} onChange={setRun} />
-      <Choice label="Band ε" options={EPSILONS} value={eps} onChange={setEps} />
+      <Choice code label="Band ε" options={EPSILONS} value={eps} onChange={setEps} />
       <Slider label="Draws n" value={n} min={1} max={LONGEST} onChange={setN} display={String(n)} />
       <div className="flex flex-wrap items-start gap-6">
         <svg
@@ -81,8 +81,13 @@ export function RunningMean() {
         </svg>
         <Readout className="flex min-w-0 flex-col gap-2">
           <Reading label={`Mean of ${n} draws`}>{show(current)}</Reading>
-          <Reading label="Distance from μ">{`${show(off)}, ${off >= eps ? "outside" : "inside"} the band`}</Reading>
-          <Reading label="σ/√n">{show(at.sd)}</Reading>
+          <Reading
+            code
+            label="Distance from μ"
+          >{`${show(off)}, ${off >= eps ? "outside" : "inside"} the band`}</Reading>
+          <Reading code label="σ/√n">
+            {show(at.sd)}
+          </Reading>
           <Reading label="Chebyshev's bound">{show(at.bound)}</Reading>
           <Reading label="Runs outside">{`${at.far} of ${at.runs}, ${show(at.frequency)}`}</Reading>
         </Readout>

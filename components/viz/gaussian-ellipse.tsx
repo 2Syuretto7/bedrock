@@ -35,9 +35,9 @@ export function GaussianEllipse() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Slider label="σ of X" value={sxQ} min={2} max={8} onChange={setSx} display={show(sx, 2)} />
-      <Slider label="σ of Y" value={syQ} min={2} max={8} onChange={setSy} display={show(sy, 2)} />
-      <Slider label="Correlation ρ" value={rhoT} min={-19} max={19} onChange={setRho} display={show(rho, 2)} />
+      <Slider code label="σ of X" value={sxQ} min={2} max={8} onChange={setSx} display={show(sx, 2)} />
+      <Slider code label="σ of Y" value={syQ} min={2} max={8} onChange={setSy} display={show(sy, 2)} />
+      <Slider code label="Correlation ρ" value={rhoT} min={-19} max={19} onChange={setRho} display={show(rho, 2)} />
       <Slider label="Given Y = y" value={yT} min={-25} max={25} onChange={setY} display={show(y, 1)} />
       <div className="flex flex-wrap items-start gap-6">
         <svg
@@ -63,12 +63,17 @@ export function GaussianEllipse() {
           <rect x={px(at.conditionalMean) - 4} y={py(y) - 4} width={8} height={8} className="fill-ink" />
         </svg>
         <Readout className="flex min-w-0 flex-col gap-2">
-          <Reading label="Σ">{`[[${show(at.sigma[0][0])}, ${show(at.sigma[0][1])}], [${show(at.sigma[1][0])}, ${show(at.sigma[1][1])}]]`}</Reading>
+          <Reading
+            code
+            label="Σ"
+          >{`[[${show(at.sigma[0][0])}, ${show(at.sigma[0][1])}], [${show(at.sigma[1][0])}, ${show(at.sigma[1][1])}]]`}</Reading>
           <Reading label="Eigenvalues">{`${show(at.eigen[0])}, ${show(at.eigen[1])}`}</Reading>
-          <Reading label="Slope ρσX/σY">{show(at.slope)}</Reading>
+          <Reading code label="Slope ρσX/σY">
+            {show(at.slope)}
+          </Reading>
           <Reading label={`E[X | Y = ${show(y, 1)}]`}>{show(at.conditionalMean)}</Reading>
           <Reading label="SD of X given Y">{show(at.conditionalSd)}</Reading>
-          <Reading label="Inside 1σ, 2σ ellipses">{`${show(at.inside[0])}, ${show(at.inside[1])}`}</Reading>
+          <Reading code label="Inside 1σ, 2σ ellipses">{`${show(at.inside[0])}, ${show(at.inside[1])}`}</Reading>
         </Readout>
       </div>
       <p aria-live="polite" className="text-small text-ink-secondary">

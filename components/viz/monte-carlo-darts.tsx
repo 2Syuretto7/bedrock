@@ -70,7 +70,9 @@ export function MonteCarloDarts() {
         </svg>
         <Readout className="flex min-w-0 flex-col gap-2">
           <Reading label="Hits">{`${at.hits} of ${n}`}</Reading>
-          <Reading label={`Estimate of ${what}`}>{show(at.estimate, 4)}</Reading>
+          <Reading code label={`Estimate of ${what}`}>
+            {show(at.estimate, 4)}
+          </Reading>
           <Reading label="Standard error">{show(at.se, 4)}</Reading>
           <Reading label="95% interval">{`${show(at.low, 4)} to ${show(at.high, 4)}`}</Reading>
           <Reading label="Truth">{show(at.truth, 4)}</Reading>

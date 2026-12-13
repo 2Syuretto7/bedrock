@@ -112,8 +112,12 @@ export function ChainSteps() {
         </div>
         <Readout className="flex min-w-0 flex-col gap-2">
           <Reading label={`Law after ${at.n} steps`}>{law}</Reading>
-          <Reading label="Stationary π">{steady}</Reading>
-          <Reading label="Distance to π">{show(at.distance, 4)}</Reading>
+          <Reading code label="Stationary π">
+            {steady}
+          </Reading>
+          <Reading code label="Distance to π">
+            {show(at.distance, 4)}
+          </Reading>
         </Readout>
       </div>
       <p aria-live="polite" className="text-small text-ink-secondary">

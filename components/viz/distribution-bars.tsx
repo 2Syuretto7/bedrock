@@ -51,7 +51,7 @@ export function DistributionBars() {
         {family !== "Poisson" ? (
           <Slider label="Chance p" value={twentieths} min={1} max={19} onChange={setTwentieths} display={show(p, 2)} />
         ) : (
-          <Slider label="Rate λ" value={halves} min={1} max={20} onChange={setHalves} display={show(lambda, 1)} />
+          <Slider code label="Rate λ" value={halves} min={1} max={20} onChange={setHalves} display={show(lambda, 1)} />
         )}
         <Slider
           label="Value k"
