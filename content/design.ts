@@ -78,3 +78,48 @@ export function reach(graph: Imports, start: string): Set<string> {
   }
   return seen;
 }
+
+const COMPLEXITY = `import ast as _ast
+
+
+def _complexity(source, name):
+    tree = _ast.parse(source)
+    fn = next(n for n in _ast.walk(tree) if isinstance(n, _ast.FunctionDef) and n.name == name)
+    count = 1
+    for node in _ast.walk(fn):
+        if isinstance(node, (_ast.If, _ast.For, _ast.While, _ast.IfExp, _ast.ExceptHandler)):
+            count += 1
+        elif isinstance(node, _ast.BoolOp):
+            count += len(node.values) - 1
+    return count
+`;
+
+/** In Python: the cyclomatic complexity of function `name` in `code`, counted with ast as the lesson counts it. */
+export const complexityOf = (code: string, name: string) =>
+  `[exec(${JSON.stringify(COMPLEXITY)}, globals()), _complexity(${JSON.stringify(code)}, ${JSON.stringify(name)})][1]`;
+
+/** In Python: how many comments Python's tokenizer finds in `code`. */
+export const commentCount = (code: string) =>
+  `len([t for t in __import__("tokenize").generate_tokens(__import__("io").StringIO(${JSON.stringify(code)}).readline) if t.type == __import__("tokenize").COMMENT])`;
+
+const PEP8 = `import ast as _ast
+import re as _re
+
+
+def _pep8_breaks(source):
+    breaks = 0
+    for node in _ast.walk(_ast.parse(source)):
+        if isinstance(node, _ast.ClassDef) and not _re.fullmatch(r"_?[A-Z][A-Za-z0-9]*", node.name):
+            breaks += 1
+        if isinstance(node, _ast.FunctionDef) and not _re.fullmatch(r"_?[a-z][a-z0-9_]*", node.name):
+            breaks += 1
+    return breaks
+`;
+
+/** In Python: how many class and function names in `code` break PEP 8's cases. */
+export const pep8Breaks = (code: string) =>
+  `[exec(${JSON.stringify(PEP8)}, globals()), _pep8_breaks(${JSON.stringify(code)})][1]`;
+
+/** In Python: what PEP 8's conventions say a name marks, worked out from the name alone. */
+export const pep8Kind = (name: string) =>
+  `(lambda n: "special to Python" if n.startswith("__") and n.endswith("__") else "mangled in a class" if n.startswith("__") else "an internal name" if n.startswith("_") else "avoids a keyword" if n.endswith("_") and __import__("keyword").iskeyword(n[:-1]) else "a constant" if n.isupper() else "a class" if n[0].isupper() else "a function or variable")(${JSON.stringify(name)})`;

@@ -195,6 +195,7 @@ import { lesson as testProfiling } from "./test-profiling/lesson";
 import { lesson as testBenchmarking } from "./test-benchmarking/lesson";
 import { lesson as testLogging } from "./test-logging/lesson";
 import { lesson as designAbstraction } from "./design-abstraction/lesson";
+import { lesson as designReadability } from "./design-readability/lesson";
 import { lesson as la2Subspaces } from "./la2-subspaces/lesson";
 import { lesson as la2Bases } from "./la2-bases/lesson";
 import { lesson as la2FourSubspaces } from "./la2-four-subspaces/lesson";
@@ -411,6 +412,7 @@ const ALL: LessonSpec[] = [
   testBenchmarking,
   testLogging,
   designAbstraction,
+  designReadability,
   la2Subspaces,
   la2Bases,
   la2FourSubspaces,

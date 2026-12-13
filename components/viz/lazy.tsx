@@ -229,6 +229,7 @@ export const FlameGraph = dynamic(() => import("./flame-graph").then((m) => m.Fl
 export const TimingSpread = dynamic(() => import("./timing-spread").then((m) => m.TimingSpread));
 export const LogLevels = dynamic(() => import("./log-levels").then((m) => m.LogLevels));
 export const TallySwap = dynamic(() => import("./tally-swap").then((m) => m.TallySwap));
+export const FunctionShapes = dynamic(() => import("./function-shapes").then((m) => m.FunctionShapes));
 export const GradientCompass = dynamic(() => import("./gradient-compass").then((m) => m.GradientCompass));
 export const JacobianZoom = dynamic(() => import("./jacobian-zoom").then((m) => m.JacobianZoom));
 export const ChainPath = dynamic(() => import("./chain-path").then((m) => m.ChainPath));

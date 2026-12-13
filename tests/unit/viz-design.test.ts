@@ -4,6 +4,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { callerLines, TALLY_CALLERS, TALLY_KINDS, tallyLines, tallyRun } from "@/lib/viz/abstraction";
+import {
+  BATCH_CALLS,
+  BATCH_PRINTER,
+  BATCH_RESULTS,
+  COMPLEXITY,
+  DEPTH,
+  SHAPES,
+  shapeLines,
+} from "@/lib/viz/readability";
 import { hasPython } from "./support/python";
 
 /**
@@ -41,6 +50,38 @@ describe.runIf(hasPython)("the tally visual", () => {
         const run = runFiles({ "main.py": text([...tallyLines(kind), "", "", ...callerLines(caller)]) }, "main.py");
         expect(shown(run), `${kind} / ${caller}\n${run.stderr}`).toEqual(tallyRun(kind, caller).printed);
       }
+    }
+  });
+});
+
+describe.runIf(hasPython)("the function shapes visual", () => {
+  it("counts each function's decisions and depth as Python's ast does, and gives the same results in every shape", () => {
+    for (const shape of SHAPES) {
+      const source = text(shapeLines(shape));
+      const program = text([
+        "import ast",
+        "",
+        `SOURCE = ${JSON.stringify(source)}`,
+        `CALLS = ${JSON.stringify(BATCH_CALLS)}`,
+        "exec(SOURCE)",
+        "for node in ast.parse(SOURCE).body:",
+        "    count = 1",
+        "    for inner in ast.walk(node):",
+        "        if isinstance(inner, (ast.If, ast.For, ast.While, ast.IfExp, ast.ExceptHandler)):",
+        "            count += 1",
+        "        elif isinstance(inner, ast.BoolOp):",
+        "            count += len(inner.values) - 1",
+        "    print(node.name, count)",
+        "lines = [line for line in SOURCE.splitlines() if line.strip()]",
+        "print(max((len(line) - len(line.lstrip())) // 4 for line in lines))",
+        ...BATCH_PRINTER,
+      ]);
+      const run = runFiles({ "main.py": program }, "main.py");
+      expect(run.stdout.trimEnd().split("\n"), `${shape}\n${run.stderr}`).toEqual([
+        ...COMPLEXITY[shape].map(({ name, complexity }) => `${name} ${complexity}`),
+        String(DEPTH[shape]),
+        ...BATCH_RESULTS,
+      ]);
     }
   });
 });
