@@ -108,7 +108,13 @@ Chrome.
   four fundamental subspaces and rank, the complete solution, linear transformations and change of basis, orthogonal
   complements, projection matrices and least squares, Gram–Schmidt and QR, eigenvalues and diagonalisation, matrix
   powers, the spectral theorem, positive definite matrices and quadratic forms, the singular value decomposition,
-  low-rank approximation and the pseudoinverse, and principal component analysis); and in Software engineering, Python in
+  low-rank approximation and the pseudoinverse, and principal component analysis) and multivariable and matrix calculus
+  (functions of several variables, partial derivatives, the gradient and directional derivatives, the total derivative,
+  linearisation and the Jacobian, the multivariable chain rule and implicit differentiation, the Hessian, second-order
+  Taylor polynomials and critical points, derivatives with respect to vectors and matrices, computational graphs,
+  backpropagation and the gradients of a layer, forward and reverse mode automatic differentiation with gradient
+  checking, gradient descent and conditioning, Lagrange multipliers, and double integrals, change of variables and
+  the Gaussian integral); and in Software engineering, Python in
   depth (sets, counters and hashing, functions as values and key functions, closures, decorators, classes with
   properties, special methods and dataclasses, inheritance and protocols, iterators, generators and itertools, context
   managers and exceptions, type hints and a type checker, and modules, packages and environments), data structures and algorithms (running time, big O and amortised cost, binary search, sorting,
@@ -121,7 +127,7 @@ Chrome.
   namespaces, std::string and std::vector, RAII and smart pointers, copies, moves and the rule of five, templates and
   the standard library, cache lines and arrays of structs against structs of arrays, optimisation levels, assembly and
   vectorisation, undefined behaviour and UBSan, ctypes, pybind11 and NumPy's buffers, and CMake, build types and
-  link-time optimisation). That is 197 lessons with about 6,430 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
+  link-time optimisation). That is 207 lessons with about 6,830 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
   first sample, is a draft.
 
 ## Answers and checking
@@ -325,7 +331,7 @@ more raises a cap there and says why.
   out in `lib/viz/` and checked against real Python (`tests/unit/viz.test.ts`, `viz-depth.test.ts`,
   `viz-discrete.test.ts`, the set visual down to the slot of Python's table each member takes, `viz-algorithms.test.ts`,
   `viz-calculus.test.ts`, `viz-bits.test.ts`, `viz-bytes.test.ts`, `viz-memory.test.ts`, `viz-pointers.test.ts`,
-  `viz-processes.test.ts`, `viz-linear.test.ts` and `viz-spaces.test.ts`, the C visuals against C compiled by gcc, and `viz-cpp.test.ts`,
+  `viz-processes.test.ts`, `viz-linear.test.ts`, `viz-spaces.test.ts` and `viz-multivariable.test.ts`, the C visuals against C compiled by gcc, and `viz-cpp.test.ts`,
   the C++ visuals against programs built by g++, a project built by CMake and NumPy's strides); what a terminal,
   Git or a logic visual shows is checked against real bash, real Git and Python's itertools
   (`tests/unit/viz-shell.test.ts`, `viz-cli.test.ts`, `viz-git.test.ts`, `viz-logic.test.ts`).
