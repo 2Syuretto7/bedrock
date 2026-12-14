@@ -260,3 +260,4 @@ export const MonteCarloDarts = dynamic(() => import("./monte-carlo-darts").then(
 export const DataSummary = dynamic(() => import("./data-summary").then((m) => m.DataSummary));
 export const FacesEstimate = dynamic(() => import("./faces-estimate").then((m) => m.FacesEstimate));
 export const LikelihoodCurve = dynamic(() => import("./likelihood-curve").then((m) => m.LikelihoodCurve));
+export const CoverageIntervals = dynamic(() => import("./coverage-intervals").then((m) => m.CoverageIntervals));

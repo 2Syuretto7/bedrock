@@ -179,3 +179,55 @@ export function likelihoodAt(model: LikelihoodModel, size: number, theta: number
     quadratic: (-information * (theta - mle) ** 2) / 2,
   };
 }
+
+/* Confidence intervals. */
+
+export const WALD_SIZES = [10, 40, 200] as const;
+export const WALD_LEVELS = ["90%", "95%", "99%"] as const;
+export type WaldLevel = (typeof WALD_LEVELS)[number];
+/** The two-sided normal quantile each level uses, as a lesson quotes it. */
+export const WALD_Z: Record<WaldLevel, number> = { "90%": 1.645, "95%": 1.96, "99%": 2.576 };
+/** How many samples the visual draws at once. */
+export const WALD_RUNS = 40;
+
+/** The Wald interval p̂ ± z√(p̂(1 − p̂)/n) from k heads in n tosses. */
+export function waldInterval(k: number, n: number, z: number): [number, number] {
+  const p = k / n;
+  const half = z * Math.sqrt((p * (1 - p)) / n);
+  return [p - half, p + half];
+}
+
+/** The binomial chances of 0 to n heads, worked out in logs so that none underflows before it is needed. */
+function binomialChances(n: number, p: number): number[] {
+  const logs = [n * Math.log(1 - p)];
+  for (let k = 0; k < n; k++) logs.push(logs[k] + Math.log((n - k) / (k + 1)) + Math.log(p / (1 - p)));
+  return logs.map(Math.exp);
+}
+
+/** The exact chance that the Wald interval from n tosses covers the true p: the binomial chance of every k whose interval does. */
+export function waldCoverage(p: number, n: number, z: number): number {
+  return binomialChances(n, p).reduce((t, q, k) => {
+    const [lo, hi] = waldInterval(k, n, z);
+    return lo <= p && p <= hi ? t + q : t;
+  }, 0);
+}
+
+/**
+ * WALD_RUNS samples of n tosses with chance p of heads, drawn with the
+ * Park–Miller generator from a fixed seed, so the same settings always
+ * draw the same samples, and each sample's Wald interval and whether it
+ * covers p.
+ */
+export function waldRuns(p: number, n: number, z: number) {
+  let state = 20_240_607;
+  const uniform = () => {
+    state = (state * 16_807) % 2_147_483_647;
+    return state / 2_147_483_647;
+  };
+  return Array.from({ length: WALD_RUNS }, () => {
+    let k = 0;
+    for (let i = 0; i < n; i++) if (uniform() < p) k++;
+    const [lo, hi] = waldInterval(k, n, z);
+    return { k, lo, hi, covers: lo <= p && p <= hi };
+  });
+}

@@ -12,6 +12,12 @@ import {
   logLikelihood,
   SUMMARY_NAMES,
   SUMMARY_SETS,
+  WALD_LEVELS,
+  WALD_RUNS,
+  WALD_SIZES,
+  WALD_Z,
+  waldCoverage,
+  waldRuns,
 } from "@/lib/viz/statistics";
 import { hasPython, runPython } from "./support/python";
 
@@ -125,6 +131,28 @@ describe.runIf(hasPython)("the likelihood curve", () => {
       close(at.relative, relative, 6);
       expect(at.information / information, `${model}, ${size}`).toBeCloseTo(1, 4);
       close(logLikelihood(model, size, at.mle) - logLikelihood(model, size, theta), -relative, 6);
+    });
+  });
+});
+
+describe.runIf(hasPython)("the coverage of Wald intervals", () => {
+  it("gives the exact coverage the binomial law gives, and draws the samples the same generator draws", () => {
+    const cases = WALD_SIZES.flatMap((n) =>
+      WALD_LEVELS.flatMap((level) => [0.02, 0.1, 0.37, 0.5, 0.93].map((p) => ({ n, z: WALD_Z[level], p }))),
+    );
+    // Coverage summed in Fractions over every count of heads; samples from Park–Miller, as the visual draws them.
+    const got = python<[number, number[]][]>(
+      `[[float(sum(F(math.comb(n, k)) * F(p) ** k * (1 - F(p)) ** (n - k) for k in range(n + 1) if abs(F(k, n) - F(p)) <= F(z) * F(math.sqrt(F(k, n) * (1 - F(k, n)) / n)))), (lambda s: [sum(1 for _ in range(n) if (s.__setitem__(0, s[0] * 16807 % 2147483647) or s[0] / 2147483647) < p) for _ in range(${WALD_RUNS})])([20240607])] for n, z, p in ${JSON.stringify(
+        cases.map(({ n, z, p }) => [n, z, p]),
+      )}]`,
+    );
+    cases.forEach(({ n, z, p }, k) => {
+      const [coverage, heads] = got[k];
+      close(waldCoverage(p, n, z), coverage, 9);
+      expect(
+        waldRuns(p, n, z).map((r) => r.k),
+        `${n} tosses at p = ${p}`,
+      ).toEqual(heads);
     });
   });
 });
