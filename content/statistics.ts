@@ -15,6 +15,9 @@ export { frac, pick, round, dec, three, choose } from "@/content/probability";
  * Statistics in Python for the checks. Data are lists of numbers; exact
  * answers are Fractions. `q7` is the quantile numpy and statistics.quantiles
  * with method="inclusive" agree on, written out so a check can use either.
+ * `argmax` finds the peak of a function that rises then falls, such as a
+ * concave log-likelihood, by ternary search, so a maximum likelihood estimate
+ * is checked by maximising the likelihood itself, not by its formula.
  */
 export const STATS_PY =
   PROB_PY +
@@ -38,6 +41,15 @@ def ols(xs, ys):
     mx, my = avg(xs), avg(ys)
     b = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sum((x - mx) ** 2 for x in xs)
     return [my - b * mx, b]
+def argmax(f, lo, hi):
+    lo, hi = float(lo), float(hi)
+    for _ in range(300):
+        a, b = lo + (hi - lo) / 3, hi - (hi - lo) / 3
+        if f(a) < f(b):
+            lo = a
+        else:
+            hi = b
+    return (lo + hi) / 2
 def sse(xs, ys):
     a, b = ols(xs, ys)
     return sum((F(y) - a - b * F(x)) ** 2 for x, y in zip(xs, ys))

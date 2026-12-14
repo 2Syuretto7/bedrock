@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { STATS_PY } from "@/content/statistics";
-import { dataSummary, FACE_ESTIMATORS, facesEstimate, SUMMARY_NAMES, SUMMARY_SETS } from "@/lib/viz/statistics";
+import {
+  dataSummary,
+  FACE_ESTIMATORS,
+  facesEstimate,
+  LIKELIHOOD_MODELS,
+  LIKELIHOOD_NAMES,
+  LIKELIHOOD_SIZES,
+  likelihoodAt,
+  likelihoodData,
+  logLikelihood,
+  SUMMARY_NAMES,
+  SUMMARY_SETS,
+} from "@/lib/viz/statistics";
 import { hasPython, runPython } from "./support/python";
 
 /**
@@ -74,6 +86,45 @@ describe.runIf(hasPython)("estimating a die's faces", () => {
       close(at.bias, mean - faces);
       close(at.se, Math.sqrt(variance));
       close(at.mse, variance + (mean - faces) ** 2);
+    });
+  });
+});
+
+describe.runIf(hasPython)("the likelihood curve", () => {
+  it("gives the log-likelihood, its peak and its curvature that Python works out from the data", () => {
+    const cases = LIKELIHOOD_NAMES.flatMap((model) => {
+      const { low, high } = LIKELIHOOD_MODELS[model];
+      return LIKELIHOOD_SIZES.flatMap((size) => [low, (low + high) / 2, high].map((theta) => ({ model, size, theta })));
+    });
+    // The log of each observation's chance or density, summed; the peak found by ternary search on a fine
+    // bracket; the curvature by a central second difference at the peak.
+    const logs = {
+      "Coin tosses": "lambda t, x: math.log(t if x == 1 else 1 - t)",
+      "Waiting times": "lambda t, x: math.log(t * math.exp(-t * x))",
+      Counts: "lambda t, x: math.log(t ** x * math.exp(-t) / math.factorial(int(x)))",
+    };
+    const got = python<[number, number, number][]>(
+      `[(lambda f, xs, t, lo, hi: (lambda l: (lambda m: [m, l(t) - l(m), -(l(m + 1e-4) - 2 * l(m) + l(m - 1e-4)) / 1e-8])((lambda g: g(g, lo, hi, 200))(lambda g, a, b, k: (a + b) / 2 if k == 0 else (g(g, (2 * a + b) / 3, b, k - 1) if l((2 * a + b) / 3) < l((a + 2 * b) / 3) else g(g, a, (a + 2 * b) / 3, k - 1)))))(lambda s: sum(f(s, x) for x in xs)))(${"{"}${Object.entries(
+        logs,
+      )
+        .map(([k, v]) => `${JSON.stringify(k)}: ${v}`)
+        .join(", ")}${"}"}[m], xs, t, lo, hi) for m, xs, t, lo, hi in ${JSON.stringify(
+        cases.map(({ model, size, theta }) => [
+          model,
+          likelihoodData(model, size),
+          theta,
+          LIKELIHOOD_MODELS[model].low,
+          LIKELIHOOD_MODELS[model].high,
+        ]),
+      )}]`,
+    );
+    cases.forEach(({ model, size, theta }, k) => {
+      const at = likelihoodAt(model, size, theta);
+      const [mle, relative, information] = got[k];
+      close(at.mle, mle, 6);
+      close(at.relative, relative, 6);
+      expect(at.information / information, `${model}, ${size}`).toBeCloseTo(1, 4);
+      close(logLikelihood(model, size, at.mle) - logLikelihood(model, size, theta), -relative, 6);
     });
   });
 });

@@ -90,3 +90,92 @@ export function facesEstimate(estimator: FaceEstimator, faces: number, n: number
   const bias = mean - faces;
   return { values, mean, bias, se: Math.sqrt(variance), mse: variance + bias * bias };
 }
+
+/* Maximum likelihood. */
+
+/**
+ * Three models with ten observations each: whether each of ten tosses came
+ * up heads, ten waiting times in minutes, and ten counts. Forty observations
+ * are the same ten four times over, so the estimate stays where it is and
+ * only the curvature changes.
+ */
+export const LIKELIHOOD_MODELS = {
+  "Coin tosses": {
+    data: [1, 0, 1, 1, 1, 0, 1, 1, 0, 1],
+    parameter: "p",
+    low: 0.02,
+    high: 0.98,
+    step: 0.01,
+    start: 0.5,
+  },
+  "Waiting times": {
+    data: [0.4, 3.1, 1.2, 0.7, 2.6, 5.0, 1.8, 0.9, 2.9, 1.4],
+    parameter: "λ",
+    low: 0.05,
+    high: 1.5,
+    step: 0.01,
+    start: 1,
+  },
+  Counts: {
+    data: [2, 4, 3, 1, 5, 3, 2, 4, 3, 3],
+    parameter: "λ",
+    low: 0.5,
+    high: 7,
+    step: 0.05,
+    start: 2,
+  },
+} as const;
+export type LikelihoodModel = keyof typeof LIKELIHOOD_MODELS;
+export const LIKELIHOOD_NAMES = Object.keys(LIKELIHOOD_MODELS) as LikelihoodModel[];
+export const LIKELIHOOD_SIZES = [10, 40] as const;
+
+/** The data of a model at a size: its ten observations, repeated to make forty. */
+export function likelihoodData(model: LikelihoodModel, size: number): number[] {
+  const ten = LIKELIHOOD_MODELS[model].data;
+  return Array.from({ length: size }, (_, i) => ten[i % ten.length]);
+}
+
+/** log k!, for the counts' log-likelihood. */
+const logFactorial = (k: number) => {
+  let t = 0;
+  for (let i = 2; i <= k; i++) t += Math.log(i);
+  return t;
+};
+
+/** The log-likelihood of θ: the sum of the log chance or log density of each observation. */
+export function logLikelihood(model: LikelihoodModel, size: number, theta: number): number {
+  return likelihoodData(model, size).reduce((t, x) => {
+    if (model === "Coin tosses") return t + Math.log(x === 1 ? theta : 1 - theta);
+    if (model === "Waiting times") return t + Math.log(theta) - theta * x;
+    return t + x * Math.log(theta) - theta - logFactorial(x);
+  }, 0);
+}
+
+/**
+ * The likelihood at θ against its peak: the maximum likelihood estimate in
+ * closed form (the proportion of heads, one over the mean waiting time, the
+ * mean count), the log-likelihood at θ less its value at the peak, the
+ * likelihood ratio, the observed information (minus the second derivative
+ * at the peak) and the standard error it gives, and the quadratic that
+ * matches the curve's peak and curvature.
+ */
+export function likelihoodAt(model: LikelihoodModel, size: number, theta: number) {
+  const xs = likelihoodData(model, size);
+  const n = xs.length;
+  const mean = xs.reduce((a, b) => a + b, 0) / n;
+  const mle = model === "Waiting times" ? 1 / mean : mean;
+  const peak = logLikelihood(model, size, mle);
+  const relative = logLikelihood(model, size, theta) - peak;
+  // −ℓ''(θ̂): n/(p(1 − p)) for the coin, n/λ² for waiting times, Σx/λ² = n/λ for counts.
+  const information =
+    model === "Coin tosses" ? n / (mle * (1 - mle)) : model === "Waiting times" ? n / mle ** 2 : n / mle;
+  return {
+    n,
+    mle,
+    relative,
+    ratio: Math.exp(relative),
+    information,
+    se: 1 / Math.sqrt(information),
+    quadratic: (-information * (theta - mle) ** 2) / 2,
+  };
+}
