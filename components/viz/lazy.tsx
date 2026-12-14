@@ -72,7 +72,6 @@ export const EuclidPrimes = dynamic(() => import("./euclid-primes").then((m) => 
 export const EuclidTable = dynamic(() => import("./euclid-table").then((m) => m.EuclidTable));
 export const ExpandGrid = dynamic(() => import("./expand-grid").then((m) => m.ExpandGrid));
 export const ExponentialExplorer = dynamic(() => import("./exponential-explorer").then((m) => m.ExponentialExplorer));
-export const FairShares = dynamic(() => import("./fair-shares").then((m) => m.FairShares));
 export const FileWriter = dynamic(() => import("./file-writer").then((m) => m.FileWriter));
 export const FlipLine = dynamic(() => import("./flip-line").then((m) => m.FlipLine));
 export const FloatInspector = dynamic(() => import("./float-inspector").then((m) => m.FloatInspector));
@@ -258,3 +257,4 @@ export const CltSums = dynamic(() => import("./clt-sums").then((m) => m.CltSums)
 export const GaussianEllipse = dynamic(() => import("./gaussian-ellipse").then((m) => m.GaussianEllipse));
 export const ChainSteps = dynamic(() => import("./chain-steps").then((m) => m.ChainSteps));
 export const MonteCarloDarts = dynamic(() => import("./monte-carlo-darts").then((m) => m.MonteCarloDarts));
+export const DataSummary = dynamic(() => import("./data-summary").then((m) => m.DataSummary));
