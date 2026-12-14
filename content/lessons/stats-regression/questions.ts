@@ -1,6 +1,6 @@
 import "server-only";
 import { proof } from "@/content/make";
-import { statpy, statpyq, statpyr } from "@/content/statistics";
+import { statpy, statpyr } from "@/content/statistics";
 import { written } from "@/engine/learn/items";
 
 /** The questions written for Regression as a model. */
