@@ -101,6 +101,8 @@ import { questions as statsMleQuestions } from "./lessons/stats-mle/questions";
 import { generators as statsMleGenerators } from "./lessons/stats-mle/generators";
 import { questions as statsIntervalsQuestions } from "./lessons/stats-intervals/questions";
 import { generators as statsIntervalsGenerators } from "./lessons/stats-intervals/generators";
+import { questions as statsTestingQuestions } from "./lessons/stats-testing/questions";
+import { generators as statsTestingGenerators } from "./lessons/stats-testing/generators";
 import { questions as exLogEquationsQuestions } from "./lessons/ex-log-equations/questions";
 import { generators as exLogEquationsGenerators } from "./lessons/ex-log-equations/generators";
 import { questions as pyTuplesQuestions } from "./lessons/py-tuples/questions";
@@ -531,6 +533,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "stats-estimators": [...statsEstimatorsQuestions, ...statsEstimatorsGenerators],
   "stats-mle": [...statsMleQuestions, ...statsMleGenerators],
   "stats-intervals": [...statsIntervalsQuestions, ...statsIntervalsGenerators],
+  "stats-testing": [...statsTestingQuestions, ...statsTestingGenerators],
   "ex-log-equations": [...exLogEquationsQuestions, ...exLogEquationsGenerators],
   "py-tuples": [...pyTuplesQuestions, ...pyTuplesGenerators],
   "ex-logarithms": [...exLogarithmsQuestions, ...exLogarithmsGenerators],

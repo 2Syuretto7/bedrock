@@ -20,6 +20,7 @@ import { lesson as meanOfAList } from "./mean-of-a-list/lesson";
 import { lesson as statsEstimators } from "./stats-estimators/lesson";
 import { lesson as statsMle } from "./stats-mle/lesson";
 import { lesson as statsIntervals } from "./stats-intervals/lesson";
+import { lesson as statsTesting } from "./stats-testing/lesson";
 import { lesson as numDecimals } from "./num-decimals/lesson";
 import { lesson as numDivision } from "./num-division/lesson";
 import { lesson as numEstimation } from "./num-estimation/lesson";
@@ -480,6 +481,7 @@ const ALL: LessonSpec[] = [
   statsEstimators,
   statsMle,
   statsIntervals,
+  statsTesting,
 ];
 
 export const LESSONS: Record<string, LessonSpec> = Object.fromEntries(ALL.map((lesson) => [lesson.id, lesson]));

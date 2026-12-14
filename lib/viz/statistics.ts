@@ -8,7 +8,7 @@
  * line with its standard error, a Beta prior updated by coin tosses, and
  * Simpson's paradox in a two-by-two table.
  */
-import { show } from "@/lib/viz/probability";
+import { normalCdf, normalQuantile, show } from "@/lib/viz/probability";
 
 export { show };
 
@@ -230,4 +230,36 @@ export function waldRuns(p: number, n: number, z: number) {
     const [lo, hi] = waldInterval(k, n, z);
     return { k, lo, hi, covers: lo <= p && p <= hi };
   });
+}
+
+/* Hypothesis tests and power. */
+
+export const POWER_SIZES = [10, 25, 100] as const;
+export const POWER_LEVELS = ["0.1", "0.05", "0.01"] as const;
+export type PowerLevel = (typeof POWER_LEVELS)[number];
+
+/** The normal density with mean m and standard deviation s at x. */
+const normalDensity = (x: number, m: number, s: number) =>
+  Math.exp(-(((x - m) / s) ** 2) / 2) / (s * Math.sqrt(2 * Math.PI));
+
+/**
+ * A one-sided z-test of H₀: μ = 0 against μ > 0 from n draws with σ = 1, at
+ * level α, when the true mean is δ: the sample mean above which it rejects,
+ * the chance of rejecting under H₀ (α) and under the truth (the power), and
+ * the densities of the sample mean under each, for drawing.
+ */
+export function powerAt(delta: number, n: number, level: PowerLevel) {
+  const alpha = Number(level);
+  const se = 1 / Math.sqrt(n);
+  const critical = normalQuantile(1 - alpha) * se;
+  const power = 1 - normalCdf((critical - delta) / se);
+  return {
+    se,
+    critical,
+    alpha: 1 - normalCdf(critical / se),
+    power,
+    beta: 1 - power,
+    null: (x: number) => normalDensity(x, 0, se),
+    truth: (x: number) => normalDensity(x, delta, se),
+  };
 }

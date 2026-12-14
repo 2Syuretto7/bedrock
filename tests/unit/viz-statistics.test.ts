@@ -7,6 +7,9 @@ import {
   LIKELIHOOD_MODELS,
   LIKELIHOOD_NAMES,
   LIKELIHOOD_SIZES,
+  POWER_LEVELS,
+  POWER_SIZES,
+  powerAt,
   likelihoodAt,
   likelihoodData,
   logLikelihood,
@@ -153,6 +156,29 @@ describe.runIf(hasPython)("the coverage of Wald intervals", () => {
         waldRuns(p, n, z).map((r) => r.k),
         `${n} tosses at p = ${p}`,
       ).toEqual(heads);
+    });
+  });
+});
+
+describe.runIf(hasPython)("the power of a z-test", () => {
+  it("gives the critical value, size and power Python's NormalDist gives", () => {
+    const cases = POWER_SIZES.flatMap((n) =>
+      POWER_LEVELS.flatMap((level) => [0, 0.15, 0.4, 1].map((delta) => ({ n, level, delta }))),
+    );
+    const got = python<[number, number, number, number, number][]>(
+      `[(lambda se: (lambda c: [c, 1 - st.NormalDist(0, se).cdf(c), 1 - st.NormalDist(d, se).cdf(c), st.NormalDist(0, se).pdf(0.2), st.NormalDist(d, se).pdf(0.2)])(st.NormalDist(0, se).inv_cdf(1 - a)))(1 / math.sqrt(n)) for n, a, d in ${JSON.stringify(
+        cases.map(({ n, level, delta }) => [n, Number(level), delta]),
+      )}]`,
+    );
+    cases.forEach(({ n, level, delta }, k) => {
+      const at = powerAt(delta, n, level);
+      const [critical, alpha, power, nullDensity, truthDensity] = got[k];
+      close(at.critical, critical, 9);
+      close(at.alpha, alpha, 9);
+      close(at.power, power, 9);
+      close(at.beta, 1 - power, 9);
+      close(at.null(0.2), nullDensity, 9);
+      close(at.truth(0.2), truthDensity, 9);
     });
   });
 });
