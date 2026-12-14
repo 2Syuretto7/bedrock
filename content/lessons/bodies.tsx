@@ -237,6 +237,12 @@ import ProbClt from "./prob-clt/body";
 import ProbMultivariateNormal from "./prob-multivariate-normal/body";
 import ProbMarkovChains from "./prob-markov-chains/body";
 import ProbMonteCarlo from "./prob-monte-carlo/body";
+import ConcThreads from "./conc-threads/body";
+import ConcLocks from "./conc-locks/body";
+import ConcProcesses from "./conc-processes/body";
+import ConcAsync from "./conc-async/body";
+import ConcPatterns from "./conc-patterns/body";
+import ConcMemoryModels from "./conc-memory-models/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -473,4 +479,10 @@ export const BODIES: Record<string, ComponentType> = {
   "prob-multivariate-normal": ProbMultivariateNormal,
   "prob-markov-chains": ProbMarkovChains,
   "prob-monte-carlo": ProbMonteCarlo,
+  "conc-threads": ConcThreads,
+  "conc-locks": ConcLocks,
+  "conc-processes": ConcProcesses,
+  "conc-async": ConcAsync,
+  "conc-patterns": ConcPatterns,
+  "conc-memory-models": ConcMemoryModels,
 };

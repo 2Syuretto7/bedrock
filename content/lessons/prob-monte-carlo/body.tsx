@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { MonteCarloDarts } from "@/components/viz/lazy";
@@ -253,6 +254,10 @@ export default function Body() {
       <Slot id="mo-prove" />
 
       <Next>
+        <NextLesson id="conc-threads">
+          Threads and races: several flows of control in one program, what CPython&rsquo;s global interpreter lock lets
+          them overlap, and how two threads that read, change and write the same value lose work between them.
+        </NextLesson>
         <p>
           <strong className="font-medium">Inference from data.</strong> A sample mean with its standard error is the
           first step of statistics: estimators, confidence intervals and tests are the same reasoning about a mean of

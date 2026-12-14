@@ -475,6 +475,18 @@ import { questions as probMarkovChainsQuestions } from "./lessons/prob-markov-ch
 import { generators as probMarkovChainsGenerators } from "./lessons/prob-markov-chains/generators";
 import { questions as probMonteCarloQuestions } from "./lessons/prob-monte-carlo/questions";
 import { generators as probMonteCarloGenerators } from "./lessons/prob-monte-carlo/generators";
+import { questions as concThreadsQuestions } from "./lessons/conc-threads/questions";
+import { generators as concThreadsGenerators } from "./lessons/conc-threads/generators";
+import { questions as concLocksQuestions } from "./lessons/conc-locks/questions";
+import { generators as concLocksGenerators } from "./lessons/conc-locks/generators";
+import { questions as concProcessesQuestions } from "./lessons/conc-processes/questions";
+import { generators as concProcessesGenerators } from "./lessons/conc-processes/generators";
+import { questions as concAsyncQuestions } from "./lessons/conc-async/questions";
+import { generators as concAsyncGenerators } from "./lessons/conc-async/generators";
+import { questions as concPatternsQuestions } from "./lessons/conc-patterns/questions";
+import { generators as concPatternsGenerators } from "./lessons/conc-patterns/generators";
+import { questions as concMemoryModelsQuestions } from "./lessons/conc-memory-models/questions";
+import { generators as concMemoryModelsGenerators } from "./lessons/conc-memory-models/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -712,6 +724,12 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "prob-multivariate-normal": [...probMultivariateNormalQuestions, ...probMultivariateNormalGenerators],
   "prob-markov-chains": [...probMarkovChainsQuestions, ...probMarkovChainsGenerators],
   "prob-monte-carlo": [...probMonteCarloQuestions, ...probMonteCarloGenerators],
+  "conc-threads": [...concThreadsQuestions, ...concThreadsGenerators],
+  "conc-locks": [...concLocksQuestions, ...concLocksGenerators],
+  "conc-processes": [...concProcessesQuestions, ...concProcessesGenerators],
+  "conc-async": [...concAsyncQuestions, ...concAsyncGenerators],
+  "conc-patterns": [...concPatternsQuestions, ...concPatternsGenerators],
+  "conc-memory-models": [...concMemoryModelsQuestions, ...concMemoryModelsGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

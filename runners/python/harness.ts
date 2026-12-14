@@ -18,6 +18,11 @@
  * question's tests call run_pytest() to run it, with a bug put in place
  * when they want to see whether the learner's tests catch it. Pyodide
  * ships pytest; the worker loads it for a test file.
+ *
+ * Pyodide starts no threads or processes, but asyncio runs: asyncio.run
+ * there runs asyncio's own loop with its idle waits skipped, so a program
+ * prints and measures what it would in CPython, without waiting
+ * (`_use_browser_asyncio` below).
  */
 export const HARNESS_SOURCE = String.raw`
 import ast as _ast
@@ -35,6 +40,80 @@ import warnings as _warnings
 # Draw Matplotlib figures off screen; the Plots tab shows them after the run.
 _os.environ.setdefault("MPLBACKEND", "agg")
 _warnings.filterwarnings("ignore", message=".*non-interactive, and thus cannot be shown")
+
+
+# asyncio in the browser. Pyodide's own event loop belongs to the page, and
+# a program cannot run it to the end, so there asyncio.run runs a loop of
+# the harness's own: asyncio's BaseEventLoop, with its real tasks, timers,
+# queues and cancellation, that skips its idle waits instead of sleeping
+# through them. While every task waits for a timer nothing else can happen,
+# so the loop moves its clock straight on to the next one, and
+# time.monotonic and time.perf_counter move on with it: a program prints,
+# and measures, what it would in CPython, without the wait. A loop whose
+# every task waits with no timer left would wait forever, and says so. In
+# CPython, as in the unit tests, asyncio.run is CPython's own.
+_skipped = [0.0]
+_real_monotonic = _time.monotonic
+_real_perf_counter = _time.perf_counter
+_real_monotonic_ns = _time.monotonic_ns
+_real_perf_counter_ns = _time.perf_counter_ns
+
+
+class _SkipIdle:
+    """The browser loop's selector: with no sockets, a wait is only ever for the next timer."""
+
+    def select(self, timeout=None):
+        if timeout is None:
+            raise RuntimeError(
+                "every task is waiting and nothing is left that could wake one, so this would wait forever"
+            )
+        _skipped[0] += max(0.0, timeout)
+        return []
+
+
+def _browser_loop():
+    import asyncio as _asyncio
+
+    class BrowserEventLoop(_asyncio.BaseEventLoop):
+        def __init__(self):
+            super().__init__()
+            self._selector = _SkipIdle()
+
+        def time(self):
+            return _real_monotonic() + _skipped[0]
+
+        def _process_events(self, event_list):
+            pass
+
+        def _write_to_self(self):
+            pass
+
+    return BrowserEventLoop()
+
+
+def _use_browser_asyncio():
+    import asyncio as _asyncio
+    import asyncio.events as _events
+
+    def run(main, *, debug=None, loop_factory=None):
+        page_loop = _events._get_running_loop()
+        _events._set_running_loop(None)
+        try:
+            with _asyncio.Runner(debug=debug, loop_factory=loop_factory or _browser_loop) as runner:
+                return runner.run(main)
+        finally:
+            _events._set_running_loop(page_loop)
+
+    run.__doc__ = _asyncio.run.__doc__
+    _asyncio.run = run
+    _time.monotonic = lambda: _real_monotonic() + _skipped[0]
+    _time.perf_counter = lambda: _real_perf_counter() + _skipped[0]
+    _time.monotonic_ns = lambda: _real_monotonic_ns() + int(_skipped[0] * 1e9)
+    _time.perf_counter_ns = lambda: _real_perf_counter_ns() + int(_skipped[0] * 1e9)
+
+
+if _sys.platform == "emscripten":
+    _use_browser_asyncio()
 
 
 class ExpectationFailed(AssertionError):
@@ -233,7 +312,7 @@ def _run_tests(namespace, test_code):
     exec(compile(test_code, "tests.py", "exec"), test_namespace)
     results = []
     for name in _test_names(test_code):
-        started = _time.perf_counter()
+        started = _real_perf_counter()
         entry = {"name": name, "status": "passed", "message": None, "expected": None, "actual": None}
         try:
             test_namespace[name]()
@@ -246,7 +325,7 @@ def _run_tests(namespace, test_code):
         except BaseException as error:
             entry.update(status="error", message=f"{type(error).__name__}: {error}")
             entry["error"] = _format_error(error)
-        entry["ms"] = round((_time.perf_counter() - started) * 1000, 2)
+        entry["ms"] = round((_real_perf_counter() - started) * 1000, 2)
         results.append(entry)
     return results
 

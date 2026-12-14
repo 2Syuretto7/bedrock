@@ -2,7 +2,9 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { bankTemplate } from "@/content/bank";
+import { BANKS, bankTemplate } from "@/content/bank";
+import { capstoneSpec } from "@/content/capstones";
+import { isCodePart } from "@/content/capstones/types";
 import { isCode, type CodeTask } from "@/engine/learn/items";
 import { seeded } from "@/engine/review/random";
 import type { RunReport } from "@/runners/python/protocol";
@@ -168,6 +170,219 @@ describe.skipIf(!hasPython)("Python harness", () => {
     // The folder the runner was started in is left as it was.
     expect(existsSync(join(process.cwd(), name))).toBe(false);
   });
+});
+
+/**
+ * The harness as the browser runs it: Pyodide starts no threads or
+ * processes, and its asyncio.run runs the harness's own loop, which skips
+ * its idle waits (`_use_browser_asyncio`). Here CPython is made to
+ * behave so, to check that asyncio programs print and measure in the
+ * browser exactly what they do in CPython, only sooner.
+ */
+const BROWSER_DRIVER = `
+import json, sys, threading
+data = json.load(sys.stdin)
+namespace = {}
+exec(data["harness"], namespace)
+if data["browser"]:
+    namespace["_use_browser_asyncio"]()
+    def refuse(self, *args, **kwargs):
+        raise RuntimeError("can't start new thread")
+    threading.Thread.start = refuse
+report = namespace["bedrock_run"](data["code"], data["tests"], "main.py")
+sys.stdout.flush()
+sys.__stdout__.write("${MARKER}" + report)
+`;
+
+function runAs(browser: boolean, code: string, tests: string | null = null) {
+  const started = performance.now();
+  const result = spawnSync("python3", ["-I", "-c", BROWSER_DRIVER], {
+    input: JSON.stringify({ harness: HARNESS_SOURCE, code, tests, browser }),
+    encoding: "utf8",
+  });
+  if (result.status !== 0) throw new Error(result.stderr);
+  const [printed, report] = result.stdout.split(MARKER);
+  return { printed, report: JSON.parse(report) as Omit<RunReport, "ms">, ms: performance.now() - started };
+}
+
+const ASYNC_PROGRAMS = [
+  `import asyncio
+import time
+
+
+async def work(name, delay):
+    await asyncio.sleep(delay)
+    print(name, round(asyncio.get_running_loop().time() - start, 1))
+    return name
+
+
+async def main():
+    global start
+    start = asyncio.get_running_loop().time()
+    began = time.perf_counter()
+    print(await asyncio.gather(work("a", 0.3), work("b", 0.1), work("c", 0.2)))
+    print(round(time.perf_counter() - began, 1))
+
+
+asyncio.run(main())
+`,
+  `import asyncio
+
+
+async def slow():
+    try:
+        await asyncio.sleep(1)
+    finally:
+        print("slow tidies up")
+
+
+async def main():
+    try:
+        async with asyncio.timeout(0.2):
+            await slow()
+    except TimeoutError:
+        print("timed out")
+    task = asyncio.create_task(slow())
+    await asyncio.sleep(0.1)
+    task.cancel()
+    try:
+        await task
+    except asyncio.CancelledError:
+        print("cancelled:", task.cancelled())
+
+
+asyncio.run(main())
+`,
+  `import asyncio
+
+
+async def main():
+    queue = asyncio.Queue(maxsize=2)
+    limit = asyncio.Semaphore(2)
+
+    async def produce():
+        for i in range(4):
+            await queue.put(i)
+            print("put", i)
+        await queue.put(None)
+
+    async def consume():
+        while (item := await queue.get()) is not None:
+            await asyncio.sleep(0.05)
+            print("got", item)
+
+    async def limited(i):
+        async with limit:
+            await asyncio.sleep(0.1)
+            return i
+
+    await asyncio.gather(produce(), consume())
+    print(await asyncio.gather(*(limited(i) for i in range(5))))
+
+
+asyncio.run(main())
+`,
+];
+
+describe.skipIf(!hasPython)("asyncio as the browser runs it", () => {
+  it("prints and measures what CPython's own asyncio.run does", () => {
+    for (const code of ASYNC_PROGRAMS) {
+      const real = runAs(false, code);
+      const browser = runAs(true, code);
+      expect(real.report.status, real.report.error?.traceback).toBe("ok");
+      expect(browser.report, code).toEqual(real.report);
+      expect(browser.printed, code).toBe(real.printed);
+    }
+  });
+
+  it("skips the waits, so a long sleep takes no time", () => {
+    const code = `import asyncio
+import time
+
+
+async def main():
+    began = time.perf_counter()
+    await asyncio.gather(asyncio.sleep(30), asyncio.sleep(60))
+    print(round(time.perf_counter() - began))
+
+
+asyncio.run(main())
+asyncio.run(main())
+`;
+    const { printed, ms } = runAs(true, code);
+    expect(printed).toBe("60\n60\n");
+    expect(ms).toBeLessThan(10_000);
+  });
+
+  it("says so when every task waits with nothing to wake it, rather than hanging", () => {
+    const code = "import asyncio\n\n\nasync def main():\n    await asyncio.Event().wait()\n\n\nasyncio.run(main())\n";
+    const { report } = runAs(true, code);
+    expect(report.error).toMatchObject({ type: "RuntimeError", line: 8 });
+    expect(report.error?.message).toContain("wait forever");
+  });
+
+  it("lets a question's tests call asyncio.run, and starts no threads", () => {
+    const tests = `def test_async():
+    import asyncio
+
+    async def twice(x):
+        await asyncio.sleep(5)
+        return 2 * x
+
+    expect_equal(asyncio.run(twice(21)), 42)
+
+
+def test_threads_cannot_start():
+    import threading
+
+    with expect_raises(RuntimeError):
+        threading.Thread(target=print).start()
+`;
+    const { report } = runAs(true, "x = 1\n", tests);
+    expect(report.tests?.map((t) => [t.name, t.status])).toEqual([
+      ["test_async", "passed"],
+      ["test_threads_cannot_start", "passed"],
+    ]);
+  });
+
+  it("passes every Concurrency code question's model and fails its starter, with no threads and the browser's loop", () => {
+    const tasks = Object.entries(BANKS)
+      .filter(([lesson]) => lesson.startsWith("conc-"))
+      .flatMap(([, templates]) => templates.map((t) => t.make(seeded(1))))
+      .filter(isCode);
+    expect(tasks.length).toBeGreaterThan(0);
+    for (const item of tasks) {
+      const { starterCode, tests, fileName } = item.question;
+      const model = runAs(true, item.solution, tests);
+      const label = `${fileName}: ${model.report.error?.traceback ?? ""}`;
+      expect(model.report.status, label).toBe("ok");
+      expect(model.report.tests?.length, label).toBeGreaterThan(0);
+      for (const test of model.report.tests ?? []) expect(test.status, `${fileName} ${test.name}`).toBe("passed");
+      const starter = runAs(true, starterCode, tests);
+      expect(
+        starter.report.status !== "ok" || starter.report.tests?.some((t) => t.status !== "passed"),
+        `${fileName}: the starter fails a test`,
+      ).toBe(true);
+    }
+  }, 120_000);
+
+  it("passes the Concurrency mini-capstone's model programs and fails its starters, with no threads and the browser's loop", () => {
+    const parts = capstoneSpec("software-7")!.parts.filter(isCodePart);
+    expect(parts.length).toBe(6);
+    for (const part of parts) {
+      const { starterCode, tests, fileName } = part.answer;
+      const model = runAs(true, part.solution, tests);
+      const label = `${fileName}: ${model.report.error?.traceback ?? ""}`;
+      expect(model.report.status, label).toBe("ok");
+      for (const test of model.report.tests ?? [])
+        expect(test.status, `${fileName} ${test.name} ${test.message}`).toBe("passed");
+      const starter = runAs(true, starterCode, tests);
+      expect(
+        starter.report.status !== "ok" || starter.report.tests?.some((t) => t.status !== "passed"),
+        `${fileName}: the starter fails a test`,
+      ).toBe(true);
+    }
+  }, 120_000);
 });
 
 const AREA = `def area(w, h):

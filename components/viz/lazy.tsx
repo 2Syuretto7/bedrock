@@ -258,3 +258,9 @@ export const CltSums = dynamic(() => import("./clt-sums").then((m) => m.CltSums)
 export const GaussianEllipse = dynamic(() => import("./gaussian-ellipse").then((m) => m.GaussianEllipse));
 export const ChainSteps = dynamic(() => import("./chain-steps").then((m) => m.ChainSteps));
 export const MonteCarloDarts = dynamic(() => import("./monte-carlo-darts").then((m) => m.MonteCarloDarts));
+export const RaceSteps = dynamic(() => import("./race-steps").then((m) => m.RaceSteps));
+export const LockOrder = dynamic(() => import("./lock-order").then((m) => m.LockOrder));
+export const SpeedupCurves = dynamic(() => import("./speedup-curves").then((m) => m.SpeedupCurves));
+export const LoopTimeline = dynamic(() => import("./loop-timeline").then((m) => m.LoopTimeline));
+export const SemaphoreGantt = dynamic(() => import("./semaphore-gantt").then((m) => m.SemaphoreGantt));
+export const StoreBuffers = dynamic(() => import("./store-buffers").then((m) => m.StoreBuffers));

@@ -138,8 +138,11 @@ Chrome.
   tests) and software design and code review (abstraction, coupling and deep modules, names, small functions and
   comments that say why, contracts and error design, patterns, dependency injection and pure functions, refactoring
   under tests and code smells, interfaces that are hard to misuse and semantic versioning, reviewing a change and
-  writing one to be reviewed, and docstrings, READMEs, design documents and decision records). That is 234 lessons with
-  about 7,700 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
+  writing one to be reviewed, and docstrings, READMEs, design documents and decision records) and concurrency (threads,
+  the GIL and races, locks, deadlock and condition variables, processes and pools, shared memory, Amdahl's and
+  Gustafson's laws, the event loop, tasks and gather, timeouts and cancellation, producers and consumers, futures and
+  semaphores, and memory models, atomics and compare-and-swap). That is 240 lessons with
+  about 7,900 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
   first sample, is a draft.
 
 ## Answers and checking
@@ -161,7 +164,10 @@ Chrome.
   question always shows the same options in the same order.
 - A program is marked by its tests, run in the browser by Pyodide: from tablet width up the editor
   beside the lesson turns to the question, and on a phone it opens inside the question. Plots have a
-  tab of their own, Stop ends a run, and a run that goes past its time limit is stopped.
+  tab of their own, Stop ends a run, and a run that goes past its time limit is stopped. Python in the browser
+  cannot start a thread or a process, so asyncio runs on a loop of the harness's own that skips idle waits, and
+  `asyncio.run`, `time.monotonic` and `time.perf_counter` follow it (`runners/python/harness.ts`): a program that
+  sleeps a minute in asyncio finishes at once, and those clocks say a minute passed.
 - A file named `test_*.py` runs with pytest, which Pyodide fetches from its CDN the first time one runs, and the
   console shows pytest's report. A question on tests is marked by its own tests, which call `run_pytest()` to run
   the learner's tests, on the right code and with a bug put in place, to see whether they catch it
@@ -352,7 +358,8 @@ more raises a cap there and says why.
   `viz-processes.test.ts`, `viz-linear.test.ts`, `viz-spaces.test.ts`, `viz-multivariable.test.ts` and `viz-probability.test.ts`, the C visuals against C compiled by gcc, and `viz-cpp.test.ts`,
   the C++ visuals against programs built by g++, a project built by CMake and NumPy's strides, and `viz-testing.test.ts`,
   the testing, debugging and profiling visuals against real mock.patch, coverage.py, pdb, cProfile and logging, and
-  `viz-design.test.ts`, the design and review visuals against real Python and doctest); what a terminal,
+  `viz-design.test.ts`, the design and review visuals against real Python and doctest, and `viz-concurrency.test.ts`,
+  the concurrency visuals against real threads, asyncio's own loop and exact fractions); what a terminal,
   Git or a logic visual shows is checked against real bash, real Git and Python's itertools
   (`tests/unit/viz-shell.test.ts`, `viz-cli.test.ts`, `viz-git.test.ts`, `viz-logic.test.ts`).
 - Everything is on the top bar, never a sidebar: the wordmark, then Map, Portfolio and Settings,
