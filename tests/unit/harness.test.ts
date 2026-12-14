@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { bankTemplate } from "@/content/bank";
+import { BANKS, bankTemplate } from "@/content/bank";
 import { isCode, type CodeTask } from "@/engine/learn/items";
 import { seeded } from "@/engine/review/random";
 import type { RunReport } from "@/runners/python/protocol";
@@ -342,6 +342,27 @@ def test_threads_cannot_start():
       ["test_threads_cannot_start", "passed"],
     ]);
   });
+
+  it("passes every Concurrency code question's model and fails its starter, with no threads and the browser's loop", () => {
+    const tasks = Object.entries(BANKS)
+      .filter(([lesson]) => lesson.startsWith("conc-"))
+      .flatMap(([, templates]) => templates.map((t) => t.make(seeded(1))))
+      .filter(isCode);
+    expect(tasks.length).toBeGreaterThan(0);
+    for (const item of tasks) {
+      const { starterCode, tests, fileName } = item.question;
+      const model = runAs(true, item.solution, tests);
+      const label = `${fileName}: ${model.report.error?.traceback ?? ""}`;
+      expect(model.report.status, label).toBe("ok");
+      expect(model.report.tests?.length, label).toBeGreaterThan(0);
+      for (const test of model.report.tests ?? []) expect(test.status, `${fileName} ${test.name}`).toBe("passed");
+      const starter = runAs(true, starterCode, tests);
+      expect(
+        starter.report.status !== "ok" || starter.report.tests?.some((t) => t.status !== "passed"),
+        `${fileName}: the starter fails a test`,
+      ).toBe(true);
+    }
+  }, 120_000);
 });
 
 const AREA = `def area(w, h):

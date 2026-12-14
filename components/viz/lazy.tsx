@@ -261,3 +261,4 @@ export const MonteCarloDarts = dynamic(() => import("./monte-carlo-darts").then(
 export const RaceSteps = dynamic(() => import("./race-steps").then((m) => m.RaceSteps));
 export const LockOrder = dynamic(() => import("./lock-order").then((m) => m.LockOrder));
 export const SpeedupCurves = dynamic(() => import("./speedup-curves").then((m) => m.SpeedupCurves));
+export const LoopTimeline = dynamic(() => import("./loop-timeline").then((m) => m.LoopTimeline));

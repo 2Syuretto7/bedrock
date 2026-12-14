@@ -240,6 +240,7 @@ import ProbMonteCarlo from "./prob-monte-carlo/body";
 import ConcThreads from "./conc-threads/body";
 import ConcLocks from "./conc-locks/body";
 import ConcProcesses from "./conc-processes/body";
+import ConcAsync from "./conc-async/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -479,4 +480,5 @@ export const BODIES: Record<string, ComponentType> = {
   "conc-threads": ConcThreads,
   "conc-locks": ConcLocks,
   "conc-processes": ConcProcesses,
+  "conc-async": ConcAsync,
 };

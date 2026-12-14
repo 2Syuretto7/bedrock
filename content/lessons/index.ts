@@ -241,6 +241,7 @@ import { lesson as probMonteCarlo } from "./prob-monte-carlo/lesson";
 import { lesson as concThreads } from "./conc-threads/lesson";
 import { lesson as concLocks } from "./conc-locks/lesson";
 import { lesson as concProcesses } from "./conc-processes/lesson";
+import { lesson as concAsync } from "./conc-async/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -479,6 +480,7 @@ const ALL: LessonSpec[] = [
   concThreads,
   concLocks,
   concProcesses,
+  concAsync,
   meanOfAList,
 ];
 

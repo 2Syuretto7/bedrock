@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
+import { FIRST_WAITS, loopProgram, loopRun, STYLES } from "@/lib/viz/event-loop";
 import { deadlocked, ORDERS, playLocks, type Who } from "@/lib/viz/locks";
 import { INCREMENT, presets, run, schedules, TIMES } from "@/lib/viz/races";
 import { ceiling, efficiency, LAWS, speedup, timings, WORKERS } from "@/lib/viz/speedup";
@@ -272,5 +273,76 @@ describe.runIf(hasPython)("the speed-up visual", () => {
       }
       expect(ceiling(LAWS[1], serial)).toBeNull();
     }
+  });
+});
+
+/**
+ * Runs each program the event loop visual shows with real asyncio, on an
+ * event loop whose clock jumps to the next timer instead of waiting, and
+ * with time.sleep moving that clock on while it holds the thread, so the
+ * times are exact. Records each print and the clock when it happened.
+ */
+const VIRTUAL_LOOP = String.raw`
+import asyncio, json, sys, time
+
+
+class VirtualLoop(asyncio.BaseEventLoop):
+    def __init__(self):
+        super().__init__()
+        self.now = 0.0
+        loop = self
+
+        class Skip:
+            def select(self, timeout=None):
+                if timeout is None:
+                    raise RuntimeError("nothing could ever wake the loop")
+                loop.now += timeout
+                return []
+
+        self._selector = Skip()
+
+    def time(self):
+        return self.now
+
+    def _process_events(self, events):
+        pass
+
+    def _write_to_self(self):
+        pass
+
+
+def blocking_sleep(seconds):
+    asyncio.get_running_loop().now += seconds
+
+
+def run(program):
+    prints = []
+
+    def record(*args):
+        prints.append({"at": round(asyncio.get_running_loop().time(), 9), "line": " ".join(map(str, args))})
+
+    real_run, real_sleep = asyncio.run, time.sleep
+    asyncio.run = lambda main: asyncio.Runner(loop_factory=VirtualLoop).run(main)
+    time.sleep = blocking_sleep
+    try:
+        exec(program, {"__name__": "__main__", "print": record})
+    finally:
+        asyncio.run, time.sleep = real_run, real_sleep
+    return prints
+
+
+print(json.dumps([run(p) for p in json.load(sys.stdin)]))
+`;
+
+describe.runIf(hasPython)("the event loop visual", () => {
+  it("prints what real asyncio prints, when it prints it, for every choice", () => {
+    const cases = STYLES.flatMap((style) => FIRST_WAITS.map((wait) => ({ style, wait })));
+    const real = python<{ at: number; line: string }[][]>(
+      VIRTUAL_LOOP,
+      cases.map(({ style, wait }) => loopProgram(style, wait).join("\n")),
+    );
+    cases.forEach(({ style, wait }, i) => {
+      expect(loopRun(style, wait), `${style}, a waits ${wait}`).toEqual(real[i]);
+    });
   });
 });
