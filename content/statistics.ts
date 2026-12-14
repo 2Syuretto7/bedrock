@@ -18,6 +18,11 @@ export { frac, pick, round, dec, three, choose } from "@/content/probability";
  * `argmax` finds the peak of a function that rises then falls, such as a
  * concave log-likelihood, by ternary search, so a maximum likelihood estimate
  * is checked by maximising the likelihood itself, not by its formula.
+ * `post` is Bayes' theorem over a discrete prior, a dict from each value to
+ * its probability, and `tosses` the likelihood of a string of H and T. A
+ * Beta posterior is checked without the Beta formulas: `bpost` multiplies
+ * the prior's density p^(a−1)(1−p)^(b−1) by the likelihood as polynomials
+ * in p, with exact coefficients, and `pmean` integrates them exactly.
  */
 export const STATS_PY =
   PROB_PY +
@@ -53,6 +58,26 @@ def argmax(f, lo, hi):
 def sse(xs, ys):
     a, b = ols(xs, ys)
     return sum((F(y) - a - b * F(x)) ** 2 for x, y in zip(xs, ys))
+def post(prior, like):
+    z = sum(F(q) * like(v) for v, q in prior.items())
+    return {v: F(q) * like(v) / z for v, q in prior.items()}
+def tosses(seq): return lambda p: math.prod((F(p) if c == "H" else 1 - F(p)) for c in seq)
+def pmul(a, b):
+    out = [F(0)] * (len(a) + len(b) - 1)
+    for i, x in enumerate(a):
+        for j, y in enumerate(b):
+            out[i + j] += F(x) * F(y)
+    return out
+def bern(h, t):
+    c = [F(1)]
+    for _ in range(h):
+        c = pmul(c, [0, 1])
+    for _ in range(t):
+        c = pmul(c, [1, -1])
+    return c
+def bpost(a, b, k, n): return pmul(bern(a - 1, b - 1), bern(k, n - k))
+def peval(c, x): return sum(ck * x ** i for i, ck in enumerate(c))
+def pmean(c): return pint([0] + c, 0, 1) / pint(c, 0, 1)
 `;
 
 /** A Python check, worked out with STATS_PY: the value of `expr`, with Fractions as numbers. */

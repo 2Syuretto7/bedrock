@@ -22,6 +22,7 @@ import StatsIntervals from "./stats-intervals/body";
 import StatsTesting from "./stats-testing/body";
 import StatsComparing from "./stats-comparing/body";
 import StatsRegression from "./stats-regression/body";
+import StatsBayesian from "./stats-bayesian/body";
 import NumDecimals from "./num-decimals/body";
 import NumDivision from "./num-division/body";
 import NumEstimation from "./num-estimation/body";
@@ -264,6 +265,7 @@ export const BODIES: Record<string, ComponentType> = {
   "stats-testing": StatsTesting,
   "stats-comparing": StatsComparing,
   "stats-regression": StatsRegression,
+  "stats-bayesian": StatsBayesian,
   "num-decimals": NumDecimals,
   "num-division": NumDivision,
   "num-estimation": NumEstimation,

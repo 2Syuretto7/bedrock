@@ -320,6 +320,7 @@ MATHEMATICS[6].lessons = [
   "stats-testing",
   "stats-comparing",
   "stats-regression",
+  "stats-bayesian",
 ];
 MATHEMATICS[6].summary =
   "The mean of a list, written early as the workbench's first sample, with your first functions and tests.";

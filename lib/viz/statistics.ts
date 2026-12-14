@@ -365,3 +365,84 @@ export function regressionFit(name: RegressionSet, last: number) {
   const se = s / Math.sqrt(sxx);
   return { x, y, slope, intercept, fitted, residuals, r2: 1 - sse / sst, s, se, t: slope / se };
 }
+
+/* Bayesian inference. */
+
+/** Beta priors for a coin's chance of heads, by what they express. */
+export const BETA_PRIORS = {
+  "Flat, Beta(1, 1)": [1, 1],
+  "Gentle, Beta(2, 2)": [2, 2],
+  "Confident, Beta(20, 20)": [20, 20],
+  "Sceptical, Beta(2, 8)": [2, 8],
+} as const;
+export type BetaPrior = keyof typeof BETA_PRIORS;
+export const BETA_PRIOR_NAMES = Object.keys(BETA_PRIORS) as BetaPrior[];
+export const BETA_SIZES = [10, 40] as const;
+
+/** log Γ(k) for a whole number k ≥ 1: log (k − 1)!. */
+const logGammaWhole = (k: number) => {
+  let t = 0;
+  for (let i = 2; i < k; i++) t += Math.log(i);
+  return t;
+};
+
+/** The density of Beta(a, b) at p, for whole numbers a, b ≥ 1. */
+export function betaDensity(a: number, b: number, p: number): number {
+  if (p <= 0 || p >= 1)
+    return (p <= 0 && a === 1) || (p >= 1 && b === 1)
+      ? Math.exp(logGammaWhole(a + b) - logGammaWhole(a) - logGammaWhole(b))
+      : 0;
+  return Math.exp(
+    logGammaWhole(a + b) - logGammaWhole(a) - logGammaWhole(b) + (a - 1) * Math.log(p) + (b - 1) * Math.log(1 - p),
+  );
+}
+
+/** The CDF of Beta(a, b) at x for whole numbers: the chance that a binomial(a + b − 1, x) count is at least a. */
+export function betaCdf(a: number, b: number, x: number): number {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const m = a + b - 1;
+  let total = 0;
+  for (let j = a; j <= m; j++) {
+    total += Math.exp(
+      logGammaWhole(m + 1) -
+        logGammaWhole(j + 1) -
+        logGammaWhole(m - j + 1) +
+        j * Math.log(x) +
+        (m - j) * Math.log(1 - x),
+    );
+  }
+  return total;
+}
+
+/** The q-quantile of Beta(a, b), by bisection on its CDF. */
+export function betaQuantile(a: number, b: number, q: number): number {
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 100; i++) {
+    const mid = (lo + hi) / 2;
+    if (betaCdf(a, b, mid) < q) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+/**
+ * A Beta prior updated by k heads in n tosses: the posterior Beta(a + k,
+ * b + n − k), its mean and mode (the MAP estimate), the 95 per cent
+ * equal-tailed credible interval, and the maximum likelihood estimate k/n
+ * to compare with.
+ */
+export function betaPosterior(prior: BetaPrior, n: number, k: number) {
+  const [a0, b0] = BETA_PRIORS[prior];
+  const [a, b] = [a0 + k, b0 + n - k];
+  return {
+    prior: [a0, b0] as const,
+    posterior: [a, b] as const,
+    mean: a / (a + b),
+    map: a > 1 || b > 1 ? (a - 1) / (a + b - 2) : 0.5,
+    low: betaQuantile(a, b, 0.025),
+    high: betaQuantile(a, b, 0.975),
+    mle: k / n,
+  };
+}

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { STATS_PY } from "@/content/statistics";
 import {
+  BETA_PRIOR_NAMES,
+  BETA_PRIORS,
+  BETA_SIZES,
+  betaDensity,
+  betaPosterior,
   dataSummary,
   FACE_ESTIMATORS,
   facesEstimate,
@@ -229,6 +234,39 @@ describe.runIf(hasPython)("the regression fit", () => {
       close(at.s, s, 9);
       close(at.se, se, 9);
       close(at.t, slope / se, 6);
+    });
+  });
+});
+
+describe.runIf(hasPython)("the Beta posterior", () => {
+  it("gives the posterior, its mean, mode, density and credible interval that integrating the density in Python gives", () => {
+    const cases = BETA_PRIOR_NAMES.flatMap((prior) =>
+      BETA_SIZES.flatMap((n) => [0, Math.round(n * 0.3), n].map((k) => ({ prior, n, k }))),
+    );
+    // The density from math.lgamma, its CDF by Romberg integration, and its
+    // quantiles by bisection on that: one run for each case, as each takes a while.
+    const got = runPython(
+      cases.map(({ prior, n, k }) => {
+        const [a0, b0] = BETA_PRIORS[prior];
+        return {
+          code: STATS_PY,
+          value: `out((lambda a, b: (lambda f: (lambda G: [a, b, float(F(a, a + b)), f(0.3), quantile(G, 0.025, 0, 1), quantile(G, 0.975, 0, 1)])(lambda x: romberg(f, 0, x, 9) if x > 0 else 0))(lambda p: math.exp(math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b)) * p ** (a - 1) * (1 - p) ** (b - 1)))(${a0 + k}, ${b0 + n - k}))`,
+        };
+      }),
+    ).map((result) => {
+      expect(result.value, JSON.stringify(result).slice(0, 400)).toMatchObject({ ok: true });
+      return (result.value as { json: [number, number, number, number, number, number] }).json;
+    });
+    cases.forEach(({ prior, n, k }, i) => {
+      const at = betaPosterior(prior, n, k);
+      const [a, b, mean, density, low, high] = got[i];
+      expect(at.posterior, `${prior}, ${k} of ${n}`).toEqual([a, b]);
+      close(at.mean, mean, 9);
+      close(betaDensity(a, b, 0.3), density, 7);
+      close(at.low, low, 5);
+      close(at.high, high, 5);
+      close(at.map, a > 1 || b > 1 ? (a - 1) / (a + b - 2) : 0.5, 9);
+      close(at.mle, k / n, 9);
     });
   });
 });

@@ -264,3 +264,4 @@ export const CoverageIntervals = dynamic(() => import("./coverage-intervals").th
 export const PowerCurves = dynamic(() => import("./power-curves").then((m) => m.PowerCurves));
 export const PermutationTest = dynamic(() => import("./permutation-test").then((m) => m.PermutationTest));
 export const RegressionFit = dynamic(() => import("./regression-fit").then((m) => m.RegressionFit));
+export const BetaPosterior = dynamic(() => import("./beta-posterior").then((m) => m.BetaPosterior));

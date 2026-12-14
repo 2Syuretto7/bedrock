@@ -107,6 +107,8 @@ import { questions as statsComparingQuestions } from "./lessons/stats-comparing/
 import { generators as statsComparingGenerators } from "./lessons/stats-comparing/generators";
 import { questions as statsRegressionQuestions } from "./lessons/stats-regression/questions";
 import { generators as statsRegressionGenerators } from "./lessons/stats-regression/generators";
+import { questions as statsBayesianQuestions } from "./lessons/stats-bayesian/questions";
+import { generators as statsBayesianGenerators } from "./lessons/stats-bayesian/generators";
 import { questions as exLogEquationsQuestions } from "./lessons/ex-log-equations/questions";
 import { generators as exLogEquationsGenerators } from "./lessons/ex-log-equations/generators";
 import { questions as pyTuplesQuestions } from "./lessons/py-tuples/questions";
@@ -540,6 +542,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "stats-testing": [...statsTestingQuestions, ...statsTestingGenerators],
   "stats-comparing": [...statsComparingQuestions, ...statsComparingGenerators],
   "stats-regression": [...statsRegressionQuestions, ...statsRegressionGenerators],
+  "stats-bayesian": [...statsBayesianQuestions, ...statsBayesianGenerators],
   "ex-log-equations": [...exLogEquationsQuestions, ...exLogEquationsGenerators],
   "py-tuples": [...pyTuplesQuestions, ...pyTuplesGenerators],
   "ex-logarithms": [...exLogarithmsQuestions, ...exLogarithmsGenerators],
