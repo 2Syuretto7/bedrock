@@ -2,9 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { bankTemplate } from "@/content/bank";
-import { isCode, type CodeTask } from "@/engine/learn/items";
-import { seeded } from "@/engine/review/random";
+import type { CodeTask } from "@/engine/learn/items";
 import type { RunReport } from "@/runners/python/protocol";
 import { HARNESS_SOURCE } from "@/runners/python/harness";
 
@@ -25,13 +23,72 @@ sys.stdout.flush()
 sys.__stdout__.write("${MARKER}" + report)
 `;
 
-function codeQuestion(id: string): CodeTask {
-  const item = bankTemplate(id)?.make(seeded(1));
-  if (!item || !isCode(item)) throw new Error(`${id} is not a code question in the bank`);
-  return item.question;
-}
-const MEAN_QUESTION = codeQuestion("lab-mean");
-const RUNNING_MEAN_QUESTION = codeQuestion("lab-running-mean");
+/**
+ * Two code questions as the harness first ran them, kept here so that its
+ * tests stay fixed while the lessons' own questions change: a mean that
+ * raises on an empty list, and a running mean.
+ */
+const MEAN_QUESTION: Pick<CodeTask, "starterCode" | "tests"> = {
+  starterCode: `def mean(xs):
+    """Return the arithmetic mean of the numbers in xs."""
+    # Replace this line with your code.
+    return 0
+
+
+print(mean([2, 4, 9]))
+`,
+  tests: `def test_three_numbers():
+    expect_equal(mean([1, 2, 3]), 2)
+
+
+def test_one_number():
+    expect_equal(mean([7]), 7)
+
+
+def test_decimals():
+    expect_close(mean([0.1, 0.2, 0.3]), 0.2)
+
+
+def test_negative_numbers():
+    expect_equal(mean([-4, 4, -2, 2]), 0)
+
+
+def test_empty_list_raises_value_error():
+    with expect_raises(ValueError):
+        mean([])
+`,
+};
+const RUNNING_MEAN_QUESTION: Pick<CodeTask, "starterCode" | "tests"> = {
+  starterCode: `def running_mean(xs):
+    """Return a list whose item i is the mean of xs[0] up to xs[i]."""
+    # Replace this line with your code.
+    return []
+
+
+print(running_mean([2, 4, 9]))
+`,
+  tests: `def test_three_numbers():
+    expect_equal(running_mean([2, 4, 9]), [2, 3, 5])
+
+
+def test_halves():
+    expect_equal(running_mean([1, 2, 3, 4]), [1, 1.5, 2, 2.5])
+
+
+def test_one_number():
+    expect_equal(running_mean([7]), [7])
+
+
+def test_empty_list_gives_an_empty_list():
+    expect_equal(running_mean([]), [])
+
+
+def test_leaves_the_list_alone():
+    xs = [3, 1]
+    running_mean(xs)
+    expect_equal(xs, [3, 1])
+`,
+};
 
 const hasPython = spawnSync("python3", ["--version"]).status === 0;
 
