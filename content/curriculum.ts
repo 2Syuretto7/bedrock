@@ -312,7 +312,14 @@ MATHEMATICS[5].summary =
 // Testing with pytest, and moved here when that module was written as one
 // on pytest: the mean is statistics, and joins the path with this module.
 // Until then neither Learn nor the Map shows it; its page stays open to try.
-MATHEMATICS[6].lessons = ["mean-of-a-list", "stats-estimators", "stats-mle", "stats-intervals", "stats-testing"];
+MATHEMATICS[6].lessons = [
+  "mean-of-a-list",
+  "stats-estimators",
+  "stats-mle",
+  "stats-intervals",
+  "stats-testing",
+  "stats-comparing",
+];
 MATHEMATICS[6].summary =
   "The mean of a list, written early as the workbench's first sample, with your first functions and tests.";
 

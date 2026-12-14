@@ -7,6 +7,9 @@ import {
   LIKELIHOOD_MODELS,
   LIKELIHOOD_NAMES,
   LIKELIHOOD_SIZES,
+  PERMUTATION_NAMES,
+  PERMUTATION_SETS,
+  permutationTest,
   POWER_LEVELS,
   POWER_SIZES,
   powerAt,
@@ -179,6 +182,26 @@ describe.runIf(hasPython)("the power of a z-test", () => {
       close(at.beta, 1 - power, 9);
       close(at.null(0.2), nullDensity, 9);
       close(at.truth(0.2), truthDensity, 9);
+    });
+  });
+});
+
+describe.runIf(hasPython)("the permutation test", () => {
+  it("counts the splits at least as extreme that itertools.combinations counts, in Fractions", () => {
+    const cases = PERMUTATION_NAMES.flatMap((name) => {
+      const { low, high, start } = PERMUTATION_SETS[name];
+      return [low, start, high / 4, high].map((shift) => ({ name, shift }));
+    });
+    const got = python<[number, number, number, number][]>(
+      `[(lambda a, b: (lambda pool, d: (lambda obs, ds: [float(obs), len(ds), sum(1 for x in ds if x >= obs), sum(1 for x in ds if abs(x) >= abs(obs))])(d(a), [d([pool[i] for i in c]) for c in itertools.combinations(range(len(pool)), len(a))]))(a + b, lambda g: sum(g) / F(len(a)) - (sum(a + b) - sum(g)) / F(len(b))))([F(x) for x in a], [F(x) + F(s) for x in b]) for a, b, s in ${JSON.stringify(
+        cases.map(({ name, shift }) => [PERMUTATION_SETS[name].a, PERMUTATION_SETS[name].b, String(shift)]),
+      )}]`,
+    );
+    cases.forEach(({ name, shift }, k) => {
+      const at = permutationTest(name, shift);
+      const [observed, count, upper, both] = got[k];
+      close(at.observed, observed, 9);
+      expect([at.count, at.upper, at.both], `${name} shifted by ${shift}`).toEqual([count, upper, both]);
     });
   });
 });

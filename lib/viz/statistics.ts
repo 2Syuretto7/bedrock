@@ -263,3 +263,56 @@ export function powerAt(delta: number, n: number, level: PowerLevel) {
     truth: (x: number) => normalDensity(x, delta, se),
   };
 }
+
+/* Comparing groups. */
+
+/** Two small groups each, and the range a slider shifts group B by. */
+export const PERMUTATION_SETS = {
+  "Page load (ms)": {
+    a: [212, 198, 225, 205, 230],
+    b: [190, 185, 201, 178, 195],
+    low: -40,
+    high: 40,
+    step: 2,
+    start: 0,
+  },
+  "Model scores": { a: [71, 74, 69, 77, 73, 75], b: [68, 72, 66, 70, 71, 67], low: -10, high: 10, step: 0.5, start: 0 },
+} as const;
+export type PermutationSet = keyof typeof PERMUTATION_SETS;
+export const PERMUTATION_NAMES = Object.keys(PERMUTATION_SETS) as PermutationSet[];
+
+/** Every way to choose k of the indices 0 to n − 1, in lexicographic order. */
+function subsets(n: number, k: number): number[][] {
+  const out: number[][] = [];
+  const pick = (from: number, chosen: number[]) => {
+    if (chosen.length === k) {
+      out.push(chosen);
+      return;
+    }
+    for (let i = from; i <= n - (k - chosen.length); i++) pick(i + 1, [...chosen, i]);
+  };
+  pick(0, []);
+  return out;
+}
+
+/**
+ * The permutation test of group A against group B, with B shifted by
+ * `shift`: the observed difference of means, A less B, and the difference
+ * for every way of splitting the pooled values into groups of the same
+ * sizes, with the one- and two-sided p-values, the share of splits at least
+ * as extreme. A tiny tolerance keeps the observed split itself counted.
+ */
+export function permutationTest(name: PermutationSet, shift: number) {
+  const { a, b: raw } = PERMUTATION_SETS[name];
+  const b = raw.map((x) => x + shift);
+  const pooled = [...a, ...b];
+  const total = pooled.reduce((s, x) => s + x, 0);
+  const [na, nb] = [a.length, b.length];
+  const diff = (sumA: number) => sumA / na - (total - sumA) / nb;
+  const observed = diff(a.reduce((s, x) => s + x, 0));
+  const diffs = subsets(pooled.length, na).map((idx) => diff(idx.reduce((s, i) => s + pooled[i], 0)));
+  const eps = 1e-9;
+  const upper = diffs.filter((d) => d >= observed - eps).length;
+  const both = diffs.filter((d) => Math.abs(d) >= Math.abs(observed) - eps).length;
+  return { a, b, observed, diffs, count: diffs.length, upper, both, p: upper / diffs.length, p2: both / diffs.length };
+}

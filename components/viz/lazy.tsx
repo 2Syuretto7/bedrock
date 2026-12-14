@@ -262,3 +262,4 @@ export const FacesEstimate = dynamic(() => import("./faces-estimate").then((m) =
 export const LikelihoodCurve = dynamic(() => import("./likelihood-curve").then((m) => m.LikelihoodCurve));
 export const CoverageIntervals = dynamic(() => import("./coverage-intervals").then((m) => m.CoverageIntervals));
 export const PowerCurves = dynamic(() => import("./power-curves").then((m) => m.PowerCurves));
+export const PermutationTest = dynamic(() => import("./permutation-test").then((m) => m.PermutationTest));
