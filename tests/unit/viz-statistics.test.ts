@@ -247,13 +247,22 @@ describe.runIf(hasPython)("the Beta posterior", () => {
       BETA_SIZES.flatMap((n) => [0, Math.round(n * 0.3), n].map((k) => ({ prior, n, k }))),
     );
     // The density from math.lgamma, its CDF by Romberg integration, and its
-    // quantiles by bisection on that: one run for each case, as each takes a while.
+    // quantiles by bisection on that, forty halvings, far finer than the check
+    // needs: one run for each case, as each takes a while.
+    const bisect = [
+      "def bisect(G, q):",
+      "    lo, hi = 0.0, 1.0",
+      "    for _ in range(40):",
+      "        mid = (lo + hi) / 2",
+      "        lo, hi = (mid, hi) if G(mid) < q else (lo, mid)",
+      "    return (lo + hi) / 2",
+    ].join("\n");
     const got = runPython(
       cases.map(({ prior, n, k }) => {
         const [a0, b0] = BETA_PRIORS[prior];
         return {
-          code: STATS_PY,
-          value: `out((lambda a, b: (lambda f: (lambda G: [a, b, float(F(a, a + b)), f(0.3), quantile(G, 0.025, 0, 1), quantile(G, 0.975, 0, 1)])(lambda x: romberg(f, 0, x, 9) if x > 0 else 0))(lambda p: math.exp(math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b)) * p ** (a - 1) * (1 - p) ** (b - 1)))(${a0 + k}, ${b0 + n - k}))`,
+          code: `${STATS_PY}\n${bisect}`,
+          value: `out((lambda a, b: (lambda f: (lambda G: [a, b, float(F(a, a + b)), f(0.3), bisect(G, 0.025), bisect(G, 0.975)])(lambda x: romberg(f, 0, x, 9) if x > 0 else 0))(lambda p: math.exp(math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b)) * p ** (a - 1) * (1 - p) ** (b - 1)))(${a0 + k}, ${b0 + n - k}))`,
         };
       }),
     ).map((result) => {
