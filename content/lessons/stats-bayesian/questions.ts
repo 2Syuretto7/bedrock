@@ -232,7 +232,7 @@ def posterior(prior, tosses):
     wrong: ["\\frac{2}{3}", "\\frac{4}{5}", "\\frac{6}{7}"],
     explanation: "The posterior is Beta(6, 3), whose mode is (6 − 1)/(6 + 3 − 2) = 5/7.",
     hints: ["Find the posterior first.", "Beta(a, b) has its mode at (a − 1)/(a + b − 2)."],
-    check: statpyq("F(argmax(lambda p: peval(bpost(2, 2, 4, 5), p), 0, 1)).limit_denominator(1000)"),
+    check: statpyq("F(pmode(bpost(2, 2, 4, 5))).limit_denominator(1000)"),
   }),
   written({
     id: "cj-prior-mean",

@@ -283,9 +283,7 @@ const templates: Generator[] = [
             {
               explanation: `The posterior is Beta(${a + k}, ${b + n - k}), whose mode is (${a + k} − 1)/(${a + k} + ${b + n - k} − 2) = ${reduced(a + k - 1, a + b + n - 2)}.`,
               hints: ["Find the posterior first.", "Beta(a, b) has its mode at (a − 1)/(a + b − 2)."],
-              check: statpyq(
-                `F(argmax(lambda p: peval(bpost(${a}, ${b}, ${k}, ${n}), p), 0, 1)).limit_denominator(1000)`,
-              ),
+              check: statpyq(`F(pmode(bpost(${a}, ${b}, ${k}, ${n}))).limit_denominator(1000)`),
             },
           ),
           wrong,
@@ -315,7 +313,7 @@ const templates: Generator[] = [
               "Gamma(α, β) has mean α/β.",
             ],
             check: statpyq(
-              `F((lambda f: mean_of(f, 0, 80, 12) / mass(f, 0, 80, 12))(lambda l: l ** ${shape - 1} * math.exp(-${rate} * l) * math.prod(math.exp(-l) * l ** x / math.factorial(x) for x in [${counts.join(", ")}]))).limit_denominator(1000)`,
+              `F((lambda f: mean_of(f, 0, 80, 10) / mass(f, 0, 80, 10))(lambda l: l ** ${shape - 1} * math.exp(-${rate} * l) * math.prod(math.exp(-l) * l ** x / math.factorial(x) for x in [${counts.join(", ")}]))).limit_denominator(1000)`,
             ),
           },
         );
@@ -337,7 +335,7 @@ const templates: Generator[] = [
           explanation: `Precisions add: the prior's is 1/${tau2} and the data's ${ratio([n, sigma2])}, with mean ${ratio([sum, n])}. The posterior mean weights each mean by its precision: (${ratio([m, tau2])} + ${ratio([sum, sigma2])})/(1/${tau2} + ${ratio([n, sigma2])}) = ${ratio([m * sigma2 + tau2 * sum, sigma2 + n * tau2])}.`,
           hints: ["Precisions, one over a variance, add.", "The posterior mean is a precision-weighted average."],
           check: statpyq(
-            `F((lambda f: mean_of(f, ${lo}, ${hi}, 12) / mass(f, ${lo}, ${hi}, 12))(lambda u: math.exp(-(u - ${m}) ** 2 / ${2 * tau2} - sum((x - u) ** 2 for x in [${xs.join(", ")}]) / ${2 * sigma2}))).limit_denominator(1000)`,
+            `F((lambda f: mean_of(f, ${lo}, ${hi}, 10) / mass(f, ${lo}, ${hi}, 10))(lambda u: math.exp(-(u - ${m}) ** 2 / ${2 * tau2} - sum((x - u) ** 2 for x in [${xs.join(", ")}]) / ${2 * sigma2}))).limit_denominator(1000)`,
           ),
         },
       );

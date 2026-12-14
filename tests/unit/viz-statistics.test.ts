@@ -280,7 +280,8 @@ describe.runIf(hasPython)("the Beta posterior", () => {
       close(at.map, a > 1 || b > 1 ? (a - 1) / (a + b - 2) : 0.5, 9);
       close(at.mle, k / n, 9);
     });
-  });
+    // About a second here; CI, running the other test files beside it, has taken seven.
+  }, 30_000);
 });
 
 describe.runIf(hasPython)("Simpson's paradox", () => {
