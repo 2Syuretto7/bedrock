@@ -21,6 +21,9 @@ import {
   REGRESSION_NAMES,
   REGRESSION_SETS,
   regressionFit,
+  SIMPSON_NAMES,
+  SIMPSON_SETS,
+  simpson,
   likelihoodAt,
   likelihoodData,
   logLikelihood,
@@ -268,5 +271,31 @@ describe.runIf(hasPython)("the Beta posterior", () => {
       close(at.map, a > 1 || b > 1 ? (a - 1) / (a + b - 2) : 0.5, 9);
       close(at.mle, k / n, 9);
     });
+  });
+});
+
+describe.runIf(hasPython)("Simpson's paradox", () => {
+  it("gives the rates within groups, overall and for an even mix that Python's weighted means give", () => {
+    const cases = SIMPSON_NAMES.flatMap((name) =>
+      Array.from({ length: 21 }, (_, i) => i * 5).map((share) => ({ name, share })),
+    );
+    // Each overall rate as statistics.fmean of the two groups' rates, weighted by the arm's units in each.
+    const got = python<[number[][], number[], number[]][]>(
+      `[(lambda rates, other, share: ([[float(F(*r)) for r in arm] for arm in rates], [st.fmean([F(*r) for r in arm], weights=[1 - w, w]) for arm, w in zip(rates, [F(share, 100), F(*other)])], [st.fmean([F(*r) for r in arm]) for arm in rates]))(rates, other, share) for rates, other, share in ${JSON.stringify(
+        cases.map(({ name, share }) => [SIMPSON_SETS[name].rates, SIMPSON_SETS[name].otherHard, share]),
+      )}]`,
+    );
+    cases.forEach(({ name, share }, i) => {
+      const at = simpson(name, share);
+      const [within, overall, adjusted] = got[i];
+      within.forEach((arm, a) => arm.forEach((r, g) => close(at.within[a][g], r)));
+      overall.forEach((r, a) => close(at.overall[a], r));
+      adjusted.forEach((r, a) => close(at.adjusted[a], r));
+      expect(at.reversed, `${name}, ${share}%`).toBe(overall[0] < overall[1]);
+      // The first arm does better within both groups, so only the overall rates can turn round.
+      expect(within[0][0] > within[1][0] && within[0][1] > within[1][1]).toBe(true);
+    });
+    // Both data sets show the paradox where they start.
+    for (const name of SIMPSON_NAMES) expect(simpson(name, SIMPSON_SETS[name].start).reversed).toBe(true);
   });
 });

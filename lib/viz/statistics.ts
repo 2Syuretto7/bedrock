@@ -446,3 +446,69 @@ export function betaPosterior(prior: BetaPrior, n: number, k: number) {
     mle: k / n,
   };
 }
+
+/**
+ * Simpson's paradox: two arms, each with a success rate in an easier group
+ * and a harder one, as successes out of units. The first arm does better in
+ * both groups; the other's share of the harder group is fixed, and the
+ * first's is the slider. The kidney stone rates are those of the 1986 study
+ * of two treatments (Charig and others); the web page's are made up.
+ */
+export const SIMPSON_SETS = {
+  "Kidney stones": {
+    groups: ["Small stones", "Large stones"],
+    short: ["Small", "Large"],
+    arms: ["A", "B"],
+    rates: [
+      [
+        [81, 87],
+        [192, 263],
+      ],
+      [
+        [234, 270],
+        [55, 80],
+      ],
+    ],
+    otherHard: [80, 350],
+    start: 75,
+    units: "patients",
+    success: "recover",
+  },
+  "Web page, by device": {
+    groups: ["Laptops", "Phones"],
+    short: ["Laptops", "Phones"],
+    arms: ["B", "A"],
+    rates: [
+      [
+        [66, 1000],
+        [24, 1000],
+      ],
+      [
+        [60, 1000],
+        [20, 1000],
+      ],
+    ],
+    otherHard: [1, 2],
+    start: 70,
+    units: "users",
+    success: "buy",
+  },
+} as const;
+export type SimpsonSet = keyof typeof SIMPSON_SETS;
+export const SIMPSON_NAMES = Object.keys(SIMPSON_SETS) as SimpsonSet[];
+
+/**
+ * The two arms' rates in each group, overall when the first arm has `share`
+ * per cent of its units in the harder group, and standardised to a
+ * population half in each group, with whether the overall comparison has
+ * turned round.
+ */
+export function simpson(name: SimpsonSet, share: number) {
+  const spec = SIMPSON_SETS[name];
+  const rate = ([s, n]: readonly [number, number]) => s / n;
+  const within = spec.rates.map((arm) => arm.map(rate));
+  const shares = [share / 100, rate(spec.otherHard)];
+  const overall = within.map(([easy, hard], i) => (1 - shares[i]) * easy + shares[i] * hard);
+  const adjusted = within.map(([easy, hard]) => (easy + hard) / 2);
+  return { within, shares, overall, adjusted, reversed: overall[0] < overall[1] };
+}

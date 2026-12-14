@@ -265,3 +265,4 @@ export const PowerCurves = dynamic(() => import("./power-curves").then((m) => m.
 export const PermutationTest = dynamic(() => import("./permutation-test").then((m) => m.PermutationTest));
 export const RegressionFit = dynamic(() => import("./regression-fit").then((m) => m.RegressionFit));
 export const BetaPosterior = dynamic(() => import("./beta-posterior").then((m) => m.BetaPosterior));
+export const SimpsonsParadox = dynamic(() => import("./simpsons-paradox").then((m) => m.SimpsonsParadox));
