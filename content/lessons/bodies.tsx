@@ -16,6 +16,7 @@ import FnQuadratics from "./fn-quadratics/body";
 import FnPolynomials from "./fn-polynomials/body";
 import FnTransformations from "./fn-transformations/body";
 import MeanOfAList from "./mean-of-a-list/body";
+import StatsEstimators from "./stats-estimators/body";
 import NumDecimals from "./num-decimals/body";
 import NumDivision from "./num-division/body";
 import NumEstimation from "./num-estimation/body";
@@ -252,6 +253,7 @@ export const BODIES: Record<string, ComponentType> = {
   "fn-polynomials": FnPolynomials,
   "fn-transformations": FnTransformations,
   "mean-of-a-list": MeanOfAList,
+  "stats-estimators": StatsEstimators,
   "num-decimals": NumDecimals,
   "num-division": NumDivision,
   "num-estimation": NumEstimation,

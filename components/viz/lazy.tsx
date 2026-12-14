@@ -258,3 +258,4 @@ export const GaussianEllipse = dynamic(() => import("./gaussian-ellipse").then((
 export const ChainSteps = dynamic(() => import("./chain-steps").then((m) => m.ChainSteps));
 export const MonteCarloDarts = dynamic(() => import("./monte-carlo-darts").then((m) => m.MonteCarloDarts));
 export const DataSummary = dynamic(() => import("./data-summary").then((m) => m.DataSummary));
+export const FacesEstimate = dynamic(() => import("./faces-estimate").then((m) => m.FacesEstimate));

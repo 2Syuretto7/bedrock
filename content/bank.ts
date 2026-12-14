@@ -95,6 +95,8 @@ import { questions as fnTransformationsQuestions } from "./lessons/fn-transforma
 import { generators as fnTransformationsGenerators } from "./lessons/fn-transformations/generators";
 import { questions as meanOfAListQuestions } from "./lessons/mean-of-a-list/questions";
 import { generators as meanOfAListGenerators } from "./lessons/mean-of-a-list/generators";
+import { questions as statsEstimatorsQuestions } from "./lessons/stats-estimators/questions";
+import { generators as statsEstimatorsGenerators } from "./lessons/stats-estimators/generators";
 import { questions as exLogEquationsQuestions } from "./lessons/ex-log-equations/questions";
 import { generators as exLogEquationsGenerators } from "./lessons/ex-log-equations/generators";
 import { questions as pyTuplesQuestions } from "./lessons/py-tuples/questions";
@@ -522,6 +524,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "py-recursion": [...pyRecursionQuestions, ...pyRecursionGenerators],
   "fn-transformations": [...fnTransformationsQuestions, ...fnTransformationsGenerators],
   "mean-of-a-list": [...meanOfAListQuestions, ...meanOfAListGenerators],
+  "stats-estimators": [...statsEstimatorsQuestions, ...statsEstimatorsGenerators],
   "ex-log-equations": [...exLogEquationsQuestions, ...exLogEquationsGenerators],
   "py-tuples": [...pyTuplesQuestions, ...pyTuplesGenerators],
   "ex-logarithms": [...exLogarithmsQuestions, ...exLogarithmsGenerators],

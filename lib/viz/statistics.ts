@@ -48,3 +48,45 @@ export function dataSummary(name: SummarySet, last: number) {
   const outliers = sorted.filter((x) => x < fences[0] || x > fences[1]);
   return { xs, sorted, n, mean, median, q1, q3, iqr, fences, outliers, sd: Math.sqrt(variance) };
 }
+
+/* Estimating the number of faces of a die. */
+
+export const FACE_ESTIMATORS = ["Largest", "2 × mean − 1", "(n + 1)/n × largest"] as const;
+export type FaceEstimator = (typeof FACE_ESTIMATORS)[number];
+export const FACE_COUNTS = [6, 10, 20] as const;
+
+/** The law of the total of n throws of a fair die with `faces` faces: the chance of each total from n to n × faces. */
+function totalLaw(faces: number, n: number): number[] {
+  let law = [1];
+  for (let k = 0; k < n; k++) {
+    const next = new Array<number>(law.length + faces - 1).fill(0);
+    law.forEach((p, i) => {
+      for (let f = 0; f < faces; f++) next[i + f] += p / faces;
+    });
+    law = next;
+  }
+  return law;
+}
+
+/**
+ * The exact sampling distribution of an estimate of the number of faces N
+ * of a fair die from n throws: the largest throw, twice the mean less 1, or
+ * the largest stretched by (n + 1)/n. Each value with its chance, and the
+ * estimate's mean, bias, standard error and mean squared error.
+ */
+export function facesEstimate(estimator: FaceEstimator, faces: number, n: number) {
+  let values: { x: number; p: number }[];
+  if (estimator === "2 × mean − 1") {
+    values = totalLaw(faces, n).map((p, i) => ({ x: (2 * (n + i)) / n - 1, p }));
+  } else {
+    const stretch = estimator === "Largest" ? 1 : (n + 1) / n;
+    values = Array.from({ length: faces }, (_, i) => {
+      const k = i + 1;
+      return { x: stretch * k, p: (k / faces) ** n - ((k - 1) / faces) ** n };
+    });
+  }
+  const mean = values.reduce((t, { x, p }) => t + x * p, 0);
+  const variance = values.reduce((t, { x, p }) => t + (x - mean) ** 2 * p, 0);
+  const bias = mean - faces;
+  return { values, mean, bias, se: Math.sqrt(variance), mse: variance + bias * bias };
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { STATS_PY } from "@/content/statistics";
-import { dataSummary, SUMMARY_NAMES, SUMMARY_SETS } from "@/lib/viz/statistics";
+import { dataSummary, FACE_ESTIMATORS, facesEstimate, SUMMARY_NAMES, SUMMARY_SETS } from "@/lib/viz/statistics";
 import { hasPython, runPython } from "./support/python";
 
 /**
@@ -41,6 +41,39 @@ describe.runIf(hasPython)("the data summary", () => {
       close(at.q3, q3);
       close(at.sd, sd);
       expect(at.outliers, `${name} with ${last}`).toEqual(outliers);
+    });
+  });
+});
+
+describe.runIf(hasPython)("estimating a die's faces", () => {
+  it("gives each estimate's exact sampling distribution, mean, bias, standard error and mean squared error", () => {
+    const cases = [
+      [6, 1],
+      [6, 3],
+      [6, 5],
+      [10, 4],
+      [20, 2],
+    ].flatMap(([faces, n]) => FACE_ESTIMATORS.map((estimator, e) => ({ estimator, e, faces, n })));
+    // Every sample is enumerated, and each estimate worked out from it in Fractions.
+    const got = python<[number, number][][]>(
+      `[(lambda d: sorted([float(v), float(p)] for v, p in d.items()))(law([lambda *w: F(max(w)), lambda *w: 2 * avg(w) - 1, lambda *w: F(len(w) + 1, len(w)) * max(w)][e], dice(n, faces))) for e, faces, n in ${JSON.stringify(
+        cases.map(({ e, faces, n }) => [e, faces, n]),
+      )}]`,
+    );
+    cases.forEach(({ estimator, faces, n }, k) => {
+      const at = facesEstimate(estimator, faces, n);
+      const shown = at.values.filter(({ p }) => p > 1e-15).sort((a, b) => a.x - b.x);
+      expect(shown.length, `${estimator}, ${faces} faces, ${n} throws`).toBe(got[k].length);
+      shown.forEach(({ x, p }, i) => {
+        close(x, got[k][i][0]);
+        close(p, got[k][i][1]);
+      });
+      const mean = got[k].reduce((t, [x, p]) => t + x * p, 0);
+      const variance = got[k].reduce((t, [x, p]) => t + (x - mean) ** 2 * p, 0);
+      close(at.mean, mean);
+      close(at.bias, mean - faces);
+      close(at.se, Math.sqrt(variance));
+      close(at.mse, variance + (mean - faces) ** 2);
     });
   });
 });
