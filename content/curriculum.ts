@@ -307,11 +307,7 @@ MATHEMATICS[5].lessons = [
 ];
 MATHEMATICS[5].summary =
   "Sample spaces, events and the axioms, with what follows from them; random variables, their distributions and the discrete families; expectation, linearity, variance and covariance; densities and the continuous families; joint and conditional distributions, conditional expectation and the law of total expectation; transformations of random variables, sums by convolution and moment generating functions; Markov's and Chebyshev's inequalities and the law of large numbers; the central limit theorem and normal approximations; the multivariate normal, its marginals and its conditionals; Markov chains and their stationary distributions; and Monte Carlo estimation, importance sampling and Markov chain Monte Carlo.";
-// Written early, as the workbench's first sample, and still a draft: open in
-// previews, development and tests, never in production. It waited for
-// Testing with pytest, and moved here when that module was written as one
-// on pytest: the mean is statistics, and joins the path with this module.
-// Until then neither Learn nor the Map shows it; its page stays open to try.
+MATHEMATICS[6].status = "published";
 MATHEMATICS[6].lessons = [
   "mean-of-a-list",
   "stats-estimators",
@@ -324,7 +320,7 @@ MATHEMATICS[6].lessons = [
   "stats-experiments",
 ];
 MATHEMATICS[6].summary =
-  "The mean of a list, written early as the workbench's first sample, with your first functions and tests.";
+  "Describing data by its centre, spread and quantiles; sampling distributions, standard errors, bias, variance and consistency; likelihood, maximum likelihood and Fisher information; confidence intervals and the bootstrap; hypothesis tests, their errors and power; t-tests and multiple comparisons; linear regression and inference for its slope; Bayesian inference with priors, posteriors and conjugate priors; and randomised experiments, A/B tests and confounding.";
 
 const SOFTWARE: Module[] = modules(
   "software",
@@ -684,6 +680,7 @@ const PATH: Module[] = [
   MATHEMATICS[4],
   SOFTWARE[5],
   MATHEMATICS[5],
+  MATHEMATICS[6],
 ];
 
 /** The written lessons on the path, in the order Learn opens them. */

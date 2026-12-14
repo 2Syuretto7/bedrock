@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { MonteCarloDarts } from "@/components/viz/lazy";
@@ -253,11 +254,11 @@ export default function Body() {
       <Slot id="mo-prove" />
 
       <Next>
-        <p>
-          <strong className="font-medium">Inference from data.</strong> A sample mean with its standard error is the
-          first step of statistics: estimators, confidence intervals and tests are the same reasoning about a mean of
+        <NextLesson id="mean-of-a-list">
+          Statistics begins: describing data by its centre and spread. A sample mean with its standard error is the
+          first step of inference, and estimators, confidence intervals and tests are the same reasoning about a mean of
           draws, with data in place of a generator.
-        </p>
+        </NextLesson>
         <p>
           <strong className="font-medium">Bayesian models.</strong> A posterior is a likelihood times a prior, divided
           by a constant that cannot be computed; Markov chain Monte Carlo, with Hamiltonian refinements of the

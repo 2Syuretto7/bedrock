@@ -119,7 +119,11 @@ Chrome.
   distributions, conditional expectation and the law of total expectation, transformations, convolution and moment
   generating functions, Markov's and Chebyshev's inequalities and the law of large numbers, the central limit theorem
   and normal approximations, the multivariate normal and its conditionals, Markov chains and stationary distributions,
-  and Monte Carlo, importance sampling and MCMC); and in Software engineering, Python in
+  and Monte Carlo, importance sampling and MCMC) and statistics (describing data by its centre, spread and quantiles,
+  sampling distributions, standard errors, bias, variance and consistency, likelihood, maximum likelihood and Fisher
+  information, confidence intervals and the bootstrap, hypothesis tests, their errors and power, t-tests and multiple
+  comparisons, linear regression and inference for its slope, Bayesian inference with priors, posteriors and conjugate
+  priors, and randomised experiments, A/B tests and confounding); and in Software engineering, Python in
   depth (sets, counters and hashing, functions as values and key functions, closures, decorators, classes with
   properties, special methods and dataclasses, inheritance and protocols, iterators, generators and itertools, context
   managers and exceptions, type hints and a type checker, and modules, packages and environments), data structures and algorithms (running time, big O and amortised cost, binary search, sorting,
@@ -138,9 +142,8 @@ Chrome.
   tests) and software design and code review (abstraction, coupling and deep modules, names, small functions and
   comments that say why, contracts and error design, patterns, dependency injection and pure functions, refactoring
   under tests and code smells, interfaces that are hard to misuse and semantic versioning, reviewing a change and
-  writing one to be reviewed, and docstrings, READMEs, design documents and decision records). That is 234 lessons with
-  about 7,700 question templates between them, and a mini-capstone closing each module. Mean of a list, the workbench's
-  first sample, is a draft.
+  writing one to be reviewed, and docstrings, READMEs, design documents and decision records). That is 242 lessons with
+  about 7,950 question templates between them, and a mini-capstone closing each module.
 
 ## Answers and checking
 
@@ -349,7 +352,7 @@ more raises a cap there and says why.
   out in `lib/viz/` and checked against real Python (`tests/unit/viz.test.ts`, `viz-depth.test.ts`,
   `viz-discrete.test.ts`, the set visual down to the slot of Python's table each member takes, `viz-algorithms.test.ts`,
   `viz-calculus.test.ts`, `viz-bits.test.ts`, `viz-bytes.test.ts`, `viz-memory.test.ts`, `viz-pointers.test.ts`,
-  `viz-processes.test.ts`, `viz-linear.test.ts`, `viz-spaces.test.ts`, `viz-multivariable.test.ts` and `viz-probability.test.ts`, the C visuals against C compiled by gcc, and `viz-cpp.test.ts`,
+  `viz-processes.test.ts`, `viz-linear.test.ts`, `viz-spaces.test.ts`, `viz-multivariable.test.ts`, `viz-probability.test.ts` and `viz-statistics.test.ts`, the C visuals against C compiled by gcc, and `viz-cpp.test.ts`,
   the C++ visuals against programs built by g++, a project built by CMake and NumPy's strides, and `viz-testing.test.ts`,
   the testing, debugging and profiling visuals against real mock.patch, coverage.py, pdb, cProfile and logging, and
   `viz-design.test.ts`, the design and review visuals against real Python and doctest); what a terminal,
