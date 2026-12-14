@@ -21,6 +21,7 @@ import StatsMle from "./stats-mle/body";
 import StatsIntervals from "./stats-intervals/body";
 import StatsTesting from "./stats-testing/body";
 import StatsComparing from "./stats-comparing/body";
+import StatsRegression from "./stats-regression/body";
 import NumDecimals from "./num-decimals/body";
 import NumDivision from "./num-division/body";
 import NumEstimation from "./num-estimation/body";
@@ -262,6 +263,7 @@ export const BODIES: Record<string, ComponentType> = {
   "stats-intervals": StatsIntervals,
   "stats-testing": StatsTesting,
   "stats-comparing": StatsComparing,
+  "stats-regression": StatsRegression,
   "num-decimals": NumDecimals,
   "num-division": NumDivision,
   "num-estimation": NumEstimation,

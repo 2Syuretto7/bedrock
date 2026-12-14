@@ -22,6 +22,7 @@ import { lesson as statsMle } from "./stats-mle/lesson";
 import { lesson as statsIntervals } from "./stats-intervals/lesson";
 import { lesson as statsTesting } from "./stats-testing/lesson";
 import { lesson as statsComparing } from "./stats-comparing/lesson";
+import { lesson as statsRegression } from "./stats-regression/lesson";
 import { lesson as numDecimals } from "./num-decimals/lesson";
 import { lesson as numDivision } from "./num-division/lesson";
 import { lesson as numEstimation } from "./num-estimation/lesson";
@@ -484,6 +485,7 @@ const ALL: LessonSpec[] = [
   statsIntervals,
   statsTesting,
   statsComparing,
+  statsRegression,
 ];
 
 export const LESSONS: Record<string, LessonSpec> = Object.fromEntries(ALL.map((lesson) => [lesson.id, lesson]));

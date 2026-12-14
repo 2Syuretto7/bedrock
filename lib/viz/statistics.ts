@@ -316,3 +316,52 @@ export function permutationTest(name: PermutationSet, shift: number) {
   const both = diffs.filter((d) => Math.abs(d) >= Math.abs(observed) - eps).length;
   return { a, b, observed, diffs, count: diffs.length, upper, both, p: upper / diffs.length, p2: both / diffs.length };
 }
+
+/* Regression. */
+
+/** Data sets whose last point a slider moves up and down. */
+export const REGRESSION_SETS = {
+  "Study hours and marks": {
+    x: [1, 2, 3, 4, 5, 6, 7, 8],
+    y: [52, 55, 61, 58, 67, 70, 68],
+    low: 30,
+    high: 100,
+    step: 1,
+    start: 76,
+  },
+  "Model size and loss": {
+    x: [1, 2, 3, 4, 5, 6],
+    y: [3.9, 3.6, 3.4, 3.0, 2.9],
+    low: 1,
+    high: 5,
+    step: 0.05,
+    start: 2.6,
+  },
+} as const;
+export type RegressionSet = keyof typeof REGRESSION_SETS;
+export const REGRESSION_NAMES = Object.keys(REGRESSION_SETS) as RegressionSet[];
+
+/**
+ * The least-squares line through a data set with its last y set to `last`:
+ * the slope and intercept, fitted values and residuals, R², the residual
+ * standard deviation s (dividing by n − 2), the slope's standard error
+ * s/√Sxx and its t statistic for a slope of 0.
+ */
+export function regressionFit(name: RegressionSet, last: number) {
+  const { x } = REGRESSION_SETS[name];
+  const y = [...REGRESSION_SETS[name].y, last];
+  const n = x.length;
+  const mx = x.reduce((a, b) => a + b, 0) / n;
+  const my = y.reduce((a, b) => a + b, 0) / n;
+  const sxx = x.reduce((t, xi) => t + (xi - mx) ** 2, 0);
+  const sxy = x.reduce((t, xi, i) => t + (xi - mx) * (y[i] - my), 0);
+  const slope = sxy / sxx;
+  const intercept = my - slope * mx;
+  const fitted = x.map((xi) => intercept + slope * xi);
+  const residuals = y.map((yi, i) => yi - fitted[i]);
+  const sse = residuals.reduce((t, e) => t + e * e, 0);
+  const sst = y.reduce((t, yi) => t + (yi - my) ** 2, 0);
+  const s = Math.sqrt(sse / (n - 2));
+  const se = s / Math.sqrt(sxx);
+  return { x, y, slope, intercept, fitted, residuals, r2: 1 - sse / sst, s, se, t: slope / se };
+}

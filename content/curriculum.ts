@@ -319,6 +319,7 @@ MATHEMATICS[6].lessons = [
   "stats-intervals",
   "stats-testing",
   "stats-comparing",
+  "stats-regression",
 ];
 MATHEMATICS[6].summary =
   "The mean of a list, written early as the workbench's first sample, with your first functions and tests.";

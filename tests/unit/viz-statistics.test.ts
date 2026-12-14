@@ -13,6 +13,9 @@ import {
   POWER_LEVELS,
   POWER_SIZES,
   powerAt,
+  REGRESSION_NAMES,
+  REGRESSION_SETS,
+  regressionFit,
   likelihoodAt,
   likelihoodData,
   logLikelihood,
@@ -202,6 +205,30 @@ describe.runIf(hasPython)("the permutation test", () => {
       const [observed, count, upper, both] = got[k];
       close(at.observed, observed, 9);
       expect([at.count, at.upper, at.both], `${name} shifted by ${shift}`).toEqual([count, upper, both]);
+    });
+  });
+});
+
+describe.runIf(hasPython)("the regression fit", () => {
+  it("gives the line Python's statistics.linear_regression gives, and R², s and the slope's standard error in Fractions", () => {
+    const cases = REGRESSION_NAMES.flatMap((name) => {
+      const { low, high, start } = REGRESSION_SETS[name];
+      return [low, start, high].map((last) => ({ name, last }));
+    });
+    const got = python<[number, number, number, number, number][]>(
+      `[(lambda xs, ys: (lambda fit, a, b: (lambda sse_, sst: [fit.slope, fit.intercept, float(1 - sse_ / sst), math.sqrt(sse_ / (len(xs) - 2)), math.sqrt(sse_ / (len(xs) - 2) / sum((x - avg(xs)) ** 2 for x in xs))])(sse(xs, ys), sum((y - avg(ys)) ** 2 for y in ys)))(st.linear_regression([float(x) for x in xs], [float(y) for y in ys]), *ols(xs, ys)))([F(x) for x in xs], [F(str(y)) for y in ys]) for xs, ys in ${JSON.stringify(
+        cases.map(({ name, last }) => [REGRESSION_SETS[name].x, [...REGRESSION_SETS[name].y, last]]),
+      )}]`,
+    );
+    cases.forEach(({ name, last }, k) => {
+      const at = regressionFit(name, last);
+      const [slope, intercept, r2, s, se] = got[k];
+      close(at.slope, slope, 9);
+      close(at.intercept, intercept, 9);
+      close(at.r2, r2, 9);
+      close(at.s, s, 9);
+      close(at.se, se, 9);
+      close(at.t, slope / se, 6);
     });
   });
 });

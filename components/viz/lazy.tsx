@@ -263,3 +263,4 @@ export const LikelihoodCurve = dynamic(() => import("./likelihood-curve").then((
 export const CoverageIntervals = dynamic(() => import("./coverage-intervals").then((m) => m.CoverageIntervals));
 export const PowerCurves = dynamic(() => import("./power-curves").then((m) => m.PowerCurves));
 export const PermutationTest = dynamic(() => import("./permutation-test").then((m) => m.PermutationTest));
+export const RegressionFit = dynamic(() => import("./regression-fit").then((m) => m.RegressionFit));
