@@ -3,6 +3,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BANKS, bankTemplate } from "@/content/bank";
+import { capstoneSpec } from "@/content/capstones";
+import { isCodePart } from "@/content/capstones/types";
 import { isCode, type CodeTask } from "@/engine/learn/items";
 import { seeded } from "@/engine/review/random";
 import type { RunReport } from "@/runners/python/protocol";
@@ -356,6 +358,24 @@ def test_threads_cannot_start():
       expect(model.report.status, label).toBe("ok");
       expect(model.report.tests?.length, label).toBeGreaterThan(0);
       for (const test of model.report.tests ?? []) expect(test.status, `${fileName} ${test.name}`).toBe("passed");
+      const starter = runAs(true, starterCode, tests);
+      expect(
+        starter.report.status !== "ok" || starter.report.tests?.some((t) => t.status !== "passed"),
+        `${fileName}: the starter fails a test`,
+      ).toBe(true);
+    }
+  }, 120_000);
+
+  it("passes the Concurrency mini-capstone's model programs and fails its starters, with no threads and the browser's loop", () => {
+    const parts = capstoneSpec("software-7")!.parts.filter(isCodePart);
+    expect(parts.length).toBe(6);
+    for (const part of parts) {
+      const { starterCode, tests, fileName } = part.answer;
+      const model = runAs(true, part.solution, tests);
+      const label = `${fileName}: ${model.report.error?.traceback ?? ""}`;
+      expect(model.report.status, label).toBe("ok");
+      for (const test of model.report.tests ?? [])
+        expect(test.status, `${fileName} ${test.name} ${test.message}`).toBe("passed");
       const starter = runAs(true, starterCode, tests);
       expect(
         starter.report.status !== "ok" || starter.report.tests?.some((t) => t.status !== "passed"),
