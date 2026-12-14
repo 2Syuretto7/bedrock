@@ -511,14 +511,15 @@ export const MATHEMATICS = [
   ),
   plan(
     "mathematics-7",
-    "Nine lessons: describing data, estimators with their sampling distributions, maximum likelihood, confidence intervals, hypothesis tests, comparing groups, regression, Bayesian inference and experiments. An estimator's bias and variance are read off its sampling distribution, so they share a lesson.",
+    "Nine lessons: describing data, estimators with their sampling distributions, maximum likelihood, confidence intervals, hypothesis tests, comparing groups, regression, Bayesian inference and experiments. Twenty-two concepts, two to four to a lesson. Describing data is four light ideas: the mean, the running mean, quantiles and spread, the last two split because a median and a variance answer different questions. An estimator's bias and variance are read off its sampling distribution, so they share a lesson with the standard error and consistency. Fisher information gives a maximum likelihood estimate its standard error, so it joins maximum likelihood.",
     [
       lesson(
         "mean-of-a-list",
         "Describing data",
-        ["stats.mean", "The mean as a fair share"],
-        ["stats.running-mean", "The running mean, updated one value at a time"],
-        ["stats.spread", "Median, quantiles, variance and standard deviation"],
+        ["stats.mean", "The mean: the fair share, the balance point and the least squared error"],
+        ["stats.running-mean", "The running mean, updated one value at a time, and moving averages"],
+        ["stats.quantiles", "The median and quantiles, and why they resist outliers"],
+        ["stats.spread", "Variance, standard deviation and z-scores of a data set"],
       ),
       lesson(
         "stats-estimators",
@@ -533,6 +534,7 @@ export const MATHEMATICS = [
         "Maximum likelihood",
         ["stats.likelihood", "The likelihood of the data as a function of the parameters"],
         ["stats.mle", "Maximum likelihood estimates, worked out with the log-likelihood"],
+        ["stats.fisher-information", "Fisher information, and the standard error of a maximum likelihood estimate"],
       ),
       lesson(
         "stats-intervals",
@@ -571,7 +573,6 @@ export const MATHEMATICS = [
         ["stats.confounding", "Confounding, and why correlation is not causation"],
       ),
     ],
-    "The draft Mean of a list becomes Describing data, with spread; eight lessons follow it.",
   ),
   plan(
     "mathematics-8",

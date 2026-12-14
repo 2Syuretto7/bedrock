@@ -1,6 +1,7 @@
 import { Answer, Check, Definition, Example, Gap, Interactive, Next, Principle } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { StoreBuffers } from "@/components/viz/lazy";
 
@@ -189,6 +190,10 @@ use(results);  // sees every write compute() made`}</CodeBlock>
       <Slot id="at-orders" />
 
       <Next>
+        <NextLesson id="mean-of-a-list">
+          Statistics begins with data: a list of numbers described by its centre, its spread and its quantiles, the mean
+          as the balance point and the median as the value one wild number cannot move far.
+        </NextLesson>
         <p>
           <strong className="font-medium">Lock-free structures.</strong> Queues, stacks and hash tables built on
           compare-and-swap sit inside every runtime and allocator, and inside the libraries that feed accelerators,

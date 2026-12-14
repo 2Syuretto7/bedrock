@@ -16,6 +16,14 @@ import FnQuadratics from "./fn-quadratics/body";
 import FnPolynomials from "./fn-polynomials/body";
 import FnTransformations from "./fn-transformations/body";
 import MeanOfAList from "./mean-of-a-list/body";
+import StatsEstimators from "./stats-estimators/body";
+import StatsMle from "./stats-mle/body";
+import StatsIntervals from "./stats-intervals/body";
+import StatsTesting from "./stats-testing/body";
+import StatsComparing from "./stats-comparing/body";
+import StatsRegression from "./stats-regression/body";
+import StatsBayesian from "./stats-bayesian/body";
+import StatsExperiments from "./stats-experiments/body";
 import NumDecimals from "./num-decimals/body";
 import NumDivision from "./num-division/body";
 import NumEstimation from "./num-estimation/body";
@@ -258,6 +266,14 @@ export const BODIES: Record<string, ComponentType> = {
   "fn-polynomials": FnPolynomials,
   "fn-transformations": FnTransformations,
   "mean-of-a-list": MeanOfAList,
+  "stats-estimators": StatsEstimators,
+  "stats-mle": StatsMle,
+  "stats-intervals": StatsIntervals,
+  "stats-testing": StatsTesting,
+  "stats-comparing": StatsComparing,
+  "stats-regression": StatsRegression,
+  "stats-bayesian": StatsBayesian,
+  "stats-experiments": StatsExperiments,
   "num-decimals": NumDecimals,
   "num-division": NumDivision,
   "num-estimation": NumEstimation,

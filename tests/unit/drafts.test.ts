@@ -37,16 +37,22 @@ describe("draft and published modules", () => {
   });
 
   it("opens a draft module only where drafts are visible, and a planned one nowhere", () => {
-    const draft = allModules().find((m) => m.status === "draft" && m.lessons.length > 0)!;
+    // Every written module may be published, so one is made a draft here, as in the test below.
+    const [draft, published] = allModules().filter((m) => m.status === "published");
     const planned = allModules().find((m) => m.lessons.length === 0)!;
-    const published = allModules().find((m) => m.status === "published")!;
-    expect(moduleOpen(draft, false)).toBe(false);
-    expect(moduleOpen(draft, true)).toBe(true);
-    expect(moduleOpen(planned, true)).toBe(false);
-    expect(moduleOpen(published, false)).toBe(true);
-    expect(lessonOpen(draft.lessons[0], false)).toBe(false);
-    expect(lessonOpen(published.lessons[0], false)).toBe(true);
-    expect(lessonOpen("no-such-lesson", true)).toBe(false);
+    draft.status = "draft";
+    try {
+      expect(moduleOpen(draft, false)).toBe(false);
+      expect(moduleOpen(draft, true)).toBe(true);
+      expect(moduleOpen(planned, true)).toBe(false);
+      expect(moduleOpen(published, false)).toBe(true);
+      expect(lessonOpen(draft.lessons[0], false)).toBe(false);
+      expect(lessonOpen(draft.lessons[0], true)).toBe(true);
+      expect(lessonOpen(published.lessons[0], false)).toBe(true);
+      expect(lessonOpen("no-such-lesson", true)).toBe(false);
+    } finally {
+      draft.status = "published";
+    }
   });
 
   it("leaves a draft module's lessons, ideas and capstone out of what Learn reasons over in production", () => {

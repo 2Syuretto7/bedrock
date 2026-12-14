@@ -72,7 +72,6 @@ export const EuclidPrimes = dynamic(() => import("./euclid-primes").then((m) => 
 export const EuclidTable = dynamic(() => import("./euclid-table").then((m) => m.EuclidTable));
 export const ExpandGrid = dynamic(() => import("./expand-grid").then((m) => m.ExpandGrid));
 export const ExponentialExplorer = dynamic(() => import("./exponential-explorer").then((m) => m.ExponentialExplorer));
-export const FairShares = dynamic(() => import("./fair-shares").then((m) => m.FairShares));
 export const FileWriter = dynamic(() => import("./file-writer").then((m) => m.FileWriter));
 export const FlipLine = dynamic(() => import("./flip-line").then((m) => m.FlipLine));
 export const FloatInspector = dynamic(() => import("./float-inspector").then((m) => m.FloatInspector));
@@ -264,3 +263,12 @@ export const SpeedupCurves = dynamic(() => import("./speedup-curves").then((m) =
 export const LoopTimeline = dynamic(() => import("./loop-timeline").then((m) => m.LoopTimeline));
 export const SemaphoreGantt = dynamic(() => import("./semaphore-gantt").then((m) => m.SemaphoreGantt));
 export const StoreBuffers = dynamic(() => import("./store-buffers").then((m) => m.StoreBuffers));
+export const DataSummary = dynamic(() => import("./data-summary").then((m) => m.DataSummary));
+export const FacesEstimate = dynamic(() => import("./faces-estimate").then((m) => m.FacesEstimate));
+export const LikelihoodCurve = dynamic(() => import("./likelihood-curve").then((m) => m.LikelihoodCurve));
+export const CoverageIntervals = dynamic(() => import("./coverage-intervals").then((m) => m.CoverageIntervals));
+export const PowerCurves = dynamic(() => import("./power-curves").then((m) => m.PowerCurves));
+export const PermutationTest = dynamic(() => import("./permutation-test").then((m) => m.PermutationTest));
+export const RegressionFit = dynamic(() => import("./regression-fit").then((m) => m.RegressionFit));
+export const BetaPosterior = dynamic(() => import("./beta-posterior").then((m) => m.BetaPosterior));
+export const SimpsonsParadox = dynamic(() => import("./simpsons-paradox").then((m) => m.SimpsonsParadox));

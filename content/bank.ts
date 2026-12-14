@@ -95,6 +95,22 @@ import { questions as fnTransformationsQuestions } from "./lessons/fn-transforma
 import { generators as fnTransformationsGenerators } from "./lessons/fn-transformations/generators";
 import { questions as meanOfAListQuestions } from "./lessons/mean-of-a-list/questions";
 import { generators as meanOfAListGenerators } from "./lessons/mean-of-a-list/generators";
+import { questions as statsEstimatorsQuestions } from "./lessons/stats-estimators/questions";
+import { generators as statsEstimatorsGenerators } from "./lessons/stats-estimators/generators";
+import { questions as statsMleQuestions } from "./lessons/stats-mle/questions";
+import { generators as statsMleGenerators } from "./lessons/stats-mle/generators";
+import { questions as statsIntervalsQuestions } from "./lessons/stats-intervals/questions";
+import { generators as statsIntervalsGenerators } from "./lessons/stats-intervals/generators";
+import { questions as statsTestingQuestions } from "./lessons/stats-testing/questions";
+import { generators as statsTestingGenerators } from "./lessons/stats-testing/generators";
+import { questions as statsComparingQuestions } from "./lessons/stats-comparing/questions";
+import { generators as statsComparingGenerators } from "./lessons/stats-comparing/generators";
+import { questions as statsRegressionQuestions } from "./lessons/stats-regression/questions";
+import { generators as statsRegressionGenerators } from "./lessons/stats-regression/generators";
+import { questions as statsBayesianQuestions } from "./lessons/stats-bayesian/questions";
+import { generators as statsBayesianGenerators } from "./lessons/stats-bayesian/generators";
+import { questions as statsExperimentsQuestions } from "./lessons/stats-experiments/questions";
+import { generators as statsExperimentsGenerators } from "./lessons/stats-experiments/generators";
 import { questions as exLogEquationsQuestions } from "./lessons/ex-log-equations/questions";
 import { generators as exLogEquationsGenerators } from "./lessons/ex-log-equations/generators";
 import { questions as pyTuplesQuestions } from "./lessons/py-tuples/questions";
@@ -534,6 +550,14 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "py-recursion": [...pyRecursionQuestions, ...pyRecursionGenerators],
   "fn-transformations": [...fnTransformationsQuestions, ...fnTransformationsGenerators],
   "mean-of-a-list": [...meanOfAListQuestions, ...meanOfAListGenerators],
+  "stats-estimators": [...statsEstimatorsQuestions, ...statsEstimatorsGenerators],
+  "stats-mle": [...statsMleQuestions, ...statsMleGenerators],
+  "stats-intervals": [...statsIntervalsQuestions, ...statsIntervalsGenerators],
+  "stats-testing": [...statsTestingQuestions, ...statsTestingGenerators],
+  "stats-comparing": [...statsComparingQuestions, ...statsComparingGenerators],
+  "stats-regression": [...statsRegressionQuestions, ...statsRegressionGenerators],
+  "stats-bayesian": [...statsBayesianQuestions, ...statsBayesianGenerators],
+  "stats-experiments": [...statsExperimentsQuestions, ...statsExperimentsGenerators],
   "ex-log-equations": [...exLogEquationsQuestions, ...exLogEquationsGenerators],
   "py-tuples": [...pyTuplesQuestions, ...pyTuplesGenerators],
   "ex-logarithms": [...exLogarithmsQuestions, ...exLogarithmsGenerators],

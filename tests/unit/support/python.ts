@@ -117,10 +117,13 @@ function runPythonLater(jobs: PythonJob[]): Promise<PythonResult[]> {
 /**
  * The most jobs one process is given. The bank's checks grow with every
  * lesson, and in a few processes alone each outran BATCH_LIMIT on CI (65,677
- * jobs in December 2026, about 22,000 a process): in parts of this size each
- * takes about half a minute there, however big the bank grows.
+ * jobs in December 2026, about 22,000 a process). Parts of 8,000 took about
+ * half a minute there at first, but beside the other test files and the
+ * bank's terminal sessions one of 7,799 outran the limit too (about 70,000
+ * jobs, a week later): in parts of this size each has room to spare, however
+ * big the bank grows.
  */
-const JOBS_PER_PROCESS = 8_000;
+const JOBS_PER_PROCESS = 4_000;
 
 /**
  * A big batch, dealt out in turn to parts of at most JOBS_PER_PROCESS jobs,
