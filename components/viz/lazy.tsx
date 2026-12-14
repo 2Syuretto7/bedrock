@@ -260,3 +260,4 @@ export const ChainSteps = dynamic(() => import("./chain-steps").then((m) => m.Ch
 export const MonteCarloDarts = dynamic(() => import("./monte-carlo-darts").then((m) => m.MonteCarloDarts));
 export const RaceSteps = dynamic(() => import("./race-steps").then((m) => m.RaceSteps));
 export const LockOrder = dynamic(() => import("./lock-order").then((m) => m.LockOrder));
+export const SpeedupCurves = dynamic(() => import("./speedup-curves").then((m) => m.SpeedupCurves));

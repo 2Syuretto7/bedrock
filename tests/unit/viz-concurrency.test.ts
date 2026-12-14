@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { deadlocked, ORDERS, playLocks, type Who } from "@/lib/viz/locks";
 import { INCREMENT, presets, run, schedules, TIMES } from "@/lib/viz/races";
+import { ceiling, efficiency, LAWS, speedup, timings, WORKERS } from "@/lib/viz/speedup";
 import { hasPython } from "./support/python";
 
 /**
@@ -148,6 +149,8 @@ def threads(order):
             got[who] = second.acquire(timeout=0.5)
             if got[who]:
                 second.release()
+            # Neither lets go of its first lock until both have stopped waiting, so one giving up cannot free the other.
+            both.wait()
 
     pairs = [(a, b), (b, a) if order == "opposite order" else (a, b)]
     if order == "same order":
@@ -209,5 +212,65 @@ describe.runIf(hasPython)("the lock order visual", () => {
     grow([]);
     expect(all.some((p) => deadlocked(playLocks(p, "same order")))).toBe(false);
     expect(deadlocked(playLocks([1, 2, 1, 2], "opposite order"))).toBe(true);
+  });
+});
+
+/** Amdahl's and Gustafson's laws worked in exact fractions, for every serial share and worker count the visual offers. */
+const LAWS_IN_PYTHON = String.raw`
+import json, sys
+from fractions import Fraction
+
+out = []
+workers = json.load(sys.stdin)
+for percent in range(0, 51):
+    s = Fraction(percent, 100)
+    for n in workers:
+        amdahl = 1 / (s + (1 - s) / n)
+        gustafson = s + (1 - s) * n
+        out.append({
+            "percent": percent,
+            "n": n,
+            "amdahl": float(amdahl),
+            "gustafson": float(gustafson),
+            "amdahl_time": float(s + (1 - s) / n),
+            "one_worker_grown": float(s + (1 - s) * n),
+            "ceiling": float(1 / s) if s else None,
+        })
+print(json.dumps(out))
+`;
+
+describe.runIf(hasPython)("the speed-up visual", () => {
+  it("gives the speed-ups, times and ceilings Python works out exactly", () => {
+    const rows = python<
+      {
+        percent: number;
+        n: number;
+        amdahl: number;
+        gustafson: number;
+        amdahl_time: number;
+        one_worker_grown: number;
+        ceiling: number | null;
+      }[]
+    >(LAWS_IN_PYTHON, WORKERS);
+    expect(rows).toHaveLength(51 * WORKERS.length);
+    for (const row of rows) {
+      const serial = row.percent / 100;
+      const at = `${row.percent}% on ${row.n}`;
+      expect(speedup(LAWS[0], serial, row.n), at).toBeCloseTo(row.amdahl, 9);
+      expect(speedup(LAWS[1], serial, row.n), at).toBeCloseTo(row.gustafson, 9);
+      expect(efficiency(LAWS[0], serial, row.n), at).toBeCloseTo(row.amdahl / row.n, 9);
+      const [one, many] = timings(LAWS[0], serial, row.n);
+      expect(one.serial + one.parallel, at).toBeCloseTo(1, 9);
+      expect(many.serial + many.parallel, at).toBeCloseTo(row.amdahl_time, 9);
+      const [alone, grown] = timings(LAWS[1], serial, row.n);
+      expect(alone.serial + alone.parallel, at).toBeCloseTo(row.one_worker_grown, 9);
+      expect(grown.serial + grown.parallel, at).toBeCloseTo(1, 9);
+      if (row.ceiling === null) expect(ceiling(LAWS[0], serial)).toBeNull();
+      else {
+        expect(ceiling(LAWS[0], serial), at).toBeCloseTo(row.ceiling, 9);
+        expect(row.amdahl, at).toBeLessThan(row.ceiling);
+      }
+      expect(ceiling(LAWS[1], serial)).toBeNull();
+    }
   });
 });

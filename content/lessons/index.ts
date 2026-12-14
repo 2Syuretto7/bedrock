@@ -240,6 +240,7 @@ import { lesson as probMarkovChains } from "./prob-markov-chains/lesson";
 import { lesson as probMonteCarlo } from "./prob-monte-carlo/lesson";
 import { lesson as concThreads } from "./conc-threads/lesson";
 import { lesson as concLocks } from "./conc-locks/lesson";
+import { lesson as concProcesses } from "./conc-processes/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -477,6 +478,7 @@ const ALL: LessonSpec[] = [
   probMonteCarlo,
   concThreads,
   concLocks,
+  concProcesses,
   meanOfAList,
 ];
 

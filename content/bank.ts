@@ -479,6 +479,8 @@ import { questions as concThreadsQuestions } from "./lessons/conc-threads/questi
 import { generators as concThreadsGenerators } from "./lessons/conc-threads/generators";
 import { questions as concLocksQuestions } from "./lessons/conc-locks/questions";
 import { generators as concLocksGenerators } from "./lessons/conc-locks/generators";
+import { questions as concProcessesQuestions } from "./lessons/conc-processes/questions";
+import { generators as concProcessesGenerators } from "./lessons/conc-processes/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -718,6 +720,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "prob-monte-carlo": [...probMonteCarloQuestions, ...probMonteCarloGenerators],
   "conc-threads": [...concThreadsQuestions, ...concThreadsGenerators],
   "conc-locks": [...concLocksQuestions, ...concLocksGenerators],
+  "conc-processes": [...concProcessesQuestions, ...concProcessesGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */
