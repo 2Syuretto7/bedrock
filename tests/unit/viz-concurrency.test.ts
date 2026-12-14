@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
+import { deadlocked, ORDERS, playLocks, type Who } from "@/lib/viz/locks";
 import { INCREMENT, presets, run, schedules, TIMES } from "@/lib/viz/races";
 import { hasPython } from "./support/python";
 
@@ -102,5 +103,111 @@ describe.runIf(hasPython)("the race visual", () => {
     const finals = schedules(1).map((s) => run(s).count);
     expect(finals.filter((c) => c === 2)).toHaveLength(2);
     expect(new Set(schedules(2).map((s) => run(s).count))).toEqual(new Set([2, 3, 4]));
+  });
+});
+
+/** The lock visual's steps played with real threading.Lock objects: an acquire that would block is one acquire(blocking=False) refuses. */
+const REAL_LOCKS = String.raw`
+import json, sys, threading
+
+
+def play(picks, order):
+    locks = {"lock_a": threading.Lock(), "lock_b": threading.Lock()}
+    holder = {"lock_a": None, "lock_b": None}
+    done, waiting, transfers = {1: 0, 2: 0}, {1: None, 2: None}, 0
+    for who in picks:
+        if done[who] == 5:
+            continue
+        first, second = ("lock_b", "lock_a") if who == 2 and order == "opposite order" else ("lock_a", "lock_b")
+        at = done[who]
+        if at in (0, 1):
+            name = first if at == 0 else second
+            if not locks[name].acquire(blocking=False):
+                waiting[who] = name
+                continue
+            holder[name], waiting[who] = who, None
+        elif at == 2:
+            transfers += 1
+        else:
+            name = second if at == 3 else first
+            locks[name].release()
+            holder[name] = None
+        done[who] = at + 1
+    return {"holder": holder, "done": {"1": done[1], "2": done[2]}, "waiting": {"1": waiting[1], "2": waiting[2]}, "transfers": transfers}
+
+
+def threads(order):
+    """Two real threads, each holding its first lock before either tries its second: do both give up waiting?"""
+    a, b = threading.Lock(), threading.Lock()
+    both = threading.Barrier(2)
+    got = {}
+
+    def work(who, first, second):
+        with first:
+            both.wait()
+            got[who] = second.acquire(timeout=0.5)
+            if got[who]:
+                second.release()
+
+    pairs = [(a, b), (b, a) if order == "opposite order" else (a, b)]
+    if order == "same order":
+        # Both would need lock_a first, so the barrier could never be passed: run them plainly instead.
+        def plain(who, first, second):
+            with first:
+                with second:
+                    got[who] = True
+        target = plain
+    else:
+        target = work
+    ts = [threading.Thread(target=target, args=(i + 1, *pairs[i])) for i in range(2)]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join(timeout=5)
+    return [got.get(1, False), got.get(2, False)]
+
+
+data = json.load(sys.stdin)
+print(json.dumps({
+    "played": [play(p, o) for p, o in data],
+    "threads": {o: threads(o) for o in ["same order", "opposite order"]},
+}))
+`;
+
+describe.runIf(hasPython)("the lock order visual", () => {
+  it("takes and waits for locks as real threading.Lock objects do, on every choice of up to ten steps", () => {
+    const cases: [Who[], string][] = [];
+    const grow = (picks: Who[]) => {
+      if (picks.length > 0) for (const order of ORDERS) cases.push([picks, order]);
+      if (picks.length < 10) for (const who of [1, 2] as Who[]) grow([...picks, who]);
+    };
+    grow([]);
+    const real = python<{ played: unknown[]; threads: Record<string, boolean[]> }>(REAL_LOCKS, cases);
+    cases.forEach(([picks, order], i) => {
+      const s = playLocks(picks, order as (typeof ORDERS)[number]);
+      expect(
+        {
+          holder: s.holder,
+          done: { 1: s.done[1], 2: s.done[2] },
+          waiting: { 1: s.waiting[1], 2: s.waiting[2] },
+          transfers: s.transfers,
+        },
+        `${order}: ${picks.join("")}`,
+      ).toEqual(JSON.parse(JSON.stringify(real.played[i])));
+    });
+    // Real threads that each hold their first lock deadlock in the opposite order, and finish in the same order.
+    expect(real.threads["opposite order"]).toEqual([false, false]);
+    expect(real.threads["same order"]).toEqual([true, true]);
+  });
+
+  it("finds a deadlock only when the second thread takes the locks in the opposite order", () => {
+    const all: Who[][] = [];
+    const grow = (picks: Who[]) => {
+      all.push(picks);
+      if (picks.length < 10) for (const who of [1, 2] as Who[]) grow([...picks, who]);
+    };
+    grow([]);
+    expect(all.some((p) => deadlocked(playLocks(p, "same order")))).toBe(false);
+    expect(deadlocked(playLocks([1, 2, 1, 2], "opposite order"))).toBe(true);
   });
 });

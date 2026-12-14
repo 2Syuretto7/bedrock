@@ -259,3 +259,4 @@ export const GaussianEllipse = dynamic(() => import("./gaussian-ellipse").then((
 export const ChainSteps = dynamic(() => import("./chain-steps").then((m) => m.ChainSteps));
 export const MonteCarloDarts = dynamic(() => import("./monte-carlo-darts").then((m) => m.MonteCarloDarts));
 export const RaceSteps = dynamic(() => import("./race-steps").then((m) => m.RaceSteps));
+export const LockOrder = dynamic(() => import("./lock-order").then((m) => m.LockOrder));

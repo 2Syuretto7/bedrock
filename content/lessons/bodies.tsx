@@ -238,6 +238,7 @@ import ProbMultivariateNormal from "./prob-multivariate-normal/body";
 import ProbMarkovChains from "./prob-markov-chains/body";
 import ProbMonteCarlo from "./prob-monte-carlo/body";
 import ConcThreads from "./conc-threads/body";
+import ConcLocks from "./conc-locks/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -475,4 +476,5 @@ export const BODIES: Record<string, ComponentType> = {
   "prob-markov-chains": ProbMarkovChains,
   "prob-monte-carlo": ProbMonteCarlo,
   "conc-threads": ConcThreads,
+  "conc-locks": ConcLocks,
 };
