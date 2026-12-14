@@ -446,19 +446,21 @@ export const SOFTWARE = [
   ),
   plan(
     "software-7",
-    "Six lessons: threads and races, locks, processes with the laws of speed-up, async, patterns, and memory models. Amdahl's law is first met when processes fail to speed a program up, so it joins that lesson.",
+    "Six lessons: threads with the GIL and races, locks with deadlock and condition variables, processes with the laws of speed-up, async and await, the patterns that join concurrent work, and memory models with atomics. The GIL is what decides whether threads speed Python up, so it is taught with threads; deadlock and waiting for a state are what locks bring, so they share a lesson; Amdahl's law is first met when processes fail to speed a program up, so it joins that lesson with Gustafson's; and a semaphore bounds how many workers run at once, so it joins the queues and pools that need one.",
     [
       lesson(
         "conc-threads",
         "Threads and races",
-        ["conc.threads", "Threads, and the GIL in CPython"],
+        ["conc.threads", "Threads: several flows of control in one process"],
+        ["conc.gil", "The GIL, and when threads speed Python up"],
         ["conc.races", "Race conditions: read, change, write"],
       ),
       lesson(
         "conc-locks",
         "Locks",
         ["conc.locks", "Locks and critical sections"],
-        ["conc.deadlock", "Deadlock, and condition variables"],
+        ["conc.deadlock", "Deadlock, and a global lock order"],
+        ["conc.conditions", "Condition variables: waiting until a state holds"],
       ),
       lesson(
         "conc-processes",
@@ -472,19 +474,21 @@ export const SOFTWARE = [
         "conc-async",
         "async and await",
         ["conc.event-loop", "The event loop and coroutines"],
-        ["conc.asyncio", "asyncio: tasks, gather, timeouts and cancellation"],
+        ["conc.tasks", "Tasks and gather: waiting on several at once"],
+        ["conc.cancellation", "Timeouts and cancellation"],
       ),
       lesson(
         "conc-patterns",
         "Concurrency patterns",
         ["conc.producer-consumer", "Producers and consumers joined by a queue"],
         ["conc.futures", "Thread pools and futures"],
+        ["conc.semaphores", "Semaphores: bounding how many run at once"],
       ),
       lesson(
         "conc-memory-models",
         "Memory models and atomics",
         ["conc.memory-model", "Memory models: what one thread sees of another's writes"],
-        ["conc.atomics", "Atomic operations, and lock-free counters"],
+        ["conc.atomics", "Atomic operations and compare-and-swap"],
       ),
     ],
   ),
