@@ -243,6 +243,7 @@ import { lesson as concLocks } from "./conc-locks/lesson";
 import { lesson as concProcesses } from "./conc-processes/lesson";
 import { lesson as concAsync } from "./conc-async/lesson";
 import { lesson as concPatterns } from "./conc-patterns/lesson";
+import { lesson as concMemoryModels } from "./conc-memory-models/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -483,6 +484,7 @@ const ALL: LessonSpec[] = [
   concProcesses,
   concAsync,
   concPatterns,
+  concMemoryModels,
   meanOfAList,
 ];
 

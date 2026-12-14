@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { FIRST_WAITS, loopProgram, loopRun, STYLES } from "@/lib/viz/event-loop";
+import { type Action, MACHINES, outcomes, play } from "@/lib/viz/litmus";
 import { deadlocked, ORDERS, playLocks, type Who } from "@/lib/viz/locks";
 import { LIMITS, schedule, semaphoreProgram } from "@/lib/viz/semaphore";
 import { INCREMENT, presets, run, schedules, TIMES } from "@/lib/viz/races";
@@ -20,8 +21,9 @@ function python<T>(program: string, input: unknown): T {
     input: JSON.stringify(input),
     encoding: "utf8",
     timeout: 120_000,
+    maxBuffer: 64 * 1024 * 1024,
   });
-  if (result.status !== 0) throw new Error(result.stderr);
+  if (result.status !== 0) throw new Error(result.stderr || String(result.error));
   return JSON.parse(result.stdout) as T;
 }
 
@@ -387,5 +389,125 @@ describe.runIf(hasPython)("the semaphore visual", () => {
       LIMITS.map((limit) => semaphoreProgram(limit).join("\n")),
     );
     LIMITS.forEach((limit, i) => expect(schedule(limit), `a semaphore of ${limit}`).toEqual(real[i]));
+  });
+});
+
+/**
+ * The store-buffering test. With one memory, real threads made to take
+ * turns run every order of the four steps. With store buffers, a second
+ * model, written in Python, plays every list of up to six actions and finds
+ * every result the machine allows.
+ */
+const LITMUS = String.raw`
+import itertools, json, sys, threading
+
+WRITES, READS = {1: "x", 2: "y"}, {1: "y", 2: "x"}
+
+
+def real(schedule):
+    shared, regs = {"x": 0, "y": 0}, {}
+    turn, at = threading.Condition(), [0]
+
+    def step(me, work):
+        with turn:
+            turn.wait_for(lambda: schedule[at[0]] == me)
+            work()
+            at[0] += 1
+            turn.notify_all()
+
+    def thread(me):
+        step(me, lambda: shared.__setitem__(WRITES[me], 1))
+        step(me, lambda: regs.__setitem__(me, shared[READS[me]]))
+
+    threads = [threading.Thread(target=thread, args=(me,)) for me in (1, 2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    return [regs[1], regs[2]]
+
+
+def model(actions, machine):
+    memory, buffers, regs, done = {"x": 0, "y": 0}, {1: [], 2: []}, {1: None, 2: None}, {1: 0, 2: 0}
+    buffered, fenced = machine != "one memory", machine == "store buffers and a fence"
+    for action in actions:
+        if action.startswith("flush"):
+            me = int(action[-1])
+            if buffered and buffers[me]:
+                memory[buffers[me].pop(0)] = 1
+            continue
+        me = int(action)
+        if done[me] == 0:
+            if buffered:
+                buffers[me].append(WRITES[me])
+            else:
+                memory[WRITES[me]] = 1
+            done[me] = 1
+        elif done[me] == 1 and not (fenced and buffers[me]):
+            regs[me] = 1 if READS[me] in buffers[me] else memory[READS[me]]
+            done[me] = 2
+    return {"memory": memory, "buffer": {"1": buffers[1], "2": buffers[2]}, "r1": regs[1], "r2": regs[2], "done": {"1": done[1], "2": done[2]}}
+
+
+ACTIONS = ["1", "2", "flush 1", "flush 2"]
+
+
+def allowed_results(machine):
+    found = set()
+    for n in range(0, 9):
+        for actions in itertools.product(ACTIONS, repeat=n):
+            end = model(actions, machine)
+            if end["done"] == {"1": 2, "2": 2} and not end["buffer"]["1"] and not end["buffer"]["2"]:
+                found.add(f"{end['r1']} {end['r2']}")
+    return sorted(found)
+
+
+data = json.load(sys.stdin)
+print(json.dumps({
+    "real": [real(s) for s in data["schedules"]],
+    "played": [model(a, m) for a, m in data["plays"]],
+    "allowed": {m: allowed_results(m) for m in data["machines"]},
+}))
+`;
+
+describe.runIf(hasPython)("the memory model visual", () => {
+  it("agrees with real threads on one memory, and with a model in Python on store buffers", () => {
+    const schedules = [
+      [1, 1, 2, 2],
+      [1, 2, 1, 2],
+      [1, 2, 2, 1],
+      [2, 1, 1, 2],
+      [2, 1, 2, 1],
+      [2, 2, 1, 1],
+    ];
+    const ACTIONS: Action[] = ["1", "2", "flush 1", "flush 2"];
+    const plays: [Action[], string][] = [];
+    const grow = (actions: Action[]) => {
+      for (const machine of MACHINES.slice(1)) plays.push([actions, machine]);
+      if (actions.length < 6) for (const a of ACTIONS) grow([...actions, a]);
+    };
+    grow([]);
+    const result = python<{
+      real: [number, number][];
+      played: unknown[];
+      allowed: Record<string, string[]>;
+    }>(LITMUS, { schedules, plays, machines: MACHINES });
+    schedules.forEach((schedule, i) => {
+      const end = play(
+        schedule.map((who) => String(who) as Action),
+        "one memory",
+      );
+      expect([end.r1, end.r2], schedule.join("")).toEqual(result.real[i]);
+    });
+    plays.forEach(([actions, machine], i) => {
+      expect(
+        JSON.parse(JSON.stringify(play(actions, machine as (typeof MACHINES)[number]))),
+        `${machine}: ${actions.join(", ")}`,
+      ).toEqual(result.played[i]);
+    });
+    for (const machine of MACHINES) expect(outcomes(machine), machine).toEqual(result.allowed[machine]);
+    expect(outcomes("one memory")).not.toContain("0 0");
+    expect(outcomes("store buffers")).toContain("0 0");
+    expect(outcomes("store buffers and a fence")).not.toContain("0 0");
   });
 });

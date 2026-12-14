@@ -429,7 +429,14 @@ SOFTWARE[5].lessons = [
 SOFTWARE[5].summary =
   "Interfaces that hide a decision, coupling, cohesion and deep modules; names, small functions and comments that say why; preconditions, postconditions and invariants, and errors raised at the boundary; strategy, factory and observer, dependency injection and pure functions; refactoring in small steps under tests, and the smells that call for it; library interfaces that are hard to misuse, and versioning without breaking callers; reviewing a change and writing one to be reviewed; and docstrings, READMEs, design documents and decision records.";
 
-SOFTWARE[6].lessons = ["conc-threads", "conc-locks", "conc-processes", "conc-async", "conc-patterns"];
+SOFTWARE[6].lessons = [
+  "conc-threads",
+  "conc-locks",
+  "conc-processes",
+  "conc-async",
+  "conc-patterns",
+  "conc-memory-models",
+];
 SOFTWARE[6].summary =
   "Threads, the GIL and when threads speed Python up, and races that lose updates; locks and critical sections, deadlock and a lock order, and condition variables; processes and pools, sharing data between processes, and the speed-up Amdahl's and Gustafson's laws allow; the event loop, coroutines, tasks and gather, timeouts and cancellation with asyncio; producers and consumers on a queue, thread pools and futures, and semaphores; and memory models, atomic operations and compare-and-swap.";
 
