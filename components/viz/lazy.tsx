@@ -262,3 +262,4 @@ export const RaceSteps = dynamic(() => import("./race-steps").then((m) => m.Race
 export const LockOrder = dynamic(() => import("./lock-order").then((m) => m.LockOrder));
 export const SpeedupCurves = dynamic(() => import("./speedup-curves").then((m) => m.SpeedupCurves));
 export const LoopTimeline = dynamic(() => import("./loop-timeline").then((m) => m.LoopTimeline));
+export const SemaphoreGantt = dynamic(() => import("./semaphore-gantt").then((m) => m.SemaphoreGantt));

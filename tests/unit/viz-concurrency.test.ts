@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { FIRST_WAITS, loopProgram, loopRun, STYLES } from "@/lib/viz/event-loop";
 import { deadlocked, ORDERS, playLocks, type Who } from "@/lib/viz/locks";
+import { LIMITS, schedule, semaphoreProgram } from "@/lib/viz/semaphore";
 import { INCREMENT, presets, run, schedules, TIMES } from "@/lib/viz/races";
 import { ceiling, efficiency, LAWS, speedup, timings, WORKERS } from "@/lib/viz/speedup";
 import { hasPython } from "./support/python";
@@ -282,7 +283,7 @@ describe.runIf(hasPython)("the speed-up visual", () => {
  * with time.sleep moving that clock on while it holds the thread, so the
  * times are exact. Records each print and the clock when it happened.
  */
-const VIRTUAL_LOOP = String.raw`
+const VIRTUAL_LOOP_CLASS = String.raw`
 import asyncio, json, sys, time
 
 
@@ -309,7 +310,11 @@ class VirtualLoop(asyncio.BaseEventLoop):
 
     def _write_to_self(self):
         pass
+`;
 
+const VIRTUAL_LOOP =
+  VIRTUAL_LOOP_CLASS +
+  String.raw`
 
 def blocking_sleep(seconds):
     asyncio.get_running_loop().now += seconds
@@ -344,5 +349,43 @@ describe.runIf(hasPython)("the event loop visual", () => {
     cases.forEach(({ style, wait }, i) => {
       expect(loopRun(style, wait), `${style}, a waits ${wait}`).toEqual(real[i]);
     });
+  });
+});
+
+/** Runs the semaphore visual's program on the virtual loop, recording when each task got in and left. */
+const SEMAPHORE_RUN =
+  VIRTUAL_LOOP_CLASS +
+  String.raw`
+
+def run(program):
+    slots = []
+    real_run, real_sleep = asyncio.run, asyncio.sleep
+
+    async def recorded(seconds):
+        loop = asyncio.get_running_loop()
+        start = loop.time()
+        await real_sleep(seconds)
+        slots.append((int(asyncio.current_task().get_name().split("-")[1]), start, loop.time()))
+
+    asyncio.run = lambda main: asyncio.Runner(loop_factory=VirtualLoop).run(main)
+    asyncio.sleep = recorded
+    try:
+        exec(program, {"__name__": "__main__"})
+    finally:
+        asyncio.run, asyncio.sleep = real_run, real_sleep
+    slots.sort()
+    return [{"task": i + 1, "from": round(a, 9), "to": round(b, 9)} for i, (_, a, b) in enumerate(slots)]
+
+
+print(json.dumps([run(p) for p in json.load(sys.stdin)]))
+`;
+
+describe.runIf(hasPython)("the semaphore visual", () => {
+  it("lets tasks in when real asyncio.Semaphore does, for every limit", () => {
+    const real = python<{ task: number; from: number; to: number }[][]>(
+      SEMAPHORE_RUN,
+      LIMITS.map((limit) => semaphoreProgram(limit).join("\n")),
+    );
+    LIMITS.forEach((limit, i) => expect(schedule(limit), `a semaphore of ${limit}`).toEqual(real[i]));
   });
 });

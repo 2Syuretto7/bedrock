@@ -483,6 +483,8 @@ import { questions as concProcessesQuestions } from "./lessons/conc-processes/qu
 import { generators as concProcessesGenerators } from "./lessons/conc-processes/generators";
 import { questions as concAsyncQuestions } from "./lessons/conc-async/questions";
 import { generators as concAsyncGenerators } from "./lessons/conc-async/generators";
+import { questions as concPatternsQuestions } from "./lessons/conc-patterns/questions";
+import { generators as concPatternsGenerators } from "./lessons/conc-patterns/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -724,6 +726,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "conc-locks": [...concLocksQuestions, ...concLocksGenerators],
   "conc-processes": [...concProcessesQuestions, ...concProcessesGenerators],
   "conc-async": [...concAsyncQuestions, ...concAsyncGenerators],
+  "conc-patterns": [...concPatternsQuestions, ...concPatternsGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

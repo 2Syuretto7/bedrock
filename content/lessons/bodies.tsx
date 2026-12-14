@@ -241,6 +241,7 @@ import ConcThreads from "./conc-threads/body";
 import ConcLocks from "./conc-locks/body";
 import ConcProcesses from "./conc-processes/body";
 import ConcAsync from "./conc-async/body";
+import ConcPatterns from "./conc-patterns/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -481,4 +482,5 @@ export const BODIES: Record<string, ComponentType> = {
   "conc-locks": ConcLocks,
   "conc-processes": ConcProcesses,
   "conc-async": ConcAsync,
+  "conc-patterns": ConcPatterns,
 };
