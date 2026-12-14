@@ -32,7 +32,7 @@ export function RegressionFit() {
   return (
     <div className="flex flex-col gap-4">
       <Slider
-        label="Last point's y"
+        label="Last point's height"
         value={last}
         min={spec.low}
         max={spec.high}
@@ -89,9 +89,9 @@ export function RegressionFit() {
           <Reading label="Slope">{show(at.slope)}</Reading>
           <Reading label="Intercept">{show(at.intercept)}</Reading>
           <Reading label="R²">{show(at.r2)}</Reading>
-          <Reading label="Residual SD s">{show(at.s)}</Reading>
+          <Reading label="Residual SD">{show(at.s)}</Reading>
           <Reading label="Slope's SE">{show(at.se)}</Reading>
-          <Reading label="t for slope 0">{show(at.t, 2)}</Reading>
+          <Reading label="Slope ÷ SE">{show(at.t, 2)}</Reading>
         </Readout>
       </div>
       <p aria-live="polite" className="text-small text-ink-secondary">

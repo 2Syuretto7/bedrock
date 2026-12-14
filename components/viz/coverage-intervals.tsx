@@ -38,8 +38,16 @@ export function CoverageIntervals() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Slider label="True p" value={p} min={0.02} max={0.98} step={0.01} onChange={setP} display={show(p, 2)} />
-      <Choice label="Tosses n" options={WALD_SIZES} value={n as (typeof WALD_SIZES)[number]} onChange={setN} />
+      <Slider
+        label="True chance of heads"
+        value={p}
+        min={0.02}
+        max={0.98}
+        step={0.01}
+        onChange={setP}
+        display={show(p, 2)}
+      />
+      <Choice label="Tosses" options={WALD_SIZES} value={n as (typeof WALD_SIZES)[number]} onChange={setN} />
       <Choice label="Level" options={WALD_LEVELS} value={level} onChange={setLevel} />
       <div className="flex flex-wrap items-start gap-6">
         <svg

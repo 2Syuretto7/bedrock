@@ -80,7 +80,7 @@ export function BetaPosterior() {
           <Reading label="Posterior">{`Beta(${at.posterior.join(", ")})`}</Reading>
           <Reading label="Posterior mean">{show(at.mean)}</Reading>
           <Reading label="MAP">{show(at.map)}</Reading>
-          <Reading label="Estimate k/n">{show(at.mle)}</Reading>
+          <Reading label="Proportion of heads">{show(at.mle)}</Reading>
           <Reading label="95% credible">{`${show(at.low)} to ${show(at.high)}`}</Reading>
         </Readout>
       </div>

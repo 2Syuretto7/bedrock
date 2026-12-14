@@ -31,7 +31,7 @@ export function FacesEstimate() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Slider label="Throws n" value={n} min={1} max={12} onChange={setN} />
+      <Slider label="Throws" value={n} min={1} max={12} onChange={setN} />
       <Choice label="Estimator" options={FACE_ESTIMATORS} value={estimator} onChange={setEstimator} />
       <Choice label="Faces N" options={FACE_COUNTS} value={faces as (typeof FACE_COUNTS)[number]} onChange={setFaces} />
       <div className="flex flex-wrap items-start gap-6">

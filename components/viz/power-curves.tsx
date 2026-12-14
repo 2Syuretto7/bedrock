@@ -43,7 +43,7 @@ export function PowerCurves() {
   return (
     <div className="flex flex-col gap-4">
       <Slider
-        label="True effect δ"
+        label="True effect"
         value={delta}
         min={0}
         max={1}
@@ -51,8 +51,8 @@ export function PowerCurves() {
         onChange={setDelta}
         display={show(delta, 2)}
       />
-      <Choice label="Sample size n" options={POWER_SIZES} value={n as (typeof POWER_SIZES)[number]} onChange={setN} />
-      <Choice label="Level α" options={POWER_LEVELS} value={level} onChange={setLevel} />
+      <Choice label="Sample size" options={POWER_SIZES} value={n as (typeof POWER_SIZES)[number]} onChange={setN} />
+      <Choice label="Level" options={POWER_LEVELS} value={level} onChange={setLevel} />
       <div className="flex flex-wrap items-start gap-6">
         <svg
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -100,9 +100,9 @@ export function PowerCurves() {
         </svg>
         <Readout className="flex min-w-0 flex-col gap-2">
           <Reading label="Reject when the mean exceeds">{show(at.critical)}</Reading>
-          <Reading label="Type I error α">{show(at.alpha)}</Reading>
+          <Reading label="Type I error">{show(at.alpha)}</Reading>
           <Reading label="Power">{show(at.power)}</Reading>
-          <Reading label="Type II error β">{show(at.beta)}</Reading>
+          <Reading label="Type II error">{show(at.beta)}</Reading>
         </Readout>
       </div>
       <p aria-live="polite" className="text-small text-ink-secondary">

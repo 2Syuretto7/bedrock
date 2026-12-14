@@ -52,6 +52,7 @@ export function LikelihoodCurve() {
     <div className="flex flex-col gap-4">
       <Slider
         label={`Parameter ${p}`}
+        code
         value={theta}
         min={spec.low}
         max={spec.high}

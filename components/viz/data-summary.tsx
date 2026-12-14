@@ -110,7 +110,7 @@ export function DataSummary() {
           <Reading label="Median">{show(at.median, 2)}</Reading>
           <Reading label="Quartiles">{`${show(at.q1, 2)} and ${show(at.q3, 2)}`}</Reading>
           <Reading label="IQR">{show(at.iqr, 2)}</Reading>
-          <Reading label="SD, dividing by n">{show(at.sd, 2)}</Reading>
+          <Reading label="SD, dividing by the count">{show(at.sd, 2)}</Reading>
           <Reading label="Beyond the fences">{outside === 0 ? "none" : at.outliers.join(", ")}</Reading>
         </Readout>
       </div>

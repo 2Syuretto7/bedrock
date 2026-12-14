@@ -91,8 +91,8 @@ export function PermutationTest() {
           <Reading label="Observed A − B">{show(at.observed, 2)}</Reading>
           <Reading label="Splits">{String(at.count)}</Reading>
           <Reading label="At least as large">{String(at.upper)}</Reading>
-          <Reading label="One-sided p">{show(at.p)}</Reading>
-          <Reading label="Two-sided p">{show(at.p2)}</Reading>
+          <Reading label="One-sided p-value">{show(at.p)}</Reading>
+          <Reading label="Two-sided p-value">{show(at.p2)}</Reading>
         </Readout>
       </div>
       <p aria-live="polite" className="text-small text-ink-secondary">
