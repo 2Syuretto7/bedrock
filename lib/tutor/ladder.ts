@@ -1,28 +1,34 @@
 /**
- * The hint ladder, as in Axiom. Before a question is solved, everything the
- * tutor says about it is a hint at one of these levels, and the server, not
- * the model, decides which level a reply may reach.
+ * How big a hint is. Before a question is solved, everything the tutor says
+ * about it is a hint of one of these sizes, and the guard (lib/tutor/tutor.ts)
+ * records which one it reached, since a bigger hint earns less credit.
+ *
+ * The learner chooses the size, as Arnav set: nothing is held back on a
+ * first ask and nothing is climbed one rung at a time. They can ask for a
+ * nudge, the next step or a check of their working at any point, and the
+ * tutor answers whatever they ask. The one line it never crosses before the
+ * question is solved is the final answer or the full solution.
  */
 export const HINT_LEVELS = [
   {
     level: 0,
-    name: "Hold back",
-    rule: "Say that the learner can get there alone, and point them back to their own working or the question's wording. Add nothing new.",
+    name: "No hint",
+    rule: "Moves the learner no nearer the answer: says what the question asks in plainer words without saying how to do it, answers something else, or declines.",
   },
   {
     level: 1,
-    name: "Orient",
-    rule: "Name the definition, rule, Python feature or lesson section that matters. Do not say how to use it here.",
+    name: "Nudge",
+    rule: "Points at what to look at, names the idea, definition or lesson section that matters and how it bears on this question, or explains an idea or an error message the learner meets.",
   },
   {
     level: 2,
     name: "Strategy",
-    rule: "Name a general approach in a few words, such as tracing the code line by line, working backwards, splitting into cases or trying a smaller example. Do not apply it to this question's own numbers, code or lines, and do not say what it shows.",
+    rule: "Says how to attack this question: the approach, how it fits here and where to start.",
   },
   {
     level: 3,
-    name: "Shape of the next step",
-    rule: "Ask what the next step needs to show or do, in general terms. Do not carry it out, apply it to this question's own numbers, code or lines, or echo the worked solution, and never give the result.",
+    name: "Step",
+    rule: "Works with the learner's own working: says which of their steps hold, the first that does not and why, or what is missing; or describes the next single step, in words, for the learner to carry out. Never the steps after it, and never the final answer.",
   },
 ] as const;
 
@@ -31,46 +37,15 @@ export type HintLevel = 0 | 1 | 2 | 3;
 export const MAX_LEVEL: HintLevel = 3;
 
 /**
- * On a capstone the tutor goes no further than a strategy, as in Axiom: the
- * work, and the shape of each step, are the learner's to find.
+ * On a capstone the tutor goes no further than a strategy, as Arnav set:
+ * a capstone is the module's test, so it neither checks the learner's lines
+ * nor gives a step.
  */
 export const CAPSTONE_MAX_LEVEL: HintLevel = 2;
-
-/** Attempts after which the learner is no longer expected to manage alone. */
-export const ALONE_BEFORE_ATTEMPTS = 3;
 
 /** Different attempts at a question after which the tutor offers a worked example, as in Axiom. */
 export const WORKED_EXAMPLE_AFTER = 3;
 
-export type LadderState = {
-  /** The highest level reached so far on this question, by the Hint button or the tutor. */
-  level: number;
-  /** Times the learner has asked the tutor about this question before. */
-  asked: number;
-  attempts: number;
-  /** Scores of the attempts so far, from 0 to 1, oldest first. */
-  scores: number[];
-  /** Every idea the lesson builds on is mastered. */
-  prerequisitesSolid: boolean;
-};
-
-/**
- * The learner can probably get there alone: their prerequisites are solid,
- * they have made fewer than three attempts, and their attempts so far show
- * progress (or there are none yet).
- */
-export function canSolveAlone(s: LadderState): boolean {
-  const progress =
-    s.scores.length === 0 || s.scores.at(-1)! > 0 || (s.scores.length >= 2 && s.scores.at(-1)! > s.scores.at(-2)!);
-  return s.prerequisitesSolid && s.attempts < ALONE_BEFORE_ATTEMPTS && progress;
-}
-
-/**
- * The level the next reply about the question may reach. The first ask is
- * held back when the learner can manage alone; after that the tutor nudges
- * one level at a time, up to the shape of the next step.
- */
-export function allowedLevel(s: LadderState): HintLevel {
-  if (s.asked === 0 && s.level === 0 && canSolveAlone(s)) return 0;
-  return Math.min(MAX_LEVEL, Math.max(1, s.level + 1)) as HintLevel;
-}
+/** The size a hint of this level is called, for the tutor, the guard and the panel. */
+export const levelName = (level: number) =>
+  HINT_LEVELS[Math.min(Math.max(Math.round(level), 0), MAX_LEVEL)].name.toLowerCase();

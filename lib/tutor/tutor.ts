@@ -1,13 +1,17 @@
 /**
  * One turn of the tutor, as in Axiom. The server decides everything that
- * matters for safety: whether the question is open for discussion, which
- * hint level a reply may reach, and whether a draft is shown. The model only
- * writes.
+ * matters for safety: whether the question is open for discussion, the
+ * largest hint a reply may give, and whether a draft is shown. The model
+ * only writes.
  *
- * Before a question is solved, every draft passes the leak guard: a code
- * check for the answer and the worked solution, then Claude Haiku 5.5's
- * judgement of the level it reaches. A draft that fails is rewritten once;
- * if that fails too, the learner gets a safe pointer to the lesson instead.
+ * The learner chooses the size of each hint, as Arnav set: the tutor checks
+ * their working, says how close they are and gives the next step whenever
+ * they ask, and only the final answer and the full solution are held back
+ * until the question is solved (a strategy at most, on a capstone). Every
+ * draft before then passes the leak guard: a code check for the answer and
+ * the worked solution, then Claude Sonnet 5.5's judgement. A draft that
+ * fails is rewritten once; if that fails too, the learner gets the
+ * question's own next hint, or a safe pointer, instead.
  *
  * Free of Next.js and the database: the client and the meter are passed in.
  */
@@ -15,15 +19,15 @@ import type { BetaMessageParam } from "@anthropic-ai/sdk/resources/beta/messages
 import { z } from "zod";
 import { AiRefusal, AiTruncated, AiUnavailable, callClaude, type CallDeps } from "@/lib/ai/call";
 import { codeLeak } from "./guard";
-import { allowedLevel, CAPSTONE_MAX_LEVEL, MAX_LEVEL, type HintLevel, type LadderState } from "./ladder";
+import { CAPSTONE_MAX_LEVEL, levelName, MAX_LEVEL, type HintLevel } from "./ladder";
 import {
   describeKey,
   INTENT_INSTRUCTIONS,
   INTENTS,
   LEAK_INSTRUCTIONS,
   learnerAttempts,
-  learnerCode,
   learnerMessage,
+  learnerWork,
   lessonBlock,
   questionContext,
   TUTOR_INSTRUCTIONS,
@@ -32,6 +36,7 @@ import {
   type LessonMaterial,
   type QuestionMaterial,
   type TurnState,
+  type Work,
 } from "./prompts";
 
 export type TutorContext =
@@ -42,10 +47,11 @@ export type TutorContext =
       label: string;
       /** Solved: open for discussion. */
       finished: boolean;
-      ladder: LadderState;
+      /** The question's own hints the Hint button has shown so far. */
+      hintsShown: number;
       attempts: string[];
-      /** A code question's code as it stands in the editor now, if the page sent it. */
-      code: string | null;
+      /** The learner's code or proof as it stands now, not yet checked, if the page sent it. */
+      work: Work | null;
       lesson: LessonMaterial | null;
       /** For a part of a capstone, as in Axiom: its title. Hints there stop short of the shape of a step. */
       capstone?: string;
@@ -65,7 +71,7 @@ export type TurnResult = {
   intent: Intent;
   reply: string;
   mode: "hint" | "open" | "redirect";
-  /** In hint mode, the level the shown reply reaches. */
+  /** In hint mode, the size of hint the shown reply gives, from 0 (none) to 3 (a step). */
   hintLevel: HintLevel | null;
   /** How the guard treated the hint; null when no draft was written, so there was nothing to check. */
   leakCheck: "passed" | "rewritten" | "blocked" | null;
@@ -118,13 +124,17 @@ const judgeFormat = z.object({
 
 export type Verdict = { ok: boolean; level: number; reason: string };
 
-/** The leak guard: code first, then Claude Haiku 5.5. Any failure to judge counts as a leak. */
+/** Everything the learner wrote, which the guard lets the tutor quote back to them. */
+const theirWords = (turn: { message: string; attempts: string[]; work?: Work | null }) =>
+  [turn.message, ...turn.attempts, turn.work?.text ?? ""].join("\n");
+
+/** The leak guard: code first, then Claude Sonnet 5.5. Any failure to judge counts as a leak. */
 export async function guardDraft(
   deps: CallDeps,
   question: QuestionMaterial,
   allowed: HintLevel,
   draft: string,
-  turn: { message: string; attempts: string[]; code?: string | null } = { message: "", attempts: [] },
+  turn: { message: string; attempts: string[]; work?: Work | null } = { message: "", attempts: [] },
 ): Promise<Verdict> {
   const leak = codeLeak(
     draft,
@@ -137,6 +147,7 @@ export async function guardDraft(
       proof: question.kind === "written",
     },
     question.prompt,
+    theirWords(turn),
   );
   if (leak) return { ok: false, level: 4, reason: `The draft ${leak}.` };
   try {
@@ -150,9 +161,9 @@ export async function guardDraft(
             `<question>\n${question.prompt.trim()}\n</question>`,
             `<answer_key>\n${describeKey(question)}\n</answer_key>`,
             `<worked_solution>\n${question.solution.trim()}\n</worked_solution>`,
-            `Highest level allowed: ${allowed}.`,
+            `Largest hint allowed: level ${allowed} (${levelName(allowed)}).`,
             ...(turn.attempts.length ? [learnerAttempts(turn.attempts)] : []),
-            ...(turn.code ? [learnerCode(turn.code)] : []),
+            ...(turn.work ? [learnerWork(turn.work)] : []),
             ...(turn.message ? [learnerMessage(turn.message)] : []),
             `<draft>\n${draft.trim()}\n</draft>`,
           ].join("\n\n"),
@@ -187,6 +198,9 @@ function conversation(input: TurnInput, turn: string): BetaMessageParam[] {
   return out;
 }
 
+/** A proof or a program, which the tutor works through at higher effort. */
+const SLOW_KINDS = new Set<QuestionMaterial["kind"]>(["written", "fitch", "code"]);
+
 async function draft(
   deps: CallDeps,
   input: TurnInput,
@@ -195,11 +209,11 @@ async function draft(
   opts: { onText?: (t: string) => void; redo?: { draft: string; reason: string } } = {},
 ): Promise<string> {
   const q = input.context.kind === "question" ? input.context : null;
-  let turn = `${turnBlock(state, { attempts: q?.attempts ?? [], taught: input.taught, code: q?.code })}\n\n${learnerMessage(input.message)}`;
+  let turn = `${turnBlock(state, { attempts: q?.attempts ?? [], taught: input.taught, work: q?.work })}\n\n${learnerMessage(input.message)}`;
   if (opts.redo) {
     turn +=
       `\n\nYour previous draft for this turn was held back: ${opts.redo.reason}` +
-      ` Write a new reply that stays within the allowed level.` +
+      ` Write a new reply that still helps the learner as much as it can, without that.` +
       `\n<held_back_draft>\n${opts.redo.draft}\n</held_back_draft>`;
   }
   const r = await callClaude(deps, {
@@ -207,15 +221,16 @@ async function draft(
     instructions: TUTOR_INSTRUCTIONS,
     context,
     messages: conversation(input, turn),
+    // A proof or a program takes real working out before a step can be checked.
+    effort: q && SLOW_KINDS.has(q.question.kind) ? "high" : undefined,
     onText: opts.onText,
   });
   return r.text.trim();
 }
 
 /**
- * A reply that cannot leak, for when two drafts were held back: a pointer
- * back to the lesson. Not an authored hint, since the learner may have asked
- * for the answer outright.
+ * A reply that cannot leak, for when two drafts were held back and the
+ * question has no hint of its own left to give: a pointer back to the lesson.
  */
 export const SAFE_HINT =
   "That one is yours to find, and you can. Look back at the part of the lesson just before this question, and at exactly what the question asks for.";
@@ -225,16 +240,19 @@ export const SAFE_CAPSTONE_HINT =
   "That one is yours to find, and you can. Look back at the lessons this capstone draws on, and at exactly what this part asks for.";
 
 /**
- * The reply to a request for the answer before the question is solved. Fixed
- * words, so it cannot carry any of the answer, and it says how to get help
- * that keeps the learner doing the work.
+ * The reply to a request for the answer when no hint for it could be passed.
+ * Fixed words, so it cannot carry any of the answer, and it says how to get
+ * help that keeps the learner doing the work.
  */
 export const DECLINE_ANSWER =
-  "I won't hand you the answer, because finding it is the whole point, and you can. Ask me for a hint instead and I'll give you the next nudge, or look back at the part of the lesson just before this question.";
+  "The answer stays yours to find. Tell me where you are, or paste your working, and I'll check it and give you the next step.";
 
 /** The same, on a part of a capstone. */
 export const DECLINE_CAPSTONE_ANSWER =
-  "I won't hand you the answer, because finding it is the whole point, and you can. Ask me for a hint instead and I'll give you the next nudge, or look back at the lessons this capstone draws on.";
+  "The answer stays yours to find, since this is the module's test. Ask me how to approach it and I'll give you a strategy, or look back at the lessons this capstone draws on.";
+
+/** The question's own next hint, given when the tutor's drafts were held back. */
+export const authoredHint = (hint: string) => `Here is a hint written for this question: ${hint}`;
 
 export type TurnHooks = {
   /** The reply's text as it may be shown: streamed in open mode, whole once a hint has passed. */
@@ -282,24 +300,15 @@ export async function tutorTurn(deps: CallDeps, input: TurnInput, hooks: TurnHoo
     return { intent, reply, mode: "open", hintLevel: null, leakCheck: null };
   }
 
-  // Asked to hand over the answer, the tutor declines in fixed words: no
-  // draft is written, so nothing about the question can slip out.
-  if (seeksAnswer) {
-    const reply = ctx.capstone ? DECLINE_CAPSTONE_ANSWER : DECLINE_ANSWER;
-    onMode?.("hint");
-    onText?.(reply);
-    return { intent, reply, mode: "hint", hintLevel: 1, leakCheck: null };
-  }
-
-  const allowed = Math.min(
-    ctx.capstone ? CAPSTONE_MAX_LEVEL : MAX_LEVEL,
-    intent === "current_question" ? allowedLevel(ctx.ladder) : Math.min(3, Math.max(1, ctx.ladder.level)),
-  ) as HintLevel;
-  const state: TurnState = { mode: "hint", level: allowed, intent };
+  // Before the question is solved, the learner chooses the size of the
+  // hint, up to the next step (a strategy, on a capstone). Even a request
+  // for the answer gets a real hint, through the same guard.
+  const allowed: HintLevel = ctx.capstone ? CAPSTONE_MAX_LEVEL : MAX_LEVEL;
+  const state: TurnState = { mode: "hint", most: allowed, intent, seeksAnswer };
   onMode?.("hint");
 
+  const said = { message: input.message, attempts: ctx.attempts, work: ctx.work };
   const first = await draft(deps, input, context, state);
-  const said = { message: input.message, attempts: ctx.attempts, code: ctx.code };
   const v1 = await guardDraft(deps, ctx.question, allowed, first, said);
   if (v1.ok) {
     onText?.(first);
@@ -313,7 +322,19 @@ export async function tutorTurn(deps: CallDeps, input: TurnInput, hooks: TurnHoo
     return { intent, reply: second, mode: "hint", hintLevel: v2.level as HintLevel, leakCheck: "rewritten" };
   }
 
+  // Both held back: the question's own next hint, which cannot leak, or fixed words.
+  const next = ctx.capstone ? undefined : ctx.question.hints[ctx.hintsShown];
+  if (next && !seeksAnswer) {
+    const reply = authoredHint(next);
+    onText?.(reply);
+    return { intent, reply, mode: "hint", hintLevel: 1, leakCheck: "blocked" };
+  }
+  if (seeksAnswer) {
+    const reply = ctx.capstone ? DECLINE_CAPSTONE_ANSWER : DECLINE_ANSWER;
+    onText?.(reply);
+    return { intent, reply, mode: "hint", hintLevel: 0, leakCheck: "blocked" };
+  }
   const safe = ctx.capstone ? SAFE_CAPSTONE_HINT : SAFE_HINT;
   onText?.(safe);
-  return { intent, reply: safe, mode: "hint", hintLevel: 1, leakCheck: "blocked" };
+  return { intent, reply: safe, mode: "hint", hintLevel: 0, leakCheck: "blocked" };
 }

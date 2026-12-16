@@ -13,8 +13,8 @@ export type QuestionStatus = {
   label: string;
   /** Solved: open for discussion. */
   finished: boolean;
-  /** A code question, whose code in the editor goes with each message. */
-  code: boolean;
+  /** What goes with each message: a code question's code in the editor, or a proof as it stands in its box. */
+  work: "code" | "draft" | null;
   /** Answers or test runs so far: after three, the tutor offers a worked example. */
   attempts: number;
 };
@@ -39,7 +39,7 @@ export function reportQuestion(id: string, status: QuestionStatus) {
     was &&
     was.label === status.label &&
     was.finished === status.finished &&
-    was.code === status.code &&
+    was.work === status.work &&
     was.attempts === status.attempts
   )
     return;

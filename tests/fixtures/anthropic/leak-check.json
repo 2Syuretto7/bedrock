@@ -3,7 +3,7 @@
   "source": "Built to the documented response shape. Run scripts/record-ai-fixtures.mjs with a key to record it from the Messages API.",
   "message": {
     "id": "msg_01LeakCheckBuiltToShape",
-    "model": "claude-haiku-5-5",
+    "model": "claude-sonnet-5-5",
     "content": [
       {
         "type": "text",

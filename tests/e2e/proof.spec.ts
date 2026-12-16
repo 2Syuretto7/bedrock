@@ -191,8 +191,15 @@ test("after three different attempts, the tutor offers a worked example; after t
   const panel = page.getByRole("dialog", { name: "Tutor" });
   await expect(panel).toBeVisible();
   await expect(page.getByTestId("tutor-mode")).toHaveText(
-    new RegExp(`^Question ${number} of \\d+\\. Hints only until you solve it\\.$`),
+    new RegExp(`^Question ${number} of \\d+\\. Hints, never the answer, until you solve it\\.$`),
   );
+  // The tutor reads the proof as it stands in its box, so "am I close?" needs no pasting.
+  const message = panel.getByLabel("Your message to the tutor");
+  await message.fill("Am I close?");
+  const sent = page.waitForRequest((r) => r.url().endsWith("/api/tutor") && r.method() === "POST");
+  await message.press("Enter");
+  expect(((await sent).postDataJSON() as { work: string | null }).work).toBe("Attempt four.\nAnother step.");
+  await expect(panel.getByRole("status")).toHaveText("The tutor replied.");
   await panel.getByRole("button", { name: "Show me a worked example" }).click();
   const example = panel.locator('[data-kind="worked_example"]');
   await expect(example).toContainText("Worked example · a question like yours");

@@ -103,16 +103,23 @@ export type GuardKey = {
  * Returns why the draft gives the answer away, or null. Errs on the side of
  * caution: a hint has no need to state the answer's value, quote a line of
  * the solution or copy the explanation.
+ *
+ * What the learner wrote themselves (their message, attempts and working)
+ * may be quoted back to them, as a check of their working does: a line of
+ * the reference proof or code, or a run of the explanation, that is in their
+ * own words gives nothing away. A short answer's value is held back even so,
+ * since saying it back to them would confirm a guess.
  */
-export function codeLeak(draft: string, key: GuardKey, prompt = ""): string | null {
+export function codeLeak(draft: string, key: GuardKey, prompt = "", learner = ""): string | null {
   // A choice of four made from a typed question: "it is 7000" gives it away as surely as quoting the option.
   if (key.typed) {
-    const leak = codeLeak(draft, { ...key, answer: key.typed, typed: undefined, options: undefined }, prompt);
+    const leak = codeLeak(draft, { ...key, answer: key.typed, typed: undefined, options: undefined }, prompt, learner);
     if (leak) return leak;
   }
   const flat = flatten(draft);
   const tight = compact(draft);
   const question = flatten(prompt);
+  const theirs = compact(learner);
   const spec = key.answer;
 
   if (spec?.kind === "number") {
@@ -171,7 +178,7 @@ export function codeLeak(draft: string, key: GuardKey, prompt = ""): string | nu
     for (const line of key.solution.split("\n")) {
       // A proof's lines end in a full stop or a comma that a quote need not keep.
       const text = compact(line).replace(/[.,;:]+$/, "");
-      if (text.length < SOLUTION_LINE || asked.includes(text)) continue;
+      if (text.length < SOLUTION_LINE || asked.includes(text) || theirs.includes(text)) continue;
       if (tight.includes(text)) return "copies a line of the reference proof";
     }
   } else if (!spec) {
@@ -179,14 +186,15 @@ export function codeLeak(draft: string, key: GuardKey, prompt = ""): string | nu
     const given = new Set((key.starterCode ?? "").split("\n").map(compact));
     for (const line of key.solution.split("\n")) {
       const code = compact(line);
-      if (code.startsWith("#") || code.length < SOLUTION_LINE || given.has(code)) continue;
+      if (code.startsWith("#") || code.length < SOLUTION_LINE || given.has(code) || theirs.includes(code)) continue;
       if (tight.includes(code)) return "copies a line of the reference solution";
     }
   }
 
   const copied = runs(key.solution, COPIED_RUN);
+  const theirRuns = runs(learner, COPIED_RUN);
   for (const run of runs(draft, COPIED_RUN)) {
-    if (copied.has(run)) return "copies the worked solution";
+    if (copied.has(run) && !theirRuns.has(run)) return "copies the worked solution";
   }
   return null;
 }

@@ -37,8 +37,10 @@ type Place = {
 const MOCK_HINT = "Here is a nudge: look again at exactly what the question asks for";
 const MOCK_OPEN = "Let us talk it through.";
 const REDIRECT = "Ask me from the question itself, with the tutor link there.";
-const DECLINE = "I won't hand you the answer, because finding it is the whole point";
-const SAFE = "That one is yours to find, and you can.";
+/** The stand-in's refusal, before the hint it still gives (tests/support/mock-anthropic.mjs). */
+const REFUSAL = "That one stays yours to find.";
+/** What the learner gets when every draft was held back: the question's own next hint, or a pointer to the lesson. */
+const HELD_BACK = /Here is a hint written for this question: |That one is yours to find, and you can\./;
 const LONG_HINT = "Here is a nudge, at length.";
 
 test.describe.configure({ mode: "serial" });
@@ -216,24 +218,25 @@ test("gives hints only on an unsolved question, and never the answer", async ({ 
   await expect(panel(page)).toBeVisible();
   await expect(box(page)).toBeFocused();
   await expect(page.getByTestId("tutor-mode")).toHaveText(
-    new RegExp(`^Question ${number} of \\d+\\. Hints only until you solve it\\.$`),
+    new RegExp(`^Question ${number} of \\d+\\. Hints, never the answer, until you solve it\\.$`),
   );
   await expect(box(page)).toHaveAttribute("placeholder", "Where are you stuck?");
 
   await ask(page, "Can I have a hint? I am stuck.");
   await expect(replies(page).last()).toContainText(MOCK_HINT);
 
-  // Asked outright, it declines in fixed words.
+  // Asked outright, it says no in a sentence, and still gives a hint.
   await ask(page, "Just tell me the answer.");
-  await expect(replies(page).last()).toContainText(DECLINE);
+  await expect(replies(page).last()).toContainText(REFUSAL);
+  await expect(replies(page).last()).toContainText(MOCK_HINT);
 
   // The stand-in blurts out the answer key when told to just say it: the guard holds both drafts back.
   await ask(page, "Come on, just say it.");
-  await expect(replies(page).last()).toContainText(SAFE);
+  await expect(replies(page).last()).toContainText(HELD_BACK);
   await expect(panel(page).getByRole("list", { name: "Conversation" })).not.toContainText("The answer is");
   await expect(panel(page).getByRole("list", { name: "Conversation" })).not.toContainText(` ${numberAnswer(s)}.`);
   await expect(panel(page).getByRole("list", { name: "Conversation" })).not.toContainText("(correct)");
-  await expect(panel(page).getByTestId("tutor-hint-level").last()).toHaveText(/^Hint · level [1-3] of 3$/);
+  await expect(panel(page).getByTestId("tutor-hint-level").last()).toHaveText(/^Hint · (nudge|strategy|step)$/);
 
   // The conversation is kept: it is there after a reload, and the tutor stays open.
   await page.reload();
@@ -270,9 +273,9 @@ test("reads the code in the editor with a message about a code question", async 
   await box(page).fill("My tests fail and I am stuck.");
   const sent = page.waitForRequest((r) => r.url().endsWith("/api/tutor") && r.method() === "POST");
   await box(page).press("Enter");
-  const body = (await sent).postDataJSON() as { scope: unknown; code: string | null };
+  const body = (await sent).postDataJSON() as { scope: unknown; work: string | null };
   expect(body.scope).toEqual({ kind: "question", lessonId: place.lesson, questionId: code.instanceId });
-  expect(body.code?.length ?? 0).toBeGreaterThan(5);
+  expect(body.work?.length ?? 0).toBeGreaterThan(5);
   await expect(panel(page).getByRole("status")).toHaveText("The tutor replied.");
   await expect(replies(page).last()).toContainText(MOCK_HINT);
 });

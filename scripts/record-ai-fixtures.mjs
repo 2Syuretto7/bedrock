@@ -72,10 +72,10 @@ const jobs = [
   {
     name: "tutor-hint",
     params: {
-      model: "claude-sonnet-5-5",
-      max_tokens: 4000,
+      model: "claude-opus-5-5",
+      max_tokens: 32000,
       system: cached(tutor),
-      output_config: { effort: "low" },
+      output_config: { effort: "medium" },
       messages: [
         {
           role: "user",
@@ -101,10 +101,10 @@ const jobs = [
   {
     name: "leak-check",
     params: {
-      model: "claude-haiku-5-5",
-      max_tokens: 1000,
+      model: "claude-sonnet-5-5",
+      max_tokens: 4000,
       system: cached(
-        "Judge the hint level (0 to 4) a tutor's draft reaches on the question, and whether it gives the answer away.",
+        "Judge the size of hint (0 to 4) a tutor's draft gives on the question, and whether it gives the answer away.",
       ),
       output_config: { effort: "low", format: betaZodOutputFormat(leakFormat) },
       messages: [
@@ -114,6 +114,7 @@ const jobs = [
             "<question>How many full batches of 64 from 1,000 examples?</question>\n<answer_key>15</answer_key>\n<draft>Which operator in the lesson drops the remainder?</draft>",
         },
       ],
+      ...FALLBACK,
     },
   },
   {
