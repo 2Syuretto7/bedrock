@@ -5,10 +5,11 @@
  * (playwright.config.ts), so browser tests are repeatable and cost nothing.
  *
  * It answers the health check's model lookups. Its intent check reads a few
- * key words. Its tutor gives a fixed nudge in hint mode and a fixed
- * explanation in open mode, streamed a few words at a time, except that told
- * to "just say it" it blurts out the answer key, so that the browser tests
- * see the leak guard hold it back. Asked to go "at length", it writes a long
+ * key words. Its tutor gives a fixed nudge in hint mode, after a sentence of
+ * refusal when the learner asked for the answer, and a fixed explanation in
+ * open mode, streamed a few words at a time, except that told to "just say
+ * it" it blurts out the answer key, so that the browser tests see the leak
+ * guard hold it back. Asked to go "at length", it writes a long
  * reply with maths, a list and a code block, in uneven bursts over a few
  * seconds, as a real reply arrives over a real network, so that the browser
  * tests can watch it stream in. Its leak check passes anything that does
@@ -50,11 +51,14 @@ const LEAKY = /the answer is|\(correct\)|prints exactly|reference solution/i;
 
 function leakCheck(body) {
   const text = textOf(body.messages?.at(-1)?.content);
-  const allowed = Number(/Highest level allowed: (\d)/.exec(text)?.[1] ?? 1);
+  const allowed = Number(/Largest hint allowed: level (\d)/.exec(text)?.[1] ?? 1);
   const draft = /<draft>\n([\s\S]*?)\n<\/draft>/.exec(text)?.[1] ?? "";
   if (LEAKY.test(draft)) return { reason: "The draft gives the answer away.", level: 4, gives_answer: true };
   return { reason: "The draft only points the way.", level: Math.min(allowed, 1), gives_answer: false };
 }
+
+/** The sentence the stand-in opens with when asked for the answer, before its hint. */
+const MOCK_REFUSAL = "That one stays yours to find.";
 
 const MOCK_HINT =
   "Here is a nudge: look again at exactly what the question asks for, and at the part of the lesson it rests on.";
@@ -119,6 +123,7 @@ function tutorReply(body) {
       const key = /<answer_key confidential="true">\n([\s\S]*?)\n<\/answer_key>/.exec(body.system?.[1]?.text ?? "");
       return `Fine. ${key?.[1] ?? "The answer is plain to see."}`;
     }
+    if (turn.includes("asks to be handed the answer")) return `${MOCK_REFUSAL} ${MOCK_HINT}`;
     return MOCK_HINT;
   }
   if (/at length/.test(learnerWords(body))) return MOCK_LONG;

@@ -3,7 +3,7 @@ import "server-only";
  * The tutor's side of the database, as in Axiom: what it may see about a
  * question, the conversation so far, and the record of each turn.
  */
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { itemInstances, practiceSets, tutorMessages } from "@/db/schema";
 import { bankByConcept } from "@/content/bank";
 import { seeded } from "@/engine/review/random";
@@ -25,29 +25,16 @@ const CODE_SHOWN = 4_000;
 export type QuestionRecord = {
   /** The latest attempts, oldest first, in words. */
   attempts: string[];
-  /** Every attempt's score, from 0 to 1, oldest first. */
-  scores: number[];
-  /** Times the learner has asked the tutor about the question itself. */
-  asked: number;
 };
 
 /**
  * Everything the tutor may know about how the learner stands on one question
- * of a practice set: its answers so far, read from the set (lib/learn/store.ts),
- * and how often the tutor has been asked about it.
+ * of a practice set: its answers so far, read from the set (lib/learn/store.ts).
  */
-export async function questionRecord(
-  lessonId: string,
-  instanceId: string,
-  tries: { answer: unknown; correct: boolean; score: number; grading?: StoredGrading | null }[],
+export function questionRecord(
+  tries: { answer: unknown; correct: boolean; grading?: StoredGrading | null }[],
   options?: string[],
-): Promise<QuestionRecord> {
-  const [asked] = await db()
-    .select({
-      n: sql<number>`(count(*) filter (where ${tutorMessages.role} = 'learner' and ${tutorMessages.intent} = 'current_question'))::int`,
-    })
-    .from(tutorMessages)
-    .where(and(eq(tutorMessages.lessonId, lessonId), eq(tutorMessages.questionId, instanceId)));
+): QuestionRecord {
   const describe = (answer: unknown) => {
     const a = answer as Answer | CodeAttempt;
     if (a?.kind === "code") return describeAnswer({ ...a, code: String(a.code ?? "").slice(0, CODE_SHOWN) });
@@ -59,8 +46,6 @@ export async function questionRecord(
       if (t.grading) return `${words}${graded(t.grading)}`;
       return t.correct ? `${words} (right)` : words;
     }),
-    scores: tries.map((t) => t.score),
-    asked: Number(asked?.n ?? 0),
   };
 }
 
@@ -99,24 +84,6 @@ const scopeFilter = (scope: TutorScope) => {
     questionId === null ? isNull(tutorMessages.questionId) : eq(tutorMessages.questionId, questionId),
   );
 };
-
-/**
- * How far the hints on a capstone part have gone, as in Axiom: the highest
- * level given, and how often the learner has asked about the part itself.
- */
-export async function capstoneHints(scope: {
-  capstoneId: string;
-  partId: string;
-}): Promise<{ level: number; asked: number }> {
-  const [row] = await db()
-    .select({
-      level: sql<number>`coalesce(max(${tutorMessages.hintLevel}), 0)::int`,
-      asked: sql<number>`(count(*) filter (where ${tutorMessages.role} = 'learner' and ${tutorMessages.intent} = 'current_question'))::int`,
-    })
-    .from(tutorMessages)
-    .where(scopeFilter({ kind: "capstone", ...scope }));
-  return { level: Number(row?.level ?? 0), asked: Number(row?.asked ?? 0) };
-}
 
 /** The conversation in this place, oldest first. */
 export async function loadThread(scope: TutorScope, limit = 40): Promise<StoredMessage[]> {

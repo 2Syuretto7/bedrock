@@ -65,8 +65,8 @@ describe("the recorded API responses", () => {
     expect(second.costUsd).toBeLessThan(first.costUsd);
     expect(rows.map((r) => r.purpose)).toEqual(["tutor", "tutor"]);
     expect(rows[1].tokens.cacheRead).toBeGreaterThan(0);
-    // The tutor's route: Sonnet at low effort, cached instructions, with the server-side fallback.
-    expect(seen[0].body).toMatchObject({ model: "claude-sonnet-5-5", output_config: { effort: "low" } });
+    // The tutor's route: Opus at medium effort, cached instructions, with the server-side fallback.
+    expect(seen[0].body).toMatchObject({ model: "claude-opus-5-5", output_config: { effort: "medium" } });
     expect(seen[0].headers.get("anthropic-beta")).toContain("server-side-fallback");
   });
 
@@ -89,7 +89,7 @@ describe("the recorded API responses", () => {
       level: judged.level,
       reason: judged.reason,
     });
-    expect(rows[0]).toMatchObject({ purpose: "leak_check", model: "claude-haiku-5-5" });
+    expect(rows[0]).toMatchObject({ purpose: "leak_check", model: "claude-sonnet-5-5" });
   });
 
   it("a grading parses into the grader's own format", async () => {

@@ -6,8 +6,8 @@
 /** The longest message the tutor takes. */
 export const MESSAGE_LIMIT = 2000;
 
-/** The longest code the page may send with a message about a code question. */
-export const CODE_LIMIT = 20_000;
+/** The longest code or proof the page may send with a message about its question. */
+export const WORK_LIMIT = 20_000;
 
 /** One line of the reply stream, as newline-delimited JSON. */
 export type TutorEvent =

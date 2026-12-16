@@ -3,7 +3,7 @@ import { aiClient } from "@/lib/ai/client";
 import { databaseMeter } from "@/lib/ai/usage";
 import { currentSession } from "@/lib/auth/session";
 import { renderMarkdown } from "@/lib/markdown";
-import { CODE_LIMIT, MESSAGE_LIMIT, type TutorEvent } from "@/lib/tutor/events";
+import { MESSAGE_LIMIT, WORK_LIMIT, type TutorEvent } from "@/lib/tutor/events";
 import { placeTutor, tutorAvailable, tutorRefusal, TutorNotFound, UNCONFIGURED } from "@/lib/tutor/app";
 import { loadThread, saveTurn } from "@/lib/tutor/store";
 import { db } from "@/lib/db";
@@ -22,8 +22,8 @@ const bodySchema = z.object({
     z.object({ kind: z.literal("capstone"), capstoneId: id, partId: id }),
   ]),
   message: z.string().trim().min(1).max(MESSAGE_LIMIT),
-  /** A code question's code as it stands in the editor. */
-  code: z.string().max(CODE_LIMIT).nullish(),
+  /** The learner's work as it stands: a code question's code in the editor, or a proof in its box. */
+  work: z.string().max(WORK_LIMIT).nullish(),
 });
 
 const refuse = (status: number, message: string) => Response.json({ message }, { status });
@@ -64,13 +64,13 @@ export async function POST(request: Request) {
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return refuse(400, `Keep a message under ${MESSAGE_LIMIT} characters.`);
-  const { scope, message, code } = parsed.data;
+  const { scope, message, work } = parsed.data;
 
   if (!tutorAvailable()) return refuse(503, UNCONFIGURED);
 
   let placed;
   try {
-    placed = await placeTutor(scope, code ?? null);
+    placed = await placeTutor(scope, work ?? null);
   } catch (e) {
     if (e instanceof TutorNotFound) return refuse(404, "No such question.");
     throw e;

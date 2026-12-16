@@ -29,6 +29,7 @@ import { EditorSlot, turnEditorOnClick } from "@/components/lesson/code-question
 import { MathsField } from "@/components/maths/maths-field";
 import { activateQuestion, forgetQuestion, reportQuestion } from "@/components/tutor/active-question";
 import { openTutor } from "@/components/tutor/tutor-state";
+import { setWorking } from "@/components/tutor/working";
 import { KEPT_NOTICE, reloadIfStale, useKeptDraft } from "@/components/shell/stale";
 import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
@@ -39,6 +40,7 @@ import { finishEditorLock, holdEditorLock } from "@/lib/client/editor-lock";
 import { editorIdOf } from "./practice-store";
 import type { Answer } from "@/engine/assess/answers";
 import { blankAnswer } from "@/engine/assess/blank";
+import { proofText } from "@/engine/assess/logic/describe";
 import type { LineIssue, ProofLine } from "@/engine/assess/logic/fitch";
 import { parseFormula } from "@/engine/assess/logic/formula";
 import { letters } from "@/engine/assess/logic/truth-table";
@@ -166,6 +168,12 @@ function focusInPlace(el: HTMLElement) {
 /** An answer sent that did not come back marked, in Axiom's words. */
 const NOT_CHECKED = "Could not check your answer. Try again.";
 
+/** What goes to the tutor with each message about a question: its code, its proof as it stands, or nothing. */
+function workKind(kind: string | undefined): "code" | "draft" | null {
+  if (kind === "code") return "code";
+  return kind === "written" || kind === "fitch" ? "draft" : null;
+}
+
 function modeLine(view: QuestionView): string {
   // A long answer, a proof or a program, has no clock, as in Axiom.
   if (view.question?.kind === "code" || view.question?.kind === "written" || view.question?.kind === "fitch")
@@ -217,7 +225,7 @@ function useQuestionState(view: QuestionView) {
     reportQuestion(view.instanceId, {
       label: view.label,
       finished: done,
-      code: view.question?.kind === "code",
+      work: workKind(view.question?.kind),
       attempts,
     });
   }, [view.instanceId, view.label, done, view.question?.kind, attempts]);
@@ -919,6 +927,10 @@ function WrittenQuestion({ view, question }: { view: QuestionView; question: Wri
   const resultId = `${formId}-result`;
   const { setAttempts, setSolved, setSolution, finished, setNotice, setCanReveal } = state;
 
+  // The tutor reads the proof as it stands, so "am I close?" needs no pasting.
+  useEffect(() => setWorking(view.instanceId, locked ? null : text), [view.instanceId, locked, text]);
+  useEffect(() => () => setWorking(view.instanceId, null), [view.instanceId]);
+
   // Kept through a reload, should Bedrock be updated while the proof is being written.
   useKeptDraft(
     `proof:${view.instanceId}`,
@@ -1066,6 +1078,13 @@ function FitchQuestion({ view, question }: { view: QuestionView; question: Fitch
   const locked = state.over;
   const resultId = `${formId}-result`;
   const { setAttempts, setSolved, setSolution, finished, setNotice } = state;
+
+  // The tutor reads the proof as it stands, the lines written so far.
+  useEffect(() => {
+    const written = lines.filter((l) => l.formula.trim() !== "" || l.rule !== "");
+    setWorking(view.instanceId, locked || written.length <= question.premises.length ? null : proofText(written));
+  }, [view.instanceId, locked, lines, question.premises.length]);
+  useEffect(() => () => setWorking(view.instanceId, null), [view.instanceId]);
 
   // Kept through a reload, should Bedrock be updated while the proof is being written.
   useKeptDraft(

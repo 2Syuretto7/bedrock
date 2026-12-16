@@ -455,7 +455,7 @@ export function CapstoneWork({
           key={activePart.id}
           scope={{ kind: "capstone", capstoneId, partId: activePart.id }}
           partTitle={`part ${activePart.n}, ${activePart.title}`}
-          codeOf={activePart.code ? () => latest.current[activePart.id] ?? null : undefined}
+          workOf={() => latest.current[activePart.id] ?? null}
         />
       ) : null}
     </div>

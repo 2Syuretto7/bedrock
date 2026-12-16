@@ -13,7 +13,6 @@ import { LESSONS, lessonSpec } from "@/content/lessons";
 import { isCodePart, type CapstoneSpec } from "@/content/capstones/types";
 import { capstoneState } from "@/lib/capstone/store";
 import { openCapstone } from "@/lib/learn/graph";
-import { isSolid } from "@/engine/learn/mastery";
 import { CRITERIA } from "@/engine/assess/rubric";
 import type { BankItem } from "@/engine/learn/items";
 import { db } from "@/lib/db";
@@ -32,8 +31,8 @@ import { inLessonOrder, pageLabels } from "@/lib/learn/view";
 import type { TutorScope } from "./events";
 import { lessonTextOf, lessonTextWith, type LessonText } from "./lesson-text";
 import { fence, questionMaterial, shownPrompt } from "./material";
-import type { LessonMaterial, QuestionMaterial } from "./prompts";
-import { capstoneHints, questionRecord } from "./store";
+import type { LessonMaterial, QuestionMaterial, Work } from "./prompts";
+import { questionRecord } from "./store";
 import type { TutorContext } from "./tutor";
 
 /** Whether this deployment can reach Claude at all: it has an API key. */
@@ -126,7 +125,7 @@ async function taughtWith(store: AppDb, more: string[]): Promise<string[]> {
  * it is being written, and only once every idea it brings together is
  * past Practice. Hints only, since a capstone part is never solved in the open.
  */
-async function placeOnCapstone(scope: { capstoneId: string; partId: string }, code: string | null): Promise<Placed> {
+async function placeOnCapstone(scope: { capstoneId: string; partId: string }, work: string | null): Promise<Placed> {
   const capstone: CapstoneSpec | undefined = openCapstone(scope.capstoneId);
   const n = capstone ? capstone.parts.findIndex((p) => p.id === scope.partId) : -1;
   if (!capstone || n < 0) throw new TutorNotFound();
@@ -137,7 +136,6 @@ async function placeOnCapstone(scope: { capstoneId: string; partId: string }, co
   if (state.status !== "new" && state.status !== "writing") throw new TutorNotFound();
   if (state.status === "new" && !capstone.closes.every((id) => !!progress.get(id)?.masteredAt))
     throw new TutorNotFound();
-  const hints = await capstoneHints(scope);
   const question: QuestionMaterial = isCodePart(part)
     ? {
         prompt: `${part.prompt}\n\nThe tests it must pass:\n\n${fence(part.answer.tests)}`,
@@ -163,9 +161,9 @@ async function placeOnCapstone(scope: { capstoneId: string; partId: string }, co
       question,
       label: `Part ${n + 1} of ${capstone.parts.length}, ${part.title}`,
       finished: false,
-      ladder: { ...hints, attempts: 0, scores: [], prerequisitesSolid: true },
+      hintsShown: 0,
       attempts: [],
-      code: question.kind === "code" ? code : null,
+      work: workOf(question, work),
       lesson: { title: capstone.title, body: capstone.brief },
       capstone: capstone.title,
     },
@@ -173,9 +171,18 @@ async function placeOnCapstone(scope: { capstoneId: string; partId: string }, co
   };
 }
 
+/** The kinds of question whose work in progress the page sends with each message. */
+const WORKED = new Set<QuestionMaterial["kind"]>(["code", "written", "fitch"]);
+
+/** The learner's code or proof as the page sent it, if this kind of question has any and it is not empty. */
+function workOf(question: QuestionMaterial, text: string | null): Work | null {
+  if (!WORKED.has(question.kind) || !text?.trim()) return null;
+  return { kind: question.kind, text };
+}
+
 /** Everything the tutor may know in this place, read fresh for each turn. */
-export async function placeTutor(scope: TutorScope, code: string | null = null): Promise<Placed> {
-  if (scope.kind === "capstone") return placeOnCapstone(scope, code);
+export async function placeTutor(scope: TutorScope, work: string | null = null): Promise<Placed> {
+  if (scope.kind === "capstone") return placeOnCapstone(scope, work);
   const lesson = lessonSpec(scope.lessonId);
   const text = lesson ? lessonTextOf(lesson.id) : null;
   if (!lesson || !text || !lessonOpen(lesson.id)) throw new TutorNotFound();
@@ -184,10 +191,7 @@ export async function placeTutor(scope: TutorScope, code: string | null = null):
   const material: LessonMaterial = { title: lesson.title, body };
 
   // Ideas from lessons the learner has opened, and what this one builds on and teaches.
-  const [progress, taught] = await Promise.all([
-    loadProgress(store),
-    taughtWith(store, [...lesson.requires, ...lesson.teaches.map((c) => c.id)]),
-  ]);
+  const taught = await taughtWith(store, [...lesson.requires, ...lesson.teaches.map((c) => c.id)]);
 
   if (scope.kind === "lesson") return { context: { kind: "lesson", lesson: material }, taught };
 
@@ -198,8 +202,7 @@ export async function placeTutor(scope: TutorScope, code: string | null = null):
   // A covered question is not on the page yet: the tutor waits for Start, as the learner does.
   if (peek.lessonId !== lesson.id || peek.covered) throw new TutorNotFound();
   const question = questionMaterial(peek.item);
-  const record = await questionRecord(lesson.id, peek.instanceId, peek.attempts, question.options);
-  const now = new Date();
+  const record = questionRecord(peek.attempts, question.options);
   return {
     context: {
       kind: "question",
@@ -208,15 +211,9 @@ export async function placeTutor(scope: TutorScope, code: string | null = null):
       label: labels.get(peek.instanceId) ?? peek.label,
       // Solved, or its worked solution already shown: the tutor may talk it through.
       finished: peek.solved || peek.revealed,
-      ladder: {
-        level: Math.min(3, Math.max(peek.hintsShown, peek.tutorHintLevel)),
-        asked: record.asked,
-        attempts: record.scores.length,
-        scores: record.scores,
-        prerequisitesSolid: lesson.requires.every((id) => isSolid(progress.get(id), now)),
-      },
+      hintsShown: peek.hintsShown,
       attempts: record.attempts,
-      code: question.kind === "code" ? code : null,
+      work: workOf(question, work),
       lesson: material,
     },
     taught,

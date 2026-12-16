@@ -6,8 +6,8 @@ import { loadTutorThread, showWorkedExample } from "@/app/(lesson)/lessons/tutor
 import { reloadIfStale } from "@/components/shell/stale";
 import { Button } from "@/components/ui/button";
 import { CloseIcon } from "@/components/ui/icons";
-import { CODE_LIMIT, MESSAGE_LIMIT, type TutorEvent, type TutorScope } from "@/lib/tutor/events";
-import { WORKED_EXAMPLE_AFTER } from "@/lib/tutor/ladder";
+import { MESSAGE_LIMIT, WORK_LIMIT, type TutorEvent, type TutorScope } from "@/lib/tutor/events";
+import { levelName, WORKED_EXAMPLE_AFTER } from "@/lib/tutor/ladder";
 import { useFollow } from "./follow";
 import { ReplyStream, StreamingReply, TYPESET } from "./streaming-reply";
 import { closeTutor, takeFocusOnOpen, TUTOR_PANEL_ID, useRegisterDock, useTutorOpen } from "./tutor-state";
@@ -109,7 +109,7 @@ function Message({ line, status }: { line: Line; status: string }) {
         <div className={line.fresh ? "tutor-open" : undefined}>
           <div className="overflow-hidden">
             <p className="pt-1.5 font-mono text-mono-label text-ink-faint uppercase" data-testid="tutor-hint-level">
-              Hint · level {line.hintLevel} of 3
+              Hint · {levelName(line.hintLevel)}
             </p>
           </div>
         </div>
@@ -134,7 +134,7 @@ export function TutorPanel({
   questionLabel,
   partTitle,
   attempts = 0,
-  codeOf,
+  workOf,
   aside,
 }: {
   scope: TutorScope;
@@ -146,8 +146,8 @@ export function TutorPanel({
   questionLabel?: string;
   /** On a capstone: the part the hints are about, such as "part 2, Signs". */
   partTitle?: string;
-  /** On a code question: the code in the editor now, sent with each message. */
-  codeOf?: () => string | null;
+  /** The learner's work now, sent with each message: the code in the editor, or the proof in its box. */
+  workOf?: () => string | null;
   /** A control under the mode line, such as a way back to talking about the lesson. */
   aside?: ReactNode;
 }) {
@@ -277,11 +277,11 @@ export function TutorPanel({
     let mode: string | null = null;
     let answered = false;
     try {
-      const code = codeOf?.() ?? null;
+      const work = workOf?.() ?? null;
       const res = await fetch("/api/tutor", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ scope, message, code: code === null ? null : code.slice(0, CODE_LIMIT) }),
+        body: JSON.stringify({ scope, message, work: work === null ? null : work.slice(0, WORK_LIMIT) }),
       });
       if (!res.ok || !res.body) {
         const body = (await res.json().catch(() => null)) as { message?: string } | null;
@@ -290,7 +290,7 @@ export function TutorPanel({
       for await (const e of events(res.body)) {
         if (e.type === "mode") {
           mode = e.mode;
-          say(e.mode === "hint" ? "Writing a hint, then checking it gives nothing away" : "Thinking");
+          say(e.mode === "hint" ? "Working it through, then checking the hint gives nothing away" : "Thinking");
         } else if (e.type === "text") {
           stream.append(e.text);
           // A hint is sent whole, once it has been checked; open discussion streams as it is written.
@@ -329,7 +329,7 @@ export function TutorPanel({
       if (asking.get(scopeKey) === ask) asking.delete(scopeKey);
       ask.hands.pending(false);
     }
-  }, [draft, pending, scope, scopeKey, codeOf, follow]);
+  }, [draft, pending, scope, scopeKey, workOf, follow]);
 
   const example = async () => {
     if (scope.kind !== "question" || pending) return;
@@ -358,7 +358,7 @@ export function TutorPanel({
       : scope.kind === "capstone"
         ? `Hints only${partTitle ? `, on ${partTitle}` : ""}.`
         : `${questionLabel ? `${questionLabel}. ` : ""}${
-            finished ? "Done. Ask anything about it." : "Hints only until you solve it."
+            finished ? "Done. Ask anything about it." : "Hints, never the answer, until you solve it."
           }`;
 
   if (!open) return null;
@@ -400,7 +400,9 @@ export function TutorPanel({
         {lines === null ? (
           <p className="text-small text-ink-faint">Loading the conversation…</p>
         ) : lines.length === 0 ? (
-          <p className="text-small text-ink-faint">{hintMode ? "Stuck? Say where." : "Ask a question."}</p>
+          <p className="text-small text-ink-faint">
+            {hintMode ? "Say where you are stuck, or ask whether you are close." : "Ask a question."}
+          </p>
         ) : (
           <ol className="space-y-5" aria-label="Conversation">
             {lines.map((l) => (

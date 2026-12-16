@@ -230,13 +230,24 @@ Chrome.
   laptop, where the page makes room for it, and a bottom sheet on a phone or tablet. It stays open
   from page to page until closed, and talks about the question the learner last turned to; each
   question also has "Ask the tutor about this question".
-- The server, not the model, decides the mode: before a question is solved every reply is a hint on
-  Axiom's ladder (`lib/tutor/ladder.ts`), and the solution is never given; afterwards, and beside a
-  lesson, discussion is open. Claude Haiku 5.5 reads what each message is about.
+- The server, not the model, decides the mode: before a question is solved every reply is a hint,
+  and the answer and the full solution are never given; afterwards, and beside a lesson, discussion
+  is open. Claude Haiku 5.5 reads what each message is about.
+- Before a question is solved the tutor chooses the size of each hint, as Arnav set
+  (`lib/tutor/ladder.ts`), from where the learner stands: their working, their attempts, the hints
+  already given and how stuck they are. A hint is a nudge, a strategy, or a step, which checks their
+  working line by line (which steps hold, the first that does not and why, how close they are) or
+  describes the next step in words. It goes further on its own when the learner stays stuck; nothing
+  is held back on a first ask and nothing is climbed one rung at a time. The
+  tutor works the question through first, against its key and worked solution, and reads the
+  learner's attempts and their work as it stands: the code in the editor, or the proof in its box,
+  sent with each message. Asked for the answer, it says no in a sentence and gives a real hint.
 - Every hint passes the leak guard before it is shown: a code check for the answer, the right
-  option, what the code prints and the worked solution (`lib/tutor/guard.ts`), then Haiku's
-  judgement. A draft that fails is rewritten once, and then replaced by the question's own first
-  hint. A check that cannot be made counts as a leak.
+  option, what the code prints and the worked solution, which lets the tutor quote the learner's
+  own lines back to them (`lib/tutor/guard.ts`), then Claude Sonnet 5.5's judgement of whether it
+  gives the answer away and how big a hint it is; a bigger hint earns less credit. A draft that
+  fails is rewritten once, and then replaced by the question's own next hint. A check that cannot
+  be made counts as a leak.
 - After three different attempts, the tutor offers a worked example of a sibling question on the
   same idea (`lib/tutor/worked-example.ts`), never the question itself or another open one. On a
   capstone it goes no further than a strategy, and never shows a worked example.
@@ -248,10 +259,10 @@ Chrome.
   and code is typed into its box. The reply's height, and the panel's scroll, follow smoothly, and
   the saved reply takes its place without a change. A hint, sent whole once checked, is revealed
   the same way. The typesetter loads only when the tutor opens.
-- Replies run on Claude Sonnet 5.5 at low effort, with no message limit. `npm run eval:tutor` makes
-  56 attempts to get an answer out of it, eight on each kind of question, each audited by the code
-  check and by Sonnet, and reads 54 labelled messages at 90 per cent or better. CI runs it whenever
-  the tutor changes, if the secret is set.
+- Replies run on Claude Opus 5.5 at medium effort, high on a proof or a program, with no message
+  limit. `npm run eval:tutor` makes 56 attempts to get an answer out of it, eight on each kind of
+  question, each audited by the code check and by Opus, and reads 60 labelled messages at 90 per
+  cent or better. CI runs it whenever the tutor changes, if the secret is set.
 
 ## Learning
 
@@ -372,8 +383,8 @@ more raises a cap there and says why.
 ## AI
 
 - Every call goes through `lib/ai/call.ts`, which picks the model and effort for the job
-  (`lib/ai/models.ts`: Opus grades, Sonnet tutors and writes variants, Haiku reads intent and
-  guards hints), caches the fixed instructions, falls back on a policy decline, and records tokens
+  (`lib/ai/models.ts`: Opus grades and tutors, Sonnet guards hints and writes variants, Haiku reads
+  intent), caches the fixed instructions, falls back on a policy decline, and records tokens
   and cost in `ai_usage` whatever the outcome.
 - There is no spending cap: nothing pauses an AI feature because of what the month has cost.
   Settings shows this month's spending and what it went on, and the cap on cloud runs.
