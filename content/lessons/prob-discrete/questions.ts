@@ -341,7 +341,10 @@ def cdf(p, x):
     key: { kind: "expression", expected: "\\frac{3}{7}" },
     explanation: "P(X even) = Σ (3/4)^(2j − 1)(1/4) over j ≥ 1 = (1/4)(3/4)/(1 − 9/16) = (3/16)/(7/16) = 3/7.",
     hints: ["Add (1 − p)^(k − 1) p over even k.", "It is a geometric series with ratio (3/4)²."],
-    check: probpyq("F(sum(geom_upto(F(1, 4), 600)[k] for k in range(2, 601, 2))).limit_denominator(1000)"),
+    // The law is worked out once and then summed: built afresh for each term, it took a second.
+    check: probpyq(
+      "(lambda law: F(sum(law[k] for k in range(2, 601, 2))).limit_denominator(1000))(geom_upto(F(1, 4), 600))",
+    ),
   }),
   written({
     id: "fam-binomial-mode",
