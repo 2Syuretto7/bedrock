@@ -1,7 +1,7 @@
 /**
  * The code half of the leak guard, as in Axiom: catches a draft that states
  * the answer or copies the worked solution, whatever the model thinks it is
- * doing. Claude Haiku 5.5 judges the rest (lib/tutor/tutor.ts).
+ * doing. Claude Sonnet 5.5 judges the rest (lib/tutor/tutor.ts).
  *
  * Bedrock adds what its questions need: what a piece of code prints, and a
  * line of a code question's reference solution.
@@ -74,7 +74,10 @@ const standalone = (value: string) => new RegExp(`(^|[^0-9.])${escape(value)}($|
 function statesNumber(draft: string, value: string, question: string, label: string): string | null {
   const digits = standalone(value);
   const n = Number(value);
-  const word = Number.isInteger(n) && n >= 0 && n < NUMBER_WORDS.length ? new RegExp(`\\b${NUMBER_WORDS[n]}\\b`) : null;
+  // "One" is a pronoun as often as a number ("that one", "one step at a time"), so a hint
+  // may say it: the digit is still caught here, and "the answer is one" by the judge.
+  const word =
+    Number.isInteger(n) && n >= 0 && n !== 1 && n < NUMBER_WORDS.length ? new RegExp(`\\b${NUMBER_WORDS[n]}\\b`) : null;
   const inQuestion = digits.test(question) || (word?.test(question) ?? false);
   if (inQuestion) return null;
   if (digits.test(draft)) return `states the ${label} ${value}`;

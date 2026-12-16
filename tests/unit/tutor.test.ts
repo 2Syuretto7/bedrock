@@ -174,6 +174,12 @@ describe("the code half of the leak guard", () => {
     expect(codeLeak("It holds seven.", seven)).toMatch(/in words/);
   });
 
+  it('lets a hint say "one" in a sentence when the answer is 1, but never the digit', () => {
+    const one = { answer: { kind: "number" as const, value: 1 }, solution: "x" };
+    expect(codeLeak("That one stays yours to find. Take it one line at a time.", one)).toBeNull();
+    expect(codeLeak("So x ends at 1.", one)).toMatch(/states the answer 1/);
+  });
+
   it("lets a number the question itself shows pass to the model's judgement", () => {
     const six = { answer: { kind: "number" as const, value: 6 }, solution: "x" };
     expect(codeLeak("Look at the line with 6 in it.", six, "x -= 6")).toBeNull();

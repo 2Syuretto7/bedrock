@@ -327,7 +327,7 @@ test("reveals a hint, which arrives whole, at a steady pace, and then its level"
   const frames = await watchReply(page);
   await ask(page, "I am stuck, help me at length.");
   await expect(replies(page).last()).toContainText(LONG_HINT);
-  await expect(replies(page).last().getByTestId("tutor-hint-level")).toHaveText(/^Hint · level [1-3] of 3$/);
+  await expect(replies(page).last().getByTestId("tutor-hint-level")).toHaveText(/^Hint · (nudge|strategy|step)$/);
   const r = smoothness(await frames());
   expect(r.taken).toEqual([]);
   expect(r.growing).toBeGreaterThan(30);
