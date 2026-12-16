@@ -323,11 +323,13 @@ describe("what the tutor is told", () => {
     expect(INTENT_INSTRUCTIONS).toMatch(/choose current_question if it touches the question at all/);
   });
 
-  it("tells the tutor to work the problem through and check the learner's working, at any size they ask", () => {
+  it("tells the tutor to work the problem through, check the learner's working, and choose the size of hint itself", () => {
     expect(TUTOR_INSTRUCTIONS).toMatch(/work it out yourself, privately and in full/);
     expect(TUTOR_INSTRUCTIONS).toMatch(/check their working line by line/);
     expect(TUTOR_INSTRUCTIONS).toMatch(/say whether they are close/);
-    expect(TUTOR_INSTRUCTIONS).toMatch(/The learner chooses how big a hint is/);
+    expect(TUTOR_INSTRUCTIONS).toMatch(/You choose how big each hint is/);
+    expect(TUTOR_INSTRUCTIONS).toMatch(/go further without being asked/);
+    expect(TUTOR_INSTRUCTIONS).toMatch(/Never make them ask twice/);
     expect(TUTOR_INSTRUCTIONS).toMatch(/Never repeat a hint/);
     expect(TUTOR_INSTRUCTIONS).toMatch(/never answer a request for help with only a question/);
     // Checking the learner's work is help, not an answer, to the guard and to the reading of a message.
@@ -385,7 +387,7 @@ describe("a tutor turn", () => {
     expect(seen).toHaveLength(1);
   });
 
-  it("gives a real hint on the first ask, of whatever size the learner asks, up to a step", async () => {
+  it("gives a real hint on the first ask, of the size it judges the learner needs, up to a step", async () => {
     const hint = "Take it one line at a time: what does `x` hold once `x = x + 1` has run?";
     const { client, seen } = replayClient([intent("current_question"), reply(hint), judged(3)]);
     const texts: string[] = [];
@@ -405,7 +407,9 @@ describe("a tutor turn", () => {
     const write = body(seen[1]);
     expect(write.model).toBe("claude-opus-5-5");
     expect(write.output_config.effort).toBe("medium");
-    expect(lastUser(write)).toContain("Give the size of hint the learner asks for, up to the next step (level 3)");
+    expect(lastUser(write)).toContain(
+      "Choose the size of hint yourself, from where the learner stands, up to the next step (level 3)",
+    );
     expect(lastUser(write)).not.toContain("asks to be handed the answer");
     expect(write.system[1].text).toContain('<answer_key confidential="true">\nThe answer is 30.\n</answer_key>');
     expect(write.system[1].text).toContain('<question label="Question 2 of 9" kind="number">');

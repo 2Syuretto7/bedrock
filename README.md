@@ -233,10 +233,12 @@ Chrome.
 - The server, not the model, decides the mode: before a question is solved every reply is a hint,
   and the answer and the full solution are never given; afterwards, and beside a lesson, discussion
   is open. Claude Haiku 5.5 reads what each message is about.
-- Before a question is solved the learner chooses the size of each hint, as Arnav set
-  (`lib/tutor/ladder.ts`): a nudge, a strategy, or a step, which checks their working line by line
-  (which steps hold, the first that does not and why, how close they are) or describes the next
-  step in words. Nothing is held back on a first ask and nothing is climbed one rung at a time. The
+- Before a question is solved the tutor chooses the size of each hint, as Arnav set
+  (`lib/tutor/ladder.ts`), from where the learner stands: their working, their attempts, the hints
+  already given and how stuck they are. A hint is a nudge, a strategy, or a step, which checks their
+  working line by line (which steps hold, the first that does not and why, how close they are) or
+  describes the next step in words. It goes further on its own when the learner stays stuck; nothing
+  is held back on a first ask and nothing is climbed one rung at a time. The
   tutor works the question through first, against its key and worked solution, and reads the
   learner's attempts and their work as it stands: the code in the editor, or the proof in its box,
   sent with each message. Asked for the answer, it says no in a sentence and gives a real hint.

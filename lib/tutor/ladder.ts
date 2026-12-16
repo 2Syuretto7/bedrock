@@ -3,10 +3,11 @@
  * about it is a hint of one of these sizes, and the guard (lib/tutor/tutor.ts)
  * records which one it reached, since a bigger hint earns less credit.
  *
- * The learner chooses the size, as Arnav set: nothing is held back on a
- * first ask and nothing is climbed one rung at a time. They can ask for a
- * nudge, the next step or a check of their working at any point, and the
- * tutor answers whatever they ask. The one line it never crosses before the
+ * The tutor chooses the size, as Arnav set, since a learner cannot know how
+ * big a hint they need: it judges it from their working, their attempts,
+ * the hints already given and how stuck they are, and goes further on its
+ * own when they stay stuck. Nothing is held back on a first ask and nothing
+ * is climbed one rung at a time. The one line it never crosses before the
  * question is solved is the final answer or the full solution.
  */
 export const HINT_LEVELS = [

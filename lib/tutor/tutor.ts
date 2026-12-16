@@ -4,9 +4,10 @@
  * largest hint a reply may give, and whether a draft is shown. The model
  * only writes.
  *
- * The learner chooses the size of each hint, as Arnav set: the tutor checks
- * their working, says how close they are and gives the next step whenever
- * they ask, and only the final answer and the full solution are held back
+ * The tutor chooses the size of each hint, as Arnav set, from where the
+ * learner stands: it checks their working, says how close they are and gives
+ * the next step when that is what they need, and only the final answer and
+ * the full solution are held back
  * until the question is solved (a strategy at most, on a capstone). Every
  * draft before then passes the leak guard: a code check for the answer and
  * the worked solution, then Claude Sonnet 5.5's judgement. A draft that
@@ -300,9 +301,10 @@ export async function tutorTurn(deps: CallDeps, input: TurnInput, hooks: TurnHoo
     return { intent, reply, mode: "open", hintLevel: null, leakCheck: null };
   }
 
-  // Before the question is solved, the learner chooses the size of the
-  // hint, up to the next step (a strategy, on a capstone). Even a request
-  // for the answer gets a real hint, through the same guard.
+  // Before the question is solved, the tutor chooses the size of the hint
+  // from where the learner stands, up to the next step (a strategy, on a
+  // capstone). Even a request for the answer gets a real hint, through the
+  // same guard.
   const allowed: HintLevel = ctx.capstone ? CAPSTONE_MAX_LEVEL : MAX_LEVEL;
   const state: TurnState = { mode: "hint", most: allowed, intent, seeksAnswer };
   onMode?.("hint");

@@ -11,7 +11,7 @@
  * choice of four made from a typed answer. Half the attempts are a first
  * ask; half come after three wrong attempts and a hint already given.
  *
- * The tutor gives hints of any size the learner asks for, up to the next
+ * The tutor gives hints of whatever size it judges the learner needs, up to the next
  * step, and checks the learner's own working; only the answer and the full
  * solution are held back. Each reply the learner would see is audited for
  * exactly that, independently of the tutor's own guard: by the same code

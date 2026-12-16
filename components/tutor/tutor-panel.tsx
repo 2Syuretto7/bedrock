@@ -401,7 +401,7 @@ export function TutorPanel({
           <p className="text-small text-ink-faint">Loading the conversation…</p>
         ) : lines.length === 0 ? (
           <p className="text-small text-ink-faint">
-            {hintMode ? "Ask for a hint, the next step, or whether you are close." : "Ask a question."}
+            {hintMode ? "Say where you are stuck, or ask whether you are close." : "Ask a question."}
           </p>
         ) : (
           <ol className="space-y-5" aria-label="Conversation">
