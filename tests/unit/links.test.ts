@@ -16,8 +16,11 @@ describe("links between ideas", () => {
   it("joins Learn's graph as horizontal edges once both ends are open", () => {
     expect(links.length).toBeGreaterThan(0);
     const { edges } = buildGraph(BANK, CAPSTONES, { drafts: true });
+    // Looked up by key: matching each link against every edge in turn took seconds, and timed out on CI.
+    const key = (e: { from: string; to: string; type: string }) => `${e.from} ${e.type} ${e.to}`;
+    const joined = new Set(edges.map((e) => JSON.stringify(e)));
     for (const link of links) {
-      expect(edges).toContainEqual({ from: link.from, to: link.to, type: link.type });
+      expect(joined.has(JSON.stringify({ from: link.from, to: link.to, type: link.type })), key(link)).toBe(true);
     }
   });
 

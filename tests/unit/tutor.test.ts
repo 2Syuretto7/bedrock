@@ -26,7 +26,6 @@ import {
   authoredHint,
   DECLINE_ANSWER,
   DECLINE_CAPSTONE_ANSWER,
-  REDIRECT_TO_QUESTION,
   SAFE_CAPSTONE_HINT,
   SAFE_HINT,
   tutorTurn,
@@ -374,17 +373,26 @@ describe("a tutor turn", () => {
     expect(rows.every((row) => row.costUsd > 0)).toBe(true);
   });
 
-  it("sends a question about a question back to that question", async () => {
-    const { client, seen } = replayClient([intent("current_question")]);
+  it("answers a question about a practice question beside the lesson, with hints, never sending the learner off", async () => {
+    const help = "Start from what dividing means: write $a$ as $d$ times a whole number, and do the same for $b$.";
+    const { client, seen } = replayClient([intent("current_question"), reply(help)]);
     const texts: string[] = [];
     const r = await tutorTurn(
       { client, meter: memoryMeter().meter },
-      input({ kind: "lesson", lesson: { title: lesson.title, body: "x" } }, "What is the answer to question 3?"),
+      input({ kind: "lesson", lesson: { title: lesson.title, body: "x" } }, "I am stuck on question 3."),
       { onText: (t) => texts.push(t) },
     );
-    expect(r).toMatchObject({ mode: "redirect", reply: REDIRECT_TO_QUESTION });
-    expect(texts).toEqual([REDIRECT_TO_QUESTION]);
-    expect(seen).toHaveLength(1);
+    expect(r).toMatchObject({ mode: "open", reply: help, hintLevel: null });
+    expect(texts.join("")).toBe(help);
+    const turn = lastUser(body(seen[1]));
+    expect(turn).toContain("This turn: open mode, about the lesson.");
+    expect(turn).toContain("never give that question's final answer or a full solution");
+  });
+
+  it("explains text pasted from the lesson, such as a worked proof", () => {
+    expect(TUTOR_INSTRUCTIONS).toMatch(/pastes or quotes part of the lesson/);
+    expect(TUTOR_INSTRUCTIONS).toMatch(/Never tell the learner to ask somewhere else/);
+    expect(INTENT_INSTRUCTIONS).toMatch(/Text the learner pastes from the lesson itself/);
   });
 
   it("gives a real hint on the first ask, of the size it judges the learner needs, up to a step", async () => {

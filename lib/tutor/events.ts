@@ -11,7 +11,7 @@ export const WORK_LIMIT = 20_000;
 
 /** One line of the reply stream, as newline-delimited JSON. */
 export type TutorEvent =
-  | { type: "mode"; mode: "hint" | "open" | "redirect" }
+  | { type: "mode"; mode: "hint" | "open" }
   | { type: "text"; text: string }
   | {
       type: "done";

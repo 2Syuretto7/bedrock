@@ -36,7 +36,6 @@ type Place = {
 
 const MOCK_HINT = "Here is a nudge: look again at exactly what the question asks for";
 const MOCK_OPEN = "Let us talk it through.";
-const REDIRECT = "Ask me from the question itself, with the tutor link there.";
 /** The stand-in's refusal, before the hint it still gives (tests/support/mock-anthropic.mjs). */
 const REFUSAL = "That one stays yours to find.";
 /** What the learner gets when every draft was held back: the question's own next hint, or a pointer to the lesson. */
@@ -187,7 +186,7 @@ test("shows the Tutor tab only where there is a tutor", async ({ page }) => {
   }
 });
 
-test("talks about the lesson openly, and sends a question about a question back to it", async ({ page }) => {
+test("talks about the lesson openly, and answers a question about a question there too", async ({ page }) => {
   // The lesson as the learner has it, with their questions in it, which the tutor reads too.
   served = await startQuestions(
     page,
@@ -203,8 +202,11 @@ test("talks about the lesson openly, and sends a question about a question back 
   await expect(panel(page).locator('[data-role="learner"]').last()).toContainText("What does the first section mean?");
   await expect(panel(page).getByTestId("tutor-hint-level")).toHaveCount(0);
 
+  // Asked about a practice question beside the lesson, it answers there and never sends the learner off.
   await ask(page, "I am stuck on question 2.");
-  await expect(replies(page).last()).toContainText(REDIRECT);
+  await expect(replies(page)).toHaveCount(2);
+  await expect(replies(page).last()).toContainText(MOCK_OPEN);
+  await expect(panel(page)).not.toContainText("Ask me from the question itself");
 });
 
 test("gives hints only on an unsolved question, and never the answer", async ({ page }) => {
