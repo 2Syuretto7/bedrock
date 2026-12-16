@@ -232,7 +232,10 @@ Chrome.
   question also has "Ask the tutor about this question".
 - The server, not the model, decides the mode: before a question is solved every reply is a hint,
   and the answer and the full solution are never given; afterwards, and beside a lesson, discussion
-  is open. Claude Haiku 5.5 reads what each message is about.
+  is open. Claude Haiku 5.5 reads what each message is about. Wherever it is asked, the tutor
+  answers: beside a lesson it explains anything in it, text pasted from it included, and helps with a
+  practice question there by hints, never sending the learner off to ask from somewhere else.
+  Copying maths from a page copies its TeX between dollar signs (`components/maths/copy-tex.tsx`).
 - Before a question is solved the tutor chooses the size of each hint, as Arnav set
   (`lib/tutor/ladder.ts`), from where the learner stands: their working, their attempts, the hints
   already given and how stuck they are. A hint is a nudge, a strategy, or a step, which checks their

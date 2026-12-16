@@ -31,6 +31,27 @@ test.describe("maths rendering", () => {
     }
   });
 
+  test("copying maths copies its TeX once, never the formula twice", async ({ page }) => {
+    // The lesson whose proof that a composite number has a prime factor at most its square root was copied.
+    await page.goto("/lessons/num-primes");
+    await expect(page.locator(".tex .katex").first()).toBeVisible();
+    // Selects a sentence with a formula in it and copies it, as the learner would to paste it to the tutor.
+    const copy = () =>
+      page.evaluate(() => {
+        const maths = [...document.querySelectorAll(".katex")].find((k) => !k.closest(".katex-display"))!;
+        const range = document.createRange();
+        range.selectNodeContents(maths.closest("p") ?? maths.parentElement!.parentElement!);
+        const selection = window.getSelection()!;
+        selection.removeAllRanges();
+        selection.addRange(range);
+        const data = new DataTransfer();
+        document.dispatchEvent(new ClipboardEvent("copy", { clipboardData: data, bubbles: true, cancelable: true }));
+        return { text: data.getData("text/plain"), tex: maths.querySelector("annotation")!.textContent! };
+      });
+    const { tex } = await copy();
+    await expect.poll(async () => (await copy()).text).toContain(`$${tex}$`);
+  });
+
   test("loads the KaTeX fonts from Bedrock's own origin", async ({ page }) => {
     const fonts: string[] = [];
     page.on("response", (response) => {

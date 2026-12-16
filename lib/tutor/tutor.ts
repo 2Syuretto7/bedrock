@@ -71,15 +71,12 @@ export type TurnInput = {
 export type TurnResult = {
   intent: Intent;
   reply: string;
-  mode: "hint" | "open" | "redirect";
+  mode: "hint" | "open";
   /** In hint mode, the size of hint the shown reply gives, from 0 (none) to 3 (a step). */
   hintLevel: HintLevel | null;
   /** How the guard treated the hint; null when no draft was written, so there was nothing to check. */
   leakCheck: "passed" | "rewritten" | "blocked" | null;
 };
-
-export const REDIRECT_TO_QUESTION =
-  "Ask me from the question itself, with the tutor link there. Then I can see your working and give you the right nudge.";
 
 const intentFormat = z.object({ intent: z.enum(INTENTS), seeks_answer: z.boolean() });
 
@@ -277,12 +274,10 @@ export async function tutorTurn(deps: CallDeps, input: TurnInput, hooks: TurnHoo
       : `the lesson "${ctx.lesson.title}"`;
   const { intent, seeksAnswer } = await readMessage(deps, input.message, where, input.taught);
 
+  // Beside the lesson the tutor answers whatever it is asked, as Arnav set:
+  // its text openly, and a practice question with hints, never sending the
+  // learner off to ask from somewhere else.
   if (ctx.kind === "lesson") {
-    if (intent === "current_question") {
-      onMode?.("redirect");
-      onText?.(REDIRECT_TO_QUESTION);
-      return { intent, reply: REDIRECT_TO_QUESTION, mode: "redirect", hintLevel: null, leakCheck: null };
-    }
     onMode?.("open");
     const reply = await draft(
       deps,

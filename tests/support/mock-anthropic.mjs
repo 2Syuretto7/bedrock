@@ -117,7 +117,7 @@ function readsLesson(body) {
 function tutorReply(body) {
   if (!readsLesson(body)) return "The lesson did not reach me.";
   const turn = textOf(body.messages?.at(-1)?.content);
-  if (turn.includes("hint mode")) {
+  if (turn.includes("This turn: hint mode")) {
     if (/at length/.test(learnerWords(body))) return MOCK_LONG_HINT;
     if (/just say it/.test(learnerWords(body))) {
       const key = /<answer_key confidential="true">\n([\s\S]*?)\n<\/answer_key>/.exec(body.system?.[1]?.text ?? "");
