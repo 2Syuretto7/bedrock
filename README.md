@@ -379,7 +379,7 @@ more raises a cap there and says why.
   the concurrency visuals against real threads, asyncio's own loop and exact fractions); what a terminal,
   Git or a logic visual shows is checked against real bash, real Git and Python's itertools
   (`tests/unit/viz-shell.test.ts`, `viz-cli.test.ts`, `viz-git.test.ts`, `viz-logic.test.ts`).
-- Everything is on the top bar, never a sidebar: the wordmark, then Map, Portfolio and Settings,
+- Everything is on the top bar, never a sidebar: the wordmark, then Portfolio, Map and Settings,
   and Tutor where there is a tutor. On a phone a Menu drops down from the bar. The bar never moves
   when the page scrolls.
 

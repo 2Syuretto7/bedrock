@@ -18,8 +18,8 @@ import { NAV_ITEMS, isActive } from "./nav";
 
 /**
  * The top bar, the only navigation in Bedrock. As in Axiom: the name on the
- * left, then Map, Portfolio and Settings as evenly spaced text links in one
- * style, and Tutor on a page that has the tutor, with a hairline under them
+ * left, then Portfolio, Map and Settings (in that order, as Arnav set) as
+ * evenly spaced text links in one style, and Tutor on a page that has the tutor, with a hairline under them
  * within the page's gutters. It is fixed: it never moves when the page
  * scrolls, and pages pad their content by `pt-topbar` to clear it.
  */
@@ -51,7 +51,7 @@ function BarShell({ children, wide = false }: { children: React.ReactNode; wide?
  */
 export function TopBar({ wide = false, tutor = false }: { wide?: boolean; tutor?: boolean }) {
   const pathname = usePathname();
-  // Home is the wordmark, so the links start at the Map.
+  // Home is the wordmark, so the links start at the Portfolio.
   const links = NAV_ITEMS.filter((item) => item.href !== "/");
   return (
     <BarShell wide={wide}>
