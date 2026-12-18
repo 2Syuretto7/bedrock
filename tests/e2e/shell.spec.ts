@@ -66,8 +66,8 @@ test.describe("every page", () => {
   }
 });
 
-/** As Axiom's bar: the pages, with the Learn page under the wordmark. */
-const PAGE_LINKS = ["Map", "Portfolio", "Settings"];
+/** The bar's pages in the order Arnav set, with the Learn page under the wordmark. */
+const PAGE_LINKS = ["Portfolio", "Map", "Settings"];
 
 test.describe("consistent pages", () => {
   for (const path of ALL_PAGES) {
@@ -123,6 +123,8 @@ test.describe("top bar links on tablets and laptops", () => {
       await expect(bar.getByRole("link", { name: label, exact: true })).toBeVisible();
     }
     await expect(bar.getByRole("link")).toHaveCount(PAGE_LINKS.length + 1);
+    // Portfolio first, then the Map, then Settings: never the Map first.
+    await expect(bar.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveText(PAGE_LINKS);
     await expect(bar.getByRole("button")).toHaveCount(0);
     await expect(bar.getByRole("link", { name: "Map", exact: true })).toHaveAttribute("aria-current", "page");
 
@@ -163,6 +165,8 @@ test.describe("menu on phones", () => {
     const menu = page.getByRole("dialog", { name: "Menu" });
     for (const label of ["Learn", ...PAGE_LINKS])
       await expect(menu.getByRole("link", { name: new RegExp(label) })).toBeVisible();
+    // In the bar's order, after Learn.
+    await expect(menu.getByRole("link")).toHaveText(["Learn", ...PAGE_LINKS].map((label) => new RegExp(`^${label}`)));
 
     // From the top, full width: not a drawer from the side. It drops 8 px into place, as Axiom's does.
     await expect.poll(async () => (await menu.boundingBox())?.y).toBe(0);

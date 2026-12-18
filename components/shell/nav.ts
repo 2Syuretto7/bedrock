@@ -11,9 +11,10 @@ export type NavItem = {
 };
 
 /**
- * Every page, in the order the top bar and the phone menu list them, as in
- * Axiom. Home is the wordmark, so the bar's links start at the Map; the
- * phone menu lists every page. Lessons open from the Learn button.
+ * Every page, in the order the top bar and the phone menu list them:
+ * Portfolio, then the Map, then Settings, as Arnav set. Home is the wordmark,
+ * so the bar's links start at the Portfolio; the phone menu lists every page.
+ * Lessons open from the Learn button.
  */
 export const NAV_ITEMS: NavItem[] = [
   {
@@ -24,18 +25,18 @@ export const NAV_ITEMS: NavItem[] = [
     icon: HomeIcon,
   },
   {
-    href: "/map",
-    label: "Map",
-    short: "Every idea",
-    description: "Every idea in teaching order, and where you stand",
-    icon: MapIcon,
-  },
-  {
     href: "/portfolio",
     label: "Portfolio",
     short: "Your work",
     description: "Every capstone you have passed, ready to print",
     icon: PortfolioIcon,
+  },
+  {
+    href: "/map",
+    label: "Map",
+    short: "Every idea",
+    description: "Every idea in teaching order, and where you stand",
+    icon: MapIcon,
   },
   {
     href: "/settings",
