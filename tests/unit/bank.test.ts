@@ -342,6 +342,8 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
         id,
         job: { code: item.solution, tests, file: fileName, writeDown: starterCode },
         verify: ({ report, written }) => {
+          // A check that runs out of time has proved nothing, so it fails rather than passing unseen.
+          expect(report?.status, `${id}: its written-down check ran out of time`).not.toBe("timeout");
           if (!written) return;
           const passed = report.status === "ok" && report.tests?.every((test) => test.status === "passed");
           expect(passed, `${id}: its tests pass this program, which works nothing out:\n${written}`).toBe(false);
