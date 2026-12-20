@@ -328,11 +328,22 @@ export function bug(
  */
 export function fixProgram(
   prompt: string,
-  task: { fileName: string; buggy: string; fixed: string; prints: string; checks?: string },
+  task: {
+    fileName: string;
+    buggy: string;
+    fixed: string;
+    prints: string;
+    checks?: string;
+    /** The program's inputs and their values written out, which a fix leaves as they are. */
+    keep?: Record<string, string>;
+    /** Other inputs to try it on, with what the right program prints for each. */
+    tries?: { set: Record<string, string>; prints: string }[];
+  },
   hints: string[],
 ): CodeItem {
   const expected = JSON.stringify(normalisePrinted(task.prints));
   const lines = normalisePrinted(task.prints).split("\n").length;
+  const kept = Object.entries(task.keep ?? {});
   const tests = [
     "def test_it_prints_as_many_lines_as_it_should():",
     `    expect_equal(len(output().strip("\\n").split("\\n")), ${lines})`,
@@ -341,7 +352,11 @@ export function fixProgram(
     "def test_it_prints_what_it_should():",
     '    printed = "\\n".join(line.rstrip() for line in output().strip("\\n").split("\\n"))',
     `    expect_equal(printed, ${expected})`,
+    ...(kept.length
+      ? ["", "", "def test_inputs_unchanged():", ...kept.map(([name, value]) => `    expect_equal(${name}, ${value})`)]
+      : []),
     ...(task.checks ? ["", "", task.checks.trim()] : []),
+    ...(task.tries?.length ? ["", "", tries(task.tries.map((t) => ({ ...t, loose: true }))).trimEnd()] : []),
     "",
   ].join("\n");
   return program(prompt, { fileName: task.fileName, starterCode: task.buggy, tests }, task.fixed, hints);
@@ -451,6 +466,77 @@ export function linear(coefficient: number, unknown: string, constant: number): 
   if (!lead) return String(constant);
   return `${lead}${constant < 0 ? "-" : "+"}${Math.abs(constant)}`;
 }
+
+/**
+ * One more input to try a program on, for `tries`: the inputs it sets, as
+ * Python source (`{ year: "2024" }`), and what the program should then end
+ * with, each name's value as Python source, and print. `close` names
+ * floats, checked within a hair, as `expect_close` does; `loose` compares
+ * printed lines without spaces at their ends or empty lines round them, as
+ * a program to fix is marked.
+ */
+export type Try = {
+  set: Record<string, string>;
+  names?: Record<string, string>;
+  close?: Record<string, string>;
+  prints?: string;
+  loose?: boolean;
+};
+
+/** A Python string literal for a test, with its quotes. */
+export const pyText = (text: string) => JSON.stringify(text);
+
+/** A short name for a test from the inputs it tries: test_with_year_2024, or test_with_other_input_2 when they will not make one. */
+function tryName(set: Record<string, string>, index: number, used: Set<string>): string {
+  const parts = Object.entries(set).map(([name, value]) => {
+    const word = value
+      .toLowerCase()
+      .replace(/^-/, "minus_")
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "");
+    return `${name}_${word}`;
+  });
+  let name = `test_with_${parts.join("_")}`;
+  if (name.length > 48 || parts.some((part) => part.endsWith("_"))) name = `test_with_other_input_${index + 1}`;
+  while (used.has(name)) name = `${name}_again`;
+  used.add(name);
+  return name;
+}
+
+/**
+ * Tests that run the program again with other inputs, with `run_with` from
+ * the harness, and check what it ends with and what it prints for each, as
+ * Arnav set: a question that sets an input, such as `year = 1900`, checks
+ * its rule on several, or a wrong rule that happens to fit the one it sets
+ * passes. tests/unit/bank.test.ts fails a question whose tests pass the
+ * answer written down for its one input.
+ */
+export function tries(cases: Try[]): string {
+  const used = new Set<string>();
+  return cases
+    .map((c, index) => {
+      const given = Object.entries(c.set);
+      const call = given.map(([name, value]) => `${name}=${value}`).join(", ");
+      const words = given.map(([name, value]) => `${name} = ${value}`).join(" and ");
+      const body = [`    ran = run_with(${call})`];
+      for (const [name, value] of Object.entries(c.names ?? {}))
+        body.push(`    expect_equal(ran[${pyText(name)}], ${value}, ${pyText(`${name}, with ${words}`)})`);
+      for (const [name, value] of Object.entries(c.close ?? {}))
+        body.push(`    expect_close(ran[${pyText(name)}], ${value}, 1e-9, ${pyText(`${name}, with ${words}`)})`);
+      if (c.prints !== undefined) {
+        const what = pyText(`what it prints, with ${words}`);
+        if (c.loose) {
+          body.push(`    printed = "\\n".join(line.rstrip() for line in ran.output.strip("\\n").split("\\n"))`);
+          body.push(`    expect_equal(printed, ${pyText(normalisePrinted(c.prints))}, ${what})`);
+        } else body.push(`    expect_equal(ran.output, ${pyText(c.prints)}, ${what})`);
+      }
+      return `def ${tryName(c.set, index, used)}():\n${body.join("\n")}\n`;
+    })
+    .join("\n\n");
+}
+
+/** Tests, then more tests after two blank lines, as a test file spaces them. */
+export const withTries = (tests: string, cases: Try[]) => `${tests.trimEnd()}\n\n\n${tries(cases)}`;
 
 /** A program to write, marked by its tests in the browser. */
 export function program(

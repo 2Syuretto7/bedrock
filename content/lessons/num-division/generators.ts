@@ -1,5 +1,5 @@
 import "server-only";
-import { counted, number, output, program, quick, short, slow } from "@/content/make";
+import { counted, number, output, program, quick, short, slow, withTries } from "@/content/make";
 import { commas, pyDiv, pyMod, signed } from "@/content/shared";
 import { shuffled } from "@/engine/review/types";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -416,7 +416,14 @@ const more: Generator[] = [
         {
           fileName: "digits.py",
           starterCode: `n = ${n}\ndigit_sum = 0\nremainder = 0\nprint(digit_sum, remainder)\n`,
-          tests: `def test_digit_sum():\n    expect_equal(digit_sum, ${digitSum(n)})\n\n\ndef test_remainder():\n    expect_equal(remainder, ${n % 9})\n\n\ndef test_they_agree():\n    expect_equal(digit_sum % 9, remainder)\n`,
+          tests: withTries(
+            `def test_digit_sum():\n    expect_equal(digit_sum, ${digitSum(n)})\n\n\ndef test_remainder():\n    expect_equal(remainder, ${n % 9})\n\n\ndef test_they_agree():\n    expect_equal(digit_sum % 9, remainder)\n\n\ndef test_prints_both():\n    expect_equal(output(), "${digitSum(n)} ${n % 9}\\n")\n`,
+            [1000, 9999, rng.int(1000, 9999)].map((m) => ({
+              set: { n: `${m}` },
+              names: { digit_sum: `${digitSum(m)}`, remainder: `${m % 9}` },
+              prints: `${digitSum(m)} ${m % 9}\n`,
+            })),
+          ),
         },
         `n = ${n}\ndigit_sum = n % 10 + n // 10 % 10 + n // 100 % 10 + n // 1000\nremainder = n % 9\nprint(digit_sum, remainder)\n`,
         ["n % 10 is the last digit, and n // 10 % 10 the one before it.", "remainder is n % 9."],

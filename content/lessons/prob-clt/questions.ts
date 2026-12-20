@@ -423,7 +423,7 @@ def clt_between(n, mean, sd, a, b):
       "p(1 − p) is largest, 1/4, at p = 1/2, so it is enough that 1.96 × 0.5/√n ≤ 0.03: √n ≥ 32.67, n ≥ 1067.1, so n = 1068.",
     hints: ["Find the p that makes p(1 − p) largest.", "Solve for n and round up."],
     check: probpy(
-      "min(n for n in range(1, 5000) if 1.96 * math.sqrt(max(F(k, 100) * (1 - F(k, 100)) for k in range(101)) / n) <= 0.03)",
+      "(lambda most: min(n for n in range(1, 5000) if 1.96 * math.sqrt(most / n) <= 0.03))(max(F(k, 100) * (1 - F(k, 100)) for k in range(101)))",
     ),
   }),
   written({

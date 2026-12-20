@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, number, output, program, quick, short, slow } from "@/content/make";
+import { choice, number, output, program, pyText, quick, short, slow, withTries } from "@/content/make";
 import { prints, stops, two, WORDS } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 
@@ -223,7 +223,14 @@ const more: Generator[] = [
         {
           fileName: "even.py",
           starterCode: `${name} = ${n}\nis_even = ${wrong}\nprint(f"${name} is even: {is_even}")\n`,
-          tests: `def test_value_unchanged():\n    expect_equal(${name}, ${n})\n\n\ndef test_is_even():\n    expect_equal(is_even, ${even})\n\n\ndef test_line():\n    expect_equal(output(), "${name} is even: ${even}\\n")\n`,
+          tests: withTries(
+            `def test_value_unchanged():\n    expect_equal(${name}, ${n})\n\n\ndef test_is_even():\n    expect_equal(is_even, ${even})\n\n\ndef test_line():\n    expect_equal(output(), "${name} is even: ${even}\\n")\n`,
+            [n + 1, 0, 1, -7, 2 * rng.int(500, 4999)].map((k) => ({
+              set: { [name]: `${k}` },
+              names: { is_even: py(k % 2 === 0) },
+              prints: `${name} is even: ${py(k % 2 === 0)}\n`,
+            })),
+          ),
         },
         `${name} = ${n}\nis_even = ${name} % 2 == 0\nprint(f"${name} is even: {is_even}")\n`,
         [
@@ -247,7 +254,14 @@ const more: Generator[] = [
         {
           fileName: "password.py",
           starterCode: `# A password needs at least ${least} characters.\npassword = "${password}"\n`,
-          tests: `def test_password_unchanged():\n    expect_equal(password, "${password}")\n\n\ndef test_long_enough_is_a_bool():\n    expect_equal(type(long_enough), bool)\n\n\ndef test_long_enough():\n    expect_equal(long_enough, ${ok})\n\n\ndef test_line():\n    expect_equal(output(), "Long enough: ${ok}\\n")\n`,
+          tests: withTries(
+            `def test_password_unchanged():\n    expect_equal(password, "${password}")\n\n\ndef test_long_enough_is_a_bool():\n    expect_equal(type(long_enough), bool)\n\n\ndef test_long_enough():\n    expect_equal(long_enough, ${ok})\n\n\ndef test_line():\n    expect_equal(output(), "Long enough: ${ok}\\n")\n`,
+            [least - 1, least, least + rng.int(1, 9), 0].map((k) => ({
+              set: { password: pyText("correcthorsebatterystaple".slice(0, k)) },
+              names: { long_enough: py(k >= least) },
+              prints: `Long enough: ${py(k >= least)}\n`,
+            })),
+          ),
         },
         `# A password needs at least ${least} characters.\npassword = "${password}"\nlong_enough = len(password) >= ${least}\nprint(f"Long enough: {long_enough}")\n`,
         ["len gives the number of characters in a string.", "At least means the length itself is allowed too."],

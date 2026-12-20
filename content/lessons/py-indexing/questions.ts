@@ -1,4 +1,5 @@
 import "server-only";
+import { withTries } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 /** The questions written for Taking text apart: indexing and slicing, each served as written. */
@@ -214,7 +215,8 @@ print(name)
 first = "Ada"
 last = "Lovelace"
 `,
-      tests: `def test_names_unchanged():
+      tests: withTries(
+        `def test_names_unchanged():
     expect_equal((first, last), ("Ada", "Lovelace"))
 
 
@@ -225,6 +227,11 @@ def test_initials():
 def test_line():
     expect_equal(output(), "A.L.\\n")
 `,
+        [
+          { set: { first: '"Alan"', last: '"Turing"' }, names: { initials: "'A.T.'" }, prints: "A.T.\n" },
+          { set: { first: '"grace"', last: '"Hopper"' }, names: { initials: "'g.H.'" }, prints: "g.H.\n" },
+        ],
+      ),
     },
     solution: `# Print the initials, like A.L.
 first = "Ada"
@@ -248,7 +255,8 @@ print(initials)
       starterCode: `# A date written year-month-day.
 date = "2026-12-02"
 `,
-      tests: `def test_parts():
+      tests: withTries(
+        `def test_parts():
     expect_equal((year, month, day), (2026, 12, 2))
 
 
@@ -259,6 +267,19 @@ def test_parts_are_ints():
 def test_line():
     expect_equal(output(), "Day 2 of month 12, 2026\\n")
 `,
+        [
+          {
+            set: { date: '"1999-01-31"' },
+            names: { year: "1999", month: "1", day: "31" },
+            prints: "Day 31 of month 1, 1999\n",
+          },
+          {
+            set: { date: '"2031-07-04"' },
+            names: { year: "2031", month: "7", day: "4" },
+            prints: "Day 4 of month 7, 2031\n",
+          },
+        ],
+      ),
     },
     solution: `# A date written year-month-day.
 date = "2026-12-02"
@@ -287,7 +308,8 @@ print(f"Day {day} of month {month}, {year}")
       starterCode: `# Show only the last four digits of a card number.
 card = "4111222233334444"
 `,
-      tests: `def test_card_unchanged():
+      tests: withTries(
+        `def test_card_unchanged():
     expect_equal(card, "4111222233334444")
 
 
@@ -298,6 +320,15 @@ def test_masked():
 def test_line():
     expect_equal(output(), "************4444\\n")
 `,
+        [
+          {
+            set: { card: '"5500000000000004"' },
+            names: { masked: "'************0004'" },
+            prints: "************0004\n",
+          },
+          { set: { card: '"378282246310005"' }, names: { masked: "'***********0005'" }, prints: "***********0005\n" },
+        ],
+      ),
     },
     solution: `# Show only the last four digits of a card number.
 card = "4111222233334444"

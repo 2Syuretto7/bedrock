@@ -1,5 +1,5 @@
 import "server-only";
-import { number, output, program, quick, short, slow } from "@/content/make";
+import { number, output, program, quick, short, slow, withTries } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
 
 const lines = (xs: string[]) => xs.join("\n") + "\n";
@@ -150,14 +150,31 @@ const templates: Generator[] = [
     make(rng) {
       const sides = rng.pick([4, 6, 8]);
       const target = rng.int(3, 2 * sides - 1);
-      let ways = 0;
-      for (let f = 1; f <= sides; f++) for (let s = 1; s <= sides; s++) if (f + s === target) ways++;
+      const waysTo = (faces: number, sum: number) => {
+        let count = 0;
+        for (let f = 1; f <= faces; f++) for (let s = 1; s <= faces; s++) if (f + s === sum) count++;
+        return count;
+      };
+      const ways = waysTo(sides, target);
       return program(
         `Two dice each show 1 to \`sides\`. With two nested loops, set \`ways\` to how many of the pairs (first, second) add up to \`target\`. Then print \`Ways to make ${target}: ${ways}\` from it.`,
         {
           fileName: "dice.py",
           starterCode: `sides = ${sides}\ntarget = ${target}\n`,
-          tests: `def test_values_unchanged():\n    expect_equal((sides, target), (${sides}, ${target}))\n\n\ndef test_ways():\n    expect_equal(ways, ${ways})\n\n\ndef test_line():\n    expect_equal(output(), "Ways to make ${target}: ${ways}\\n")\n`,
+          tests: withTries(
+            `def test_values_unchanged():\n    expect_equal((sides, target), (${sides}, ${target}))\n\n\ndef test_ways():\n    expect_equal(ways, ${ways})\n\n\ndef test_line():\n    expect_equal(output(), "Ways to make ${target}: ${ways}\\n")\n`,
+            [
+              [6, 7],
+              [sides, 2],
+              [sides, 2 * sides],
+              [10, 11],
+              [4, 9],
+            ].map(([faces, sum]) => ({
+              set: { sides: `${faces}`, target: `${sum}` },
+              names: { ways: `${waysTo(faces, sum)}` },
+              prints: `Ways to make ${sum}: ${waysTo(faces, sum)}\n`,
+            })),
+          ),
         },
         `sides = ${sides}\ntarget = ${target}\nways = 0\nfor first in range(1, sides + 1):\n    for second in range(1, sides + 1):\n        if first + second == target:\n            ways = ways + 1\nprint(f"Ways to make {target}: {ways}")\n`,
         ["Each die runs over range(1, sides + 1).", "Count with an accumulator set before both loops."],
@@ -180,7 +197,20 @@ const templates: Generator[] = [
         {
           fileName: "table.py",
           starterCode: `rows = ${rows}\ncols = ${cols}\n`,
-          tests: `def test_sizes_unchanged():\n    expect_equal((rows, cols), (${rows}, ${cols}))\n\n\ndef test_lines():\n    expect_equal(output(), "${want.join("\\n")}\\n")\n`,
+          tests: withTries(
+            `def test_sizes_unchanged():\n    expect_equal((rows, cols), (${rows}, ${cols}))\n\n\ndef test_lines():\n    expect_equal(output(), "${want.join("\\n")}\\n")\n`,
+            [
+              [1, 1],
+              [cols + 1, rows + 2],
+              [3, 7],
+            ].map(([r, c]) => ({
+              set: { rows: `${r}`, cols: `${c}` },
+              prints: Array.from(
+                { length: r },
+                (_, i) => Array.from({ length: c }, (_, j) => String((i + 1) * (j + 1))).join(sep) + "\n",
+              ).join(""),
+            })),
+          ),
         },
         `rows = ${rows}\ncols = ${cols}\nfor r in range(1, rows + 1):\n    line = ""\n    for c in range(1, cols + 1):\n        if c > 1:\n            line = line + "${sep}"\n        line = line + str(r * c)\n    print(line)\n`,
         [
@@ -306,7 +336,14 @@ const templates: Generator[] = [
         {
           fileName: "pairs.py",
           starterCode: `n = ${n}\n`,
-          tests: `def test_n_unchanged():\n    expect_equal(n, ${n})\n\n\ndef test_pairs():\n    expect_equal(pairs, ${pairs})\n\n\ndef test_line():\n    expect_equal(output(), "${n} ${things} make ${pairs} ${pairsOf}\\n")\n`,
+          tests: withTries(
+            `def test_n_unchanged():\n    expect_equal(n, ${n})\n\n\ndef test_pairs():\n    expect_equal(pairs, ${pairs})\n\n\ndef test_line():\n    expect_equal(output(), "${n} ${things} make ${pairs} ${pairsOf}\\n")\n`,
+            [0, 1, 2, n + rng.int(1, 20)].map((m) => ({
+              set: { n: `${m}` },
+              names: { pairs: `${(m * (m - 1)) / 2}` },
+              prints: `${m} ${things} make ${(m * (m - 1)) / 2} ${pairsOf}\n`,
+            })),
+          ),
         },
         `n = ${n}\npairs = 0\nfor i in range(n):\n    for j in range(i + 1, n):\n        pairs = pairs + 1\nprint(f"{n} ${things} make {pairs} ${pairsOf}")\n`,
         [

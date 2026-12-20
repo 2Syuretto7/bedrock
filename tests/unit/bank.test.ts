@@ -305,6 +305,8 @@ describe("each question in the bank", () => {
 describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checked against real Python", () => {
   type Check = { id: string; job: PythonJob; verify: (result: PythonResult) => void };
   const checks: Check[] = [];
+  /** Each code question's tests, run on its model program's answer written down for the one input the question sets. */
+  const writtenDown: Check[] = [];
   const shellChecks: Array<{ id: string; script: string; item: QuickItem }> = [];
   /** Questions on what a type checker reports, checked by running mypy on their code. */
   const typeChecks: Array<{ id: string; code: string; item: QuickItem }> = [];
@@ -334,6 +336,17 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
         job: { code: starterCode, tests, file: fileName },
         verify: ({ report }) => {
           expect(report.status !== "ok" || report.tests?.some((test) => test.status !== "passed"), id).toBe(true);
+        },
+      });
+      writtenDown.push({
+        id,
+        job: { code: item.solution, tests, file: fileName, writeDown: starterCode },
+        verify: ({ report, written }) => {
+          // A check that runs out of time has proved nothing, so it fails rather than passing unseen.
+          expect(report?.status, `${id}: its written-down check ran out of time`).not.toBe("timeout");
+          if (!written) return;
+          const passed = report.status === "ok" && report.tests?.every((test) => test.status === "passed");
+          expect(passed, `${id}: its tests pass this program, which works nothing out:\n${written}`).toBe(false);
         },
       });
       return;
@@ -594,6 +607,7 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
   for (const { template, items } of made) items.forEach((item, index) => add(template, item, index));
 
   let results: PythonResult[] = [];
+  let writtenResults: PythonResult[] = [];
   let sessions: ShellResult[] = [];
   let reports: MypyLine[][] = [];
   // Run every check before the tests read them, in a few processes at once. The Python checks,
@@ -605,11 +619,13 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
     const python = async () => {
       if (checks.length === 0 || !hasPython) return;
       // A question made twice, as a reading question made from the same recipe is, is run once.
-      const keys = checks.map((check) => JSON.stringify(check.job));
+      const keys = [...checks, ...writtenDown].map((check) => JSON.stringify(check.job));
       const unique = [...new Set(keys)];
       const ran = await runPythonInParallel(unique.map((key) => JSON.parse(key) as PythonJob));
       const at = new Map(unique.map((key, index) => [key, index]));
-      results = keys.map((key) => ran[at.get(key)!]);
+      const all = keys.map((key) => ran[at.get(key)!]);
+      results = all.slice(0, checks.length);
+      writtenResults = all.slice(checks.length);
     };
     const shells = async () => {
       if (shellChecks.length === 0 || !hasBash || !hasGit || !hasGcc || !hasGpp) return;
@@ -706,6 +722,22 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
       }
     }
     expect(wrong.slice(0, 10).join("\n\n"), `${wrong.length} wrong`).toBe("");
+  });
+
+  it("finds every code question's tests try its rule on more than the one input it sets", () => {
+    // A test that checks one input cannot tell a right rule from a wrong one that happens to fit it,
+    // as year % 366 == 0 fits 1900, so the tests run the program again on others (run_with, tries()
+    // in content/make.ts), and fail the model program's answer written down for the one input.
+    const wrong: string[] = [];
+    for (const [index, check] of writtenDown.entries()) {
+      try {
+        check.verify(writtenResults[index]);
+      } catch (e) {
+        wrong.push(e instanceof Error ? e.message.split("\n").slice(0, 16).join("\n") : String(e));
+      }
+    }
+    const templates = [...new Set(wrong.map((message) => message.split(/[ :]/)[0]))];
+    expect(wrong.slice(0, 20).join("\n\n"), `${wrong.length} wrong, from ${templates.join(", ")}`).toBe("");
   });
 
   it("finds every answer right", { timeout: 60_000 }, () => {

@@ -1,4 +1,5 @@
 import "server-only";
+import { withTries } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 /** The questions written for True or false: comparisons and logic, each served as written. */
@@ -238,7 +239,8 @@ age = 18
 can_vote = age > 18
 print(can_vote)
 `,
-      tests: `def test_age_unchanged():
+      tests: withTries(
+        `def test_age_unchanged():
     expect_equal(age, 18)
 
 
@@ -249,6 +251,12 @@ def test_can_vote():
 def test_line():
     expect_equal(output(), "True\\n")
 `,
+        [
+          { set: { age: "17" }, names: { can_vote: "False" }, prints: "False\n" },
+          { set: { age: "19" }, names: { can_vote: "True" }, prints: "True\n" },
+          { set: { age: "45" }, names: { can_vote: "True" }, prints: "True\n" },
+        ],
+      ),
     },
     solution: `# In India, you can vote once you are 18.
 age = 18
@@ -278,7 +286,8 @@ year % 400 == 0    # divides by 400?
 # except years that divide by 100 but not by 400.
 year = 1900
 `,
-      tests: `def test_year_unchanged():
+      tests: withTries(
+        `def test_year_unchanged():
     expect_equal(year, 1900)
 
 
@@ -293,6 +302,15 @@ def test_1900_is_not_leap():
 def test_line():
     expect_equal(output(), "1900 is a leap year: False\\n")
 `,
+        [
+          { set: { year: "2024" }, names: { is_leap: "True" }, prints: "2024 is a leap year: True\n" },
+          { set: { year: "2000" }, names: { is_leap: "True" }, prints: "2000 is a leap year: True\n" },
+          { set: { year: "2023" }, names: { is_leap: "False" }, prints: "2023 is a leap year: False\n" },
+          { set: { year: "2100" }, names: { is_leap: "False" }, prints: "2100 is a leap year: False\n" },
+          { set: { year: "1600" }, names: { is_leap: "True" }, prints: "1600 is a leap year: True\n" },
+          { set: { year: "2026" }, names: { is_leap: "False" }, prints: "2026 is a leap year: False\n" },
+        ],
+      ),
     },
     solution: `# A year is a leap year if it divides by 4,
 # except years that divide by 100 but not by 400.
@@ -322,7 +340,8 @@ accuracy = 0.91
 loss = 0.42
 steps = 12000
 `,
-      tests: `def test_values_unchanged():
+      tests: withTries(
+        `def test_values_unchanged():
     expect_equal((accuracy, loss, steps), (0.91, 0.42, 12000))
 
 
@@ -333,6 +352,25 @@ def test_ready():
 def test_line():
     expect_equal(output(), "Ready: True\\n")
 `,
+        [
+          {
+            set: { accuracy: "0.89", loss: "0.42", steps: "12000" },
+            names: { ready: "False" },
+            prints: "Ready: False\n",
+          },
+          {
+            set: { accuracy: "0.95", loss: "0.5", steps: "12000" },
+            names: { ready: "False" },
+            prints: "Ready: False\n",
+          },
+          {
+            set: { accuracy: "0.95", loss: "0.3", steps: "9999" },
+            names: { ready: "False" },
+            prints: "Ready: False\n",
+          },
+          { set: { accuracy: "0.9", loss: "0.49", steps: "10000" }, names: { ready: "True" }, prints: "Ready: True\n" },
+        ],
+      ),
     },
     solution: `# A model is ready to ship when its accuracy is at least 0.9,
 # its loss is below 0.5, and it has trained for at least 10,000 steps.

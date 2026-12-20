@@ -1,4 +1,5 @@
 import "server-only";
+import { withTries } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 /** The questions written for Loops inside loops, each served as written. */
@@ -131,13 +132,19 @@ print(count, total)
       starterCode: `rows = 3
 cols = 5
 `,
-      tests: `def test_sizes_unchanged():
+      tests: withTries(
+        `def test_sizes_unchanged():
     expect_equal((rows, cols), (3, 5))
 
 
 def test_lines():
     expect_equal(output(), "#####\\n#####\\n#####\\n")
 `,
+        [
+          { set: { rows: "2", cols: "3" }, prints: "###\n###\n" },
+          { set: { rows: "1", cols: "8" }, prints: "########\n" },
+        ],
+      ),
     },
     solution: `rows = 3
 cols = 5
@@ -165,7 +172,8 @@ for r in range(rows):
       fileName: "dice.py",
       starterCode: `target = 7
 `,
-      tests: `def test_target_unchanged():
+      tests: withTries(
+        `def test_target_unchanged():
     expect_equal(target, 7)
 
 
@@ -176,6 +184,13 @@ def test_ways():
 def test_line():
     expect_equal(output(), "Ways to make 7: 6\\n")
 `,
+        [
+          { set: { target: "2" }, names: { ways: "1" }, prints: "Ways to make 2: 1\n" },
+          { set: { target: "12" }, names: { ways: "1" }, prints: "Ways to make 12: 1\n" },
+          { set: { target: "9" }, names: { ways: "4" }, prints: "Ways to make 9: 4\n" },
+          { set: { target: "13" }, names: { ways: "0" }, prints: "Ways to make 13: 0\n" },
+        ],
+      ),
     },
     solution: `target = 7
 ways = 0
@@ -338,7 +353,8 @@ print(f"Passes: {passes}")
       fileName: "formula.py",
       starterCode: `n = 10
 `,
-      tests: `def test_n_unchanged():
+      tests: withTries(
+        `def test_n_unchanged():
     expect_equal(n, 10)
 
 
@@ -349,6 +365,12 @@ def test_counts():
 def test_line():
     expect_equal(output(), "45 45\\n")
 `,
+        [
+          { set: { n: "4" }, names: { counted: "6", formula: "6" }, prints: "6 6\n" },
+          { set: { n: "1" }, names: { counted: "0", formula: "0" }, prints: "0 0\n" },
+          { set: { n: "25" }, names: { counted: "300", formula: "300" }, prints: "300 300\n" },
+        ],
+      ),
     },
     solution: `n = 10
 counted = 0

@@ -1,4 +1,5 @@
 import "server-only";
+import { withTries } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 /** The questions written for Names and values, each served as written. */
@@ -119,7 +120,8 @@ print(Total)
 fahrenheit = 0
 print(fahrenheit)
 `,
-      tests: `def test_fahrenheit():
+      tests: withTries(
+        `def test_fahrenheit():
     expect_close(fahrenheit, 98.6)
 
 
@@ -130,6 +132,12 @@ def test_celsius_unchanged():
 def test_prints_it():
     expect_equal(output(), str(fahrenheit) + "\\n")
 `,
+        [
+          { set: { celsius: "100" }, close: { fahrenheit: "212.0" }, prints: "212.0\n" },
+          { set: { celsius: "0" }, close: { fahrenheit: "32.0" }, prints: "32.0\n" },
+          { set: { celsius: "-40" }, close: { fahrenheit: "-40.0" }, prints: "-40.0\n" },
+        ],
+      ),
     },
     solution: `celsius = 37
 fahrenheit = celsius * 9 / 5 + 32
@@ -157,13 +165,19 @@ b = "right"
 
 print(a, b)
 `,
-      tests: `def test_a_holds_what_b_held():
+      tests: withTries(
+        `def test_a_holds_what_b_held():
     expect_equal(a, "right")
 
 
 def test_b_holds_what_a_held():
     expect_equal(b, "left")
 `,
+        [
+          { set: { a: '"up"', b: '"down"' }, names: { a: "'down'", b: "'up'" }, prints: "down up\n" },
+          { set: { a: "1", b: "2" }, names: { a: "2", b: "1" }, prints: "2 1\n" },
+        ],
+      ),
     },
     solution: `a = "left"
 b = "right"
@@ -194,7 +208,8 @@ grad = 0.5
 lr = 0.1
 # Take three steps, printing w after each.
 `,
-      tests: `def test_three_lines():
+      tests: withTries(
+        `def test_three_lines():
     expect_equal(output().count("\\n"), 3)
 
 
@@ -205,6 +220,11 @@ def test_after_three_steps():
 def test_first_step():
     expect_close(float(output().split()[0]), 1.95)
 `,
+        [
+          { set: { w: "2.0", grad: "1.0", lr: "0.25" }, close: { w: "1.25" }, prints: "1.75\n1.5\n1.25\n" },
+          { set: { w: "1.0", grad: "0.5", lr: "0.5" }, close: { w: "0.25" }, prints: "0.75\n0.5\n0.25\n" },
+        ],
+      ),
     },
     solution: `w = 2.0
 grad = 0.5
@@ -236,7 +256,8 @@ hundreds = 0
 thousands = 0
 print(thousands, hundreds, tens, ones)
 `,
-      tests: `def test_ones():
+      tests: withTries(
+        `def test_ones():
     expect_equal(ones, 5)
 
 
@@ -250,7 +271,17 @@ def test_hundreds():
 
 def test_thousands():
     expect_equal(thousands, 4)
+
+
+def test_line():
+    expect_equal(output(), "4 7 2 5\\n")
 `,
+        [
+          { set: { n: "1000" }, names: { thousands: "1", hundreds: "0", tens: "0", ones: "0" }, prints: "1 0 0 0\n" },
+          { set: { n: "9081" }, names: { thousands: "9", hundreds: "0", tens: "8", ones: "1" }, prints: "9 0 8 1\n" },
+          { set: { n: "36" }, names: { thousands: "0", hundreds: "0", tens: "3", ones: "6" }, prints: "0 0 3 6\n" },
+        ],
+      ),
     },
     solution: `n = 4725
 ones = n % 10

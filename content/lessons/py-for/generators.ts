@@ -1,5 +1,19 @@
 import "server-only";
-import { bug, gapNumber, gapOf, GAP, number, output, program, quick, retry, short, slow } from "@/content/make";
+import {
+  bug,
+  gapNumber,
+  gapOf,
+  GAP,
+  number,
+  output,
+  program,
+  pyText,
+  quick,
+  retry,
+  short,
+  slow,
+  withTries,
+} from "@/content/make";
 import { WORDS } from "@/content/shared";
 import type { Rng } from "@/engine/review/random";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -199,7 +213,15 @@ const templates: Generator[] = [
         {
           fileName: "count_kind.py",
           starterCode: `text = "${text}"\n`,
-          tests: `def test_text_unchanged():\n    expect_equal(text, "${text}")\n\n\ndef test_found():\n    expect_equal(found, ${count})\n\n\ndef test_line():\n    expect_equal(output(), "${kind.what}: ${count}\\n")\n`,
+          tests: withTries(
+            `def test_text_unchanged():\n    expect_equal(text, "${text}")\n\n\ndef test_found():\n    expect_equal(found, ${count})\n\n\ndef test_line():\n    expect_equal(output(), "${kind.what}: ${count}\\n")\n`,
+            [`${rng.pick(WORDS)} ${rng.int(10, 99)} ${rng.pick(WORDS)} ${rng.pick(WORDS)} 7`, "", "xyz"].map(
+              (other) => {
+                const n = other.split("").filter(kind.ok).length;
+                return { set: { text: pyText(other) }, names: { found: `${n}` }, prints: `${kind.what}: ${n}\n` };
+              },
+            ),
+          ),
         },
         `text = "${text}"\nfound = 0\nfor ch in text:\n    if ${kind.test}:\n        found = found + 1\nprint(f"${kind.what}: {found}")\n`,
         ["Start a counter at 0 before the loop.", kind.hint],
@@ -221,7 +243,16 @@ const templates: Generator[] = [
         {
           fileName: "no_vowels.py",
           starterCode: `word = "${word}"\n`,
-          tests: `def test_word_unchanged():\n    expect_equal(word, "${word}")\n\n\ndef test_kept():\n    expect_equal(kept, "${kept}")\n\n\ndef test_line():\n    expect_equal(output(), "${kept}\\n")\n`,
+          tests: withTries(
+            `def test_word_unchanged():\n    expect_equal(word, "${word}")\n\n\ndef test_kept():\n    expect_equal(kept, "${kept}")\n\n\ndef test_line():\n    expect_equal(output(), "${kept}\\n")\n`,
+            [`${rng.pick(WORDS)}${rng.pick(WORDS)}`, "rhythm", "aeiou"].map((other) => {
+              const left = other
+                .split("")
+                .filter((c) => !VOWELS.includes(c))
+                .join("");
+              return { set: { word: pyText(other) }, names: { kept: pyText(left) }, prints: `${left}\n` };
+            }),
+          ),
         },
         `word = "${word}"\nkept = ""\nfor ch in word:\n    if ch not in "aeiou":\n        kept = kept + ch\nprint(kept)\n`,
         ["Start kept as empty text.", 'Add a character only when it is not in "aeiou".'],
@@ -481,14 +512,20 @@ const templates: Generator[] = [
       const n = rng.int(4, 9);
       const values = Array.from({ length: n }, (_, i) => k * (i + 1));
       return program(
-        `With a \`for\` loop over a \`range\` with a step, print the first ${n} multiples of \`k\`, from ${k} to ${k * n}, one to a line.`,
+        `With a \`for\` loop over a \`range\` with a step, print the first ${n} multiples of \`k\`, one to a line: for \`k = ${k}\`, from ${k} to ${k * n}. It should work for any \`k\`.`,
         {
           fileName: "multiples.py",
           starterCode: `k = ${k}\n`,
-          tests: `def test_k_unchanged():\n    expect_equal(k, ${k})\n\n\ndef test_lines():\n    expect_equal(output(), "${values.join("\\n")}\\n")\n`,
+          tests: withTries(
+            `def test_k_unchanged():\n    expect_equal(k, ${k})\n\n\ndef test_lines():\n    expect_equal(output(), "${values.join("\\n")}\\n")\n`,
+            [1, k + rng.int(1, 9), 25].map((other) => ({
+              set: { k: `${other}` },
+              prints: Array.from({ length: n }, (_, i) => `${other * (i + 1)}\n`).join(""),
+            })),
+          ),
         },
-        `k = ${k}\nfor m in range(k, ${k * n + 1}, k):\n    print(m)\n`,
-        ["Start at k and step by k.", `The stop must be past ${k * n}, so that it is given.`],
+        `k = ${k}\nfor m in range(k, ${n} * k + 1, k):\n    print(m)\n`,
+        ["Start at k and step by k.", `The stop must be past ${n} times k, so that the last is given.`],
       );
     },
   }),
@@ -505,7 +542,13 @@ const templates: Generator[] = [
         {
           fileName: "countdown.py",
           starterCode: `n = ${n}\n`,
-          tests: `def test_n_unchanged():\n    expect_equal(n, ${n})\n\n\ndef test_lines():\n    expect_equal(output(), "${values.join("\\n")}\\n${last}\\n")\n`,
+          tests: withTries(
+            `def test_n_unchanged():\n    expect_equal(n, ${n})\n\n\ndef test_lines():\n    expect_equal(output(), "${values.join("\\n")}\\n${last}\\n")\n`,
+            [1, n + rng.int(1, 5), 0].map((other) => ({
+              set: { n: `${other}` },
+              prints: Array.from({ length: other }, (_, i) => `${other - i}\n`).join("") + `${last}\n`,
+            })),
+          ),
         },
         `n = ${n}\nfor i in range(n, 0, -1):\n    print(i)\nprint("${last}")\n`,
         ["A negative step counts down.", "Stop is never given, so to finish at 1 the stop must be 0."],

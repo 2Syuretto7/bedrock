@@ -1,5 +1,5 @@
 import "server-only";
-import { counted, number, output, program, quick, short, slow } from "@/content/make";
+import { counted, number, output, program, quick, short, slow, withTries } from "@/content/make";
 import { commas, gcd, pyFloat, two } from "@/content/shared";
 import { shuffled } from "@/engine/review/types";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -500,7 +500,14 @@ const more: Generator[] = [
         {
           fileName: "forces.py",
           starterCode: `import math\n\npush = ${a} + ${b}\npull = ${literal}\nnet = push - pull\nprint(f"Cancel: {math.isclose(net, 0)}")\n`,
-          tests: `def test_values_unchanged():\n    expect_close(push, ${literal})\n    expect_equal(pull, ${literal})\n\n\ndef test_line():\n    expect_equal(output(), "Cancel: True\\n")\n`,
+          tests: withTries(
+            `def test_values_unchanged():\n    expect_close(push, ${literal})\n    expect_equal(pull, ${literal})\n\n\ndef test_line():\n    expect_equal(output(), "Cancel: True\\n")\n`,
+            [
+              { set: { push: "0.25 + 0.5", pull: "0.75" }, prints: "Cancel: True\n" },
+              { set: { push: `${a} + ${b}`, pull: `${literal} + 0.01` }, prints: "Cancel: False\n" },
+              { set: { push: "1.0", pull: "0.5" }, prints: "Cancel: False\n" },
+            ],
+          ),
         },
         `import math\n\npush = ${a} + ${b}\npull = ${literal}\nnet = push - pull\nprint(f"Cancel: {math.isclose(net, 0, abs_tol=1e-9)}")\n`,
         [
@@ -526,7 +533,13 @@ const more: Generator[] = [
         {
           fileName: "bill.py",
           starterCode: `import math\n\nprice = ${price}\ncount = ${n}\ntotal = price * count\nprint(f"Match: {total == ${literal}}")\n`,
-          tests: `def test_values_unchanged():\n    expect_equal((price, count), (${price}, ${n}))\n\n\ndef test_line():\n    expect_equal(output(), "Match: True\\n")\n`,
+          tests: withTries(
+            `def test_values_unchanged():\n    expect_equal((price, count), (${price}, ${n}))\n\n\ndef test_line():\n    expect_equal(output(), "Match: True\\n")\n`,
+            [
+              { set: { price: literal, count: "1" }, prints: "Match: True\n" },
+              { set: { price: `${price} + 1`, count: `${n}` }, prints: "Match: False\n" },
+            ],
+          ),
         },
         `import math\n\nprice = ${price}\ncount = ${n}\ntotal = price * count\nprint(f"Match: {math.isclose(total, ${literal})}")\n`,
         [`Is ${price} stored exactly as a float?`, "Ask whether the two are close, not whether they are equal."],
@@ -550,7 +563,23 @@ const more: Generator[] = [
         {
           fileName: "measure.py",
           starterCode: `# An experiment should agree with theory to within 1%.\nimport math\n\nexpected = ${expected}\nmeasured = ${measured}\n`,
-          tests: `def test_values_unchanged():\n    expect_equal((expected, measured), (${expected}, ${measured}))\n\n\ndef test_close_is_a_bool():\n    expect_equal(type(close), bool)\n\n\ndef test_close():\n    expect_equal(close, ${close})\n\n\ndef test_line():\n    expect_equal(output(), "Close: ${close}\\n")\n`,
+          tests: withTries(
+            `def test_values_unchanged():\n    expect_equal((expected, measured), (${expected}, ${measured}))\n\n\ndef test_close_is_a_bool():\n    expect_equal(type(close), bool)\n\n\ndef test_close():\n    expect_equal(close, ${close})\n\n\ndef test_line():\n    expect_equal(output(), "Close: ${close}\\n")\n`,
+            // Within 1%, a little outside it either way, and well within: a tolerance of 0.01 tells them apart.
+            [
+              [expected, expected * 1.005],
+              [expected, expected * 1.02],
+              [expected, expected * 0.97],
+              [1000, 1000],
+            ].map(([e, m]) => {
+              const verdict = isclose(m, e, 0.01) ? "True" : "False";
+              return {
+                set: { expected: `${e}`, measured: `${m}` },
+                names: { close: verdict },
+                prints: `Close: ${verdict}\n`,
+              };
+            }),
+          ),
         },
         `# An experiment should agree with theory to within 1%.\nimport math\n\nexpected = ${expected}\nmeasured = ${measured}\nclose = math.isclose(measured, expected, rel_tol=0.01)\nprint(f"Close: {close}")\n`,
         ["1% as a decimal is 0.01.", "Pass it to math.isclose as rel_tol."],
@@ -743,7 +772,7 @@ const more: Generator[] = [
         {
           fileName: "tenths.py",
           starterCode: `a = ${a}\nb = ${b}\nc = ${c}\n`,
-          tests: `def test_values_unchanged():\n    expect_equal((a, b, c), (${a}, ${b}, ${c}))\n\n\ndef test_digits():\n    expect_equal(output().split("\\n")[0], f"{${a} + ${b}:.${places}f}")\n\n\ndef test_equal():\n    expect_equal(output().split("\\n")[1], str(${a} + ${b} == ${c}))\n`,
+          tests: `def test_values_unchanged():\n    expect_equal((a, b, c), (${a}, ${b}, ${c}))\n\n\ndef test_digits():\n    expect_equal(output().split("\\n")[0], f"{${a} + ${b}:.${places}f}")\n\n\ndef test_equal():\n    expect_equal(output().split("\\n")[1], str(${a} + ${b} == ${c}))\n\n\ndef test_with_other_tenths():\n    for a, b, c in [(0.5, 0.25, 0.75), (0.1, 0.2, 0.3), (0.4, 0.4, 0.8)]:\n        ran = run_with(a=a, b=b, c=c)\n        expect_equal(ran.output, f"{a + b:.${places}f}\\n{a + b == c}\\n", f"what it prints, with a = {a}, b = {b} and c = {c}")\n`,
         },
         `a = ${a}\nb = ${b}\nc = ${c}\nprint(f"{a + b:.${places}f}")\nprint(a + b == c)\n`,
         [

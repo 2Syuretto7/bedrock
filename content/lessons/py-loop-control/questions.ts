@@ -1,4 +1,5 @@
 import "server-only";
+import { withTries } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 /** The questions written for Stopping early: break, continue and search, each served as written. */
@@ -138,7 +139,8 @@ for n in range(1, 21):
       fileName: "first_word.py",
       starterCode: `sentence = "Gradient descent finds a minimum"
 `,
-      tests: `def test_sentence_unchanged():
+      tests: withTries(
+        `def test_sentence_unchanged():
     expect_equal(sentence, "Gradient descent finds a minimum")
 
 
@@ -149,6 +151,15 @@ def test_first_word():
 def test_line():
     expect_equal(output(), "Gradient\\n")
 `,
+        [
+          {
+            set: { sentence: '"Attention is all you need"' },
+            names: { first_word: "'Attention'" },
+            prints: "Attention\n",
+          },
+          { set: { sentence: '"Hello"' }, names: { first_word: "'Hello'" }, prints: "Hello\n" },
+        ],
+      ),
     },
     solution: `sentence = "Gradient descent finds a minimum"
 first_word = ""
@@ -296,7 +307,8 @@ print(is_prime, d)
       fileName: "factor.py",
       starterCode: `n = 323
 `,
-      tests: `def test_n_unchanged():
+      tests: withTries(
+        `def test_n_unchanged():
     expect_equal(n, 323)
 
 
@@ -307,6 +319,12 @@ def test_factor():
 def test_line():
     expect_equal(output(), "Smallest factor of 323: 17\\n")
 `,
+        [
+          { set: { n: "91" }, names: { factor: "7" }, prints: "Smallest factor of 91: 7\n" },
+          { set: { n: "13" }, names: { factor: "13" }, prints: "Smallest factor of 13: 13\n" },
+          { set: { n: "100" }, names: { factor: "2" }, prints: "Smallest factor of 100: 2\n" },
+        ],
+      ),
     },
     solution: `n = 323
 factor = n
@@ -335,7 +353,8 @@ print(f"Smallest factor of {n}: {factor}")
       fileName: "first_vowel.py",
       starterCode: `word = "stratum"
 `,
-      tests: `def test_word_unchanged():
+      tests: withTries(
+        `def test_word_unchanged():
     expect_equal(word, "stratum")
 
 
@@ -346,6 +365,12 @@ def test_first_vowel():
 def test_line():
     expect_equal(output(), "a\\n")
 `,
+        [
+          { set: { word: '"python"' }, names: { first_vowel: "'o'" }, prints: "o\n" },
+          { set: { word: '"rhythm"' }, names: { first_vowel: "None" }, prints: "None\n" },
+          { set: { word: '"each"' }, names: { first_vowel: "'e'" }, prints: "e\n" },
+        ],
+      ),
     },
     solution: `word = "stratum"
 first_vowel = None

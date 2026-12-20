@@ -1,4 +1,5 @@
 import "server-only";
+import { withTries } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 /** The questions written for Reading error messages, each served as written. */
@@ -218,13 +219,19 @@ count = 3
 average = total / Count
 print(f"Average: {average:.1f}")
 `,
-      tests: `def test_average():
+      tests: withTries(
+        `def test_average():
     expect_close(average, 245 / 3)
 
 
 def test_line():
     expect_equal(output(), "Average: 81.7\\n")
 `,
+        [
+          { set: { total: "10", count: "4" }, close: { average: "2.5" }, prints: "Average: 2.5\n" },
+          { set: { total: "300", count: "3" }, close: { average: "100.0" }, prints: "Average: 100.0\n" },
+        ],
+      ),
     },
     solution: `# Should print: Average: 81.7
 total = 245
@@ -250,7 +257,8 @@ quantity = 4
 total = int(price) * quantity
 print(f"Total: {total:.2f}")
 `,
-      tests: `def test_price_left_as_text():
+      tests: withTries(
+        `def test_price_left_as_text():
     expect_equal(price, "12.50")
 
 
@@ -261,6 +269,11 @@ def test_total():
 def test_line():
     expect_equal(output(), "Total: 50.00\\n")
 `,
+        [
+          { set: { price: '"9.99"', quantity: "3" }, close: { total: "29.97" }, prints: "Total: 29.97\n" },
+          { set: { price: '"100"', quantity: "1" }, close: { total: "100.0" }, prints: "Total: 100.00\n" },
+        ],
+      ),
     },
     solution: `# Should print: Total: 50.00
 price = "12.50"
@@ -287,13 +300,20 @@ minutes = seconds % 60
 rest = seconds // 60
 print(f"{minutes} min {rest} s")
 `,
-      tests: `def test_values():
+      tests: withTries(
+        `def test_values():
     expect_equal((minutes, rest), (3, 20))
 
 
 def test_line():
     expect_equal(output(), "3 min 20 s\\n")
 `,
+        [
+          { set: { seconds: "59" }, names: { minutes: "0", rest: "59" }, prints: "0 min 59 s\n" },
+          { set: { seconds: "60" }, names: { minutes: "1", rest: "0" }, prints: "1 min 0 s\n" },
+          { set: { seconds: "3725" }, names: { minutes: "62", rest: "5" }, prints: "62 min 5 s\n" },
+        ],
+      ),
     },
     solution: `# Should print: 3 min 20 s
 seconds = 200

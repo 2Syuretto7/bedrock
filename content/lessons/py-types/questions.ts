@@ -1,4 +1,5 @@
 import "server-only";
+import { withTries } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 /** The questions written for Types, None and truth, each served as written. */
@@ -444,13 +445,19 @@ title = "  Bedrock  "
 clean = print(title.strip())
 print(len(clean))
 `,
-      tests: `def test_clean():
+      tests: withTries(
+        `def test_clean():
     expect_equal(clean, "Bedrock")
 
 
 def test_lines():
     expect_equal(output(), "Bedrock\\n7\\n")
 `,
+        [
+          { set: { title: '"Hello world   "' }, names: { clean: "'Hello world'" }, prints: "Hello world\n11\n" },
+          { set: { title: '"Python"' }, names: { clean: "'Python'" }, prints: "Python\n6\n" },
+        ],
+      ),
     },
     solution: `# Should print the tidy title, then its length.
 title = "  Bedrock  "
@@ -475,7 +482,8 @@ print(len(clean))
 nickname = ""
 full_name = "Ada Lovelace"
 `,
-      tests: `def test_names_unchanged():
+      tests: withTries(
+        `def test_names_unchanged():
     expect_equal((nickname, full_name), ("", "Ada Lovelace"))
 
 
@@ -486,6 +494,19 @@ def test_shown():
 def test_line():
     expect_equal(output(), "Signed in as Ada Lovelace\\n")
 `,
+        [
+          {
+            set: { nickname: '"Ada"', full_name: '"Ada Lovelace"' },
+            names: { shown: "'Ada'" },
+            prints: "Signed in as Ada\n",
+          },
+          {
+            set: { nickname: '""', full_name: '"Alan Turing"' },
+            names: { shown: "'Alan Turing'" },
+            prints: "Signed in as Alan Turing\n",
+          },
+        ],
+      ),
     },
     solution: `# Show the nickname if there is one, and the full name if it is empty.
 nickname = ""
@@ -509,7 +530,8 @@ print(f"Signed in as {shown}")
       starterCode: `# Text that should hold a whole number.
 text = "2048"
 `,
-      tests: `def test_text_unchanged():
+      tests: withTries(
+        `def test_text_unchanged():
     expect_equal(text, "2048")
 
 
@@ -525,6 +547,15 @@ def test_value():
 def test_line():
     expect_equal(output(), "2048 is an int: True\\n")
 `,
+        [
+          { set: { text: '"7"' }, names: { looks_whole: "True", value: "7" }, prints: "7 is an int: True\n" },
+          {
+            set: { text: '"65536"' },
+            names: { looks_whole: "True", value: "65536" },
+            prints: "65536 is an int: True\n",
+          },
+        ],
+      ),
     },
     solution: `# Text that should hold a whole number.
 text = "2048"

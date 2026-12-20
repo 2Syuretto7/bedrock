@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, number, output, program, quick, short, slow, word } from "@/content/make";
+import { choice, number, output, program, pyText, quick, short, slow, withTries, word } from "@/content/make";
 import { prints, stops, two, WORDS } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 
@@ -300,7 +300,13 @@ const more: Generator[] = [
         {
           fileName: "slug.py",
           starterCode: `title = "${raw}"\n`,
-          tests: `def test_title_unchanged():\n    expect_equal(title, "${raw}")\n\n\ndef test_slug():\n    expect_equal(slug, "${slug}")\n\n\ndef test_line():\n    expect_equal(output(), "${slug}\\n")\n`,
+          tests: withTries(
+            `def test_title_unchanged():\n    expect_equal(title, "${raw}")\n\n\ndef test_slug():\n    expect_equal(slug, "${slug}")\n\n\ndef test_line():\n    expect_equal(output(), "${slug}\\n")\n`,
+            [" One ", "Deep Learning Course Notes   ", `${w2} ${w1}`].map((t) => {
+              const made = t.trim().toLowerCase().split(" ").join("-");
+              return { set: { title: pyText(t) }, names: { slug: pyText(made) }, prints: `${made}\n` };
+            }),
+          ),
         },
         `title = "${raw}"\nslug = title.strip().lower().replace(" ", "-")\nprint(slug)\n`,
         [
@@ -425,7 +431,13 @@ const more: Generator[] = [
         {
           fileName: "spelling.py",
           starterCode: `text = "${text}"\n`,
-          tests: `def test_text_unchanged():\n    expect_equal(text, "${text}")\n\n\ndef test_fixed():\n    expect_equal(fixed, "${fixed}")\n\n\ndef test_line():\n    expect_equal(output(), "${fixed}\\n")\n`,
+          tests: withTries(
+            `def test_text_unchanged():\n    expect_equal(text, "${text}")\n\n\ndef test_fixed():\n    expect_equal(fixed, "${fixed}")\n\n\ndef test_line():\n    expect_equal(output(), "${fixed}\\n")\n`,
+            [`${old}`, `no ${fresh} here`, `${old}${old} ${w2}`].map((t) => {
+              const made = t.split(old).join(fresh);
+              return { set: { text: pyText(t) }, names: { fixed: pyText(made) }, prints: `${made}\n` };
+            }),
+          ),
         },
         `text = "${text}"\nfixed = text.replace("${old}", "${fresh}")\nprint(fixed)\n`,
         ["One method swaps every match at once.", "replace takes the old piece and the new piece."],
@@ -448,7 +460,13 @@ const more: Generator[] = [
         {
           fileName: "csv.py",
           starterCode: `filename = "${name}"\n`,
-          tests: `def test_filename_unchanged():\n    expect_equal(filename, "${name}")\n\n\ndef test_is_csv_is_a_bool():\n    expect_equal(type(is_csv), bool)\n\n\ndef test_is_csv():\n    expect_equal(is_csv, ${answer})\n\n\ndef test_line():\n    expect_equal(output(), "CSV: ${answer}\\n")\n`,
+          tests: withTries(
+            `def test_filename_unchanged():\n    expect_equal(filename, "${name}")\n\n\ndef test_is_csv_is_a_bool():\n    expect_equal(type(is_csv), bool)\n\n\ndef test_is_csv():\n    expect_equal(is_csv, ${answer})\n\n\ndef test_line():\n    expect_equal(output(), "CSV: ${answer}\\n")\n`,
+            ["data.csv", "DATA.CSV", "data.txt", "csv.json", "notes.csv.bak"].map((f) => {
+              const verdict = f.toLowerCase().endsWith(".csv") ? "True" : "False";
+              return { set: { filename: pyText(f) }, names: { is_csv: verdict }, prints: `CSV: ${verdict}\n` };
+            }),
+          ),
         },
         `filename = "${name}"\nis_csv = filename.lower().endswith(".csv")\nprint(f"CSV: {is_csv}")\n`,
         ["endswith is exact about capitals, so make the case the same first.", "Chain lower and endswith."],
@@ -621,7 +639,13 @@ const more: Generator[] = [
         {
           fileName: "email.py",
           starterCode: `email = "${email}"\n`,
-          tests: `def test_email_unchanged():\n    expect_equal(email, "${email}")\n\n\ndef test_valid():\n    expect_equal(valid, ${ok})\n\n\ndef test_line():\n    expect_equal(output(), "Valid: ${ok}\\n")\n`,
+          tests: withTries(
+            `def test_email_unchanged():\n    expect_equal(email, "${email}")\n\n\ndef test_valid():\n    expect_equal(valid, ${ok})\n\n\ndef test_line():\n    expect_equal(output(), "Valid: ${ok}\\n")\n`,
+            ["ada@lab.com", "ada.lab.com", "ada@lab.org", "@.com"].map((e) => {
+              const verdict = e.includes("@") && e.endsWith(".com") ? "True" : "False";
+              return { set: { email: pyText(e) }, names: { valid: verdict }, prints: `Valid: ${verdict}\n` };
+            }),
+          ),
         },
         `email = "${email}"\nvalid = "@" in email and email.endswith(".com")\nprint(f"Valid: {valid}")\n`,
         ["One test uses in, the other a method.", "Both must hold, so join them with and."],
@@ -641,7 +665,21 @@ const more: Generator[] = [
         {
           fileName: "find.py",
           starterCode: `word = "${word}"\ntext = "${text}"\nfound = word in text\nprint(f"Found: {found}")\n`,
-          tests: `def test_values_unchanged():\n    expect_equal((word, text), ("${word}", "${text}"))\n\n\ndef test_found():\n    expect_equal(found, True)\n\n\ndef test_line():\n    expect_equal(output(), "Found: True\\n")\n`,
+          tests: withTries(
+            `def test_values_unchanged():\n    expect_equal((word, text), ("${word}", "${text}"))\n\n\ndef test_found():\n    expect_equal(found, True)\n\n\ndef test_line():\n    expect_equal(output(), "Found: True\\n")\n`,
+            [
+              ["GPU", "a fast gpu"],
+              ["gpu", "A FAST GPU"],
+              [word, `notes on the ${w1}`],
+            ].map(([w, t]) => {
+              const verdict = t.toLowerCase().includes(w.toLowerCase()) ? "True" : "False";
+              return {
+                set: { word: pyText(w), text: pyText(t) },
+                names: { found: verdict },
+                prints: `Found: ${verdict}\n`,
+              };
+            }),
+          ),
         },
         `word = "${word}"\ntext = "${text}"\nfound = word.lower() in text.lower()\nprint(f"Found: {found}")\n`,
         ["in is exact about capitals.", "Make both sides the same case before comparing."],

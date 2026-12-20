@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, counted, number, output, program, quick, short, slow } from "@/content/make";
+import { choice, counted, number, output, program, pyText, quick, short, slow, withTries } from "@/content/make";
 import { prints, stops, two, WORDS } from "@/content/shared";
 import { shuffled } from "@/engine/review/types";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -264,7 +264,13 @@ const more: Generator[] = [
         {
           fileName: "ends.py",
           starterCode: `word = "${word}"\n`,
-          tests: `def test_word_unchanged():\n    expect_equal(word, "${word}")\n\n\ndef test_ends():\n    expect_equal(ends, "${ends}")\n\n\ndef test_line():\n    expect_equal(output(), "${ends}\\n")\n`,
+          tests: withTries(
+            `def test_word_unchanged():\n    expect_equal(word, "${word}")\n\n\ndef test_ends():\n    expect_equal(ends, "${ends}")\n\n\ndef test_line():\n    expect_equal(output(), "${ends}\\n")\n`,
+            [rng.pick(WORDS.filter((w) => w !== word)), "ok", "a", "tensor42"].map((w) => {
+              const e = w[0] + w[w.length - 1];
+              return { set: { word: pyText(w) }, names: { ends: pyText(e) }, prints: `${e}\n` };
+            }),
+          ),
         },
         `word = "${word}"\nends = word[0] + word[-1]\nprint(ends)\n`,
         ["The first character is at index 0.", "Index −1 is the last character, whatever the length."],
@@ -283,7 +289,14 @@ const more: Generator[] = [
         {
           fileName: "last.py",
           starterCode: `word = "${word}"\nlast = word[len(word)]\nprint(last)\n`,
-          tests: `def test_word_unchanged():\n    expect_equal(word, "${word}")\n\n\ndef test_last():\n    expect_equal(last, "${last}")\n\n\ndef test_line():\n    expect_equal(output(), "${last}\\n")\n`,
+          tests: withTries(
+            `def test_word_unchanged():\n    expect_equal(word, "${word}")\n\n\ndef test_last():\n    expect_equal(last, "${last}")\n\n\ndef test_line():\n    expect_equal(output(), "${last}\\n")\n`,
+            [rng.pick(WORDS.filter((w) => w !== word)), "x", "tensor42"].map((w) => ({
+              set: { word: pyText(w) },
+              names: { last: pyText(w[w.length - 1]) },
+              prints: `${w[w.length - 1]}\n`,
+            })),
+          ),
         },
         `word = "${word}"\nlast = word[len(word) - 1]\nprint(last)\n`,
         [
@@ -420,7 +433,14 @@ const more: Generator[] = [
         {
           fileName: "stem.py",
           starterCode: `name = "${name}"\n`,
-          tests: `def test_name_unchanged():\n    expect_equal(name, "${name}")\n\n\ndef test_stem():\n    expect_equal(stem, "${word}")\n\n\ndef test_line():\n    expect_equal(output(), "${word}\\n")\n`,
+          tests: withTries(
+            `def test_name_unchanged():\n    expect_equal(name, "${name}")\n\n\ndef test_stem():\n    expect_equal(stem, "${word}")\n\n\ndef test_line():\n    expect_equal(output(), "${word}\\n")\n`,
+            [
+              [rng.pick(WORDS.filter((w) => w !== word)), ext],
+              ["a", "txt"],
+              ["my.notes", "csv"],
+            ].map(([w, e]) => ({ set: { name: pyText(`${w}.${e}`) }, names: { stem: pyText(w) }, prints: `${w}\n` })),
+          ),
         },
         `name = "${name}"\nstem = name[:-4]\nprint(stem)\n`,
         [
@@ -609,7 +629,13 @@ const more: Generator[] = [
         {
           fileName: "swap.py",
           starterCode: `word = "${word}"\n`,
-          tests: `def test_word_unchanged():\n    expect_equal(word, "${word}")\n\n\ndef test_swapped():\n    expect_equal(swapped, "${swapped}")\n\n\ndef test_line():\n    expect_equal(output(), "${swapped}\\n")\n`,
+          tests: withTries(
+            `def test_word_unchanged():\n    expect_equal(word, "${word}")\n\n\ndef test_swapped():\n    expect_equal(swapped, "${swapped}")\n\n\ndef test_line():\n    expect_equal(output(), "${swapped}\\n")\n`,
+            [rng.pick(WORDS.filter((w) => w !== word)), "ab", "python3"].map((w) => {
+              const t = w[w.length - 1] + w.slice(1, -1) + w[0];
+              return { set: { word: pyText(w) }, names: { swapped: pyText(t) }, prints: `${t}\n` };
+            }),
+          ),
         },
         `word = "${word}"\nswapped = word[-1] + word[1:-1] + word[0]\nprint(swapped)\n`,
         [
@@ -633,7 +659,23 @@ const more: Generator[] = [
         {
           fileName: "replace.py",
           starterCode: `text = "${word}"\ni = ${i}\nc = "${letter}"\n`,
-          tests: `def test_text_unchanged():\n    expect_equal((text, i, c), ("${word}", ${i}, "${letter}"))\n\n\ndef test_fixed():\n    expect_equal(fixed, "${fixed}")\n\n\ndef test_line():\n    expect_equal(output(), "${fixed}\\n")\n`,
+          tests: withTries(
+            `def test_text_unchanged():\n    expect_equal((text, i, c), ("${word}", ${i}, "${letter}"))\n\n\ndef test_fixed():\n    expect_equal(fixed, "${fixed}")\n\n\ndef test_line():\n    expect_equal(output(), "${fixed}\\n")\n`,
+            (
+              [
+                ["python", 0, "P"],
+                ["python", 5, "N"],
+                [word, (i + 1) % word.length, rng.pick(LETTERS)],
+              ] as const
+            ).map(([t, k, l]) => {
+              const f = t.slice(0, k) + l + t.slice(k + 1);
+              return {
+                set: { text: pyText(t), i: `${k}`, c: pyText(l) },
+                names: { fixed: pyText(f) },
+                prints: `${f}\n`,
+              };
+            }),
+          ),
         },
         `text = "${word}"\ni = ${i}\nc = "${letter}"\nfixed = text[:i] + c + text[i + 1:]\nprint(fixed)\n`,
         ["Everything before index i is text[:i].", "Everything after index i is text[i + 1:]."],

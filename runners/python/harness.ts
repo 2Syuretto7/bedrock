@@ -8,7 +8,10 @@
  * Tests use expect_equal / expect_close / expect_raises so the report can
  * show expected and actual values side by side. A plain assert works too.
  * output() gives the tests what the program printed, so a question can be
- * marked before the learner has met functions.
+ * marked before the learner has met functions. run_with(year=2024) runs the
+ * program again with an input the question sets changed, so the tests check
+ * a rule on several inputs, and what it prints for each, not only the one
+ * input the question gives, where a wrong rule may give the right answer.
  *
  * Each run, its tests included, works in an empty folder of its own, so a
  * program that writes a file and reads it back meets only its own files.
@@ -191,6 +194,72 @@ def output():
     return _printed
 
 
+class _Ran(dict):
+    """The names a run of the program ends with, and what it printed, as .output."""
+
+    def __init__(self, names, printed, inputs):
+        super().__init__(names)
+        self.output = printed
+        self._inputs = inputs
+
+    def __missing__(self, name):
+        given = ", ".join(f"{key} = {value!r}" for key, value in self._inputs.items())
+        raise AssertionError(f"With {given}, the program never sets {name}")
+
+
+def run_with(**inputs):
+    """
+    Runs the program again with each named input set to another value, in
+    place of what its first top-level assignment to that name gives it, and
+    returns the names it ends with, as a dict, with what it printed as
+    .output. A question that sets an input, such as year = 1900, checks its
+    rule on other inputs this way, so a wrong rule that happens to give the
+    right answer for the one input the question sets still fails:
+
+        ran = run_with(year=2024)
+        expect_equal(ran["is_leap"], True)
+        expect_equal(ran.output, "2024 is a leap year: True\n")
+
+    Each run gets its own copy of each value, so a program that changes a
+    list it is given changes only that run's.
+    """
+    import contextlib as _contextlib
+    import copy as _copy
+    import io as _io
+
+    tree = _ast.parse(_source, _file)
+    hidden = "__bedrock_inputs__"
+    unset = set(inputs)
+    for node in tree.body:
+        if isinstance(node, _ast.Assign) and len(node.targets) == 1:
+            target = node.targets[0]
+        elif isinstance(node, _ast.AnnAssign) and node.value is not None:
+            target = node.target
+        else:
+            continue
+        if isinstance(target, _ast.Name) and target.id in unset:
+            unset.discard(target.id)
+            given = _ast.Subscript(
+                value=_ast.Name(id=hidden, ctx=_ast.Load()),
+                slice=_ast.Constant(value=target.id),
+                ctx=_ast.Load(),
+            )
+            node.value = _ast.copy_location(given, node.value)
+    if unset:
+        names = ", ".join(sorted(unset))
+        raise AssertionError(
+            f"The program has no line that sets {names} at the top, so it cannot be tried with other values"
+        )
+    _ast.fix_missing_locations(tree)
+    namespace = {"__name__": "__main__", "__builtins__": __builtins__, hidden: _copy.deepcopy(inputs)}
+    printed = _io.StringIO()
+    with _contextlib.redirect_stdout(printed):
+        exec(compile(tree, _file, "exec"), namespace)
+    namespace.pop(hidden, None)
+    namespace.pop("__builtins__", None)
+    return _Ran(namespace, printed.getvalue(), inputs)
+
+
 # pytest draws its rules this wide, to suit the console beside a lesson.
 _PYTEST_COLUMNS = "60"
 
@@ -305,6 +374,7 @@ def _run_tests(namespace, test_code):
         "expect_raises": expect_raises,
         "ExpectationFailed": ExpectationFailed,
         "output": output,
+        "run_with": run_with,
         "run_pytest": run_pytest,
     }
     test_namespace = {**namespace, **helpers, "__name__": "tests"}

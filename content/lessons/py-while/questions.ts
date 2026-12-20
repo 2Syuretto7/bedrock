@@ -1,4 +1,5 @@
 import "server-only";
+import { withTries } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 /** The questions written for Repeating with while, each served as written. */
@@ -155,13 +156,20 @@ print("gcd:", a)
       fileName: "powers.py",
       starterCode: `limit = 50
 `,
-      tests: `def test_limit_unchanged():
+      tests: withTries(
+        `def test_limit_unchanged():
     expect_equal(limit, 50)
 
 
 def test_lines():
     expect_equal(output(), "1\\n2\\n4\\n8\\n16\\n32\\n")
 `,
+        [
+          { set: { limit: "10" }, prints: "1\n2\n4\n8\n" },
+          { set: { limit: "64" }, prints: "1\n2\n4\n8\n16\n32\n" },
+          { set: { limit: "1" }, prints: "" },
+        ],
+      ),
     },
     solution: `limit = 50
 power = 1
@@ -335,7 +343,8 @@ print(backwards)
       starterCode: `amount = 1000.0
 rate = 0.07
 `,
-      tests: `def test_rate_unchanged():
+      tests: withTries(
+        `def test_rate_unchanged():
     expect_equal(rate, 0.07)
 
 
@@ -346,6 +355,12 @@ def test_years():
 def test_line():
     expect_equal(output(), "Doubled after 11 years\\n")
 `,
+        [
+          { set: { rate: "0.1" }, names: { years: "8" }, prints: "Doubled after 8 years\n" },
+          { set: { rate: "1.0" }, names: { years: "1" }, prints: "Doubled after 1 years\n" },
+          { set: { rate: "0.02" }, names: { years: "36" }, prints: "Doubled after 36 years\n" },
+        ],
+      ),
     },
     solution: `amount = 1000.0
 rate = 0.07
@@ -373,7 +388,8 @@ print(f"Doubled after {years} years")
       fileName: "squares.py",
       starterCode: `n = 10
 `,
-      tests: `def test_n_unchanged():
+      tests: withTries(
+        `def test_n_unchanged():
     expect_equal(n, 10)
 
 
@@ -384,6 +400,12 @@ def test_total():
 def test_line():
     expect_equal(output(), "Sum of squares: 385\\n")
 `,
+        [
+          { set: { n: "3" }, names: { total: "14" }, prints: "Sum of squares: 14\n" },
+          { set: { n: "1" }, names: { total: "1" }, prints: "Sum of squares: 1\n" },
+          { set: { n: "0" }, names: { total: "0" }, prints: "Sum of squares: 0\n" },
+        ],
+      ),
     },
     solution: `n = 10
 total = 0
