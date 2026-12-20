@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { doubledRules } from "./support/rules";
+import { visibleTextOutsideButtons } from "./support/visible-text";
 
 /**
  * The home page, as Arnav set: the top bar and one Learn button, centred
@@ -45,7 +46,7 @@ test.describe("home page", () => {
     await page.goto("/");
     await settled(page);
     // The only words on the page under the bar are the button's.
-    expect((await page.getByRole("main").innerText()).trim()).toBe("Learn");
+    expect(await visibleTextOutsideButtons(page)).toBe("");
     await expect(page.getByRole("contentinfo")).toHaveCount(0);
     await expect(page.getByTestId("learn-line")).toHaveCount(0);
     await expect(page.getByText("From first code to the frontier.")).toHaveCount(0);

@@ -5,6 +5,7 @@ import baseline from "./parity/axiom-baseline.json" with { type: "json" };
 import { differences, measure, PAGES, SIZES } from "./parity/parity.mjs";
 import { OWNER_STATE } from "./support/owner";
 import { answer, questions, servedIn } from "./support/practice";
+import { visibleTextOutsideButtons } from "./support/visible-text";
 
 /**
  * A learner who has done nothing yet, as Axiom meets one: the Map lists
@@ -86,7 +87,7 @@ test("the home page is one Learn button, and the Map counts every lesson, none c
   // Learn alone, as Arnav set: no module, headline, line under it or footer of counts.
   await expect(main.getByRole("button")).toHaveCount(1);
   await expect(main.getByRole("button", { name: "Learn" })).toBeEnabled();
-  expect((await main.innerText()).trim()).toBe("Learn");
+  expect(await visibleTextOutsideButtons(page)).toBe("");
   await expect(page.getByRole("contentinfo")).toHaveCount(0);
 
   // The Map counts in lessons alone, as Arnav set: every lesson, none complete, none mastered, and no ideas counted.
