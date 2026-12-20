@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, number, output, program, quick, short, slow } from "@/content/make";
+import { choice, number, output, program, pyText, quick, short, slow, withTries } from "@/content/make";
 import { commas, prints, pyFloat, stops, two, WORDS } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 import { reading } from "./reading";
@@ -248,7 +248,13 @@ const more: Generator[] = [
         {
           fileName: "underline.py",
           starterCode: `title = "${title}"\nprint(title)\n`,
-          tests: `def test_title_unchanged():\n    expect_equal(title, "${title}")\n\n\ndef test_two_lines():\n    expect_equal(output().count("\\n"), 2)\n\n\ndef test_underline():\n    expect_equal(output(), title + "\\n" + "${mark}" * len(title) + "\\n")\n`,
+          tests: withTries(
+            `def test_title_unchanged():\n    expect_equal(title, "${title}")\n\n\ndef test_two_lines():\n    expect_equal(output().count("\\n"), 2)\n\n\ndef test_underline():\n    expect_equal(output(), title + "\\n" + "${mark}" * len(title) + "\\n")\n`,
+            ["A", "Attention Is All You Need", `${b} ${a}s`].map((t) => ({
+              set: { title: pyText(t) },
+              prints: `${t}\n${mark.repeat(t.length)}\n`,
+            })),
+          ),
         },
         `title = "${title}"\nprint(title)\nprint("${mark}" * len(title))\n`,
         ["len(title) is the number of characters in the title.", "A string times a number repeats it."],
@@ -270,7 +276,14 @@ const more: Generator[] = [
         {
           fileName: "box.py",
           starterCode: `word = "${word}"\nprint(word)\n`,
-          tests: `def test_three_lines():\n    expect_equal(output().count("\\n"), 3)\n\n\ndef test_box():\n    expect_equal(output(), "${edge}\\n|${inner}|\\n${edge}\\n")\n`,
+          tests: withTries(
+            `def test_three_lines():\n    expect_equal(output().count("\\n"), 3)\n\n\ndef test_box():\n    expect_equal(output(), "${edge}\\n|${inner}|\\n${edge}\\n")\n`,
+            ["a", "transformer", rng.pick(WORDS.filter((w) => w !== word))].map((w) => {
+              const mid = " ".repeat(pad) + w + " ".repeat(pad);
+              const rim = "+" + "-".repeat(mid.length) + "+";
+              return { set: { word: pyText(w) }, prints: `${rim}\n|${mid}|\n${rim}\n` };
+            }),
+          ),
         },
         `word = "${word}"\nedge = "+" + "-" * (len(word) + ${2 * pad}) + "+"\nprint(edge)\nprint("|" + " " * ${pad} + word + " " * ${pad} + "|")\nprint(edge)\n`,
         [
@@ -395,7 +408,13 @@ const more: Generator[] = [
         {
           fileName: "log.py",
           starterCode: `step = ${step}\nloss = ${loss}\nprint("step " + step + " loss " + loss)\n`,
-          tests: `def test_values_unchanged():\n    expect_equal((step, loss), (${step}, ${loss}))\n\n\ndef test_line():\n    expect_equal(output(), "step ${step} loss ${loss}\\n")\n`,
+          tests: withTries(
+            `def test_values_unchanged():\n    expect_equal((step, loss), (${step}, ${loss}))\n\n\ndef test_line():\n    expect_equal(output(), "step ${step} loss ${loss}\\n")\n`,
+            [
+              ["1", "0.25"],
+              [`${step + 100}`, "3.5"],
+            ].map(([st, lo]) => ({ set: { step: st, loss: lo }, prints: `step ${st} loss ${lo}\n` })),
+          ),
         },
         `step = ${step}\nloss = ${loss}\nprint("step " + str(step) + " loss " + str(loss))\n`,
         ["+ cannot join text to a number.", "str turns a number into text."],
@@ -414,7 +433,18 @@ const more: Generator[] = [
         {
           fileName: "counts.py",
           starterCode: `first = "${a}"\nsecond = "${b}"\ntotal = first + second\nprint(total)\n`,
-          tests: `def test_total_is_a_number():\n    expect_equal(type(total), int)\n\n\ndef test_total():\n    expect_equal(total, ${a + b})\n\n\ndef test_prints_it():\n    expect_equal(output(), "${a + b}\\n")\n`,
+          tests: withTries(
+            `def test_total_is_a_number():\n    expect_equal(type(total), int)\n\n\ndef test_total():\n    expect_equal(total, ${a + b})\n\n\ndef test_prints_it():\n    expect_equal(output(), "${a + b}\\n")\n`,
+            [
+              [7, 0],
+              [1000, 234],
+              [-5, 5],
+            ].map(([x, y]) => ({
+              set: { first: pyText(`${x}`), second: pyText(`${y}`) },
+              names: { total: `${x + y}` },
+              prints: `${x + y}\n`,
+            })),
+          ),
         },
         `first = "${a}"\nsecond = "${b}"\ntotal = int(first) + int(second)\nprint(total)\n`,
         ["What does + do to two strings?", "int reads a whole number written as text."],
@@ -616,7 +646,16 @@ const more: Generator[] = [
         {
           fileName: "epoch.py",
           starterCode: `epoch = ${epoch}\nloss = ${loss}\naccuracy = ${acc}\nprint(epoch, loss, accuracy)\n`,
-          tests: `def test_values_unchanged():\n    expect_equal((epoch, loss, accuracy), (${epoch}, ${loss}, ${acc}))\n\n\ndef test_line():\n    expect_equal(output(), "${line}\\n")\n`,
+          tests: withTries(
+            `def test_values_unchanged():\n    expect_equal((epoch, loss, accuracy), (${epoch}, ${loss}, ${acc}))\n\n\ndef test_line():\n    expect_equal(output(), "${line}\\n")\n`,
+            [
+              { set: { epoch: "1", loss: "0.5", accuracy: "0.5" }, prints: "epoch 1 | loss 0.50 | accuracy 50%\n" },
+              {
+                set: { epoch: "100", loss: "1.23456", accuracy: "0.987" },
+                prints: "epoch 100 | loss 1.23 | accuracy 99%\n",
+              },
+            ],
+          ),
         },
         `epoch = ${epoch}\nloss = ${loss}\naccuracy = ${acc}\nprint(f"epoch {epoch} | loss {loss:.2f} | accuracy {accuracy:.0%}")\n`,
         [

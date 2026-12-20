@@ -378,7 +378,7 @@ const more: Generator[] = [
         {
           fileName: "rounding.py",
           starterCode: `x = ${x}\nn = ${n}\nprint(x)\nprint(n)\n`,
-          tests: `def test_values_unchanged():\n    expect_equal((x, n), (${x}, ${n}))\n\n\ndef test_places():\n    expect_equal(output().split("\\n")[0], str(round(${x}, ${d})))\n\n\ndef test_thousands():\n    expect_equal(output().split("\\n")[1], "${nearest}")\n`,
+          tests: `def test_values_unchanged():\n    expect_equal((x, n), (${x}, ${n}))\n\n\ndef test_places():\n    expect_equal(output().split("\\n")[0], str(round(${x}, ${d})))\n\n\ndef test_thousands():\n    expect_equal(output().split("\\n")[1], "${nearest}")\n\n\ndef test_with_other_values():\n    for x, n in [(3.14159, 2500), (12.0, 999), (0.98765, 123456)]:\n        ran = run_with(x=x, n=n)\n        expect_equal(ran.output, f"{round(x, ${d})}\\n{round(n, -3)}\\n", f"what it prints, with x = {x} and n = {n}")\n`,
         },
         `x = ${x}\nn = ${n}\nprint(round(x, ${d}))\nprint(round(n, -3))\n`,
         [

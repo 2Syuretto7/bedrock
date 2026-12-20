@@ -18,6 +18,11 @@ export type PythonJob = {
   value?: string;
   /** The command line's words after python3, file name first: sys.argv while the code runs. */
   argv?: string[];
+  /**
+   * A question's starter code: run its tests on the code's answer written
+   * down instead (`writtenDown` below), not on the code itself.
+   */
+  writeDown?: string;
 };
 
 export type PythonResult = {
@@ -26,13 +31,93 @@ export type PythonResult = {
   printed: string;
   /** repr-free value of `value`, as JSON, or an error message. */
   value?: { ok: true; json: unknown } | { ok: false; error: string };
+  /** With writeDown: the program the tests ran, or null when the starter code sets no input to write it down for. */
+  written?: string | null;
 };
 
 const DRIVER = String.raw`
-import contextlib, io, json, os, shutil, signal, sys, tempfile
+import ast, contextlib, io, json, os, shutil, signal, sys, tempfile, types
 data = json.load(sys.stdin)
 harness = {}
 exec(data["harness"], harness)
+
+
+def first_assignments(tree):
+    found = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            found.setdefault(node.targets[0].id, node)
+        elif isinstance(node, ast.AnnAssign) and node.value is not None and isinstance(node.target, ast.Name):
+            found.setdefault(node.target.id, node)
+    return found
+
+
+def literal(node):
+    try:
+        return True, ast.literal_eval(node)
+    except Exception:
+        return False, None
+
+
+def written_down(code, starter, file):
+    """
+    The model program's answer written down, with nothing worked out: the
+    inputs the starter code sets (a name it gives a value written out, not
+    empty, such as year = 1900, that the model program keeps as it is and
+    reads, as scripts/derive-reading.py finds a program's inputs), then
+    every other name the model program ends with, set to its value written
+    out, then one print of all it printed. None when there is no input. A
+    question's tests must fail it, or a wrong rule that gives the right
+    answer for the one input the question sets would pass.
+    """
+    try:
+        given = first_assignments(ast.parse(starter))
+    except SyntaxError:
+        given = {}
+    tree = ast.parse(code)
+    kept = first_assignments(tree)
+    namespace = {"__name__": "__main__"}
+    printed = io.StringIO()
+    home, folder = os.getcwd(), tempfile.mkdtemp(prefix="run-")
+    os.chdir(folder)
+    try:
+        with contextlib.redirect_stdout(printed):
+            exec(compile(code, file, "exec"), namespace)
+    finally:
+        os.chdir(home)
+        shutil.rmtree(folder, ignore_errors=True)
+    reads = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
+    inputs = []
+    for name, node in given.items():
+        ok, value = literal(node.value)
+        if not ok or name not in kept or name not in reads:
+            continue
+        # An empty list, text or the like is where the program keeps its work, not an input.
+        if isinstance(value, (str, list, tuple, dict, set)) and not value:
+            continue
+        same, model = literal(kept[name].value)
+        if same and model == value and namespace.get(name) == value:
+            inputs.append(name)
+    if not inputs:
+        return None
+    lines = [ast.unparse(n) for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom))]
+    lines += [ast.unparse(kept[name]) for name in inputs]
+    scope = {}
+    exec("\n".join(lines), scope)
+    for name, value in namespace.items():
+        if name.startswith("__") or name in inputs or callable(value) or isinstance(value, types.ModuleType):
+            continue
+        try:
+            text = repr(value)
+            back = eval(text, dict(scope))
+        except Exception:
+            continue
+        if type(back) is type(value) and back == value:
+            lines.append(f"{name} = {text}")
+    if printed.getvalue():
+        lines.append(f"print({printed.getvalue()!r}, end='')")
+    return "\n".join(lines) + "\n"
+
 
 class Timeout(BaseException):
     pass
@@ -48,8 +133,16 @@ for job in data["jobs"]:
     try:
         sys.argv = job.get("argv") or [job.get("file") or "main.py"]
         buffer = io.StringIO()
+        code = job["code"]
+        if job.get("writeDown") is not None:
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = written_down(code, job["writeDown"], job.get("file") or "main.py")
+            result["written"] = code
+        if code is None:
+            results.append({"report": None, "printed": "", "written": None})
+            continue
         with contextlib.redirect_stdout(buffer):
-            report = json.loads(harness["bedrock_run"](job["code"], job.get("tests"), job.get("file") or "main.py"))
+            report = json.loads(harness["bedrock_run"](code, job.get("tests"), job.get("file") or "main.py"))
         result["report"] = report
         result["printed"] = buffer.getvalue()
         if job.get("value"):

@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, number, output, program, quick, short, slow } from "@/content/make";
+import { choice, number, output, program, pyText, quick, short, slow, withTries } from "@/content/make";
 import { prints, pyFloat, stops, two, WORDS } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 
@@ -267,7 +267,17 @@ const more: Generator[] = [
         {
           fileName: "rectangle.py",
           starterCode: lines([`width = ${w}`, `height = ${h}`, `area = 0`, `perimeter = 0`, `print(area, perimeter)`]),
-          tests: `def test_area():\n    expect_equal(area, ${w * h})\n\n\ndef test_perimeter():\n    expect_equal(perimeter, ${2 * (w + h)})\n\n\ndef test_prints_them():\n    expect_equal(output(), "${w * h} ${2 * (w + h)}\\n")\n`,
+          tests: withTries(
+            `def test_area():\n    expect_equal(area, ${w * h})\n\n\ndef test_perimeter():\n    expect_equal(perimeter, ${2 * (w + h)})\n\n\ndef test_prints_them():\n    expect_equal(output(), "${w * h} ${2 * (w + h)}\\n")\n`,
+            [
+              [1, 1],
+              [rng.int(41, 90), rng.int(3, 40)],
+            ].map(([ow, oh]) => ({
+              set: { width: `${ow}`, height: `${oh}` },
+              names: { area: `${ow * oh}`, perimeter: `${2 * (ow + oh)}` },
+              prints: `${ow * oh} ${2 * (ow + oh)}\n`,
+            })),
+          ),
         },
         lines([
           `width = ${w}`,
@@ -465,7 +475,17 @@ const more: Generator[] = [
             `# Update score here.`,
             `print(score)`,
           ]),
-          tests: `def test_score():\n    expect_equal(score, ${(s + b) * 2 - p})\n\n\ndef test_others_unchanged():\n    expect_equal((bonus, penalty), (${b}, ${p}))\n\n\ndef test_prints_score():\n    expect_equal(output(), "${(s + b) * 2 - p}\\n")\n`,
+          tests: withTries(
+            `def test_score():\n    expect_equal(score, ${(s + b) * 2 - p})\n\n\ndef test_others_unchanged():\n    expect_equal((bonus, penalty), (${b}, ${p}))\n\n\ndef test_prints_score():\n    expect_equal(output(), "${(s + b) * 2 - p}\\n")\n`,
+            [
+              [rng.int(61, 99), rng.int(21, 40), rng.int(10, 30)],
+              [0, 0, 1],
+            ].map(([os, ob, op]) => ({
+              set: { score: `${os}`, bonus: `${ob}`, penalty: `${op}` },
+              names: { score: `${(os + ob) * 2 - op}` },
+              prints: `${(os + ob) * 2 - op}\n`,
+            })),
+          ),
         },
         lines([
           `score = ${s}`,
@@ -492,7 +512,14 @@ const more: Generator[] = [
         {
           fileName: "rotate.py",
           starterCode: lines([`a = "${x}"`, `b = "${y}"`, `c = "${z}"`, `# Rotate them here.`, `print(a, b, c)`]),
-          tests: `def test_a():\n    expect_equal(a, "${y}")\n\n\ndef test_b():\n    expect_equal(b, "${z}")\n\n\ndef test_c():\n    expect_equal(c, "${x}")\n`,
+          tests: withTries(
+            `def test_a():\n    expect_equal(a, "${y}")\n\n\ndef test_b():\n    expect_equal(b, "${z}")\n\n\ndef test_c():\n    expect_equal(c, "${x}")\n`,
+            [rng.shuffle(WORDS.filter((word) => ![x, y, z].includes(word))).slice(0, 3)].map(([p, q, r]) => ({
+              set: { a: pyText(p), b: pyText(q), c: pyText(r) },
+              names: { a: pyText(q), b: pyText(r), c: pyText(p) },
+              prints: `${q} ${r} ${p}\n`,
+            })),
+          ),
         },
         lines([`a = "${x}"`, `b = "${y}"`, `c = "${z}"`, `old_a = a`, `a = b`, `b = c`, `c = old_a`, `print(a, b, c)`]),
         [
@@ -647,7 +674,14 @@ const more: Generator[] = [
             `hours = total // 60`,
             `print(hours, minutes)`,
           ]),
-          tests: `def test_hours():\n    expect_equal(hours, ${hours})\n\n\ndef test_minutes():\n    expect_equal(minutes, ${minutes})\n\n\ndef test_prints_both():\n    expect_equal(output(), "${hours} ${minutes}\\n")\n`,
+          tests: withTries(
+            `def test_hours():\n    expect_equal(hours, ${hours})\n\n\ndef test_minutes():\n    expect_equal(minutes, ${minutes})\n\n\ndef test_prints_both():\n    expect_equal(output(), "${hours} ${minutes}\\n")\n`,
+            [rng.int(1, 59), 60 * rng.int(2, 9), rng.int(601, 1500)].map((t) => ({
+              set: { total: `${t}` },
+              names: { hours: `${Math.floor(t / 60)}`, minutes: `${t % 60}` },
+              prints: `${Math.floor(t / 60)} ${t % 60}\n`,
+            })),
+          ),
         },
         lines([`total = ${total}`, `hours = total // 60`, `minutes = total - hours * 60`, `print(hours, minutes)`]),
         [

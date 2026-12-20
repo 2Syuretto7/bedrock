@@ -1,5 +1,5 @@
 import "server-only";
-import { output, program, quick, short, slow, word } from "@/content/make";
+import { output, program, pyText, quick, short, slow, withTries, word } from "@/content/make";
 import { WORDS } from "@/content/shared";
 import type { Rng } from "@/engine/review/random";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -225,7 +225,18 @@ const templates: Generator[] = [
         {
           fileName: "bigger.py",
           starterCode: `a = ${a}\nb = ${b}\n`,
-          tests: `def test_unchanged():\n    expect_equal((a, b), (${a}, ${b}))\n\n\ndef test_bigger():\n    expect_equal(bigger, ${big})\n\n\ndef test_line():\n    expect_equal(output(), "Bigger: ${big}\\n")\n`,
+          tests: withTries(
+            `def test_unchanged():\n    expect_equal((a, b), (${a}, ${b}))\n\n\ndef test_bigger():\n    expect_equal(bigger, ${big})\n\n\ndef test_line():\n    expect_equal(output(), "Bigger: ${big}\\n")\n`,
+            [
+              [b, a],
+              [3, 3],
+              [-5, -2],
+            ].map(([x, y]) => ({
+              set: { a: `${x}`, b: `${y}` },
+              names: { bigger: `${Math.max(x, y)}` },
+              prints: `Bigger: ${Math.max(x, y)}\n`,
+            })),
+          ),
         },
         `a = ${a}\nb = ${b}\nif a > b:\n    bigger = a\nelse:\n    bigger = b\nprint(f"Bigger: {bigger}")\n`,
         ["Ask whether a > b.", "Each branch sets bigger to one of the two."],
@@ -245,7 +256,13 @@ const templates: Generator[] = [
         {
           fileName: "parity.py",
           starterCode: `${name} = ${n}\n`,
-          tests: `def test_unchanged():\n    expect_equal(${name}, ${n})\n\n\ndef test_kind():\n    expect_equal(kind, "${kind}")\n\n\ndef test_line():\n    expect_equal(output(), "${n} is ${kind}\\n")\n`,
+          tests: withTries(
+            `def test_unchanged():\n    expect_equal(${name}, ${n})\n\n\ndef test_kind():\n    expect_equal(kind, "${kind}")\n\n\ndef test_line():\n    expect_equal(output(), "${n} is ${kind}\\n")\n`,
+            [n + 1, 0, -3].map((m) => {
+              const k = m % 2 === 0 ? "even" : "odd";
+              return { set: { [name]: `${m}` }, names: { kind: pyText(k) }, prints: `${m} is ${k}\n` };
+            }),
+          ),
         },
         `${name} = ${n}\nif ${name} % 2 == 0:\n    kind = "even"\nelse:\n    kind = "odd"\nprint(f"{${name}} is {kind}")\n`,
         ["A number is even when its remainder on division by 2 is 0.", `${name} % 2 == 0 asks exactly that.`],
@@ -403,7 +420,14 @@ const templates: Generator[] = [
         {
           fileName: "size.py",
           starterCode: `n = ${n}\n`,
-          tests: `def test_n_unchanged():\n    expect_equal(n, ${n})\n\n\ndef test_size():\n    expect_equal(size, "${size}")\n\n\ndef test_line():\n    expect_equal(output(), "${n} is ${size}\\n")\n`,
+          tests: withTries(
+            `def test_n_unchanged():\n    expect_equal(n, ${n})\n\n\ndef test_size():\n    expect_equal(size, "${size}")\n\n\ndef test_line():\n    expect_equal(output(), "${n} is ${size}\\n")\n`,
+            // Each side of both boundaries.
+            [a - 1, a, b - 1, b, b + 100].map((m) => {
+              const k = m < a ? "small" : m < b ? "medium" : "large";
+              return { set: { n: `${m}` }, names: { size: pyText(k) }, prints: `${m} is ${k}\n` };
+            }),
+          ),
         },
         `n = ${n}\nif n < ${a}:\n    size = "small"\nelif n < ${b}:\n    size = "medium"\nelse:\n    size = "large"\nprint(f"{n} is {size}")\n`,
         [`Test n < ${a} first, then n < ${b}.`, "Whatever is left over goes in the else."],
@@ -422,7 +446,13 @@ const templates: Generator[] = [
         {
           fileName: "fizz.py",
           starterCode: `n = ${n}\n`,
-          tests: `def test_n_unchanged():\n    expect_equal(n, ${n})\n\n\ndef test_say():\n    expect_equal(say, "${say}")\n\n\ndef test_line():\n    expect_equal(output(), "${say}\\n")\n`,
+          tests: withTries(
+            `def test_n_unchanged():\n    expect_equal(n, ${n})\n\n\ndef test_say():\n    expect_equal(say, "${say}")\n\n\ndef test_line():\n    expect_equal(output(), "${say}\\n")\n`,
+            [45, 9, 10, 7].map((m) => {
+              const k = m % 15 === 0 ? "FizzBuzz" : m % 3 === 0 ? "Fizz" : m % 5 === 0 ? "Buzz" : String(m);
+              return { set: { n: `${m}` }, names: { say: pyText(k) }, prints: `${k}\n` };
+            }),
+          ),
         },
         `n = ${n}\nif n % 15 == 0:\n    say = "FizzBuzz"\nelif n % 3 == 0:\n    say = "Fizz"\nelif n % 5 == 0:\n    say = "Buzz"\nelse:\n    say = str(n)\nprint(say)\n`,
         [

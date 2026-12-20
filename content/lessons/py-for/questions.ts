@@ -1,4 +1,5 @@
 import "server-only";
+import { withTries } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 /** The questions written for Counting with for and range, each served as written. */
@@ -126,7 +127,8 @@ print("after:", i)
       fileName: "acronym.py",
       starterCode: `phrase = "Graphics Processing Unit"
 `,
-      tests: `def test_phrase_unchanged():
+      tests: withTries(
+        `def test_phrase_unchanged():
     expect_equal(phrase, "Graphics Processing Unit")
 
 
@@ -137,6 +139,15 @@ def test_acronym():
 def test_line():
     expect_equal(output(), "GPU\\n")
 `,
+        [
+          { set: { phrase: '"Large Language Model"' }, names: { acronym: "'LLM'" }, prints: "LLM\n" },
+          {
+            set: { phrase: '"Reinforcement Learning from Human Feedback"' },
+            names: { acronym: "'RLHF'" },
+            prints: "RLHF\n",
+          },
+        ],
+      ),
     },
     solution: `phrase = "Graphics Processing Unit"
 acronym = ""
@@ -160,7 +171,8 @@ print(acronym)
       fileName: "vowels.py",
       starterCode: `title = "Attention Is All You Need"
 `,
-      tests: `def test_title_unchanged():
+      tests: withTries(
+        `def test_title_unchanged():
     expect_equal(title, "Attention Is All You Need")
 
 
@@ -171,6 +183,12 @@ def test_vowels():
 def test_line():
     expect_equal(output(), "Vowels: 10\\n")
 `,
+        [
+          { set: { title: '"Deep Residual Learning"' }, names: { vowels: "9" }, prints: "Vowels: 9\n" },
+          { set: { title: '"AEIOU aeiou"' }, names: { vowels: "10" }, prints: "Vowels: 10\n" },
+          { set: { title: '"Rhythm"' }, names: { vowels: "0" }, prints: "Vowels: 0\n" },
+        ],
+      ),
     },
     solution: `title = "Attention Is All You Need"
 vowels = 0
@@ -295,7 +313,8 @@ for k in range(1, 100, 2):
       fileName: "table.py",
       starterCode: `n = 7
 `,
-      tests: `def test_n_unchanged():
+      tests: withTries(
+        `def test_n_unchanged():
     expect_equal(n, 7)
 
 
@@ -303,6 +322,19 @@ def test_lines():
     expected = "".join(f"7 x {k} = {7 * k}\\n" for k in range(1, 11))
     expect_equal(output(), expected)
 `,
+        [
+          {
+            set: { n: "3" },
+            prints:
+              "3 x 1 = 3\n3 x 2 = 6\n3 x 3 = 9\n3 x 4 = 12\n3 x 5 = 15\n3 x 6 = 18\n3 x 7 = 21\n3 x 8 = 24\n3 x 9 = 27\n3 x 10 = 30\n",
+          },
+          {
+            set: { n: "12" },
+            prints:
+              "12 x 1 = 12\n12 x 2 = 24\n12 x 3 = 36\n12 x 4 = 48\n12 x 5 = 60\n12 x 6 = 72\n12 x 7 = 84\n12 x 8 = 96\n12 x 9 = 108\n12 x 10 = 120\n",
+          },
+        ],
+      ),
     },
     solution: `n = 7
 for k in range(1, 11):

@@ -1,4 +1,5 @@
 import "server-only";
+import { withTries } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 /** The questions written for Whole programs and Python's toolbox, each served as written. */
@@ -216,7 +217,8 @@ print(f"{math.sqrt(2):.4f}")
 width = 3840
 height = 2160
 `,
-      tests: `def test_sides_unchanged():
+      tests: withTries(
+        `def test_sides_unchanged():
     expect_equal((width, height), (3840, 2160))
 
 
@@ -227,6 +229,12 @@ def test_ratio_parts():
 def test_line():
     expect_equal(output(), "16:9\\n")
 `,
+        [
+          { set: { width: "1920", height: "1200" }, names: { a: "8", b: "5" }, prints: "8:5\n" },
+          { set: { width: "1024", height: "768" }, names: { a: "4", b: "3" }, prints: "4:3\n" },
+          { set: { width: "500", height: "500" }, names: { a: "1", b: "1" }, prints: "1:1\n" },
+        ],
+      ),
     },
     solution: `# A 4K screen. Print its shape in simplest form, like 16:9.
 import math
@@ -257,7 +265,8 @@ print(f"{a}:{b}")
       starterCode: `# A circle of radius 3. Work out its area, then print it to 2 places.
 radius = 3
 `,
-      tests: `import math
+      tests: withTries(
+        `import math
 
 
 def test_area():
@@ -267,6 +276,12 @@ def test_area():
 def test_line():
     expect_equal(output(), "Area: 28.27\\n")
 `,
+        [
+          { set: { radius: "1" }, close: { area: "3.141592653589793" }, prints: "Area: 3.14\n" },
+          { set: { radius: "10" }, close: { area: "314.1592653589793" }, prints: "Area: 314.16\n" },
+          { set: { radius: "0.5" }, close: { area: "0.7853981633974483" }, prints: "Area: 0.79\n" },
+        ],
+      ),
     },
     solution: `# A circle of radius 3. Work out its area, then print it to 2 places.
 import math
@@ -293,13 +308,32 @@ start_hour = 22
 start_minute = 45
 run_minutes = 400
 `,
-      tests: `def test_finish_time():
+      tests: withTries(
+        `def test_finish_time():
     expect_equal((finish_hour, finish_minute), (5, 25))
 
 
 def test_line():
     expect_equal(output(), "Finishes at 05:25\\n")
 `,
+        [
+          {
+            set: { start_hour: "9", start_minute: "0", run_minutes: "90" },
+            names: { finish_hour: "10", finish_minute: "30" },
+            prints: "Finishes at 10:30\n",
+          },
+          {
+            set: { start_hour: "23", start_minute: "59", run_minutes: "1" },
+            names: { finish_hour: "0", finish_minute: "0" },
+            prints: "Finishes at 00:00\n",
+          },
+          {
+            set: { start_hour: "6", start_minute: "30", run_minutes: "1500" },
+            names: { finish_hour: "7", finish_minute: "30" },
+            prints: "Finishes at 07:30\n",
+          },
+        ],
+      ),
     },
     solution: `# A training run starts at 22:45 and takes 400 minutes.
 start_hour = 22

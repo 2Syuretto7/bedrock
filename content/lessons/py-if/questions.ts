@@ -1,4 +1,5 @@
 import "server-only";
+import { withTries } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 /** The questions written for Choosing a path: if, elif and else, each served as written. */
@@ -166,7 +167,8 @@ print(x)
       starterCode: `# A reading that may be below zero.
 x = -17
 `,
-      tests: `def test_x_unchanged():
+      tests: withTries(
+        `def test_x_unchanged():
     expect_equal(x, -17)
 
 
@@ -177,6 +179,12 @@ def test_distance():
 def test_line():
     expect_equal(output(), "Distance: 17\\n")
 `,
+        [
+          { set: { x: "17" }, names: { distance: "17" }, prints: "Distance: 17\n" },
+          { set: { x: "0" }, names: { distance: "0" }, prints: "Distance: 0\n" },
+          { set: { x: "-3" }, names: { distance: "3" }, prints: "Distance: 3\n" },
+        ],
+      ),
     },
     solution: `# A reading that may be below zero.
 x = -17
@@ -201,7 +209,8 @@ print(f"Distance: {distance}")
       starterCode: `# The visitor's age, in years.
 age = 70
 `,
-      tests: `def test_age_unchanged():
+      tests: withTries(
+        `def test_age_unchanged():
     expect_equal(age, 70)
 
 
@@ -212,6 +221,14 @@ def test_price():
 def test_line():
     expect_equal(output(), "Price: 120\\n")
 `,
+        [
+          { set: { age: "11" }, names: { price: "120" }, prints: "Price: 120\n" },
+          { set: { age: "12" }, names: { price: "200" }, prints: "Price: 200\n" },
+          { set: { age: "64" }, names: { price: "200" }, prints: "Price: 200\n" },
+          { set: { age: "65" }, names: { price: "120" }, prints: "Price: 120\n" },
+          { set: { age: "30" }, names: { price: "200" }, prints: "Price: 200\n" },
+        ],
+      ),
     },
     solution: `# The visitor's age, in years.
 age = 70
@@ -370,7 +387,8 @@ print("done")
       starterCode: `# A change in the loss.
 x = -4
 `,
-      tests: `def test_x_unchanged():
+      tests: withTries(
+        `def test_x_unchanged():
     expect_equal(x, -4)
 
 
@@ -381,6 +399,12 @@ def test_sign():
 def test_line():
     expect_equal(output(), "x is negative\\n")
 `,
+        [
+          { set: { x: "5" }, names: { sign: "'positive'" }, prints: "x is positive\n" },
+          { set: { x: "0" }, names: { sign: "'zero'" }, prints: "x is zero\n" },
+          { set: { x: "-1" }, names: { sign: "'negative'" }, prints: "x is negative\n" },
+        ],
+      ),
     },
     solution: `# A change in the loss.
 x = -4
@@ -407,7 +431,8 @@ print(f"x is {sign}")
       fileName: "leap.py",
       starterCode: `year = 1900
 `,
-      tests: `def test_year_unchanged():
+      tests: withTries(
+        `def test_year_unchanged():
     expect_equal(year, 1900)
 
 
@@ -418,6 +443,14 @@ def test_leap():
 def test_line():
     expect_equal(output(), "1900 is a leap year: False\\n")
 `,
+        [
+          { set: { year: "2024" }, names: { leap: "True" }, prints: "2024 is a leap year: True\n" },
+          { set: { year: "2000" }, names: { leap: "True" }, prints: "2000 is a leap year: True\n" },
+          { set: { year: "2023" }, names: { leap: "False" }, prints: "2023 is a leap year: False\n" },
+          { set: { year: "2100" }, names: { leap: "False" }, prints: "2100 is a leap year: False\n" },
+          { set: { year: "1600" }, names: { leap: "True" }, prints: "1600 is a leap year: True\n" },
+        ],
+      ),
     },
     solution: `year = 1900
 if year % 400 == 0:

@@ -1,5 +1,5 @@
 import "server-only";
-import { number, output, program, quick, short, slow } from "@/content/make";
+import { number, output, program, pyText, quick, short, slow, withTries } from "@/content/make";
 import { isPrime, WORDS } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 
@@ -159,19 +159,31 @@ const templates: Generator[] = [
     slot: "lc-write",
     make(rng) {
       const limit = rng.int(20, 300);
-      let total = 0;
-      let n = 0;
-      for (;;) {
-        n += 1;
-        total += n;
-        if (total > limit) break;
-      }
+      const passes = (cap: number): [number, number] => {
+        let [sum, k] = [0, 0];
+        for (;;) {
+          k += 1;
+          sum += k;
+          if (sum > cap) return [k, sum];
+        }
+      };
+      const [n, total] = passes(limit);
       return program(
         `With \`while True\` and \`break\`, add 1 + 2 + 3 + … until the total first passes \`limit\`. Set \`n\` to the last number added and \`total\` to the total, then print \`Passed ${limit} at n = ${n} with total ${total}\`.`,
         {
           fileName: "until.py",
           starterCode: `limit = ${limit}\n`,
-          tests: `def test_limit_unchanged():\n    expect_equal(limit, ${limit})\n\n\ndef test_values():\n    expect_equal((n, total), (${n}, ${total}))\n\n\ndef test_line():\n    expect_equal(output(), "Passed ${limit} at n = ${n} with total ${total}\\n")\n`,
+          tests: withTries(
+            `def test_limit_unchanged():\n    expect_equal(limit, ${limit})\n\n\ndef test_values():\n    expect_equal((n, total), (${n}, ${total}))\n\n\ndef test_line():\n    expect_equal(output(), "Passed ${limit} at n = ${n} with total ${total}\\n")\n`,
+            [0, 1, 3, rng.int(301, 2000)].map((cap) => {
+              const [k, sum] = passes(cap);
+              return {
+                set: { limit: `${cap}` },
+                names: { n: `${k}`, total: `${sum}` },
+                prints: `Passed ${cap} at n = ${k} with total ${sum}\n`,
+              };
+            }),
+          ),
         },
         `limit = ${limit}\nn = 0\ntotal = 0\nwhile True:\n    n = n + 1\n    total = total + n\n    if total > limit:\n        break\nprint(f"Passed {limit} at n = {n} with total {total}")\n`,
         [
@@ -194,7 +206,16 @@ const templates: Generator[] = [
         {
           fileName: "skip.py",
           starterCode: `n = ${n}\n`,
-          tests: `def test_n_unchanged():\n    expect_equal(n, ${n})\n\n\ndef test_lines():\n    expect_equal(output(), "${values.join("\\n")}\\n")\n`,
+          tests: withTries(
+            `def test_n_unchanged():\n    expect_equal(n, ${n})\n\n\ndef test_lines():\n    expect_equal(output(), "${values.join("\\n")}\\n")\n`,
+            [1, 3 * k, n + rng.int(5, 20)].map((m) => ({
+              set: { n: `${m}` },
+              prints: Array.from({ length: m }, (_, i) => i + 1)
+                .filter((i) => i % k !== 0)
+                .map((i) => `${i}\n`)
+                .join(""),
+            })),
+          ),
         },
         `n = ${n}\nfor i in range(1, n + 1):\n    if i % ${k} == 0:\n        continue\n    print(i)\n`,
         ["Loop over range(1, n + 1).", `When i is a multiple of ${k}, continue before the print.`],
@@ -320,7 +341,15 @@ const templates: Generator[] = [
         {
           fileName: "where.py",
           starterCode: `text = "${text}"\n`,
-          tests: `def test_text_unchanged():\n    expect_equal(text, "${text}")\n\n\ndef test_where():\n    expect_equal(where, ${at})\n\n\ndef test_line():\n    expect_equal(output(), "${at}\\n")\n`,
+          tests: withTries(
+            `def test_text_unchanged():\n    expect_equal(text, "${text}")\n\n\ndef test_where():\n    expect_equal(where, ${at})\n\n\ndef test_line():\n    expect_equal(output(), "${at}\\n")\n`,
+            // The letter first, the letter twice, and no letter at all.
+            [`${letter}${letter}`, `__${letter}_${letter}`, "", "...."].map((other) => ({
+              set: { text: pyText(other) },
+              names: { where: `${other.indexOf(letter)}` },
+              prints: `${other.indexOf(letter)}\n`,
+            })),
+          ),
         },
         `text = "${text}"\nwhere = -1\nfor i in range(len(text)):\n    if text[i] == "${letter}":\n        where = i\n        break\nprint(where)\n`,
         [
@@ -348,7 +377,13 @@ const templates: Generator[] = [
         {
           fileName: "prime.py",
           starterCode: `n = ${n}\n`,
-          tests: `def test_n_unchanged():\n    expect_equal(n, ${n})\n\n\ndef test_is_prime():\n    expect_equal(is_prime, ${prime})\n\n\ndef test_line():\n    expect_equal(output(), "${n} is prime: ${prime}\\n")\n`,
+          tests: withTries(
+            `def test_n_unchanged():\n    expect_equal(n, ${n})\n\n\ndef test_is_prime():\n    expect_equal(is_prime, ${prime})\n\n\ndef test_line():\n    expect_equal(output(), "${n} is prime: ${prime}\\n")\n`,
+            [2, 4, 9, 91, 97].map((m) => {
+              const verdict = isPrime(m) ? "True" : "False";
+              return { set: { n: `${m}` }, names: { is_prime: verdict }, prints: `${m} is prime: ${verdict}\n` };
+            }),
+          ),
         },
         `n = ${n}\nis_prime = True\nfor k in range(2, n):\n    if n % k == 0:\n        is_prime = False\n        break\nprint(f"{n} is prime: {is_prime}")\n`,
         [

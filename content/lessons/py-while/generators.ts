@@ -1,5 +1,5 @@
 import "server-only";
-import { number, output, program, quick, short, slow } from "@/content/make";
+import { number, output, program, pyText, quick, short, slow, withTries } from "@/content/make";
 import { gcd, WORDS } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 
@@ -175,7 +175,15 @@ const templates: Generator[] = [
         {
           fileName: "multiples.py",
           starterCode: `limit = ${limit}\n`,
-          tests: `def test_limit_unchanged():\n    expect_equal(limit, ${limit})\n\n\ndef test_lines():\n    expect_equal(output(), "${values.join("\\n")}\\n")\n`,
+          tests: withTries(
+            `def test_limit_unchanged():\n    expect_equal(limit, ${limit})\n\n\ndef test_lines():\n    expect_equal(output(), "${values.join("\\n")}\\n")\n`,
+            // Just past a multiple, on one, and below the first.
+            [k + 1, 3 * k, k, limit + 5 * k].map((cap) => {
+              let shown = "";
+              for (let v = k; v < cap; v += k) shown += `${v}\n`;
+              return { set: { limit: `${cap}` }, prints: shown };
+            }),
+          ),
         },
         `limit = ${limit}\nm = ${k}\nwhile m < limit:\n    print(m)\n    m = m + ${k}\n`,
         [`Start a variable at ${k}.`, `While it is below the limit, print it and add ${k}.`],
@@ -194,7 +202,14 @@ const templates: Generator[] = [
         {
           fileName: "digits.py",
           starterCode: `n = ${n}\n`,
-          tests: `def test_digits():\n    expect_equal(digits, ${count})\n\n\ndef test_line():\n    expect_equal(output(), "${n} has ${count} digits\\n")\n`,
+          tests: withTries(
+            `def test_digits():\n    expect_equal(digits, ${count})\n\n\ndef test_line():\n    expect_equal(output(), "${n} has ${count} digits\\n")\n`,
+            [1, 10, 99, 100000, 12345678901].map((m) => ({
+              set: { n: `${m}` },
+              names: { digits: `${String(m).length}` },
+              prints: `${m} has ${String(m).length} digits\n`,
+            })),
+          ),
         },
         `n = ${n}\ndigits = 0\nm = n\nwhile m > 0:\n    m = m // 10\n    digits = digits + 1\nprint(f"{n} has {digits} digits")\n`,
         [
@@ -297,14 +312,26 @@ const templates: Generator[] = [
     make(rng) {
       const k = rng.int(2, 9);
       const n = rng.int(20, 120);
-      let total = 0;
-      for (let v = k; v <= n; v += k) total += v;
+      const sumTo = (top: number) => {
+        let sum = 0;
+        for (let v = k; v <= top; v += k) sum += v;
+        return sum;
+      };
+      const total = sumTo(n);
       return program(
         `With a \`while\` loop, set \`total\` to the sum of the multiples of ${k} from ${k} up to \`n\`, including \`n\` if it is one. Then print \`Total: ${total}\` from it.`,
         {
           fileName: "sum_multiples.py",
           starterCode: `n = ${n}\n`,
-          tests: `def test_n_unchanged():\n    expect_equal(n, ${n})\n\n\ndef test_total():\n    expect_equal(total, ${total})\n\n\ndef test_line():\n    expect_equal(output(), "Total: ${total}\\n")\n`,
+          tests: withTries(
+            `def test_n_unchanged():\n    expect_equal(n, ${n})\n\n\ndef test_total():\n    expect_equal(total, ${total})\n\n\ndef test_line():\n    expect_equal(output(), "Total: ${total}\\n")\n`,
+            // Below the first multiple, on one, and just past one.
+            [k - 1, 5 * k, 5 * k + 1, n + rng.int(30, 90)].map((top) => ({
+              set: { n: `${top}` },
+              names: { total: `${sumTo(top)}` },
+              prints: `Total: ${sumTo(top)}\n`,
+            })),
+          ),
         },
         `n = ${n}\ntotal = 0\nm = ${k}\nwhile m <= n:\n    total = total + m\n    m = m + ${k}\nprint(f"Total: {total}")\n`,
         [
@@ -328,7 +355,13 @@ const templates: Generator[] = [
         {
           fileName: "count_letter.py",
           starterCode: `text = "${text}"\n`,
-          tests: `def test_text_unchanged():\n    expect_equal(text, "${text}")\n\n\ndef test_found():\n    expect_equal(found, ${count})\n\n\ndef test_line():\n    expect_equal(output(), "${letter}: ${count}\\n")\n`,
+          tests: withTries(
+            `def test_text_unchanged():\n    expect_equal(text, "${text}")\n\n\ndef test_found():\n    expect_equal(found, ${count})\n\n\ndef test_line():\n    expect_equal(output(), "${letter}: ${count}\\n")\n`,
+            ["", letter, `${letter}.${letter}${letter}`, "..."].map((t) => {
+              const n = t.split("").filter((c) => c === letter).length;
+              return { set: { text: pyText(t) }, names: { found: `${n}` }, prints: `${letter}: ${n}\n` };
+            }),
+          ),
         },
         `text = "${text}"\nfound = 0\ni = 0\nwhile i < len(text):\n    if text[i] == "${letter}":\n        found = found + 1\n    i = i + 1\nprint(f"${letter}: {found}")\n`,
         [

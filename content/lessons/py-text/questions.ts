@@ -1,4 +1,5 @@
 import "server-only";
+import { withTries } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 /** The questions written for Text and f-strings, each served as written. */
@@ -199,13 +200,19 @@ loss = 1.98765
 lr = 0.0003
 print(step, loss, lr)
 `,
-      tests: `def test_values_unchanged():
+      tests: withTries(
+        `def test_values_unchanged():
     expect_equal((step, loss, lr), (300, 1.98765, 0.0003))
 
 
 def test_log_line():
     expect_equal(output(), "step 300 | loss 1.988 | lr 3.0e-04\\n")
 `,
+        [
+          { set: { step: "12", loss: "0.5", lr: "0.01" }, prints: "step 12 | loss 0.500 | lr 1.0e-02\n" },
+          { set: { step: "4000", loss: "2.31049", lr: "0.00025" }, prints: "step 4000 | loss 2.310 | lr 2.5e-04\n" },
+        ],
+      ),
     },
     solution: `step = 300
 loss = 1.98765
@@ -233,13 +240,23 @@ quantity = 3
 total = 0
 print(total)
 `,
-      tests: `def test_total():
+      tests: withTries(
+        `def test_total():
     expect_close(total, 4498.5)
 
 
 def test_receipt_line():
     expect_equal(output(), "Total: ₹4,498.50\\n")
 `,
+        [
+          { set: { price: "20.0", quantity: "2" }, close: { total: "40.0" }, prints: "Total: ₹40.00\n" },
+          {
+            set: { price: "12345.678", quantity: "10" },
+            close: { total: "123456.78" },
+            prints: "Total: ₹123,456.78\n",
+          },
+        ],
+      ),
     },
     solution: `price = 1499.5
 quantity = 3
@@ -265,13 +282,19 @@ rate_text = "0.5"
 result = 0
 print(result)
 `,
-      tests: `def test_result_is_a_number():
+      tests: withTries(
+        `def test_result_is_a_number():
     expect_equal(type(result), float)
 
 
 def test_result():
     expect_close(result, 21.0)
 `,
+        [
+          { set: { count_text: '"10"', rate_text: '"0.25"' }, close: { result: "2.5" }, prints: "2.5\n" },
+          { set: { count_text: '"3"', rate_text: '"2"' }, close: { result: "6.0" }, prints: "6.0\n" },
+        ],
+      ),
     },
     solution: `# Read from a settings file, so both are text.
 count_text = "42"

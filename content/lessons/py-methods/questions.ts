@@ -1,4 +1,5 @@
 import "server-only";
+import { withTries } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 /** The questions written for Methods: the tools a value carries, each served as written. */
@@ -216,7 +217,8 @@ True`,
       starterCode: `# Someone typed their name carelessly.
 name = "   aDA lovelace  "
 `,
-      tests: `def test_name_unchanged():
+      tests: withTries(
+        `def test_name_unchanged():
     expect_equal(name, "   aDA lovelace  ")
 
 
@@ -227,6 +229,11 @@ def test_clean():
 def test_line():
     expect_equal(output(), "Hello, Ada Lovelace!\\n")
 `,
+        [
+          { set: { name: '"alan TURING"' }, names: { clean: "'Alan Turing'" }, prints: "Hello, Alan Turing!\n" },
+          { set: { name: '"  grace hopper"' }, names: { clean: "'Grace Hopper'" }, prints: "Hello, Grace Hopper!\n" },
+        ],
+      ),
     },
     solution: `# Someone typed their name carelessly.
 name = "   aDA lovelace  "
@@ -253,7 +260,8 @@ print(f"Hello, {clean}!")
       starterCode: `# Find the part of a file name after the dot.
 filename = "weights.safetensors"
 `,
-      tests: `def test_filename_unchanged():
+      tests: withTries(
+        `def test_filename_unchanged():
     expect_equal(filename, "weights.safetensors")
 
 
@@ -264,6 +272,11 @@ def test_extension():
 def test_line():
     expect_equal(output(), "Extension: safetensors\\n")
 `,
+        [
+          { set: { filename: '"notes.txt"' }, names: { extension: "'txt'" }, prints: "Extension: txt\n" },
+          { set: { filename: '"model.pt"' }, names: { extension: "'pt'" }, prints: "Extension: pt\n" },
+        ],
+      ),
     },
     solution: `# Find the part of a file name after the dot.
 filename = "weights.safetensors"
@@ -286,7 +299,8 @@ print(f"Extension: {extension}")
       starterCode: `# Count the vowels, capitals included.
 title = "Attention Is All You Need"
 `,
-      tests: `def test_title_unchanged():
+      tests: withTries(
+        `def test_title_unchanged():
     expect_equal(title, "Attention Is All You Need")
 
 
@@ -297,6 +311,12 @@ def test_vowels():
 def test_line():
     expect_equal(output(), "Vowels: 10\\n")
 `,
+        [
+          { set: { title: '"Deep Residual Learning"' }, names: { vowels: "9" }, prints: "Vowels: 9\n" },
+          { set: { title: '"AEIOU aeiou"' }, names: { vowels: "10" }, prints: "Vowels: 10\n" },
+          { set: { title: '"Rhythm"' }, names: { vowels: "0" }, prints: "Vowels: 0\n" },
+        ],
+      ),
     },
     solution: `# Count the vowels, capitals included.
 title = "Attention Is All You Need"

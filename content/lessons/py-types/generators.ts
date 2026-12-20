@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, number, output, program, quick, short, slow, word } from "@/content/make";
+import { choice, number, output, program, pyText, quick, short, slow, withTries, word } from "@/content/make";
 import { stops, WORDS } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 
@@ -282,7 +282,20 @@ const more: Generator[] = [
         {
           fileName: "number.py",
           starterCode: `value = ${value}\n`,
-          tests: `def test_value_unchanged():\n    expect_equal(value, ${value})\n\n\ndef test_is_number():\n    expect_equal(is_number, ${isNumber})\n\n\ndef test_line():\n    expect_equal(output(), "Number: ${isNumber}\\n")\n`,
+          tests: withTries(
+            `def test_value_unchanged():\n    expect_equal(value, ${value})\n\n\ndef test_is_number():\n    expect_equal(is_number, ${isNumber})\n\n\ndef test_line():\n    expect_equal(output(), "Number: ${isNumber}\\n")\n`,
+            [
+              ["7", "True"],
+              ["2.5", "True"],
+              ['"7"', "False"],
+              ["None", "False"],
+              ["[1, 2]", "False"],
+            ].map(([v, verdict]) => ({
+              set: { value: v },
+              names: { is_number: verdict },
+              prints: `Number: ${verdict}\n`,
+            })),
+          ),
         },
         `value = ${value}\nis_number = isinstance(value, int) or isinstance(value, float)\nprint(f"Number: {is_number}")\n`,
         ["Ask isinstance twice, once for each type.", "Join the two answers with or."],
@@ -430,7 +443,13 @@ const more: Generator[] = [
         {
           fileName: "missing.py",
           starterCode: `${name} = ${value}\n`,
-          tests: `def test_value_unchanged():\n    expect_equal(${name}, ${value})\n\n\ndef test_missing():\n    expect_equal(missing, ${missing})\n\n\ndef test_line():\n    expect_equal(output(), "Missing: ${missing}\\n")\n`,
+          tests: withTries(
+            `def test_value_unchanged():\n    expect_equal(${name}, ${value})\n\n\ndef test_missing():\n    expect_equal(missing, ${missing})\n\n\ndef test_line():\n    expect_equal(output(), "Missing: ${missing}\\n")\n`,
+            ["None", "0", '""', "False", "42"].map((v) => {
+              const verdict = v === "None" ? "True" : "False";
+              return { set: { [name]: v }, names: { missing: verdict }, prints: `Missing: ${verdict}\n` };
+            }),
+          ),
         },
         `${name} = ${value}\nmissing = ${name} is None\nprint(f"Missing: {missing}")\n`,
         [`Ask the precise question, not whether ${name} is falsy.`, "is None asks exactly whether it is None."],
@@ -698,7 +717,13 @@ const more: Generator[] = [
         {
           fileName: "label.py",
           starterCode: `${name} = "${title}"\n`,
-          tests: `def test_text_unchanged():\n    expect_equal(${name}, "${title}")\n\n\ndef test_label():\n    expect_equal(label, "${shown}")\n\n\ndef test_line():\n    expect_equal(output(), "Label: ${shown}\\n")\n`,
+          tests: withTries(
+            `def test_text_unchanged():\n    expect_equal(${name}, "${title}")\n\n\ndef test_label():\n    expect_equal(label, "${shown}")\n\n\ndef test_line():\n    expect_equal(output(), "Label: ${shown}\\n")\n`,
+            ["", "    ", "  Results  ", "Plan"].map((t) => {
+              const made = t.trim() || "Untitled";
+              return { set: { [name]: pyText(t) }, names: { label: pyText(made) }, prints: `Label: ${made}\n` };
+            }),
+          ),
         },
         `${name} = "${title}"\nlabel = ${name}.strip() or "Untitled"\nprint(f"Label: {label}")\n`,
         ["Take off the spaces at the ends first.", "Empty text is falsy, so or hands over to its right-hand side."],
@@ -754,7 +779,13 @@ const more: Generator[] = [
         {
           fileName: "comment.py",
           starterCode: `${name} = "${comment}"\n`,
-          tests: `def test_text_unchanged():\n    expect_equal(${name}, "${comment}")\n\n\ndef test_has_text_is_a_bool():\n    expect_equal(type(has_text), bool)\n\n\ndef test_has_text():\n    expect_equal(has_text, ${has})\n\n\ndef test_line():\n    expect_equal(output(), "Has text: ${has}\\n")\n`,
+          tests: withTries(
+            `def test_text_unchanged():\n    expect_equal(${name}, "${comment}")\n\n\ndef test_has_text_is_a_bool():\n    expect_equal(type(has_text), bool)\n\n\ndef test_has_text():\n    expect_equal(has_text, ${has})\n\n\ndef test_line():\n    expect_equal(output(), "Has text: ${has}\\n")\n`,
+            ["", "   ", " ok ", "0"].map((t) => {
+              const verdict = t.trim() ? "True" : "False";
+              return { set: { [name]: pyText(t) }, names: { has_text: verdict }, prints: `Has text: ${verdict}\n` };
+            }),
+          ),
         },
         `${name} = "${comment}"\nhas_text = bool(${name}.strip())\nprint(f"Has text: {has_text}")\n`,
         ["Take off the spaces at the ends first.", "Empty text is falsy, so bool of it says False."],

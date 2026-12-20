@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, number, output, program, quick, short, slow, word } from "@/content/make";
+import { choice, number, output, program, pyText, quick, short, slow, withTries, word } from "@/content/make";
 import { prints, pyFloat, stops, two, WORDS } from "@/content/shared";
 import { shuffled } from "@/engine/review/types";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -342,7 +342,16 @@ const more: Generator[] = [
         {
           fileName: "label.py",
           starterCode: `label = "${w}"\ncount = ${n} * ${k}\nprint(label + ": " + count)\n`,
-          tests: `def test_values_unchanged():\n    expect_equal((label, count), ("${w}", ${n * k}))\n\n\ndef test_line():\n    expect_equal(output(), "${w}: ${n * k}\\n")\n`,
+          tests: withTries(
+            `def test_values_unchanged():\n    expect_equal((label, count), ("${w}", ${n * k}))\n\n\ndef test_line():\n    expect_equal(output(), "${w}: ${n * k}\\n")\n`,
+            [
+              [rng.pick(WORDS.filter((other) => other !== w)), rng.int(100, 999)],
+              ["total", 0],
+            ].map(([other, c]) => ({
+              set: { label: pyText(`${other}`), count: `${c}` },
+              prints: `${other}: ${c}\n`,
+            })),
+          ),
         },
         `label = "${w}"\ncount = ${n} * ${k}\nprint(label + ": " + str(count))\n`,
         [
@@ -571,7 +580,14 @@ const more: Generator[] = [
         {
           fileName: "reading.py",
           starterCode: `reading = "${n}.0"\ncount = int(reading)\nprint(count + 1)\n`,
-          tests: `def test_reading_left_as_text():\n    expect_equal(reading, "${n}.0")\n\n\ndef test_count():\n    expect_equal(count, ${n})\n    expect_equal(type(count), int)\n\n\ndef test_prints():\n    expect_equal(output(), "${n + 1}\\n")\n`,
+          tests: withTries(
+            `def test_reading_left_as_text():\n    expect_equal(reading, "${n}.0")\n\n\ndef test_count():\n    expect_equal(count, ${n})\n    expect_equal(type(count), int)\n\n\ndef test_prints():\n    expect_equal(output(), "${n + 1}\\n")\n`,
+            [7, rng.int(501, 9999)].map((r) => ({
+              set: { reading: pyText(`${r}.0`) },
+              names: { count: `${r}` },
+              prints: `${r + 1}\n`,
+            })),
+          ),
         },
         `reading = "${n}.0"\ncount = int(float(reading))\nprint(count + 1)\n`,
         ["int cannot read text with a point in it, but float can.", "Then int can turn the float into a whole number."],
@@ -589,7 +605,13 @@ const more: Generator[] = [
         {
           fileName: "digits.py",
           starterCode: `n = ${n}\nprint(len(n))\n`,
-          tests: `def test_n_unchanged():\n    expect_equal(n, ${n})\n\n\ndef test_digits():\n    expect_equal(output(), "${String(n).length}\\n")\n`,
+          tests: withTries(
+            `def test_n_unchanged():\n    expect_equal(n, ${n})\n\n\ndef test_digits():\n    expect_equal(output(), "${String(n).length}\\n")\n`,
+            [5, rng.int(10, 99), 123456789012].map((other) => ({
+              set: { n: `${other}` },
+              prints: `${String(other).length}\n`,
+            })),
+          ),
         },
         `n = ${n}\nprint(len(str(n)))\n`,
         [
@@ -772,7 +794,15 @@ const more: Generator[] = [
         {
           fileName: "percent.py",
           starterCode: `correct = ${correct}\ntotal = ${total}\nprint(correct // total * 100)\n`,
-          tests: `def test_values_unchanged():\n    expect_equal((correct, total), (${correct}, ${total}))\n\n\ndef test_percentage():\n    expect_close(float(output()), ${correct} / ${total} * 100)\n`,
+          // Out of 4, 8 or 16, every percentage is exact, however the program works it out.
+          tests: withTries(
+            `def test_values_unchanged():\n    expect_equal((correct, total), (${correct}, ${total}))\n\n\ndef test_percentage():\n    expect_close(float(output()), ${correct} / ${total} * 100)\n`,
+            [
+              [1, 4],
+              [rng.int(1, 7), 8],
+              [16, 16],
+            ].map(([c, t]) => ({ set: { correct: `${c}`, total: `${t}` }, prints: `${pyFloat((c / t) * 100)}\n` })),
+          ),
         },
         `correct = ${correct}\ntotal = ${total}\nprint(correct / total * 100)\n`,
         ["Work it out by hand: what should it print, roughly?", "Which division keeps the part after the point?"],

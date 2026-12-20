@@ -1,4 +1,5 @@
 import "server-only";
+import { withTries } from "@/content/make";
 import { written } from "@/engine/learn/items";
 
 /** The questions written for Floats, and numbers that stay exact, each served as written. */
@@ -220,7 +221,8 @@ debit = 0.1 + 0.7
 credit = 0.8
 print(f"Balanced: {debit == credit}")
 `,
-      tests: `def test_values_unchanged():
+      tests: withTries(
+        `def test_values_unchanged():
     expect_close(debit, 0.8)
     expect_equal(credit, 0.8)
 
@@ -228,6 +230,11 @@ print(f"Balanced: {debit == credit}")
 def test_line():
     expect_equal(output(), "Balanced: True\\n")
 `,
+        [
+          { set: { debit: "0.1 + 0.2", credit: "0.3" }, prints: "Balanced: True\n" },
+          { set: { debit: "0.1 + 0.7", credit: "0.9" }, prints: "Balanced: False\n" },
+        ],
+      ),
     },
     solution: `# The two sides of an account should balance.
 import math
@@ -292,7 +299,8 @@ import math
 loss_a = 0.4182736
 loss_b = 0.4182739
 `,
-      tests: `def test_losses_unchanged():
+      tests: withTries(
+        `def test_losses_unchanged():
     expect_equal((loss_a, loss_b), (0.4182736, 0.4182739))
 
 
@@ -303,6 +311,12 @@ def test_agree():
 def test_line():
     expect_equal(output(), "Agree: True\\n")
 `,
+        [
+          { set: { loss_a: "0.5", loss_b: "0.51" }, names: { agree: "False" }, prints: "Agree: False\n" },
+          { set: { loss_a: "2.0", loss_b: "2.0000001" }, names: { agree: "True" }, prints: "Agree: True\n" },
+          { set: { loss_a: "0.1 + 0.2", loss_b: "0.3" }, names: { agree: "True" }, prints: "Agree: True\n" },
+        ],
+      ),
     },
     solution: `# The same model, evaluated on two machines, reports two losses.
 import math

@@ -171,6 +171,12 @@ Chrome.
   cannot start a thread or a process, so asyncio runs on a loop of the harness's own that skips idle waits, and
   `asyncio.run`, `time.monotonic` and `time.perf_counter` follow it (`runners/python/harness.ts`): a program that
   sleeps a minute in asyncio finishes at once, and those clocks say a minute passed.
+- A program that sets an input, such as `year = 1900`, is tried on others too, as Arnav set: its tests call
+  `run_with(year=2024)`, which runs it again with that line's value changed, and check what it ends with and what it
+  prints for each (`tries()` in `content/make.ts`), so a wrong rule that happens to fit the one input fails. A program
+  to fix is tried on inputs worked out in real Python to catch every wrong one-token fix that prints the same
+  (`tries_for` in `scripts/derive-reading.py`). `tests/unit/bank.test.ts` fails any code question whose tests pass
+  its model program's answer written down for the one input, with nothing worked out.
 - A file named `test_*.py` runs with pytest, which Pyodide fetches from its CDN the first time one runs, and the
   console shows pytest's report. A question on tests is marked by its own tests, which call `run_pytest()` to run
   the learner's tests, on the right code and with a bug put in place, to see whether they catch it

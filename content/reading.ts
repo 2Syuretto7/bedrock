@@ -16,7 +16,8 @@ import "server-only";
  *   taken out, which no other whole number from -10 to 60 can replace;
  * - a program to fix (System 2): the program with its bug, to put right in
  *   the editor until it prints what it should, from a bug whose right line
- *   the lesson's text does not already show.
+ *   the lesson's text does not already show. A program that sets inputs is
+ *   also run on others, and must leave its own as they are.
  *
  * Programs are made again from their template and seed, so a recipe is a
  * few numbers and words. A recipe whose template has changed since it was
@@ -51,6 +52,17 @@ export type Recipe = {
    * lesson and must never carry a fix's model program.
    */
   shown?: 1;
+  /**
+   * A bug's program, tried on other inputs, as Arnav set, so that a fix
+   * that only fits the one input it sets fails: its inputs and their values
+   * written out (`keep`), each try's inputs and what the right program then
+   * prints (`tries`), chosen to catch the wrong one-token fixes; or
+   * `untried` when it has inputs but runs on no others, and so is never set
+   * as a program to fix (scripts/derive-reading.py, tries_for).
+   */
+  keep?: Record<string, string>;
+  tries?: { set: Record<string, string>; prints: string }[];
+  untried?: 1;
 };
 
 export type IdeaRecipes = { slot: string; bug: Recipe[]; gap: Recipe[]; number: Recipe[] };
@@ -171,7 +183,14 @@ const asNumber = ({ recipe, made }: Ready) =>
 const asFix = ({ recipe, made }: Ready) =>
   fixProgram(
     `This program should print what is shown below, but one line is wrong, so it prints something else. Put it right, changing as little as you can.\n\n${fenced(made.expected)}`,
-    { fileName: "fix_me.py", buggy: changed(made.code, recipe, recipe.to!), fixed: made.code, prints: made.expected },
+    {
+      fileName: "fix_me.py",
+      buggy: changed(made.code, recipe, recipe.to!),
+      fixed: made.code,
+      prints: made.expected,
+      keep: recipe.keep,
+      tries: recipe.tries,
+    },
     FIX_HINTS,
   );
 
@@ -209,7 +228,7 @@ export function readingTemplates(lesson: string, bank: BankTemplate[], from: Rec
           gaps.length,
         ),
       );
-    const fixes = bugs.filter((r) => !r.recipe.shown);
+    const fixes = bugs.filter((r) => !r.recipe.shown && !r.recipe.untried);
     if (bugs.length >= LEAST)
       out.push(
         counted(

@@ -17,12 +17,17 @@ program as shown cannot answer:
 - a number to find: a whole number taken out, which no other whole number
   from -10 to 60 can replace and leave the output as it is.
 
+A bug is also a program to fix, and a program with inputs (a name it sets
+to a value written out at the top, such as n = 15) is tried on other values
+of them too (tries_for), so that a fix that only fits the one input fails.
+
 Every question it keeps is checked again by the bank's tests
 (tests/unit/bank.test.ts), which run each option in real Python.
 """
 
 import ast
 import contextlib
+import copy
 import io
 import json
 import os
@@ -314,6 +319,224 @@ def numbers(code, expected, rng):
             yield {"line": row, "at": [start, end], "from": text}
 
 
+def first_assignments(tree):
+    """Each name's first assignment at the top of the program, as the harness's run_with finds it."""
+    found = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            found.setdefault(node.targets[0].id, node)
+        elif isinstance(node, ast.AnnAssign) and node.value is not None and isinstance(node.target, ast.Name):
+            found.setdefault(node.target.id, node)
+    return found
+
+
+def run_with(code, inputs):
+    """
+    How the program ends and what it prints with each named input set to
+    another value, as the harness's run_with runs it for a question's tests.
+    """
+    tree = ast.parse(code)
+    first = first_assignments(tree)
+    for name in inputs:
+        node = first[name]
+        given = ast.Subscript(
+            value=ast.Name(id="__bedrock_inputs__", ctx=ast.Load()),
+            slice=ast.Constant(value=name),
+            ctx=ast.Load(),
+        )
+        node.value = ast.copy_location(given, node.value)
+    ast.fix_missing_locations(tree)
+    out = io.StringIO()
+    saved = sys.stdout
+    began = time.monotonic()
+    # Always a folder of its own: a program may write a file however it likes, with other inputs too.
+    folder = tempfile.mkdtemp(prefix="derive-")
+    home = os.getcwd()
+    os.chdir(folder)
+    status = "ok"
+    signal.setitimer(signal.ITIMER_REAL, SECONDS)
+    try:
+        with contextlib.redirect_stdout(out):
+            namespace = {"__name__": "__main__", "__bedrock_inputs__": copy.deepcopy(inputs)}
+            exec(compile(tree, "prog.py", "exec"), namespace)
+    except Forever:
+        status = "forever"
+    except BaseException as error:  # noqa: BLE001 - every way a program can stop
+        status = type(error).__name__
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        sys.stdout = saved
+        if status != "ok" and time.monotonic() - began > 2 * SECONDS:
+            status = "unstoppable"
+        os.chdir(home)
+        shutil.rmtree(folder, ignore_errors=True)
+    return status, out.getvalue()
+
+
+def inputs_of(code, row):
+    """
+    The program's inputs, as the bank's checks find them: a name its first
+    top-level assignment gives a value written out, not empty, which the
+    program reads and leaves as it is. Not one on the line with the bug,
+    which the fix puts right.
+    """
+    tree = ast.parse(code)
+    namespace = {"__name__": "__main__"}
+    saved = sys.stdout
+    folder = tempfile.mkdtemp(prefix="derive-")
+    home = os.getcwd()
+    os.chdir(folder)
+    signal.setitimer(signal.ITIMER_REAL, SECONDS)
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            exec(compile(code, "prog.py", "exec"), namespace)
+    except BaseException:  # noqa: BLE001 - a program that does not run has no inputs to try
+        return {}
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        sys.stdout = saved
+        os.chdir(home)
+        shutil.rmtree(folder, ignore_errors=True)
+    reads = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
+    found = {}
+    for name, node in first_assignments(tree).items():
+        if node.lineno == row or name not in reads:
+            continue
+        try:
+            value = ast.literal_eval(node.value)
+        except (ValueError, SyntaxError, TypeError, MemoryError, RecursionError):
+            continue
+        # An empty list, text or the like is where the program keeps its work, not an input.
+        if isinstance(value, (str, list, tuple, dict, set)) and not value:
+            continue
+        if namespace.get(name) == value and type(namespace.get(name)) is type(value):
+            found[name] = value
+    return found
+
+
+def written_back(value):
+    """Whether a value written out with repr reads back as itself."""
+    try:
+        back = ast.literal_eval(repr(value))
+    except (ValueError, SyntaxError, TypeError, MemoryError, RecursionError):
+        return False
+    return type(back) is type(value) and back == value
+
+
+def variants(value, rng):
+    """Other values of the same kind for an input: near numbers, other orders, a piece more or less."""
+    kind = type(value)
+    out = []
+    if kind is bool:
+        out = [not value]
+    elif kind is int:
+        out = [value + 1, value - 1, value + 2, value * 2, value // 2, value + 7, value * 3 + 1, -value, 0, 1, 2, 3, 5, 10]
+    elif kind is float:
+        out = [value * 2, value / 2, value + 1.0, value - 1.0, -value, 0.5, 2.5]
+    elif kind is str:
+        out = [
+            value[::-1],
+            value.upper(),
+            value.lower(),
+            value.swapcase(),
+            value[1:],
+            value[:-1],
+            value + value[:1],
+            value[-1:] + value,
+            "".join(rng.sample(value, len(value))),
+            value.replace(" ", ""),
+        ]
+    elif kind in (list, tuple):
+        items = list(value)
+        made = [items[::-1], items[1:], items[:-1], items + items[:1], items[-1:] + items[:-1], rng.sample(items, len(items))]
+        try:
+            made.append(sorted(items))
+        except TypeError:
+            pass
+        if items and all(type(x) is int for x in items):
+            made += [[x * 2 for x in items], [x + 1 for x in items], [-x for x in items], items + [max(items) + 3]]
+        if items and all(type(x) is str for x in items):
+            made += [[x[::-1] for x in items], [x.upper() for x in items]]
+        out = [kind(m) for m in made]
+    elif kind is dict:
+        keys = list(value)
+        out = [{k: v for k, v in value.items() if k != drop} for drop in keys]
+        for key in keys:
+            if type(value[key]) is int:
+                out.append({**value, key: value[key] + 3})
+                out.append({**value, key: 0})
+    seen = {repr(value)}
+    kept = []
+    for v in out:
+        text = repr(v)
+        if text not in seen and written_back(v):
+            seen.add(text)
+            kept.append(v)
+    return kept
+
+
+# Other inputs a program to fix is tried on, at most.
+TRIES = 3
+
+
+def tries_for(code, expected, recipe, key):
+    """
+    Other inputs a program to fix is tried on, with what the right program
+    prints for each, as Arnav set: a fix is checked on more than the one
+    input the program sets, or a wrong one-token fix that happens to print
+    the same for it would pass. Chosen first to catch each such wrong fix
+    (any one-token change of the program with its bug, other than the right
+    one, that prints what the program should), then for outputs unlike each
+    other's. Returns the inputs and their values written out, and the tries;
+    a program with inputs but no other input it runs on is never set as a
+    program to fix ("untried").
+    """
+    rng = random.Random(key)
+    row = recipe["line"]
+    inputs = inputs_of(code, row)
+    if not inputs:
+        return {}
+    mutant = replaced(code, row, recipe["at"][0], recipe["at"][1], recipe["to"])
+    wrong = []
+    for r, start, end, text, alternatives in changeable(mutant):
+        for alt in alternatives:
+            other = replaced(mutant, r, start, end, alt)
+            if other != code and prints_it(run(other), expected):
+                wrong.append(other)
+    candidates = []
+    for name, value in inputs.items():
+        for v in variants(value, rng):
+            given = {name: v}
+            result = run_with(code, given)
+            if result[0] != "ok" or not short_enough(result[1]) or same(result[1], expected):
+                continue
+            if run_with(code, given) != result:
+                continue
+            caught = {i for i, w in enumerate(wrong) if not prints_it(run_with(w, given), result[1])}
+            candidates.append((given, normal(result[1]), caught))
+    if not candidates:
+        return {"untried": 1}
+    rng.shuffle(candidates)
+    chosen, caught = [], set()
+    while candidates and len(chosen) < TRIES:
+        best = max(candidates, key=lambda c: len(c[2] - caught))
+        if not best[2] - caught:
+            break
+        chosen.append(best)
+        caught |= best[2]
+        candidates.remove(best)
+    # At least two, printing unlike each other: one more input often shows a rule that only fits the first.
+    for c in candidates:
+        if len(chosen) >= 2:
+            break
+        if all(c[1] != d[1] for d in chosen):
+            chosen.append(c)
+    return {
+        "keep": {name: repr(value) for name, value in inputs.items()},
+        "tries": [{"set": {n: repr(v) for n, v in given.items()}, "prints": prints} for given, prints, _ in chosen],
+    }
+
+
 def derive(task):
     (lesson, concept), bases, limit, seed = task
     rng = random.Random(f"{seed}:{lesson}:{concept}")
@@ -342,7 +565,12 @@ def derive(task):
                 continue
             # One of each kind from a program at most.
             for recipe in maker(base["code"], base["expected"], rng):
-                found[kind].append({"t": base["template"], "v": base["version"], "s": base["seed"], **recipe})
+                entry = {"t": base["template"], "v": base["version"], "s": base["seed"], **recipe}
+                if kind == "bug":
+                    # With a random of their own, so the recipes found stay as they were.
+                    key = f"{seed}:{base['template']}:{base['seed']}:{recipe['line']}:{recipe['to']}"
+                    entry.update(tries_for(base["code"], base["expected"], recipe, key))
+                found[kind].append(entry)
                 break
         if all(len(v) >= limit for v in found.values()):
             break

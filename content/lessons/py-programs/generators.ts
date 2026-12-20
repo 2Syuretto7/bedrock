@@ -1,5 +1,5 @@
 import "server-only";
-import { choice, number, output, program, quick, short, slow } from "@/content/make";
+import { choice, number, output, program, quick, short, slow, withTries } from "@/content/make";
 import { gcd, prints, pyFloat, stops } from "@/content/shared";
 import { generated, type Generator } from "@/engine/learn/items";
 
@@ -225,7 +225,14 @@ const more: Generator[] = [
         {
           fileName: "spread.py",
           starterCode: lines([...xs.map((x, i) => `${names[i]} = ${x}`), `spread = 0`, `print(spread)`]),
-          tests: `def test_spread():\n    expect_equal(spread, ${Math.max(...xs) - Math.min(...xs)})\n\n\ndef test_prints_it():\n    expect_equal(output(), "${Math.max(...xs) - Math.min(...xs)}\\n")\n`,
+          tests: withTries(
+            `def test_spread():\n    expect_equal(spread, ${Math.max(...xs) - Math.min(...xs)})\n\n\ndef test_prints_it():\n    expect_equal(output(), "${Math.max(...xs) - Math.min(...xs)}\\n")\n`,
+            [[5, 5, 5, 5, 5], [100, -100, 0, 1, 2], Array.from({ length: 5 }, () => rng.int(-40, 60))].map((ys) => ({
+              set: Object.fromEntries(ys.map((y, i) => [names[i], `${y}`])),
+              names: { spread: `${Math.max(...ys) - Math.min(...ys)}` },
+              prints: `${Math.max(...ys) - Math.min(...ys)}\n`,
+            })),
+          ),
         },
         lines([
           ...xs.map((x, i) => `${names[i]} = ${x}`),
@@ -365,7 +372,17 @@ const more: Generator[] = [
         {
           fileName: "batches.py",
           starterCode: `examples = ${n}\nbatch_size = ${b}\nprint(examples // batch_size)\n`,
-          tests: `def test_values_unchanged():\n    expect_equal((examples, batch_size), (${n}, ${b}))\n\n\ndef test_batches():\n    expect_equal(output(), "${Math.ceil(n / b)}\\n")\n`,
+          tests: withTries(
+            `def test_values_unchanged():\n    expect_equal((examples, batch_size), (${n}, ${b}))\n\n\ndef test_batches():\n    expect_equal(output(), "${Math.ceil(n / b)}\\n")\n`,
+            [
+              [100, 10],
+              [1, 64],
+              [130, 64],
+            ].map(([e, size]) => ({
+              set: { examples: `${e}`, batch_size: `${size}` },
+              prints: `${Math.ceil(e / size)}\n`,
+            })),
+          ),
         },
         `import math\n\nexamples = ${n}\nbatch_size = ${b}\nprint(math.ceil(examples / batch_size))\n`,
         ["// counts only the full batches.", "Import math at the top, then round the true division up with math.ceil."],
@@ -383,7 +400,14 @@ const more: Generator[] = [
         {
           fileName: "distance.py",
           starterCode: `x = ${x}\ny = ${y}\ndistance = 0\nprint(f"{distance:.2f}")\n`,
-          tests: `import math\n\n\ndef test_distance():\n    expect_close(distance, math.sqrt(${x * x + y * y}))\n\n\ndef test_prints_it():\n    expect_equal(output(), f"{math.sqrt(${x * x + y * y}):.2f}\\n")\n`,
+          tests: withTries(
+            `import math\n\n\ndef test_distance():\n    expect_close(distance, math.sqrt(${x * x + y * y}))\n\n\ndef test_prints_it():\n    expect_equal(output(), f"{math.sqrt(${x * x + y * y}):.2f}\\n")\n`,
+            [
+              { set: { x: "3", y: "4" }, close: { distance: "5.0" }, prints: "5.00\n" },
+              { set: { x: "1", y: "1" }, close: { distance: "2 ** 0.5" }, prints: "1.41\n" },
+              { set: { x: "0", y: "7" }, close: { distance: "7.0" }, prints: "7.00\n" },
+            ],
+          ),
         },
         `import math\n\nx = ${x}\ny = ${y}\ndistance = math.sqrt(x ** 2 + y ** 2)\nprint(f"{distance:.2f}")\n`,
         ["Import math at the top of the file.", "math.sqrt(x ** 2 + y ** 2) is the distance."],
@@ -532,7 +556,13 @@ const more: Generator[] = [
         {
           fileName: "byte.py",
           starterCode: `n = ${n}\nprint(bin(n))\n`,
-          tests: `def test_n_unchanged():\n    expect_equal(n, ${n})\n\n\ndef test_eight_bits():\n    expect_equal(output(), "${n.toString(2).padStart(8, "0")}\\n")\n`,
+          tests: withTries(
+            `def test_n_unchanged():\n    expect_equal(n, ${n})\n\n\ndef test_eight_bits():\n    expect_equal(output(), "${n.toString(2).padStart(8, "0")}\\n")\n`,
+            [0, 5, 255, rng.int(128, 254)].map((k) => ({
+              set: { n: `${k}` },
+              prints: `${k.toString(2).padStart(8, "0")}\n`,
+            })),
+          ),
         },
         `n = ${n}\nprint(f"{n:08b}")\n`,
         [":b shows a number in binary without the prefix.", "A width after a 0, such as :08b, pads with zeros."],
@@ -551,7 +581,17 @@ const more: Generator[] = [
         {
           fileName: "clock.py",
           starterCode: `hour = ${h}\nminute = ${m}\nprint(hour, ":", minute)\n`,
-          tests: `def test_values_unchanged():\n    expect_equal((hour, minute), (${h}, ${m}))\n\n\ndef test_time():\n    expect_equal(output(), "${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}\\n")\n`,
+          tests: withTries(
+            `def test_values_unchanged():\n    expect_equal((hour, minute), (${h}, ${m}))\n\n\ndef test_time():\n    expect_equal(output(), "${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}\\n")\n`,
+            [
+              [9, 5],
+              [23, 59],
+              [0, 0],
+            ].map(([hh, mm]) => ({
+              set: { hour: `${hh}`, minute: `${mm}` },
+              prints: `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}\n`,
+            })),
+          ),
         },
         `hour = ${h}\nminute = ${m}\nprint(f"{hour:02d}:{minute:02d}")\n`,
         ["Use one f-string with both values in braces.", ":02d pads a number to two digits with a zero."],

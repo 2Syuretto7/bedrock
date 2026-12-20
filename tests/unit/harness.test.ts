@@ -169,6 +169,76 @@ describe.skipIf(!hasPython)("Python harness", () => {
     expect(wrong.tests?.[0]).toMatchObject({ status: "failed", expected: "'Hello\\n42\\n'", actual: "'Hello\\n'" });
   });
 
+  it("runs the program again with other inputs, so a wrong rule that fits one input fails", () => {
+    const tests = `def test_1900():
+    expect_equal(is_leap, False)
+
+
+def test_other_years():
+    for year, leap in [(2024, True), (2000, True), (2023, False), (2100, False)]:
+        ran = run_with(year=year)
+        expect_equal(ran["is_leap"], leap, f"is_leap for {year}")
+        expect_equal(ran.output, f"{year} is a leap year: {leap}\\n", f"what it prints for {year}")
+`;
+    const right = run(
+      'year = 1900\nis_leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\nprint(f"{year} is a leap year: {is_leap}")\n',
+      tests,
+    );
+    // Only the first run prints to the console; the runs the tests make are quiet.
+    expect(right.printed).toBe("1900 is a leap year: False\n");
+    expect(right.report.tests?.map((test) => test.status)).toEqual(["passed", "passed"]);
+    // The rule from the question that started this: right for 1900 by chance, wrong for 2024.
+    const wrong = run('year = 1900\nis_leap = year % 366 == 0\nprint(f"{year} is a leap year: {is_leap}")\n', tests);
+    expect(wrong.report.tests?.[0]).toMatchObject({ status: "passed" });
+    expect(wrong.report.tests?.[1]).toMatchObject({
+      status: "failed",
+      message: "is_leap for 2024",
+      expected: "True",
+      actual: "False",
+    });
+    // The answer written down for 1900 fails too, on what it prints as much as on the value.
+    const written = run(
+      'year = 1900\nis_leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\nprint("1900 is a leap year: False")\n',
+      tests,
+    );
+    expect(written.report.tests?.[1]).toMatchObject({ status: "failed", message: "what it prints for 2024" });
+  });
+
+  it("gives each run its own copy of an input, and says when the program has no line to change", () => {
+    const tests = `def test_copies():
+    given = [3, 1, 2]
+    ran = run_with(xs=given)
+    expect_equal(ran["xs"], [1, 2, 3])
+    expect_equal(given, [3, 1, 2])
+
+
+def test_missing_input():
+    run_with(year=2024)
+
+
+def test_missing_name():
+    run_with(xs=[1])["total"]
+`;
+    const { report } = run("xs = [9, 8]\nxs.sort()\n", tests);
+    expect(report.tests?.[0]).toMatchObject({ status: "passed" });
+    expect(report.tests?.[1]).toMatchObject({
+      status: "failed",
+      message: "The program has no line that sets year at the top, so it cannot be tried with other values",
+    });
+    expect(report.tests?.[2]).toMatchObject({
+      status: "failed",
+      message: "With xs = [1], the program never sets total",
+    });
+  });
+
+  it("points an error in a run with other inputs at the learner's line", () => {
+    const tests = "def test_zero():\n    run_with(count=0)\n";
+    const { report } = run("total = 10\ncount = 2\nprint(total / count)\n", tests);
+    expect(report.tests?.[0]).toMatchObject({ status: "error" });
+    expect(report.tests?.[0].error).toMatchObject({ type: "ZeroDivisionError", line: 3 });
+    expect(report.tests?.[0].error?.traceback).toContain('File "main.py", line 3');
+  });
+
   it("keeps only the program's own printing, not the tests'", () => {
     const tests = 'def test_quiet():\n    print("from a test")\n    expect_equal(output(), "a\\n")\n';
     const { report } = run('print("a")\n', tests);
