@@ -8,7 +8,7 @@ import { StatusLabel } from "./status";
 
 /**
  * How a module's lessons stand, for its eyebrow: "3 lessons · 2 complete ·
- * 1 mastered", counted as the home page's footer counts them (`lessonTally`),
+ * 1 mastered", counted as the Map's totals count them (`lessonTally`),
  * complete including mastered, each part shown once it is more than none.
  */
 function lessonsLine(lessons: MapModule["lessons"]): string {

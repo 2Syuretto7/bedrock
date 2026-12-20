@@ -2,8 +2,8 @@ import "server-only";
 /**
  * Where the learner stands, read fresh for each request (./standing-of.ts):
  * each idea's progress and spaced recalls, which lessons are started or
- * complete, and the capstones passed. The Map, its concept pages and the
- * home page read it.
+ * complete, and the capstones passed. The Map and its concept pages read
+ * it.
  */
 import { connection } from "next/server";
 import { cache } from "react";

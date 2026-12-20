@@ -1,6 +1,6 @@
 /**
- * Reads where the learner stands, as the Map, an idea's page, a lesson's
- * page and the home page show it: each idea's progress and spaced recalls,
+ * Reads where the learner stands, as the Map, an idea's page and a lesson's
+ * page show it: each idea's progress and spaced recalls,
  * which lessons are complete and when, and the capstones written and passed.
  * Free of Next.js, so it is tested against PGlite; ./standing.ts reads it
  * once per request.

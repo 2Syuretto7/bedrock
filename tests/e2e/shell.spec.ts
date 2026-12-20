@@ -70,7 +70,8 @@ test.describe("every page", () => {
 const PAGE_LINKS = ["Portfolio", "Map", "Settings"];
 
 test.describe("consistent pages", () => {
-  for (const path of ALL_PAGES) {
+  // Home is Learn alone, centred, as Arnav set (tests/e2e/home.spec.ts); every other page starts at the left.
+  for (const path of APP_PAGES) {
     test(`${path} starts under the wordmark`, async ({ page }) => {
       await page.goto(path);
       const mark = await page.getByTestId("top-bar").getByRole("link", { name: "Bedrock", exact: true }).boundingBox();

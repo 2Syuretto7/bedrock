@@ -5,13 +5,14 @@ import baseline from "./parity/axiom-baseline.json" with { type: "json" };
 import { differences, measure, PAGES, SIZES } from "./parity/parity.mjs";
 import { OWNER_STATE } from "./support/owner";
 import { answer, questions, servedIn } from "./support/practice";
+import { visibleTextOutsideButtons } from "./support/visible-text";
 
 /**
  * A learner who has done nothing yet, as Axiom meets one: the Map lists
  * lessons alone, the first next and the rest locked, each opening the
  * lesson, which lists no ideas of its own. The Map and an idea's page match
  * Axiom's baseline, which was measured on a new account too. The home
- * page offers the first lesson, and Learn opens it with its questions among
+ * page is one Learn button, which opens the first lesson with its questions among
  * its parts and no spaced review, since nothing has been learnt to review. This runs in
  * its own project, before every other page test, which then find the first
  * lesson under way and one of its ideas being learnt, so every other
@@ -80,26 +81,23 @@ test("the Map and an idea's page match Axiom's at every size, before anything is
   expect(found).toEqual([]);
 });
 
-test("the home page offers the first lesson, with nothing mastered", async ({ page }) => {
+test("the home page is one Learn button, and the Map counts every lesson, none complete", async ({ page }) => {
   await page.goto("/");
   const main = page.getByRole("main");
-  await expect(main.getByText("First programs", { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("From first code to the frontier.");
-  // One short line, as Axiom's: the lesson, and where it stands.
-  await expect(page.getByTestId("learn-line")).toHaveText(`${first.title}: where it all starts`);
-  // In lessons alone, as Arnav set: every lesson, none complete, none mastered, and no ideas counted.
-  const footer = (await page.getByRole("contentinfo").textContent()) ?? "";
-  expect(footer).toMatch(/^\d+ lessons · 0 complete · 0 mastered$/i);
-  expect(footer).not.toMatch(/concept|idea/i);
+  // Learn alone, as Arnav set: no module, headline, line under it or footer of counts.
+  await expect(main.getByRole("button")).toHaveCount(1);
+  await expect(main.getByRole("button", { name: "Learn" })).toBeEnabled();
+  expect(await visibleTextOutsideButtons(page)).toBe("");
+  await expect(page.getByRole("contentinfo")).toHaveCount(0);
 
-  // The footer counts the lessons the Map lists, module by module.
+  // The Map counts in lessons alone, as Arnav set: every lesson, none complete, none mastered, and no ideas counted.
   await page.goto("/map");
   const eyebrows = await page.getByTestId("module-lessons").allTextContents();
   expect(eyebrows.length).toBeGreaterThan(0);
   // A new learner's eyebrows show only how many lessons each module has.
   for (const line of eyebrows) expect(line).toMatch(/^\d+ lessons?$/);
   const total = eyebrows.reduce((sum, line) => sum + Number(line.match(/^(\d+) lessons?/)![1]), 0);
-  expect(footer).toMatch(new RegExp(`^${total} lessons ·`, "i"));
+  await expect(page.getByTestId("map-totals")).toContainText(new RegExp(`^0 of ${total} mastered`));
 });
 
 test("Learn opens the first lesson with its questions, and no review before anything is learnt", async ({ page }) => {

@@ -70,7 +70,8 @@ export async function learn(form: FormData) {
     case "milestone":
       return redirect(`/capstones/${decision.capstoneId}`);
     case "rest":
-      return redirect("/");
+      // A capstone being graded or resting says on its own page when it is ready.
+      return redirect(decision.capstoneId ? `/capstones/${decision.capstoneId}` : "/");
   }
 }
 

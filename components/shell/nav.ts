@@ -21,7 +21,7 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/",
     label: "Learn",
     short: "Your next step",
-    description: "The Learn button and your next step",
+    description: "The Learn button, which opens your next step",
     icon: HomeIcon,
   },
   {

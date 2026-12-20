@@ -66,7 +66,6 @@ const note = (page: Page) => page.getByTestId("lesson-end");
 
 test("a new learner: Learn opens the first lesson, with its questions and no review questions", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByTestId("learn-line")).toHaveText(new RegExp(`^${first.title}: where it all starts`));
   await page.getByRole("main").getByRole("button", { name: "Learn" }).click();
   await expect(page).toHaveURL(new RegExp(`/lessons/${first.id}$`));
   await expect(questions(page).first()).toBeAttached();
@@ -141,7 +140,6 @@ test("a reload mid-lesson keeps every answer, and Learn brings the learner back 
   await expect(note(page)).toContainText(new RegExp(`Two of ${served.length} questions done\\.`));
 
   await page.goto("/");
-  await expect(page.getByTestId("learn-line")).toHaveText(`${first.title}: finish the lesson`);
   await page.getByRole("main").getByRole("button", { name: "Learn" }).click();
   await expect(page).toHaveURL(new RegExp(`/lessons/${first.id}$`));
   // The same questions, not a new set.
@@ -169,7 +167,6 @@ test("every question right but one: the lesson is not complete, and Learn comes 
   await expect(page.getByTestId("summary")).toHaveCount(0);
   await expect(page.getByTestId("lesson-state")).toHaveText("Incomplete");
   await page.goto("/");
-  await expect(page.getByTestId("learn-line")).toHaveText(`${first.title}: finish the lesson`);
   await page.getByRole("main").getByRole("button", { name: "Learn" }).click();
   await expect(page).toHaveURL(new RegExp(`/lessons/${first.id}$`));
   expect(await lessonStatus(first.id)).toBe("started");
@@ -210,13 +207,6 @@ test("putting the last question right completes the lesson, and it stays complet
   await expect(page.getByTestId("lesson-state")).toHaveText("Complete");
   await expect(page.getByRole("button", { name: "Practise again" })).toBeVisible();
   expect(await lessonStatus(first.id)).toBe("completed");
-
-  // Home names the next lesson and the one it builds on, in one short line, as Axiom's does.
-  // The line streams in after the page, so wait for it rather than read the placeholder.
-  await page.goto("/");
-  const learnLine = page.getByTestId("learn-line");
-  await expect(learnLine).toHaveText(new RegExp(`^[^:]+(: [^:]+)?: builds on ${first.title}$`));
-  expect(((await learnLine.textContent()) ?? "").length).toBeLessThan(80);
 });
 
 test("Learn goes on to the next lesson, never back, and it opens with five review questions", async ({ page }) => {
@@ -249,7 +239,6 @@ test("revisiting the finished lesson: Practise again is the learner's own, and L
   expect(await lessonStatus(first.id)).toBe("completed");
 
   await page.goto("/");
-  await expect(page.getByTestId("learn-line")).toHaveText(`${LESSONS[next].title}: finish the lesson`);
   await page.getByRole("main").getByRole("button", { name: "Learn" }).click();
   await expect(page).toHaveURL(new RegExp(`/lessons/${next}$`));
 });
@@ -284,8 +273,4 @@ test("the first lesson's ideas show practised where every answer was right first
   await expect(ladder.locator('[data-stage="practice"]')).toContainText("Passed");
   await expect(ladder.locator('[data-stage="recall"]')).toContainText("0 of 2");
   await expect(ladder.locator('[data-stage="recall"]')).toContainText("Next review:");
-
-  // Home counts the same.
-  await page.goto("/");
-  await expect(page.getByRole("contentinfo")).toHaveText(/^\d+ lessons · 1 complete · 0 mastered$/i);
 });
