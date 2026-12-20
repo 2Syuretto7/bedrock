@@ -272,7 +272,7 @@ describe("the Learn engine", () => {
       setId: "set-1",
       lessonId: "l-a",
     });
-    // Named by its lesson, which keeps the home page's line short.
+    // Named by its lesson, which keeps the line short.
     expect(decide(g, snapshot({ lessons: started, openSet })).line).toBe("A: finish the lesson");
     expect(decide(g, snapshot({ lessons: started }))).toMatchObject({
       action: "resume",

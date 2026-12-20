@@ -273,8 +273,8 @@ export type MapModule = {
 export type LessonTally = { lessons: number; complete: number; mastered: number };
 
 /**
- * How a run of lessons stands, as the home page's footer and each module's
- * eyebrow on the Map count it ("61 lessons · 5 complete · 1 mastered"): every
+ * How a run of lessons stands, as the Map's totals and each module's eyebrow
+ * there count it ("61 lessons · 5 complete · 1 mastered"): every
  * lesson, those complete (every question right, mastered ones included,
  * since a mastered lesson is complete and more), and those mastered (complete,
  * and every idea they teach mastered). So mastering a lesson never takes it

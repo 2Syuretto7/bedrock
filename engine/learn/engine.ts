@@ -292,7 +292,7 @@ function milestone(s: LearnerSnapshot, capstone: EngineCapstone, mastered: boole
 }
 
 /**
- * The one lesson the home page's line says the next lesson builds on: the
+ * The one lesson a decision's line says the next lesson builds on: the
  * lesson just learnt when it teaches a prerequisite, and otherwise the
  * prerequisite's lesson learnt most recently. Axiom's line names an idea a
  * side because each of its lessons teaches one; Bedrock's teach several
@@ -314,7 +314,7 @@ function buildsOnLesson(
   return lessons.reduce<EngineLesson | null>((best, l) => (!best || learnt(l) > learnt(best) ? l : best), null);
 }
 
-/** The lesson at this place on the path, with why it comes now and the one line the home page shows. */
+/** The lesson at this place on the path, with why it comes now and one short line saying what it is. */
 function teach(graph: EngineGraph, s: LearnerSnapshot, index: number): Decision {
   const lesson = graph.lessons[index];
   const prev = index > 0 ? graph.lessons[index - 1] : null;

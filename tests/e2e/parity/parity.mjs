@@ -14,8 +14,7 @@
 /**
  * The screen sizes of the end-to-end projects, and a short laptop window
  * (1280 by 638, a 1920 by 1080 screen at 150 per cent with the browser's
- * bars showing), where the home page sets its type for a short screen. The
- * desktop project measures that one too.
+ * bars showing). The desktop project measures that one too.
  */
 export const SIZES = {
   mobile: { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 },
@@ -139,55 +138,13 @@ export const ELEMENTS = [
     bedrock: "[data-part=bar-link]:visible >> nth=0",
     props: [...TYPE, "textDecorationLine"],
   },
-  // Home.
-  {
-    id: "home eyebrow",
-    page: "home",
-    axiom: "main > p >> nth=0",
-    bedrock: "main [data-part=eyebrow] >> nth=0",
-    props: [...TYPE, ...INK, ...LEFT],
-  },
-  {
-    id: "home headline",
-    page: "home",
-    axiom: "main h1",
-    bedrock: "main h1",
-    props: [...TYPE, ...INK, "maxWidth", ...LEFT],
-  },
-  {
-    id: "home lead",
-    page: "home",
-    axiom: "main p.text-lead",
-    bedrock: "main [data-part=lead]",
-    props: [...TYPE, ...INK, "maxWidth"],
-  },
+  // Home: Learn, alone and centred, as Arnav set.
   {
     id: "primary button",
     page: "home",
     axiom: "main :is(a,button):has-text('Learn') >> nth=0",
     bedrock: "main [data-testid=learn]",
     props: [...TYPE, ...FRAME, ...FILL, "color", "columnGap"],
-  },
-  {
-    id: "status line",
-    page: "home",
-    axiom: "[data-testid=learn-line]",
-    bedrock: "[data-testid=learn-line]",
-    props: [...TYPE, ...INK],
-  },
-  {
-    id: "footer",
-    page: "home",
-    axiom: "footer",
-    bedrock: "[data-part=footer]",
-    props: [...FRAME, ...RULE_ABOVE, ...LEFT],
-  },
-  {
-    id: "footer line",
-    page: "home",
-    axiom: "footer span.uppercase",
-    bedrock: "[data-part=footer] [data-part=eyebrow]",
-    props: [...TYPE, ...INK],
   },
   // Signing in.
   {
@@ -875,11 +832,6 @@ export const ELEMENTS = [
 
 /** Vertical gaps between neighbours, in pixels: the spacing scale in use. */
 export const GAPS = [
-  { id: "bar to eyebrow is the page's own", page: "home", skip: true },
-  { id: "eyebrow to headline", page: "home", from: "home eyebrow", to: "home headline" },
-  { id: "headline to lead", page: "home", from: "home headline", to: "home lead" },
-  { id: "lead to button", page: "home", from: "home lead", to: "primary button" },
-  { id: "button to status line", page: "home", from: "primary button", to: "status line" },
   { id: "sign-in eyebrow to title", page: "signIn", from: "sign-in eyebrow", to: "sign-in title" },
   { id: "sign-in title to lead", page: "signIn", from: "sign-in title", to: "sign-in lead" },
   { id: "label to input", page: "signIn", from: "field label", to: "text input" },

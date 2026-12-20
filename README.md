@@ -294,6 +294,8 @@ Chrome.
   recalls in a row, the first at least three days after Practice and the second a week after that),
   then the mini-capstone and capstone that close its module and track. It is mastered once past the
   first four, as in Axiom, ten days at the earliest; Learn and the capstones open on Practice.
+- The home page (`app/page.tsx`) is the top bar and one Learn button, centred, and nothing else.
+  While a capstone is being graded or resting, Learn opens it, and its page says when it is ready.
 - Learn (`engine/learn/engine.ts`) finishes an open lesson first, brings a capstone once it is due,
   and otherwise opens the next lesson on the path, never one further on. It never sends the learner
   back to a finished lesson and has no daily limit; ideas a lesson builds on that are not yet
@@ -361,10 +363,9 @@ more raises a cap there and says why.
   Learnt (its lesson complete, with a question on it missed first time), Practised, Review due or
   Mastered; its memory, its lesson's state, its five stages, what it builds on, what it opens the
   way to, and its connections, each in Axiom's words with its note.
-- Each module's eyebrow on the Map says how its lessons stand ("3 lessons · 2 complete · 1 mastered"),
-  and the home page's footer says the same of every lesson on the path, in lessons alone ("61 lessons ·
-  5 complete · 1 mastered"). Both count with `lessonTally` in `lib/map.ts`: complete takes in the
-  mastered lessons, since a mastered lesson is complete and more.
+- Each module's eyebrow on the Map says how its lessons stand, in lessons alone ("3 lessons · 2
+  complete · 1 mastered"), counted with `lessonTally` in `lib/map.ts`: complete takes in the mastered
+  lessons, since a mastered lesson is complete and more.
 - Every lesson has an interactive visual in `components/viz/`, introduced in a sentence just before
   the questions on its idea. A lesson's body imports it from `components/viz/lazy.tsx`, which loads
   each visual on its own, so a lesson's page downloads its own visual and no other lesson's. Visuals share the controls in `components/viz/controls.tsx`, work from

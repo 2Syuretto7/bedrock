@@ -46,6 +46,6 @@ Do it at 375 px and at a laptop width, on a learner who has just finished the le
    wrong option is a mistake a learner might make (no negative count, no option that is plainly
    absurd).
 8. Every message fits its question: no "read the code" on a question with no code.
-9. Finish, press Learn, and check that the next lesson, the Map and the home page agree.
+9. Finish, press Learn, and check that it opens the next lesson and that the Map agrees.
 
 Fix anything found on the way, not only in the new lessons.

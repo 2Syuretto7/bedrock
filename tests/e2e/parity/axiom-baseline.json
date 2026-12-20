@@ -36,37 +36,6 @@
         "textTransform": "none",
         "textDecorationLine": "none"
       },
-      "home eyebrow": {
-        "fontFamily": "geist mono",
-        "fontSize": "12px",
-        "lineHeight": "16px",
-        "fontWeight": "400",
-        "letterSpacing": "0.24px",
-        "textTransform": "uppercase",
-        "color": "rgb(179, 179, 179)",
-        "left": "16px"
-      },
-      "home headline": {
-        "fontFamily": "geist",
-        "fontSize": "40px",
-        "lineHeight": "44px",
-        "fontWeight": "500",
-        "letterSpacing": "-1px",
-        "textTransform": "none",
-        "color": "rgb(255, 255, 255)",
-        "maxWidth": "480px",
-        "left": "16px"
-      },
-      "home lead": {
-        "fontFamily": "geist",
-        "fontSize": "18px",
-        "lineHeight": "26px",
-        "fontWeight": "400",
-        "letterSpacing": "0.09px",
-        "textTransform": "none",
-        "color": "rgb(227, 227, 227)",
-        "maxWidth": "540px"
-      },
       "primary button": {
         "fontFamily": "geist",
         "fontSize": "16px",
@@ -89,52 +58,6 @@
         "backgroundColor": "rgb(255, 255, 255)",
         "color": "rgb(13, 13, 13)",
         "columnGap": "8px"
-      },
-      "status line": {
-        "fontFamily": "geist",
-        "fontSize": "14px",
-        "lineHeight": "20px",
-        "fontWeight": "400",
-        "letterSpacing": "0.14px",
-        "textTransform": "none",
-        "color": "rgb(179, 179, 179)"
-      },
-      "footer": {
-        "height": "56px",
-        "paddingTop": "0px",
-        "paddingRight": "0px",
-        "paddingBottom": "0px",
-        "paddingLeft": "0px",
-        "borderTopWidth": "1px",
-        "borderRightWidth": "0px",
-        "borderBottomWidth": "0px",
-        "borderLeftWidth": "0px",
-        "borderTopStyle": "solid",
-        "borderBottomStyle": "solid",
-        "borderTopLeftRadius": "0px",
-        "borderTopColor": "rgb(39, 39, 39)",
-        "left": "16px"
-      },
-      "footer line": {
-        "fontFamily": "geist mono",
-        "fontSize": "12px",
-        "lineHeight": "16px",
-        "fontWeight": "400",
-        "letterSpacing": "0.24px",
-        "textTransform": "uppercase",
-        "color": "rgb(179, 179, 179)"
-      },
-      "gap: eyebrow to headline": {
-        "gap": "16px"
-      },
-      "gap: headline to lead": {
-        "gap": "24px"
-      },
-      "gap: lead to button": {
-        "gap": "40px"
-      },
-      "gap: button to status line": {
-        "gap": "16px"
       }
     },
     "signIn": {
@@ -1348,37 +1271,6 @@
         "textTransform": "none",
         "textDecorationLine": "none"
       },
-      "home eyebrow": {
-        "fontFamily": "geist mono",
-        "fontSize": "12px",
-        "lineHeight": "16px",
-        "fontWeight": "400",
-        "letterSpacing": "0.24px",
-        "textTransform": "uppercase",
-        "color": "rgb(179, 179, 179)",
-        "left": "32px"
-      },
-      "home headline": {
-        "fontFamily": "geist",
-        "fontSize": "64px",
-        "lineHeight": "64px",
-        "fontWeight": "500",
-        "letterSpacing": "-1.92px",
-        "textTransform": "none",
-        "color": "rgb(255, 255, 255)",
-        "maxWidth": "768px",
-        "left": "32px"
-      },
-      "home lead": {
-        "fontFamily": "geist",
-        "fontSize": "18px",
-        "lineHeight": "26px",
-        "fontWeight": "400",
-        "letterSpacing": "0.09px",
-        "textTransform": "none",
-        "color": "rgb(227, 227, 227)",
-        "maxWidth": "540px"
-      },
       "primary button": {
         "fontFamily": "geist",
         "fontSize": "16px",
@@ -1401,52 +1293,6 @@
         "backgroundColor": "rgb(255, 255, 255)",
         "color": "rgb(13, 13, 13)",
         "columnGap": "8px"
-      },
-      "status line": {
-        "fontFamily": "geist",
-        "fontSize": "14px",
-        "lineHeight": "20px",
-        "fontWeight": "400",
-        "letterSpacing": "0.14px",
-        "textTransform": "none",
-        "color": "rgb(179, 179, 179)"
-      },
-      "footer": {
-        "height": "56px",
-        "paddingTop": "0px",
-        "paddingRight": "0px",
-        "paddingBottom": "0px",
-        "paddingLeft": "0px",
-        "borderTopWidth": "1px",
-        "borderRightWidth": "0px",
-        "borderBottomWidth": "0px",
-        "borderLeftWidth": "0px",
-        "borderTopStyle": "solid",
-        "borderBottomStyle": "solid",
-        "borderTopLeftRadius": "0px",
-        "borderTopColor": "rgb(39, 39, 39)",
-        "left": "32px"
-      },
-      "footer line": {
-        "fontFamily": "geist mono",
-        "fontSize": "12px",
-        "lineHeight": "16px",
-        "fontWeight": "400",
-        "letterSpacing": "0.24px",
-        "textTransform": "uppercase",
-        "color": "rgb(179, 179, 179)"
-      },
-      "gap: eyebrow to headline": {
-        "gap": "16px"
-      },
-      "gap: headline to lead": {
-        "gap": "24px"
-      },
-      "gap: lead to button": {
-        "gap": "40px"
-      },
-      "gap: button to status line": {
-        "gap": "16px"
       }
     },
     "signIn": {
@@ -2660,37 +2506,6 @@
         "textTransform": "none",
         "textDecorationLine": "none"
       },
-      "home eyebrow": {
-        "fontFamily": "geist mono",
-        "fontSize": "12px",
-        "lineHeight": "16px",
-        "fontWeight": "400",
-        "letterSpacing": "0.24px",
-        "textTransform": "uppercase",
-        "color": "rgb(179, 179, 179)",
-        "left": "32px"
-      },
-      "home headline": {
-        "fontFamily": "geist",
-        "fontSize": "64px",
-        "lineHeight": "64px",
-        "fontWeight": "500",
-        "letterSpacing": "-1.92px",
-        "textTransform": "none",
-        "color": "rgb(255, 255, 255)",
-        "maxWidth": "768px",
-        "left": "32px"
-      },
-      "home lead": {
-        "fontFamily": "geist",
-        "fontSize": "18px",
-        "lineHeight": "26px",
-        "fontWeight": "400",
-        "letterSpacing": "0.09px",
-        "textTransform": "none",
-        "color": "rgb(227, 227, 227)",
-        "maxWidth": "540px"
-      },
       "primary button": {
         "fontFamily": "geist",
         "fontSize": "16px",
@@ -2713,52 +2528,6 @@
         "backgroundColor": "rgb(255, 255, 255)",
         "color": "rgb(13, 13, 13)",
         "columnGap": "8px"
-      },
-      "status line": {
-        "fontFamily": "geist",
-        "fontSize": "14px",
-        "lineHeight": "20px",
-        "fontWeight": "400",
-        "letterSpacing": "0.14px",
-        "textTransform": "none",
-        "color": "rgb(179, 179, 179)"
-      },
-      "footer": {
-        "height": "56px",
-        "paddingTop": "0px",
-        "paddingRight": "0px",
-        "paddingBottom": "0px",
-        "paddingLeft": "0px",
-        "borderTopWidth": "1px",
-        "borderRightWidth": "0px",
-        "borderBottomWidth": "0px",
-        "borderLeftWidth": "0px",
-        "borderTopStyle": "solid",
-        "borderBottomStyle": "solid",
-        "borderTopLeftRadius": "0px",
-        "borderTopColor": "rgb(39, 39, 39)",
-        "left": "32px"
-      },
-      "footer line": {
-        "fontFamily": "geist mono",
-        "fontSize": "12px",
-        "lineHeight": "16px",
-        "fontWeight": "400",
-        "letterSpacing": "0.24px",
-        "textTransform": "uppercase",
-        "color": "rgb(179, 179, 179)"
-      },
-      "gap: eyebrow to headline": {
-        "gap": "16px"
-      },
-      "gap: headline to lead": {
-        "gap": "24px"
-      },
-      "gap: lead to button": {
-        "gap": "40px"
-      },
-      "gap: button to status line": {
-        "gap": "16px"
       }
     },
     "signIn": {
@@ -3972,37 +3741,6 @@
         "textTransform": "none",
         "textDecorationLine": "none"
       },
-      "home eyebrow": {
-        "fontFamily": "geist mono",
-        "fontSize": "12px",
-        "lineHeight": "16px",
-        "fontWeight": "400",
-        "letterSpacing": "0.24px",
-        "textTransform": "uppercase",
-        "color": "rgb(179, 179, 179)",
-        "left": "32px"
-      },
-      "home headline": {
-        "fontFamily": "geist",
-        "fontSize": "64px",
-        "lineHeight": "64px",
-        "fontWeight": "500",
-        "letterSpacing": "-1.92px",
-        "textTransform": "none",
-        "color": "rgb(255, 255, 255)",
-        "maxWidth": "768px",
-        "left": "32px"
-      },
-      "home lead": {
-        "fontFamily": "geist",
-        "fontSize": "18px",
-        "lineHeight": "26px",
-        "fontWeight": "400",
-        "letterSpacing": "0.09px",
-        "textTransform": "none",
-        "color": "rgb(227, 227, 227)",
-        "maxWidth": "540px"
-      },
       "primary button": {
         "fontFamily": "geist",
         "fontSize": "16px",
@@ -4025,52 +3763,6 @@
         "backgroundColor": "rgb(255, 255, 255)",
         "color": "rgb(13, 13, 13)",
         "columnGap": "8px"
-      },
-      "status line": {
-        "fontFamily": "geist",
-        "fontSize": "14px",
-        "lineHeight": "20px",
-        "fontWeight": "400",
-        "letterSpacing": "0.14px",
-        "textTransform": "none",
-        "color": "rgb(179, 179, 179)"
-      },
-      "footer": {
-        "height": "56px",
-        "paddingTop": "0px",
-        "paddingRight": "0px",
-        "paddingBottom": "0px",
-        "paddingLeft": "0px",
-        "borderTopWidth": "1px",
-        "borderRightWidth": "0px",
-        "borderBottomWidth": "0px",
-        "borderLeftWidth": "0px",
-        "borderTopStyle": "solid",
-        "borderBottomStyle": "solid",
-        "borderTopLeftRadius": "0px",
-        "borderTopColor": "rgb(39, 39, 39)",
-        "left": "32px"
-      },
-      "footer line": {
-        "fontFamily": "geist mono",
-        "fontSize": "12px",
-        "lineHeight": "16px",
-        "fontWeight": "400",
-        "letterSpacing": "0.24px",
-        "textTransform": "uppercase",
-        "color": "rgb(179, 179, 179)"
-      },
-      "gap: eyebrow to headline": {
-        "gap": "16px"
-      },
-      "gap: headline to lead": {
-        "gap": "16px"
-      },
-      "gap: lead to button": {
-        "gap": "24px"
-      },
-      "gap: button to status line": {
-        "gap": "16px"
       }
     },
     "signIn": {
