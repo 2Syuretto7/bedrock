@@ -56,7 +56,7 @@ export function BisectHunt() {
             return (
               <li
                 key={n}
-                className={`flex flex-col items-center border px-1 py-1.5 transition-colors duration-150 ease-standard ${
+                className={`flex flex-col items-center text-center border px-1 py-1.5 transition-colors duration-150 ease-standard ${
                   n === now?.tested
                     ? "border-active-ink bg-active-fill text-active-ink"
                     : open

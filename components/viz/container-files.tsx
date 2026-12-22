@@ -40,7 +40,7 @@ export function ContainerFiles() {
   const { seen, outside } = moments(mount)[at];
   return (
     <div className="flex flex-col gap-4">
-      <Choice label="What is mounted at /data" options={MOUNTS} value={mount} onChange={setMount} />
+      <Choice label="What is mounted" options={MOUNTS} value={mount} onChange={setMount} />
       <Steps
         step={at}
         count={typed.length}

@@ -32,7 +32,6 @@ export function Resolver() {
           setProject(next);
           setAt(0);
         }}
-        code
       />
       <Steps
         step={at}

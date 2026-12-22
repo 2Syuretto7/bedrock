@@ -47,13 +47,12 @@ const STUBS: Record<string, string> = {
   npm: '#!/bin/sh\nmkdir -p node_modules\necho "$@" >> node_modules/installed\n',
 };
 
-let tarball: string | null = null;
+let root: string | null = null;
 
-/** The files every stand-in holds, as one tar, made once. */
+/** The folder of files every stand-in holds, made once. */
 function rootFiles(): string {
-  if (tarball) return tarball;
-  const home = mkdtempSync(join(tmpdir(), "bedrock-image-"));
-  const root = join(home, "root");
+  if (root) return root;
+  root = join(mkdtempSync(join(tmpdir(), "bedrock-image-")), "root");
   for (const dir of ["bin", "tmp", "etc", "root", "usr/local/bin"]) mkdirSync(join(root, dir), { recursive: true });
   copyFileSync(BUSYBOX, join(root, "bin/busybox"));
   const names = spawnSync(BUSYBOX, ["--list"], { encoding: "utf8" }).stdout.trim().split("\n");
@@ -63,9 +62,22 @@ function rootFiles(): string {
     writeFileSync(join(root, "usr/local/bin", name), text);
     chmodSync(join(root, "usr/local/bin", name), 0o755);
   }
-  tarball = join(home, "root.tar");
-  spawnSync("tar", ["-C", root, "-cf", tarball, "."]);
-  return tarball;
+  return root;
+}
+
+/**
+ * Makes a stand-in for the image `name`, for one session. A file in it names
+ * the session and the image, so that its layer is unlike any other's: Docker
+ * may know a base by its layers alone, and a build would then find in the
+ * cache the steps that another session, or a stage on another image, ran.
+ */
+function makeStandIn(name: string, session: string) {
+  const files = rootFiles();
+  writeFileSync(join(files, "etc/stand-in"), `${name} ${session}\n`);
+  const tar = join(files, "..", "root.tar");
+  spawnSync("tar", ["-C", files, "-cf", tar, "."]);
+  const settings = ["ENV PATH=/usr/local/bin:/bin", 'CMD ["sh"]'].flatMap((line) => ["-c", line]);
+  spawnSync("docker", ["import", ...settings, tar, `${LOCAL}/${name}`]);
 }
 
 /**
@@ -124,13 +136,8 @@ async function runOne({ script, file }: DockerJob): Promise<ShellResult> {
   const local = (text: string) => text.replace(isStandIn, `${LOCAL}/$1`);
   const used = new Set([...`${script}\n${file?.text ?? ""}`.matchAll(isStandIn)].map((m) => m[1]));
   const before = Object.fromEntries(KINDS.map((k) => [k, listed([...LISTS[k]])])) as Record<Kind, Set<string>>;
-  // A label of its own gives each session's base a digest of its own, so no build finds another session's layers.
   const session = `${process.pid}-${++sessions}`;
-  for (const name of used)
-    spawnSync("docker", [
-      ...["import", "-c", "ENV PATH=/usr/local/bin:/bin", "-c", 'CMD ["sh"]', "-c", `LABEL session=${session}`],
-      ...[rootFiles(), `${LOCAL}/${name}`],
-    ]);
+  for (const name of used) makeStandIn(name, session);
   if (file) writeFileSync(join(work, file.name), local(file.text));
   try {
     return await new Promise((resolve) => {

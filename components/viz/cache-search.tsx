@@ -54,7 +54,9 @@ export function CacheSearch() {
         </ul>
       </div>
       <div className="flex flex-col gap-2">
-        <Label>The search for {key}</Label>
+        <Label>
+          The search for <span className="normal-case">{key}</span>
+        </Label>
         <ol className="border border-hairline font-mono text-small">
           {looks.map((look, i) => (
             <li
