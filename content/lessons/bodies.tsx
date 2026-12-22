@@ -276,6 +276,16 @@ import NetServer from "./net-server/body";
 import NetStreaming from "./net-streaming/body";
 import NetAuth from "./net-auth/body";
 import NetPerformance from "./net-performance/body";
+import SqlRelational from "./sql-relational/body";
+import SqlJoins from "./sql-joins/body";
+import SqlAggregation from "./sql-aggregation/body";
+import SqlSubqueries from "./sql-subqueries/body";
+import SqlWindows from "./sql-windows/body";
+import SqlDesign from "./sql-design/body";
+import SqlIndexes from "./sql-indexes/body";
+import SqlPlans from "./sql-plans/body";
+import SqlTransactions from "./sql-transactions/body";
+import SqlPython from "./sql-python/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -551,4 +561,14 @@ export const BODIES: Record<string, ComponentType> = {
   "net-streaming": NetStreaming,
   "net-auth": NetAuth,
   "net-performance": NetPerformance,
+  "sql-relational": SqlRelational,
+  "sql-joins": SqlJoins,
+  "sql-aggregation": SqlAggregation,
+  "sql-subqueries": SqlSubqueries,
+  "sql-windows": SqlWindows,
+  "sql-design": SqlDesign,
+  "sql-indexes": SqlIndexes,
+  "sql-plans": SqlPlans,
+  "sql-transactions": SqlTransactions,
+  "sql-python": SqlPython,
 };

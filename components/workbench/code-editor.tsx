@@ -4,7 +4,7 @@ import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentWithTab, redo, undo } from "@codemirror/commands";
 import { python } from "@codemirror/lang-python";
 import { bracketMatching, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language";
-import { Compartment, EditorSelection, EditorState } from "@codemirror/state";
+import { Compartment, EditorSelection, EditorState, type Extension } from "@codemirror/state";
 import {
   drawSelection,
   EditorView,
@@ -80,11 +80,14 @@ const highlight = HighlightStyle.define([
   { tag: [t.invalid], color: "var(--color-error)" },
 ]);
 
-/** How far one indent goes: four spaces in Python, two in TypeScript, as each is written. */
-const INDENT: Record<Language, string> = { python: "    ", typescript: "  " };
+/** How far one indent goes: four spaces in Python, two in TypeScript and SQL, as each is written. */
+const INDENT: Record<Language, string> = { python: "    ", typescript: "  ", sql: "  " };
 
-/** TypeScript's grammar, fetched the first time a TypeScript file opens, so a page of Python never carries it. */
-const typescriptGrammar = () => import("@codemirror/lang-javascript").then((m) => m.javascript({ typescript: true }));
+/** The other languages' grammars, each fetched the first time a file of its own opens, so a page of Python never carries them. */
+const GRAMMARS: Partial<Record<Language, () => Promise<Extension>>> = {
+  typescript: () => import("@codemirror/lang-javascript").then((m) => m.javascript({ typescript: true })),
+  sql: () => import("@codemirror/lang-sql").then((m) => m.sql({ dialect: m.SQLite })),
+};
 
 /** Read only: the code can be read, scrolled and copied, but not changed. */
 const readOnlyOf = (readOnly: boolean) =>
@@ -166,11 +169,10 @@ export function CodeEditor({
     });
     view.current = editor;
     // The code can be read and changed before its colours arrive; without them it is only plain.
-    if (language === "typescript")
-      typescriptGrammar().then(
-        (extension) => view.current === editor && editor.dispatch({ effects: grammar.reconfigure(extension) }),
-        () => {},
-      );
+    GRAMMARS[language]?.().then(
+      (extension) => view.current === editor && editor.dispatch({ effects: grammar.reconfigure(extension) }),
+      () => {},
+    );
     return () => {
       editor.destroy();
       view.current = null;
@@ -254,6 +256,15 @@ export function PhoneKeys({
           typed("=>", "Arrow"),
           typed(";", "Semicolon"),
           typed("`", "Backtick"),
+        ]
+      : []),
+    ...(language === "sql"
+      ? [
+          typed("*", "Star"),
+          typed(",", "Comma"),
+          typed(";", "Semicolon"),
+          typed("<", "Less than"),
+          typed(">", "Greater than"),
         ]
       : []),
     { label: ":", name: "Colon", press: () => editor.current?.insert(":") },

@@ -104,7 +104,9 @@ async function run(message: Extract<ToWorker, { type: "run" }>) {
     // and pytest for a test file, which the harness runs with it.
     const pytest = message.file.startsWith("test_") ? "\nimport pytest" : "";
     const failed: string[] = [];
-    await pyodide.loadPackagesFromImports(`${message.code}\n${message.tests ?? ""}${pytest}`, {
+    // A SQL script imports nothing, and runs in the SQLite that Python carries.
+    const python = message.file.endsWith(".sql") ? "" : `${message.code}\n`;
+    await pyodide.loadPackagesFromImports(`${python}${message.tests ?? ""}${pytest}`, {
       errorCallback: (text) => {
         if (/fail|error/i.test(text)) failed.push(text);
       },

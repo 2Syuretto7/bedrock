@@ -553,6 +553,26 @@ import { questions as netAuthQuestions } from "./lessons/net-auth/questions";
 import { generators as netAuthGenerators } from "./lessons/net-auth/generators";
 import { questions as netPerformanceQuestions } from "./lessons/net-performance/questions";
 import { generators as netPerformanceGenerators } from "./lessons/net-performance/generators";
+import { questions as sqlRelationalQuestions } from "./lessons/sql-relational/questions";
+import { generators as sqlRelationalGenerators } from "./lessons/sql-relational/generators";
+import { questions as sqlJoinsQuestions } from "./lessons/sql-joins/questions";
+import { generators as sqlJoinsGenerators } from "./lessons/sql-joins/generators";
+import { questions as sqlAggregationQuestions } from "./lessons/sql-aggregation/questions";
+import { generators as sqlAggregationGenerators } from "./lessons/sql-aggregation/generators";
+import { questions as sqlSubqueriesQuestions } from "./lessons/sql-subqueries/questions";
+import { generators as sqlSubqueriesGenerators } from "./lessons/sql-subqueries/generators";
+import { questions as sqlWindowsQuestions } from "./lessons/sql-windows/questions";
+import { generators as sqlWindowsGenerators } from "./lessons/sql-windows/generators";
+import { questions as sqlDesignQuestions } from "./lessons/sql-design/questions";
+import { generators as sqlDesignGenerators } from "./lessons/sql-design/generators";
+import { questions as sqlIndexesQuestions } from "./lessons/sql-indexes/questions";
+import { generators as sqlIndexesGenerators } from "./lessons/sql-indexes/generators";
+import { questions as sqlPlansQuestions } from "./lessons/sql-plans/questions";
+import { generators as sqlPlansGenerators } from "./lessons/sql-plans/generators";
+import { questions as sqlTransactionsQuestions } from "./lessons/sql-transactions/questions";
+import { generators as sqlTransactionsGenerators } from "./lessons/sql-transactions/generators";
+import { questions as sqlPythonQuestions } from "./lessons/sql-python/questions";
+import { generators as sqlPythonGenerators } from "./lessons/sql-python/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -829,6 +849,16 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "net-streaming": [...netStreamingQuestions, ...netStreamingGenerators],
   "net-auth": [...netAuthQuestions, ...netAuthGenerators],
   "net-performance": [...netPerformanceQuestions, ...netPerformanceGenerators],
+  "sql-relational": [...sqlRelationalQuestions, ...sqlRelationalGenerators],
+  "sql-joins": [...sqlJoinsQuestions, ...sqlJoinsGenerators],
+  "sql-aggregation": [...sqlAggregationQuestions, ...sqlAggregationGenerators],
+  "sql-subqueries": [...sqlSubqueriesQuestions, ...sqlSubqueriesGenerators],
+  "sql-windows": [...sqlWindowsQuestions, ...sqlWindowsGenerators],
+  "sql-design": [...sqlDesignQuestions, ...sqlDesignGenerators],
+  "sql-indexes": [...sqlIndexesQuestions, ...sqlIndexesGenerators],
+  "sql-plans": [...sqlPlansQuestions, ...sqlPlansGenerators],
+  "sql-transactions": [...sqlTransactionsQuestions, ...sqlTransactionsGenerators],
+  "sql-python": [...sqlPythonQuestions, ...sqlPythonGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

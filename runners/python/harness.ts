@@ -1,3 +1,5 @@
+import { SQL_SOURCE } from "./sql";
+
 /**
  * The Python side of the runner. Loaded once per worker, then called for
  * every run. It executes the learner's code under its file name (main.py
@@ -29,6 +31,9 @@
  * TestClient calls an app from a thread of its own and runs a plain def
  * endpoint in another, and here both run in turn on that loop
  * (`_use_browser_portal`).
+ *
+ * A file named .sql runs in SQLite, which Python carries (`sql.ts`), and its
+ * tests, in Python, ask the database what the script did.
  */
 export const HARNESS_SOURCE = String.raw`
 import ast as _ast
@@ -450,6 +455,8 @@ def run_pytest(swap=None, show=True):
     return outcomes
 
 
+${SQL_SOURCE}
+
 def _remember(name, source):
     # Keep the source where traceback can find it, so each frame shows its line of code, as Python does for a file.
     _linecache.cache[name] = (len(source), None, source.splitlines(True), name)
@@ -460,6 +467,13 @@ def _user_frames(tb):
 
 
 def _format_error(error):
+    if isinstance(error, SQLError):
+        return {
+            "type": error.kind,
+            "message": str(error),
+            "line": error.line,
+            "traceback": f"Error on line {error.line}: {error}\n",
+        }
     frames = _user_frames(error.__traceback__)
     line = None
     for frame in reversed(frames):
@@ -497,6 +511,7 @@ def _run_tests(namespace, test_code):
         "output": output,
         "run_with": run_with,
         "run_pytest": run_pytest,
+        **(_sql_helpers() if _file.endswith(".sql") else {}),
     }
     test_namespace = {**namespace, **helpers, "__name__": "tests"}
     _remember("tests.py", test_code)
@@ -579,7 +594,10 @@ def _run(code, test_code):
     _sys.stdout = tee
     _remember(_file, code)
     try:
-        exec(compile(code, _file, "exec"), namespace)
+        if _file.endswith(".sql"):
+            _sql_run_script(code)
+        else:
+            exec(compile(code, _file, "exec"), namespace)
     except KeyboardInterrupt:
         report["status"] = "interrupted"
         return report

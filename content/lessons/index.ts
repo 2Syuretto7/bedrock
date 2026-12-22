@@ -277,6 +277,16 @@ import { lesson as netServer } from "./net-server/lesson";
 import { lesson as netStreaming } from "./net-streaming/lesson";
 import { lesson as netAuth } from "./net-auth/lesson";
 import { lesson as netPerformance } from "./net-performance/lesson";
+import { lesson as sqlRelational } from "./sql-relational/lesson";
+import { lesson as sqlJoins } from "./sql-joins/lesson";
+import { lesson as sqlAggregation } from "./sql-aggregation/lesson";
+import { lesson as sqlSubqueries } from "./sql-subqueries/lesson";
+import { lesson as sqlWindows } from "./sql-windows/lesson";
+import { lesson as sqlDesign } from "./sql-design/lesson";
+import { lesson as sqlIndexes } from "./sql-indexes/lesson";
+import { lesson as sqlPlans } from "./sql-plans/lesson";
+import { lesson as sqlTransactions } from "./sql-transactions/lesson";
+import { lesson as sqlPython } from "./sql-python/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -552,6 +562,16 @@ const ALL: LessonSpec[] = [
   netStreaming,
   netAuth,
   netPerformance,
+  sqlRelational,
+  sqlJoins,
+  sqlAggregation,
+  sqlSubqueries,
+  sqlWindows,
+  sqlDesign,
+  sqlIndexes,
+  sqlPlans,
+  sqlTransactions,
+  sqlPython,
 ];
 
 export const LESSONS: Record<string, LessonSpec> = Object.fromEntries(ALL.map((lesson) => [lesson.id, lesson]));

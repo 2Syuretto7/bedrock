@@ -3,7 +3,7 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { CheckIcon, ChevronDownIcon, CloseIcon, DownloadIcon, StopIcon } from "@/components/ui/icons";
 import { StatusTag, type Status } from "@/components/ui/status-tag";
-import { PYODIDE_VERSION } from "@/runners/python/client";
+import { PYODIDE_VERSION, SQLITE_VERSION } from "@/runners/python/client";
 import { DOWNLOAD_ERROR, type PythonError, type RunReport, type TestResult } from "@/runners/python/protocol";
 import { LANGUAGE_NAME, type Language, type RunnerState } from "@/runners/runner";
 import { TYPESCRIPT_VERSION } from "@/runners/typescript/client";
@@ -596,7 +596,9 @@ function RunView({
     ["Where", "Your browser, on this device"],
     language === "typescript"
       ? ["TypeScript", `${version ?? TYPESCRIPT_VERSION}, run as JavaScript`]
-      : ["Python", version ? `${version} (Pyodide ${PYODIDE_VERSION})` : `Pyodide ${PYODIDE_VERSION}`],
+      : language === "sql"
+        ? ["SQL", `SQLite ${SQLITE_VERSION}, a new database in memory for each run`]
+        : ["Python", version ? `${version} (Pyodide ${PYODIDE_VERSION})` : `Pyodide ${PYODIDE_VERSION}`],
     ["Runtime", STATE_WORDS[state]],
     [
       "Stop",
@@ -605,8 +607,8 @@ function RunView({
         : isolated === null
           ? "Checking"
           : isolated
-            ? "Instant: Python stops where it is"
-            : "Restarts Python, which takes a moment",
+            ? `Instant: ${LANGUAGE_NAME[language]} stops where it is`
+            : `Restarts ${LANGUAGE_NAME[language]}, which takes a moment`,
     ],
     ["Cost", "US$0.00. Browser runs are free."],
   ];

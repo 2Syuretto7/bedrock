@@ -198,9 +198,8 @@ export default function Body() {
       <Slot id="nc-prove" />
 
       <Next>
-        <NextLesson id="info-entropy">
-          The loss most networks minimise, cross-entropy, is an average surprise. Say exactly what surprise is, and you
-          can tell what the least loss is, and why it is not 0.
+        <NextLesson id="sql-relational">
+          The runs you train leave records behind, and a database keeps them. A first look at tables, keys and queries.
         </NextLesson>
         <p>
           <strong className="font-medium">Training networks.</strong> Initialisation, normalising layers and residual

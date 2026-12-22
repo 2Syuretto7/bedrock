@@ -23,7 +23,7 @@ export type ServedItem = {
   prompt: string;
   question:
     | { kind: "number" | "expression" }
-    | { kind: "output"; code: string }
+    | { kind: "output"; code: string; lang?: string }
     | { kind: "word"; code?: string }
     | { kind: "choice"; options: string[]; code?: string }
     | { kind: "code"; fileName: string; starterCode: string; tests: string }
@@ -67,6 +67,8 @@ const LANES: Record<string, Record<string, string>> = {
   proof: { mobile: "num-ratios", tablet: "num-percentages", desktop: "num-fraction-arithmetic" },
   logic: { mobile: "log-deduction", tablet: "log-validity", desktop: "log-statements" },
   typescript: { mobile: "net-javascript", tablet: "net-typescript", desktop: "net-async-ts" },
+  sql: { mobile: "sql-joins", tablet: "sql-aggregation", desktop: "sql-subqueries" },
+  rows: { mobile: "sql-windows", tablet: "sql-design", desktop: "sql-relational" },
 };
 
 export function laneFor(kind: keyof typeof LANES, info: TestInfo): string {
@@ -230,7 +232,7 @@ export async function answer(page: Page, s: Served, right: boolean) {
       await q.getByLabel("Your answer").fill(right ? String(key.value) : String(key.value + 1 + (key.tolerance ?? 0)));
       break;
     case "output":
-      await q.getByLabel("What it prints").fill(right ? key.expected : `${key.expected}0`);
+      await q.getByLabel(/^(What it prints|The rows it gives)$/).fill(right ? key.expected : `${key.expected}9`);
       break;
     case "word":
       await q.getByLabel("Your answer").fill(right ? key.expected : `${key.expected}x`);

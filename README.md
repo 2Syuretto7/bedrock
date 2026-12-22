@@ -37,7 +37,8 @@ need, and Settings already holds their monthly cap.
 Run the unit tests with a `python3` of the version Pyodide ships (3.14), with the pytest (9.0.2) and coverage.py
 (7.13.5) it ships, mypy 2.4.1, and FastAPI (0.136.1) with the Starlette, Pydantic, httpx and AnyIO that
 `.github/workflows/ci.yml` names, as CI does: every question, generator and visual is checked against real Python, and error messages change between
-versions. Git is checked the same way, and needs 2.48 or later, as CI has.
+versions. Git is checked the same way, and needs 2.48 or later, as CI has. Questions on two database sessions at once
+need Postgres installed, 16 as CI has it; without it those checks are skipped.
 The end-to-end tests claim Bedrock afresh in a local database and talk to a stand-in for the
 Anthropic API (`tests/support/mock-anthropic.mjs`); set `PW_CHANNEL=chrome` to use an installed
 Chrome.
@@ -158,7 +159,11 @@ Chrome.
   and layers, TCP, UDP, sockets and DNS, HTTP, TLS and HTTP/2 and 3, JavaScript's values and objects, TypeScript's
   types, narrowing and generics, promises, concurrency and fetch, REST, idempotency and servers with FastAPI and
   Pydantic, server-sent events, WebSockets and gRPC, sessions, tokens, CORS and OAuth, and latency, caching, rate
-  limits and retries). That is 273 lessons with about 9,100 question templates between them, and a mini-capstone closing
+  limits and retries) and databases and SQL (tables, keys, SELECT and NULL, inner and outer joins, grouping, HAVING and
+  fan-out, subqueries, common table expressions and recursive ones, window functions and their frames, normal forms,
+  constraints and changing rows, B-tree indexes on one column and several, query plans and join algorithms,
+  transactions, isolation levels and row locks, and SQL from Python with parameters, round trips, pools and
+  migrations). That is 283 lessons with about 9,400 question templates between them, and a mini-capstone closing
   each module.
 
 ## Answers and checking
@@ -204,6 +209,14 @@ Chrome.
   show TypeScript with `tsProgram()` (what it prints), `tsLine()` and `tsCount()` (where the compiler finds an error,
   and how many), `tsType()` (the type it works out) and `tsCases()` (`content/make.ts`), and
   `tests/unit/bank.test.ts` checks each with the same compiler and Node.js.
+- A program in a `.sql` file is SQL (`runners/python/sql.ts`), run in the SQLite that Python carries, each time in a
+  new database that is as strict as Postgres where it can be. The console shows each query's rows as psql does, and a
+  plan as SQLite's shell draws it. Its tests are Python: they read the rows and the tables, try statements that must
+  be refused, ask for a query's plan, and run the script again on other rows with `run_on()`, so a query that fits
+  only the rows on the page fails. Questions show SQL with the builders in `content/sql.ts`, and an answer that is
+  rows is typed one to a line. `tests/unit/bank-sql.test.ts` runs every script in the same SQLite and again in
+  Postgres (PGlite), and plays each question on two sessions at once on two connections to a real Postgres server,
+  which it starts itself from the one that is installed; `tests/unit/sql-runner.test.ts` checks the runner.
 - A logic question is one of Axiom's, brought over with Logic and first proofs (`engine/assess/logic/`): a truth
   table's column filled in row by row, an argument judged valid or shown invalid by a row, or a
   Fitch-style proof written line by line in the proof editor and checked rule by rule, so any correct
@@ -336,7 +349,7 @@ Chrome.
 ## Capstones
 
 - A mini-capstone closes each module (`content/capstones/`): Python ones mix written parts and
-  programs, Software ones are programs, in Python or TypeScript, and maths ones are proofs. Learn brings the learner to one once every idea it closes has
+  programs, Software ones are programs, in Python, TypeScript or SQL, and maths ones are proofs. Learn brings the learner to one once every idea it closes has
   passed Practice and its last lesson is three days old, or sooner when nothing else can come next,
   and lessons that build on those ideas wait until it is passed.
 - A written part is graded against its own rubric by Opus at the highest effort; a program part is
@@ -357,7 +370,7 @@ Chrome.
 - Python runs on the device: Pyodide and its packages are served from `public/pyodide` and run in
   a Web Worker (`public/workers`), so a program never waits on a server. TypeScript does too: its compiler is served
   from `public/typescript` (`scripts/prepare-typescript.mjs`), and only a page with a TypeScript file in its editor
-  loads it.
+  loads it. SQL needs nothing more, since Python brings SQLite with it.
 - Themes: dark by default, light, or matching the device (`lib/theme.ts`), applied before the first
   paint.
 - Sign-in is a passphrase, claimed once and changed in Settings, which also says how many devices
@@ -410,7 +423,8 @@ more raises a cap there and says why.
   the testing, debugging and profiling visuals against real mock.patch, coverage.py, pdb, cProfile and logging, and
   `viz-design.test.ts`, the design and review visuals against real Python and doctest, and `viz-concurrency.test.ts`,
   the concurrency visuals against real threads, asyncio's own loop and exact fractions, and
-  `viz-networking.test.ts`, the networking visuals against FastAPI, the TypeScript compiler and Node.js); what a terminal,
+  `viz-networking.test.ts`, the networking visuals against FastAPI, the TypeScript compiler and Node.js, and
+  `viz-sql.test.ts`, the database visuals against the editor's SQLite and Postgres); what a terminal,
   Git or a logic visual shows is checked against real bash, real Git and Python's itertools
   (`tests/unit/viz-shell.test.ts`, `viz-cli.test.ts`, `viz-git.test.ts`, `viz-logic.test.ts`).
 - Everything is on the top bar, never a sidebar: the wordmark, then Portfolio, Map and Settings,

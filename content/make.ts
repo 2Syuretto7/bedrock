@@ -11,7 +11,8 @@
  *
  * Then builders for each kind of answer. The content tests check every
  * generator against real Python, every shell session against real bash and
- * Git, and every TypeScript program against the compiler and Node.js
+ * Git, every TypeScript program against the compiler and Node.js, and every
+ * SQL script against the SQLite the editor runs and against Postgres
  * (tests/unit/bank.test.ts).
  */
 import { normaliseRule, type ProofLine, type Rule } from "@/engine/assess/logic/fitch";
@@ -47,8 +48,10 @@ type Words = { explanation: string; hints: string[] };
 /**
  * How a question about code is checked, and what the code is: Python unless
  * `lang` is "shell", a terminal session run by bash, "c", a C program
- * compiled by gcc, "cpp", a C++ program compiled by g++, or "ts", a
- * TypeScript program checked by its compiler and run by Node.js; `command`
+ * compiled by gcc, "cpp", a C++ program compiled by g++, "ts", a
+ * TypeScript program checked by its compiler and run by Node.js, "sql", a
+ * script run by SQLite, or "sessions", two connections to one Postgres
+ * database; `command`
  * is the command line a Python program is run with, which sets sys.argv.
  */
 type Checked = { code?: string; run?: ReviewRun; check?: string } & CodeContext;
@@ -193,7 +196,8 @@ const ticked = (code: string) => "`" + code + "`";
  * that (or, with `prints` null, makes it run forever). The bank's tests run
  * the program with each option in the gap, in real Python, or in Node.js
  * once TypeScript has checked it with `lang` "ts", where a wrong fill may
- * also be one TypeScript rejects. Fills are code
+ * also be one TypeScript rejects; with `lang` "sql", in SQLite and in
+ * Postgres, and `prints` is the rows its last query gives. Fills are code
  * on one line: an expression, a condition, or a whole line of the program.
  * Served as it is, a choice of four, so it is a fluency question.
  */
@@ -203,7 +207,7 @@ export function gap(
   right: string,
   wrong: string[],
   prints: string | null,
-  w: Words & { prompt?: string; lang?: "ts" },
+  w: Words & { prompt?: string; lang?: "ts" | "sql" },
 ): QuickItem {
   if (!program.includes(GAP)) throw new Error(`A gap question needs a gap: ${program}`);
   const others = [...new Set(wrong.filter((o) => o !== right))].slice(0, 3);
@@ -215,7 +219,7 @@ export function gap(
     w.prompt ??
     (prints === null
       ? "Which of these, in the gap, makes the program run forever?"
-      : `Which of these goes in the gap, so that the program prints this?\n\n${fenced(prints)}`);
+      : `Which of these goes in the gap, so that the ${does(w.lang).code} ${does(w.lang).prints} ${does(w.lang).these}?\n\n${fenced(prints)}`);
   return {
     prompt,
     question: { kind: "choice", options, code: program, ...context({ lang: w.lang }) },
@@ -253,6 +257,12 @@ export function whichCommand(
   };
 }
 
+/** What a gap or a bug question calls its code, and what it does: a program prints, and a SQL script's last query gives rows. */
+const does = (lang?: "ts" | "sql") =>
+  lang === "sql"
+    ? { code: "query", prints: "gives", these: "these rows" }
+    : { code: "program", prints: "prints", these: "this" };
+
 /** One way to fill a gap, and what the program prints with it there: null when it never stops. */
 export type Fill = { fill: string; prints: string | null };
 
@@ -272,7 +282,7 @@ export function gapOf(
   program: string,
   right: Fill,
   others: Fill[],
-  w: Words & { prompt?: string; lang?: "ts" },
+  w: Words & { prompt?: string; lang?: "ts" | "sql" },
 ): QuickItem | null {
   const seen = new Set([right.fill]);
   const wrong = rng.shuffle(others).filter((o) => {
@@ -317,7 +327,7 @@ export function gapNumber(
   program: string,
   value: number,
   prints: string,
-  w: Words & { from?: number; to?: number; lang?: "ts" },
+  w: Words & { from?: number; to?: number; lang?: "ts" | "sql" },
 ): QuickItem {
   if (!program.includes(GAP)) throw new Error(`A gap question needs a gap: ${program}`);
   if (!Number.isInteger(value)) throw new Error(`A gap's number is whole: ${value}`);
@@ -347,8 +357,8 @@ export function bug(
   program: string,
   fix: { line: number; to: string; others: number[] },
   should: string,
-  does: string,
-  w: Words & { prompt?: string; lang?: "ts" },
+  prints: string,
+  w: Words & { prompt?: string; lang?: "ts" | "sql" },
 ): QuickItem {
   const lines = program.replace(/\n$/, "").split("\n");
   const text = (n: number) => {
@@ -357,6 +367,7 @@ export function bug(
     return at.trim();
   };
   const right = text(fix.line);
+  const say = does(w.lang);
   const others = [...new Set(fix.others.filter((n) => n !== fix.line).map(text))].filter((t) => t !== right);
   if (others.length < 3) throw new Error(`A bug needs three other lines besides line ${fix.line}`);
   const options = rng.shuffle([right, ...others.slice(0, 3)]).map(ticked);
@@ -364,12 +375,12 @@ export function bug(
   return {
     prompt:
       w.prompt ??
-      `This program should print this:\n\n${fenced(should)}\n\nIt prints this instead:\n\n${fenced(does)}\n\nWhich line is wrong?`,
+      `This ${say.code} should ${say.prints.replace(/s$/, "")} ${say.these}:\n\n${fenced(should)}\n\nIt ${say.prints} ${say.these} instead:\n\n${fenced(prints)}\n\nWhich line is wrong?`,
     question: { kind: "choice", options, code: program, ...context({ lang: w.lang }) },
     key: { kind: "choice", correct: options.indexOf(ticked(right)), options: options.length },
     explanation: w.explanation,
     hints: w.hints,
-    run: { bug: { line: fix.line, fix: indent + fix.to.trim(), should, does } },
+    run: { bug: { line: fix.line, fix: indent + fix.to.trim(), should, does: prints } },
   };
 }
 
