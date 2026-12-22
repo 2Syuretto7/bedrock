@@ -227,7 +227,8 @@ Chrome.
   `tests/unit/reading.test.ts` fails once a lesson's programs change, until the recipes are derived again.
 - Every question is checked against real Python in `tests/unit/bank.test.ts`, the logic ones with
   Python's itertools, and every generator is shown to vary; a gap is run with each of its options in it, and a bug
-  as it stands and put right. `BANK_LESSON=<id>` checks one lesson while writing it.
+  as it stands and put right. `BANK_LESSON=<id>` checks one lesson while writing it, and
+  `BANK_PART=1/2` half of them, as each of CI's two machines for the bank does.
 
 ## Written answers
 
