@@ -33,6 +33,13 @@ import OptNewton from "./opt-newton/body";
 import OptDuality from "./opt-duality/body";
 import OptRegularisation from "./opt-regularisation/body";
 import OptNonconvex from "./opt-nonconvex/body";
+import InfoEntropy from "./info-entropy/body";
+import InfoJoint from "./info-joint/body";
+import InfoKl from "./info-kl/body";
+import InfoContinuous from "./info-continuous/body";
+import InfoMutual from "./info-mutual/body";
+import InfoCoding from "./info-coding/body";
+import InfoCompression from "./info-compression/body";
 import NumDecimals from "./num-decimals/body";
 import NumDivision from "./num-division/body";
 import NumEstimation from "./num-estimation/body";
@@ -301,6 +308,13 @@ export const BODIES: Record<string, ComponentType> = {
   "opt-duality": OptDuality,
   "opt-regularisation": OptRegularisation,
   "opt-nonconvex": OptNonconvex,
+  "info-entropy": InfoEntropy,
+  "info-joint": InfoJoint,
+  "info-kl": InfoKl,
+  "info-continuous": InfoContinuous,
+  "info-mutual": InfoMutual,
+  "info-coding": InfoCoding,
+  "info-compression": InfoCompression,
   "num-decimals": NumDecimals,
   "num-division": NumDivision,
   "num-estimation": NumEstimation,

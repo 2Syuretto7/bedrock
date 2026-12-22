@@ -1,6 +1,6 @@
 import { ComputeEngine } from "@cortex-js/compute-engine";
 import { beforeAll, describe, expect, it } from "vitest";
-import { BANK, BANKS } from "@/content/bank";
+import { BANK } from "@/content/bank";
 import { checkAnswer, checkFitch, normaliseOutput, type Answer, type AnswerKey } from "@/engine/assess/answers";
 import { RULES } from "@/engine/assess/logic/fitch";
 import { parseFormula, tryParseFormula, type Formula } from "@/engine/assess/logic/formula";
@@ -19,6 +19,7 @@ import {
   type WrittenItem,
 } from "@/engine/learn/items";
 import { seeded } from "@/engine/review/random";
+import { bankPart } from "./support/bank-part";
 import { pytestValue } from "./support/pytest";
 import { hasPython, runPythonInParallel, type PythonJob, type PythonResult } from "./support/python";
 import { hasBash, hasGit, runShells, type ShellResult } from "./support/shell";
@@ -45,9 +46,7 @@ import { recipesOf } from "@/content/reading";
 const SEEDS = 40;
 /** Fills of a gap run in one job: each may take a twentieth of a second before it counts as looping forever. */
 const FILLS_PER_JOB = 16;
-/** BANK_LESSON=<lesson id> checks one lesson's bank, while writing it. */
-const only = process.env.BANK_LESSON;
-const made = (only ? BANKS[only] : BANK).map((template) => ({
+const made = bankPart().map((template) => ({
   template,
   items: template.fixed
     ? [template.make(seeded(1))]
@@ -772,8 +771,8 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
   // Run every check before the tests read them, in a few processes at once. The Python checks,
   // the terminal sessions and the type checks run side by side: one after another, the bank of
   // December 2026 outran five minutes on CI's four cores (about 190 s of Python, then the
-  // sessions, which C and C++ made heavier). The limit is nine minutes, so that the bank can
-  // grow and the job still finishes within its fifteen (.github/workflows/ci.yml).
+  // sessions, which C and C++ made heavier). The limit is nine minutes, and CI deals the bank out
+  // between machines (BANK_PART), so that a slow one still finishes well within it.
   beforeAll(async () => {
     const python = async () => {
       if (checks.length === 0 || !hasPython) return;

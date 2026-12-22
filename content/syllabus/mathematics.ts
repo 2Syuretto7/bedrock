@@ -642,7 +642,7 @@ export const MATHEMATICS = [
   ),
   plan(
     "mathematics-9",
-    "Six lessons: entropy, joint and conditional entropy, KL divergence with cross-entropy, mutual information with channels, source coding, and compression with language models. A channel's capacity is a most mutual information, so channels join that lesson.",
+    "Seven lessons: entropy, joint and conditional entropy, KL divergence with cross-entropy, the entropy of continuous variables, mutual information with channels, source coding, and compression with language models. Twenty concepts, two to four to a lesson. Which way round a KL divergence is taken decides what a model learns, so it is a concept apart from the divergence itself. Densities need their own entropy, and the normal's largest entropy and the divergence between two normals are used all over machine learning, so they have a lesson. A channel's capacity is a most mutual information, so channels join that lesson. The source coding theorem is a limit on every code and Huffman's is one code, so they are two concepts; and a language model is a source with memory, so the entropy rate opens the last lesson.",
     [
       lesson(
         "info-entropy",
@@ -654,13 +654,21 @@ export const MATHEMATICS = [
         "info-joint",
         "Joint and conditional entropy",
         ["info.joint-entropy", "Joint and conditional entropy"],
-        ["info.chain-rule", "The chain rule for entropy"],
+        ["info.chain-rule", "The chain rule for entropy, and why conditioning never raises it"],
       ),
       lesson(
         "info-kl",
         "KL divergence and cross-entropy",
         ["info.kl", "KL divergence, and why it is never negative"],
         ["info.cross-entropy", "Cross-entropy as a loss: entropy plus KL divergence"],
+        ["info.kl-direction", "Forward against reverse KL: covering every peak, or settling on one"],
+      ),
+      lesson(
+        "info-continuous",
+        "Entropy of continuous variables",
+        ["info.differential-entropy", "Differential entropy: what a density leaves of the average surprise"],
+        ["info.normal-entropy", "Why the normal has the most entropy for its variance"],
+        ["info.normal-kl", "The KL divergence between two normals"],
       ),
       lesson(
         "info-mutual",
@@ -674,11 +682,13 @@ export const MATHEMATICS = [
         "info-coding",
         "Source coding",
         ["info.prefix-codes", "Prefix codes and the Kraft inequality"],
-        ["info.huffman", "Huffman coding, and Shannon's source coding theorem"],
+        ["info.source-coding", "Shannon's source coding theorem: entropy as the least average length"],
+        ["info.huffman", "Huffman coding, the best prefix code for one symbol at a time"],
       ),
       lesson(
         "info-compression",
         "Compression and language models",
+        ["info.entropy-rate", "The entropy rate of a source with memory"],
         ["info.arithmetic-coding", "Arithmetic coding: a model's probabilities turned into bits"],
         ["info.perplexity", "Bits per byte and perplexity: a language model as a compressor"],
       ),

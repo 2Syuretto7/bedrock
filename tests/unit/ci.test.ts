@@ -1,7 +1,10 @@
+import { readFileSync } from "node:fs";
 import type { Project } from "@playwright/test";
 import { describe, expect, it } from "vitest";
+import { BANKS } from "@/content/bank";
 import { decide } from "@/scripts/already-tested.mjs";
 import { forPart } from "@/tests/e2e/support/parts";
+import { bankPart } from "./support/bank-part";
 
 /** The project chain as playwright.config.ts has it, with a later project after the capstone. */
 const PROJECTS: Project[] = [
@@ -42,6 +45,23 @@ describe("the end-to-end run split between CI machines", () => {
 
   it("refuses a part it does not know", () => {
     expect(() => forPart(PROJECTS, "everything")).toThrow(/E2E_PART/);
+  });
+});
+
+describe("the question bank split between CI machines", () => {
+  const ids = (part?: string) => bankPart(BANKS, { part }).map((template) => template.id);
+
+  it("checks every question once between the parts the workflow runs, and all of them when no part is given", () => {
+    const parts = [...readFileSync(".github/workflows/ci.yml", "utf8").matchAll(/bank: (\d+\/\d+)/g)].map((m) => m[1]);
+    expect(parts.length).toBeGreaterThan(1);
+    expect(parts).toEqual(parts.map((_, index) => `${index + 1}/${parts.length}`));
+    const all = Object.values(BANKS).flatMap((bank) => bank.map((template) => template.id));
+    expect(ids()).toEqual(all);
+    expect(parts.flatMap(ids).sort()).toEqual(all.sort());
+  });
+
+  it("refuses a part that is not one", () => {
+    for (const part of ["3/2", "0/2", "half"]) expect(() => ids(part)).toThrow(/BANK_PART/);
   });
 });
 

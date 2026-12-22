@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { TwoWeights } from "@/components/viz/lazy";
@@ -197,14 +198,14 @@ export default function Body() {
       <Slot id="nc-prove" />
 
       <Next>
+        <NextLesson id="info-entropy">
+          The loss most networks minimise, cross-entropy, is an average surprise. Say exactly what surprise is, and you
+          can tell what the least loss is, and why it is not 0.
+        </NextLesson>
         <p>
           <strong className="font-medium">Training networks.</strong> Initialisation, normalising layers and residual
           connections all change the ground before a step is taken: they keep curvature moderate and saddles escapable,
           so that one rate can serve a whole network.
-        </p>
-        <p>
-          <strong className="font-medium">Losses from probability.</strong> The loss most networks minimise,
-          cross-entropy, is a measure of surprise. Information theory says what its least value is, and why it is not 0.
         </p>
         <p>
           <strong className="font-medium">Joining models.</strong> Because solutions are connected, the weights of
