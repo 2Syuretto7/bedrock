@@ -230,9 +230,9 @@ export default function Body() {
 
       <Next>
         <NextLesson id="nm-floating-point">
-          An arithmetic coder&apos;s interval shrinks until no ordinary float can tell its two ends apart. The next module
-          is about the numbers machines really use: how they are stored, how they go wrong, and how to compute well with
-          them all the same.
+          An arithmetic coder&apos;s interval shrinks until no ordinary float can tell its two ends apart. The next
+          module is about the numbers machines really use: how they are stored, how they go wrong, and how to compute
+          well with them all the same.
         </NextLesson>
         <p>
           <strong className="font-medium">Pretraining.</strong> A language model is trained on one thing, the surprise

@@ -70,14 +70,14 @@ export function halfEven(x: number): number {
   return rest < 0.5 || (rest === 0.5 && down % 2 === 0) ? down : down + 1;
 }
 
-/** x rounded to `p` significant bits, ties to even, with no limit on its exponent. */
+/** Rounds x to `p` significant bits, ties to even, with no limit on its exponent. */
 export function roundBits(x: number, p: number): number {
   if (x === 0 || !Number.isFinite(x)) return x;
   const unit = 2 ** (floorLog2(x) - p + 1);
   return halfEven(x / unit) * unit;
 }
 
-/** x as a format stores it: rounded to nearest, ties to even, with subnormals below the range and infinity above it. */
+/** x as a format stores it: the nearest value it has, ties to even, with subnormals below the range and infinity above it. */
 export function store(x: number, f: Format): number {
   if (x === 0 || !Number.isFinite(x)) return x;
   const e = Math.max(floorLog2(x), 1 - biasOf(f));
@@ -86,7 +86,7 @@ export function store(x: number, f: Format): number {
   return Math.abs(y) > largest(f) ? Math.sign(x) * Infinity : y;
 }
 
-/** x rounded to `d` significant decimal digits. */
+/** Rounds x to `d` significant decimal digits. */
 export const roundDigits = (x: number, d: number) => (x === 0 ? 0 : Number(x.toPrecision(d)));
 
 /* An eight-bit float, bit by bit. */
@@ -191,7 +191,7 @@ function pairwise32(lo: number, hi: number): number {
 
 /**
  * 1 + 1/2 + 1/3 + … + 1/n in fp32 for n = 1, 2, 4 and on to 2^most, each
- * term rounded to fp32 first: the running total, the pairwise sum and
+ * term stored in fp32 first: the running total, the pairwise sum and
  * Kahan's, with the sum of the same fp32 terms in fp64 for the truth.
  */
 export function harmonicSums(most = SUM_MOST) {

@@ -48,7 +48,7 @@ export function PivotDigits() {
       </Readout>
       <p aria-live="polite" className="text-small text-ink-secondary">
         {wrong
-          ? `x is wrong. The multiplier ${num(at.m)} is so large that the 1 and the 2 of the other row were rounded away.`
+          ? `x is wrong. The multiplier ${num(at.m)} is so large that the 1 and the 2 of the other row were lost in the rounding.`
           : order === "Rows exchanged"
             ? "The multiplier is at most 1, so nothing in either row is swamped, and the answer is right to the digits kept."
             : "With this many digits the large multiplier does little harm yet. Make ε smaller or keep fewer digits."}
