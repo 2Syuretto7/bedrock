@@ -1,13 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { OPT_PY } from "@/content/optimisation";
 import {
+  ADAPTIVE_METHODS,
+  ADAPTIVE_START,
+  ADAPTIVE_STRETCHES,
+  adaptivePath,
   CHORD_NAMES,
   chordAt,
+  MOMENTUM_METHODS,
+  MOMENTUM_VALLEY,
+  momentumFactor,
+  momentumPath,
   RATE_FUNCTIONS,
   RATE_NAMES,
   RATE_STEPS,
+  noiseFloor,
   rateBound,
   rateErrors,
+  SCHEDULE_STEPS,
+  scheduledErrors,
+  scheduledRate,
+  SCHEDULES,
 } from "@/lib/viz/optimisation";
 import { hasPython, runPython } from "./support/python";
 
@@ -82,6 +95,121 @@ def run():
       rateErrors(name).forEach((e, k) => {
         close(e, got[k], 6);
         expect(e, `${name} after ${k}`).toBeLessThanOrEqual(rateBound(name, k) + 1e-12);
+      });
+    }
+  });
+});
+
+describe.runIf(hasPython)("momentum down a valley", () => {
+  it("visits the points each method visits when run on the function itself", () => {
+    for (const method of MOMENTUM_METHODS)
+      for (const [eta, beta] of [
+        [0.05, 0.9],
+        [0.12, 0.35],
+        [0.16, 0.6],
+      ]) {
+        const got = python<[number, number][]>(
+          `[heavy(lambda x, y: (x * x + 16 * y * y) / 2, [${MOMENTUM_VALLEY.start}], "${eta}", "${method === "Descent" ? 0 : beta}", k, ${method === "Nesterov" ? "True" : "False"}) for k in range(9)]`,
+        );
+        momentumPath(method, eta, beta, 8).forEach((point, k) => point.forEach((v, i) => close(v, got[k][i], 6)));
+      }
+  });
+
+  it("gives the size of the largest root of each recurrence, real or not", () => {
+    const cases = MOMENTUM_METHODS.flatMap((method, m) =>
+      [0.02, 0.06, 0.1, 0.16, 0.2].flatMap((eta) =>
+        [0, 0.35, 0.6, 0.95].flatMap((beta) => [1, 16].map((lambda) => ({ method, m, eta, beta, lambda }))),
+      ),
+    );
+    const got = python<[number, boolean][]>(
+      `[roots(m, e, b, l) for m, e, b, l in ${JSON.stringify(cases.map((c) => [c.m, c.eta, c.beta, c.lambda]))}]`,
+      `
+import cmath
+def roots(m, eta, beta, lam):
+    c = 1 - eta * lam
+    a, b = [(c, 0), (1 + beta - eta * lam, beta), (c * (1 + beta), c * beta)][m]
+    s = cmath.sqrt(a * a - 4 * b)
+    return [max(abs((a + s) / 2), abs((a - s) / 2)), abs(s.imag) > 1e-6]
+`,
+    );
+    cases.forEach((c, k) => {
+      const at = momentumFactor(c.method, c.eta, c.beta, c.lambda);
+      close(at.factor, got[k][0], 6);
+      expect(at.swings, JSON.stringify(c)).toBe(got[k][1]);
+    });
+  });
+});
+
+describe.runIf(hasPython)("noisy descent under a schedule", () => {
+  it("gives the exact mean squared error, summed over every step's noise, and each schedule's rate", () => {
+    SCHEDULES.forEach((name, n) => {
+      for (const [peak, batch] of [
+        [0.5, 1],
+        [0.05, 16],
+        [1, 4],
+      ]) {
+        const [rates, errors] = python<[number[], number[]]>(
+          `run(${n}, ${peak}, ${batch})`,
+          `
+def run(n, peak, batch):
+    T, W = ${SCHEDULE_STEPS}, 20
+    wave = lambda done: peak * math.cos(math.pi * done / 2) ** 2
+    rate = [lambda k: peak, lambda k: peak / 5 ** (k // 50), lambda k: wave(k / T), lambda k: peak / (1 + peak * k), lambda k: peak * k / W if k < W else wave((k - W) / (T - W))][n]
+    etas = [rate(k) for k in range(T)]
+    errors = []
+    for k in range(T + 1):
+        kept, total = 1.0, 0.0
+        for eta in reversed(etas[:k]):
+            total += (eta * kept) ** 2 / batch
+            kept *= 1 - eta
+        errors.append(100 * kept ** 2 + total)
+    return [etas, errors]
+`,
+        );
+        rates.forEach((eta, k) => close(scheduledRate(name, peak, k), eta));
+        scheduledErrors(name, peak, batch).forEach((e, k) => close(e, errors[k], 7));
+      }
+    });
+  });
+
+  it("settles on its floor at a constant rate", () => {
+    for (const peak of [0.1, 0.5, 1]) close(scheduledErrors("Constant", peak, 4)[SCHEDULE_STEPS], noiseFloor(peak, 4));
+  });
+});
+
+describe.runIf(hasPython)("adaptive steps on a stretched valley", () => {
+  it("visits the points each method's own rule gives, working from all the gradients so far", () => {
+    const cases = ADAPTIVE_METHODS.flatMap((method, m) =>
+      ADAPTIVE_STRETCHES.flatMap((stretch) => [0.01, 0.15, 0.6].map((eta) => ({ method, m, stretch, eta }))),
+    ).filter(({ method, stretch, eta }) => method !== "Descent" || eta * stretch <= 2);
+    const got = python<[number, number][][]>(
+      `[run(m, stretch, eta) for m, stretch, eta in ${JSON.stringify(cases.map((c) => [c.m, c.stretch, c.eta]))}]`,
+      `
+def step(m, gs, eta):
+    if m == 0:
+        return eta * gs[-1]
+    return [adagrad, lambda gs, eta: rmsprop(gs, eta, 0.9), adam][m - 1](gs, eta)[-1]
+def run(m, stretch, eta):
+    point, past, out_ = [${ADAPTIVE_START}], [[], []], [[${ADAPTIVE_START}]]
+    for _ in range(20):
+        for i, c in enumerate([stretch, 1]):
+            past[i].append(c * point[i])
+        point = [p - step(m, gs, eta) for p, gs in zip(point, past)]
+        out_.append(point)
+    return out_
+`,
+    );
+    cases.forEach(({ method, stretch, eta }, n) =>
+      adaptivePath(method, stretch, eta, 20).forEach((point, k) => point.forEach((v, i) => close(v, got[n][k][i], 7))),
+    );
+  });
+
+  it("takes the same path however the valley is stretched, for every method but descent", () => {
+    for (const method of ADAPTIVE_METHODS.slice(1)) {
+      const [round, narrow] = [1, 100].map((stretch) => adaptivePath(method, stretch, 0.1, 30));
+      round.forEach(([x, y], k) => {
+        close(x, narrow[k][0], 7);
+        close(y, narrow[k][1], 7);
       });
     }
   });

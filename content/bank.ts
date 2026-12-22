@@ -115,6 +115,12 @@ import { questions as optConvexityQuestions } from "./lessons/opt-convexity/ques
 import { generators as optConvexityGenerators } from "./lessons/opt-convexity/generators";
 import { questions as optGdAnalysisQuestions } from "./lessons/opt-gd-analysis/questions";
 import { generators as optGdAnalysisGenerators } from "./lessons/opt-gd-analysis/generators";
+import { questions as optMomentumQuestions } from "./lessons/opt-momentum/questions";
+import { generators as optMomentumGenerators } from "./lessons/opt-momentum/generators";
+import { questions as optSgdQuestions } from "./lessons/opt-sgd/questions";
+import { generators as optSgdGenerators } from "./lessons/opt-sgd/generators";
+import { questions as optAdaptiveQuestions } from "./lessons/opt-adaptive/questions";
+import { generators as optAdaptiveGenerators } from "./lessons/opt-adaptive/generators";
 import { questions as exLogEquationsQuestions } from "./lessons/ex-log-equations/questions";
 import { generators as exLogEquationsGenerators } from "./lessons/ex-log-equations/generators";
 import { questions as pyTuplesQuestions } from "./lessons/py-tuples/questions";
@@ -564,6 +570,9 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "stats-experiments": [...statsExperimentsQuestions, ...statsExperimentsGenerators],
   "opt-convexity": [...optConvexityQuestions, ...optConvexityGenerators],
   "opt-gd-analysis": [...optGdAnalysisQuestions, ...optGdAnalysisGenerators],
+  "opt-momentum": [...optMomentumQuestions, ...optMomentumGenerators],
+  "opt-sgd": [...optSgdQuestions, ...optSgdGenerators],
+  "opt-adaptive": [...optAdaptiveQuestions, ...optAdaptiveGenerators],
   "ex-log-equations": [...exLogEquationsQuestions, ...exLogEquationsGenerators],
   "py-tuples": [...pyTuplesQuestions, ...pyTuplesGenerators],
   "ex-logarithms": [...exLogarithmsQuestions, ...exLogarithmsGenerators],

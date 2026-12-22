@@ -76,3 +76,129 @@ export function rateBound(name: RateFunction, k: number): number {
   const { kappa } = RATE_FUNCTIONS[name];
   return kappa === null ? Math.min(1, 6 / k) : (1 - 1 / kappa) ** k;
 }
+
+/* Momentum down a valley. */
+
+/** The valley ½(x² + 16y²): its eigenvalues, start, steps and level curves. */
+export const MOMENTUM_VALLEY = {
+  text: "½(x² + 16y²)",
+  flat: 1,
+  steep: 16,
+  start: [-2.75, 1] as Point,
+  steps: 40,
+  levels: [0.1, 0.5, 1.5, 3, 6, 12],
+};
+export const momentumValley = (x: number, y: number) =>
+  (MOMENTUM_VALLEY.flat * x * x + MOMENTUM_VALLEY.steep * y * y) / 2;
+
+export const MOMENTUM_METHODS = ["Descent", "Heavy ball", "Nesterov"] as const;
+export type MomentumMethod = (typeof MOMENTUM_METHODS)[number];
+
+/**
+ * How the error along an eigenvector with eigenvalue λ behaves: it follows
+ * e₊ = a·e − b·e₋, whose characteristic equation r² − ar + b = 0 has two
+ * real roots, and then the larger in size is the factor per step in the
+ * long run, or none, and then the error swings and shrinks by √b a step.
+ */
+export function momentumFactor(method: MomentumMethod, eta: number, beta: number, lambda: number) {
+  const c = 1 - eta * lambda;
+  const [a, b] =
+    method === "Descent" ? [c, 0] : method === "Heavy ball" ? [beta + c, beta] : [c * (1 + beta), c * beta];
+  const inside = a * a - 4 * b;
+  if (inside < -1e-12) return { factor: Math.sqrt(b), swings: true };
+  const root = Math.sqrt(Math.max(0, inside));
+  return { factor: Math.max(Math.abs(a + root), Math.abs(a - root)) / 2, swings: false };
+}
+
+/** The points a method visits from the valley's start. */
+export function momentumPath(method: MomentumMethod, eta: number, beta: number, steps: number): Point[] {
+  const { flat, steep, start } = MOMENTUM_VALLEY;
+  const path: Point[] = [start];
+  let last: Point = start;
+  for (let k = 0; k < steps; k++) {
+    const now = path[k];
+    const coast = (i: 0 | 1) => (method === "Descent" ? 0 : beta * (now[i] - last[i]));
+    const slopeAt = (i: 0 | 1) => (i === 0 ? flat : steep) * (now[i] + (method === "Nesterov" ? coast(i) : 0));
+    path.push([now[0] + coast(0) - eta * slopeAt(0), now[1] + coast(1) - eta * slopeAt(1)]);
+    last = now;
+  }
+  return path;
+}
+
+/* Noisy descent under a schedule. */
+
+export const SCHEDULES = ["Constant", "Step decay", "Cosine", "1/k", "Warm-up, cosine"] as const;
+export type Schedule = (typeof SCHEDULES)[number];
+export const SCHEDULE_STEPS = 200;
+export const SCHEDULE_WARM_UP = 20;
+export const SCHEDULE_BATCHES = [1, 4, 16, 64];
+
+/** The learning rate at step k of 200: a fifth as large every 50 steps, along a cosine to 0, as 1/(k + 1/peak), or up over 20 steps and then along the cosine. */
+export function scheduledRate(name: Schedule, peak: number, k: number): number {
+  const cosine = (from: number) => (peak / 2) * (1 + Math.cos((Math.PI * (k - from)) / (SCHEDULE_STEPS - from)));
+  switch (name) {
+    case "Constant":
+      return peak;
+    case "Step decay":
+      return peak * 0.2 ** Math.floor(k / 50);
+    case "Cosine":
+      return cosine(0);
+    case "1/k":
+      return 1 / (k + 1 / peak);
+    case "Warm-up, cosine":
+      return k < SCHEDULE_WARM_UP ? (peak * k) / SCHEDULE_WARM_UP : cosine(SCHEDULE_WARM_UP);
+  }
+}
+
+/** Where E[w²] would settle if the rate stayed where it is: η/(B(2 − η)), for ½w² with noise of variance 1/B. */
+export const noiseFloor = (eta: number, batch: number) => eta / (batch * (2 - eta));
+
+/** E[w²] after each of 0 to 200 steps of w ← w − η(w + noise) from w = 10, with noise of variance 1/B, worked out exactly. */
+export function scheduledErrors(name: Schedule, peak: number, batch: number): number[] {
+  const errors = [100];
+  for (let k = 0; k < SCHEDULE_STEPS; k++) {
+    const eta = scheduledRate(name, peak, k);
+    errors.push((1 - eta) ** 2 * errors[k] + eta ** 2 / batch);
+  }
+  return errors;
+}
+
+/* Adaptive steps on a stretched valley. */
+
+export const ADAPTIVE_METHODS = ["Descent", "AdaGrad", "RMSProp", "Adam"] as const;
+export type AdaptiveMethod = (typeof ADAPTIVE_METHODS)[number];
+export const ADAPTIVE_STRETCHES = [1, 10, 100];
+export const ADAPTIVE_START: Point = [-2, 1.5];
+export const ADAPTIVE_STEPS = 60;
+
+/**
+ * The points a method visits on ½(ax² + y²), each coordinate with its own
+ * running sum or means: RMSProp forgets with ρ = 0.9, and Adam uses
+ * β₁ = 0.9 and β₂ = 0.999 with bias correction. ε is 0, and a coordinate
+ * that has only seen gradients of 0 stays where it is.
+ */
+export function adaptivePath(method: AdaptiveMethod, stretch: number, eta: number, steps: number): Point[] {
+  const walk = (curvature: number, start: number) => {
+    const at = [start];
+    let [m, s] = [0, 0];
+    for (let t = 1; t <= steps; t++) {
+      const g = curvature * at[t - 1];
+      let move = g;
+      if (method === "AdaGrad") {
+        s += g * g;
+        move = g / Math.sqrt(s);
+      } else if (method === "RMSProp") {
+        s = 0.9 * s + 0.1 * g * g;
+        move = g / Math.sqrt(s);
+      } else if (method === "Adam") {
+        m = 0.9 * m + 0.1 * g;
+        s = 0.999 * s + 0.001 * g * g;
+        move = m / (1 - 0.9 ** t) / Math.sqrt(s / (1 - 0.999 ** t));
+      }
+      at.push(at[t - 1] - eta * (s === 0 && method !== "Descent" ? 0 : move));
+    }
+    return at;
+  };
+  const [xs, ys] = [walk(stretch, ADAPTIVE_START[0]), walk(1, ADAPTIVE_START[1])];
+  return xs.map((x, k) => [x, ys[k]]);
+}

@@ -274,3 +274,6 @@ export const BetaPosterior = dynamic(() => import("./beta-posterior").then((m) =
 export const SimpsonsParadox = dynamic(() => import("./simpsons-paradox").then((m) => m.SimpsonsParadox));
 export const ConvexChord = dynamic(() => import("./convex-chord").then((m) => m.ConvexChord));
 export const RateCurves = dynamic(() => import("./rate-curves").then((m) => m.RateCurves));
+export const MomentumPaths = dynamic(() => import("./momentum-paths").then((m) => m.MomentumPaths));
+export const ScheduleCurves = dynamic(() => import("./schedule-curves").then((m) => m.ScheduleCurves));
+export const AdaptivePaths = dynamic(() => import("./adaptive-paths").then((m) => m.AdaptivePaths));

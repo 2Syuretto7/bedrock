@@ -27,6 +27,9 @@ import { lesson as statsBayesian } from "./stats-bayesian/lesson";
 import { lesson as statsExperiments } from "./stats-experiments/lesson";
 import { lesson as optConvexity } from "./opt-convexity/lesson";
 import { lesson as optGdAnalysis } from "./opt-gd-analysis/lesson";
+import { lesson as optMomentum } from "./opt-momentum/lesson";
+import { lesson as optSgd } from "./opt-sgd/lesson";
+import { lesson as optAdaptive } from "./opt-adaptive/lesson";
 import { lesson as numDecimals } from "./num-decimals/lesson";
 import { lesson as numDivision } from "./num-division/lesson";
 import { lesson as numEstimation } from "./num-estimation/lesson";
@@ -503,6 +506,9 @@ const ALL: LessonSpec[] = [
   statsComparing,
   statsRegression,
   statsBayesian,
+  optAdaptive,
+  optSgd,
+  optMomentum,
   optGdAnalysis,
   optConvexity,
   statsExperiments,
