@@ -12,7 +12,7 @@ import {
   say,
   typed,
 } from "@/content/information";
-import { quick, retry, short } from "@/content/make";
+import { counted, quick, retry, short } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
 
 /** Questions on Joint and conditional entropy, each made afresh from a seed. */
@@ -36,14 +36,14 @@ const templates: Generator[] = [
         const plain = left.reduce((a, b) => a + b, 0);
         const own = states.reduce<number>((sum, k) => sum + k / 2 ** k, 0);
         return offered(
-          `A machine is in one of ${states.length} states, $Y$, with chances ${chances(states)}. In those states, in that order, its output $X$ is equally likely to be any of ${left
+          `A machine is in one of ${states.length} states, $Y$, with chances ${chances(states)}. The output $X$ is spread evenly over some values, and in those states, in that order, there are ${left
             .slice(0, -1)
             .map((k) => 2 ** k)
-            .join(", ")} or ${2 ** left.at(-1)!} values. What is $H(X \\mid Y)$, in bits?`,
+            .join(", ")} and ${2 ** left.at(-1)!} of them. What is $H(X \\mid Y)$, in bits?`,
           H,
           [plain / states.length, H + own, plain, Math.max(...left), own, H + 0.5].map((x) => Number(opt(x, 3))),
           {
-            explanation: `The entropies left in the states are ${left.join(", ")} bits. Weighted by the chances of the states: ${states.map((k, i) => `${halfText(k)} × ${left[i]}`).join(" + ")} = ${say(H)}.`,
+            explanation: `The entropies left in the states are, in bits, ${left.join(", ")}. Weighted by the chances of the states: ${states.map((k, i) => `${halfText(k)} × ${left[i]}`).join(" + ")} = ${say(H)}.`,
             hints: ["Equally likely values have entropy log₂ of how many there are.", "Average over the states."],
             check: infopy(
               `sum(F(1, 2 ** k) * ent([F(1, 2 ** m)] * 2 ** m) for k, m in ${JSON.stringify(states.map((k, i) => [k, left[i]]))})`,
@@ -69,7 +69,7 @@ const templates: Generator[] = [
           top ? b : value,
           [top ? value : b, a, 0, top ? b + 1 : value + 1, top ? b - 1 : value - 1, a + b],
           {
-            explanation: `${top ? `Each value of Y is shared by ${2 ** b} numbers, one for each remainder` : `Each remainder is shared by ${2 ** (a - b)} of the ${2 ** a} numbers`}, all equally likely, so log₂ ${top ? 2 ** b : 2 ** (a - b)} = ${top ? b : value} bits are left.`,
+            explanation: `${top ? `Each value of Y is shared by ${2 ** b} numbers, one for each remainder` : `Each remainder is shared by ${2 ** (a - b)} of the ${2 ** a} numbers`}, all equally likely, so log₂ ${top ? 2 ** b : 2 ** (a - b)} = ${counted(top ? b : value, "bit")} of entropy will be left.`,
             hints: ["Pick a value of Y. How many values of X give it?", "They are equally likely."],
             check: infopy(
               `hxgy(joint([[1 if y == ${top ? "x // m" : "x % m"} else 0 for y in range(${top ? 2 ** Math.min(3, a - b) : 2 ** Math.min(3, b)})] for m in [${top ? 2 ** Math.min(3, b) : 2 ** Math.min(3, b)}] for x in range(${2 ** (Math.min(3, b) + Math.min(3, a - b))})])) ${top ? `+ ${b - Math.min(3, b)}` : `+ ${value - Math.min(3, value)}`}`,
@@ -103,7 +103,7 @@ const templates: Generator[] = [
         const smallest = Math.min(...cells.flat().filter((c) => c > 0));
         if (H === 0 || new Set(given).size === 1 || smallest < 2) return null;
         return typed(
-          `The joint chances are ${jointTex(cells.map((row) => row.map((c) => frac(c, 64))))}. What is $H(Y \\mid X)$, in bits?`,
+          `The joint chances are:${jointTex(cells.map((row) => row.map((c) => frac(c, 64))))}What is $H(Y \\mid X)$, in bits?`,
           H,
           {
             explanation: `The rows have chances ${rows.map(halfText).join(", ")} and, each divided by its total, entropies ${given.map((g) => say(g)).join(", ")}. So H(Y | X) = ${rows.map((r, i) => `${halfText(r)} × ${say(given[i])}`).join(" + ")} = ${say(H, 5)}.`,

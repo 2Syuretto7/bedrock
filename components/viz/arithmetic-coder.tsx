@@ -2,7 +2,15 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { CODER_LETTERS, CODER_MODEL_NAMES, CODER_MOST, type CoderModel, coderView, show } from "@/lib/viz/information";
+import {
+  CODER_LETTERS,
+  CODER_MODEL_NAMES,
+  CODER_MOST,
+  type CoderModel,
+  coderView,
+  inBits,
+  show,
+} from "@/lib/viz/information";
 import { Choice, Label, Readout, Reading } from "./controls";
 
 const WIDTH = 340;
@@ -93,7 +101,7 @@ export function ArithmeticCoder() {
       <Readout className="flex min-w-0 flex-col gap-2">
         <Reading label="Message">{message || "nothing yet"}</Reading>
         <Reading label="Interval">{`${at.low} to ${at.high}`}</Reading>
-        <Reading label="Total surprise">{`${show(at.cost)} bits`}</Reading>
+        <Reading label="Total surprise">{inBits(at.cost)}</Reading>
         <Reading label="Shortest bits inside">
           {at.bits ? `${at.bits} (${at.bits.length} long)` : "none needed"}
         </Reading>
@@ -101,7 +109,7 @@ export function ArithmeticCoder() {
       <p aria-live="polite" className="text-small text-ink-secondary">
         {message === ""
           ? "Before any letter the interval is everything from 0 to 1."
-          : `The interval's width is the message's chance under the model, so its surprise is ${show(at.cost)} bits. At most ${at.enough} bits can always name a part of it, and here ${at.bits.length} ${at.bits.length === 1 ? "does" : "do"}.`}{" "}
+          : `The interval's width is the message's chance under the model, so its surprise is ${inBits(at.cost)}. At most ${inBits(at.enough)} can always name a part of it, and here ${at.bits.length} ${at.bits.length === 1 ? "does" : "do"}.`}{" "}
         The strip is the whole interval, stretched to fit, and the bar under it the part the bits name.
       </p>
     </div>

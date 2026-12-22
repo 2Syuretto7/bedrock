@@ -11,7 +11,7 @@ import {
   huffmanStages,
   type HuffmanSource,
   ratio,
-  show,
+  inBits,
 } from "@/lib/viz/information";
 import { Choice, Readout, Reading, Steps } from "./controls";
 
@@ -136,15 +136,15 @@ export function HuffmanTree() {
             {words[HUFFMAN_LETTERS[i]] || "–"}
           </Reading>
         ))}
-        <Reading label="Entropy">{`${show(H)} bits`}</Reading>
-        <Reading label="Average length">{done ? `${show(average / total)} bits` : "–"}</Reading>
+        <Reading label="Entropy">{inBits(H)}</Reading>
+        <Reading label="Average length">{done ? inBits(average / total) : "–"}</Reading>
       </Readout>
       <p aria-live="polite" className="text-small text-ink-secondary">
         {done
           ? `One tree is left. Read 0 for left and 1 for right on the way down to a letter: that is its codeword. ${
               Math.abs(average / total - H) < 1e-9
                 ? "Every chance is a power of ½, so the average length is the entropy itself."
-                : `The average length is ${show(average / total - H)} bits above the entropy.`
+                : `The average length is ${inBits(average / total - H)} above the entropy.`
             }`
           : `The two lightest trees have chances ${ratio(lightest[0], total)} and ${ratio(lightest[1], total)}. They are joined next.`}
       </p>

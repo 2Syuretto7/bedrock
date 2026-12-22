@@ -16,7 +16,7 @@ import {
   say,
   typed,
 } from "@/content/information";
-import { quick, retry, short } from "@/content/make";
+import { counted, quick, retry, short } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
 import type { Rng } from "@/engine/review/random";
 
@@ -84,8 +84,8 @@ const templates: Generator[] = [
         const things = pick(rng, ["values", "letters", "outcomes"]);
         return offered(
           back
-            ? `$X$ takes ${2 ** k} ${things}, and its KL divergence from the uniform distribution on them, $D(p \\| u)$, is ${D} bits. What is $H(X)$, in bits?`
-            : `$X$ takes ${2 ** k} ${things} and has entropy ${H} bits. With $u$ the uniform distribution on them, what is $D(p \\| u)$, in bits?`,
+            ? `$X$ takes ${2 ** k} ${things}, and its KL divergence from the uniform distribution on them, $D(p \\| u)$, is ${counted(D, "bit")}. What is $H(X)$, in bits?`
+            : `$X$ takes ${2 ** k} ${things} and has entropy ${counted(H, "bit")}. With $u$ the uniform distribution on them, what is $D(p \\| u)$, in bits?`,
           back ? H : D,
           back ? [k + D, D, k, 2 ** k - D] : [k + H, H, k, 2 ** k - H],
           {
@@ -170,9 +170,9 @@ const templates: Generator[] = [
         if (H === D) return null;
         const what = pick(rng, ["token", "character", "pixel"]);
         const prompt = [
-          `Text has an entropy of ${H} bits a ${what}, and a model's KL divergence from it is ${D} bits a ${what}. What is the model's cross-entropy loss, in bits a ${what}?`,
-          `A model's cross-entropy loss is ${cross} bits a ${what}, on data with an entropy of ${H} bits a ${what}. How much of the loss, in bits a ${what}, could better training remove?`,
-          `A model's cross-entropy loss is ${cross} bits a ${what}, and its KL divergence from the truth is ${D}. What is the lowest loss any model could have, in bits a ${what}?`,
+          `Text has an entropy of ${counted(H, "bit")} a ${what}, and a model's KL divergence from it is ${counted(D, "bit")} a ${what}. What is the model's cross-entropy loss, in bits a ${what}?`,
+          `A model's cross-entropy loss is ${counted(cross, "bit")} a ${what}, on data with an entropy of ${counted(H, "bit")} a ${what}. How much of the loss, in bits a ${what}, could better training remove?`,
+          `A model's cross-entropy loss is ${counted(cross, "bit")} a ${what}, and its KL divergence from the truth is ${D}. What is the lowest loss any model could have, in bits a ${what}?`,
         ][kind];
         return offered(
           prompt,
@@ -212,7 +212,7 @@ const templates: Generator[] = [
           `On ${n} examples a model gives the ${what} the chances ${chances(powers)}. What is its average cross-entropy loss, in bits?`,
           total / n,
           {
-            explanation: `The losses are ${listed(powers)} bits. Their mean is ${total}/${n} = ${say(total / n)}.`,
+            explanation: `The losses, in bits, are ${listed(powers)}. Their mean is ${total}/${n} = ${say(total / n)}.`,
             hints: ["The loss on one example is the surprise at what happened.", "Take the mean of the losses."],
             check: infopy(`sum(bits(p) for p in ${py(powers)}) / ${n}`),
           },
@@ -265,7 +265,7 @@ const templates: Generator[] = [
         const total = within + gap * gap;
         const askMean = rng.next() < 0.3;
         return offered(
-          `Half the time $X$ comes from a normal with mean ${m1} and half from one with mean ${m2}, both with variance ${within}. A single normal $q$ is fitted to the law $p$ of $X$ by making $D(p \\| q)$ least. What is the ${askMean ? "mean" : "variance"} of $q$?`,
+          `Half the time $X$ comes from a normal with mean $${m1}$ and half from one with mean $${m2}$, both with variance ${within}. A single normal $q$ is fitted to the law $p$ of $X$ by making $D(p \\| q)$ least. What is the ${askMean ? "mean" : "variance"} of $q$?`,
           askMean ? mid : total,
           askMean
             ? [m1, m2, m1 + m2, gap, mid + 1]

@@ -13,10 +13,10 @@ export const questions = [
     difficulty: -0.5,
     seconds: 50,
     slot: "jt-joint",
-    prompt: `The joint chances of $X$ and $Y$ are ${jointTex([
+    prompt: `The joint chances of $X$ and $Y$ are:${jointTex([
       ["\\frac12", "\\frac18"],
       ["\\frac14", "\\frac18"],
-    ])}. What is $H(X, Y)$, in bits?`,
+    ])}What is $H(X, Y)$, in bits?`,
     question: { kind: "number" },
     key: { kind: "number", value: 1.75 },
     wrong: ["2", "1.25", "9"],
@@ -103,11 +103,11 @@ export const questions = [
     difficulty: 0.5,
     seconds: 85,
     slot: "jt-joint",
-    prompt: `The joint chances are ${jointTex([
+    prompt: `The joint chances are:${jointTex([
       ["\\frac14", "\\frac14"],
       ["\\frac14", "0"],
       ["\\frac18", "\\frac18"],
-    ])}. What is $H(Y \\mid X)$, in bits?`,
+    ])}What is $H(Y \\mid X)$, in bits?`,
     question: { kind: "number" },
     key: { kind: "number", value: 0.75 },
     explanation:

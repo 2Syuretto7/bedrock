@@ -11,6 +11,7 @@ import {
   PEAK_POINTS,
   peakModel,
   peakTarget,
+  inBits,
   show,
   type PeakTarget,
 } from "@/lib/viz/information";
@@ -106,10 +107,18 @@ export function KlFit() {
           ))}
         </svg>
         <Readout className="flex min-w-0 flex-col gap-2">
-          <Reading code label="D(p‖q)">{`${show(at.forward)} bits`}</Reading>
-          <Reading code label="D(q‖p)">{`${show(at.reverse)} bits`}</Reading>
-          <Reading code label="least D(p‖q)">{`${show(best.forward.forward)} bits`}</Reading>
-          <Reading code label="least D(q‖p)">{`${show(best.reverse.reverse)} bits`}</Reading>
+          <Reading code label="D(p‖q)">
+            {inBits(at.forward)}
+          </Reading>
+          <Reading code label="D(q‖p)">
+            {inBits(at.reverse)}
+          </Reading>
+          <Reading code label="least D(p‖q)">
+            {inBits(best.forward.forward)}
+          </Reading>
+          <Reading code label="least D(q‖p)">
+            {inBits(best.reverse.reverse)}
+          </Reading>
         </Readout>
       </div>
       <p aria-live="polite" className="text-small text-ink-secondary">

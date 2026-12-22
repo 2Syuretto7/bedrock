@@ -6,6 +6,7 @@ import {
   CHANNEL_NAMES,
   CHANNELS,
   channelRows,
+  inBits,
   show,
   throughChannel,
   type ChannelName,
@@ -40,10 +41,10 @@ export function ChannelLab() {
   const verdict = dead
     ? "At this noise the output is the same whatever is sent, so nothing gets through."
     : Math.abs(at.shared - top.bits) < 5e-4
-      ? `This input is as good as any: ${show(at.shared)} bits for each use, the capacity.`
+      ? `This input is as good as any: ${inBits(at.shared)} for each use, the capacity.`
       : ones === 0 || ones === 20
         ? "The same bit is always sent, so there is nothing to say, and nothing is said."
-        : `This input gets ${show(at.shared)} bits through for each use. The best one, a 1 with chance ${show(top.p)}, gets ${show(top.bits)}.`;
+        : `This input gets ${inBits(at.shared)} through for each use. The best one, a 1 with chance ${show(top.p)}, gets ${show(top.bits)}.`;
 
   return (
     <div className="flex flex-col gap-4">
@@ -130,10 +131,16 @@ export function ChannelLab() {
           ))}
         </svg>
         <Readout className="flex min-w-0 flex-col gap-2">
-          <Reading code label="H(Y)">{`${show(at.hy)} bits`}</Reading>
-          <Reading code label="H(Y | X)">{`${show(at.noise)} bits`}</Reading>
-          <Reading code label="I(X; Y)">{`${show(at.shared)} bits`}</Reading>
-          <Reading label="Capacity">{`${show(top.bits)} bits`}</Reading>
+          <Reading code label="H(Y)">
+            {inBits(at.hy)}
+          </Reading>
+          <Reading code label="H(Y | X)">
+            {inBits(at.noise)}
+          </Reading>
+          <Reading code label="I(X; Y)">
+            {inBits(at.shared)}
+          </Reading>
+          <Reading label="Capacity">{inBits(top.bits)}</Reading>
         </Readout>
       </div>
       <p aria-live="polite" className="text-small text-ink-secondary">

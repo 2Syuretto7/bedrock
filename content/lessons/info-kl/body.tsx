@@ -59,7 +59,7 @@ export default function Body() {
         </p>
         <TexBlock>
           {
-            "\\begin{aligned} -D(p \\| q) &= \\sum_x p(x)\\log\\frac{q(x)}{p(x)} \\\\ &\\le \\frac{1}{\\ln 2}\\sum_x p(x)\\left(\\frac{q(x)}{p(x)} - 1\\right) \\\\ &= \\frac{1}{\\ln 2}\\left(\\sum_x q(x) - 1\\right) \\le 0. \\end{aligned}"
+            "\\begin{aligned} &{-D(p \\| q)} \\\\ &\\quad = \\sum_x p(x)\\log\\frac{q(x)}{p(x)} \\\\ &\\quad \\le \\frac{1}{\\ln 2}\\sum_x p(x)\\left(\\frac{q(x)}{p(x)} - 1\\right) \\\\ &\\quad = \\frac{1}{\\ln 2}\\left(\\sum_x q(x) - 1\\right) \\le 0. \\end{aligned}"
           }
         </TexBlock>
         <p>

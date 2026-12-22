@@ -95,10 +95,10 @@ export const questions = [
     difficulty: 0.5,
     seconds: 100,
     slot: "mu-mutual",
-    prompt: `The joint chances are ${jointTex([
+    prompt: `The joint chances are:${jointTex([
       ["\\frac14", "\\frac18", "\\frac18"],
       ["0", "\\frac14", "\\frac14"],
-    ])}. $Y$ has entropy 1.561 bits. What is $I(X; Y)$ in bits, to 2 decimal places?`,
+    ])}$Y$ has entropy 1.561 bits. What is $I(X; Y)$ in bits, to 2 decimal places?`,
     question: { kind: "number" },
     key: { kind: "number", value: 0.31 },
     explanation:

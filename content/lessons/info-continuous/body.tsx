@@ -171,7 +171,7 @@ export default function Body() {
         </p>
         <TexBlock>
           {
-            "D(f \\| g) = \\ln\\frac{\\sigma_2}{\\sigma_1} + \\frac{\\sigma_1^2 + (\\mu_1 - \\mu_2)^2}{2\\sigma_2^2} - \\frac12."
+            "\\begin{aligned} D(f \\| g) = {}& \\ln\\frac{\\sigma_2}{\\sigma_1} - \\frac12 \\\\ &+ \\frac{\\sigma_1^2 + (\\mu_1 - \\mu_2)^2}{2\\sigma_2^2}. \\end{aligned}"
           }
         </TexBlock>
       </Theorem>

@@ -112,7 +112,9 @@ export default function Body() {
           The <em>entropy</em> of a random variable <Tex>{"X"}</Tex> that takes the value <Tex>{"x"}</Tex> with chance{" "}
           <Tex>{"p(x)"}</Tex> is its expected surprise,
         </p>
-        <TexBlock>{"H(X) = \\sum_x p(x)\\log\\frac{1}{p(x)} = -\\sum_x p(x)\\log p(x)."}</TexBlock>
+        <TexBlock>
+          {"\\begin{aligned} H(X) &= \\sum_x p(x)\\log\\frac{1}{p(x)} \\\\ &= -\\sum_x p(x)\\log p(x). \\end{aligned}"}
+        </TexBlock>
         <p>
           A value with chance 0 adds 0, since <Tex>{"p\\log\\frac1p \\to 0"}</Tex> as <Tex>{"p \\to 0"}</Tex>.
         </p>
@@ -160,7 +162,7 @@ export default function Body() {
         </p>
         <TexBlock>
           {
-            "\\begin{aligned} H(X) - \\log n &= \\sum_x p(x)\\log\\frac{1}{n\\,p(x)} \\\\ &\\le \\frac{1}{\\ln 2}\\sum_x p(x)\\left(\\frac{1}{n\\,p(x)} - 1\\right). \\end{aligned}"
+            "\\begin{aligned} &H(X) - \\log n \\\\ &\\quad= \\sum_x p(x)\\log\\frac{1}{n\\,p(x)} \\\\ &\\quad\\le \\frac{1}{\\ln 2}\\sum_x p(x)\\left(\\frac{1}{n\\,p(x)} - 1\\right). \\end{aligned}"
           }
         </TexBlock>
         <p>

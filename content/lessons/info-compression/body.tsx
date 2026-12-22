@@ -134,7 +134,11 @@ export default function Body() {
         the same chances as the sender. So the chances may change at every step, as long as both sides can work them out
         from the symbols so far. Any model that predicts the next symbol will do, a language model among them:
       </p>
-      <TexBlock>{"\\text{bits} < \\sum_t \\log\\frac{1}{q(x_t \\mid x_1, \\dots, x_{t-1})} + 2."}</TexBlock>
+      <TexBlock>
+        {
+          "\\begin{aligned} \\text{bits} < {}& \\sum_t \\log\\frac{1}{q(x_t \\mid x_1, \\dots, x_{t-1})} \\\\ &+ 2. \\end{aligned}"
+        }
+      </TexBlock>
       <Interactive name="Shrink the interval">
         <p className="text-body text-ink-secondary">
           Spell a message with likely letters, then one with unlikely letters. Which letters shrink the interval most?

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CELL_DENSITIES, CELL_MOST, CELL_NAMES, cellView, show, type CellDensity } from "@/lib/viz/information";
+import { CELL_DENSITIES, CELL_MOST, CELL_NAMES, cellView, inBits, show, type CellDensity } from "@/lib/viz/information";
 import { Choice, Readout, Reading, Slider } from "./controls";
 
 const WIDTH = 340;
@@ -58,13 +58,15 @@ export function CellEntropy() {
         </svg>
         <Readout className="flex min-w-0 flex-col gap-2">
           <Reading label="Width of a cell">{widthText}</Reading>
-          <Reading label="Entropy of the cell">{`${show(at.entropy)} bits`}</Reading>
-          <Reading label="Less k">{`${show(at.left)} bits`}</Reading>
-          <Reading code label="h(X)">{`${show(at.h)} bits`}</Reading>
+          <Reading label="Entropy of the cell">{inBits(at.entropy)}</Reading>
+          <Reading label="Less k">{inBits(at.left)}</Reading>
+          <Reading code label="h(X)">
+            {inBits(at.h)}
+          </Reading>
         </Readout>
       </div>
       <p aria-live="polite" className="text-small text-ink-secondary">
-        {`Naming the cell takes ${show(at.entropy)} bits on average. Of those, ${k} pay for cells ${widthText} wide, and ${show(at.left)} are left. `}
+        {`Naming the cell takes ${inBits(at.entropy)} on average. Of those, ${k} ${k === 1 ? "pays" : "pay"} for cells ${widthText} wide, and ${show(at.left)} are left. `}
         {k === CELL_MOST
           ? "That is as good as h(X), the density's own number."
           : "Halve the cells again: the entropy grows by about 1, and what is left moves towards h(X)."}

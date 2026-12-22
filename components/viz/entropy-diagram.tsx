@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PAIR_NAMES, pairView, show } from "@/lib/viz/information";
+import { PAIR_NAMES, pairView, inBits, show } from "@/lib/viz/information";
 import { Choice, Readout, Reading } from "./controls";
 
 const WIDTH = 340;
@@ -134,19 +134,25 @@ export function EntropyDiagram() {
         ))}
       </svg>
       <Readout className="flex min-w-0 flex-col gap-2">
-        <Reading code label="H(X, Y)">{`${show(at.hxy)} bits`}</Reading>
-        <Reading code label="H(X) + H(Y)">{`${show(at.hx + at.hy)} bits`}</Reading>
+        <Reading code label="H(X, Y)">
+          {inBits(at.hxy)}
+        </Reading>
+        <Reading code label="H(X) + H(Y)">
+          {inBits(at.hx + at.hy)}
+        </Reading>
         {ys.map((word, j) => (
           <Reading key={word} code label={`H(X | Y = ${word})`}>
-            {`${show(at.given[j])} bits`}
+            {inBits(at.given[j])}
           </Reading>
         ))}
-        <Reading code label="H(X | Y)">{`${show(at.xGivenY)} bits`}</Reading>
+        <Reading code label="H(X | Y)">
+          {inBits(at.xGivenY)}
+        </Reading>
       </Readout>
       <p aria-live="polite" className="text-small text-ink-secondary">
         {given === null || heard === null
           ? "Each bar is the entropy of the pair. The filled part is what the first variable tells you, and the outlined part what the second one adds."
-          : `Once Y is ${ys[given]}, X has ${show(heard)} bits left, ${change}, which was ${show(at.hx)}. Averaged over Y it is ${show(at.xGivenY)}, never more than H(X).`}
+          : `Once Y is ${ys[given]}, X has ${inBits(heard)} left, ${change}, which was ${show(at.hx)}. Averaged over Y it is ${show(at.xGivenY)}, never more than H(X).`}
       </p>
     </div>
   );

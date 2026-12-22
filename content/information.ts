@@ -6,10 +6,9 @@
  * and exact linear algebra.
  */
 import { STATS_PY } from "@/content/statistics";
-import type { Rng } from "@/engine/review/random";
-export { exact, offered, q, say, typed } from "@/content/optimisation";
-export { draw, frac, listed, opt, pick, round, dec, three } from "@/content/statistics";
-export { binaryEntropy, crossEntropy, entropy, kl, lg, surprise } from "@/lib/viz/information";
+export { offered, say, typed } from "@/content/optimisation";
+export { frac, listed, opt, pick, round } from "@/content/statistics";
+export { binaryEntropy, crossEntropy, entropy, kl, lg } from "@/lib/viz/information";
 
 /**
  * Information theory in Python for the checks. Probabilities are Fractions,
@@ -112,15 +111,6 @@ export const infopyr = (expr: string, places = 3) =>
 /** A Python list of chances as text, so that they stay exact Fractions: ["0.5", "1/4"]. */
 export const pylist = (xs: readonly (number | string)[]) => `[${xs.map((x) => JSON.stringify(String(x))).join(", ")}]`;
 
-/**
- * True when x rounds to `places` places without doubt: it is not so near a
- * halfway point that a value the learner rounded on the way could tip it.
- */
-export function clearlyRounds(x: number, places: number, margin = 0.1): boolean {
-  const scaled = Math.abs(x) * 10 ** places;
-  return Math.abs(scaled - Math.floor(scaled) - 0.5) > margin;
-}
-
 /** Every list of n powers of ½, from ½ to 1/2ᵐ and largest first, that adds to 1, as the powers: [1, 2, 2] is ½, ¼, ¼. */
 export function halvings(n: number, most: number): number[][] {
   const found: number[][] = [];
@@ -149,16 +139,16 @@ export function chances(powers: readonly number[]): string {
   return `${all.slice(0, -1).join(", ")} and ${all.at(-1)}`;
 }
 
-/** Some of a list, in a random order. */
-export const some = <T>(rng: Rng, xs: readonly T[], n: number) => rng.shuffle([...xs]).slice(0, n);
-
-/** A joint table of X and Y in TeX, a row for each value of X: cells as TeX, and the values from 0 unless given. */
+/**
+ * A joint table of X and Y in a prompt, as a paragraph of its own with a row
+ * for each value of X: cells as TeX, and the values from 0 unless given.
+ */
 export function jointTex(
   cells: readonly (readonly string[])[],
   xs?: readonly string[],
   ys?: readonly string[],
 ): string {
   const across = cells[0].map((_, j) => `Y{=}${ys?.[j] ?? j}`).join(" & ");
-  const rows = cells.map((row, i) => `X{=}${xs?.[i] ?? i} & ${row.join(" & ")}`).join(" \\\\[3pt] ");
-  return `$\\begin{array}{c|${"c".repeat(cells[0].length)}} & ${across} \\\\ \\hline ${rows} \\end{array}$`;
+  const rows = cells.map((row, i) => `X{=}${xs?.[i] ?? i} & ${row.join(" & ")}`).join(" \\\\[7pt] ");
+  return `\n\n$\\begin{array}{c|${"c".repeat(cells[0].length)}} & ${across} \\\\ \\hline ${rows} \\end{array}$\n\n`;
 }

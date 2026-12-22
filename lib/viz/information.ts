@@ -12,6 +12,9 @@ import { normalCdf, ratio, show } from "@/lib/viz/probability";
 
 export { ratio, show };
 
+/** An amount of information in words: "1 bit", "1.75 bits". */
+export const inBits = (x: number) => `${show(x)} ${show(x) === "1" ? "bit" : "bits"}`;
+
 /** The base-2 logarithm, exact at powers of 2. */
 export const lg = (x: number) => Math.log2(x);
 

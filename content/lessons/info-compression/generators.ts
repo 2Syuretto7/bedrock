@@ -13,7 +13,7 @@ import {
   say,
   typed,
 } from "@/content/information";
-import { quick, retry, short } from "@/content/make";
+import { counted, quick, retry, short } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
 
 /** h(p) to three places, as a question quotes it. */
@@ -56,7 +56,7 @@ const templates: Generator[] = [
           ["game", "in play", "stopped"],
         ]);
         return offered(
-          `A ${what} is modelled by a Markov chain. In the long run it is ${one} for ${shares[0]} of the steps and ${two} for ${shares[1]}. The next step has ${rows[0]} bits of entropy when it is ${one}, and ${rows[1]} when it is ${two}. What is the entropy rate, in bits a step?`,
+          `A ${what} is modelled by a Markov chain. In the long run it is ${one} for ${shares[0]} of the steps and ${two} for ${shares[1]}. The next step has ${counted(rows[0], "bit")} of entropy when it is ${one}, and ${rows[1]} when it is ${two}. What is the entropy rate, in bits a step?`,
           Number(opt(rate)),
           [
             (rows[0] + rows[1]) / 2,
@@ -274,14 +274,14 @@ const templates: Generator[] = [
         if (asked === 1 && Math.abs(times * 100 - Math.round(times * 100)) > 1e-6) return null;
         const value = asked ? times : each;
         return offered(
-          `On some text a model loses ${loss} bits a token, and a token covers ${bytes} bytes on average. ${asked ? "Used as a compressor, how many times smaller would it make the text?" : "How many bits per byte is that?"}`,
+          `On some text a model loses ${counted(loss, "bit")} a token, and a token covers ${bytes} bytes on average. ${asked ? "Used as a compressor, how many times smaller would it make the text?" : "How many bits per byte is that?"}`,
           Number(opt(value)),
           (asked
             ? [8 / loss, each, (8 * bytes) / each, times / 2, 1 / each]
             : [loss * bytes, loss, bytes / loss, each / 8, each * 2]
           ).map((x) => round(x, 2)),
           {
-            explanation: `${loss} ÷ ${bytes} = ${each} bits per byte.${asked ? ` A plain byte takes 8 bits, and 8 ÷ ${each} = ${say(times)}.` : ""}`,
+            explanation: `${loss} ÷ ${bytes} = ${counted(each, "bit")} per byte.${asked ? ` A plain byte takes 8 bits, and 8 ÷ ${each} = ${say(times)}.` : ""}`,
             hints: [
               "How many bytes share the bits of one token?",
               asked ? "A byte of text takes 8 bits as it stands." : "Divide the loss by the bytes of a token.",

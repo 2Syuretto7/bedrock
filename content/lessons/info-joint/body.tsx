@@ -106,7 +106,11 @@ export default function Body() {
         <p>
           Since <Tex>{"p(x, y) = p(x)\\,p(y \\mid x)"}</Tex>, the surprise of a pair is a sum:
         </p>
-        <TexBlock>{"\\log\\frac{1}{p(x, y)} = \\log\\frac{1}{p(x)} + \\log\\frac{1}{p(y \\mid x)}."}</TexBlock>
+        <TexBlock>
+          {
+            "\\begin{aligned} \\log\\frac{1}{p(x, y)} = {}& \\log\\frac{1}{p(x)} \\\\ &+ \\log\\frac{1}{p(y \\mid x)}. \\end{aligned}"
+          }
+        </TexBlock>
         <p>
           Multiply by <Tex>{"p(x, y)"}</Tex> and sum over all pairs. The left side gives <Tex>{"H(X, Y)"}</Tex>, and the
           last term <Tex>{"H(Y \\mid X)"}</Tex>. In the middle one, summing over <Tex>{"y"}</Tex> first turns{" "}
@@ -117,7 +121,7 @@ export default function Body() {
       <p>Use it again and again, and a long message is paid for one symbol at a time, each given those before it:</p>
       <TexBlock>
         {
-          "\\begin{aligned} H(X_1, \\dots, X_n) = {}& H(X_1) + H(X_2 \\mid X_1) + \\cdots \\\\ &+ H(X_n \\mid X_1, \\dots, X_{n-1}). \\end{aligned}"
+          "\\begin{aligned} &H(X_1, \\dots, X_n) \\\\ &\\quad = H(X_1) + H(X_2 \\mid X_1) + \\cdots \\\\ &\\qquad + H(X_n \\mid X_1, \\dots, X_{n-1}). \\end{aligned}"
         }
       </TexBlock>
       <p>A language model works through a text in exactly this order.</p>
@@ -141,7 +145,7 @@ export default function Body() {
         </p>
         <TexBlock>
           {
-            "\\begin{aligned} &H(X \\mid Y) - H(X) \\\\ &\\quad = \\sum_{x, y} p(x, y)\\log\\frac{p(x)p(y)}{p(x, y)} \\\\ &\\quad \\le \\frac{1}{\\ln 2}\\sum_{x, y} p(x, y)\\left(\\frac{p(x)p(y)}{p(x, y)} - 1\\right), \\end{aligned}"
+            "\\begin{aligned} &H(X \\mid Y) - H(X) \\\\ &= \\sum_{x, y} p(x, y)\\log\\frac{p(x)p(y)}{p(x, y)} \\\\ &\\le \\frac{1}{\\ln 2}\\sum_{x, y} p(x, y)\\left(\\frac{p(x)p(y)}{p(x, y)} - 1\\right), \\end{aligned}"
           }
         </TexBlock>
         <p>

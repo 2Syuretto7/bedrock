@@ -40,7 +40,7 @@ export default function Body() {
         </p>
         <TexBlock>
           {
-            "\\begin{aligned} I(X; Y) &= H(X) - H(X \\mid Y) \\\\ &= H(Y) - H(Y \\mid X) \\\\ &= H(X) + H(Y) - H(X, Y). \\end{aligned}"
+            "\\begin{aligned} &I(X; Y) \\\\ &\\quad = H(X) - H(X \\mid Y) \\\\ &\\quad = H(Y) - H(Y \\mid X) \\\\ &\\quad = H(X) + H(Y) - H(X, Y). \\end{aligned}"
           }
         </TexBlock>
         <p>

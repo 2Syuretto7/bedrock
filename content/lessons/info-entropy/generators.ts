@@ -1,4 +1,5 @@
 import "server-only";
+import { sup } from "@/content/calculus";
 import {
   chances,
   entropy,
@@ -14,7 +15,7 @@ import {
   say,
   typed,
 } from "@/content/information";
-import { quick, retry, short } from "@/content/make";
+import { counted, quick, retry, short } from "@/content/make";
 import { generated, type Generator } from "@/engine/learn/items";
 
 /** Questions on Information and entropy, each made afresh from a seed. */
@@ -38,7 +39,7 @@ const templates: Generator[] = [
           a + b,
           [a * b, 2 ** a + 2 ** b, 2 ** (a + b), Math.max(a, b), a + b + 1, a + b - 1],
           {
-            explanation: `The two choices are worth log₂ ${2 ** a} = ${a} and log₂ ${2 ** b} = ${b} bits. They are independent, so the pair is worth ${a} + ${b} = ${a + b}.`,
+            explanation: `The two choices are worth log₂ ${2 ** a} = ${a} and log₂ ${2 ** b} = ${counted(b, "bit")}. They are independent, so the pair is worth ${a} + ${b} = ${a + b}.`,
             hints: ["What is each choice worth on its own?", "Surprises of independent events add."],
             check: infopy(`bits(F(1, ${2 ** a}) * F(1, ${2 ** b}))`),
           },
@@ -57,11 +58,11 @@ const templates: Generator[] = [
         const gap = rng.int(2, 6);
         const b = a + gap;
         return offered(
-          `Event $A$ has a surprise of ${a} ${a === 1 ? "bit" : "bits"} and event $B$ one of ${b} bits. How many times as likely as $B$ is $A$?`,
+          `Event $A$ has a surprise of ${a} ${a === 1 ? "bit" : "bits"} and event $B$ one of ${counted(b, "bit")}. How many times as likely as $B$ is $A$?`,
           2 ** gap,
           [gap, b / a, 2 * gap, 2 ** (gap + 1), 2 ** (gap - 1), 2 ** b],
           {
-            explanation: `P(A) = 2^−${a} and P(B) = 2^−${b}, so A is 2^${gap} = ${2 ** gap} times as likely: each bit is a factor of 2.`,
+            explanation: `P(A) = 2⁻${sup(a)} and P(B) = 2⁻${sup(b)}, so A is 2${sup(gap)} = ${2 ** gap} times as likely: each bit is a factor of 2.`,
             hints: ["Turn each surprise back into a chance.", "What does one more bit do to the chance?"],
             check: infopy(`F(1, 2 ** ${a}) / F(1, 2 ** ${b})`),
           },

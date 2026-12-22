@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FOUR_NAMES, FOUR_PRESETS, fourOutcomes, show, type FourPreset } from "@/lib/viz/information";
+import { FOUR_NAMES, FOUR_PRESETS, fourOutcomes, inBits, show, type FourPreset } from "@/lib/viz/information";
 import { Choice, Readout, Reading, Slider } from "./controls";
 
 const WIDTH = 340;
@@ -37,7 +37,7 @@ export function EntropyBars() {
         ? "One outcome is certain, so there is nothing to learn: the entropy is 0."
         : at.entropy > at.most - 1e-9
           ? "All four are equally likely. This is the most entropy that four outcomes can have, log₂ 4 = 2 bits."
-          : `On average an outcome brings ${show(at.entropy)} bits. A rare outcome makes a tall block, but a narrow one.`;
+          : `On average an outcome brings ${inBits(at.entropy)}. A rare outcome makes a tall block, but a narrow one.`;
 
   return (
     <div className="flex flex-col gap-4">
@@ -66,10 +66,10 @@ export function EntropyBars() {
           role="img"
           aria-label={`Four blocks, each as wide as its outcome's chance and as tall as its surprise. ${blocks
             .filter((b) => b.surprise !== null)
-            .map((b) => `${b.letter}: chance ${b.text}, surprise ${show(b.surprise!)} bits`)
+            .map((b) => `${b.letter}: chance ${b.text}, surprise ${inBits(b.surprise!)}`)
             .join(
               "; ",
-            )}. A solid line marks the entropy, ${show(at.entropy)} bits, and a dashed one the most it can be, 2.`}
+            )}. A solid line marks the entropy, ${inBits(at.entropy)}, and a dashed one the most it can be, 2.`}
           className="w-full max-w-[360px]"
         >
           {blocks
@@ -129,7 +129,7 @@ export function EntropyBars() {
               {b.surprise === null ? "never happens" : `${b.text} × ${show(b.surprise)} = ${show(b.share)}`}
             </Reading>
           ))}
-          <Reading label="Entropy">{`${show(at.entropy)} bits`}</Reading>
+          <Reading label="Entropy">{inBits(at.entropy)}</Reading>
         </Readout>
       </div>
       <p aria-live="polite" className="text-small text-ink-secondary">
