@@ -111,6 +111,24 @@ import { questions as statsBayesianQuestions } from "./lessons/stats-bayesian/qu
 import { generators as statsBayesianGenerators } from "./lessons/stats-bayesian/generators";
 import { questions as statsExperimentsQuestions } from "./lessons/stats-experiments/questions";
 import { generators as statsExperimentsGenerators } from "./lessons/stats-experiments/generators";
+import { questions as optConvexityQuestions } from "./lessons/opt-convexity/questions";
+import { generators as optConvexityGenerators } from "./lessons/opt-convexity/generators";
+import { questions as optGdAnalysisQuestions } from "./lessons/opt-gd-analysis/questions";
+import { generators as optGdAnalysisGenerators } from "./lessons/opt-gd-analysis/generators";
+import { questions as optMomentumQuestions } from "./lessons/opt-momentum/questions";
+import { generators as optMomentumGenerators } from "./lessons/opt-momentum/generators";
+import { questions as optSgdQuestions } from "./lessons/opt-sgd/questions";
+import { generators as optSgdGenerators } from "./lessons/opt-sgd/generators";
+import { questions as optAdaptiveQuestions } from "./lessons/opt-adaptive/questions";
+import { generators as optAdaptiveGenerators } from "./lessons/opt-adaptive/generators";
+import { questions as optNewtonQuestions } from "./lessons/opt-newton/questions";
+import { generators as optNewtonGenerators } from "./lessons/opt-newton/generators";
+import { questions as optDualityQuestions } from "./lessons/opt-duality/questions";
+import { generators as optDualityGenerators } from "./lessons/opt-duality/generators";
+import { questions as optRegularisationQuestions } from "./lessons/opt-regularisation/questions";
+import { generators as optRegularisationGenerators } from "./lessons/opt-regularisation/generators";
+import { questions as optNonconvexQuestions } from "./lessons/opt-nonconvex/questions";
+import { generators as optNonconvexGenerators } from "./lessons/opt-nonconvex/generators";
 import { questions as exLogEquationsQuestions } from "./lessons/ex-log-equations/questions";
 import { generators as exLogEquationsGenerators } from "./lessons/ex-log-equations/generators";
 import { questions as pyTuplesQuestions } from "./lessons/py-tuples/questions";
@@ -558,6 +576,15 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "stats-regression": [...statsRegressionQuestions, ...statsRegressionGenerators],
   "stats-bayesian": [...statsBayesianQuestions, ...statsBayesianGenerators],
   "stats-experiments": [...statsExperimentsQuestions, ...statsExperimentsGenerators],
+  "opt-convexity": [...optConvexityQuestions, ...optConvexityGenerators],
+  "opt-gd-analysis": [...optGdAnalysisQuestions, ...optGdAnalysisGenerators],
+  "opt-momentum": [...optMomentumQuestions, ...optMomentumGenerators],
+  "opt-sgd": [...optSgdQuestions, ...optSgdGenerators],
+  "opt-adaptive": [...optAdaptiveQuestions, ...optAdaptiveGenerators],
+  "opt-newton": [...optNewtonQuestions, ...optNewtonGenerators],
+  "opt-duality": [...optDualityQuestions, ...optDualityGenerators],
+  "opt-regularisation": [...optRegularisationQuestions, ...optRegularisationGenerators],
+  "opt-nonconvex": [...optNonconvexQuestions, ...optNonconvexGenerators],
   "ex-log-equations": [...exLogEquationsQuestions, ...exLogEquationsGenerators],
   "py-tuples": [...pyTuplesQuestions, ...pyTuplesGenerators],
   "ex-logarithms": [...exLogarithmsQuestions, ...exLogarithmsGenerators],

@@ -25,6 +25,15 @@ import { lesson as statsComparing } from "./stats-comparing/lesson";
 import { lesson as statsRegression } from "./stats-regression/lesson";
 import { lesson as statsBayesian } from "./stats-bayesian/lesson";
 import { lesson as statsExperiments } from "./stats-experiments/lesson";
+import { lesson as optConvexity } from "./opt-convexity/lesson";
+import { lesson as optGdAnalysis } from "./opt-gd-analysis/lesson";
+import { lesson as optMomentum } from "./opt-momentum/lesson";
+import { lesson as optSgd } from "./opt-sgd/lesson";
+import { lesson as optAdaptive } from "./opt-adaptive/lesson";
+import { lesson as optNewton } from "./opt-newton/lesson";
+import { lesson as optDuality } from "./opt-duality/lesson";
+import { lesson as optRegularisation } from "./opt-regularisation/lesson";
+import { lesson as optNonconvex } from "./opt-nonconvex/lesson";
 import { lesson as numDecimals } from "./num-decimals/lesson";
 import { lesson as numDivision } from "./num-division/lesson";
 import { lesson as numEstimation } from "./num-estimation/lesson";
@@ -501,6 +510,15 @@ const ALL: LessonSpec[] = [
   statsComparing,
   statsRegression,
   statsBayesian,
+  optNonconvex,
+  optRegularisation,
+  optDuality,
+  optNewton,
+  optAdaptive,
+  optSgd,
+  optMomentum,
+  optGdAnalysis,
+  optConvexity,
   statsExperiments,
 ];
 
