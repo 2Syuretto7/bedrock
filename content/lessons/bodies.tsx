@@ -270,6 +270,7 @@ import NetStreaming from "./net-streaming/body";
 import NetAuth from "./net-auth/body";
 import NetPerformance from "./net-performance/body";
 import SqlRelational from "./sql-relational/body";
+import SqlJoins from "./sql-joins/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -539,4 +540,5 @@ export const BODIES: Record<string, ComponentType> = {
   "net-auth": NetAuth,
   "net-performance": NetPerformance,
   "sql-relational": SqlRelational,
+  "sql-joins": SqlJoins,
 };

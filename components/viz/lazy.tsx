@@ -291,6 +291,7 @@ export const ScheduleCurves = dynamic(() => import("./schedule-curves").then((m)
 export const AdaptivePaths = dynamic(() => import("./adaptive-paths").then((m) => m.AdaptivePaths));
 export const NewtonRace = dynamic(() => import("./newton-race").then((m) => m.NewtonRace));
 export const DualityLift = dynamic(() => import("./duality-lift").then((m) => m.DualityLift));
+export const JoinPairs = dynamic(() => import("./join-pairs").then((m) => m.JoinPairs));
 export const QuerySteps = dynamic(() => import("./query-steps").then((m) => m.QuerySteps));
 export const ShrinkagePaths = dynamic(() => import("./shrinkage-paths").then((m) => m.ShrinkagePaths));
 export const TwoWeights = dynamic(() => import("./two-weights").then((m) => m.TwoWeights));
