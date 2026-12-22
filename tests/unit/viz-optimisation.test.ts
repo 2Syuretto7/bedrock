@@ -24,10 +24,13 @@ import {
   RACE_STEPS,
   race,
   rateErrors,
+  PENALTIES,
   SCHEDULE_STEPS,
   scheduledErrors,
   scheduledRate,
   SCHEDULES,
+  SHRINK_WEIGHTS,
+  shrunk,
 } from "@/lib/viz/optimisation";
 import { hasPython, runPython } from "./support/python";
 
@@ -307,5 +310,17 @@ def look(f):
       false,
       true,
     ]);
+  });
+});
+
+describe.runIf(hasPython)("how two penalties shrink", () => {
+  it("gives the minimiser of each penalised problem, found from the sign of its slope", () => {
+    const prices = [0, 0.4, 1, 1.5, 3, 5];
+    const got = python<number[][][]>(
+      `[[[zero(lambda w: (w - z) + l * pull(w)) for l in ${JSON.stringify(prices)}] for z in ${JSON.stringify(SHRINK_WEIGHTS)}] for pull in (lambda w: w, sgn)]`,
+    );
+    PENALTIES.forEach((penalty, i) =>
+      SHRINK_WEIGHTS.forEach((z, j) => prices.forEach((price, k) => close(shrunk(penalty, z, price), got[i][j][k], 8))),
+    );
   });
 });

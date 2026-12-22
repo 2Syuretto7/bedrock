@@ -316,3 +316,14 @@ export function dualAt(name: DualProblem, lambda: number) {
   const { x, value } = lowest(lambda);
   return { x, dual: value, primal: f(best), best: lowest(price).value, feasible: x <= 1 + 1e-6 };
 }
+
+/* How two penalties shrink. */
+
+/** The least-squares weights of a problem whose columns are orthonormal. */
+export const SHRINK_WEIGHTS = [4, -2.5, 1.5, 0.5];
+export const PENALTIES = ["Ridge", "Lasso"] as const;
+export type Penalty = (typeof PENALTIES)[number];
+
+/** The weight a penalty leaves when the least-squares weight is z and the columns are orthonormal: z/(1 + λ), or z moved towards 0 by λ and stopped there. */
+export const shrunk = (penalty: Penalty, z: number, lambda: number) =>
+  penalty === "Ridge" ? z / (1 + lambda) : Math.sign(z) * Math.max(Math.abs(z) - lambda, 0);

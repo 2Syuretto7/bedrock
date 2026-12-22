@@ -32,6 +32,7 @@ import { lesson as optSgd } from "./opt-sgd/lesson";
 import { lesson as optAdaptive } from "./opt-adaptive/lesson";
 import { lesson as optNewton } from "./opt-newton/lesson";
 import { lesson as optDuality } from "./opt-duality/lesson";
+import { lesson as optRegularisation } from "./opt-regularisation/lesson";
 import { lesson as numDecimals } from "./num-decimals/lesson";
 import { lesson as numDivision } from "./num-division/lesson";
 import { lesson as numEstimation } from "./num-estimation/lesson";
@@ -508,6 +509,7 @@ const ALL: LessonSpec[] = [
   statsComparing,
   statsRegression,
   statsBayesian,
+  optRegularisation,
   optDuality,
   optNewton,
   optAdaptive,
