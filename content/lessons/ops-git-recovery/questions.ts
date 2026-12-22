@@ -340,6 +340,17 @@ def to_rescue(parents, branches, reflog):
       hints: ["How many commits could be the first bad one?", "How often can 64 be halved before one is left?"],
     },
   ),
+  typedNumber(
+    { ...RUN, id: "bi-skipped", seconds: 90 },
+    "A bisect has got as far as this: commit 40 is good, commits 41, 42 and 43 do not compile and were skipped, and commit 44 is bad. How many commits may be the first bad one?",
+    4,
+    {
+      explanation:
+        "Any of the three that could not be tested may have brought the bug in, and so may 44 itself. Git lists all 4 and stops there. Commit 40 is good, so it is not one of them.",
+      hints: ["Does a skipped commit count as good?", "Can the commit that is known to be bad be the first?"],
+      check: "44 - 40",
+    },
+  ),
   writes(
     { ...RUN, id: "bi-write", difficulty: 1 },
     "Write `suspects(count, status)`. Commits 1 to `count` come after a commit known to be good, and the last of them is known to be bad. `status(n)` runs the test on commit `n` and gives its exit status, read as `git bisect run` reads it: 0 is good, 125 means it cannot be tested, any other up to 127 is bad, and for anything above that raise a `RuntimeError`. Return a list of the commits that may be the first bad one: a single commit, or more where the ones beside it cannot be tested. Never test a commit twice, nor the last one. With nothing to skip, 1,000 commits must take no more than 10 tests.",

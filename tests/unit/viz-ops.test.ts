@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { COMMITS, hunt } from "@/lib/viz/bisect-hunt";
+import { type Change, CHANGES, MINUTES, rounds } from "@/lib/viz/merge-queue";
 import { reached, REWRITE_NAMES, REWRITES } from "@/lib/viz/rewrite-history";
+import { opsJob } from "./support/ops";
+import { runPython } from "./support/python";
 import { keptByGit } from "./support/rewrites";
 import { runShell } from "./support/shell";
 
@@ -59,4 +62,34 @@ done; done`;
     );
     expect(stdout).toBe(mine.join(""));
   }, 60_000);
+});
+
+describe("the merge queue", () => {
+  it("lands, removes and counts minutes as the second model does, whichever changes break", () => {
+    const cases = [false, true].flatMap((clash) =>
+      Array.from({ length: 2 ** CHANGES.length }, (_, bits) => ({
+        clash,
+        broken: CHANGES.filter((_, i) => (bits >> i) & 1),
+      })),
+    );
+    const results = runPython(
+      cases.map(({ clash, broken }) =>
+        opsJob(
+          "",
+          `queue(${JSON.stringify(CHANGES)}, lambda on: bool(set(on) & set(${JSON.stringify(broken)})) or (${clash ? "True" : "False"} and {"A", "C"} <= set(on)), ${MINUTES})`,
+        ),
+      ),
+    );
+    for (const [i, { clash, broken }] of cases.entries()) {
+      const all = rounds(new Set<Change>(broken), clash);
+      const removed = all.flatMap((r) => r.groups.filter((g) => g.ends === "removed").map((g) => g.change));
+      const out = Object.fromEntries(
+        all.flatMap((r, n) =>
+          r.groups.filter((g) => g.ends !== "tested again").map((g) => [g.change, (n + 1) * MINUTES]),
+        ),
+      );
+      const runs = all.reduce((n, r) => n + r.groups.length, 0);
+      expect(results[i].value, `${broken.join("")} ${clash}`).toMatchObject({ ok: true, json: [out, removed, runs] });
+    }
+  });
 });

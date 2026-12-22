@@ -316,3 +316,4 @@ export const HuffmanTree = dynamic(() => import("./huffman-tree").then((m) => m.
 export const ArithmeticCoder = dynamic(() => import("./arithmetic-coder").then((m) => m.ArithmeticCoder));
 export const RewriteHistory = dynamic(() => import("./rewrite-history").then((m) => m.RewriteHistory));
 export const BisectHunt = dynamic(() => import("./bisect-hunt").then((m) => m.BisectHunt));
+export const MergeQueue = dynamic(() => import("./merge-queue").then((m) => m.MergeQueue));

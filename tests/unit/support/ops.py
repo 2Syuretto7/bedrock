@@ -291,6 +291,60 @@ def owners(text, path):
     return found
 
 
+# Protected branches and merge queues.
+
+
+def reviews(events, dismiss=False):
+    """
+    Who approves a pull request and who holds it up, after a list of lines
+    such as "Ravi approves", "Ravi asks for changes" and "Asha pushes a
+    commit": a reviewer's last word counts, and a push takes back approvals,
+    though no request for changes, where the rules dismiss stale ones.
+    """
+    said = {}
+    for line in events.splitlines():
+        who, does = line.split(" ", 1)
+        if does == "approves":
+            said[who] = "approves"
+        elif does == "asks for changes":
+            said[who] = "holds"
+        elif does.startswith("pushes") and dismiss:
+            said = {w: s for w, s in said.items() if s == "holds"}
+    return [w for w in said if said[w] == "approves"], [w for w in said if said[w] == "holds"]
+
+
+def unmet(log, required):
+    """The required checks that have not passed on the newest commit. Each line of the log is a commit, a check and its result."""
+    lines = [line.split() for line in log.splitlines()]
+    newest = lines[-1][0]
+    passed = {check for commit, check, result in lines if commit == newest and result == "passed"}
+    return [check for check in required if check not in passed]
+
+
+def queue(waiting, bad, minutes):
+    """
+    A merge queue: each change is tested on main with all those ahead of it,
+    at the same time. When a round is done, changes land from the front
+    until one fails, which is taken out, and those behind it are tested
+    again without it. `bad` says whether a list of changes fails together.
+    Gives when each is out of the queue, those removed, and the number of
+    test runs started.
+    """
+    out, removed, landed, runs, now = {}, [], [], 0, 0
+    waiting = list(waiting)
+    while waiting:
+        now += minutes
+        runs += len(waiting)
+        while waiting:
+            change = waiting.pop(0)
+            out[change] = now
+            if bad(landed + [change]):
+                removed.append(change)
+                break
+            landed.append(change)
+    return out, removed, runs
+
+
 # Versions.
 
 

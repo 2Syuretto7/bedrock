@@ -577,6 +577,8 @@ import { questions as opsGitHistoryQuestions } from "./lessons/ops-git-history/q
 import { generators as opsGitHistoryGenerators } from "./lessons/ops-git-history/generators";
 import { questions as opsGitRecoveryQuestions } from "./lessons/ops-git-recovery/questions";
 import { generators as opsGitRecoveryGenerators } from "./lessons/ops-git-recovery/generators";
+import { questions as opsCollaborationQuestions } from "./lessons/ops-collaboration/questions";
+import { generators as opsCollaborationGenerators } from "./lessons/ops-collaboration/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -865,6 +867,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "sql-python": [...sqlPythonQuestions, ...sqlPythonGenerators],
   "ops-git-history": [...opsGitHistoryQuestions, ...opsGitHistoryGenerators],
   "ops-git-recovery": [...opsGitRecoveryQuestions, ...opsGitRecoveryGenerators],
+  "ops-collaboration": [...opsCollaborationQuestions, ...opsCollaborationGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

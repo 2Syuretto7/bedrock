@@ -288,6 +288,7 @@ import SqlTransactions from "./sql-transactions/body";
 import SqlPython from "./sql-python/body";
 import OpsGitHistory from "./ops-git-history/body";
 import OpsGitRecovery from "./ops-git-recovery/body";
+import OpsCollaboration from "./ops-collaboration/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -575,4 +576,5 @@ export const BODIES: Record<string, ComponentType> = {
   "sql-python": SqlPython,
   "ops-git-history": OpsGitHistory,
   "ops-git-recovery": OpsGitRecovery,
+  "ops-collaboration": OpsCollaboration,
 };
