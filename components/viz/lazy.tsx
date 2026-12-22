@@ -314,3 +314,5 @@ export const CellEntropy = dynamic(() => import("./cell-entropy").then((m) => m.
 export const ChannelLab = dynamic(() => import("./channel-lab").then((m) => m.ChannelLab));
 export const HuffmanTree = dynamic(() => import("./huffman-tree").then((m) => m.HuffmanTree));
 export const ArithmeticCoder = dynamic(() => import("./arithmetic-coder").then((m) => m.ArithmeticCoder));
+export const RewriteHistory = dynamic(() => import("./rewrite-history").then((m) => m.RewriteHistory));
+export const BisectHunt = dynamic(() => import("./bisect-hunt").then((m) => m.BisectHunt));

@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import { COMMITS, hunt } from "@/lib/viz/bisect-hunt";
+import { reached, REWRITE_NAMES, REWRITES } from "@/lib/viz/rewrite-history";
+import { keptByGit } from "./support/rewrites";
+import { runShell } from "./support/shell";
+
+/** The visuals of the module on Git, CI and containers, each against the real thing or a model of its own. */
+
+describe("history, written again", () => {
+  for (const name of REWRITE_NAMES) {
+    const { setup, steps, kept } = REWRITES[name];
+    it(`shows what real Git keeps in "${name}", command by command`, () => {
+      const real = keptByGit(
+        setup,
+        steps.map((s) => s.command),
+      );
+      expect(kept).toEqual(real);
+    });
+  }
+
+  it("says which commits are left behind, and that a revert leaves none", () => {
+    const left = (name: keyof typeof REWRITES) => {
+      const last = REWRITES[name].kept.at(-1)!;
+      return last.commits.length - reached(last).size;
+    };
+    expect(left("rebase")).toBe(2);
+    expect(left("fixup")).toBe(3);
+    expect(left("reset")).toBe(3);
+    expect(left("revert")).toBe(0);
+  });
+});
+
+describe("the hunt for the first bad commit", () => {
+  it("tests the commits real Git tests, and ends where it ends, wherever the culprit is and whichever test lies", () => {
+    const lies = [0, 1, 2, 3, 4];
+    const script = `
+git init -q
+for i in $(seq 0 ${COMMITS}); do echo "$i" > n; git add n; git commit -q -m "$i"; done
+cat > .git/check <<'END'
+n=$(cat n); echo "$n" >> .git/tested
+[ "$n" -lt "$1" ]; truth=$?
+[ "$(wc -l < .git/tested)" -eq "$2" ] && exit $((1 - truth))
+exit "$truth"
+END
+for culprit in $(seq 1 ${COMMITS}); do for lie in ${lies.join(" ")}; do
+  : > .git/tested
+  git bisect start main main~${COMMITS} > /dev/null
+  git bisect run bash .git/check "$culprit" "$lie" > /dev/null
+  echo "$culprit $lie: $(tr '\n' ' ' < .git/tested)-> $(git log -1 --format=%s refs/bisect/bad)"
+  git bisect reset > /dev/null 2>&1
+done; done`;
+    const { stdout, stderr } = runShell(script, 60_000);
+    expect(stderr).toBe("");
+    const mine = Array.from({ length: COMMITS }, (_, i) => i + 1).flatMap((culprit) =>
+      lies.map((lie) => {
+        const looks = hunt(culprit, lie);
+        return `${culprit} ${lie}: ${looks.map((l) => `${l.tested} `).join("")}-> ${looks.at(-1)!.to}\n`;
+      }),
+    );
+    expect(stdout).toBe(mine.join(""));
+  }, 60_000);
+});

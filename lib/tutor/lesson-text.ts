@@ -83,7 +83,8 @@ const fence = (code: string, language = "python") => `\n\n\`\`\`${language}\n${c
 
 /**
  * A code block's language, from the label above it: C++, C, TypeScript, SQL or a
- * terminal by name, Python when unlabelled or a Python file, and otherwise plain text,
+ * terminal by name, Python when unlabelled or a Python file, YAML or a Dockerfile by its
+ * file's name, and otherwise plain text,
  * such as what a program printed.
  */
 const LANGUAGES: Record<string, string> = {
@@ -109,7 +110,11 @@ function languageOf(label: unknown): string {
           ? "sql"
           : /\.h$/.test(label)
             ? "c"
-            : "")
+            : /\.ya?ml$/.test(label)
+              ? "yaml"
+              : /^Dockerfile\b/.test(label)
+                ? "dockerfile"
+                : "")
   );
 }
 

@@ -11,6 +11,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { ArithmeticCoder } from "@/components/viz/lazy";
@@ -228,6 +229,10 @@ export default function Body() {
       <Slot id="cp-prove" />
 
       <Next>
+        <NextLesson id="ops-git-history">
+          An idea has to reach other people&apos;s machines before it counts. Next you go back to Git, to write a
+          branch&apos;s history again before anyone reads it, and then on to how a team tests, builds and ships.
+        </NextLesson>
         <p>
           <strong className="font-medium">Pretraining.</strong> A language model is trained on one thing, the surprise
           of the next token. Everything else it can do has to be learnt because it makes that number smaller.

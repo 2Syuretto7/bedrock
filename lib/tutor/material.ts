@@ -22,6 +22,9 @@ const FENCE: Record<NonNullable<CodeContext["lang"]> | "python", string> = {
   ts: "typescript",
   sql: "sql",
   sessions: "sql",
+  dockerfile: "dockerfile",
+  yaml: "yaml",
+  text: "text",
 };
 
 /** The language a code question's answer is written in, when it is not Python. */

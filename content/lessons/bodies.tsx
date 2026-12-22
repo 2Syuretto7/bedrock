@@ -286,6 +286,8 @@ import SqlIndexes from "./sql-indexes/body";
 import SqlPlans from "./sql-plans/body";
 import SqlTransactions from "./sql-transactions/body";
 import SqlPython from "./sql-python/body";
+import OpsGitHistory from "./ops-git-history/body";
+import OpsGitRecovery from "./ops-git-recovery/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -571,4 +573,6 @@ export const BODIES: Record<string, ComponentType> = {
   "sql-plans": SqlPlans,
   "sql-transactions": SqlTransactions,
   "sql-python": SqlPython,
+  "ops-git-history": OpsGitHistory,
+  "ops-git-recovery": OpsGitRecovery,
 };

@@ -27,11 +27,18 @@ export type ReviewQuestion =
  * editor runs it. Two sessions (lang "sessions") are two connections to one
  * Postgres database, A and B, whose statements are listed in the order they
  * reach it, and are run by Postgres. The content tests run every one for
- * real. A
+ * real. A shell session that uses `docker` runs in real Docker. A Dockerfile
+ * (lang "dockerfile"), a YAML file such as a workflow or a Compose file
+ * (lang "yaml") and a plain file such as CODEOWNERS or a lockfile (lang
+ * "text") are files to read, not programs: `run` says how each question on
+ * one is checked. A
  * Python program may say the command that runs it, such as
  * "python3 add.py 2 3", from which it takes sys.argv.
  */
-export type CodeContext = { lang?: "shell" | "c" | "cpp" | "ts" | "sql" | "sessions"; command?: string };
+export type CodeContext = {
+  lang?: "shell" | "c" | "cpp" | "ts" | "sql" | "sessions" | "dockerfile" | "yaml" | "text";
+  command?: string;
+};
 
 /** How the content tests check a generated item against a real run of its code. */
 export type ReviewRun =
@@ -90,7 +97,22 @@ export type ReviewRun =
    * of the name a `^?` in a comment points up at, as the TypeScript playground
    * shows it, such as string | undefined.
    */
-  | { typecheck: TypeFact };
+  | { typecheck: TypeFact }
+  /**
+   * The code is a Dockerfile or a Compose file. Saved by its usual name,
+   * Dockerfile or compose.yaml, in an empty folder, it is there for this
+   * session, which real Docker runs: the key's number, the typed word, or
+   * the correct option between its backticks, is what the session prints.
+   */
+  | { docker: string }
+  /**
+   * The code is a file that a service reads and no command here can run: a
+   * workflow, CODEOWNERS, a lockfile. This Python expression says what the
+   * service makes of it, with the text of the file as `shown` and the
+   * service's rules, written in Python from its documentation, in
+   * tests/unit/support/ops.py. It gives the answer, compared as a value is.
+   */
+  | { ops: string };
 
 /** What mypy's report on a program, or the TypeScript compiler's, says, as a question about it asks. */
 export type TypeFact = "line" | "count" | "code" | "reveal";

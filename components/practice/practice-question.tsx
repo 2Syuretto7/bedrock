@@ -114,6 +114,9 @@ const CODE_LABEL: Record<NonNullable<CodeContext["lang"]> | "python", string | u
   ts: "In TypeScript",
   sql: "In SQL",
   sessions: "Two sessions in Postgres",
+  dockerfile: "Dockerfile",
+  yaml: "In YAML",
+  text: "The file",
 };
 
 /** What the box for what a piece of code gives is called, and how to write in it. */

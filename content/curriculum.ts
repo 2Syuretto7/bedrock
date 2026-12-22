@@ -504,6 +504,10 @@ SOFTWARE[8].lessons = [
 SOFTWARE[8].summary =
   "Tables, keys and SELECT, with what NULL does to a condition; joins, and rows that find no partner; grouping, HAVING and totals that count twice; subqueries, WITH and queries that follow a family to any depth; window functions, ranks and running totals; normal forms and the rules a table refuses by; B-tree indexes on one column and on several, and reading a plan; transactions, isolation levels and row locks; and SQL from Python: parameters, round trips and migrations.";
 
+SOFTWARE[9].status = "published";
+SOFTWARE[9].lessons = ["ops-git-history", "ops-git-recovery"];
+SOFTWARE[9].summary = "Rewriting history.";
+
 export const TRACKS: Track[] = [
   {
     id: "foundations",
@@ -755,6 +759,7 @@ const PATH: Module[] = [
   MATHEMATICS[7],
   SOFTWARE[8],
   MATHEMATICS[8],
+  SOFTWARE[9],
 ];
 
 /** The written lessons on the path, in the order Learn opens them. */
