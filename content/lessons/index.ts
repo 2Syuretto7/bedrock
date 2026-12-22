@@ -275,6 +275,7 @@ import { lesson as sqlJoins } from "./sql-joins/lesson";
 import { lesson as sqlAggregation } from "./sql-aggregation/lesson";
 import { lesson as sqlSubqueries } from "./sql-subqueries/lesson";
 import { lesson as sqlWindows } from "./sql-windows/lesson";
+import { lesson as sqlDesign } from "./sql-design/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -548,6 +549,7 @@ const ALL: LessonSpec[] = [
   sqlAggregation,
   sqlSubqueries,
   sqlWindows,
+  sqlDesign,
 ];
 
 export const LESSONS: Record<string, LessonSpec> = Object.fromEntries(ALL.map((lesson) => [lesson.id, lesson]));

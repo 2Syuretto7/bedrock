@@ -274,6 +274,7 @@ import SqlJoins from "./sql-joins/body";
 import SqlAggregation from "./sql-aggregation/body";
 import SqlSubqueries from "./sql-subqueries/body";
 import SqlWindows from "./sql-windows/body";
+import SqlDesign from "./sql-design/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -547,4 +548,5 @@ export const BODIES: Record<string, ComponentType> = {
   "sql-aggregation": SqlAggregation,
   "sql-subqueries": SqlSubqueries,
   "sql-windows": SqlWindows,
+  "sql-design": SqlDesign,
 };

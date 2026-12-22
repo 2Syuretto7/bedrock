@@ -476,7 +476,7 @@ SOFTWARE[7].lessons = [
 SOFTWARE[7].summary =
   "Packets, layers, TCP, UDP, sockets and the names DNS looks up; HTTP, TLS and what HTTP/2 and HTTP/3 change; JavaScript, from Python, and TypeScript's types, narrowing and generics; promises, several calls at once, and fetch and the ways it fails; REST, idempotency and a server in FastAPI that checks what it is sent; server-sent events, WebSockets and gRPC; passwords, sessions, signed tokens, CORS and OAuth; and latency and its tail, caching, rate limits, and timeouts and retries that help.";
 
-SOFTWARE[8].lessons = ["sql-relational", "sql-joins", "sql-aggregation", "sql-subqueries", "sql-windows"];
+SOFTWARE[8].lessons = ["sql-relational", "sql-joins", "sql-aggregation", "sql-subqueries", "sql-windows", "sql-design"];
 SOFTWARE[8].summary = "TODO";
 
 export const TRACKS: Track[] = [
