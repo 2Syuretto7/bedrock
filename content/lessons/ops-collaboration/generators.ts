@@ -1,6 +1,6 @@
 import "server-only";
 import { number, quick, retry, shell, short, word } from "@/content/make";
-import { empty, lines, MESSAGES, others, wrongOnes } from "@/content/ops";
+import { empty, lines, listed, MESSAGES, others, wrongOnes } from "@/content/ops";
 import { generated, type Generator } from "@/engine/learn/items";
 
 type Rng = Parameters<Generator["make"]>[0];
@@ -143,7 +143,7 @@ const templates: Generator[] = [
           {
             explanation:
               how === "squash"
-                ? `A squash puts everything the branch did into one new commit, ${title}, on top of main. ${mine.join(" and ")} stay on the branch only.`
+                ? `A squash puts everything the branch did into one new commit, ${title}, on top of main. ${listed(mine)} stay on the branch only.`
                 : `The branch's ${mine.length} commits are copied on top of ${theirs[0]}, and main then moves forward to the last copy. No commit is made to join the two.`,
             hints: [
               "What does main gain: one commit, or a copy of each?",
@@ -363,7 +363,7 @@ const templates: Generator[] = [
             lang: "text",
             run: { ops: `owners(shown, ${JSON.stringify(path)})[0]` },
             accept: [right, `lab/${right}`],
-            explanation: `${matching.map((r) => r.pattern).join(", ")} all match. ${matching.at(-1)!.pattern} is the last of them, so its owner alone decides.`,
+            explanation: `${listed(matching.map((r) => r.pattern))} ${matching.length === 2 ? "both" : "all"} match. ${matching.at(-1)!.pattern} is the last of them, so its owner alone decides.`,
             hints: ["Which of the four patterns match the path?", "Of those, which stands last?"],
           }),
           wrong,
@@ -388,7 +388,7 @@ const templates: Generator[] = [
         if (wrong.length < 3) return null;
         return {
           ...number(
-            `A pull request changes ${changed.map((p) => `\`${p}\``).join(", ")}. How many of the five files does @lab/${rule.team} own?`,
+            `A pull request changes ${listed(changed.map((p) => `\`${p}\``))}. How many of the five files does @lab/${rule.team} own?`,
             right,
             {
               code: text,
@@ -418,13 +418,13 @@ const templates: Generator[] = [
         const teams = [...new Set(changed.map(owner))];
         if (teams.length === changed.length) return null;
         return number(
-          `A pull request changes ${changed.map((p) => `\`${p}\``).join(", ")}, and every file needs an approval from its owner. How many teams have to approve? Nobody is in two of them.`,
+          `A pull request changes ${listed(changed.map((p) => `\`${p}\``))}, and every file needs an approval from its owner. How many teams have to approve? Nobody is in two of them.`,
           teams.length,
           {
             code: text,
             lang: "text",
             run: { ops: `len({tuple(owners(shown, p)) for p in ${JSON.stringify(changed)}})` },
-            explanation: `The last line that matches gives ${changed.map((p) => `${p} to ${owner(p)}`).join(", ")}. That is ${teams.length} ${teams.length === 1 ? "team" : "different teams"}.`,
+            explanation: `The last line that matches gives ${listed(changed.map((p) => `${p} to ${owner(p)}`))}. That is ${teams.length} ${teams.length === 1 ? "team" : "different teams"}.`,
             hints: [
               "Find the owner of each file, from the bottom of the list upwards.",
               `Does *.${ending} stand above or below the folders?`,
@@ -462,7 +462,7 @@ const templates: Generator[] = [
         if (wrong.length < 3) return null;
         return {
           ...number(
-            `${names.join(", ")} go into an empty merge queue together, in that order. The checks take ${minutes} minutes, and there are machines enough. ${bad} is broken, and the rest are fine. After how many minutes does ${who} land?`,
+            `${listed(names)} go into an empty merge queue together, in that order. The checks take ${minutes} minutes, and there are machines enough. ${bad} is broken, and the rest are fine. After how many minutes does ${who} land?`,
             right,
             {
               check: `${right === minutes ? 1 : 2} * ${minutes}`,
@@ -525,7 +525,7 @@ const templates: Generator[] = [
       const second = broken[1] ? names.indexOf(broken[1]) : -1;
       const rounds = [n, n - first - 1, ...(second >= 0 ? [n - second - 1] : [])].filter((r) => r > 0);
       return number(
-        `${names.join(", ")} go into an empty merge queue together, in that order. ${broken.length === 1 ? `${broken[0]} is` : `${broken.join(" and ")} are`} broken, and the rest are fine. Testing one change, with those ahead of it, is one run. How many runs are there until the queue is empty?`,
+        `${listed(names)} go into an empty merge queue together, in that order. ${broken.length === 1 ? `${broken[0]} is` : `${listed(broken)} are`} broken, and the rest are fine. Testing one change, with those ahead of it, is one run. How many runs are there until the queue is empty?`,
         runs,
         {
           check: rounds.join(" + "),

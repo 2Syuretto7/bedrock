@@ -58,8 +58,8 @@ export function shellEnv(home: string): NodeJS.ProcessEnv {
 }
 
 /**
- * Runs the session in a fresh, empty folder, which it then removes. A question's session has ten
- * seconds; a visual's test that compiles C++ may allow g++ longer on a busy machine.
+ * Runs the session in a fresh, empty folder, which it then removes. A session has ten seconds;
+ * a visual's test that compiles C++ may allow g++ longer on a busy machine.
  */
 export function runShell(script: string, timeout = 10_000): ShellResult {
   const home = mkdtempSync(join(tmpdir(), "bedrock-shell-"));
@@ -78,7 +78,11 @@ export function runShell(script: string, timeout = 10_000): ShellResult {
   }
 }
 
-/** Runs one session as runShell does, without waiting on it. */
+/**
+ * Runs one session as runShell does, without waiting on it. The limit only ends a session that
+ * would never end by itself: beside many others on a busy machine, CMake or a C++ build that
+ * takes two seconds alone can take more than ten.
+ */
 function runShellAsync(script: string): Promise<ShellResult> {
   const home = mkdtempSync(join(tmpdir(), "bedrock-shell-"));
   const work = join(home, "work");
@@ -87,7 +91,7 @@ function runShellAsync(script: string): Promise<ShellResult> {
     const child = spawn("bash", ["--noprofile", "--norc", "-c", script], {
       cwd: work,
       env: shellEnv(home),
-      timeout: 10_000,
+      timeout: 60_000,
     });
     let stdout = "";
     let stderr = "";

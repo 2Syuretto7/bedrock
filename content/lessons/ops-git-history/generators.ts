@@ -1,6 +1,6 @@
 import "server-only";
 import { quick, retry, shell, short } from "@/content/make";
-import { empty, lines, MESSAGES, saving, wrongOnes } from "@/content/ops";
+import { empty, lines, listed, MESSAGES, saving, wrongOnes } from "@/content/ops";
 import { generated, type Generator } from "@/engine/learn/items";
 
 const FILES = ["load.py", "model.py", "train.py", "eval.py", "log.py", "plot.py", "config.py", "test.py"];
@@ -41,7 +41,7 @@ const templates: Generator[] = [
           ]),
           right,
           {
-            explanation: `The commits only feature has, ${mine.join(" and ")}, are copied on top of main in their old order. main's own, ${theirs.join(" and ")}, stay where they are, below them. The log begins with the newest, and no merge commit is made.`,
+            explanation: `The commits only feature has, ${listed(mine)}, are copied on top of main in their old order. main's own, ${listed(theirs)}, stay where they are, below them. The log begins with the newest, and no merge commit is made.`,
             hints: ["Which commits does main have when the rebase starts?", "In which order are the copies made?"],
           },
         );

@@ -13,6 +13,7 @@ import { written } from "@/engine/learn/items";
  * only.
  */
 export { amount, lines, others, reads, term, typedNumber, typedOutput, typedWord, writes } from "@/content/networking";
+export { listed } from "@/content/statistics";
 
 type At = { id: string; concept: string; slot: string; seconds?: number; difficulty?: number };
 type Why = { explanation: string; hints: string[]; prompt?: string };

@@ -1,6 +1,6 @@
 import "server-only";
 import { number, quick, retry, short, word } from "@/content/make";
-import { lines, others, wrongOnes } from "@/content/ops";
+import { lines, listed, others, wrongOnes } from "@/content/ops";
 import { generated, type Generator } from "@/engine/learn/items";
 
 type Rng = Parameters<Generator["make"]>[0];
@@ -48,7 +48,7 @@ const templates: Generator[] = [
               code: lines(rng.shuffle(all).map((v) => `arrays ${v}`)),
               lang: "text",
               run: { ops: `newest(list(index(shown)["arrays"]), ">=${lower},<${upper}")` },
-              explanation: `In both ranges lie ${fit.join(", ")}, and ${right} is the newest of them. ${upper} itself is outside, and versions compare number by number.`,
+              explanation: `In both ranges lie ${listed(fit)}, and ${right} is the newest of them. ${upper} itself is outside, and versions compare number by number.`,
               hints: [`Is ${upper} in the range <${upper}?`, "1.10 comes after 1.9."],
             },
           ),
@@ -297,7 +297,7 @@ const templates: Generator[] = [
             right,
             {
               check: `sum(d >= ${least[cuda]} for d in [${drivers.join(", ")}])`,
-              explanation: `CUDA ${cuda}.x needs driver ${least[cuda]} or newer, and a newer driver is always good enough. ${right === 0 ? "None of them has it" : right === 5 ? "All of them have it" : `That is ${drivers.filter((d) => d >= least[cuda]).join(", ")}`}.`,
+              explanation: `CUDA ${cuda}.x needs driver ${least[cuda]} or newer, and a newer driver is always good enough. ${right === 0 ? "None of them has it" : right === 5 ? "All of them have it" : `That is ${listed(drivers.filter((d) => d >= least[cuda]))}`}.`,
               hints: [
                 `What is the least driver for CUDA ${cuda}.x?`,
                 "Does a driver that is newer than that do any harm?",

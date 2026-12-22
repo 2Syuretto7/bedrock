@@ -1,6 +1,6 @@
 import "server-only";
 import { number, quick, retry, short, word } from "@/content/make";
-import { lines, others } from "@/content/ops";
+import { lines, listed, others } from "@/content/ops";
 import { generated, type Generator } from "@/engine/learn/items";
 
 type Rng = Parameters<Generator["make"]>[0];
@@ -391,7 +391,7 @@ const templates: Generator[] = [
       return retry(() => {
         const n = rng.int(5, 6);
         const count = rng.int(2, 3);
-        const times = Array.from({ length: n }, () => rng.int(1, 15)).sort((x, y) => y - x);
+        const times = Array.from({ length: n }, () => rng.int(2, 15)).sort((x, y) => y - x);
         const setup = rng.int(1, 4);
         const totals = Array.from({ length: count }, () => 0);
         const given: number[] = [];
@@ -403,11 +403,11 @@ const templates: Generator[] = [
         const slowest = Math.max(...totals);
         if (new Set(totals).size < count || slowest === times[0]) return null;
         return number(
-          `Test files take ${times.join(", ")} minutes. In that order, each goes to whichever of ${count} machines has least so far, the first of them if they are level. Every machine also needs ${setup} ${setup === 1 ? "minute" : "minutes"} of setup. After how many minutes are all of them done?`,
+          `Test files take ${listed(times)} minutes. In that order, each goes to whichever of ${count} machines has least so far, the first of them if they are level. Every machine also needs ${setup} ${setup === 1 ? "minute" : "minutes"} of setup. After how many minutes are all of them done?`,
           setup + slowest,
           {
             check: `${setup} + max(__import__("functools").reduce(lambda h, t: sorted(h)[1:] + [min(h) + t], ${JSON.stringify(times)}, [0] * ${count}))`,
-            explanation: `They go to machines ${given.join(", ")}, which then have ${totals.join(", ")} minutes of tests. The slowest has ${slowest}, and with its setup that is ${setup + slowest}.`,
+            explanation: `They go to machines ${listed(given)}, which then have ${listed(totals)} minutes of tests. The slowest has ${slowest}, and with its setup that is ${setup + slowest}.`,
             hints: [
               "Keep a total for each machine, and add to the smallest.",
               "The slowest machine decides, and it had to be set up too.",

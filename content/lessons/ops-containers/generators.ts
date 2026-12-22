@@ -1,6 +1,6 @@
 import "server-only";
 import { number, quick, retry, shell, short, word } from "@/content/make";
-import { lines, others, wrongOnes } from "@/content/ops";
+import { lines, listed, others, wrongOnes } from "@/content/ops";
 import { generated, type Generator } from "@/engine/learn/items";
 
 type Rng = Parameters<Generator["make"]>[0];
@@ -407,7 +407,7 @@ const templates: Generator[] = [
           right,
           {
             check: `len(${mine.map((n) => `{${n.names.map((x) => `"${x}"`).join(", ")}}`).join(" | ")}) - 1`,
-            explanation: `${me} is on ${mine.map((n) => n.net).join(" and ")}, and reaches ${[...found].filter((n) => n !== me).join(", ")}. Each counts once, even on both networks.`,
+            explanation: `${me} is on ${listed(mine.map((n) => n.net))}, and reaches ${listed([...found].filter((n) => n !== me))}. Each counts once, even on both networks.`,
             hints: [`Which networks is ${me} on?`, "A container on both of them is still one container."],
           },
         );

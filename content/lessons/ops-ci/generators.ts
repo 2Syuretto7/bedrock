@@ -1,6 +1,6 @@
 import "server-only";
 import { number, quick, retry, shell, short } from "@/content/make";
-import { heredoc, lines, others, wrongOnes } from "@/content/ops";
+import { heredoc, lines, listed, others, wrongOnes } from "@/content/ops";
 import { generated, type Generator } from "@/engine/learn/items";
 
 type Rng = Parameters<Generator["make"]>[0];
@@ -169,7 +169,7 @@ const templates: Generator[] = [
             code: workflow(jobs),
             lang: "yaml",
             run: { ops: `finish(shown, ${timesPython(jobs)})["${last.id}"] - ${last.minutes}` },
-            explanation: `${last.id} waits for ${last.needs.join(" and ")}, which are done at ${last.needs.map((n) => done[n]).join(" and ")}. The later one, ${holds}, decides: ${right}.`,
+            explanation: `${last.id} waits for ${listed(last.needs)}, which are done at ${listed(last.needs.map((n) => done[n]))}. The later one, ${holds}, decides: ${right}.`,
             hints: [
               `What does ${last.id} need, and what do those need?`,
               "Work forwards from the jobs that need nothing.",
@@ -217,7 +217,7 @@ const templates: Generator[] = [
         ]),
         right,
         {
-          explanation: `Only what is added to the file that GITHUB_OUTPUT names is an output: ${kept.map((i) => names[i]).join(" and ")}. The others go to a log of their own, or nowhere.`,
+          explanation: `Only what is added to the file that GITHUB_OUTPUT names is an output: ${listed(kept.map((i) => names[i]))}. The others go to a log of their own, or nowhere.`,
           hints: ["Look at where each step sends its line.", ">> adds to a file, and keeps what is there."],
         },
         "Four steps run one after another. What does this session print?",

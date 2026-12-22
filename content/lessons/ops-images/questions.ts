@@ -54,7 +54,7 @@ export const questions = [
     {
       accept: ["the digest", "the one with the digest"],
       explanation:
-        "The first is a digest, a hash of the image itself. Any tag, even one that looks like a date, can be moved to another image by whoever owns the name.",
+        "What stands after the @ is a digest, a hash of the image itself. Any tag, even one that looks like a date, can be moved to another image by whoever owns the name.",
       hints: ["Which of these names can someone give to another image?", "What is a hash made from?"],
     },
   ),

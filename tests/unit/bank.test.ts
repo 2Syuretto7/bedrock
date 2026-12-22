@@ -856,7 +856,8 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
       if (dockerChecks.length === 0 || !hasDocker) return;
       dockerSessions = await Promise.all(dockerChecks.map(({ job }) => runDocker(job)));
     };
-    await Promise.all([python(), shells(), types(), containers()]);
+    // Docker's sessions come after the shells, so that neither slows the other down.
+    await Promise.all([python(), shells().then(containers), types()]);
   }, 540_000);
 
   it("has Python to run with, and checks nearly every generated answer", () => {

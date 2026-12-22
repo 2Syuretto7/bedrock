@@ -16,6 +16,8 @@ import { micromark } from "micromark";
 import { math } from "micromark-extension-math";
 import type { HtmlExtension } from "micromark-util-types";
 
+import { splitOptions } from "./code-options";
+
 const KATEX_OPTIONS = {
   throwOnError: false,
   errorColor: "var(--color-error)",
@@ -41,7 +43,7 @@ function formula(value: string, displayMode: boolean): string {
 
 /**
  * micromark-extension-math's mathHtml, line for line, with each formula
- * typeset through the cache above. tests/unit/markdown.test.ts checks the
+ * typeset through the cache above. tests/unit/reveal.test.ts checks the
  * two give the same HTML.
  */
 const mathHtml: HtmlExtension = {
@@ -93,10 +95,21 @@ const mathHtml: HtmlExtension = {
 
 export const MARKDOWN_SYNTAX = [math()];
 
+/** Keeps the options in a sentence's code to one line each. A code block's lines never wrap, so it is left alone. */
+function keepOptions(html: string): string {
+  return html.replace(/(<pre>)?<code>([^<]*)<\/code>/g, (all, block, code) =>
+    block
+      ? all
+      : `<code>${splitOptions(code)
+          .map(({ text, whole }) => (whole ? `<span class="whitespace-nowrap">${text}</span>` : text))
+          .join("")}</code>`,
+  );
+}
+
 export function renderMarkdown(source: string): string {
   const html = micromark(source, { extensions: MARKDOWN_SYNTAX, htmlExtensions: [mathHtml] });
   // A code block wider than its column scrolls on its own, so the keyboard must be able to reach it.
-  return html.replace(/<pre>/g, '<pre tabindex="0">');
+  return keepOptions(html).replace(/<pre>/g, '<pre tabindex="0">');
 }
 
 /** One line of Markdown with $maths$, typeset without the paragraph around it, such as a choice's option. */

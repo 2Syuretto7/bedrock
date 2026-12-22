@@ -1,6 +1,6 @@
 import "server-only";
 import { number, quick, retry, shell, short } from "@/content/make";
-import { empty, lines, MESSAGES, others, saving, wrongOnes } from "@/content/ops";
+import { empty, lines, listed, MESSAGES, others, saving, wrongOnes } from "@/content/ops";
 import { generated, type Generator } from "@/engine/learn/items";
 
 const newestFirst = (messages: string[]) => [...messages].reverse().join("\n");
@@ -198,7 +198,7 @@ const templates: Generator[] = [
           ]),
           right,
           {
-            explanation: `The test passes while the number is below ${limit}. It holds ${values.join(", ")} in turn, so ${right}, with ${values[culprit]}, is the first commit to fail.`,
+            explanation: `The test passes while the number is below ${limit}. It holds ${listed(values)} in turn, so ${right}, with ${values[culprit]}, is the first commit to fail.`,
             hints: [
               "Which exit status does the test give when the number is too large?",
               "Look for the first commit that fails, not the worst.",
@@ -286,7 +286,7 @@ const templates: Generator[] = [
           ]),
           right,
           {
-            explanation: `The text is there after ${holds.join(", ")}. What counts is where that changes from one commit to the next, and it does so at ${changes.join(" and ")}.`,
+            explanation: `The text is there after ${listed(holds)}. What counts is where that changes from one commit to the next, and it does so at ${listed(changes)}.`,
             hints: [
               `After each commit, is ${sought} in the file?`,
               "-S lists the commits where the answer changes, in or out.",
@@ -307,15 +307,15 @@ const templates: Generator[] = [
         const [one, two] = rng.shuffle(FILES);
         const messages = rng.shuffle(MESSAGES).slice(0, 5);
         const touched = messages.map(() => rng.pick([[one], [two], [one, two]]));
-        const listed = messages.filter((_, i) => touched[i].includes(one));
+        const logged = messages.filter((_, i) => touched[i].includes(one));
         const alone = messages.filter((_, i) => touched[i].length === 1 && touched[i][0] === one);
-        if (listed.length < 2 || listed.length > 4 || alone.length === listed.length || alone.length === 0) return null;
-        const right = newestFirst(listed);
+        if (logged.length < 2 || logged.length > 4 || alone.length === logged.length || alone.length === 0) return null;
+        const right = newestFirst(logged);
         const wrong = wrongOnes(right, [
           newestFirst(alone),
           newestFirst(messages.filter((_, i) => touched[i].includes(two))),
-          listed.join("\n"),
-          listed.at(-1)!,
+          logged.join("\n"),
+          logged.at(-1)!,
           newestFirst(messages),
         ]);
         if (wrong.length < 3) return null;
@@ -331,7 +331,7 @@ const templates: Generator[] = [
           ]),
           right,
           {
-            explanation: `The log is cut down to the commits that change ${one}, newest first: ${[...listed].reverse().join(", ")}. A commit that changes the other file as well is listed too.`,
+            explanation: `The log is cut down to the commits that change ${one}, newest first: ${[...logged].reverse().join(", ")}. A commit that changes the other file as well is listed too.`,
             hints: [`Which commits add a new version of ${one}?`, "The newest comes first."],
           },
         );
