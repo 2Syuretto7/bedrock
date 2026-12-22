@@ -40,6 +40,14 @@ import InfoContinuous from "./info-continuous/body";
 import InfoMutual from "./info-mutual/body";
 import InfoCoding from "./info-coding/body";
 import InfoCompression from "./info-compression/body";
+import NmFloatingPoint from "./nm-floating-point/body";
+import NmError from "./nm-error/body";
+import NmSummation from "./nm-summation/body";
+import NmConditioning from "./nm-conditioning/body";
+import NmLowPrecision from "./nm-low-precision/body";
+import NmLinearSystems from "./nm-linear-systems/body";
+import NmIterative from "./nm-iterative/body";
+import NmOdes from "./nm-odes/body";
 import NumDecimals from "./num-decimals/body";
 import NumDivision from "./num-division/body";
 import NumEstimation from "./num-estimation/body";
@@ -325,6 +333,14 @@ export const BODIES: Record<string, ComponentType> = {
   "info-mutual": InfoMutual,
   "info-coding": InfoCoding,
   "info-compression": InfoCompression,
+  "nm-floating-point": NmFloatingPoint,
+  "nm-error": NmError,
+  "nm-summation": NmSummation,
+  "nm-conditioning": NmConditioning,
+  "nm-low-precision": NmLowPrecision,
+  "nm-linear-systems": NmLinearSystems,
+  "nm-iterative": NmIterative,
+  "nm-odes": NmOdes,
   "num-decimals": NumDecimals,
   "num-division": NumDivision,
   "num-estimation": NumEstimation,

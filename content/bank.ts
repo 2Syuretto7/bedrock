@@ -143,6 +143,22 @@ import { questions as infoCodingQuestions } from "./lessons/info-coding/question
 import { generators as infoCodingGenerators } from "./lessons/info-coding/generators";
 import { questions as infoCompressionQuestions } from "./lessons/info-compression/questions";
 import { generators as infoCompressionGenerators } from "./lessons/info-compression/generators";
+import { questions as nmFloatingPointQuestions } from "./lessons/nm-floating-point/questions";
+import { generators as nmFloatingPointGenerators } from "./lessons/nm-floating-point/generators";
+import { questions as nmErrorQuestions } from "./lessons/nm-error/questions";
+import { generators as nmErrorGenerators } from "./lessons/nm-error/generators";
+import { questions as nmSummationQuestions } from "./lessons/nm-summation/questions";
+import { generators as nmSummationGenerators } from "./lessons/nm-summation/generators";
+import { questions as nmConditioningQuestions } from "./lessons/nm-conditioning/questions";
+import { generators as nmConditioningGenerators } from "./lessons/nm-conditioning/generators";
+import { questions as nmLowPrecisionQuestions } from "./lessons/nm-low-precision/questions";
+import { generators as nmLowPrecisionGenerators } from "./lessons/nm-low-precision/generators";
+import { questions as nmLinearSystemsQuestions } from "./lessons/nm-linear-systems/questions";
+import { generators as nmLinearSystemsGenerators } from "./lessons/nm-linear-systems/generators";
+import { questions as nmIterativeQuestions } from "./lessons/nm-iterative/questions";
+import { generators as nmIterativeGenerators } from "./lessons/nm-iterative/generators";
+import { questions as nmOdesQuestions } from "./lessons/nm-odes/questions";
+import { generators as nmOdesGenerators } from "./lessons/nm-odes/generators";
 import { questions as exLogEquationsQuestions } from "./lessons/ex-log-equations/questions";
 import { generators as exLogEquationsGenerators } from "./lessons/ex-log-equations/generators";
 import { questions as pyTuplesQuestions } from "./lessons/py-tuples/questions";
@@ -644,6 +660,14 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "info-mutual": [...infoMutualQuestions, ...infoMutualGenerators],
   "info-coding": [...infoCodingQuestions, ...infoCodingGenerators],
   "info-compression": [...infoCompressionQuestions, ...infoCompressionGenerators],
+  "nm-floating-point": [...nmFloatingPointQuestions, ...nmFloatingPointGenerators],
+  "nm-error": [...nmErrorQuestions, ...nmErrorGenerators],
+  "nm-summation": [...nmSummationQuestions, ...nmSummationGenerators],
+  "nm-conditioning": [...nmConditioningQuestions, ...nmConditioningGenerators],
+  "nm-low-precision": [...nmLowPrecisionQuestions, ...nmLowPrecisionGenerators],
+  "nm-linear-systems": [...nmLinearSystemsQuestions, ...nmLinearSystemsGenerators],
+  "nm-iterative": [...nmIterativeQuestions, ...nmIterativeGenerators],
+  "nm-odes": [...nmOdesQuestions, ...nmOdesGenerators],
   "ex-log-equations": [...exLogEquationsQuestions, ...exLogEquationsGenerators],
   "py-tuples": [...pyTuplesQuestions, ...pyTuplesGenerators],
   "ex-logarithms": [...exLogarithmsQuestions, ...exLogarithmsGenerators],

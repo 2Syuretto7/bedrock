@@ -41,6 +41,14 @@ import { lesson as infoContinuous } from "./info-continuous/lesson";
 import { lesson as infoMutual } from "./info-mutual/lesson";
 import { lesson as infoCoding } from "./info-coding/lesson";
 import { lesson as infoCompression } from "./info-compression/lesson";
+import { lesson as nmFloatingPoint } from "./nm-floating-point/lesson";
+import { lesson as nmError } from "./nm-error/lesson";
+import { lesson as nmSummation } from "./nm-summation/lesson";
+import { lesson as nmConditioning } from "./nm-conditioning/lesson";
+import { lesson as nmLowPrecision } from "./nm-low-precision/lesson";
+import { lesson as nmLinearSystems } from "./nm-linear-systems/lesson";
+import { lesson as nmIterative } from "./nm-iterative/lesson";
+import { lesson as nmOdes } from "./nm-odes/lesson";
 import { lesson as numDecimals } from "./num-decimals/lesson";
 import { lesson as numDivision } from "./num-division/lesson";
 import { lesson as numEstimation } from "./num-estimation/lesson";
@@ -544,6 +552,14 @@ const ALL: LessonSpec[] = [
   infoMutual,
   infoCoding,
   infoCompression,
+  nmFloatingPoint,
+  nmError,
+  nmSummation,
+  nmConditioning,
+  nmLowPrecision,
+  nmLinearSystems,
+  nmIterative,
+  nmOdes,
   optRegularisation,
   optDuality,
   optNewton,
