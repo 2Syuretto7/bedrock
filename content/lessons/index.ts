@@ -273,6 +273,7 @@ import { lesson as netPerformance } from "./net-performance/lesson";
 import { lesson as sqlRelational } from "./sql-relational/lesson";
 import { lesson as sqlJoins } from "./sql-joins/lesson";
 import { lesson as sqlAggregation } from "./sql-aggregation/lesson";
+import { lesson as sqlSubqueries } from "./sql-subqueries/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -544,6 +545,7 @@ const ALL: LessonSpec[] = [
   sqlRelational,
   sqlJoins,
   sqlAggregation,
+  sqlSubqueries,
 ];
 
 export const LESSONS: Record<string, LessonSpec> = Object.fromEntries(ALL.map((lesson) => [lesson.id, lesson]));

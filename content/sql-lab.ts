@@ -57,3 +57,18 @@ INSERT INTO checkpoints (id, run_id, size_gb) VALUES
   (5, 3, 8), (6, 3, 8),
   (7, 5, 40);
 `;
+
+/** Models made from other models: each row but the first points at the one it was fine-tuned from. */
+export const LINEAGE = `CREATE TABLE models (
+  id INTEGER PRIMARY KEY,
+  parent_id INTEGER REFERENCES models (id),
+  name TEXT
+);
+INSERT INTO models (id, parent_id, name) VALUES
+  (1, NULL, 'base'),
+  (2, 1, 'chat'),
+  (3, 1, 'code'),
+  (4, 2, 'chat-v2'),
+  (5, 4, 'chat-safe'),
+  (6, 3, 'code-mini');
+`;

@@ -272,6 +272,7 @@ import NetPerformance from "./net-performance/body";
 import SqlRelational from "./sql-relational/body";
 import SqlJoins from "./sql-joins/body";
 import SqlAggregation from "./sql-aggregation/body";
+import SqlSubqueries from "./sql-subqueries/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -543,4 +544,5 @@ export const BODIES: Record<string, ComponentType> = {
   "sql-relational": SqlRelational,
   "sql-joins": SqlJoins,
   "sql-aggregation": SqlAggregation,
+  "sql-subqueries": SqlSubqueries,
 };

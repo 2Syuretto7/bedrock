@@ -295,5 +295,6 @@ export const FanOut = dynamic(() => import("./fan-out").then((m) => m.FanOut));
 export const GroupSteps = dynamic(() => import("./group-steps").then((m) => m.GroupSteps));
 export const JoinPairs = dynamic(() => import("./join-pairs").then((m) => m.JoinPairs));
 export const QuerySteps = dynamic(() => import("./query-steps").then((m) => m.QuerySteps));
+export const RecursiveRounds = dynamic(() => import("./recursive-rounds").then((m) => m.RecursiveRounds));
 export const ShrinkagePaths = dynamic(() => import("./shrinkage-paths").then((m) => m.ShrinkagePaths));
 export const TwoWeights = dynamic(() => import("./two-weights").then((m) => m.TwoWeights));
