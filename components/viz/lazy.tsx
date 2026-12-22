@@ -280,3 +280,4 @@ export const AdaptivePaths = dynamic(() => import("./adaptive-paths").then((m) =
 export const NewtonRace = dynamic(() => import("./newton-race").then((m) => m.NewtonRace));
 export const DualityLift = dynamic(() => import("./duality-lift").then((m) => m.DualityLift));
 export const ShrinkagePaths = dynamic(() => import("./shrinkage-paths").then((m) => m.ShrinkagePaths));
+export const TwoWeights = dynamic(() => import("./two-weights").then((m) => m.TwoWeights));

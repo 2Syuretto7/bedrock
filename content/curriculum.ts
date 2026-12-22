@@ -331,6 +331,7 @@ MATHEMATICS[7].lessons = [
   "opt-newton",
   "opt-duality",
   "opt-regularisation",
+  "opt-nonconvex",
 ];
 MATHEMATICS[7].summary =
   "Optimisation problems, convex sets and functions, and tests for convexity; smooth and strongly convex functions, with sublinear and linear convergence of gradient descent; heavy-ball momentum and Nesterov's acceleration; stochastic gradients, mini-batches, the noise floor and learning-rate schedules; AdaGrad, RMSProp, Adam with bias correction and AdamW; Newton's method, backtracking line search, BFGS and L-BFGS; the KKT conditions and Lagrangian duality; L2 and L1 penalties, soft thresholding and proximal gradient descent; and saddle points, local minima and the flat and sharp minima of neural networks.";

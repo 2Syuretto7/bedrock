@@ -32,6 +32,7 @@ import OptAdaptive from "./opt-adaptive/body";
 import OptNewton from "./opt-newton/body";
 import OptDuality from "./opt-duality/body";
 import OptRegularisation from "./opt-regularisation/body";
+import OptNonconvex from "./opt-nonconvex/body";
 import NumDecimals from "./num-decimals/body";
 import NumDivision from "./num-division/body";
 import NumEstimation from "./num-estimation/body";
@@ -290,6 +291,7 @@ export const BODIES: Record<string, ComponentType> = {
   "opt-newton": OptNewton,
   "opt-duality": OptDuality,
   "opt-regularisation": OptRegularisation,
+  "opt-nonconvex": OptNonconvex,
   "num-decimals": NumDecimals,
   "num-division": NumDivision,
   "num-estimation": NumEstimation,

@@ -127,6 +127,8 @@ import { questions as optDualityQuestions } from "./lessons/opt-duality/question
 import { generators as optDualityGenerators } from "./lessons/opt-duality/generators";
 import { questions as optRegularisationQuestions } from "./lessons/opt-regularisation/questions";
 import { generators as optRegularisationGenerators } from "./lessons/opt-regularisation/generators";
+import { questions as optNonconvexQuestions } from "./lessons/opt-nonconvex/questions";
+import { generators as optNonconvexGenerators } from "./lessons/opt-nonconvex/generators";
 import { questions as exLogEquationsQuestions } from "./lessons/ex-log-equations/questions";
 import { generators as exLogEquationsGenerators } from "./lessons/ex-log-equations/generators";
 import { questions as pyTuplesQuestions } from "./lessons/py-tuples/questions";
@@ -582,6 +584,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "opt-newton": [...optNewtonQuestions, ...optNewtonGenerators],
   "opt-duality": [...optDualityQuestions, ...optDualityGenerators],
   "opt-regularisation": [...optRegularisationQuestions, ...optRegularisationGenerators],
+  "opt-nonconvex": [...optNonconvexQuestions, ...optNonconvexGenerators],
   "ex-log-equations": [...exLogEquationsQuestions, ...exLogEquationsGenerators],
   "py-tuples": [...pyTuplesQuestions, ...pyTuplesGenerators],
   "ex-logarithms": [...exLogarithmsQuestions, ...exLogarithmsGenerators],

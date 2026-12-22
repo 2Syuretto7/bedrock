@@ -327,3 +327,33 @@ export type Penalty = (typeof PENALTIES)[number];
 /** The weight a penalty leaves when the least-squares weight is z and the columns are orthonormal: z/(1 + λ), or z moved towards 0 by λ and stopped there. */
 export const shrunk = (penalty: Penalty, z: number, lambda: number) =>
   penalty === "Ridge" ? z / (1 + lambda) : Math.sign(z) * Math.max(Math.abs(z) - lambda, 0);
+
+/* The landscape of a network with two weights. */
+
+/** The loss ½(ab − 1)² of the network x ↦ abx that should copy its input. */
+export const twoWeightLoss = (a: number, b: number) => (a * b - 1) ** 2 / 2;
+
+export const TWO_WEIGHT_STARTS = {
+  "Near the saddle": [0.02, -0.01],
+  Unbalanced: [2.75, 0.1],
+  Balanced: [0.4, 0.6],
+} as const satisfies Record<string, Point>;
+export type TwoWeightStart = keyof typeof TWO_WEIGHT_STARTS;
+export const TWO_WEIGHT_NAMES = Object.keys(TWO_WEIGHT_STARTS) as TwoWeightStart[];
+export const TWO_WEIGHT_STEPS = 100;
+
+/** The points descent visits, and at each the loss and the sharpness: the largest eigenvalue of the Hessian, whose entries are b², a² and 2ab − 1. */
+export function twoWeightPath(start: TwoWeightStart, eta: number, steps: number) {
+  let [a, b]: Point = TWO_WEIGHT_STARTS[start];
+  const path = [];
+  for (let k = 0; k <= steps; k++) {
+    const across = 2 * a * b - 1;
+    const sharpness = (a * a + b * b) / 2 + Math.hypot((a * a - b * b) / 2, across);
+    path.push({ point: [a, b] as Point, loss: twoWeightLoss(a, b), sharpness });
+    const r = a * b - 1;
+    [a, b] = [a - eta * b * r, b - eta * a * r];
+    // A path that has run away is held where it left, so that its numbers stay numbers.
+    if (Math.abs(a) > 1e6 || Math.abs(b) > 1e6) [a, b] = path[k].point;
+  }
+  return path;
+}

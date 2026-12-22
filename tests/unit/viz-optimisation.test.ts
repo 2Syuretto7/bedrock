@@ -31,6 +31,9 @@ import {
   SCHEDULES,
   SHRINK_WEIGHTS,
   shrunk,
+  TWO_WEIGHT_NAMES,
+  TWO_WEIGHT_STARTS,
+  twoWeightPath,
 } from "@/lib/viz/optimisation";
 import { hasPython, runPython } from "./support/python";
 
@@ -321,6 +324,40 @@ describe.runIf(hasPython)("how two penalties shrink", () => {
     );
     PENALTIES.forEach((penalty, i) =>
       SHRINK_WEIGHTS.forEach((z, j) => prices.forEach((price, k) => close(shrunk(penalty, z, price), got[i][j][k], 8))),
+    );
+  });
+});
+
+describe.runIf(hasPython)("the landscape of a network with two weights", () => {
+  it("visits the points of descent, with the loss and the Hessian's largest eigenvalue at each", () => {
+    const rates = [0.1, 0.4, 0.8];
+    const cases = TWO_WEIGHT_NAMES.flatMap((name) => rates.map((eta) => ({ name, eta })));
+    const got = python<[number, number, number, number][][]>(
+      `[run(*start, eta) for start, eta in ${JSON.stringify(cases.map((c) => [TWO_WEIGHT_STARTS[c.name], c.eta]))}]`,
+      `
+f = lambda a, b: (a * b - 1) ** 2 / 2
+def run(a, b, eta, h=1e-3):
+    out_ = []
+    for _ in range(25):
+        faa = (f(a + h, b) - 2 * f(a, b) + f(a - h, b)) / h ** 2
+        fbb = (f(a, b + h) - 2 * f(a, b) + f(a, b - h)) / h ** 2
+        fab = (f(a + h, b + h) - f(a + h, b - h) - f(a - h, b + h) + f(a - h, b - h)) / (4 * h * h)
+        top = max(faa * math.cos(t) ** 2 + fbb * math.sin(t) ** 2 + 2 * fab * math.cos(t) * math.sin(t) for t in (i * math.pi / 3600 for i in range(3600)))
+        out_.append([a, b, f(a, b), top])
+        a, b = a - eta * (f(a + h, b) - f(a - h, b)) / (2 * h), b - eta * (f(a, b + h) - f(a, b - h)) / (2 * h)
+    return out_
+`,
+    );
+    cases.forEach(({ name, eta }, n) =>
+      twoWeightPath(name, eta, 24).forEach(({ point, loss, sharpness }, k) => {
+        const [a, b, value, top] = got[n][k];
+        // Once a path has run away its numbers mean nothing but that it has.
+        if (Math.abs(a) > 20 || Math.abs(b) > 20) return expect(loss, `${name} at ${eta}`).toBeGreaterThan(1000);
+        close(point[0], a, 5);
+        close(point[1], b, 5);
+        close(loss, value, 5);
+        expect(Math.abs(sharpness - top) / Math.max(1, top), `${name} at ${eta}, step ${k}`).toBeLessThan(1e-4);
+      }),
     );
   });
 });
