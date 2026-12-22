@@ -279,8 +279,13 @@ jobs:
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - if: steps.browsers.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
+      # GitHub's machines come with those libraries, so this mostly fetches fonts.
+      # A slow mirror once took all twenty minutes over them: go on without. A
+      # library that is really missing stops the browser, and so the tests.
       - if: steps.browsers.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
+        timeout-minutes: 3
+        continue-on-error: true
 
       # Turbopack keeps its work in .next/cache, so a build after a small
       # change reuses most of the last one. One machine saves it. A change to

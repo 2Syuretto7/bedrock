@@ -804,6 +804,9 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
             expect(item.key.expected, `${id}: ${item.check}`).toBe(expected);
           } else if (item.key.kind === "word") {
             expect(String(value.json), `${id}: ${item.check}`).toBe(item.key.expected);
+          } else if (item.key.kind === "choice" && item.question.kind === "choice" && typeof value.json === "string") {
+            // A check that gives text names the right option.
+            expect(item.question.options[item.key.correct], `${id}: ${item.check}`).toBe(value.json);
           }
         },
       });

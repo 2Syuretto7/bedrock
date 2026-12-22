@@ -323,3 +323,11 @@ export const TestShards = dynamic(() => import("./test-shards").then((m) => m.Te
 export const LayerCache = dynamic(() => import("./layer-cache").then((m) => m.LayerCache));
 export const ContainerFiles = dynamic(() => import("./container-files").then((m) => m.ContainerFiles));
 export const Resolver = dynamic(() => import("./resolver").then((m) => m.Resolver));
+export const FloatBits = dynamic(() => import("./float-bits").then((m) => m.FloatBits));
+export const StableRewrite = dynamic(() => import("./stable-rewrite").then((m) => m.StableRewrite));
+export const SumErrors = dynamic(() => import("./sum-errors").then((m) => m.SumErrors));
+export const LeaningLines = dynamic(() => import("./leaning-lines").then((m) => m.LeaningLines));
+export const LossScale = dynamic(() => import("./loss-scale").then((m) => m.LossScale));
+export const PivotDigits = dynamic(() => import("./pivot-digits").then((m) => m.PivotDigits));
+export const SolverRace = dynamic(() => import("./solver-race").then((m) => m.SolverRace));
+export const StepSolver = dynamic(() => import("./step-solver").then((m) => m.StepSolver));

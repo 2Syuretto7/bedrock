@@ -11,6 +11,7 @@ import {
   Table,
 } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Resolver } from "@/components/viz/lazy";
 
@@ -234,6 +235,11 @@ CMD [".venv/bin/python", "serve.py"]`}</CodeBlock>
       <Slot id="ev-gpu" />
 
       <Next>
+        <NextLesson id="nm-floating-point">
+          Two machines can run the same image, byte for byte, and still differ in the last digits of a sum. Next you
+          look at the numbers themselves: how a float is stored, where it rounds, and how to compute well with it all
+          the same.
+        </NextLesson>
         <p>
           <strong className="font-medium">Training on many machines.</strong> A run on 64 machines is 64 containers from
           one digest, with one lockfile inside. They find each other by a name and a port, as your service found its

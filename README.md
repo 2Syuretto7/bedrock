@@ -130,10 +130,15 @@ Chrome.
   convergence of gradient descent on smooth and strongly convex functions, heavy-ball momentum and Nesterov's method,
   stochastic gradients, their noise floor and learning-rate schedules, AdaGrad, RMSProp, Adam and AdamW, Newton's
   method, line searches, BFGS and L-BFGS, the KKT conditions and duality, L2 and L1 penalties, proximal steps and soft
-  thresholding, and saddle points, flat and sharp minima) and information theory (surprise, entropy and the chain rule, KL
+  thresholding, and saddle points, flat and sharp minima), information theory (surprise, entropy and the chain rule, KL
   divergence, cross-entropy and the two directions of a divergence, differential entropy and normals, mutual information
   and the data processing inequality, noisy channels, capacity and the channel coding theorem, prefix codes and Kraft's
-  inequality, source coding and Huffman codes, entropy rate, arithmetic coding, perplexity and bits per byte); and in Software engineering, Python in
+  inequality, source coding and Huffman codes, entropy rate, arithmetic coding, perplexity and bits per byte) and numerical
+  methods and floating point (how a float is stored, special values and rounding, cancellation, stable formulas and
+  log-sum-exp, long sums, Kahan's correction and reproducibility, conditioning and backward stability, fp16, bf16 and
+  fp8, mixed precision and loss scaling, partial pivoting, Cholesky and least squares by QR, Jacobi, Gauss–Seidel,
+  conjugate gradients and preconditioning, and Euler's method, Runge–Kutta methods, adaptive steps and stiffness); and in
+  Software engineering, Python in
   depth (sets, counters and hashing, functions as values and key functions, closures, decorators, classes with
   properties, special methods and dataclasses, inheritance and protocols, iterators, generators and itertools, context
   managers and exceptions, type hints and a type checker, and modules, packages and environments), data structures and algorithms (running time, big O and amortised cost, binary search, sorting,
