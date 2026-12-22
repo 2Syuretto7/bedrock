@@ -551,6 +551,8 @@ import { questions as sqlWindowsQuestions } from "./lessons/sql-windows/question
 import { generators as sqlWindowsGenerators } from "./lessons/sql-windows/generators";
 import { questions as sqlDesignQuestions } from "./lessons/sql-design/questions";
 import { generators as sqlDesignGenerators } from "./lessons/sql-design/generators";
+import { questions as sqlIndexesQuestions } from "./lessons/sql-indexes/questions";
+import { generators as sqlIndexesGenerators } from "./lessons/sql-indexes/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -826,6 +828,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "sql-subqueries": [...sqlSubqueriesQuestions, ...sqlSubqueriesGenerators],
   "sql-windows": [...sqlWindowsQuestions, ...sqlWindowsGenerators],
   "sql-design": [...sqlDesignQuestions, ...sqlDesignGenerators],
+  "sql-indexes": [...sqlIndexesQuestions, ...sqlIndexesGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

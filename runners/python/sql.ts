@@ -11,7 +11,9 @@
  * are checked, and "double quotes" name a column and never fall back to text.
  *
  * A question's tests are Python. They read the last query's rows with rows()
- * and columns(), a table with table(name), and anything else with query(sql).
+ * and columns(), a table with table(name), the steps of SQLite's plan for a
+ * query with plan(sql), or for the script's last statement with plan(), and
+ * anything else with query(sql).
  * run_on(students=[...]) runs the script again on other rows, in place of
  * those its first INSERT INTO students gives, so a query written for the one
  * set of rows the learner sees fails, as run_with does for a Python program.
@@ -295,6 +297,11 @@ def _sql_helpers():
             raise AssertionError(f"With {ran.why()}, line {error.line} fails: {error}") from None
         return ran
 
+    def plan(sql=None):
+        """The steps of SQLite's plan for a query, or for the script's last statement."""
+        asked = _sql_statements(_source)[-1][1] if sql is None else sql
+        return [row[3] for row in _sql_ran.query("EXPLAIN QUERY PLAN " + asked)]
+
     def expect_refused(sql, kind, message=None):
         """Checks that the database the script left refuses a statement, by a constraint of this kind."""
         try:
@@ -318,6 +325,7 @@ def _sql_helpers():
         "table": lambda name: _sql_ran.table(name),
         "query": lambda sql, *values: _sql_ran.query(sql, *values),
         "queries": lambda: [found[1] for found in _sql_ran.results],
+        "plan": plan,
         "run_on": run_on,
         "expect_rows": expect_rows,
         "expect_refused": expect_refused,

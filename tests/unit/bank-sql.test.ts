@@ -52,7 +52,7 @@ const last = (script: string) =>
 const inOrder = (script: string) => {
   let text = last(script);
   // An ORDER BY inside brackets, as a window's is, orders no rows of the result.
-  for (let before = ""; before !== text; ) [before, text] = [text, text.replace(/\([^()]*\)/g, "")];
+  for (let before = ""; before !== text;) [before, text] = [text, text.replace(/\([^()]*\)/g, "")];
   return /\bORDER\s+BY\b/i.test(text);
 };
 
@@ -97,7 +97,7 @@ function addCode(id: string, task: { tests: string; starterCode: string; solutio
       expect(failing, `${id} ${JSON.stringify(failing)}`).toEqual([]);
       // As Arnav set, its tests try it on other rows, or on statements it must take and refuse.
       expect(
-        /\brun_on\(/.test(tests) || (tests.match(/\bexpect_(?:refused|accepted)\(/g) ?? []).length >= 3,
+        /\brun_on\(/.test(tests) || (tests.match(/\b(?:expect_(?:refused|accepted)|plan)\(/g) ?? []).length >= 3,
         `${id}: its tests try it on other rows`,
       ).toBe(true);
       if (!postgres) return;
@@ -210,6 +210,9 @@ function addQuick(id: string, item: QuickItem) {
         const { rows } = results.at(-1)!;
         const found = `${label}\n${where} gives:\n${rowsText(rows)}`;
         if (run === "lines") expect(String(rows.length), found).toBe(answer);
+        else if (run === "stdout" && item.key.kind === "word" && /\bEXPLAIN\b/.test(code))
+          // How a plan's first step begins: SEARCH or SCAN.
+          expect(String(rows[0]?.[0]).split(" ")[0], found).toBe(answer);
         else if (run === "stdout") {
           expect(rows.length === 1 && rows[0].length === 1, `${found}\none value`).toBe(true);
           expect(marked(answer, rows), found).toBe(true);

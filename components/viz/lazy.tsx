@@ -290,6 +290,8 @@ export const MomentumPaths = dynamic(() => import("./momentum-paths").then((m) =
 export const ScheduleCurves = dynamic(() => import("./schedule-curves").then((m) => m.ScheduleCurves));
 export const AdaptivePaths = dynamic(() => import("./adaptive-paths").then((m) => m.AdaptivePaths));
 export const Anomalies = dynamic(() => import("./anomalies").then((m) => m.Anomalies));
+export const BTree = dynamic(() => import("./btree").then((m) => m.BTree));
+export const CompositeIndex = dynamic(() => import("./composite-index").then((m) => m.CompositeIndex));
 export const NewtonRace = dynamic(() => import("./newton-race").then((m) => m.NewtonRace));
 export const DualityLift = dynamic(() => import("./duality-lift").then((m) => m.DualityLift));
 export const FanOut = dynamic(() => import("./fan-out").then((m) => m.FanOut));

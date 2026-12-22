@@ -39,7 +39,8 @@ export type ReviewRun =
    * The correct option, between its backticks, or the typed word, is what
    * the code prints; or, for a shell session, the key's number. For SQL, and
    * for two sessions, it or the key's number is the one value of the one
-   * row the last query gives.
+   * row the last query gives; or, for EXPLAIN QUERY PLAN, the word its plan
+   * begins with, SEARCH or SCAN.
    */
   | "stdout"
   /**
