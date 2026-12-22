@@ -42,7 +42,7 @@ export const PLANS: Record<PlanName, { before: string[]; sql: string; nodes: Pla
     sql: BY_DAY,
     nodes: [
       {
-        name: "Seq Scan on people",
+        name: "Seq Scan on people p",
         depth: 2,
         guessed: 100,
         rows: 100,
@@ -60,7 +60,7 @@ export const PLANS: Record<PlanName, { before: string[]; sql: string; nodes: Pla
         says: "Puts them in a hash table by id, in memory.",
       },
       {
-        name: "Seq Scan on runs",
+        name: "Seq Scan on runs r",
         depth: 1,
         guessed: 100,
         rows: 100,
@@ -85,10 +85,10 @@ export const PLANS: Record<PlanName, { before: string[]; sql: string; nodes: Pla
     before: ["CREATE INDEX runs_day ON runs (day)"],
     sql: BY_DAY,
     nodes: [
-      { name: "Seq Scan on people", depth: 2, guessed: 100, rows: 100, loops: 1, ms: 0.01, says: "As before." },
+      { name: "Seq Scan on people p", depth: 2, guessed: 100, rows: 100, loops: 1, ms: 0.01, says: "As before." },
       { name: "Hash", depth: 1, guessed: 100, rows: 100, loops: 1, ms: 0.025, says: "As before." },
       {
-        name: "Index Scan using runs_day on runs",
+        name: "Index Scan using runs_day on runs r",
         depth: 1,
         guessed: 100,
         rows: 100,
@@ -114,7 +114,7 @@ export const PLANS: Record<PlanName, { before: string[]; sql: string; nodes: Pla
     sql: FAILED,
     nodes: [
       {
-        name: "Index Scan using runs_status on runs",
+        name: "Index Scan using runs_status on runs r",
         depth: 1,
         guessed: 1,
         rows: 10000,
@@ -123,7 +123,7 @@ export const PLANS: Record<PlanName, { before: string[]; sql: string; nodes: Pla
         says: "Guessed 1 row and got 10,000. When the statistics were taken no run had failed. A third of them have since.",
       },
       {
-        name: "Index Scan using scores_pkey on scores",
+        name: "Index Scan using scores_pkey on scores s",
         depth: 1,
         guessed: 1,
         rows: 1,
@@ -149,7 +149,7 @@ export const PLANS: Record<PlanName, { before: string[]; sql: string; nodes: Pla
     sql: FAILED,
     nodes: [
       {
-        name: "Index Scan using runs_status on runs",
+        name: "Index Scan using runs_status on runs r",
         depth: 2,
         guessed: 10000,
         rows: 10000,
@@ -167,7 +167,7 @@ export const PLANS: Record<PlanName, { before: string[]; sql: string; nodes: Pla
         says: "So it puts the failed runs in a hash table.",
       },
       {
-        name: "Seq Scan on scores",
+        name: "Seq Scan on scores s",
         depth: 1,
         guessed: 30000,
         rows: 30000,

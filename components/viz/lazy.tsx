@@ -296,11 +296,13 @@ export const NewtonRace = dynamic(() => import("./newton-race").then((m) => m.Ne
 export const DualityLift = dynamic(() => import("./duality-lift").then((m) => m.DualityLift));
 export const FanOut = dynamic(() => import("./fan-out").then((m) => m.FanOut));
 export const GroupSteps = dynamic(() => import("./group-steps").then((m) => m.GroupSteps));
+export const Injection = dynamic(() => import("./injection").then((m) => m.Injection));
 export const JoinPairs = dynamic(() => import("./join-pairs").then((m) => m.JoinPairs));
 export const JoinSteps = dynamic(() => import("./join-steps").then((m) => m.JoinSteps));
 export const PlanReader = dynamic(() => import("./plan-reader").then((m) => m.PlanReader));
 export const QuerySteps = dynamic(() => import("./query-steps").then((m) => m.QuerySteps));
 export const RecursiveRounds = dynamic(() => import("./recursive-rounds").then((m) => m.RecursiveRounds));
+export const RoundTrips = dynamic(() => import("./round-trips").then((m) => m.RoundTrips));
 export const ShrinkagePaths = dynamic(() => import("./shrinkage-paths").then((m) => m.ShrinkagePaths));
 export const TwoSessions = dynamic(() => import("./two-sessions").then((m) => m.TwoSessions));
 export const TwoWeights = dynamic(() => import("./two-weights").then((m) => m.TwoWeights));

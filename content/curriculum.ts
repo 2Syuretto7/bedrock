@@ -486,6 +486,7 @@ SOFTWARE[8].lessons = [
   "sql-indexes",
   "sql-plans",
   "sql-transactions",
+  "sql-python",
 ];
 SOFTWARE[8].summary = "TODO";
 
