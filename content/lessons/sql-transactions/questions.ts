@@ -43,7 +43,7 @@ export const questions = [
     { ...ATOMIC, id: "tx-rolled-back", seconds: 50 },
     script(
       accounts,
-      "BEGIN;\nUPDATE accounts SET balance = balance - 100 WHERE name = 'Asha';\nCOMMIT;\n\nBEGIN;\nUPDATE accounts SET balance = balance + 100 WHERE name = 'Ravi';\nROLLBACK;",
+      "BEGIN;\nUPDATE accounts SET balance = balance - 100\nWHERE name = 'Asha';\nCOMMIT;\n\nBEGIN;\nUPDATE accounts SET balance = balance + 100\nWHERE name = 'Ravi';\nROLLBACK;",
       "SELECT name, balance FROM accounts\nORDER BY name;",
     ),
     "Asha | 400\nRavi | 200",
@@ -61,7 +61,7 @@ export const questions = [
     ["atomic", "consistent", "isolated"],
     {
       explanation:
-        "Durable. The change was in the log on disk before COMMIT answered, so the database could do it again when it came back.",
+        "The change was in the log on disk before COMMIT answered, so the database could do it again when it came back.",
       hints: [
         "Is it about half-done changes, about rules, about others, or about lasting?",
         "What was written to disk first?",
@@ -107,7 +107,7 @@ export const questions = [
   typedNumber({ ...ATOMIC, id: "tx-alone", seconds: 75 }, "What number does this script give?", 750, {
     code: script(
       accounts,
-      "UPDATE accounts SET balance = balance - 50 WHERE name = 'Ravi';\nBEGIN;\nUPDATE accounts SET balance = balance + 100 WHERE name = 'Asha';\nCOMMIT;\nBEGIN;\nDELETE FROM accounts;\nROLLBACK;",
+      "UPDATE accounts SET balance = balance - 50\nWHERE name = 'Ravi';\nBEGIN;\nUPDATE accounts SET balance = balance + 100\nWHERE name = 'Asha';\nCOMMIT;\nBEGIN;\nDELETE FROM accounts;\nROLLBACK;",
       "SELECT SUM(balance) FROM accounts;",
     ),
     lang: "sql",
@@ -124,7 +124,7 @@ export const questions = [
       starter:
         "UPDATE accounts SET balance = 350 WHERE name = 'Asha';\n\nSELECT name, balance FROM accounts\nORDER BY name;",
       solution:
-        "BEGIN;\nUPDATE accounts SET balance = balance - 150 WHERE name = 'Asha';\nUPDATE accounts SET balance = balance + 150 WHERE name = 'Ravi';\nINSERT INTO transfers (from_name, to_name, amount) VALUES ('Asha', 'Ravi', 150);\nCOMMIT;\n\nSELECT name, balance FROM accounts\nORDER BY name;",
+        "BEGIN;\nUPDATE accounts SET balance = balance - 150 WHERE name = 'Asha';\nUPDATE accounts SET balance = balance + 150 WHERE name = 'Ravi';\nINSERT INTO transfers (from_name, to_name, amount)\nVALUES ('Asha', 'Ravi', 150);\nCOMMIT;\n\nSELECT name, balance FROM accounts\nORDER BY name;",
       tests: `def test_the_accounts():
     expect_rows(rows(), [("Asha", 350), ("Ravi", 350)], ordered=True)
 
@@ -163,9 +163,9 @@ def test_one_transaction_holds_all_three():
         ),
       ),
       starter:
-        "BEGIN;\nINSERT INTO payments (key, name, amount, applied) VALUES ('p-17', 'Ravi', 80, 0);\nUPDATE accounts SET balance = balance + 80 WHERE name = 'Ravi';\nCOMMIT;\n\nSELECT name, balance FROM accounts\nORDER BY name;",
+        "BEGIN;\nINSERT INTO payments (key, name, amount, applied)\nVALUES ('p-17', 'Ravi', 80, 0);\nUPDATE accounts SET balance = balance + 80\nWHERE name = 'Ravi';\nCOMMIT;\n\nSELECT name, balance FROM accounts\nORDER BY name;",
       solution:
-        "BEGIN;\nINSERT INTO payments (key, name, amount, applied) VALUES ('p-17', 'Ravi', 80, 0)\nON CONFLICT (key) DO NOTHING;\nUPDATE accounts SET balance = balance + 80\nWHERE name = 'Ravi' AND EXISTS (SELECT 1 FROM payments WHERE key = 'p-17' AND applied = 0);\nUPDATE payments SET applied = 1 WHERE key = 'p-17';\nCOMMIT;\n\nSELECT name, balance FROM accounts\nORDER BY name;",
+        "BEGIN;\nINSERT INTO payments (key, name, amount, applied)\nVALUES ('p-17', 'Ravi', 80, 0)\nON CONFLICT (key) DO NOTHING;\nUPDATE accounts SET balance = balance + 80\nWHERE name = 'Ravi' AND EXISTS (SELECT 1 FROM payments WHERE key = 'p-17' AND applied = 0);\nUPDATE payments SET applied = 1 WHERE key = 'p-17';\nCOMMIT;\n\nSELECT name, balance FROM accounts\nORDER BY name;",
       tests: `def test_the_first_time():
     expect_rows(rows(), [("Asha", 500), ("Ravi", 280)], ordered=True)
     expect_rows(table("payments"), [("p-16", "Asha", 40, 1), ("p-17", "Ravi", 80, 1)])
@@ -240,7 +240,7 @@ def test_other_balances():
     ["read committed", "repeatable read", "no level does"],
     {
       explanation:
-        "Serializable. They change different rows, so nothing clashes at repeatable read, and each snapshot was sound. Only serializable asks whether the two could have run one after the other with this result.",
+        "They change different rows, so nothing clashes at repeatable read, and each snapshot was sound. Only serializable asks whether the two could have run one after the other with this result.",
       hints: ["Do the two change the same row?", "Is it enough for each to see one snapshot?"],
     },
   ),

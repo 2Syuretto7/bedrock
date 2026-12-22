@@ -260,7 +260,7 @@ export const questions = [
       ),
       starter: "SELECT a.name, b.name\nFROM players AS a\nCROSS JOIN players AS b;",
       solution:
-        "SELECT a.name, b.name\nFROM players AS a\nJOIN players AS b ON b.city = a.city AND a.id < b.id\nORDER BY a.id, b.id;",
+        "SELECT a.name, b.name\nFROM players AS a\nJOIN players AS b\n  ON b.city = a.city AND a.id < b.id\nORDER BY a.id, b.id;",
       tests: trials(
         [
           {
@@ -380,7 +380,7 @@ export const questions = [
     script(
       customers,
       orders,
-      "SELECT c.name, o.item\nFROM customers AS c\nLEFT JOIN orders AS o ON o.customer_id = c.id AND o.price > 100\nORDER BY c.name;",
+      "SELECT c.name, o.item\nFROM customers AS c\nLEFT JOIN orders AS o\n  ON o.customer_id = c.id AND o.price > 100\nORDER BY c.name;",
     ),
     "Asha | kite\nKabir | NULL\nMeera | drum\nRavi | NULL",
     {
@@ -466,7 +466,7 @@ export const questions = [
       starter:
         "SELECT shops.name, sales.item\nFROM shops\nJOIN sales ON sales.shop_id = shops.id\nWHERE sales.year = 2026\nORDER BY shops.name;",
       solution:
-        "SELECT shops.name, COALESCE(sales.item, 'nothing') AS item\nFROM shops\nLEFT JOIN sales ON sales.shop_id = shops.id AND sales.year = 2026\nORDER BY shops.name, sales.item;",
+        "SELECT shops.name, COALESCE(sales.item, 'nothing') AS item\nFROM shops\nLEFT JOIN sales\n  ON sales.shop_id = shops.id AND sales.year = 2026\nORDER BY shops.name, sales.item;",
       tests: trials(
         [
           {

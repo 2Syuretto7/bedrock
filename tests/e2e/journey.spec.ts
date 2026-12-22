@@ -3,7 +3,7 @@ import { SEQUENCE } from "@/content/curriculum";
 import { LESSONS } from "@/content/lessons";
 import { resetLearning, testDatabase } from "./support/owner";
 import { answer, question, questions, servedIn, type Served } from "./support/practice";
-import { doubledRules } from "./support/rules";
+import { cutOff, doubledRules } from "./support/rules";
 
 /**
  * A new learner's journey, pressing Learn as they go: the first lesson, one
@@ -201,6 +201,7 @@ test("putting the last question right completes the lesson, and it stays complet
   await expect(summary).toContainText("You will practise these more in later lessons.");
   // Where this goes closes the lesson with its rule, and that one rule divides it from the summary.
   expect(await doubledRules(page)).toEqual([]);
+  expect(await cutOff(page)).toEqual([]);
 
   await page.reload();
   await expect(page.getByTestId("summary").getByRole("heading", { level: 2 })).toHaveText("Lesson complete");

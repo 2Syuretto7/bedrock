@@ -624,7 +624,7 @@ def test_nothing_of_a_failed_one_is_kept():
       ),
       starter: "ALTER TABLE jobs ADD COLUMN status TEXT;\n\nSELECT id, status FROM jobs\nORDER BY id;",
       solution:
-        "ALTER TABLE jobs ADD COLUMN status TEXT NOT NULL DEFAULT 'queued';\nUPDATE jobs SET status = 'running' WHERE started_at IS NOT NULL;\nUPDATE jobs SET status = 'done' WHERE finished_at IS NOT NULL;\n\nSELECT id, status FROM jobs\nORDER BY id;",
+        "ALTER TABLE jobs ADD COLUMN status TEXT NOT NULL DEFAULT 'queued';\nUPDATE jobs SET status = 'running'\nWHERE started_at IS NOT NULL;\nUPDATE jobs SET status = 'done'\nWHERE finished_at IS NOT NULL;\n\nSELECT id, status FROM jobs\nORDER BY id;",
       tests: `def test_the_jobs_that_are_there():
     expect_rows(rows(), [(1, "done"), (2, "running"), (3, "queued")], ordered=True)
 

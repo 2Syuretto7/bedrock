@@ -27,18 +27,18 @@ export function WindowFrames() {
   return (
     <div className="flex flex-col gap-4">
       <Choice label="Read which rows" options={WINDOWS} value={window} onChange={setWindow} />
-      <Choice label="Function" options={FUNCTIONS} value={fn} onChange={setFn} code />
+      <Choice label="Function" options={FUNCTIONS} value={fn} onChange={setFn} />
       <CodeLines lines={windowSql(fn, window).split("\n")} label="The query" />
       <Steps step={at} count={JOBS.length} onStep={setAt} next="Next row" where={`Job ${job.id}`} />
       <DataRows
         name="jobs, with the value"
         columns={["id", "model", "day", "hours", "value"]}
-        noteLabel="for this job"
+        noteLabel="read"
         rows={JOBS.map((j, i) => ({
           key: String(j.id),
           cells: [j.id, j.model, j.day, j.hours, value(fn, window, j)],
           state: read.includes(j) ? "in" : undefined,
-          note: i === at ? "this row" : read.includes(j) ? "read" : "",
+          note: i === at ? "this" : read.includes(j) ? "yes" : "",
         }))}
         gaps={[4]}
       />

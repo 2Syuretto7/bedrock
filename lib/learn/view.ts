@@ -69,7 +69,7 @@ export function answerMarkdown(item: BankItem): string {
       return `The answer is: ${options[key.correct] ?? ""}`;
     }
     case "output":
-      return `It prints:\n\n\`\`\`\n${key.expected}\n\`\`\``;
+      return `It ${item.question.kind === "output" && (item.question.lang === "sql" || item.question.lang === "sessions") ? "gives" : "prints"}:\n\n\`\`\`\n${key.expected}\n\`\`\``;
     case "word":
       return `The answer is ${optionText("word", key.expected)}.`;
     case "truth-table":

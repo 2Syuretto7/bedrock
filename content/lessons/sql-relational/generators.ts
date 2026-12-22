@@ -221,14 +221,14 @@ const templates: Generator[] = [
       const repeats = rng.int(0, 1) === 1;
       if (repeats) rows[bad][0] = rows[rng.int(0, bad - 1)][0];
       else rows[bad][1] = parents + rng.int(1, 3);
-      const start = 4;
+      const start = 7;
       const line = start + bad;
       return {
         ...number("The database refuses one of these lines, and stops there. Which line is it?", line, {
           code: script(
             [
               `CREATE TABLE ${parent} (id INTEGER PRIMARY KEY);`,
-              `CREATE TABLE ${child} (id INTEGER PRIMARY KEY, ${link} INTEGER REFERENCES ${parent} (id));`,
+              `CREATE TABLE ${child} (\n  id INTEGER PRIMARY KEY,\n  ${link} INTEGER REFERENCES ${parent} (id)\n);`,
               `INSERT INTO ${parent} (id) VALUES ${Array.from({ length: parents }, (_, i) => `(${i + 1})`).join(", ")};`,
               ...rows.map(([id, to]) => `INSERT INTO ${child} (id, ${link}) VALUES (${id}, ${to});`),
             ].join("\n"),
@@ -271,7 +271,7 @@ const templates: Generator[] = [
               makers.map((name, i): Row => [i + 1, name]),
             ),
             table("goods", ["id INTEGER PRIMARY KEY", "name TEXT", "maker_id INTEGER REFERENCES makers (id)"], rows),
-            `INSERT INTO goods (id, name, maker_id) VALUES (${id}, '${things[3]}', ${to});`,
+            `INSERT INTO goods (id, name, maker_id)\nVALUES (${id}, '${things[3]}', ${to});`,
           ),
           lang: "sql",
           run: "error",
@@ -431,7 +431,7 @@ const templates: Generator[] = [
         return number("How many rows does this query give?", brackets ? grouped : flat, {
           code: script(
             peopleTable(name, rows),
-            `SELECT name\nFROM ${name}\nWHERE ${brackets ? `(${either})` : either} AND age < ${age};`,
+            `SELECT name\nFROM ${name}\nWHERE ${brackets ? `(${either})` : either}\n  AND age < ${age};`,
           ),
           lang: "sql",
           run: "lines",

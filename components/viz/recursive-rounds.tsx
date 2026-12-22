@@ -61,12 +61,12 @@ export function RecursiveRounds() {
       <DataRows
         name="family, so far"
         columns={["id", "parent_id", "name", "depth"]}
-        noteLabel="made in"
+        noteLabel="round"
         rows={all.slice(0, round + 1).flatMap((models, depth) =>
           models.map((m) => ({
             key: String(m.id),
             cells: cells(m, depth),
-            note: depth === 0 ? "first part" : `round ${depth}`,
+            note: depth === 0 ? "first" : String(depth),
             state: depth === round ? ("in" as const) : undefined,
           })),
         )}

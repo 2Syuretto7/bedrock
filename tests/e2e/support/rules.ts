@@ -107,3 +107,18 @@ export async function doubledRules(page: Page, scope = "main"): Promise<string[]
       return found;
     });
 }
+
+/**
+ * Code and output wider than its place that nothing scrolls, so that its end
+ * runs off the page, out of reach on a phone. The page itself does not scroll
+ * sideways then, so a check of its width alone misses it.
+ */
+export const cutOff = (page: Page, scope = "main"): Promise<string[]> =>
+  page
+    .locator(scope)
+    .first()
+    .evaluate((root) =>
+      [...root.querySelectorAll("pre")]
+        .filter((pre) => pre.scrollWidth > pre.clientWidth + 1 && getComputedStyle(pre).overflowX === "visible")
+        .map((pre) => (pre.textContent ?? "").slice(0, 80)),
+    );

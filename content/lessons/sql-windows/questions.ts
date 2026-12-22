@@ -63,7 +63,7 @@ export const questions = [
     },
   ),
   amount({ ...RANKS, id: "wf-rows-kept", seconds: 45 }, "How many rows does this query give?", 6, [1, 2, 4], {
-    code: script(marks, "SELECT subject, MAX(mark) OVER (PARTITION BY subject)\nFROM marks;"),
+    code: script(marks, "SELECT subject,\n  MAX(mark) OVER (PARTITION BY subject)\nFROM marks;"),
     lang: "sql",
     run: "lines",
     explanation:
@@ -85,7 +85,7 @@ export const questions = [
     { ...RANKS, id: "wf-behind", seconds: 100 },
     script(
       marks,
-      "SELECT name, MAX(mark) OVER (PARTITION BY subject) - mark\nFROM marks\nWHERE name <> 'Asha'\nORDER BY subject, name;",
+      "SELECT name,\n  MAX(mark) OVER (PARTITION BY subject) - mark\nFROM marks\nWHERE name <> 'Asha'\nORDER BY subject, name;",
     ),
     "Ravi | 0\nKabir | 15\nMeera | 0\nRavi | 0",
     {
@@ -119,7 +119,7 @@ export const questions = [
           [6, "Owls", 88],
         ],
       ),
-      "WITH placed AS (\n  SELECT team, ROW_NUMBER() OVER (PARTITION BY team ORDER BY speed DESC) AS place\n  FROM goals\n)\nSELECT team FROM placed\nWHERE place <= 2;",
+      "WITH placed AS (\n  SELECT team, ROW_NUMBER() OVER (\n    PARTITION BY team ORDER BY speed DESC\n  ) AS place\n  FROM goals\n)\nSELECT team FROM placed\nWHERE place <= 2;",
     ),
     lang: "sql",
     run: "lines",
@@ -261,7 +261,7 @@ export const questions = [
     ["PARTITION BY shop", "OVER", "SUM"],
     {
       explanation:
-        "ORDER BY day. Without an order the frame is the whole partition, all of the shop's rows. Without the partition it would run on through every shop.",
+        "Without an order the frame is the whole partition, all of the shop's rows. Without the partition it would run on through every shop.",
       hints: ["Which part makes the sum stop at this row?", "The total should still be of one shop."],
     },
   ),
@@ -381,7 +381,7 @@ export const questions = [
   typedNumber({ ...MOVING, id: "fr-centre", seconds: 80 }, "What does this query give?", 17, {
     code: script(
       readings,
-      "WITH smooth AS (\n  SELECT step, SUM(loss) OVER (ORDER BY step ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS near\n  FROM readings\n)\nSELECT near FROM smooth\nWHERE step = 3;",
+      "WITH smooth AS (\n  SELECT step, SUM(loss) OVER (\n    ORDER BY step\n    ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING\n  ) AS near\n  FROM readings\n)\nSELECT near FROM smooth\nWHERE step = 3;",
     ),
     lang: "sql",
     run: "stdout",

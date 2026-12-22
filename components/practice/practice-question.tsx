@@ -100,9 +100,9 @@ export function InlineCode({ text }: { text: string }) {
   );
 }
 
-/** Rendered on the server by renderMarkdown, which escapes raw HTML. */
+/** Rendered on the server by renderMarkdown, which escapes raw HTML. A line of code or output too long for the page scrolls. */
 function Html({ html, className }: { html: string; className?: string }) {
-  return <div className={className} dangerouslySetInnerHTML={{ __html: html }} />;
+  return <div className={`[&_pre]:overflow-x-auto ${className ?? ""}`} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 /** What a question's code is, above it: Python needs no word, as every editor runs it. */

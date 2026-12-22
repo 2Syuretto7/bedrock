@@ -25,10 +25,12 @@ export function CompositeIndex() {
   const columns = order.split(", ") as ("model" | "day")[];
   return (
     <div className="flex flex-col gap-4">
-      <Choice label="Index on" options={ORDERS} value={order} onChange={setOrder} code />
-      <Choice label="Find runs where" options={ASKS} value={ask} onChange={setAsk} code />
+      <Choice label="Index on" options={ORDERS} value={order} onChange={setOrder} />
+      <Choice label="Find runs where" options={ASKS} value={ask} onChange={setAsk} />
       <CodeLines
-        lines={[indexSql(order), `${querySql(ask)};`, `-- ${planOf(order, ask)}`]}
+        lines={`${indexSql(order)}\n${querySql(ask)};\n-- ${planOf(order, ask).replace(" runs_by", "\n--   runs_by")}`.split(
+          "\n",
+        )}
         label="The query and its plan"
       />
       <DataRows

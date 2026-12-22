@@ -49,7 +49,7 @@ export const questions = [
     ["grade", "course_id", "student_id"],
     {
       explanation:
-        "student_email. The student alone determines it, which is part of the key, so it is written again for every course they take. A grade needs both: it is this student's, in this course.",
+        "The student alone determines it, which is part of the key, so it is written again for every course they take. A grade needs both: it is this student's, in this course.",
       hints: ["Ask of each column: what do I have to know to know this?", "The whole key, or part of it?"],
     },
   ),
@@ -84,7 +84,7 @@ export const questions = [
     "customer_id",
     {
       explanation:
-        "customer_id. Two orders of one customer always have the same city, so the city is a fact about the customer and belongs in their row, in `customers`.",
+        "Two orders of one customer always have the same city, so the city is a fact about the customer and belongs in their row, in `customers`.",
       hints: [
         "Two orders with the same what must have the same city?",
         "It is the column that says whose order it is.",
@@ -227,7 +227,7 @@ def test_nothing_torn():
     "unique",
     ["check", "not null", "foreign key"],
     {
-      code: script(people, "INSERT INTO people (id, email) VALUES (3, 'ravi@lab.in');"),
+      code: script(people, "INSERT INTO people (id, email)\nVALUES (3, 'ravi@lab.in');"),
       lang: "sql",
       run: "error",
       explanation:
@@ -263,8 +263,8 @@ def test_nothing_torn():
     { ...CHOOSE, id: "cn-what-is-left", seconds: 90 },
     script(
       people,
-      "CREATE TABLE runs (\n  id INTEGER PRIMARY KEY,\n  owner_id INTEGER REFERENCES people (id) ON DELETE SET NULL\n);\nCREATE TABLE scores (\n  run_id INTEGER REFERENCES runs (id) ON DELETE CASCADE,\n  mark INTEGER\n);",
-      "INSERT INTO runs (id, owner_id) VALUES (1, 1), (2, 2);\nINSERT INTO scores (run_id, mark) VALUES (1, 70), (2, 80);",
+      "CREATE TABLE runs (\n  id INTEGER PRIMARY KEY,\n  owner_id INTEGER REFERENCES people (id)\n    ON DELETE SET NULL\n);\nCREATE TABLE scores (\n  run_id INTEGER REFERENCES runs (id)\n    ON DELETE CASCADE,\n  mark INTEGER\n);",
+      "INSERT INTO runs (id, owner_id)\nVALUES (1, 1), (2, 2);\nINSERT INTO scores (run_id, mark)\nVALUES (1, 70), (2, 80);",
       "DELETE FROM people WHERE id = 1;\nDELETE FROM runs WHERE id = 2;",
       "SELECT r.id, r.owner_id, s.mark\nFROM runs AS r\nJOIN scores AS s ON s.run_id = r.id;",
     ),
@@ -465,7 +465,7 @@ def test_marks_go_with_their_run():
     { ...UPSERT, id: "ch-upsert-rows", seconds: 70 },
     script(
       stock,
-      "INSERT INTO stock (item, n) VALUES ('kite', 3), ('reel', 6)\nON CONFLICT (item) DO UPDATE SET n = stock.n + excluded.n;",
+      "INSERT INTO stock (item, n) VALUES ('kite', 3), ('reel', 6)\nON CONFLICT (item) DO UPDATE\nSET n = stock.n + excluded.n;",
       "SELECT item, n FROM stock\nORDER BY item;",
     ),
     "drum | 4\nkite | 13\nreel | 6",

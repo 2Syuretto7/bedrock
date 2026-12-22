@@ -62,7 +62,8 @@ ORDER BY s.score DESC;
       code: `${PEOPLE}${RUNS}
 SELECT p.name, r.model, r.loss
 FROM people AS p
-LEFT JOIN runs AS r ON r.owner_id = p.id AND r.loss < 2;
+LEFT JOIN runs AS r
+  ON r.owner_id = p.id AND r.loss < 2;
 
 SELECT p.name, r.model, r.loss
 FROM people AS p

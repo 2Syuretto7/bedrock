@@ -67,7 +67,7 @@ export const questions = [
     ["INTEGER", "REAL", "BOOLEAN"],
     {
       explanation:
-        "TEXT. An INTEGER would drop the 0 at the front and refuse a + or a space, and nobody ever adds two phone numbers. A column holds a number when arithmetic on it means something.",
+        "An INTEGER would drop the 0 at the front and refuse a + or a space, and nobody ever adds two phone numbers. A column holds a number when arithmetic on it means something.",
       hints: ["What would an INTEGER do to the 0 at the front?", "Do you ever add two of them up?"],
     },
   ),
@@ -86,7 +86,7 @@ export const questions = [
             ["saw", 340],
           ],
         ),
-        "INSERT INTO tools (name, price) VALUES ('drill', 2100);\nINSERT INTO tools (name, price) VALUES ('vice', 900), ('saw', 340), ('plane', 760);",
+        "INSERT INTO tools (name, price) VALUES ('drill', 2100);\nINSERT INTO tools (name, price)\nVALUES ('vice', 900), ('saw', 340), ('plane', 760);",
         "SELECT name FROM tools;",
       ),
       lang: "sql",
@@ -205,7 +205,7 @@ def test_the_types():
     ["authors", "both tables", "a third table"],
     {
       explanation:
-        "books, as `author_id`. Each book has one author, so there is one value to hold. An author would need a list of books, and a cell holds one value.",
+        "As `author_id`. Each book has one author, so there is one value to hold. An author would need a list of books, and a cell holds one value.",
       hints: ["Which side has only one of the other?", "A cell holds a single value."],
     },
   ),
@@ -245,13 +245,13 @@ def test_the_types():
   typedNumber(
     { ...KEYS, id: "ky-refused-line", seconds: 60, difficulty: 0.25 },
     "The database refuses one line of this script and stops there. Which line is it?",
-    6,
+    9,
     {
-      code: "CREATE TABLE rooms (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE beds (id INTEGER PRIMARY KEY, room_id INTEGER REFERENCES rooms (id));\nINSERT INTO rooms (id, name) VALUES (1, 'Neem'), (2, 'Peepal');\nINSERT INTO beds (id, room_id) VALUES (10, 2);\nINSERT INTO beds (id, room_id) VALUES (11, 2);\nINSERT INTO beds (id, room_id) VALUES (10, 1);\nINSERT INTO beds (id, room_id) VALUES (12, 3);\n",
+      code: "CREATE TABLE rooms (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE beds (\n  id INTEGER PRIMARY KEY,\n  room_id INTEGER REFERENCES rooms (id)\n);\nINSERT INTO rooms (id, name) VALUES (1, 'Neem'), (2, 'Peepal');\nINSERT INTO beds (id, room_id) VALUES (10, 2);\nINSERT INTO beds (id, room_id) VALUES (11, 2);\nINSERT INTO beds (id, room_id) VALUES (10, 1);\nINSERT INTO beds (id, room_id) VALUES (12, 3);\n",
       lang: "sql",
       run: "line",
       explanation:
-        "Line 6: there is already a bed 10, and `id` is the primary key. Two beds in room 2 are fine. Line 7 would be refused as well, as there is no room 3, but the script never gets there.",
+        "Line 9: there is already a bed 10, and `id` is the primary key. Two beds in room 2 are fine. Line 10 would be refused as well, as there is no room 3, but the script never gets there.",
       hints: ["`room_id` may repeat. Which column may not?", "It stops at the first refusal."],
     },
   ),
@@ -278,7 +278,7 @@ def test_the_types():
             [2, "Ravi", 1],
           ],
         ),
-        "INSERT INTO people (id, name, team_id) VALUES (3, 'Asha', 4);",
+        "INSERT INTO people (id, name, team_id)\nVALUES (3, 'Asha', 4);",
       ),
       lang: "sql",
       run: "error",
@@ -390,7 +390,7 @@ def test_both_must_exist():
   ),
   gives(
     { ...WHERE, id: "se-and-or", seconds: 60 },
-    script(staff, "SELECT name\nFROM staff\nWHERE city = 'Pune' OR city = 'Kochi' AND age > 50\nORDER BY name;"),
+    script(staff, "SELECT name\nFROM staff\nWHERE city = 'Pune' OR city = 'Kochi'\n  AND age > 50\nORDER BY name;"),
     "Asha\nLata\nMeera",
     ["Lata", "Asha\nLata", "Asha\nLata\nMeera\nRavi"],
     {
@@ -569,7 +569,7 @@ def test_both_must_exist():
     {
       accept: ["unknown"],
       explanation:
-        "NULL. Two values that nobody knows may or may not be the same. To ask whether something is NULL, write IS NULL.",
+        "Two values that nobody knows may or may not be the same. To ask whether something is NULL, write IS NULL.",
       hints: ["Asha's age is unknown, and so is Ravi's. Are they the same age?", "It is not an error to ask."],
     },
   ),
@@ -580,7 +580,7 @@ def test_both_must_exist():
     ["true", "NULL", "an error"],
     {
       explanation:
-        "false. 1 > 2 is false, and false AND anything is false, whatever the age turns out to be. Only when the answer would depend on the unknown is it NULL.",
+        "1 > 2 is false, and false AND anything is false, whatever the age turns out to be. Only when the answer would depend on the unknown is it NULL.",
       hints: ["Try the unknown part as true, and then as false.", "Do the two answers agree?"],
     },
   ),
@@ -650,7 +650,7 @@ def test_both_must_exist():
     "true",
     {
       explanation:
-        "true. 2 < 5 is true, and anything OR true is true, whatever the score turns out to be. So a condition with a NULL in it is not always unknown.",
+        "2 < 5 is true, and anything OR true is true, whatever the score turns out to be. So a condition with a NULL in it is not always unknown.",
       hints: ["Put true in place of the unknown part, and then false.", "Does it change the answer?"],
     },
   ),

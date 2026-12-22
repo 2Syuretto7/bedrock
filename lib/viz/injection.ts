@@ -22,15 +22,17 @@ export const WAYS = ["glued together", "as parameters"] as const;
 export type Way = (typeof WAYS)[number];
 
 export const PYTHON: Record<Way, string> = {
-  "glued together": `db.execute(f"SELECT name FROM users WHERE name = '{name}' AND code = '{code}'")`,
-  "as parameters": `db.execute("SELECT name FROM users WHERE name = ? AND code = ?", (name, code))`,
+  "glued together": `db.execute(f"""SELECT name FROM users
+WHERE name = '{name}' AND code = '{code}'""")`,
+  "as parameters": `db.execute("""SELECT name FROM users
+WHERE name = ? AND code = ?""", (name, code))`,
 };
 
 /** The SQL that the database is asked to read. */
 export const sentSql = (way: Way, name: Typed) =>
   way === "glued together"
-    ? `SELECT name FROM users WHERE name = '${name}' AND code = '${WRONG_CODE}'`
-    : "SELECT name FROM users WHERE name = ? AND code = ?";
+    ? `SELECT name FROM users\nWHERE name = '${name}' AND code = '${WRONG_CODE}'`
+    : "SELECT name FROM users\nWHERE name = ? AND code = ?";
 
 export type Outcome = { rows: string[]; error?: string; says: string };
 

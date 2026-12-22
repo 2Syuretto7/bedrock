@@ -80,7 +80,7 @@ export const questions = [
     { ...COUNTS, id: "gb-skip-nulls", seconds: 60 },
     script(
       sales,
-      "SELECT shop, COUNT(*), COUNT(amount), SUM(amount)\nFROM sales\nWHERE shop <> 'Juhu'\nGROUP BY shop\nORDER BY shop;",
+      "SELECT shop, COUNT(*), COUNT(amount),\n  SUM(amount)\nFROM sales\nWHERE shop <> 'Juhu'\nGROUP BY shop\nORDER BY shop;",
     ),
     "Bandra | 3 | 2 | 1100\nDadar | 2 | 2 | 1200",
     [
@@ -101,7 +101,7 @@ export const questions = [
     ["shop", "amount", "SUM(amount)"],
     {
       explanation:
-        "item. A shop's group has several items, and a row of the result has room for one. Either group by it as well, or put it inside an aggregate such as MIN or COUNT(DISTINCT item).",
+        "A shop's group has several items, and a row of the result has room for one. Either group by it as well, or put it inside an aggregate such as MIN or COUNT(DISTINCT item).",
       hints: ["What has one value in each group?", "Which of these is neither grouped by nor inside an aggregate?"],
     },
   ),
@@ -239,7 +239,7 @@ export const questions = [
     ["WHERE", "GROUP BY", "ON"],
     {
       explanation:
-        "HAVING. The sum exists only once the rows are in groups, and WHERE is asked before that, of one row at a time.",
+        "The sum exists only once the rows are in groups, and WHERE is asked before that, of one row at a time.",
       hints: ["When is the sum known?", "Is it a fact about a row or about a group?"],
     },
   ),
@@ -462,7 +462,7 @@ export const questions = [
     script(
       orders,
       items,
-      "SELECT SUM(o.fee), AVG(o.fee), COUNT(DISTINCT o.id)\nFROM orders AS o\nJOIN items AS i ON i.order_id = o.id;",
+      "SELECT SUM(o.fee), AVG(o.fee),\n  COUNT(DISTINCT o.id)\nFROM orders AS o\nJOIN items AS i ON i.order_id = o.id;",
     ),
     "170 | 42.5 | 2",
     {

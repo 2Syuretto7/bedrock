@@ -584,7 +584,7 @@ for number, sql in enumerate(MIGRATIONS, start=1):
           script(
             table("people", ["id INTEGER PRIMARY KEY", "name TEXT", "town TEXT"], old),
             "ALTER TABLE people ADD COLUMN city TEXT;",
-            `UPDATE people SET city = '${written}' WHERE id = ${id};\nINSERT INTO people (id, name, town, city) VALUES (4, '${names[3]}', '${place}', '${place}');`,
+            `UPDATE people SET city = '${written}'\nWHERE id = ${id};\nINSERT INTO people (id, name, town, city)\nVALUES (4, '${names[3]}', '${place}', '${place}');`,
             `UPDATE people SET city = town\nWHERE id <= ${upTo}${guarded ? " AND city IS NULL" : ""};`,
             "SELECT name, city FROM people\nORDER BY id;",
           ),

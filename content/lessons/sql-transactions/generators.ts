@@ -129,10 +129,10 @@ const templates: Generator[] = [
           const [i, j] = rng.shuffle([0, 1, 2]);
           const n = s.step();
           const lines = [
-            `UPDATE ${s.name} SET ${s.value} = ${s.value} - ${n} WHERE ${s.key} = '${s.keys[i]}';`,
+            `UPDATE ${s.name} SET ${s.value} = ${s.value} - ${n}\nWHERE ${s.key} = '${s.keys[i]}';`,
             ...(end === "alone"
               ? []
-              : [`UPDATE ${s.name} SET ${s.value} = ${s.value} + ${n} WHERE ${s.key} = '${s.keys[j]}';`]),
+              : [`UPDATE ${s.name} SET ${s.value} = ${s.value} + ${n}\nWHERE ${s.key} = '${s.keys[j]}';`]),
           ];
           parts.push(end === "alone" ? lines[0] : `BEGIN;\n${lines.join("\n")}\n${end};`);
           if (end !== "ROLLBACK") values[i] -= n;
@@ -170,8 +170,8 @@ const templates: Generator[] = [
         const sum = total(s.values);
         const value = half ? sum - b : sum;
         const move = (from: number, to: number, n: number) => [
-          `UPDATE ${s.name} SET ${s.value} = ${s.value} - ${n} WHERE ${s.key} = '${s.keys[from]}';`,
-          `UPDATE ${s.name} SET ${s.value} = ${s.value} + ${n} WHERE ${s.key} = '${s.keys[to]}';`,
+          `UPDATE ${s.name} SET ${s.value} = ${s.value} - ${n}\nWHERE ${s.key} = '${s.keys[from]}';`,
+          `UPDATE ${s.name} SET ${s.value} = ${s.value} + ${n}\nWHERE ${s.key} = '${s.keys[to]}';`,
         ];
         const second = move(j, k, b);
         return number("What number does this script give?", value, {

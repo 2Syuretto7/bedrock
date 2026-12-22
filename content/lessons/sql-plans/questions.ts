@@ -58,13 +58,13 @@ export const questions = [
     ["nothing", "they are locked", "they are copied"],
     {
       explanation:
-        "They are deleted. ANALYZE measures by running the statement, whatever it is. `EXPLAIN` alone would only have shown the plan. If you must measure a change, do it in a transaction and roll it back.",
+        "ANALYZE measures by running the statement, whatever it is. `EXPLAIN` alone would only have shown the plan. If you must measure a change, do it in a transaction and roll it back.",
       hints: ["How does it know the real time and the real rows?", "Which of the two words runs the statement?"],
     },
   ),
   amount(
     { ...GUESS, id: "ex-loops", seconds: 60 },
-    `In a Postgres plan one node says:\n\n${fenced("Index Scan using orders_buyer on orders\n  (actual time=0.004..0.010 rows=3 loops=2000)")}\n\nAbout how many milliseconds did that node take in all?`,
+    `In a Postgres plan one node says:\n\n${fenced("Index Scan using orders_buyer\n  on orders\n  (actual time=0.004..0.010\n   rows=3 loops=2000)")}\n\nAbout how many milliseconds did that node take in all?`,
     20,
     [0.01, 30, 2000],
     {
@@ -91,13 +91,13 @@ export const questions = [
     "items",
     {
       explanation:
-        "items. The lines are loops one inside the other, so the last is done once for every pair the first two give, and each time it is a scan. An index on its order's id would turn it into a search.",
+        "The lines are loops one inside the other, so the last is done once for every pair the first two give, and each time it is a scan. An index on its order's id would turn it into a search.",
       hints: ["Which line does not go to a place by an index?", "The lines are loops, the first one outermost."],
     },
   ),
   typedNumber(
     { ...GUESS, id: "ex-own-time", seconds: 90 },
-    `A plan has these nodes, each run once:\n\n${fenced("Sort  (actual time=48.0..50.0 rows=9000 loops=1)\n  ->  Hash Join  (actual time=2.0..41.0 rows=9000 loops=1)\n        ->  Seq Scan on orders  (actual time=0.1..30.0 rows=90000 loops=1)\n        ->  Hash  (actual time=1.5..1.5 rows=200 loops=1)")}\n\nHow many milliseconds did the sort take, without the nodes inside it?`,
+    `A plan has these nodes, each run once:\n\n${fenced("Sort\n  (actual time=48.0..50.0)\n  ->  Hash Join\n      (actual time=2.0..41.0)\n      ->  Seq Scan on orders\n          (actual time=0.1..30.0)\n      ->  Hash\n          (actual time=1.5..1.5)")}\n\nHow many milliseconds did the sort take, without the nodes inside it?`,
     9,
     {
       check: "50.0 - 41.0",
@@ -207,7 +207,7 @@ def test_other_orders():
     ["a.id = b.id", "a.name = b.name", "a.id = b.id AND a.day = b.day"],
     {
       explanation:
-        "`a.day < b.day`. A hash table finds equal values and nothing else: 7 and 8 land in places that have nothing to do with each other. Text and pairs of columns hash as well as numbers do.",
+        "A hash table finds equal values and nothing else: 7 and 8 land in places that have nothing to do with each other. Text and pairs of columns hash as well as numbers do.",
       hints: ["What question can a dict answer about its keys?", "Which condition is not about being equal?"],
     },
   ),
@@ -218,7 +218,7 @@ def test_other_orders():
     {
       accept: ["ordered", "in order", "sorted already"],
       explanation:
-        "Sorted. When the head on the left is less than the head on the right, everything after on the right is as great, so the left one has no more partners and can be left behind for good.",
+        "When the head on the left is less than the head on the right, everything after on the right is as great, so the left one has no more partners and can be left behind for good.",
       hints: ["Why is it safe to leave a row behind?", "Which step of which sort does it look like?"],
     },
   ),

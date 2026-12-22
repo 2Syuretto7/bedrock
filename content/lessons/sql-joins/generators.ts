@@ -378,7 +378,7 @@ const templates: Generator[] = [
         return number("How many rows does this query give?", n, {
           code: script(
             ...s.setup,
-            `SELECT p.name, c.${s.thing}\nFROM ${s.parents} AS p\nLEFT JOIN ${s.children} AS c ON c.${s.link} = p.id${inOn ? " AND" : "\nWHERE"} c.${s.size} > ${size};`,
+            `SELECT p.name, c.${s.thing}\nFROM ${s.parents} AS p\nLEFT JOIN ${s.children} AS c\n  ON c.${s.link} = p.id${inOn ? " AND" : "\nWHERE"} c.${s.size} > ${size};`,
           ),
           lang: "sql",
           run: "lines",

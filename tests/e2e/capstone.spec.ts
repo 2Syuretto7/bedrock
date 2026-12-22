@@ -3,7 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { maths1 } from "@/content/capstones/maths-1";
 import { python1 } from "@/content/capstones/python-1";
 import { software8 } from "@/content/capstones/software-8";
-import { isCodePart } from "@/content/capstones/types";
+import { software9 } from "@/content/capstones/software-9";
+import { isCodePart, type CapstoneSpec } from "@/content/capstones/types";
 import { testDatabase } from "./support/owner";
 import { routePyodidePackages } from "./support/pyodide-packages";
 import { doubledRules } from "./support/rules";
@@ -26,9 +27,10 @@ import { doubledRules } from "./support/rules";
  * is the reference answer, and finds a gap at the second line of any other.
  *
  * Then the First programs mini-capstone, whose parts are programs written in the
- * page and marked by their tests, run in the browser. Last, the Networking
- * and web APIs one, whose programs are in Python, FastAPI among them, and in
- * TypeScript. They run in order, since all end in the Portfolio.
+ * page and marked by their tests, run in the browser. Last, two whose
+ * programs are in more than one language: Networking and web APIs, in Python,
+ * FastAPI among them, and TypeScript, and Databases and SQL, in SQL and
+ * Python. They run in order, since all end in the Portfolio.
  */
 
 test.describe.configure({ mode: "serial" });
@@ -356,42 +358,52 @@ test.describe("the First programs mini-capstone", () => {
   });
 });
 
-test.describe("the Networking and web APIs mini-capstone", () => {
-  test("a server and a TypeScript client on one page, each marked by its tests, and passed", async ({ page }) => {
+/** A capstone of programs alone: each part's model program written in, run by its tests, submitted and passed. */
+async function passPrograms(page: Page, spec: CapstoneSpec, meta: string) {
+  await routePyodidePackages(page);
+  await withDatabase((sql) => sql`delete from capstone_submissions where capstone_id = ${spec.id}`);
+  await withDatabase(
+    (sql) =>
+      sql`insert into capstone_submissions (capstone_id, draft, answers, status) values (${spec.id}, 1, '{}', 'draft')`,
+  );
+  await page.setViewportSize(SIZES.laptop);
+  await page.goto(`/capstones/${spec.id}`);
+  await expect(page.getByTestId("capstone-meta")).toHaveText(meta);
+
+  // Each part's tests run in its own language.
+  for (const [i, part] of spec.parts.entries()) {
+    if (!isCodePart(part)) throw new Error(`${part.id} is not a program`);
+    await setProgram(page, i + 1, part.solution);
+    const box = page.getByTestId(`part-${part.id}`);
+    await box.getByRole("button", { name: "Run tests" }).click();
+    // The first part to need a package, such as FastAPI, fetches it.
+    await expect(box.getByRole("region", { name: "Test results" }), part.id).toContainText(/All \d+ tests passed/, {
+      timeout: 90_000,
+    });
+  }
+  await fits(page);
+
+  await page.setViewportSize(SIZES.phone);
+  await fits(page);
+  await page.getByRole("button", { name: "Submit", exact: true }).click();
+  await page.getByRole("button", { name: "Submit for grading" }).click();
+  await expect(page.getByTestId("capstone-verdict")).toContainText("Passed with 100 per cent", { timeout: 90_000 });
+  await fits(page);
+  expect(await doubledRules(page)).toEqual([]);
+  await page.getByRole("link", { name: "Open your portfolio" }).click();
+  const entry = page.getByTestId("portfolio-entry").filter({ hasText: spec.title });
+  await expect(entry.getByTestId("portfolio-program")).toHaveCount(spec.parts.length);
+  await fits(page);
+}
+
+test.describe("mini-capstones in several languages", () => {
+  test("Networking and web APIs: a server and a TypeScript client on one page, passed", async ({ page }) => {
     test.setTimeout(300_000);
-    await routePyodidePackages(page);
-    await withDatabase((sql) => sql`delete from capstone_submissions where capstone_id = 'software-8'`);
-    await withDatabase(
-      (sql) =>
-        sql`insert into capstone_submissions (capstone_id, draft, answers, status) values ('software-8', 1, '{}', 'draft')`,
-    );
-    await page.setViewportSize(SIZES.laptop);
-    await page.goto("/capstones/software-8");
-    await expect(page.getByTestId("capstone-meta")).toHaveText("About 3.5 hours · 6 parts · Marked by tests");
+    await passPrograms(page, software8, "About 3.5 hours · 6 parts · Marked by tests");
+  });
 
-    // Python and TypeScript side by side, each part's tests run in its own language.
-    for (const [i, part] of software8.parts.entries()) {
-      if (!isCodePart(part)) throw new Error(`${part.id} is not a program`);
-      await setProgram(page, i + 1, part.solution);
-      const box = page.getByTestId(`part-${part.id}`);
-      await box.getByRole("button", { name: "Run tests" }).click();
-      // The first part to need FastAPI fetches it.
-      await expect(box.getByRole("region", { name: "Test results" }), part.id).toContainText(/All \d+ tests passed/, {
-        timeout: 90_000,
-      });
-    }
-    await fits(page);
-
-    await page.setViewportSize(SIZES.phone);
-    await fits(page);
-    await page.getByRole("button", { name: "Submit", exact: true }).click();
-    await page.getByRole("button", { name: "Submit for grading" }).click();
-    await expect(page.getByTestId("capstone-verdict")).toContainText("Passed with 100 per cent", { timeout: 90_000 });
-    await fits(page);
-    expect(await doubledRules(page)).toEqual([]);
-    await page.getByRole("link", { name: "Open your portfolio" }).click();
-    const entry = page.getByTestId("portfolio-entry").filter({ hasText: software8.title });
-    await expect(entry.getByTestId("portfolio-program")).toHaveCount(6);
-    await fits(page);
+  test("Databases and SQL: tables, queries and a queue in Python on one page, passed", async ({ page }) => {
+    test.setTimeout(300_000);
+    await passPrograms(page, software9, "About 3 hours · 6 parts · Marked by tests");
   });
 });

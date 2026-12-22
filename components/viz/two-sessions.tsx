@@ -88,9 +88,7 @@ export function TwoSessions() {
         </ol>
       </div>
       <p aria-live="polite" className="text-small text-ink-secondary">
-        {last
-          ? saysOf(story, level)
-          : `${lines[at].slice(3)} ${lines[at].startsWith("A") ? "in A" : "in B"}: ${answer(at)}.`}
+        {last ? saysOf(story, level) : `In ${lines[at][0]}, ${lines[at].slice(3).replace(/;$/, "")}: ${answer(at)}.`}
       </p>
     </div>
   );

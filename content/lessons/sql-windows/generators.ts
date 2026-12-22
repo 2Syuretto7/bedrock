@@ -101,7 +101,7 @@ const templates: Generator[] = [
           fills.filter((f) => f !== right),
           {
             lang: "sql",
-            explanation: `\`${right.fill}\`. ${right.says}`,
+            explanation: `${right.says}`,
             hints: ["Which people tie, and do they get the same number?", "Look at the number just after the tie."],
           },
         );
@@ -310,7 +310,7 @@ const templates: Generator[] = [
       return rowsOf(
         script(
           s.setup,
-          `SELECT ${s.at}, ${back ? `${s.value} - LAG(${s.value}) OVER (ORDER BY ${s.at})` : `LEAD(${s.value}) OVER (ORDER BY ${s.at}) - ${s.value}`}\nFROM ${s.name}\nORDER BY ${s.at};`,
+          `SELECT ${s.at},\n  ${back ? `${s.value} - LAG(${s.value}) OVER (ORDER BY ${s.at})` : `LEAD(${s.value}) OVER (ORDER BY ${s.at}) - ${s.value}`}\nFROM ${s.name}\nORDER BY ${s.at};`,
         ),
         given(rows),
         {
@@ -349,7 +349,7 @@ const templates: Generator[] = [
             [`${s.at} INTEGER PRIMARY KEY`, "side TEXT", `${s.value} INTEGER`],
             s.values.map((v, i): Row => [i + 1, groups[i], v]),
           ),
-          `SELECT ${s.at}, SUM(${s.value}) OVER (${parted ? "PARTITION BY side " : ""}ORDER BY ${s.at})\nFROM ${s.name}\nORDER BY ${s.at};`,
+          `SELECT ${s.at}, SUM(${s.value}) OVER (\n${parted ? "  PARTITION BY side\n" : ""}  ORDER BY ${s.at}\n)\nFROM ${s.name}\nORDER BY ${s.at};`,
         ),
         given(s.values.map((_, i): Row => [i + 1, total(upto(i))])),
         {

@@ -203,17 +203,17 @@ export default function Body() {
         </p>
       </TryIt>
       <Table
-        label="AND, OR and NOT with unknown"
-        columns={["a", "b", "a AND b", "a OR b", "NOT b"]}
+        label="AND and OR with unknown"
+        columns={["a", "b", "a AND b", "a OR b"]}
         rows={[
-          ["true", "unknown", "unknown", "true", "unknown"],
-          ["false", "unknown", "false", "unknown", "unknown"],
-          ["unknown", "unknown", "unknown", "unknown", "unknown"],
+          ["true", "unknown", "unknown", "true"],
+          ["false", "unknown", "false", "unknown"],
+          ["unknown", "unknown", "unknown", "unknown"],
         ]}
       />
       <p>
         There is nothing to learn by heart. Put true in place of the unknown, then false. If the answer is the same both
-        times, that is the answer, and otherwise it is unknown.
+        times, that is the answer, and otherwise it is unknown. NOT of unknown is unknown too.
       </p>
       <Slot id="nl-unknown" />
 

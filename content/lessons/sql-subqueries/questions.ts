@@ -76,7 +76,7 @@ export const questions = [
     { ...VALUES, id: "sb-correlated", seconds: 75 },
     script(
       sales,
-      "SELECT shop, item\nFROM sales AS s\nWHERE amount = (\n  SELECT MIN(amount) FROM sales WHERE shop = s.shop\n)\nORDER BY shop;",
+      "SELECT shop, item\nFROM sales AS s\nWHERE amount = (\n  SELECT MIN(amount) FROM sales\n  WHERE shop = s.shop\n)\nORDER BY shop;",
     ),
     "Bandra | lamp\nDadar | lamp\nJuhu | fan",
     ["Juhu | fan", "Bandra | fan\nDadar | fan\nJuhu | fan", "Bandra | lamp\nDadar | lamp"],
@@ -94,7 +94,7 @@ export const questions = [
     script(
       buyers,
       orders,
-      "SELECT name, (SELECT MAX(amount) FROM orders WHERE buyer_id = b.id)\nFROM buyers AS b\nORDER BY name;",
+      "SELECT name, (\n  SELECT MAX(amount) FROM orders\n  WHERE buyer_id = b.id\n)\nFROM buyers AS b\nORDER BY name;",
     ),
     "Asha | 900\nMeera | NULL\nRavi | 80",
     {
@@ -126,7 +126,7 @@ export const questions = [
     { ...EXISTS, id: "sb-for-all", seconds: 100 },
     script(
       sales,
-      "SELECT DISTINCT shop\nFROM sales AS s\nWHERE NOT EXISTS (\n  SELECT 1 FROM sales AS other\n  WHERE other.shop = s.shop AND other.amount < 400\n)\nORDER BY shop;",
+      "SELECT DISTINCT shop\nFROM sales AS s\nWHERE NOT EXISTS (\n  SELECT 1 FROM sales AS other\n  WHERE other.shop = s.shop\n    AND other.amount < 400\n)\nORDER BY shop;",
     ),
     "Bandra",
     {
@@ -360,7 +360,7 @@ export const questions = [
     { ...ROUNDS, id: "ct-upwards", seconds: 75 },
     script(
       folders,
-      "WITH RECURSIVE path AS (\n  SELECT id, inside, name FROM folders WHERE name = 'reports'\n  UNION ALL\n  SELECT f.id, f.inside, f.name\n  FROM path\n  JOIN folders AS f ON f.id = path.inside\n)\nSELECT name FROM path\nORDER BY id;",
+      "WITH RECURSIVE path AS (\n  SELECT id, inside, name FROM folders\n  WHERE name = 'reports'\n  UNION ALL\n  SELECT f.id, f.inside, f.name\n  FROM path\n  JOIN folders AS f ON f.id = path.inside\n)\nSELECT name FROM path\nORDER BY id;",
     ),
     "home\nwork\nreports",
     ["reports", "work\nreports", "home\nwork\nphotos\nreports"],
@@ -385,7 +385,7 @@ export const questions = [
     { ...ROUNDS, id: "ct-depths", seconds: 110 },
     script(
       staff,
-      "WITH RECURSIVE under AS (\n  SELECT id, name, 0 AS depth FROM staff WHERE name = 'Bina'\n  UNION ALL\n  SELECT s.id, s.name, u.depth + 1\n  FROM under AS u\n  JOIN staff AS s ON s.boss_id = u.id\n)\nSELECT name, depth FROM under\nORDER BY depth;",
+      "WITH RECURSIVE under AS (\n  SELECT id, name, 0 AS depth FROM staff\n  WHERE name = 'Bina'\n  UNION ALL\n  SELECT s.id, s.name, u.depth + 1\n  FROM under AS u\n  JOIN staff AS s ON s.boss_id = u.id\n)\nSELECT name, depth FROM under\nORDER BY depth;",
     ),
     "Bina | 0\nZoya | 1\nKabir | 2",
     {

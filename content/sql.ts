@@ -20,8 +20,8 @@ export type Row = readonly Value[];
 export const literal = (value: Value) =>
   value === null ? "NULL" : typeof value === "number" ? String(value) : `'${value.replace(/'/g, "''")}'`;
 
-/** The longest line a table's columns are written on before they take one each: what a phone shows without much scrolling. */
-const LINE = 66;
+/** The longest line a table's columns are written on before they take one each: what a phone shows without scrolling. */
+const LINE = 43;
 
 /**
  * The SQL that makes a table and fills it, a row to a line. `columns` are

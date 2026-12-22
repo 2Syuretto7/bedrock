@@ -24,8 +24,8 @@ export const ASKS = ["model = 'base'", "model = 'base' AND day = 3", "model = 'b
 export type Ask = (typeof ASKS)[number];
 
 export const TABLE_SQL = "CREATE TABLE runs (id INTEGER PRIMARY KEY, model TEXT, day INTEGER, loss REAL);";
-export const indexSql = (order: Order) => `CREATE INDEX runs_by ON runs (${order});`;
-export const querySql = (ask: Ask) => `SELECT id, loss FROM runs WHERE ${ask}`;
+export const indexSql = (order: Order) => `CREATE INDEX runs_by\nON runs (${order});`;
+export const querySql = (ask: Ask) => `SELECT id, loss FROM runs\nWHERE ${ask}`;
 
 /** What the index is searched by; null when it cannot be, and the table is read. */
 const SEARCHED: Record<Order, Record<Ask, string | null>> = {

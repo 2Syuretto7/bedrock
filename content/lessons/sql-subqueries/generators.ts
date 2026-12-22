@@ -136,7 +136,7 @@ const templates: Generator[] = [
         const line = of(whole ? all : s.of(who));
         const over = all.filter((v) => v > line).length;
         if (!Number.isInteger(line * 2) || over === 0) return null;
-        const inner = `SELECT ${name}(${s.value}) FROM ${s.name}${whole ? "" : ` WHERE ${s.group} = '${who}'`}`;
+        const inner = `SELECT ${name}(${s.value}) FROM ${s.name}${whole ? "" : `\n  WHERE ${s.group} = '${who}'`}`;
         return {
           ...number("How many rows does this query give?", over, {
             code: script(s.setup, `SELECT id\nFROM ${s.name}\nWHERE ${s.value} > (\n  ${inner}\n);`),
@@ -204,7 +204,7 @@ const templates: Generator[] = [
           fills.filter((f) => f !== right),
           {
             lang: "sql",
-            explanation: `\`${right.fill}\`. ${right.says}`,
+            explanation: `${right.says}`,
             hints: [
               `Next to each name, write the ${p.children} they have.`,
               "What do the names given share that the others do not?",
@@ -256,7 +256,7 @@ const templates: Generator[] = [
         return number("What number does this query give?", n, {
           code: script(
             ...p.setup,
-            `SELECT\n  (SELECT COUNT(*) FROM ${p.parents} AS p\n   JOIN ${p.children} AS c ON c.${p.link} = p.id)\n  +\n  (SELECT COUNT(*) FROM ${p.parents} AS p\n   WHERE EXISTS (\n     SELECT 1 FROM ${p.children} AS c WHERE c.${p.link} = p.id\n   ));`,
+            `SELECT\n  (SELECT COUNT(*) FROM ${p.parents} AS p\n   JOIN ${p.children} AS c ON c.${p.link} = p.id)\n  +\n  (SELECT COUNT(*) FROM ${p.parents} AS p\n   WHERE EXISTS (\n     SELECT 1 FROM ${p.children} AS c\n     WHERE c.${p.link} = p.id\n   ));`,
           ),
           lang: "sql",
           run: "stdout",
@@ -372,7 +372,7 @@ const templates: Generator[] = [
           ...number("What number does this query give?", n, {
             code: script(
               s.setup,
-              `WITH totals AS (\n  SELECT ${s.group}, SUM(${s.value}) AS total, COUNT(*) AS n\n  FROM ${s.name}\n  GROUP BY ${s.group}\n),\nkept AS (\n  SELECT total FROM totals WHERE n >= ${least}\n)\nSELECT ${name}(total) FROM kept;`,
+              `WITH totals AS (\n  SELECT ${s.group}, SUM(${s.value}) AS total,\n    COUNT(*) AS n\n  FROM ${s.name}\n  GROUP BY ${s.group}\n),\nkept AS (\n  SELECT total FROM totals WHERE n >= ${least}\n)\nSELECT ${name}(total) FROM kept;`,
             ),
             lang: "sql",
             run: "stdout",

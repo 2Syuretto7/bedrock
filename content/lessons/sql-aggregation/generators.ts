@@ -174,7 +174,7 @@ const templates: Generator[] = [
           fills.filter((f) => f !== right),
           {
             lang: "sql",
-            explanation: `\`${right.fill}\`. ${right.says}`,
+            explanation: `${right.says}`,
             hints: [
               "Take one group and find its rows.",
               "Are the numbers small, like counts, or like the values themselves?",
@@ -334,7 +334,7 @@ const templates: Generator[] = [
           fills.filter((f) => f !== right),
           {
             lang: "sql",
-            explanation: `\`${right.fill}\`. ${right.says}`,
+            explanation: `${right.says}`,
             hints: [
               `Work out the count, the total, the least and the greatest for each ${s.group}.`,
               "The condition must hold for the groups given and fail for the rest.",

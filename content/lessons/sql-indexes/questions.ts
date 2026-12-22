@@ -141,7 +141,7 @@ def test_the_rows_are_the_same():
       lang: "sql",
       run: "stdout",
       explanation:
-        "SCAN. The index is in order of `day`, and the condition is about `abs(day - 100)`, which it does not hold. Written as `day > 97 AND day < 103` it asks for the same rows, and is searched.",
+        "The index is in order of `day`, and the condition is about `abs(day - 100)`, which it does not hold. Written as `day > 97 AND day < 103` it asks for the same rows, and is searched.",
       hints: [
         "Is the condition about the column itself, or about something made from it?",
         "Would the wanted days lie side by side? Can the database know that?",
@@ -183,7 +183,7 @@ def test_it_searches():
     ["team = 'vision'", "team = 'vision' AND day = 5", "team = 'vision' AND day > 5"],
     {
       explanation:
-        "`day = 5`. The entries are sorted by team first, so the ones of day 5 are scattered, a few under each team. The order in which a condition names the columns makes no difference. The order in the index does.",
+        "The entries are sorted by team first, so the ones of day 5 are scattered, a few under each team. The order in which a condition names the columns makes no difference. The order in the index does.",
       hints: [
         "Think of a directory sorted by surname and then by first name.",
         "In which case do the entries not lie together?",

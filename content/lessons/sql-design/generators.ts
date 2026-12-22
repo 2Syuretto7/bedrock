@@ -390,7 +390,7 @@ const templates: Generator[] = [
         return rowsOf(
           script(
             table(r.parent, ["id INTEGER PRIMARY KEY"], [[1], [2], [3]]),
-            `CREATE TABLE ${r.child} (\n  id INTEGER PRIMARY KEY,\n  ${r.link} INTEGER REFERENCES ${r.parent} (id) ON DELETE ${rule}\n);\nINSERT INTO ${r.child} (id, ${r.link}) VALUES\n${owners.map((o, i) => `  (${i + 1}, ${o})`).join(",\n")};`,
+            `CREATE TABLE ${r.child} (\n  id INTEGER PRIMARY KEY,\n  ${r.link} INTEGER REFERENCES ${r.parent} (id)\n    ON DELETE ${rule}\n);\nINSERT INTO ${r.child} (id, ${r.link}) VALUES\n${owners.map((o, i) => `  (${i + 1}, ${o})`).join(",\n")};`,
             `DELETE FROM ${r.parent} WHERE id = ${gone};`,
             `SELECT id, ${r.link} FROM ${r.child}\nORDER BY id;`,
           ),
@@ -533,7 +533,7 @@ const templates: Generator[] = [
           fills.filter((f) => f !== right),
           {
             lang: "sql",
-            explanation: `\`${right.fill}\`. ${right.says} ${c} had no row, so it goes in as it is.`,
+            explanation: `${right.says} \`${c}\` had no row, so it goes in as it is.`,
             hints: [
               `Which of the two rows sent meets one that is there?`,
               `What was ${a} before, and what is it after?`,

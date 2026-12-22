@@ -17,10 +17,13 @@ export function Injection() {
   return (
     <div className="flex flex-col gap-4">
       <Choice label="The query is made with the text" options={WAYS} value={way} onChange={setWay} />
-      <Choice label="Typed as the name" options={TYPED} value={name} onChange={setName} code />
-      <CodeLines lines={[PYTHON[way]]} label="In Python" />
+      <Choice label="Typed as the name" options={TYPED} value={name} onChange={setName} />
+      <CodeLines lines={PYTHON[way].split("\n")} label="In Python" />
       <CodeLines
-        lines={[sentSql(way, name), ...(way === "as parameters" ? [`-- 1: ${name}`, `-- 2: ${WRONG_CODE}`] : [])]}
+        lines={[
+          ...sentSql(way, name).split("\n"),
+          ...(way === "as parameters" ? [`-- 1: ${name}`, `-- 2: ${WRONG_CODE}`] : []),
+        ]}
         label="What the database is sent"
       />
       <DataRows

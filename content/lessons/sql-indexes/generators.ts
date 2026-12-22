@@ -317,7 +317,7 @@ const templates: Generator[] = [
             check: `sum(1 for who, when in [${s.rows.map((r) => `("${r.who}", ${r.when})`).join(", ")}] if when > ${line}${whoFirst ? ` and who == "${person}"` : ""})`,
             explanation: whoFirst
               ? `The entries of ${person} lie together, in order of \`${s.when}\`, so the run is exactly the ${n} wanted.`
-              : `The entries are sorted by \`${s.when}\` first, so the run is all ${n} with a \`${s.when}\` over ${line}, whoever they are of. It reads them all and keeps ${wanted.length}.`,
+              : `The entries are sorted by \`${s.when}\` first, so the run is all ${n} with \`${s.when}\` over ${line}, whatever their \`${s.who}\`. It reads them all and keeps ${wanted.length}.`,
             hints: [
               "Write the entries in the order of the index.",
               "Which of them lie between the first wanted and the last?",

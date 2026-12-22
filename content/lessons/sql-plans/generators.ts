@@ -83,7 +83,7 @@ const templates: Generator[] = [
       const n = askRows ? rows * loops : total;
       return {
         ...number(
-          `One node of a Postgres plan says:\n\n${fenced(`Index Scan using ${p.child}_${p.link} on ${p.child}\n  (actual time=0.001..${each.toFixed(3)} rows=${rows} loops=${loops})`)}\n\n${
+          `One node of a Postgres plan says:\n\n${fenced(`Index Scan using ${p.child}_${p.link}\n  on ${p.child}\n  (actual time=0.001..${each.toFixed(3)}\n   rows=${rows} loops=${loops})`)}\n\n${
             askRows ? "How many rows did it give in all?" : "About how many milliseconds did it take in all?"
           }`,
           n,
@@ -157,7 +157,7 @@ const templates: Generator[] = [
       const [guessed, got] = over ? [guess * times, guess] : [guess, guess * times];
       const index = `${p.child}_${p.when}`;
       return number(
-        `A node of a Postgres plan says:\n\n${fenced(`Index Scan using ${index} on ${p.child}\n  (cost=0.29..8.31 rows=${guessed} width=12)\n  (actual time=0.02..0.31 rows=${got} loops=${loops})`)}\n\nHow many times too ${over ? "high" : "low"} was its guess of the rows of one loop?`,
+        `A node of a Postgres plan says:\n\n${fenced(`Index Scan using ${index}\n  on ${p.child}\n  (cost=0.29..8.31 rows=${guessed} width=12)\n  (actual time=0.02..0.31\n   rows=${got} loops=${loops})`)}\n\nHow many times too ${over ? "high" : "low"} was its guess of the rows of one loop?`,
         times,
         {
           check: `${Math.max(guessed, got)} // ${Math.min(guessed, got)}`,
