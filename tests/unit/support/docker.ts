@@ -21,12 +21,17 @@ import { shellEnv, type ShellResult } from "./shell";
  * python:3.14-slim, are stood in for by one made here from busybox, whose
  * `pip` and `apt-get` only write a file for each package they are given.
  * Sessions run one at a time, and whatever a session makes is removed when
- * it ends. Nothing else on the machine's Docker is touched, apart from a
- * container, volume, network or image of the same name as one a session makes.
+ * it ends, with anything else that was made meanwhile, and the build cache
+ * is emptied now and then. So these checks run in CI, whose machine is thrown
+ * away, and elsewhere only when BEDROCK_DOCKER=1 says that this machine's
+ * Docker may be used so.
  */
 
 const BUSYBOX = "/bin/busybox";
-export const hasDocker = spawnSync("docker", ["info"], { stdio: "ignore" }).status === 0 && existsSync(BUSYBOX);
+export const hasDocker =
+  Boolean(process.env.CI || process.env.BEDROCK_DOCKER === "1") &&
+  spawnSync("docker", ["info"], { stdio: "ignore" }).status === 0 &&
+  existsSync(BUSYBOX);
 
 /** The images the questions build on: each name is a stand-in's. */
 const STAND_INS = ["alpine:3.22", "python:3.14-slim", "python:3.14", "ubuntu:24.04", "node:24-slim", "gcc:15"];
@@ -146,6 +151,8 @@ async function runOne({ script, file }: DockerJob): Promise<ShellResult> {
       const made = [...listed([...LISTS[kind]])].filter((id) => !before[kind].has(id));
       if (made.length) spawnSync("docker", [...REMOVES[kind], ...made], { stdio: "ignore" });
     }
+    // Layers that a build made and then deleted stay in the cache, and would fill the disk.
+    if (sessions % 20 === 0) spawnSync("docker", ["builder", "prune", "-af"], { stdio: "ignore" });
     rmSync(home, { recursive: true, force: true });
   }
 }

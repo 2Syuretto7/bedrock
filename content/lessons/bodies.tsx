@@ -291,6 +291,7 @@ import OpsGitRecovery from "./ops-git-recovery/body";
 import OpsCollaboration from "./ops-collaboration/body";
 import OpsCi from "./ops-ci/body";
 import OpsCiSpeed from "./ops-ci-speed/body";
+import OpsImages from "./ops-images/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -581,4 +582,5 @@ export const BODIES: Record<string, ComponentType> = {
   "ops-collaboration": OpsCollaboration,
   "ops-ci": OpsCi,
   "ops-ci-speed": OpsCiSpeed,
+  "ops-images": OpsImages,
 };

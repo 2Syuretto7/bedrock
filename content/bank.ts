@@ -583,6 +583,8 @@ import { questions as opsCiQuestions } from "./lessons/ops-ci/questions";
 import { generators as opsCiGenerators } from "./lessons/ops-ci/generators";
 import { questions as opsCiSpeedQuestions } from "./lessons/ops-ci-speed/questions";
 import { generators as opsCiSpeedGenerators } from "./lessons/ops-ci-speed/generators";
+import { questions as opsImagesQuestions } from "./lessons/ops-images/questions";
+import { generators as opsImagesGenerators } from "./lessons/ops-images/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -874,6 +876,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "ops-collaboration": [...opsCollaborationQuestions, ...opsCollaborationGenerators],
   "ops-ci": [...opsCiQuestions, ...opsCiGenerators],
   "ops-ci-speed": [...opsCiSpeedQuestions, ...opsCiSpeedGenerators],
+  "ops-images": [...opsImagesQuestions, ...opsImagesGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

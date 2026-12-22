@@ -320,3 +320,4 @@ export const MergeQueue = dynamic(() => import("./merge-queue").then((m) => m.Me
 export const JobGraph = dynamic(() => import("./job-graph").then((m) => m.JobGraph));
 export const CacheSearch = dynamic(() => import("./cache-search").then((m) => m.CacheSearch));
 export const TestShards = dynamic(() => import("./test-shards").then((m) => m.TestShards));
+export const LayerCache = dynamic(() => import("./layer-cache").then((m) => m.LayerCache));
