@@ -235,8 +235,8 @@ half open   one call is let through: a success closes it, a failure opens it aga
         </p>
         <p>
           <strong className="font-medium">Databases.</strong> Almost every handler you will write asks a database for
-          something. What an index does to its latency, and what two transactions may see of each other, have a module of
-          their own.
+          something. What an index does to its latency, and what two transactions may see of each other, have a module
+          of their own.
         </p>
         <p>
           <strong className="font-medium">Serving a model.</strong> The time to the first token, requests handled in
