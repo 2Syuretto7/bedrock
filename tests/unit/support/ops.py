@@ -149,7 +149,8 @@ def results(text, fails=(), values=None):
     How each job of a workflow ends: success, failure or skipped. `fails`
     names the jobs whose work fails if they run. A job waits for all it
     needs; success() is that every job before it, however far back,
-    succeeded, and failure() that one of them failed.
+    succeeded, so a skip runs all the way down a chain, and failure() that
+    one of them failed.
     """
     spec = read(text)["jobs"]
     ended = {}
@@ -168,9 +169,8 @@ def results(text, fails=(), values=None):
         for need in _list(job.get("needs")):
             values[f"needs.{need}.result"] = end(need)
         earlier = [end(j) for j in before(job_id)]
-        direct = [end(j) for j in _list(job.get("needs"))]
         status = {
-            "success": all(r == "success" for r in direct) and "failure" not in earlier,
+            "success": all(r == "success" for r in earlier),
             "failure": "failure" in earlier,
             "always": True,
             "cancelled": False,

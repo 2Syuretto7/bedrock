@@ -81,7 +81,7 @@ export default function Body() {
         rows={[
           ["Changes come by pull request", "a push straight to main"],
           ["No force pushes, no deletion", "a history that others have being replaced"],
-          ["So many approvals", "code that only its author has read"],
+          ["So many approvals, and no request for changes left open", "code that only its author has read"],
           ["A new commit takes old approvals back", "a yes to one version letting in another"],
           ["Named checks must pass", "code that fails its tests"],
           ["The branch must be up to date with main", "code that was tested on a main that is gone"],

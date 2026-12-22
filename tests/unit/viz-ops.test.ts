@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COMMITS, hunt } from "@/lib/viz/bisect-hunt";
+import { CONDITIONS, type JobId, JOBS, MAY_FAIL, runJobs, workflow } from "@/lib/viz/job-graph";
 import { type Change, CHANGES, MINUTES, rounds } from "@/lib/viz/merge-queue";
 import { reached, REWRITE_NAMES, REWRITES } from "@/lib/viz/rewrite-history";
 import { opsJob } from "./support/ops";
@@ -90,6 +91,29 @@ describe("the merge queue", () => {
       );
       const runs = all.reduce((n, r) => n + r.groups.length, 0);
       expect(results[i].value, `${broken.join("")} ${clash}`).toMatchObject({ ok: true, json: [out, removed, runs] });
+    }
+  });
+});
+
+describe("the jobs of a workflow", () => {
+  it("end as GitHub's rules say, and when, whichever job fails", () => {
+    const cases = CONDITIONS.flatMap((condition) => [null, ...MAY_FAIL].map((fails) => ({ condition, fails })));
+    const minutes = JSON.stringify(Object.fromEntries(JOBS.map((j) => [j.id, j.minutes])));
+    const results = runPython(
+      cases.map(({ condition, fails }) =>
+        opsJob(
+          workflow(condition),
+          `[results(shown, ${JSON.stringify(fails ? [fails, "ready"] : [])}), finish(shown, ${minutes})]`,
+        ),
+      ),
+    );
+    for (const [i, { condition, fails }] of cases.entries()) {
+      const mine = runJobs(fails as JobId | null, condition);
+      const [ends, done] = (results[i].value as { json: [Record<string, string>, Record<string, number>] }).json;
+      for (const { id } of JOBS) {
+        expect(mine[id].result, `${condition}, ${fails} fails: ${id}`).toBe(ends[id]);
+        if (fails === null) expect(mine[id].to).toBe(done[id]);
+      }
     }
   });
 });

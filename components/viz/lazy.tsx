@@ -317,3 +317,4 @@ export const ArithmeticCoder = dynamic(() => import("./arithmetic-coder").then((
 export const RewriteHistory = dynamic(() => import("./rewrite-history").then((m) => m.RewriteHistory));
 export const BisectHunt = dynamic(() => import("./bisect-hunt").then((m) => m.BisectHunt));
 export const MergeQueue = dynamic(() => import("./merge-queue").then((m) => m.MergeQueue));
+export const JobGraph = dynamic(() => import("./job-graph").then((m) => m.JobGraph));

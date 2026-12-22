@@ -332,6 +332,20 @@ def is_on(flags, name, user):
       check: "8 * 15",
     },
   ),
+  term(
+    { ...RULES, id: "bp-held", seconds: 50 },
+    "The branch asks for 2 approvals and passing checks. The checks pass, and this has happened since the pull request was opened. What keeps it from landing?",
+    "Ravi's request",
+    ["one approval too few", "Asha's commit", "nothing"],
+    {
+      ...owned(["Ravi asks for changes", "Mina approves", "Asha pushes a commit", "Omar approves"]),
+      run: { ops: `reviews(shown)[1][0] + "'s request"` },
+      accept: ["Ravi", "Ravi's request for changes", "the request for changes", "Ravi's review"],
+      explanation:
+        "There are two approvals. A request for changes stands until the one who made it approves, whatever the author has pushed since. Ravi has to look again.",
+      hints: ["How many approvals are there?", "Who has spoken and not yet said yes?"],
+    },
+  ),
   typedWord(
     { ...RULES, id: "bp-renamed", seconds: 90 },
     "The rule for `main` requires a check called `test`. In a pull request someone renames the job `test` to `unit-tests` in the workflow, and changes nothing else. The job passes. Which check is the pull request still waiting for? Give its name.",

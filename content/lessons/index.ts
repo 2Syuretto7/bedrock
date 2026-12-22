@@ -290,6 +290,7 @@ import { lesson as sqlPython } from "./sql-python/lesson";
 import { lesson as opsGitHistory } from "./ops-git-history/lesson";
 import { lesson as opsGitRecovery } from "./ops-git-recovery/lesson";
 import { lesson as opsCollaboration } from "./ops-collaboration/lesson";
+import { lesson as opsCi } from "./ops-ci/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -578,6 +579,7 @@ const ALL: LessonSpec[] = [
   opsGitHistory,
   opsGitRecovery,
   opsCollaboration,
+  opsCi,
 ];
 
 export const LESSONS: Record<string, LessonSpec> = Object.fromEntries(ALL.map((lesson) => [lesson.id, lesson]));
