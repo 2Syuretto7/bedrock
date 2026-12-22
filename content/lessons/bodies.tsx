@@ -251,6 +251,7 @@ import ConcProcesses from "./conc-processes/body";
 import ConcAsync from "./conc-async/body";
 import ConcPatterns from "./conc-patterns/body";
 import ConcMemoryModels from "./conc-memory-models/body";
+import NetLayers from "./net-layers/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -501,4 +502,5 @@ export const BODIES: Record<string, ComponentType> = {
   "conc-async": ConcAsync,
   "conc-patterns": ConcPatterns,
   "conc-memory-models": ConcMemoryModels,
+  "net-layers": NetLayers,
 };

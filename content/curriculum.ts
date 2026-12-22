@@ -447,6 +447,8 @@ SOFTWARE[6].lessons = [
 SOFTWARE[6].summary =
   "Threads, the GIL and when threads speed Python up, and races that lose updates; locks and critical sections, deadlock and a lock order, and condition variables; processes and pools, sharing data between processes, and the speed-up Amdahl's and Gustafson's laws allow; the event loop, coroutines, tasks and gather, timeouts and cancellation with asyncio; producers and consumers on a queue, thread pools and futures, and semaphores; and memory models, atomic operations and compare-and-swap.";
 
+SOFTWARE[7].lessons = ["net-layers"];
+
 export const TRACKS: Track[] = [
   {
     id: "foundations",
@@ -694,6 +696,7 @@ const PATH: Module[] = [
   MATHEMATICS[5],
   SOFTWARE[6],
   MATHEMATICS[6],
+  SOFTWARE[7],
 ];
 
 /** The written lessons on the path, in the order Learn opens them. */

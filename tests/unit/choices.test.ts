@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BANK } from "@/content/bank";
+import { BANK, BANKS } from "@/content/bank";
 import { checkAnswer, type AnswerKey } from "@/engine/assess/answers";
 import { asChoice, chooseNotType, isWrong, OPTIONS, optionText, typedText, wrongAnswers } from "@/engine/learn/choices";
 import { itemFingerprint } from "@/engine/learn/fingerprint";
@@ -15,7 +15,9 @@ import { serve } from "@/lib/learn/store";
  * them, at several seeds.
  */
 const SEEDS = 40;
-const fluency = BANK.filter((t) => t.mode === "fluency");
+/** BANK_LESSON=<lesson id> checks one lesson's, while writing it, as for ./bank.test.ts. */
+const only = process.env.BANK_LESSON;
+const fluency = (only ? BANKS[only] : BANK).filter((t) => t.mode === "fluency");
 
 type TypedKey = Extract<AnswerKey, { kind: "number" | "expression" | "output" | "word" }>;
 

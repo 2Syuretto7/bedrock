@@ -272,3 +272,4 @@ export const PermutationTest = dynamic(() => import("./permutation-test").then((
 export const RegressionFit = dynamic(() => import("./regression-fit").then((m) => m.RegressionFit));
 export const BetaPosterior = dynamic(() => import("./beta-posterior").then((m) => m.BetaPosterior));
 export const SimpsonsParadox = dynamic(() => import("./simpsons-paradox").then((m) => m.SimpsonsParadox));
+export const TransportExchange = dynamic(() => import("./transport-exchange").then((m) => m.TransportExchange));
