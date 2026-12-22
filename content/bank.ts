@@ -141,6 +141,8 @@ import { questions as infoMutualQuestions } from "./lessons/info-mutual/question
 import { generators as infoMutualGenerators } from "./lessons/info-mutual/generators";
 import { questions as infoCodingQuestions } from "./lessons/info-coding/questions";
 import { generators as infoCodingGenerators } from "./lessons/info-coding/generators";
+import { questions as infoCompressionQuestions } from "./lessons/info-compression/questions";
+import { generators as infoCompressionGenerators } from "./lessons/info-compression/generators";
 import { questions as exLogEquationsQuestions } from "./lessons/ex-log-equations/questions";
 import { generators as exLogEquationsGenerators } from "./lessons/ex-log-equations/generators";
 import { questions as pyTuplesQuestions } from "./lessons/py-tuples/questions";
@@ -621,6 +623,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "info-continuous": [...infoContinuousQuestions, ...infoContinuousGenerators],
   "info-mutual": [...infoMutualQuestions, ...infoMutualGenerators],
   "info-coding": [...infoCodingQuestions, ...infoCodingGenerators],
+  "info-compression": [...infoCompressionQuestions, ...infoCompressionGenerators],
   "ex-log-equations": [...exLogEquationsQuestions, ...exLogEquationsGenerators],
   "py-tuples": [...pyTuplesQuestions, ...pyTuplesGenerators],
   "ex-logarithms": [...exLogarithmsQuestions, ...exLogarithmsGenerators],

@@ -81,8 +81,8 @@ export default function Body() {
       </p>
       <Check>
         <p>
-          <Tex>{"X"}</Tex> is one throw of a fair die, and <Tex>{"Y"}</Tex> says whether it is even. What is{" "}
-          <Tex>{"H(X \\mid Y)"}</Tex>?
+          <Tex>{"X"}</Tex> is one throw of a fair die, and <Tex>{"Y"}</Tex> says whether it is even. How many bits are
+          left in the throw once <Tex>{"Y"}</Tex> is known?
         </p>
         <Answer>
           <p>

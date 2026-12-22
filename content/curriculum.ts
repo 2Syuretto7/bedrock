@@ -343,7 +343,10 @@ MATHEMATICS[8].lessons = [
   "info-continuous",
   "info-mutual",
   "info-coding",
+  "info-compression",
 ];
+MATHEMATICS[8].summary =
+  "Surprise and entropy, and the entropy of several variables with its chain rule; KL divergence, cross-entropy as a training loss with a floor, and what each direction of a divergence forgives; differential entropy, the normal as the distribution with the most, and the divergence between two normals; mutual information, the data processing inequality, noisy channels, capacity and the channel coding theorem in outline; prefix codes, the Kraft inequality, Shannon's source coding theorem and Huffman's algorithm; and entropy rate, arithmetic coding, perplexity and bits per byte, with a language model as a compressor.";
 
 const SOFTWARE: Module[] = modules(
   "software",

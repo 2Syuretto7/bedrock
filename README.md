@@ -121,15 +121,18 @@ Chrome.
   distributions, conditional expectation and the law of total expectation, transformations, convolution and moment
   generating functions, Markov's and Chebyshev's inequalities and the law of large numbers, the central limit theorem
   and normal approximations, the multivariate normal and its conditionals, Markov chains and stationary distributions,
-  and Monte Carlo, importance sampling and MCMC) and statistics (describing data by its centre, spread and quantiles,
+  and Monte Carlo, importance sampling and MCMC), statistics (describing data by its centre, spread and quantiles,
   sampling distributions, standard errors, bias, variance and consistency, likelihood, maximum likelihood and Fisher
   information, confidence intervals and the bootstrap, hypothesis tests, their errors and power, t-tests and multiple
   comparisons, linear regression and inference for its slope, Bayesian inference with priors, posteriors and conjugate
-  priors, and randomised experiments, A/B tests and confounding) and optimisation (convex sets and functions, the
+  priors, and randomised experiments, A/B tests and confounding), optimisation (convex sets and functions, the
   convergence of gradient descent on smooth and strongly convex functions, heavy-ball momentum and Nesterov's method,
   stochastic gradients, their noise floor and learning-rate schedules, AdaGrad, RMSProp, Adam and AdamW, Newton's
   method, line searches, BFGS and L-BFGS, the KKT conditions and duality, L2 and L1 penalties, proximal steps and soft
-  thresholding, and saddle points, flat and sharp minima); and in Software engineering, Python in
+  thresholding, and saddle points, flat and sharp minima) and information theory (surprise, entropy and the chain rule, KL
+  divergence, cross-entropy and the two directions of a divergence, differential entropy and normals, mutual information
+  and the data processing inequality, noisy channels, capacity and the channel coding theorem, prefix codes and Kraft's
+  inequality, source coding and Huffman codes, entropy rate, arithmetic coding, perplexity and bits per byte); and in Software engineering, Python in
   depth (sets, counters and hashing, functions as values and key functions, closures, decorators, classes with
   properties, special methods and dataclasses, inheritance and protocols, iterators, generators and itertools, context
   managers and exceptions, type hints and a type checker, and modules, packages and environments), data structures and algorithms (running time, big O and amortised cost, binary search, sorting,
@@ -155,7 +158,7 @@ Chrome.
   and layers, TCP, UDP, sockets and DNS, HTTP, TLS and HTTP/2 and 3, JavaScript's values and objects, TypeScript's
   types, narrowing and generics, promises, concurrency and fetch, REST, idempotency and servers with FastAPI and
   Pydantic, server-sent events, WebSockets and gRPC, sessions, tokens, CORS and OAuth, and latency, caching, rate
-  limits and retries). That is 266 lessons with about 8,850 question templates between them, and a mini-capstone closing
+  limits and retries). That is 273 lessons with about 9,100 question templates between them, and a mini-capstone closing
   each module.
 
 ## Answers and checking
@@ -401,7 +404,7 @@ more raises a cap there and says why.
   out in `lib/viz/` and checked against real Python (`tests/unit/viz.test.ts`, `viz-depth.test.ts`,
   `viz-discrete.test.ts`, the set visual down to the slot of Python's table each member takes, `viz-algorithms.test.ts`,
   `viz-calculus.test.ts`, `viz-bits.test.ts`, `viz-bytes.test.ts`, `viz-memory.test.ts`, `viz-pointers.test.ts`,
-  `viz-processes.test.ts`, `viz-linear.test.ts`, `viz-spaces.test.ts`, `viz-multivariable.test.ts`, `viz-probability.test.ts`, `viz-statistics.test.ts` and `viz-optimisation.test.ts`, the C visuals against C compiled by gcc, and `viz-cpp.test.ts`,
+  `viz-processes.test.ts`, `viz-linear.test.ts`, `viz-spaces.test.ts`, `viz-multivariable.test.ts`, `viz-probability.test.ts`, `viz-statistics.test.ts`, `viz-optimisation.test.ts` and `viz-information.test.ts`, the C visuals against C compiled by gcc, and `viz-cpp.test.ts`,
   the C++ visuals against programs built by g++, a project built by CMake and NumPy's strides, and `viz-testing.test.ts`,
   the testing, debugging and profiling visuals against real mock.patch, coverage.py, pdb, cProfile and logging, and
   `viz-design.test.ts`, the design and review visuals against real Python and doctest, and `viz-concurrency.test.ts`,
