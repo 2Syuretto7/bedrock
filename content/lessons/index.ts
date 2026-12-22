@@ -270,6 +270,7 @@ import { lesson as netServer } from "./net-server/lesson";
 import { lesson as netStreaming } from "./net-streaming/lesson";
 import { lesson as netAuth } from "./net-auth/lesson";
 import { lesson as netPerformance } from "./net-performance/lesson";
+import { lesson as sqlRelational } from "./sql-relational/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -538,6 +539,7 @@ const ALL: LessonSpec[] = [
   netStreaming,
   netAuth,
   netPerformance,
+  sqlRelational,
 ];
 
 export const LESSONS: Record<string, LessonSpec> = Object.fromEntries(ALL.map((lesson) => [lesson.id, lesson]));

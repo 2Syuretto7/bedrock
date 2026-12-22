@@ -152,3 +152,26 @@ export const writesSql = (
     tests: task.tests,
     hints: task.hints,
   });
+
+/** Names and places for the generators' tables. No two names start with the same letter, so sorting them is never in doubt. */
+export const NAMES = [
+  "Asha",
+  "Bina",
+  "Divya",
+  "Farhan",
+  "Gita",
+  "Kabir",
+  "Lata",
+  "Meera",
+  "Nikhil",
+  "Omar",
+  "Ravi",
+  "Zoya",
+];
+export const CITIES = ["Delhi", "Kochi", "Mysuru", "Pune", "Surat"];
+
+/** Three or more wrong sets of rows, each unlike the right one and the rest; null when there are too few, so a generator can try again. */
+export function wrongRows(right: string, all: string[]): string[] | null {
+  const wrong = [...new Set(all.filter((rows) => rows !== right && rows !== ""))];
+  return wrong.length < 3 ? null : wrong.slice(0, 3);
+}

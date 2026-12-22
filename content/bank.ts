@@ -539,6 +539,8 @@ import { questions as netAuthQuestions } from "./lessons/net-auth/questions";
 import { generators as netAuthGenerators } from "./lessons/net-auth/generators";
 import { questions as netPerformanceQuestions } from "./lessons/net-performance/questions";
 import { generators as netPerformanceGenerators } from "./lessons/net-performance/generators";
+import { questions as sqlRelationalQuestions } from "./lessons/sql-relational/questions";
+import { generators as sqlRelationalGenerators } from "./lessons/sql-relational/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -808,6 +810,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "net-streaming": [...netStreamingQuestions, ...netStreamingGenerators],
   "net-auth": [...netAuthQuestions, ...netAuthGenerators],
   "net-performance": [...netPerformanceQuestions, ...netPerformanceGenerators],
+  "sql-relational": [...sqlRelationalQuestions, ...sqlRelationalGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

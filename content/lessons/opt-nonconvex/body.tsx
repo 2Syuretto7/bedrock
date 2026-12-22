@@ -10,6 +10,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex } from "@/components/maths/tex";
 import { TwoWeights } from "@/components/viz/lazy";
@@ -197,6 +198,9 @@ export default function Body() {
       <Slot id="nc-prove" />
 
       <Next>
+        <NextLesson id="sql-relational">
+          The runs you train leave records behind, and a database keeps them. A first look at tables, keys and queries.
+        </NextLesson>
         <p>
           <strong className="font-medium">Training networks.</strong> Initialisation, normalising layers and residual
           connections all change the ground before a step is taken: they keep curvature moderate and saddles escapable,
