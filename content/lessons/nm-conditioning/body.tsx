@@ -46,7 +46,7 @@ export default function Body() {
       </Definition>
       <Table
         label="Some condition numbers"
-        columns={["Problem", "κ", "Hard when"]}
+        columns={["Problem", "Condition number", "Hard when"]}
         rows={[
           [<Tex key="a">{"x^n"}</Tex>, <Tex key="b">{"|n|"}</Tex>, "the power is large"],
           [<Tex key="a">{"e^x"}</Tex>, <Tex key="b">{"|x|"}</Tex>, "the exponent is large"],

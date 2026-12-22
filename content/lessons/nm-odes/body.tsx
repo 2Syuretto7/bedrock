@@ -12,6 +12,7 @@ import {
   Table,
   Theorem,
 } from "@/components/lesson/blocks";
+import { Code } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
 import { Slot } from "@/components/lesson/slot";
 import { Tex, TexBlock } from "@/components/maths/tex";
@@ -34,7 +35,9 @@ export default function Body() {
           Choose a step <Tex>{"h"}</Tex>. From each point go along the tangent for a time <Tex>{"h"}</Tex>, then ask for
           the slope again:
         </p>
-        <TexBlock>{"y_{k+1} = y_k + h\\,f(t_k, y_k), \\qquad t_{k+1} = t_k + h."}</TexBlock>
+        <TexBlock>
+          {"\\begin{aligned} y_{k+1} &= y_k + h\\,f(t_k, y_k), \\\\ t_{k+1} &= t_k + h. \\end{aligned}"}
+        </TexBlock>
       </Definition>
       <Example name="Growth">
         <p>
@@ -219,7 +222,7 @@ export default function Body() {
       </Example>
       <p>
         The usual pair in practice has orders 4 and 5 and is due to Dormand and Prince. It is what you get from{" "}
-        <code>solve_ivp</code> in SciPy unless you ask for something else.
+        <Code>solve_ivp</Code> in SciPy unless you ask for something else.
       </p>
       <Gap>
         <p>

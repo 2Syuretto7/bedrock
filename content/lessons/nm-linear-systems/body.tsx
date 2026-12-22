@@ -109,7 +109,7 @@ export default function Body() {
         </p>
         <TexBlock>
           {
-            "A = \\begin{pmatrix} a & \\mathbf b^{\\mathsf T} \\\\ \\mathbf b & C \\end{pmatrix}, \\quad L = \\begin{pmatrix} \\sqrt a & \\mathbf 0 \\\\ \\mathbf b/\\sqrt a & M \\end{pmatrix}."
+            "A = \\begin{pmatrix} a & \\mathbf b^{\\mathsf T} \\\\ \\mathbf b & C \\end{pmatrix}, \\; L = \\begin{pmatrix} \\sqrt a & \\mathbf 0 \\\\ \\mathbf b/\\sqrt a & M \\end{pmatrix}."
           }
         </TexBlock>
         <p>

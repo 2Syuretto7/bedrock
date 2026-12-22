@@ -57,7 +57,9 @@ export function FloatBits() {
                 on ? "bg-active-fill text-active-ink" : "text-ink-secondary hover:bg-raised"
               }`}
             >
-              <span className="text-mono-label text-ink-faint">{field(place)[0]}</span>
+              <span aria-hidden className="text-mono-label text-ink-faint">
+                {field(place)[0]}
+              </span>
               <span className="text-h5">{on}</span>
             </button>
           );

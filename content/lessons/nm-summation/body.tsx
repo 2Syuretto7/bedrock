@@ -116,7 +116,7 @@ export default function Body() {
       </p>
       <Table
         label="Kahan with 3 digits, adding 0.4 to 100 three times"
-        columns={["y", "t = s + y, stored", "c"]}
+        columns={["Term, corrected", "New total", "New correction"]}
         rows={[
           ["0.4 − 0 = 0.4", "100.4 as 100", "(100 − 100) − 0.4 = −0.4"],
           ["0.4 + 0.4 = 0.8", "100.8 as 101", "(101 − 100) − 0.8 = 0.2"],

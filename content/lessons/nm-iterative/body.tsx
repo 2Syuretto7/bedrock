@@ -263,7 +263,7 @@ export default function Body() {
       </Example>
       <Table
         label="Preconditioners"
-        columns={["M", "What a step costs more", "What it does"]}
+        columns={["Preconditioner", "What a step costs more", "What it does"]}
         rows={[
           ["The identity", "nothing", "nothing"],
           ["The diagonal of A", "n divisions", "takes away bad units"],

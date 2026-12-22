@@ -21,7 +21,7 @@ const size = (x: number) => {
 
 const FATES: Record<Fate, string> = {
   lost: "Lost: stored as 0",
-  "few bits": "Subnormal: few bits left",
+  "few bits": "Subnormal: few bits",
   kept: "Kept",
   overflow: "Overflow",
 };
@@ -41,7 +41,7 @@ export function LossScale() {
   const verdict = over
     ? `${over === 1 ? "One gradient overflows" : `${over} gradients overflow`}. The scale is too large, so a training loop would skip this step and halve it.`
     : lost
-      ? `${lost === 1 ? "One gradient is" : `${lost} gradients are`} lost. Those weights would not move at all.`
+      ? `${lost === 1 ? "One gradient is" : `${lost} gradients are`} lost. ${lost === 1 ? "That weight" : "Those weights"} would not move at all.`
       : few
         ? `Nothing is lost, but ${few === 1 ? "one gradient has" : `${few} gradients have`} only a few bits left.`
         : "Every gradient keeps all its bits, and nothing overflows.";

@@ -11,11 +11,7 @@ const num = (x: number) => (Math.abs(x) >= 1e6 ? show(x, 0) : show(x, 9));
 
 /** One row of the system, as it stands. */
 function Row({ label, a, b, c }: { label: string; a: number; b: number; c: number }) {
-  return (
-    <Reading code label={label}>
-      {`${num(a)}  ${num(b)}  |  ${num(c)}`}
-    </Reading>
-  );
+  return <Reading label={label}>{`${num(a)}  ${num(b)}  |  ${num(c)}`}</Reading>;
 }
 
 /**
@@ -43,8 +39,8 @@ export function PivotDigits() {
         <Row label="Other row" a={at.bottom[0]} b={at.bottom[1]} c={at.bottom[2]} />
         <Reading label="Multiplier">{num(at.m)}</Reading>
         <Row label="Other row after" a={0} b={at.u} c={at.c} />
-        <Reading code label="Computed (x, y)">{`(${num(at.x)}, ${num(at.y)})`}</Reading>
-        <Reading code label="True (x, y)">{`(${show(at.truth.x, 6)}, ${show(at.truth.y, 6)})`}</Reading>
+        <Reading label="Computed answer">{`(${num(at.x)}, ${num(at.y)})`}</Reading>
+        <Reading label="True answer">{`(${show(at.truth.x, 6)}, ${show(at.truth.y, 6)})`}</Reading>
       </Readout>
       <p aria-live="polite" className="text-small text-ink-secondary">
         {wrong
