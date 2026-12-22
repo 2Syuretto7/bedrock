@@ -697,7 +697,7 @@ const templates: Generator[] = [
         ]),
         rows.map(say).join("\n"),
         {
-          explanation: `The site is asked about before the time. ${rows.map((r) => `${cap(r.sub)}: ${say(r) === r.sub ? "both are right" : say(r)}`).join("; ")}.`,
+          explanation: `The check of the site comes before the check of the time. ${rows.map((r) => `${cap(r.sub)}: ${say(r) === r.sub ? "both are right" : say(r)}`).join("; ")}.`,
           hints: ["Which check comes first?", "Is a token still good at the moment it expires?"],
         },
       );

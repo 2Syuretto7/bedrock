@@ -132,7 +132,7 @@ const templates: Generator[] = [
     make(rng) {
       const kept = rng.int(20, 60);
       const last = rng.int(kept + 10, 900);
-      const behind = rng.int(1, kept + 15);
+      const behind = rng.int(2, kept + 15);
       const seen = last - behind;
       const missed = Math.max(0, behind - kept);
       return number(
@@ -303,7 +303,8 @@ const templates: Generator[] = [
     make(rng) {
       const processes = rng.int(2, 4);
       const people = rng.shuffle(PEOPLE);
-      const where = people.map(() => rng.int(0, processes - 1));
+      // Everybody somewhere, and nobody's process empty.
+      const where = people.map((_, i) => (i < processes ? i : rng.int(0, processes - 1)));
       const speaker = rng.int(0, people.length - 1);
       const same = where.filter((w) => w === where[speaker]).length;
       const shared = rng.int(0, 2) === 0;
@@ -311,7 +312,7 @@ const templates: Generator[] = [
       const name = (p: string) => p[0].toUpperCase() + p.slice(1);
       const rooms = Array.from({ length: processes }, (_, p) => people.filter((_, i) => where[i] === p).map(name));
       return number(
-        `A chat runs on ${processes} processes, which hold the sockets of these people: ${rooms.map((r, i) => `process ${i + 1}, ${r.length ? r.join(", ") : "nobody"}`).join("; ")}. ${shared ? "The processes pass every message to each other through Redis, and each" : "Each process"} sends a message on to every socket it holds, the sender's too. ${name(people[speaker])} writes something. How many people get it?`,
+        `A chat runs on ${processes} processes, which hold the sockets of these people: ${rooms.map((r, i) => `process ${i + 1}, ${r.join(", ")}`).join("; ")}. ${shared ? "The processes pass every message to each other through Redis, and each" : "Each process"} sends a message on to every socket it holds, the sender's too. ${name(people[speaker])} writes something. How many people get it?`,
         answer,
         {
           check: shared ? `len(${JSON.stringify(people)})` : `${JSON.stringify(where)}.count(${where[speaker]})`,

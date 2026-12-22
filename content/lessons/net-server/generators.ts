@@ -14,6 +14,9 @@ const wrongOnes = (right: string, all: string[]) => {
 const THINGS = ["orders", "photos", "books", "songs", "tickets", "letters", "recipes", "courses"];
 const PEOPLE = ["asha", "ravi", "mina", "omar", "lata", "dev"];
 const one = (things: string) => things.slice(0, -1);
+/** Things in a sentence: "a", "a and b", "a, b and c". */
+const allOf = (things: string[]) =>
+  things.length < 2 ? things.join("") : `${things.slice(0, -1).join(", ")} and ${things.at(-1)}`;
 
 /** A request and what it asks for, in words, for questions on what each method means. */
 const deeds = (rng: Rng) => {
@@ -228,7 +231,7 @@ const templates: Generator[] = [
       const size = rng.pick([10, 20, 25, 50]);
       const total = rng.int(size * 2 + 1, size * 9);
       const last = Math.ceil(total / size);
-      const page = rng.int(1, last);
+      const page = rng.int(2, last);
       const askLast = rng.int(0, 1) === 1;
       const from = (page - 1) * size + 1;
       return askLast
@@ -237,7 +240,7 @@ const templates: Generator[] = [
             last,
             {
               check: `-(-${total} // ${size})`,
-              explanation: `${total} over ${size} is ${(total / size).toFixed(2)}, and a part of a page is a page: ${last}.`,
+              explanation: `${total} over ${size} is ${Number((total / size).toFixed(2))}${total % size ? ", and a part of a page is a page" : ", with nothing left over"}: ${last}.`,
               hints: ["Divide, and think about what is left over.", "The last page need not be full."],
             },
           )
@@ -246,7 +249,7 @@ const templates: Generator[] = [
             from,
             {
               check: `(${page} - 1) * ${size} + 1`,
-              explanation: `The ${page - 1} pages before it hold ${(page - 1) * size}, so it begins at ${from}.`,
+              explanation: `The ${page === 2 ? "page" : `${page - 1} pages`} before it ${page === 2 ? "holds" : "hold"} ${(page - 1) * size}, so it begins at ${from}.`,
               hints: ["How many are on the pages before it?", "The first page begins at 1, not 0."],
             },
           );
@@ -418,7 +421,7 @@ const templates: Generator[] = [
         good.length,
         {
           check: `sum(all(f(f(x)) == f(x) for x in range(-50, 51)) for f in [${chosen.map(([line]) => `lambda stock: ${line.slice(8)}`).join(", ")}])`,
-          explanation: `${good.length ? `Done a second time, ${good.map(([line]) => `\`${line}\``).join(" and ")} ${good.length === 1 ? "finds" : "find"} nothing left to change` : "None of them does"}. The others move \`stock\` again, as with a start of ${start}.`,
+          explanation: `${good.length ? `Done a second time, ${allOf(good.map(([line]) => `\`${line}\``))} ${good.length === 1 ? "finds" : "find"} nothing left to change` : "None of them does"}. The others move \`stock\` again, as with a start of ${start}.`,
           hints: [
             "Try each on a number, and then on what it gave.",
             "Setting a value is not the same as changing it by something.",
