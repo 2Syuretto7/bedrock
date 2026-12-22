@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { maths1 } from "@/content/capstones/maths-1";
 import { python1 } from "@/content/capstones/python-1";
+import { software10 } from "@/content/capstones/software-10";
 import { software8 } from "@/content/capstones/software-8";
 import { software9 } from "@/content/capstones/software-9";
 import { isCodePart, type CapstoneSpec } from "@/content/capstones/types";
@@ -406,4 +407,9 @@ test.describe("mini-capstones in several languages", () => {
     test.setTimeout(300_000);
     await passPrograms(page, software9, "About 3 hours · 6 parts · Marked by tests");
   });
+});
+
+test("the Git, CI and containers mini-capstone: six Python programs on one page, passed", async ({ page }) => {
+  test.setTimeout(300_000);
+  await passPrograms(page, software10, "About 3.5 hours · 6 parts · Marked by tests");
 });

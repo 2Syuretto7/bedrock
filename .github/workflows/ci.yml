@@ -68,13 +68,18 @@ jobs:
       # the strides visual of C and C++ for performance, and the coverage.py
       # Pyodide ships for the questions on what a coverage report says, and
       # FastAPI, with all it uses at the versions Pyodide ships, for the web
-      # servers of Networking and web APIs.
+      # servers of Networking and web APIs, and PyYAML for the workflows of
+      # Git, CI and containers (tests/unit/support/ops.py).
       - uses: actions/setup-python@v6
         with:
           python-version: "3.14"
       - run: >-
           python -m pip install pytest==9.0.2 mypy==2.4.1 numpy==2.5.5 coverage==7.13.5
           fastapi==0.136.1 starlette==1.0.0 pydantic==2.12.5 httpx==0.28.1 anyio==4.13.0
+          pyyaml==6.0.5
+      # Questions on images and containers run in this machine's Docker, in
+      # stand-in images made from busybox (tests/unit/support/docker.ts).
+      - run: sudo apt-get update -q && sudo apt-get install -y -q busybox-static
       - run: npm ci
       - if: matrix.bank
         env:

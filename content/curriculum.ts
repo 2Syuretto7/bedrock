@@ -515,7 +515,8 @@ SOFTWARE[9].lessons = [
   "ops-containers",
   "ops-environments",
 ];
-SOFTWARE[9].summary = "Rewriting history.";
+SOFTWARE[9].summary =
+  "Rebasing, fixups and undoing; the reflog, bisect and searching history; protected branches, code owners and merge queues; what a workflow runs, when, and what it hands on; making it quick with caches, matrices and shards; images, layers and builds in stages; containers, their files, their networks and Compose; and lockfiles, resolvers and images for GPUs.";
 
 export const TRACKS: Track[] = [
   {

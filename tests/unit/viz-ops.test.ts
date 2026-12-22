@@ -175,12 +175,12 @@ def by_number(files, count):
 });
 
 describe("the resolver", () => {
-  it("ends with the set that trying them all in Python finds first, or with none when there is none", async () => {
+  it("ends with the set that trying them all in Python finds first, or with none when there is none", () => {
     const wanted = PROJECT_NAMES.map((name) => PROJECTS[name]);
-    const [ran] = await runPython([
+    const [ran] = runPython([
       opsJob("", `[resolutions(${JSON.stringify(INDEX)}, w) for w in ${JSON.stringify(wanted)}]`),
     ]);
-    const all = ran.value.ok ? (ran.value.json as Record<string, string>[][]) : [];
+    const all = ran.value?.ok ? (ran.value.json as Record<string, string>[][]) : [];
     expect(all).toHaveLength(PROJECT_NAMES.length);
     for (const [i, name] of PROJECT_NAMES.entries()) expect(resolve(name).found, name).toEqual(all[i][0] ?? null);
     // The three projects show the three ways it can go: straight, by going back, and in vain.
@@ -190,11 +190,11 @@ describe("the resolver", () => {
     expect(PROJECT_NAMES.map((n) => back(n) > 0)).toEqual([false, true, true]);
   });
 
-  it("compares versions as pip does, and lists them newest first", async () => {
+  it("compares versions as pip does, and lists them newest first", () => {
     const pairs = Object.keys(INDEX).flatMap((name) =>
       versionsOf(name).flatMap((v) => ["", ">=2", "<2", ">=2.1", ">=1.9", ">=1.10", "<1.10"].map((r) => [v, r])),
     );
-    const [ran] = await runPython([opsJob("", `[fits(v, r) for v, r in ${JSON.stringify(pairs)}]`)]);
+    const [ran] = runPython([opsJob("", `[fits(v, r) for v, r in ${JSON.stringify(pairs)}]`)]);
     expect(ran.value).toEqual({ ok: true, json: pairs.map(([v, r]) => fits(v, r)) });
     for (const name of Object.keys(INDEX)) {
       const versions = versionsOf(name);
