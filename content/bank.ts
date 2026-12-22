@@ -521,6 +521,24 @@ import { questions as concPatternsQuestions } from "./lessons/conc-patterns/ques
 import { generators as concPatternsGenerators } from "./lessons/conc-patterns/generators";
 import { questions as concMemoryModelsQuestions } from "./lessons/conc-memory-models/questions";
 import { generators as concMemoryModelsGenerators } from "./lessons/conc-memory-models/generators";
+import { questions as netLayersQuestions } from "./lessons/net-layers/questions";
+import { generators as netLayersGenerators } from "./lessons/net-layers/generators";
+import { questions as netHttpQuestions } from "./lessons/net-http/questions";
+import { generators as netHttpGenerators } from "./lessons/net-http/generators";
+import { questions as netJavascriptQuestions } from "./lessons/net-javascript/questions";
+import { generators as netJavascriptGenerators } from "./lessons/net-javascript/generators";
+import { questions as netTypescriptQuestions } from "./lessons/net-typescript/questions";
+import { generators as netTypescriptGenerators } from "./lessons/net-typescript/generators";
+import { questions as netAsyncTsQuestions } from "./lessons/net-async-ts/questions";
+import { generators as netAsyncTsGenerators } from "./lessons/net-async-ts/generators";
+import { questions as netServerQuestions } from "./lessons/net-server/questions";
+import { generators as netServerGenerators } from "./lessons/net-server/generators";
+import { questions as netStreamingQuestions } from "./lessons/net-streaming/questions";
+import { generators as netStreamingGenerators } from "./lessons/net-streaming/generators";
+import { questions as netAuthQuestions } from "./lessons/net-auth/questions";
+import { generators as netAuthGenerators } from "./lessons/net-auth/generators";
+import { questions as netPerformanceQuestions } from "./lessons/net-performance/questions";
+import { generators as netPerformanceGenerators } from "./lessons/net-performance/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -781,6 +799,15 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "conc-async": [...concAsyncQuestions, ...concAsyncGenerators],
   "conc-patterns": [...concPatternsQuestions, ...concPatternsGenerators],
   "conc-memory-models": [...concMemoryModelsQuestions, ...concMemoryModelsGenerators],
+  "net-layers": [...netLayersQuestions, ...netLayersGenerators],
+  "net-http": [...netHttpQuestions, ...netHttpGenerators],
+  "net-javascript": [...netJavascriptQuestions, ...netJavascriptGenerators],
+  "net-typescript": [...netTypescriptQuestions, ...netTypescriptGenerators],
+  "net-async-ts": [...netAsyncTsQuestions, ...netAsyncTsGenerators],
+  "net-server": [...netServerQuestions, ...netServerGenerators],
+  "net-streaming": [...netStreamingQuestions, ...netStreamingGenerators],
+  "net-auth": [...netAuthQuestions, ...netAuthGenerators],
+  "net-performance": [...netPerformanceQuestions, ...netPerformanceGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

@@ -48,9 +48,11 @@ import {
 } from "@/lib/capstone/store";
 import { buildGraph } from "@/lib/learn/graph";
 import { loadProgress, loadSnapshot, NotAllowed, type AppDb } from "@/lib/learn/store";
+import { languageOf } from "@/runners/runner";
 import { answeringClient, type Fixture } from "./support/anthropic-replay";
 import { freshDatabase } from "./support/pglite";
 import { hasPython, runPython } from "./support/python";
+import { runTypeScript } from "./support/typescript";
 
 const DAY = 86_400_000;
 const IDEAS = new Set(BANK.map((t) => t.concept));
@@ -184,10 +186,10 @@ describe("each capstone", () => {
       });
 
       for (const part of programs(capstone)) {
-        // Real Python on each model and starter program, some with large inputs (100,000 tasks): a busy CI machine needs more than 5 s.
-        it(`marks program "${part.id}" by tests its model program passes and its starter code does not`, () => {
+        // Real Python, or TypeScript in Node.js, on each model and starter program, some with large inputs (100,000 tasks): a busy CI machine needs more than 5 s.
+        it(`marks program "${part.id}" by tests its model program passes and its starter code does not`, async () => {
           const label = `${capstone.id}/${part.id}`;
-          expect(part.answer.fileName, label).toMatch(/^[a-z_]+\.py$/);
+          expect(part.answer.fileName, label).toMatch(/^([a-z_]+\.py|[a-z][a-z-]*\.ts)$/);
           expect(part.prompt.trim().length).toBeGreaterThan(40);
           const names = testNames(part.answer.tests);
           expect(names.length, `${label}: two tests or more`).toBeGreaterThanOrEqual(2);
@@ -197,21 +199,23 @@ describe("each capstone", () => {
             expect(IDEAS.has(c), `${label}: ${c} is an idea`).toBe(true);
             expect(capstone.closes, `${label}: ${c} is one the capstone closes`).toContain(c);
           }
-          if (!hasPython) return;
           const { tests, fileName, starterCode } = part.answer;
-          const [model, starter] = runPython([
-            { code: part.solution, tests, file: fileName },
-            { code: starterCode, tests, file: fileName },
-          ]);
-          expect(model.report.status, `${label} ${JSON.stringify(model.report.error)}`).toBe("ok");
+          const jobs = [part.solution, starterCode].map((code) => ({ code, tests, file: fileName }));
+          const typescript = languageOf(fileName) === "typescript";
+          if (!typescript && !hasPython) return;
+          // A TypeScript program the compiler refuses has no report, only what it says.
+          const [model, starter] = typescript ? await runTypeScript(jobs) : runPython(jobs);
+          const refused = "compiled" in model && !model.compiled.ok ? JSON.stringify(model.compiled.diagnostics) : "";
+          expect(refused, label).toBe("");
+          expect(model.report?.status, `${label} ${JSON.stringify(model.report?.error)}`).toBe("ok");
           expect(
-            model.report.tests?.map((t) => t.name),
+            model.report?.tests?.map((t) => t.name),
             `${label}: the runner reports the tests in order`,
           ).toEqual(names);
-          const failing = model.report.tests?.filter((t) => t.status !== "passed");
+          const failing = model.report?.tests?.filter((t) => t.status !== "passed");
           expect(failing, `${label} ${JSON.stringify(failing)}`).toEqual([]);
           expect(
-            starter.report.status !== "ok" || starter.report.tests?.some((t) => t.status !== "passed"),
+            starter.report?.status !== "ok" || starter.report.tests?.some((t) => t.status !== "passed"),
             label,
           ).toBe(true);
         }, 30_000);

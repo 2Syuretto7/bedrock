@@ -20,12 +20,14 @@ export type ReviewQuestion =
  * What a question's code is: Python unless it says otherwise. A shell
  * session (lang "shell") is a list of commands typed at a terminal, run by
  * bash, with Git where it uses Git; a C program (lang "c") is compiled by
- * gcc on 64-bit Linux and run, and a C++ program (lang "cpp") by g++; the
- * content tests run all three for real. A
+ * gcc on 64-bit Linux and run, and a C++ program (lang "cpp") by g++; a
+ * TypeScript program (lang "ts") is checked by the TypeScript compiler, as
+ * `tsc --strict` would, and run by Node.js. The content tests run every one
+ * for real. A
  * Python program may say the command that runs it, such as
  * "python3 add.py 2 3", from which it takes sys.argv.
  */
-export type CodeContext = { lang?: "shell" | "c" | "cpp"; command?: string };
+export type CodeContext = { lang?: "shell" | "c" | "cpp" | "ts"; command?: string };
 
 /** How the content tests check a generated item against a real run of its code. */
 export type ReviewRun =
@@ -70,11 +72,14 @@ export type ReviewRun =
    * errors it reports ("count"); the typed word, or the correct option
    * between its backticks, is the code of its first error, such as arg-type
    * ("code"), or the type its first reveal_type shows, such as list[int]
-   * ("reveal").
+   * ("reveal"). A TypeScript program is checked by its own compiler
+   * instead: its errors' codes are such as TS2322, and what it reveals is the type
+   * of the name a `^?` in a comment points up at, as the TypeScript playground
+   * shows it, such as string | undefined.
    */
   | { typecheck: TypeFact };
 
-/** What mypy's report on a program says, as a question about it asks. */
+/** What mypy's report on a program, or the TypeScript compiler's, says, as a question about it asks. */
 export type TypeFact = "line" | "count" | "code" | "reveal";
 
 /**

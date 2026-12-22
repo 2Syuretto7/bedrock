@@ -66,6 +66,7 @@ const LANES: Record<string, Record<string, string>> = {
   workbench: { mobile: "py-text", tablet: "py-errors", desktop: "py-programs" },
   proof: { mobile: "num-ratios", tablet: "num-percentages", desktop: "num-fraction-arithmetic" },
   logic: { mobile: "log-deduction", tablet: "log-validity", desktop: "log-statements" },
+  typescript: { mobile: "net-javascript", tablet: "net-typescript", desktop: "net-async-ts" },
 };
 
 export function laneFor(kind: keyof typeof LANES, info: TestInfo): string {

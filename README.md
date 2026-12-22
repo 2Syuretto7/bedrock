@@ -12,7 +12,8 @@ are in `CLAUDE.md`. This README covers how to work on the code.
 
 Next.js (App Router, Cache Components) and TypeScript in strict mode, Tailwind CSS v4 on the
 semantic tokens in `app/globals.css`, Geist and Geist Mono. Postgres through Drizzle (Neon in
-production, PGlite in unit tests), Pyodide (Python 3.14) in a Web Worker with a CodeMirror editor,
+production, PGlite in unit tests), Pyodide (Python 3.14) and the TypeScript compiler in Web Workers with a
+CodeMirror editor,
 MathLive and the CortexJS Compute Engine for typed maths, KaTeX for typeset maths, and the Anthropic
 SDK. Vitest and Playwright test it. Hosted on Vercel; Modal is set up for the GPU runs later lessons
 need, and Settings already holds their monthly cap.
@@ -25,7 +26,7 @@ need, and Settings already holds their monthly cap.
 | `npm run check`                                         | Lint, type check and unit tests                                         |
 | `npm run format`                                        | Prettier; CI fails on any file it would change (`format:check`)         |
 | `npm run check:secrets`                                 | Scan every tracked file for the shapes of Bedrock's keys                |
-| `npm run build`                                         | Prepare Python, migrate, build, then scan the client bundle for secrets |
+| `npm run build`                                         | Prepare Python and TypeScript, migrate, build, then scan for secrets    |
 | `BEDROCK_CONTENT=all npm run build && npm run test:e2e` | Build with draft modules open, then Playwright at 375, 1024 and 1440 px |
 | `npm run eval:grader`                                   | The real grader against every anchored answer (needs the key)           |
 | `npm run eval:tutor`                                    | The real tutor against 56 red-team attempts and the intent set          |
@@ -34,7 +35,8 @@ need, and Settings already holds their monthly cap.
 | `npm run derive:reading`                                | Derive the reading questions from the bank's programs, in real Python   |
 
 Run the unit tests with a `python3` of the version Pyodide ships (3.14), with the pytest (9.0.2) and coverage.py
-(7.13.5) it ships and mypy 2.4.1, as CI does: every question, generator and visual is checked against real Python, and error messages change between
+(7.13.5) it ships, mypy 2.4.1, and FastAPI (0.136.1) with the Starlette, Pydantic, httpx and AnyIO that
+`.github/workflows/ci.yml` names, as CI does: every question, generator and visual is checked against real Python, and error messages change between
 versions. Git is checked the same way, and needs 2.48 or later, as CI has.
 The end-to-end tests claim Bedrock afresh in a local database and talk to a stand-in for the
 Anthropic API (`tests/support/mock-anthropic.mjs`); set `PW_CHANNEL=chrome` to use an installed
@@ -149,8 +151,12 @@ Chrome.
   writing one to be reviewed, and docstrings, READMEs, design documents and decision records) and concurrency (threads,
   the GIL and races, locks, deadlock and condition variables, processes and pools, shared memory, Amdahl's and
   Gustafson's laws, the event loop, tasks and gather, timeouts and cancellation, producers and consumers, futures and
-  semaphores, and memory models, atomics and compare-and-swap). That is 257 lessons with
-  about 8,500 question templates between them, and a mini-capstone closing each module.
+  semaphores, and memory models, atomics and compare-and-swap) and networking and web APIs, with TypeScript (packets
+  and layers, TCP, UDP, sockets and DNS, HTTP, TLS and HTTP/2 and 3, JavaScript's values and objects, TypeScript's
+  types, narrowing and generics, promises, concurrency and fetch, REST, idempotency and servers with FastAPI and
+  Pydantic, server-sent events, WebSockets and gRPC, sessions, tokens, CORS and OAuth, and latency, caching, rate
+  limits and retries). That is 266 lessons with about 8,850 question templates between them, and a mini-capstone closing
+  each module.
 
 ## Answers and checking
 
@@ -185,6 +191,16 @@ Chrome.
   console shows pytest's report. A question on tests is marked by its own tests, which call `run_pytest()` to run
   the learner's tests, on the right code and with a bug put in place, to see whether they catch it
   (`runners/python/harness.ts`, `pytestCatches` in `content/make.ts`).
+- A web server in Python is a FastAPI app asked through FastAPI's own test client. Pyodide fetches the packages from
+  its CDN the first time a program imports them, and since a browser starts no threads, the client runs the app on the
+  same loop as the program (`_use_browser_portal` in `runners/python/harness.ts`); `tests/unit/harness.test.ts` checks
+  that it answers as it does in CPython.
+- A program in a `.ts` file is TypeScript (`runners/typescript/`): the compiler checks it in strict mode, and it runs
+  only if there are no errors, in a worker of its own that is stopped after its time limit. `console.log` prints what
+  Node.js prints. Its tests are `test("...")` calls with `expectEqual`, `expectThrows` and `expectRejects`. Questions
+  show TypeScript with `tsProgram()` (what it prints), `tsLine()` and `tsCount()` (where the compiler finds an error,
+  and how many), `tsType()` (the type it works out) and `tsCases()` (`content/make.ts`), and
+  `tests/unit/bank.test.ts` checks each with the same compiler and Node.js.
 - A logic question is one of Axiom's, brought over with Logic and first proofs (`engine/assess/logic/`): a truth
   table's column filled in row by row, an argument judged valid or shown invalid by a row, or a
   Fitch-style proof written line by line in the proof editor and checked rule by rule, so any correct
@@ -316,7 +332,7 @@ Chrome.
 ## Capstones
 
 - A mini-capstone closes each module (`content/capstones/`): Python ones mix written parts and
-  programs, Software ones are programs, and maths ones are proofs. Learn brings the learner to one once every idea it closes has
+  programs, Software ones are programs, in Python or TypeScript, and maths ones are proofs. Learn brings the learner to one once every idea it closes has
   passed Practice and its last lesson is three days old, or sooner when nothing else can come next,
   and lessons that build on those ideas wait until it is passed.
 - A written part is graded against its own rubric by Opus at the highest effort; a program part is
@@ -335,7 +351,9 @@ Chrome.
 - `app/manifest.ts` lets Bedrock be added to a home screen or dock and open in a window of its own;
   Settings offers Install where the browser allows it. The icons are in `app/` and `public/`.
 - Python runs on the device: Pyodide and its packages are served from `public/pyodide` and run in
-  a Web Worker (`public/workers`), so a program never waits on a server.
+  a Web Worker (`public/workers`), so a program never waits on a server. TypeScript does too: its compiler is served
+  from `public/typescript` (`scripts/prepare-typescript.mjs`), and only a page with a TypeScript file in its editor
+  loads it.
 - Themes: dark by default, light, or matching the device (`lib/theme.ts`), applied before the first
   paint.
 - Sign-in is a passphrase, claimed once and changed in Settings, which also says how many devices
@@ -387,7 +405,8 @@ more raises a cap there and says why.
   the C++ visuals against programs built by g++, a project built by CMake and NumPy's strides, and `viz-testing.test.ts`,
   the testing, debugging and profiling visuals against real mock.patch, coverage.py, pdb, cProfile and logging, and
   `viz-design.test.ts`, the design and review visuals against real Python and doctest, and `viz-concurrency.test.ts`,
-  the concurrency visuals against real threads, asyncio's own loop and exact fractions); what a terminal,
+  the concurrency visuals against real threads, asyncio's own loop and exact fractions, and
+  `viz-networking.test.ts`, the networking visuals against FastAPI, the TypeScript compiler and Node.js); what a terminal,
   Git or a logic visual shows is checked against real bash, real Git and Python's itertools
   (`tests/unit/viz-shell.test.ts`, `viz-cli.test.ts`, `viz-git.test.ts`, `viz-logic.test.ts`).
 - Everything is on the top bar, never a sidebar: the wordmark, then Portfolio, Map and Settings,

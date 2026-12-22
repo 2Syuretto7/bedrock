@@ -25,6 +25,7 @@ import { hasBash, hasGit, runShells, type ShellResult } from "./support/shell";
 import { cSession, hasGcc } from "./support/c";
 import { cppSession, hasGpp } from "./support/cpp";
 import { hasMypy, revealed, runMypy, type MypyLine } from "./support/mypy";
+import { runTypeScript, type TypeScriptJob, type TypeScriptResult } from "./support/typescript";
 import { filled, runEach, withLine, type Program, type Ran } from "./support/gaps";
 import { GAP } from "@/content/make";
 import { recipesOf } from "@/content/reading";
@@ -157,6 +158,14 @@ function checkQuick(label: string, item: QuickItem, generated: boolean, template
     else if (q.kind === "word") expect(item.run, `${label}: a word is the error the sanitiser names`).toBe("error");
     else throw new Error(`${label}: a C++ program is asked about what it prints, a line or an error`);
   }
+  if ("lang" in item.question && item.question.lang === "ts") {
+    // A TypeScript program is checked by its compiler and run: how is always said, unless it is what it prints.
+    const q = item.question;
+    expect("command" in q && q.command, `${label}: a TypeScript program has no command line`).toBeFalsy();
+    if (q.kind === "output")
+      expect(item.run, `${label}: a program asked what it prints is run as it is`).toBeUndefined();
+    else expect(item.run, `${label}: says how its answer is checked`).toBeDefined();
+  }
   if ("lang" in item.question && item.question.lang === "shell") {
     // A shell session is checked by running it: what it prints is the answer.
     expect(
@@ -204,8 +213,13 @@ function checkQuick(label: string, item: QuickItem, generated: boolean, template
 }
 
 function checkCode(label: string, item: CodeItem) {
-  expect(item.question.fileName, label).toMatch(/^[a-z_]+\.py$/);
-  expect(item.question.tests, label).toMatch(/def test_/);
+  if (item.question.fileName.endsWith(".ts")) {
+    expect(item.question.fileName, label).toMatch(/^[a-z][a-z-]*\.ts$/);
+    expect(item.question.tests, label).toMatch(/^test\("/m);
+  } else {
+    expect(item.question.fileName, label).toMatch(/^[a-z_]+\.py$/);
+    expect(item.question.tests, label).toMatch(/def test_/);
+  }
   expect(item.solution.trim().length, label).toBeGreaterThan(0);
   expect(item.question.starterCode, label).not.toBe(item.solution);
 }
@@ -302,6 +316,148 @@ describe("each question in the bank", () => {
   }
 });
 
+/** What a TypeScript program's own names are, at its top level: what its tests must call. */
+const declaredIn = (code: string) =>
+  [...code.matchAll(/^(?:export\s+)?(?:async\s+)?(?:function\*?|const|let|class)\s+(\w+)/gm)].map((m) => m[1]);
+
+/**
+ * The bank's TypeScript questions, checked by the compiler and run by the
+ * harness that mark them in the browser (./support/typescript.ts).
+ */
+describe("every TypeScript answer in the bank, checked by the compiler and run", () => {
+  type Check = { id: string; job: TypeScriptJob; verify: (result: TypeScriptResult) => void };
+  const checks: Check[] = [];
+  const errorsOf = (r: TypeScriptResult) =>
+    r.compiled.ok ? [] : r.compiled.diagnostics.map((d) => `${d.line}: ${d.code}: ${d.message}`);
+  /** Null when it runs to its end, and otherwise what stopped it. */
+  const stopped = (r: TypeScriptResult) =>
+    r.compiled.ok
+      ? r.report?.status === "ok"
+        ? null
+        : JSON.stringify(r.report?.error)
+      : `TypeScript: ${errorsOf(r).join("\n")}`;
+  const same = (printed: string, wanted: string) => normaliseOutput(printed) === normaliseOutput(wanted);
+
+  for (const { template, items } of made)
+    items.forEach((item, index) => {
+      if (isWritten(item) || isFitch(item)) return;
+      const id = template.fixed ? template.id : `${template.id} #${index}`;
+      const q = item.question;
+      const add = (job: TypeScriptJob, verify: Check["verify"]) => checks.push({ id, job, verify });
+      if (isCode(item)) {
+        const { tests, fileName, starterCode } = item.question;
+        if (!fileName.endsWith(".ts")) return;
+        add({ code: item.solution, tests, file: fileName }, (r) => {
+          expect(stopped(r), `${id}: the model program runs`).toBeNull();
+          expect(r.report?.tests?.length, id).toBeGreaterThanOrEqual(2);
+          const failing = r.report?.tests?.filter((t) => t.status !== "passed");
+          expect(failing, `${id} ${JSON.stringify(failing)}`).toEqual([]);
+          // As Arnav set, its tests try it on several inputs, never on one a wrong rule may fit.
+          const names = declaredIn(item.solution).join("|");
+          const calls = new Set(tests.match(new RegExp(`\\b(?:${names})\\b[^;\\n]*`, "g")) ?? []);
+          expect(calls.size, `${id}: its tests try it on three inputs or more`).toBeGreaterThanOrEqual(3);
+        });
+        add({ code: starterCode, tests, file: fileName }, (r) => {
+          const failed = stopped(r) !== null || r.report?.tests?.some((t) => t.status !== "passed");
+          expect(failed, `${id}: the starter code fails a test`).toBe(true);
+        });
+        return;
+      }
+      if (!("lang" in q) || q.lang !== "ts" || !q.code) return;
+      const { code } = q;
+      const { run, key } = item;
+      const answer =
+        key.kind === "number"
+          ? String(key.value)
+          : key.kind === "word" || key.kind === "output"
+            ? key.expected
+            : key.kind === "choice" && q.kind === "choice"
+              ? (between(q.options[key.correct]) ?? "")
+              : "";
+      if (run && typeof run === "object" && "typecheck" in run) {
+        const fact = run.typecheck;
+        add({ code }, (r) => {
+          const errors = r.compiled.ok ? [] : r.compiled.diagnostics;
+          const found =
+            fact === "count"
+              ? String(errors.length)
+              : fact === "reveal"
+                ? (r.types[0] ?? "none")
+                : String((fact === "line" ? errors[0]?.line : errors[0]?.code) ?? "none");
+          expect(found, `${id}\n${code}\nTypeScript says:\n${errorsOf(r).join("\n")}`).toBe(answer);
+        });
+        return;
+      }
+      if (run && typeof run === "object" && "bug" in run) {
+        const { line, fix, should, does } = run.bug;
+        add({ code }, (r) => {
+          expect(stopped(r), `${id}: as it stands, it runs to the end\n${code}`).toBeNull();
+          expect(normaliseOutput(r.printed), `${id}: as it stands\n${code}`).toBe(normaliseOutput(does));
+          expect(same(does, should), `${id}: the bug changes what it prints`).toBe(false);
+          expect(answer, `${id}: the right option is line ${line}`).toBe(code.split("\n")[line - 1].trim());
+        });
+        add({ code: withLine(code, line, fix) }, (r) => {
+          expect(stopped(r), `${id}: put right, it runs to the end`).toBeNull();
+          expect(normaliseOutput(r.printed), `${id}: put right\n${fix}`).toBe(normaliseOutput(should));
+        });
+        return;
+      }
+      if (run && typeof run === "object" && "gap" in run) {
+        const { gap: prints, from = -10, to = 60 } = run;
+        if (prints === null) throw new Error(`${id}: a TypeScript gap says what the program prints`);
+        const fills =
+          q.kind === "choice"
+            ? q.options.map((o) => between(o) ?? "")
+            : Array.from({ length: to - from + 1 }, (_, k) => String(from + k));
+        expect(fills, `${id}: the answer is among the fills`).toContain(answer);
+        for (const fill of fills)
+          add({ code: filled(code, fill) }, (r) => {
+            const does = stopped(r) === null && same(r.printed, prints);
+            if (does !== (fill === answer))
+              throw new Error(
+                `${id}: ${fill} ${does ? "prints it too" : `does not print it, but ${JSON.stringify(r.printed)} ${stopped(r) ?? ""}`}\n${code}`,
+              );
+          });
+        return;
+      }
+      add({ code }, (r) => {
+        expect(errorsOf(r), `${id}: TypeScript finds nothing wrong\n${code}`).toEqual([]);
+        if (run === "error") return expect(r.report?.error?.type, `${id}\n${code}`).toBe(answer);
+        // A program asked what it prints may still stop with an error at its end.
+        if (q.kind !== "output") expect(stopped(r), `${id}\n${code}`).toBeNull();
+        if (run === "lines") {
+          const count = r.printed === "" ? 0 : r.printed.replace(/\n$/, "").split("\n").length;
+          return expect(String(count), `${id}\n${code}`).toBe(answer);
+        }
+        if (run !== undefined && run !== "stdout")
+          throw new Error(`${id}: ${JSON.stringify(run)} is not for TypeScript`);
+        expect(normaliseOutput(r.printed), `${id}\n${code}`).toBe(normaliseOutput(answer));
+      });
+    });
+
+  let results: TypeScriptResult[] = [];
+  beforeAll(async () => {
+    const keys = checks.map((check) => JSON.stringify(check.job));
+    const unique = [...new Set(keys)];
+    const ran = await runTypeScript(unique.map((key) => JSON.parse(key) as TypeScriptJob));
+    const at = new Map(unique.map((key, index) => [key, index]));
+    results = keys.map((key) => ran[at.get(key)!]);
+  }, 540_000);
+
+  it("finds every answer right, and prints as Node.js does", { timeout: 60_000 }, () => {
+    const wrong: string[] = [];
+    checks.forEach((check, index) => {
+      try {
+        expect(results[index].differs, `${check.id}: printed as Node.js prints it`).toEqual([]);
+        check.verify(results[index]);
+      } catch (e) {
+        wrong.push(e instanceof Error ? e.message.split("\n").slice(0, 24).join("\n") : String(e));
+      }
+    });
+    expect(wrong.slice(0, 20).join("\n\n"), `${wrong.length} wrong`).toBe("");
+  });
+});
+
 describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checked against real Python", () => {
   type Check = { id: string; job: PythonJob; verify: (result: PythonResult) => void };
   const checks: Check[] = [];
@@ -319,6 +475,9 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
     if (isWritten(item)) return;
     const id = template.fixed ? template.id : `${template.id} #${index}`;
     if (!template.fixed) generated += 1;
+    // TypeScript is checked and run by its own compiler, above.
+    if (isCode(item) ? item.question.fileName.endsWith(".ts") : "lang" in item.question && item.question.lang === "ts")
+      return;
     if (isCode(item)) {
       const { tests, fileName, starterCode } = item.question;
       checks.push({

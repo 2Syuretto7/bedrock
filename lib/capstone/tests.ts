@@ -4,9 +4,12 @@ import type { CodeRun } from "./grade";
 /**
  * The names of a program part's tests, in the order the runner reports
  * them: its top-level test_* functions, in definition order, as
- * runners/python/harness.ts finds them.
+ * runners/python/harness.ts finds them, or a TypeScript part's calls of
+ * test("..."), as runners/typescript/compile.ts does.
  */
 export function testNames(tests: string): string[] {
+  const named = [...tests.matchAll(/^test\(("(?:[^"\\]|\\.)*")/gm)].map((m) => JSON.parse(m[1]) as string);
+  if (named.length > 0) return named;
   return [...tests.matchAll(/^(?:async\s+)?def\s+(test_\w*)\s*\(/gm)].map((m) => m[1]);
 }
 

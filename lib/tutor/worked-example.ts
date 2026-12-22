@@ -5,6 +5,7 @@
  */
 import { proofText } from "@/engine/assess/logic/describe";
 import { isCode, isFitch, isWritten, type BankItem, type Mode } from "@/engine/learn/items";
+import { languageOf } from "@/runners/runner";
 import { shownPrompt } from "./material";
 
 /** Attempts that differ from one another: sending the same answer again does not count twice. */
@@ -62,7 +63,7 @@ export function workedExampleText(item: BankItem, answer: string): string {
   const parts = [shownPrompt(item).trim()];
   if (q.kind === "choice") parts.push(q.options.map((o) => `- ${o}`).join("\n"));
   parts.push("**Worked solution**");
-  if (isCode(item)) parts.push(fence(item.solution));
+  if (isCode(item)) parts.push(fence(item.solution, languageOf(item.question.fileName)));
   else if (isWritten(item)) parts.push(item.solution.trim());
   else if (isFitch(item)) parts.push(fence(proofText(item.solution), ""));
   else parts.push(answer.trim(), item.explanation.trim());

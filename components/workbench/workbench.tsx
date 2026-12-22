@@ -17,7 +17,7 @@ import { useIsApple } from "@/lib/client/use-is-apple";
 import { Button } from "@/components/ui/button";
 import { CloseIcon, PlayIcon, StopIcon } from "@/components/ui/icons";
 import { useEditorLock } from "@/lib/client/editor-lock";
-import type { RunnerState } from "@/runners/python/client";
+import { LANGUAGE_NAME, languageOf, type Language, type RunnerState } from "@/runners/runner";
 import { CodeEditor, PhoneKeys, type CodeEditorHandle } from "./code-editor";
 import { LockNotice } from "./lock-notice";
 import { makeLessonScroller, type LessonScroller } from "./lesson-scroller";
@@ -75,7 +75,7 @@ export type WorkbenchItem = {
   id: string;
   fileName: string;
   starterCode: string;
-  /** Python test functions, shown to the learner too; empty for code to try. */
+  /** The question's tests, in the file's language, shown to the learner too; empty for code to try. */
   tests: string;
   /** A code question's label, such as "Question 4"; absent for code to try. */
   label?: string;
@@ -143,8 +143,6 @@ export function Workbench({ lesson, questions: tries, tutor }: WorkbenchProps) {
   const given = [...tries, ...added];
   const questions = given.length > 0 ? given : [SCRATCH];
   const layout = useLayout();
-  const runner = useRunner();
-  const { execute, stop, clear } = runner;
   // Locked while a timed question's clock runs, here or in another tab: code is read, not run.
   const lock = useEditorLock();
   const locked = lock !== null;
@@ -155,6 +153,8 @@ export function Workbench({ lesson, questions: tries, tutor }: WorkbenchProps) {
   const [activeId, setActiveId] = useState(questions[0]?.id ?? "");
   const active = questions.find((question) => question.id === activeId) ?? questions[0];
   const { id, starterCode, tests, fileName, label } = active;
+  const runner = useRunner({ fileName });
+  const { execute, stop, clear } = runner;
   const storageKey = `bedrock:code:${id}`;
   // The learner's code for each question, as last typed on this page.
   const codes = useRef(new Map<string, string>());
@@ -306,7 +306,12 @@ export function Workbench({ lesson, questions: tries, tutor }: WorkbenchProps) {
         <span className="hidden sm:inline">{label ?? (id === SCRATCH.id ? "Scratch" : "Try it")} · </span>
         {fileName}
       </span>
-      <RuntimeStatus state={runner.state} loadError={runner.loadError} onRetry={runner.retry} />
+      <RuntimeStatus
+        language={runner.language}
+        state={runner.state}
+        loadError={runner.loadError}
+        onRetry={runner.retry}
+      />
       <div className="ml-auto flex items-center gap-1.5">
         <Button variant="ghost" size="sm" onClick={reset} disabled={running || locked}>
           Reset
@@ -359,11 +364,12 @@ export function Workbench({ lesson, questions: tries, tutor }: WorkbenchProps) {
           onRun={() => void run("run")}
           onTest={() => void run("test")}
           label={`Code editor, ${fileName}`}
+          language={languageOf(fileName)}
           readOnly={locked}
         />
       </div>
       {/* Below the code, within the pane's own height: starting a timed question never moves the code. */}
-      {lock ? <LockNotice lock={lock} /> : phone ? <PhoneKeys editor={editor} /> : null}
+      {lock ? <LockNotice lock={lock} /> : phone ? <PhoneKeys editor={editor} language={languageOf(fileName)} /> : null}
     </section>
   );
 
@@ -375,7 +381,8 @@ export function Workbench({ lesson, questions: tries, tutor }: WorkbenchProps) {
       onClear={runner.clear}
       last={runner.last}
       state={runner.state}
-      python={runner.python}
+      language={runner.language}
+      version={runner.version}
       isolated={isolated}
       loadError={runner.loadError}
       onRetry={runner.retry}
@@ -444,10 +451,12 @@ function LessonPane({ scroller }: { scroller: LessonScroller }) {
 }
 
 function RuntimeStatus({
+  language,
   state,
   loadError,
   onRetry,
 }: {
+  language: Language;
   state: RunnerState;
   loadError: string | null;
   onRetry: () => void;
@@ -456,7 +465,7 @@ function RuntimeStatus({
     return (
       <span className="flex min-w-0 items-center gap-1.5 text-small text-error">
         <CloseIcon size={14} className="shrink-0" />
-        <span className="truncate">Python did not load</span>
+        <span className="truncate">{LANGUAGE_NAME[language]} did not load</span>
         <button type="button" onClick={onRetry} className="shrink-0 text-link underline-offset-4 hover:underline">
           Try again
         </button>
@@ -477,7 +486,7 @@ function RuntimeStatus({
           <path d="M8 2a6 6 0 1 0 6 6" />
         </svg>
         <span className="truncate">
-          Loading<span className="hidden sm:inline"> Python</span>
+          Loading<span className="hidden sm:inline"> {LANGUAGE_NAME[language]}</span>
         </span>
       </span>
     );

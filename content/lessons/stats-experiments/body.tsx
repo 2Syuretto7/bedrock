@@ -193,10 +193,9 @@ export default function Body() {
       <Slot id="ex-prove" />
 
       <Next>
-        <NextLesson id="opt-convexity">
-          Maximum likelihood and least squares both choose the point that makes a function largest or smallest.
-          Optimisation studies such problems in their own right, beginning with convexity, which says when a local
-          minimum can be trusted to be the global one.
+        <NextLesson id="net-layers">
+          The network stack: how a request crosses a network that may lose, repeat or reorder any packet, layer by
+          layer, and what a program must still do for itself.
         </NextLesson>
         <p>
           <strong className="font-medium">Experiments at scale.</strong> Products are built by running thousands of A/B

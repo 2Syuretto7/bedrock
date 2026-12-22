@@ -12,6 +12,7 @@ import { StatusTag } from "@/components/ui/status-tag";
 import type { CodeRun, CodeTestResult } from "@/lib/capstone/grade";
 import { STOPPED } from "@/lib/capstone/tests";
 import type { RunReport } from "@/runners/python/protocol";
+import { languageOf } from "@/runners/runner";
 
 /** What the page shows of a program part: its file, the code it starts from, and the tests it must pass. */
 export type CodeView = { fileName: string; starterCode: string; tests: string };
@@ -85,8 +86,8 @@ export function TestResults({ tests }: { tests: CodeTestResult[] }) {
 /**
  * Where a program part is written, as a lesson's code questions are: an
  * editor with Run and Run tests, in the dark code pane, and under it the
- * output of the last run made here. The page's one Python runner is shared
- * by every program part.
+ * output of the last run made here. The page's one runner for each language
+ * is shared by every program part in it.
  */
 export function ProgramEditor({
   n,
@@ -162,6 +163,7 @@ export function ProgramEditor({
               onRun={() => void run("run")}
               onTest={() => void run("test")}
               label={`Your program for part ${n}, ${code.fileName}`}
+              language={languageOf(code.fileName)}
               readOnly={lock !== null}
             />
           </div>
@@ -177,7 +179,8 @@ export function ProgramEditor({
             onClear={runner.clear}
             last={lastIsOwn ? runner.last : null}
             state={runner.state}
-            python={runner.python}
+            language={runner.language}
+            version={runner.version}
             isolated={isolated}
             loadError={runner.loadError}
             onRetry={runner.retry}

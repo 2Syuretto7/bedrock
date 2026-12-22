@@ -53,7 +53,7 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Everything except static files, the public health check, scheduled
-    // jobs (which carry their own secret), the Python runtime and icons.
-    "/((?!_next/static|_next/image|api/health|api/cron|pyodide/|workers/|icon\\.svg|apple-icon\\.png|favicon\\.ico|manifest\\.webmanifest|robots\\.txt).*)",
+    // jobs (which carry their own secret), the Python and TypeScript runtimes and icons.
+    "/((?!_next/static|_next/image|api/health|api/cron|pyodide/|typescript/|workers/|icon\\.svg|apple-icon\\.png|favicon\\.ico|manifest\\.webmanifest|robots\\.txt).*)",
   ],
 };

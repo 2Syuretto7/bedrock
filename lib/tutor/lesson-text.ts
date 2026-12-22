@@ -82,12 +82,13 @@ const squash = (text: string) => text.replace(/\n{3,}/g, "\n\n").trim();
 const fence = (code: string, language = "python") => `\n\n\`\`\`${language}\n${code.replace(/\n+$/, "")}\n\`\`\`\n\n`;
 
 /**
- * A code block's language, from the label above it: C++, C or a terminal by
- * name, Python when unlabelled or a Python file, and otherwise plain text,
+ * A code block's language, from the label above it: C++, C, TypeScript or a
+ * terminal by name, Python when unlabelled or a Python file, and otherwise plain text,
  * such as what a program printed.
  */
 const LANGUAGES: Record<string, string> = {
   "In C++": "cpp",
+  "In TypeScript": "typescript",
   "In C": "c",
   "At the terminal": "bash",
   "A terminal": "bash",
@@ -96,7 +97,10 @@ const LANGUAGES: Record<string, string> = {
 function languageOf(label: unknown): string {
   if (label === undefined || label === null) return "python";
   if (typeof label !== "string") return "";
-  return LANGUAGES[label] ?? (/\.py$|Python/.test(label) ? "python" : /\.h$/.test(label) ? "c" : "");
+  return (
+    LANGUAGES[label] ??
+    (/\.py$|Python/.test(label) ? "python" : /\.ts$/.test(label) ? "typescript" : /\.h$/.test(label) ? "c" : "")
+  );
 }
 
 export function lessonText(lesson: LessonSpec, Body: () => ReactNode): LessonText {
@@ -161,7 +165,7 @@ export function lessonText(lesson: LessonSpec, Body: () => ReactNode): LessonTex
     const tried = id ? tries.get(id) : undefined;
     if (tried) {
       const note = squash(walk(children));
-      return `\n\nTry it (${tried.fileName}):${fence(tried.code)}${note}\n\n`;
+      return `\n\nTry it (${tried.fileName}):${fence(tried.code, languageOf(tried.fileName))}${note}\n\n`;
     }
 
     if (type === Tex) return `$${String(children ?? "")}$`;

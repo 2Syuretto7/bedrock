@@ -15,6 +15,7 @@ import {
 } from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
+import type { Language } from "@/runners/runner";
 
 export type CodeEditorHandle = {
   focus: () => void;
@@ -79,6 +80,12 @@ const highlight = HighlightStyle.define([
   { tag: [t.invalid], color: "var(--color-error)" },
 ]);
 
+/** How far one indent goes: four spaces in Python, two in TypeScript, as each is written. */
+const INDENT: Record<Language, string> = { python: "    ", typescript: "  " };
+
+/** TypeScript's grammar, fetched the first time a TypeScript file opens, so a page of Python never carries it. */
+const typescriptGrammar = () => import("@codemirror/lang-javascript").then((m) => m.javascript({ typescript: true }));
+
 /** Read only: the code can be read, scrolled and copied, but not changed. */
 const readOnlyOf = (readOnly: boolean) =>
   readOnly ? [EditorState.readOnly.of(true), EditorView.contentAttributes.of({ "aria-readonly": "true" })] : [];
@@ -89,6 +96,7 @@ export function CodeEditor({
   onRun,
   onTest,
   label = "Code editor",
+  language = "python",
   readOnly = false,
   ref,
 }: {
@@ -98,6 +106,8 @@ export function CodeEditor({
   onRun?: () => void;
   onTest?: () => void;
   label?: string;
+  /** The file's language, read once when the editor mounts, as the document is. */
+  language?: Language;
   /** Locked, as it is while a timed question's clock runs (lib/client/editor-lock.ts). */
   readOnly?: boolean;
   ref?: Ref<CodeEditorHandle>;
@@ -105,6 +115,7 @@ export function CodeEditor({
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const [locking] = useState(() => new Compartment());
+  const [grammar] = useState(() => new Compartment());
   // Keep the latest callbacks without rebuilding the editor.
   const callbacks = useRef({ onChange, onRun, onTest });
   useEffect(() => {
@@ -130,9 +141,9 @@ export function CodeEditor({
           indentOnInput(),
           bracketMatching(),
           closeBrackets(),
-          indentUnit.of("    "),
-          EditorState.tabSize.of(4),
-          python(),
+          indentUnit.of(INDENT[language]),
+          EditorState.tabSize.of(INDENT[language].length),
+          grammar.of(language === "python" ? python() : []),
           syntaxHighlighting(highlight),
           theme,
           runKeys,
@@ -154,6 +165,12 @@ export function CodeEditor({
       }),
     });
     view.current = editor;
+    // The code can be read and changed before its colours arrive; without them it is only plain.
+    if (language === "typescript")
+      typescriptGrammar().then(
+        (extension) => view.current === editor && editor.dispatch({ effects: grammar.reconfigure(extension) }),
+        () => {},
+      );
     return () => {
       editor.destroy();
       view.current = null;
@@ -202,7 +219,7 @@ export function CodeEditor({
     indent: () => {
       const editor = view.current;
       if (!editor || editor.state.readOnly) return;
-      editor.dispatch(editor.state.replaceSelection("    "));
+      editor.dispatch(editor.state.replaceSelection(INDENT[language]));
       editor.focus();
     },
     setValue: (value: string) => {
@@ -216,13 +233,29 @@ export function CodeEditor({
 }
 
 /** Keys a phone keyboard hides, shown in a row above it. */
-export function PhoneKeys({ editor }: { editor: React.RefObject<CodeEditorHandle | null> }) {
+export function PhoneKeys({
+  editor,
+  language = "python",
+}: {
+  editor: React.RefObject<CodeEditorHandle | null>;
+  language?: Language;
+}) {
+  const typed = (text: string, name: string) => ({ label: text, name, press: () => editor.current?.insert(text) });
   const keys: { label: string; name: string; press: () => void }[] = [
     { label: "Tab", name: "Tab to indent", press: () => editor.current?.indent() },
     { label: "(", name: "Open bracket", press: () => editor.current?.insert("(") },
     { label: ")", name: "Close bracket", press: () => editor.current?.insert(")") },
     { label: "[", name: "Open square bracket", press: () => editor.current?.insert("[") },
     { label: "]", name: "Close square bracket", press: () => editor.current?.insert("]") },
+    ...(language === "typescript"
+      ? [
+          typed("{", "Open brace"),
+          typed("}", "Close brace"),
+          typed("=>", "Arrow"),
+          typed(";", "Semicolon"),
+          typed("`", "Backtick"),
+        ]
+      : []),
     { label: ":", name: "Colon", press: () => editor.current?.insert(":") },
     { label: '"', name: "Double quote", press: () => editor.current?.insert('"') },
     { label: "'", name: "Single quote", press: () => editor.current?.insert("'") },

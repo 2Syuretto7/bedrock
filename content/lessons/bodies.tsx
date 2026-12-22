@@ -260,6 +260,15 @@ import ConcProcesses from "./conc-processes/body";
 import ConcAsync from "./conc-async/body";
 import ConcPatterns from "./conc-patterns/body";
 import ConcMemoryModels from "./conc-memory-models/body";
+import NetLayers from "./net-layers/body";
+import NetHttp from "./net-http/body";
+import NetJavascript from "./net-javascript/body";
+import NetTypescript from "./net-typescript/body";
+import NetAsyncTs from "./net-async-ts/body";
+import NetServer from "./net-server/body";
+import NetStreaming from "./net-streaming/body";
+import NetAuth from "./net-auth/body";
+import NetPerformance from "./net-performance/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -519,4 +528,13 @@ export const BODIES: Record<string, ComponentType> = {
   "conc-async": ConcAsync,
   "conc-patterns": ConcPatterns,
   "conc-memory-models": ConcMemoryModels,
+  "net-layers": NetLayers,
+  "net-http": NetHttp,
+  "net-javascript": NetJavascript,
+  "net-typescript": NetTypescript,
+  "net-async-ts": NetAsyncTs,
+  "net-server": NetServer,
+  "net-streaming": NetStreaming,
+  "net-auth": NetAuth,
+  "net-performance": NetPerformance,
 };

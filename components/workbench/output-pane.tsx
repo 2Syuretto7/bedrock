@@ -3,9 +3,10 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { CheckIcon, ChevronDownIcon, CloseIcon, DownloadIcon, StopIcon } from "@/components/ui/icons";
 import { StatusTag, type Status } from "@/components/ui/status-tag";
-import type { RunnerState } from "@/runners/python/client";
 import { PYODIDE_VERSION } from "@/runners/python/client";
 import { DOWNLOAD_ERROR, type PythonError, type RunReport, type TestResult } from "@/runners/python/protocol";
+import { LANGUAGE_NAME, type Language, type RunnerState } from "@/runners/runner";
+import { TYPESCRIPT_VERSION } from "@/runners/typescript/client";
 import { formatDuration, type ConsoleLine, type ConsoleState, type RunRecord, type Tone } from "./use-runner";
 
 export type OutputTab = "console" | "tests" | "errors" | "plots" | "run";
@@ -45,7 +46,8 @@ export function OutputPane({
   onClear,
   last,
   state,
-  python,
+  language,
+  version,
   isolated,
   loadError,
   onRetry,
@@ -59,7 +61,9 @@ export function OutputPane({
   onClear: () => void;
   last: RunRecord | null;
   state: RunnerState;
-  python: string | null;
+  /** The language of the file in the editor, and its version once loaded. */
+  language: Language;
+  version: string | null;
   isolated: boolean | null;
   loadError: string | null;
   onRetry: () => void;
@@ -149,10 +153,19 @@ export function OutputPane({
           />
         ) : null}
         {tab === "errors" ? (
-          <ErrorsView last={last} loadError={loadError} onRetry={onRetry} onGoToLine={onGoToLine} fileName={fileName} />
+          <ErrorsView
+            last={last}
+            language={language}
+            loadError={loadError}
+            onRetry={onRetry}
+            onGoToLine={onGoToLine}
+            fileName={fileName}
+          />
         ) : null}
         {tab === "plots" ? <PlotsView last={last} /> : null}
-        {tab === "run" ? <RunView last={last} state={state} python={python} isolated={isolated} /> : null}
+        {tab === "run" ? (
+          <RunView last={last} state={state} language={language} version={version} isolated={isolated} />
+        ) : null}
       </div>
     </section>
   );
@@ -466,12 +479,14 @@ function LineButton({
 
 function ErrorsView({
   last,
+  language,
   loadError,
   onRetry,
   onGoToLine,
   fileName,
 }: {
   last: RunRecord | null;
+  language: Language;
   loadError: string | null;
   onRetry: () => void;
   onGoToLine: (line: number) => void;
@@ -480,7 +495,7 @@ function ErrorsView({
   const errors = errorsOf(last?.report);
   if (loadError) {
     return (
-      <Empty title="Python could not start">
+      <Empty title={`${LANGUAGE_NAME[language]} could not start`}>
         <p className="mb-3 font-mono text-log">{loadError}</p>
         <button
           type="button"
@@ -567,25 +582,31 @@ const STATE_WORDS: Record<RunnerState, string> = {
 function RunView({
   last,
   state,
-  python,
+  language,
+  version,
   isolated,
 }: {
   last: RunRecord | null;
   state: RunnerState;
-  python: string | null;
+  language: Language;
+  version: string | null;
   isolated: boolean | null;
 }) {
   const rows: [string, ReactNode][] = [
     ["Where", "Your browser, on this device"],
-    ["Python", python ? `${python} (Pyodide ${PYODIDE_VERSION})` : `Pyodide ${PYODIDE_VERSION}`],
+    language === "typescript"
+      ? ["TypeScript", `${version ?? TYPESCRIPT_VERSION}, run as JavaScript`]
+      : ["Python", version ? `${version} (Pyodide ${PYODIDE_VERSION})` : `Pyodide ${PYODIDE_VERSION}`],
     ["Runtime", STATE_WORDS[state]],
     [
       "Stop",
-      isolated === null
-        ? "Checking"
-        : isolated
-          ? "Instant: Python stops where it is"
-          : "Restarts Python, which takes a moment",
+      language === "typescript"
+        ? "Instant: each run has a worker of its own, which ends"
+        : isolated === null
+          ? "Checking"
+          : isolated
+            ? "Instant: Python stops where it is"
+            : "Restarts Python, which takes a moment",
     ],
     ["Cost", "US$0.00. Browser runs are free."],
   ];

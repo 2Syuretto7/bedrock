@@ -25,10 +25,14 @@
  * Pyodide starts no threads or processes, but asyncio runs: asyncio.run
  * there runs asyncio's own loop with its idle waits skipped, so a program
  * prints and measures what it would in CPython, without waiting
- * (`_use_browser_asyncio` below).
+ * (`_use_browser_asyncio` below). A web server's code runs too: FastAPI's
+ * TestClient calls an app from a thread of its own and runs a plain def
+ * endpoint in another, and here both run in turn on that loop
+ * (`_use_browser_portal`).
  */
 export const HARNESS_SOURCE = String.raw`
 import ast as _ast
+import contextlib as _contextlib
 import json as _json
 import linecache as _linecache
 import math as _math
@@ -94,18 +98,26 @@ def _browser_loop():
     return BrowserEventLoop()
 
 
-def _use_browser_asyncio():
-    import asyncio as _asyncio
+@_contextlib.contextmanager
+def _no_loop_running():
+    """The page's own loop is always running, and asyncio runs or closes no other until it is set aside."""
     import asyncio.events as _events
 
+    page_loop = _events._get_running_loop()
+    _events._set_running_loop(None)
+    try:
+        yield
+    finally:
+        _events._set_running_loop(page_loop)
+
+
+def _use_browser_asyncio():
+    import asyncio as _asyncio
+
     def run(main, *, debug=None, loop_factory=None):
-        page_loop = _events._get_running_loop()
-        _events._set_running_loop(None)
-        try:
+        with _no_loop_running():
             with _asyncio.Runner(debug=debug, loop_factory=loop_factory or _browser_loop) as runner:
                 return runner.run(main)
-        finally:
-            _events._set_running_loop(page_loop)
 
     run.__doc__ = _asyncio.run.__doc__
     _asyncio.run = run
@@ -117,6 +129,115 @@ def _use_browser_asyncio():
 
 if _sys.platform == "emscripten":
     _use_browser_asyncio()
+
+
+# FastAPI's TestClient in the browser. It calls the app through anyio, which
+# gives it an event loop in a thread of its own, a portal, and runs a plain
+# def endpoint in a worker thread, so that it cannot hold the loop up. With
+# no threads there, the portal is a loop of the harness's own that goes only
+# while a call waits on it, and the endpoint runs where it is called. A test
+# waits for each call's answer either way, so it sees the same.
+_portal_ready = False
+
+
+def _use_browser_portal():
+    global _portal_ready
+    if _portal_ready:
+        return
+    import asyncio as _asyncio
+    import inspect as _inspect
+    from concurrent.futures import Future as _Future
+
+    import anyio.from_thread as _from_thread
+    import anyio.to_thread as _to_thread
+    from anyio import CancelScope as _CancelScope
+
+    async def run_sync(func, *args, abandon_on_cancel=False, cancellable=None, limiter=None):
+        return func(*args)
+
+    class Work(_Future):
+        """A task's result, which runs the portal's loop until there is one."""
+
+        portal = None
+        scope = None
+        task = None
+
+        def result(self, timeout=None):
+            if not self.done():
+                self.portal.call(self.wait)
+            return super().result(timeout)
+
+        async def wait(self):
+            await _asyncio.wait([self.task])
+
+    class Started:
+        def __init__(self):
+            self.value = _asyncio.get_running_loop().create_future()
+
+        def started(self, value=None):
+            self.value.set_result(value)
+
+    class Portal:
+        def __init__(self, runner):
+            self.runner = runner
+
+        def call(self, func, *args):
+            async def work():
+                result = func(*args)
+                return await result if _inspect.isawaitable(result) else result
+
+            with _no_loop_running():
+                return self.runner.run(work())
+
+        def _begin(self, func, args, options):
+            work = Work()
+            work.portal = self
+
+            async def run():
+                with _CancelScope() as work.scope:
+                    try:
+                        work.set_result(await func(*args, **options))
+                    except _asyncio.CancelledError:
+                        work.cancel()
+                        raise
+                    except BaseException as error:
+                        work.set_exception(error)
+
+            work.task = _asyncio.get_running_loop().create_task(run())
+            return work
+
+        def start_task_soon(self, func, *args, name=None):
+            return self.call(self._begin, func, args, {})
+
+        def start_task(self, func, *args, name=None):
+            async def begin():
+                status = Started()
+                work = self._begin(func, args, {"task_status": status})
+                await _asyncio.wait([status.value, work.task], return_when=_asyncio.FIRST_COMPLETED)
+                if not status.value.done():
+                    work.result()
+                    raise RuntimeError("Task exited without calling task_status.started()")
+                return work, status.value.result()
+
+            return self.call(begin)
+
+    @_contextlib.contextmanager
+    def start_blocking_portal(backend="asyncio", backend_options=None, *, name=None):
+        runner = _asyncio.Runner(loop_factory=_browser_loop)
+        try:
+            yield Portal(runner)
+        finally:
+            with _no_loop_running():
+                runner.close()
+
+    _to_thread.run_sync = run_sync
+    _from_thread.start_blocking_portal = start_blocking_portal
+    _portal_ready = True
+
+
+def _imports_anyio(code):
+    """Whether a program, or its tests, may reach anyio: only the web packages bring it."""
+    return any(name in code for name in ("fastapi", "starlette", "anyio", "httpx"))
 
 
 class ExpectationFailed(AssertionError):
@@ -435,6 +556,11 @@ def bedrock_run(code, test_code, file_name="main.py"):
     home = _os.getcwd()
     folder = _tempfile.mkdtemp(prefix="run-")
     _os.chdir(folder)
+    if _sys.platform == "emscripten" and _imports_anyio(code + (test_code or "")):
+        try:
+            _use_browser_portal()
+        except ImportError:
+            pass
     try:
         report = _run(code, test_code)
         report["plots"] = _collect_plots()

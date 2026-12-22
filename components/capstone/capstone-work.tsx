@@ -16,6 +16,7 @@ import type { RubricFeedback } from "@/engine/assess/rubric";
 import type { CodeRun, CodeTestResult } from "@/lib/capstone/grade";
 import type { CapstoneStatus } from "@/lib/capstone/state";
 import { renderStep } from "@/lib/proof-html";
+import { LANGUAGE_NAME } from "@/runners/runner";
 import { reloadIfStale, useKeptDraft } from "@/components/shell/stale";
 import { FormError } from "@/components/ui/form-error";
 import { PROSE } from "./prose";
@@ -213,10 +214,12 @@ export function CapstoneWork({
     }
   };
 
-  // One Python runner for every program part, made only when there is code to run.
+  // One runner for each language the program parts are in, made only when there is code to run. The
+  // output it shows is the part's that ran last, or before any has, the first part's.
   const programs = parts.filter((p) => p.code);
-  const runner = useRunner({ enabled: writing && programs.length > 0 });
   const [ranPart, setRanPart] = useState<string | null>(null);
+  const shown = programs.find((p) => p.id === ranPart) ?? programs[0];
+  const runner = useRunner({ enabled: writing && programs.length > 0, fileName: shown?.code?.fileName ?? "main.py" });
   // The part whose run the runner's last record is, so that while one part
   // runs it never shows the tests of the part that ran before it.
   const [lastPart, setLastPart] = useState<string | null>(null);
@@ -416,7 +419,7 @@ export function CapstoneWork({
                       if (!runs)
                         return {
                           ok: false,
-                          message: "Python could not start, so the programs could not be tested. Try again.",
+                          message: `${LANGUAGE_NAME[runner.language]} could not start, so the programs could not be tested. Try again.`,
                         };
                       const r = await submitCapstone(capstoneId, latest.current, runs);
                       if (r.ok) {
