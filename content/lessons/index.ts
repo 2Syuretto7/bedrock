@@ -258,6 +258,7 @@ import { lesson as netJavascript } from "./net-javascript/lesson";
 import { lesson as netTypescript } from "./net-typescript/lesson";
 import { lesson as netAsyncTs } from "./net-async-ts/lesson";
 import { lesson as netServer } from "./net-server/lesson";
+import { lesson as netStreaming } from "./net-streaming/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -514,6 +515,7 @@ const ALL: LessonSpec[] = [
   netTypescript,
   netAsyncTs,
   netServer,
+  netStreaming,
 ];
 
 export const LESSONS: Record<string, LessonSpec> = Object.fromEntries(ALL.map((lesson) => [lesson.id, lesson]));

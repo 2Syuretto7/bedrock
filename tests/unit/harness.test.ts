@@ -638,6 +638,47 @@ with TestClient(app) as client:
         print(response.headers["content-type"])
         print([line for line in response.iter_lines() if line])
 `,
+  `from fastapi import FastAPI, WebSocket
+from fastapi.responses import StreamingResponse
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+room = []
+
+
+def events(text):
+    for word in text.split():
+        yield f"data: {word}\\n\\n"
+
+
+@app.get("/say")
+def say(text: str):
+    return StreamingResponse(events(text), media_type="text/event-stream")
+
+
+@app.websocket("/room")
+async def join(socket: WebSocket):
+    await socket.accept()
+    room.append(socket)
+    async for text in socket.iter_text():
+        for other in room:
+            await other.send_text(text)
+    room.remove(socket)
+    for other in room:
+        await other.send_text("one has left")
+
+
+with TestClient(app).stream("GET", "/say?text=red+kites+fly") as response:
+    for line in response.iter_lines():
+        print(repr(line))
+with TestClient(app) as client, client.websocket_connect("/room") as a:
+    with client.websocket_connect("/room") as b:
+        a.send_text("from a")
+        print(a.receive_text(), b.receive_text())
+        b.send_text("from b")
+        print(a.receive_text(), b.receive_text())
+    print(a.receive_text(), len(room))
+`,
 ];
 
 const hasFastapi = hasPython && spawnSync("python3", ["-c", "import fastapi, httpx"]).status === 0;
@@ -650,7 +691,7 @@ describe.skipIf(!hasFastapi && !process.env.CI)("a web server's code as the brow
       expect(real.report.status, real.report.error?.traceback).toBe("ok");
       expect(browser.report, browser.report.error?.traceback).toEqual(real.report);
       expect(browser.printed).toBe(real.printed);
-      expect(browser.printed.length).toBeGreaterThan(100);
+      expect(browser.printed.split("\n").length).toBeGreaterThan(5);
     }
   }, 60_000);
 });

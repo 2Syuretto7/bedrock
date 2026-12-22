@@ -600,10 +600,10 @@ def delete_task(task_id: int):
   term(
     { ...BOUNDARY, id: "vl-page-check", seconds: 45 },
     "The page's own form already refuses a count below 1. Why must the server check it as well?",
-    "anyone can skip the page",
+    "it can be skipped",
     ["browsers disagree on numbers", "the form checks too late", "TypeScript erases the count"],
     {
-      accept: ["the page can be skipped", "requests need not come from the page", "anyone can send a request"],
+      accept: ["anyone can skip the page", "the page can be skipped", "requests need not come from the page", "anyone can send a request"],
       explanation:
         "A request need not come from your page: a few lines of Python can send any body at all. The check in the form is there to help the user, and the one on the server to protect the data.",
       hints: ["What else can send an HTTP request?", "Who controls what runs in the browser?"],

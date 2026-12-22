@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { chunksOf, READERS, readStream, STREAM } from "@/lib/viz/event-stream";
 import { HANDSHAKES, finished, firstRequest, TRIP, VERSIONS, waterfall } from "@/lib/viz/http";
 import {
   inJavaScript,
@@ -265,5 +266,36 @@ describe.skipIf(!hasFastapi && !process.env.CI)("a request sent twice", () => {
       }).map((lost) => [request, lost]),
     );
     expect(twice).toEqual([["POST", "the reply"]]);
+  });
+});
+
+describe("a stream of events, cut into chunks", () => {
+  const all = [
+    { event: "message", data: "Kites" },
+    { event: "message", data: " fly" },
+    { event: "message", data: " high" },
+    { event: "done", data: "3" },
+  ];
+
+  it("gives the same events however it is cut, each when its blank line has come", () => {
+    for (let size = 1; size <= STREAM.length; size++) {
+      const steps = readStream(size, READERS[0]);
+      expect(steps.map((s) => s.chunk).join("")).toBe(STREAM);
+      expect(steps.at(-1)).toMatchObject({ held: "", events: all });
+      let come = "";
+      for (const step of steps) {
+        come += step.chunk;
+        expect(step.events).toEqual(all.slice(0, come.split("\n\n").length - 1));
+        expect(come.endsWith(step.held)).toBe(true);
+      }
+    }
+  });
+
+  it("goes wrong at most sizes for a client that takes each chunk for an event", () => {
+    const right = Array.from({ length: 35 }, (_, i) => i + 6).filter(
+      (size) => JSON.stringify(readStream(size, READERS[1]).at(-1)!.events) === JSON.stringify(all),
+    );
+    expect(right).toEqual([]);
+    expect(chunksOf(16)).toHaveLength(Math.ceil(STREAM.length / 16));
   });
 });
