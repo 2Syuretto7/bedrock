@@ -44,3 +44,16 @@ INSERT INTO scores (run_id, test, score) VALUES
   (3, 'maths', 52), (3, 'code', 47),
   (5, 'maths', 61);
 `;
+
+/** The weights each run has saved, and how big they are. */
+export const CHECKPOINTS = `CREATE TABLE checkpoints (
+  id INTEGER PRIMARY KEY,
+  run_id INTEGER REFERENCES runs (id),
+  size_gb INTEGER
+);
+INSERT INTO checkpoints (id, run_id, size_gb) VALUES
+  (1, 1, 2), (2, 1, 2), (3, 1, 2),
+  (4, 2, 2),
+  (5, 3, 8), (6, 3, 8),
+  (7, 5, 40);
+`;

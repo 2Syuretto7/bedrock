@@ -543,6 +543,8 @@ import { questions as sqlRelationalQuestions } from "./lessons/sql-relational/qu
 import { generators as sqlRelationalGenerators } from "./lessons/sql-relational/generators";
 import { questions as sqlJoinsQuestions } from "./lessons/sql-joins/questions";
 import { generators as sqlJoinsGenerators } from "./lessons/sql-joins/generators";
+import { questions as sqlAggregationQuestions } from "./lessons/sql-aggregation/questions";
+import { generators as sqlAggregationGenerators } from "./lessons/sql-aggregation/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -814,6 +816,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "net-performance": [...netPerformanceQuestions, ...netPerformanceGenerators],
   "sql-relational": [...sqlRelationalQuestions, ...sqlRelationalGenerators],
   "sql-joins": [...sqlJoinsQuestions, ...sqlJoinsGenerators],
+  "sql-aggregation": [...sqlAggregationQuestions, ...sqlAggregationGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */
