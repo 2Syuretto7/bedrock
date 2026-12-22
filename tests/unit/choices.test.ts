@@ -173,7 +173,9 @@ describe("the plain name of an option", () => {
 
 describe("serving", () => {
   it("serves a quick question as a choice, keeping the typed question's fingerprint", () => {
-    const template = fluency.find((t) => !t.fixed && t.make(seeded(1)).question.kind === "number")!;
+    const template = BANK.find(
+      (t) => t.mode === "fluency" && !t.fixed && t.make(seeded(1)).question.kind === "number",
+    )!;
     const served = serve(template, new Set(), () => 0.25);
     expect(served.item.question.kind).toBe("choice");
     expect((served.item as QuickItem).typed).toBeDefined();

@@ -9,6 +9,7 @@ import {
   Principle,
   Table,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { SimpsonsParadox } from "@/components/viz/lazy";
@@ -192,6 +193,10 @@ export default function Body() {
       <Slot id="ex-prove" />
 
       <Next>
+        <NextLesson id="net-layers">
+          The network stack: how a request crosses a network that may lose, repeat or reorder any packet, layer by
+          layer, and what a program must still do for itself.
+        </NextLesson>
         <p>
           <strong className="font-medium">Experiments at scale.</strong> Products are built by running thousands of A/B
           tests a year, with sequential designs that allow planned looks, and with methods that use data from before the

@@ -273,3 +273,6 @@ export const RegressionFit = dynamic(() => import("./regression-fit").then((m) =
 export const BetaPosterior = dynamic(() => import("./beta-posterior").then((m) => m.BetaPosterior));
 export const SimpsonsParadox = dynamic(() => import("./simpsons-paradox").then((m) => m.SimpsonsParadox));
 export const TransportExchange = dynamic(() => import("./transport-exchange").then((m) => m.TransportExchange));
+export const FirstRequest = dynamic(() => import("./first-request").then((m) => m.FirstRequest));
+export const VersionWaterfall = dynamic(() => import("./version-waterfall").then((m) => m.VersionWaterfall));
+export const SameLine = dynamic(() => import("./same-line").then((m) => m.SameLine));

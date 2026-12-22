@@ -253,6 +253,8 @@ import { lesson as concAsync } from "./conc-async/lesson";
 import { lesson as concPatterns } from "./conc-patterns/lesson";
 import { lesson as concMemoryModels } from "./conc-memory-models/lesson";
 import { lesson as netLayers } from "./net-layers/lesson";
+import { lesson as netHttp } from "./net-http/lesson";
+import { lesson as netJavascript } from "./net-javascript/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -504,6 +506,8 @@ const ALL: LessonSpec[] = [
   statsBayesian,
   statsExperiments,
   netLayers,
+  netHttp,
+  netJavascript,
 ];
 
 export const LESSONS: Record<string, LessonSpec> = Object.fromEntries(ALL.map((lesson) => [lesson.id, lesson]));

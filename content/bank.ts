@@ -505,6 +505,10 @@ import { questions as concMemoryModelsQuestions } from "./lessons/conc-memory-mo
 import { generators as concMemoryModelsGenerators } from "./lessons/conc-memory-models/generators";
 import { questions as netLayersQuestions } from "./lessons/net-layers/questions";
 import { generators as netLayersGenerators } from "./lessons/net-layers/generators";
+import { questions as netHttpQuestions } from "./lessons/net-http/questions";
+import { generators as netHttpGenerators } from "./lessons/net-http/generators";
+import { questions as netJavascriptQuestions } from "./lessons/net-javascript/questions";
+import { generators as netJavascriptGenerators } from "./lessons/net-javascript/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -757,6 +761,8 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "conc-patterns": [...concPatternsQuestions, ...concPatternsGenerators],
   "conc-memory-models": [...concMemoryModelsQuestions, ...concMemoryModelsGenerators],
   "net-layers": [...netLayersQuestions, ...netLayersGenerators],
+  "net-http": [...netHttpQuestions, ...netHttpGenerators],
+  "net-javascript": [...netJavascriptQuestions, ...netJavascriptGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */
