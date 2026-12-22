@@ -81,7 +81,9 @@ test.describe("the Arithmetic and number sense mini-capstone", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Whole numbers, proved");
     await expect(page.getByText("Mini-capstone · Arithmetic and number sense", { exact: true })).toBeVisible();
     await expect(page.getByTestId("brief")).toContainText("every criterion needs at least 1");
+    // What is still to practise, an idea to a line.
     await expect(page.getByTestId("capstone-locked")).toContainText("Still to practise");
+    await expect(page.getByTestId("capstone-locked").getByRole("listitem").first()).toBeVisible();
     await expect(page.getByRole("textbox", { name: /Your answer/ })).toHaveCount(0);
     await expect(tutorTab(page)).toHaveAttribute("aria-disabled", "true");
 
