@@ -72,3 +72,20 @@ INSERT INTO models (id, parent_id, name) VALUES
   (5, 4, 'chat-safe'),
   (6, 3, 'code-mini');
 `;
+
+/** What two of the runs logged as they trained: a loss at each step. */
+export const LOG = `CREATE TABLE log (
+  run_id INTEGER,
+  step INTEGER,
+  loss REAL,
+  PRIMARY KEY (run_id, step)
+);
+INSERT INTO log (run_id, step, loss) VALUES
+  (1, 100, 2.9),
+  (1, 200, 2.5),
+  (1, 300, 2.6),
+  (1, 400, 2.2),
+  (3, 100, 3.1),
+  (3, 200, 2.4),
+  (3, 300, 1.9);
+`;
