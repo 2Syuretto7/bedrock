@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { HANDSHAKES, finished, firstRequest, TRIP, VERSIONS, waterfall } from "@/lib/viz/http";
 import {
   inJavaScript,
@@ -11,6 +11,7 @@ import {
   VALUES,
 } from "@/lib/viz/javascript";
 import { NARROWINGS } from "@/lib/viz/narrowing";
+import { CALLS, WAYS, waitFor, WRITTEN } from "@/lib/viz/promises";
 import { exchange, LOSSES, PIECES, PROTOCOLS } from "@/lib/viz/transport";
 import { hasPython } from "./support/python";
 import { runTypeScript } from "./support/typescript";
@@ -137,4 +138,50 @@ describe("a union that every check makes smaller", () => {
     for (const r of ran) expect(r.compiled).toEqual({ ok: true });
     expect(ran.map((r) => r.types[0])).toEqual(NARROWINGS.flatMap((n) => n.stops.map((s) => s.type)));
   }, 30_000);
+});
+
+describe("three calls, waited for in five ways", () => {
+  afterEach(() => void vi.useRealTimers());
+
+  it("starts, settles and goes on when real promises do, with what they give", async () => {
+    vi.useFakeTimers();
+    for (const way of WAYS)
+      for (const failing of [null, ...CALLS.map((c) => c.name)]) {
+        const zero = Date.now();
+        const now = () => Date.now() - zero;
+        const calls: { name: string; from: number; to: number; fails: boolean }[] = [];
+        const [user, orders, prices] = CALLS.map(({ name, ms }) => () => {
+          const call = { name, from: now(), to: -1, fails: name === failing };
+          calls.push(call);
+          return new Promise<string>((resolve, reject) =>
+            setTimeout(() => {
+              call.to = now();
+              if (call.fails) reject(new Error(name));
+              else resolve(name);
+            }, ms),
+          );
+        });
+        // The line the learner is shown is the one that runs.
+        const line = new Function("user", "orders", "prices", `return (async () => ${WRITTEN[way]})()`) as (
+          ...fns: (() => Promise<string>)[]
+        ) => Promise<unknown>;
+        const caller = line(user, orders, prices).then(
+          (got) => ({ at: now(), outcome: { got } as { got: unknown } | { threw: string } }),
+          (error: Error) => ({ at: now(), outcome: { threw: error.message } }),
+        );
+        await vi.runAllTimersAsync();
+        const { at, outcome } = await caller;
+        const text = (one: unknown): string =>
+          typeof one === "string"
+            ? one
+            : (one as PromiseSettledResult<string>).status === "fulfilled"
+              ? (one as PromiseFulfilledResult<string>).value
+              : `${(one as PromiseRejectedResult).reason.message} rejected`;
+        const said =
+          "threw" in outcome
+            ? outcome
+            : { got: Array.isArray(outcome.got) ? `[${outcome.got.map(text).join(", ")}]` : text(outcome.got) };
+        expect({ calls, at, outcome: said }, `${way}, ${failing} failing`).toEqual(waitFor(way, failing));
+      }
+  });
 });

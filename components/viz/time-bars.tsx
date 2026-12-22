@@ -23,7 +23,7 @@ export function TimeBars({
   label,
   legend,
   unit = "ms",
-  now,
+  mark,
 }: {
   rows: BarRow[];
   /** The last moment the clock shows. */
@@ -31,16 +31,16 @@ export function TimeBars({
   label: string;
   legend: Partial<Record<Bar["kind"], string>>;
   unit?: string;
-  /** A moment to mark with a line: bars are drawn only up to it. */
-  now?: number;
+  /** A moment to mark with a dashed line, and what happens at it. */
+  mark?: { at: number; says: string };
 }) {
   const at = (t: number) => `${(Math.min(t, end) / end) * 100}%`;
-  const upTo = now ?? end;
-  const said = rows
-    .map(
-      (r) => `${r.name}: ${r.bars.map((b) => `${legend[b.kind] ?? b.kind} from ${b.from} to ${b.to}`).join(", then ")}`,
-    )
-    .join("; ");
+  const spans = (bars: Bar[]) =>
+    bars.length ? bars.map((b) => `${legend[b.kind] ?? b.kind} from ${b.from} to ${b.to}`).join(", then ") : "nothing";
+  const said = [
+    ...rows.map((r) => `${r.name}: ${spans(r.bars)}`),
+    ...(mark ? [`at ${mark.at}, ${mark.says}`] : []),
+  ].join("; ");
   const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000, 10000].find((s) => end / s <= 5) ?? end;
   const ticks = Array.from({ length: Math.floor(end / step) + 1 }, (_, i) => i * step);
   return (
@@ -50,21 +50,19 @@ export function TimeBars({
           <div key={row.name} className="flex items-center gap-3">
             <span className="w-16 shrink-0 truncate font-mono text-log text-ink-secondary">{row.name}</span>
             <span className="relative h-5 min-w-0 flex-1 border-b border-hairline">
-              {row.bars
-                .filter((b) => b.from < upTo || (b.from === 0 && upTo === 0 && now === undefined))
-                .map((b, i) => (
-                  <span
-                    key={i}
-                    className={`absolute top-0.5 h-3.5 ${LOOKS[b.kind]}`}
-                    style={{ left: at(b.from), width: `max(2px, calc(${at(Math.min(b.to, upTo))} - ${at(b.from)}))` }}
-                  />
-                ))}
-              {now === undefined ? null : (
+              {row.bars.map((b, i) => (
+                <span
+                  key={i}
+                  className={`absolute top-0.5 h-3.5 ${LOOKS[b.kind]}`}
+                  style={{ left: at(b.from), width: `max(2px, calc(${at(b.to)} - ${at(b.from)}))` }}
+                />
+              ))}
+              {mark ? (
                 <span
                   className="absolute top-0 -bottom-1.5 border-l border-dashed border-ink"
-                  style={{ left: at(now) }}
+                  style={{ left: at(mark.at) }}
                 />
-              )}
+              ) : null}
             </span>
           </div>
         ))}
@@ -90,6 +88,14 @@ export function TimeBars({
             {legend[kind]}
           </li>
         ))}
+        {mark ? (
+          <li className="flex items-center gap-2 text-small text-ink-secondary">
+            <span aria-hidden className="inline-block h-4 w-5">
+              <span className="mx-auto block h-full w-0 border-l border-dashed border-ink" />
+            </span>
+            {mark.says}
+          </li>
+        ) : null}
       </ul>
     </div>
   );

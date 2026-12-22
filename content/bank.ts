@@ -511,6 +511,8 @@ import { questions as netJavascriptQuestions } from "./lessons/net-javascript/qu
 import { generators as netJavascriptGenerators } from "./lessons/net-javascript/generators";
 import { questions as netTypescriptQuestions } from "./lessons/net-typescript/questions";
 import { generators as netTypescriptGenerators } from "./lessons/net-typescript/generators";
+import { questions as netAsyncTsQuestions } from "./lessons/net-async-ts/questions";
+import { generators as netAsyncTsGenerators } from "./lessons/net-async-ts/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -766,6 +768,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "net-http": [...netHttpQuestions, ...netHttpGenerators],
   "net-javascript": [...netJavascriptQuestions, ...netJavascriptGenerators],
   "net-typescript": [...netTypescriptQuestions, ...netTypescriptGenerators],
+  "net-async-ts": [...netAsyncTsQuestions, ...netAsyncTsGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */
