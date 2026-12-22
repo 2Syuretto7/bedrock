@@ -461,7 +461,7 @@ more raises a cap there and says why.
 ## Merging
 
 Claude merges; Arnav never has to. A pull request merges only when CI is green (lint, types, unit
-tests, the build and all six end-to-end machines, and the grader and tutor evals), its Vercel
+tests, the build and all seven end-to-end machines, and the grader and tutor evals), its Vercel
 preview is Ready, and the preview's `/api/health` answers `ok: true`. The evals call the real API
 only when what they check has changed (`scripts/eval-scope.mjs`), and only with the
 `ANTHROPIC_API_KEY` repository secret, which is not set: the key stays in Vercel alone. Without it

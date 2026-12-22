@@ -205,7 +205,7 @@ jobs:
 
   # The browser tests, split between machines that run at once. Each has its
   # own local Postgres, never a Neon branch, and its own learner: the page
-  # tests are divided five ways, and the capstones and the account tests,
+  # tests are divided six ways, and the capstones and the account tests,
   # which change what the pages show, run on a machine of their own
   # (tests/e2e/support/parts.ts).
   e2e:
@@ -213,17 +213,18 @@ jobs:
     needs: already-tested
     if: ${{ !cancelled() && needs.already-tested.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       # Let every machine finish, so one run shows every failure.
       fail-fast: false
       matrix:
         include:
-          - { name: "pages 1 of 5", part: pages, shard: 1/5 }
-          - { name: "pages 2 of 5", part: pages, shard: 2/5 }
-          - { name: "pages 3 of 5", part: pages, shard: 3/5 }
-          - { name: "pages 4 of 5", part: pages, shard: 4/5 }
-          - { name: "pages 5 of 5", part: pages, shard: 5/5 }
+          - { name: "pages 1 of 6", part: pages, shard: 1/6 }
+          - { name: "pages 2 of 6", part: pages, shard: 2/6 }
+          - { name: "pages 3 of 6", part: pages, shard: 3/6 }
+          - { name: "pages 4 of 6", part: pages, shard: 4/6 }
+          - { name: "pages 5 of 6", part: pages, shard: 5/6 }
+          - { name: "pages 6 of 6", part: pages, shard: 6/6 }
           - { name: "capstones and account", part: account, shard: "", save-cache: true }
     services:
       postgres:
@@ -254,10 +255,12 @@ jobs:
       E2E_PART: ${{ matrix.part }}
       # A production build, with draft modules open, as a preview has them (content/curriculum.ts).
       BEDROCK_CONTENT: all
-      # --shard splits by count of tests, in order, but the later files (the
-      # editor's, at laptop size) take longer each: these weights even out
-      # the five page machines' times. Measured December 2026.
-      PWTEST_SHARD_WEIGHTS: "7:7:6:5:6"
+      # --shard splits by count of tests, in order, but some take longer than
+      # others (a lesson's most of all, at phone size): these weights even out
+      # the six page machines' times. Measured on 22 December 2026, with 1,503
+      # page tests. They grow with every module, so when a page machine passes
+      # fifteen minutes, add another and measure again.
+      PWTEST_SHARD_WEIGHTS: "3:4:4:5:3:4"
       # The lint, types and unit tests job type-checks; the build need not again.
       NEXT_SKIP_TYPECHECK: "1"
       NEXT_TELEMETRY_DISABLED: "1"
