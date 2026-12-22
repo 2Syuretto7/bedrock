@@ -90,16 +90,9 @@ async function Work({ capstone }: { capstone: CapstoneSpec }) {
       <section className="space-y-4 border-t border-hairline pt-8" data-testid="capstone-locked">
         <h2 className="text-section-title">Not open yet</h2>
         {again}
-        {/* One to a line: an idea's title often has commas of its own. */}
-        <div className="max-w-measure space-y-4 text-body text-ink-secondary">
-          <p>Still to practise:</p>
-          <ul className="list-disc space-y-2 pl-6">
-            {notYet.map((id) => (
-              <li key={id}>{conceptTitles([id])}</li>
-            ))}
-          </ul>
-          <p>Learn will bring you here when it opens.</p>
-        </div>
+        <p className="max-w-measure text-body text-ink-secondary">
+          Still to practise: {conceptTitles(notYet)}. Learn will bring you here when it opens.
+        </p>
         <Link href="/" className="inline-flex items-center gap-1 text-link underline-offset-4 hover:underline">
           Back to Learn
         </Link>
