@@ -206,7 +206,6 @@ export function adaptivePath(method: AdaptiveMethod, stretch: number, eta: numbe
 /* Descent, BFGS and Newton's method with the same line search. */
 
 type Smooth = {
-  text: string;
   start: Point;
   f: (x: number, y: number) => number;
   gradient: (x: number, y: number) => Point;
@@ -219,7 +218,6 @@ type Smooth = {
 /** Two convex functions to race on, by name. The least value of the second is 2√2·e^(−0.1), at (−½ ln 2, 0). */
 export const RACE_FUNCTIONS = {
   "Quadratic, κ = 100": {
-    text: "12.625x² + 24.75xy + 12.625y²",
     start: [2, 1],
     f: (x, y) => 12.625 * x * x + 24.75 * x * y + 12.625 * y * y,
     gradient: (x, y) => [25.25 * x + 24.75 * y, 24.75 * x + 25.25 * y],
@@ -227,7 +225,6 @@ export const RACE_FUNCTIONS = {
     least: 0,
   },
   "Three exponentials": {
-    text: "e^(x + 3y − 0.1) + e^(x − 3y − 0.1) + e^(−x − 0.1)",
     start: [-1.5, 1],
     f: (x, y) => Math.exp(x + 3 * y - 0.1) + Math.exp(x - 3 * y - 0.1) + Math.exp(-x - 0.1),
     gradient: (x, y) => {

@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   RACE_FUNCTION_NAMES,
-  RACE_FUNCTIONS,
   RACE_METHODS,
   RACE_STEPS,
   race,
@@ -12,7 +11,7 @@ import {
   type RaceMethod,
 } from "@/lib/viz/optimisation";
 import { Choice, Label, Slider } from "./controls";
-import { LogPlot } from "./log-plot";
+import { LogPlot, raised } from "./log-plot";
 
 const RUNS = Object.fromEntries(
   RACE_FUNCTION_NAMES.map((name) => [
@@ -27,11 +26,20 @@ const LINES: Record<RaceMethod, { className: string; dash?: string; words: strin
   Newton: { className: "stroke-link", words: "solid" },
 };
 
+const FORMULAS: Record<RaceFunction, ReactNode> = {
+  "Quadratic, κ = 100": "12.625x² + 24.75xy + 12.625y²",
+  "Three exponentials": (
+    <>
+      e<sup>x + 3y − 0.1</sup> + e<sup>x − 3y − 0.1</sup> + e<sup>−x − 0.1</sup>
+    </>
+  ),
+};
+
 /** An error in full while it is large enough to read, and as a power of ten after that. */
 const size = (v: number) => {
   if (v >= 0.001) return show(v, 4);
   const power = Math.floor(Math.log10(v));
-  return power <= -13 ? "below 10^−12" : `${show(v / 10 ** power, 1)} × 10^−${-power}`;
+  return power <= -13 ? `below 10${raised(-12)}` : `${show(v / 10 ** power, 1)} × 10${raised(power)}`;
 };
 
 /**
@@ -50,7 +58,7 @@ export function NewtonRace() {
   return (
     <div className="flex flex-col gap-4">
       <Choice label="Function" options={RACE_FUNCTION_NAMES} value={name} onChange={setName} />
-      <p className="font-mono text-small text-ink-secondary">{RACE_FUNCTIONS[name].text}</p>
+      <p className="font-mono text-small text-ink-secondary">{FORMULAS[name]}</p>
       <Slider label="Step" value={step} min={0} max={RACE_STEPS} onChange={setStep} />
       <div className="flex flex-wrap items-start gap-6">
         <LogPlot

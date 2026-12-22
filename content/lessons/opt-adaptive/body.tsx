@@ -34,7 +34,7 @@ export default function Body() {
         </p>
         <TexBlock>
           {
-            "\\text{AdaGrad: } s \\leftarrow s + g^2, \\qquad \\text{RMSProp: } s \\leftarrow \\rho s + (1 - \\rho)g^2, \\qquad\\text{then } w \\leftarrow w - \\frac{\\eta\\,g}{\\sqrt s + \\varepsilon}."
+            "\\begin{aligned} \\text{AdaGrad: } s &\\leftarrow s + g^2 \\\\ \\text{RMSProp: } s &\\leftarrow \\rho s + (1 - \\rho)g^2 \\\\ \\text{then } w &\\leftarrow w - \\frac{\\eta\\,g}{\\sqrt s + \\varepsilon} \\end{aligned}"
           }
         </TexBlock>
       </Definition>
@@ -90,11 +90,13 @@ export default function Body() {
           <Tex>{"t = 1, 2, \\dots"}</Tex>
         </p>
         <TexBlock>
-          {"m \\leftarrow \\beta_1m + (1 - \\beta_1)g, \\qquad v \\leftarrow \\beta_2v + (1 - \\beta_2)g^2,"}
+          {
+            "\\begin{aligned} m &\\leftarrow \\beta_1m + (1 - \\beta_1)g \\\\ v &\\leftarrow \\beta_2v + (1 - \\beta_2)g^2 \\end{aligned}"
+          }
         </TexBlock>
         <TexBlock>
           {
-            "\\hat m = \\frac{m}{1 - \\beta_1^t}, \\qquad \\hat v = \\frac{v}{1 - \\beta_2^t}, \\qquad w \\leftarrow w - \\frac{\\eta\\,\\hat m}{\\sqrt{\\hat v} + \\varepsilon}."
+            "\\begin{gathered} \\hat m = \\frac{m}{1 - \\beta_1^t}, \\quad \\hat v = \\frac{v}{1 - \\beta_2^t}, \\\\[4pt] w \\leftarrow w - \\frac{\\eta\\,\\hat m}{\\sqrt{\\hat v} + \\varepsilon}. \\end{gathered}"
           }
         </TexBlock>
         <p>
@@ -162,7 +164,9 @@ export default function Body() {
         <Tex>{"\\lambda w"}</Tex>, so a step of plain descent becomes
       </p>
       <TexBlock>
-        {"w \\leftarrow w - \\eta(\\nabla f(w) + \\lambda w) = (1 - \\eta\\lambda)w - \\eta\\nabla f(w)."}
+        {
+          "\\begin{aligned} w &\\leftarrow w - \\eta(\\nabla f(w) + \\lambda w) \\\\ &= (1 - \\eta\\lambda)w - \\eta\\nabla f(w). \\end{aligned}"
+        }
       </TexBlock>
       <p>
         Every weight is shrunk by the same factor, which is called <em>weight decay</em>. For plain descent, the penalty

@@ -32,7 +32,9 @@ export default function Body() {
           gradient:
         </p>
         <TexBlock>
-          {"\\hat g = \\frac1B\\sum_{i \\in \\text{batch}}\\nabla f_i(w), \\qquad w \\leftarrow w - \\eta\\hat g."}
+          {
+            "\\begin{gathered} \\hat g = \\frac1B\\sum_{i \\in \\text{batch}}\\nabla f_i(w), \\\\[4pt] w \\leftarrow w - \\eta\\hat g. \\end{gathered}"
+          }
         </TexBlock>
         <p>
           An <em>epoch</em> is enough steps to go once through the data: <Tex>{"n/B"}</Tex> of them.
@@ -114,7 +116,11 @@ export default function Body() {
           use an unbiased gradient whose mean squared error is at most <Tex>{"\\sigma^2"}</Tex>. For{" "}
           <Tex>{"0 < \\eta \\le 1/L"}</Tex>,
         </p>
-        <TexBlock>{"E[f(w_k)] - f^* \\le (1 - \\eta\\mu)^k(f(w_0) - f^*) + \\frac{\\eta L\\sigma^2}{2\\mu}."}</TexBlock>
+        <TexBlock>
+          {
+            "\\begin{aligned} E[f(w_k)] - f^* &\\le (1 - \\eta\\mu)^k(f(w_0) - f^*) \\\\ &\\quad + \\frac{\\eta L\\sigma^2}{2\\mu}. \\end{aligned}"
+          }
+        </TexBlock>
       </Theorem>
       <Proof>
         <p>
@@ -189,7 +195,7 @@ export default function Body() {
         </ul>
         <TexBlock>
           {
-            "\\eta_k = \\eta_{\\min} + \\frac{\\eta_{\\max} - \\eta_{\\min}}{2}\\left(1 + \\cos\\frac{\\pi k}{T}\\right)."
+            "\\begin{aligned} \\eta_k = \\eta_{\\min} &+ \\frac{\\eta_{\\max} - \\eta_{\\min}}{2} \\\\ &\\times \\left(1 + \\cos\\frac{\\pi k}{T}\\right). \\end{aligned}"
           }
         </TexBlock>
       </Definition>

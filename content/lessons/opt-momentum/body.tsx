@@ -31,7 +31,9 @@ export default function Body() {
         <p>
           Start with <Tex>{"v_0 = 0"}</Tex> and choose <Tex>{"0 \\le \\beta < 1"}</Tex>. Each step takes
         </p>
-        <TexBlock>{"v_{k+1} = \\beta v_k + \\nabla f(x_k), \\qquad x_{k+1} = x_k - \\eta v_{k+1}."}</TexBlock>
+        <TexBlock>
+          {"\\begin{aligned} v_{k+1} &= \\beta v_k + \\nabla f(x_k) \\\\ x_{k+1} &= x_k - \\eta v_{k+1} \\end{aligned}"}
+        </TexBlock>
         <p>
           With <Tex>{"\\beta = 0"}</Tex> this is gradient descent. Since <Tex>{"\\eta v_k = x_{k-1} - x_k"}</Tex>, the
           same step reads <Tex>{"x_{k+1} = x_k - \\eta\\nabla f(x_k) + \\beta(x_k - x_{k-1})"}</Tex>: a step of descent,
@@ -43,7 +45,11 @@ export default function Body() {
           Unrolling the rule, <Tex>{"v_k"}</Tex> is a weighted sum of every gradient so far, with weights that fade by{" "}
           <Tex>{"\\beta"}</Tex> a step:
         </p>
-        <TexBlock>{"v_k = g_{k-1} + \\beta g_{k-2} + \\beta^2 g_{k-3} + \\dots + \\beta^{k-1} g_0."}</TexBlock>
+        <TexBlock>
+          {
+            "\\begin{aligned} v_k = g_{k-1} &+ \\beta g_{k-2} + \\beta^2 g_{k-3} \\\\ &+ \\dots + \\beta^{k-1} g_0. \\end{aligned}"
+          }
+        </TexBlock>
         <p>
           A gradient that keeps the value <Tex>{"g"}</Tex> builds up to <Tex>{"g/(1 - \\beta)"}</Tex>. One that flips
           sign every step settles at size <Tex>{"g/(1 + \\beta)"}</Tex>.
@@ -118,7 +124,7 @@ export default function Body() {
         </p>
         <TexBlock>
           {
-            "\\sqrt\\beta = \\frac{\\sqrt\\kappa - 1}{\\sqrt\\kappa + 1}, \\qquad \\sqrt\\eta = \\frac{2}{\\sqrt L + \\sqrt\\mu}."
+            "\\sqrt\\beta = \\frac{\\sqrt\\kappa - 1}{\\sqrt\\kappa + 1}, \\quad \\sqrt\\eta = \\frac{2}{\\sqrt L + \\sqrt\\mu}."
           }
         </TexBlock>
         <p>
@@ -161,7 +167,11 @@ export default function Body() {
         <p>
           Carry on along the last move first, and take the gradient there. With <Tex>{"x_{-1} = x_0"}</Tex>,
         </p>
-        <TexBlock>{"y_k = x_k + \\beta(x_k - x_{k-1}), \\qquad x_{k+1} = y_k - \\eta\\nabla f(y_k)."}</TexBlock>
+        <TexBlock>
+          {
+            "\\begin{aligned} y_k &= x_k + \\beta(x_k - x_{k-1}) \\\\ x_{k+1} &= y_k - \\eta\\nabla f(y_k) \\end{aligned}"
+          }
+        </TexBlock>
       </Definition>
       <p>
         Heavy ball measures the slope where it stands and then coasts. Nesterov&apos;s version coasts first, so if the
@@ -171,7 +181,11 @@ export default function Body() {
         <p>
           Along an eigenvector, <Tex>{"\\nabla f(y_k) = \\lambda y_k"}</Tex>, so
         </p>
-        <TexBlock>{"e_{k+1} = (1 - \\eta\\lambda)\\left((1 + \\beta)e_k - \\beta e_{k-1}\\right)."}</TexBlock>
+        <TexBlock>
+          {
+            "\\begin{aligned} e_{k+1} = (1 &- \\eta\\lambda) \\\\ &\\times \\left((1 + \\beta)e_k - \\beta e_{k-1}\\right). \\end{aligned}"
+          }
+        </TexBlock>
         <p>
           A swinging error now shrinks by <Tex>{"\\sqrt{\\beta(1 - \\eta\\lambda)}"}</Tex> a step, which is less than
           heavy ball&apos;s <Tex>{"\\sqrt\\beta"}</Tex>, and least where <Tex>{"\\lambda"}</Tex> is largest.

@@ -136,7 +136,9 @@ export default function Body() {
           <Tex>{"f"}</Tex>, defined on a convex set, is <em>convex</em> if every chord lies on or above the graph: for
           all <Tex>{"x, y"}</Tex> and <Tex>{"0 \\le t \\le 1"}</Tex>,
         </p>
-        <TexBlock>{"f(tx + (1 - t)y) \\le t f(x) + (1 - t) f(y)."}</TexBlock>
+        <TexBlock>
+          {"\\begin{aligned} f(tx + (1 - t)y) &\\le t f(x) \\\\ &\\quad + (1 - t) f(y). \\end{aligned}"}
+        </TexBlock>
         <p>
           It is <em>strictly convex</em> if the inequality is strict whenever <Tex>{"x \\ne y"}</Tex> and{" "}
           <Tex>{"0 < t < 1"}</Tex>, and <em>concave</em> if <Tex>{"-f"}</Tex> is convex.
@@ -219,7 +221,11 @@ export default function Body() {
           Let <Tex>{"f"}</Tex> be differentiable on an open convex set. Then <Tex>{"f"}</Tex> is convex exactly when its
           graph lies on or above every tangent plane:
         </p>
-        <TexBlock>{"f(y) \\ge f(x) + \\nabla f(x)^{\\mathsf T}(y - x) \\quad \\text{for all } x, y."}</TexBlock>
+        <TexBlock>
+          {
+            "\\begin{gathered} f(y) \\ge f(x) + \\nabla f(x)^{\\mathsf T}(y - x) \\\\[4pt] \\text{for all } x, y. \\end{gathered}"
+          }
+        </TexBlock>
       </Theorem>
       <Proof>
         <p>

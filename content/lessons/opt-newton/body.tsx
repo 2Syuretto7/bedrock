@@ -33,7 +33,9 @@ export default function Body() {
           positive definite, the model has one minimiser, where its gradient <Tex>{"\\nabla f(x) + H(x)p"}</Tex> is 0.
           Newton&rsquo;s method goes there:
         </p>
-        <TexBlock>{"x \\leftarrow x + p, \\qquad\\text{where } H(x)\\,p = -\\nabla f(x)."}</TexBlock>
+        <TexBlock>
+          {"\\begin{gathered} x \\leftarrow x + p, \\\\[4pt] \\text{where } H(x)\\,p = -\\nabla f(x). \\end{gathered}"}
+        </TexBlock>
       </Definition>
       <p>
         On a quadratic the model is the function, so one step reaches the minimum, whatever <Tex>{"\\kappa"}</Tex> is.
@@ -168,7 +170,7 @@ export default function Body() {
         </p>
         <TexBlock>
           {
-            "C \\leftarrow (I - r\\,s\\,y^{\\mathsf T})\\,C\\,(I - r\\,y\\,s^{\\mathsf T}) + r\\,s\\,s^{\\mathsf T}, \\qquad r = \\frac{1}{y^{\\mathsf T}s}."
+            "\\begin{aligned} C &\\leftarrow (I - r\\,s\\,y^{\\mathsf T})\\,C\\,(I - r\\,y\\,s^{\\mathsf T}) \\\\ &\\qquad + r\\,s\\,s^{\\mathsf T}, \\quad\\text{with } r = \\frac{1}{y^{\\mathsf T}s}. \\end{aligned}"
           }
         </TexBlock>
         <p>It is named after Broyden, Fletcher, Goldfarb and Shanno.</p>

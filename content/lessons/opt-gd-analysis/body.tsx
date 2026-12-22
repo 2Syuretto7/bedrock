@@ -40,7 +40,11 @@ export default function Body() {
           </em>
           , with <Tex>{"\\mu > 0"}</Tex>, if for all <Tex>{"x, y"}</Tex>
         </p>
-        <TexBlock>{"f(y) \\ge f(x) + \\nabla f(x)^{\\mathsf T}(y - x) + \\frac{\\mu}{2}\\|y - x\\|^2."}</TexBlock>
+        <TexBlock>
+          {
+            "\\begin{aligned} f(y) \\ge f(x) &+ \\nabla f(x)^{\\mathsf T}(y - x) \\\\ &+ \\frac{\\mu}{2}\\|y - x\\|^2. \\end{aligned}"
+          }
+        </TexBlock>
         <p>
           For a convex <Tex>{"f"}</Tex> with continuous second derivatives, the two together say that every eigenvalue
           of every Hessian lies between <Tex>{"\\mu"}</Tex> and <Tex>{"L"}</Tex>.
@@ -50,7 +54,11 @@ export default function Body() {
         <p>
           If <Tex>{"f"}</Tex> is <Tex>{"L"}</Tex>-smooth, then for all <Tex>{"x, y"}</Tex>,
         </p>
-        <TexBlock>{"f(y) \\le f(x) + \\nabla f(x)^{\\mathsf T}(y - x) + \\frac{L}{2}\\|y - x\\|^2."}</TexBlock>
+        <TexBlock>
+          {
+            "\\begin{aligned} f(y) \\le f(x) &+ \\nabla f(x)^{\\mathsf T}(y - x) \\\\ &+ \\frac{L}{2}\\|y - x\\|^2. \\end{aligned}"
+          }
+        </TexBlock>
       </Theorem>
       <Proof>
         <p>
@@ -76,7 +84,11 @@ export default function Body() {
         <p>
           Put <Tex>{"y = x - \\eta\\nabla f(x)"}</Tex> with <Tex>{"\\eta \\le 1/L"}</Tex> into the bound:
         </p>
-        <TexBlock>{"f(x - \\eta\\nabla f(x)) \\le f(x) - \\frac{\\eta}{2}\\|\\nabla f(x)\\|^2."}</TexBlock>
+        <TexBlock>
+          {
+            "\\begin{aligned} f(x - \\eta\\nabla f(x)) &\\le f(x) \\\\ &\\quad - \\frac{\\eta}{2}\\|\\nabla f(x)\\|^2. \\end{aligned}"
+          }
+        </TexBlock>
         <p>
           The rate <Tex>{"\\eta = 1/L"}</Tex> steps to the bottom of the upper bowl, and gains at least{" "}
           <Tex>{"\\|\\nabla f(x)\\|^2/(2L)"}</Tex>.
@@ -183,7 +195,11 @@ export default function Body() {
           Let <Tex>{"f"}</Tex> be <Tex>{"L"}</Tex>-smooth and <Tex>{"\\mu"}</Tex>-strongly convex, and{" "}
           <Tex>{"\\kappa = L/\\mu"}</Tex>. Gradient descent with <Tex>{"\\eta = 1/L"}</Tex> has
         </p>
-        <TexBlock>{"f(x_k) - f^* \\le \\left(1 - \\frac{1}{\\kappa}\\right)^k (f(x_0) - f^*)."}</TexBlock>
+        <TexBlock>
+          {
+            "\\begin{aligned} &f(x_k) - f^* \\\\ &\\quad \\le \\left(1 - \\frac{1}{\\kappa}\\right)^k (f(x_0) - f^*). \\end{aligned}"
+          }
+        </TexBlock>
       </Theorem>
       <Proof>
         <p>

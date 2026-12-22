@@ -4,12 +4,13 @@ import type { ReactNode } from "react";
 
 const WIDTH = 340;
 const HEIGHT = 220;
-const LEFT = 40;
+const LEFT = 48;
 const RIGHT = 12;
 const TOP = 12;
 const BOTTOM = 24;
 
-const raised = (n: number) => String(n).replace(/[-0-9]/g, (c) => "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]);
+/** A whole number as a superscript, such as ⁻¹². */
+export const raised = (n: number) => String(n).replace(/[-0-9]/g, (c) => "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]);
 
 export type LogProjector = {
   x: (step: number) => number;

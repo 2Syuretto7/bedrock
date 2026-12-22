@@ -33,7 +33,7 @@ export default function Body() {
         </p>
         <TexBlock>
           {
-            "\\text{ridge: } \\tfrac12\\|Aw - b\\|^2 + \\tfrac\\lambda2\\|w\\|^2, \\qquad \\text{lasso: } \\tfrac12\\|Aw - b\\|^2 + \\lambda\\|w\\|_1."
+            "\\begin{aligned} \\text{ridge: } &\\tfrac12\\|Aw - b\\|^2 + \\tfrac\\lambda2\\|w\\|^2 \\\\ \\text{lasso: } &\\tfrac12\\|Aw - b\\|^2 + \\lambda\\|w\\|_1 \\end{aligned}"
           }
         </TexBlock>
       </Definition>
@@ -124,7 +124,11 @@ export default function Body() {
           For a convex <Tex>{"h"}</Tex>, <Tex>{"\\operatorname{prox}_h(v)"}</Tex> is the point that best trades staying
           near <Tex>{"v"}</Tex> against a small <Tex>{"h"}</Tex>:
         </p>
-        <TexBlock>{"\\operatorname{prox}_h(v) = \\arg\\min_x\\left(\\tfrac12\\|x - v\\|^2 + h(x)\\right)."}</TexBlock>
+        <TexBlock>
+          {
+            "\\begin{aligned} &\\operatorname{prox}_h(v) \\\\ &\\quad = \\arg\\min_x\\left(\\tfrac12\\|x - v\\|^2 + h(x)\\right). \\end{aligned}"
+          }
+        </TexBlock>
       </Definition>
       <Theorem name="Soft thresholding">
         <p>

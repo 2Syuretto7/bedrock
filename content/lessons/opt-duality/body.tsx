@@ -30,7 +30,7 @@ export default function Body() {
       <p>Write every problem in one form:</p>
       <TexBlock>
         {
-          "\\text{minimise } f(x)\\quad\\text{subject to}\\quad g_i(x) \\le 0 \\text{ for each } i,\\qquad h_j(x) = 0 \\text{ for each } j."
+          "\\begin{aligned} \\text{minimise } &f(x) \\\\ \\text{subject to } &g_i(x) \\le 0 \\text{ for each } i \\\\ \\text{and } &h_j(x) = 0 \\text{ for each } j. \\end{aligned}"
         }
       </TexBlock>
       <Definition term="The Lagrangian">
@@ -38,7 +38,11 @@ export default function Body() {
           Give each inequality a multiplier <Tex>{"\\lambda_i \\ge 0"}</Tex>, the price of breaking it, and each
           equality a multiplier <Tex>{"\\nu_j"}</Tex> of either sign:
         </p>
-        <TexBlock>{"L(x, \\lambda, \\nu) = f(x) + \\sum_i\\lambda_ig_i(x) + \\sum_j\\nu_jh_j(x)."}</TexBlock>
+        <TexBlock>
+          {
+            "\\begin{aligned} L(x, \\lambda, \\nu) = f(x) &+ \\sum_i\\lambda_ig_i(x) \\\\ &+ \\sum_j\\nu_jh_j(x). \\end{aligned}"
+          }
+        </TexBlock>
       </Definition>
       <Definition term="The KKT conditions">
         <p>
@@ -207,7 +211,7 @@ export default function Body() {
         </p>
         <TexBlock>
           {
-            "\\text{maximise } \\sum_i\\lambda_i - \\frac12\\sum_{i,j}\\lambda_i\\lambda_jy_iy_j\\,x_i^{\\mathsf T}x_j\\quad\\text{subject to } \\lambda \\ge 0,\\ \\sum_i\\lambda_iy_i = 0,"
+            "\\begin{gathered} \\text{maximise } \\sum_i\\lambda_i - \\frac12\\sum_{i,j}\\lambda_i\\lambda_jy_iy_j\\,x_i^{\\mathsf T}x_j \\\\[4pt] \\text{subject to } \\lambda \\ge 0,\\ \\sum_i\\lambda_iy_i = 0, \\end{gathered}"
           }
         </TexBlock>
         <p>which meets the data only through dot products.</p>
