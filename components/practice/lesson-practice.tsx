@@ -57,6 +57,22 @@ export function OpeningReview({ lessonId }: { lessonId: string }) {
   );
 }
 
+/**
+ * The lesson's text. It is built once, so it arrives before the practice
+ * that opens above it, and shown at once it would be pushed down the page a
+ * moment later, under the learner's eyes. It waits, laid out but unseen,
+ * and the lesson appears in one piece.
+ */
+export function LessonText({ lessonId, children }: { lessonId: string; children: ReactNode }) {
+  const loading = usePractice(lessonId) === null;
+  return (
+    <>
+      {loading ? <p className="mt-10 text-body text-ink-faint">Loading your lesson…</p> : null}
+      <div className={`lesson-body pt-5 text-reading text-ink ${loading ? "invisible" : ""}`}>{children}</div>
+    </>
+  );
+}
+
 const LESSON_WORD = { incomplete: "Incomplete", complete: "Complete", mastered: "Mastered" } as const;
 
 /**

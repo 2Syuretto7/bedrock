@@ -4,7 +4,13 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { LessonHeader } from "@/components/lesson/blocks";
 import { LessonProvider } from "@/components/lesson/lesson-context";
-import { LessonEnd, LessonStateTag, OpeningReview, PracticeNote } from "@/components/practice/lesson-practice";
+import {
+  LessonEnd,
+  LessonStateTag,
+  LessonText,
+  OpeningReview,
+  PracticeNote,
+} from "@/components/practice/lesson-practice";
 import { PracticeData } from "@/components/practice/practice-data";
 import { PageTutor } from "@/components/tutor/page-tutor";
 import { Workbench, type WorkbenchItem } from "@/components/workbench/workbench";
@@ -24,7 +30,8 @@ import { lessonTextOf } from "@/lib/tutor/lesson-text";
  * Its practice is this learner's, now: a set of questions served from the
  * bank (content/bank.ts), each just after the part of the lesson it asks
  * about, with five spaced review questions at the top. That streams in
- * separately and is read by the parts of the page that show it. Answers
+ * separately and is read by the parts of the page that show it; the
+ * lesson's text waits for it, so that nothing moves as it lands. Answers
  * are marked by the actions in ../actions.ts and never reach the browser
  * before the question is the learner's.
  */
@@ -93,9 +100,9 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[lesson
               <PracticeNote lessonId={lesson.id} />
             </LessonHeader>
             <OpeningReview lessonId={lesson.id} />
-            <div className="lesson-body pt-5 text-reading text-ink">
+            <LessonText lessonId={lesson.id}>
               <Body />
-            </div>
+            </LessonText>
             <LessonEnd lessonId={lesson.id} />
           </article>
         }
