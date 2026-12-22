@@ -202,3 +202,87 @@ export function adaptivePath(method: AdaptiveMethod, stretch: number, eta: numbe
   const [xs, ys] = [walk(stretch, ADAPTIVE_START[0]), walk(1, ADAPTIVE_START[1])];
   return xs.map((x, k) => [x, ys[k]]);
 }
+
+/* Descent, BFGS and Newton's method with the same line search. */
+
+type Smooth = {
+  text: string;
+  start: Point;
+  f: (x: number, y: number) => number;
+  gradient: (x: number, y: number) => Point;
+  /** The entries of the Hessian: top left, off the diagonal, and bottom right. */
+  hessian: (x: number, y: number) => readonly [number, number, number];
+  /** The least value. */
+  least: number;
+};
+
+/** Two convex functions to race on, by name. The least value of the second is 2√2·e^(−0.1), at (−½ ln 2, 0). */
+export const RACE_FUNCTIONS = {
+  "Quadratic, κ = 100": {
+    text: "12.625x² + 24.75xy + 12.625y²",
+    start: [2, 1],
+    f: (x, y) => 12.625 * x * x + 24.75 * x * y + 12.625 * y * y,
+    gradient: (x, y) => [25.25 * x + 24.75 * y, 24.75 * x + 25.25 * y],
+    hessian: () => [25.25, 24.75, 25.25],
+    least: 0,
+  },
+  "Three exponentials": {
+    text: "e^(x + 3y − 0.1) + e^(x − 3y − 0.1) + e^(−x − 0.1)",
+    start: [-1.5, 1],
+    f: (x, y) => Math.exp(x + 3 * y - 0.1) + Math.exp(x - 3 * y - 0.1) + Math.exp(-x - 0.1),
+    gradient: (x, y) => {
+      const [a, b, c] = [Math.exp(x + 3 * y - 0.1), Math.exp(x - 3 * y - 0.1), Math.exp(-x - 0.1)];
+      return [a + b - c, 3 * a - 3 * b];
+    },
+    hessian: (x, y) => {
+      const [a, b, c] = [Math.exp(x + 3 * y - 0.1), Math.exp(x - 3 * y - 0.1), Math.exp(-x - 0.1)];
+      return [a + b + c, 3 * a - 3 * b, 9 * a + 9 * b];
+    },
+    least: 2 * Math.SQRT2 * Math.exp(-0.1),
+  },
+} as const satisfies Record<string, Smooth>;
+export type RaceFunction = keyof typeof RACE_FUNCTIONS;
+export const RACE_FUNCTION_NAMES = Object.keys(RACE_FUNCTIONS) as RaceFunction[];
+export const RACE_METHODS = ["Descent", "BFGS", "Newton"] as const;
+export type RaceMethod = (typeof RACE_METHODS)[number];
+export const RACE_STEPS = 30;
+export const RACE_SHARE = 0.1;
+
+/**
+ * The error f − f* after each step, and the step length t that backtracking
+ * accepted at it, halving from 1 with the Armijo share c = 0.1. A method
+ * stops once its error is at the limit of the arithmetic, 10⁻¹³.
+ */
+export function race(name: RaceFunction, method: RaceMethod): { error: number; t: number }[] {
+  const { f, gradient, hessian, least, start }: Smooth = RACE_FUNCTIONS[name];
+  let [x, y]: Point = start;
+  let [c11, c12, c22] = [1, 0, 1];
+  const run = [{ error: f(x, y) - least, t: 0 }];
+  while (run.length <= RACE_STEPS && run[run.length - 1].error > 1e-13) {
+    const [g1, g2] = gradient(x, y);
+    let [p1, p2] = [-g1, -g2];
+    if (method === "BFGS") [p1, p2] = [-(c11 * g1 + c12 * g2), -(c12 * g1 + c22 * g2)];
+    if (method === "Newton") {
+      const [a, b, d] = hessian(x, y);
+      const det = a * d - b * b;
+      [p1, p2] = [-(d * g1 - b * g2) / det, -(a * g2 - b * g1) / det];
+    }
+    const slope = g1 * p1 + g2 * p2;
+    let t = 1;
+    while (f(x + t * p1, y + t * p2) > f(x, y) + RACE_SHARE * t * slope && t > 1e-12) t /= 2;
+    const [s1, s2] = [t * p1, t * p2];
+    const [h1, h2] = gradient(x + s1, y + s2);
+    const [y1, y2] = [h1 - g1, h2 - g2];
+    const sy = s1 * y1 + s2 * y2;
+    if (sy > 0) {
+      const [k1, k2] = [c11 * y1 + c12 * y2, c12 * y1 + c22 * y2];
+      const grow = (sy + y1 * k1 + y2 * k2) / (sy * sy);
+      c11 += grow * s1 * s1 - (2 * k1 * s1) / sy;
+      c12 += grow * s1 * s2 - (k1 * s2 + s1 * k2) / sy;
+      c22 += grow * s2 * s2 - (2 * k2 * s2) / sy;
+    }
+    [x, y] = [x + s1, y + s2];
+    run.push({ error: Math.max(f(x, y) - least, 1e-16), t });
+  }
+  return run;
+}

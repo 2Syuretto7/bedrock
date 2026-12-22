@@ -16,6 +16,11 @@ import {
   RATE_STEPS,
   noiseFloor,
   rateBound,
+  RACE_FUNCTION_NAMES,
+  RACE_FUNCTIONS,
+  RACE_METHODS,
+  RACE_STEPS,
+  race,
   rateErrors,
   SCHEDULE_STEPS,
   scheduledErrors,
@@ -212,5 +217,56 @@ def run(m, stretch, eta):
         close(y, narrow[k][1], 7);
       });
     }
+  });
+});
+
+describe.runIf(hasPython)("descent, BFGS and Newton with one line search", () => {
+  it("gives the errors and step lengths each method's own rule gives, with derivatives by differences", () => {
+    const cases = RACE_FUNCTION_NAMES.flatMap((name, n) => RACE_METHODS.map((method, m) => ({ name, n, method, m })));
+    const got = python<[number, number][][]>(
+      `[run(n, m) for n, m in ${JSON.stringify(cases.map((c) => [c.n, c.m]))}]`,
+      `
+fs = [lambda x, y: 12.625 * x * x + 24.75 * x * y + 12.625 * y * y,
+      lambda x, y: math.exp(x + 3 * y - 0.1) + math.exp(x - 3 * y - 0.1) + math.exp(-x - 0.1)]
+def slopes(f, p, h=1e-3):
+    five = lambda g: (g(-2 * h) - 8 * g(-h) + 8 * g(h) - g(2 * h)) / (12 * h)
+    return [five(lambda e: f(p[0] + e, p[1])), five(lambda e: f(p[0], p[1] + e))]
+def run(n, m):
+    f, p = fs[n], ${JSON.stringify(RACE_FUNCTION_NAMES.map((name) => RACE_FUNCTIONS[name].start))}[n]
+    best = [0.0, f(-math.log(2) / 2, 0)][n]
+    C, out_ = [[1.0, 0.0], [0.0, 1.0]], [[f(*p) - best, 0]]
+    while len(out_) <= ${RACE_STEPS} and out_[-1][0] > 1e-13:
+        g = slopes(f, p)
+        if m == 2:
+            rows = [slopes(lambda x, y: slopes(f, [x, y])[i], p) for i in (0, 1)]
+            (a, b), (c, e) = rows
+            det_ = a * e - b * c
+            step = [-(e * g[0] - b * g[1]) / det_, -(a * g[1] - c * g[0]) / det_]
+        else:
+            step = [-sum(r * v for r, v in zip(row, g)) for row in (C if m == 1 else [[1, 0], [0, 1]])]
+        t, slope = 1.0, g[0] * step[0] + g[1] * step[1]
+        while f(p[0] + t * step[0], p[1] + t * step[1]) > f(*p) + 0.1 * t * slope:
+            t /= 2
+        s = [t * v for v in step]
+        q_ = [p[0] + s[0], p[1] + s[1]]
+        y = [b - a for a, b in zip(g, slopes(f, q_))]
+        r = 1 / (s[0] * y[0] + s[1] * y[1])
+        A = [[(i == j) - r * s[i] * y[j] for j in (0, 1)] for i in (0, 1)]
+        C = [[sum(A[i][k] * C[k][l] * A[j][l] for k in (0, 1) for l in (0, 1)) + r * s[i] * s[j] for j in (0, 1)] for i in (0, 1)]
+        p = q_
+        out_.append([f(*p) - best, t])
+        if out_[-1][0] < 1e-9:
+            break
+    return out_
+`,
+    );
+    cases.forEach(({ name, method }, k) => {
+      const run = race(name, method);
+      got[k].forEach(([error, t], i) => {
+        close(run[i].error, error, 7);
+        expect(run[i].t, `${method} on ${name}, step ${i}`).toBe(t);
+      });
+      if (method !== "Descent") expect(run.at(-1)!.error).toBeLessThan(1e-12);
+    });
   });
 });

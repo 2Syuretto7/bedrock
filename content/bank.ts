@@ -121,6 +121,8 @@ import { questions as optSgdQuestions } from "./lessons/opt-sgd/questions";
 import { generators as optSgdGenerators } from "./lessons/opt-sgd/generators";
 import { questions as optAdaptiveQuestions } from "./lessons/opt-adaptive/questions";
 import { generators as optAdaptiveGenerators } from "./lessons/opt-adaptive/generators";
+import { questions as optNewtonQuestions } from "./lessons/opt-newton/questions";
+import { generators as optNewtonGenerators } from "./lessons/opt-newton/generators";
 import { questions as exLogEquationsQuestions } from "./lessons/ex-log-equations/questions";
 import { generators as exLogEquationsGenerators } from "./lessons/ex-log-equations/generators";
 import { questions as pyTuplesQuestions } from "./lessons/py-tuples/questions";
@@ -573,6 +575,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "opt-momentum": [...optMomentumQuestions, ...optMomentumGenerators],
   "opt-sgd": [...optSgdQuestions, ...optSgdGenerators],
   "opt-adaptive": [...optAdaptiveQuestions, ...optAdaptiveGenerators],
+  "opt-newton": [...optNewtonQuestions, ...optNewtonGenerators],
   "ex-log-equations": [...exLogEquationsQuestions, ...exLogEquationsGenerators],
   "py-tuples": [...pyTuplesQuestions, ...pyTuplesGenerators],
   "ex-logarithms": [...exLogarithmsQuestions, ...exLogarithmsGenerators],
