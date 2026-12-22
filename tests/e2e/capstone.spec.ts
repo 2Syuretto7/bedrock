@@ -31,7 +31,8 @@ import { doubledRules } from "./support/rules";
  * page and marked by their tests, run in the browser. Last, two whose
  * programs are in more than one language: Networking and web APIs, in Python,
  * FastAPI among them, and TypeScript, and Databases and SQL, in SQL and
- * Python. They run in order, since all end in the Portfolio.
+ * Python; and Git, CI and containers, whose six programs are all in Python.
+ * They run in order, since all end in the Portfolio.
  */
 
 test.describe.configure({ mode: "serial" });

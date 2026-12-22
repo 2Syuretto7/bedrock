@@ -1,5 +1,5 @@
 import "server-only";
-import { amount, lines, session, term, typedNumber, typedSession, typedWord, writes } from "@/content/ops";
+import { amount, lines, session, term, typedNumber, typedWord, writes } from "@/content/ops";
 
 const MATRIX = { concept: "ops.ci-matrices", slot: "mx-product" };
 const CACHE = { concept: "ops.ci-caching", slot: "cc-key" };
