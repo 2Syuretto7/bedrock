@@ -31,7 +31,7 @@ export default function Body() {
           Near <Tex>{"x"}</Tex>, replace <Tex>{"f"}</Tex> by its second-order Taylor model{" "}
           <Tex>{"f(x) + \\nabla f(x)^{\\mathsf T}p + \\frac12p^{\\mathsf T}H(x)p"}</Tex>. If <Tex>{"H(x)"}</Tex> is
           positive definite, the model has one minimiser, where its gradient <Tex>{"\\nabla f(x) + H(x)p"}</Tex> is 0.
-          Newton&rsquo;s method goes there:
+          Newton&apos;s method goes there:
         </p>
         <TexBlock>
           {"\\begin{gathered} x \\leftarrow x + p, \\\\[4pt] \\text{where } H(x)\\,p = -\\nabla f(x). \\end{gathered}"}
@@ -39,7 +39,7 @@ export default function Body() {
       </Definition>
       <p>
         On a quadratic the model is the function, so one step reaches the minimum, whatever <Tex>{"\\kappa"}</Tex> is.
-        In one variable the step is <Tex>{"-f'(x)/f''(x)"}</Tex>: Newton&rsquo;s method for solving{" "}
+        In one variable the step is <Tex>{"-f'(x)/f''(x)"}</Tex>: Newton&apos;s method for solving{" "}
         <Tex>{"f'(x) = 0"}</Tex>.
       </p>
       <Theorem name="Quadratic convergence">
@@ -103,7 +103,7 @@ export default function Body() {
       <h2 className="text-h4">How far along?</h2>
       <p>
         Given a direction <Tex>{"p"}</Tex>, choose a length <Tex>{"t"}</Tex> and move to <Tex>{"x + tp"}</Tex>. The
-        direction must point downhill: <Tex>{"\\nabla f(x)^{\\mathsf T}p < 0"}</Tex>. Newton&rsquo;s does when{" "}
+        direction must point downhill: <Tex>{"\\nabla f(x)^{\\mathsf T}p < 0"}</Tex>. Newton&apos;s does when{" "}
         <Tex>{"H"}</Tex> is positive definite, as then <Tex>{"\\nabla f^{\\mathsf T}p = -p^{\\mathsf T}Hp"}</Tex>.
       </p>
       <Definition term="The Armijo condition and backtracking">
@@ -141,7 +141,7 @@ export default function Body() {
         </p>
       </Proof>
       <p>
-        So a line search measures the curvature where it stands and needs no learning rate. Newton&rsquo;s method with
+        So a line search measures the curvature where it stands and needs no learning rate. Newton&apos;s method with
         backtracking is safe far away, and near the minimum it accepts <Tex>{"t = 1"}</Tex> and converges quadratically,
         as long as <Tex>{"c < \\frac12"}</Tex>.
       </p>
@@ -190,7 +190,7 @@ export default function Body() {
       <p>
         If <Tex>{"y^{\\mathsf T}s > 0"}</Tex>, which always holds on a strictly convex function, a positive definite{" "}
         <Tex>{"C"}</Tex> stays positive definite, so the next <Tex>{"p"}</Tex> points downhill too. You will prove that
-        below. An update costs about <Tex>{"n^2"}</Tex> operations where Newton&rsquo;s solve costs <Tex>{"n^3"}</Tex>,
+        below. An update costs about <Tex>{"n^2"}</Tex> operations where Newton&apos;s solve costs <Tex>{"n^3"}</Tex>,
         needs no second derivatives, and still closes in faster than any linear rate.
       </p>
       <Definition term="L-BFGS">
@@ -203,7 +203,7 @@ export default function Body() {
       <Interactive name="Three methods, one line search">
         <p className="text-body text-ink-secondary">
           All three backtrack from <Tex>{"t = 1"}</Tex>. The height is the error <Tex>{"f - f^*"}</Tex> on a log scale.
-          Compare how the curves bend: descent&rsquo;s is straight, and the other two turn downwards.
+          Compare how the curves bend: descent&apos;s is straight, and the other two turn downwards.
         </p>
         <NewtonRace />
       </Interactive>
@@ -238,11 +238,11 @@ export default function Body() {
         </NextLesson>
         <p>
           <strong className="font-medium">Statistics software.</strong> Logistic regression is usually fitted by
-          Newton&rsquo;s method or L-BFGS, since the loss is convex and the data fit in memory.
+          Newton&apos;s method or L-BFGS, since the loss is convex and the data fit in memory.
         </p>
         <p>
           <strong className="font-medium">Curvature for networks.</strong> Methods such as Shampoo and K-FAC keep small
-          matrices for each layer, between Adam&rsquo;s one number a weight and Newton&rsquo;s whole Hessian.
+          matrices for each layer, between Adam&apos;s one number a weight and Newton&apos;s whole Hessian.
         </p>
       </Next>
     </>

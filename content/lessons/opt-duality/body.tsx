@@ -21,7 +21,7 @@ export default function Body() {
   return (
     <>
       <p>
-        With an equality to obey, the best point has its gradient in line with the constraint&rsquo;s. Most real limits
+        With an equality to obey, the best point has its gradient in line with the constraint&apos;s. Most real limits
         are inequalities: spend at most this much, stay under that weight. A fence like that can stop you or stand idle,
         and the conditions for a minimum must say which.
       </p>
@@ -46,7 +46,7 @@ export default function Body() {
       </Definition>
       <Definition term="The KKT conditions">
         <p>
-          Karush, Kuhn and Tucker&rsquo;s conditions on a point <Tex>{"x"}</Tex> and its multipliers are
+          Karush, Kuhn and Tucker&apos;s conditions on a point <Tex>{"x"}</Tex> and its multipliers are
         </p>
         <ul className="flex list-disc flex-col gap-2 pl-6">
           <li>
@@ -102,7 +102,7 @@ export default function Body() {
           Is every minimiser a KKT point? Not quite: minimise <Tex>{"x"}</Tex> subject to <Tex>{"x^2 \\le 0"}</Tex>.
           Only <Tex>{"x = 0"}</Tex> is feasible, and there <Tex>{"1 + \\lambda \\cdot 0 = 0"}</Tex> has no solution. A
           convex problem is safe if some feasible point has <Tex>{"g_i(x) < 0"}</Tex> for every <Tex>{"i"}</Tex>, with
-          room to spare. That is <em>Slater&rsquo;s condition</em>, and under it every minimiser has multipliers. We use
+          room to spare. That is <em>Slater&apos;s condition</em>, and under it every minimiser has multipliers. We use
           that without its proof.
         </p>
       </Gap>
@@ -129,7 +129,7 @@ export default function Body() {
         <TexBlock>{"q(\\lambda, \\nu) = \\inf_xL(x, \\lambda, \\nu)."}</TexBlock>
         <p>
           The <em>dual problem</em> is to maximise <Tex>{"q"}</Tex> subject to <Tex>{"\\lambda \\ge 0"}</Tex>. Its
-          optimal value is <Tex>{"d^*"}</Tex>, and the original, <em>primal</em>, problem&rsquo;s is <Tex>{"p^*"}</Tex>.
+          optimal value is <Tex>{"d^*"}</Tex>, and the original, <em>primal</em>, problem&apos;s is <Tex>{"p^*"}</Tex>.
         </p>
       </Definition>
       <Theorem name="Weak duality">
@@ -148,11 +148,10 @@ export default function Body() {
       </Proof>
       <Principle name="Strong duality">
         <p>
-          If the problem is convex and meets Slater&rsquo;s condition, then <Tex>{"d^* = p^*"}</Tex>, and the best
-          prices are the KKT multipliers. Without convexity there may be a <em>duality gap</em>,{" "}
-          <Tex>{"p^* - d^* > 0"}</Tex>. The dual is always a concave problem, even when the primal is not convex: for
-          each fixed <Tex>{"x"}</Tex>, <Tex>{"L"}</Tex> is affine in the prices, and the least of many affine functions
-          is concave.
+          If the problem is convex and meets Slater&apos;s condition, then <Tex>{"d^* = p^*"}</Tex>, and the best prices
+          are the KKT multipliers. Without convexity there may be a <em>duality gap</em>, <Tex>{"p^* - d^* > 0"}</Tex>.
+          The dual is always a concave problem, even when the primal is not convex: for each fixed <Tex>{"x"}</Tex>,{" "}
+          <Tex>{"L"}</Tex> is affine in the prices, and the least of many affine functions is concave.
         </p>
       </Principle>
       <Example name="A dual worked out">
@@ -211,7 +210,7 @@ export default function Body() {
         </p>
         <TexBlock>
           {
-            "\\begin{gathered} \\text{maximise } \\sum_i\\lambda_i - \\frac12\\sum_{i,j}\\lambda_i\\lambda_jy_iy_j\\,x_i^{\\mathsf T}x_j \\\\[4pt] \\text{subject to } \\lambda \\ge 0,\\ \\sum_i\\lambda_iy_i = 0, \\end{gathered}"
+            "\\begin{gathered} \\text{maximise } \\sum_i\\lambda_i \\\\[4pt] {} - \\frac12\\sum_{i,j}\\lambda_i\\lambda_jy_iy_j\\,x_i^{\\mathsf T}x_j \\\\[4pt] \\text{subject to } \\lambda \\ge 0,\\ \\sum_i\\lambda_iy_i = 0, \\end{gathered}"
           }
         </TexBlock>
         <p>which meets the data only through dot products.</p>

@@ -215,7 +215,7 @@ export default function Body() {
 
       <Next>
         <NextLesson id="opt-newton">
-          Adam rescales each weight by itself, so it cannot help with a valley that runs diagonally. Newton&rsquo;s
+          Adam rescales each weight by itself, so it cannot help with a valley that runs diagonally. Newton&apos;s
           method rescales by the whole Hessian, reaches the bottom of a quadratic in one step, and pays for it in
           arithmetic.
         </NextLesson>

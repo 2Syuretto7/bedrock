@@ -118,7 +118,7 @@ export default function Body() {
         </p>
         <TexBlock>
           {
-            "\\begin{aligned} E[f(w_k)] - f^* &\\le (1 - \\eta\\mu)^k(f(w_0) - f^*) \\\\ &\\quad + \\frac{\\eta L\\sigma^2}{2\\mu}. \\end{aligned}"
+            "\\begin{aligned} &E[f(w_k)] - f^* \\\\ &\\quad \\le (1 - \\eta\\mu)^k(f(w_0) - f^*) \\\\ &\\qquad + \\frac{\\eta L\\sigma^2}{2\\mu}. \\end{aligned}"
           }
         </TexBlock>
       </Theorem>

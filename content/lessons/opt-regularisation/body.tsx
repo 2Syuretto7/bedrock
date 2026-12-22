@@ -72,9 +72,9 @@ export default function Body() {
       </Definition>
       <Principle name="Why the lasso gives exact zeros">
         <p>
-          At <Tex>{"w_i = 0"}</Tex>, L2&rsquo;s pull is 0, so the least tug from the data moves the weight. L1 pulls
-          with full strength <Tex>{"\\lambda"}</Tex> right up to 0, so the weight stays at 0 until the data tug harder
-          than <Tex>{"\\lambda"}</Tex>. In particular the whole lasso answer is 0 exactly when every entry of{" "}
+          At <Tex>{"w_i = 0"}</Tex>, L2&apos;s pull is 0, so the least tug from the data moves the weight. L1 pulls with
+          full strength <Tex>{"\\lambda"}</Tex> right up to 0, so the weight stays at 0 until the data tug harder than{" "}
+          <Tex>{"\\lambda"}</Tex>. In particular the whole lasso answer is 0 exactly when every entry of{" "}
           <Tex>{"A^{\\mathsf T}b"}</Tex> has size at most <Tex>{"\\lambda"}</Tex>.
         </p>
       </Principle>
@@ -97,7 +97,7 @@ export default function Body() {
         <p>
           Suppose <Tex>{"b = Aw + \\text{noise}"}</Tex>, with normal noise of variance <Tex>{"s^2"}</Tex>, and a normal
           prior of variance <Tex>{"\\tau^2"}</Tex> on each weight. The most probable <Tex>{"w"}</Tex> given the data is
-          ridge&rsquo;s, with <Tex>{"\\lambda = s^2/\\tau^2"}</Tex>. A Laplace prior, whose density is in proportion to{" "}
+          ridge&apos;s, with <Tex>{"\\lambda = s^2/\\tau^2"}</Tex>. A Laplace prior, whose density is in proportion to{" "}
           <Tex>{"e^{-|w|/c}"}</Tex>, gives the lasso.
         </p>
       </Principle>
@@ -167,7 +167,7 @@ export default function Body() {
         <p>
           If <Tex>{"f"}</Tex> is convex too, the points this step leaves alone are exactly the minimisers of{" "}
           <Tex>{"f + h"}</Tex>. You will prove one direction below. With <Tex>{"\\eta = 1/L"}</Tex> the error falls as
-          fast as plain descent&rsquo;s on a smooth function, like <Tex>{"1/k"}</Tex>, and with Nesterov&rsquo;s
+          fast as plain descent&apos;s on a smooth function, like <Tex>{"1/k"}</Tex>, and with Nesterov&apos;s
           look-ahead, which makes it FISTA, like <Tex>{"1/k^2"}</Tex>. With <Tex>{"h"}</Tex> from a convex set, it is{" "}
           <em>projected gradient descent</em>.
         </p>
@@ -203,8 +203,8 @@ export default function Body() {
 
       <Next>
         <NextLesson id="opt-nonconvex">
-          Leave convexity behind. A network&rsquo;s loss has saddles, symmetries and valleys of equal height, and
-          descent still finds good places in it. See what kind of ground it is.
+          Leave convexity behind. A network&apos;s loss has saddles, symmetries and valleys of equal height, and descent
+          still finds good places in it. See what kind of ground it is.
         </NextLesson>
         <p>
           <strong className="font-medium">Finding the features that matter.</strong> With thousands of measurements and
@@ -212,7 +212,7 @@ export default function Body() {
         </p>
         <p>
           <strong className="font-medium">Looking inside networks.</strong> Sparse autoencoders use an L1 penalty, or a
-          hard limit on how many entries may be active, to rewrite a network&rsquo;s activations as a few features at a
+          hard limit on how many entries may be active, to rewrite a network&apos;s activations as a few features at a
           time.
         </p>
       </Next>

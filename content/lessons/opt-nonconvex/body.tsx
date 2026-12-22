@@ -26,7 +26,7 @@ export default function Body() {
 
       <h2 className="text-h4">Mostly saddles</h2>
       <p>
-        At a critical point the gradient is 0, and the signs of the Hessian&rsquo;s eigenvalues say what kind it is. A
+        At a critical point the gradient is 0, and the signs of the Hessian&apos;s eigenvalues say what kind it is. A
         minimum needs all <Tex>{"n"}</Tex> of them to be at least 0, and one negative eigenvalue is enough for a way
         down.
       </p>

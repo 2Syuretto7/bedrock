@@ -201,8 +201,8 @@ export default function Body() {
         </p>
         <TexBlock>{"f(x_k) - f^* \\le \\frac{2L\\|x_0 - x^*\\|^2}{(k + 1)^2}."}</TexBlock>
         <p>
-          He also showed that no method that only adds up gradients can beat these rates by more than a constant, over
-          all such functions.
+          Nesterov also showed that no method that only adds up gradients can beat these rates by more than a constant,
+          over all such functions.
         </p>
       </Principle>
       <Interactive name="Three ways down a valley">
