@@ -111,6 +111,10 @@ import { questions as statsBayesianQuestions } from "./lessons/stats-bayesian/qu
 import { generators as statsBayesianGenerators } from "./lessons/stats-bayesian/generators";
 import { questions as statsExperimentsQuestions } from "./lessons/stats-experiments/questions";
 import { generators as statsExperimentsGenerators } from "./lessons/stats-experiments/generators";
+import { questions as optConvexityQuestions } from "./lessons/opt-convexity/questions";
+import { generators as optConvexityGenerators } from "./lessons/opt-convexity/generators";
+import { questions as optGdAnalysisQuestions } from "./lessons/opt-gd-analysis/questions";
+import { generators as optGdAnalysisGenerators } from "./lessons/opt-gd-analysis/generators";
 import { questions as exLogEquationsQuestions } from "./lessons/ex-log-equations/questions";
 import { generators as exLogEquationsGenerators } from "./lessons/ex-log-equations/generators";
 import { questions as pyTuplesQuestions } from "./lessons/py-tuples/questions";
@@ -558,6 +562,8 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "stats-regression": [...statsRegressionQuestions, ...statsRegressionGenerators],
   "stats-bayesian": [...statsBayesianQuestions, ...statsBayesianGenerators],
   "stats-experiments": [...statsExperimentsQuestions, ...statsExperimentsGenerators],
+  "opt-convexity": [...optConvexityQuestions, ...optConvexityGenerators],
+  "opt-gd-analysis": [...optGdAnalysisQuestions, ...optGdAnalysisGenerators],
   "ex-log-equations": [...exLogEquationsQuestions, ...exLogEquationsGenerators],
   "py-tuples": [...pyTuplesQuestions, ...pyTuplesGenerators],
   "ex-logarithms": [...exLogarithmsQuestions, ...exLogarithmsGenerators],

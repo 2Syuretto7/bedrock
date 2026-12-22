@@ -272,3 +272,5 @@ export const PermutationTest = dynamic(() => import("./permutation-test").then((
 export const RegressionFit = dynamic(() => import("./regression-fit").then((m) => m.RegressionFit));
 export const BetaPosterior = dynamic(() => import("./beta-posterior").then((m) => m.BetaPosterior));
 export const SimpsonsParadox = dynamic(() => import("./simpsons-paradox").then((m) => m.SimpsonsParadox));
+export const ConvexChord = dynamic(() => import("./convex-chord").then((m) => m.ConvexChord));
+export const RateCurves = dynamic(() => import("./rate-curves").then((m) => m.RateCurves));

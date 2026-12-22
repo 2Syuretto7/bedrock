@@ -576,7 +576,7 @@ export const MATHEMATICS = [
   ),
   plan(
     "mathematics-8",
-    "Nine lessons: convexity, convergence of gradient descent, momentum, stochastic gradients, adaptive methods, Newton's method, constraints and duality, regularisation, and non-convex landscapes. Convex sets and functions are defined together and share the first lesson.",
+    "Nine lessons: convexity, the convergence of gradient descent, momentum, stochastic gradients, adaptive methods, Newton's method, constraints and duality, regularisation, and non-convex landscapes. Twenty-four concepts, two to four to a lesson. Convex sets and functions are defined together, with the problems they make easy, and share the first lesson. Sublinear and linear convergence rest on different assumptions and different proofs, so they are two concepts; the noise that stops stochastic descent short of the minimum is what schedules answer, so it sits between the two; decoupled weight decay changes what Adam minimises, so it is apart from Adam; and a line search is what makes Newton's method safe far from the minimum, so it joins that lesson. Momentum, duality, proximal steps and landscapes are two heavy concepts each.",
     [
       lesson(
         "opt-convexity",
@@ -590,7 +590,8 @@ export const MATHEMATICS = [
         "opt-gd-analysis",
         "How fast gradient descent converges",
         ["opt.smoothness", "L-smooth and strongly convex functions"],
-        ["opt.convergence-rates", "Convergence rates: sublinear and linear, and the condition number"],
+        ["opt.convergence-rates", "Sublinear convergence on convex functions, and what a rate is"],
+        ["opt.linear-convergence", "Linear convergence under strong convexity, and the condition number"],
       ),
       lesson(
         "opt-momentum",
@@ -602,18 +603,21 @@ export const MATHEMATICS = [
         "opt-sgd",
         "Stochastic gradient descent",
         ["opt.sgd", "Stochastic gradients: unbiased but noisy, and mini-batches"],
+        ["opt.sgd-noise", "The noise floor of a fixed learning rate, and rates that decay past it"],
         ["opt.lr-schedules", "Learning-rate schedules: warm-up, step and cosine decay"],
       ),
       lesson(
         "opt-adaptive",
         "Adaptive methods",
         ["opt.adagrad-rmsprop", "AdaGrad and RMSProp: a step size for each coordinate"],
-        ["opt.adam", "Adam and AdamW, with bias correction and decoupled weight decay"],
+        ["opt.adam", "Adam, with bias correction"],
+        ["opt.adamw", "AdamW: decoupled weight decay against an L2 penalty"],
       ),
       lesson(
         "opt-newton",
         "Newton's method and quasi-Newton",
         ["opt.newton", "Newton's method in many dimensions"],
+        ["opt.line-search", "Backtracking line search and the Armijo condition"],
         ["opt.quasi-newton", "Quasi-Newton methods: BFGS and L-BFGS"],
       ),
       lesson(

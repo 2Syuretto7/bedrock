@@ -24,6 +24,8 @@ import StatsComparing from "./stats-comparing/body";
 import StatsRegression from "./stats-regression/body";
 import StatsBayesian from "./stats-bayesian/body";
 import StatsExperiments from "./stats-experiments/body";
+import OptConvexity from "./opt-convexity/body";
+import OptGdAnalysis from "./opt-gd-analysis/body";
 import NumDecimals from "./num-decimals/body";
 import NumDivision from "./num-division/body";
 import NumEstimation from "./num-estimation/body";
@@ -274,6 +276,8 @@ export const BODIES: Record<string, ComponentType> = {
   "stats-regression": StatsRegression,
   "stats-bayesian": StatsBayesian,
   "stats-experiments": StatsExperiments,
+  "opt-convexity": OptConvexity,
+  "opt-gd-analysis": OptGdAnalysis,
   "num-decimals": NumDecimals,
   "num-division": NumDivision,
   "num-estimation": NumEstimation,
