@@ -321,3 +321,5 @@ export const JobGraph = dynamic(() => import("./job-graph").then((m) => m.JobGra
 export const CacheSearch = dynamic(() => import("./cache-search").then((m) => m.CacheSearch));
 export const TestShards = dynamic(() => import("./test-shards").then((m) => m.TestShards));
 export const LayerCache = dynamic(() => import("./layer-cache").then((m) => m.LayerCache));
+export const ContainerFiles = dynamic(() => import("./container-files").then((m) => m.ContainerFiles));
+export const Resolver = dynamic(() => import("./resolver").then((m) => m.Resolver));

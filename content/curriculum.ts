@@ -512,6 +512,8 @@ SOFTWARE[9].lessons = [
   "ops-ci",
   "ops-ci-speed",
   "ops-images",
+  "ops-containers",
+  "ops-environments",
 ];
 SOFTWARE[9].summary = "Rewriting history.";
 

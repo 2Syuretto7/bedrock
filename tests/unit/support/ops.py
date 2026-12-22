@@ -363,6 +363,20 @@ def newest(versions, wanted):
     return max(fit, key=Version) if fit else None
 
 
+def index(text):
+    """
+    A table of versions as `resolutions` takes it, read from lines such as
+    `trainer 2.0 needs arrays>=2 and tokens<4`.
+    """
+    found = {}
+    for line in filter(None, text.splitlines()):
+        what, _, needs = line.partition(" needs ")
+        name, version = what.split()
+        asks = [re.fullmatch(r"([a-z-]+)(.+)", need).groups() for need in needs.split(" and ") if need]
+        found.setdefault(name, {})[version] = dict(asks)
+    return found
+
+
 def resolutions(index, wanted):
     """
     Every set of versions that suits all who ask, found by trying them all.
@@ -390,3 +404,18 @@ def resolutions(index, wanted):
         yield chosen
 
     return list(solve({}, {k: [r] for k, r in wanted.items()}))
+
+
+def locking(command, shown, wanted):
+    """
+    The version a lockfile has after a command of uv, or that is installed by
+    it. `shown` has a line `locked 0.27.2` and one `released 0.28.1` for each
+    release. A version that is locked and still fits is kept, unless the
+    package is named with --upgrade-package.
+    """
+    lines = [line.split() for line in shown.splitlines()]
+    [locked] = [version for word, version in lines if word == "locked"]
+    released = [version for word, version in lines if word == "released"]
+    if "--upgrade-package" in command or not fits(locked, wanted):
+        return newest(released, wanted)
+    return locked

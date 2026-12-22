@@ -292,6 +292,8 @@ import OpsCollaboration from "./ops-collaboration/body";
 import OpsCi from "./ops-ci/body";
 import OpsCiSpeed from "./ops-ci-speed/body";
 import OpsImages from "./ops-images/body";
+import OpsContainers from "./ops-containers/body";
+import OpsEnvironments from "./ops-environments/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -583,4 +585,6 @@ export const BODIES: Record<string, ComponentType> = {
   "ops-ci": OpsCi,
   "ops-ci-speed": OpsCiSpeed,
   "ops-images": OpsImages,
+  "ops-containers": OpsContainers,
+  "ops-environments": OpsEnvironments,
 };

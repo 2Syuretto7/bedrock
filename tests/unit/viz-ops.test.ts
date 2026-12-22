@@ -3,6 +3,7 @@ import { COMMITS, hunt } from "@/lib/viz/bisect-hunt";
 import { BRANCHES, keyOf, LOCKS, PYTHONS, RESTORE_NAMES, restoreKeys, SAVED, search } from "@/lib/viz/cache-search";
 import { CONDITIONS, type JobId, JOBS, MAY_FAIL, runJobs, workflow } from "@/lib/viz/job-graph";
 import { type Change, CHANGES, MINUTES, rounds } from "@/lib/viz/merge-queue";
+import { fits, INDEX, PROJECT_NAMES, PROJECTS, resolve, versionsOf } from "@/lib/viz/resolver";
 import { reached, REWRITE_NAMES, REWRITES } from "@/lib/viz/rewrite-history";
 import { FILES, SETUP, shards, SPLITS, wait } from "@/lib/viz/test-shards";
 import { opsJob } from "./support/ops";
@@ -170,5 +171,34 @@ def by_number(files, count):
     const mine = counts.map((n) => SPLITS.map((s) => sums(s, n)));
     expect(result.value).toMatchObject({ ok: true, json: mine });
     for (const n of counts) expect(wait(shards(n, "by time"))).toBe(SETUP + sums("by time", n).at(-1)!);
+  });
+});
+
+describe("the resolver", () => {
+  it("ends with the set that trying them all in Python finds first, or with none when there is none", async () => {
+    const wanted = PROJECT_NAMES.map((name) => PROJECTS[name]);
+    const [ran] = await runPython([
+      opsJob("", `[resolutions(${JSON.stringify(INDEX)}, w) for w in ${JSON.stringify(wanted)}]`),
+    ]);
+    const all = ran.value.ok ? (ran.value.json as Record<string, string>[][]) : [];
+    expect(all).toHaveLength(PROJECT_NAMES.length);
+    for (const [i, name] of PROJECT_NAMES.entries()) expect(resolve(name).found, name).toEqual(all[i][0] ?? null);
+    // The three projects show the three ways it can go: straight, by going back, and in vain.
+    expect(all.map((sets) => sets.length > 0)).toEqual([true, true, false]);
+    const back = (name: (typeof PROJECT_NAMES)[number]) =>
+      resolve(name).moves.filter((m) => m.says.includes("Take back")).length;
+    expect(PROJECT_NAMES.map((n) => back(n) > 0)).toEqual([false, true, true]);
+  });
+
+  it("compares versions as pip does, and lists them newest first", async () => {
+    const pairs = Object.keys(INDEX).flatMap((name) =>
+      versionsOf(name).flatMap((v) => ["", ">=2", "<2", ">=2.1", ">=1.9", ">=1.10", "<1.10"].map((r) => [v, r])),
+    );
+    const [ran] = await runPython([opsJob("", `[fits(v, r) for v, r in ${JSON.stringify(pairs)}]`)]);
+    expect(ran.value).toEqual({ ok: true, json: pairs.map(([v, r]) => fits(v, r)) });
+    for (const name of Object.keys(INDEX)) {
+      const versions = versionsOf(name);
+      for (const [i, v] of versions.slice(1).entries()) expect(fits(versions[i], `>=${v}`)).toBe(true);
+    }
   });
 });

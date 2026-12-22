@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { commands, MOUNTS, moments } from "@/lib/viz/container-files";
 import { CHANGES, DOCKERFILE_NAMES, DOCKERFILES, dockerfile, FILES, rebuild } from "@/lib/viz/layer-cache";
 import { hasDocker, runDocker } from "./support/docker";
 
@@ -36,5 +37,39 @@ describe.skipIf(!hasDocker && !process.env.CI)("which steps of a build run again
         const mine = rebuild(name, change).filter((s) => s.runs);
         expect(stdout, change).toBe(mine.map((s) => `${s.text}\n`).join(""));
       }
+    }, 60_000);
+});
+
+describe.skipIf(!hasDocker && !process.env.CI)("what a container sees, and what outlives it", () => {
+  for (const mount of MOUNTS)
+    it(`is as Docker has it, with ${mount} mounted at /data`, async () => {
+      expect(hasDocker).toBe(true);
+      // The files the running container sees at /data and /tmp, and those left in the volume or the folder.
+      const look = (name: string) => [
+        `docker exec ${name} find /data /tmp -type f 2> /dev/null | sort`,
+        "echo --",
+        mount === "a volume"
+          ? "docker run --rm -v rows:/look alpine:3.22 ls /look"
+          : mount === "a folder"
+            ? "ls mine"
+            : "docker volume ls -q",
+        "echo ==",
+      ];
+      const { stdout, stderr } = await runDocker({
+        script: [
+          write("Dockerfile", 'FROM alpine:3.22\nRUN mkdir /data && echo 1 > /data/seed\nCMD ["sleep", "1000"]'),
+          "mkdir mine && touch mine/yours",
+          "docker build -q -t lab/app . > /dev/null",
+          ...commands(mount).flatMap((command, i) => [
+            `${command.replace("restart", "restart -t 0")} > /dev/null`,
+            ...look(i === 4 ? "two" : "one"),
+          ]),
+        ].join("\n"),
+      });
+      expect(stderr).toBe("");
+      const mine = moments(mount).map(({ seen, outside }) =>
+        [...(seen ?? []).map((f) => f.path), "--", ...outside, "==", ""].join("\n"),
+      );
+      expect(stdout).toBe(mine.join(""));
     }, 60_000);
 });
