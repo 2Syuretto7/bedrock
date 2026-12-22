@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BANKS, BASE_BANKS } from "@/content/bank";
+import { allModules } from "@/content/curriculum";
 import { readingBase, RECIPES, staleRecipes } from "@/content/reading";
 import { lessonSpec } from "@/content/lessons";
 import { asksWhatItPrints } from "@/engine/learn/items";
@@ -39,8 +40,13 @@ describe("the reading questions", () => {
 
   it("leave every Python and Software lesson's sets asking what a program prints once on each idea at most", () => {
     const over: string[] = [];
+    const programming = new Set(
+      allModules()
+        .filter((m) => /^(python|software)-/.test(m.id))
+        .flatMap((m) => m.lessons),
+    );
     for (const [lesson, bank] of Object.entries(BANKS)) {
-      if (!/^(py|ds|sys)-/.test(lesson)) continue;
+      if (!programming.has(lesson)) continue;
       const ideas = lessonSpec(lesson)!.teaches.map((c) => c.id);
       const itemsByConcept = new Map(ideas.map((c) => [c, bank.filter((t) => t.concept === c)]));
       const served = new Map<string, number>();

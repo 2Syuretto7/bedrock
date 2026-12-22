@@ -447,6 +447,7 @@ SOFTWARE[6].lessons = [
 SOFTWARE[6].summary =
   "Threads, the GIL and when threads speed Python up, and races that lose updates; locks and critical sections, deadlock and a lock order, and condition variables; processes and pools, sharing data between processes, and the speed-up Amdahl's and Gustafson's laws allow; the event loop, coroutines, tasks and gather, timeouts and cancellation with asyncio; producers and consumers on a queue, thread pools and futures, and semaphores; and memory models, atomic operations and compare-and-swap.";
 
+SOFTWARE[7].status = "published";
 SOFTWARE[7].lessons = [
   "net-layers",
   "net-http",
@@ -458,6 +459,8 @@ SOFTWARE[7].lessons = [
   "net-auth",
   "net-performance",
 ];
+SOFTWARE[7].summary =
+  "Packets, layers, TCP, UDP, sockets and the names DNS looks up; HTTP, TLS and what HTTP/2 and HTTP/3 change; JavaScript, from Python, and TypeScript's types, narrowing and generics; promises, several calls at once, and fetch and the ways it fails; REST, idempotency and a server in FastAPI that checks what it is sent; server-sent events, WebSockets and gRPC; passwords, sessions, signed tokens, CORS and OAuth; and latency and its tail, caching, rate limits, and timeouts and retries that help.";
 
 export const TRACKS: Track[] = [
   {

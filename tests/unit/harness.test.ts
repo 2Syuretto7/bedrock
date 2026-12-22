@@ -694,6 +694,24 @@ describe.skipIf(!hasFastapi && !process.env.CI)("a web server's code as the brow
       expect(browser.printed.split("\n").length).toBeGreaterThan(5);
     }
   }, 60_000);
+
+  it("passes the Networking and web APIs mini-capstone's model programs and fails its starters", () => {
+    const parts = capstoneSpec("software-8")!.parts.filter(isCodePart);
+    const python = parts.filter((part) => part.answer.fileName.endsWith(".py"));
+    expect([parts.length, python.length]).toEqual([6, 4]);
+    for (const part of python) {
+      const { starterCode, tests, fileName } = part.answer;
+      const model = runAs(true, part.solution, tests);
+      expect(model.report.status, `${fileName}: ${model.report.error?.traceback}`).toBe("ok");
+      for (const test of model.report.tests ?? [])
+        expect(test.status, `${fileName} ${test.name} ${test.message}`).toBe("passed");
+      const starter = runAs(true, starterCode, tests);
+      expect(
+        starter.report.status !== "ok" || starter.report.tests?.some((t) => t.status !== "passed"),
+        `${fileName}: the starter fails a test`,
+      ).toBe(true);
+    }
+  }, 60_000);
 });
 
 const AREA = `def area(w, h):

@@ -529,6 +529,80 @@ const templates: Generator[] = [
     },
   }),
   short({
+    id: "net.server.which-route",
+    concept: "net.server",
+    slot: "se-routes",
+    seconds: 80,
+    make(rng) {
+      const things = rng.pick(THINGS);
+      const fixed = rng.pick(["new", "latest", "count", "mine"]);
+      const id = rng.int(2, 60);
+      const routes = rng.shuffle([
+        `/${things}/{id}`,
+        `/${things}/${fixed}`,
+        `/${things}`,
+        `/${things}/{id}/${rng.pick(["notes", "owner"])}`,
+        `/{name}/${fixed}`,
+      ]);
+      const path = rng.pick([
+        `/${things}/${fixed}`,
+        `/${things}/${fixed}`,
+        `/${things}/${id}`,
+        `/${things}/${id}/notes`,
+        `/${rng.pick(THINGS)}/${fixed}`,
+        `/${things}/${id}/pages/2`,
+      ]);
+      const parts = path.split("/");
+      const fits = (route: string) => {
+        const wanted = route.split("/");
+        return wanted.length === parts.length && wanted.every((w, i) => w.startsWith("{") || w === parts[i]);
+      };
+      const right = routes.findIndex(fits) + 1;
+      const all = routes.flatMap((route, i) => (fits(route) ? [i + 1] : []));
+      return number(
+        `A FastAPI app has five routes for GET, whose braces take any text, added in this order: ${routes.map((route, i) => `${i + 1}. \`${route}\``).join(", ")}. Which one answers \`GET ${path}\`? Type its number, or 0 if the reply is a 404.`,
+        right,
+        {
+          check: `next((n for n, r in enumerate([${routes.map((r) => `"${r}"`).join(", ")}], 1) if len(r.split("/")) == ${parts.length} and all(w[:1] == "{" or w == p for w, p in zip(r.split("/"), "${path}".split("/")))), 0)`,
+          explanation:
+            right === 0
+              ? "None of them fits: a route must have as many parts as the path, and each part must be the same or stand in braces. So FastAPI answers 404 itself."
+              : all.length > 1
+                ? `${all.slice(0, -1).join(", ")} and ${all.at(-1)} fit, and the first that fits is taken: ${right}. The others are never asked about this path.`
+                : `Only ${right} fits. The others have another number of parts, or a part that is not the same.`,
+          hints: [
+            "Which of them have as many parts as the path?",
+            "A part in braces takes anything. If more than one fits, the order decides.",
+          ],
+        },
+      );
+    },
+  }),
+  short({
+    id: "net.server.own-memory",
+    concept: "net.server",
+    slot: "se-handlers",
+    seconds: 80,
+    make(rng) {
+      const processes = rng.int(2, 6);
+      const before = rng.int(5, 40);
+      const right = Math.floor(before / processes) + 1;
+      const what = rng.pick(["visits", "orders", "votes", "downloads"]);
+      return number(
+        `A server keeps the number of its ${what} in a variable that begins at 0. Each request adds 1 and is told the new number. It runs as ${processes} processes, which take the requests strictly in turn. After ${before} requests one more comes. What number is it told?`,
+        right,
+        {
+          check: `(lambda own: [own.__setitem__(n % ${processes}, own[n % ${processes}] + 1) or own[n % ${processes}] for n in range(${before} + 1)][-1])([0] * ${processes})`,
+          explanation: `Each process has a variable of its own. The one whose turn it is has had ${right - 1} of the ${before} so far, so it says ${right}, and not ${before + 1}. A number that all of them add to belongs in a database.`,
+          hints: [
+            "How many variables are there?",
+            "How many of the earlier requests went to the process that takes this one?",
+          ],
+        },
+      );
+    },
+  }),
+  short({
     id: "net.server.state",
     concept: "net.server",
     slot: "se-handlers",
