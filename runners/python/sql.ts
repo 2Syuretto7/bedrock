@@ -66,16 +66,29 @@ def _sql_statements(script):
     return statements
 
 
-def _sql_error_line(message, statement, line):
+def _sql_error_line(message, statement, line, database):
     """The line of the name an error quotes, or else of the statement."""
     import re as _re
+    import sqlite3 as _sqlite3
 
     named = _re.search(r'no such (?:column|function|table): (?:\w+\.)*(\w+)|near "([^"]+)"|ambiguous column name: (\w+)', message)
     if not named:
         return line
     name = next(group for group in named.groups() if group)
-    found = _re.search(r"(?<!\w)" + _re.escape(name) + r"(?!\w)", statement)
-    return line + statement.count("\n", 0, found.start()) if found else line
+    places = list(_re.finditer(r"(?<!\w)" + _re.escape(name) + r"(?!\w)", statement))
+    if not places:
+        return line
+    at = places[0]
+    if message.startswith("near"):
+        # The name may stand earlier too, where it was right: the first place at which reading the statement stops.
+        for place in places:
+            try:
+                database.execute("EXPLAIN " + statement[: place.end()])
+            except _sqlite3.Error as error:
+                if str(error) == message:
+                    at = place
+                    break
+    return line + statement.count("\n", 0, at.start())
 
 
 def _sql_text(value):
@@ -170,7 +183,7 @@ class _SQLRan:
                 raise SQLError(f"stopped after {_SQL_SECONDS:g} seconds, so this query may have no end", line) from None
             message = str(error)
             kind = "IntegrityError" if isinstance(error, _sqlite3.IntegrityError) else "SQL error"
-            raise SQLError(message, _sql_error_line(message, sql, line), kind) from None
+            raise SQLError(message, _sql_error_line(message, sql, line, self.database), kind) from None
 
     def run(self, script, show=True):
         import re as _re

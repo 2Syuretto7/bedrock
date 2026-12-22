@@ -289,7 +289,7 @@ describe("indexes", () => {
   });
 });
 
-describe.skipIf(!hasPostgres)("a real Postgres server", () => {
+describe.skipIf(!hasPostgres && !process.env.CI)("a real Postgres server", () => {
   let server: Server;
   beforeAll(async () => {
     server = await startPostgres();

@@ -52,6 +52,7 @@ import { languageOf } from "@/runners/runner";
 import { answeringClient, type Fixture } from "./support/anthropic-replay";
 import { freshDatabase } from "./support/pglite";
 import { hasPython, runPython } from "./support/python";
+import { rowsText, runPostgres, runSql } from "./support/sql";
 import { runTypeScript } from "./support/typescript";
 
 const DAY = 86_400_000;
@@ -189,7 +190,7 @@ describe("each capstone", () => {
         // Real Python, or TypeScript in Node.js, on each model and starter program, some with large inputs (100,000 tasks): a busy CI machine needs more than 5 s.
         it(`marks program "${part.id}" by tests its model program passes and its starter code does not`, async () => {
           const label = `${capstone.id}/${part.id}`;
-          expect(part.answer.fileName, label).toMatch(/^([a-z_]+\.py|[a-z][a-z-]*\.ts)$/);
+          expect(part.answer.fileName, label).toMatch(/^([a-z_]+\.(py|sql)|[a-z][a-z-]*\.ts)$/);
           expect(part.prompt.trim().length).toBeGreaterThan(40);
           const names = testNames(part.answer.tests);
           expect(names.length, `${label}: two tests or more`).toBeGreaterThanOrEqual(2);
@@ -201,10 +202,15 @@ describe("each capstone", () => {
           }
           const { tests, fileName, starterCode } = part.answer;
           const jobs = [part.solution, starterCode].map((code) => ({ code, tests, file: fileName }));
-          const typescript = languageOf(fileName) === "typescript";
-          if (!typescript && !hasPython) return;
+          const language = languageOf(fileName);
+          if (language === "python" && !hasPython) return;
           // A TypeScript program the compiler refuses has no report, only what it says.
-          const [model, starter] = typescript ? await runTypeScript(jobs) : runPython(jobs);
+          const [model, starter] =
+            language === "typescript"
+              ? await runTypeScript(jobs)
+              : language === "sql"
+                ? await runSql(jobs)
+                : runPython(jobs);
           const refused = "compiled" in model && !model.compiled.ok ? JSON.stringify(model.compiled.diagnostics) : "";
           expect(refused, label).toBe("");
           expect(model.report?.status, `${label} ${JSON.stringify(model.report?.error)}`).toBe("ok");
@@ -218,6 +224,12 @@ describe("each capstone", () => {
             starter.report?.status !== "ok" || starter.report.tests?.some((t) => t.status !== "passed"),
             label,
           ).toBe(true);
+          if (language === "sql" && "results" in model) {
+            // What it gives in the page's SQLite, it gives in Postgres.
+            const [postgres] = await runPostgres([part.solution]);
+            expect(postgres.error, `${label} in Postgres`).toBeNull();
+            expect(postgres.results.map((r) => rowsText(r.rows))).toEqual(model.results.map((r) => rowsText(r.rows)));
+          }
         }, 30_000);
       }
 

@@ -15,6 +15,8 @@ import { HARNESS_SOURCE } from "@/runners/python/harness";
 
 export type SqlJob = {
   code: string;
+  /** The file it is: query.sql unless it says otherwise. A Python file has no results of its own, only what it prints. */
+  file?: string;
   tests?: string | null;
   /** Run the tests on the script with each query's rows written down in its place, not on the script itself. */
   writeDown?: boolean;
@@ -67,14 +69,14 @@ def bedrock_written(code):
     return "\\n".join(parts) if queries else None
 
 
-def bedrock_sql(code, tests, write_down):
+def bedrock_sql(code, tests, write_down, file):
     if write_down:
         code = bedrock_written(code)
         if code is None:
             return _json.dumps({"report": None, "results": [], "written": None})
-    report = _json.loads(bedrock_run(code, tests, "query.sql"))
+    report = _json.loads(bedrock_run(code, tests, file))
     results = []
-    for columns, rows in _sql_ran.results:
+    for columns, rows in _sql_ran.results if file.endswith(".sql") else []:
         if columns == ["id", "parent", "notused", "detail"]:
             columns, rows = ["detail"], [[row[3]] for row in rows]
         results.append({"columns": columns, "rows": [[_sql_text(v) if isinstance(v, bytes) else v for v in row] for row in rows]})
@@ -83,7 +85,7 @@ ${"`"});
 const run = pyodide.globals.get("bedrock_sql");
 const done = jobs.map((job) => {
   printed.length = 0;
-  const made = JSON.parse(run(job.code, job.tests ?? null, job.writeDown ?? false));
+  const made = JSON.parse(run(job.code, job.tests ?? null, job.writeDown ?? false, job.file ?? "query.sql"));
   return { ...made, printed: printed.map((line) => line + "\n").join("") };
 });
 writeFileSync(output, JSON.stringify({ sqlite: pyodide.runPython("import sqlite3; sqlite3.sqlite_version"), results: done }));
