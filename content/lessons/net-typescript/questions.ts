@@ -71,7 +71,7 @@ export const questions = [
     },
   ),
   typedNumber(
-    { ...TYPES, id: "ty-error-line", seconds: 75 },
+    { ...TYPES, id: "ty-error-line", seconds: 75, difficulty: 0.25 },
     "TypeScript reports one error in this program. On which line?",
     7,
     {
@@ -133,7 +133,7 @@ export const questions = [
     },
   ),
   writes(
-    { ...TYPES, id: "ty-invoice" },
+    { ...TYPES, id: "ty-invoice", difficulty: 0.5 },
     "TypeScript refuses this program. Write the type `Line` and the function `invoice(lines)` so that it fits: each line has a `name` (text), a `price` (a number) and a `count` that may be left out, in which case it is 1. `invoice` returns an object with `items`, the total count, and `due`, the sum of price times count.",
     {
       fileName: "invoice.ts",
@@ -296,7 +296,7 @@ function invoice(lines: Line[]): { items: number; due: number } {
     },
   ),
   typedWord(
-    { ...NARROW, id: "na-after-return", seconds: 75 },
+    { ...NARROW, id: "na-after-return", seconds: 75, difficulty: 0.25 },
     "What type does TypeScript give `value` at `^?`?",
     "string | Date",
     {
@@ -318,7 +318,7 @@ function invoice(lines: Line[]): { items: number; due: number } {
     },
   ),
   writes(
-    { ...UNIONS, id: "na-shapes" },
+    { ...UNIONS, id: "na-shapes", difficulty: 0.5 },
     'Write `summary(event)`, which describes one event of a shop. An event is one of three objects: `{ kind: "sold", item, count }`, `{ kind: "refund", amount, reason }` where the reason may be missing, and `{ kind: "closed" }`. Return `"sold 2 of kite"`, `"refunded 40: torn"`, or `"refunded 40"` when there is no reason, and `"closed"`. Write the type `ShopEvent` too, so that a refund without an amount is refused.',
     {
       fileName: "events.ts",
@@ -496,7 +496,7 @@ function readUser(text: string): User {
     },
   ),
   typedWord(
-    { ...GENERICS, id: "ge-map-get", seconds: 60 },
+    { ...GENERICS, id: "ge-map-get", seconds: 60, difficulty: 0.25 },
     "What type does TypeScript give `stock` at `^?`?",
     "number | undefined",
     {
@@ -515,7 +515,7 @@ function readUser(text: string): User {
     },
   ),
   typedNumber(
-    { ...GENERICS, id: "ge-constraint", seconds: 90 },
+    { ...GENERICS, id: "ge-constraint", seconds: 90, difficulty: 0.75 },
     "TypeScript reports one error in this program. On which line?",
     7,
     {
@@ -536,7 +536,7 @@ function readUser(text: string): User {
     },
   ),
   writes(
-    { ...GENERICS, id: "ge-group" },
+    { ...GENERICS, id: "ge-group", difficulty: 0.5 },
     "Write `groupBy(items, keyOf)`, for an array of anything. `keyOf` is a function that gives a text for an item. Return a `Map` from each text to the array of items it was given for, in the order they came, with the keys in the order they first appear. Its type must keep the type of the items.",
     {
       fileName: "group.ts",

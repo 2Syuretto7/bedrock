@@ -64,7 +64,7 @@ export const questions = [
     },
   ),
   typedNumber(
-    { ...LOAD, id: "la-workers", seconds: 80 },
+    { ...LOAD, id: "la-workers", seconds: 80, difficulty: 0.25 },
     "A server can hold 120 requests in progress at once, and each takes 400 ms. How many requests a second can it answer at most?",
     300,
     {
@@ -222,7 +222,7 @@ def latencies(arrivals, work, workers):
     },
   ),
   typedNumber(
-    { ...FRESH, id: "ca-mean", seconds: 90 },
+    { ...FRESH, id: "ca-mean", seconds: 90, difficulty: 0.25 },
     "A cache answers in 2 ms. When it has no copy, which is 1 time in 10, the reply comes from the server and takes 102 ms in all. How many milliseconds does a request take on average?",
     12,
     {
@@ -233,7 +233,7 @@ def latencies(arrivals, work, workers):
     },
   ),
   typedWord(
-    { ...FRESH, id: "ca-old-price", seconds: 75 },
+    { ...FRESH, id: "ca-old-price", seconds: 75, difficulty: 0.25 },
     "A price was fetched at 10:00 with `Cache-Control: max-age=900`, and changed on the server at 10:02. At what time does the browser ask again at the latest, if the page is in use all the time? Answer as in 10:00.",
     "10:15",
     {
@@ -245,7 +245,7 @@ def latencies(arrivals, work, workers):
     },
   ),
   writes(
-    { ...FRESH, id: "ca-ttl" },
+    { ...FRESH, id: "ca-ttl", difficulty: 0.5 },
     "Write `kept(fetch, seconds, clock)`. It returns a function of one key that gives `fetch(key)`, but fetches a key again only when `seconds` or more have passed since its copy was fetched; until then it gives the copy. `clock()` tells the time in seconds. A copy may be `None`, and is then a copy like any other. If `fetch` fails, its error goes on to the caller, except when there is an old copy, which is given instead.",
     {
       fileName: "kept.py",
@@ -469,7 +469,7 @@ test("a failure goes to all who wait, and is not kept", async () => {
     },
   ),
   typedNumber(
-    { ...BUCKET, id: "rl-most", seconds: 90 },
+    { ...BUCKET, id: "rl-most", seconds: 90, difficulty: 0.25 },
     "A token bucket holds 20 tokens and gains 3 a second. It is full when a client begins to send as fast as it can. How many requests get through in the first 10 seconds?",
     50,
     {
@@ -501,7 +501,7 @@ test("a failure goes to all who wait, and is not kept", async () => {
     },
   ),
   writes(
-    { ...BUCKET, id: "rl-limiter" },
+    { ...BUCKET, id: "rl-limiter", difficulty: 0.5 },
     "Write the class `Limiter(size, rate, clock)`, a token bucket for each client. `ask(client)` returns 0 if the request may go, and takes a token for it; otherwise it takes nothing and returns how many seconds the client should wait until there is a whole token. A client that is met for the first time has a full bucket. `clock()` tells the time in seconds, `rate` is in tokens a second, and the tests use numbers that a float holds exactly.",
     {
       fileName: "limiter.py",
@@ -732,7 +732,7 @@ def quote(x_key: str | None = Header(default=None)):
     },
   ),
   typedWord(
-    { ...CARE, id: "rt-post", seconds: 70 },
+    { ...CARE, id: "rt-post", seconds: 70, difficulty: 0.25 },
     "`POST /payments` gave no reply in time, and the client wants to try again. What must the first request have carried for that to be safe?",
     "an idempotency key",
     {
@@ -890,7 +890,7 @@ test("or throws the last error", async () => {
     },
   ),
   writes(
-    { ...CARE, id: "rt-circuit" },
+    { ...CARE, id: "rt-circuit", difficulty: 0.5 },
     'Write the class `Breaker(limit, rest, clock)`. `call(work)` runs `work()` and returns what it gives, and an error goes on to the caller. After `limit` failures in a row the breaker is open: for `rest` seconds from the last failure, `call` raises `RuntimeError("open")` without running anything. After that one call is let through: if it works the breaker is closed and counts from 0 again, and if it fails the breaker is open for another `rest` seconds.',
     {
       fileName: "breaker.py",

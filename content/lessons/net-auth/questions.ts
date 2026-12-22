@@ -111,7 +111,7 @@ export const questions = [
     },
   ),
   writes(
-    { ...SESSIONS, id: "pa-sessions-store" },
+    { ...SESSIONS, id: "pa-sessions-store", difficulty: 0.5 },
     "Write the class `Sessions`. `Sessions(clock, lifetime)` is given a function that returns the time in seconds, and how long a session lasts after it was last used. `start(user)` makes a session and returns its id, a new random text of at least 32 characters each time. `user(id)` returns the user of a session, which counts as using it, or `None` if there is none or `lifetime` seconds or more have passed since it was last used. `end(id)` ends one session, if it is there, and `end_all(user)` every session of a user.",
     {
       fileName: "sessions.py",
@@ -313,7 +313,7 @@ class Sessions:
     },
   ),
   writes(
-    { ...SIGNED, id: "tk-check", difficulty: 1 },
+    { ...SIGNED, id: "tk-check", difficulty: 0.75 },
     'Write `read_token(token, key, now)`, which checks a signed token and returns its claims, a dict. The token is `<claims>.<signature>`: the claims are JSON in base64url without its `=` signs, and the signature is the HMAC with SHA-256 of that first part, as text, under `key`, in hexadecimal. Raise `ValueError("bad token")` if the token does not have the two parts, or the signature does not fit, and `ValueError("expired")` if the signature fits but `now` is at or past the claim `exp`. Believe nothing before the signature has been checked.',
     {
       fileName: "tokens.py",
@@ -478,7 +478,7 @@ def read_token(token, key, now):
     },
   ),
   writes(
-    { ...ORIGINS, id: "or-headers" },
+    { ...ORIGINS, id: "or-headers", difficulty: 0.5 },
     'Write `cors_headers(origin, allowed, method, asks)`, which returns the headers an API adds to a reply, as a dict. `origin` is the request\'s `Origin` header or `None`, and `allowed` a set of origins. For an origin in the set return `Access-Control-Allow-Origin` with that origin, never `*`, and `Access-Control-Allow-Credentials` with `"true"`. If the request is a preflight, that is, `method` is `"OPTIONS"` and `asks`, the header `Access-Control-Request-Method`, is not `None`, add `Access-Control-Allow-Methods` with `"GET, POST, DELETE"` and `Access-Control-Allow-Headers` with `"Content-Type"`. Return `{"Vary": "Origin"}` as well whatever the origin is, since the reply depends on it, and nothing else for an origin that is not in the set.',
     {
       fileName: "cors.py",
@@ -614,7 +614,7 @@ def test_an_options_that_is_no_preflight():
     },
   ),
   typedWord(
-    { ...FLOW, id: "oa-pkce", seconds: 75 },
+    { ...FLOW, id: "oa-pkce", seconds: 75, difficulty: 0.25 },
     "With PKCE the site shows the provider a value at the start and sends another at the exchange. The provider works the first out of the second to compare them. What function does it use?",
     "SHA-256",
     {

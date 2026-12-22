@@ -80,7 +80,7 @@ export const questions = [
     },
   ),
   typedNumber(
-    { ...DNS, id: "dn-second", seconds: 75 },
+    { ...DNS, id: "dn-second", seconds: 75, difficulty: 0.25 },
     "A resolver with an empty cache looks up `api.example.com`, asking a root server, a server for `com` and a server for `example.com`. A moment later it is asked for `www.example.com`, which it has not seen. How many servers does it ask in all, for the two names?",
     4,
     {
@@ -91,7 +91,7 @@ export const questions = [
     },
   ),
   writes(
-    { ...DNS, id: "dn-cache" },
+    { ...DNS, id: "dn-cache", difficulty: 0.5 },
     "Write the class `Cache`, a resolver's memory. `put(name, address, ttl, now)` keeps an answer that is good for `ttl` seconds from the time `now`. `get(name, now)` returns the address, or `None` if there is none or it has expired: an answer kept at 100 for 60 seconds is good at 159 and gone at 160. Names are the same whatever the case of their letters.",
     {
       fileName: "dns_cache.py",
@@ -316,7 +316,7 @@ def test_an_empty_line_and_other_bytes_inside_the_body():
   ),
 
   writes(
-    { ...URLS, id: "ht-build" },
+    { ...URLS, id: "ht-build", difficulty: 0.5 },
     "Write `with_query(url, params)`, which adds a dict of parameters to a URL that may already have some. Names and values are percent-encoded, with a space as `%20`; a value of `None` leaves that parameter out; and a list gives the name once for each item. If the URL has a fragment, it stays at the end.",
     {
       fileName: "query.py",
@@ -430,7 +430,7 @@ def with_query(url, params):
     },
   ),
   typedOutput(
-    { ...KEY, id: "tl-small", seconds: 100 },
+    { ...KEY, id: "tl-small", seconds: 100, difficulty: 0.25 },
     lines([
       "p, g = 23, 5",
       "a, b = 3, 4",
@@ -446,7 +446,7 @@ def with_query(url, params):
     },
   ),
   typedWord(
-    { ...TRUST, id: "tl-refuse", seconds: 60 },
+    { ...TRUST, id: "tl-refuse", seconds: 60, difficulty: 0.25 },
     "A browser opens `https://shop.example`. The certificate it is given is signed by an authority it trusts and is in date, but it is for `store.example`. What does the browser do with the connection: accept it or refuse it?",
     "refuse it",
     {
@@ -460,7 +460,7 @@ def with_query(url, params):
     },
   ),
   writes(
-    { ...KEY, id: "tl-exchange" },
+    { ...KEY, id: "tl-exchange", difficulty: 0.5 },
     "Write two functions for a key exchange modulo the prime `p`. `public(g, secret, p)` returns the number a side sends. `shared(received, secret, p)` returns the secret both sides reach, from the number received. Raise `ValueError` if the number received is not from 2 to `p - 2`: 0, 1 and `p - 1` would give away the secret, whatever the other side chose. The numbers may have hundreds of digits.",
     {
       fileName: "exchange.py",
@@ -577,7 +577,7 @@ def shared(received, secret, p):
     },
   ),
   typedNumber(
-    { ...VERSIONS, id: "hv-new-link", seconds: 75 },
+    { ...VERSIONS, id: "hv-new-link", seconds: 75, difficulty: 0.25 },
     "A server is 80 ms away and back. How many milliseconds sooner does the first byte of a page arrive over HTTP/3 than over HTTP/2 with TLS 1.3, on a new connection to each?",
     80,
     {

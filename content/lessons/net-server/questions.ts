@@ -79,7 +79,7 @@ export const questions = [
     },
   ),
   typedWord(
-    { ...RESOURCES, id: "re-nested", seconds: 70 },
+    { ...RESOURCES, id: "re-nested", seconds: 70, difficulty: 0.25 },
     "Following the habits of REST, which path would you GET for all the comments on photo 12? The photos are at `/photos`.",
     "/photos/12/comments",
     {
@@ -90,7 +90,7 @@ export const questions = [
     },
   ),
   typedNumber(
-    { ...STATUSES, id: "re-delete-status", seconds: 60 },
+    { ...STATUSES, id: "re-delete-status", seconds: 60, difficulty: 0.25 },
     "A DELETE has worked, and the server has nothing at all to put in the body. Which status says exactly that?",
     204,
     {
@@ -100,7 +100,7 @@ export const questions = [
     },
   ),
   writes(
-    { ...STATUSES, id: "re-choose" },
+    { ...STATUSES, id: "re-choose", difficulty: 0.5 },
     "Write `status_for(method, path, user, orders)`, which decides the status of a request without doing it. `orders` maps an order's id, as text, to the name of its owner, and `user` is who is asking, or `None`. The API has `/orders`, which takes GET and POST, and `/orders/<id>`, which takes GET and DELETE. Decide in this order: 404 for a path that is neither of these; 405 for a method the path does not take; 401 when nobody is signed in; for one order, 404 when it does not exist and 403 when it belongs to someone else; and otherwise 201 for a POST, 204 for a DELETE and 200 for a GET.",
     {
       fileName: "statuses.py",
@@ -230,7 +230,7 @@ def status_for(method, path, user, orders):
     },
   ),
   typedWord(
-    { ...KEYS, id: "id-like-cas", seconds: 60 },
+    { ...KEYS, id: "id-like-cas", seconds: 60, difficulty: 0.25 },
     "An update with `If-Match` succeeds only if the thing is still what the client read. What is the same operation called when a processor does it to a word of memory?",
     "compare-and-swap",
     {
@@ -454,7 +454,7 @@ def test_the_same_key_for_something_else():
     },
   ),
   writes(
-    { ...ROUTES, id: "se-todo" },
+    { ...ROUTES, id: "se-todo", difficulty: 0.5 },
     'Write a server for a list of tasks: a FastAPI app named `app`. `POST /tasks?title=...` adds a task and answers 201 with `{"id": 1, "title": ..., "done": false}`, with ids that count up from 1. `GET /tasks` gives the list, in the order added; with `?done=true` or `?done=false` it gives only those. `PUT /tasks/<id>/done` marks one done and gives it. `DELETE /tasks/<id>` removes one and answers 204; an id is never used again. A task that does not exist is a 404.',
     {
       fileName: "tasks.py",
@@ -603,36 +603,46 @@ def delete_task(task_id: int):
     "it can be skipped",
     ["browsers disagree on numbers", "the form checks too late", "TypeScript erases the count"],
     {
-      accept: ["anyone can skip the page", "the page can be skipped", "requests need not come from the page", "anyone can send a request"],
+      accept: [
+        "anyone can skip the page",
+        "the page can be skipped",
+        "requests need not come from the page",
+        "anyone can send a request",
+      ],
       explanation:
         "A request need not come from your page: a few lines of Python can send any body at all. The check in the form is there to help the user, and the one on the server to protect the data.",
       hints: ["What else can send an HTTP request?", "Who controls what runs in the browser?"],
     },
   ),
-  typedWord({ ...MODELS, id: "vl-where", seconds: 90 }, "What does this program put in `where`?", "price", {
-    code: lines([
-      "from pydantic import BaseModel, Field, ValidationError",
-      "",
-      "",
-      "class Line(BaseModel):",
-      "    name: str",
-      "    price: float = Field(ge=0)",
-      "",
-      "",
-      "class Bill(BaseModel):",
-      "    lines: list[Line]",
-      "",
-      "",
-      "try:",
-      '    Bill(lines=[{"name": "kite", "price": "2.5"}, {"name": "reel", "price": -1}])',
-      "except ValidationError as error:",
-      '    *path, where = error.errors()[0]["loc"]',
-    ]),
-    run: { value: "where" },
-    explanation:
-      'A model may hold others, and each is checked. The text "2.5" writes a number, but -1 is below 0. The place reported is lines, 1, price: the price of the second line.',
-    hints: ["Each item of the list is checked as a Line.", "Which value of which line does not fit?"],
-  }),
+  typedWord(
+    { ...MODELS, id: "vl-where", seconds: 90, difficulty: 0.25 },
+    "What does this program put in `where`?",
+    "price",
+    {
+      code: lines([
+        "from pydantic import BaseModel, Field, ValidationError",
+        "",
+        "",
+        "class Line(BaseModel):",
+        "    name: str",
+        "    price: float = Field(ge=0)",
+        "",
+        "",
+        "class Bill(BaseModel):",
+        "    lines: list[Line]",
+        "",
+        "",
+        "try:",
+        '    Bill(lines=[{"name": "kite", "price": "2.5"}, {"name": "reel", "price": -1}])',
+        "except ValidationError as error:",
+        '    *path, where = error.errors()[0]["loc"]',
+      ]),
+      run: { value: "where" },
+      explanation:
+        'A model may hold others, and each is checked. The text "2.5" writes a number, but -1 is below 0. The place reported is lines, 1, price: the price of the second line.',
+      hints: ["Each item of the list is checked as a Line.", "Which value of which line does not fit?"],
+    },
+  ),
   reads(
     { ...MODELS, id: "vl-convert", seconds: 55 },
     lines([
@@ -681,7 +691,7 @@ def delete_task(task_id: int):
     ],
   }),
   writes(
-    { ...BOUNDARY, id: "vl-sign-up" },
+    { ...BOUNDARY, id: "vl-sign-up", difficulty: 0.5 },
     "Write the two models of a sign-up. `NewUser` has a `name` of 3 to 20 characters, an `age` that is a whole number of at least 13, and `tags`, a list of texts that may be left out and is then empty; any other field is refused. `PublicUser` has an `id`, the `name` and the `tags`, and nothing else. Then write `POST /users` on `app`: it answers 201 with the public user, saves the whole user in `users` under its id, counting from 1, and answers 409 if the name is taken.",
     {
       fileName: "signup.py",

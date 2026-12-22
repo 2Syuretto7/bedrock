@@ -118,6 +118,7 @@ const templates: Generator[] = [
     id: "net.dns.oldest",
     concept: "net.dns",
     slot: "dn-lookup",
+    difficulty: 0.75,
     seconds: 75,
     make(rng) {
       const ttl = rng.pick([1, 2, 4, 6, 8, 12, 24]);
@@ -296,8 +297,8 @@ const templates: Generator[] = [
     id: "net.tls.shared-secret",
     concept: "net.tls",
     slot: "tl-key",
+    difficulty: 0.75,
     seconds: 110,
-    difficulty: 1,
     make(rng) {
       return retry(() => {
         const [p, g] = rng.pick([
@@ -332,6 +333,7 @@ const templates: Generator[] = [
     id: "net.tls.seen",
     concept: "net.tls",
     slot: "tl-key",
+    difficulty: 0.5,
     seconds: 70,
     make(rng) {
       return retry(() => {

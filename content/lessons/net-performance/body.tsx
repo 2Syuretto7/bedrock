@@ -11,7 +11,6 @@ import {
 } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
-import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { RetryWaves, TokenBucket } from "@/components/viz/lazy";
 

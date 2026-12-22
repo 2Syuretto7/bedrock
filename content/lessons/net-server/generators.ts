@@ -582,6 +582,7 @@ const templates: Generator[] = [
     id: "net.server.own-memory",
     concept: "net.server",
     slot: "se-handlers",
+    difficulty: 0.25,
     seconds: 80,
     make(rng) {
       const processes = rng.int(2, 6);

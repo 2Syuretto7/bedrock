@@ -176,6 +176,7 @@ const templates: Generator[] = [
     id: "net.sessions.cost",
     concept: "net.sessions",
     slot: "pa-passwords",
+    difficulty: 0.25,
     seconds: 90,
     make(rng) {
       const ms = rng.pick([50, 100, 200, 250]);
@@ -303,6 +304,7 @@ const templates: Generator[] = [
     id: "net.tokens.length",
     concept: "net.tokens",
     slot: "tk-keys",
+    difficulty: 0.25,
     seconds: 80,
     make(rng) {
       const bytes = rng.int(4, 40) * 2;
@@ -705,6 +707,7 @@ const templates: Generator[] = [
     id: "net.oauth.scopes",
     concept: "net.oauth",
     slot: "oa-flow",
+    difficulty: 0.25,
     seconds: 90,
     make(rng) {
       const all = ["email", "calendar.read", "calendar.write", "photos.read", "photos.write", "contacts.read"];

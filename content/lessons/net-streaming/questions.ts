@@ -1,5 +1,5 @@
 import "server-only";
-import { amount, lines, reads, term, typedNumber, typedOutput, typedWord, writes } from "@/content/networking";
+import { amount, lines, reads, term, typedNumber, typedOutput, writes } from "@/content/networking";
 
 const EVENTS = { concept: "net.sse", slot: "ss-events" };
 const READING = { concept: "net.sse", slot: "ss-reading" };
@@ -87,7 +87,7 @@ export const questions = [
     },
   ),
   writes(
-    { ...EVENTS, id: "ss-format" },
+    { ...EVENTS, id: "ss-format", difficulty: 0.5 },
     "Write `format_event(data, event=None, id=None)`, which returns the text of one server-sent event. `data` may have several lines, and each needs a `data: ` of its own. Put the `event: ` line first and then the `id: ` line, when they are given; an id of 0 is an id. End with a blank line.",
     {
       fileName: "events.py",
@@ -286,7 +286,7 @@ class EventReader {
     },
   ),
   typedNumber(
-    { ...BOTH, id: "ws-overhead", seconds: 90 },
+    { ...BOTH, id: "ws-overhead", seconds: 90, difficulty: 0.25 },
     "A game sends 20 messages a second for a minute. As requests, each would carry 500 bytes of headers; over a WebSocket, each carries 6 bytes beside its text. How many bytes does the WebSocket save in that minute?",
     592800,
     {
@@ -297,7 +297,7 @@ class EventReader {
     },
   ),
   writes(
-    { ...CARE, id: "ws-chat-room", difficulty: 1 },
+    { ...CARE, id: "ws-chat-room", difficulty: 0.75 },
     'Write a chat room: a FastAPI app `app` with a WebSocket at `/room`, whose first message from each client is its name. Everyone in the room, the newcomer too, is then sent `"<name> is here"`. Each later text is sent to everyone as `"<name>: <text>"`. When someone leaves, those still there are sent `"<name> has left"`. Nobody hears anything from before they gave their name.',
     {
       fileName: "room.py",
@@ -464,7 +464,7 @@ async def room(socket: WebSocket):
     hints: ["Write 0x96 in binary and take away the top bit.", "The second byte counts in 128s."],
   }),
   writes(
-    { ...CALLS, id: "gr-read-message", difficulty: 1 },
+    { ...CALLS, id: "gr-read-message", difficulty: 0.75 },
     "Write `read_message(data)`, which reads the bytes of a Protocol Buffers message whose fields have wire type 0 (a varint) or 2 (a length, as a varint, and then that many bytes). Return a dict from each field's number to its value, an int for type 0 and `bytes` for type 2. A field that comes twice keeps its last value. Raise `ValueError` for any other wire type.",
     {
       fileName: "wire.py",

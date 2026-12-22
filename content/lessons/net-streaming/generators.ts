@@ -350,6 +350,7 @@ const templates: Generator[] = [
     id: "net.websockets.saved",
     concept: "net.websockets",
     slot: "ws-both",
+    difficulty: 0.25,
     seconds: 80,
     make(rng) {
       const people = rng.int(2, 9) * 100;

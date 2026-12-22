@@ -1,5 +1,4 @@
 import "server-only";
-import { mistakes } from "@/content/algebra";
 import { counted, number, quick, retry, short, word } from "@/content/make";
 import { lines, others } from "@/content/networking";
 import { generated, type Generator } from "@/engine/learn/items";

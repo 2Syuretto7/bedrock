@@ -137,7 +137,7 @@ export const questions = [
     },
   ),
   writes(
-    { ...FAILURES, id: "pr-or-else" },
+    { ...FAILURES, id: "pr-or-else", difficulty: 0.5 },
     "Write `orElse(work, fallback)`. `work` is a function that returns a promise, and may fail. Return what it gives, or `fallback` when it fails, whether by rejecting or by throwing an error before it has made a promise. A value that counts as false is still a value: only a failure brings the fallback.",
     {
       fileName: "or-else.ts",
@@ -430,7 +430,7 @@ test("fails when a call fails", async () => {
     },
   ),
   typedWord(
-    { ...ERRORS, id: "fe-slow", seconds: 60 },
+    { ...ERRORS, id: "fe-slow", seconds: 60, difficulty: 0.25 },
     "A request is made with `signal: AbortSignal.timeout(2000)`, and the server says nothing for a minute. What is the name of the error that `await fetch` throws?",
     "TimeoutError",
     {
@@ -455,7 +455,7 @@ test("fails when a call fails", async () => {
     },
   ),
   writes(
-    { ...FETCH, id: "fe-get-json" },
+    { ...FETCH, id: "fe-get-json", difficulty: 0.5 },
     'Write `getKite(id, get)`, where `get` is `fetch` or a stand-in for it. Ask for `/kites/<id>`, with the id made safe for an address by `encodeURIComponent`. Give the kite, `null` when the shop says 404, and throw an `Error` whose message is `"HTTP 500"`, with whatever the status was, for any other status that is not ok. What `get` throws goes on to the caller.',
     {
       fileName: "kites.ts",

@@ -1,5 +1,4 @@
 import "server-only";
-import { mistakes } from "@/content/algebra";
 import { number, output, quick, retry, short, tsProgram, word } from "@/content/make";
 import { lines, others } from "@/content/networking";
 import { generated, type Generator } from "@/engine/learn/items";
@@ -219,6 +218,7 @@ const templates: Generator[] = [
     id: "net.latency.batch",
     concept: "net.latency",
     slot: "la-load",
+    difficulty: 0.75,
     seconds: 90,
     make(rng) {
       return retry(() => {
@@ -407,6 +407,7 @@ const templates: Generator[] = [
     id: "net.caching.bytes",
     concept: "net.caching",
     slot: "ca-fresh",
+    difficulty: 0.75,
     seconds: 100,
     make(rng) {
       const body = rng.int(2, 60) * 1000;
@@ -555,6 +556,7 @@ const templates: Generator[] = [
     id: "net.rate-limits.refused",
     concept: "net.rate-limits",
     slot: "rl-bucket",
+    difficulty: 0.75,
     seconds: 120,
     make(rng) {
       return retry(() => {
@@ -583,6 +585,7 @@ const templates: Generator[] = [
     id: "net.rate-limits.wait",
     concept: "net.rate-limits",
     slot: "rl-bucket",
+    difficulty: 0.25,
     seconds: 80,
     make(rng) {
       const each = rng.pick([2, 4, 5, 10, 20]);
@@ -783,6 +786,7 @@ const templates: Generator[] = [
     id: "net.retries.fits",
     concept: "net.retries",
     slot: "rt-care",
+    difficulty: 0.75,
     seconds: 110,
     make(rng) {
       return retry(() => {
