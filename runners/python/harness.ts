@@ -32,6 +32,7 @@
  */
 export const HARNESS_SOURCE = String.raw`
 import ast as _ast
+import contextlib as _contextlib
 import json as _json
 import linecache as _linecache
 import math as _math
@@ -97,18 +98,26 @@ def _browser_loop():
     return BrowserEventLoop()
 
 
-def _use_browser_asyncio():
-    import asyncio as _asyncio
+@_contextlib.contextmanager
+def _no_loop_running():
+    """The page's own loop is always running, and asyncio runs or closes no other until it is set aside."""
     import asyncio.events as _events
 
+    page_loop = _events._get_running_loop()
+    _events._set_running_loop(None)
+    try:
+        yield
+    finally:
+        _events._set_running_loop(page_loop)
+
+
+def _use_browser_asyncio():
+    import asyncio as _asyncio
+
     def run(main, *, debug=None, loop_factory=None):
-        page_loop = _events._get_running_loop()
-        _events._set_running_loop(None)
-        try:
+        with _no_loop_running():
             with _asyncio.Runner(debug=debug, loop_factory=loop_factory or _browser_loop) as runner:
                 return runner.run(main)
-        finally:
-            _events._set_running_loop(page_loop)
 
     run.__doc__ = _asyncio.run.__doc__
     _asyncio.run = run
@@ -136,8 +145,6 @@ def _use_browser_portal():
     if _portal_ready:
         return
     import asyncio as _asyncio
-    import asyncio.events as _events
-    import contextlib as _contextlib
     import inspect as _inspect
     from concurrent.futures import Future as _Future
 
@@ -179,12 +186,8 @@ def _use_browser_portal():
                 result = func(*args)
                 return await result if _inspect.isawaitable(result) else result
 
-            outer = _events._get_running_loop()
-            _events._set_running_loop(None)
-            try:
+            with _no_loop_running():
                 return self.runner.run(work())
-            finally:
-                _events._set_running_loop(outer)
 
         def _begin(self, func, args, options):
             work = Work()
@@ -220,8 +223,12 @@ def _use_browser_portal():
 
     @_contextlib.contextmanager
     def start_blocking_portal(backend="asyncio", backend_options=None, *, name=None):
-        with _asyncio.Runner(loop_factory=_browser_loop) as runner:
+        runner = _asyncio.Runner(loop_factory=_browser_loop)
+        try:
             yield Portal(runner)
+        finally:
+            with _no_loop_running():
+                runner.close()
 
     _to_thread.run_sync = run_sync
     _from_thread.start_blocking_portal = start_blocking_portal

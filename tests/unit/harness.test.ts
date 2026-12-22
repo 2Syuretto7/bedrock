@@ -303,8 +303,9 @@ def test_missing_name():
 
 /**
  * The harness as the browser runs it: Pyodide starts no threads or
- * processes, and its asyncio.run runs the harness's own loop, which skips
- * its idle waits (`_use_browser_asyncio`). Here CPython is made to
+ * processes, its own event loop is always running, and its asyncio.run runs
+ * the harness's own loop, which skips its idle waits
+ * (`_use_browser_asyncio`). Here CPython is made to
  * behave so, to check that asyncio programs print and measure in the
  * browser exactly what they do in CPython, only sooner.
  */
@@ -320,6 +321,9 @@ if data["browser"]:
     threading.Thread.start = refuse
     if namespace["_imports_anyio"](data["code"]):
         namespace["_use_browser_portal"]()
+    # Pyodide's own loop, which belongs to the page, is always running.
+    import asyncio
+    asyncio.events._set_running_loop(asyncio.new_event_loop())
 report = namespace["bedrock_run"](data["code"], data["tests"], "main.py")
 sys.stdout.flush()
 sys.__stdout__.write("${MARKER}" + report)
