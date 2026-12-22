@@ -517,6 +517,8 @@ import { questions as netServerQuestions } from "./lessons/net-server/questions"
 import { generators as netServerGenerators } from "./lessons/net-server/generators";
 import { questions as netStreamingQuestions } from "./lessons/net-streaming/questions";
 import { generators as netStreamingGenerators } from "./lessons/net-streaming/generators";
+import { questions as netAuthQuestions } from "./lessons/net-auth/questions";
+import { generators as netAuthGenerators } from "./lessons/net-auth/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -775,6 +777,7 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "net-async-ts": [...netAsyncTsQuestions, ...netAsyncTsGenerators],
   "net-server": [...netServerQuestions, ...netServerGenerators],
   "net-streaming": [...netStreamingQuestions, ...netStreamingGenerators],
+  "net-auth": [...netAuthQuestions, ...netAuthGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

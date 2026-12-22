@@ -280,3 +280,5 @@ export const TypeNarrowing = dynamic(() => import("./type-narrowing").then((m) =
 export const PromiseWaiting = dynamic(() => import("./promise-waiting").then((m) => m.PromiseWaiting));
 export const SentTwice = dynamic(() => import("./sent-twice").then((m) => m.SentTwice));
 export const EventStream = dynamic(() => import("./event-stream").then((m) => m.EventStream));
+export const CrossOrigin = dynamic(() => import("./cross-origin").then((m) => m.CrossOrigin));
+export const OAuthSignIn = dynamic(() => import("./oauth-sign-in").then((m) => m.OAuthSignIn));

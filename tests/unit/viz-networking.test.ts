@@ -1,5 +1,7 @@
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { APIS, callApi, KINDS, PAGE, SAYS } from "@/lib/viz/cors";
 import { chunksOf, READERS, readStream, STREAM } from "@/lib/viz/event-stream";
 import { HANDSHAKES, finished, firstRequest, TRIP, VERSIONS, waterfall } from "@/lib/viz/http";
 import {
@@ -13,6 +15,7 @@ import {
 } from "@/lib/viz/javascript";
 import { LOST, REQUESTS, sendTwice } from "@/lib/viz/idempotency";
 import { NARROWINGS } from "@/lib/viz/narrowing";
+import { CHALLENGE, signIn, STATE, THREATS, VERIFIER } from "@/lib/viz/oauth";
 import { CALLS, WAYS, waitFor, WRITTEN } from "@/lib/viz/promises";
 import { exchange, LOSSES, PIECES, PROTOCOLS } from "@/lib/viz/transport";
 import { hasPython } from "./support/python";
@@ -297,5 +300,100 @@ describe("a stream of events, cut into chunks", () => {
     );
     expect(right).toEqual([]);
     expect(chunksOf(16)).toHaveLength(Math.ceil(STREAM.length / 16));
+  });
+});
+
+const API = `
+import json, sys
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.testclient import TestClient
+
+def answers(page, allowed):
+    app = FastAPI()
+    if allowed:
+        app.add_middleware(CORSMiddleware, allow_origins=[page], allow_methods=["POST"], allow_headers=["Content-Type"])
+
+    @app.get("/")
+    @app.post("/")
+    def work():
+        return "done"
+
+    client = TestClient(app)
+    asked = {"Origin": page, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type"}
+    replies = {
+        "preflight": client.options("/", headers=asked),
+        "GET": client.get("/", headers={"Origin": page}),
+        "POST": client.post("/", headers={"Origin": page}),
+    }
+    return {k: [r.status_code, r.headers.get("access-control-allow-origin") == page] for k, r in replies.items()}
+
+page = json.load(sys.stdin)
+print(json.dumps([answers(page, False), answers(page, True)]))
+`;
+
+describe.skipIf(!hasFastapi && !process.env.CI)("a page that calls an API on another origin", () => {
+  it("is answered as FastAPI answers, with its CORS middleware and without", () => {
+    const real = python<Record<string, [number, boolean]>[]>(API, PAGE);
+    KINDS.forEach((kind) =>
+      SAYS.forEach((says, i) => {
+        const { messages, read } = callApi(APIS[1], kind, says);
+        const replies = messages.filter((m) => m.from === 2).map((m) => m.text);
+        const asked = messages
+          .filter((m) => m.to === 2)
+          .map((m) => (m.text.startsWith("OPTIONS") ? "preflight" : m.text.split(",")[0]));
+        expect(replies).toEqual(
+          asked.map((a) => {
+            const [status, allowed] = real[i][a];
+            return `${status}${allowed ? ", Allow-Origin" : status === 405 ? ", no headers" : ""}`;
+          }),
+        );
+        expect(read).toBe(asked.every((a) => real[i][a][1]));
+      }),
+    );
+  });
+
+  it("asks first only for a POST of JSON, and withholds a reply only from another origin", () => {
+    // Checked against Chromium by hand, with two servers on two ports.
+    const outcome = (api: (typeof APIS)[number]) =>
+      KINDS.map((kind) => SAYS.map((says) => callApi(api, kind, says)).map(({ done, read }) => [done, read]));
+    expect(outcome(APIS[0])).toEqual(KINDS.map(() => SAYS.map(() => [true, true])));
+    expect(outcome(APIS[1])).toEqual([
+      [
+        [true, false],
+        [true, true],
+      ],
+      [
+        [true, false],
+        [true, true],
+      ],
+      [
+        [false, false],
+        [true, true],
+      ],
+    ]);
+    for (const { messages } of KINDS.map((kind) => callApi(APIS[0], kind, SAYS[0])))
+      expect(messages.some((m) => m.text.startsWith("OPTIONS"))).toBe(false);
+  });
+});
+
+describe("signing in with another service", () => {
+  it("shows the hash of the verifier, and the state it began with", () => {
+    expect(createHash("sha256").update(VERIFIER).digest("base64url")).toBe(CHALLENGE);
+    const { messages } = signIn(THREATS[0]);
+    expect(messages.filter((m) => m.text.includes(`state=${STATE}`)).map((m) => [m.from, m.to])).toEqual([
+      [1, 0],
+      [0, 1],
+    ]);
+    expect(messages.some((m) => m.note.includes(CHALLENGE.slice(0, 8)))).toBe(true);
+  });
+
+  it("signs in only when nobody interferes", () => {
+    expect(THREATS.map((t) => signIn(t).signedIn)).toEqual([true, false, false]);
+    for (const threat of THREATS)
+      for (const m of signIn(threat).messages) {
+        expect(m.from).toBeLessThan(3);
+        expect(m.to).toBeLessThan(3);
+      }
   });
 });
