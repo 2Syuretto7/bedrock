@@ -68,13 +68,18 @@ jobs:
       # the strides visual of C and C++ for performance, and the coverage.py
       # Pyodide ships for the questions on what a coverage report says, and
       # FastAPI, with all it uses at the versions Pyodide ships, for the web
-      # servers of Networking and web APIs.
+      # servers of Networking and web APIs, and PyYAML for the workflows of
+      # Git, CI and containers (tests/unit/support/ops.py).
       - uses: actions/setup-python@v6
         with:
           python-version: "3.14"
       - run: >-
           python -m pip install pytest==9.0.2 mypy==2.4.1 numpy==2.5.5 coverage==7.13.5
           fastapi==0.136.1 starlette==1.0.0 pydantic==2.12.5 httpx==0.28.1 anyio==4.13.0
+          pyyaml==6.0.5
+      # Questions on images and containers run in this machine's Docker, in
+      # stand-in images made from busybox (tests/unit/support/docker.ts).
+      - run: sudo apt-get update -q && sudo apt-get install -y -q busybox-static
       - run: npm ci
       - if: matrix.bank
         env:
@@ -200,7 +205,7 @@ jobs:
 
   # The browser tests, split between machines that run at once. Each has its
   # own local Postgres, never a Neon branch, and its own learner: the page
-  # tests are divided five ways, and the capstones and the account tests,
+  # tests are divided six ways, and the capstones and the account tests,
   # which change what the pages show, run on a machine of their own
   # (tests/e2e/support/parts.ts).
   e2e:
@@ -208,17 +213,18 @@ jobs:
     needs: already-tested
     if: ${{ !cancelled() && needs.already-tested.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       # Let every machine finish, so one run shows every failure.
       fail-fast: false
       matrix:
         include:
-          - { name: "pages 1 of 5", part: pages, shard: 1/5 }
-          - { name: "pages 2 of 5", part: pages, shard: 2/5 }
-          - { name: "pages 3 of 5", part: pages, shard: 3/5 }
-          - { name: "pages 4 of 5", part: pages, shard: 4/5 }
-          - { name: "pages 5 of 5", part: pages, shard: 5/5 }
+          - { name: "pages 1 of 6", part: pages, shard: 1/6 }
+          - { name: "pages 2 of 6", part: pages, shard: 2/6 }
+          - { name: "pages 3 of 6", part: pages, shard: 3/6 }
+          - { name: "pages 4 of 6", part: pages, shard: 4/6 }
+          - { name: "pages 5 of 6", part: pages, shard: 5/6 }
+          - { name: "pages 6 of 6", part: pages, shard: 6/6 }
           - { name: "capstones and account", part: account, shard: "", save-cache: true }
     services:
       postgres:
@@ -249,10 +255,12 @@ jobs:
       E2E_PART: ${{ matrix.part }}
       # A production build, with draft modules open, as a preview has them (content/curriculum.ts).
       BEDROCK_CONTENT: all
-      # --shard splits by count of tests, in order, but the later files (the
-      # editor's, at laptop size) take longer each: these weights even out
-      # the five page machines' times. Measured December 2026.
-      PWTEST_SHARD_WEIGHTS: "7:7:6:5:6"
+      # --shard splits by count of tests, in order, but some take longer than
+      # others (a lesson's most of all, at phone size): these weights even out
+      # the six page machines' times. Measured on 22 December 2026, with 1,503
+      # page tests. They grow with every module, so when a page machine passes
+      # fifteen minutes, add another and measure again.
+      PWTEST_SHARD_WEIGHTS: "3:4:4:5:3:4"
       # The lint, types and unit tests job type-checks; the build need not again.
       NEXT_SKIP_TYPECHECK: "1"
       NEXT_TELEMETRY_DISABLED: "1"
@@ -274,8 +282,13 @@ jobs:
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - if: steps.browsers.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
+      # GitHub's machines come with those libraries, so this mostly fetches fonts.
+      # A slow mirror once took all twenty minutes over them: go on without. A
+      # library that is really missing stops the browser, and so the tests.
       - if: steps.browsers.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
+        timeout-minutes: 3
+        continue-on-error: true
 
       # Turbopack keeps its work in .next/cache, so a build after a small
       # change reuses most of the last one. One machine saves it. A change to

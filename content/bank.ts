@@ -589,6 +589,22 @@ import { questions as sqlTransactionsQuestions } from "./lessons/sql-transaction
 import { generators as sqlTransactionsGenerators } from "./lessons/sql-transactions/generators";
 import { questions as sqlPythonQuestions } from "./lessons/sql-python/questions";
 import { generators as sqlPythonGenerators } from "./lessons/sql-python/generators";
+import { questions as opsGitHistoryQuestions } from "./lessons/ops-git-history/questions";
+import { generators as opsGitHistoryGenerators } from "./lessons/ops-git-history/generators";
+import { questions as opsGitRecoveryQuestions } from "./lessons/ops-git-recovery/questions";
+import { generators as opsGitRecoveryGenerators } from "./lessons/ops-git-recovery/generators";
+import { questions as opsCollaborationQuestions } from "./lessons/ops-collaboration/questions";
+import { generators as opsCollaborationGenerators } from "./lessons/ops-collaboration/generators";
+import { questions as opsCiQuestions } from "./lessons/ops-ci/questions";
+import { generators as opsCiGenerators } from "./lessons/ops-ci/generators";
+import { questions as opsCiSpeedQuestions } from "./lessons/ops-ci-speed/questions";
+import { generators as opsCiSpeedGenerators } from "./lessons/ops-ci-speed/generators";
+import { questions as opsImagesQuestions } from "./lessons/ops-images/questions";
+import { generators as opsImagesGenerators } from "./lessons/ops-images/generators";
+import { questions as opsContainersQuestions } from "./lessons/ops-containers/questions";
+import { generators as opsContainersGenerators } from "./lessons/ops-containers/generators";
+import { questions as opsEnvironmentsQuestions } from "./lessons/ops-environments/questions";
+import { generators as opsEnvironmentsGenerators } from "./lessons/ops-environments/generators";
 
 /** Each lesson's own bank, by lesson id, written questions first, before its reading questions are derived from it. */
 export const BASE_BANKS: Record<string, BankTemplate[]> = {
@@ -883,6 +899,14 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "sql-plans": [...sqlPlansQuestions, ...sqlPlansGenerators],
   "sql-transactions": [...sqlTransactionsQuestions, ...sqlTransactionsGenerators],
   "sql-python": [...sqlPythonQuestions, ...sqlPythonGenerators],
+  "ops-git-history": [...opsGitHistoryQuestions, ...opsGitHistoryGenerators],
+  "ops-git-recovery": [...opsGitRecoveryQuestions, ...opsGitRecoveryGenerators],
+  "ops-collaboration": [...opsCollaborationQuestions, ...opsCollaborationGenerators],
+  "ops-ci": [...opsCiQuestions, ...opsCiGenerators],
+  "ops-ci-speed": [...opsCiSpeedQuestions, ...opsCiSpeedGenerators],
+  "ops-images": [...opsImagesQuestions, ...opsImagesGenerators],
+  "ops-containers": [...opsContainersQuestions, ...opsContainersGenerators],
+  "ops-environments": [...opsEnvironmentsQuestions, ...opsEnvironmentsGenerators],
 };
 
 /** Each lesson's bank, by lesson id: its own questions, then the reading questions derived from them (./reading.ts). */

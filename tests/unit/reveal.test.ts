@@ -280,4 +280,15 @@ describe("typesetting", () => {
       expect(renderMarkdown(reply)).toBe(plain(reply));
     }
   });
+
+  it("keeps a command's options whole in a sentence, and leaves a code block as it is", () => {
+    const keep = (option: string) => `<span class="whitespace-nowrap">${option}</span>`;
+    expect(renderMarkdown("Run `git reset --hard HEAD~1`, then `git log -1 --format=%s`.")).toBe(
+      `<p>Run <code>git reset ${keep("--hard")} HEAD~1</code>, then <code>git log ${keep("-1")} ${keep("--format=%s")}</code>.</p>`,
+    );
+    expect(renderMarkdown("`5 - 3` and `a-b`, and `--` alone")).not.toContain("span");
+    expect(renderMarkdown("```\ngit reset --hard\n```")).not.toContain("span");
+    // Longer than a phone is wide: it may break, or the page would scroll sideways.
+    expect(renderMarkdown("`--a-very-long-option-that-would-not-fit-a-phone`")).not.toContain("span");
+  });
 });

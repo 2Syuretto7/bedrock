@@ -294,6 +294,14 @@ import SqlIndexes from "./sql-indexes/body";
 import SqlPlans from "./sql-plans/body";
 import SqlTransactions from "./sql-transactions/body";
 import SqlPython from "./sql-python/body";
+import OpsGitHistory from "./ops-git-history/body";
+import OpsGitRecovery from "./ops-git-recovery/body";
+import OpsCollaboration from "./ops-collaboration/body";
+import OpsCi from "./ops-ci/body";
+import OpsCiSpeed from "./ops-ci-speed/body";
+import OpsImages from "./ops-images/body";
+import OpsContainers from "./ops-containers/body";
+import OpsEnvironments from "./ops-environments/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -587,4 +595,12 @@ export const BODIES: Record<string, ComponentType> = {
   "sql-plans": SqlPlans,
   "sql-transactions": SqlTransactions,
   "sql-python": SqlPython,
+  "ops-git-history": OpsGitHistory,
+  "ops-git-recovery": OpsGitRecovery,
+  "ops-collaboration": OpsCollaboration,
+  "ops-ci": OpsCi,
+  "ops-ci-speed": OpsCiSpeed,
+  "ops-images": OpsImages,
+  "ops-containers": OpsContainers,
+  "ops-environments": OpsEnvironments,
 };

@@ -314,6 +314,15 @@ export const CellEntropy = dynamic(() => import("./cell-entropy").then((m) => m.
 export const ChannelLab = dynamic(() => import("./channel-lab").then((m) => m.ChannelLab));
 export const HuffmanTree = dynamic(() => import("./huffman-tree").then((m) => m.HuffmanTree));
 export const ArithmeticCoder = dynamic(() => import("./arithmetic-coder").then((m) => m.ArithmeticCoder));
+export const RewriteHistory = dynamic(() => import("./rewrite-history").then((m) => m.RewriteHistory));
+export const BisectHunt = dynamic(() => import("./bisect-hunt").then((m) => m.BisectHunt));
+export const MergeQueue = dynamic(() => import("./merge-queue").then((m) => m.MergeQueue));
+export const JobGraph = dynamic(() => import("./job-graph").then((m) => m.JobGraph));
+export const CacheSearch = dynamic(() => import("./cache-search").then((m) => m.CacheSearch));
+export const TestShards = dynamic(() => import("./test-shards").then((m) => m.TestShards));
+export const LayerCache = dynamic(() => import("./layer-cache").then((m) => m.LayerCache));
+export const ContainerFiles = dynamic(() => import("./container-files").then((m) => m.ContainerFiles));
+export const Resolver = dynamic(() => import("./resolver").then((m) => m.Resolver));
 export const FloatBits = dynamic(() => import("./float-bits").then((m) => m.FloatBits));
 export const StableRewrite = dynamic(() => import("./stable-rewrite").then((m) => m.StableRewrite));
 export const SumErrors = dynamic(() => import("./sum-errors").then((m) => m.SumErrors));

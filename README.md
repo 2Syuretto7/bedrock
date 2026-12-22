@@ -168,8 +168,11 @@ Chrome.
   fan-out, subqueries, common table expressions and recursive ones, window functions and their frames, normal forms,
   constraints and changing rows, B-tree indexes on one column and several, query plans and join algorithms,
   transactions, isolation levels and row locks, and SQL from Python with parameters, round trips, pools and
-  migrations). That is 283 lessons with about 9,400 question templates between them, and a mini-capstone closing
-  each module.
+  migrations) and Git, CI and containers (rebasing, fixups, reset and revert, the reflog, bisect and searching
+  history, protected branches, code owners and merge queues, workflows with their conditions, artefacts and matrices,
+  caches and shards, images, layers, the build cache and multi-stage builds, containers, volumes, networks and
+  Compose, and resolvers, lockfiles and GPU images). That is 291 lessons with about 9,700 question templates between
+  them, and a mini-capstone closing each module.
 
 ## Answers and checking
 
@@ -222,6 +225,12 @@ Chrome.
   rows is typed one to a line. `tests/unit/bank-sql.test.ts` runs every script in the same SQLite and again in
   Postgres (PGlite), and plays each question on two sessions at once on two connections to a real Postgres server,
   which it starts itself from the one that is installed; `tests/unit/sql-runner.test.ts` checks the runner.
+- A question may show a file: a Dockerfile, a workflow, a Compose file, a `CODEOWNERS` or a table of versions, with a
+  `run` that says how its answer is checked (`content/ops.ts`). A session with `docker` in it, a Dockerfile and a
+  Compose file are run in real Docker (`tests/unit/support/docker.ts`), one session at a time, in stand-in images made
+  from busybox, so nothing is pulled. That happens in CI, and elsewhere with `BEDROCK_DOCKER=1`, since it removes what
+  it finds made meanwhile and empties the build cache. What GitHub and Python's installers do, which cannot be run
+  here, is worked out a second time from their documented rules (`tests/unit/support/ops.py`).
 - A logic question is one of Axiom's, brought over with Logic and first proofs (`engine/assess/logic/`): a truth
   table's column filled in row by row, an argument judged valid or shown invalid by a row, or a
   Fitch-style proof written line by line in the proof editor and checked rule by rule, so any correct
@@ -429,7 +438,9 @@ more raises a cap there and says why.
   `viz-design.test.ts`, the design and review visuals against real Python and doctest, and `viz-concurrency.test.ts`,
   the concurrency visuals against real threads, asyncio's own loop and exact fractions, and
   `viz-networking.test.ts`, the networking visuals against FastAPI, the TypeScript compiler and Node.js, and
-  `viz-sql.test.ts`, the database visuals against the editor's SQLite and Postgres); what a terminal,
+  `viz-sql.test.ts`, the database visuals against the editor's SQLite and Postgres, and `viz-ops.test.ts` and
+  `viz-containers.test.ts`, those on Git, CI and containers against real Git, real Docker and GitHub's documented
+  rules); what a terminal,
   Git or a logic visual shows is checked against real bash, real Git and Python's itertools
   (`tests/unit/viz-shell.test.ts`, `viz-cli.test.ts`, `viz-git.test.ts`, `viz-logic.test.ts`).
 - Everything is on the top bar, never a sidebar: the wordmark, then Portfolio, Map and Settings,
@@ -450,7 +461,7 @@ more raises a cap there and says why.
 ## Merging
 
 Claude merges; Arnav never has to. A pull request merges only when CI is green (lint, types, unit
-tests, the build and all six end-to-end machines, and the grader and tutor evals), its Vercel
+tests, the build and all seven end-to-end machines, and the grader and tutor evals), its Vercel
 preview is Ready, and the preview's `/api/health` answers `ok: true`. The evals call the real API
 only when what they check has changed (`scripts/eval-scope.mjs`), and only with the
 `ANTHROPIC_API_KEY` repository secret, which is not set: the key stays in Vercel alone. Without it

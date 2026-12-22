@@ -23,6 +23,8 @@ import { bankPart } from "./support/bank-part";
 import { pytestValue } from "./support/pytest";
 import { hasPython, runPythonInParallel, type PythonJob, type PythonResult } from "./support/python";
 import { hasBash, hasGit, runShells, type ShellResult } from "./support/shell";
+import { hasDocker, runDocker, usesDocker, type DockerJob } from "./support/docker";
+import { opsJob } from "./support/ops";
 import { cSession, hasGcc } from "./support/c";
 import { cppSession, hasGpp } from "./support/cpp";
 import { hasMypy, revealed, runMypy, type MypyLine } from "./support/mypy";
@@ -38,7 +40,8 @@ import { recipesOf } from "@/content/reading";
  * run of Python. Code questions: the model program passes every test and
  * the starter code fails one. Proofs: the rubric is built from the shared
  * criteria, and each anchored example answer's marks agree with it. Shell
- * sessions run in real bash, with real Git, and SQL in the editor's own
+ * sessions run in real bash, with real Git, or in real Docker where they
+ * use it, and SQL in the editor's own
  * SQLite and in Postgres (./bank-sql.test.ts); truth tables and verdicts on
  * arguments are worked out again in Python; and every Fitch proof's model
  * proof passes the checker, its goal following from its premises.
@@ -47,6 +50,11 @@ import { recipesOf } from "@/content/reading";
 const SEEDS = 40;
 /** Fills of a gap run in one job: each may take a twentieth of a second before it counts as looping forever. */
 const FILLS_PER_JOB = 16;
+/**
+ * How many of a generator's questions real Docker checks: a session takes a second, and they run one at a time.
+ * The rest rest on the same rules (lib/viz/layer-cache.ts), which tests/unit/viz-containers.test.ts checks in Docker too.
+ */
+const DOCKER_SEEDS = 8;
 const made = bankPart().map((template) => ({
   template,
   items: template.fixed
@@ -175,6 +183,15 @@ function checkQuick(label: string, item: QuickItem, generated: boolean, template
       expect(item.key.rows, `${label}: marked as rows`).toBe(true);
     } else expect(item.run, `${label}: says how its answer is checked`).toBeDefined();
   }
+  if ("lang" in item.question && ["dockerfile", "yaml", "text"].includes(item.question.lang ?? "")) {
+    // A file is read, never run as it is: how its answer is found is always said.
+    expect(["number", "word", "choice"], `${label}: a file prints nothing`).toContain(item.question.kind);
+    expect(
+      typeof item.run === "object" && ("docker" in item.run || "ops" in item.run),
+      `${label}: says how its answer is checked`,
+    ).toBe(true);
+  } else if (item.run && typeof item.run === "object")
+    expect("docker" in item.run || "ops" in item.run, `${label}: only a file is checked so`).toBe(false);
   if ("lang" in item.question && item.question.lang === "shell") {
     // A shell session is checked by running it: what it prints is the answer.
     expect(
@@ -478,6 +495,8 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
   const shellChecks: Array<{ id: string; script: string; item: QuickItem }> = [];
   /** Questions on what a type checker reports, checked by running mypy on their code. */
   const typeChecks: Array<{ id: string; code: string; item: QuickItem }> = [];
+  /** Sessions that use Docker, and questions on a Dockerfile or a Compose file. */
+  const dockerChecks: Array<{ id: string; job: DockerJob; item: QuickItem }> = [];
   /** Generated questions with nothing to run: a few choices about maths that no expression settles. */
   let unchecked = 0;
   let generated = 0;
@@ -578,6 +597,18 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
           : lang === "cpp"
             ? cppSession(shown, item.run)
             : undefined;
+    const inDocker = item.run && typeof item.run === "object" && "docker" in item.run ? item.run.docker : undefined;
+    if (inDocker !== undefined || (lang === "shell" && usesDocker(shown!))) {
+      const job =
+        inDocker === undefined
+          ? { script: shown! }
+          : {
+              script: inDocker,
+              file: { name: lang === "dockerfile" ? "Dockerfile" : "compose.yaml", text: shown ?? "" },
+            };
+      if (index < DOCKER_SEEDS) dockerChecks.push({ id, job, item });
+      return;
+    }
     if (sessionOf) {
       shellChecks.push({ id, script: sessionOf, item });
       return;
@@ -680,9 +711,11 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
         job:
           typeof run !== "object"
             ? { code, ...ran }
-            : "pytest" in run
-              ? { code, value: pytestValue(code, run.pytest) }
-              : { code, value: run.value, ...ran },
+            : "ops" in run
+              ? opsJob(code, run.ops)
+              : "pytest" in run
+                ? { code, value: pytestValue(code, run.pytest) }
+                : { code, value: "value" in run ? run.value : "", ...ran },
         verify: ({ report, printed, value }) => {
           if ((run === "stdout" || run === "error") && item.key.kind === "word") {
             // A typed word: what the code prints, or the name of the error it stops with.
@@ -787,6 +820,7 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
   let results: PythonResult[] = [];
   let writtenResults: PythonResult[] = [];
   let sessions: ShellResult[] = [];
+  let dockerSessions: ShellResult[] = [];
   let reports: MypyLine[][] = [];
   // Run every check before the tests read them, in a few processes at once. The Python checks,
   // the terminal sessions and the type checks run side by side: one after another, the bank of
@@ -821,7 +855,12 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
       const at = new Map(unique.map((code, index) => [code, ran[index]]));
       reports = typeChecks.map((c) => at.get(c.code)!);
     };
-    await Promise.all([python(), shells(), types()]);
+    const containers = async () => {
+      if (dockerChecks.length === 0 || !hasDocker) return;
+      dockerSessions = await Promise.all(dockerChecks.map(({ job }) => runDocker(job)));
+    };
+    // Docker's sessions come after the shells, so that neither slows the other down.
+    await Promise.all([python(), shells().then(containers), types()]);
   }, 540_000);
 
   it("has Python to run with, and checks nearly every generated answer", () => {
@@ -829,40 +868,60 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
     expect(unchecked).toBeLessThan(generated * 0.1);
   });
 
+  /** What a session printed is its question's answer; what is wrong otherwise, or null. */
+  const sessionSlip = (id: string, script: string, item: QuickItem, { stdout, stderr }: ShellResult): string | null => {
+    try {
+      const printed = normaliseOutput(stdout);
+      const q = item.question;
+      if (item.run === "lines") {
+        const count = printed === "" ? 0 : printed.split("\n").length;
+        expect(item.key.kind === "number" && item.key.value, `${id}\n${script}`).toBe(count);
+      } else if (item.key.kind === "output")
+        expect(printed, `${id}\n${stderr.slice(-800)}\n${script}`).toBe(normaliseOutput(item.key.expected));
+      else if (item.key.kind === "number")
+        expect(printed === "" ? null : Number(printed), `${id}\n${stderr.slice(-800)}\n${script}`).toBe(item.key.value);
+      else if (item.key.kind === "word")
+        expect(printed, `${id}\n${stderr.slice(-800)}\n${script}`).toBe(item.key.expected);
+      else if (item.key.kind === "choice" && q.kind === "choice") {
+        const option = between(q.options[item.key.correct]);
+        expect(option, `${id}: the right option names its answer between backticks`).not.toBeNull();
+        expect(printed, `${id}\n${stderr.slice(-800)}\n${script}`).toBe(normaliseOutput(option ?? ""));
+      } else throw new Error(`${id}: a shell session answers with what it prints`);
+      return null;
+    } catch (e) {
+      // The program's start, and what it gave against what it should give, at the message's end.
+      const lines = e instanceof Error ? e.message.split("\n") : [String(e)];
+      return [...lines.slice(0, 12), ...lines.slice(12).slice(-1)].join("\n");
+    }
+  };
+
   it("finds every shell session and C and C++ program gives its answer, run in real bash with real Git, C by gcc and C++ by g++", () => {
     if (shellChecks.length === 0) return;
     expect(
       hasBash && hasGit && hasGcc && hasGpp,
       "bash, git, gcc and g++ are needed to check shell, C and C++ questions",
     ).toBe(true);
-    const wrong: string[] = [];
-    for (const [index, { id, script, item }] of shellChecks.entries()) {
-      const { stdout, stderr } = sessions[index];
-      try {
-        const printed = normaliseOutput(stdout);
-        const q = item.question;
-        if (item.run === "lines") {
-          const count = printed === "" ? 0 : printed.split("\n").length;
-          expect(item.key.kind === "number" && item.key.value, `${id}\n${script}`).toBe(count);
-        } else if (item.key.kind === "output")
-          expect(printed, `${id}\n${stderr.slice(-800)}\n${script}`).toBe(normaliseOutput(item.key.expected));
-        else if (item.key.kind === "number")
-          expect(Number(printed), `${id}\n${stderr.slice(-800)}\n${script}`).toBe(item.key.value);
-        else if (item.key.kind === "word")
-          expect(printed, `${id}\n${stderr.slice(-800)}\n${script}`).toBe(item.key.expected);
-        else if (item.key.kind === "choice" && q.kind === "choice") {
-          const option = between(q.options[item.key.correct]);
-          expect(option, `${id}: the right option names its answer between backticks`).not.toBeNull();
-          expect(printed, `${id}\n${stderr.slice(-800)}\n${script}`).toBe(normaliseOutput(option ?? ""));
-        } else throw new Error(`${id}: a shell session answers with what it prints`);
-      } catch (e) {
-        // The program's start, and what it gave against what it should give, at the message's end.
-        const lines = e instanceof Error ? e.message.split("\n") : [String(e)];
-        wrong.push([...lines.slice(0, 12), ...lines.slice(12).slice(-1)].join("\n"));
-      }
-    }
+    const wrong = shellChecks
+      .map(({ id, script, item }, index) => sessionSlip(id, script, item, sessions[index]))
+      .filter((slip) => slip !== null);
     expect(wrong.slice(0, 10).join("\n\n"), `${wrong.length} wrong`).toBe("");
   });
+
+  it.skipIf(!hasDocker && !process.env.CI)(
+    "finds every question on an image, a container or a Compose file answered as real Docker answers it",
+    () => {
+      if (dockerChecks.length === 0) return;
+      expect(hasDocker, "Docker, and busybox for its stand-in images, are needed to check questions on them").toBe(
+        true,
+      );
+      const wrong = dockerChecks
+        .map(({ id, job, item }, index) =>
+          sessionSlip(id, `${job.file?.text ?? ""}\n${job.script}`, item, dockerSessions[index]),
+        )
+        .filter((slip) => slip !== null);
+      expect(wrong.slice(0, 10).join("\n\n"), `${wrong.length} wrong`).toBe("");
+    },
+  );
 
   it("finds every type checker's report as its question says, checked by real mypy", () => {
     if (typeChecks.length === 0) return;
