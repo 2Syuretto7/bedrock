@@ -13,7 +13,9 @@ const NOTES = `import sqlite3
 
 db = sqlite3.connect(":memory:")
 db.execute("CREATE TABLE notes (id INTEGER PRIMARY KEY, body TEXT)")
-db.executemany("INSERT INTO notes (body) VALUES (?)", [("tea",), ("rice",), ("salt",)])
+db.executemany("INSERT INTO notes (body) VALUES (?)", [
+    ("tea",), ("rice",), ("salt",),
+])
 db.commit()
 `;
 
@@ -110,7 +112,8 @@ print(note)
   }),
   typedNumber({ ...USE, id: "dr-with-count", seconds: 90 }, "What number does this program print?", 5, {
     code: `${NOTES}
-for bodies in [["oil"], ["ghee", None], ["dal"]]:
+blocks = [["oil"], ["ghee", None], ["dal"]]
+for bodies in blocks:
     try:
         with db:
             for body in bodies:

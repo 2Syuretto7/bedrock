@@ -220,10 +220,15 @@ except sqlite3.${error}:
 
 db = sqlite3.connect(":memory:")
 db.execute("CREATE TABLE people (name TEXT PRIMARY KEY)")
-db.executemany("INSERT INTO people (name) VALUES (?)", [${there.map((name) => `("${name}",)`).join(", ")}])
+db.executemany("INSERT INTO people (name) VALUES (?)", [
+    ${there.map((name) => `("${name}",)`).join(", ")},
+])
 db.commit()
 
-for names in [${blocks.map(list).join(", ")}]:
+blocks = [
+${blocks.map((block) => `    ${list(block)},`).join("\n")}
+]
+for names in blocks:
     try:
         with db:
             for name in names:
@@ -347,10 +352,14 @@ for owner in owners:
 db = sqlite3.connect(":memory:")
 db.execute("CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT)")
 db.execute("CREATE TABLE runs (id INTEGER PRIMARY KEY, owner_id INTEGER)")
-db.executemany("INSERT INTO people (name) VALUES (?)", [${NAMES.slice(0, owners)
-            .map((name) => `("${name}",)`)
-            .join(", ")}])
-db.executemany("INSERT INTO runs (owner_id) VALUES (?)", [${runs.map((n) => `(${n},)`).join(", ")}])
+db.executemany("INSERT INTO people (name) VALUES (?)", [
+    ${NAMES.slice(0, owners)
+      .map((name) => `("${name}",)`)
+      .join(", ")},
+])
+db.executemany("INSERT INTO runs (owner_id) VALUES (?)", [
+    ${runs.map((n) => `(${n},)`).join(", ")},
+])
 db.commit()
 
 sent = []
