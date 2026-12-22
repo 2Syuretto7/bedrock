@@ -10,8 +10,9 @@
  *   graded against their rubrics, written once with written().
  *
  * Then builders for each kind of answer. The content tests check every
- * generator against real Python, and every shell session against real bash
- * and Git (tests/unit/bank.test.ts).
+ * generator against real Python, every shell session against real bash and
+ * Git, and every TypeScript program against the compiler and Node.js
+ * (tests/unit/bank.test.ts).
  */
 import { normaliseRule, type ProofLine, type Rule } from "@/engine/assess/logic/fitch";
 import { CRITERIA, type Genre } from "@/engine/assess/rubric";
@@ -46,8 +47,9 @@ type Words = { explanation: string; hints: string[] };
 /**
  * How a question about code is checked, and what the code is: Python unless
  * `lang` is "shell", a terminal session run by bash, "c", a C program
- * compiled by gcc, or "cpp", a C++ program compiled by g++; `command` is the
- * command line a Python program is run with, which sets sys.argv.
+ * compiled by gcc, "cpp", a C++ program compiled by g++, or "ts", a
+ * TypeScript program checked by its compiler and run by Node.js; `command`
+ * is the command line a Python program is run with, which sets sys.argv.
  */
 type Checked = { code?: string; run?: ReviewRun; check?: string } & CodeContext;
 
@@ -126,6 +128,55 @@ export function cppError(prompt: string, code: string, error: string, w: Words &
 }
 
 /**
+ * Read a TypeScript program and type exactly what it prints: checked by the
+ * TypeScript compiler, as `tsc --strict` would, which must find nothing
+ * wrong, and run as the editor runs it, formatted as Node.js prints.
+ */
+export function tsProgram(
+  code: string,
+  expected: string,
+  w: Words,
+  prompt = "What does this TypeScript program print?",
+): QuickItem {
+  return output(code, expected, { ...w, lang: "ts" }, prompt);
+}
+
+/** The line of the first error TypeScript reports in a program: a number, checked by the compiler itself. */
+export function tsLine(prompt: string, code: string, line: number, w: Words): QuickItem {
+  return number(prompt, line, { ...w, code, lang: "ts", run: { typecheck: "line" } });
+}
+
+/** How many errors TypeScript reports in a program, which may be none: a number, checked by the compiler itself. */
+export function tsCount(prompt: string, code: string, count: number, w: Words): QuickItem {
+  return number(prompt, count, { ...w, code, lang: "ts", run: { typecheck: "count" } });
+}
+
+/**
+ * The type TypeScript works out for the name that `^?`, in a comment on the
+ * line below it, points up at, as the TypeScript playground shows it:
+ * typed, and checked by the compiler itself.
+ */
+export function tsType(prompt: string, code: string, type: string, w: Words & { accept?: string[] }): QuickItem {
+  return word(prompt, type, { ...w, code, lang: "ts", run: { typecheck: "reveal" } });
+}
+
+/**
+ * Tests of a TypeScript function: one for each call, which gives the value
+ * written beside it, both as TypeScript source. `throws` names the error a
+ * call throws instead.
+ */
+export function tsCases(cases: { call: string; gives?: string; throws?: string; name?: string }[]): string {
+  return cases
+    .map(({ call, gives, throws, name }) => {
+      const title = JSON.stringify(name ?? (throws ? `${call} throws` : call));
+      return throws
+        ? `test(${title}, () => {\n  expectThrows(() => ${call}, ${throws});\n});\n`
+        : `test(${title}, () => {\n  expectEqual(${call}, ${gives});\n});\n`;
+    })
+    .join("\n");
+}
+
+/**
  * Where a program's gap is: what a gap question's options, or its typed
  * number, fill. A program with a gap cannot be run as it is shown, so a
  * question about it is answered by reading, never by pasting it into the
@@ -140,7 +191,9 @@ const ticked = (code: string) => "`" + code + "`";
  * A gap to fill, System 1: a program with a gap, what it should print, and
  * four ways to fill the gap, of which only the right one makes it print
  * that (or, with `prints` null, makes it run forever). The bank's tests run
- * the program with each option in the gap, in real Python. Fills are code
+ * the program with each option in the gap, in real Python, or in Node.js
+ * once TypeScript has checked it with `lang` "ts", where a wrong fill may
+ * also be one TypeScript rejects. Fills are code
  * on one line: an expression, a condition, or a whole line of the program.
  * Served as it is, a choice of four, so it is a fluency question.
  */
@@ -150,7 +203,7 @@ export function gap(
   right: string,
   wrong: string[],
   prints: string | null,
-  w: Words & { prompt?: string },
+  w: Words & { prompt?: string; lang?: "ts" },
 ): QuickItem {
   if (!program.includes(GAP)) throw new Error(`A gap question needs a gap: ${program}`);
   const others = [...new Set(wrong.filter((o) => o !== right))].slice(0, 3);
@@ -165,7 +218,7 @@ export function gap(
       : `Which of these goes in the gap, so that the program prints this?\n\n${fenced(prints)}`);
   return {
     prompt,
-    question: { kind: "choice", options, code: program },
+    question: { kind: "choice", options, code: program, ...context({ lang: w.lang }) },
     key: { kind: "choice", correct: options.indexOf(ticked(right)), options: options.length },
     explanation: w.explanation,
     hints: w.hints,
@@ -219,7 +272,7 @@ export function gapOf(
   program: string,
   right: Fill,
   others: Fill[],
-  w: Words & { prompt?: string },
+  w: Words & { prompt?: string; lang?: "ts" },
 ): QuickItem | null {
   const seen = new Set([right.fill]);
   const wrong = rng.shuffle(others).filter((o) => {
@@ -264,7 +317,7 @@ export function gapNumber(
   program: string,
   value: number,
   prints: string,
-  w: Words & { from?: number; to?: number },
+  w: Words & { from?: number; to?: number; lang?: "ts" },
 ): QuickItem {
   if (!program.includes(GAP)) throw new Error(`A gap question needs a gap: ${program}`);
   if (!Number.isInteger(value)) throw new Error(`A gap's number is whole: ${value}`);
@@ -272,7 +325,7 @@ export function gapNumber(
   if (value < from || value > to) throw new Error(`${value} is outside ${from} to ${to}`);
   return {
     prompt: `${prompt}\n\n${fenced(prints)}`,
-    question: { kind: "number", code: program },
+    question: { kind: "number", code: program, ...context({ lang: w.lang }) },
     key: { kind: "number", value },
     explanation,
     hints,
@@ -295,7 +348,7 @@ export function bug(
   fix: { line: number; to: string; others: number[] },
   should: string,
   does: string,
-  w: Words & { prompt?: string },
+  w: Words & { prompt?: string; lang?: "ts" },
 ): QuickItem {
   const lines = program.replace(/\n$/, "").split("\n");
   const text = (n: number) => {
@@ -312,7 +365,7 @@ export function bug(
     prompt:
       w.prompt ??
       `This program should print this:\n\n${fenced(should)}\n\nIt prints this instead:\n\n${fenced(does)}\n\nWhich line is wrong?`,
-    question: { kind: "choice", options, code: program },
+    question: { kind: "choice", options, code: program, ...context({ lang: w.lang }) },
     key: { kind: "choice", correct: options.indexOf(ticked(right)), options: options.length },
     explanation: w.explanation,
     hints: w.hints,
@@ -538,7 +591,7 @@ export function tries(cases: Try[]): string {
 /** Tests, then more tests after two blank lines, as a test file spaces them. */
 export const withTries = (tests: string, cases: Try[]) => `${tests.trimEnd()}\n\n\n${tries(cases)}`;
 
-/** A program to write, marked by its tests in the browser. */
+/** A program to write, in Python or, in a .ts file, TypeScript, marked by its tests in the browser. */
 export function program(
   prompt: string,
   task: { fileName: string; starterCode: string; tests: string },

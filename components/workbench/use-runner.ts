@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { PythonRunner, type RunnerState } from "@/runners/python/client";
+import { PythonRunner } from "@/runners/python/client";
 import type { OutputChunk, RunReport } from "@/runners/python/protocol";
+import { LANGUAGE_NAME, languageOf, type CodeRunner, type Language, type RunnerState } from "@/runners/runner";
+import { TypeScriptRunner } from "@/runners/typescript/client";
 
 export type Tone = "ok" | "error" | "muted";
 
@@ -31,13 +33,12 @@ export const MAX_CONSOLE_LINES = 2000;
 
 let lineId = 0;
 
-const STATUS_NOTES: Record<RunReport["status"], { text: string; tone: Tone }> = {
+const STATUS_NOTES: Record<Exclude<RunReport["status"], "crashed">, { text: string; tone: Tone }> = {
   ok: { text: "Finished", tone: "ok" },
   error: { text: "Stopped with an error", tone: "error" },
   interrupted: { text: "Stopped", tone: "muted" },
   stopped: { text: "Stopped", tone: "muted" },
   timeout: { text: "Stopped: the run took longer than its time limit", tone: "error" },
-  crashed: { text: "Python stopped responding and has been restarted", tone: "error" },
 };
 
 export function formatDuration(ms: number) {
@@ -46,7 +47,9 @@ export function formatDuration(ms: number) {
   return `${(ms / 1000).toFixed(ms < 10_000 ? 2 : 1)} s`;
 }
 
-function noteFor(report: RunReport) {
+function noteFor(report: RunReport, language: Language) {
+  if (report.status === "crashed")
+    return { text: `${LANGUAGE_NAME[language]} stopped responding and has been restarted`, tone: "error" } as const;
   const note = STATUS_NOTES[report.status];
   if (report.status !== "ok") return note;
   const tests = report.tests;
@@ -71,20 +74,30 @@ export function useIsolated() {
   );
 }
 
+const makeRunner = (language: Language, ...events: ConstructorParameters<typeof PythonRunner>): CodeRunner =>
+  language === "typescript" ? new TypeScriptRunner(...events) : new PythonRunner(...events);
+
+/** Each language's own copy of something, starting the same. */
+const perLanguage = <T>(value: T): Record<Language, T> => ({ python: value, typescript: value });
+
 /**
- * Owns a Python runner for one workbench: loads it while the learner
- * reads, streams output into console lines, and keeps the last report.
- * `enabled: false` makes none, for a page with no code to run.
+ * Owns the runners for one workbench, one for each language its files are
+ * in: loads the language of `fileName`, the file in the editor, while the
+ * learner reads, streams output into console lines, and keeps the last
+ * report. A lesson all in Python never loads the TypeScript compiler, nor
+ * one all in TypeScript the Python runtime. `enabled: false` makes none, for
+ * a page with no code to run.
  */
-export function useRunner({ enabled = true }: { enabled?: boolean } = {}) {
-  const [state, setState] = useState<RunnerState>("idle");
-  const [python, setPython] = useState<string | null>(null);
+export function useRunner({ enabled = true, fileName }: { enabled?: boolean; fileName: string }) {
+  const language = languageOf(fileName);
+  const [states, setStates] = useState(() => perLanguage<RunnerState>("idle"));
+  const [versions, setVersions] = useState(() => perLanguage<string | null>(null));
   const [output, setOutput] = useState<ConsoleState>({ lines: [], trimmed: 0 });
   const [last, setLast] = useState<RunRecord | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  /** True from pressing Run until the run ends, including while Python loads. */
+  const [loadErrors, setLoadErrors] = useState(() => perLanguage<string | null>(null));
+  /** True from pressing Run until the run ends, including while its language loads. */
   const [busy, setBusy] = useState(false);
-  const runner = useRef<PythonRunner | null>(null);
+  const runners = useRef<Partial<Record<Language, CodeRunner>>>({});
   const runCount = useRef(0);
 
   // Output arrives in bursts; collect it and render at most once a frame.
@@ -122,21 +135,39 @@ export function useRunner({ enabled = true }: { enabled?: boolean } = {}) {
     [flush],
   );
 
+  const setLoadError = useCallback(
+    (of: Language, message: string | null) => setLoadErrors((errors) => ({ ...errors, [of]: message })),
+    [],
+  );
+
+  /** The runner for a language, made the first time a file of its own asks for one. */
+  const runnerFor = useCallback(
+    (of: Language): CodeRunner => {
+      const made = runners.current[of];
+      if (made) return made;
+      const instance = makeRunner(of, {
+        onState: (next) => {
+          setStates((all) => ({ ...all, [of]: next }));
+          if (next === "ready") setVersions((all) => ({ ...all, [of]: instance.version }));
+        },
+        onOutput: (chunks: OutputChunk[]) => {
+          const at = Date.now();
+          append(...chunks.map((chunk) => ({ kind: chunk.stream, id: lineId++, at, text: chunk.text })));
+        },
+      });
+      runners.current[of] = instance;
+      return instance;
+    },
+    [append],
+  );
+
+  // Preload the file's language while the learner reads, without competing with first paint.
   useEffect(() => {
     if (!enabled) return;
-    const instance = new PythonRunner({
-      onState: (next) => {
-        setState(next);
-        if (next === "ready") setPython(instance.python);
-      },
-      onOutput: (chunks: OutputChunk[]) => {
-        const at = Date.now();
-        append(...chunks.map((chunk) => ({ kind: chunk.stream, id: lineId++, at, text: chunk.text })));
-      },
-    });
-    runner.current = instance;
-    const preload = () => instance.load().catch((error: Error) => setLoadError(error.message));
-    // Preload while the learner reads, without competing with first paint.
+    const preload = () =>
+      runnerFor(language)
+        .load()
+        .catch((error: Error) => setLoadError(language, error.message));
     const idle =
       typeof requestIdleCallback === "function"
         ? requestIdleCallback(preload, { timeout: 2000 })
@@ -144,18 +175,25 @@ export function useRunner({ enabled = true }: { enabled?: boolean } = {}) {
     return () => {
       if (typeof cancelIdleCallback === "function") cancelIdleCallback(idle);
       else clearTimeout(idle);
-      if (frame.current !== null) cancelAnimationFrame(frame.current);
-      instance.dispose();
-      runner.current = null;
     };
-  }, [append, enabled]);
+  }, [enabled, language, runnerFor, setLoadError]);
+
+  useEffect(() => {
+    const made = runners;
+    return () => {
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
+      for (const runner of Object.values(made.current)) runner.dispose();
+      made.current = {};
+    };
+  }, []);
 
   const execute = useCallback(
-    async (mode: RunMode, code: string, tests: string | null, file = "main.py") => {
-      const instance = runner.current;
-      if (!instance) return null;
+    async (mode: RunMode, code: string, tests: string | null, file: string) => {
+      if (!enabled) return null;
+      const used = languageOf(file);
+      const instance = runnerFor(used);
       const number = ++runCount.current;
-      setLoadError(null);
+      setLoadError(used, null);
       setBusy(true);
       append({
         kind: "separator",
@@ -166,7 +204,7 @@ export function useRunner({ enabled = true }: { enabled?: boolean } = {}) {
       try {
         const report = await instance.run(code, mode === "test" ? tests : null, { file });
         const at = Date.now();
-        // Show the traceback in the console too, as Python would.
+        // Show the traceback in the console too, as the language would.
         if (report.error) {
           append(
             ...report.error.traceback
@@ -175,19 +213,19 @@ export function useRunner({ enabled = true }: { enabled?: boolean } = {}) {
               .map((text) => ({ kind: "stderr" as const, id: lineId++, at, text })),
           );
         }
-        const note = noteFor(report);
+        const note = noteFor(report, used);
         append({ kind: "note", id: lineId++, at, text: note.text, tone: note.tone });
         const record = { number, mode, report, at: Date.now() };
         setLast(record);
         return record;
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        setLoadError(message);
+        setLoadError(used, message);
         append({
           kind: "note",
           id: lineId++,
           at: Date.now(),
-          text: `Python could not start: ${message}`,
+          text: `${LANGUAGE_NAME[used]} could not start: ${message}`,
           tone: "error",
         });
         return null;
@@ -195,19 +233,36 @@ export function useRunner({ enabled = true }: { enabled?: boolean } = {}) {
         if (number === runCount.current) setBusy(false);
       }
     },
-    [append],
+    [append, enabled, runnerFor, setLoadError],
   );
 
-  const stop = useCallback(() => runner.current?.stop(), []);
+  const stop = useCallback(() => {
+    for (const runner of Object.values(runners.current)) runner.stop();
+  }, []);
   const clear = useCallback(() => {
     buffer.current = [];
     dropped.current = 0;
     setOutput({ lines: [], trimmed: 0 });
   }, []);
   const retry = useCallback(() => {
-    setLoadError(null);
-    runner.current?.load().catch((error: Error) => setLoadError(error.message));
-  }, []);
+    setLoadError(language, null);
+    runnerFor(language)
+      .load()
+      .catch((error: Error) => setLoadError(language, error.message));
+  }, [language, runnerFor, setLoadError]);
 
-  return { state, busy, python, output, last, loadError, execute, stop, clear, retry };
+  return {
+    /** The language of the file in the editor, and how its runner stands. */
+    language,
+    state: states[language],
+    version: versions[language],
+    loadError: loadErrors[language],
+    busy,
+    output,
+    last,
+    execute,
+    stop,
+    clear,
+    retry,
+  };
 }

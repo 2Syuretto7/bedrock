@@ -92,6 +92,8 @@ export type QuestionMaterial = {
   solution: string;
   /** A code question's starter code. */
   starterCode?: string;
+  /** What a code question is written in, when it is not Python. */
+  language?: "typescript";
   /** A proof's rubric: what it is marked on, and what full marks look like. */
   rubric?: string[];
   hints: string[];
@@ -101,7 +103,7 @@ const fence = (code: string, language = "python") => `\`\`\`${language}\n${code.
 
 /** The answer key in words, for the tutor and the leak check. Never shown to the learner. */
 export function describeKey(
-  q: Pick<QuestionMaterial, "key" | "options" | "solution" | "kind" | "rubric" | "typedKey" | "genre">,
+  q: Pick<QuestionMaterial, "key" | "options" | "solution" | "kind" | "rubric" | "typedKey" | "genre" | "language">,
 ): string {
   const key = q.key;
   if (q.kind === "written") {
@@ -112,7 +114,8 @@ export function describeKey(
   if (q.kind === "fitch") {
     return `The learner writes a Fitch-style proof, which code checks line by line; any correct proof is right. A reference proof:\n${fence(q.solution, "")}`;
   }
-  if (!key) return `The learner writes code until every test passes. A reference solution:\n${fence(q.solution)}`;
+  if (!key)
+    return `The learner writes code until every test passes. A reference solution:\n${fence(q.solution, q.language)}`;
   switch (key.kind) {
     case "number":
       return `The answer is ${key.value}.`;
@@ -184,7 +187,7 @@ export function questionContext(q: QuestionMaterial, lesson: LessonMaterial | nu
   parts.push(
     `<question label="${label}" kind="${q.kind}">\n${q.prompt.trim()}\n</question>`,
     `<answer_key confidential="true">\n${describeKey(q)}\n</answer_key>`,
-    `<worked_solution confidential="true">\n${(q.kind === "code" ? fence(q.solution) : q.solution).trim()}\n</worked_solution>`,
+    `<worked_solution confidential="true">\n${(q.kind === "code" ? fence(q.solution, q.language) : q.solution).trim()}\n</worked_solution>`,
   );
   if (q.hints.length)
     parts.push(`<authored_hints>\n${q.hints.map((h, i) => `${i + 1}. ${h}`).join("\n")}\n</authored_hints>`);

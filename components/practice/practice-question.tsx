@@ -111,6 +111,7 @@ const CODE_LABEL: Record<NonNullable<CodeContext["lang"]> | "python", string | u
   shell: "At the terminal",
   c: "In C",
   cpp: "In C++",
+  ts: "In TypeScript",
 };
 
 const QUIET = "text-small text-ink-faint underline-offset-4 hover:text-ink-secondary hover:underline";

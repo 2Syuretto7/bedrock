@@ -1,13 +1,7 @@
 import pyodidePackage from "pyodide/package.json";
 import { HARNESS_SOURCE } from "./harness";
-import type { FromWorker, OutputChunk, RunReport, ToWorker } from "./protocol";
-
-export type RunnerState = "idle" | "loading" | "ready" | "running" | "failed";
-
-export type RunnerEvents = {
-  onState?: (state: RunnerState) => void;
-  onOutput?: (chunks: OutputChunk[]) => void;
-};
+import type { FromWorker, RunReport, ToWorker } from "./protocol";
+import type { CodeRunner, RunnerEvents, RunnerState } from "../runner";
 
 export const PYODIDE_VERSION = pyodidePackage.version;
 const INDEX_URL = `/pyodide/v${PYODIDE_VERSION}/`;
@@ -32,7 +26,7 @@ type Pending = {
  * keeps the interpreter and its imports warm. Without it (or if Python does
  * not respond), Stop terminates the worker and the next run starts a fresh one.
  */
-export class PythonRunner {
+export class PythonRunner implements CodeRunner {
   private worker: Worker | null = null;
   private interrupt: Int32Array | null = null;
   private loading: Promise<void> | null = null;
@@ -42,7 +36,7 @@ export class PythonRunner {
   private ticket = 0;
   private cancelWaiting: (() => void) | null = null;
   private state: RunnerState = "idle";
-  python: string | null = null;
+  version: string | null = null;
 
   constructor(private readonly events: RunnerEvents = {}) {}
 
@@ -69,7 +63,7 @@ export class PythonRunner {
         const message = event.data;
         switch (message.type) {
           case "ready":
-            this.python = message.python;
+            this.version = message.python;
             this.setState("ready");
             resolve();
             break;

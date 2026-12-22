@@ -141,15 +141,15 @@ export const isQuick = (item: BankItem): item is QuickItem => !isCode(item) && !
 export const isLong = (item: BankItem): item is CodeItem | WrittenItem | FitchItem => !isQuick(item);
 
 /**
- * Asks what a Python program prints: a question that pasting the code into
- * the editor and running it would answer, as Arnav pointed out. The editor
+ * Asks what a Python or TypeScript program prints: a question that pasting the
+ * code into the editor and running it would answer, as Arnav pointed out. The editor
  * locks while a timed question is open (lib/client/editor-lock.ts), a set
  * serves at most one of these on each idea (./select.ts), and the reviews
  * ask one only when an idea has nothing else (./review.ts). A terminal
- * session is not one: the editor runs Python only.
+ * session is not one, nor a C or C++ program: the editor runs neither.
  */
 export const asksWhatItPrints = (item: BankItem): boolean =>
-  isQuick(item) && item.question.kind === "output" && !item.question.lang;
+  isQuick(item) && item.question.kind === "output" && (!item.question.lang || item.question.lang === "ts");
 
 /**
  * Timed, as System 1 is: a quick question, a choice or a short answer. It

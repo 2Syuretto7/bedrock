@@ -318,6 +318,8 @@ if data["browser"]:
     def refuse(self, *args, **kwargs):
         raise RuntimeError("can't start new thread")
     threading.Thread.start = refuse
+    if namespace["_imports_anyio"](data["code"]):
+        namespace["_use_browser_portal"]()
 report = namespace["bedrock_run"](data["code"], data["tests"], "main.py")
 sys.stdout.flush()
 sys.__stdout__.write("${MARKER}" + report)
@@ -512,6 +514,145 @@ def test_threads_cannot_start():
       ).toBe(true);
     }
   }, 120_000);
+});
+
+/**
+ * FastAPI's TestClient as the browser runs it, with no threads
+ * (`_use_browser_portal`): each program must print what it does in CPython,
+ * where the client runs the app in a thread of its own.
+ */
+const WEB_PROGRAMS = [
+  `import asyncio
+
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+from pydantic import BaseModel, Field
+
+
+class Book(BaseModel):
+    title: str = Field(min_length=1)
+    pages: int = Field(gt=0)
+
+
+app = FastAPI()
+books = {1: Book(title="Emma", pages=474)}
+
+
+def reader(authorization: str | None = Header(default=None)):
+    if authorization is None:
+        raise HTTPException(status_code=401, detail="Sign in first")
+    return authorization
+
+
+@app.get("/books/{book_id}")
+def read_book(book_id: int):
+    if book_id not in books:
+        raise HTTPException(status_code=404, detail="No such book")
+    return books[book_id]
+
+
+@app.post("/books", status_code=201)
+async def add_book(book: Book, who: str = Depends(reader)):
+    await asyncio.sleep(0.01)
+    books[len(books) + 1] = book
+    return {"id": len(books), "by": who}
+
+
+@app.get("/crash")
+async def crash():
+    raise RuntimeError("a bug")
+
+
+client = TestClient(app)
+for response in [
+    client.get("/books/1"),
+    client.get("/books/9"),
+    client.get("/books/one"),
+    client.post("/books", json={"title": "Persuasion", "pages": 249}, headers={"Authorization": "asha"}),
+    client.post("/books", json={"title": "", "pages": -1}, headers={"Authorization": "asha"}),
+    client.post("/books", json={"title": "Persuasion", "pages": 249}),
+    client.get("/books/2"),
+    client.delete("/books/1"),
+]:
+    print(response.status_code, response.json())
+try:
+    client.get("/crash")
+except RuntimeError as error:
+    print("raised", error)
+print(TestClient(app, raise_server_exceptions=False).get("/crash").status_code)
+`,
+  `from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.responses import StreamingResponse
+from fastapi.testclient import TestClient
+
+
+@asynccontextmanager
+async def lifespan(app):
+    print("up")
+    yield
+    print("down")
+
+
+app = FastAPI(lifespan=lifespan)
+
+
+@app.websocket("/echo")
+async def echo(ws: WebSocket):
+    await ws.accept()
+    try:
+        while True:
+            text = await ws.receive_text()
+            await ws.send_json({"heard": text})
+    except WebSocketDisconnect as gone:
+        print("gone", gone.code)
+
+
+@app.websocket("/no")
+async def refuse(ws: WebSocket):
+    await ws.close(code=1008)
+
+
+@app.get("/stream")
+def stream():
+    async def events():
+        for n in range(3):
+            yield f"data: {n}\\n\\n"
+
+    return StreamingResponse(events(), media_type="text/event-stream")
+
+
+with TestClient(app) as client:
+    with client.websocket_connect("/echo") as ws:
+        ws.send_text("one")
+        print(ws.receive_json())
+        ws.send_text("two")
+        print(ws.receive_json())
+    try:
+        with client.websocket_connect("/no") as ws:
+            pass
+    except WebSocketDisconnect as gone:
+        print("refused", gone.code)
+    with client.stream("GET", "/stream") as response:
+        print(response.headers["content-type"])
+        print([line for line in response.iter_lines() if line])
+`,
+];
+
+const hasFastapi = hasPython && spawnSync("python3", ["-c", "import fastapi, httpx"]).status === 0;
+
+describe.skipIf(!hasFastapi && !process.env.CI)("a web server's code as the browser runs it", () => {
+  it("answers a TestClient's calls as in CPython, with no threads", () => {
+    for (const code of WEB_PROGRAMS) {
+      const real = runAs(false, code);
+      const browser = runAs(true, code);
+      expect(real.report.status, real.report.error?.traceback).toBe("ok");
+      expect(browser.report, browser.report.error?.traceback).toEqual(real.report);
+      expect(browser.printed).toBe(real.printed);
+      expect(browser.printed.length).toBeGreaterThan(100);
+    }
+  }, 60_000);
 });
 
 const AREA = `def area(w, h):
