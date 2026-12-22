@@ -151,6 +151,10 @@ import { questions as nmSummationQuestions } from "./lessons/nm-summation/questi
 import { generators as nmSummationGenerators } from "./lessons/nm-summation/generators";
 import { questions as nmConditioningQuestions } from "./lessons/nm-conditioning/questions";
 import { generators as nmConditioningGenerators } from "./lessons/nm-conditioning/generators";
+import { questions as nmLowPrecisionQuestions } from "./lessons/nm-low-precision/questions";
+import { generators as nmLowPrecisionGenerators } from "./lessons/nm-low-precision/generators";
+import { questions as nmLinearSystemsQuestions } from "./lessons/nm-linear-systems/questions";
+import { generators as nmLinearSystemsGenerators } from "./lessons/nm-linear-systems/generators";
 import { questions as exLogEquationsQuestions } from "./lessons/ex-log-equations/questions";
 import { generators as exLogEquationsGenerators } from "./lessons/ex-log-equations/generators";
 import { questions as pyTuplesQuestions } from "./lessons/py-tuples/questions";
@@ -656,6 +660,8 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "nm-error": [...nmErrorQuestions, ...nmErrorGenerators],
   "nm-summation": [...nmSummationQuestions, ...nmSummationGenerators],
   "nm-conditioning": [...nmConditioningQuestions, ...nmConditioningGenerators],
+  "nm-low-precision": [...nmLowPrecisionQuestions, ...nmLowPrecisionGenerators],
+  "nm-linear-systems": [...nmLinearSystemsQuestions, ...nmLinearSystemsGenerators],
   "ex-log-equations": [...exLogEquationsQuestions, ...exLogEquationsGenerators],
   "py-tuples": [...pyTuplesQuestions, ...pyTuplesGenerators],
   "ex-logarithms": [...exLogarithmsQuestions, ...exLogarithmsGenerators],

@@ -44,6 +44,8 @@ import NmFloatingPoint from "./nm-floating-point/body";
 import NmError from "./nm-error/body";
 import NmSummation from "./nm-summation/body";
 import NmConditioning from "./nm-conditioning/body";
+import NmLowPrecision from "./nm-low-precision/body";
+import NmLinearSystems from "./nm-linear-systems/body";
 import NumDecimals from "./num-decimals/body";
 import NumDivision from "./num-division/body";
 import NumEstimation from "./num-estimation/body";
@@ -333,6 +335,8 @@ export const BODIES: Record<string, ComponentType> = {
   "nm-error": NmError,
   "nm-summation": NmSummation,
   "nm-conditioning": NmConditioning,
+  "nm-low-precision": NmLowPrecision,
+  "nm-linear-systems": NmLinearSystems,
   "num-decimals": NumDecimals,
   "num-division": NumDivision,
   "num-estimation": NumEstimation,

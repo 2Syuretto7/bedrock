@@ -45,6 +45,8 @@ import { lesson as nmFloatingPoint } from "./nm-floating-point/lesson";
 import { lesson as nmError } from "./nm-error/lesson";
 import { lesson as nmSummation } from "./nm-summation/lesson";
 import { lesson as nmConditioning } from "./nm-conditioning/lesson";
+import { lesson as nmLowPrecision } from "./nm-low-precision/lesson";
+import { lesson as nmLinearSystems } from "./nm-linear-systems/lesson";
 import { lesson as numDecimals } from "./num-decimals/lesson";
 import { lesson as numDivision } from "./num-division/lesson";
 import { lesson as numEstimation } from "./num-estimation/lesson";
@@ -552,6 +554,8 @@ const ALL: LessonSpec[] = [
   nmError,
   nmSummation,
   nmConditioning,
+  nmLowPrecision,
+  nmLinearSystems,
   optRegularisation,
   optDuality,
   optNewton,
