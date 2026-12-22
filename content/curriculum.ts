@@ -347,6 +347,9 @@ MATHEMATICS[8].lessons = [
 ];
 MATHEMATICS[8].summary =
   "Surprise and entropy, and the entropy of several variables with its chain rule; KL divergence, cross-entropy as a training loss with a floor, and what each direction of a divergence forgives; differential entropy, the normal as the distribution with the most, and the divergence between two normals; mutual information, the data processing inequality, noisy channels, capacity and the channel coding theorem in outline; prefix codes, the Kraft inequality, Shannon's source coding theorem and Huffman's algorithm; and entropy rate, arithmetic coding, perplexity and bits per byte, with a language model as a compressor.";
+MATHEMATICS[9].status = "published";
+MATHEMATICS[9].lessons = ["nm-floating-point", "nm-error", "nm-summation", "nm-conditioning"];
+MATHEMATICS[9].summary = "SUMMARY";
 
 const SOFTWARE: Module[] = modules(
   "software",
@@ -755,6 +758,7 @@ const PATH: Module[] = [
   MATHEMATICS[7],
   SOFTWARE[8],
   MATHEMATICS[8],
+  MATHEMATICS[9],
 ];
 
 /** The written lessons on the path, in the order Learn opens them. */

@@ -314,3 +314,11 @@ export const CellEntropy = dynamic(() => import("./cell-entropy").then((m) => m.
 export const ChannelLab = dynamic(() => import("./channel-lab").then((m) => m.ChannelLab));
 export const HuffmanTree = dynamic(() => import("./huffman-tree").then((m) => m.HuffmanTree));
 export const ArithmeticCoder = dynamic(() => import("./arithmetic-coder").then((m) => m.ArithmeticCoder));
+export const FloatBits = dynamic(() => import("./float-bits").then((m) => m.FloatBits));
+export const StableRewrite = dynamic(() => import("./stable-rewrite").then((m) => m.StableRewrite));
+export const SumErrors = dynamic(() => import("./sum-errors").then((m) => m.SumErrors));
+export const LeaningLines = dynamic(() => import("./leaning-lines").then((m) => m.LeaningLines));
+export const LossScale = dynamic(() => import("./loss-scale").then((m) => m.LossScale));
+export const PivotDigits = dynamic(() => import("./pivot-digits").then((m) => m.PivotDigits));
+export const SolverRace = dynamic(() => import("./solver-race").then((m) => m.SolverRace));
+export const StepSolver = dynamic(() => import("./step-solver").then((m) => m.StepSolver));

@@ -143,6 +143,14 @@ import { questions as infoCodingQuestions } from "./lessons/info-coding/question
 import { generators as infoCodingGenerators } from "./lessons/info-coding/generators";
 import { questions as infoCompressionQuestions } from "./lessons/info-compression/questions";
 import { generators as infoCompressionGenerators } from "./lessons/info-compression/generators";
+import { questions as nmFloatingPointQuestions } from "./lessons/nm-floating-point/questions";
+import { generators as nmFloatingPointGenerators } from "./lessons/nm-floating-point/generators";
+import { questions as nmErrorQuestions } from "./lessons/nm-error/questions";
+import { generators as nmErrorGenerators } from "./lessons/nm-error/generators";
+import { questions as nmSummationQuestions } from "./lessons/nm-summation/questions";
+import { generators as nmSummationGenerators } from "./lessons/nm-summation/generators";
+import { questions as nmConditioningQuestions } from "./lessons/nm-conditioning/questions";
+import { generators as nmConditioningGenerators } from "./lessons/nm-conditioning/generators";
 import { questions as exLogEquationsQuestions } from "./lessons/ex-log-equations/questions";
 import { generators as exLogEquationsGenerators } from "./lessons/ex-log-equations/generators";
 import { questions as pyTuplesQuestions } from "./lessons/py-tuples/questions";
@@ -644,6 +652,10 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "info-mutual": [...infoMutualQuestions, ...infoMutualGenerators],
   "info-coding": [...infoCodingQuestions, ...infoCodingGenerators],
   "info-compression": [...infoCompressionQuestions, ...infoCompressionGenerators],
+  "nm-floating-point": [...nmFloatingPointQuestions, ...nmFloatingPointGenerators],
+  "nm-error": [...nmErrorQuestions, ...nmErrorGenerators],
+  "nm-summation": [...nmSummationQuestions, ...nmSummationGenerators],
+  "nm-conditioning": [...nmConditioningQuestions, ...nmConditioningGenerators],
   "ex-log-equations": [...exLogEquationsQuestions, ...exLogEquationsGenerators],
   "py-tuples": [...pyTuplesQuestions, ...pyTuplesGenerators],
   "ex-logarithms": [...exLogarithmsQuestions, ...exLogarithmsGenerators],

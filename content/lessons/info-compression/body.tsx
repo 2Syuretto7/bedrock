@@ -11,6 +11,7 @@ import {
   Proof,
   Theorem,
 } from "@/components/lesson/blocks";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Tex, TexBlock } from "@/components/maths/tex";
 import { ArithmeticCoder } from "@/components/viz/lazy";
@@ -228,6 +229,11 @@ export default function Body() {
       <Slot id="cp-prove" />
 
       <Next>
+        <NextLesson id="nm-floating-point">
+          An arithmetic coder&apos;s interval shrinks until no ordinary float can tell its two ends apart. The next module
+          is about the numbers machines really use: how they are stored, how they go wrong, and how to compute well with
+          them all the same.
+        </NextLesson>
         <p>
           <strong className="font-medium">Pretraining.</strong> A language model is trained on one thing, the surprise
           of the next token. Everything else it can do has to be learnt because it makes that number smaller.
