@@ -194,7 +194,8 @@ docker run -d --name api --network lab -p 8080:8000 lab/app:1.4`}</CodeBlock>
     build: .
     ports: ["8080:8000"]
     environment:
-      DATABASE_URL: postgresql://lab:\${DB_PASSWORD}@db:5432/lab
+      DB_HOST: db
+      DB_PASSWORD: \${DB_PASSWORD}
     depends_on:
       db:
         condition: service_healthy
