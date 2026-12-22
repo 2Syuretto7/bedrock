@@ -282,3 +282,5 @@ export const SentTwice = dynamic(() => import("./sent-twice").then((m) => m.Sent
 export const EventStream = dynamic(() => import("./event-stream").then((m) => m.EventStream));
 export const CrossOrigin = dynamic(() => import("./cross-origin").then((m) => m.CrossOrigin));
 export const OAuthSignIn = dynamic(() => import("./oauth-sign-in").then((m) => m.OAuthSignIn));
+export const TokenBucket = dynamic(() => import("./token-bucket").then((m) => m.TokenBucket));
+export const RetryWaves = dynamic(() => import("./retry-waves").then((m) => m.RetryWaves));

@@ -14,6 +14,7 @@ import {
   VALUES,
 } from "@/lib/viz/javascript";
 import { LOST, REQUESTS, sendTwice } from "@/lib/viz/idempotency";
+import { type Arrival, ARRIVALS, BACK_AT, bucket, CAPACITY, CLIENTS, POLICIES, retryWaves } from "@/lib/viz/limits";
 import { NARROWINGS } from "@/lib/viz/narrowing";
 import { CHALLENGE, signIn, STATE, THREATS, VERIFIER } from "@/lib/viz/oauth";
 import { CALLS, WAYS, waitFor, WRITTEN } from "@/lib/viz/promises";
@@ -395,5 +396,67 @@ describe("signing in with another service", () => {
         expect(m.from).toBeLessThan(3);
         expect(m.to).toBeLessThan(3);
       }
+  });
+});
+
+describe("a token bucket", () => {
+  it("lets through what a bucket kept in whole parts of a token does", () => {
+    const cases = (Object.keys(ARRIVALS) as Arrival[]).flatMap((arrival) =>
+      [1, 5, 12].flatMap((size) => [1, 2, 3, 6].map((rate) => ({ arrival, size, rate }))),
+    );
+    const real = python<number[][]>(
+      `import json, sys
+def through(arrivals, size, rate):
+    # Counted in quarters of a token, so nothing is rounded.
+    quarters, out = size * 4, []
+    for tick, asked in enumerate(arrivals):
+        quarters = min(size * 4, quarters + (rate if tick else 0))
+        let = 0
+        for _ in range(asked):
+            if quarters >= 4:
+                quarters -= 4
+                let += 1
+        out.append(let)
+    return out
+print(json.dumps([through(*case) for case in json.load(sys.stdin)]))`,
+      cases.map((c) => [ARRIVALS[c.arrival], c.size, c.rate]),
+    );
+    cases.forEach(({ arrival, size, rate }, i) => {
+      const ticks = bucket(size, rate, arrival);
+      expect(ticks.map((t) => t.let)).toEqual(real[i]);
+      expect(ticks.map((t) => t.let + t.refused)).toEqual(ARRIVALS[arrival]);
+      for (const t of ticks) expect(t.tokens).toBeGreaterThanOrEqual(0);
+    });
+  });
+});
+
+describe("a crowd that tries again", () => {
+  const [fixed, doubling, random] = POLICIES.map((p) => retryWaves(p));
+  const asked = (waves: { asked: number }[]) => waves.reduce((sum, w) => sum + w.asked, 0);
+  const busiest = (waves: { asked: number }[]) => Math.max(...waves.slice(BACK_AT).map((w) => w.asked));
+
+  it("serves everyone once, never more than the server can and never while it is down", () => {
+    for (const waves of [fixed, doubling, random]) {
+      expect(waves.reduce((sum, w) => sum + w.served, 0)).toBe(CLIENTS);
+      waves.forEach((w, second) => {
+        expect(w.served).toBeLessThanOrEqual(second < BACK_AT ? 0 : CAPACITY);
+        expect(w.served).toBeLessThanOrEqual(w.asked);
+      });
+    }
+  });
+
+  it("comes in step without a random part, at the seconds the pauses add up to", () => {
+    const seconds = (waves: { asked: number }[]) => waves.flatMap((w, i) => (w.asked ? [i] : []));
+    expect(seconds(fixed)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(seconds(doubling)).toEqual([0, 1, 3, 7, 15, 23, 31, 39]);
+  });
+
+  it("wastes less with growing pauses, and is spread out by a random part, as the visual says", () => {
+    expect(asked(doubling)).toBeLessThan(asked(fixed));
+    expect(asked(random)).toBeLessThan(asked(fixed));
+    expect(busiest(fixed)).toBe(CLIENTS);
+    expect(busiest(doubling)).toBe(CLIENTS);
+    expect(busiest(random)).toBeLessThan(CLIENTS / 2);
+    expect(random.length).toBeLessThan(doubling.length / 2);
   });
 });

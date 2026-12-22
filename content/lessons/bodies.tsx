@@ -259,6 +259,7 @@ import NetAsyncTs from "./net-async-ts/body";
 import NetServer from "./net-server/body";
 import NetStreaming from "./net-streaming/body";
 import NetAuth from "./net-auth/body";
+import NetPerformance from "./net-performance/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -517,4 +518,5 @@ export const BODIES: Record<string, ComponentType> = {
   "net-server": NetServer,
   "net-streaming": NetStreaming,
   "net-auth": NetAuth,
+  "net-performance": NetPerformance,
 };

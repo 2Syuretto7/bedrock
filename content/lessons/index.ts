@@ -260,6 +260,7 @@ import { lesson as netAsyncTs } from "./net-async-ts/lesson";
 import { lesson as netServer } from "./net-server/lesson";
 import { lesson as netStreaming } from "./net-streaming/lesson";
 import { lesson as netAuth } from "./net-auth/lesson";
+import { lesson as netPerformance } from "./net-performance/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -518,6 +519,7 @@ const ALL: LessonSpec[] = [
   netServer,
   netStreaming,
   netAuth,
+  netPerformance,
 ];
 
 export const LESSONS: Record<string, LessonSpec> = Object.fromEntries(ALL.map((lesson) => [lesson.id, lesson]));
