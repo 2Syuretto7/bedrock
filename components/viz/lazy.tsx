@@ -297,6 +297,8 @@ export const DualityLift = dynamic(() => import("./duality-lift").then((m) => m.
 export const FanOut = dynamic(() => import("./fan-out").then((m) => m.FanOut));
 export const GroupSteps = dynamic(() => import("./group-steps").then((m) => m.GroupSteps));
 export const JoinPairs = dynamic(() => import("./join-pairs").then((m) => m.JoinPairs));
+export const JoinSteps = dynamic(() => import("./join-steps").then((m) => m.JoinSteps));
+export const PlanReader = dynamic(() => import("./plan-reader").then((m) => m.PlanReader));
 export const QuerySteps = dynamic(() => import("./query-steps").then((m) => m.QuerySteps));
 export const RecursiveRounds = dynamic(() => import("./recursive-rounds").then((m) => m.RecursiveRounds));
 export const ShrinkagePaths = dynamic(() => import("./shrinkage-paths").then((m) => m.ShrinkagePaths));

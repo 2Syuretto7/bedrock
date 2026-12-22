@@ -484,6 +484,7 @@ SOFTWARE[8].lessons = [
   "sql-windows",
   "sql-design",
   "sql-indexes",
+  "sql-plans",
 ];
 SOFTWARE[8].summary = "TODO";
 
