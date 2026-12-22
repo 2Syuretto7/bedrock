@@ -275,8 +275,7 @@ export default function Body() {
 
       <Next>
         <NextLesson id="nm-iterative">
-          For a million unknowns even Cholesky is hopeless: the factor alone would fill four thousand gigabytes. The
-          next methods never touch the entries of <Tex>{"A"}</Tex>. They only multiply by it, and get closer each time.
+          With a million unknowns, a full Cholesky factor would take four thousand gigabytes. The next methods never touch the entries of <Tex>{"A"}</Tex>. They only multiply by it, and get closer each time.
         </NextLesson>
         <p>
           <strong className="font-medium">Gaussian processes.</strong> Every prediction of a Gaussian process is a solve
