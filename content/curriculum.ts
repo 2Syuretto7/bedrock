@@ -322,7 +322,15 @@ MATHEMATICS[6].lessons = [
 MATHEMATICS[6].summary =
   "Describing data by its centre, spread and quantiles; sampling distributions, standard errors, bias, variance and consistency; likelihood, maximum likelihood and Fisher information; confidence intervals and the bootstrap; hypothesis tests, their errors and power; t-tests and multiple comparisons; linear regression and inference for its slope; Bayesian inference with priors, posteriors and conjugate priors; and randomised experiments, A/B tests and confounding.";
 MATHEMATICS[7].status = "published";
-MATHEMATICS[7].lessons = ["opt-convexity", "opt-gd-analysis", "opt-momentum", "opt-sgd", "opt-adaptive", "opt-newton"];
+MATHEMATICS[7].lessons = [
+  "opt-convexity",
+  "opt-gd-analysis",
+  "opt-momentum",
+  "opt-sgd",
+  "opt-adaptive",
+  "opt-newton",
+  "opt-duality",
+];
 MATHEMATICS[7].summary =
   "Optimisation problems, convex sets and functions, and tests for convexity; smooth and strongly convex functions, with sublinear and linear convergence of gradient descent; heavy-ball momentum and Nesterov's acceleration; stochastic gradients, mini-batches, the noise floor and learning-rate schedules; AdaGrad, RMSProp, Adam with bias correction and AdamW; Newton's method, backtracking line search, BFGS and L-BFGS; the KKT conditions and Lagrangian duality; L2 and L1 penalties, soft thresholding and proximal gradient descent; and saddle points, local minima and the flat and sharp minima of neural networks.";
 

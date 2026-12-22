@@ -278,3 +278,4 @@ export const MomentumPaths = dynamic(() => import("./momentum-paths").then((m) =
 export const ScheduleCurves = dynamic(() => import("./schedule-curves").then((m) => m.ScheduleCurves));
 export const AdaptivePaths = dynamic(() => import("./adaptive-paths").then((m) => m.AdaptivePaths));
 export const NewtonRace = dynamic(() => import("./newton-race").then((m) => m.NewtonRace));
+export const DualityLift = dynamic(() => import("./duality-lift").then((m) => m.DualityLift));

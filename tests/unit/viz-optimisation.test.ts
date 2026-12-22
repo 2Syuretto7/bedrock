@@ -7,6 +7,8 @@ import {
   adaptivePath,
   CHORD_NAMES,
   chordAt,
+  DUAL_NAMES,
+  dualAt,
   MOMENTUM_METHODS,
   MOMENTUM_VALLEY,
   momentumFactor,
@@ -268,5 +270,42 @@ def run(n, m):
       });
       if (method !== "Descent") expect(run.at(-1)!.error).toBeLessThan(1e-12);
     });
+  });
+});
+
+describe.runIf(hasPython)("a Lagrangian and its dual", () => {
+  it("gives the least point of the Lagrangian, the optimal value and the best dual value", () => {
+    const prices = [0, 0.3, 0.8, 2, 3.5];
+    const got = python<{ rows: [number, number][]; primal: number; best: number }[]>(
+      `[look(f) for f in [lambda x: (x - 3) ** 2 / 2, lambda x: (x + 1) ** 2 / 2, lambda x: (x * x - 4) ** 2 / 8 - x / 2]]`,
+      `
+def lowest(L, lo, hi):
+    xs = [lo + (hi - lo) * i / 2000 for i in range(2001)]
+    for _ in range(4):
+        x = min(xs, key=L)
+        w = (xs[1] - xs[0]) * 2
+        xs = [min(hi, max(lo, x - w + w * i / 100)) for i in range(201)]
+    x = min(xs, key=L)
+    return x, L(x)
+def look(f):
+    dual = lambda l: lowest(lambda x: f(x) + l * (x - 1), -6, 6)
+    return {"rows": [list(dual(l)) for l in ${JSON.stringify(prices)}], "primal": lowest(f, -6, 1)[1], "best": max(dual(l / 10)[1] for l in range(41))}
+`,
+    );
+    DUAL_NAMES.forEach((name, n) => {
+      prices.forEach((price, k) => {
+        const at = dualAt(name, price);
+        close(at.x, got[n].rows[k][0], 4);
+        close(at.dual, got[n].rows[k][1], 8);
+        close(at.primal, got[n].primal, 8);
+        close(at.best, got[n].best, 8);
+        expect(at.dual).toBeLessThanOrEqual(at.primal + 1e-9);
+      });
+    });
+    expect(DUAL_NAMES.map((name) => dualAt(name, 0).primal - dualAt(name, 0).best > 1e-6)).toEqual([
+      false,
+      false,
+      true,
+    ]);
   });
 });

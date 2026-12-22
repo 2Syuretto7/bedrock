@@ -30,6 +30,7 @@ import OptMomentum from "./opt-momentum/body";
 import OptSgd from "./opt-sgd/body";
 import OptAdaptive from "./opt-adaptive/body";
 import OptNewton from "./opt-newton/body";
+import OptDuality from "./opt-duality/body";
 import NumDecimals from "./num-decimals/body";
 import NumDivision from "./num-division/body";
 import NumEstimation from "./num-estimation/body";
@@ -286,6 +287,7 @@ export const BODIES: Record<string, ComponentType> = {
   "opt-sgd": OptSgd,
   "opt-adaptive": OptAdaptive,
   "opt-newton": OptNewton,
+  "opt-duality": OptDuality,
   "num-decimals": NumDecimals,
   "num-division": NumDivision,
   "num-estimation": NumEstimation,

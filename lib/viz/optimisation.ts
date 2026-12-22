@@ -286,3 +286,33 @@ export function race(name: RaceFunction, method: RaceMethod): { error: number; t
   }
   return run;
 }
+
+/* A Lagrangian and its dual. */
+
+/** Problems of minimising f(x) subject to x ≤ 1, by name, with the best feasible point and the best price. */
+export const DUAL_PROBLEMS = {
+  "½(x − 3)²": { f: (x: number) => (x - 3) ** 2 / 2, best: 1, price: 2 },
+  "½(x + 1)²": { f: (x: number) => (x + 1) ** 2 / 2, best: -1, price: 0 },
+  "⅛(x² − 4)² − ½x": { f: (x: number) => (x * x - 4) ** 2 / 8 - x / 2, best: 1, price: 0.5 },
+} as const;
+export type DualProblem = keyof typeof DUAL_PROBLEMS;
+export const DUAL_NAMES = Object.keys(DUAL_PROBLEMS) as DualProblem[];
+
+/** The Lagrangian f(x) + λ(x − 1) at a price λ: its least point and value, found by search, against the optimal value and the best the dual can do. */
+export function dualAt(name: DualProblem, lambda: number) {
+  const { f, best, price } = DUAL_PROBLEMS[name];
+  const lowest = (at: number) => {
+    const L = (x: number) => f(x) + at * (x - 1);
+    let x = -8;
+    for (let k = 0; k <= 1600; k++) if (L(-8 + k / 100) < L(x) - 1e-12) x = -8 + k / 100;
+    let [lo, hi] = [x - 0.01, x + 0.01];
+    for (let k = 0; k < 60; k++) {
+      const [a, b] = [lo + (hi - lo) / 3, hi - (hi - lo) / 3];
+      if (L(a) < L(b)) hi = b;
+      else lo = a;
+    }
+    return { x: (lo + hi) / 2, value: L((lo + hi) / 2) };
+  };
+  const { x, value } = lowest(lambda);
+  return { x, dual: value, primal: f(best), best: lowest(price).value, feasible: x <= 1 + 1e-6 };
+}
