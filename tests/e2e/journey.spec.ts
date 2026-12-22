@@ -226,6 +226,33 @@ test("Learn goes on to the next lesson, never back, and it opens with five revie
   expect(await lessonStatus(first.id)).toBe("completed");
 });
 
+test("a lesson with review questions opens in one piece: its text never shows first, to be pushed down by them", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const seen = window as unknown as { early: boolean };
+    seen.early = false;
+    const look = () => {
+      const text = document.querySelector(".lesson-body");
+      if (text && getComputedStyle(text).visibility === "visible" && !document.querySelector("[data-review]"))
+        seen.early = true;
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  for (const size of [
+    { width: 1440, height: 900 },
+    { width: 375, height: 812 },
+  ]) {
+    await page.setViewportSize(size);
+    await page.goto(`/lessons/${next}`);
+    await expect(page.locator("[data-review]")).toHaveCount(5);
+    await expect(page.locator(".lesson-body")).toBeVisible();
+    await expect(page.getByText("Loading your lesson…")).toHaveCount(0);
+    expect(await page.evaluate(() => (window as unknown as { early: boolean }).early)).toBe(false);
+  }
+});
+
 test("revisiting the finished lesson: Practise again is the learner's own, and Learn still goes forward", async ({
   page,
 }) => {
