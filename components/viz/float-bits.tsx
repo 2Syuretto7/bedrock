@@ -6,6 +6,12 @@ import { biasOf, show, TINY, TINY_VALUES, tinyView } from "@/lib/viz/numerical";
 import { Readout, Reading } from "./controls";
 
 const PLACES = [7, 6, 5, 4, 3, 2, 1, 0];
+/** Each field, and the columns its bits fill. */
+const FIELDS = [
+  ["Sign", "col-span-1"],
+  ["Exponent", "col-span-4"],
+  ["Fraction", "col-span-3"],
+] as const;
 const field = (place: number) => (place === 7 ? "Sign" : place > 2 ? "Exponent" : "Fraction");
 const NAMED = { "1": 0b0_0111_000, Largest: 0b0_1110_111, Infinity: 0b0_1111_000, NaN: 0b0_1111_100 } as const;
 
@@ -44,6 +50,16 @@ export function FloatBits() {
         className="grid border-t border-l border-hairline"
         style={{ gridTemplateColumns: "repeat(8, minmax(0, 1fr))" }}
       >
+        {/* The fields are named once, over their bits, so a button shows its bit alone and its name says the rest. */}
+        {FIELDS.map(([name, columns]) => (
+          <span
+            key={name}
+            aria-hidden
+            className={`border-r border-hairline pt-1.5 text-center font-mono text-mono-label text-ink-faint uppercase ${columns}`}
+          >
+            {name}
+          </span>
+        ))}
         {PLACES.map((place) => {
           const on = Math.floor(bits / 2 ** place) % 2;
           return (
@@ -53,14 +69,11 @@ export function FloatBits() {
               aria-pressed={on === 1}
               aria-label={`${field(place)}, bit ${place}, ${on}`}
               onClick={() => setBits((v) => v ^ (1 << place))}
-              className={`flex flex-col items-center gap-1 border-r border-b border-hairline py-1.5 font-mono transition-colors duration-150 ease-standard ${
+              className={`border-r border-b border-hairline py-1.5 font-mono text-h5 transition-colors duration-150 ease-standard ${
                 on ? "bg-active-fill text-active-ink" : "text-ink-secondary hover:bg-raised"
               }`}
             >
-              <span aria-hidden className="text-mono-label text-ink-faint">
-                {field(place)[0]}
-              </span>
-              <span className="text-h5">{on}</span>
+              {on}
             </button>
           );
         })}
@@ -112,7 +125,7 @@ export function FloatBits() {
         )}
       </svg>
       <p aria-live="polite" className="text-small text-ink-secondary">
-        {words} S is the sign, E the exponent and F the fraction. The triangle marks the size of the value.
+        {words} The triangle marks the size of the value.
       </p>
     </div>
   );
