@@ -302,5 +302,6 @@ export const PlanReader = dynamic(() => import("./plan-reader").then((m) => m.Pl
 export const QuerySteps = dynamic(() => import("./query-steps").then((m) => m.QuerySteps));
 export const RecursiveRounds = dynamic(() => import("./recursive-rounds").then((m) => m.RecursiveRounds));
 export const ShrinkagePaths = dynamic(() => import("./shrinkage-paths").then((m) => m.ShrinkagePaths));
+export const TwoSessions = dynamic(() => import("./two-sessions").then((m) => m.TwoSessions));
 export const TwoWeights = dynamic(() => import("./two-weights").then((m) => m.TwoWeights));
 export const WindowFrames = dynamic(() => import("./window-frames").then((m) => m.WindowFrames));

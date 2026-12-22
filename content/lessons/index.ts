@@ -278,6 +278,7 @@ import { lesson as sqlWindows } from "./sql-windows/lesson";
 import { lesson as sqlDesign } from "./sql-design/lesson";
 import { lesson as sqlIndexes } from "./sql-indexes/lesson";
 import { lesson as sqlPlans } from "./sql-plans/lesson";
+import { lesson as sqlTransactions } from "./sql-transactions/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -554,6 +555,7 @@ const ALL: LessonSpec[] = [
   sqlDesign,
   sqlIndexes,
   sqlPlans,
+  sqlTransactions,
 ];
 
 export const LESSONS: Record<string, LessonSpec> = Object.fromEntries(ALL.map((lesson) => [lesson.id, lesson]));

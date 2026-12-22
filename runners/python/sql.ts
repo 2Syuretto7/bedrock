@@ -12,8 +12,8 @@
  *
  * A question's tests are Python. They read the last query's rows with rows()
  * and columns(), a table with table(name), the steps of SQLite's plan for a
- * query with plan(sql), or for the script's last statement with plan(), and
- * anything else with query(sql).
+ * query with plan(sql), or for the script's last statement with plan(), the
+ * script's own statements with statements(), and anything else with query(sql).
  * run_on(students=[...]) runs the script again on other rows, in place of
  * those its first INSERT INTO students gives, so a query written for the one
  * set of rows the learner sees fails, as run_with does for a Python program.
@@ -326,6 +326,7 @@ def _sql_helpers():
         "query": lambda sql, *values: _sql_ran.query(sql, *values),
         "queries": lambda: [found[1] for found in _sql_ran.results],
         "plan": plan,
+        "statements": lambda: [text.strip().rstrip(";") for _, text in _sql_statements(_source)],
         "run_on": run_on,
         "expect_rows": expect_rows,
         "expect_refused": expect_refused,

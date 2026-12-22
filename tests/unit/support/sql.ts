@@ -150,7 +150,10 @@ export async function runPostgres(scripts: string[]): Promise<PostgresResult[]> 
     for (const script of scripts) {
       await db.exec("ROLLBACK; DROP SCHEMA public CASCADE; CREATE SCHEMA public;");
       try {
-        const ran = await db.exec(script, { rowMode: "array" });
+        // Sent together, statements before a BEGIN would join its transaction, so those scripts go one by one, as the editor runs them.
+        const sent = /\bBEGIN\b/.test(script) ? script.split(/(?<=;)[ \t]*\n/).filter((part) => part.trim()) : [script];
+        const ran: Awaited<ReturnType<typeof db.exec>> = [];
+        for (const part of sent) ran.push(...(await db.exec(part, { rowMode: "array" })));
         done.push({
           error: null,
           results: ran
