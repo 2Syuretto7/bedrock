@@ -293,3 +293,10 @@ export const NewtonRace = dynamic(() => import("./newton-race").then((m) => m.Ne
 export const DualityLift = dynamic(() => import("./duality-lift").then((m) => m.DualityLift));
 export const ShrinkagePaths = dynamic(() => import("./shrinkage-paths").then((m) => m.ShrinkagePaths));
 export const TwoWeights = dynamic(() => import("./two-weights").then((m) => m.TwoWeights));
+export const EntropyBars = dynamic(() => import("./entropy-bars").then((m) => m.EntropyBars));
+export const EntropyDiagram = dynamic(() => import("./entropy-diagram").then((m) => m.EntropyDiagram));
+export const KlFit = dynamic(() => import("./kl-fit").then((m) => m.KlFit));
+export const CellEntropy = dynamic(() => import("./cell-entropy").then((m) => m.CellEntropy));
+export const ChannelLab = dynamic(() => import("./channel-lab").then((m) => m.ChannelLab));
+export const HuffmanTree = dynamic(() => import("./huffman-tree").then((m) => m.HuffmanTree));
+export const ArithmeticCoder = dynamic(() => import("./arithmetic-coder").then((m) => m.ArithmeticCoder));

@@ -335,6 +335,15 @@ MATHEMATICS[7].lessons = [
 ];
 MATHEMATICS[7].summary =
   "Optimisation problems, convex sets and functions, and tests for convexity; smooth and strongly convex functions, with sublinear and linear convergence of gradient descent; heavy-ball momentum and Nesterov's acceleration; stochastic gradients, mini-batches, the noise floor and learning-rate schedules; AdaGrad, RMSProp, Adam with bias correction and AdamW; Newton's method, backtracking line search, BFGS and L-BFGS; the KKT conditions and Lagrangian duality; L2 and L1 penalties, soft thresholding and proximal gradient descent; and saddle points, local minima and the flat and sharp minima of neural networks.";
+MATHEMATICS[8].status = "published";
+MATHEMATICS[8].lessons = [
+  "info-entropy",
+  "info-joint",
+  "info-kl",
+  "info-continuous",
+  "info-mutual",
+  "info-coding",
+];
 
 const SOFTWARE: Module[] = modules(
   "software",
@@ -725,6 +734,7 @@ const PATH: Module[] = [
   MATHEMATICS[6],
   SOFTWARE[7],
   MATHEMATICS[7],
+  MATHEMATICS[8],
 ];
 
 /** The written lessons on the path, in the order Learn opens them. */
