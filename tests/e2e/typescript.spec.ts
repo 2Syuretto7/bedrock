@@ -145,4 +145,23 @@ test.describe("a server in the editor", () => {
     await run(page).click();
     await expect(consoleLog(page)).toContainText("OVER A SOCKET", { timeout: 30_000 });
   });
+
+  test("a question that writes a server is marked by its tests", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "One lesson's set, and the same server at every size: checked once.");
+    test.setTimeout(150_000);
+    await routePyodidePackages(page);
+    const writesServer = (s: Served) =>
+      s.slot !== null && s.item.question.kind === "code" && s.item.solution!.includes("fastapi");
+    const served = await startQuestions(page, "net-server", (own) => own.some(writesServer));
+    const s = served.find(writesServer)!;
+    await expect(page.getByTestId("workbench")).toHaveAttribute("data-runtime", "ready", { timeout: 45_000 });
+    await question(page, s).getByRole("button", { name: "Open in the editor" }).click();
+    await setCode(page, s.item.solution!);
+    await page.getByRole("button", { name: "Run tests" }).click();
+    const count = task(s).tests.match(/^def test_/gm)!.length;
+    await expect(page.getByRole("region", { name: "Test results" })).toContainText(`All ${count} tests passed`, {
+      timeout: 120_000,
+    });
+    await expect(question(page, s)).toHaveAttribute("data-done", "true");
+  });
 });

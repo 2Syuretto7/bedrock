@@ -58,7 +58,7 @@ export function TransportExchange() {
       <p aria-live="polite" className="text-small text-ink-secondary">
         {now
           ? now.note
-          : `The client sends "${PIECES.join("")}" in ${PIECES.length} pieces. Press Next to send the first message.`}
+          : `The client sends "${PIECES.join("")}" by ${protocol}, in ${PIECES.length} pieces. Press Next to send the first message.`}
       </p>
     </div>
   );

@@ -44,7 +44,11 @@ export function OAuthSignIn() {
         </Reading>
       </Readout>
       <p aria-live="polite" className="text-small text-ink-secondary">
-        {shown > 0 ? messages[shown - 1].note : "Press Next to begin."}
+        {shown > 0
+          ? messages[shown - 1].note
+          : threat === "none"
+            ? "Somebody presses Sign in on your site. Press Next to begin."
+            : `An attacker tries ${threat}. Press Next to begin.`}
       </p>
     </div>
   );

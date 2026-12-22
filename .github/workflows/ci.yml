@@ -232,19 +232,20 @@ jobs:
         run: npx playwright install-deps chromium
 
       # Turbopack keeps its work in .next/cache, so a build after a small
-      # change reuses most of the last one. One machine saves it.
+      # change reuses most of the last one. One machine saves it. A change to
+      # the global styles starts afresh: Turbopack has kept the old ones.
       - uses: actions/cache/restore@v5
         with:
           path: .next/cache
-          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json', 'app/globals.css') }}-${{ github.sha }}
           restore-keys: |
-            next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+            next-${{ runner.os }}-${{ hashFiles('package-lock.json', 'app/globals.css') }}-
       - run: npm run build
       - if: matrix.save-cache
         uses: actions/cache/save@v5
         with:
           path: .next/cache
-          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json', 'app/globals.css') }}-${{ github.sha }}
 
       # Two runners per machine: the tests wait on the server and on Python
       # much of the time, so two keep both cores busy.

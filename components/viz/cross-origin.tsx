@@ -46,7 +46,9 @@ export function CrossOrigin() {
         <Reading label="The page has the reply">{over ? (read ? "yes" : "no") : "not yet"}</Reading>
       </Readout>
       <p aria-live="polite" className="text-small text-ink-secondary">
-        {shown > 0 ? messages[shown - 1].note : "Press Next to follow the call."}
+        {shown > 0
+          ? messages[shown - 1].note
+          : `A page of shop.example sends ${kind === "GET" ? "a GET" : kind} to ${api}. Press Next to follow it.`}
       </p>
     </div>
   );
