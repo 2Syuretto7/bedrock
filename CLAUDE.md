@@ -23,7 +23,7 @@ A pull request merges only when all of these hold for its head commit:
 
 Run `node scripts/merge-gate.mjs <pr>` to see the gates, and `node scripts/merge-gate.mjs <pr> --merge --preview-healthy <sha>` to squash-merge once they pass. Never skip, disable or weaken a test to get green. After merging, confirm the production deployment is READY and healthy.
 
-CI runs in about six minutes: `Build and end-to-end` is green only when all six end-to-end machines pass (`.github/workflows/ci.yml`), and main skips a run whose code its pull request already tested (`scripts/already-tested.mjs`).
+CI runs in about fifteen minutes: `Lint, types and unit tests` is green only when all three of its machines pass, two of which share the question bank (`BANK_PART`), and `Build and end-to-end` only when all six end-to-end machines do (`.github/workflows/ci.yml`), and main skips a run whose code its pull request already tested (`scripts/already-tested.mjs`).
 
 ## Commands
 

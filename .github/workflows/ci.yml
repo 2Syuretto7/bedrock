@@ -35,10 +35,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/already-tested.mjs "${{ github.repository }}" "${{ github.sha }}" >> "$GITHUB_OUTPUT"
 
+  # The question bank is most of the unit tests' work and grows with every
+  # module, so its checks are dealt out between machines of their own
+  # (BANK_PART, tests/unit/support/bank-part.ts). One more line here gives it
+  # one more machine; tests/unit/ci.test.ts checks that the parts make a whole.
   checks:
-    name: Lint, types and unit tests
+    name: Checks (${{ matrix.name }})
     needs: already-tested
     if: ${{ !cancelled() && needs.already-tested.outputs.skip != 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "lint, types and the other unit tests" }
+          - { name: "question bank 1 of 2", bank: 1/2 }
+          - { name: "question bank 2 of 2", bank: 2/2 }
     # Ubuntu 24.04, whose g++ is 13: the assembly visual of C and C++ for
     # performance shows g++ 13's own listings, and tests/unit/viz-cpp.test.ts
     # compiles the same functions again to check them line by line. A newer
@@ -65,14 +76,49 @@ jobs:
           python -m pip install pytest==9.0.2 mypy==2.4.1 numpy==2.5.5 coverage==7.13.5
           fastapi==0.136.1 starlette==1.0.0 pydantic==2.12.5 httpx==0.28.1 anyio==4.13.0
       - run: npm ci
-      - run: npm run lint
-      - run: npm run format:check
+      - if: matrix.bank
+        env:
+          BANK_PART: ${{ matrix.bank }}
+        # One file after the other: the bank's Python keeps every core busy, and
+        # beside it on a slow machine a question of the other's, eight seconds
+        # of marking formulas on its own, once took more than thirty.
+        run: npm test -- --no-file-parallelism tests/unit/bank.test.ts tests/unit/choices.test.ts
+      - if: ${{ !matrix.bank }}
+        run: npm run lint
+      - if: ${{ !matrix.bank }}
+        run: npm run format:check
       # No key in the repository; the build checks the browser bundle (npm run postbuild).
-      - run: npm run check:secrets
-      - run: npm run typecheck
-      - run: npm test
+      - if: ${{ !matrix.bank }}
+        run: npm run check:secrets
+      - if: ${{ !matrix.bank }}
+        run: npm run typecheck
+      - if: ${{ !matrix.bank }}
+        run: npm test -- --exclude tests/unit/bank.test.ts --exclude tests/unit/choices.test.ts
       # The schema and the committed SQL migrations must agree.
-      - run: npm run db:check
+      - if: ${{ !matrix.bank }}
+        run: npm run db:check
+
+  # The one check the merge gate reads (scripts/merge-gate.mjs): green only
+  # when every machine above passed.
+  checks-result:
+    name: Lint, types and unit tests
+    needs: [already-tested, checks]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          TESTED: ${{ needs.already-tested.outputs.skip }}
+          RESULT: ${{ needs.checks.result }}
+        run: |
+          if [ "$TESTED" = "true" ]; then
+            echo "Main's code is exactly what its pull request tested: nothing new to run."
+          elif [ "$RESULT" = "success" ]; then
+            echo "Lint, types and every unit test passed."
+          else
+            echo "::error::Lint, types and unit tests did not all pass ($RESULT)."
+            exit 1
+          fi
 
   # The grader and the tutor call the real API, so their evals run only when
   # what they check has changed (scripts/eval-scope.mjs), and only with the

@@ -207,10 +207,6 @@ export default function Body() {
           so that one rate can serve a whole network.
         </p>
         <p>
-          <strong className="font-medium">Losses from probability.</strong> The loss most networks minimise,
-          cross-entropy, is a measure of surprise. Information theory says what its least value is, and why it is not 0.
-        </p>
-        <p>
           <strong className="font-medium">Joining models.</strong> Because solutions are connected, the weights of
           several fine-tuned models can often be averaged into one that is better than any of them.
         </p>

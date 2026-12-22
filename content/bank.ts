@@ -129,6 +129,20 @@ import { questions as optRegularisationQuestions } from "./lessons/opt-regularis
 import { generators as optRegularisationGenerators } from "./lessons/opt-regularisation/generators";
 import { questions as optNonconvexQuestions } from "./lessons/opt-nonconvex/questions";
 import { generators as optNonconvexGenerators } from "./lessons/opt-nonconvex/generators";
+import { questions as infoEntropyQuestions } from "./lessons/info-entropy/questions";
+import { generators as infoEntropyGenerators } from "./lessons/info-entropy/generators";
+import { questions as infoJointQuestions } from "./lessons/info-joint/questions";
+import { generators as infoJointGenerators } from "./lessons/info-joint/generators";
+import { questions as infoKlQuestions } from "./lessons/info-kl/questions";
+import { generators as infoKlGenerators } from "./lessons/info-kl/generators";
+import { questions as infoContinuousQuestions } from "./lessons/info-continuous/questions";
+import { generators as infoContinuousGenerators } from "./lessons/info-continuous/generators";
+import { questions as infoMutualQuestions } from "./lessons/info-mutual/questions";
+import { generators as infoMutualGenerators } from "./lessons/info-mutual/generators";
+import { questions as infoCodingQuestions } from "./lessons/info-coding/questions";
+import { generators as infoCodingGenerators } from "./lessons/info-coding/generators";
+import { questions as infoCompressionQuestions } from "./lessons/info-compression/questions";
+import { generators as infoCompressionGenerators } from "./lessons/info-compression/generators";
 import { questions as exLogEquationsQuestions } from "./lessons/ex-log-equations/questions";
 import { generators as exLogEquationsGenerators } from "./lessons/ex-log-equations/generators";
 import { questions as pyTuplesQuestions } from "./lessons/py-tuples/questions";
@@ -623,6 +637,13 @@ export const BASE_BANKS: Record<string, BankTemplate[]> = {
   "opt-duality": [...optDualityQuestions, ...optDualityGenerators],
   "opt-regularisation": [...optRegularisationQuestions, ...optRegularisationGenerators],
   "opt-nonconvex": [...optNonconvexQuestions, ...optNonconvexGenerators],
+  "info-entropy": [...infoEntropyQuestions, ...infoEntropyGenerators],
+  "info-joint": [...infoJointQuestions, ...infoJointGenerators],
+  "info-kl": [...infoKlQuestions, ...infoKlGenerators],
+  "info-continuous": [...infoContinuousQuestions, ...infoContinuousGenerators],
+  "info-mutual": [...infoMutualQuestions, ...infoMutualGenerators],
+  "info-coding": [...infoCodingQuestions, ...infoCodingGenerators],
+  "info-compression": [...infoCompressionQuestions, ...infoCompressionGenerators],
   "ex-log-equations": [...exLogEquationsQuestions, ...exLogEquationsGenerators],
   "py-tuples": [...pyTuplesQuestions, ...pyTuplesGenerators],
   "ex-logarithms": [...exLogarithmsQuestions, ...exLogarithmsGenerators],

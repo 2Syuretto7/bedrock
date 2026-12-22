@@ -11,6 +11,7 @@ import {
 } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { Injection, RoundTrips } from "@/components/viz/lazy";
 
@@ -222,6 +223,10 @@ db.execute(f"SELECT id FROM jobs WHERE id IN ({marks})", wanted)`}</CodeBlock>
       <Slot id="mg-change" />
 
       <Next>
+        <NextLesson id="info-entropy">
+          A row tells you something, and how much depends on what you expected. Say exactly what surprise is, and you
+          have a measure of information, and the loss that language models are trained on.
+        </NextLesson>
         <p>
           <strong className="font-medium">Pipelines and warehouses.</strong> Where a program asks for a few rows, an
           analyst asks for all of them. Tables made for that are kept by column, and are filled by jobs that may be run

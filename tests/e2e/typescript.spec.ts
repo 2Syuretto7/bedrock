@@ -95,9 +95,12 @@ test.describe("TypeScript in the editor", () => {
     const results = page.getByRole("region", { name: "Test results" });
     const count = task(s).tests.match(/^test\(/gm)!.length;
 
-    // The starter code is there, and does not pass yet.
+    // The starter code is there, and does not pass yet: its tests fail, or TypeScript refuses it before they run.
     await page.getByRole("button", { name: "Run tests" }).click();
-    await expect(results).toContainText(/Failed|did not run|error/i, { timeout: 20_000 });
+    await expect(page.getByRole("tabpanel", { name: /^Tests/ })).toContainText(
+      /\d+ of \d+ tests passed|Your code stopped before the tests could run/,
+      { timeout: 20_000 },
+    );
     await expect(question(page, s)).not.toHaveAttribute("data-done", "true");
 
     await setCode(page, s.item.solution!);
