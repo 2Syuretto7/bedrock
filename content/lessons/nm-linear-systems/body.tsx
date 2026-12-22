@@ -59,8 +59,8 @@ export default function Body() {
       <p>
         With the exchanges gathered into a permutation matrix this is <Tex>{"PA = LU"}</Tex>. Its backward error is
         about <Tex>{"u"}</Tex> times the <em>growth</em>, the largest entry met on the way over the largest entry of{" "}
-        <Tex>{"A"}</Tex>. You will prove that pivoting keeps the growth below <Tex>{"2^{n-1}"}</Tex>. That bound can be
-        reached, but in decades of use the growth has nearly always been small.
+        <Tex>{"A"}</Tex>. You will prove that pivoting keeps the growth to <Tex>{"2^{n-1}"}</Tex> at most. That bound
+        can be reached, but in decades of use the growth has nearly always been small.
       </p>
       <Interactive name="A tiny pivot in a few digits">
         <p className="text-body text-ink-secondary">
