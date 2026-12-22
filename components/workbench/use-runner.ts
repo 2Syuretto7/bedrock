@@ -3,7 +3,15 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { PythonRunner } from "@/runners/python/client";
 import type { OutputChunk, RunReport } from "@/runners/python/protocol";
-import { LANGUAGE_NAME, languageOf, type CodeRunner, type Language, type RunnerState } from "@/runners/runner";
+import {
+  LANGUAGE_NAME,
+  languageOf,
+  RUNTIME,
+  type CodeRunner,
+  type Language,
+  type RunnerState,
+  type Runtime,
+} from "@/runners/runner";
 import { TypeScriptRunner } from "@/runners/typescript/client";
 
 export type Tone = "ok" | "error" | "muted";
@@ -74,30 +82,32 @@ export function useIsolated() {
   );
 }
 
-const makeRunner = (language: Language, ...events: ConstructorParameters<typeof PythonRunner>): CodeRunner =>
-  language === "typescript" ? new TypeScriptRunner(...events) : new PythonRunner(...events);
+const makeRunner = (runtime: Runtime, ...events: ConstructorParameters<typeof PythonRunner>): CodeRunner =>
+  runtime === "typescript" ? new TypeScriptRunner(...events) : new PythonRunner(...events);
 
-/** Each language's own copy of something, starting the same. */
-const perLanguage = <T>(value: T): Record<Language, T> => ({ python: value, typescript: value });
+/** Each runtime's own copy of something, starting the same. */
+const perRuntime = <T>(value: T): Record<Runtime, T> => ({ python: value, typescript: value });
 
 /**
- * Owns the runners for one workbench, one for each language its files are
- * in: loads the language of `fileName`, the file in the editor, while the
- * learner reads, streams output into console lines, and keeps the last
- * report. A lesson all in Python never loads the TypeScript compiler, nor
- * one all in TypeScript the Python runtime. `enabled: false` makes none, for
- * a page with no code to run.
+ * Owns the runners for one workbench, one for each runtime its files need:
+ * loads the one for `fileName`, the file in the editor, while the learner
+ * reads, streams output into console lines, and keeps the last report. A
+ * lesson all in Python never loads the TypeScript compiler, nor one all in
+ * TypeScript the Python runtime; SQL runs in the SQLite that Python carries,
+ * so the two share one. `enabled: false` makes none, for a page with no code
+ * to run.
  */
 export function useRunner({ enabled = true, fileName }: { enabled?: boolean; fileName: string }) {
   const language = languageOf(fileName);
-  const [states, setStates] = useState(() => perLanguage<RunnerState>("idle"));
-  const [versions, setVersions] = useState(() => perLanguage<string | null>(null));
+  const runtime = RUNTIME[language];
+  const [states, setStates] = useState(() => perRuntime<RunnerState>("idle"));
+  const [versions, setVersions] = useState(() => perRuntime<string | null>(null));
   const [output, setOutput] = useState<ConsoleState>({ lines: [], trimmed: 0 });
   const [last, setLast] = useState<RunRecord | null>(null);
-  const [loadErrors, setLoadErrors] = useState(() => perLanguage<string | null>(null));
+  const [loadErrors, setLoadErrors] = useState(() => perRuntime<string | null>(null));
   /** True from pressing Run until the run ends, including while its language loads. */
   const [busy, setBusy] = useState(false);
-  const runners = useRef<Partial<Record<Language, CodeRunner>>>({});
+  const runners = useRef<Partial<Record<Runtime, CodeRunner>>>({});
   const runCount = useRef(0);
 
   // Output arrives in bursts; collect it and render at most once a frame.
@@ -136,13 +146,13 @@ export function useRunner({ enabled = true, fileName }: { enabled?: boolean; fil
   );
 
   const setLoadError = useCallback(
-    (of: Language, message: string | null) => setLoadErrors((errors) => ({ ...errors, [of]: message })),
+    (of: Runtime, message: string | null) => setLoadErrors((errors) => ({ ...errors, [of]: message })),
     [],
   );
 
-  /** The runner for a language, made the first time a file of its own asks for one. */
+  /** The runner for a runtime, made the first time a file asks for one. */
   const runnerFor = useCallback(
-    (of: Language): CodeRunner => {
+    (of: Runtime): CodeRunner => {
       const made = runners.current[of];
       if (made) return made;
       const instance = makeRunner(of, {
@@ -161,13 +171,13 @@ export function useRunner({ enabled = true, fileName }: { enabled?: boolean; fil
     [append],
   );
 
-  // Preload the file's language while the learner reads, without competing with first paint.
+  // Preload the file's runtime while the learner reads, without competing with first paint.
   useEffect(() => {
     if (!enabled) return;
     const preload = () =>
-      runnerFor(language)
+      runnerFor(runtime)
         .load()
-        .catch((error: Error) => setLoadError(language, error.message));
+        .catch((error: Error) => setLoadError(runtime, error.message));
     const idle =
       typeof requestIdleCallback === "function"
         ? requestIdleCallback(preload, { timeout: 2000 })
@@ -176,7 +186,7 @@ export function useRunner({ enabled = true, fileName }: { enabled?: boolean; fil
       if (typeof cancelIdleCallback === "function") cancelIdleCallback(idle);
       else clearTimeout(idle);
     };
-  }, [enabled, language, runnerFor, setLoadError]);
+  }, [enabled, runtime, runnerFor, setLoadError]);
 
   useEffect(() => {
     const made = runners;
@@ -191,9 +201,9 @@ export function useRunner({ enabled = true, fileName }: { enabled?: boolean; fil
     async (mode: RunMode, code: string, tests: string | null, file: string) => {
       if (!enabled) return null;
       const used = languageOf(file);
-      const instance = runnerFor(used);
+      const instance = runnerFor(RUNTIME[used]);
       const number = ++runCount.current;
-      setLoadError(used, null);
+      setLoadError(RUNTIME[used], null);
       setBusy(true);
       append({
         kind: "separator",
@@ -220,7 +230,7 @@ export function useRunner({ enabled = true, fileName }: { enabled?: boolean; fil
         return record;
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        setLoadError(used, message);
+        setLoadError(RUNTIME[used], message);
         append({
           kind: "note",
           id: lineId++,
@@ -245,18 +255,18 @@ export function useRunner({ enabled = true, fileName }: { enabled?: boolean; fil
     setOutput({ lines: [], trimmed: 0 });
   }, []);
   const retry = useCallback(() => {
-    setLoadError(language, null);
-    runnerFor(language)
+    setLoadError(runtime, null);
+    runnerFor(runtime)
       .load()
-      .catch((error: Error) => setLoadError(language, error.message));
-  }, [language, runnerFor, setLoadError]);
+      .catch((error: Error) => setLoadError(runtime, error.message));
+  }, [runtime, runnerFor, setLoadError]);
 
   return {
     /** The language of the file in the editor, and how its runner stands. */
     language,
-    state: states[language],
-    version: versions[language],
-    loadError: loadErrors[language],
+    state: states[runtime],
+    version: versions[runtime],
+    loadError: loadErrors[runtime],
     busy,
     output,
     last,

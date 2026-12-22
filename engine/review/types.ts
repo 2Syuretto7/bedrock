@@ -22,30 +22,42 @@ export type ReviewQuestion =
  * bash, with Git where it uses Git; a C program (lang "c") is compiled by
  * gcc on 64-bit Linux and run, and a C++ program (lang "cpp") by g++; a
  * TypeScript program (lang "ts") is checked by the TypeScript compiler, as
- * `tsc --strict` would, and run by Node.js. The content tests run every one
- * for real. A
+ * `tsc --strict` would, and run by Node.js. A SQL script (lang "sql") makes
+ * its tables, fills them and queries them, and is run by SQLite, as the
+ * editor runs it. Two sessions (lang "sessions") are two connections to one
+ * Postgres database, A and B, whose statements are listed in the order they
+ * reach it, and are run by Postgres. The content tests run every one for
+ * real. A
  * Python program may say the command that runs it, such as
  * "python3 add.py 2 3", from which it takes sys.argv.
  */
-export type CodeContext = { lang?: "shell" | "c" | "cpp" | "ts"; command?: string };
+export type CodeContext = { lang?: "shell" | "c" | "cpp" | "ts" | "sql" | "sessions"; command?: string };
 
 /** How the content tests check a generated item against a real run of its code. */
 export type ReviewRun =
-  /** The correct option, between its backticks, or the typed word, is what the code prints; or, for a shell session, the key's number. */
+  /**
+   * The correct option, between its backticks, or the typed word, is what
+   * the code prints; or, for a shell session, the key's number. For SQL, and
+   * for two sessions, it or the key's number is the one value of the one
+   * row the last query gives.
+   */
   | "stdout"
   /**
    * The correct option, between its backticks, or the typed word, is the
    * error the code stops with; for a C++ program, the error the sanitiser
-   * reports, as its report names it, such as "signed integer overflow".
+   * reports, as its report names it, such as "signed integer overflow". For
+   * SQL it is the kind of constraint that refuses the script's last
+   * statement, such as "foreign key".
    */
   | "error"
   /**
    * The key's number is the line the error points to; for a C++ program,
    * the line of the compiler's first error or, if it compiles, the line the
-   * sanitiser's report names.
+   * sanitiser's report names; for SQL, the line of the row or statement
+   * refused, which is alone on it.
    */
   | "line"
-  /** The key's number is how many lines the code prints. */
+  /** The key's number is how many lines the code prints; for SQL, how many rows its last query gives. */
   | "lines"
   /** After the code runs, this Python expression equals the key's number, the typed word, or the correct option between its backticks. */
   | { value: string }

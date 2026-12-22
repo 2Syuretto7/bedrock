@@ -37,8 +37,8 @@ export type AnswerKey =
   | { kind: "number"; value: number; tolerance?: number }
   | { kind: "expression"; expected: string; form?: Form }
   | { kind: "choice"; correct: number; options: number }
-  /** Exactly what the code prints, line by line. */
-  | { kind: "output"; expected: string }
+  /** Exactly what the code prints, line by line; with `rows`, the rows a query gives, a line each, with | between their values. */
+  | { kind: "output"; expected: string; rows?: true }
   /** A word or a name, with any other ways of writing it that are just as right. */
   | { kind: "word"; expected: string; accept?: string[] }
   /** The column of this sentence, worked out by code from the sentence itself. */
@@ -170,6 +170,25 @@ export function normaliseOutput(text: string): string {
 }
 
 /**
+ * A query's rows as they read, typed one to a line: spaces round the | between
+ * two values, and at either end of a line, make no difference, nor does NULL
+ * in small letters. Spaces inside a value still count.
+ */
+export function normaliseRows(text: string): string {
+  return normaliseOutput(text)
+    .split("\n")
+    .map((line) =>
+      line
+        .split("|")
+        .map((value) => value.trim())
+        .map((value) => (value.toLowerCase() === "null" ? "NULL" : value))
+        .join(" | "),
+    )
+    .filter((line) => line !== "")
+    .join("\n");
+}
+
+/**
  * A typed word as it is compared, as Axiom compares it (its lib/assess/word.ts):
  * case, quotes, backticks, closing punctuation, hyphens and dashes, and a
  * leading "the", "a" or "an" make no difference, so "the Distributive law."
@@ -219,6 +238,7 @@ export function checkAnswer(key: AnswerKey, answer: Answer): CheckResult {
     }
     case "output": {
       if (answer.kind !== "output") break;
+      if (key.rows) return checkRows(key.expected, answer.text);
       const given = normaliseOutput(answer.text);
       if (given === "") return { correct: false, message: "Write what the code prints first." };
       const expected = normaliseOutput(key.expected);
@@ -276,6 +296,31 @@ export function checkAnswer(key: AnswerKey, answer: Answer): CheckResult {
     }
   }
   return { correct: false, message: "Answer this question in its own box." };
+}
+
+/** Two values of a row, the same: as text, or as numbers, so that an average of 5.0 may be written as 5. */
+function sameValue(a: string, b: string): boolean {
+  if (a === b) return true;
+  const [x, y] = [readNumber(a), readNumber(b)];
+  return x !== null && y !== null && Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(y));
+}
+
+/** Marks a query's rows, saying whether there are too many or too few, or a value is missing, but never which is wrong. */
+function checkRows(expected: string, typed: string): CheckResult {
+  const [given, right] = [typed, expected].map((text) =>
+    normaliseRows(text)
+      .split("\n")
+      .map((row) => row.split(" | ")),
+  );
+  if (given.length === 1 && given[0].join("") === "")
+    return { correct: false, message: "Write the rows the query gives first." };
+  if (given.length !== right.length)
+    return { correct: false, message: "Not yet. Count how many rows the query gives." };
+  if (given.some((row, at) => row.length !== right[at].length))
+    return { correct: false, message: "Not yet. Give each row every column the query selects, with | between them." };
+  return given.every((row, at) => row.every((value, i) => sameValue(value, right[at][i])))
+    ? { correct: true, message: "Correct." }
+    : { correct: false, message: "Not yet. Check each row, value by value." };
 }
 
 /** Marks a Fitch-style proof, line by line, as Axiom does: every problem by its line, never the fix. */

@@ -82,7 +82,7 @@ const squash = (text: string) => text.replace(/\n{3,}/g, "\n\n").trim();
 const fence = (code: string, language = "python") => `\n\n\`\`\`${language}\n${code.replace(/\n+$/, "")}\n\`\`\`\n\n`;
 
 /**
- * A code block's language, from the label above it: C++, C, TypeScript or a
+ * A code block's language, from the label above it: C++, C, TypeScript, SQL or a
  * terminal by name, Python when unlabelled or a Python file, and otherwise plain text,
  * such as what a program printed.
  */
@@ -90,6 +90,8 @@ const LANGUAGES: Record<string, string> = {
   "In C++": "cpp",
   "In TypeScript": "typescript",
   "In C": "c",
+  "In SQL": "sql",
+  "Two sessions in Postgres": "sql",
   "At the terminal": "bash",
   "A terminal": "bash",
   "In a terminal": "bash",
@@ -99,7 +101,15 @@ function languageOf(label: unknown): string {
   if (typeof label !== "string") return "";
   return (
     LANGUAGES[label] ??
-    (/\.py$|Python/.test(label) ? "python" : /\.ts$/.test(label) ? "typescript" : /\.h$/.test(label) ? "c" : "")
+    (/\.py$|Python/.test(label)
+      ? "python"
+      : /\.ts$/.test(label)
+        ? "typescript"
+        : /\.sql$/.test(label)
+          ? "sql"
+          : /\.h$/.test(label)
+            ? "c"
+            : "")
   );
 }
 

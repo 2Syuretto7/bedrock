@@ -37,7 +37,8 @@ import { recipesOf } from "@/content/reading";
  * run of Python. Code questions: the model program passes every test and
  * the starter code fails one. Proofs: the rubric is built from the shared
  * criteria, and each anchored example answer's marks agree with it. Shell
- * sessions run in real bash, with real Git; truth tables and verdicts on
+ * sessions run in real bash, with real Git, and SQL in the editor's own
+ * SQLite and in Postgres (./bank-sql.test.ts); truth tables and verdicts on
  * arguments are worked out again in Python; and every Fitch proof's model
  * proof passes the checker, its goal following from its premises.
  */
@@ -166,6 +167,15 @@ function checkQuick(label: string, item: QuickItem, generated: boolean, template
       expect(item.run, `${label}: a program asked what it prints is run as it is`).toBeUndefined();
     else expect(item.run, `${label}: says how its answer is checked`).toBeDefined();
   }
+  if ("lang" in item.question && (item.question.lang === "sql" || item.question.lang === "sessions")) {
+    // SQL is run too: how its answer is found is always said, unless it is the rows it gives.
+    const q = item.question;
+    expect("command" in q && q.command, `${label}: a SQL script has no command line`).toBeFalsy();
+    if (item.key.kind === "output") {
+      expect(item.run, `${label}: a query asked for its rows is run as it is`).toBeUndefined();
+      expect(item.key.rows, `${label}: marked as rows`).toBe(true);
+    } else expect(item.run, `${label}: says how its answer is checked`).toBeDefined();
+  }
   if ("lang" in item.question && item.question.lang === "shell") {
     // A shell session is checked by running it: what it prints is the answer.
     expect(
@@ -216,6 +226,9 @@ function checkCode(label: string, item: CodeItem) {
   if (item.question.fileName.endsWith(".ts")) {
     expect(item.question.fileName, label).toMatch(/^[a-z][a-z-]*\.ts$/);
     expect(item.question.tests, label).toMatch(/^test\("/m);
+  } else if (item.question.fileName.endsWith(".sql")) {
+    expect(item.question.fileName, label).toMatch(/^[a-z_]+\.sql$/);
+    expect(item.question.tests, label).toMatch(/def test_/);
   } else {
     expect(item.question.fileName, label).toMatch(/^[a-z_]+\.py$/);
     expect(item.question.tests, label).toMatch(/def test_/);
@@ -475,8 +488,12 @@ describe.skipIf(!hasPython && !process.env.CI)("every answer in the bank, checke
     if (isWritten(item)) return;
     const id = template.fixed ? template.id : `${template.id} #${index}`;
     if (!template.fixed) generated += 1;
-    // TypeScript is checked and run by its own compiler, above.
-    if (isCode(item) ? item.question.fileName.endsWith(".ts") : "lang" in item.question && item.question.lang === "ts")
+    // TypeScript is checked and run by its own compiler, above, and SQL by SQLite and Postgres (./bank-sql.test.ts).
+    if (
+      isCode(item)
+        ? /\.(ts|sql)$/.test(item.question.fileName)
+        : "lang" in item.question && ["ts", "sql", "sessions"].includes(item.question.lang ?? "")
+    )
       return;
     if (isCode(item)) {
       const { tests, fileName, starterCode } = item.question;

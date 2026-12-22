@@ -1,14 +1,15 @@
 import type { AnswerKey } from "@/engine/assess/answers";
 import type { BankTemplate } from "@/engine/learn/items";
 import { written } from "@/engine/learn/items";
-import type { ReviewRun } from "@/engine/review/types";
+import type { CodeContext, ReviewRun } from "@/engine/review/types";
 import { mistakes } from "@/content/algebra";
 
 /**
  * Short ways to write the questions of Networking and web APIs, served as
  * written: a quick question is its answer, its three named mistakes and why;
  * a short answer is its answer and why; and a program is its task, in
- * Python or TypeScript. Imported only by the lessons' questions and
+ * Python or TypeScript. Databases and SQL writes its own with these too, and
+ * with what `content/sql.ts` adds. Imported only by the lessons' questions and
  * generators, which are server only.
  */
 
@@ -23,7 +24,7 @@ export const others = (answer: number, wrong: number[]) =>
 
 type At = { id: string; concept: string; slot: string; seconds?: number; difficulty?: number };
 type Why = { explanation: string; hints: string[] };
-type Code = { code?: string; lang?: "ts"; run?: ReviewRun; check?: string };
+type Code = { code?: string; lang?: CodeContext["lang"]; run?: ReviewRun; check?: string };
 
 const shown = ({ code, lang }: Code) => ({ ...(code ? { code } : {}), ...(lang ? { lang } : {}) });
 const checked = ({ run, check }: Code) => ({ ...(run ? { run } : {}), ...(check ? { check } : {}) });

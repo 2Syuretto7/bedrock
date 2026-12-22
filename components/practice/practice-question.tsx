@@ -112,6 +112,17 @@ const CODE_LABEL: Record<NonNullable<CodeContext["lang"]> | "python", string | u
   c: "In C",
   cpp: "In C++",
   ts: "In TypeScript",
+  sql: "In SQL",
+  sessions: "Two sessions in Postgres",
+};
+
+/** What the box for what a piece of code gives is called, and how to write in it. */
+const OUTPUT_BOX = {
+  program: { label: "What it prints", note: "One line for each line it prints." },
+  rows: {
+    label: "The rows it gives",
+    note: "One line for each row, in order, with | between its values, such as Asha | 91. Leave out the column names. NULL is NULL.",
+  },
 };
 
 const QUIET = "text-small text-ink-faint underline-offset-4 hover:text-ink-secondary hover:underline";
@@ -630,6 +641,7 @@ function QuickQuestion({
   const code = "code" in question ? question.code : undefined;
   const lang = "lang" in question ? question.lang : undefined;
   const command = "command" in question ? question.command : undefined;
+  const box = OUTPUT_BOX[lang === "sql" || lang === "sessions" ? "rows" : "program"];
   // A truth table's column and a verdict on an argument are drafted with gaps, and sent only once complete.
   const [table, setTable] = useState<Array<boolean | null>>(
     view.answer?.kind === "truth-table" ? view.answer.column : [],
@@ -803,7 +815,7 @@ function QuickQuestion({
         {current.kind === "output" ? (
           <div className="flex flex-col gap-2">
             <label htmlFor={`${formId}-output`} className="block font-mono text-mono-label text-ink-faint uppercase">
-              What it prints
+              {box.label}
             </label>
             <textarea
               id={`${formId}-output`}
@@ -820,7 +832,7 @@ function QuickQuestion({
               onChange={(event) => edit({ kind: "output", text: event.target.value })}
               className="block min-h-24 w-full resize-y border border-input bg-transparent px-3 py-2.5 font-mono text-log text-ink placeholder:text-disabled aria-invalid:border-error"
             />
-            <p className="text-small text-ink-faint">One line for each line it prints.</p>
+            <p className="text-small text-ink-faint">{box.note}</p>
           </div>
         ) : null}
 

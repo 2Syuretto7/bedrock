@@ -4,6 +4,8 @@ import type { FromWorker, RunReport, ToWorker } from "./protocol";
 import type { CodeRunner, RunnerEvents, RunnerState } from "../runner";
 
 export const PYODIDE_VERSION = pyodidePackage.version;
+/** The SQLite this Pyodide carries, which runs SQL; `tests/unit/sql-runner.test.ts` checks it. */
+export const SQLITE_VERSION = "3.39.0";
 const INDEX_URL = `/pyodide/v${PYODIDE_VERSION}/`;
 const PACKAGE_BASE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
 /** Compiled from worker.ts by scripts/prepare-python.mjs; Pyodide needs a module worker. */

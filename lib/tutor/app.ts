@@ -30,8 +30,8 @@ import {
 import { inLessonOrder, pageLabels } from "@/lib/learn/view";
 import type { TutorScope } from "./events";
 import { lessonTextOf, lessonTextWith, type LessonText } from "./lesson-text";
-import { languageOf } from "@/runners/runner";
-import { fence, questionMaterial, shownPrompt } from "./material";
+import { testLanguageOf } from "@/runners/runner";
+import { fence, questionMaterial, shownPrompt, writtenIn } from "./material";
 import type { LessonMaterial, QuestionMaterial, Work } from "./prompts";
 import { questionRecord } from "./store";
 import type { TutorContext } from "./tutor";
@@ -139,12 +139,12 @@ async function placeOnCapstone(scope: { capstoneId: string; partId: string }, wo
     throw new TutorNotFound();
   const question: QuestionMaterial = isCodePart(part)
     ? {
-        prompt: `${part.prompt}\n\nThe tests it must pass:\n\n${fence(part.answer.tests, languageOf(part.answer.fileName))}`,
+        prompt: `${part.prompt}\n\nThe tests it must pass:\n\n${fence(part.answer.tests, testLanguageOf(part.answer.fileName))}`,
         kind: "code",
         key: null,
         solution: part.solution,
         starterCode: part.answer.starterCode,
-        ...(languageOf(part.answer.fileName) === "typescript" ? { language: "typescript" as const } : {}),
+        ...writtenIn(part.answer.fileName),
         hints: [],
       }
     : {

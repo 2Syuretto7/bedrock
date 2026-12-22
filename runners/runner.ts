@@ -18,10 +18,18 @@ export interface CodeRunner {
   dispose(): void;
 }
 
-export type Language = "python" | "typescript";
+export type Language = "python" | "typescript" | "sql";
 
 /** The language's name, as the editor and the output say it. */
-export const LANGUAGE_NAME: Record<Language, string> = { python: "Python", typescript: "TypeScript" };
+export const LANGUAGE_NAME: Record<Language, string> = { python: "Python", typescript: "TypeScript", sql: "SQL" };
 
-/** A file's language, from its name: TypeScript for a .ts file, and otherwise Python. */
-export const languageOf = (fileName: string): Language => (fileName.endsWith(".ts") ? "typescript" : "python");
+/** A file's language, from its name: TypeScript for a .ts file, SQL for a .sql file, and otherwise Python. */
+export const languageOf = (fileName: string): Language =>
+  fileName.endsWith(".ts") ? "typescript" : fileName.endsWith(".sql") ? "sql" : "python";
+
+/** What runs a language: its own runtime, or, for SQL, the SQLite that Python carries. */
+export type Runtime = "python" | "typescript";
+export const RUNTIME: Record<Language, Runtime> = { python: "python", typescript: "typescript", sql: "python" };
+
+/** The language a question's tests are written in: its own, or, for SQL, Python, which asks the database. */
+export const testLanguageOf = (fileName: string): Language => RUNTIME[languageOf(fileName)];

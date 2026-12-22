@@ -93,7 +93,7 @@ export type QuestionMaterial = {
   /** A code question's starter code. */
   starterCode?: string;
   /** What a code question is written in, when it is not Python. */
-  language?: "typescript";
+  language?: "typescript" | "sql";
   /** A proof's rubric: what it is marked on, and what full marks look like. */
   rubric?: string[];
   hints: string[];
