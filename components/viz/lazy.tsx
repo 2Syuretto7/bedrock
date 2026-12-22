@@ -276,3 +276,4 @@ export const TransportExchange = dynamic(() => import("./transport-exchange").th
 export const FirstRequest = dynamic(() => import("./first-request").then((m) => m.FirstRequest));
 export const VersionWaterfall = dynamic(() => import("./version-waterfall").then((m) => m.VersionWaterfall));
 export const SameLine = dynamic(() => import("./same-line").then((m) => m.SameLine));
+export const TypeNarrowing = dynamic(() => import("./type-narrowing").then((m) => m.TypeNarrowing));

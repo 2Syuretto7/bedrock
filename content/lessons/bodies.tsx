@@ -254,6 +254,7 @@ import ConcMemoryModels from "./conc-memory-models/body";
 import NetLayers from "./net-layers/body";
 import NetHttp from "./net-http/body";
 import NetJavascript from "./net-javascript/body";
+import NetTypescript from "./net-typescript/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -507,4 +508,5 @@ export const BODIES: Record<string, ComponentType> = {
   "net-layers": NetLayers,
   "net-http": NetHttp,
   "net-javascript": NetJavascript,
+  "net-typescript": NetTypescript,
 };

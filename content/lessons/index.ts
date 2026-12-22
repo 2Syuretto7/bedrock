@@ -255,6 +255,7 @@ import { lesson as concMemoryModels } from "./conc-memory-models/lesson";
 import { lesson as netLayers } from "./net-layers/lesson";
 import { lesson as netHttp } from "./net-http/lesson";
 import { lesson as netJavascript } from "./net-javascript/lesson";
+import { lesson as netTypescript } from "./net-typescript/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -508,6 +509,7 @@ const ALL: LessonSpec[] = [
   netLayers,
   netHttp,
   netJavascript,
+  netTypescript,
 ];
 
 export const LESSONS: Record<string, LessonSpec> = Object.fromEntries(ALL.map((lesson) => [lesson.id, lesson]));

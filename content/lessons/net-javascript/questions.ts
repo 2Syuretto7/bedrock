@@ -115,7 +115,7 @@ export const questions = [
     4,
     {
       explanation:
-        '0, the empty text, NaN and undefined. The text "0" is not empty, and {} is an object, so both count as true.',
+        '`0`, the empty text, `NaN` and `undefined`. The text "0" is not empty, and {} is an object, so both count as true.',
       hints: ["Text counts as false only when it is empty.", "Every object counts as true."],
     },
   ),
