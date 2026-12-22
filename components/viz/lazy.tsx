@@ -318,3 +318,5 @@ export const RewriteHistory = dynamic(() => import("./rewrite-history").then((m)
 export const BisectHunt = dynamic(() => import("./bisect-hunt").then((m) => m.BisectHunt));
 export const MergeQueue = dynamic(() => import("./merge-queue").then((m) => m.MergeQueue));
 export const JobGraph = dynamic(() => import("./job-graph").then((m) => m.JobGraph));
+export const CacheSearch = dynamic(() => import("./cache-search").then((m) => m.CacheSearch));
+export const TestShards = dynamic(() => import("./test-shards").then((m) => m.TestShards));

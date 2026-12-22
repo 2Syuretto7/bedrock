@@ -291,6 +291,7 @@ import { lesson as opsGitHistory } from "./ops-git-history/lesson";
 import { lesson as opsGitRecovery } from "./ops-git-recovery/lesson";
 import { lesson as opsCollaboration } from "./ops-collaboration/lesson";
 import { lesson as opsCi } from "./ops-ci/lesson";
+import { lesson as opsCiSpeed } from "./ops-ci-speed/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -580,6 +581,7 @@ const ALL: LessonSpec[] = [
   opsGitRecovery,
   opsCollaboration,
   opsCi,
+  opsCiSpeed,
 ];
 
 export const LESSONS: Record<string, LessonSpec> = Object.fromEntries(ALL.map((lesson) => [lesson.id, lesson]));

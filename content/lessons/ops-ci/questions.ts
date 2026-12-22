@@ -600,6 +600,31 @@ def test_lines_that_are_wrong():
       hints: ["What does the last line of that step allow?", "Does Report run?"],
     },
   ),
+  typedNumber(
+    { ...AFTER, id: "if-late-failure", seconds: 100 },
+    "The step `Upload` fails, and no other step would. How many of the six steps run, that one included?",
+    5,
+    {
+      ...flow(
+        [
+          "on: pull_request",
+          "jobs:",
+          "  test:",
+          "    steps:",
+          "      - { name: Install, run: pip install -e . }",
+          "      - { name: Test, run: pytest -q }",
+          "      - { name: Save logs, run: ./save.sh, if: failure() }",
+          "      - { name: Upload, run: ./upload.sh }",
+          "      - { name: Clean, run: ./clean.sh, if: always() }",
+          "      - { name: Alert, run: ./alert.sh, if: failure() }",
+        ],
+        'len(steps(shown, "test", fails=["Upload"])[0])',
+      ),
+      explanation:
+        "When Save logs has its turn nothing has failed yet, so it is left out, and it is not gone back to. Upload fails, and then Clean and Alert both run: Install, Test, Upload, Clean, Alert.",
+      hints: ["A condition is looked at when the step's turn comes.", "Has anything failed by the time of Save logs?"],
+    },
+  ),
   typedWord(
     { ...AFTER, id: "if-who-runs", seconds: 110, difficulty: 0.75 },
     "The job `test` fails. Which one of the jobs after it still runs?",

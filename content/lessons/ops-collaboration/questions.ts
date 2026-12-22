@@ -555,6 +555,36 @@ def test_no_rules():
       hints: ["Which lines match this path?", "Where should a pattern that matches everything stand?"],
     },
   ),
+  typedWord(
+    { ...OWNERS, id: "co-any-folder", seconds: 90 },
+    "Whose approval does a change to `src/docs/api.md` need?",
+    "@lab/writers",
+    {
+      ...owned(["*          @lab/core", "/src/      @lab/data", "docs/      @lab/writers", "/docs/     @lab/web"]),
+      run: owns("src/docs/api.md"),
+      accept: ["writers", "lab/writers"],
+      explanation:
+        "docs/ without a slash in front matches a folder of that name anywhere, so the third line takes it. /docs/ is only the one at the top, so the last line does not match.",
+      hints: ["What does a slash at the front of a pattern do?", "Which is the last line that matches this path?"],
+    },
+  ),
+  typedNumber(
+    { ...OWNERS, id: "co-count", seconds: 110 },
+    "How many of these five files does @lab/core own: `setup.py`, `sql/users.sql`, `src/load.py`, `src/users.sql`, `docs/start.md`?",
+    1,
+    {
+      ...owned(["*          @lab/core", "*.sql      @lab/data", "/src/      @lab/research", "/docs/     @lab/writers"]),
+      run: {
+        ops: `sum("@lab/core" in owners(shown, p) for p in ["setup.py", "sql/users.sql", "src/load.py", "src/users.sql", "docs/start.md"])`,
+      },
+      explanation:
+        "The first line matches all five, but it decides only where no later one matches. sql/users.sql goes to data, both files in src to research, and docs/start.md to writers. setup.py is left.",
+      hints: [
+        "The first line matches every file. When does it decide?",
+        "Take the files one at a time, from the bottom line up.",
+      ],
+    },
+  ),
   typedNumber(
     { ...OWNERS, id: "co-fewest", seconds: 120, difficulty: 0.75 },
     "The rules want an approval from an owner of every changed file. A pull request changes `load.py`, `infra/main.tf`, `infra/costs/caps.yml` and `docs/start.md`. Priya is in core and in platform, and nobody else is in two teams. What is the smallest number of people whose approvals are enough?",
@@ -752,6 +782,17 @@ def owners(text, path):
       explanation:
         "In the first round A lands and B is taken out. C, D and E had B in what was tested, so they are tested again without it. After the second round, at 40 minutes, all three land.",
       hints: ["What did the checks of E have in them in the first round?", "How many rounds are there?"],
+    },
+  ),
+  typedNumber(
+    { ...QUEUE, id: "mq-per-hour", seconds: 90 },
+    "A merge queue tests at most 6 changes at the same time, each with those ahead of it. The checks take 20 minutes, there are always changes waiting, and all are sound. How many land in an hour?",
+    18,
+    {
+      explanation:
+        "Six pass together every 20 minutes, and an hour has three such rounds: 3 × 6 = 18. One at a time it would be 3.",
+      hints: ["How many land when a round is over?", "How many rounds fit into an hour?"],
+      check: "60 // 20 * 6",
     },
   ),
   typedNumber(

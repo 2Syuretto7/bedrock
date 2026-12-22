@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { COMMITS, hunt } from "@/lib/viz/bisect-hunt";
+import { BRANCHES, keyOf, LOCKS, PYTHONS, RESTORE_NAMES, restoreKeys, SAVED, search } from "@/lib/viz/cache-search";
 import { CONDITIONS, type JobId, JOBS, MAY_FAIL, runJobs, workflow } from "@/lib/viz/job-graph";
 import { type Change, CHANGES, MINUTES, rounds } from "@/lib/viz/merge-queue";
 import { reached, REWRITE_NAMES, REWRITES } from "@/lib/viz/rewrite-history";
+import { FILES, SETUP, shards, SPLITS, wait } from "@/lib/viz/test-shards";
 import { opsJob } from "./support/ops";
 import { runPython } from "./support/python";
 import { keptByGit } from "./support/rewrites";
@@ -115,5 +117,58 @@ describe("the jobs of a workflow", () => {
         if (fails === null) expect(mine[id].to).toBe(done[id]);
       }
     }
+  });
+});
+
+describe("the search for a cache", () => {
+  it("finds what GitHub's rules say, on every branch, with every key and restore key", () => {
+    const saved = JSON.stringify(SAVED.map((s) => [s.key, s.branch]));
+    const cases = BRANCHES.flatMap((branch) =>
+      PYTHONS.flatMap((python) =>
+        LOCKS.flatMap((lock) =>
+          RESTORE_NAMES.map((restore) => ({ branch, key: keyOf(python, lock), keys: restoreKeys(restore, python) })),
+        ),
+      ),
+    );
+    const results = runPython([
+      opsJob(
+        JSON.stringify(cases),
+        `[list(restored([tuple(s) for s in ${saved}], c["key"], c["keys"], c["branch"])) for c in __import__("json").loads(shown)]`,
+      ),
+    ]);
+    const found = (results[0].value as { json: [string | null, boolean][] }).json;
+    cases.forEach(({ branch, key, keys }, i) => {
+      const last = search(branch, key, keys).at(-1)!;
+      expect([last.found, last.whole && last.found !== null], `${branch} ${key} ${keys.join()}`).toEqual(found[i]);
+    });
+  });
+});
+
+describe("the shards of a test suite", () => {
+  it("share out every file, and by time as a heap of the least busy does", () => {
+    const sums = (split: (typeof SPLITS)[number], count: number) =>
+      shards(count, split)
+        .map((m) => m.reduce((a, b) => a + b, 0))
+        .sort((a, b) => a - b);
+    const python = `
+import heapq
+def by_time(files, count):
+    heap = [0] * count
+    for minutes in sorted(files, reverse=True):
+        heapq.heappush(heap, heapq.heappop(heap) + minutes)
+    return sorted(heap)
+def by_number(files, count):
+    return sorted(sum(files[i::count]) for i in range(count))
+`;
+    const counts = [1, 2, 3, 4, 5, 6, 7, 8];
+    const [result] = runPython([
+      {
+        code: python,
+        value: `[[by_number(${JSON.stringify(FILES)}, n), by_time(${JSON.stringify(FILES)}, n)] for n in ${JSON.stringify(counts)}]`,
+      },
+    ]);
+    const mine = counts.map((n) => SPLITS.map((s) => sums(s, n)));
+    expect(result.value).toMatchObject({ ok: true, json: mine });
+    for (const n of counts) expect(wait(shards(n, "by time"))).toBe(SETUP + sums("by time", n).at(-1)!);
   });
 });
