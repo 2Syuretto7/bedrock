@@ -31,6 +31,37 @@ test.describe("maths rendering", () => {
     }
   });
 
+  test("a formula is never parted from the comma or full stop after it", async ({ page }) => {
+    await page.goto("/lessons/opt-regularisation");
+    await expect(page.locator(".tex .katex").first()).toBeVisible();
+    // The page is narrowed a little at a time, so that a line ends just after each formula at some width.
+    const { checked, parted } = await page.evaluate(() => {
+      const main = document.querySelector("main")!;
+      const pairs = [...main.querySelectorAll<HTMLElement>(".tex")].flatMap((tex) => {
+        const next = tex.nextSibling;
+        const pieces = tex.querySelectorAll(".katex-html > .katex-base:last-child .mord, .katex-html .mclose");
+        if (next?.nodeType !== Node.TEXT_NODE || !/^[.,;:?!)]/.test(next.textContent!) || !pieces.length) return [];
+        const mark = document.createRange();
+        mark.setStart(next, 0);
+        mark.setEnd(next, 1);
+        return [{ tex, mark, end: pieces[pieces.length - 1] }];
+      });
+      const parted = new Set<string>();
+      const full = main.clientWidth;
+      for (let width = full; width > full - 80; width -= 4) {
+        main.style.width = `${width}px`;
+        for (const { tex, mark, end } of pairs) {
+          if (mark.getBoundingClientRect().left < end.getBoundingClientRect().left) {
+            parted.add(tex.querySelector("annotation")!.textContent!);
+          }
+        }
+      }
+      return { checked: pairs.length, parted: [...parted] };
+    });
+    expect(checked).toBeGreaterThan(20);
+    expect(parted).toEqual([]);
+  });
+
   test("copying maths copies its TeX once, never the formula twice", async ({ page }) => {
     // The lesson whose proof that a composite number has a prime factor at most its square root was copied.
     await page.goto("/lessons/num-primes");

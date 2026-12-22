@@ -284,3 +284,12 @@ export const CrossOrigin = dynamic(() => import("./cross-origin").then((m) => m.
 export const OAuthSignIn = dynamic(() => import("./oauth-sign-in").then((m) => m.OAuthSignIn));
 export const TokenBucket = dynamic(() => import("./token-bucket").then((m) => m.TokenBucket));
 export const RetryWaves = dynamic(() => import("./retry-waves").then((m) => m.RetryWaves));
+export const ConvexChord = dynamic(() => import("./convex-chord").then((m) => m.ConvexChord));
+export const RateCurves = dynamic(() => import("./rate-curves").then((m) => m.RateCurves));
+export const MomentumPaths = dynamic(() => import("./momentum-paths").then((m) => m.MomentumPaths));
+export const ScheduleCurves = dynamic(() => import("./schedule-curves").then((m) => m.ScheduleCurves));
+export const AdaptivePaths = dynamic(() => import("./adaptive-paths").then((m) => m.AdaptivePaths));
+export const NewtonRace = dynamic(() => import("./newton-race").then((m) => m.NewtonRace));
+export const DualityLift = dynamic(() => import("./duality-lift").then((m) => m.DualityLift));
+export const ShrinkagePaths = dynamic(() => import("./shrinkage-paths").then((m) => m.ShrinkagePaths));
+export const TwoWeights = dynamic(() => import("./two-weights").then((m) => m.TwoWeights));

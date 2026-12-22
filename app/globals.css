@@ -590,6 +590,17 @@
   }
 }
 
+/*
+ * A line may break inside a long formula, but never between a formula and the
+ * comma or full stop after it. KaTeX makes each piece of a formula an inline
+ * block, which a browser lets a line break after, whatever follows. (A piece
+ * the tutor is still writing keeps its box, which its mask needs.) Outside the
+ * layers, since KaTeX's own rules are.
+ */
+:not(.katex-display) > .katex > .katex-html > .katex-base:last-child:not(.tutor-wipe) {
+  display: inline;
+}
+
 /* The maths keyboard MathLive slides up from the bottom of the screen. */
 :root {
   --keyboard-zindex: 60;

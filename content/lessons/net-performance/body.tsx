@@ -11,6 +11,7 @@ import {
 } from "@/components/lesson/blocks";
 import { Code, CodeBlock } from "@/components/lesson/code-block";
 import { TryIt } from "@/components/lesson/code-question";
+import { NextLesson } from "@/components/lesson/next-lesson";
 import { Slot } from "@/components/lesson/slot";
 import { RetryWaves, TokenBucket } from "@/components/viz/lazy";
 
@@ -222,6 +223,11 @@ half open   one call is let through: a success closes it, a failure opens it aga
       <Slot id="rt-care" />
 
       <Next>
+        <NextLesson id="opt-convexity">
+          Maximum likelihood and least squares both choose the point that makes a function largest or smallest.
+          Optimisation studies such problems in their own right, beginning with convexity, which says when a local
+          minimum can be trusted to be the global one.
+        </NextLesson>
         <p>
           <strong className="font-medium">Networking and web APIs, put together.</strong> The module closes with its
           mini-capstone: a small API with its limits and its keys, and a client in TypeScript that uses it well when the
@@ -229,8 +235,8 @@ half open   one call is let through: a success closes it, a failure opens it aga
         </p>
         <p>
           <strong className="font-medium">Databases.</strong> Almost every handler you will write asks a database for
-          something. What an index does to its latency, and what two transactions may see of each other, come next in
-          this strand.
+          something. What an index does to its latency, and what two transactions may see of each other, have a module of
+          their own.
         </p>
         <p>
           <strong className="font-medium">Serving a model.</strong> The time to the first token, requests handled in
