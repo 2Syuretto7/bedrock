@@ -278,3 +278,4 @@ export const VersionWaterfall = dynamic(() => import("./version-waterfall").then
 export const SameLine = dynamic(() => import("./same-line").then((m) => m.SameLine));
 export const TypeNarrowing = dynamic(() => import("./type-narrowing").then((m) => m.TypeNarrowing));
 export const PromiseWaiting = dynamic(() => import("./promise-waiting").then((m) => m.PromiseWaiting));
+export const SentTwice = dynamic(() => import("./sent-twice").then((m) => m.SentTwice));

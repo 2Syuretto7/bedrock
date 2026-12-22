@@ -257,6 +257,7 @@ import { lesson as netHttp } from "./net-http/lesson";
 import { lesson as netJavascript } from "./net-javascript/lesson";
 import { lesson as netTypescript } from "./net-typescript/lesson";
 import { lesson as netAsyncTs } from "./net-async-ts/lesson";
+import { lesson as netServer } from "./net-server/lesson";
 
 const ALL: LessonSpec[] = [
   pyFirstProgram,
@@ -512,6 +513,7 @@ const ALL: LessonSpec[] = [
   netJavascript,
   netTypescript,
   netAsyncTs,
+  netServer,
 ];
 
 export const LESSONS: Record<string, LessonSpec> = Object.fromEntries(ALL.map((lesson) => [lesson.id, lesson]));

@@ -10,6 +10,7 @@ import {
   trueInPython,
   VALUES,
 } from "@/lib/viz/javascript";
+import { LOST, REQUESTS, sendTwice } from "@/lib/viz/idempotency";
 import { NARROWINGS } from "@/lib/viz/narrowing";
 import { CALLS, WAYS, waitFor, WRITTEN } from "@/lib/viz/promises";
 import { exchange, LOSSES, PIECES, PROTOCOLS } from "@/lib/viz/transport";
@@ -28,6 +29,8 @@ function python<T>(program: string, input: unknown): T {
   if (result.status !== 0) throw new Error(result.stderr || String(result.error));
   return JSON.parse(result.stdout) as T;
 }
+
+const hasFastapi = hasPython && spawnSync("python3", ["-c", "import fastapi, httpx"]).status === 0;
 
 describe("three pieces, one of them lost", () => {
   it("gives the program every byte once and in order over TCP, whichever piece is lost", () => {
@@ -183,5 +186,84 @@ describe("three calls, waited for in five ways", () => {
             : { got: Array.isArray(outcome.got) ? `[${outcome.got.map(text).join(", ")}]` : text(outcome.got) };
         expect({ calls, at, outcome: said }, `${way}, ${failing} failing`).toEqual(waitFor(way, failing));
       }
+  });
+});
+
+/** A shop's API as the lesson describes it: PUT and DELETE at an address, POST to the collection, with or without a key. */
+const SHOP = `
+import json, sys
+from fastapi import FastAPI, Header, HTTPException, Response
+from fastapi.testclient import TestClient
+
+def shop(held):
+    app = FastAPI()
+    orders = {o: {} for o in held}
+    replies = {}
+
+    @app.get("/orders/{order}")
+    def read(order: str):
+        if order not in orders:
+            raise HTTPException(404)
+        return orders[order]
+
+    @app.put("/orders/{order}")
+    def put(order: str, response: Response):
+        response.status_code = 200 if order in orders else 201
+        orders[order] = {}
+
+    @app.delete("/orders/{order}", status_code=204)
+    def delete(order: str):
+        if orders.pop(order, None) is None:
+            raise HTTPException(404)
+
+    @app.post("/orders", status_code=201)
+    def post(idempotency_key: str | None = Header(None)):
+        if idempotency_key in replies:
+            return replies[idempotency_key]
+        new = str(8 + len(orders))
+        orders[new] = {}
+        if idempotency_key is not None:
+            replies[idempotency_key] = new
+        return new
+
+    return TestClient(app), orders
+
+runs = []
+for held, first_line, times in json.load(sys.stdin):
+    client, orders = shop(held)
+    line, _, key = first_line.partition(", key ")
+    method, path = line.split()
+    after = []
+    for _ in range(times):
+        r = client.request(method, path, headers={"Idempotency-Key": key} if key else {})
+        made = f", {r.json()}" if method == "POST" else ""
+        after.append([f"{r.status_code} {r.reason_phrase}{made}", list(orders)])
+    runs.append(after)
+print(json.dumps(runs))
+`;
+
+describe.skipIf(!hasFastapi && !process.env.CI)("a request sent twice", () => {
+  it("does and answers what a FastAPI server does", () => {
+    const asked = REQUESTS.flatMap((request) => LOST.map((lost) => sendTwice(request, lost)));
+    const runs = python<[string, string[]][][]>(
+      SHOP,
+      asked.map(({ before, messages }) => {
+        const sent = messages.filter((m) => m.from === 0 && m.to === 1);
+        return [before, sent[0].text, sent.filter((m) => !m.lost).length];
+      }),
+    );
+    expect(
+      asked.map(({ messages }) => messages.filter((m) => m.from === 1 && m.to === 0).map((m) => [m.text, m.orders])),
+    ).toEqual(runs);
+  });
+
+  it("does the work twice only for a POST without a key whose reply was lost", () => {
+    const twice = REQUESTS.flatMap((request) =>
+      LOST.filter((lost) => {
+        const once = sendTwice(request, "nothing").messages.at(-1)!.orders;
+        return sendTwice(request, lost).messages.at(-1)!.orders.length !== once.length;
+      }).map((lost) => [request, lost]),
+    );
+    expect(twice).toEqual([["POST", "the reply"]]);
   });
 });

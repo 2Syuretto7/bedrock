@@ -256,6 +256,7 @@ import NetHttp from "./net-http/body";
 import NetJavascript from "./net-javascript/body";
 import NetTypescript from "./net-typescript/body";
 import NetAsyncTs from "./net-async-ts/body";
+import NetServer from "./net-server/body";
 
 export const BODIES: Record<string, ComponentType> = {
   "alg-brackets": AlgBrackets,
@@ -511,4 +512,5 @@ export const BODIES: Record<string, ComponentType> = {
   "net-javascript": NetJavascript,
   "net-typescript": NetTypescript,
   "net-async-ts": NetAsyncTs,
+  "net-server": NetServer,
 };
